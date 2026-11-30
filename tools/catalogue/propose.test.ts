@@ -185,6 +185,38 @@ describe('propose: the cut and the margin (S2, S7)', () => {
     ]);
   });
 
+  it('neither enters nor pairs a new coin whose listed pairs have no price on either ticker (S6)', () => {
+    const market = snapshot([{ id: 'c1' }, { id: 'quiet' }, ...many(4).slice(1)]);
+    (market.prices.kraken as Map<string, string>).delete('QUIETEUR');
+    const result = propose(market, [], {}, none, options);
+    expect(result.needsHuman).toEqual(['position 2, QUIET: no listed pair has a price']);
+    expect(ids(result.enter)).toEqual(['C1', 'C2']);
+    expect(Object.keys(result.pairs)).toEqual(['C1', 'C2']);
+  });
+
+  it('pairs only coins of the catalogue it leads to, whatever needs a human (S6)', () => {
+    const specs = [
+      { id: 'meme', symbol: '币安人生', kraken: 'MEME' },
+      { id: 'usdf-a', symbol: 'USDF' },
+      { id: 'usdf-b', symbol: 'USDF' },
+      { id: 'stable', name: 'Stable​​' },
+      { id: 'wrapped', name: 'Wrapped (old) Coin' },
+      { id: 'taken', symbol: 'C9' },
+      { id: 'quiet' },
+      { id: 'other-code', symbol: 'OTH', kraken: 'OTHX' },
+      { id: 'half', symbol: 'HALF', kraken: 'HALFX', bitstamp: 'HALF' },
+      ...many(10),
+    ];
+    const market = snapshot(specs);
+    (market.prices.kraken as Map<string, string>).delete('QUIETEUR');
+    const current = [coin('C9', { geckoId: 'elsewhere' }), coin('OLD', { retired: '2026-08-30' })];
+    const result = propose(market, current, {}, none, { ...options, size: 12, keep: 14 });
+    expect(result.needsHuman).toHaveLength(9);
+    const catalogue = apply(current, result).map((entry) => entry.id);
+    for (const id of Object.keys(result.pairs)) expect(catalogue, id).toContain(id);
+    expect(result.pairs.HALF).toEqual({ bitstamp: { EUR: 'halfeur', USD: 'halfusd' } });
+  });
+
   it('proposes nothing when run on its own output', () => {
     const market = snapshot([{ id: 'bitcoin', symbol: 'BTC', kraken: 'XBT', bitstamp: 'BTC' }, ...many(5)]);
     const current = [coin('C5'), coin('OLD', { retired: '2026-08-30' })];

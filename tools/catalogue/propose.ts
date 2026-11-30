@@ -87,7 +87,8 @@ export function propose(
   const result: Proposal = { enter: [], retire: [], restore: [], drift: [], needsHuman: [], pairs: {}, decimals: {} };
 
   // The coin's pairs: its standing ones the exchange still lists, plus each listed one under its own ticker.
-  const pairsOf = (id: string, geckoId: string): boolean => {
+  // Recorded only for a coin of the catalogue the proposal leads to: a needs-a-human case is never written (S6).
+  const pairsOf = (id: string, geckoId: string): Pairs[string] => {
     const out: Record<string, Partial<Record<Quote, string>>> = {};
     for (const exchange of EXCHANGES) {
       const active = snapshot.listings[exchange].filter((l) => l.active && QUOTES.includes(l.quote));
@@ -110,11 +111,13 @@ export function propose(
       );
       if (ordered.length > 0) out[exchange] = Object.fromEntries(ordered);
     }
-    if (Object.keys(out).length > 0) result.pairs[id] = out;
-    return out.kraken !== undefined || out.bitstamp !== undefined;
+    return out;
   };
-  const priceOf = (id: string): string | undefined => {
-    const quotes = (exchange: Exchange) => [result.pairs[id]?.[exchange]?.EUR, result.pairs[id]?.[exchange]?.USD];
+  const record = (id: string, found: Pairs[string]) => {
+    if (Object.keys(found).length > 0) result.pairs[id] = found;
+  };
+  const priceOf = (found: Pairs[string]): string | undefined => {
+    const quotes = (exchange: Exchange) => [found[exchange]?.EUR, found[exchange]?.USD];
     const symbols = EXCHANGES.flatMap((exchange) => quotes(exchange).map((symbol) => [exchange, symbol] as const));
     for (const [exchange, symbol] of symbols) {
       const price = symbol === undefined ? undefined : snapshot.prices[exchange].get(symbol);
@@ -127,7 +130,7 @@ export function propose(
     const at = index + 1;
     const coin = byGecko.get(market.id);
     if (coin !== undefined) {
-      pairsOf(coin.id, coin.geckoId);
+      record(coin.id, pairsOf(coin.id, coin.geckoId));
       result.decimals[coin.id] = coin.decimals;
       if (coin.retired !== undefined && at <= size) result.restore.push({ id: coin.id, position: at });
       continue;
@@ -148,8 +151,9 @@ export function propose(
       result.needsHuman.push(`position ${at}, ${market.id}: ${problem}`);
       continue;
     }
-    if (!pairsOf(id, market.id)) continue;
-    const price = priceOf(id);
+    const found = pairsOf(id, market.id);
+    if (Object.keys(found).length === 0) continue;
+    const price = priceOf(found);
     if (price === undefined) {
       result.needsHuman.push(`position ${at}, ${id}: no listed pair has a price`);
       continue;
@@ -158,6 +162,7 @@ export function propose(
     const bitstamp = listed('bitstamp', market.id).find((l) => code(l.base) === id)?.name;
     result.enter.push({ position: at, coin: entered, ...(bitstamp === undefined ? {} : { bitstamp }) });
     result.decimals[id] = entered.decimals;
+    record(id, found);
   }
 
   for (const coin of current) {
@@ -167,7 +172,7 @@ export function propose(
       result.drift.push(`${coin.id}: CoinGecko now gives ${market.symbol.toUpperCase()}, “${market.name}”`);
     }
     if (at === undefined) {
-      pairsOf(coin.id, coin.geckoId);
+      record(coin.id, pairsOf(coin.id, coin.geckoId));
       result.decimals[coin.id] = coin.decimals;
     }
     if (coin.retired !== undefined || (at !== undefined && at <= keep)) continue;
