@@ -252,7 +252,9 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    (decided 2026-11-13), listed alphabetically, unlinked, with no logo, status word, comparison or reason to use it, beside
    `Choose a file`, in the not-recognised alert and in the import's own lines, nowhere else, is not
    naming a provider (`docs/CONTENT-STYLE.md` §3 rows `Import a file`, `Import not recognised` and
-   `Import an exchange's file`).
+   `Import an exchange's file`). A catalogue coin's own name, as ADR-0052's rule selects it, listed
+   alphabetically, unlinked, with no logo, status word, comparison or reason to use it, is not
+   naming a provider.
 5. Does it state or imply regulatory status, protection or compliance (regulated, licensed,
    authorised, MiCA-compliant, approved by)?
 6. Is every historic figure dated, sourced and carrying the past-performance line (§3), with no
