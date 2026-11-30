@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BACKDROP_STROKE, type Backdrop } from '#lib/backdrop';
-import { LINE_STEP, type LabelLine, type LineMetrics, labelLines, percent, stackGoesDown } from '#lib/chart-geometry';
+import { type LabelLine, LINE_STEP, type LineMetrics, labelLines, percent, stackGoesDown } from '#lib/chart-geometry';
 import { cn } from '#lib/utils';
 
 // The coin chart's average-cost label (charts/coin-chart.tsx): SVG text in an overlay without a viewBox, placed in
@@ -51,15 +51,11 @@ function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
       const next = labelLines(label, width, (start, end) =>
         end > start ? text.getSubStringLength(start, end - start) : 0,
       );
-      // The ruler has no y, so its baseline is at 0 and its box's y is the glyph cell's height above it.
+      // The ruler's baseline sits 1 em down, so its y, resolved by the browser, is the em in pixels, and its box spans
+      // the glyph cell around that baseline.
+      const em = text.y.baseVal.numberOfItems > 0 ? text.y.baseVal.getItem(0).value : 0;
       const cell = text.getBBox();
-      const measured = {
-        width,
-        height,
-        em: Number.parseFloat(getComputedStyle(text).fontSize),
-        ascent: -cell.y,
-        descent: cell.height + cell.y,
-      };
+      const measured = { width, height, em, ascent: em - cell.y, descent: cell.y + cell.height - em };
       setLines((previous) => (same(previous, next) ? previous : next));
       setSize((previous) => (sameSize(previous, measured) ? previous : measured));
     };
@@ -83,7 +79,7 @@ function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
   const [only] = shown;
   return (
     <svg ref={overlay} aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-      <text ref={ruler} data-slot="coin-chart-average-ruler" visibility="hidden" className="nums text-13">
+      <text ref={ruler} data-slot="coin-chart-average-ruler" y="1em" visibility="hidden" className="nums text-13">
         {label}
       </text>
       {shown.length === 1 && only !== undefined ? (
