@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import type { PluginOption, Rolldown, UserConfig } from 'vite';
 import { bootScriptPlugin } from './boot-plugin.ts';
-import { chunkGroups, noChunkCycles } from './chunk-groups.ts';
+import { chunkGroups, GROUP, noChunkCycles } from './chunk-groups.ts';
 import { chunkReport } from './chunk-report-plugin.ts';
 import { clientNeverImportsServer } from './client-never-imports-server.ts';
 import { fontPreloadPlugin } from './font-preload-plugin.ts';
@@ -65,16 +65,18 @@ const TRANSLATED_META = new RegExp(`^\\0${LEARN_META_ID}([A-Za-z]{2}(?:-[A-Za-z]
 /**
  * Vite's chunk name, but a chunk of another language's messages or content, its Learn metadata included, goes under
  * `assets/messages/<locale>/`, which the worker's precache leaves out (ADR-0045 §8, the entries of
- * 2026-11-15 and 2026-11-16): a hidden language's files would otherwise reach every install.
+ * 2026-11-15 and 2026-11-16): a hidden language's files would otherwise reach every install. An automatic shared
+ * chunk (neither an entry, a dynamic-import entry nor Today's group) is named by its hash alone: Today's entry lists
+ * every one it may load in its preload list, so a name there costs Today's budget its bytes (`docs/ENGINEERING.md` §4).
  */
 function chunkFileNames(chunk: Rolldown.PreRenderedChunk): string {
   const id = chunk.facadeModuleId ?? '';
   const meta = TRANSLATED_META.exec(id)?.[1];
   if (meta !== undefined && meta !== 'en') return `assets/messages/${meta}/learn-meta-[hash].js`;
   const locale = (TRANSLATED_MESSAGES.exec(id) ?? TRANSLATED_CONTENT.exec(id))?.[1];
-  return locale === undefined || locale === 'en'
-    ? 'assets/[name]-[hash].js'
-    : `assets/messages/${locale}/[name]-[hash].js`;
+  if (locale !== undefined && locale !== 'en') return `assets/messages/${locale}/[name]-[hash].js`;
+  const shared = !chunk.isEntry && !chunk.isDynamicEntry && chunk.name !== GROUP;
+  return shared ? 'assets/[hash].js' : 'assets/[name]-[hash].js';
 }
 
 /**
