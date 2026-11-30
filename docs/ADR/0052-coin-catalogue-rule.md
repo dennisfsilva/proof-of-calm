@@ -78,3 +78,45 @@ dataset rather than from ADR-0036's list of four.
 ## Disagreement
 
 None.
+
+## Readings
+
+### Reading of 2026-11-30: the design check tunes the exchange set and the size
+
+The build's design check (planner, two blind designers, a judge; #578) settled what the Decision left
+to it. The evidence, the measurements and the rejected designs: `docs/research/coin-catalogue.md`.
+
+- **Exchanges: Kraken and Bitstamp only.** Wherever the Decision names "Kraken, Bitstamp or
+  Coinbase", read "Kraken or Bitstamp". Coinbase is off (ADR-0036's Coinbase Reading of 2026-11-27):
+  no agent session reads its market data, its product listing included, so a review cannot check
+  its half of the rule, and a Coinbase-only coin gets no reference closes. Coinbase's listing counts
+  again only through a later Reading, after a written consent that names §3.E. All 26 coins stay.
+- **Size:** the 100 largest eligible coins that Kraken (status `online`) or Bitstamp (`trading:
+  Enabled`) lists against EUR or USD; the listing comes before the count. A coin is retired when it
+  falls beyond the 125th such coin, at once when it loses every Kraken and Bitstamp listing or enters
+  an exclusion category, and restored when it is back within the 100th. The margin needs no stored
+  state. The catalogue grows now; CoinGecko's paid plan stays a launch item (#519), and the size does
+  not shrink to fit the Demo plan.
+- **Matching:** out are CoinGecko's 15 categories of stablecoins, synthetic dollars, wrapped,
+  bridged, liquid-staking and restaking tokens and tokenized assets (never its real-world-assets
+  category), plus a hand list with a reason per entry, `tools/catalogue/overrides.json` (planned: M2).
+  An exchange market maps to a coin by CoinGecko's coin id, confirmed against the exchange's own
+  listing. Invisible characters, a ticker the id schema refuses, a duplicate symbol and an exchange
+  code that differs from the ticker go to a person, never into the file. A key never changes: TON
+  stays TON and Toncoin; Lighter enters as LIT through Kraken's LIGHTER, whose LIT is another coin.
+- **Retired:** an entry carries `"retired": "YYYY-MM-DD"`, which the loader strips. `COINS` keeps
+  every coin for prices, histories and red days; the pickers offer only the coins not retired; a
+  template coin is never retired.
+- **USD-only coins** (Kraken lists only a USD pair) stay in. Their closes are collected in USD; their
+  EUR series, an ECB conversion or none, is the data session's choice (#579). Until then the
+  simulator shows its line for a coin without reference closes.
+- **Sources:** Kraken's AssetPairs and Ticker, Bitstamp's trading-pairs-info, and CoinGecko's
+  markets, categories and exchange tickers; no Coinbase URL. The review stores pair names, CoinGecko
+  ids and names without CoinGecko's notes; no price, market value or volume is stored or printed. A
+  new coin's decimals are the fewest d, 0 to 8, at which 10^-d of its EUR price (USD for a USD-only
+  coin) is at most 0.01, the price read once from Kraken's Ticker (Bitstamp's for a coin Kraken does
+  not list) and held in memory. Existing coins keep their decimals.
+- **The simulator:** its line "No reference closes for {coin} yet" keeps "yet": every catalogue coin
+  has a pair the daily job reads. ADR-0036's Reading of 2026-11-30 (Kraken's yes) starts each series
+  at Kraken's first close, which replaces "a coin Bitstamp does not list in a currency has no
+  published series".
