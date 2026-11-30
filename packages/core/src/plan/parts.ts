@@ -5,6 +5,7 @@ import { transactionKey } from '../log/group';
 import { MINOR_UNITS } from '../money/currency';
 import { compare, isPositive, type Money, type Percent, sum, type Units, unitsFor } from '../money/decimal';
 import { splitLargestRemainder } from '../money/split';
+import { priceOf } from '../portfolio/portfolio';
 import type { Entry } from '../schema/entry';
 import type { CoinId, EntityId } from '../schema/ids';
 import type { Plan } from '../schema/plan';
@@ -78,11 +79,8 @@ export function oneTapEntries(input: OneTapInput): EntryDraft[] {
         );
   return parts.map((part, index): EntryDraft => {
     const coin = plan.coins.find((candidate) => candidate.id === part.coin);
-    const price = prices?.prices[part.coin]?.[plan.payCurrency];
-    const units =
-      coin !== undefined && price !== undefined && isPositive(price)
-        ? unitsFor(part.amount, price, coin.decimals)
-        : null;
+    const price = priceOf(prices, part.coin, plan);
+    const units = coin !== undefined && price !== null ? unitsFor(part.amount, price, coin.decimals) : null;
     return {
       id: ids[index] as EntityId,
       kind: action.kind,

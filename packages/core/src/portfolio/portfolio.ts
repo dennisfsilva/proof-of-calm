@@ -86,8 +86,15 @@ export function priceIn(prices: PriceSnapshot | null | undefined, coin: CoinId, 
   return price !== undefined && isPositive(price) ? price : null;
 }
 
+/**
+ * The coin's price in the plan's currency, while the snapshot names the coin the plan holds under that ticker
+ * (docs/DOMAIN.md §3.11): no `geckoIds` entry (a snapshot before `v=2`, a coin out of the plan) reads by ticker.
+ */
 export function priceOf(prices: PriceSnapshot | null | undefined, coin: CoinId, plan: Plan): Price | null {
-  return priceIn(prices, coin, plan.payCurrency);
+  const named = prices?.geckoIds?.[coin];
+  return named === undefined || plan.coins.every((own) => own.id !== coin || own.geckoId === named)
+    ? priceIn(prices, coin, plan.payCurrency)
+    : null;
 }
 
 /** A sale's proceeds less the share of its units taken from lots with no cost, half-even at 10 places. */
