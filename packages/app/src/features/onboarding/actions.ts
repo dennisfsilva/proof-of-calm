@@ -56,7 +56,7 @@ function turnOutcome(snapshot: Snapshot, { next, shown }: Asked): CreateOutcome 
 }
 
 export function useOnboardingActions(): OnboardingActions {
-  const { domain, analytics } = useServices();
+  const { domain, analytics, prices } = useServices();
   const router = useRouter();
   // A ref, not the state: two taps in one event loop turn both see the same render.
   const writing = useRef<Promise<CreateOutcome> | null>(null);
@@ -81,6 +81,8 @@ export function useOnboardingActions(): OnboardingActions {
       return outcome;
     }
     analytics.count('plan_created');
+    // The first prices now, so a tap right after Start finds them, rather than at the shell's next refresh.
+    void prices.refresh();
     router.push('/today');
     return 'created';
   };
