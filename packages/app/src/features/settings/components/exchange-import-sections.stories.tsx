@@ -186,8 +186,9 @@ export const CoinsOutsideThePlan: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Left out (3)' }));
     await expect(canvas.getByText(/^This plan does not list Toncoin \(TON\), so 1 TON transaction/)).toBeVisible();
     await expect(canvas.getByText('FLOW is not in the coin list, so 1 FLOW transaction was left out.')).toBeVisible();
-    const [rule] = canvas.getAllByRole('button', { name: 'Show the rule' });
-    if (rule !== undefined) await userEvent.click(rule);
+    // FLOW and Kraken's LIT are both outside the list: one rule follows the list, under it.
+    await userEvent.click(canvas.getByRole('button', { name: 'Show the rule' }));
+    await expect(canvas.getByRole('button', { name: 'Hide the rule' })).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText(/^The list holds about 100 crypto-assets/)).toBeVisible();
   },
 };
