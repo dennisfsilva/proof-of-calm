@@ -115,4 +115,14 @@ describe('a plan that holds a Kraken code the list maps', () => {
     );
     expect(plan.withdrawals).toEqual({ logged: [{ coin: 'LUNA', units: '2', count: 1 }], notLogged: [] });
   });
+
+  it("never matches Kraken's LIT withdrawal with a move of the plan's LIT", () => {
+    const plan = planExchangeImport(
+      fileOf(`"LSYN9-AAAAA-AAAAAA","WSYN9-AAAAA-AAAAAA","2026-11-30 09:00:00","withdrawal","","LIT","-2","0"`),
+      { plan: planOf('LIT'), entries: [aMove({ coin: 'LIT' as CoinId, date: date('2026-11-30'), units: units('2') })] },
+      CHOICES,
+      LISBON,
+    );
+    expect(plan.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'Kraken LIT', units: '2', count: 1 }] });
+  });
 });
