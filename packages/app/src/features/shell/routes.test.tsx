@@ -116,6 +116,7 @@ describe('AppRoutes', () => {
     const learn = await import('../learn');
     expect(Object.keys(learn).sort()).toEqual([
       'CoinEditor',
+      'CoinRule',
       'ConditionLines',
       'CountryDateLine',
       'HoldingConditions',
