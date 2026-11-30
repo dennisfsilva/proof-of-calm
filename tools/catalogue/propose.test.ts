@@ -61,7 +61,7 @@ const coin = (id: string, extra: Partial<ContentCoin> = {}): ContentCoin => ({
   decimals: 2,
   ...extra,
 });
-const none: Overrides = { keep: [], exclude: [] };
+const none: Overrides = { keep: [], exclude: [], bitstamp: [] };
 const today = '2026-11-30';
 const options = { size: 3, keep: 4, today };
 const many = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `c${index + 1}` }));
@@ -72,6 +72,7 @@ describe('propose: the eligible listed coins (ADR-0052, S2 and S6)', () => {
     const overrides: Overrides = {
       keep: [{ geckoId: 'spx', reason: 'listed by Kraken' }],
       exclude: [{ geckoId: 'c2', reason: 'a fund' }],
+      bitstamp: [],
     };
     const result = propose(snapshot([{ id: 'usdx' }, { id: 'spx' }, ...many(4)], ['usdx', 'spx']), [], {}, overrides, {
       ...options,
@@ -125,6 +126,86 @@ describe('propose: the eligible listed coins (ADR-0052, S2 and S6)', () => {
       bitstamp: 'Lighter',
     });
     expect(result.drift).toEqual(['TON: CoinGecko now gives GRAM, “Gram (prev. Toncoin)”']);
+  });
+});
+
+describe('propose: Bitstamp markets CoinGecko does not map, matched by description (ADR-0052, S6)', () => {
+  // Aptos enters through Kraken, Sui is in the catalogue; CoinGecko's Bitstamp tickers name neither.
+  const market = (description = 'Aptos', active = true) => {
+    const specs = [
+      { id: 'aptos', symbol: 'APT', name: 'Aptos', bitstamp: 'APT', bitstampName: description },
+      { id: 'sui', symbol: 'SUI', name: 'Sui', bitstamp: 'SUI', bitstampName: 'Sui' },
+      ...many(3),
+    ];
+    const out = snapshot(specs);
+    for (const id of ['aptos', 'sui']) (out.tickers.bitstamp as Map<string, string[]>).delete(id);
+    for (const listing of out.listings.bitstamp) if (listing.symbol === 'aptusd') listing.active = active;
+    return out;
+  };
+  const current = [coin('SUI', { name: 'Sui', geckoId: 'sui' })];
+  const confirm = (...bitstamp: Overrides['bitstamp']): Overrides => ({ ...none, bitstamp });
+  const apt = { id: 'APT', symbols: ['apteur', 'aptusd'], reason: 'Bitstamp describes both as Aptos' };
+  const line = (id: string, symbols: string, name: string, gecko: string) =>
+    `${id}: bitstamp lists ${symbols} as “${name}”, a market CoinGecko does not map to ${gecko}; ` +
+    'confirm the pairs under bitstamp in tools/catalogue/overrides.json if they are the same asset';
+
+  it('names a same-ticker, same-name market for a person and records no Bitstamp pair', () => {
+    const result = propose(market(), current, {}, none, options);
+    expect(ids(result.enter)).toEqual(['APT', 'C1']);
+    expect(result.needsHuman).toEqual([
+      line('APT', 'apteur, aptusd', 'Aptos', 'aptos'),
+      line('SUI', 'suieur, suiusd', 'Sui', 'sui'),
+    ]);
+    expect(result.pairs.APT).toEqual({ kraken: { EUR: 'APTEUR' } });
+    expect(result.pairs.SUI).toEqual({ kraken: { EUR: 'SUIEUR' } });
+  });
+
+  it('records the pairs a confirmation in overrides.json names', () => {
+    const result = propose(market(), current, {}, confirm(apt), options);
+    expect(result.needsHuman).toEqual([line('SUI', 'suieur, suiusd', 'Sui', 'sui')]);
+    expect(result.pairs.APT).toEqual({ kraken: { EUR: 'APTEUR' }, bitstamp: { EUR: 'apteur', USD: 'aptusd' } });
+  });
+
+  it('matches nothing when Bitstamp’s description differs from the name', () => {
+    const result = propose(market('Aptos Classic'), current, {}, none, options);
+    expect(result.needsHuman).toEqual([line('SUI', 'suieur, suiusd', 'Sui', 'sui')]);
+    expect(result.pairs.APT).toEqual({ kraken: { EUR: 'APTEUR' } });
+  });
+
+  it('drops a confirmed symbol that is not active', () => {
+    const result = propose(market('Aptos', false), current, {}, confirm(apt), options);
+    expect(result.needsHuman).toEqual([line('SUI', 'suieur, suiusd', 'Sui', 'sui')]);
+    expect(result.pairs.APT).toEqual({ kraken: { EUR: 'APTEUR' }, bitstamp: { EUR: 'apteur' } });
+  });
+
+  it('leaves a Kraken-held code to a person first, confirmed or not (ADR-0056)', () => {
+    const specs = [{ id: 'terra-luna-2', symbol: 'LUNA', name: 'Terra', bitstamp: 'LUNA', bitstampName: 'Terra' }];
+    const luna = snapshot([...specs, ...many(4)]);
+    (luna.tickers.bitstamp as Map<string, string[]>).delete('terra-luna-2');
+    const held = 'the ticker LUNA is a Kraken code the import gives to a plan that holds LUNA; settle it by hand';
+    expect(propose(luna, [], {}, none, options).needsHuman).toEqual([`position 1, terra-luna-2: ${held}`]);
+    const confirmed = propose(luna, [], {}, confirm({ ...apt, id: 'LUNA', symbols: ['lunaeur'] }), options);
+    expect(confirmed.needsHuman).toEqual([
+      `position 1, terra-luna-2: ${held}`,
+      'LUNA: tools/catalogue/overrides.json confirms bitstamp’s lunaeur for a coin neither in the catalogue nor ' +
+        'entering; nothing is recorded',
+    ]);
+    expect(confirmed.pairs.LUNA).toBeUndefined();
+  });
+
+  it('reports a confirmation for an unknown coin or of a symbol Bitstamp does not list, and applies neither', () => {
+    const overrides = confirm({ ...apt, symbols: ['apteur', 'apteur2', 'suiusd'] }, { ...apt, id: 'NOPE' });
+    const result = propose(market(), current, {}, overrides, options);
+    expect(result.needsHuman).toEqual([
+      line('APT', 'aptusd', 'Aptos', 'aptos'),
+      line('SUI', 'suieur, suiusd', 'Sui', 'sui'),
+      'APT: bitstamp lists no EUR or USD pair apteur2 with the base APT; nothing is recorded for it',
+      'APT: bitstamp lists no EUR or USD pair suiusd with the base APT; nothing is recorded for it',
+      'NOPE: tools/catalogue/overrides.json confirms bitstamp’s apteur, aptusd for a coin neither in the ' +
+        'catalogue nor entering; nothing is recorded',
+    ]);
+    expect(result.pairs.APT).toEqual({ kraken: { EUR: 'APTEUR' }, bitstamp: { EUR: 'apteur' } });
+    expect(result.pairs.NOPE).toBeUndefined();
   });
 });
 

@@ -13,7 +13,12 @@ import { report } from './report.ts';
 import { readSnapshot, SourceError } from './sources.ts';
 
 const Entry = z.strictObject({ geckoId: z.string(), reason: z.string().check(z.minLength(1)) });
-const OverridesSchema = z.strictObject({ keep: z.array(Entry), exclude: z.array(Entry) });
+const Confirmed = z.strictObject({
+  id: z.string(),
+  symbols: z.array(z.string()),
+  reason: z.string().check(z.minLength(1)),
+});
+const OverridesSchema = z.strictObject({ keep: z.array(Entry), exclude: z.array(Entry), bitstamp: z.array(Confirmed) });
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, 'utf8'));
 
 const { values } = parseArgs({
