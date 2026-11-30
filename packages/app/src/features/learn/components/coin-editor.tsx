@@ -43,7 +43,6 @@ const naming = (coin: Coin) => ({
   named: coin.name.toUpperCase() === coin.id.toUpperCase() ? 'once' : 'other',
 });
 
-
 export type CoinEditorProps = {
   readonly value: CoinSplitValue;
   readonly catalogue: readonly Coin[];
