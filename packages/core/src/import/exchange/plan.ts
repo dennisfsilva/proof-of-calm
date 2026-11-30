@@ -183,7 +183,11 @@ function withdrawals(
   const moves = live.filter((entry) => entry.kind === 'move' && entry.venue === venue);
   const [logged, notLogged] = [new Map<string, CoinUnits>(), new Map<string, CoinUnits>()];
   for (const row of rows.filter((each) => each.reason === 'coin-withdrawal')) {
-    const [coin, units, date] = [row.coin as string, row.units as Units, context.dateOf(row.at as Instant)];
+    const [coin, units, date] = [
+      planCoin(plan, row) ?? (row.coin as string),
+      row.units as Units,
+      context.dateOf(row.at as Instant),
+    ];
     const index = moves.findIndex(
       (move) =>
         move.coin === coin &&
@@ -197,12 +201,19 @@ function withdrawals(
 }
 
 /**
+ * The plan's coin a movement or row is of: the one the list's ticker names, else the one Kraken's own code names when the
+ * reader gives that code (ADR-0052: a plan made before the code map may hold it), else none.
+ */
+export const planCoin = (plan: Plan, { coin, code }: Pick<LeftOutRow, 'coin' | 'code'>): CoinId | undefined =>
+  (plan.coins.find((each) => each.id === coin) ?? plan.coins.find((each) => each.id === code))?.id;
+
+/**
  * Why the plan leaves out a movement that no stored entry holds before any step reads it: a trade in another currency, or
  * a coin the plan does not list; null for a movement the steps consider. The remedies' date groups read it too.
  */
 export function leftOutBefore(plan: Plan, movement: Movement): 'currency' | 'not-in-plan' | null {
   if (movement.role !== 'receipt' && movement.currency !== plan.payCurrency) return 'currency';
-  return plan.coins.some((each) => each.id === movement.coin) ? null : 'not-in-plan';
+  return planCoin(plan, movement) === undefined ? 'not-in-plan' : null;
 }
 
 export function planExchangeImport(
@@ -236,7 +247,7 @@ export function planExchangeImport(
     const id = context.idOf(movement.key);
     ids.add(id);
     const entry = known.get(id);
-    const coin = plan.coins.find((each) => each.id === movement.coin)?.id;
+    const coin = planCoin(plan, movement);
     const item = { movement, id, date: context.dateOf(movement.at), coin: coin as CoinId };
     const reason = leftOutBefore(plan, movement);
     if (entry !== undefined) {
@@ -245,7 +256,10 @@ export function planExchangeImport(
       // "A receipt imported earlier whose live entry holds fewer units than the file now gives its key is named with
       // both figures: change its units in the Log." Step 1 only compares, at the places the preview shows, so the
       // figure the line names ends it once typed.
-      const [was, now] = [shown(plan, movement.coin, entry.units), shown(plan, movement.coin, movement.units)];
+      const [was, now] = [
+        shown(plan, coin ?? movement.coin, entry.units),
+        shown(plan, coin ?? movement.coin, movement.units),
+      ];
       if (entry.deletedAt === null && movement.role === 'receipt' && compare(was, now) < 0)
         short.push({ entry, units: movement.units, date: item.date });
     } else if (reason === 'currency') leave(reason, movement.lines, String(movement.currency), null);

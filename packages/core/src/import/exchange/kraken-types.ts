@@ -77,8 +77,7 @@ const ASSET = new RegExp(
 export function readAsset(cell: string): { readonly code: string; readonly suffixed: boolean } | null {
   const match = ASSET.exec(cell);
   if (match?.[1] === undefined) return null;
-  const code = coinCode(match[1]);
-  return { code: CATALOGUE_CODES.get(code) ?? code, suffixed: match[2] !== undefined };
+  return { code: coinCode(match[1]), suffixed: match[2] !== undefined };
 }
 
 // Kraken's codes for a catalogue coin listed under another ticker (ADR-0052), only where CoinGecko's coin_id for
@@ -86,13 +85,25 @@ export function readAsset(cell: string): { readonly code: string; readonly suffi
 // (https://api.coingecko.com/api/v3/exchanges/kraken/tickers?coin_ids=lighter,terra-luna,apenft,litentry) map
 // LIGHTER/USD to lighter, LUNA/EUR and LUNA/USD to terra-luna, APENFT/EUR and APENFT/USD to apenft, and LIT/EUR and
 // LIT/USD to litentry. Kraken's own LIT is that other coin, so it reads under the exchange's name and never as LIT.
-// Trade Republic's symbols keep their codes.
-const CATALOGUE_CODES = new Map<string, string>([
-  ['LIGHTER', 'LIT'],
-  ['LUNA', 'LUNC'],
-  ['APENFT', 'NFT'],
-  ['LIT', 'Kraken LIT'],
+// Trade Republic's symbols keep their codes. `held` says whether a plan that holds Kraken's code itself, one made
+// before the map from the prototype import's tickers, still takes the coin under it: never for LIT, the list's Lighter.
+const CATALOGUE_CODES = new Map<string, { readonly coin: string; readonly held: boolean }>([
+  ['LIGHTER', { coin: 'LIT', held: true }],
+  ['LUNA', { coin: 'LUNC', held: true }],
+  ['APENFT', { coin: 'NFT', held: true }],
+  ['LIT', { coin: 'Kraken LIT', held: false }],
 ]);
+
+/**
+ * The coin a normalised Kraken code names (ADR-0052): `coin` is the list's ticker, and `code` is Kraken's own code
+ * where a plan that holds that code takes the coin under it. The movement's key keeps Kraken's code, so no stored id
+ * changes.
+ */
+export function listedCoin(code: string): { readonly coin: string; readonly code?: string } {
+  const listed = CATALOGUE_CODES.get(code);
+  if (listed === undefined) return { coin: code };
+  return listed.held ? { coin: listed.coin, code } : { coin: listed.coin };
+}
 
 /** A code without its suffix through the legacy map: XBT is BTC; any other code is itself. */
 export const coinCode = (code: string) => LEGACY.get(code) ?? code;

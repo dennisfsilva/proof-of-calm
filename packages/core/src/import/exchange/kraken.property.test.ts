@@ -4,6 +4,7 @@ import { CHOICES, LISBON, PLAN, testId } from '../../../test/exchange/plan-fixtu
 import { abs, compare, type Decimal, decimal, decimalPlaces, minus, round, sum } from '../../money/decimal';
 import type { Entry } from '../../schema/entry';
 import { type ExchangeFile, type LeftOutRow, type Movement, readKrakenLedger } from './kraken';
+import { listedCoin, readAsset } from './kraken-types';
 import { planExchangeImport } from './plan';
 
 // The Kraken ledger reader (docs/DOMAIN.md §3.13, the exchange import) over generated ledgers: "Fills: one entry
@@ -88,6 +89,23 @@ describe('readKrakenLedger (property)', () => {
         expect(file.movements.filter((movement) => !/[1-9]/u.test(movement.units))).toEqual([]);
         const lines = [...file.movements, ...file.leftOut].flatMap((item) => item.lines).toSorted((a, b) => a - b);
         expect(lines).toEqual(rows.map((_, index) => index + 2));
+      }),
+      RUNS,
+    );
+  });
+
+  it('keys each movement by its rows’ own Kraken code, whatever coin the list reads it as (no stored id changes)', () => {
+    const mapped = fc
+      .tuple(row, fc.constantFrom('LIGHTER', 'LUNA', 'APENFT', 'LIT', 'XXBT', 'ETH', 'ZEUR'))
+      .map(([each, asset]) => ({ ...each, asset }));
+    fc.assert(
+      fc.property(fc.array(mapped, { maxLength: 16 }), (rows) => {
+        for (const movement of read(rows).movements) {
+          const code = String(movement.key.split('|')[3]);
+          const own = movement.lines.map((line) => readAsset(String(rows[line - 2]?.asset))?.code);
+          expect(own).toContain(code);
+          expect(movement.coin).toBe(listedCoin(code).coin);
+        }
       }),
       RUNS,
     );

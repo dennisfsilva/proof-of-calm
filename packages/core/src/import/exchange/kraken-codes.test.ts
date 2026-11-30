@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { aPlan } from '../../../test/builders';
+import { aMove, anEntry, aPlan, BTC, date, split, units } from '../../../test/builders';
+import { CHOICES, LISBON, testId } from '../../../test/exchange/plan-fixture';
+import type { Coin } from '../../schema/coin';
 import type { CoinId } from '../../schema/ids';
+import type { Plan } from '../../schema/plan';
 import type { Movement } from './kraken';
-import { leftOutBefore } from './plan';
+import { leftOutBefore, planExchangeImport } from './plan';
 import { readExchangeFile } from './read';
 import { readTradeRepublic, TR_READ } from './trade-republic';
 
@@ -34,6 +37,12 @@ describe('the Kraken codes of catalogue coins', () => {
     expect([lighter, lit].map((movement) => movement && leftOutBefore(plan, movement))).toEqual([null, 'not-in-plan']);
   });
 
+  it('keys each movement by Kraken’s own code, so the code map changes no stored id', () => {
+    expect(movementsOf('LIGHTER', 'LUNA', 'APENFT', 'LIT', 'XXBT').map((movement) => movement.key)).toEqual(
+      ['LIGHTER', 'LUNA', 'APENFT', 'LIT', 'BTC'].map((code, n) => `poc-csv-1|kraken|TSYN${n}-AAAAA-AAAAAA|${code}|in`),
+    );
+  });
+
   it("leaves Trade Republic's symbols as they are", () => {
     const row: Record<(typeof TR_READ)[number], string> = {
       datetime: '2026-11-30T09:00:00.000Z',
@@ -50,5 +59,60 @@ describe('the Kraken codes of catalogue coins', () => {
     };
     const file = readTradeRepublic(TR_READ, [TR_READ.map((column) => row[column])]);
     expect(file.movements.map((movement) => movement.coin)).toEqual(['LIGHTER']);
+  });
+});
+
+// A plan made before the code map may hold Kraken's own code (the prototype import takes any ticker) and a stored
+// Kraken import under it: the plan takes a movement under the mapped coin, else under Kraken's code when the plan
+// holds that code and the code is no other catalogue coin's ticker (Kraken's LIT is not the list's LIT).
+const fileOf = (...lines: string[]) => {
+  const result = readExchangeFile([header, ...lines].join('\n'));
+  if (!result.ok) throw new Error('unreadable ledger');
+  return result.value;
+};
+const coin = (code: string): Coin => ({ id: code as CoinId, name: code, geckoId: code.toLowerCase(), decimals: 8 });
+const planOf = (code: string) => aPlan({ coins: [BTC, coin(code)], split: split({ BTC: '100', [code]: '0' }) });
+const keyOf = (n: number, code: string) => `poc-csv-1|kraken|TSYN${n}-AAAAA-AAAAAA|${code}|in`;
+const storedOf = (code: string) =>
+  anEntry({ id: testId(keyOf(0, code)), coin: code as CoinId, source: 'import-csv', venue: 'Kraken' });
+const imported = (code: string, plan: Plan, ...lines: string[]) =>
+  planExchangeImport(fileOf(...lines), { plan, entries: [storedOf(code)] }, CHOICES, LISBON);
+
+describe('a plan that holds a Kraken code the list maps', () => {
+  it.each(['LUNA', 'LIGHTER', 'APENFT', 'LIT'])('counts a stored %s import as imported earlier', (code) => {
+    const plan = imported(code, planOf(code), ...trade(0, code));
+    expect([plan.imported, plan.entries, plan.leftOut]).toEqual([1, [], []]);
+  });
+
+  it.each(['LUNA', 'LIGHTER', 'APENFT'])('takes later Kraken %s purchases under its own code', (code) => {
+    const plan = imported(code, planOf(code), ...trade(0, code), ...trade(1, code));
+    expect(plan.entries.map((entry) => [entry.id, entry.coin])).toEqual([[testId(keyOf(1, code)), code]]);
+    expect(plan.leftOut).toEqual([]);
+  });
+
+  it("never takes Kraken's LIT into a plan's LIT, which is the list's Lighter, and takes LIGHTER there", () => {
+    const plan = imported('LIT', planOf('LIT'), ...trade(1, 'LIT'), ...trade(2, 'LIGHTER'));
+    expect(plan.entries.map((entry) => [entry.id, entry.coin])).toEqual([[testId(keyOf(2, 'LIGHTER')), 'LIT']]);
+    expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'Kraken LIT', count: 1, units: '2' }]],
+    ]);
+  });
+
+  it('takes Kraken LUNA rows into a plan that holds LUNC, under the key Kraken’s code gives', () => {
+    const plan = imported('BTC', planOf('LUNC'), ...trade(1, 'LUNA'));
+    expect(plan.entries.map((entry) => [entry.id, entry.coin])).toEqual([[testId(keyOf(1, 'LUNA')), 'LUNC']]);
+  });
+
+  it('matches a LUNA withdrawal with a move the Log holds under LUNA', () => {
+    const plan = planExchangeImport(
+      fileOf(`"LSYN9-AAAAA-AAAAAA","WSYN9-AAAAA-AAAAAA","2026-11-30 09:00:00","withdrawal","","LUNA","-2","0"`),
+      {
+        plan: planOf('LUNA'),
+        entries: [aMove({ coin: 'LUNA' as CoinId, date: date('2026-11-30'), units: units('2') })],
+      },
+      CHOICES,
+      LISBON,
+    );
+    expect(plan.withdrawals).toEqual({ logged: [{ coin: 'LUNA', units: '2', count: 1 }], notLogged: [] });
   });
 });
