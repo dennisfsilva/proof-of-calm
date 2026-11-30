@@ -190,6 +190,10 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
     `packages/content/cycles/drawdowns.json` shows as a whole percent, the data's precision, on the fall
     page's earlier falls and in the drawdowns-bar chart (#62), and a module's text quotes such a fall at
     the same precision.
+11. A coin's price shows `PRICE_FIGURES` (4) significant figures, rounded half-even, and never fewer
+    decimals than the currency's minor unit; trailing zeros stay, so a column reads at one precision:
+    `80 123,46 €`, `1,200 €` beside `1,234 €`, `0,0000003200 €` (`packages/app/src/lib/format/price.ts`).
+    Money stays at the minor unit.
 
 ## 6. Spacing, radius, motion, elevation, focus, touch
 
