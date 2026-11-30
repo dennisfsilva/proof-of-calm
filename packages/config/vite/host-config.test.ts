@@ -117,7 +117,9 @@ describe('createHostConfig', () => {
       ?.output;
     const name = output && !Array.isArray(output) ? output.chunkFileNames : undefined;
     if (typeof name !== 'function') throw new Error('expected a chunkFileNames function');
-    const chunk = (facadeModuleId: string | null) => ({ facadeModuleId }) as Parameters<typeof name>[0];
+    // A message or content chunk is a dynamic-import entry, and so is the facade-less case's group below.
+    const chunk = (facadeModuleId: string | null) =>
+      ({ name: 'x', isEntry: false, isDynamicEntry: true, facadeModuleId }) as Parameters<typeof name>[0];
     expect(name(chunk('/repo/packages/app/src/messages/pt-PT/learn.json'))).toBe(
       'assets/messages/pt-PT/[name]-[hash].js',
     );
@@ -146,6 +148,45 @@ describe('createHostConfig', () => {
     expect(name(chunk('/repo/packages/content/jurisdictions/pt.json'))).toBe('assets/[name]-[hash].js');
     expect(name(chunk('/repo/packages/app/src/features/learn/index.ts'))).toBe('assets/[name]-[hash].js');
     expect(name(chunk(null))).toBe('assets/[name]-[hash].js');
+  });
+
+  // Each automatic shared chunk's path sits in Today's preload list (`docs/ENGINEERING.md` §4, 2026-11-30): its
+  // name is dropped, every other chunk keeps it.
+  it("names an automatic shared chunk by its hash alone and keeps the name of entries and Today's group", () => {
+    for (const host of ['web', 'mobile'] as const) {
+      const output = createHostConfig({ host, root: `/repo/apps/${host}`, parseModule }).build?.rolldownOptions?.output;
+      const name = output && !Array.isArray(output) ? output.chunkFileNames : undefined;
+      if (typeof name !== 'function') throw new Error('expected a chunkFileNames function');
+      const chunk = (fields: { name: string; isEntry?: boolean; isDynamicEntry?: boolean; facade?: string | null }) =>
+        ({
+          name: fields.name,
+          isEntry: fields.isEntry ?? false,
+          isDynamicEntry: fields.isDynamicEntry ?? false,
+          facadeModuleId: fields.facade ?? null,
+          moduleIds: [],
+          exports: [],
+        }) as Parameters<typeof name>[0];
+      // Automatic shared chunks, with or without a facade.
+      expect(name(chunk({ name: 'select' }))).toBe('assets/[hash].js');
+      expect(name(chunk({ name: 'coin-editor', facade: '/repo/packages/app/src/features/learn/coin-editor.tsx' }))).toBe(
+        'assets/[hash].js',
+      );
+      // A user entry, a lazy screen and another dynamic-import entry, and Today's group keep their names.
+      expect(name(chunk({ name: 'app', isEntry: true, facade: '/repo/apps/web/app.html' }))).toBe(
+        'assets/[name]-[hash].js',
+      );
+      expect(
+        name(chunk({ name: 'screen', isDynamicEntry: true, facade: '/repo/packages/app/src/features/log/screen.tsx' })),
+      ).toBe('assets/[name]-[hash].js');
+      expect(name(chunk({ name: 'pt', isDynamicEntry: true, facade: '/repo/packages/content/rules/pt.json' }))).toBe(
+        'assets/[name]-[hash].js',
+      );
+      expect(name(chunk({ name: 'today' }))).toBe('assets/[name]-[hash].js');
+      // A hidden language's chunk stays under its folder whatever kind it is.
+      expect(name(chunk({ name: 'learn', facade: '/repo/packages/app/src/messages/pt-PT/learn.json' }))).toBe(
+        'assets/messages/pt-PT/[name]-[hash].js',
+      );
+    }
   });
 
   it('the MDX plugins run before react (ADR-0048)', () => {
