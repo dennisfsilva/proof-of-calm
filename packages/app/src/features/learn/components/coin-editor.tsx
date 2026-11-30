@@ -180,7 +180,7 @@ export function CoinEditor({
             {status}
           </p>
           {shown.length > 0 && (
-            <ul aria-label={t('search')} className="flex flex-wrap items-center gap-target-gap">
+            <ul aria-label={t('results')} className="flex flex-wrap items-center gap-target-gap">
               {shown.map((coin) => (
                 <li key={coin.id}>
                   {inPlan(coin) ? (

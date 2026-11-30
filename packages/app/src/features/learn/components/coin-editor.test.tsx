@@ -78,7 +78,7 @@ const addButtons = () =>
     .flatMap((button) => (button.textContent?.startsWith('Add ') ? [button.textContent] : []));
 const search = () => screen.getByRole('searchbox', { name: 'Find a coin' });
 const find = (text: string) => fireEvent.change(search(), { target: { value: text } });
-const results = () => screen.getByRole('list', { name: 'Find a coin' });
+const results = () => screen.getByRole('list', { name: 'Coins to add' });
 
 const share = (coin: string) => screen.getByRole('textbox', { name: `${coin} share (%)` });
 const type = (coin: string, text: string) => fireEvent.change(share(coin), { target: { value: text } });
@@ -164,6 +164,14 @@ describe('CoinEditor', () => {
     expect(screen.getByText('Missing a coin? The list follows one rule.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }));
     expect(screen.getByText(/^The list holds about 100 crypto-assets/u)).toBeDefined();
+  });
+
+  it('names the results list apart from the search field', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) });
+    find('sol');
+    expect(results()).toBeDefined();
+    expect(search()).toBeDefined();
+    expect(screen.queryByRole('list', { name: 'Find a coin' })).toBeNull();
   });
 
   // LEGAL §6 question 4: Kraken and Bitstamp appear only as the source of the closes, never as a

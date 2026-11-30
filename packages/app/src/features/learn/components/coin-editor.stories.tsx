@@ -121,6 +121,7 @@ export const OneCoin: Story = {
 export const ShowAll: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
+    await expect(canvas.getByRole('list', { name: 'Coins to add' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Add Chainlink (LINK)' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Hide the list of coins' })).toHaveAttribute(
       'aria-expanded',
