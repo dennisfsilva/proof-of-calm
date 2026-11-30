@@ -50,6 +50,15 @@ const TREE: Record<string, string> = {
   'packages/content/src/loaders/content-test-probe.ts':
     "import overlay from '../../test/overlay.json';\nexport const probe = overlay;\n",
   'packages/content/test/overlay.json': '{ "name": "Acumular" }\n',
+  // The coin catalogue and its review date are product content (ADR-0052); another JSON file at
+  // content's root is not.
+  'packages/content/src/loaders/catalogue-probe.ts':
+    "import coins from '../../coins.json';\nimport review from '../../coins-review.json';\nexport const probe = [coins, review];\n",
+  'packages/content/coins.json': '[]\n',
+  'packages/content/coins-review.json': '{ "reviewed": null }\n',
+  'packages/content/src/loaders/root-json-probe.ts':
+    "import other from '../../coins-other.json';\nexport const probe = other;\n",
+  'packages/content/coins-other.json': '{}\n',
   // Clean: product to product, and a test to the fixtures.
   'packages/app/src/lib/plan.ts': "import { money } from '../../../core/src/money';\nexport const plan = money;\n",
   'packages/core/src/money.ts': "export const money = '1.00';\n",
@@ -144,6 +153,17 @@ describe('the test-data rules of the dependency rule', () => {
         'product-reaches-only-product',
         'packages/content/src/loaders/content-test-probe.ts',
         'packages/content/test/overlay.json',
+      ),
+    ).toBe(true);
+  });
+
+  it("leave product code that imports the coin catalogue and its review date, and fire on another of content's root files", () => {
+    expect(violations.filter((v) => v.from === 'packages/content/src/loaders/catalogue-probe.ts')).toEqual([]);
+    expect(
+      found(
+        'product-reaches-only-product',
+        'packages/content/src/loaders/root-json-probe.ts',
+        'packages/content/coins-other.json',
       ),
     ).toBe(true);
   });
