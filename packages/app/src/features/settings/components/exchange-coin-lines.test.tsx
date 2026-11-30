@@ -25,7 +25,7 @@ import { ExchangeSections } from './exchange-import-sections';
 
 // The import preview's lines for a coin the plan does not list (ADR-0052, CONTENT-STYLE §3 "Import an exchange's
 // file"): a coin in the list keeps the Coins & split remedy and is named with its ticker; a coin outside it has no
-// remedy and is followed by the rule the list follows, the coin picker's own line.
+// remedy, and the list is followed once by the rule the list follows, the coin picker's own line.
 
 afterEach(cleanup);
 
@@ -75,14 +75,14 @@ const plain = (text: string | null) => (text ?? '').replace(/[\u00a0\u202f]/gu, 
 const first = (item: HTMLElement | undefined) => plain(item?.firstChild?.textContent ?? null);
 
 describe('the left-out line of a coin the plan does not list', () => {
-  it('says FLOW is not in the coin list and shows the rule, with no Coins & split promise', async () => {
+  it('says FLOW is not in the coin list and shows the rule under the list, with no Coins & split promise', async () => {
     const [flow] = await mount(['FLOW']);
     if (flow === undefined) throw new Error('a left-out line');
-    expect(first(flow)).toBe('FLOW is not in the coin list, so 1 FLOW transaction was left out.');
-    expect(plain(flow.textContent)).not.toContain('Coins & split');
-    expect(within(flow).getByText('Missing a coin? The list follows one rule.')).toBeTruthy();
-    fireEvent.click(within(flow).getByRole('button', { name: 'Show the rule' }));
-    expect(plain(flow.textContent)).toContain('Stablecoins and wrapped, bridged, or staked tokens are left out.');
+    expect(plain(flow.textContent)).toBe('FLOW is not in the coin list, so 1 FLOW transaction was left out.');
+    expect(within(flow).queryByRole('button')).toBeNull();
+    expect(screen.getByText('Missing a coin? The list follows one rule.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }));
+    expect(screen.getByText(/Stablecoins and wrapped, bridged, or staked tokens are left out\./u)).toBeTruthy();
   });
 
   it('names Bitcoin Cash (BCH), in the list but not in the plan, and keeps the remedy', async () => {

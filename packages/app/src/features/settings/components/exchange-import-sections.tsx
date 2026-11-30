@@ -20,6 +20,7 @@ import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 import { createNumberInput } from '../../../lib/format';
 import { useFormatters } from '../../../lib/services';
+import { CoinRule } from '../../learn';
 import type { previewModel } from '../model/exchange-preview';
 import { useCoinLines } from './exchange-coin-lines';
 import { useEstimateLines } from './exchange-estimate-line';
@@ -36,9 +37,8 @@ type LeftOut = Model['leftOut'][number];
 type Props = { readonly model: Model; readonly plan: Plan };
 /** The sections also take the file's exchange, which the lines left out name, and the coin list (`OFFERED`). */
 type SectionsProps = Props & { readonly exchange: ExchangeId; readonly offered?: readonly Coin[] };
-// `hint` is a second line inside the item, for a sentence that asks the person to do something about it; `after`
-// follows it, as the coin list's rule does.
-type Item = { readonly key: string; readonly text: string; readonly hint?: string; readonly after?: ReactNode };
+// `hint` is a second line inside the item, for a sentence that asks the person to do something about it.
+type Item = { readonly key: string; readonly text: string; readonly hint?: string };
 /** Past this many, the lines that could not be read or paired end in "and N more". */
 const LINES_SHOWN = 5;
 /** A trade and its cancellation are two lines: the cap rounded up to an even number of lines. */
@@ -130,7 +130,8 @@ export function ExchangeSummary({ model, plan }: Props) {
   );
 }
 
-function Section({ title, items }: { title: string; items: readonly Item[] }) {
+/** `after` follows the list, once for all its items, as the coin list's rule does. */
+function Section({ title, items, after }: { title: string; items: readonly Item[]; after?: ReactNode }) {
   if (items.length === 0) return null;
   return (
     <Collapsible className="flex flex-col gap-stack-sm">
@@ -141,10 +142,10 @@ function Section({ title, items }: { title: string; items: readonly Item[] }) {
             <li key={item.key}>
               {item.text}
               {item.hint !== undefined && <span className="block text-ink-2">{item.hint}</span>}
-              {item.after}
             </li>
           ))}
         </ul>
+        {after}
       </CollapsibleContent>
     </Collapsible>
   );
@@ -171,7 +172,7 @@ export function ExchangeSections({ model, plan, exchange, offered = OFFERED }: S
     entries.map((entry) => ({ key: entry.id, text: text(entry) }));
   type Key = 'fills' | 'replaces' | 'keeps' | 'extra' | 'sales' | 'added' | 'recorded' | 'leftOut';
   const title = (key: Key, items: unknown[]) => t(`section.${key}`, { count: w.figure(items.length) });
-  const leftOut = useLeftOut({ model, plan, exchange, offered }, w);
+  const { items: leftOut, rule } = useLeftOut({ model, plan, exchange, offered }, w);
   const replaces = model.replaces.map(({ estimate, by, otherVenue }) => {
     // Several purchases are summed as the recorded line sums a hand entry's dates: their count, units, amount and fees
     // (the app sums the entries the core adds; the core gives no total).
@@ -239,7 +240,7 @@ export function ExchangeSections({ model, plan, exchange, offered = OFFERED }: S
         items={each(model.added, (entry) => t('added', { units: w.units(entry.coin, entry.units), date: on(entry) }))}
       />
       <Section title={title('recorded', recorded)} items={recorded} />
-      <Section title={title('leftOut', leftOut)} items={leftOut} />
+      <Section title={title('leftOut', leftOut)} items={leftOut} after={rule} />
       {imported > 0 && <p>{t('counted.imported', { count: w.figure(imported) })}</p>}
       {deleted > 0 && <p>{t('counted.deleted', { count: w.figure(deleted) })}</p>}
       {unitsCut > 0 && <p>{t('counted.unitsCut', { ...w.counted(unitsCut), places: MAX_UNIT_DECIMALS })}</p>}
@@ -330,11 +331,11 @@ function useStartingLine({ startingAmount: starting }: Model, w: ReturnType<type
   return { text: `${text} ${sentence}`, hint: t(key, { date, summed: 'yes' }) };
 }
 
-/** The left-out lines in the copy's order, each only when it applies. */
+/** The left-out lines in the copy's order, each only when it applies, and the rule once any coin is outside the list. */
 function useLeftOut(
   { model, plan, exchange, offered }: Required<SectionsProps>,
   w: ReturnType<typeof useWords>,
-): Item[] {
+): { items: Item[]; rule: ReactNode } {
   const t = useTranslations('settings.data.exchange.leftOut');
   const group = (reason: LeftOut['reason']) => model.leftOut.find((each) => each.reason === reason);
   const coins = (named: readonly { key: string; units: Decimal | null }[]) =>
@@ -345,7 +346,8 @@ function useLeftOut(
   };
   const currency = group('currency');
   add('currency', currency ? t('currency', { ...w.counted(currency.count), currencies: coins(currency.by) }) : null);
-  items.push(...useCoinLines(group('not-in-plan')?.by ?? [], offered, w.counted));
+  const { lines, outside } = useCoinLines(group('not-in-plan')?.by ?? [], offered, w.counted);
+  items.push(...lines);
   const starting = useStartingLine(model, w);
   if (starting !== null) add('starting', starting.text, starting.hint);
   // Each sale a guard left out uncovered, in date order (DOMAIN §3.13, after step 4).
@@ -391,5 +393,5 @@ function useLeftOut(
   }
   const other = group('other');
   add('other', other ? t('other', { ...w.counted(other.lines.length), exchange }) : null);
-  return items;
+  return { items, rule: outside.length > 0 && <CoinRule query={outside.join(', ')} /> };
 }

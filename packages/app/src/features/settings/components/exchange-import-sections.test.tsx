@@ -21,6 +21,7 @@ import { fixtureSnapshot } from '../../../lib/services/fixtures';
 import { KRAKEN_LEFT_OUT, KRAKEN_OCTOBER, krakenLedger, ONE_TAP_OCTOBER } from '../../../lib/services/kraken.testing';
 import { createTestServices } from '../../../lib/services/testing';
 import { TRADE_REPUBLIC_OCTOBER } from '../../../lib/services/trade-republic.testing';
+import planMessages from '../../../messages/en/plan.json';
 import settings from '../../../messages/en/settings.json';
 import settingsPt from '../../../messages/pt-PT/settings.json';
 import { previewModel } from '../model/exchange-preview';
@@ -83,7 +84,10 @@ async function mount(
   const model = previewModel(shown, shown, remedies);
   render(
     <ServicesProvider services={services}>
-      <I18nProvider locale={locale} messages={{ settings: locale === 'pt-PT' ? settingsPt : settings }}>
+      <I18nProvider
+        locale={locale}
+        messages={{ settings: locale === 'pt-PT' ? settingsPt : settings, plan: planMessages }}
+      >
         <ExchangeSummary model={model} plan={plan} />
         <ExchangeSections model={model} plan={plan} exchange={exchange} />
       </I18nProvider>
@@ -1094,5 +1098,24 @@ describe('ExchangeSummary and ExchangeSections', () => {
       'Units cut to 10 decimal places: 1 entry.',
       "Fees taken in the coin, valued at the trade's own price: 1 entry.",
     ]);
+  });
+
+  it('follows three coins outside the list with one rule, under the list', async () => {
+    const csv = krakenLedger(
+      ['FLOW', 'MINA', 'KAVA'].flatMap((asset, n) => [
+        [`O${n}`, '2026-10-12 09:00:00', 'trade', 'EUR', '-10.0000', '0.0000'] as const,
+        [`O${n}`, '2026-10-12 09:00:00', 'trade', asset, '2.0000000000', '0.0000000000'] as const,
+      ]),
+    );
+    await mount(planOf(csv, fixture.entries));
+    expect(lines('Left out (3)')).toEqual(
+      ['FLOW', 'MINA', 'KAVA'].map((coin) => `${coin} is not in the coin list, so 1 ${coin} transaction was left out.`),
+    );
+    const list = screen.getByRole('list', { name: 'Left out (3)' });
+    const [rule, ...more] = screen.getAllByRole('button', { name: 'Show the rule' });
+    expect(more).toHaveLength(0);
+    if (rule === undefined) throw new Error('the rule under the list');
+    expect(list.contains(rule)).toBe(false);
+    expect(list.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
