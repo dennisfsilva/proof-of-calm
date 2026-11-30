@@ -179,7 +179,8 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   Kraken's letter, resent on 2026-11-26 to its market data address
   (`docs/research/letters/kraken-market-data.md`), was answered the same day (ADR-0036's Reading of
   2026-11-27). Kraken allows collecting its data, keeping it in a private store and using figures
-  computed from the reference closes, such as per cent changes and drawdowns. Showing or publishing
-  the reference closes waits for Kraken's yes to the four questions of the owner's reply in the same
-  thread (ADR-0036 lists them). Those answers and Bitstamp's attestation keep this item open.
+  computed from the reference closes, such as per cent changes and drawdowns. Kraken answered the
+  four questions of the owner's reply yes on 2026-11-27 (ADR-0036's Reading of 2026-11-30), so
+  showing and publishing the reference closes waits for nothing from Kraken. Bitstamp's attestation
+  keeps this item open.
 - The email provider's final pick at M3 (ADR-0026); the `Mailer` port makes it a one-file change.

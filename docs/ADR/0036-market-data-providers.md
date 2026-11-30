@@ -432,6 +432,44 @@ Decided:
   is possible.
 - `tools/data/sources/bitstamp.ts`'s header says so from its next change.
 
+### Reading of 2026-11-30: Kraken says yes to the four questions
+
+The owner sent the reply the Kraken Reading of 2026-11-27 describes, in the same thread, on
+2026-11-27. Kraken's support answered each question for its Market Data Team the same day (19:48 PST),
+and the owner relayed the answer on 2026-11-30:
+
+1. The reference closes shown to anyone in the app's charts, the simulator, the value of a person's
+   holdings over time and the public history pages, each coin's series loaded as a file anyone can
+   save: "The price would be a derived metric as it would be referenced with other sources, this is
+   permitted".
+2. A person's CSV of their own holdings valued at them on a few dates, the French file showing the
+   close it used: "Same as above".
+3. The reference closes as a downloadable file in the public repository, for non-commercial reuse
+   that grants no right in Kraken's own data: "Same as above."
+4. Days or coins where Kraken's is the only close, credited to Kraken: "That is fine to include those
+   dates."
+
+Decided:
+
+- No use of the four waits for Kraken any more. Each flag of the publish switch
+  (`packages/data/src/publish.ts`) turns on by a pull request that cites this Reading once the work
+  behind it is ready: the dataset and `DATA-LICENSE.md` in session 20b (#579), then the display and
+  the tax-year files' value cells.
+- The fourth yes ends the limits tied to it. Days where Kraken's is the only close are shown and
+  published, credited to Kraken, and `DATA-LICENSE.md` lists them as Kraken's own closes (the Kraken
+  Reading of 2026-11-27). Each coin's published series starts on its first day with Kraken's close
+  (EUR: BTC 2013-09-05, ETH 2015-08-07, LINK 2019-09-25, SOL 2021-06-17, from the research of
+  2026-10-16), which replaces the start rules of the Kraken Reading and of the Coinbase Reading of
+  2026-11-27. A figure over such days no longer has to leave out the closes behind it or stay off a
+  daily series or chart.
+- What stands from the Kraken Reading of 2026-11-27: no Kraken file, candle, volume or trade enters
+  the repository, and no per-exchange close of a day with more than one source; the per-exchange
+  closes stay in the private store; the rate limits; the Kraken Ticker fallback stays unbuilt; Kraken
+  reviews a paid tier first; the approval can be withdrawn (EEA §11.1); the owner keeps the thread.
+- Bitstamp's conditions are unchanged (the Reading of 2026-11-23): `DATA-LICENSE.md` grants
+  non-commercial reuse only, and its agreement is signed before a paid tier or its closes are taken
+  out. Coinbase stays off (the Coinbase Reading of 2026-11-27).
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
