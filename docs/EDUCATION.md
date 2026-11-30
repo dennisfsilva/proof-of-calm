@@ -206,16 +206,18 @@ reload) and offers Reload, the line and the button at the gap of the app's other
 form. Each coin the person adds is asked for once: while its file loads its closes are unknown, a 404 or an empty
 dataset marks its row as a coin with no closes yet (the run refuses it and focuses its share), and its network
 failure, error status or invalid file shows the failed state with Reload in place of the form. The window is the
-default one over the chosen coins' closes (Default dates below). The data's first day, with the reason §8 names
+default one over the closes of the funded coins, those with a share above 0, whose closes alone bound the dates
+(Default dates below), so a coin at 0 % never moves them. The data's first day, with the reason §8 names
 (the first day with two exchanges' closes), is the start field's description: BTC's while no coin is chosen,
-then the window's first day, and none while the chosen coins have no window (a coin without closes alone, closes
-that do not overlap, or a file still loading). A run calls the core's `simulate` and `startDateSensitivity` and shows the Result below
+then the window's first day, and none while the funded coins have no window (no share above 0 yet, a coin without
+closes alone, closes that do not overlap, or a file still loading).
+A run calls the core's `simulate` and `startDateSensitivity` and shows the Result below
 the form under an h2 "Result", which takes the focus after each run; the credit line ADR-0036 sets while Coinbase
 is off stands once, in the Result. After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
-**Default dates** (`packages/app/src/features/learn/lib/simulator-dates.ts`): the window is the days every chosen
+**Default dates** (`packages/app/src/features/learn/lib/simulator-dates.ts`): the window is the days every funded
 coin has closes for, from the latest first close to the earliest last one. The start is the first day 11 months
 after the window's first day whose start-date table keeps every row inside the closes, when a 12-month plan from
 it still ends by the window's last day; otherwise the window's first day. The end is the window's last day, and the
@@ -237,8 +239,8 @@ plan's split in its order and its buy day, and its monthly amount only for a eur
 why the amount stays as typed; it never changes the dates and writes nothing. A chosen coin with no closes carries
 the `history-missing` line on its row. Nothing runs until "Run the simulation": a refused run shows each error by
 its field and moves the focus to the first one (a coin's row for its share or its missing closes), and the errors
-then follow what is typed; a change after a run ends the result shown, so a result never stands beside inputs it
-was not run on.
+then follow what is typed; a change after a run ends the result shown, a date or buy day the window moves included,
+so a result never stands beside inputs it was not run on.
 
 ## 8. Simulator method (implemented in `packages/core/src/simulate`)
 
