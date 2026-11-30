@@ -263,6 +263,18 @@ describe('the simulator screen', () => {
     expect(result()).toBeTruthy();
   });
 
+  it("a funded coin's closes still bound the dates and the data-from line", async () => {
+    const inside = { ...dataset('SOL'), days: dataset('SOL').days.slice(20) } as Dataset;
+    await mount(files({ SOL: { ok: true, value: inside } }));
+    await choose({ Bitcoin: '50', Solana: '50' });
+    expect([dates('Start'), dates('End'), buyDay()]).toEqual(['2026-03-22', '2026-04-30', '22']);
+    expect(screen.getByText('Data from 22 Mar 2026, the first day with closes from two exchanges.')).toBeTruthy();
+    // At 0 %, Solana's closes no longer bound them.
+    type(box('Solana share (%)'), '0');
+    type(box('Bitcoin share (%)'), '100');
+    expect([dates('Start'), dates('End'), buyDay()]).toEqual(['2026-03-02', '2026-04-30', '2']);
+  });
+
   it('after a fill, the Portfolio line stands under the result, goes with it on an edit, and nothing is written', async () => {
     const { write } = await mount(files(), { withPlan: true });
     await screen.findByRole('button', { name: 'Run the simulation' });
