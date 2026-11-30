@@ -976,7 +976,11 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   then any other dot suffix is cut at the dot, then the legacy map applies; every such code is a balance
   within Kraken, whose rewards are named under the coin before the suffix." K8's staked suffixes are .CORE,
   .HOLD, .INK, .M, .P, .S, 03.S, 04.S, 07.S, 14.S, 21.S and 28.S, so DOT28.S is DOT; .F (K6) and any other
-  dot suffix are cut at the dot. ETH2.S is ETH2, as K8 reads it.
+  dot suffix are cut at the dot. ETH2.S is ETH2, as K8 reads it. After the legacy map, a Kraken code that
+  names a catalogue coin under another ticker reads as that coin only where CoinGecko's `coin_id` for the
+  Kraken market is the catalogue's coin (ADR-0052; its Kraken tickers of 2026-11-30): LIGHTER is LIT, LUNA
+  is LUNC and APENFT is NFT. Kraken's own LIT is another coin, so it reads as `Kraken LIT`, never as the
+  list's LIT; Trade Republic's symbols keep their codes.
   "The bonus rows K1 documents are receipts for a coin; staking, and earn with the reward subtype, are rewards; other earn subtypes, transfer, suffixed and KFEE rows are within Kraken; a deposit or withdrawal
   is cash for fiat and a coin deposit or withdrawal for a coin; every other type is other." A bonus in fiat
   is cash, since an entry's coin is never a currency. "Each type and
@@ -1044,7 +1048,9 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   dates an instant." "A purchase or sale paid in another currency than the plan's is left out, counted per
   currency, and never converted (ADR-0053)." A receipt at 0 imports whatever the file's currency; when no
   purchase or sale is in the plan's currency, the plan names the file's currencies. "A coin outside the plan
-  is left out and named with the fix", with its units. A date group is all of a coin's purchases (or sales,
+  is left out and named with the fix", with its units; the preview gives the fix, adding the coin in Coins &
+  split, only for a coin in the list (`OFFERED`, ADR-0052), and follows a coin outside it with the rule the
+  list follows. A date group is all of a coin's purchases (or sales,
   or receipts) on one local date. "Each step works on the rows the earlier steps left":
   1. "An imported row's id is derived from its key (D11): a live id is `imported earlier` and a tombstoned
      one `deleted on this device`; neither is added." (D11 is ADR-0056's id rule: a hash of the movement's key, which the shell's `idOf` gives, so
