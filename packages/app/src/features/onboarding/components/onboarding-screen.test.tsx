@@ -96,6 +96,13 @@ async function mount(withPlan = false, device: Device = LISBON, planStore = memo
   return { services, write, counted };
 }
 
+/**
+ * The plan's writes among the store's, each built in the store's turn: once a plan is written, Start also asks
+ * for the first prices, a write of their own.
+ */
+const planWrites = (write: { mock: { calls: readonly (readonly unknown[])[] } }) =>
+  write.mock.calls.filter(([changes]) => typeof changes === 'function');
+
 const START = 'Accept and start the plan';
 const DISCLOSURE = 'is software for a plan you design';
 const WHY = 'In one sentence, why are you doing this?';
@@ -185,9 +192,9 @@ describe('OnboardingScreen', () => {
     await type(/^Monthly amount/, '100');
     await type(/^Last buy/, '2036-10-01');
     await toSummary();
-    expect(write).not.toHaveBeenCalled();
+    expect(planWrites(write)).toHaveLength(0);
     await click(START);
-    expect(write).toHaveBeenCalledTimes(1);
+    expect(planWrites(write)).toHaveLength(1);
     const stored = services.domain.store.getState().snapshot.plan;
     expect([stored?.country, stored?.templateId, stored?.monthlyAmount, stored?.buyDay]).toEqual([
       'PT',
@@ -236,7 +243,7 @@ describe('OnboardingScreen', () => {
       fireEvent.click(start);
       fireEvent.click(start);
     });
-    expect(write).toHaveBeenCalledTimes(1);
+    expect(planWrites(write)).toHaveLength(1);
     expect(counted).toEqual(['plan_created']);
     cleanup();
 
@@ -442,9 +449,9 @@ describe('OnboardingScreen', () => {
     await act(() => fireEvent.change(screen.getByRole('textbox', { name: WHY }), { target: { value: ' Calm. ' } }));
     await click('Continue');
     await click('Later');
-    expect(write).not.toHaveBeenCalled();
+    expect(planWrites(write)).toHaveLength(0);
     await click(START);
-    expect(write).toHaveBeenCalledTimes(1);
+    expect(planWrites(write)).toHaveLength(1);
     const stored = services.domain.store.getState().snapshot.plan;
     expect(stored?.why).toBe('Calm.');
     expect(stored?.coins.map((coin) => coin.id)).toEqual(['BTC', 'ETH']);

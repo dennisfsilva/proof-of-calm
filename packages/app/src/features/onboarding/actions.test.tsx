@@ -124,6 +124,28 @@ describe('useOnboardingActions', () => {
     expect(result.current.path).toBe('/today');
   });
 
+  it('createPlan asks for prices once the plan is written', async () => {
+    // The shell refreshes on its timer and on focus; a tap right after Start should not wait for either.
+    const planStore = memoryPlanStore(EMPTY_SNAPSHOT);
+    const { services, result } = await tab(planStore);
+    // What the refresh reads: the plan in the store's snapshot, which picks the currency it fetches.
+    const written: (Plan | null)[] = [];
+    const refresh = vi.spyOn(services.prices, 'refresh').mockImplementation(async () => {
+      written.push(services.domain.store.getState().snapshot.plan);
+    });
+    expect(await tap(result.current.actions, mine)).toEqual(['created']);
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(written).toEqual([mine]);
+  });
+
+  it('asks for no prices when the plan is not written', async () => {
+    const planStore = memoryPlanStore({ ...EMPTY_SNAPSHOT, newer: { plans: 1, entries: 0 } });
+    const { services, result } = await tab(planStore);
+    const refresh = vi.spyOn(services.prices, 'refresh');
+    expect(await tap(result.current.actions, mine)).toEqual(['stored']);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('keeps a plan another tab wrote between the tap and its turn, and gives stored', async () => {
     const shared = memoryPlanStore(EMPTY_SNAPSHOT);
     const [a, b] = [await tab(shared, true), await tab(shared, true)];
@@ -142,7 +164,8 @@ describe('useOnboardingActions', () => {
     const writes = vi.spyOn(planStore, 'write');
     const second: Plan = { ...mine, why: 'The second tap.' };
     expect(await tap(result.current.actions, mine, second)).toEqual(['created', 'created']);
-    expect(writes).toHaveBeenCalledOnce();
+    // The other write is the first prices, which the plan's write asks for.
+    expect(writes.mock.calls.filter(([changes]) => 'plan' in changes)).toHaveLength(1);
     expect(planStore.current().plan).toEqual(mine);
     expect(count).toHaveBeenCalledOnce();
   });
