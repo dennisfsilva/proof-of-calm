@@ -358,7 +358,9 @@ exactly to `total`:
   using the day's price in the pay currency, `source: 'one-tap'`, `date: today`, `slot` from the
   action (`dca`) or `null` (`lump`);
 - if a price is missing for a coin, that entry gets `units = null` in the *draft* and the shell must
-  ask for the units before saving (the core never saves an entry without units);
+  ask for the units before saving (the core never saves an entry without units); the one-tap divides
+  by the stored live price, at `QUOTE_FIGURES` (§9), and the entry form by the `PRICE_FIGURES` price it
+  shows (§6), so the two can give a coin under 0.1 different units for one amount;
 - `fee`, if given, is split across the entries by largest remainder proportional to `amount`
   (the prototype's `round2(feeAll × amount / total)` drifted by a cent);
 - `venue` goes on every entry as given. Today passes `defaultFee` of the live entries (below) as the
@@ -429,7 +431,9 @@ other coin that has entries:
 - `weight`: by value when every held coin is priced, else by invested (a coin without units and without
   a price weighs zero and does not stop the portfolio being priced; a coin with no cost and no price
   weighs zero too).
-- `average` and `price` carry ten decimals, `pnlPct` four, `weight` and `multiple` six; display rounds.
+- `average` carries ten decimals and `price` is the price as the routes give it, at `QUOTE_FIGURES`
+  significant figures and never at fewer than `QUOTE_DP` decimals (§9); `pnlPct` carries four, `weight`
+  and `multiple` six; display rounds.
 
 Totals: `invested`, `proceeds`, `fees`, `value` (only when every coin with `units > 0` has a price;
 otherwise `null`, never a partial sum), `pnl = Σ (units − unrecordedUnits) × price + Σ costed proceeds −
@@ -1893,6 +1897,7 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
 | `BACKUP_SNOOZE_DAYS` | 90 | §3.11 backup banner (ADR-0004) |
 | `CHART_RANGES` | 7d, 30d, 90d, 1y, all | Portfolio |
 | `PRICE_FIGURES` | 4 | §6 the entry form's price: the live price, the price `fillRow` derives and an edit's implied price; §3.13 the CSV's price |
+| `QUOTE_FIGURES`, `QUOTE_DP` | 10, 10 | `apps/web/lib/prices/precision.ts`: `/api/prices` and `/api/history` write CoinGecko's floats half-even once at ten significant figures, never at fewer than ten decimals (`fromFloatSignificant`), so a price of 0.1 or more is written as at ten decimals and one under 0.1 keeps ten figures (3.123456789e-7 is 0.0000003123456789, 4.2e-11 is never 0); the coin chart marks a buy at the same rule (§3.14) |
 | `PRICE_TTL` | live 60 s client / 600 s server (one upstream call per 10 minutes, ADR-0006 and ADR-0036); history daily | shell |
 | `REVIEW_INTERVAL_MONTHS` | 12 | §3.12 |
 | `REVIEW_SNOOZE_DAYS` | 30 | §3.11 the annual review's `Later` |
