@@ -147,18 +147,23 @@ When you settle a coin by hand, check its ticker against `KRAKEN_HELD_CODES` (pa
 code map, ADR-0056). A plan holding a coin under LIGHTER, LUNA or APENFT would take Kraken's rows for
 another coin. The review therefore never writes such a ticker and leaves it for a person to settle.
 
-The last review, the first, ran on 2026-11-30 (#578) without a key, at size 100 and margin 125. It
-read, in UTC: `https://api.kraken.com/0/public/AssetPairs` at 15:31:40 and
-`https://api.kraken.com/0/public/Ticker` at 15:31:41;
-`https://www.bitstamp.net/api/v2/trading-pairs-info/` at 15:31:41 and
-`https://www.bitstamp.net/api/v2/ticker/` at 15:31:43; `https://api.coingecko.com/api/v3/coins/markets`
-from 15:31:43 to 15:36:09 (three ranking pages, then the 15 categories);
-`https://api.coingecko.com/api/v3/exchanges/kraken/tickers` from 15:36:24 to 15:40:14 and
-`https://api.coingecko.com/api/v3/exchanges/bitstamp/tickers` from 15:40:29 to 15:41:00. 75 coins
-entered (71 by the script, 4 settled by hand), none was retired or restored, and all 101 are
-offered. The pairs per exchange are in `tools/data/README.md` (The pairs). The five lines that needed a person, settled with CoinGecko's
-`coin_id` for each exchange market (its exchange tickers filtered by `coin_ids`, read from 15:41 to
-15:43 UTC):
+The first review ran on 2026-11-30 (#578), without a key, at size 100 and margin 125. It read, in
+UTC:
+
+- `https://api.kraken.com/0/public/AssetPairs` at 15:31:40
+- `https://api.kraken.com/0/public/Ticker` at 15:31:41
+- `https://www.bitstamp.net/api/v2/trading-pairs-info/` at 15:31:41
+- `https://www.bitstamp.net/api/v2/ticker/` at 15:31:43
+- `https://api.coingecko.com/api/v3/coins/markets` from 15:31:43 to 15:36:09 (three ranking pages,
+  then the 15 categories)
+- `https://api.coingecko.com/api/v3/exchanges/kraken/tickers` from 15:36:24 to 15:40:14
+- `https://api.coingecko.com/api/v3/exchanges/bitstamp/tickers` from 15:40:29 to 15:41:00
+
+75 coins entered (71 by the script, 4 settled by hand), none was retired or restored, and all 101
+are offered. The pairs per exchange are in `tools/data/README.md` (The pairs).
+
+Five lines needed a person; CoinGecko's `coin_id` for each exchange market settled each one (its
+exchange tickers filtered by `coin_ids`, read from 15:41 to 15:43 UTC):
 
 - **TON** keeps its key and the name Toncoin and gains Bitstamp's `grameur` and `gramusd`:
   Bitstamp's GRAM maps to `the-open-network`.
@@ -166,10 +171,11 @@ offered. The pairs per exchange are in `tools/data/README.md` (The pairs). The f
   `litusd` as Lighter. Kraken's own LIT/EUR and LIT/USD are another coin.
 - **LUNC** (Terra Luna Classic) and **NFT** (AINFT) take Kraken's `LUNAEUR` and `LUNAUSD`, and
   `APENFTEUR` and `APENFTUSD`, which map to `terra-luna` and `apenft`.
-- **STABLE** enters as Stable: CoinGecko's name starts with two U+200B, and `/coins/stable-2` shows
-  the token of a layer-1 chain, priced far from 1, in none of the 15 categories.
+- **STABLE** enters as Stable: CoinGecko's name starts with two zero-width spaces (U+200B), and
+  `/coins/stable-2` shows a layer-1 chain's token, priced far from 1 US dollar, in none of the 15
+  categories.
 
-Their decimals follow the same rule, from Kraken's ticker, read once and never printed.
+Their decimals follow the other coins' rule: from Kraken's ticker, read once and never printed.
 
 ## Loaders (the public index)
 
