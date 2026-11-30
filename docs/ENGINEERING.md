@@ -173,7 +173,15 @@ platform without one.
   17 to spare, on 2026-11-27; after #607, 46,065 of the 46,080 bytes, 15 to spare, on 2026-11-27
   (its pull-request run); after #613, 46,064 of the 46,080 bytes, 16 to spare, on 2026-11-27 (its
   pull-request run) (measure on the base before adding to
-  Today). Rolldown groups modules by the entries that reach them, so a lazy chunk that imports some of the entry's
+  Today). Today's entry lists every shared chunk it may load in Vite's preload list, so each
+  automatic shared chunk's name cost Today its bytes, and a lazy entry sharing modules with other
+  screens added chunks to that list; since 2026-11-30 an automatic shared chunk is named by its hash
+  alone (`assets/<hash>.js`; the rule: `packages/config/README.md`, createHostConfig). Measured
+  locally on 2026-11-30 (local figures run about 30 bytes above CI's): main 46,094 bytes in 160
+  chunks, its preload list 43 paths in 1,406 characters; with the rule 46,037 bytes in 160 chunks,
+  1,046 characters; with the rule and the simulator screen's commits 46,043 bytes in 164 chunks,
+  47 paths in 1,130 characters, where the screen without the rule measured 46,154 bytes and
+  1,540 characters. Rolldown groups modules by the entries that reach them, so a lazy chunk that imports some of the entry's
   modules would split them into new shared chunks; one group (`packages/config/vite/chunk-groups.ts`,
   both hosts) keeps every module the entry imports statically in its chunk instead, and enters
   another feature's modules only for the names Today imports through its barrel. A module Today runs

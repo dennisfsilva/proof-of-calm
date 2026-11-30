@@ -21,7 +21,10 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     another language's chunks of messages and content (a translated Learn module's and the language's
     Learn metadata, `learn-meta-<hash>.js`, included) under
     `assets/messages/<locale>/` (outside the worker's precache, ADR-0045's Deviations of 2026-11-15
-    and 2026-11-16),
+    and 2026-11-16), names every other automatic shared chunk (neither an entry, a dynamic-import entry
+    nor Today's group) by its hash alone, `assets/<hash>.js`, since Today's entry lists each shared chunk
+    it may load in its preload list and a name there counts against Today's budget (since 2026-11-30;
+    the figures: `docs/ENGINEERING.md` §4), and keeps `<name>-<hash>.js` for the rest,
     the host's `import.meta.env.VITE_API_BASE` and `VITE_SERVICE_WORKER`, the languages flag
     `__POC_LANGUAGES__` (`listed` only on the web host with `VERCEL_ENV` `preview` or `development`, read from
     `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`app.html` on the
