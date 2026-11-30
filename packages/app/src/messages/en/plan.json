@@ -63,8 +63,26 @@
     "legend": "Coins & split",
     "share": "{coin} share (%)",
     "remove": "Remove {coin}",
-    "add": "Add a coin",
-    "addCoin": "Add {coin}",
+    "addCoin": "Add {coin} ({ticker})",
+    "search": "Find a coin",
+    "description": "Type its name or ticker.",
+    "count": "{count, plural, one {# coin matches.} other {# coins match.}}",
+    "none": "No coin in the list matches “{query}”.",
+    "in-plan": "{coin} ({ticker}) is in your plan.",
+    "fold": {
+      "show": "{count, plural, one {Show # coin} other {Show all # coins}}",
+      "hide": "Hide the list of coins"
+    },
+    "missing": "Missing a coin? The list follows one rule.",
+    "rule": {
+      "show": "Show the rule",
+      "text": "The list holds about 100 crypto-assets: the largest by market value on CoinGecko among those with a euro or US dollar market on Kraken or Bitstamp, whose daily closes the reference closes come from. Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter."
+    },
+    "email": "Ask for a coin by email ({address})",
+    "subject": {
+      "empty": "Coin request",
+      "query": "Coin request: {query}"
+    },
     "limit": "A plan holds at most {max} coins.",
     "issue": {
       "split-sum": "Make the shares add up to 100 %.",

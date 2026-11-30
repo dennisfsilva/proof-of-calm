@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { Coin, CoinId, Plan } from '@proofofcalm/core';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { userEvent } from 'storybook/test';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -13,7 +13,8 @@ import { type CoinSplitValue, coinSplit, MAX_COINS } from '../lib/split';
 import { CoinEditor } from './coin-editor';
 
 // The coin editor as a host holds it: the value in state, the issues from coinSplit in en-GB. Adding a
-// coin offers only the catalogue's coins not in the plan; the sum message sits on the split.
+// coin offers only the catalogue's coins not in the plan, found by the search field or under Show all
+// (ADR-0052, "The picker"); the sum message sits on the split.
 
 afterEach(cleanup);
 
@@ -24,57 +25,167 @@ const english = createNumberInput('en-GB');
 const shares = (entries: Record<string, string>) => entries as Record<CoinId, string>;
 const SUM = 'Make the shares add up to 100 %.';
 
-function Host({ initial, catalogue }: { initial: CoinSplitValue; catalogue: readonly Coin[] }) {
+function Host({
+  initial,
+  catalogue,
+  requestAddress,
+}: {
+  initial: CoinSplitValue;
+  catalogue: readonly Coin[];
+  requestAddress?: string | undefined;
+}) {
   const [value, setValue] = useState(initial);
   const result = coinSplit(thePlan, value, english);
-  return <CoinEditor value={value} catalogue={catalogue} issues={result.ok ? [] : result.error} onChange={setValue} />;
+  return (
+    <CoinEditor
+      value={value}
+      catalogue={catalogue}
+      issues={result.ok ? [] : result.error}
+      onChange={setValue}
+      {...(requestAddress === undefined ? {} : { requestAddress })}
+    />
+  );
 }
 
 function mount(
   initial: CoinSplitValue = { coins: [BTC, ETH], shares: shares({ BTC: '70', ETH: '30' }) },
   catalogue: readonly Coin[] = [BTC, ETH, SOL],
+  requestAddress?: string,
 ) {
   render(
     <I18nProvider messages={{ plan, errors }}>
-      <Host initial={initial} catalogue={catalogue} />
+      <Host initial={initial} catalogue={catalogue} requestAddress={requestAddress} />
     </I18nProvider>,
   );
 }
 
 const coin = (ticker: string, name: string) => ({ ...SOL, id: ticker as CoinId, name });
+// "bit" starts a word of Bitcoin, Bitcoin Cash and Bittensor, and sits inside Arbitrum and WhiteBIT Coin.
+const FINDABLE = [
+  coin('WBT', 'WhiteBIT Coin'),
+  coin('TAO', 'Bittensor'),
+  BTC,
+  coin('ARB', 'Arbitrum'),
+  coin('BCH', 'Bitcoin Cash'),
+  coin('ECL', 'Éclair'),
+  ETH,
+];
 const addButtons = () =>
   screen
     .queryAllByRole('button')
     .flatMap((button) => (button.textContent?.startsWith('Add ') ? [button.textContent] : []));
+const search = () => screen.getByRole('searchbox', { name: 'Find a coin' });
+const find = (text: string) => fireEvent.change(search(), { target: { value: text } });
+const results = () => screen.getByRole('list', { name: 'Find a coin' });
 
 const share = (coin: string) => screen.getByRole('textbox', { name: `${coin} share (%)` });
 const type = (coin: string, text: string) => fireEvent.change(share(coin), { target: { value: text } });
 
 describe('CoinEditor', () => {
-  it('adds a coin from the catalogue, offering only the coins not in the plan', () => {
+  it('adds a coin found by the search, offering only the coins not in the plan', () => {
     mount({ coins: [BTC], shares: shares({ BTC: '100' }) });
-    expect(screen.queryByRole('button', { name: 'Add Bitcoin' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Add Solana' }));
+    find('sol');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Solana (SOL)' }));
     expect(share('Solana')).toHaveProperty('value', '');
     expect(document.activeElement).toBe(share('Solana'));
-    expect(screen.queryByRole('button', { name: 'Add Solana' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Add Ethereum' })).toBeDefined();
+    expect(search()).toHaveProperty('value', '');
+    expect(screen.queryByRole('button', { name: 'Add Solana (SOL)' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show 1 coin' }));
+    expect(addButtons()).toEqual(['Add Ethereum (ETH)']);
   });
 
-  it('lists the coins to add alphabetically by name, never in the catalogue order', () => {
+  it('keeps the list folded: no coin to add until a search or Show all, and Hide folds it again', () => {
     const catalogue = [BTC, coin('AAVE', 'Aave'), coin('ADA', 'Cardano'), coin('ARB', 'Arbitrum'), ETH, SOL];
     mount({ coins: [BTC], shares: shares({ BTC: '100' }) }, catalogue);
-    expect(addButtons()).toEqual(['Add Aave', 'Add Arbitrum', 'Add Cardano', 'Add Ethereum', 'Add Solana']);
+    expect(addButtons()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 5 coins' }));
+    // Alphabetical by name, never in the catalogue order.
+    expect(addButtons()).toEqual([
+      'Add Aave (AAVE)',
+      'Add Arbitrum (ARB)',
+      'Add Cardano (ADA)',
+      'Add Ethereum (ETH)',
+      'Add Solana (SOL)',
+    ]);
+    const hide = screen.getByRole('button', { name: 'Hide the list of coins' });
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(hide);
+    expect(addButtons()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Show all 5 coins' }).getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('at 20 coins offers no coin to add and says the plan holds at most 20', () => {
+  it('finds a coin by a prefix of a word of its name or of its ticker, folded for case and accents', () => {
+    mount({ coins: [ETH], shares: shares({ ETH: '100' }) }, FINDABLE);
+    find('bit');
+    expect(addButtons()).toEqual(['Add Bitcoin (BTC)', 'Add Bitcoin Cash (BCH)', 'Add Bittensor (TAO)']);
+    find('btc');
+    expect(addButtons()).toEqual(['Add Bitcoin (BTC)']);
+    find('CASH');
+    expect(addButtons()).toEqual(['Add Bitcoin Cash (BCH)']);
+    find('ecl');
+    expect(addButtons()).toEqual(['Add Éclair (ECL)']);
+    find('Écl');
+    expect(addButtons()).toEqual(['Add Éclair (ECL)']);
+    find('  bitcoin c');
+    expect(addButtons()).toEqual(['Add Bitcoin Cash (BCH)']);
+  });
+
+  it('shows no rank, price or percentage beside a coin', () => {
+    mount({ coins: [ETH], shares: shares({ ETH: '100' }) }, FINDABLE);
+    find('b');
+    const lines = within(results()).getAllByRole('listitem').map((item) => item.textContent ?? '');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line).not.toMatch(/[\d%€$#]/u);
+  });
+
+  it('says politely how many coins match, and names a chosen coin as a line', () => {
+    mount({ coins: [BTC, ETH], shares: shares({ BTC: '70', ETH: '30' }) }, FINDABLE);
+    const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent).toBe('');
+    find('bit');
+    expect(status.textContent).toBe('3 coins match.');
+    expect(screen.getByText('Bitcoin (BTC) is in your plan.')).toBeDefined();
+    expect(addButtons()).toEqual(['Add Bitcoin Cash (BCH)', 'Add Bittensor (TAO)']);
+    find('eth');
+    expect(status.textContent).toBe('1 coin matches.');
+    expect(addButtons()).toEqual([]);
+  });
+
+  it('says no coin matches, and shows the rule line under the results at all times', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) });
+    expect(screen.getByText('Missing a coin? The list follows one rule.')).toBeDefined();
+    find('xmr');
+    expect(screen.getByRole('status').textContent).toBe('No coin in the list matches “xmr”.');
+    expect(screen.getByText('Missing a coin? The list follows one rule.')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }));
+    expect(screen.getByText(/^The list holds about 100 crypto-assets/u)).toBeDefined();
+  });
+
+  it('offers no email link while the request address is null', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) });
+    find('xmr');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('with an address, links a mailto with the query as its subject and no body', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) }, [BTC, ETH, SOL], 'coins@example.org');
+    const link = () => screen.getByRole('link', { name: 'Ask for a coin by email (coins@example.org)' });
+    expect(link().getAttribute('href')).toBe('mailto:coins@example.org?subject=Coin%20request');
+    find('xmr & co');
+    expect(link().getAttribute('href')).toBe('mailto:coins@example.org?subject=Coin%20request%3A%20xmr%20%26%20co');
+  });
+
+  it('at 20 coins offers no search and says the plan holds at most 20', () => {
     const coins = Array.from({ length: MAX_COINS }, (_, n) => coin(`C${n}`, `Coin ${n}`));
     const full = { coins, shares: shares(Object.fromEntries(coins.map((c) => [c.id, '5']))) };
     mount(full, [...coins, SOL]);
+    expect(screen.queryByRole('searchbox')).toBeNull();
     expect(addButtons()).toEqual([]);
     expect(screen.getByText('A plan holds at most 20 coins.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Coin 0' }));
-    expect(addButtons()).toEqual(['Add Coin 0', 'Add Solana']);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 2 coins' }));
+    expect(addButtons()).toEqual(['Add Coin 0 (C0)', 'Add Solana (SOL)']);
     expect(screen.queryByText('A plan holds at most 20 coins.')).toBeNull();
   });
 
@@ -111,7 +222,8 @@ describe('CoinEditor', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Ethereum' }));
     expect(screen.queryByRole('textbox', { name: 'Ethereum share (%)' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Add Ethereum' })).toBeDefined();
+    find('eth');
+    expect(addButtons()).toEqual(['Add Ethereum (ETH)']);
     expect(screen.queryByRole('button', { name: 'Remove Bitcoin' })).toBeNull();
     expect(document.activeElement).toBe(share('Bitcoin'));
   });
@@ -129,7 +241,10 @@ describe('CoinEditor', () => {
     await user.tab();
     await user.tab();
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Solana' }));
+    expect(document.activeElement).toBe(search());
+    await user.keyboard('sol');
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Solana (SOL)' }));
     await user.keyboard('{Enter}');
     expect(document.activeElement).toBe(share('Solana'));
     await user.keyboard('20');
@@ -179,7 +294,7 @@ describe('CoinEditor with an empty split allowed', () => {
     return <CoinEditor value={value} catalogue={[BTC, ETH]} issues={[]} onChange={setValue} allowEmpty />;
   }
 
-  it('offers Remove on a sole coin, and removing it moves focus to the first coin to add', () => {
+  it('offers Remove on a sole coin, and removing it moves focus to the search field', () => {
     render(
       <I18nProvider messages={{ plan, errors }}>
         <EmptyHost />
@@ -187,8 +302,9 @@ describe('CoinEditor with an empty split allowed', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Remove Bitcoin' }));
     expect(screen.queryAllByRole('textbox')).toEqual([]);
-    expect(addButtons()).toEqual(['Add Bitcoin', 'Add Ethereum']);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Bitcoin' }));
+    expect(document.activeElement).toBe(search());
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 2 coins' }));
+    expect(addButtons()).toEqual(['Add Bitcoin (BTC)', 'Add Ethereum (ETH)']);
   });
 });
 
