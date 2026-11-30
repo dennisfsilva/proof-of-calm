@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { userEvent } from 'storybook/test';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
-import { I18nProvider } from '../../../lib/i18n';
+import { I18nProvider, type UiLanguage } from '../../../lib/i18n';
 import { fixtureSnapshot } from '../../../lib/services/fixtures';
 import planDe from '../../../messages/de/plan.json';
 import errors from '../../../messages/en/errors.json';
@@ -56,7 +56,7 @@ function mount(
   initial: CoinSplitValue = { coins: [BTC, ETH], shares: shares({ BTC: '70', ETH: '30' }) },
   catalogue: readonly Coin[] = [BTC, ETH, SOL],
   requestAddress?: string,
-  { reviewed, messages = plan, locale }: { reviewed?: string | null; messages?: typeof plan; locale?: string } = {},
+  { reviewed, messages = plan, locale }: { reviewed?: string | null; messages?: typeof plan; locale?: UiLanguage } = {},
 ) {
   render(
     <I18nProvider messages={{ plan: messages, errors }} {...(locale === undefined ? {} : { locale })}>
