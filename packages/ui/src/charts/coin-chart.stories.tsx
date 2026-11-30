@@ -110,6 +110,44 @@ export const AverageOutsideTheRange: Story = {
   },
 };
 
+// A coin priced in fractions of a cent (BTT, at four significant figures) in a holdings row on a phone at 125 % text,
+// as the zoom-125 project runs it (a 20 px root): the long axis prices narrow the plot, and the average's label,
+// wider than the plot, breaks at its space onto two lines that both end at the plot's right edge (2026-11-30).
+const NBSP = String.fromCharCode(0xa0);
+const tinyEuros = (digits: string) => `0,000000${digits}${NBSP}€`;
+
+export const LongAverageAt125: Story = {
+  globals: { textZoom: '125' },
+  decorators: [
+    (Story) => (
+      <div className="w-64">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    colour: 'magenta',
+    average: { y: yAt(averagePrice), label: `Average cost ${tinyEuros('3123')}` },
+    axis: { top: tinyEuros('3302'), bottom: tinyEuros('2987'), start: '26 Nov 2026', end: '30 Nov 2026' },
+    legend: { price: 'BTT price', buy: 'Purchase', sell: 'Sale', average: 'Average cost' },
+    label: `BTT price, from ${tinyEuros('2987')} to ${tinyEuros('3302')}; an average cost of ${tinyEuros('3123')}`,
+  },
+  play: async ({ canvasElement, args }) => {
+    const label = canvasElement.querySelector<SVGTextElement>('[data-slot="coin-chart-average-label"]');
+    const overlay = label?.ownerSVGElement;
+    if (label === null || label === undefined || overlay === null || overlay === undefined) throw new Error('no label');
+    await waitFor(() => {
+      const box = label.getBoundingClientRect();
+      const plot = overlay.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(plot.left - 0.5);
+      expect(box.right).toBeLessThanOrEqual(plot.right + 0.5);
+    });
+    // The words and figures are the label's, in order, a line at each space it broke at.
+    const lines = [...label.querySelectorAll('tspan')].map((line) => line.textContent);
+    await expect(lines.join(' ')).toBe(args.average?.label);
+  },
+};
+
 export const Hover: Story = {
   play: async ({ canvasElement, args }) => {
     const plot = canvasElement.querySelector<HTMLElement>('[data-slot="coin-chart-plot"]');
