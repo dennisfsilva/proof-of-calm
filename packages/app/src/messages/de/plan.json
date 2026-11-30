@@ -76,7 +76,7 @@
     "missing": "Fehlt ein Coin? Die Liste folgt einer Regel.",
     "rule": {
       "show": "Regel anzeigen",
-      "text": "Die Liste umfasst etwa 100 Kryptowerte: die nach Marktwert auf CoinGecko größten unter denen mit einem Euro- oder US-Dollar-Markt bei Kraken oder Bitstamp, aus deren täglichen Schlusskursen die Referenzschlusskurse stammen. Stablecoins sowie gewrappte, gebridgte oder gestakte Token sind ausgenommen. Die Liste wird jedes Quartal geprüft."
+      "text": "Die Liste umfasst etwa 100 Kryptowerte, die nach Marktwert auf CoinGecko größten. Für jeden gibt es tägliche Schlusskurse in Euro oder US-Dollar von Kraken oder Bitstamp, der Quelle der Referenzschlusskurse. Stablecoins sowie gewrappte, gebridgte oder gestakte Kryptowerte sind ausgenommen. Die Liste wird jedes Quartal nach dieser Regel überprüft."
     },
     "email": "Coin per E-Mail anfragen ({address})",
     "subject": {

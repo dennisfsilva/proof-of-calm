@@ -76,7 +76,7 @@
     "missing": "Missing a coin? The list follows one rule.",
     "rule": {
       "show": "Show the rule",
-      "text": "The list holds about 100 crypto-assets: the largest by market value on CoinGecko among those with a euro or US dollar market on Kraken or Bitstamp, whose daily closes the reference closes come from. Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter."
+      "text": "The list holds about 100 crypto-assets, the largest by market value on CoinGecko. Each has daily closes in euros or US dollars from Kraken or Bitstamp, the source of the reference closes. Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter."
     },
     "email": "Ask for a coin by email ({address})",
     "subject": {
