@@ -6,6 +6,7 @@ import {
   decimal,
   decimalPlaces,
   fromFloat,
+  fromFloatSignificant,
   impliedPrice,
   isDecimalString,
   isNegative,
@@ -149,6 +150,40 @@ describe('fromFloat', () => {
   it('refuses numbers that are not finite', () => {
     expect(() => fromFloat(Number.NaN, 2)).toThrow('NaN is not a finite number');
     expect(() => fromFloat(Number.POSITIVE_INFINITY, 2)).toThrow('is not a finite number');
+  });
+});
+
+describe('fromFloatSignificant', () => {
+  it('keeps the significant figures of a number spelled with an exponent', () => {
+    expect(fromFloatSignificant(3.123456789e-7, 10, 10)).toBe('0.0000003123456789');
+    expect(fromFloatSignificant(4.2e-11, 10, 10)).toBe('0.000000000042');
+    expect(fromFloatSignificant(1.23456789012345e-12, 10, 10)).toBe('0.00000000000123456789');
+    expect(fromFloatSignificant(1.5e21, 10, 10)).toBe('1500000000000000000000');
+  });
+
+  it('rounds at ten places from 0.1 up, and keeps more places only below it', () => {
+    expect(fromFloatSignificant(73_732.75, 10, 10)).toBe('73732.75');
+    expect(fromFloatSignificant(123_456_789_012.34, 10, 10)).toBe('123456789012.34');
+    expect(fromFloatSignificant(0.12345678904, 10, 10)).toBe('0.123456789');
+    expect(fromFloatSignificant(0.1, 10, 10)).toBe('0.1');
+    expect(fromFloatSignificant(0.09999999999, 10, 10)).toBe('0.09999999999');
+    expect(fromFloat(0.09999999999, 10)).toBe('0.1');
+  });
+
+  it('rounds a tie at the last figure kept half-even, once', () => {
+    expect(fromFloatSignificant(3.1234567885e-7, 10, 10)).toBe('0.0000003123456788');
+    expect(fromFloatSignificant(3.1234567875e-7, 10, 10)).toBe('0.0000003123456788');
+    expect(fromFloatSignificant(-2.5, 1, 0)).toBe('-2');
+  });
+
+  it('gives 0 for zero, either sign', () => {
+    expect(fromFloatSignificant(0, 10, 10)).toBe('0');
+    expect(fromFloatSignificant(-0, 10, 10)).toBe('0');
+  });
+
+  it('refuses numbers that are not finite', () => {
+    expect(() => fromFloatSignificant(Number.NaN, 10, 10)).toThrow('NaN is not a finite number');
+    expect(() => fromFloatSignificant(Number.NEGATIVE_INFINITY, 10, 10)).toThrow('is not a finite number');
   });
 });
 

@@ -7,6 +7,7 @@ import {
   type Decimal,
   decimal,
   decimalPlaces,
+  fromFloatSignificant,
   type Money,
   minus,
   type Price,
@@ -126,6 +127,22 @@ describe('roundSignificant', () => {
         expect(compare(error, value)).toBeLessThanOrEqual(0);
         expect(decimalPlaces(rounded)).toBeLessThanOrEqual(Math.max(dp, decimalPlaces(value)));
       }),
+    );
+  });
+});
+
+describe('fromFloatSignificant', () => {
+  it("equals roundSignificant of the double's shortest spelling for any finite positive double", () => {
+    const Reference = Big();
+    Reference.NE = -1e6;
+    Reference.PE = 1e6;
+    const positive = fc.double({ min: Number.MIN_VALUE, noNaN: true, noDefaultInfinity: true });
+    fc.assert(
+      fc.property(positive, fc.integer({ min: 1, max: 17 }), fc.integer({ min: 0, max: 12 }), (value, figures, dp) => {
+        const spelled = decimal<Price>(new Reference(String(value)).toFixed());
+        expect(fromFloatSignificant(value, figures, dp)).toBe(roundSignificant(spelled, figures, dp, 'half-even'));
+      }),
+      { numRuns: 500 },
     );
   });
 });
