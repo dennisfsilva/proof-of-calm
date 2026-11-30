@@ -72,8 +72,9 @@ Output); none holds a close:
 
 - `kraken-bulk missing: BTC-EUR (XBTEUR) in --dir 2`: the pair has no daily file in that folder.
 - `kraken-bulk failed: BTC-EUR (XBTEUR) in --dir 1: close`: the file failed, with its reason word.
-- `kraken-bulk EUR: 26 pairs, <n> added, <n> revised, <n> failed, <n> missing`: one per quote; `missing`
-  and `failed` count files, and a `--dry` run adds "(dry: nothing written)".
+- `kraken-bulk EUR: 93 pairs, <n> added, <n> revised, <n> failed, <n> missing`: one per quote (the
+  USD line counts 101 pairs); `missing` and `failed` count files, and a `--dry` run adds "(dry:
+  nothing written)".
 - `kraken-bulk refused:` followed by the usage, `--store is inside this repository`, `--store is not a
   folder`, `--dir 1 is not a folder`, the store's own refusal naming the store file, or
   `unexpected error` for anything else.
