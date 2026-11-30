@@ -37,14 +37,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The form as it opens: no coin chosen; a run is refused on the split and focuses its first Add button. */
+/** The form as it opens: no coin chosen; a run is refused on the split and focuses the coin search. */
 export const Empty: Story = {
   args: props({}),
   play: async ({ canvas, args }) => {
     await expect(canvas.getByText('€100.00 a month on day 5: BTC 70%, ETH 30%.')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Run the simulation' }));
     await expect(args.onRun).not.toHaveBeenCalled();
-    await expect(canvas.getByRole('button', { name: 'Add Aave' })).toHaveFocus();
+    await expect(canvas.getByRole('searchbox', { name: 'Find a coin' })).toHaveFocus();
   },
 };
 

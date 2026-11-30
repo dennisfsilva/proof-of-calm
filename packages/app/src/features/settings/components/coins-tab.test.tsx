@@ -37,6 +37,8 @@ async function mount(snapshot: Snapshot = fixtureSnapshot()): Promise<Services> 
 
 const share = (coin: string) => screen.getByLabelText<HTMLInputElement>(`${coin} share (%)`);
 const type = (coin: string, text: string) => fireEvent.change(share(coin), { target: { value: text } });
+const find = (text: string) =>
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: text } });
 const stored = (services: Services) => services.domain.store.getState().snapshot.plan as Plan;
 const save = () => act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save changes' })));
 
@@ -45,8 +47,11 @@ describe('CoinsTab', () => {
     await mount();
     expect(share('Bitcoin').value).toBe('70');
     expect(share('Ethereum').value).toBe('30');
-    expect(screen.getByRole('button', { name: 'Add Solana' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Add Bitcoin' })).toBeNull();
+    find('sol');
+    expect(screen.getByRole('button', { name: 'Add Solana (SOL)' })).toBeDefined();
+    find('bit');
+    expect(screen.queryByRole('button', { name: 'Add Bitcoin (BTC)' })).toBeNull();
+    expect(screen.getByText('Bitcoin (BTC) is in your plan.')).toBeDefined();
   });
 
   it('tidies a readable share on blur', async () => {
@@ -58,7 +63,8 @@ describe('CoinsTab', () => {
 
   it('adds a coin, sets the split and saves both', async () => {
     const services = await mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Add Solana' }));
+    find('sol');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Solana (SOL)' }));
     type('Bitcoin', '50');
     type('Solana', '20');
     await save();

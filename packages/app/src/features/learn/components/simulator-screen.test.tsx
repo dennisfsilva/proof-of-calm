@@ -83,6 +83,11 @@ const area = () => screen.getByTestId('simulator-result');
 const box = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
 const type = (element: HTMLElement, value: string) => fireEvent.change(element, { target: { value } });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+// The coin list stays folded: the search finds the coin, and its button is matched on the whole name.
+const add = (name: string) => {
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Add ${name} \\([A-Z0-9.$-]+\\)$`, 'u') }));
+};
 const run = () => press('Run the simulation');
 const result = () => screen.queryByRole('heading', { level: 2, name: 'Result' });
 const dates = (name: 'Start' | 'End') => (screen.getByLabelText(name) as HTMLInputElement).value;
@@ -92,7 +97,7 @@ const buyDay = () => screen.getByRole('combobox', { name: 'Buy day' }).textConte
 async function choose(shares: Readonly<Record<string, string>>, amount = '100') {
   await screen.findByRole('button', { name: 'Run the simulation' });
   for (const [name, value] of Object.entries(shares)) {
-    await act(async () => press(`Add ${name}`));
+    await act(async () => add(name));
     type(box(`${name} share (%)`), value);
   }
   type(box('Monthly amount (EUR)'), amount);
@@ -201,7 +206,7 @@ describe('the simulator screen', () => {
     await mount(load);
     await choose({ Bitcoin: '50', Ethereum: '50' });
     await act(async () => press('Remove Ethereum'));
-    await act(async () => press('Add Ethereum'));
+    await act(async () => add('Ethereum'));
     expect(load.mock.calls.map(([coin]) => coin)).toEqual(['BTC', 'ETH']);
   });
 
@@ -219,7 +224,7 @@ describe('the simulator screen', () => {
     async (kind) => {
       await mount(files({ ETH: { ok: false, error: { kind } } }));
       await screen.findByRole('button', { name: 'Run the simulation' });
-      await act(async () => press('Add Ethereum'));
+      await act(async () => add('Ethereum'));
       expect(await screen.findByText(FAILED)).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Run the simulation' })).toBeNull();

@@ -120,7 +120,8 @@ export const Data: Story = {
 export const CoinWithoutCloses: Story = {
   args: { load: files({ ok: false, error: { kind: 'unpublished' } }) },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Add Ethereum' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a coin' }), 'Ethereum');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Ethereum (ETH)' }));
     await userEvent.type(canvas.getByRole('textbox', { name: 'Ethereum share (%)' }), '100');
     await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
     await userEvent.click(canvas.getByRole('button', RUN));
@@ -133,7 +134,8 @@ export const CoinWithoutCloses: Story = {
 export const Ran: Story = {
   args: { load: files() },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Add Bitcoin' }));
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a coin' }), 'Bitcoin');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Bitcoin (BTC)' }));
     await userEvent.type(canvas.getByRole('textbox', { name: 'Bitcoin share (%)' }), '100');
     await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
     await userEvent.click(canvas.getByRole('button', RUN));

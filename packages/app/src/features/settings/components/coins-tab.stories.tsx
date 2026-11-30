@@ -23,7 +23,11 @@ export const WithPlan: Story = {
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByLabelText('Bitcoin share (%)')).toHaveValue('70'));
     await expect(canvas.getByLabelText('Ethereum share (%)')).toHaveValue('30');
-    await expect(canvas.getByRole('button', { name: 'Add Solana' })).toBeVisible();
+    // The list stays folded: a coin to add shows once the search finds it (ADR-0052, "The picker").
+    await expect(canvas.queryByRole('button', { name: 'Add Solana (SOL)' })).toBeNull();
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'sol');
+    await expect(canvas.getByRole('button', { name: 'Add Solana (SOL)' })).toBeVisible();
+    await expect(canvas.getByText('Missing a coin? The list follows one rule.')).toBeVisible();
   },
 };
 

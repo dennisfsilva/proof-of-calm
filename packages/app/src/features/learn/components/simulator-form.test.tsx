@@ -75,8 +75,9 @@ describe('SimulatorForm', () => {
   it('opens empty, over the whole catalogue sorted by name, with the fee at 0 and the window as dates', () => {
     mount();
     expect(screen.queryByRole('textbox', { name: /share \(%\)$/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 26 coins' }));
     const adds = screen.getAllByRole('button', { name: /^Add / }).map((button) => button.textContent);
-    expect(adds.slice(0, 4)).toEqual(['Add Aave', 'Add Arbitrum', 'Add Avalanche', 'Add Bitcoin']);
+    expect(adds.slice(0, 4)).toEqual(['Add Aave (AAVE)', 'Add Arbitrum (ARB)', 'Add Avalanche (AVAX)', 'Add Bitcoin (BTC)']);
     expect(adds).toHaveLength(26);
     expect(box(MONTHLY).value).toBe('');
     expect(box('Fee (%)').value).toBe('0');
@@ -252,11 +253,11 @@ describe('SimulatorForm', () => {
     expect(screen.queryByText(/reference closes for Ethereum/)).toBeNull();
   });
 
-  it('focuses the first Add button when no coin is chosen', async () => {
+  it('focuses the coin search when no coin is chosen', async () => {
     mount();
     run();
     await act(async () => undefined);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Aave' }));
+    expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Find a coin' }));
     expect(screen.getByText('Make the shares add up to 100 %.')).toBeDefined();
   });
 });
