@@ -85,7 +85,7 @@ describe('SimulatorForm', () => {
     expect(screen.queryByRole('textbox', { name: /share \(%\)$/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show all 100 coins' }));
     const adds = screen.getAllByRole('button', { name: /^Add / }).map((button) => button.textContent);
-    expect(adds.slice(0, 4)).toEqual(['Add Aave', 'Add AINFT (NFT)', 'Add Algorand (ALGO)', 'Add Aptos (APT)']);
+    expect(adds.slice(0, 4)).toEqual(['Add Aave (AAVE)', 'Add AINFT (NFT)', 'Add Algorand (ALGO)', 'Add Aptos (APT)']);
     expect(adds).toHaveLength(100);
     expect(adds).not.toContain('Add Hyperliquid (HYPE)');
     expect(box(MONTHLY).value).toBe('');
