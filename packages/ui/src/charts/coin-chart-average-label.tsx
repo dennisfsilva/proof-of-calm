@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BACKDROP_STROKE, type Backdrop } from '#lib/backdrop';
-import { type LabelLine, labelLines, percent } from '#lib/chart-geometry';
+import { LINE_STEP, type LabelLine, type LineMetrics, labelLines, percent, stackGoesDown } from '#lib/chart-geometry';
 import { cn } from '#lib/utils';
 
 // The coin chart's average-cost label (charts/coin-chart.tsx): SVG text in an overlay without a viewBox, placed in
 // percent, so it sits on the level at the plot's right end, never stretches, and needs no style attribute
 // (docs/SECURITY.md §4). A label wider than the plot (a coin priced in fractions of a cent, at 125 % text) breaks at
-// its spaces into lines that each end at the plot's right edge, the last on the level where one line would sit; a
+// its spaces into lines that each end at the plot's right edge, stacked upward from the level, the last where one line
+// would sit, or downward below the level when that leaves less of them outside the plot (a level near the top); a
 // word wider than the plot alone is squeezed to its width. A hidden copy of the label is measured on mount, when the
 // plot or the label changes and when a web font loads; a label that fits stays one line, drawn as before.
 
@@ -17,19 +18,27 @@ type CoinChartAverageLabelProps = {
   readonly on: Backdrop;
 };
 
-/** The step from one line to the next, in em. */
-const LINE_STEP = 1.25;
+/** The plot's size and the label's line, in pixels, as last measured. */
+type Measured = LineMetrics & { readonly width: number; readonly height: number };
 
 const same = (a: readonly LabelLine[] | null, b: readonly LabelLine[]) =>
   a !== null &&
   a.length === b.length &&
   a.every((line, index) => line.text === b[index]?.text && line.squeeze === b[index]?.squeeze);
 
+const sameSize = (a: Measured | null, b: Measured) =>
+  a !== null &&
+  a.width === b.width &&
+  a.height === b.height &&
+  a.em === b.em &&
+  a.ascent === b.ascent &&
+  a.descent === b.descent;
+
 function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
   const overlay = useRef<SVGSVGElement>(null);
   const ruler = useRef<SVGTextElement>(null);
   const [lines, setLines] = useState<readonly LabelLine[] | null>(null);
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState<Measured | null>(null);
 
   useLayoutEffect(() => {
     const svg = overlay.current;
@@ -37,13 +46,22 @@ function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
     // jsdom lays nothing out: there the label stays one line.
     if (svg === null || text === null || typeof text.getSubStringLength !== 'function') return;
     const check = () => {
-      const box = svg.getBoundingClientRect().width;
-      if (box <= 0) return;
-      const next = labelLines(label, box, (start, end) =>
+      const { width, height } = svg.getBoundingClientRect();
+      if (width <= 0) return;
+      const next = labelLines(label, width, (start, end) =>
         end > start ? text.getSubStringLength(start, end - start) : 0,
       );
+      // The ruler has no y, so its baseline is at 0 and its box's y is the glyph cell's height above it.
+      const cell = text.getBBox();
+      const measured = {
+        width,
+        height,
+        em: Number.parseFloat(getComputedStyle(text).fontSize),
+        ascent: -cell.y,
+        descent: cell.height + cell.y,
+      };
       setLines((previous) => (same(previous, next) ? previous : next));
-      setWidth(box);
+      setSize((previous) => (sameSize(previous, measured) ? previous : measured));
     };
     check();
     const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
@@ -57,7 +75,10 @@ function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
   }, [label]);
 
   const shown = lines ?? [{ text: label, squeeze: false }];
-  const squeeze = (line: LabelLine) => (line.squeeze ? { textLength: width, lengthAdjust: 'spacingAndGlyphs' } : {});
+  const squeeze = (line: LabelLine) =>
+    line.squeeze && size !== null ? { textLength: size.width, lengthAdjust: 'spacingAndGlyphs' } : {};
+  const down = size !== null && shown.length > 1 && stackGoesDown(shown.length, at * size.height, size.height, size);
+  const first = down ? LINE_STEP : -(0.5 + (shown.length - 1) * LINE_STEP);
   const textClass = cn('nums fill-ink-2 text-13', BACKDROP_STROKE[on]);
   const [only] = shown;
   return (
@@ -95,7 +116,7 @@ function CoinChartAverageLabel({ at, label, on }: CoinChartAverageLabelProps) {
               // The lines are the label's words in order, so a line's place names it.
               key={index}
               x="100%"
-              dy={`${index === 0 ? -(0.5 + (shown.length - 1) * LINE_STEP) : LINE_STEP}em`}
+              dy={`${index === 0 ? first : LINE_STEP}em`}
               {...squeeze(line)}
             >
               {line.text}

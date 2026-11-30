@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, labelLines, nearestIndex, percent } from './chart-geometry';
+import { clamp, labelLines, nearestIndex, percent, stackGoesDown } from './chart-geometry';
 
 describe('clamp', () => {
   it('keeps a value inside the plot and leaves one inside alone', () => {
@@ -85,5 +85,28 @@ describe('labelLines', () => {
       return (end - start) * 10;
     });
     expect(seen.every((part) => label.includes(part) && part.trim() === part)).toBe(true);
+  });
+});
+
+describe('stackGoesDown', () => {
+  // A 16 px em with its glyph cell 15 px above the baseline and 4 px below; a 120 px plot. Upward, n lines take
+  // (0.5 + (n - 1) * 1.25) em above the level plus the ascent; downward, n * 1.25 em below it plus the descent.
+  const line = { em: 16, ascent: 15, descent: 4 };
+
+  it('keeps a stack that fits above the level growing upward, whatever its length', () => {
+    expect(stackGoesDown(2, 120, 120, line)).toBe(false);
+    expect(stackGoesDown(3, 63, 120, line)).toBe(false);
+    expect(stackGoesDown(3, 62.6, 120, line)).toBe(false);
+  });
+
+  it('turns a stack that would rise past the top downward from the level', () => {
+    expect(stackGoesDown(3, 2.4, 120, line)).toBe(true);
+    expect(stackGoesDown(2, 40, 120, line)).toBe(true);
+    expect(stackGoesDown(4, 70, 200, line)).toBe(true);
+  });
+
+  it('goes the way that leaves less outside a plot too short for either', () => {
+    expect(stackGoesDown(3, 20, 60, line)).toBe(true);
+    expect(stackGoesDown(3, 40, 60, line)).toBe(false);
   });
 });
