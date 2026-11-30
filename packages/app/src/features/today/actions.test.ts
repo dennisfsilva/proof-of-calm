@@ -5,6 +5,7 @@ import {
   actionsNow,
   bannerFor,
   type CalendarDate,
+  type CoinId,
   type CountryRules,
   changeCountry,
   compare,
@@ -215,6 +216,29 @@ describe('boughtAsPlanned', () => {
     const action = october(services);
     const result = await actions.boughtAsPlanned(action, partsOf(services, action));
     expect(result).toEqual({ ok: false, error: { code: 'amount-and-units', coin: 'ETH' } });
+    expect(planStore.current().entries).toEqual(before);
+  });
+
+  it('Bought as planned refuses amount-and-units for LIT held as Litentry', async () => {
+    // An imported plan holds Litentry under LIT, where the catalogue and the route's LIT are Lighter (ADR-0052).
+    const snapshot = fixtureSnapshot();
+    if (snapshot.plan === null) throw new Error('no plan');
+    const [btc, eth] = snapshot.plan.coins;
+    if (btc === undefined || eth === undefined) throw new Error('no coins');
+    const litentry = { ...eth, id: 'LIT' as CoinId, name: 'Litentry', geckoId: 'litentry' };
+    const split = { [btc.id]: snapshot.plan.split[btc.id], LIT: snapshot.plan.split[eth.id] } as Plan['split'];
+    const plan: Plan = { ...snapshot.plan, coins: [btc, litentry], split };
+    const named = {
+      ...FIXTURE_PRICES.snapshot,
+      prices: { ...FIXTURE_PRICES.snapshot.prices, LIT: { EUR: '1.25' } },
+      geckoIds: { [btc.id]: btc.geckoId, LIT: 'lighter' },
+    } as typeof FIXTURE_PRICES.snapshot;
+    const planStore = memoryPlanStore({ ...snapshot, plan, prices: { ...FIXTURE_PRICES, snapshot: named } });
+    const { services, actions } = await tab({ shared: planStore });
+    const before = planStore.current().entries;
+    const action = october(services);
+    const result = await actions.boughtAsPlanned(action, partsOf(services, action));
+    expect(result).toEqual({ ok: false, error: { code: 'amount-and-units', coin: 'LIT' } });
     expect(planStore.current().entries).toEqual(before);
   });
 });

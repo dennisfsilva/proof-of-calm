@@ -1,8 +1,10 @@
 // Which coin a plan's ticker names for the history route (docs/DOMAIN.md §3.11). The route serves the coin
 // catalogue by ticker (ADR-0036), and a key never changes but a ticker can name another coin over time (ADR-0052's
 // Reading of 2026-11-30: LIT is Lighter there). A plan coin stored with another CoinGecko id under a catalogue
-// ticker, as an imported file can carry (docs/DOMAIN.md §3.13), reads as a coin outside the catalogue. Imported
-// directly, never through the services' index, so Today's chunks stay without the catalogue (docs/ENGINEERING.md §4).
+// ticker, as an imported file can carry (docs/DOMAIN.md §3.13), reads as a coin outside the catalogue. The live
+// prices check the same thing without the catalogue: `/api/prices?v=2` names each price's CoinGecko id and the
+// core's priceOf compares it with the plan's. Imported directly, never through the services' index, so Today's chunks stay
+// without the catalogue (docs/ENGINEERING.md §4).
 import { COINS } from '@proofofcalm/content';
 import type { Coin, CoinId } from '@proofofcalm/core';
 

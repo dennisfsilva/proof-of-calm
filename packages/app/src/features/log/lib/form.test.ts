@@ -90,6 +90,21 @@ describe('initialState', () => {
     ]);
   });
 
+  it('fills no price for LIT held as Litentry', () => {
+    const litentry: Coin = { id: 'LIT' as CoinId, name: 'Litentry', geckoId: 'litentry', decimals: 4 };
+    const held = aPlan({ coins: [BTC, litentry], split: split({ BTC: '70', LIT: '30' }) });
+    const named: PriceSnapshot = {
+      at: prices.at,
+      prices: { BTC: { EUR: '60000.12' as Price }, LIT: { EUR: '1.25' as Price } } as PriceSnapshot['prices'],
+      geckoIds: { BTC: 'bitcoin', LIT: 'lighter' } as PriceSnapshot['geckoIds'] & object,
+    };
+    const rows = initialState('dca', [], undefined, context({ plan: held, prices: named })).rows;
+    expect(rows.map((row) => [row.coin, row.amount, row.units, row.price])).toEqual([
+      ['BTC', '70.00', '0.00116666', '60,000.12'],
+      ['LIT', '30.00', '', ''],
+    ]);
+  });
+
   // DOMAIN §2.2: coins the plan did not buy have no date, venue, fee or price to assume, and their cost may be unknown.
   it('a held transaction opens with no date, no venue, no fee and no filled price', () => {
     const state = initialState('held', [], undefined, context());
