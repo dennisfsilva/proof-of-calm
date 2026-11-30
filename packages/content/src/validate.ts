@@ -140,6 +140,7 @@ function catalogueProblems(path: string, coins: readonly ContentCoin[], catalogu
   return coins.flatMap((coin): Problem[] => {
     const listed = catalogue.get(coin.id);
     if (listed === undefined) return [{ path, code: 'coin-not-in-catalogue', detail: coin.id }];
+    if (listed.retired !== undefined) return [{ path, code: 'coin-retired', detail: coin.id }];
     const same = listed.name === coin.name && listed.geckoId === coin.geckoId && listed.decimals === coin.decimals;
     return same ? [] : [{ path, code: 'coin-differs-from-catalogue', detail: coin.id }];
   });
@@ -271,7 +272,7 @@ const templateTextProblems = (path: string, value: ContentTemplate, texts: reado
 ];
 
 /** Unique tickers and CoinGecko ids, in ticker order: a neutral order that ranks no coin, and stable diffs. */
-function coinCatalogue(file: ContentFile): Problem[] {
+function coinCatalogue(file: ContentFile, today: string): Problem[] {
   const parsed = CoinCatalogueSchema.safeParse(file.json);
   if (!parsed.success) return schemaProblems(file.path, parsed.error.issues);
   const { path } = file;
@@ -285,6 +286,9 @@ function coinCatalogue(file: ContentFile): Problem[] {
     }
     if (ids.has(coin.id)) problems.push({ path, code: 'duplicate-coin', detail: coin.id });
     if (geckoIds.has(coin.geckoId)) problems.push({ path, code: 'duplicate-gecko-id', detail: coin.geckoId });
+    if (coin.retired !== undefined && coin.retired > today) {
+      problems.push({ path, code: 'coin-retired-later', detail: `${coin.id} ${coin.retired}` });
+    }
     ids.add(coin.id);
     geckoIds.add(coin.geckoId);
     // The plan's coin list shows the name, and a template's coins must match it (docs/CONTENT-STYLE.md §4).
@@ -382,7 +386,7 @@ export function validateContent(files: readonly ContentFile[], options: Validati
   const problems = files.flatMap((file): Problem[] => {
     if (/(^|\/)packages\/content\/jurisdictions\/[^/]+\.json$/.test(file.path)) return jurisdiction(file, options);
     if (/(^|\/)packages\/content\/templates\/[^/]+\.json$/.test(file.path)) return template(file, catalogue, options);
-    if (COIN_CATALOGUE.test(file.path)) return coinCatalogue(file);
+    if (COIN_CATALOGUE.test(file.path)) return coinCatalogue(file, options.today);
     if (CYCLES_FILE.test(file.path)) return cycles(file, catalogue, options);
     if (FACTS_FILE.test(file.path)) return facts(file, options, seen);
     if (MESSAGES_FILE.test(file.path)) return messages(file);

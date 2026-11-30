@@ -5,12 +5,18 @@
 // core's `CoinSchema`: it leaves out the core's optional `color`, the user's own override, which content
 // never sets, so a template or catalogue entry that carries one fails the content gate.
 import * as z from 'zod/mini';
+import { CalendarDateSchema } from './common.ts';
+
+/** The asset's own name: no invisible character, no space but U+0020, no CoinGecko note in parentheses. */
+export const plainName = (name: string): boolean => !/[\p{C}()]|(?! )\p{Z}/u.test(name);
 
 export const CatalogueCoinSchema = z.strictObject({
   id: z.string().check(z.regex(/^[A-Z0-9.$-]{1,12}$/)),
-  name: z.string().check(z.minLength(1), z.maxLength(40)),
+  name: z.string().check(z.minLength(1), z.maxLength(40), z.refine(plainName, 'Expected a plain name')),
   geckoId: z.string().check(z.regex(/^[a-z0-9-]{1,60}$/)),
   decimals: z.int().check(z.minimum(0), z.maximum(10)),
+  /** The review that found the coin outside the rule (ADR-0052): still priced, never offered to a new plan. */
+  retired: z.optional(CalendarDateSchema),
 });
 export type ContentCoin = z.infer<typeof CatalogueCoinSchema>;
 
