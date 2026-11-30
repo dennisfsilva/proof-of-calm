@@ -40,6 +40,9 @@ None.
   Reading of 2026-11-27), the job writes to the private store behind a publish switch that is off,
   not to `packages/data` on `main`, and its logs hold no value. It reads Kraken's public OHLC endpoint
   at most once a second per address.
+- 2026-11-30, the price-history append after Kraken's yes: Kraken answered the four questions yes
+  (ADR-0036's Reading of 2026-11-30), so the append writes reference closes to `packages/data`
+  once the publish switch's flags are on; until a pull request turns them on, the entry above holds.
 - 2026-11-27, where the price-history append runs (ADR-0058): the job that writes the private store
   runs in the private repository dennisfsilva/proof-of-calm-closes, not in this one, so its logs are
   private and its own `GITHUB_TOKEN` writes; the Decision's `permissions: contents: write` is that
