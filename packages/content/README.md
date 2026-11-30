@@ -137,7 +137,9 @@ The review, once a quarter: `node tools/catalogue/review.ts` reads the sources (
 when set, goes in a header only; without it the calls are 15 s apart) and prints each URL with its UTC
 time, each coin that enters, is restored or retires with its position, the names CoinGecko now gives
 differently, and what needs a human, ending on a summary line. It writes nothing; `--write` applies the
-proposal to `coins.json` and `tools/data/pairs.json`, then `pnpm lint:fix` wraps the long lines.
+proposal to `coins.json` and `tools/data/pairs.json` and sets `coins-review.json` to the review's date,
+which the picker's rule then names (`null` until the first review writes; `CATALOGUE_REVIEWED`), then
+`pnpm lint:fix` wraps the long lines.
 `--today`, `--size` and `--keep` change the date and the two positions. It exits 2 when a source
 cannot be read. An entering coin's line shows CoinGecko's name beside Bitstamp's description: check
 that both name the same asset before the content PR.
