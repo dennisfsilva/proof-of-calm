@@ -181,7 +181,8 @@ describe('propose: the cut and the margin (S2, S7)', () => {
       'position 1, meme: the ticker 币安人生 is not 1 to 12 capitals and digits',
       'position 2, usdf-a: another listed coin also has the symbol USDF',
       'position 3, usdf-b: another listed coin also has the symbol USDF',
-      'position 4, stable: its name holds an invisible character or a parenthesis',
+      'position 4, stable: its name holds an invisible character or a parenthesis; check the asset by hand, and if it' +
+        ' belongs, add it with a plain name in the content PR that applies the review',
     ]);
   });
 
