@@ -105,7 +105,9 @@ const SUMMARY = 'Check your plan';
 const click = (name: string | RegExp) => act(() => fireEvent.click(screen.getByRole('button', { name })));
 // The coin list stays folded: the search finds the coin, then its exact button adds it.
 const addCoin = async (name: string, ticker: string) => {
-  await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: name } }));
+  await act(() =>
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: name } }),
+  );
   await click(`Add ${name} (${ticker})`);
 };
 const pick = (id: string) => act(() => fireEvent.click(screen.getByRole('radio', { name: nameOf(id) })));

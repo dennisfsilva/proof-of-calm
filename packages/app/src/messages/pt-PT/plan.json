@@ -66,11 +66,11 @@
     "addCoin": "Adicionar {coin} ({ticker})",
     "search": "Procurar uma moeda",
     "description": "Escreva o nome ou o ticker.",
-    "count": "{count, plural, one {# moeda corresponde.} other {# moedas correspondem.}}",
+    "count": "{count, plural, one {{figure} moeda corresponde.} other {{figure} moedas correspondem.}}",
     "none": "Nenhuma moeda da lista corresponde a «{query}».",
     "in-plan": "{coin} ({ticker}) está no seu plano.",
     "fold": {
-      "show": "{count, plural, one {Mostrar # moeda} other {Mostrar as # moedas}}",
+      "show": "{count, plural, one {Mostrar {figure} moeda} other {Mostrar as {figure} moedas}}",
       "hide": "Ocultar a lista de moedas"
     },
     "missing": "Falta uma moeda? A lista segue uma regra.",

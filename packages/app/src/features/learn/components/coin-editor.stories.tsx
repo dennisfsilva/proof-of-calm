@@ -122,7 +122,10 @@ export const ShowAll: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
     await expect(canvas.getByRole('button', { name: 'Add Chainlink (LINK)' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Hide the list of coins' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getByRole('button', { name: 'Hide the list of coins' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'bit');
     await expect(canvas.getByText('Bitcoin (BTC) is in your plan.')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Show the rule' }));

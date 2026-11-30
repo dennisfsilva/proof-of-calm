@@ -66,11 +66,11 @@
     "addCoin": "{coin} ({ticker}) hinzufügen",
     "search": "Coin suchen",
     "description": "Geben Sie den Namen oder das Kürzel ein.",
-    "count": "{count, plural, one {# Coin gefunden.} other {# Coins gefunden.}}",
+    "count": "{count, plural, one {{figure} Coin gefunden.} other {{figure} Coins gefunden.}}",
     "none": "Kein Coin der Liste passt zu „{query}“.",
     "in-plan": "{coin} ({ticker}) ist in Ihrem Plan.",
     "fold": {
-      "show": "{count, plural, one {# Coin anzeigen} other {Alle # Coins anzeigen}}",
+      "show": "{count, plural, one {{figure} Coin anzeigen} other {Alle {figure} Coins anzeigen}}",
       "hide": "Liste der Coins ausblenden"
     },
     "missing": "Fehlt ein Coin? Die Liste folgt einer Regel.",
