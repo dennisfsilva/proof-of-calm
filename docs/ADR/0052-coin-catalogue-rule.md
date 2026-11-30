@@ -99,7 +99,7 @@ to it. The evidence, the measurements and the rejected designs: `docs/research/c
   not shrink to fit the Demo plan.
 - **Matching:** out are CoinGecko's 15 categories of stablecoins, synthetic dollars, wrapped,
   bridged, liquid-staking and restaking tokens and tokenized assets (never its real-world-assets
-  category), plus a hand list with a reason per entry, `tools/catalogue/overrides.json` (planned: M2).
+  category), plus a hand list with a reason per entry, `tools/catalogue/overrides.json`.
   An exchange market maps to a coin by CoinGecko's coin id, confirmed against the exchange's own
   listing. Invisible characters, a ticker the id schema refuses, a duplicate symbol and an exchange
   code that differs from the ticker go to a person, never into the file. A key never changes: TON
