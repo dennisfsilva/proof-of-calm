@@ -163,7 +163,11 @@ platform without one.
   `resource-summary:script:size ≤ 163840` bytes), of which application code ≤ 45 kB brotli
   (46,080 bytes): `node tools/size/today.ts`, in ci.yml's e2e-build job at error (its method:
   `tools/README.md`). The shell boots on the plan's country's generated rules file, under 1 kB
-  brotli (the measurement: ADR-0049), never on the profile with its card text. Main at a20d28d9
+  brotli (the measurement: ADR-0049), never on the profile with its card text. The coin catalogue
+  (`packages/content/coins.json`, about 100 coins under ADR-0052) stays out of Today's chunks:
+  today.ts fails, naming the module, when the catalogue or a module of packages/content that imports
+  it (the loader, `packages/content/src/style/banned.ts`) sits in a chunk it counts, from each chunk's
+  app modules in the chunk report; its test fails when a new importer is not in the guard. Main at a20d28d9
   measured 40,215 bytes in 10 chunks, Portugal's the profile, on 2026-10-29; at 044e2619, with the
   country library, 46,030 bytes in 12 chunks on 2026-11-05; at 9a543833, booting on the rules file
   (ADR-0049), 42,142 bytes in 12 chunks on 2026-11-05; at 3f7d7523, with the red-day port's stub,

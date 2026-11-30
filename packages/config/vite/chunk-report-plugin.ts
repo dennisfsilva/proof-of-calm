@@ -21,6 +21,8 @@ export type ChunkReport = {
     brotli: number;
     /** The share of the chunk's rendered code from application modules (`isAppModule`), by rendered length. */
     appShare: number;
+    /** The chunk's application modules (`isAppModule`), as the bundler names them, so `today.ts` can guard one. */
+    modules: string[];
   }[];
 };
 
@@ -48,9 +50,12 @@ export function chunkReport({ file, quality = 3 }: ChunkReportOptions): Plugin {
           if (item.type !== 'chunk') continue;
           let app = 0;
           let all = 0;
+          const modules: string[] = [];
           for (const [id, rendered] of Object.entries(item.modules)) {
             all += rendered.renderedLength;
-            if (isAppModule(id)) app += rendered.renderedLength;
+            if (!isAppModule(id)) continue;
+            app += rendered.renderedLength;
+            modules.push(id);
           }
           chunks.push({
             fileName: item.fileName,
@@ -60,6 +65,7 @@ export function chunkReport({ file, quality = 3 }: ChunkReportOptions): Plugin {
             dynamicImports: item.dynamicImports,
             brotli: brotliCompressSync(item.code, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length,
             appShare: all === 0 ? 0 : app / all,
+            modules,
           });
         }
         mkdirSync(dirname(file), { recursive: true });

@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ChunkReport } from '@proofofcalm/config/vite';
 import { afterAll, describe, expect, it } from 'vitest';
-import { LIMIT, readReport, summaryLine, TODAY, todayAppBytes } from './today.ts';
+import { CATALOGUE, LIMIT, readReport, summaryLine, TODAY, todayAppBytes } from './today.ts';
 
 type Chunk = ChunkReport['chunks'][number];
 const chunk = (fields: Partial<Chunk> & Pick<Chunk, 'fileName'>): Chunk => ({
@@ -15,8 +15,10 @@ const chunk = (fields: Partial<Chunk> & Pick<Chunk, 'fileName'>): Chunk => ({
   dynamicImports: [],
   brotli: 0,
   appShare: 1,
+  modules: [],
   ...fields,
 });
+const COINS_JSON = '/repo/packages/content/coins.json';
 
 // The web build's shape (ADR-0045 §8, §9): the entry with Today, its shared chunks, the lazy screens
 // and their namespaces. One lazy Today chunk and its messages stand for a Today that becomes lazy.
@@ -148,6 +150,29 @@ describe('todayAppBytes', () => {
   it('refuses a report without the app.html entry', () => {
     expect(() => todayAppBytes({ chunks: report.chunks.slice(1) }, TODAY)).toThrow(/app\.html/);
   });
+
+  // ENGINEERING §4: the catalogue grows to about 100 coins; red-day takes it on demand, never in Today's chunks.
+  it('names the catalogue and a module that imports it in a counted chunk, never in a lazy one', () => {
+    const [entry, ...rest] = report.chunks as [Chunk, ...Chunk[]];
+    const held = (fileName: string, modules: string[]) =>
+      rest.map((item) => (item.fileName === fileName ? { ...item, modules } : item));
+    const banned = 'C:\\repo\\packages\\content\\src\\style\\banned.ts';
+    const chunks = [
+      { ...entry, modules: [COINS_JSON, '/repo/packages/app/src/main.tsx'] },
+      ...held('assets/today.js', [banned]),
+    ];
+    expect(todayAppBytes({ chunks }, TODAY).guarded).toEqual([COINS_JSON, banned]);
+    expect(todayAppBytes({ chunks: [entry, ...held('assets/log.js', [COINS_JSON])] }, TODAY).guarded).toEqual([]);
+  });
+
+  it('guards every module of packages/content that imports coins.json', () => {
+    const src = fileURLToPath(new URL('../../packages/content/src/', import.meta.url));
+    const importers = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((path) => /\.ts$/.test(path) && !/\.test\.ts$/.test(path))
+      .filter((path) => /^import .* from '[./]+coins\.json'/mu.test(readFileSync(join(src, path), 'utf8')));
+    expect(importers.length).toBeGreaterThan(0);
+    for (const path of importers) expect(join(src, path)).toMatch(CATALOGUE);
+  });
 });
 
 describe('readReport', () => {
@@ -173,6 +198,11 @@ describe('readReport', () => {
     ],
     ['an appShare over 1', { chunks: [{ ...entry, appShare: 1.5 }] }, 'chunk assets/app.js: appShare is not'],
     ['imports that are not strings', { chunks: [{ ...entry, imports: [1] }] }, 'chunk assets/app.js: imports is not'],
+    [
+      'a chunk without its modules',
+      { chunks: [{ ...entry, modules: undefined }] },
+      'chunk assets/app.js: modules is not an array of strings',
+    ],
   ])('refuses %s', (_, value, message) => {
     expect(() => readReport(value)).toThrow(message);
   });
@@ -180,7 +210,7 @@ describe('readReport', () => {
 
 describe('summaryLine', () => {
   it('names the bytes, the limit and the chunks', () => {
-    expect(summaryLine({ bytes: 39123, chunks: ['a', 'b', 'c'], top: [], profile: null })).toBe(
+    expect(summaryLine({ bytes: 39123, chunks: ['a', 'b', 'c'], top: [], profile: null, guarded: [] })).toBe(
       "Today's application code: 39,123 bytes brotli of 46,080 (3 chunks)",
     );
     expect(LIMIT).toBe(45 * 1024);
@@ -192,10 +222,16 @@ describe('node tools/size/today.ts', () => {
   const dir = mkdtempSync(join(tmpdir(), 'today-size-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  /** A report whose one entry chunk is all application code of `bytes` bytes brotli. */
-  const run = (bytes: number, ...flags: string[]) => {
-    const file = join(dir, `report-${bytes}.json`);
-    const entry = chunk({ fileName: 'assets/app.js', isEntry: true, facade: '/repo/apps/web/app.html', brotli: bytes });
+  /** A report whose one entry chunk is all application code of `bytes` bytes brotli, holding `modules`. */
+  const run = (bytes: number, flags: string[] = [], modules: string[] = []) => {
+    const file = join(dir, `report-${bytes}-${modules.length}.json`);
+    const entry = chunk({
+      fileName: 'assets/app.js',
+      isEntry: true,
+      facade: '/repo/apps/web/app.html',
+      brotli: bytes,
+      modules,
+    });
     writeFileSync(file, JSON.stringify({ chunks: [entry] }));
     return spawnSync(process.execPath, [script, file, ...flags], { encoding: 'utf8' });
   };
@@ -206,6 +242,13 @@ describe('node tools/size/today.ts', () => {
     expect(result.stdout.trim()).toBe("Today's application code: 46,080 bytes brotli of 46,080 (1 chunk)");
   });
 
+  it("fails when Today's chunks hold the coin catalogue, naming it, and passes without it", () => {
+    const held = run(1000, [], ['/repo/packages/app/src/main.tsx', COINS_JSON]);
+    expect(held.status).toBe(1);
+    expect(held.stderr).toContain(`${COINS_JSON} is in Today's chunks`);
+    expect(run(1000, [], ['/repo/packages/app/src/main.tsx']).status).toBe(0);
+  });
+
   it('fails 1 byte over the limit, naming the largest chunks', () => {
     const result = run(LIMIT + 1);
     expect(result.status).toBe(1);
@@ -214,7 +257,7 @@ describe('node tools/size/today.ts', () => {
   });
 
   it('exits 0 over the limit with --warn', () => {
-    const result = run(LIMIT + 1, '--warn');
+    const result = run(LIMIT + 1, ['--warn']);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('46,081 bytes brotli of 46,080');
   });

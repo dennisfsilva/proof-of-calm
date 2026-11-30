@@ -97,7 +97,8 @@ build) reads the chunk report the web host's build writes into its `node_modules
 (ADR-0024's deviations) and its share of code outside `node_modules` by Rolldown's rendered length.
 It counts the share of the chunks Today loads, the `app.html` entry and its static imports plus a lazy
 Today chunk, its English messages (no other language's today chunk) and the largest generated country rules file (ADR-0045 §8, §9, ADR-0049), prints one line and exits 1 above the budget of
-`docs/ENGINEERING.md` §4 unless `--warn`; a missing report, one without the plugin's fields or without
+`docs/ENGINEERING.md` §4 unless `--warn`, and exits 1 too, naming each module, when a counted chunk's app modules hold
+the coin catalogue or a module that imports it (the same section); a missing report, one without the plugin's fields or without
 the `app.html` entry exits 2 with one line, also with `--warn`.
 The root `turbo.json` lists the report among the build's outputs, so a cache hit restores it with the
 `dist` it describes; it stays out of `dist`, which is deployed.
