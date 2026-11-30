@@ -10,8 +10,18 @@ export const wholeWords = (words: readonly string[]): RegExp => {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
 };
 
+/**
+ * The catalogue's tickers and names that the product's own content uses for something else, each with what it names
+ * there; the guard leaves them out, and coin-words.test.ts fails on one the catalogue no longer holds.
+ */
+export const NOT_COIN_WORDS: ReadonlyMap<string, string> = new Map([
+  ['BGB', "the Bürgerliches Gesetzbuch, cited in Germany's rule (packages/content/jurisdictions/de.json)"],
+]);
+
 /** Every ticker and name of the catalogue, as whole words: a lowercase "near" or "render" is English, not a coin. */
-const COIN_WORDS = wholeWords([...new Set(COINS.flatMap((coin) => [coin.id, coin.name]))]);
+const COIN_WORDS = wholeWords(
+  [...new Set(COINS.flatMap((coin) => [coin.id, coin.name]))].filter((word) => !NOT_COIN_WORDS.has(word)),
+);
 
 /**
  * Runs in the page (Playwright serialises it, so it reads nothing outside itself): every text node outside scripts
