@@ -120,3 +120,9 @@ to it. The evidence, the measurements and the rejected designs: `docs/research/c
   has a pair the daily job reads. ADR-0036's Reading of 2026-11-30 (Kraken's yes) starts each series
   at Kraken's first close, which replaces "a coin Bitstamp does not list in a currency has no
   published series".
+
+### Reading of 2026-11-30: the first review
+
+The first review of 2026-11-30 grew the catalogue from 26 to 101 coins, none retired (#628; the run:
+`packages/content/README.md`, The catalogue). Wherever the text above says "26 coins", read the
+catalogue before that review.

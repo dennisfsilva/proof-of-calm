@@ -177,7 +177,8 @@ platform without one.
   17 to spare, on 2026-11-27; after #607, 46,065 of the 46,080 bytes, 15 to spare, on 2026-11-27
   (its pull-request run); after #613, 46,064 of the 46,080 bytes, 16 to spare, on 2026-11-27 (its
   pull-request run); after #619, 46,010 of the 46,080 bytes, 70 to spare, on 2026-11-30 (its
-  pull-request run) (measure on the base before adding to
+  pull-request run); with the first review's 101 coins (#628), 46,049 of the 46,080 bytes, 31 to
+  spare, locally on 2026-11-30, where CI measures about 30 bytes lower (measure on the base before adding to
   Today). Today's entry lists every shared chunk it may load in Vite's preload list, so each
   automatic shared chunk's name cost Today its bytes, and a lazy entry sharing modules with other
   screens added chunks to that list; since 2026-11-30 an automatic shared chunk is named by its hash
