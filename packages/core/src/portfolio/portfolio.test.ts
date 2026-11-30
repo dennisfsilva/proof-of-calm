@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aMove, anEntry, aPlan, BTC, date, ETH, instant, money, month, split, units } from '../../test/builders';
 import { PT_MOVE_ENTRIES } from '../../test/tax-year/pt-fixture';
 import { minus, type Price, plus } from '../money/decimal';
+import type { Coin } from '../schema/coin';
 import type { LotRule, LotScope } from '../schema/country';
 import type { Entry } from '../schema/entry';
 import type { PriceSnapshot } from '../schema/prices';

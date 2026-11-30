@@ -7,19 +7,24 @@ import {
   acknowledgementDue,
   backupNeeded,
   type CoinId,
+  CoinIdSchema,
+  CurrencyCodeSchema,
   compareWrites,
   DEFAULT_PREFS,
   type EntityId,
   type Entry,
   type Instant,
+  InstantSchema,
   importPrototype,
   type Money,
   type Percent,
+  PercentSchema,
   type Plan,
   type Prefs,
   PrefsSchema,
   type Price,
   type PriceHistory,
+  PriceSchema,
   type PriceSnapshot,
 } from '@proofofcalm/core';
 import {
@@ -1525,6 +1530,40 @@ describe('idb plan store: last prices (ADR-0019 readings, ADR-0036)', () => {
     await store.write({ prices: old('2026-10-16T03:00:00.000Z') });
     expect((await store.load()).prices).toBeNull();
     expect(await raw('prices')).toEqual([]);
+  });
+
+  describe('the snapshot names its coins (docs/DOMAIN.md §3.11, docs/RELEASE.md rollback)', () => {
+    const named: PricesState = {
+      ...prices,
+      snapshot: { ...prices.snapshot, geckoIds: { BTC: 'bitcoin' } as PriceSnapshot['geckoIds'] & object },
+    };
+    /** b28b20b54's PriceSnapshotSchema and PricesReadSchema, frozen: the build before `geckoIds`. */
+    const PreviousSnapshotSchema = z.strictObject({
+      at: InstantSchema,
+      prices: z.record(CoinIdSchema, z.partialRecord(CurrencyCodeSchema, PriceSchema)),
+      change24h: z.exactOptional(z.record(CoinIdSchema, PercentSchema)),
+    });
+    const PreviousPricesReadSchema = z.object({
+      snapshot: z.object(PreviousSnapshotSchema.shape),
+      currency: CurrencyCodeSchema,
+      fetchedAt: InstantSchema,
+      stale: z.boolean(),
+      source: z.enum(['live', 'manual']),
+    });
+
+    it('forward: reads a price record without geckoIds, as b28b20b54 writes it', async () => {
+      await open().load(); // creates the database
+      await put('prices', prices, 'latest');
+      expect(await open().load()).toStrictEqual({ ...EMPTY_SNAPSHOT, prices });
+    });
+
+    it("rollback: b28b20b54's PricesReadSchema (frozen) reads the record this build writes and drops geckoIds", async () => {
+      await open().write({ prices: named });
+      const [stored] = await raw('prices');
+      expect(stored).toEqual(named);
+      expect(PreviousPricesReadSchema.parse(stored)).toStrictEqual(prices);
+      expect((await open().load()).prices).toStrictEqual(named);
+    });
   });
 
   it('keeps prices typed by hand however old they are', async () => {

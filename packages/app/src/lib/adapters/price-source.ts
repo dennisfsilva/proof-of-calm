@@ -40,7 +40,7 @@ export const DELAYED_AFTER_MS =
 export function apiPriceSource(api: ApiClient, clock: Pick<Clock, 'now'>): PriceSource {
   return {
     async latest(currency) {
-      const answer = await api.get('/api/prices', PriceSnapshotSchema, { currency });
+      const answer = await api.get('/api/prices', PriceSnapshotSchema, { currency, v: '2' });
       if (!answer.ok) return answer;
       return ok({
         snapshot: answer.value.data,

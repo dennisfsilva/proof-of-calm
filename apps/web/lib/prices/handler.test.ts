@@ -1,4 +1,6 @@
+import { CoinIdSchema, CurrencyCodeSchema, InstantSchema, PercentSchema, PriceSchema } from '@proofofcalm/core';
 import { describe, expect, it, vi } from 'vitest';
+import * as z from 'zod/mini';
 
 vi.mock('server-only', () => ({}));
 const { memoryStore } = await import('../server/store');
@@ -264,6 +266,51 @@ describe('GET /api/prices (ADR-0006, ADR-0036)', () => {
     expect(allowed.headers.get('access-control-expose-headers')).toBe('x-proof-of-calm-stale');
     const other = await get('', { origin: 'https://example.com' });
     expect(other.headers.get('access-control-expose-headers')).toBeNull();
+  });
+
+  describe('the coins a snapshot names (docs/DOMAIN.md §3.11, ADR-0052)', () => {
+    const PREVIOUS = {
+      at: '2025-10-17T08:59:00.000Z',
+      prices: {
+        BTC: { EUR: '60000.12', USD: '70100', GBP: '52000', CHF: '56000' },
+        ETH: { EUR: '2000', USD: '2340', GBP: '1700', CHF: '1870' },
+      },
+      change24h: { BTC: '-1.2346', ETH: '2.5' },
+    };
+    /** b28b20b54's PriceSnapshotSchema, frozen: strict, without `geckoIds`. */
+    const PreviousSnapshotSchema = z.strictObject({
+      at: InstantSchema,
+      prices: z.record(CoinIdSchema, z.partialRecord(CurrencyCodeSchema, PriceSchema)),
+      change24h: z.exactOptional(z.record(CoinIdSchema, PercentSchema)),
+    });
+
+    it('answers geckoIds to v=2 only', async () => {
+      const { get } = setup();
+      const named = await get('?currency=EUR&v=2');
+      expect(named.headers.get('cache-control')).toBe('public, s-maxage=600, stale-while-revalidate=1800');
+      expect(await named.json()).toEqual({ ...PREVIOUS, geckoIds: { BTC: 'bitcoin', ETH: 'ethereum' } });
+      expect(await (await get('?v=2')).json()).toHaveProperty('geckoIds');
+    });
+
+    it('an answer without v=2 is the previous answer, byte for byte', async () => {
+      const { get } = setup();
+      expect(await (await get('?currency=EUR')).text()).toBe(JSON.stringify(PREVIOUS));
+      expect(await (await get()).text()).toBe(JSON.stringify(PREVIOUS));
+    });
+
+    it('any other v is answered without geckoIds', async () => {
+      const { get } = setup();
+      for (const query of ['?v=1', '?v=02', '?v=2x', '?v=', '?V=2', '?v=1&v=2']) {
+        expect(await (await get(query)).text()).toBe(JSON.stringify(PREVIOUS));
+      }
+    });
+
+    it("an answer without v=2 parses in b28b20b54's strict PriceSnapshotSchema (frozen)", async () => {
+      const { get } = setup();
+      expect(PreviousSnapshotSchema.safeParse(await (await get('?currency=EUR')).json()).success).toBe(true);
+      // The frozen schema is strict: the v=2 answer is one that build never asks for.
+      expect(PreviousSnapshotSchema.safeParse(await (await get('?currency=EUR&v=2')).json()).success).toBe(false);
+    });
   });
 
   it('allows the bearer header in the preflight of an allowed origin only', () => {

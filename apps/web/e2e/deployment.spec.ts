@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { COINS } from '@proofofcalm/content';
 import { test } from './support';
 
 // The lines of ADR-0045's preview checklist (Risks 1 and 2, the deviations) that only a deployment can
@@ -156,6 +157,19 @@ test('the function sees the requested path on every /api route', async ({ reques
   const unknownBody = await unknown.text();
   record('/api/other body', unknownBody.slice(0, 80));
   expect(unknownBody).not.toMatch(/data-entry=/);
+});
+
+test("/api/prices?currency=EUR&v=2 names each priced coin's CoinGecko id", async ({ request }) => {
+  // docs/DOMAIN.md §3.11: the client reads a plan coin stored with another id as unpriced. The catalogue is the
+  // deployment's own, so every priced ticker carries its catalogue id; without v=2 the answer has none.
+  const catalogue = new Map(COINS.map((coin) => [coin.id as string, coin.geckoId]));
+  const named = await request.get('/api/prices?currency=EUR&v=2');
+  expect(named.status()).toBe(200);
+  const body = (await named.json()) as { prices: Record<string, unknown>; geckoIds?: Record<string, string> };
+  expect(Object.keys(body.geckoIds ?? {}).sort()).toEqual(Object.keys(body.prices).sort());
+  for (const [coin, id] of Object.entries(body.geckoIds ?? {})) expect(id, coin).toBe(catalogue.get(coin));
+  const plain = (await (await request.get('/api/prices?currency=EUR')).json()) as Record<string, unknown>;
+  expect(plain).not.toHaveProperty('geckoIds');
 });
 
 test('the CDN serves the prices from its cache within s-maxage', async ({ request }) => {
