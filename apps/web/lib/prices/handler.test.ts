@@ -157,9 +157,17 @@ describe('GET /api/prices (ADR-0006, ADR-0036)', () => {
     await get();
     const [url] = fetch.mock.calls[0] ?? [];
     expect(new URL(String(url)).searchParams.get('ids')).toBe(
-      'aave,cardano,arbitrum,cosmos,avalanche-2,binancecoin,bitcoin,dogecoin,polkadot,ethereum,hyperliquid,chainlink,' +
-        'litecoin,near,optimism,pepe,polygon-ecosystem-token,render-token,solana,sui,bittensor,the-open-network,tron,' +
-        'uniswap,stellar,ripple',
+      'aave,cardano,algorand,aptos,arbitrum,aster-2,cosmos,avalanche-2,bitcoin-cash,beam-2,bitget-token,' +
+        'binancecoin,bonk,bitcoin,bittorrent,pancakeswap-token,canton-network,compound-governance-token,' +
+        'crypto-com-chain,curve-dao-token,dash,decred,dogecoin,polkadot,derive,ethena,ethereum-classic,ethereum,' +
+        'ether-fi,fetch-ai,falcon-finance-ff,filecoin,flare-networks,gnosis,grass,the-graph,hedera-hashgraph,' +
+        'hyperliquid,internet-computer,injective-protocol,just,jupiter-exchange-solana,kaspa,lido-dao,chainlink,' +
+        'lighter,litecoin,terra-luna,mantle,monad,morpho,near,nexo,apenft,midnight-3,okb,ondo-finance,optimism,' +
+        'pearl-2,pendle,pudgy-penguins,pepe,pi-network,pieverse,polygon-ecosystem-token,pump-fun,pyth-network,' +
+        'quant-network,raydium,render-token,thorchain,sei-network,shiba-inu,sky,solana,spx6900,stable-2,starknet,' +
+        'blockstack,sui,sun-token,bittensor,celestia,the-open-network,official-trump,tron,uniswap,vechain,' +
+        'virtual-protocol,venice-token,whitebit,worldcoin-wld,world-liberty-financial,xdce-crowd-sale,stellar,' +
+        'monero,plasma,ripple,tezos,zcash,layerzero',
     );
   });
 
