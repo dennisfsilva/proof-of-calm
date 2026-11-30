@@ -29,7 +29,10 @@ describe('toSnapshot', () => {
       'EUR',
       fetchedAt,
     );
-    expect(snapshot?.prices).toEqual({ BTC: { EUR: '73732.75', USD: '0.1' }, ADA: { EUR: '0.4568', USD: '0.123456789' } });
+    expect(snapshot?.prices).toEqual({
+      BTC: { EUR: '73732.75', USD: '0.1' },
+      ADA: { EUR: '0.4568', USD: '0.123456789' },
+    });
   });
 
   it('never rounds a positive price to 0 (4.2e-11 → 0.000000000042)', () => {
