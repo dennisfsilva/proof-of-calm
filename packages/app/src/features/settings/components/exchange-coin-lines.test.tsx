@@ -94,6 +94,16 @@ describe('the left-out line of a coin the plan does not list', () => {
     expect(screen.queryByRole('button', { name: 'Show the rule' })).toBeNull();
   });
 
+  it('names a coin whose name is its ticker once, ignoring case', async () => {
+    const near: Coin = { id: 'NEAR' as CoinId, name: 'Near', geckoId: 'near', decimals: 8 };
+    const [xrp, nearLine] = await mount(['XRP', 'NEAR'], [...OFFERED, near]);
+    expect(plain(xrp?.textContent ?? null)).toBe(
+      'This plan does not list XRP, so 1 XRP transaction was left out. If you want it in this plan, ' +
+        'you can add XRP in Coins & split, then choose the file again.',
+    );
+    expect(first(nearLine)).toMatch(/^This plan does not list NEAR, so 1 NEAR transaction was left out\./u);
+  });
+
   it("words Kraken's own LIT as a coin outside the list, even when the list holds LIT", async () => {
     const lighter: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter', decimals: 8 };
     const [lit] = await mount(['LIT'], [...OFFERED, lighter]);
