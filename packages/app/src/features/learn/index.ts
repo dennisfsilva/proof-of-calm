@@ -1,4 +1,5 @@
 export { CoinEditor, type CoinEditorProps } from './components/coin-editor';
+export { CoinRule } from './components/coin-rule';
 export { CountryDateLine } from './components/country-date-line';
 export { ConditionLines, HoldingConditions } from './components/holding-conditions';
 export { WhyLink, type WhyLinkProps } from './components/why-link';
