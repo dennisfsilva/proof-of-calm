@@ -182,6 +182,48 @@ describe('portfolio (docs/DOMAIN.md §3.6)', () => {
     expect(priceOf(null, 'BTC' as never, plan)).toBeNull();
   });
 
+  describe('the coin a price names (docs/DOMAIN.md §3.11, ADR-0052)', () => {
+    const LIT = 'LIT' as never;
+    const litentry = { id: LIT, name: 'Litentry', geckoId: 'litentry', decimals: 4 };
+    const lighter = { ...litentry, name: 'Lighter', geckoId: 'lighter' };
+    const named = (geckoIds?: Record<string, string>): PriceSnapshot => ({
+      at: instant('2026-10-16T14:05:00+01:00'),
+      prices: { BTC: { EUR: '60000' as Price }, LIT: { EUR: '1.25' as Price } } as PriceSnapshot['prices'],
+      ...(geckoIds === undefined ? {} : { geckoIds: geckoIds as PriceSnapshot['geckoIds'] & object }),
+    });
+    const holding = (coin: Coin) => aPlan({ coins: [BTC, coin], split: split({ BTC: '50', LIT: '50' }) });
+
+    it("LIT held as Litentry has no price beside Lighter's (geckoIds names lighter)", () => {
+      const prices = named({ BTC: 'bitcoin', LIT: 'lighter' });
+      expect(priceOf(prices, LIT, holding(litentry))).toBeNull();
+      expect(priceOf(prices, 'BTC' as never, holding(litentry))).toBe('60000');
+    });
+
+    it('LIT held as Lighter is priced', () => {
+      expect(priceOf(named({ BTC: 'bitcoin', LIT: 'lighter' }), LIT, holding(lighter))).toBe('1.25');
+    });
+
+    it('a coin that left the plan is read by its ticker', () => {
+      expect(priceOf(named({ BTC: 'bitcoin', LIT: 'lighter' }), LIT, plan)).toBe('1.25');
+    });
+
+    it('a snapshot without geckoIds prices by ticker', () => {
+      expect(priceOf(named(), LIT, holding(litentry))).toBe('1.25');
+      expect(priceOf(named({ BTC: 'bitcoin' }), LIT, holding(litentry))).toBe('1.25');
+    });
+
+    it('LIT held as Litentry leaves the portfolio unpriced: value null, weights by invested', () => {
+      const lit = anEntry({ coin: LIT, amount: money('30'), units: units('20'), slot: month('2026-01') });
+      const result = portfolio(holding(litentry), [btcBuys[0] as Entry, lit], named({ LIT: 'lighter' }));
+      expect(result.positions.map((position) => [position.coin, position.price, position.value])).toEqual([
+        ['BTC', '60000', '60'],
+        ['LIT', null, null],
+      ]);
+      expect(result.value).toBeNull();
+      expect(result.positions.map((position) => position.weight)).toEqual(['0.7', '0.3']);
+    });
+  });
+
   it('a move lowers units, value and P/L by its fee and keeps invested and the average (the PT move fixture)', () => {
     const context: HoldingContext = { overrides: [], lotScope: 'per-venue', lotRule: 'fifo' };
     const [position] = portfolio(plan, PT_MOVE_ENTRIES, snapshot('80000', null), context).positions;

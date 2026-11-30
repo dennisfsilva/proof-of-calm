@@ -103,6 +103,15 @@ describe('prefs and prices', () => {
     expect(PriceHistorySchema.safeParse([['2026-10-15', 70000]]).success).toBe(false);
   });
 
+  it('geckoIds accepts CoinGecko ids, refuses "Lighter" and a lowercase key', () => {
+    const snapshot = { at: instant('2026-10-16T14:05:00+01:00'), prices: { LIT: { EUR: '1.25' } } };
+    const named = (geckoIds: Record<string, string>) => PriceSnapshotSchema.safeParse({ ...snapshot, geckoIds });
+    expect(named({ LIT: 'lighter', BTC: 'bitcoin', USDC: 'usd-coin' }).success).toBe(true);
+    expect(named({ LIT: 'Lighter' }).success).toBe(false);
+    expect(named({ lit: 'lighter' }).success).toBe(false);
+    expect(named({ LIT: '' }).success).toBe(false);
+  });
+
   it('wants daily closes in ascending order, one per day, all in one named currency', () => {
     const closes = [
       ['2026-10-15', '70000'],

@@ -144,6 +144,29 @@ describe('oneTapEntries (docs/DOMAIN.md §3.4)', () => {
     expect(canOneTap(unpriced)).toBe(false);
   });
 
+  it("the one-tap leaves Litentry's units null beside Lighter's price", () => {
+    const litentry: Coin = { id: 'LIT' as never, name: 'Litentry', geckoId: 'litentry', decimals: 4 };
+    const plan = aPlan({ coins: [BTC, litentry], split: split({ BTC: '50', LIT: '50' }) });
+    const named: PriceSnapshot = {
+      ...prices({ BTC: '50000', LIT: '1.25' }),
+      geckoIds: { BTC: 'bitcoin', LIT: 'lighter' } as PriceSnapshot['geckoIds'] & object,
+    };
+    const drafts = oneTapEntries({
+      plan,
+      action: action(),
+      prices: named,
+      today: date('2026-03-02'),
+      fee: null,
+      ids: [id(), id()],
+      now,
+      venue: null,
+    });
+    expect(drafts.map((draft) => [draft.coin, draft.amount, draft.units])).toEqual([
+      ['BTC', '50', '0.001'],
+      ['LIT', '50', null],
+    ]);
+  });
+
   it('records the starting amount without a slot', () => {
     const [draft] = oneTapEntries({
       plan: aPlan({ coins: [BTC], split: split({ BTC: '100' }) }),

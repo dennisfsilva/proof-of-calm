@@ -2,6 +2,7 @@ import * as z from 'zod/mini';
 import { CalendarDateSchema, InstantSchema } from '../dates/calendar';
 import { CurrencyCodeSchema } from '../money/currency';
 import { PercentSchema, PriceSchema } from '../money/decimal';
+import { GeckoIdSchema } from './coin';
 import { CoinIdSchema } from './ids';
 
 // docs/DOMAIN.md §3.11. Live prices are decoration and estimates; plan maths never depends on them.
@@ -11,6 +12,8 @@ export const PriceSnapshotSchema = z.strictObject({
   prices: z.record(CoinIdSchema, z.partialRecord(CurrencyCodeSchema, PriceSchema)),
   /** Coin → change over 24 hours in percent, in the pay currency. */
   change24h: z.exactOptional(z.record(CoinIdSchema, PercentSchema)),
+  /** Coin → the CoinGecko id whose price this is; answered only to `v=2`. */
+  geckoIds: z.exactOptional(z.record(CoinIdSchema, GeckoIdSchema)),
 });
 export type PriceSnapshot = z.infer<typeof PriceSnapshotSchema>;
 
