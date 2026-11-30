@@ -20,7 +20,13 @@ const read = (path: string): ContentFile => ({
 const { $comment: _, ...allow } = allowList;
 
 describe('the content files (docs/CONTENT-OPS.md §1)', () => {
-  const paths = ['coins.json', 'coins-review.json', ...jsonIn('cycles/'), ...jsonIn('jurisdictions/'), ...jsonIn('templates/')];
+  const paths = [
+    'coins.json',
+    'coins-review.json',
+    ...jsonIn('cycles/'),
+    ...jsonIn('jurisdictions/'),
+    ...jsonIn('templates/'),
+  ];
 
   it('all pass the content gate', () => {
     expect(paths).toHaveLength(17);

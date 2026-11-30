@@ -277,7 +277,9 @@ function catalogueReview(file: ContentFile, today: string): Problem[] {
   const parsed = CatalogueReviewSchema.safeParse(file.json);
   if (!parsed.success) return schemaProblems(file.path, parsed.error.issues);
   const { reviewed } = parsed.data;
-  return reviewed !== null && reviewed > today ? [{ path: file.path, code: 'coin-review-later', detail: reviewed }] : [];
+  return reviewed !== null && reviewed > today
+    ? [{ path: file.path, code: 'coin-review-later', detail: reviewed }]
+    : [];
 }
 
 /** Unique tickers and CoinGecko ids, in ticker order: a neutral order that ranks no coin, and stable diffs. */
