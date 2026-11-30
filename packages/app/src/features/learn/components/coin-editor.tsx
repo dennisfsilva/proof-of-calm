@@ -36,11 +36,14 @@ function matches(coin: Coin, query: string): boolean {
   return false;
 }
 
-/** A coin named once when its name is its ticker, ignoring case (XRP), else with the ticker in brackets. */
+/**
+ * A coin named once when its name is exactly its ticker (XRP), else with the ticker in brackets:
+ * a case-blind match would name common words once, as "Stable is in your plan.".
+ */
 const naming = (coin: Coin) => ({
   coin: coin.name,
   ticker: coin.id,
-  named: coin.name.toUpperCase() === coin.id.toUpperCase() ? 'once' : 'other',
+  named: coin.name === coin.id ? 'once' : 'other',
 });
 
 export type CoinEditorProps = {

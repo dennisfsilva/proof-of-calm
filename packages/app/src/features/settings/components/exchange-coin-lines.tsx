@@ -15,8 +15,8 @@ export function useCoinLines(
   const t = useTranslations('settings.data.exchange.leftOut');
   return coins.map(({ key, count }) => {
     const coin = offered.find((each) => each.id === key);
-    // A coin whose name is its ticker, ignoring case (XRP, BNB, NEAR), is named once.
-    const same = coin?.name.toLowerCase() === key.toLowerCase() ? 'yes' : 'no';
+    // A coin whose name is exactly its ticker (XRP, BNB, OKB) is named once; Sui keeps (SUI).
+    const same = coin?.name === key ? 'yes' : 'no';
     if (coin !== undefined)
       return {
         key: `not-in-plan-${key}`,

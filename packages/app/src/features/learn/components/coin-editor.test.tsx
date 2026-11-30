@@ -107,7 +107,7 @@ describe('CoinEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show all 5 coins' }));
     // Alphabetical by name, never in the catalogue order.
     expect(addButtons()).toEqual([
-      'Add Aave',
+      'Add Aave (AAVE)',
       'Add Arbitrum (ARB)',
       'Add Cardano (ADA)',
       'Add Ethereum (ETH)',
@@ -160,16 +160,21 @@ describe('CoinEditor', () => {
     expect(addButtons()).toEqual([]);
   });
 
-  // Brand's rule (CONTENT-STYLE §1 rules 3 and 10): a coin whose name is its ticker, ignoring case,
-  // is named once; every other coin keeps its ticker in brackets.
-  const SAME = [coin('XRP', 'XRP'), coin('NEAR', 'Near'), coin('BNB', 'BNB'), BTC, ETH];
+  // Brand's rule (CONTENT-STYLE §1 rules 3 and 10): a coin whose name is exactly its ticker is named
+  // once; every other coin keeps its ticker in brackets, a name that differs only in case too, so
+  // that a common word such as Stable never reads as a sentence of its own.
+  const STABLE = coin('STABLE', 'Stable');
+  const SAME = [coin('XRP', 'XRP'), coin('SUI', 'Sui'), coin('BNB', 'BNB'), BTC, ETH, STABLE];
 
-  it('names a coin once when its name is its ticker, ignoring case, on the button and the line', () => {
-    mount({ coins: [ETH, SAME[0] as Coin], shares: shares({ ETH: '50', XRP: '50' }) }, SAME);
+  it('names a coin once only when its name is exactly its ticker, on the button and the line', () => {
+    const plan = shares({ ETH: '40', XRP: '30', STABLE: '30' });
+    mount({ coins: [ETH, SAME[0] as Coin, STABLE], shares: plan }, SAME);
     fireEvent.click(screen.getByRole('button', { name: 'Show all 3 coins' }));
-    expect(addButtons()).toEqual(['Add Bitcoin (BTC)', 'Add BNB', 'Add Near']);
+    expect(addButtons()).toEqual(['Add Bitcoin (BTC)', 'Add BNB', 'Add Sui (SUI)']);
     find('xrp');
     expect(screen.getByText('XRP is in your plan.')).toBeDefined();
+    find('stable');
+    expect(screen.getByText('Stable (STABLE) is in your plan.')).toBeDefined();
     find('eth');
     expect(screen.getByText('Ethereum (ETH) is in your plan.')).toBeDefined();
   });
