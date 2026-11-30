@@ -78,6 +78,7 @@
     "missing": "Missing a coin? The list follows one rule.",
     "rule": {
       "show": "Show the rule",
+      "hide": "Hide the rule",
       "text": "The list holds about 100 crypto-assets, the largest by market value on CoinGecko. Each has daily closes in euros or US dollars from Kraken or Bitstamp, the source of the reference closes. Stablecoins and wrapped, bridged, or staked tokens are left out.",
       "review": "The list is reviewed every quarter.",
       "reviewed": "The list is reviewed every quarter, most recently on {date}."
