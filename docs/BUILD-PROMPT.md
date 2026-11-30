@@ -1262,6 +1262,14 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - The integration read runs before the data PR that activates the merged code paths, not after it:
   here it found the plan coin's identity, the price precision and Kraken's held codes while the first
   review was still open, so their fixes or carry-overs came first (#626, #627; 2026-11-30).
+- Today's size gate (`tools/size/today.ts`) compresses at brotli quality 3, whose noise (sd about 18
+  counted bytes; real edits read from −30 to +83) exceeds the headroom: measure a branch's Today cost
+  against a base built in the same worktree, at q5, q9 and q11 beside the tool's figure, and never
+  reshape code to move the q3 draw (#627's judge, comment 7289213479; #633 read 46,097 on CI;
+  2026-11-30).
+- An entry chunk's file name changes whenever a lazy chunk it lists changes, so an unchanged name
+  proves nothing: "no new code in Today's entry" is proven by the entry being byte-identical once
+  chunk names are normalised (#632, #634; 2026-11-30).
 
 ## Known gaps
 

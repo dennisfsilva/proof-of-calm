@@ -126,3 +126,14 @@ to it. The evidence, the measurements and the rejected designs: `docs/research/c
 The first review of 2026-11-30 grew the catalogue from 26 to 101 coins, none retired (#628; the run:
 `packages/content/README.md`, The catalogue). Wherever the text above says "26 coins", read the
 catalogue before that review.
+
+### Reading of 2026-11-30: Bitstamp pairs matched by their description
+
+The Matching rule above gains one exception (#631). When CoinGecko's tickers map no Bitstamp market
+to a coin of the catalogue or an entering coin, the review matches Bitstamp's active EUR and USD
+pairs by Bitstamp's own description of the base and prints each match as needing a human. A pair is
+recorded only once a person confirms it in `tools/catalogue/overrides.json`'s `bitstamp` list
+(`packages/content/README.md`, The catalogue). The first dry run found 14 catalogue coins and one
+entering coin with such pairs, 30 in all. They stay unconfirmed until a pairs-only write or the next
+review (#635), because a `--write` on 2026-11-30 would also have entered SENT outside the quarterly
+cadence.
