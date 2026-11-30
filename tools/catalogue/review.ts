@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { CoinCatalogueSchema } from '@proofofcalm/content';
 import * as z from 'zod/mini';
 import { apply, type Pairs, propose } from './propose.ts';
+import { report } from './report.ts';
 import { readSnapshot, SourceError } from './sources.ts';
 
 const COINS = new URL('../../packages/content/coins.json', import.meta.url);
@@ -49,14 +50,7 @@ try {
   const snapshot = await readSnapshot(io);
   // pairs.json's schema is tools/data/pairs.ts's, checked by its test; a plain read keeps this script hook-free.
   const proposal = propose(snapshot, current, read(PAIRS) as Pairs, overrides, { size, keep, today: values.today });
-  for (const { position, coin, bitstamp } of proposal.enter) {
-    const beside = bitstamp === undefined ? '' : `, Bitstamp "${bitstamp}"`;
-    console.log(`enter ${position} ${coin.id} "${coin.name}" ${coin.geckoId}, ${coin.decimals} decimals${beside}`);
-  }
-  for (const { id, position } of proposal.restore) console.log(`restore ${position} ${id}`);
-  for (const { id, date, why } of proposal.retire) console.log(`retire ${id} ${date}: ${why}`);
-  for (const line of proposal.drift) console.log(`drift ${line}`);
-  for (const line of proposal.needsHuman) console.log(`needs a human: ${line}`);
+  for (const line of report(proposal)) console.log(line);
   if (values.write) {
     writeFileSync(COINS, `[\n  ${apply(current, proposal).map(inline).join(',\n  ')}\n]\n`);
     const ids = Object.keys(proposal.pairs).sort();
