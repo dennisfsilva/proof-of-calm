@@ -1,21 +1,23 @@
 'use client';
 
 import { type PointerEvent, useState } from 'react';
-import { BACKDROP_STROKE, type Backdrop } from '#lib/backdrop';
-import { clamp, nearestIndex, percent } from '#lib/chart-geometry';
+import type { Backdrop } from '#lib/backdrop';
+import { clamp, nearestIndex } from '#lib/chart-geometry';
 import type { SeriesColour } from '#lib/series';
 import { cn } from '#lib/utils';
 import { Tooltip, TooltipContent } from '../components/tooltip';
 import { type ChartAxis, ChartFrame } from './chart-frame';
 import { ChartTable, type ChartTableProps } from './chart-table';
+import { CoinChartAverageLabel } from './coin-chart-average-label';
 import { CoinChartLegend, type CoinChartLegendLabels } from './coin-chart-legend';
 import { type CoinChartMarker, CoinChartPlot } from './coin-chart-plot';
 
 // One coin's price chart in a holdings row (ADR-0022, docs/DESIGN.md §4, the prototype's drawChart):
 // the price line in the coin's colour, a hollow circle at each buy and a hollow square at each sale, the
-// dashed level of the average cost labelled at its right end, and a crosshair with a tooltip that follows
-// the pointer, by mouse or by a finger sliding sideways. The geometry is the core's, in viewBox units;
-// marks keep their pixel size and stay inside the plot (docs/DOMAIN.md §3.14); the table says it all.
+// dashed level of the average cost labelled at its right end (in lines when the label is wider than the plot),
+// and a crosshair with a tooltip that follows the pointer, by mouse or by a finger sliding sideways. The geometry
+// is the core's, in viewBox units; marks keep their pixel size and stay inside the plot (docs/DOMAIN.md §3.14);
+// the table says it all.
 
 type ViewBox = { readonly width: number; readonly height: number };
 
@@ -115,25 +117,7 @@ function CoinChart(props: CoinChartProps) {
             label={props.label}
             description={props.description}
           />
-          {level !== undefined && (
-            // SVG text in an overlay without a viewBox, placed in percent: it sits on the level at the
-            // plot's right end, never stretches, and needs no style attribute (docs/SECURITY.md §4).
-            <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-              <text
-                data-slot="coin-chart-average-label"
-                x="100%"
-                y={percent(level.y / viewBox.height)}
-                dy="-0.5em"
-                textAnchor="end"
-                paintOrder="stroke"
-                strokeWidth={4}
-                strokeLinejoin="round"
-                className={cn('nums fill-ink-2 text-13', BACKDROP_STROKE[on])}
-              >
-                {level.label}
-              </text>
-            </svg>
-          )}
+          {level !== undefined && <CoinChartAverageLabel at={level.y / viewBox.height} label={level.label} on={on} />}
           {hoverable && (
             <Tooltip open={point !== undefined}>
               <TooltipContent
