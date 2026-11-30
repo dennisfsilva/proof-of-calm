@@ -740,10 +740,10 @@ or after it adds its amount to `investedSoFar`, changes no other field but `perc
 `PriceHistories`: `{ currency, coins: Record<CoinId, PriceHistory> }`, every coin in that one currency.
 
 A plan coin finds its closes by its ticker only while its stored `geckoId` is the catalogue's for that ticker
-(`listedForPlan` in `packages/app/src/lib/services/catalogue.ts`; ADR-0052's Reading of 2026-11-30, where LIT
-becomes Lighter): otherwise the value chart, the January value and the Red day read it as a coin outside the
-catalogue, and nothing stored changes. A coin whose entries stay after it left the plan has no stored id and
-is read by its ticker. The snapshot's prices on Today, the Log and Portfolio still read by ticker alone, since
+(`listedForPlan` in `packages/app/src/lib/services/catalogue.ts`; ADR-0052's Reading of 2026-11-30).
+Otherwise the value chart, the January value and the Red day read it as a coin outside the catalogue; nothing
+stored changes. Example: LIT becomes Lighter. A coin whose entries stay after it left the plan has no stored
+id and is read by its ticker. The snapshot's prices on Today, the Log and Portfolio still read by ticker alone, since
 Today's chunks carry no catalogue (`docs/ENGINEERING.md` §4).
 
 - `fxRatio(snapshot, from, to, coins)`: units of `to` per unit of `from`, implied by the first of
