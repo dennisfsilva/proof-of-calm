@@ -4,9 +4,14 @@ import { COINS } from '@proofofcalm/content';
 // hands back each string a person or assistive technology reads on its own, so the whole-word guards never see two
 // neighbouring elements' text run together ("0.0012" and "BTC" as "0.0012BTC"); the Node side matches each string.
 
+/** Each word as itself, escaped, so a name holding "." (Pump.fun) matches only that name. */
+export const wholeWords = (words: readonly string[]): RegExp => {
+  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'));
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+};
+
 /** Every ticker and name of the catalogue, as whole words: a lowercase "near" or "render" is English, not a coin. */
-const words = [...new Set(COINS.flatMap((coin) => [coin.id, coin.name]))];
-const COIN_WORDS = new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+const COIN_WORDS = wholeWords([...new Set(COINS.flatMap((coin) => [coin.id, coin.name]))]);
 
 /**
  * Runs in the page (Playwright serialises it, so it reads nothing outside itself): every text node outside scripts

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { coinWords, readableStrings } from './coin-words';
+import { coinWords, readableStrings, wholeWords } from './coin-words';
 
 /** The catalogue names a page holding this markup shows, read as the manifest-capture spec reads a screen. */
 const found = (html: string) => {
@@ -47,6 +47,13 @@ describe('the coin-name count on the manifest screenshots', () => {
       'ETH',
       'Cardano',
     ]);
+  });
+
+  // A name holding "." (Pump.fun, ether.fi) is a word of its own, never a pattern where "." stands for any character.
+  it('matches a name holding "." only as itself', () => {
+    const pattern = wholeWords(['Pump.fun', 'ether.fi']);
+    expect('Pump.fun and ether.fi'.match(pattern)).toEqual(['Pump.fun', 'ether.fi']);
+    expect('Pump-fun, Pumpxfun and etherafi'.match(pattern)).toBeNull();
   });
 
   it('leaves scripts, styles and English words that are tickers in lowercase out', () => {
