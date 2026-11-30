@@ -21,18 +21,24 @@ import {
   type Units,
 } from '../../money/decimal';
 import { MAX_UNIT_DECIMALS } from '../../schema/entry';
-import { isFiat, type LeftOutReason, type RowKind, readAsset, rowKind } from './kraken-types';
+import { isFiat, type LeftOutReason, listedCoin, type RowKind, readAsset, rowKind } from './kraken-types';
 
 export type ExchangeId = 'kraken' | 'trade-republic';
 
 export type Movement = {
-  /** poc-csv-1|kraken|<refid>|<COIN>|<in|out>, or poc-csv-1|trade-republic|<transaction_id>|<COIN>|<in|out> */
+  /**
+   * poc-csv-1|kraken|<refid>|<COIN>|<in|out>, or poc-csv-1|trade-republic|<transaction_id>|<COIN>|<in|out>, the COIN
+   * being the exchange's own code, so the code map changes no stored id.
+   */
   readonly key: string;
   /** The file's lines, the header being line 1. */
   readonly lines: readonly number[];
   readonly at: Instant;
   readonly role: 'purchase' | 'sale' | 'receipt';
+  /** The list's ticker for the exchange's code (`listedCoin`). */
   readonly coin: string;
+  /** Kraken's own code where the list names the coin under another ticker and a plan that holds the code takes it. */
+  readonly code?: string;
   readonly units: Units;
   readonly unitsCut: boolean;
   readonly currency: string | null;
@@ -46,6 +52,8 @@ export type LeftOutRow = {
   readonly lines: readonly number[];
   readonly at: Instant | null;
   readonly coin: string | null;
+  /** As a movement's `code`. */
+  readonly code?: string;
   readonly units: Units | null;
   readonly column: string | null;
 };
@@ -164,7 +172,7 @@ function trade(refid: string, coin: Leg & Figures, cash: Leg & Figures): Movemen
     lines: [coin.line, cash.line].toSorted((a, b) => a - b),
     at: coin.at,
     role: purchase ? 'purchase' : 'sale',
-    coin: coin.code,
+    ...listedCoin(coin.code),
     ...units,
     currency: cash.code,
     amount: (purchase ? minus(cashAmount, v) : plus(cashAmount, v)) as Money,
@@ -199,7 +207,16 @@ function pair(refid: string, legs: readonly (Leg & Figures)[]): Movement | LeftO
 const alone = (leg: Leg & Figures): LeftOutRow[] =>
   leg.kind === 'leg' || leg.kind === 'receipt'
     ? []
-    : [{ reason: leg.kind, lines: [leg.line], at: leg.at, coin: leg.code, units: worth(leg) as Units, column: null }];
+    : [
+        {
+          reason: leg.kind,
+          lines: [leg.line],
+          at: leg.at,
+          ...listedCoin(leg.code),
+          units: worth(leg) as Units,
+          column: null,
+        },
+      ];
 
 /**
  * "Fills: one entry per refid, coin and direction" (ADR-0056, Corrections, 2026-11-13): a refid's receipts of one
@@ -207,11 +224,11 @@ const alone = (leg: Leg & Figures): LeftOutRow[] =>
  * earliest row's time, its units the sum of |amount − fee|, cut and flagged after the sum. A receipt of the coin
  * the refid's purchase bought would take the purchase's key, so it is left out as unpaired, named by its line.
  */
-function receipts(refid: string, legs: readonly (Leg & Figures)[], bought: string | null) {
+function receipts(refid: string, legs: readonly (Leg & Figures)[], bought: readonly string[]) {
   const out: (Movement | LeftOutRow)[] = [];
   const coins = new Map<string, (Leg & Figures)[]>();
   for (const leg of legs) {
-    if (leg.code === bought) out.push(group('unpaired', [leg.line], leg.at));
+    if (bought.includes(leg.code)) out.push(group('unpaired', [leg.line], leg.at));
     else coins.set(leg.code, [...(coins.get(leg.code) ?? []), leg]);
   }
   for (const [coin, same] of coins) {
@@ -225,7 +242,7 @@ function receipts(refid: string, legs: readonly (Leg & Figures)[], bought: strin
       lines,
       at: earliest(same),
       role: 'receipt',
-      coin,
+      ...listedCoin(coin),
       ...units,
       currency: null,
       amount: null,
@@ -245,7 +262,9 @@ function readRefid(refid: string, members: readonly Row[], fault: Column | null)
     refid,
     legs.filter((leg) => leg.kind === 'leg'),
   );
-  const bought = paired !== null && 'role' in paired && paired.role === 'purchase' ? paired.coin : null;
+  // The purchase's coin leg under Kraken's own code, which its key holds.
+  const purchase = paired !== null && 'role' in paired && paired.role === 'purchase';
+  const bought = purchase ? legs.filter((leg) => leg.kind === 'leg' && !isFiat(leg.code)).map((leg) => leg.code) : [];
   const items = [
     ...legs.flatMap(alone),
     ...receipts(

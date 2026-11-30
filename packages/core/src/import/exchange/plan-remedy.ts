@@ -12,7 +12,7 @@ import type { Entry } from '../../schema/entry';
 import type { CoinId, EntityId } from '../../schema/ids';
 import { applyExchangeImport } from './apply';
 import type { ExchangeFile, Movement } from './kraken';
-import { type ExchangeImportPlan, type ImportContext, leftOutBefore, planExchangeImport } from './plan';
+import { type ExchangeImportPlan, type ImportContext, leftOutBefore, planCoin, planExchangeImport } from './plan';
 import { changedLog, type LogChange, type Stored } from './plan-change';
 import { HAND, nearTarget, underHalf } from './plan-claims';
 import { type EstimateLine, estimateLines } from './plan-lines';
@@ -113,7 +113,10 @@ function groupsOf(file: ExchangeFile, stored: Stored, context: ImportContext): G
   const known = new Set(stored.entries.map((entry) => entry.id));
   return (coin, date, role) => {
     const movements = file.movements
-      .filter((movement) => movement.coin === coin && movement.role === role && context.dateOf(movement.at) === date)
+      .filter(
+        (movement) =>
+          planCoin(stored.plan, movement) === coin && movement.role === role && context.dateOf(movement.at) === date,
+      )
       .filter((movement) => !known.has(context.idOf(movement.key)) && leftOutBefore(stored.plan, movement) === null);
     const [each, amounts] = [movements.map((one) => one.units), movements.map((one) => one.amount as Money)];
     const ids = movements.map((movement) => context.idOf(movement.key));
