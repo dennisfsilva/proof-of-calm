@@ -10,6 +10,9 @@ lint (`lint/styles.ts`), message merging (`messages/merge.ts`), the secret scan 
 (`scan/secrets.ts`), Today's application code (`size/today.ts`), the `security.txt` check (`security-txt/check.ts`) and the local servers
 (`serve/`). Content validation is `packages/content/scripts/validate.ts`. The private reference-close
 pipeline (`tools/data/`, ADR-0036): its store, pairs, readers, daily job and backfill, `tools/data/README.md`.
+The coin catalogue's quarterly review (`catalogue/review.ts`, ADR-0052): its sources (`catalogue/sources.ts`),
+its proposal (`catalogue/propose.ts`) and the hand list (`catalogue/overrides.json`); the rule and the
+command: `packages/content/README.md`, The catalogue.
 
 `messages/merge.ts` reads every feature's and lib module's `messages/<locale>.json` for the locales
 in its `LOCALES` list (`en`, `pt-PT`, `de`) and writes, into `packages/app/src/messages`, one
