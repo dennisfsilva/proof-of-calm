@@ -24,6 +24,7 @@ import {
 } from '@proofofcalm/core';
 import { epochMs, todayIn } from '../adapters/clock';
 import type { CachedHistory, HistorySource } from '../ports';
+import { listedForPlan } from './catalogue';
 import { heldPortfolio } from './held';
 import type { PastFall, RedDayInput, RedDayModel } from './red-day-types';
 
@@ -40,9 +41,6 @@ const EARLIER_DAYS = 90;
  * exact decimals over a year of closes, so together they would be one long task (docs/ENGINEERING.md §4).
  */
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-/** Whether the history route serves the coin: the coin catalogue is its allow-list (ADR-0036). */
-const served = (coin: CoinId) => COINS.some((known) => known.id === coin);
 
 /** The coin's name in the plan, else in the catalogue, else its id: a held coin can have left the plan. */
 const nameOf = (plan: RedDayInput['plan'], coin: CoinId) =>
@@ -127,8 +125,10 @@ export async function redDayModel(history: HistorySource, input: RedDayInput): P
   } as const;
   if (held.length === 0) return { state: 'nothing-held', ...none };
 
-  // A coin outside the catalogue is never asked for: the history route would not answer it.
-  const copies = await read(history, held.map((position) => position.coin).filter(served), input);
+  // A coin outside the catalogue, or a plan coin the catalogue lists under another CoinGecko id, is never asked for:
+  // the history route would not answer it, or would answer another coin's closes.
+  const served = held.map((position) => position.coin).filter((coin) => listedForPlan(plan, coin));
+  const copies = await read(history, served, input);
   if (copies === null) return { state: 'failed', ...none };
   const closed = new Set(copies.filter((copy) => copy.closes.length > 1).map((copy) => copy.coin));
   // Every held coin unserved or short of closes: no retry brings a figure, so this is not a failed read.

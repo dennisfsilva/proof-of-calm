@@ -76,7 +76,7 @@ function Screen() {
   const { plan, entries } = current;
   const range = current.prefs.chartRange;
   const coins = useMemo(() => (plan === null ? [] : chartCoins(plan, entries)), [plan, entries]);
-  const histories = useHistories(coins, plan?.payCurrency ?? 'EUR');
+  const histories = useHistories(plan ?? { coins: [] }, coins, plan?.payCurrency ?? 'EUR');
   if (plan === null) return null;
   const state = chartState(plan, entries, histories, range, VALUE_CHART_VIEW_BOX);
   return <ValueChart currency={plan.payCurrency} range={range} state={state} />;

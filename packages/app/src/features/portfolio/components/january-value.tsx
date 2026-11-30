@@ -97,7 +97,7 @@ function OpeningValue({ plan, entries, histories, pastPerformance }: Omit<Januar
   if (histories.status === 'loading' && histories.afterFailure === true) return null;
   if (value.coins.length === 0 && addedAfter.length === 0) return null;
   const date = format.date(eve);
-  const loading = histories.status === 'loading' && value.coins.some((coin) => servesHistory(coin.coin));
+  const loading = histories.status === 'loading' && value.coins.some((coin) => servesHistory(plan, coin.coin));
   const pending = histories.status === 'ready' && !closedAfter(histories.fetchedAt, year);
   const figure = (() => {
     if (value.coins.length === 0) return <dd className="text-14 text-ink-2">{t('none', { date })}</dd>;

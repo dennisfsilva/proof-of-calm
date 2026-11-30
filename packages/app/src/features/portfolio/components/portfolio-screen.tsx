@@ -155,7 +155,7 @@ function PlanPortfolio({ plan }: { plan: Plan }) {
   );
   const currency = plan.payCurrency;
   const coins = useMemo(() => chartCoins(plan, entries), [plan, entries]);
-  const histories = useHistories(coins, currency);
+  const histories = useHistories(plan, coins, currency);
   const chart = useMemo(
     () => chartState(plan, entries, histories, range, VALUE_CHART_VIEW_BOX),
     [plan, entries, histories, range],

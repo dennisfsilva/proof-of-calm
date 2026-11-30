@@ -146,6 +146,21 @@ describe('the red-day port (docs/DOMAIN.md §3.11)', () => {
     expect(reads).toEqual(['BTC']);
   });
 
+  it('reads a plan coin stored with another CoinGecko id than the catalogue’s for its ticker as unserved', async () => {
+    const plan = {
+      ...PLAN,
+      coins: PLAN.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, geckoId: 'other' } : coin)),
+    };
+    const { reads, answer } = model(
+      { BTC: { values: RISE }, ETH: { values: RISE } },
+      { plan, entries: SNAPSHOT.entries },
+    );
+    const result = await answer;
+    expect(result.figure?.coins).toEqual(['BTC']);
+    expect(result.figure?.missing).toEqual(['ETH']);
+    expect(reads).toEqual(['BTC']);
+  });
+
   it('holds a coin removed from the plan whose entries stay, named from the catalogue, after the plan’s coins', async () => {
     const btcOnly = { ...PLAN, coins: PLAN.coins.filter((coin) => coin.id === 'BTC') };
     const { answer } = model(

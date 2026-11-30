@@ -158,7 +158,7 @@ export function chartState(
 ): ChartState {
   const coins = chartCoins(plan, entries);
   if (coins.length === 0) return { kind: 'none' };
-  const outside = coins.filter((coin) => !servesHistory(coin));
+  const outside = coins.filter((coin) => !servesHistory(plan, coin));
   if (outside.length > 0) return { kind: 'outside-catalogue', coins: outside };
   if (histories.status === 'loading') return { kind: 'loading' };
   if (histories.status === 'failed') return { kind: 'unavailable' };

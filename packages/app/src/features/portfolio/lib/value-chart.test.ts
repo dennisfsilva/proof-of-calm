@@ -242,6 +242,18 @@ describe('chartState', () => {
     expect(chartState(plan, entries, state, range, VIEW)).toEqual(expected);
   });
 
+  it('reads a plan coin stored with another CoinGecko id than the catalogue gives its ticker as outside it', () => {
+    const other = {
+      ...plan,
+      coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, geckoId: 'other' } : coin)),
+    };
+    const entries = [buy('BTC', '2026-01-01', '1'), buy('ETH', '2026-01-01', '1')];
+    expect(chartState(other, entries, ready({ BTC: year, ETH: year }), '30d', VIEW)).toEqual({
+      kind: 'outside-catalogue',
+      coins: ['ETH'],
+    });
+  });
+
   it.each([
     ['before the closes', soldOut],
     ['after the last close', soldLater],
