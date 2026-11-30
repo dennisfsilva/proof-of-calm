@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
 import { I18nProvider } from '../../../lib/i18n';
 import { fixtureSnapshot } from '../../../lib/services/fixtures';
+import planDe from '../../../messages/de/plan.json';
 import errors from '../../../messages/en/errors.json';
 import plan from '../../../messages/en/plan.json';
+import planPt from '../../../messages/pt-PT/plan.json';
 import { type CoinSplitValue, coinSplit, MAX_COINS } from '../lib/split';
 import { CoinEditor } from './coin-editor';
 
@@ -162,6 +164,23 @@ describe('CoinEditor', () => {
     expect(screen.getByText('Missing a coin? The list follows one rule.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }));
     expect(screen.getByText(/^The list holds about 100 crypto-assets/u)).toBeDefined();
+  });
+
+  // LEGAL §6 question 4: Kraken and Bitstamp appear only as the source of the closes, never as a
+  // market the reader could buy on; German writes Kryptowerte and überprüft (CONTENT-STYLE §10).
+  it('names the exchanges in the rule only as the source of the closes, in every language', () => {
+    expect(plan.coins.rule.text).toBe(
+      'The list holds about 100 crypto-assets, the largest by market value on CoinGecko. Each has daily ' +
+        'closes in euros or US dollars from Kraken or Bitstamp, the source of the reference closes. ' +
+        'Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter.',
+    );
+    for (const text of [plan.coins.rule.text, planPt.coins.rule.text, planDe.coins.rule.text]) {
+      expect(text).toMatch(/Kraken/u);
+      expect(text).not.toMatch(/market on|mercado em|Markt bei/iu);
+    }
+    expect(planDe.coins.rule.text).toMatch(/gestakte Kryptowerte/u);
+    expect(planDe.coins.rule.text).not.toMatch(/Token|geprüft/u);
+    expect(planDe.coins.rule.text).toMatch(/Die Liste wird jedes Quartal nach dieser Regel überprüft\.$/u);
   });
 
   it('offers no email link while the request address is null', () => {

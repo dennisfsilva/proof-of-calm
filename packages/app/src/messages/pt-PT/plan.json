@@ -76,7 +76,7 @@
     "missing": "Falta uma moeda? A lista segue uma regra.",
     "rule": {
       "show": "Mostrar a regra",
-      "text": "A lista reúne cerca de 100 criptoativos: os maiores por valor de mercado na CoinGecko entre os que têm um mercado em euros ou em dólares dos EUA na Kraken ou na Bitstamp, de cujos fechos diários vêm os fechos de referência. Ficam de fora as stablecoins e os tokens envolvidos (wrapped), transferidos entre redes (bridged) ou em staking. A lista é revista todos os trimestres."
+      "text": "A lista reúne cerca de 100 criptoativos, os maiores por valor de mercado na CoinGecko. Cada um tem fechos diários em euros ou em dólares dos EUA da Kraken ou da Bitstamp, a fonte dos fechos de referência. Ficam de fora as stablecoins e os tokens envolvidos (wrapped), transferidos entre redes (bridged) ou em staking. A lista é revista todos os trimestres."
     },
     "email": "Pedir uma moeda por email ({address})",
     "subject": {
