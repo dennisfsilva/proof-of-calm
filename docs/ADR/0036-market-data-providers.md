@@ -470,6 +470,23 @@ Decided:
   non-commercial reuse only, and its agreement is signed before a paid tier or its closes are taken
   out. Coinbase stays off (the Coinbase Reading of 2026-11-27).
 
+### Reading of 2026-11-30: CoinGecko's prices keep ten significant figures
+
+`/api/prices` and `/api/history` wrote CoinGecko's floats at ten decimal places. A coin under a
+millionth lost its own digits: 3.123456789e-7 was stored as 0.0000003123, and 4.2e-11 as 0, which
+the price schema then refused to tell from no price. `precision=full` asks CoinGecko for every digit
+it has; the rounding was ours.
+
+Decided:
+
+- Both routes write a price or a close half-even once at ten significant figures, never at fewer than
+  ten decimals (`QUOTE_FIGURES` and `QUOTE_DP` in `apps/web/lib/prices/precision.ts`, docs/DOMAIN.md
+  §9). Every price of 0.1 or more is written as before; one under 0.1 is within 5e-10 of itself,
+  relative.
+- No record changes shape: the strings are longer, and the previous build's schemas read them (the
+  read tests in `packages/app/src/lib/adapters/idb-store.test.ts`), so a rollback needs nothing.
+- Copies stored before the change keep their ten decimals until the next fetch replaces them.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.

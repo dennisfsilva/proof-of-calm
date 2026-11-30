@@ -28,6 +28,8 @@ release.
 
 - Portfolio: the value over time, the split, and each coin's units and average cost. A coin's price
   shows 4 significant figures, so a coin worth less than a cent never reads as 0.00.
+- A coin priced under 0.1 keeps 10 significant figures of its price, so a coin under a millionth is
+  no longer valued at a rounded price or at 0, and each buy on its chart stands at the price you paid.
 - Plan: the milestones from the first buy to the last, the sell window's 3 parts where the plan has
   one, and your note if you wrote one. In the sell phase, where a holding rule applies, it shows the
   units past their holding date and the date for the rest.
