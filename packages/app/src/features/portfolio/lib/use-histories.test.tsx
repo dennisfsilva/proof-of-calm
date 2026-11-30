@@ -97,7 +97,7 @@ describe('useHistories', () => {
 
   it('asks for no closes of a coin outside the catalogue, which the history route refuses', async () => {
     const source = waitingSource();
-    const { result } = mount(source, { coins: coins('BTC', 'KAS'), currency: 'EUR' });
+    const { result } = mount(source, { coins: coins('BTC', 'ZZZ'), currency: 'EUR' });
     expect(source.calls.map((call) => call.coin)).toEqual(['BTC']);
     await source.calls[0]?.answer(closes('BTC', 'EUR', '2026-10-20T10:00:00.000Z'));
     expect(result.current).toMatchObject({ status: 'ready', fetchedAt: '2026-10-20T10:00:00.000Z' });
@@ -106,7 +106,7 @@ describe('useHistories', () => {
 
     cleanup();
     const none = waitingSource();
-    const only = mount(none, { coins: coins('KAS'), currency: 'EUR' });
+    const only = mount(none, { coins: coins('ZZZ'), currency: 'EUR' });
     expect(none.calls).toEqual([]);
     expect(only.result.current).toEqual({ status: 'loading' });
   });
@@ -140,7 +140,7 @@ describe('useHistories', () => {
 
   it('reads every served coin again on a reopen after a failure, and only then', async () => {
     const source = waitingSource();
-    const { result } = mount(source, { coins: coins('BTC', 'ETH', 'KAS'), currency: 'EUR' });
+    const { result } = mount(source, { coins: coins('BTC', 'ETH', 'ZZZ'), currency: 'EUR' });
     // While loading, a reopen reads nothing.
     reopen();
     expect(source.calls).toHaveLength(2);

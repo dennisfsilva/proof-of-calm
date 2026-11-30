@@ -83,10 +83,10 @@ describe('SimulatorForm', () => {
   it('opens empty, over the offered coins sorted by name, with the fee at 0 and the window as dates', () => {
     mount();
     expect(screen.queryByRole('textbox', { name: /share \(%\)$/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show all 25 coins' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 100 coins' }));
     const adds = screen.getAllByRole('button', { name: /^Add / }).map((button) => button.textContent);
-    expect(adds.slice(0, 4)).toEqual(['Add Aave', 'Add Arbitrum (ARB)', 'Add Avalanche (AVAX)', 'Add Bitcoin (BTC)']);
-    expect(adds).toHaveLength(25);
+    expect(adds.slice(0, 4)).toEqual(['Add Aave', 'Add AINFT (NFT)', 'Add Algorand (ALGO)', 'Add Aptos (APT)']);
+    expect(adds).toHaveLength(100);
     expect(adds).not.toContain('Add Hyperliquid (HYPE)');
     expect(box(MONTHLY).value).toBe('');
     expect(box('Fee (%)').value).toBe('0');
