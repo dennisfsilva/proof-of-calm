@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { COINS } from '@proofofcalm/content';
 import { afterEach, describe, expect, it } from 'vitest';
-import { coinWords, readableStrings, wholeWords } from './coin-words';
+import { coinWords, NOT_COIN_WORDS, readableStrings, wholeWords } from './coin-words';
 
 /** The catalogue names a page holding this markup shows, read as the manifest-capture spec reads a screen. */
 const found = (html: string) => {
@@ -58,5 +59,16 @@ describe('the coin-name count on the manifest screenshots', () => {
 
   it('leaves scripts, styles and English words that are tickers in lowercase out', () => {
     expect(found('<script>"BTC"</script><style>.ETH{}</style><p>near the render</p>')).toEqual([]);
+  });
+
+  // Germany's rule cites the civil code, whose abbreviation is Bitget Token's ticker; the coin's name still counts.
+  it('reads "BGB" in a citation as no coin and Bitget Token as its coin', () => {
+    expect(found('<p>a calendar day a year later (§ 108 AO, §§ 187–188 BGB)</p>')).toEqual([]);
+    expect(found('<p>Bitget Token</p>')).toEqual(['Bitget Token']);
+  });
+
+  it('lists as no coin only words the catalogue holds as a ticker or a name', () => {
+    const catalogue = new Set(COINS.flatMap((coin) => [coin.id, coin.name]));
+    expect([...NOT_COIN_WORDS.keys()].filter((word) => !catalogue.has(word))).toEqual([]);
   });
 });
