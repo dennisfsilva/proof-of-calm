@@ -26,10 +26,12 @@ function Host({
   initial,
   notes,
   requestAddress = null,
+  reviewed = null,
 }: {
   initial: CoinSplitValue;
   notes?: CoinEditorProps['notes'];
   requestAddress?: string | null;
+  reviewed?: string | null;
 }) {
   const [value, setValue] = useState(initial);
   const result = coinSplit(plan, value, english);
@@ -41,6 +43,7 @@ function Host({
       onChange={setValue}
       notes={notes}
       requestAddress={requestAddress}
+      reviewed={reviewed}
     />
   );
 }
@@ -117,8 +120,10 @@ export const OneCoin: Story = {
   },
 };
 
-// The full list unfolded under Show all, a chosen coin found by the search as a line, and the rule open.
+// The full list unfolded under Show all, a chosen coin found by the search as a line, and the rule open,
+// dated by the last review.
 export const ShowAll: Story = {
+  render: (args) => <Host initial={args.initial} reviewed="2027-01-05" />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
     await expect(canvas.getByRole('list', { name: 'Coins to add' })).toBeVisible();
@@ -128,9 +133,12 @@ export const ShowAll: Story = {
       'true',
     );
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'bit');
+    await expect(canvas.getByRole('list', { name: 'Matching coins' })).toBeVisible();
     await expect(canvas.getByText('Bitcoin (BTC) is in your plan.')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Show the rule' }));
-    await expect(canvas.getByText(/^The list holds about 100 crypto-assets/u)).toBeVisible();
+    await expect(canvas.getByText(/^The list holds about 100 crypto-assets/u)).toHaveTextContent(
+      /most recently on 5\sJan\s2027\.$/u,
+    );
   },
 };
 

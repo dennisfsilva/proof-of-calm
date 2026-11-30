@@ -67,6 +67,7 @@
     "search": "Coin suchen",
     "description": "Geben Sie den Namen oder das Kürzel ein.",
     "results": "Coins zum Hinzufügen",
+    "matching": "Gefundene Coins",
     "count": "{count, plural, one {{figure} Coin gefunden.} other {{figure} Coins gefunden.}}",
     "none": "Kein Coin der Liste passt zu „{query}“.",
     "in-plan": "{coin} ({ticker}) ist in Ihrem Plan.",
@@ -77,7 +78,9 @@
     "missing": "Fehlt ein Coin? Die Liste folgt einer Regel.",
     "rule": {
       "show": "Regel anzeigen",
-      "text": "Die Liste umfasst etwa 100 Kryptowerte, die nach Marktwert auf CoinGecko größten. Für jeden gibt es tägliche Schlusskurse in Euro oder US-Dollar von Kraken oder Bitstamp, der Quelle der Referenzschlusskurse. Stablecoins sowie gewrappte, gebridgte oder gestakte Kryptowerte sind ausgenommen. Die Liste wird jedes Quartal nach dieser Regel überprüft."
+      "text": "Die Liste umfasst die etwa 100 nach Marktwert auf CoinGecko größten Kryptowerte. Für jeden gibt es tägliche Schlusskurse in Euro oder US-Dollar von Kraken oder Bitstamp, der Quelle der Referenzschlusskurse. Stablecoins sowie gewrappte, gebridgte oder gestakte Kryptowerte sind ausgenommen.",
+      "review": "Die Liste wird jedes Quartal überprüft.",
+      "reviewed": "Die Liste wird jedes Quartal überprüft, zuletzt am {date}."
     },
     "email": "Coin per E-Mail anfragen ({address})",
     "subject": {

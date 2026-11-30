@@ -31,10 +31,12 @@ function Host({
   initial,
   catalogue,
   requestAddress,
+  reviewed,
 }: {
   initial: CoinSplitValue;
   catalogue: readonly Coin[];
   requestAddress?: string | undefined;
+  reviewed?: string | null | undefined;
 }) {
   const [value, setValue] = useState(initial);
   const result = coinSplit(thePlan, value, english);
@@ -45,6 +47,7 @@ function Host({
       issues={result.ok ? [] : result.error}
       onChange={setValue}
       {...(requestAddress === undefined ? {} : { requestAddress })}
+      {...(reviewed === undefined ? {} : { reviewed })}
     />
   );
 }
@@ -53,10 +56,11 @@ function mount(
   initial: CoinSplitValue = { coins: [BTC, ETH], shares: shares({ BTC: '70', ETH: '30' }) },
   catalogue: readonly Coin[] = [BTC, ETH, SOL],
   requestAddress?: string,
+  { reviewed, messages = plan, locale }: { reviewed?: string | null; messages?: typeof plan; locale?: string } = {},
 ) {
   render(
-    <I18nProvider messages={{ plan, errors }}>
-      <Host initial={initial} catalogue={catalogue} requestAddress={requestAddress} />
+    <I18nProvider messages={{ plan: messages, errors }} {...(locale === undefined ? {} : { locale })}>
+      <Host initial={initial} catalogue={catalogue} requestAddress={requestAddress} reviewed={reviewed} />
     </I18nProvider>,
   );
 }
@@ -78,7 +82,7 @@ const addButtons = () =>
     .flatMap((button) => (button.textContent?.startsWith('Add ') ? [button.textContent] : []));
 const search = () => screen.getByRole('searchbox', { name: 'Find a coin' });
 const find = (text: string) => fireEvent.change(search(), { target: { value: text } });
-const results = () => screen.getByRole('list', { name: 'Coins to add' });
+const results = () => screen.getByRole('list', { name: 'Matching coins' });
 
 const share = (coin: string) => screen.getByRole('textbox', { name: `${coin} share (%)` });
 const type = (coin: string, text: string) => fireEvent.change(share(coin), { target: { value: text } });
@@ -174,10 +178,45 @@ describe('CoinEditor', () => {
     expect(screen.queryByRole('list', { name: 'Find a coin' })).toBeNull();
   });
 
+  it('names the typed results Matching coins and the unfolded list Coins to add', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 2 coins' }));
+    expect(screen.getByRole('list', { name: 'Coins to add' })).toBeDefined();
+    expect(screen.queryByRole('list', { name: 'Matching coins' })).toBeNull();
+    find('sol');
+    expect(screen.getByRole('list', { name: 'Matching coins' })).toBeDefined();
+    expect(screen.queryByRole('list', { name: 'Coins to add' })).toBeNull();
+  });
+
+  // CONTENT-STYLE §1 rule 1: a rule carries its date, once the list has had a review.
+  it('dates the quarterly review once the list has had one, and keeps it undated before', () => {
+    const rule = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }));
+      return screen.getByText(/^The list holds about 100 crypto-assets/u).textContent;
+    };
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) }, undefined, undefined, { reviewed: '2027-01-05' });
+    expect(rule()).toMatch(/left out\. The list is reviewed every quarter, most recently on 5\sJan\s2027\.$/u);
+    cleanup();
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) }, undefined, undefined, { reviewed: null });
+    expect(rule()).toMatch(/left out\. The list is reviewed every quarter\.$/u);
+  });
+
+  it('dates the review in German too', () => {
+    mount({ coins: [BTC], shares: shares({ BTC: '100' }) }, undefined, undefined, {
+      reviewed: '2027-03-01',
+      messages: planDe,
+      locale: 'de',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Regel anzeigen' }));
+    expect(screen.getByText(/^Die Liste umfasst/u).textContent).toMatch(
+      /Die Liste wird jedes Quartal überprüft, zuletzt am 1\.\sMärz\s2027\.$/u,
+    );
+  });
+
   // LEGAL §6 question 4: Kraken and Bitstamp appear only as the source of the closes, never as a
   // market the reader could buy on; German writes Kryptowerte and überprüft (CONTENT-STYLE §10).
   it('names the exchanges in the rule only as the source of the closes, in every language', () => {
-    expect(plan.coins.rule.text).toBe(
+    expect(`${plan.coins.rule.text} ${plan.coins.rule.review}`).toBe(
       'The list holds about 100 crypto-assets, the largest by market value on CoinGecko. Each has daily ' +
         'closes in euros or US dollars from Kraken or Bitstamp, the source of the reference closes. ' +
         'Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter.',
@@ -188,7 +227,13 @@ describe('CoinEditor', () => {
     }
     expect(planDe.coins.rule.text).toMatch(/gestakte Kryptowerte/u);
     expect(planDe.coins.rule.text).not.toMatch(/Token|geprüft/u);
-    expect(planDe.coins.rule.text).toMatch(/Die Liste wird jedes Quartal nach dieser Regel überprüft\.$/u);
+    expect(planDe.coins.rule.text).toMatch(
+      /^Die Liste umfasst die etwa 100 nach Marktwert auf CoinGecko größten Kryptowerte\./u,
+    );
+    expect(planDe.coins.rule.review).toBe('Die Liste wird jedes Quartal überprüft.');
+    expect(planDe.coins.rule.reviewed).toBe('Die Liste wird jedes Quartal überprüft, zuletzt am {date}.');
+    expect(planPt.coins.rule.review).toBe('A lista é revista todos os trimestres.');
+    expect(planPt.coins.rule.reviewed).toBe('A lista é revista todos os trimestres, a última vez a {date}.');
   });
 
   it('offers no email link while the request address is null', () => {
