@@ -1,14 +1,16 @@
 import { CATALOGUE_REVIEWED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@proofofcalm/ui/components/collapsible';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { COIN_REQUEST_ADDRESS } from '../../../lib/contact';
 import { createDateFormatter } from '../../../lib/format';
 import { isUiLanguage, localesFor } from '../../../lib/i18n';
 
 // "Missing a coin?" (ADR-0052): the rule the coin list follows, behind a disclosure, its last sentence dated once a
-// review ran, and an email link only once a request address is set. Under the coin editor's results, and under the exchange import's line for a coin outside
-// the list.
+// review ran, and an email link only once a request address is set. Its trigger says what a tap does, `Show the rule` or
+// `Hide the rule`, as the coin editor's list of coins does. Under the coin editor's results, and once under the exchange
+// import's left-out list when a coin there is outside the list.
 
 /** The review's date as copy writes one in the UI language, `5 Jan 2027` (docs/CONTENT-STYLE.md §4). */
 const reviewDate = (locale: string, date: string) =>
@@ -30,12 +32,13 @@ export function CoinRule({
 }: CoinRuleProps) {
   const t = useTranslations('plan.coins');
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
   const subject = query === '' ? t('subject.empty') : t('subject.query', { query });
   return (
     <div className="flex flex-col gap-stack-xs">
-      <Collapsible className="gap-stack-xs">
+      <Collapsible className="gap-stack-xs" open={open} onOpenChange={setOpen}>
         <p className="text-14 text-ink-2">{t('missing')}</p>
-        <CollapsibleTrigger>{t('rule.show')}</CollapsibleTrigger>
+        <CollapsibleTrigger>{open ? t('rule.hide') : t('rule.show')}</CollapsibleTrigger>
         <CollapsibleContent>
           <p className="text-14 text-ink-2">
             {t('rule.text')}{' '}
