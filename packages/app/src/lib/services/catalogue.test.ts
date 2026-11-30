@@ -1,3 +1,4 @@
+import { catalogueOf } from '@proofofcalm/content';
 import {
   type CalendarDate,
   type CoinId,
@@ -7,7 +8,6 @@ import {
   type Plan,
   PlanSchema,
 } from '@proofofcalm/core';
-import { catalogueOf } from '@proofofcalm/content';
 import { describe, expect, it } from 'vitest';
 import { listedForPlan } from './catalogue';
 
