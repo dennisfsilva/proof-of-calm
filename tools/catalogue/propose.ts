@@ -45,6 +45,8 @@ const ALIASES: Readonly<Record<string, string>> = { XBT: 'BTC', XDG: 'DOGE' };
 const QUOTES: readonly string[] = ['EUR', 'USD'];
 const TICKER = /^[A-Z0-9]{1,12}$/;
 const code = (base: string) => ALIASES[base] ?? base;
+/** The name without CoinGecko's trailing note: "POL (ex-MATIC)" is POL. */
+const withoutNote = (name: string) => name.replace(/\s*\([^()]*\)\s*$/, '');
 
 /** price ≤ 10^k, read from its digits so that no price becomes a float. */
 function atMostPowerOfTen(price: string, k: number): boolean {
@@ -132,7 +134,7 @@ export function propose(
     }
     if (at > size) continue;
     const id = market.symbol.toUpperCase();
-    const name = market.name.replace(/\s*\([^()]*\)\s*$/, '');
+    const name = withoutNote(market.name);
     const problem = !TICKER.test(id)
       ? `the ticker ${id} is not 1 to 12 capitals and digits`
       : symbols.indexOf(id) !== symbols.lastIndexOf(id)
@@ -161,7 +163,7 @@ export function propose(
   for (const coin of current) {
     const at = position.get(coin.geckoId);
     const market = snapshot.markets.find((m) => m.id === coin.geckoId);
-    if (market !== undefined && (market.symbol.toUpperCase() !== coin.id || market.name !== coin.name)) {
+    if (market !== undefined && (market.symbol.toUpperCase() !== coin.id || withoutNote(market.name) !== coin.name)) {
       result.drift.push(`${coin.id}: CoinGecko now gives ${market.symbol.toUpperCase()}, “${market.name}”`);
     }
     if (at === undefined) {

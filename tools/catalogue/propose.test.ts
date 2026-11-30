@@ -102,15 +102,17 @@ describe('propose: the eligible listed coins (ADR-0052, S2 and S6)', () => {
     expect(ids(propose(unlisted, [], {}, none, options).enter)).toEqual(['C1', 'C2', 'C3']);
   });
 
-  it('writes no pair whose exchange code differs from the ticker, and says so: GRAM for TON, LIT and LIGHTER', () => {
+  it('writes no pair whose exchange code differs from the ticker, and says so; a note in parentheses is no drift', () => {
     const specs = [
       { id: 'the-open-network', symbol: 'GRAM', name: 'Gram (prev. Toncoin)', kraken: 'TON', bitstamp: 'GRAM' },
       { id: 'lighter', symbol: 'LIT', name: 'Lighter', kraken: 'LIGHTER', bitstamp: 'LIT', bitstampName: 'Lighter' },
-      ...many(2),
+      { id: 'polygon-ecosystem-token', symbol: 'POL', name: 'POL (ex-MATIC)', kraken: 'POL' },
+      ...many(1),
     ];
     const ton = coin('TON', { name: 'Toncoin', geckoId: 'the-open-network' });
     const pairs: Pairs = { TON: { kraken: { EUR: 'TONEUR' } } };
-    const result = propose(snapshot(specs), [ton], pairs, none, options);
+    const pol = coin('POL', { name: 'POL', geckoId: 'polygon-ecosystem-token' });
+    const result = propose(snapshot(specs), [pol, ton], pairs, none, options);
     expect(result.needsHuman).toEqual([
       'TON: bitstamp lists it as GRAM (grameur, gramusd); add the pairs by hand if they are the same asset',
       'LIT: kraken lists it as LIGHTER (LIGHTEREUR); add the pairs by hand if they are the same asset',
