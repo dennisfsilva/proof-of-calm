@@ -152,6 +152,23 @@ describe('Holdings', () => {
     expect(textOf(detail)).toContain('Invested1250,00 €');
   });
 
+  it('BTT’s average cost reads 0,0000003123 €', async () => {
+    // 10 € for 32,016,393.4426 BTT: an average of 0.00000031234, which the minor unit alone shows as 0,00 €.
+    const [btcLump] = fixtureSnapshot().entries;
+    if (btcLump === undefined) throw new Error('the fixture has its lumps');
+    const BTT = { id: 'BTT', name: 'BitTorrent', geckoId: 'bittorrent', decimals: 4 } as Coin;
+    const bought = {
+      ...btcLump,
+      id: `${btcLump.id.slice(0, -3)}998`,
+      coin: 'BTT',
+      amount: '10',
+      units: '32016393.4426',
+      fee: null,
+    } as Entry;
+    await renderHoldings([bought], [BTT]);
+    expect(textOf(open('BTT'))).toContain('Average cost0,0000003123 €');
+  });
+
   it('draws a chart in an open row only, named by the coin and the value chart’s range', async () => {
     await renderHoldings([]);
     // A closed row holds its detail, hidden, with no chart in it.

@@ -4,6 +4,7 @@ import type { SeriesColour } from '@proofofcalm/ui/lib/series';
 import { cn } from '@proofofcalm/ui/lib/utils';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
+import { shownPrice } from '../../../lib/format/price';
 import { useFormatters } from '../../../lib/services';
 import { COIN_CHART_VIEW_BOX, type CoinChartModel, type CoinChartPoint } from '../lib/coin-chart';
 
@@ -79,8 +80,8 @@ export function CoinRowChart({ coin, colour, currency, chart }: CoinRowChartProp
     // A model has at least two points.
     const [first, last] = [model.points[0], model.points.at(-1)] as [CoinChartPoint, CoinChartPoint];
     const [start, end] = [format.date(first.date), format.date(last.date)];
-    const from = format.money(first.close, currency);
-    const to = format.money(last.close, currency);
+    const from = shownPrice(format, first.close, currency);
+    const to = shownPrice(format, last.close, currency);
     drawing = (
       <CoinChart
         viewBox={COIN_CHART_VIEW_BOX}
@@ -93,18 +94,23 @@ export function CoinRowChart({ coin, colour, currency, chart }: CoinRowChartProp
           : {
               average: {
                 y: model.average.y,
-                label: t('average', { price: format.money(model.average.price, currency) }),
+                label: t('average', { price: shownPrice(format, model.average.price, currency) }),
               },
             })}
         gridlines={model.gridlines}
-        axis={{ top: format.money(model.high, currency), bottom: format.money(model.low, currency), start, end }}
+        axis={{
+          top: shownPrice(format, model.high, currency),
+          bottom: shownPrice(format, model.low, currency),
+          start,
+          end,
+        }}
         legend={legend}
         points={model.points.map((point) => ({
           x: point.x,
           y: point.y,
           label: t('tooltip', {
             date: format.date(point.date),
-            close: format.money(point.close, currency),
+            close: shownPrice(format, point.close, currency),
             trades:
               point.bought === null ? (point.sold === null ? 'none' : 'sold') : point.sold === null ? 'bought' : 'both',
             bought: money(point.bought),
@@ -116,7 +122,7 @@ export function CoinRowChart({ coin, colour, currency, chart }: CoinRowChartProp
           ...table,
           rows: model.points.map((point) => [
             format.date(point.date),
-            format.money(point.close, currency),
+            shownPrice(format, point.close, currency),
             money(point.bought),
             money(point.sold),
           ]),
