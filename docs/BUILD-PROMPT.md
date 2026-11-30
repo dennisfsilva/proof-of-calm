@@ -1236,8 +1236,18 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   validator refuses (#612; 2026-11-27).
 - A design note that adds a second-level lazy screen reusing components the first-level screens
   share measures Today before building: Rolldown splits those modules into new shared chunks, and
-  each adds a path to Today's entry preload list, 60 bytes for four (`docs/ENGINEERING.md` §4;
-  2026-11-27).
+  each adds a path to Today's entry preload list, 60 bytes for four (2026-11-27); since automatic
+  shared chunks are named by their hash alone, the simulator screen's four new chunks added 6 bytes
+  locally (`docs/ENGINEERING.md` §4; #618, #619; 2026-11-30).
+- A reviewed branch that must move onto a newer main is re-cut by cherry-pick onto a new branch
+  name, so no builder force-pushes; the next review round's base is the cherry-pick of the last
+  reviewed head, and `git diff <old head> <its cherry-pick>` shows what the re-cut changed (#619;
+  2026-11-30).
+- The stories job can fail with `VITEST_BROWSER_CONNECTION_CLOSED` after every test has passed
+  (twice on 2026-11-30: #618's run 46395544348 on onboarding's numbers-step story, main's run
+  46399441555 on coins-step); Storybook's config takes only plugins from `packages/config/vite`, so
+  a host-config change cannot cause it: rerun the failed job once, and investigate if it recurs
+  (2026-11-30).
 
 ## Known gaps
 
