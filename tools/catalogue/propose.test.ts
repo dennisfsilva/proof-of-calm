@@ -186,6 +186,19 @@ describe('propose: the cut and the margin (S2, S7)', () => {
     ]);
   });
 
+  it('neither enters nor restores a coin under a Kraken code the import reads as another coin (ADR-0056)', () => {
+    const held = 'the ticker LUNA is a Kraken code the import gives to a plan that holds LUNA; settle it by hand';
+    const entering = propose(snapshot([{ id: 'terra-luna-2', symbol: 'LUNA' }, ...many(4)]), [], {}, none, options);
+    expect(entering.needsHuman).toEqual([`position 1, terra-luna-2: ${held}`]);
+    expect(ids(entering.enter)).toEqual(['C1', 'C2']);
+    expect(Object.keys(entering.pairs)).toEqual(['C1', 'C2']);
+
+    const current = [coin('LUNA', { geckoId: 'terra-luna-2', retired: '2026-08-30' })];
+    const settled = propose(snapshot([{ id: 'terra-luna-2', symbol: 'LUNA' }, ...many(4)]), current, {}, none, options);
+    expect(settled.restore).toEqual([]);
+    expect(settled.needsHuman).toEqual([`LUNA: ${held}`]);
+  });
+
   it('neither enters nor pairs a new coin whose listed pairs have no price on either ticker (S6)', () => {
     const market = snapshot([{ id: 'c1' }, { id: 'quiet' }, ...many(4).slice(1)]);
     (market.prices.kraken as Map<string, string>).delete('QUIETEUR');

@@ -4,6 +4,7 @@
 // the first `size` enter, a coin stays to position `keep`, and one beyond, delisted or excluded is retired.
 // A price is read only for an entering coin's decimals, and nothing here returns one.
 import { type ContentCoin, plainName } from '@proofofcalm/content';
+import { KRAKEN_HELD_CODES } from '@proofofcalm/core';
 // pairs.json's shape (tools/data/pairs.ts), keyed by plain tickers: the proposal names coins before they are typed.
 export type Pairs = Record<string, Partial<Record<Exchange, Partial<Record<Quote, string>>>>>;
 
@@ -47,6 +48,11 @@ const TICKER = /^[A-Z0-9]{1,12}$/;
 const code = (base: string) => ALIASES[base] ?? base;
 /** The name without CoinGecko's trailing note: "POL (ex-MATIC)" is POL. */
 const withoutNote = (name: string) => name.replace(/\s*\([^()]*\)\s*$/, '');
+/** A Kraken code the import gives to a plan that holds it as another coin (ADR-0056): LUNA is Terra Classic there. */
+const heldCode = (id: string) =>
+  KRAKEN_HELD_CODES.includes(id)
+    ? `the ticker ${id} is a Kraken code the import gives to a plan that holds ${id}; settle it by hand`
+    : null;
 
 /** price ≤ 10^k, read from its digits so that no price becomes a float. */
 function atMostPowerOfTen(price: string, k: number): boolean {
@@ -132,7 +138,9 @@ export function propose(
     if (coin !== undefined) {
       record(coin.id, pairsOf(coin.id, coin.geckoId));
       result.decimals[coin.id] = coin.decimals;
-      if (coin.retired !== undefined && at <= size) result.restore.push({ id: coin.id, position: at });
+      const held = heldCode(coin.id);
+      if (held !== null) result.needsHuman.push(`${coin.id}: ${held}`);
+      else if (coin.retired !== undefined && at <= size) result.restore.push({ id: coin.id, position: at });
       continue;
     }
     if (at > size) continue;
@@ -144,10 +152,10 @@ export function propose(
         ? `another listed coin also has the symbol ${id}`
         : current.some((other) => other.id === id)
           ? `the ticker ${id} is already the catalogue's`
-          : plainName(name)
-            ? null
-            : 'its name holds an invisible character or a parenthesis; check the asset by hand, and if it belongs, ' +
-              'add it with a plain name in the content PR that applies the review';
+          : !plainName(name)
+            ? 'its name holds an invisible character or a parenthesis; check the asset by hand, and if it belongs, ' +
+              'add it with a plain name in the content PR that applies the review'
+            : heldCode(id);
     if (problem !== null) {
       result.needsHuman.push(`position ${at}, ${market.id}: ${problem}`);
       continue;

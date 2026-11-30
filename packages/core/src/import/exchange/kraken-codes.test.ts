@@ -5,6 +5,7 @@ import type { Coin } from '../../schema/coin';
 import type { CoinId } from '../../schema/ids';
 import type { Plan } from '../../schema/plan';
 import type { Movement } from './kraken';
+import { KRAKEN_HELD_CODES } from './kraken-types';
 import { leftOutBefore, planExchangeImport } from './plan';
 import { readExchangeFile } from './read';
 import { readTradeRepublic, TR_READ } from './trade-republic';
@@ -25,6 +26,10 @@ const movementsOf = (...assets: string[]): readonly Movement[] => {
 describe('the Kraken codes of catalogue coins', () => {
   it('reads LIGHTER, LUNA and APENFT as LIT, LUNC and NFT', () => {
     expect(movementsOf('LIGHTER', 'LUNA', 'APENFT').map((movement) => movement.coin)).toEqual(['LIT', 'LUNC', 'NFT']);
+  });
+
+  it('names the codes a plan holding the code itself still takes rows under, for the catalogue review', () => {
+    expect(KRAKEN_HELD_CODES).toEqual(['LIGHTER', 'LUNA', 'APENFT']);
   });
 
   it("reads Kraken's own LIT under its exchange's name, never as the list's LIT", () => {

@@ -143,6 +143,9 @@ which the picker's rule then names (`null` until the first review writes; `CATAL
 `--today`, `--size` and `--keep` change the date and the two positions. It exits 2 when a source
 cannot be read. An entering coin's line shows CoinGecko's name beside Bitstamp's description: check
 that both name the same asset before the content PR.
+Whoever settles a coin by hand checks its ticker against `KRAKEN_HELD_CODES` (packages/core's Kraken
+code map, ADR-0056): a plan holding a coin under LIGHTER, LUNA or APENFT takes Kraken's rows for
+another coin, so the review sends such a ticker to a person and never writes it.
 
 ## Loaders (the public index)
 
