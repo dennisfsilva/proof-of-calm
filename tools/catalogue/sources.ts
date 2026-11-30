@@ -45,11 +45,15 @@ const Tickers = z.object({ tickers: z.array(z.object({ base: z.string(), coin_id
 async function get<T extends z.ZodMiniType>(io: Io, url: string, schema: T, gecko = false): Promise<z.infer<T>> {
   const headers: Record<string, string> = gecko && io.key ? { 'x-cg-demo-api-key': io.key } : {};
   io.log(`${io.now().toISOString()} GET ${url}`);
-  let response = await io.fetch(url, { headers });
+  const send = () =>
+    io.fetch(url, { headers, signal: AbortSignal.timeout(30_000) }).catch((error: unknown) => {
+      throw new SourceError(`${url}: ${error instanceof Error ? error.name : 'no answer'}`);
+    });
+  let response = await send();
   if (response.status === 429) {
     await io.sleep(RETRY_MS);
     io.log(`${io.now().toISOString()} GET ${url} (after a 429)`);
-    response = await io.fetch(url, { headers });
+    response = await send();
   }
   if (!response.ok) throw new SourceError(`${url}: HTTP ${response.status}`);
   const parsed = schema.safeParse(await response.json().catch(() => undefined));
