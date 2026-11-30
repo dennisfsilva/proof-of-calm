@@ -38,13 +38,13 @@ reports.
 
 `pairs.json` names, per coin of `packages/content/coins.json`, each exchange's symbol of its EUR and
 USD spot pairs, one line per coin (Biome wraps the one that passes 120 characters); `pairs.ts` loads
-it through a zod schema. Read on 2026-11-27 from the exchanges' public listings, which hold no
+it through a zod schema. Read on 2026-11-30 (the first review, `packages/content/README.md`) from the exchanges' public listings, which hold no
 prices:
 
 | Exchange | Listing | Symbol | Pairs |
 |---|---|---|---|
-| Kraken | `https://api.kraken.com/0/public/AssetPairs` | `altname` (`XBTEUR`) | EUR and USD for all 26 coins, status online |
-| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | EUR and USD for 25 coins, none for TON, trading enabled |
+| Kraken | `https://api.kraken.com/0/public/AssetPairs` | `altname` (`XBTEUR`) | 194 pairs for all 101 coins: EUR and USD, USD only for DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE; status online |
+| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | EUR and USD for 53 coins (106 pairs), trading enabled |
 | Coinbase | none | none | none |
 
 Coinbase stays off until it consents in writing (ADR-0036, the Reading of Coinbase's terms): no
