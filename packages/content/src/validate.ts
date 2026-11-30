@@ -21,7 +21,7 @@ import { languagePercentProblems, localeProblems } from './percent-validate.ts';
 import { bannedProblems, type Problem, schemaProblems } from './problem.ts';
 import { profileTextProblems, profileTexts, summaryProblems } from './profile-texts.ts';
 import { publisherProblems } from './publisher-validate.ts';
-import { CoinCatalogueSchema, type ContentCoin } from './schema/coin.ts';
+import { CatalogueReviewSchema, CoinCatalogueSchema, type ContentCoin } from './schema/coin.ts';
 import { CycleDrawdownsSchema } from './schema/cycles.ts';
 import type { ContentDrawdown } from './schema/drawdown.ts';
 import { FactSchema } from './schema/fact.ts';
@@ -48,6 +48,7 @@ type Catalogue = ReadonlyMap<string, ContentCoin>;
 const PARAGRAPH_SENTENCES = 5;
 const STALE_MONTHS = 12;
 const COIN_CATALOGUE = /(^|\/)packages\/content\/coins\.json$/;
+const CATALOGUE_REVIEW = /(^|\/)packages\/content\/coins-review\.json$/;
 const CYCLES_FILE = /(^|\/)packages\/content\/cycles\/[^/]+\.json$/;
 const FACTS_FILE = /(^|\/)packages\/content\/facts\/[^/]+\.json$/;
 const MESSAGES_FILE = /(^|\/)messages\/[^/]+\.json$/;
@@ -271,6 +272,14 @@ const templateTextProblems = (path: string, value: ContentTemplate, texts: reado
   ...templateDateProblems(path, value, texts),
 ];
 
+/** The last review's date, or null before the first; a review writes it on its own day, never later. */
+function catalogueReview(file: ContentFile, today: string): Problem[] {
+  const parsed = CatalogueReviewSchema.safeParse(file.json);
+  if (!parsed.success) return schemaProblems(file.path, parsed.error.issues);
+  const { reviewed } = parsed.data;
+  return reviewed !== null && reviewed > today ? [{ path: file.path, code: 'coin-review-later', detail: reviewed }] : [];
+}
+
 /** Unique tickers and CoinGecko ids, in ticker order: a neutral order that ranks no coin, and stable diffs. */
 function coinCatalogue(file: ContentFile, today: string): Problem[] {
   const parsed = CoinCatalogueSchema.safeParse(file.json);
@@ -387,6 +396,7 @@ export function validateContent(files: readonly ContentFile[], options: Validati
     if (/(^|\/)packages\/content\/jurisdictions\/[^/]+\.json$/.test(file.path)) return jurisdiction(file, options);
     if (/(^|\/)packages\/content\/templates\/[^/]+\.json$/.test(file.path)) return template(file, catalogue, options);
     if (COIN_CATALOGUE.test(file.path)) return coinCatalogue(file, options.today);
+    if (CATALOGUE_REVIEW.test(file.path)) return catalogueReview(file, options.today);
     if (CYCLES_FILE.test(file.path)) return cycles(file, catalogue, options);
     if (FACTS_FILE.test(file.path)) return facts(file, options, seen);
     if (MESSAGES_FILE.test(file.path)) return messages(file);

@@ -29,8 +29,9 @@ const messagesOf = (kind: string) => {
 };
 const featureMessages = [...messagesOf('features'), ...messagesOf('lib')];
 const catalogue = join(root, 'packages/content/coins.json');
+const review = join(root, 'packages/content/coins-review.json');
 const paths = [
-  ...(existsSync(catalogue) ? [catalogue] : []),
+  ...[catalogue, review].filter((path) => existsSync(path)),
   ...jsonIn('packages/content/cycles'),
   ...jsonIn('packages/content/jurisdictions'),
   ...jsonIn('packages/content/templates'),

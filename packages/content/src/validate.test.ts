@@ -582,6 +582,15 @@ describe('validateContent: the coin catalogue (ADR-0036)', () => {
     }
   });
 
+  it("takes the review's date or null, never a later date or another key", () => {
+    const review = 'packages/content/coins-review.json';
+    expect(codes([file(review, { reviewed: null })])).toEqual([]);
+    expect(codes([file(review, { reviewed: options.today })])).toEqual([]);
+    expect(codes([file(review, { reviewed: '2099-01-01' })])).toEqual(['coin-review-later: 2099-01-01']);
+    expect(codes([file(review, { reviewed: '2027-02-30' })])).toEqual([expect.stringMatching(/^schema: reviewed/)]);
+    expect(codes([file(review, {})])).toEqual([expect.stringMatching(/^schema: reviewed/)]);
+  });
+
   it('wants every template coin offered, never retired', () => {
     const catalogue = file(path, [
       { id: 'BTC', name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8, retired: options.today },

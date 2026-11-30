@@ -21,3 +21,7 @@ export const CatalogueCoinSchema = z.strictObject({
 export type ContentCoin = z.infer<typeof CatalogueCoinSchema>;
 
 export const CoinCatalogueSchema = z.array(CatalogueCoinSchema).check(z.minLength(1));
+
+/** coins-review.json: the date of the last quarterly review that wrote the catalogue, null before the first. */
+export const CatalogueReviewSchema = z.strictObject({ reviewed: z.nullable(CalendarDateSchema) });
+export type CatalogueReview = z.infer<typeof CatalogueReviewSchema>;
