@@ -71,7 +71,7 @@ async function mount(assets: readonly string[], offered?: readonly Coin[]) {
   return [...screen.getByRole('list', { name: /^Left out/u }).querySelectorAll(':scope > li')] as HTMLElement[];
 }
 
-const plain = (text: string | null) => (text ?? '').replace(/[ {2}]/g, ' ');
+const plain = (text: string | null) => (text ?? '').replace(/[\u00a0\u202f]/gu, ' ');
 const first = (item: HTMLElement | undefined) => plain(item?.firstChild?.textContent ?? null);
 
 describe('the left-out line of a coin the plan does not list', () => {
