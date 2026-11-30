@@ -30,7 +30,7 @@ describe('the content files (docs/CONTENT-OPS.md §1)', () => {
 
   it('all pass the content gate', () => {
     expect(paths).toHaveLength(17);
-    expect(validateContent(paths.map(read), { today: '2026-10-17', allow })).toEqual([]);
+    expect(validateContent(paths.map(read), { today: '2026-11-30', allow })).toEqual([]);
   });
 
   // `enacted` says a text exists, so the text is the evidence; a proposal may rest on a report of it.
