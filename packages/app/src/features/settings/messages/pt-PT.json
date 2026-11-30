@@ -189,7 +189,8 @@
       "recordedHint": "Para importar {count, plural, one {a transação} other {as transações}} do ficheiro em vez disso, elimine esse movimento no Registo e depois escolha o ficheiro de novo.",
       "leftOut": {
         "currency": "{count, plural, one {{figure} compra ou venda em {currencies}, não importada} other {{figure} compras e vendas em {currencies}, não importadas}}: os montantes nunca são convertidos.",
-        "not-in-plan": "Este plano não inclui {coin}, por isso {count, plural, one {{figure} transação de {coin} ficou de fora. Se a quiser} other {{figure} transações de {coin} ficaram de fora. Se as quiser}} neste plano, pode adicionar {coin} em «Moedas e pesos» e depois escolher o ficheiro de novo.",
+        "not-in-plan": "Este plano não inclui {name} ({ticker}), por isso {count, plural, one {{figure} transação de {ticker} ficou de fora. Se a quiser} other {{figure} transações de {ticker} ficaram de fora. Se as quiser}} neste plano, pode adicionar {name} em «Moedas e pesos» e depois escolher o ficheiro de novo.",
+        "not-in-list": "{ticker} não está na lista de moedas, por isso {count, plural, one {{figure} transação de {ticker} ficou de fora.} other {{figure} transações de {ticker} ficaram de fora.}}",
         "starting": "{count, plural, one {{figure} compra com data igual ou anterior a {date}, {days} dias depois do primeiro dia de compra, não importada} other {{figure} compras com data igual ou anterior a {date}, {days} dias depois do primeiro dia de compra, não importadas}}: {items}. O ficheiro não pode mostrar se {count, plural, one {faz} other {fazem}} parte do montante inicial. {logged, select, all {O Registo tem {named, select, yes {{parts, plural, one {a parte} other {as partes}} de {held} do montante inicial: {lumps}.} other {o montante inicial como {lumps}.}}} some {O Registo tem parte do montante inicial como {lumps}. Não tem montante inicial de {coins}.} none {O Registo não tem montante inicial de {coins}.} other {O Registo não tem montante inicial.}}",
         "startingItem": "{units} por {amount} a {date}",
         "startingEarlier": "{count} anteriores",
@@ -267,7 +268,7 @@
       "report": {
         "coins-defaulted": "O ficheiro não listava moedas, por isso o plano tem as quatro moedas de partida da página do plano DCA: Bitcoin, Chainlink, Ethereum e Solana. Pode alterá-las em «Moedas e pesos».",
         "coin-added": "{coin} tinha compras, mas não estava na lista de moedas do ficheiro, por isso foi adicionada ao plano.",
-        "coin-not-in-plan": "{count, plural, one {{figure} compra de {coin} foi adicionada} other {{figure} compras de {coin} foram adicionadas}}. Este plano não inclui {coin}, por isso o Portefólio mostra-a depois das moedas do plano. Pode adicioná-la em «Moedas e pesos».",
+        "coin-not-in-plan": "{count, plural, one {{figure} compra de {coin} foi adicionada} other {{figure} compras de {coin} foram adicionadas}}. Este plano não inclui {coin}, por isso o Portefólio mostra-a depois das moedas do plano.{listed, select, yes { Pode adicioná-la em «Moedas e pesos».} other {}}",
         "split-from-dca-split": "A repartição vem da antiga repartição mensal do ficheiro.",
         "split-normalised": "O peso de {coin} passou de {from} para {to}, para a repartição somar {whole}.",
         "currency-defaulted": "{field, select, payCurrency {A moeda de pagamento} other {A moeda de apresentação}} estava em falta ou era desconhecida, por isso é {field, select, payCurrency {EUR} other {USD}}.",

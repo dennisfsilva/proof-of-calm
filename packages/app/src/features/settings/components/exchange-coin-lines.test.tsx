@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+
+import { OFFERED } from '@proofofcalm/content';
+import {
+  type Coin,
+  type CoinId,
+  type Instant,
+  type Plan,
+  planExchangeImport,
+  readExchangeFile,
+} from '@proofofcalm/core';
+import { date } from '@proofofcalm/core/testing';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { I18nProvider } from '../../../lib/i18n';
+import { ServicesProvider } from '../../../lib/services';
+import { fixtureSnapshot } from '../../../lib/services/fixtures';
+import { krakenLedger } from '../../../lib/services/kraken.testing';
+import { createTestServices } from '../../../lib/services/testing';
+import plan from '../../../messages/en/plan.json';
+import settings from '../../../messages/en/settings.json';
+import { previewModel } from '../model/exchange-preview';
+import { exchangeContext } from '../model/import';
+import { ExchangeSections } from './exchange-import-sections';
+
+// The import preview's lines for a coin the plan does not list (ADR-0052, CONTENT-STYLE §3 "Import an exchange's
+// file"): a coin in the list keeps the Coins & split remedy and is named with its ticker; a coin outside it has no
+// remedy and is followed by the rule the list follows, the coin picker's own line.
+
+afterEach(cleanup);
+
+const CONTEXT = exchangeContext(date('2026-11-30'), '2026-11-30T10:00:00.000Z' as Instant, 'Europe/Lisbon');
+const fixture = fixtureSnapshot();
+const PLAN = fixture.plan as Plan;
+const BCH: Coin = { id: 'BCH' as CoinId, name: 'Bitcoin Cash', geckoId: 'bitcoin-cash', decimals: 8 };
+
+/** A Kraken ledger with one purchase of each asset, read and planned against the fixture plan. */
+async function mount(assets: readonly string[], offered?: readonly Coin[]) {
+  const csv = krakenLedger(
+    assets.flatMap((asset, n) => {
+      const refid = `TQ9ZZZ-SYNTH-00000${n}`;
+      return [
+        [refid, '2026-11-30 09:00:00', 'trade', 'EUR', '-10.0000', '0.0000'],
+        [refid, '2026-11-30 09:00:00', 'trade', asset, '2.0000000000', '0.0000000000'],
+      ] as const;
+    }),
+  );
+  const read = readExchangeFile(csv);
+  if (!read.ok) throw new Error('the synthetic ledger reads');
+  const shown = planExchangeImport(
+    read.value,
+    { plan: PLAN, entries: [] },
+    { venue: 'Kraken', addHeld: false },
+    CONTEXT,
+  );
+  const services = createTestServices({ snapshot: { ...fixture, entries: [] } });
+  await act(() => services.start());
+  render(
+    <ServicesProvider services={services}>
+      <I18nProvider locale="en" messages={{ settings, plan }}>
+        <ExchangeSections
+          model={previewModel(shown, shown)}
+          plan={PLAN}
+          exchange="kraken"
+          {...(offered === undefined ? {} : { offered })}
+        />
+      </I18nProvider>
+    </ServicesProvider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: /^Left out/u }));
+  return [...screen.getByRole('list', { name: /^Left out/u }).querySelectorAll(':scope > li')] as HTMLElement[];
+}
+
+const plain = (text: string | null) => (text ?? '').replace(/[ {2}]/g, ' ');
+const first = (item: HTMLElement | undefined) => plain(item?.firstChild?.textContent ?? null);
+
+describe('the left-out line of a coin the plan does not list', () => {
+  it('says FLOW is not in the coin list and shows the rule, with no Coins & split promise', async () => {
+    const [flow] = await mount(['FLOW']);
+    if (flow === undefined) throw new Error('a left-out line');
+    expect(first(flow)).toBe('FLOW is not in the coin list, so 1 FLOW transaction was left out.');
+    expect(plain(flow.textContent)).not.toContain('Coins & split');
+    expect(within(flow).getByText('Missing a coin? The list follows one rule.')).toBeTruthy();
+    fireEvent.click(within(flow).getByRole('button', { name: 'Show the rule' }));
+    expect(plain(flow.textContent)).toContain('Stablecoins and wrapped, bridged, or staked tokens are left out.');
+  });
+
+  it('names Bitcoin Cash (BCH), in the list but not in the plan, and keeps the remedy', async () => {
+    const [bch] = await mount(['BCH'], [...OFFERED, BCH]);
+    expect(plain(bch?.textContent ?? null)).toBe(
+      'This plan does not list Bitcoin Cash (BCH), so 1 BCH transaction was left out. If you want it in this plan, ' +
+        'you can add Bitcoin Cash in Coins & split, then choose the file again.',
+    );
+    expect(screen.queryByRole('button', { name: 'Show the rule' })).toBeNull();
+  });
+
+  it("words Kraken's own LIT as a coin outside the list, even when the list holds LIT", async () => {
+    const lighter: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter', decimals: 8 };
+    const [lit] = await mount(['LIT'], [...OFFERED, lighter]);
+    expect(first(lit)).toBe('Kraken LIT is not in the coin list, so 1 Kraken LIT transaction was left out.');
+  });
+
+  it('names several transactions of one coin in the plural', async () => {
+    const [flow] = await mount(['FLOW', 'FLOW']);
+    expect(first(flow)).toBe('FLOW is not in the coin list, so 2 FLOW transactions were left out.');
+  });
+});

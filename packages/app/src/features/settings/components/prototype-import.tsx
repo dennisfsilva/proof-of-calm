@@ -2,6 +2,7 @@ import {
   type CountryProfile,
   countryChoices,
   loadProfiles,
+  OFFERED,
   type ProfileCode,
   suggestionProfiles,
 } from '@proofofcalm/content';
@@ -149,6 +150,9 @@ function PrototypeCountry({ pending, onChoose }: { readonly pending: boolean; on
   );
 }
 
+// Coins & split offers only the coins in the list (ADR-0052): the line names it as the remedy only for those.
+const listed = (note: ReportNote) => ('coin' in note && OFFERED.some((coin) => coin.id === note.coin) ? 'yes' : 'no');
+
 /** One line per note of the import's report, in the core's order; nothing when it adjusted nothing. */
 export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote[] }) {
   const t = useTranslations('settings.data.prototype.report');
@@ -176,7 +180,7 @@ export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote
               : note.code === 'expectation-dropped'
                 ? { scenario: note.key }
                 : 'count' in note
-                  ? { ...values, figure: figures.format(decimal(String(note.count))) }
+                  ? { ...values, figure: figures.format(decimal(String(note.count))), listed: listed(note) }
                   : values;
         return <li key={JSON.stringify(note)}>{t(code, shown)}</li>;
       })}

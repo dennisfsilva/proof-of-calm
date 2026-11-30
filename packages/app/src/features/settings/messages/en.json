@@ -189,7 +189,8 @@
       "recordedHint": "To import the file's {count, plural, one {transaction} other {transactions}} instead, delete that entry in the Log, then choose the file again.",
       "leftOut": {
         "currency": "{count, plural, one {{figure} purchase or sale in {currencies}} other {{figure} purchases and sales in {currencies}}}, not imported: amounts are never converted.",
-        "not-in-plan": "This plan does not list {coin}, so {count, plural, one {{figure} {coin} transaction was left out. If you want it} other {{figure} {coin} transactions were left out. If you want them}} in this plan, you can add {coin} in Coins & split, then choose the file again.",
+        "not-in-plan": "This plan does not list {name} ({ticker}), so {count, plural, one {{figure} {ticker} transaction was left out. If you want it} other {{figure} {ticker} transactions were left out. If you want them}} in this plan, you can add {name} in Coins & split, then choose the file again.",
+        "not-in-list": "{ticker} is not in the coin list, so {count, plural, one {{figure} {ticker} transaction was left out.} other {{figure} {ticker} transactions were left out.}}",
         "starting": "{count, plural, one {{figure} purchase} other {{figure} purchases}} dated on or before {date}, {days} days after your first buy day, not imported: {items}. The file cannot show whether {count, plural, one {it is} other {they are}} part of your starting amount. {logged, select, all {The Log holds {named, select, yes {the {held} {parts, plural, one {part} other {parts}} of your starting amount: {lumps}.} other {your starting amount as {lumps}.}}} some {The Log holds part of your starting amount as {lumps}. It holds no starting amount of {coins}.} none {The Log holds no starting amount of {coins}.} other {The Log holds no starting amount.}}",
         "startingItem": "{units} for {amount} on {date}",
         "startingEarlier": "{count} earlier",
@@ -267,7 +268,7 @@
       "report": {
         "coins-defaulted": "The file listed no coins, so the plan has the DCA plan page's four starting coins: Bitcoin, Chainlink, Ethereum, and Solana. You can change them in Coins & split.",
         "coin-added": "{coin} had purchases but was not in the file's list of coins, so it was added to the plan.",
-        "coin-not-in-plan": "{count, plural, one {{figure} purchase of {coin} was} other {{figure} purchases of {coin} were}} added. This plan does not list {coin}, so Portfolio shows it after the plan's coins; you can add it in Coins & split.",
+        "coin-not-in-plan": "{count, plural, one {{figure} purchase of {coin} was} other {{figure} purchases of {coin} were}} added. This plan does not list {coin}, so Portfolio shows it after the plan's coins{listed, select, yes {; you can add it in Coins & split} other {}}.",
         "split-from-dca-split": "The split comes from the file's older monthly split.",
         "split-normalised": "The {coin} share changed from {from} to {to}, so the split adds up to {whole}.",
         "currency-defaulted": "{field, select, payCurrency {The currency you pay in} other {The currency shown}} was missing or unknown, so it is {field, select, payCurrency {EUR} other {USD}}.",

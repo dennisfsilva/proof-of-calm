@@ -172,6 +172,26 @@ export const LeftOut: Story = {
   },
 };
 
+/** Purchases of coins the plan does not list: TON in the list, FLOW outside it, and Kraken's own LIT (ADR-0052). */
+const coinsOutside = krakenLedger(
+  ['TON', 'FLOW', 'LIT'].flatMap((asset, n) => [
+    [`C${n}`, '2026-10-12 09:00:00', 'trade', 'EUR', '-10.0000', '0.0000'] as const,
+    [`C${n}`, '2026-10-12 09:00:00', 'trade', asset, '2.0000000000', '0.0000000000'] as const,
+  ]),
+);
+
+export const CoinsOutsideThePlan: Story = {
+  args: { shown: planOf(coinsOutside, fixture.entries) },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Left out (3)' }));
+    await expect(canvas.getByText(/^This plan does not list Toncoin \(TON\), so 1 TON transaction/)).toBeVisible();
+    await expect(canvas.getByText('FLOW is not in the coin list, so 1 FLOW transaction was left out.')).toBeVisible();
+    const [rule] = canvas.getAllByRole('button', { name: 'Show the rule' });
+    if (rule !== undefined) await userEvent.click(rule);
+    await expect(canvas.getByText(/^The list holds about 100 crypto-assets/)).toBeVisible();
+  },
+};
+
 /** The starting amount the fixture's Log holds in two lumps, and a purchase of 20 Mar the file cannot place. */
 const march20 = krakenLedger([
   ['S1', '2026-03-20 09:00:00', 'trade', 'EUR', '-700.0000', '0.0000'],
