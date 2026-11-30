@@ -182,7 +182,7 @@ external links and the Risk link in the mobile export (M3).
 - Simulator: monthly buying into a split from date A to B with the path, drawdowns and time under
   water shown, from the reference-close dataset in `packages/data` (built by the pipeline in `tools/`
   from Kraken bulk data and Bitstamp with ECB rates, ADR-0036; Coinbase only once it consents in
-  writing, ADR-0036's Reading of 2026-11-27 on Coinbase's terms) refreshed by the scheduled job; every catalogue coin that Kraken, Bitstamp or Coinbase lists (ADR-0052), its start date
+  writing, ADR-0036's Reading of 2026-11-27 on Coinbase's terms) refreshed by the scheduled job; every catalogue coin, each listed by Kraken or Bitstamp (ADR-0052 and its Reading of 2026-11-30), its start date
   stated from the dataset; the caveat text. Before this work starts: the letters to Kraken (written
   confirmation) and Bitstamp (Data License Agreement) are sent and their answers recorded in ADR-0036.
   The pipeline's daily job and its Kraken backfill built on 2026-11-27 (#580, #581,
