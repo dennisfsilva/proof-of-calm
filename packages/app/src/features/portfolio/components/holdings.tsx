@@ -28,6 +28,7 @@ import type { SeriesColour } from '@proofofcalm/ui/lib/series';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import type { Formatters } from '../../../lib/format';
+import { shownPrice } from '../../../lib/format/price';
 import { useFormatters } from '../../../lib/services';
 import { COIN_CHART_VIEW_BOX, coinChart } from '../lib/coin-chart';
 import type { HistoriesState } from '../lib/use-histories';
@@ -152,7 +153,9 @@ export function Holdings({ plan, portfolio, charts }: HoldingsProps) {
           // Coins added with no recorded cost alone give no average cost, so the row leaves the line out.
           const detail: readonly (readonly [string, string])[] = [
             [t('units'), format.units(position.units, position.coin, decimals)],
-            ...(position.average === null ? [] : [[t('average'), format.money(position.average, currency)] as const]),
+            ...(position.average === null
+              ? []
+              : [[t('average'), shownPrice(format, position.average, currency)] as const]),
             [t('invested'), format.money(position.invested, currency)],
           ];
           const [pnlMoney, pnlPercent] = pnlParts(position, format, currency) ?? [];

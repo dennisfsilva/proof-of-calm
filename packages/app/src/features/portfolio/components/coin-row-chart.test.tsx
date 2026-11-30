@@ -80,6 +80,37 @@ describe('CoinRowChart', () => {
     expect(rows[2]?.textContent).toMatch(new RegExp(`^${day('2 Jan 2026')}€110\\.00€100\\.00$`));
   });
 
+  it('writes a coin under a cent at 4 figures: the axis, the average, the name and the closes', async () => {
+    // At the minor unit alone every one of these would read €0.00 (docs/DOMAIN.md §9, PRICE_FIGURES).
+    const BTT = 'BTT' as CoinId;
+    const tiny = [
+      '0.000000312345679',
+      '0.000000321234567',
+      '0.000000334567891',
+      '0.000000341234567',
+      '0.000000356789123',
+      '0.000000398765432',
+    ].map((value, offset) => [addDays(date('2026-01-01'), offset), value]) as unknown as PriceHistory;
+    const cheap = coinChart(
+      [{ ...bought, coin: BTT, amount: money('10'), units: units('32016393.4426') }],
+      BTT,
+      tiny,
+      { start: date('2025-12-07'), end: date('2026-01-06') },
+      '0.000000312340001' as Price,
+      { width: 300, height: 100 },
+    ) as CoinChartModel;
+    await mount({ kind: 'draws', model: cheap, range: '30d', ownDates: false });
+    const axis = { selector: '[aria-hidden] > span' };
+    expect(screen.getByText('€0.0000003988', axis)).toBeTruthy();
+    expect(screen.getByText('€0.0000003123', axis)).toBeTruthy();
+    expect(document.querySelector('[data-slot="coin-chart-average-label"]')?.textContent).toBe(
+      'Average cost €0.0000003123',
+    );
+    expect(screen.getByRole('img', { name: /, from €0\.0000003123 to €0\.0000003988$/ })).toBeTruthy();
+    const rows = within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true });
+    expect(rows[2]?.textContent).toMatch(new RegExp(`^${day('2 Jan 2026')}€0\\.0000003212€10\\.00$`));
+  });
+
   it('names a purchase and a sale in the legend, as nouns, never a bare "Buy"', async () => {
     const sold = anEntry({
       kind: 'sell',
