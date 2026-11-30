@@ -18,6 +18,14 @@ import { SimulatorForm } from './simulator-form';
 // the start's buy day until the person sets them, fills from the plan without touching the dates, and runs only
 // on its button, focusing the first field it refuses.
 
+// ADR-0052: a coin of COINS that has left the list is not offered. Hyperliquid stands in for one here.
+vi.mock('@proofofcalm/content', async (importOriginal) => {
+  const content = await importOriginal<typeof import('@proofofcalm/content')>();
+  const retired = (coin: (typeof content.COINS)[number]) =>
+    coin.id === 'HYPE' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin;
+  return { ...content, ...content.catalogueOf(content.COINS.map(retired)) };
+});
+
 const logged = vi.spyOn(console, 'error');
 afterEach(() => {
   cleanup();
@@ -72,10 +80,10 @@ const run = () => fireEvent.click(screen.getByRole('button', { name: 'Run the si
 const MONTHLY = 'Monthly amount (EUR)';
 
 describe('SimulatorForm', () => {
-  it('opens empty, over the whole catalogue sorted by name, with the fee at 0 and the window as dates', () => {
+  it('opens empty, over the offered coins sorted by name, with the fee at 0 and the window as dates', () => {
     mount();
     expect(screen.queryByRole('textbox', { name: /share \(%\)$/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show all 26 coins' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 25 coins' }));
     const adds = screen.getAllByRole('button', { name: /^Add / }).map((button) => button.textContent);
     expect(adds.slice(0, 4)).toEqual([
       'Add Aave (AAVE)',
@@ -83,7 +91,8 @@ describe('SimulatorForm', () => {
       'Add Avalanche (AVAX)',
       'Add Bitcoin (BTC)',
     ]);
-    expect(adds).toHaveLength(26);
+    expect(adds).toHaveLength(25);
+    expect(adds).not.toContain('Add Hyperliquid (HYPE)');
     expect(box(MONTHLY).value).toBe('');
     expect(box('Fee (%)').value).toBe('0');
     expect([date('Start').value, date('End').value]).toEqual([WINDOW.start, WINDOW.end]);
@@ -256,6 +265,12 @@ describe('SimulatorForm', () => {
     expect(screen.getByText(/^No reference closes for Ethereum yet\./)).toBeDefined();
     rerender({ closes: CLOSES });
     expect(screen.queryByText(/reference closes for Ethereum/)).toBeNull();
+  });
+
+  it('offers no Add for a coin that has left the list', () => {
+    mount();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'hyp' } });
+    expect(screen.queryByRole('button', { name: 'Add Hyperliquid (HYPE)' })).toBeNull();
   });
 
   it('focuses the coin search when no coin is chosen', async () => {
