@@ -8,7 +8,7 @@ const ENTRY_FEATURES = new Set(['shell', 'today']);
 const FEATURE = /[\\/]packages[\\/]app[\\/]src[\\/]features[\\/]([^\\/]+)[\\/]/;
 
 /** The group's name: the chunk it makes is Today's entry chunk, which the group's modules join. */
-const GROUP = 'today';
+export const GROUP = 'today';
 
 /**
  * Whether the walk from the entry passes through a module: everything but another feature's
