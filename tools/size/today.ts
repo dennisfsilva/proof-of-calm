@@ -5,8 +5,10 @@
 // generated rules file arrives (ADR-0049), one lazy chunk per country: the largest counts, so the budget
 // holds for every country. The profile with its card text is lazy too and is not Today's; it counts only
 // when something static reaches it, which the measurement must show.
-// Each chunk counts its brotli size as Vercel serves it times its share of code outside node_modules.
-//   node tools/size/today.ts [report] [--warn]   (exits 1 above the budget unless --warn; 2 on a report it cannot read or measure)
+// Each chunk counts its brotli size as Vercel serves it times its share of code outside node_modules. The coin
+// catalogue in a counted chunk fails the run too, named.
+//   node tools/size/today.ts [report] [--warn]   (exits 1 above the budget or with the catalogue in Today's
+//   chunks unless --warn; 2 on a report it cannot read or measure)
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { ChunkReport } from '@proofofcalm/config/vite';
@@ -17,6 +19,8 @@ export type TodayBytes = {
   top: { id: string; bytes: number }[];
   /** The country rules file counted, the largest of `of` lazy rules chunks; null when none is reached. */
   profile: { id: string; of: number } | null;
+  /** The `CATALOGUE` modules in the counted chunks: each one fails the run. */
+  guarded: string[];
 };
 
 /** 45 kB, in bytes. */
@@ -27,6 +31,13 @@ export const LIMIT = 45 * 1024;
  * today.json is a chunk the entry loads only in that language (ADR-0023), so it is not English's Today.
  */
 export const TODAY = /[\\/](?:features[\\/]today[\\/]index\.tsx?|messages[\\/]en[\\/]today\.json)$/;
+
+/**
+ * The coin catalogue and the modules of packages/content that import it (its test lists them). About 100 coins
+ * stay out of Today's chunks; red-day reads them on demand (docs/ENGINEERING.md §4).
+ */
+export const CATALOGUE =
+  /[\\/]packages[\\/]content[\\/](?:coins\.json|src[\\/](?:loaders[\\/]coins|style[\\/]banned)\.ts)$/;
 
 /** A country's generated rules file of packages/content, as its lazy chunk's facade names it. */
 const RULES = /[\\/]content[\\/]rules[\\/][^\\/]+\.json$/;
@@ -45,6 +56,7 @@ const FIELDS: [keyof ChunkReport['chunks'][number], string, (value: unknown) => 
   ['dynamicImports', 'an array of strings', isStrings],
   ['brotli', 'a finite number of at least 0', (value) => isNumber(value) && value >= 0],
   ['appShare', 'a number from 0 to 1', (value) => isNumber(value) && value >= 0 && value <= 1],
+  ['modules', 'an array of strings', isStrings],
 ];
 
 /** The parsed report if it has the plugin's shape; otherwise throws, naming the chunk and the field. */
@@ -89,6 +101,7 @@ export function todayAppBytes(report: ChunkReport, today: RegExp): TodayBytes {
     profile: largest === undefined ? null : { id: largest.facade ?? largest.fileName, of: profiles.size },
     bytes: counted.reduce((sum, item) => sum + item.bytes, 0),
     chunks: [...seen.keys()],
+    guarded: [...seen.values()].flatMap((chunk) => chunk.modules.filter((id) => CATALOGUE.test(id))),
     top: counted
       .filter((item) => item.bytes > 0)
       .sort((a, b) => b.bytes - a.bytes)
@@ -125,8 +138,9 @@ if (isMain) {
     process.exit(2);
   }
   console.log(summaryLine(result));
+  for (const id of result.guarded) console.error(`  ${id} is in Today's chunks; only a lazy chunk may hold it`);
   if (result.bytes > LIMIT) {
     for (const { id, bytes } of result.top) console.error(`  ${id}: ${grouped(bytes)} bytes`);
-    if (!warn) process.exit(1);
   }
+  if ((result.bytes > LIMIT || result.guarded.length > 0) && !warn) process.exit(1);
 }

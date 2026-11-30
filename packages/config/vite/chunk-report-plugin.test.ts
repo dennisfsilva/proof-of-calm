@@ -72,7 +72,7 @@ describe('chunkReport', () => {
     expect(entry?.appShare).toBe(0.5);
   });
 
-  it('lists every chunk, no asset, with its links and its brotli size at Vercel quality 3 (ADR-0024)', () => {
+  it('lists every chunk, no asset, with its links, its app modules and its brotli size at Vercel quality 3 (ADR-0024)', () => {
     expect(report().chunks).toEqual([
       {
         fileName: 'assets/app-Ab12.js',
@@ -82,6 +82,7 @@ describe('chunkReport', () => {
         dynamicImports: ['assets/log-Ef56.js'],
         brotli: brotli(CODE, 3),
         appShare: 0.5,
+        modules: ['/repo/packages/app/src/features/today/today-screen.tsx'],
       },
       {
         fileName: 'assets/react-Cd34.js',
@@ -91,6 +92,7 @@ describe('chunkReport', () => {
         dynamicImports: [],
         brotli: brotli('react', 3),
         appShare: 0,
+        modules: [],
       },
     ]);
   });
