@@ -1,7 +1,8 @@
 import 'server-only';
-import { type CurrencyCode, fromEpochDay, fromFloat, type PriceHistory } from '@proofofcalm/core';
+import { type CurrencyCode, fromEpochDay, fromFloatSignificant, type PriceHistory } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import type { Fetch } from '../prices/coingecko';
+import { QUOTE_DP, QUOTE_FIGURES } from '../prices/precision';
 
 // CoinGecko Demo `/coins/{id}/market_chart`, server-side only (ADR-0036; docs.coingecko.com
 // v3.0.1/reference/coins-id-market-chart, read 2026-10-20): `days=365` is the Demo plan's whole history
@@ -10,7 +11,6 @@ import type { Fetch } from '../prices/coingecko';
 // currency from CURRENCIES (docs/SECURITY.md §2); the key travels in the header, never in the URL.
 const ROOT = 'https://api.coingecko.com/api/v3';
 const MAX_CLOSES = 365;
-const PRICE_DP = 10;
 const DAY_MS = 86_400_000;
 
 const ChartSchema = z.object({ prices: z.array(z.tuple([z.number(), z.nullable(z.number())])) });
@@ -24,7 +24,7 @@ function toCloses(points: readonly (readonly [number, number | null])[]): PriceH
   for (const [ms, price] of points) {
     if (!Number.isSafeInteger(ms) || price === null || !Number.isFinite(price) || price <= 0) continue;
     const day = fromEpochDay(Math.floor((ms - 1) / DAY_MS));
-    byDay.set(day, [day, fromFloat(price, PRICE_DP)]);
+    byDay.set(day, [day, fromFloatSignificant(price, QUOTE_FIGURES, QUOTE_DP)]);
   }
   return [...byDay.values()].sort(([a], [b]) => (a < b ? -1 : 1)).slice(-MAX_CLOSES);
 }

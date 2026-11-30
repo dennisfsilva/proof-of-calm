@@ -6,6 +6,7 @@ import {
   acknowledge,
   acknowledgementDue,
   backupNeeded,
+  CalendarDateSchema,
   type CoinId,
   compareWrites,
   DEFAULT_PREFS,
@@ -13,6 +14,7 @@ import {
   type Entry,
   type Instant,
   importPrototype,
+  InstantSchema,
   type Money,
   type Percent,
   type Plan,
@@ -1592,5 +1594,62 @@ describe('idb plan store: history cache (ADR-0036)', () => {
   it('refuses closes that are not in ascending date order', async () => {
     const reversed = [...closes].reverse() as PriceHistory;
     await expect(open().history.put({ ...cached, closes: reversed })).rejects.toThrow(/invalid price history/);
+  });
+});
+
+describe('idb plan store: prices at ten significant figures (docs/DOMAIN.md §3.6, docs/RELEASE.md rollback)', () => {
+  // The route keeps ten significant figures of a price under 0.1 from b28b20b54's successor on; no record's
+  // shape changes, so b28b20b54's reads are frozen here as they stood (a price is a plain decimal string).
+  const frozenPrice = z.string().check(z.regex(/^-?(0|[1-9]\d*)(\.\d+)?$/));
+  const frozenCoin = z.string().check(z.regex(/^[A-Z0-9.$-]{1,12}$/));
+  const frozenCurrency = z.enum(['EUR', 'USD', 'GBP', 'CHF']);
+  const frozenSnapshot = z.object({
+    at: InstantSchema,
+    prices: z.record(frozenCoin, z.partialRecord(frozenCurrency, frozenPrice)),
+    change24h: z.exactOptional(z.record(frozenCoin, frozenPrice)),
+  });
+  /** b28b20b54's PricesReadSchema (idb-store.ts): the record and its snapshot read without strictness. */
+  const PreviousBuildPricesReadSchema = z.object({
+    snapshot: frozenSnapshot,
+    currency: frozenCurrency,
+    fetchedAt: InstantSchema,
+    stale: z.boolean(),
+    source: z.enum(['live', 'manual']),
+  });
+  /** b28b20b54's CachedHistorySchema (lib/ports). */
+  const PreviousBuildCachedHistorySchema = z.strictObject({
+    coin: frozenCoin,
+    currency: frozenCurrency,
+    closes: z.array(z.tuple([CalendarDateSchema, frozenPrice])),
+    fetchedAt: InstantSchema,
+  });
+  const withPrice = (value: string): PricesState => ({
+    ...prices,
+    snapshot: { ...prices.snapshot, prices: { BTT: { EUR: value as Price } } as PriceSnapshot['prices'] },
+  });
+  const history = (value: string): CachedHistory => ({
+    coin: 'BTT' as CoinId,
+    currency: 'EUR',
+    closes: [[date('2026-10-16'), value as Price]] as PriceHistory,
+    fetchedAt: NOW,
+  });
+
+  it('forward: a price record and a history copy stored at ten decimals by b28b20b54 read back unchanged', async () => {
+    const store = open();
+    await store.write({ plan: aPlan() });
+    await put('prices', withPrice('0.0000003123'), 'latest');
+    await put('history', history('0.0000003123'));
+    expect((await store.load()).prices).toStrictEqual(withPrice('0.0000003123'));
+    expect(await store.history.get('BTT' as CoinId, 'EUR', NOW)).toStrictEqual(history('0.0000003123'));
+  });
+
+  it("rollback: b28b20b54's PricesReadSchema and CachedHistorySchema (frozen copies, as at :478-479) read 0.0000003123456789 unchanged", async () => {
+    const store = open();
+    await store.write({ plan: aPlan(), prices: withPrice('0.0000003123456789') });
+    await store.history.put(history('0.0000003123456789'));
+    const [storedPrices] = await raw('prices');
+    const [storedHistory] = await raw('history');
+    expect(PreviousBuildPricesReadSchema.parse(storedPrices)).toStrictEqual(withPrice('0.0000003123456789'));
+    expect(PreviousBuildCachedHistorySchema.parse(storedHistory)).toStrictEqual(history('0.0000003123456789'));
   });
 });

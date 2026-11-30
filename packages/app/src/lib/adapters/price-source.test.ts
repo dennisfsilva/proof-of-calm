@@ -1,5 +1,6 @@
-import type { Instant, PriceSnapshot } from '@proofofcalm/core';
+import { type Instant, InstantSchema, type PriceSnapshot } from '@proofofcalm/core';
 import { describe, expect, it, vi } from 'vitest';
+import * as z from 'zod/mini';
 import type { PricesState } from '../ports';
 import { createApiClient } from './api-client';
 import { systemClock } from './clock';
@@ -83,6 +84,25 @@ describe('apiPriceSource (ADR-0036)', () => {
     expect(await answerWith('2026-10-17T09:05:00.000Z')).toBe('2026-10-17T09:00:30.000Z');
     expect(await answerWith('yesterday')).toBe('2026-10-17T09:00:30.000Z');
     expect(await answerWith(null)).toBe('2026-10-17T09:00:30.000Z');
+  });
+
+  it("b28b20b54's PriceSnapshotSchema (frozen) parses an answer with sixteen-decimal prices", async () => {
+    // The route keeps ten significant figures below 0.1; an open tab of b28b20b54 reads the answer with
+    // the schema it shipped, frozen here (a price is a plain decimal string).
+    const frozenPrice = z.string().check(z.regex(/^-?(0|[1-9]\d*)(\.\d+)?$/));
+    const frozenCoin = z.string().check(z.regex(/^[A-Z0-9.$-]{1,12}$/));
+    const PreviousBuildPriceSnapshotSchema = z.strictObject({
+      at: InstantSchema,
+      prices: z.record(frozenCoin, z.partialRecord(z.enum(['EUR', 'USD', 'GBP', 'CHF']), frozenPrice)),
+      change24h: z.exactOptional(z.record(frozenCoin, frozenPrice)),
+    });
+    const answer = { ...SNAPSHOT, prices: { BTT: { EUR: '0.0000003123456789', USD: '0.000000000042' } } };
+    expect(PreviousBuildPriceSnapshotSchema.parse(answer)).toStrictEqual(answer);
+    const fetch = vi.fn(async () => Response.json(answer));
+    const read = await apiPriceSource(createApiClient({ baseUrl: '', fetch }), systemClock('UTC', () => at)).latest(
+      'EUR',
+    );
+    expect(read.ok && read.value.snapshot).toStrictEqual(answer);
   });
 });
 

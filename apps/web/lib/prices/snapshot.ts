@@ -5,18 +5,19 @@ import {
   CURRENCIES,
   type CurrencyCode,
   fromFloat,
+  fromFloatSignificant,
   type Instant,
   instantFromEpochMs,
   type PriceSnapshot,
   PriceSnapshotSchema,
 } from '@proofofcalm/core';
 import * as z from 'zod/mini';
+import { QUOTE_DP, QUOTE_FIGURES } from './precision';
 
 /** CoinGecko's answer: per CoinGecko id, `eur`, `eur_24h_change`, …, `last_updated_at` (seconds). */
 export const UpstreamMatrixSchema = z.record(z.string(), z.record(z.string(), z.nullable(z.number())));
 export type UpstreamMatrix = z.infer<typeof UpstreamMatrixSchema>;
 
-const PRICE_DP = 10;
 const CHANGE_DP = 4;
 
 const finite = (value: number | null | undefined): value is number =>
@@ -36,7 +37,7 @@ export function toSnapshot(matrix: UpstreamMatrix, currency: CurrencyCode, fetch
     const quoted: Record<string, string> = {};
     for (const code of CURRENCIES) {
       const price = quote[code.toLowerCase()];
-      if (finite(price) && price > 0) quoted[code] = fromFloat(price, PRICE_DP);
+      if (finite(price) && price > 0) quoted[code] = fromFloatSignificant(price, QUOTE_FIGURES, QUOTE_DP);
     }
     if (Object.keys(quoted).length === 0) continue;
     prices[coin.id] = quoted;
