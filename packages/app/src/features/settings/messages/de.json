@@ -9,6 +9,9 @@
   "plan": {
     "ended": "Die Kaufphase endete am {date}. Ein späterer letzter Kauf fügt beim Speichern wieder Kauftage hinzu."
   },
+  "coins": {
+    "retired": "{coin} wurde am {date} von der Liste genommen. Ihr Plan behält den Coin mit seinen Kursen. Entfernt und gespeichert, lässt er sich nicht wieder hinzufügen."
+  },
   "save": "Änderungen speichern",
   "saved": "Änderungen gespeichert.",
   "notSaved": "Nicht gespeichert: Diese Änderung widerspricht einem anderen Teil des Plans.",

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import type { Money, Plan } from '@proofofcalm/core';
+import { COINS, catalogueOf } from '@proofofcalm/content';
+import type { CalendarDate, Money, Plan } from '@proofofcalm/core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { I18nProvider } from '../../../lib/i18n';
@@ -12,7 +13,7 @@ import errors from '../../../messages/en/errors.json';
 import plan from '../../../messages/en/plan.json';
 import settings from '../../../messages/en/settings.json';
 import today from '../../../messages/en/today.json';
-import { CoinsTab } from './coins-tab';
+import { CoinsTab, type CoinsTabProps } from './coins-tab';
 
 // Settings' Coins & split tab (docs/DOMAIN.md §6 "Edit the plan"): the coin editor over the catalogue, each
 // share tidied on blur (ADR-0034); a save sends the coins and the split together onto the plan as stored
@@ -20,14 +21,17 @@ import { CoinsTab } from './coins-tab';
 
 afterEach(cleanup);
 
-async function mount(snapshot: Snapshot = fixtureSnapshot()): Promise<Services> {
+async function mount(
+  snapshot: Snapshot = fixtureSnapshot(),
+  catalogue?: CoinsTabProps['catalogue'],
+): Promise<Services> {
   const services = createTestServices({ snapshot });
   await services.start();
   render(
     <NavigationProvider location="memory" initialPath="/settings">
       <ServicesProvider services={services}>
         <I18nProvider messages={{ settings, plan, errors, today }}>
-          <CoinsTab />
+          <CoinsTab {...(catalogue === undefined ? {} : { catalogue })} />
         </I18nProvider>
       </ServicesProvider>
     </NavigationProvider>,
@@ -42,7 +46,35 @@ const find = (text: string) =>
 const stored = (services: Services) => services.domain.store.getState().snapshot.plan as Plan;
 const save = () => act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save changes' })));
 
+/** The catalogue with Ethereum, a coin of the fixture plan, retired on 1 January 2027 (ADR-0052). */
+const ethereumRetired = catalogueOf(
+  COINS.map((coin) => (coin.id === 'ETH' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin)),
+);
+const ETHEREUM_LEFT =
+  'Ethereum left the list on 1 Jan 2027. Your plan keeps it, with its prices. Removed and saved, it cannot be added again.';
+
 describe('CoinsTab', () => {
+  it('keeps a retired coin of the saved plan addable until Save, under its dated note', async () => {
+    await mount(fixtureSnapshot(), ethereumRetired);
+    expect(screen.getByText(ETHEREUM_LEFT)).toBeDefined();
+    expect(screen.queryByText(/^Bitcoin left the list/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Ethereum' }));
+    expect(screen.queryByText(ETHEREUM_LEFT)).toBeNull();
+    find('eth');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Ethereum (ETH)' }));
+    expect(share('Ethereum').value).toBe('');
+    expect(screen.getByText(ETHEREUM_LEFT)).toBeDefined();
+  });
+
+  it('offers no retired coin that the saved plan does not hold', async () => {
+    const hype = catalogueOf(
+      COINS.map((coin) => (coin.id === 'HYPE' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin)),
+    );
+    await mount(fixtureSnapshot(), hype);
+    find('hyp');
+    expect(screen.queryByRole('button', { name: 'Add Hyperliquid (HYPE)' })).toBeNull();
+  });
+
   it("shows the plan's coins and shares, and the catalogue's other coins to add", async () => {
     await mount();
     expect(share('Bitcoin').value).toBe('70');
