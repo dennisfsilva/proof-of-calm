@@ -77,8 +77,22 @@ const ASSET = new RegExp(
 export function readAsset(cell: string): { readonly code: string; readonly suffixed: boolean } | null {
   const match = ASSET.exec(cell);
   if (match?.[1] === undefined) return null;
-  return { code: coinCode(match[1]), suffixed: match[2] !== undefined };
+  const code = coinCode(match[1]);
+  return { code: CATALOGUE_CODES.get(code) ?? code, suffixed: match[2] !== undefined };
 }
+
+// Kraken's codes for a catalogue coin listed under another ticker (ADR-0052), only where CoinGecko's coin_id for
+// that Kraken market is the catalogue's coin: its Kraken tickers read on 2026-11-30
+// (https://api.coingecko.com/api/v3/exchanges/kraken/tickers?coin_ids=lighter,terra-luna,apenft,litentry) map
+// LIGHTER/USD to lighter, LUNA/EUR and LUNA/USD to terra-luna, APENFT/EUR and APENFT/USD to apenft, and LIT/EUR and
+// LIT/USD to litentry. Kraken's own LIT is that other coin, so it reads under the exchange's name and never as LIT.
+// Trade Republic's symbols keep their codes.
+const CATALOGUE_CODES = new Map<string, string>([
+  ['LIGHTER', 'LIT'],
+  ['LUNA', 'LUNC'],
+  ['APENFT', 'NFT'],
+  ['LIT', 'Kraken LIT'],
+]);
 
 /** A code without its suffix through the legacy map: XBT is BTC; any other code is itself. */
 export const coinCode = (code: string) => LEGACY.get(code) ?? code;
