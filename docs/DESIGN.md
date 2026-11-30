@@ -177,7 +177,9 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
 6. Currency symbol placement follows the locale (`12 345,67 €` pt-PT, `12.345,67 €` de-DE,
    `€12,345.67` en-IE, `€ 12.345,67` nl-BE); crypto codes after the number with a no-break space:
    `0.01234567 BTC`; fiat codes only when several currencies appear.
-7. Fixed decimals per asset in tables (BTC 8, ETH 6, SOL and LINK 4), trimmed in prose.
+7. Fixed decimals per asset in tables (BTC 8, ETH 6, SOL and LINK 4), trimmed in prose. A coin
+   entering the catalogue takes the fewest decimals, 0 to 8, at which one unit of the last digit is
+   worth at most 0.01 of the quote at the review's price (ADR-0052, S5); a listed coin keeps its own.
 8. Slashed or dotted zero only in monospace contexts, never in money tables.
 9. Right-align numeric columns and their headers; dates in records show the year; exports use ISO
    8601; times show the zone when they matter (`prices from 14:05 WEST`): a time is shown in the

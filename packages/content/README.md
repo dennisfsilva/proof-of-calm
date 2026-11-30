@@ -110,6 +110,38 @@ count, and a U+00A0 inside a count R7 reads (`docs/CONTENT-STYLE.md` §4 R6 and 
 Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the values it read
 (`"5 falls"`, `"more than 75 %"`) is written with plain spaces.
 
+## The catalogue
+
+`coins.json` follows one rule (ADR-0052, #578):
+
+- **Sources (S1).** Only coins Kraken or Bitstamp lists count; no Coinbase data is read until it
+  consents in writing (ADR-0036).
+- **Size (S2).** The catalogue holds the 100 largest eligible coins by CoinGecko's market-value
+  ranking that Kraken or Bitstamp lists against EUR or USD. A coin stays while it ranks within the
+  125th, and is retired beyond it, or at once when both exchanges delist it or it becomes excluded;
+  a retired coin back within the 100th is restored.
+- **Exclusions (S6).** A coin in any of CoinGecko's 15 categories in `CATEGORIES`
+  (`tools/catalogue/sources.ts`: stablecoins, wrapped, bridged, liquid-staking and tokenized assets) is
+  not eligible; `real-world-assets-rwa` is never one of them. `tools/catalogue/overrides.json` keeps or
+  excludes a CoinGecko id by hand, each with its reason (SPX6900, filed under bridged tokens, is kept).
+- **The retired mark (S7).** A retired coin keeps its entry with `retired`, the review's date: it is
+  still priced and charted for the plans that hold it (`COINS`), and never offered to a new plan
+  (`OFFERED`). The validator refuses a `retired` date after today (`coin-retired-later`) and a template
+  that names a retired coin (`coin-retired`).
+- **Names and decimals (S5).** A name is the asset's own, never with CoinGecko's note in parentheses
+  or an invisible character (the schema). An entering coin's `decimals` follow `docs/DESIGN.md` §5
+  rule 7, from the last price of its pair on Kraken's public ticker (Bitstamp's for a coin Kraken does
+  not list), read once and never printed or stored; a coin already in the catalogue keeps its decimals.
+
+The review, once a quarter: `node tools/catalogue/review.ts` reads the sources (`COINGECKO_API_KEY`,
+when set, goes in a header only; without it the calls are 15 s apart) and prints each URL with its UTC
+time, each coin that enters, is restored or retires with its position, the names CoinGecko now gives
+differently, and what needs a human, ending on a summary line. It writes nothing; `--write` applies the
+proposal to `coins.json` and `tools/data/pairs.json`, then `pnpm lint:fix` wraps the long lines.
+`--today`, `--size` and `--keep` change the date and the two positions. It exits 2 when a source
+cannot be read. An entering coin's line shows CoinGecko's name beside Bitstamp's description: check
+that both name the same asset before the content PR.
+
 ## Loaders (the public index)
 
 | Export | Gives | For |
@@ -131,7 +163,7 @@ Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the 
 | `TEMPLATE_OVERLAYS` | one lazy import per translated template file by overlay language and template id (the four templates in pt-PT and in de today) | `loadTemplateTexts`; the test that holds it to the files under `i18n/<language>/templates/` |
 | `contentLanguageOf(value)` | the language of the text in a profile, a rules file or a template's texts as its loader returned it (`'en'` for English and every fallback, an overlay's language where it applied), `undefined` for an object no loader returned, a copy or a parse (`src/loaders/language.ts`; ADR-0057, Corrections of 2026-11-16) | `textLang` (`packages/app/src/lib/i18n/text-lang.ts`), which marks English text on a screen in another language `lang="en"` |
 | `fillTemplateDates(text, dates, formatDate)`, `templateDatePaths(template)` | the text with each `{date:<field>}` placeholder written by `formatDate`; every date field of a content template by its path | the template step (`packages/app/src/features/onboarding/components/template-step.tsx`), which writes each date with `format.date`; the loader, which builds `dates` |
-| `COINS` | the core's `Coin` | the coin picker, `/api/prices` |
+| `COINS`, `OFFERED`, `RETIRED` | every catalogue coin as the core's `Coin`, the `retired` mark stripped; the coins without the mark; each retired coin's review date by ticker | `/api/prices` and the price history (`COINS`), the coin picker (`OFFERED`), a retired coin's date (`RETIRED`) |
 
 Two exports sit apart, on the subpaths `@proofofcalm/content/modules` and `@proofofcalm/content/cycles`, because they need zod at run time:
 
