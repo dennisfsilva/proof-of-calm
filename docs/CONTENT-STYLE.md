@@ -562,12 +562,19 @@ Change country row), and its rule keeps `The general profile's rule`. Portuguese
 
 ### Coins & split
 
-The coin editor of Settings and onboarding's custom path. The coins to add are a plain list in
-alphabetical order of their names (`docs/LEGAL.md` §3): no coin and no split is suggested (ADR-0009).
+The coin editor of Settings, onboarding's custom path and the simulator. The coins to add are found
+by name or ticker (ADR-0052): the list is folded until something is typed or it is shown, and each
+result is a name and a ticker in alphabetical order of the names, with no rank, price or change
+(`docs/LEGAL.md` §3): no coin and no split is suggested (ADR-0009).
 
 | Moment | Copy |
 |---|---|
-| The editor | Group `Coins & split`; one field per coin, `Bitcoin share (%)`; button `Remove Bitcoin` (not on the last coin); under `Add a coin`, one button per coin not in the plan: `Add Ethereum` |
+| The editor | Group `Coins & split`; one field per coin, `Bitcoin share (%)`; button `Remove Bitcoin` (not on the last coin); under the shares, the search field `Find a coin` described by `Type its name or ticker.` |
+| Something typed | a coin matches from the start of its ticker or of any word of its name, case and accents ignored; the count, read politely: `3 coins match.` · `1 coin matches.`; one button per match not in the plan, `Add Ethereum (ETH)`, which empties the field and moves the focus to the new share; a match in the plan is a line, `Bitcoin (BTC) is in your plan.` |
+| Nothing typed | the list stays folded behind `Show all 25 coins`, counting the coins not in the plan (`Show 1 coin` for one),, which turns into `Hide the list of coins` |
+| No match | `No coin in the list matches “xmr”.` |
+| The rule, always under the results | `Missing a coin? The list follows one rule.` with the disclosure `Show the rule`: `The list holds about 100 crypto-assets: the largest by market value on CoinGecko among those with a euro or US dollar market on Kraken or Bitstamp, whose daily closes the reference closes come from. Stablecoins and wrapped, bridged, or staked tokens are left out. The list is reviewed every quarter.` |
+| The request link, only once an address is set (`docs/RELEASE.md`) | `Ask for a coin by email (coins@…)`, a mail link with the subject `Coin request: xmr`, or `Coin request` with nothing typed, and no body |
 | Onboarding's custom path | on the starting-point step, after the templates, the option `Your own coins` with `You choose the coins and how each buy is split across them.` and no risk label; then the step heading `Choose your coins and their split` over the editor, whose group legend is read by screen readers only, under the step heading, with `Back` · `Continue` (Continue waits for a coin; a refused Continue moves the focus to the first share it marks) |
 | 20 coins in the plan | `A plan holds at most 20 coins.` in place of the coins to add |
 | Shares off 100 | `Make the shares add up to 100 %.` under the split, describing every share |
