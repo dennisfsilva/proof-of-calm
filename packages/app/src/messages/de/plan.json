@@ -63,14 +63,14 @@
     "legend": "Coins & Anteile",
     "share": "Anteil von {coin} (%)",
     "remove": "{coin} entfernen",
-    "addCoin": "{coin} ({ticker}) hinzufügen",
+    "addCoin": "{named, select, once {{coin} hinzufügen} other {{coin} ({ticker}) hinzufügen}}",
     "search": "Coin suchen",
     "description": "Geben Sie den Namen oder das Kürzel ein.",
     "results": "Coins zum Hinzufügen",
     "matching": "Gefundene Coins",
     "count": "{count, plural, one {{figure} Coin gefunden.} other {{figure} Coins gefunden.}}",
     "none": "Kein Coin der Liste passt zu „{query}“.",
-    "in-plan": "{coin} ({ticker}) ist in Ihrem Plan.",
+    "in-plan": "{named, select, once {{coin} ist in Ihrem Plan.} other {{coin} ({ticker}) ist in Ihrem Plan.}}",
     "fold": {
       "show": "{count, plural, one {{figure} Coin anzeigen} other {Alle {figure} Coins anzeigen}}",
       "hide": "Liste der Coins ausblenden"

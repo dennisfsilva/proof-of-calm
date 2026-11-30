@@ -564,13 +564,13 @@ Change country row), and its rule keeps `The general profile's rule`. Portuguese
 
 The coin editor of Settings, onboarding's custom path and the simulator. The coins to add are found
 by name or ticker (ADR-0052): the list is folded until something is typed or it is shown, and each
-result is a name and a ticker in alphabetical order of the names, with no rank, price or change
+result is a name and a ticker (the name alone when it is the ticker) in alphabetical order of the names, with no rank, price or change
 (`docs/LEGAL.md` §3): no coin and no split is suggested (ADR-0009).
 
 | Moment | Copy |
 |---|---|
 | The editor | Group `Coins & split`; one field per coin, `Bitcoin share (%)`; button `Remove Bitcoin` (not on the last coin); under the shares, the search field `Find a coin` described by `Type its name or ticker.` |
-| Something typed | a coin matches from the start of its ticker or of any word of its name, case and accents ignored; the count, read politely: `3 coins match.` · `1 coin matches.`; the matches are a list named `Matching coins` (`Moedas encontradas`, `Gefundene Coins`), apart from the field's own label; one button per match not in the plan, `Add Ethereum (ETH)`, which empties the field and moves the focus to the new share; a match in the plan is a line, `Bitcoin (BTC) is in your plan.` |
+| Something typed | a coin matches from the start of its ticker or of any word of its name, case and accents ignored; the count, read politely: `3 coins match.` · `1 coin matches.`; the matches are a list named `Matching coins` (`Moedas encontradas`, `Gefundene Coins`), apart from the field's own label; one button per match not in the plan, `Add Ethereum (ETH)`, which empties the field and moves the focus to the new share; a match in the plan is a line, `Bitcoin (BTC) is in your plan.`; a coin whose name is its ticker, case ignored, is named once on both (§1 rules 3 and 10): `Add XRP`, `Add Sui`, `XRP is in your plan.` |
 | Nothing typed | the list stays folded behind `Show all 99 coins` (a list of 100 with one coin in the plan), counting the coins not in the plan (`Show 1 coin` for one), which turns into `Hide the list of coins`; the unfolded list is named `Coins to add` |
 | A coin that has left the list (ADR-0052), in Settings only | the pickers offer only the listed coins; Settings also offers the saved plan's own, so a Remove can be undone before Save, and under such a coin's row: `Polkadot left the list on 1 Apr 2027. Your plan keeps it, with its prices. Removed and saved, it cannot be added again.` |
 | No match | `No coin in the list matches “xmr”.` |

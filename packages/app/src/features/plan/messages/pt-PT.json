@@ -63,14 +63,14 @@
     "legend": "Moedas e pesos",
     "share": "Peso de {coin} (%)",
     "remove": "Remover {coin}",
-    "addCoin": "Adicionar {coin} ({ticker})",
+    "addCoin": "{named, select, once {Adicionar {coin}} other {Adicionar {coin} ({ticker})}}",
     "search": "Procurar uma moeda",
     "description": "Escreva o nome ou o ticker.",
     "results": "Moedas a adicionar",
     "matching": "Moedas encontradas",
     "count": "{count, plural, one {{figure} moeda corresponde.} other {{figure} moedas correspondem.}}",
     "none": "Nenhuma moeda da lista corresponde a «{query}».",
-    "in-plan": "{coin} ({ticker}) está no seu plano.",
+    "in-plan": "{named, select, once {{coin} está no seu plano.} other {{coin} ({ticker}) está no seu plano.}}",
     "fold": {
       "show": "{count, plural, one {Mostrar {figure} moeda} other {Mostrar as {figure} moedas}}",
       "hide": "Ocultar a lista de moedas"

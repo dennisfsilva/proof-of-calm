@@ -107,7 +107,7 @@ describe('CoinEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show all 5 coins' }));
     // Alphabetical by name, never in the catalogue order.
     expect(addButtons()).toEqual([
-      'Add Aave (AAVE)',
+      'Add Aave',
       'Add Arbitrum (ARB)',
       'Add Cardano (ADA)',
       'Add Ethereum (ETH)',
@@ -158,6 +158,36 @@ describe('CoinEditor', () => {
     find('eth');
     expect(status.textContent).toBe('1 coin matches.');
     expect(addButtons()).toEqual([]);
+  });
+
+  // Brand's rule (CONTENT-STYLE §1 rules 3 and 10): a coin whose name is its ticker, ignoring case,
+  // is named once; every other coin keeps its ticker in brackets.
+  const SAME = [coin('XRP', 'XRP'), coin('NEAR', 'Near'), coin('BNB', 'BNB'), BTC, ETH];
+
+  it('names a coin once when its name is its ticker, ignoring case, on the button and the line', () => {
+    mount({ coins: [ETH, SAME[0] as Coin], shares: shares({ ETH: '50', XRP: '50' }) }, SAME);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 3 coins' }));
+    expect(addButtons()).toEqual(['Add Bitcoin (BTC)', 'Add BNB', 'Add Near']);
+    find('xrp');
+    expect(screen.getByText('XRP is in your plan.')).toBeDefined();
+    find('eth');
+    expect(screen.getByText('Ethereum (ETH) is in your plan.')).toBeDefined();
+  });
+
+  it.each([
+    ['pt-PT', planPt, 'Mostrar as 2 moedas', ['Adicionar Bitcoin (BTC)', 'Adicionar BNB'], 'XRP está no seu plano.'],
+    ['de', planDe, 'Alle 2 Coins anzeigen', ['Bitcoin (BTC) hinzufügen', 'BNB hinzufügen'], 'XRP ist in Ihrem Plan.'],
+  ] as const)('names such a coin once in %s too', (locale, messages, show, buttons, line) => {
+    const catalogue = [SAME[0] as Coin, SAME[2] as Coin, BTC, ETH];
+    mount({ coins: [ETH, SAME[0] as Coin], shares: shares({ ETH: '50', XRP: '50' }) }, catalogue, undefined, {
+      messages,
+      locale,
+    });
+    fireEvent.click(screen.getByRole('button', { name: show }));
+    const labels = screen.queryAllByRole('button').map((button) => button.textContent ?? '');
+    for (const label of buttons) expect(labels).toContain(label);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'xrp' } });
+    expect(screen.getByText(line)).toBeDefined();
   });
 
   it('says no coin matches, and shows the rule line under the results at all times', () => {

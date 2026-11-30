@@ -36,6 +36,14 @@ function matches(coin: Coin, query: string): boolean {
   return false;
 }
 
+/** A coin named once when its name is its ticker, ignoring case (XRP), else with the ticker in brackets. */
+const naming = (coin: Coin) => ({
+  coin: coin.name,
+  ticker: coin.id,
+  named: coin.name.toUpperCase() === coin.id.toUpperCase() ? 'once' : 'other',
+});
+
+
 export type CoinEditorProps = {
   readonly value: CoinSplitValue;
   readonly catalogue: readonly Coin[];
@@ -189,10 +197,10 @@ export function CoinEditor({
               {shown.map((coin) => (
                 <li key={coin.id}>
                   {inPlan(coin) ? (
-                    <p className="text-14 text-ink-2">{t('in-plan', { coin: coin.name, ticker: coin.id })}</p>
+                    <p className="text-14 text-ink-2">{t('in-plan', naming(coin))}</p>
                   ) : (
                     <Button variant="secondary" onClick={() => add(coin)}>
-                      {t('addCoin', { coin: coin.name, ticker: coin.id })}
+                      {t('addCoin', naming(coin))}
                     </Button>
                   )}
                 </li>
