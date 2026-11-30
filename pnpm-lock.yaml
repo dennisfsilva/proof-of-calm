@@ -832,6 +832,9 @@ importers:
 
   tools:
     dependencies:
+      '@proofofcalm/content':
+        specifier: workspace:*
+        version: link:../packages/content
       '@proofofcalm/core':
         specifier: workspace:*
         version: link:../packages/core
