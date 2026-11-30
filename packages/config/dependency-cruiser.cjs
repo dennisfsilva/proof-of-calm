@@ -31,7 +31,7 @@ const TEST_DATA = [
 const PRODUCT_FOLDERS = [
   '^apps/(web|mobile)/(src|lib|server|api|messages)/',
   '^packages/[^/]+/src/',
-  '^packages/content/(coins[.]json|templates/|jurisdictions/|rules/|facts/|cycles/|style/|learn/|i18n/)',
+  '^packages/content/(coins(-review)?[.]json|templates/|jurisdictions/|rules/|facts/|cycles/|style/|learn/|i18n/)',
   '(^|/)node_modules/',
   '^node:',
   '^virtual:learn-modules$',
