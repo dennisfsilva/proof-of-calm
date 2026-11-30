@@ -168,9 +168,9 @@ describe('createHostConfig', () => {
         }) as Parameters<typeof name>[0];
       // Automatic shared chunks, with or without a facade.
       expect(name(chunk({ name: 'select' }))).toBe('assets/[hash].js');
-      expect(name(chunk({ name: 'coin-editor', facade: '/repo/packages/app/src/features/learn/coin-editor.tsx' }))).toBe(
-        'assets/[hash].js',
-      );
+      expect(
+        name(chunk({ name: 'coin-editor', facade: '/repo/packages/app/src/features/learn/coin-editor.tsx' })),
+      ).toBe('assets/[hash].js');
       // A user entry, a lazy screen and another dynamic-import entry, and Today's group keep their names.
       expect(name(chunk({ name: 'app', isEntry: true, facade: '/repo/apps/web/app.html' }))).toBe(
         'assets/[name]-[hash].js',
