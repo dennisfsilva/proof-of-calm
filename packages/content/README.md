@@ -123,7 +123,8 @@ Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the 
 - **Exclusions (S6).** A coin in any of CoinGecko's 15 categories in `CATEGORIES`
   (`tools/catalogue/sources.ts`: stablecoins, wrapped, bridged, liquid-staking and tokenized assets) is
   not eligible; `real-world-assets-rwa` is never one of them. `tools/catalogue/overrides.json` keeps or
-  excludes a CoinGecko id by hand, each with its reason (SPX6900, filed under bridged tokens, is kept).
+  excludes a CoinGecko id by hand, each with its reason (SPX6900, filed under bridged tokens, is kept),
+  and confirms Bitstamp pairs that only a description matched (the confirmation step, below).
 - **The retired mark (S7).** A retired coin keeps its entry with `retired`, the review's date: it is
   still priced and charted for the plans that hold it (`COINS`), and never offered to a new plan
   (`OFFERED`). The validator refuses a `retired` date after today (`coin-retired-later`) and a template
@@ -146,6 +147,17 @@ that both name the same asset before the content PR.
 When you settle a coin by hand, check its ticker against `KRAKEN_HELD_CODES` (packages/core's Kraken
 code map, ADR-0056). A plan holding a coin under LIGHTER, LUNA or APENFT would take Kraken's rows for
 another coin. The review therefore never writes such a ticker and leaves it for a person to settle.
+
+The confirmation step: CoinGecko maps none of Bitstamp's markets to some coins that Bitstamp trades
+under the same ticker. For a coin of the catalogue or an entering one without such a market, the
+review takes Bitstamp's active EUR and USD pairs whose base is the coin's ticker and whose description,
+Bitstamp's own name for the base, equals the coin's name without CoinGecko's note. It prints them as
+needing a human and records no pair. A person who checks that both name the same asset adds an entry
+to the `bitstamp` list of `tools/catalogue/overrides.json`: `id` (the ticker), `symbols` (Bitstamp's
+pair symbols, such as `apteur`) and `reason`. From then on the review records each confirmed pair
+while Bitstamp keeps it active. A confirmation for a coin neither in the catalogue nor entering, for
+a ticker in `KRAKEN_HELD_CODES`, or of a pair Bitstamp does not list for that ticker against EUR or
+USD is printed as needing a human and never applied.
 
 The first review ran on 2026-11-30 (#578), without a key, at size 100 and margin 125. It read, in
 UTC:
