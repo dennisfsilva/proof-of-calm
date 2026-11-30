@@ -70,8 +70,8 @@ function shareError(issue: SplitIssue): FieldError {
   return head === 'split' && typeof coin === 'string' ? { ...base, coin: coin as CoinId } : base;
 }
 
-/** The coins the core would buy: a share that reads above 0 (one that cannot be read is its own issue). */
-function funded(value: CoinSplitValue, numberInput: NumberInput): CoinId[] {
+/** The coins the core would buy, whose closes bound the dates: a share read above 0 (an unread one is an issue). */
+export function fundedCoins(value: CoinSplitValue, numberInput: NumberInput): CoinId[] {
   return value.coins
     .map((coin) => coin.id)
     .filter((coin) => {
@@ -149,7 +149,7 @@ export function readForm(
   const errors: FieldError[] = [];
   const shares = readShares(fields.split, numberInput);
   if (!shares.ok) errors.push(...shares.error.map(shareError));
-  const bought = funded(fields.split, numberInput);
+  const bought = fundedCoins(fields.split, numberInput);
   const ranges: [CoinId, ClosesRange][] = [];
   for (const coin of bought) {
     const range = closes[coin] ?? 'none';

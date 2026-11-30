@@ -66,6 +66,7 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
   const plan = useSnapshot((snapshot) => snapshot.plan);
   const [files, setFiles] = useState<Readonly<Record<CoinId, Loaded>>>({});
   const [chosen, setChosen] = useState<readonly CoinId[]>([]);
+  const [funded, setFunded] = useState<readonly CoinId[]>([]);
   const [shown, setShown] = useState<Shown | null>(null);
   const [filled, setFilled] = useState(false);
   const [runs, setRuns] = useState(0);
@@ -107,13 +108,18 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
       return [[coin, range ?? 'none']];
     }),
   );
-  const ranges = Object.values(closes).filter((range): range is ClosesRange => range !== 'none');
+  // The window over the funded coins alone, as readForm bounds the dates: a 0 % coin's closes never move them.
+  const ranges = funded.flatMap((coin) => {
+    const range = closes[coin];
+    return range === undefined || range === 'none' ? [] : [range];
+  });
   const window = defaultWindow(ranges);
   // BTC's first day only while no coin is chosen; a split with no window has no day to give.
   const dataFrom = chosen.length > 0 ? window?.first : first?.ok ? rangeOf(first.value)?.first : undefined;
 
-  const onCoins = (ids: CoinId[]) => {
+  const onCoins = (ids: CoinId[], bought: CoinId[]) => {
     setChosen(ids);
+    setFunded(bought);
     for (const id of ids) ask(id);
   };
   const onRun = (input: SimulatorInputs) => {

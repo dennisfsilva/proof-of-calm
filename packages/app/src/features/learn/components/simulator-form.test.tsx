@@ -145,9 +145,13 @@ describe('SimulatorForm', () => {
     expect(buyDay()).toBe('5');
     expect(box('Fee (%)').value).toBe('0.5');
     expect(date('Start').value).toBe('2025-03-29');
-    expect(props.onCoins).toHaveBeenLastCalledWith([id('BTC'), id('ETH')]);
+    expect(props.onCoins).toHaveBeenLastCalledWith([id('BTC'), id('ETH')], [id('BTC'), id('ETH')]);
     type(share('Bitcoin'), '60');
     expect(props.onCoins).toHaveBeenCalledTimes(1);
+    // A share at 0 leaves the coin chosen but no longer funded.
+    type(share('Ethereum'), '0');
+    expect(props.onCoins).toHaveBeenLastCalledWith([id('BTC'), id('ETH')], [id('BTC')]);
+    expect(props.onCoins).toHaveBeenCalledTimes(2);
   });
 
   it('leaves the amount of a plan in another currency or with no monthly amount, saying why', () => {
@@ -190,6 +194,19 @@ describe('SimulatorForm', () => {
     expect(props.onEdit).toHaveBeenCalledTimes(1);
     run();
     expect(props.onRun).toHaveBeenLastCalledWith(expect.objectContaining({ feePercent: '0.6' }));
+  });
+
+  it('calls onEdit once when a new window moves the dates under a result, and not for the same dates', () => {
+    const { props, rerender } = mount();
+    fill();
+    run();
+    rerender({ window: { ...WINDOW } });
+    expect(props.onEdit).not.toHaveBeenCalled();
+    const later = defaultWindow([{ ...RANGE, first: day('2024-02-10') }]) as DefaultWindow;
+    rerender({ window: later });
+    expect(date('Start').value).toBe(later.start);
+    rerender({ window: WINDOW });
+    expect(props.onEdit).toHaveBeenCalledTimes(1);
   });
 
   it('shows each refusal by its field and focuses the first invalid share', async () => {
