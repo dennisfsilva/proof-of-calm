@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@proofofcalm/ui/components/select';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatters, useNumberInput } from '../../../lib/services';
 import { fillFromPlan, type PlanFill } from '../lib/plan-fill';
@@ -19,6 +19,7 @@ import { buyDayFor, type DefaultWindow } from '../lib/simulator-dates';
 import {
   type ClosesByCoin,
   type FieldError as FormError,
+  fundedCoins,
   readForm,
   type SimulatorFields,
   type SimulatorInputs,
@@ -29,15 +30,19 @@ import { CoinEditor } from './coin-editor';
 // The simulator's form (docs/EDUCATION.md §7, #14's V1 to V3): the fill from the plan, the coins, the amount, the
 // buy day, the dates and the fee, in that order, run only by its button. The split opens empty; the dates follow
 // the closes' window and the buy day the start until the person sets them. A refused run shows each error by its
-// field and focuses the first one; a change after a run calls onEdit, which ends the result shown.
+// field and focuses the first one; a change after a run, typed or a date moved by the window, calls onEdit, which
+// ends the result shown.
 
 export type SimulatorFormProps = {
   /** Each chosen coin's closes, 'none' for a coin with none; a coin still loading is absent. */
   readonly closes: ClosesByCoin;
   readonly window: DefaultWindow | null;
   readonly plan: Plan | null;
-  /** The chosen coins, whenever they change, so the screen loads their closes. */
-  readonly onCoins: (ids: CoinId[]) => void;
+  /**
+   * The chosen coins and those funded (a share above 0), whenever either changes, so the screen loads the chosen
+   * coins' closes and takes the window over the funded ones, as readForm bounds the dates.
+   */
+  readonly onCoins: (chosen: CoinId[], funded: CoinId[]) => void;
   readonly onRun: (input: SimulatorInputs) => void;
   readonly onEdit: () => void;
   /** Called on each fill from the plan, so the screen can say the result is no replay of it. */
@@ -75,7 +80,8 @@ export function SimulatorForm({
   const numberInput = useNumberInput();
   const fillLine = useId();
   const form = useRef<HTMLFormElement>(null);
-  const ran = useRef(false);
+  /** The dates and buy day of the last run while its result stands; null before a run and after an edit. */
+  const ran = useRef<string | null>(null);
   const [draft, setDraft] = useState<Draft>({
     split: EMPTY,
     amount: '',
@@ -99,6 +105,15 @@ export function SimulatorForm({
   };
   const result = numberInput === null ? null : readForm(fields, closes, numberInput);
   const errors = checked && result !== null && !result.ok ? result.error : [];
+  const derived = `${fields.start} ${fields.end} ${fields.buyDay}`;
+
+  // Dates that follow the window can move with no edit (the window changes with the closes): that ends the result
+  // as an edit does, before the screen paints, so a result never stands beside dates it was not run on.
+  useLayoutEffect(() => {
+    if (ran.current === null || ran.current === derived) return;
+    ran.current = null;
+    onEdit();
+  }, [derived, onEdit]);
 
   // After a refusal, the first field in error takes the focus: a share's row by its coin, else its first control.
   useEffect(() => {
@@ -113,10 +128,14 @@ export function SimulatorForm({
 
   const change = (patch: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...patch }));
-    const coins = patch.split?.coins.map((coin) => coin.id);
-    if (coins !== undefined && coins.join() !== draft.split.coins.map((coin) => coin.id).join()) onCoins(coins);
-    if (ran.current) {
-      ran.current = false;
+    if (patch.split !== undefined) {
+      const lists = (split: CoinSplitValue) =>
+        [split.coins.map((coin) => coin.id), fundedCoins(split, numberInput)] as const;
+      const [chosen, funded] = lists(patch.split);
+      if ([chosen, funded].join(';') !== lists(draft.split).join(';')) onCoins(chosen, funded);
+    }
+    if (ran.current !== null) {
+      ran.current = null;
       onEdit();
     }
   };
@@ -143,7 +162,7 @@ export function SimulatorForm({
       setRefusals((count) => count + 1);
       return;
     }
-    ran.current = true;
+    ran.current = derived;
     onRun(result.value);
   };
 
