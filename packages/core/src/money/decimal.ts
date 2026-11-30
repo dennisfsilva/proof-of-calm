@@ -146,6 +146,18 @@ export function fromFloat<T extends Decimal>(value: number, dp: number): T {
   return toDecimal<T>(big(String(value)).round(dp, ROUNDING_MODE['half-even']));
 }
 
+/**
+ * A number from outside the core as `roundSignificant` would round its shortest spelling: at `figures`
+ * significant figures, never at fewer than `dp` places, half-even and once, so a price far below one step
+ * of `dp` keeps its own digits (3.123456789e-7 at 10 and 10 is 0.0000003123456789). 0 gives "0"; a number
+ * that is not finite is a programmer error.
+ */
+export function fromFloatSignificant<T extends Decimal>(value: number, figures: number, dp: number): T {
+  if (!Number.isFinite(value)) throw new RangeError(`${value} is not a finite number`);
+  const exact = big(String(value));
+  return toDecimal<T>(exact.round(Math.max(dp, figures - 1 - exact.e), ROUNDING_MODE['half-even']));
+}
+
 /** The number of decimal places a normalised value is written with. */
 export function decimalPlaces(value: Decimal): number {
   const point = value.indexOf('.');
