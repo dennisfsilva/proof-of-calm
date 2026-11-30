@@ -1,4 +1,4 @@
-import { COINS } from '@proofofcalm/content';
+import { COINS, OFFERED } from '@proofofcalm/content';
 import { type CalendarDate, type CoinId, decimalPlaces, type Percent, type Plan } from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
@@ -51,8 +51,6 @@ export type SimulatorFormProps = {
   readonly startDescription?: string;
 };
 
-/** The whole catalogue by name: the simulator is not bound to the plan's coins. */
-const CATALOGUE = [...COINS].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 const DAYS = Array.from({ length: 28 }, (_, index) => index + 1);
 const EMPTY: CoinSplitValue = { coins: [], shares: {} };
 
@@ -166,7 +164,7 @@ export function SimulatorForm({
     onRun(result.value);
   };
 
-  const nameOf = (coin: CoinId | undefined) => CATALOGUE.find((entry) => entry.id === coin)?.name ?? String(coin);
+  const nameOf = (coin: CoinId | undefined) => COINS.find((entry) => entry.id === coin)?.name ?? String(coin);
   const message = (field: FormError['field']) => {
     const error = errors.find((candidate) => candidate.field === field);
     switch (error?.code) {
@@ -263,7 +261,7 @@ export function SimulatorForm({
       <div data-field="split">
         <CoinEditor
           value={draft.split}
-          catalogue={CATALOGUE}
+          catalogue={OFFERED}
           issues={checked && !shares.ok ? shares.error : []}
           onChange={(value) => change({ split: value })}
           notes={notes}

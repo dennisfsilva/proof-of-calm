@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { COINS } from '@proofofcalm/content';
-import type { CoinId } from '@proofofcalm/core';
+import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,14 @@ import type { CoinSplitValue, SplitIssue } from '../../plan';
 import { CoinsStep } from './coins-step';
 
 afterEach(cleanup);
+
+// ADR-0052: a coin of COINS that has left the list is not offered. Hyperliquid stands in for one here.
+vi.mock('@proofofcalm/content', async (importOriginal) => {
+  const content = await importOriginal<typeof import('@proofofcalm/content')>();
+  const retired = (coin: (typeof content.COINS)[number]) =>
+    coin.id === 'HYPE' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin;
+  return { ...content, ...content.catalogueOf(content.COINS.map(retired)) };
+});
 
 const twoCoins: CoinSplitValue = {
   coins: COINS.filter((coin) => coin.id === 'BTC' || coin.id === 'ETH'),
@@ -60,5 +68,13 @@ describe('CoinsStep', () => {
     expect(onContinue).toHaveBeenCalledOnce();
     expect(screen.getByText('Make the shares add up to 100 %.')).toBeDefined();
     expect(document.activeElement).toBe(screen.getByLabelText('Bitcoin share (%)'));
+  });
+
+  it('offers the coins on the list, never one that has left it', () => {
+    render(<Harness value={{ coins: [], shares: {} }} found={[]} onContinue={vi.fn()} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'hyp' } });
+    expect(screen.queryByRole('button', { name: 'Add Hyperliquid (HYPE)' })).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'sol' } });
+    expect(screen.getByRole('button', { name: 'Add Solana (SOL)' })).toBeDefined();
   });
 });

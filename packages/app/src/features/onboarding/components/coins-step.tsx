@@ -1,4 +1,4 @@
-import { COINS } from '@proofofcalm/content';
+import { OFFERED } from '@proofofcalm/content';
 import { Button } from '@proofofcalm/ui/components/button';
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'use-intl';
@@ -30,7 +30,7 @@ export function CoinsStep({ value, issues, onChange, onBack, onContinue }: Coins
       <h2 tabIndex={-1} className="font-semibold text-20 tracking-heading">
         {t('coins.heading')}
       </h2>
-      <CoinEditor value={value} catalogue={COINS} issues={issues} onChange={onChange} legend="hidden" />
+      <CoinEditor value={value} catalogue={OFFERED} issues={issues} onChange={onChange} legend="hidden" />
       <div className="flex flex-wrap gap-target-gap">
         <Button variant="secondary" onClick={onBack}>
           {t('back')}
