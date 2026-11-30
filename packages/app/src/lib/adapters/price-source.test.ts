@@ -99,9 +99,10 @@ describe('apiPriceSource (ADR-0036)', () => {
     const answer = { ...SNAPSHOT, prices: { BTT: { EUR: '0.0000003123456789', USD: '0.000000000042' } } };
     expect(PreviousBuildPriceSnapshotSchema.parse(answer)).toStrictEqual(answer);
     const fetch = vi.fn(async () => Response.json(answer));
-    const read = await apiPriceSource(createApiClient({ baseUrl: '', fetch }), systemClock('UTC', () => at)).latest(
-      'EUR',
-    );
+    const read = await apiPriceSource(
+      createApiClient({ baseUrl: '', fetch }),
+      systemClock('UTC', () => at),
+    ).latest('EUR');
     expect(read.ok && read.value.snapshot).toStrictEqual(answer);
   });
 });
