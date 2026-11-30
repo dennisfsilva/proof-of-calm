@@ -21,7 +21,7 @@ begins.
 | `MonthKey` | `YYYY-MM` string | Identifies a monthly slot. |
 | `Instant` | ISO 8601 with offset, e.g. `2026-10-16T08:00:00+01:00` | Only at the shell boundary (storage timestamps, sync). The core never derives a calendar date from an instant; the shell does, with the user's IANA timezone, and passes `today: CalendarDate` in. |
 | `Decimal` | the chosen exact decimal type (ADR-0017) | All money, units, percentages. Serialised as plain decimal strings (`"1234.56"`, `"0.01234567"`). Never `number` in storage or in the core's public API except for integers (counts, days, percent shares that are whole numbers are still `Decimal`). |
-| `Money` | `Decimal` in the plan's pay currency | Stored unrounded as typed; displayed rounded to the currency's minor unit at the edge. |
+| `Money` | `Decimal` in the plan's pay currency | Stored unrounded as typed; displayed rounded to the currency's minor unit at the edge. A coin's price is not money: it shows at `PRICE_FIGURES` significant figures (`docs/DESIGN.md` §5 rule 11). |
 | `Units` | `Decimal`, at most 10 decimal places | Rounded to the coin's `decimals` only for display and for the one-tap estimate. |
 | `Percent` | `Decimal` in 0..100 | Split shares. |
 | `CurrencyCode` | ISO 4217 | v1 set: `EUR`, `USD`, `GBP`, `CHF`. The country profile may add others later (e.g. `SEK`, `PLN`). |

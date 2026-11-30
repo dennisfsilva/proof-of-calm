@@ -15,7 +15,7 @@ release.
   coins and split, the monthly amount, and the first and last buy days. The plan and the entries are
   stored on this device. Dates in the starting points' descriptions follow the app's date format.
 - Choose a plan's coins from a list of 101, with a search field. `Missing a coin?` shows the one rule
-  the list follows, reviewed every quarter.
+  the list follows, reviewed every quarter; `Hide the rule` closes it again.
 - Today shows this month's buy. `Bought as planned` records it in one tap and estimates its units
   from the day's price. You can edit it, delete it with an undo, or skip the month. You can pause the
   plan or end buying.
@@ -26,7 +26,8 @@ release.
 
 ### Where you are
 
-- Portfolio: the value over time, the split, and each coin's units and average cost.
+- Portfolio: the value over time, the split, and each coin's units and average cost. A coin's price
+  shows 4 significant figures, so a coin worth less than a cent never reads as 0.00.
 - Plan: the milestones from the first buy to the last, the sell window's 3 parts where the plan has
   one, and your note if you wrote one. In the sell phase, where a holding rule applies, it shows the
   units past their holding date and the date for the rest.
