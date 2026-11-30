@@ -148,6 +148,31 @@ export const LongAverageAt125: Story = {
   },
 };
 
+// The same row in German with the average near the top of the range: the three lines would rise past the plot's top
+// into the holdings' list above it, so they stack downward from the level instead (2026-11-30).
+export const LongAverageNearTheTopAt125: Story = {
+  ...LongAverageAt125,
+  args: {
+    ...LongAverageAt125.args,
+    average: { y: 2, label: `Durchschnittlicher Kaufpreis ${tinyEuros('3123')}` },
+    legend: { price: 'BTT-Kurs', buy: 'Kauf', sell: 'Verkauf', average: 'Durchschnittlicher Kaufpreis' },
+  },
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector<SVGTextElement>('[data-slot="coin-chart-average-label"]');
+    const overlay = label?.ownerSVGElement;
+    if (label === null || label === undefined || overlay === null || overlay === undefined) throw new Error('no label');
+    await waitFor(() => {
+      const box = label.getBoundingClientRect();
+      const plot = overlay.getBoundingClientRect();
+      expect(label.querySelectorAll('tspan').length).toBeGreaterThan(1);
+      expect(box.left).toBeGreaterThanOrEqual(plot.left - 0.5);
+      expect(box.right).toBeLessThanOrEqual(plot.right + 0.5);
+      expect(box.top).toBeGreaterThanOrEqual(plot.top - 0.5);
+      expect(box.bottom).toBeLessThanOrEqual(plot.bottom + 0.5);
+    });
+  },
+};
+
 export const Hover: Story = {
   play: async ({ canvasElement, args }) => {
     const plot = canvasElement.querySelector<HTMLElement>('[data-slot="coin-chart-plot"]');
