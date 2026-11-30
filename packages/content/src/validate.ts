@@ -9,6 +9,7 @@
 // (template-dates.ts), and no `;` in a text the tax-year header copies (header-validate.ts). Pure: the CLI in
 // scripts/validate.ts reads the files. Relative imports name their .ts files, so that Node runs the CLI without a
 // build step, as tools/ does.
+import { catalogueReview, coinCatalogue } from './catalogue-validate.ts';
 import { headerTextProblems, headerTexts, semicolonProblems } from './header-validate.ts';
 import { hyphenProblems } from './hyphen-validate.ts';
 import { changedTexts, isOverlayFile, overlayFileProblems, type TextChecks } from './i18n/overlay-validate.ts';
@@ -21,7 +22,7 @@ import { languagePercentProblems, localeProblems } from './percent-validate.ts';
 import { bannedProblems, type Problem, schemaProblems } from './problem.ts';
 import { profileTextProblems, profileTexts, summaryProblems } from './profile-texts.ts';
 import { publisherProblems } from './publisher-validate.ts';
-import { CatalogueReviewSchema, CoinCatalogueSchema, type ContentCoin } from './schema/coin.ts';
+import { CoinCatalogueSchema, type ContentCoin } from './schema/coin.ts';
 import { CycleDrawdownsSchema } from './schema/cycles.ts';
 import type { ContentDrawdown } from './schema/drawdown.ts';
 import { FactSchema } from './schema/fact.ts';
@@ -271,45 +272,6 @@ const templateTextProblems = (path: string, value: ContentTemplate, texts: reado
   ...texts.flatMap(([field, text]) => [...bannedProblems(path, field, text), ...hyphenProblems(path, field, text)]),
   ...templateDateProblems(path, value, texts),
 ];
-
-/** The last review's date, or null before the first; a review writes it on its own day, never later. */
-function catalogueReview(file: ContentFile, today: string): Problem[] {
-  const parsed = CatalogueReviewSchema.safeParse(file.json);
-  if (!parsed.success) return schemaProblems(file.path, parsed.error.issues);
-  const { reviewed } = parsed.data;
-  return reviewed !== null && reviewed > today
-    ? [{ path: file.path, code: 'coin-review-later', detail: reviewed }]
-    : [];
-}
-
-/** Unique tickers and CoinGecko ids, in ticker order: a neutral order that ranks no coin, and stable diffs. */
-function coinCatalogue(file: ContentFile, today: string): Problem[] {
-  const parsed = CoinCatalogueSchema.safeParse(file.json);
-  if (!parsed.success) return schemaProblems(file.path, parsed.error.issues);
-  const { path } = file;
-  const problems: Problem[] = [];
-  const ids = new Set<string>();
-  const geckoIds = new Set<string>();
-  parsed.data.forEach((coin, index) => {
-    const previous = parsed.data[index - 1];
-    if (previous !== undefined && previous.id > coin.id) {
-      problems.push({ path, code: 'coin-order', detail: `${coin.id} after ${previous.id}` });
-    }
-    if (ids.has(coin.id)) problems.push({ path, code: 'duplicate-coin', detail: coin.id });
-    if (geckoIds.has(coin.geckoId)) problems.push({ path, code: 'duplicate-gecko-id', detail: coin.geckoId });
-    if (coin.retired !== undefined && coin.retired > today) {
-      problems.push({ path, code: 'coin-retired-later', detail: `${coin.id} ${coin.retired}` });
-    }
-    ids.add(coin.id);
-    geckoIds.add(coin.geckoId);
-    // The plan's coin list shows the name, and a template's coins must match it (docs/CONTENT-STYLE.md §4).
-    problems.push(
-      ...bannedProblems(path, `${index}.name`, coin.name),
-      ...hyphenProblems(path, `${index}.name`, coin.name),
-    );
-  });
-  return problems;
-}
 
 /** The chart's rows and the catalogue a Learn module's figures are read against; a file that does not parse gives null. */
 export function figureContext(files: readonly ContentFile[]): FigureContext {
