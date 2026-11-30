@@ -14,6 +14,8 @@ release.
 - Set up a plan once, with no account: your country first, then one of 4 templates or your own
   coins and split, the monthly amount, and the first and last buy days. The plan and the entries are
   stored on this device. Dates in the starting points' descriptions follow the app's date format.
+- Choose a plan's coins from a list of 101, with a search field. `Missing a coin?` shows the one rule
+  the list follows, reviewed every quarter.
 - Today shows this month's buy. `Bought as planned` records it in one tap and estimates its units
   from the day's price. You can edit it, delete it with an undo, or skip the month. You can pause the
   plan or end buying.
@@ -65,6 +67,8 @@ release.
   everything.
 - Import the buys and sales from an exchange's export file into the Log, after a preview; the import
   lists the formats it reads.
+- In a Kraken ledger, LIGHTER, LUNA and APENFT read as the list's Lighter (LIT), Terra Luna Classic
+  (LUNC) and AINFT (NFT); Kraken's own LIT stays a coin outside the list.
 - Your browser keeps no identifier for your device and no copy of your changes for syncing, which
   the app does not offer.
 

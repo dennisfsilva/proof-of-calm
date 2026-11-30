@@ -197,6 +197,11 @@ external links and the Risk link in the mobile export (M3).
   caveat (#612) and the form (#613) built on 2026-11-27; the form on the screen, running the
   simulation over each chosen coin's closes with the window over funded coins only, built on
   2026-11-30 (#619, `docs/EDUCATION.md` §7), still unlinked while `PUBLISH.display` is false.
+  The coin catalogue's rule (ADR-0052 and its Reading of 2026-11-30) built on 2026-11-30: the review
+  script and the retired mark (#623), the pickers' search and the rule's line (#622), the import's
+  Kraken codes (#624), the hosts' catalogue and Today's guard (#625) and a plan coin read under the
+  catalogue's CoinGecko id (#626); the first review the same day grew the catalogue from 26 to 101
+  coins, each with its Kraken or Bitstamp pairs (#628, `packages/content/README.md`).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3).

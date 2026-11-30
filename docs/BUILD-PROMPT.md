@@ -1248,6 +1248,20 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   46399441555 on coins-step); Storybook's config takes only plugins from `packages/config/vite`, so
   a host-config change cannot cause it: rerun the failed job once, and investigate if it recurs
   (2026-11-30).
+- Builders run in a Workflow hit their 120-turn cap without their JSON report twice in one session
+  (wave 2's two builders), though their briefs said to stop at turn 80: give a single branch to an
+  Agent-tool builder instead, which one SendMessage resumes and which then reports (#578;
+  2026-11-30).
+- A copy rule a content role proposes is checked against the whole list it will meet: a case-blind
+  "name a coin once" rule, fine for 26 coins, made "Stable is in your plan." read as reassurance once
+  101 coins entered, so the rule became an exact match (#628; 2026-11-30).
+- A catalogue that grows makes new whole-word guards: Bitget Token's ticker BGB matched the German
+  civil code's abbreviation in Germany's rule on the holding-date page, and the manifest-capture spec
+  failed in CI. Before a data PR adds names or tickers, search the product's own content for them
+  (#628; 2026-11-30).
+- The integration read runs before the data PR that activates the merged code paths, not after it:
+  here it found the plan coin's identity, the price precision and Kraken's held codes while the first
+  review was still open, so their fixes or carry-overs came first (#626, #627; 2026-11-30).
 
 ## Known gaps
 
