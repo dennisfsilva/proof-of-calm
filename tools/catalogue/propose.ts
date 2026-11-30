@@ -146,7 +146,8 @@ export function propose(
           ? `the ticker ${id} is already the catalogue's`
           : plainName(name)
             ? null
-            : 'its name holds an invisible character or a parenthesis';
+            : 'its name holds an invisible character or a parenthesis; check the asset by hand, and if it belongs, ' +
+              'add it with a plain name in the content PR that applies the review';
     if (problem !== null) {
       result.needsHuman.push(`position ${at}, ${market.id}: ${problem}`);
       continue;
