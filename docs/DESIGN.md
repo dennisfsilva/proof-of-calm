@@ -495,11 +495,15 @@ the form), so it waits for a screen that does. Notes, and the values this docume
   apart; the average cost is a 1.5 px dashed `ink-2` level labelled at its right end, drawn only
   inside the range; marks beyond the plot are clamped to its edge (y) or left out (x). The crosshair
   is a dotted `ink-3` line with an 8 px dot, and the tooltip, anchored to the point, follows a mouse or
-  a finger sliding sideways (`touch-action: pan-y`). The average's label is the one SVG text: an
-  overlay without a viewBox, placed in percent, so it neither stretches nor needs a style attribute.
-  A label wider than the plot (a coin priced in fractions of a cent, at 125 % text) breaks at its
-  spaces into lines that each end at the plot's right edge, the last where one line would sit; a word
-  wider than the plot alone is squeezed to its width. A label that fits stays one line.
+  a finger sliding sideways (`touch-action: pan-y`). The average's label is the one visible SVG text:
+  an overlay without a viewBox, placed in percent, so it neither stretches nor needs a style attribute.
+  The overlay also holds a hidden copy of the label, as hidden from assistive technology as the
+  overlay; its words and its line's height are measured on mount, when the plot or the label changes
+  and when a web font loads. A label wider than the plot (a coin priced in fractions of a cent, at
+  125 % text) breaks at its spaces into lines that each end at the plot's right edge, stacked upward
+  from the level, the last where one line would sit, or downward below the level when that leaves less
+  of the stack outside the plot (a level near the top); a word wider than the plot alone is squeezed
+  to its width. A label that fits stays one line above the level.
   On Portfolio it is drawn in an open holdings row only (a closed row's detail is hidden, never
   emptied, so it holds no chart), over the value chart's range, its line in the coin's colour as in the
   allocation bar, and only while the value chart draws or loads. While the closes load, the row's frame
