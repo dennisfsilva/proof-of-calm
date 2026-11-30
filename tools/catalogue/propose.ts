@@ -4,7 +4,9 @@
 // the first `size` enter, a coin stays to position `keep`, and one beyond, delisted or excluded is retired.
 // A price is read only for an entering coin's decimals, and nothing here returns one.
 import { type ContentCoin, plainName } from '@proofofcalm/content';
-import { KRAKEN_HELD_CODES } from '@proofofcalm/core';
+// The core's own file, not its index: the index's extensionless imports need tools/data/hooks.ts, and the review
+// runs without it (review.ts).
+import { KRAKEN_HELD_CODES } from '../../packages/core/src/import/exchange/kraken-types.ts';
 // pairs.json's shape (tools/data/pairs.ts), keyed by plain tickers: the proposal names coins before they are typed.
 export type Pairs = Record<string, Partial<Record<Exchange, Partial<Record<Quote, string>>>>>;
 
