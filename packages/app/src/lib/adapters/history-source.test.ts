@@ -44,6 +44,13 @@ describe('apiHistorySource (ADR-0036)', () => {
     );
   });
 
+  it('parses closes at sixteen decimals', async () => {
+    const tiny = { ...ANSWER, closes: [['2026-10-19', '0.0000003123456789']] } as unknown as CachedHistory;
+    const { source, cache, clock } = setup({ body: tiny });
+    expect(await source.closes(BTC, 'EUR')).toEqual({ ok: true, value: tiny });
+    expect(await cache.get(BTC, 'EUR', systemClock('UTC', () => clock.now).now())).toStrictEqual(tiny);
+  });
+
   it('answers a cache hit without a request', async () => {
     const { source, fetch, cache } = setup();
     await cache.put(ANSWER);

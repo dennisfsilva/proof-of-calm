@@ -59,6 +59,17 @@ describe('GET /api/history/:coin (ADR-0006, ADR-0036)', () => {
     });
   });
 
+  it('a close under a millionth keeps ten significant figures', async () => {
+    const prices = [
+      [MIDNIGHT, 3.123456789e-7],
+      [T0 - 30_000, 4.2e-11],
+    ];
+    expect((await (await setup({ body: { prices } }).get('BTT')).json()).closes).toEqual([
+      ['2026-10-19', '0.0000003123456789'],
+      ['2026-10-20', '0.000000000042'],
+    ]);
+  });
+
   it('keeps the 365 latest closes', async () => {
     const prices = Array.from({ length: 400 }, (_, i) => [MIDNIGHT - (399 - i) * DAY, 100 + i]);
     const closes = (await (await setup({ body: { prices } }).get()).json()).closes;
