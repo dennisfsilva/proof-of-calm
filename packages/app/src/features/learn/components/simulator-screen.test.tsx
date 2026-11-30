@@ -85,6 +85,8 @@ const type = (element: HTMLElement, value: string) => fireEvent.change(element, 
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const run = () => press('Run the simulation');
 const result = () => screen.queryByRole('heading', { level: 2, name: 'Result' });
+const dates = (name: 'Start' | 'End') => (screen.getByLabelText(name) as HTMLInputElement).value;
+const buyDay = () => screen.getByRole('combobox', { name: 'Buy day' }).textContent?.match(/^\d+/)?.[0];
 
 /** Adds the coins by name and types their shares and the amount. */
 async function choose(shares: Readonly<Record<string, string>>, amount = '100') {
@@ -245,6 +247,20 @@ describe('the simulator screen', () => {
     type(box('Monthly amount (EUR)'), '200');
     expect(result()).toBeNull();
     expect(screen.queryByText(CREDIT)).toBeNull();
+  });
+
+  it("a 0 % coin's closes arriving after a run leave the dates the result was run on", async () => {
+    // SOL's closes start on 22 Mar, inside BTC's: a window over every chosen coin would move the start there.
+    const inside = { ...dataset('SOL'), days: dataset('SOL').days.slice(20) } as Dataset;
+    const pending = deferred();
+    await mount((coin) => (coin === 'SOL' ? pending.load() : files()(coin)));
+    await choose({ Bitcoin: '100', Solana: '0' });
+    await act(async () => run());
+    const ran = [dates('Start'), dates('End'), buyDay()];
+    expect(ran).toEqual(['2026-03-02', '2026-04-30', '2']);
+    await act(async () => pending.settle({ ok: true, value: inside }));
+    expect([dates('Start'), dates('End'), buyDay()]).toEqual(ran);
+    expect(result()).toBeTruthy();
   });
 
   it('after a fill, the Portfolio line stands under the result, goes with it on an edit, and nothing is written', async () => {
