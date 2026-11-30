@@ -1705,3 +1705,17 @@ The decision stands; this records how the hash location of §9 and §10 treats t
   `#/settings?tab=data` left the query in the fragment, so a press the browser handles (a modifier
   or middle click, a new tab, a copied link) read the path `/settings?tab=data`, which no route
   matches, and the catch-all opened Today. The browser and memory locations are unchanged.
+
+## Deviations recorded on 2026-11-30
+
+The decision stands; this records how the hosts name the automatic shared chunks.
+
+- **2026-11-30, an automatic shared chunk is named by its hash alone** (§9; the Reading of
+  2026-10-20 on the shared chunk, whose `coin-chip` name Rollup took from one of its modules).
+  `output.chunkFileNames` in the hosts' Vite factory (`packages/config/vite/host-config.ts`) gives a
+  chunk that is neither an entry, a dynamic-import entry nor Today's `today` group `assets/<hash>.js`;
+  entries, lazy screens, every other dynamic-import entry and a hidden language's chunks under
+  `assets/messages/<locale>/` keep their names. Today's entry lists each shared chunk it may load in
+  its preload list, so the names counted against Today's budget. Nothing reads a shared chunk's
+  name: the worker's precache, the `/assets/` headers and the size report match the folder or the
+  facade. The rule is in `packages/config/README.md`, the figures in `docs/ENGINEERING.md` §4.
