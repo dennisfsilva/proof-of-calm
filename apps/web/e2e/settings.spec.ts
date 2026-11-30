@@ -24,6 +24,12 @@ async function openSettings(page: Page, { seed = true } = {}) {
   await expect(page.getByRole('heading', { level: 2, name: 'Your data' })).toBeVisible();
 }
 
+// The coin list stays folded (ADR-0052): type the name, then click the exact button.
+async function addCoin(page: Page, name: string, ticker: string) {
+  await page.getByRole('searchbox', { name: 'Find a coin' }).fill(name);
+  await page.getByRole('button', { name: `Add ${name} (${ticker})`, exact: true }).click();
+}
+
 async function openPlanTab(page: Page, tab: 'Plan' | 'Coins & split' | 'Hold & sell') {
   await page.clock.setFixedTime(new Date(fixtureNowMs('buy')));
   await seedPlan(page, fixture);
@@ -49,7 +55,7 @@ test('edits the monthly amount, saves it, and Plan shows it', async ({ page }) =
 
 test('adds a coin, sets the split, saves both, and Plan shows them', async ({ page }) => {
   await openPlanTab(page, 'Coins & split');
-  await page.getByRole('button', { name: 'Add Solana' }).click();
+  await addCoin(page, 'Solana', 'SOL');
   await page.getByLabel('Bitcoin share (%)').fill('50');
   await page.getByLabel('Solana share (%)').fill('20');
   await page.getByRole('button', { name: 'Save changes' }).click();
