@@ -1,6 +1,6 @@
 import { CoinSchema } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { COINS } from './coins.ts';
+import { COINS, catalogueOf, OFFERED, RETIRED } from './coins.ts';
 
 describe('COINS (ADR-0036)', () => {
   it('are the 26 coins the price route quoted from apps/web, ticker and CoinGecko id unchanged', () => {
@@ -38,5 +38,27 @@ describe('COINS (ADR-0036)', () => {
     for (const coin of COINS) expect(CoinSchema.parse(coin)).toEqual(coin);
     const decimals = Object.fromEntries(COINS.map((coin) => [coin.id, coin.decimals]));
     expect([decimals.BTC, decimals.ETH, decimals.SOL, decimals.LINK]).toEqual([8, 6, 4, 4]);
+  });
+
+  it('are offered in full while no coin is retired', () => {
+    expect(OFFERED).toEqual(COINS);
+    expect(RETIRED.size).toBe(0);
+  });
+});
+
+describe('catalogueOf (ADR-0052: retired, not removed)', () => {
+  const catalogue = catalogueOf([
+    { id: 'BTC', name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8 },
+    { id: 'OLD', name: 'Old', geckoId: 'old', decimals: 2, retired: '2026-11-30' },
+  ]);
+
+  it('keeps a retired coin in COINS, stripped of the mark, so core’s strict CoinSchema takes it', () => {
+    expect(catalogue.COINS.map((coin) => coin.id)).toEqual(['BTC', 'OLD']);
+    for (const coin of catalogue.COINS) expect(CoinSchema.parse(coin)).toEqual(coin);
+  });
+
+  it('leaves a retired coin out of OFFERED and maps it to its date in RETIRED', () => {
+    expect(catalogue.OFFERED.map((coin) => coin.id)).toEqual(['BTC']);
+    expect([...catalogue.RETIRED]).toEqual([['OLD', '2026-11-30']]);
   });
 });

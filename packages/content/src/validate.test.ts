@@ -569,6 +569,29 @@ describe('validateContent: the coin catalogue (ADR-0036)', () => {
     expect(codes([file(path, [{ ...coin('btc', 'bitcoin') }])])).toEqual([expect.stringMatching(/^schema: 0\.id: /)]);
   });
 
+  it('refuses a retired date after today and a name with an invisible character or parentheses', () => {
+    const retired = (date: string) => ({ ...coin('OLD', 'old'), retired: date });
+    expect(codes([file(path, [coin('BTC', 'bitcoin'), retired(options.today)])])).toEqual([]);
+    expect(codes([file(path, [coin('BTC', 'bitcoin'), retired('2099-01-01')])])).toEqual([
+      'coin-retired-later: OLD 2099-01-01',
+    ]);
+    for (const name of ['Stable​', 'Gram (prev. Toncoin)', 'A B']) {
+      expect(codes([file(path, [coin('BTC', 'bitcoin', name)])]), name).toEqual([
+        expect.stringMatching(/^schema: 0\.name: /),
+      ]);
+    }
+  });
+
+  it('wants every template coin offered, never retired', () => {
+    const catalogue = file(path, [
+      { id: 'BTC', name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8, retired: options.today },
+      { id: 'ETH', name: 'Ether', geckoId: 'ethereum', decimals: 6 },
+    ]);
+    expect(codes([catalogue, file('packages/content/templates/two-coins.json', template())])).toContain(
+      'coin-retired: BTC',
+    );
+  });
+
   it('skips the template check when the catalogue itself does not parse', () => {
     expect(codes([file(path, { coins: [] }), file('packages/content/templates/two-coins.json', template())])).toEqual([
       expect.stringMatching(/^schema: /),
