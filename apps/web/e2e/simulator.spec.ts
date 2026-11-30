@@ -38,6 +38,13 @@ async function ready(page: Page) {
 
 const share = (page: Page, coin: string) => page.getByRole('textbox', { name: `${coin} share (%)` });
 const amount = (page: Page) => page.getByRole('textbox', { name: 'Monthly amount (EUR)' });
+const search = (page: Page) => page.getByRole('searchbox', { name: 'Find a coin' });
+// The coin list stays folded (ADR-0052): type the name, then click the exact button, since "Add Bitcoin"
+// would also match "Add Bitcoin Cash".
+async function addCoin(page: Page, name: string, ticker: string) {
+  await search(page).fill(name);
+  await page.getByRole('button', { name: `Add ${name} (${ticker})`, exact: true }).click();
+}
 const result = (page: Page) => page.getByRole('heading', { level: 2, name: words.result.heading });
 const multiple = (page: Page) =>
   page.locator('dt', { hasText: words.result.multiple }).locator('xpath=following-sibling::dd[1]');
@@ -80,13 +87,13 @@ test("with BTC's dataset, the form gives the data's first day under the start, a
 test('a run, then a changed split and changed dates, each run again, give different multiples', async ({ page }) => {
   await serve(page, [SIMULATOR_DATASET, SIMULATOR_SOL]);
   await ready(page);
-  await page.getByRole('button', { name: 'Add Bitcoin' }).click();
+  await addCoin(page, 'Bitcoin', 'BTC');
   await share(page, 'Bitcoin').fill('100');
   await amount(page).fill('100');
   const first = await run(page);
   await expect(page.getByText(words.credit, { exact: true })).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Add Solana' }).click();
+  await addCoin(page, 'Solana', 'SOL');
   await expect(result(page)).toHaveCount(0);
   await share(page, 'Bitcoin').fill('50');
   await share(page, 'Solana').fill('50');
@@ -103,8 +110,8 @@ test('a coin whose file answers 404 at a share above 0 is marked on its row and 
   await serve(page, [SIMULATOR_DATASET]);
   const answer = page.waitForResponse((response) => new URL(response.url()).pathname === simulatorPath('ETH'));
   await ready(page);
-  await page.getByRole('button', { name: 'Add Bitcoin' }).click();
-  await page.getByRole('button', { name: 'Add Ethereum' }).click();
+  await addCoin(page, 'Bitcoin', 'BTC');
+  await addCoin(page, 'Ethereum', 'ETH');
   expect((await answer).status()).toBe(404);
   await share(page, 'Bitcoin').fill('50');
   await share(page, 'Ethereum').fill('50');
@@ -133,7 +140,9 @@ test('Fill in from your plan copies the stored plan, and the result says the pur
 test('the form and Run work by keyboard alone, and the result heading takes the focus', async ({ page }) => {
   await serve(page, [SIMULATOR_DATASET]);
   await ready(page);
-  await tabTo(page, page.getByRole('button', { name: 'Add Bitcoin' }));
+  await tabTo(page, search(page));
+  await page.keyboard.type('Bitcoin');
+  await tabTo(page, page.getByRole('button', { name: 'Add Bitcoin (BTC)', exact: true }));
   await page.keyboard.press('Enter');
   await expect(share(page, 'Bitcoin')).toBeFocused();
   await page.keyboard.type('100');

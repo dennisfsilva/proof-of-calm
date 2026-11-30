@@ -16,6 +16,12 @@ import { chooseCountry, test } from './support';
 
 const START = 'Accept and start the plan';
 const continueButton = (page: Page) => page.getByRole('button', { name: 'Continue', exact: true });
+// The coin list stays folded (ADR-0052): type the name, then click the exact button, since "Add Bitcoin"
+// would also match "Add Bitcoin Cash".
+async function addCoin(page: Page, name: string, ticker: string) {
+  await page.getByRole('searchbox', { name: 'Find a coin' }).fill(name);
+  await page.getByRole('button', { name: `Add ${name} (${ticker})`, exact: true }).click();
+}
 
 async function openOnboarding(page: Page) {
   await page.clock.setFixedTime(new Date('2026-10-20T10:00:00+01:00'));
@@ -92,8 +98,8 @@ test('the custom path starts a plan of your own coins, Later saves no file, and 
   await page.getByRole('radio', { name: 'Your own coins' }).click();
   await continueButton(page).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Choose your coins and their split' })).toBeFocused();
-  await page.getByRole('button', { name: 'Add Bitcoin' }).click();
-  await page.getByRole('button', { name: 'Add Ethereum' }).click();
+  await addCoin(page, 'Bitcoin', 'BTC');
+  await addCoin(page, 'Ethereum', 'ETH');
   await page.getByLabel(/^Bitcoin share/).fill('60');
   await page.getByLabel(/^Ethereum share/).fill('40');
   await continueButton(page).click();
@@ -147,7 +153,7 @@ test('a step left for another page or reloaded opens again with what was typed, 
   await chooseCountry(page);
   await page.getByRole('radio', { name: 'Your own coins' }).click();
   await continueButton(page).click();
-  await page.getByRole('button', { name: 'Add Bitcoin' }).click();
+  await addCoin(page, 'Bitcoin', 'BTC');
   await page.getByLabel(/^Bitcoin share/).fill('100');
   await continueButton(page).click();
   await page.getByLabel(/^Monthly amount/).fill('100');
