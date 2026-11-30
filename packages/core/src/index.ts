@@ -25,6 +25,7 @@ export * from './holding/eligible-from';
 export * from './import/exchange/apply';
 export * from './import/exchange/import-id';
 export * from './import/exchange/kraken';
+export { KRAKEN_HELD_CODES } from './import/exchange/kraken-types';
 export * from './import/exchange/plan';
 export * from './import/exchange/plan-lines';
 export * from './import/exchange/plan-remedy';

@@ -95,6 +95,14 @@ const CATALOGUE_CODES = new Map<string, { readonly coin: string; readonly held: 
 ]);
 
 /**
+ * Kraken's codes that a plan holding the code itself still takes Kraken's rows under, as another coin: the
+ * catalogue review (tools/catalogue/propose.ts) sends a coin under one of these tickers to a person.
+ */
+export const KRAKEN_HELD_CODES: readonly string[] = [...CATALOGUE_CODES].flatMap(([code, listed]) =>
+  listed.held ? [code] : [],
+);
+
+/**
  * The coin a normalised Kraken code names (ADR-0052): `coin` is the list's ticker, and `code` is Kraken's own code
  * where a plan that holds that code takes the coin under it. The movement's key keeps Kraken's code, so no stored id
  * changes.
