@@ -103,6 +103,19 @@ describe('coinChart', () => {
     expect(chart?.points.at(-1)).toMatchObject({ date: '2026-01-06', x: 100 });
   });
 
+  it('a buy of 1,000 EUR for 3,201,581,028 units stands at 0.000000312345679, not 0.0000003123', () => {
+    // Two closes a ten-millionth of a cent apart: the domain is 0.000000312292 to 0.000000312408.
+    const tiny = closes('2026-01-01', ['0.0000003123', '0.0000003124']);
+    const days = range('2026-01-01', '2026-01-02');
+    const bought = entry('BTT', 'extra', '2026-01-02', '1000', '3201581028');
+    const paid = price('0.000000312345679');
+    const chart = coinChart([bought], 'BTT' as never, tiny, days, paid, VIEW);
+    expect(chart?.markers).toEqual([{ id: bought.id, kind: 'buy', x: 100, y: chart?.average?.y }]);
+    expect(chart?.average?.y).toBe(26.9);
+    // The ten-decimal mark sat at the first close, nearly 20 of the 50 units lower.
+    expect(chart?.points[0]?.y).toBe(46.6);
+  });
+
   it("keeps the close of every entry's day when a long range is thinned", () => {
     const year = closes(
       '2025-01-01',

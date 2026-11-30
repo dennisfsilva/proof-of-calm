@@ -16,7 +16,7 @@ import {
   type Price,
   type PriceHistory,
   paddedDomain,
-  quotient,
+  quotientSignificant,
   recordedAmounts,
   sum,
   ticks,
@@ -32,8 +32,12 @@ import type { CoinChartMarker } from '@proofofcalm/ui/charts/coin-chart';
 
 const POINTS = 120;
 const GRIDLINES = 3;
-/** The price a mark stands at: the Position's average carries the same places (docs/DOMAIN.md §3.6). */
-const PRICE_DP = 10;
+/**
+ * The price a mark stands at: ten significant figures, never fewer than ten places, as the routes write a
+ * close (docs/DOMAIN.md §3.6), so a buy under a millionth stands where it was paid, not a step lower.
+ */
+const MARKER_FIGURES = 10;
+const MARKER_DP = 10;
 
 type ViewBox = { readonly width: number; readonly height: number };
 
@@ -118,7 +122,7 @@ export function coinChart(
             id: entry.id,
             kind: entryRole(entry.kind) === 'sale' ? 'sell' : 'buy',
             x: x(entry.date),
-            y: y(quotient<Price>(entry.amount, entry.units, PRICE_DP, 'half-even')),
+            y: y(quotientSignificant<Price>(entry.amount, entry.units, MARKER_FIGURES, MARKER_DP, 'half-even')),
           },
         ],
   );
