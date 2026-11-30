@@ -18,6 +18,13 @@ const RULES = new Set([
   'no-unresolvable',
   'learn-modules-only-in-learn',
 ]);
+const LOOKALIKES = [
+  'coins-review.jsonc',
+  'coins-review.json.bak',
+  'coins-review.json.ts',
+  'coins.jsonc',
+  'coins.json.bak',
+];
 const LEARN_MODULES = "import { modules } from 'virtual:learn-modules';\nexport const probe = modules;\n";
 
 const TREE: Record<string, string> = {
@@ -59,6 +66,16 @@ const TREE: Record<string, string> = {
   'packages/content/src/loaders/root-json-probe.ts':
     "import other from '../../coins-other.json';\nexport const probe = other;\n",
   'packages/content/coins-other.json': '{}\n',
+  // A root file whose name only starts with one of the two names is not product content either.
+  ...Object.fromEntries(
+    LOOKALIKES.flatMap((name) => [
+      [
+        `packages/content/src/loaders/${name}-probe.ts`,
+        `import other from '../../${name}';\nexport const probe = other;\n`,
+      ],
+      [`packages/content/${name}`, name.endsWith('.ts') ? 'export default {};\n' : '{}\n'],
+    ]),
+  ),
   // Clean: product to product, and a test to the fixtures.
   'packages/app/src/lib/plan.ts': "import { money } from '../../../core/src/money';\nexport const plan = money;\n",
   'packages/core/src/money.ts': "export const money = '1.00';\n",
@@ -164,6 +181,16 @@ describe('the test-data rules of the dependency rule', () => {
         'product-reaches-only-product',
         'packages/content/src/loaders/root-json-probe.ts',
         'packages/content/coins-other.json',
+      ),
+    ).toBe(true);
+  });
+
+  it.each(LOOKALIKES)("fire on product code that imports content's root file %s", (name) => {
+    expect(
+      found(
+        'product-reaches-only-product',
+        `packages/content/src/loaders/${name}-probe.ts`,
+        `packages/content/${name}`,
       ),
     ).toBe(true);
   });
