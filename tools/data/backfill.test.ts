@@ -67,9 +67,9 @@ it('writes each pair found to its store file and prints counts only', { timeout:
   expect(lines).toContain('kraken-bulk missing: BTC-USD (XBTUSD) in --dir 1');
   expect(lines).not.toContain('kraken-bulk missing: BTC-EUR (XBTEUR) in --dir 1');
   // Each quote's count line follows its own missing lines.
-  expect(lines[25]).toBe('kraken-bulk EUR: 26 pairs, 3 added, 0 revised, 0 failed, 25 missing');
-  expect(lines.at(-1)).toBe('kraken-bulk USD: 26 pairs, 1 added, 0 revised, 0 failed, 25 missing');
-  expect(lines).toHaveLength(52);
+  expect(lines[92]).toBe('kraken-bulk EUR: 93 pairs, 3 added, 0 revised, 0 failed, 92 missing');
+  expect(lines.at(-1)).toBe('kraken-bulk USD: 101 pairs, 1 added, 0 revised, 0 failed, 100 missing');
+  expect(lines).toHaveLength(194);
   expect(await stored('BTC-EUR')).toBe('date,close\n2020-01-01,4321.987\n2020-01-02,4322.876\n2020-01-04,4323.765\n');
   expect(await stored('ETH-USD')).toBe('date,close\n2020-01-02,0.0000876\n');
   expect(await readdir(join(store, 'closes', 'kraken'))).toEqual(['BTC-EUR.csv', 'ETH-USD.csv']);
@@ -94,7 +94,7 @@ it('adds the later days of a second --dir and counts a revised day without takin
   const result = run('--source', 'kraken-bulk', '--dir', full, '--dir', update, '--store', store);
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
-  expect(result.stdout).toContain('kraken-bulk EUR: 26 pairs, 3 added, 1 revised, 0 failed, 50 missing\n');
+  expect(result.stdout).toContain('kraken-bulk EUR: 93 pairs, 3 added, 1 revised, 0 failed, 184 missing\n');
   expect(await stored('BTC-EUR')).toBe('date,close\n2020-01-01,4321.987\n2020-01-02,4322.876\n2020-01-03,4323.765\n');
   expectNoClose(result);
 });
@@ -105,7 +105,7 @@ it('writes nothing with --dry and still counts', { timeout: 30_000 }, async () =
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
   expect(result.stdout).toContain(
-    'kraken-bulk EUR: 26 pairs, 1 added, 0 revised, 0 failed, 25 missing (dry: nothing written)\n',
+    'kraken-bulk EUR: 93 pairs, 1 added, 0 revised, 0 failed, 92 missing (dry: nothing written)\n',
   );
   expect(await readdir(store)).toEqual([]);
   expectNoClose(result);
@@ -125,7 +125,7 @@ it('fails a malformed file whole, names the pair and a reason, and keeps the oth
   expect(result.stderr).toBe(
     'kraken-bulk failed: BTC-EUR (XBTEUR) in --dir 1: close\nkraken-bulk failed: SOL-EUR (SOLEUR) in --dir 1: fields\n',
   );
-  expect(result.stdout).toContain('kraken-bulk EUR: 26 pairs, 1 added, 0 revised, 2 failed, 23 missing\n');
+  expect(result.stdout).toContain('kraken-bulk EUR: 93 pairs, 1 added, 0 revised, 2 failed, 90 missing\n');
   expect(await readdir(join(store, 'closes', 'kraken'))).toEqual(['ETH-EUR.csv']);
   expectNoClose(result);
 });
@@ -148,7 +148,7 @@ it('stops on a malformed store file with the store refusal only', { timeout: 30_
   const result = run('--source', 'kraken-bulk', '--dir', full, '--store', store);
   expect(result.status).toBe(1);
   expect(result.stderr).toBe('kraken-bulk refused: closes/kraken/BTC-EUR.csv is malformed\n');
-  expect(result.stdout).not.toContain('EUR: 26 pairs');
+  expect(result.stdout).not.toContain('EUR: 93 pairs');
   expectNoClose(result);
 });
 

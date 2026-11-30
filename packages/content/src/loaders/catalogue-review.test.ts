@@ -4,8 +4,8 @@ import { CatalogueReviewSchema } from '../schema/coin.ts';
 import { CATALOGUE_REVIEWED } from './catalogue-review.ts';
 
 describe('CATALOGUE_REVIEWED', () => {
-  it('is null until the first review writes the catalogue', () => {
-    expect(CATALOGUE_REVIEWED).toBeNull();
+  it('is the date of the last review that wrote the catalogue, the first on 2026-11-30', () => {
+    expect(CATALOGUE_REVIEWED).toBe('2026-11-30');
     expect(CatalogueReviewSchema.safeParse(review).success).toBe(true);
   });
 

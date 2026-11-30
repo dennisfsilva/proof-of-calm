@@ -76,8 +76,8 @@ const FJ = 'figure-join';
 const R = (n: number) => `; R${n} (docs/CONTENT-STYLE.md §4)`;
 const LIST_IT = 'list it in LISTED in packages/content/src/module-figures.ts in a reviewed pull request';
 
-// Every catalogue coin with one row of its own, a distinct whole fall each.
-const ALL = catalogue.map(({ id, name }, i) => ({ id, name, fall: 10 + i }));
+// Every catalogue coin with one row of its own and a whole fall below 100 % (1 to 99, repeating past the 99th coin).
+const ALL = catalogue.map(({ id, name }, i) => ({ id, name, fall: 1 + (i % 99) }));
 const ALL_COINS = catalogue.map(({ id, name }) => ({ id, name }));
 const ALL_ROWS = ALL.map(({ id, fall }) => row(id, '2020-01-01', '2020-06-01', String(fall)));
 const [first, ...others] = ALL;
