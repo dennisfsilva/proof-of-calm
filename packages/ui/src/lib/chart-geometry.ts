@@ -1,6 +1,6 @@
 // Small geometry helpers for the chart components. The core computes every position (docs/DOMAIN.md
 // §3.14); these only place what it computed: keep a mark inside the plot, find the point under the
-// pointer, write a fraction as an SVG percentage, break a label into lines that fit the plot. Pixels are not amounts, so numbers are right here.
+// pointer, write a fraction as an SVG percentage, break a label into lines that fit the plot and stack them inside it. Pixels are not amounts, so numbers are right here.
 
 /** `value` kept within `low` and `high`. */
 export function clamp(value: number, low: number, high: number): number {
@@ -56,4 +56,24 @@ export function labelLines(text: string, width: number, measure: (start: number,
     else lines.push({ ...word });
   }
   return lines.map(({ start, end }) => ({ text: text.slice(start, end), squeeze: !fits(start, end) }));
+}
+
+/** The step from one line of a label to the next, in em. */
+export const LINE_STEP = 1.25;
+
+/** A label's drawn line, in pixels: its em and the glyph cell above and below the baseline. */
+export type LineMetrics = { readonly em: number; readonly ascent: number; readonly descent: number };
+
+/**
+ * Whether a label of `count` lines, on a level `level` pixels below the top of a plot `height` pixels tall, stacks
+ * downward from the level instead of upward. Upward the last line's baseline sits 0.5 em above the level and the
+ * stack rises (count - 1) steps from it; downward the first baseline sits one step below the level and the stack
+ * falls from it. The stack goes the way that leaves less of it outside the plot, upward when both fit.
+ */
+export function stackGoesDown(count: number, level: number, height: number, line: LineMetrics): boolean {
+  const top = level - (0.5 + (count - 1) * LINE_STEP) * line.em - line.ascent;
+  const bottom = level + count * LINE_STEP * line.em + line.descent;
+  const above = Math.max(0, -top - SLACK);
+  const below = Math.max(0, bottom - height - SLACK);
+  return below < above;
 }
