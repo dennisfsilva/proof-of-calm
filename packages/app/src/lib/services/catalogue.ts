@@ -12,9 +12,14 @@ export type Holding = { readonly coins: readonly Pick<Coin, 'id' | 'geckoId'>[] 
 /**
  * Whether the catalogue lists the coin the plan holds under this ticker: listed, and, for a plan coin, under the
  * same CoinGecko id. A coin whose entries stay after it left the plan has no stored id and is read by its ticker.
+ * Tests pass their own catalogue, so they hold whichever coins coins.json lists.
  */
-export function listedForPlan(plan: Holding, coin: CoinId): boolean {
-  const listed = COINS.find((known) => known.id === coin);
+export function listedForPlan(
+  plan: Holding,
+  coin: CoinId,
+  catalogue: readonly Pick<Coin, 'id' | 'geckoId'>[] = COINS,
+): boolean {
+  const listed = catalogue.find((known) => known.id === coin);
   if (listed === undefined) return false;
   const held = plan.coins.find((own) => own.id === coin);
   return held === undefined || held.geckoId === listed.geckoId;
