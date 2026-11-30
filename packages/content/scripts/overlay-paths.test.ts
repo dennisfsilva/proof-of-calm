@@ -18,7 +18,10 @@ const englishJson: unknown = JSON.parse(
 );
 
 describe('overlayPaths: pnpm validate:content reads every file under i18n/ (ADR-0057)', () => {
-  it('reports a folder that is not a content language and a misspelled kind, and validates a pt-PT template', () => {
+  // Load (2026-11-30): worst 480 ms in three forced pnpm check runs, 6,251 ms in one of #611's; 20 s is over 3 × that.
+  it('reports a folder that is not a content language and a misspelled kind, and validates a pt-PT template', {
+    timeout: 20_000,
+  }, () => {
     put('packages/content/i18n/pt-PT/templates/two-coins.json', { id: 'duas-moedas' });
     put('packages/content/i18n/pt-BR/templates/two-coins.json', { name: 'Duas moedas' });
     put('packages/content/i18n/pt-PT/template/two-coins.json', { name: 'Duas moedas' });
