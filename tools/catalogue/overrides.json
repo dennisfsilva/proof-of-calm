@@ -1,0 +1,9 @@
+{
+  "keep": [
+    {
+      "geckoId": "spx6900",
+      "reason": "CoinGecko files it under bridged-tokens, yet it is its own asset and Kraken lists SPX/EUR and SPX/USD (#578, S6)"
+    }
+  ],
+  "exclude": []
+}

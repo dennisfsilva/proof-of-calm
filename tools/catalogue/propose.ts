@@ -103,7 +103,10 @@ export function propose(
           `${id}: ${exchange} lists it as ${odd[0]?.base} (${names}); add the pairs by hand if they are the same asset`,
         );
       }
-      if (Object.keys(quotes).length > 0) out[exchange] = quotes;
+      const ordered = QUOTES.flatMap((quote) =>
+        quotes[quote as Quote] === undefined ? [] : [[quote, quotes[quote as Quote]]],
+      );
+      if (ordered.length > 0) out[exchange] = Object.fromEntries(ordered);
     }
     if (Object.keys(out).length > 0) result.pairs[id] = out;
     return out.kraken !== undefined || out.bitstamp !== undefined;
