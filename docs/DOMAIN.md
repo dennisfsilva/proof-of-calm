@@ -734,8 +734,9 @@ or after it adds its amount to `investedSoFar`, changes no other field but `perc
 
 ### 3.11 Prices, series and the Red day
 
-`PriceSnapshot`: `{ at: Instant, prices: Record<CoinId, Record<CurrencyCode, Decimal>>, change24h?: Record<CoinId, Decimal> }`.
-`change24h` is in percent, in the pay currency.
+`PriceSnapshot`: `{ at: Instant, prices: Record<CoinId, Record<CurrencyCode, Decimal>>, change24h?: Record<CoinId, Decimal>, geckoIds?: Record<CoinId, GeckoId> }`.
+`change24h` is in percent, in the pay currency. `geckoIds` names the CoinGecko id of each price; the server answers it
+only to `/api/prices?v=2`, which the app asks.
 `PriceHistory`: per coin, `Array<[CalendarDate, Decimal]>` of daily closes, strictly ascending by date.
 `PriceHistories`: `{ currency, coins: Record<CoinId, PriceHistory> }`, every coin in that one currency.
 
@@ -743,8 +744,11 @@ A plan coin finds its closes by its ticker only while its stored `geckoId` is th
 (`listedForPlan` in `packages/app/src/lib/services/catalogue.ts`; ADR-0052's Reading of 2026-11-30).
 Otherwise the value chart, the January value and the Red day read it as a coin outside the catalogue; nothing
 stored changes. Example: LIT becomes Lighter. A coin whose entries stay after it left the plan has no stored
-id and is read by its ticker. The snapshot's prices on Today, the Log and Portfolio still read by ticker alone, since
-Today's chunks carry no catalogue (`docs/ENGINEERING.md` §4).
+id and is read by its ticker. The live prices make the same check without the catalogue, which Today's chunks do not
+carry (`docs/ENGINEERING.md` §4): `priceOf` in `packages/core/src/portfolio/portfolio.ts` gives a plan coin the
+snapshot's price only while `geckoIds` names the coin's stored `geckoId`. A plan coin stored with another id has no
+live price on Today, the Log and Portfolio, and the one-tap asks for its units. A snapshot without `geckoIds` (a
+stored copy or a server from before `v=2`) is read by ticker, as is a coin out of the plan.
 
 - `fxRatio(snapshot, from, to, coins)`: units of `to` per unit of `from`, implied by the first of
   `coins` (the plan's, in order) priced in both currencies (port of `fx()`; 12 decimals; `1` when

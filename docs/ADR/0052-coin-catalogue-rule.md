@@ -126,3 +126,13 @@ to it. The evidence, the measurements and the rejected designs: `docs/research/c
 The first review of 2026-11-30 grew the catalogue from 26 to 101 coins, none retired (#628; the run:
 `packages/content/README.md`, The catalogue). Wherever the text above says "26 coins", read the
 catalogue before that review.
+
+### Reading of 2026-11-30: the live prices name their coin
+
+The ticker check of the history route now covers the live prices too (#627). `/api/prices?v=2` adds
+`geckoIds`, the catalogue's CoinGecko id for each priced ticker, and the app asks with `v=2`; an answer
+without `v=2` is unchanged, so a cached client keeps working. The core's `priceOf` gives a plan coin the
+price only while that id is the one the plan stored, so a coin imported under a ticker that now names
+another coin (LIT held as Litentry, LIT listed as Lighter) has no live price on Today, the Log and
+Portfolio, and the one-tap asks for its units. The check runs on the server's copy of the catalogue,
+which keeps it out of Today's chunks (`docs/DOMAIN.md` §3.11).

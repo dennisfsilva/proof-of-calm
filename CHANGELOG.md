@@ -19,6 +19,8 @@ release.
 - Today shows this month's buy. `Bought as planned` records it in one tap and estimates its units
   from the day's price. You can edit it, delete it with an undo, or skip the month. You can pause the
   plan or end buying.
+- A coin whose ticker now names another coin in the list, such as LIT imported as Litentry, has no
+  day's price on Today, in the Log and on Portfolio, and you type its units yourself.
 - Record an extra buy or a sale on any day, coins you held before the plan or received as a gift,
   and moves between an exchange and a wallet.
 - Coins you move between an exchange and a wallet keep each purchase's date and cost.
