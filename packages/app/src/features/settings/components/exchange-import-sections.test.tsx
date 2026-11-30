@@ -475,8 +475,8 @@ describe('ExchangeSummary and ExchangeSections', () => {
     expect(sections()).toEqual(['Left out (11)']);
     expect(lines('Left out (11)')).toEqual([
       '1 purchase or sale in USD, not imported: amounts are never converted.',
-      'This plan does not list XRP, so 1 XRP transaction was left out. If you want it in this plan, you can add XRP ' +
-        'in Coins & split, then choose the file again.',
+      'This plan does not list XRP (XRP), so 1 XRP transaction was left out. If you want it in this plan, you can add ' +
+        'XRP in Coins & split, then choose the file again.',
       '1 purchase dated on or before 20 Apr 2026, 15 days after your first buy day, not imported: 0,0006 BTC for 40,00 € on 10 Apr 2026. The file ' +
         'cannot show whether it is part of your starting amount. The Log holds no starting amount.',
       'Rewards paid in coins, not imported: 0,0001 ETH.',

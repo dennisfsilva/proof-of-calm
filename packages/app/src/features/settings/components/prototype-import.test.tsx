@@ -98,6 +98,26 @@ describe('PrototypeReport’s split line', () => {
   });
 });
 
+// Coins & split offers only the coins in the list (ADR-0052), so the line names it as the remedy only for those.
+describe('PrototypeReport’s line on a coin the plan does not list', () => {
+  const added = (coin: string): ReportNote => ({ code: 'coin-not-in-plan', coin: coin as CoinId, count: 1 });
+
+  it('keeps Coins & split for a coin in the list', async () => {
+    expect(await reportLine('PT', 'en', added('XRP'))).toBe(
+      "1 purchase of XRP was added. This plan does not list XRP, so Portfolio shows it after the plan's coins; " +
+        'you can add it in Coins & split.',
+    );
+  });
+
+  it('drops Coins & split for a coin outside the list, in English and in pt-PT', async () => {
+    expect(await reportLine('PT', 'en', added('FLOW'))).toBe(
+      "1 purchase of FLOW was added. This plan does not list FLOW, so Portfolio shows it after the plan's coins.",
+    );
+    cleanup();
+    expect(await reportLine('PT', 'pt-PT', added('FLOW'))).not.toContain('Moedas e pesos');
+  });
+});
+
 // The country step names its country through its forms (docs/CONTENT-STYLE.md §9): it loads the `countries` messages with
 // onboarding's, so no line renders a bare key.
 describe('PrototypeImport’s country step', () => {
