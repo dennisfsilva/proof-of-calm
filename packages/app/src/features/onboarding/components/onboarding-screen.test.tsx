@@ -103,6 +103,11 @@ const REMINDER = 'Where should the monthly reminder go?';
 const SUMMARY = 'Check your plan';
 
 const click = (name: string | RegExp) => act(() => fireEvent.click(screen.getByRole('button', { name })));
+// The coin list stays folded: the search finds the coin, then its exact button adds it.
+const addCoin = async (name: string, ticker: string) => {
+  await act(() => fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: name } }));
+  await click(`Add ${name} (${ticker})`);
+};
 const pick = (id: string) => act(() => fireEvent.click(screen.getByRole('radio', { name: nameOf(id) })));
 const type = (label: RegExp, value: string) =>
   act(() => fireEvent.change(screen.getByLabelText(label), { target: { value } }));
@@ -383,7 +388,7 @@ describe('OnboardingScreen', () => {
     await act(() => fireEvent.click(screen.getByRole('radio', { name: 'Your own coins' })));
     await click('Continue');
     expect(focused()).toBe('Choose your coins and their split');
-    await click('Add Bitcoin');
+    await addCoin('Bitcoin', 'BTC');
     await type(/^Bitcoin share/, '100');
     await click('Continue');
     expect(focused()).toBe('Choose the amounts and dates');
@@ -420,8 +425,8 @@ describe('OnboardingScreen', () => {
     await confirmCountry('Continue with Portugal');
     await act(() => fireEvent.click(screen.getByRole('radio', { name: 'Your own coins' })));
     await click('Continue');
-    await click('Add Bitcoin');
-    await click('Add Ethereum');
+    await addCoin('Bitcoin', 'BTC');
+    await addCoin('Ethereum', 'ETH');
     await type(/^Bitcoin share/, '60');
     await type(/^Ethereum share/, '30');
     await click('Continue');
@@ -490,7 +495,7 @@ describe('OnboardingScreen: the session draft', () => {
     await confirmCountry('Continue with Portugal');
     await act(() => fireEvent.click(screen.getByRole('radio', { name: 'Your own coins' })));
     await click('Continue');
-    await click('Add Bitcoin');
+    await addCoin('Bitcoin', 'BTC');
     await type(/^Bitcoin share/, '100');
     await click('Continue');
     await type(/^Monthly amount/, '100');

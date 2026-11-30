@@ -8,8 +8,8 @@ import { type CoinSplitValue, coinSplit, readShares } from '../lib/split';
 import { CoinEditor, type CoinEditorProps } from './coin-editor';
 
 // The coin editor held as a host holds it, with the issues of coinSplit in en-GB: the fixture's split,
-// a split off 100, a single coin, a host with no plan and a note; the test projects render each at
-// 360 and 1280 px, light and dark, with axe.
+// a split off 100, a single coin, the list shown in full, a search with no match, a host with no plan
+// and a note; the test projects render each at 360 and 1280 px, light and dark, with axe.
 
 const plan = fixtureSnapshot().plan as Plan;
 const [BTC, ETH] = plan.coins as [Coin, Coin];
@@ -22,7 +22,15 @@ const catalogue = [
 const english = createNumberInput('en-GB');
 const shares = (entries: Record<string, string>) => entries as Record<CoinId, string>;
 
-function Host({ initial, notes }: { initial: CoinSplitValue; notes?: CoinEditorProps['notes'] }) {
+function Host({
+  initial,
+  notes,
+  requestAddress = null,
+}: {
+  initial: CoinSplitValue;
+  notes?: CoinEditorProps['notes'];
+  requestAddress?: string | null;
+}) {
   const [value, setValue] = useState(initial);
   const result = coinSplit(plan, value, english);
   return (
@@ -32,6 +40,7 @@ function Host({ initial, notes }: { initial: CoinSplitValue; notes?: CoinEditorP
       issues={result.ok ? [] : result.error}
       onChange={setValue}
       notes={notes}
+      requestAddress={requestAddress}
     />
   );
 }
@@ -99,8 +108,39 @@ export const OneCoin: Story = {
   args: { initial: { coins: [BTC], shares: shares({ BTC: '100' }) } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('button', { name: 'Remove Bitcoin' })).toBeNull();
-    await userEvent.click(canvas.getByRole('button', { name: 'Add Ethereum' }));
+    const search = canvas.getByRole('searchbox', { name: 'Find a coin' });
+    await userEvent.type(search, 'eth');
+    await expect(canvas.getByRole('status')).toHaveTextContent('1 coin matches.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Ethereum (ETH)' }));
     await expect(canvas.getByRole('textbox', { name: 'Ethereum share (%)' })).toHaveFocus();
+    await expect(search).toHaveValue('');
+  },
+};
+
+// The full list unfolded under Show all, a chosen coin found by the search as a line, and the rule open.
+export const ShowAll: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
+    await expect(canvas.getByRole('button', { name: 'Add Chainlink (LINK)' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Hide the list of coins' })).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'bit');
+    await expect(canvas.getByText('Bitcoin (BTC) is in your plan.')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Show the rule' }));
+    await expect(canvas.getByText(/^The list holds about 100 crypto-assets/u)).toBeVisible();
+  },
+};
+
+// No coin matches: the line names the query, the rule line stays, and with an address set the email link.
+export const NoMatch: Story = {
+  render: (args) => <Host initial={args.initial} requestAddress="coins@example.org" />,
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'xmr');
+    await expect(canvas.getByRole('status')).toHaveTextContent('No coin in the list matches “xmr”.');
+    await expect(canvas.getByText('Missing a coin? The list follows one rule.')).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Ask for a coin by email (coins@example.org)' })).toHaveAttribute(
+      'href',
+      'mailto:coins@example.org?subject=Coin%20request%3A%20xmr',
+    );
   },
 };
 
@@ -126,7 +166,7 @@ export const EmptyAllowed: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Bitcoin' }));
     await expect(canvas.queryAllByRole('textbox')).toHaveLength(0);
     await expect(canvas.getByText('Make the shares add up to 100 %.')).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Add Bitcoin' })).toHaveFocus();
+    await expect(canvas.getByRole('searchbox', { name: 'Find a coin' })).toHaveFocus();
   },
 };
 
