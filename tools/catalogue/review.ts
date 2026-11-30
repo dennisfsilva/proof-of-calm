@@ -1,27 +1,20 @@
 // `node tools/catalogue/review.ts [--write] [--today YYYY-MM-DD] [--size 100] [--keep 125]`: the quarterly
 // catalogue review (packages/content/README.md, The catalogue). A dry run by default: it prints each URL with
 // its UTC time and each change with its position, never a price, market value or volume. `--write` applies
-// the proposal to packages/content/coins.json and tools/data/pairs.json. Exit 2: a source it cannot read.
+// the proposal to packages/content/coins.json and tools/data/pairs.json and sets coins-review.json's date to
+// the review's (files.ts). Exit 2: a source it cannot read.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { CoinCatalogueSchema } from '@proofofcalm/content';
 import * as z from 'zod/mini';
-import { apply, type Pairs, propose } from './propose.ts';
+import { COINS, PAIRS, reviewFiles } from './files.ts';
+import { type Pairs, propose } from './propose.ts';
 import { report } from './report.ts';
 import { readSnapshot, SourceError } from './sources.ts';
 
-const COINS = new URL('../../packages/content/coins.json', import.meta.url);
-const PAIRS = new URL('../data/pairs.json', import.meta.url);
 const Entry = z.strictObject({ geckoId: z.string(), reason: z.string().check(z.minLength(1)) });
 const OverridesSchema = z.strictObject({ keep: z.array(Entry), exclude: z.array(Entry) });
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, 'utf8'));
-// One line per coin, as the files hold them; Biome wraps a line past 120 characters (`pnpm lint:fix`).
-const inline = (value: unknown): string =>
-  typeof value === 'object' && value !== null
-    ? `{ ${Object.entries(value)
-        .map(([key, child]) => `${JSON.stringify(key)}: ${inline(child)}`)
-        .join(', ')} }`
-    : JSON.stringify(value);
 
 const { values } = parseArgs({
   options: {
@@ -51,14 +44,11 @@ try {
   // pairs.json's schema is tools/data/pairs.ts's, checked by its test; a plain read keeps this script hook-free.
   const proposal = propose(snapshot, current, read(PAIRS) as Pairs, overrides, { size, keep, today: values.today });
   for (const line of report(proposal)) console.log(line);
-  if (values.write) {
-    writeFileSync(COINS, `[\n  ${apply(current, proposal).map(inline).join(',\n  ')}\n]\n`);
-    const ids = Object.keys(proposal.pairs).sort();
-    writeFileSync(PAIRS, `{\n  ${ids.map((id) => `"${id}": ${inline(proposal.pairs[id])}`).join(',\n  ')}\n}\n`);
-  }
+  for (const [url, text] of reviewFiles(values.write, current, proposal, values.today)) writeFileSync(url, text);
   const counts = `${proposal.enter.length} enter, ${proposal.restore.length} restore, ${proposal.retire.length} retire`;
   const notes = `${proposal.drift.length} drift, ${proposal.needsHuman.length} need a human`;
-  const done = values.write ? 'coins.json and pairs.json written; run pnpm lint:fix' : 'dry run, nothing written';
+  const written = 'coins.json, pairs.json and coins-review.json written; run pnpm lint:fix';
+  const done = values.write ? written : 'dry run, nothing written';
   console.log(`review ${values.today}, size ${size}, keep ${keep}: ${counts}, ${notes}; ${done}`);
 } catch (error) {
   if (!(error instanceof SourceError)) throw error;
