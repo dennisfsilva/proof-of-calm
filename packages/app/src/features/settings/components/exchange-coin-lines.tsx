@@ -18,7 +18,10 @@ export function useCoinLines(
     // A coin whose name is its ticker, ignoring case (XRP, BNB, NEAR), is named once.
     const same = coin?.name.toLowerCase() === key.toLowerCase() ? 'yes' : 'no';
     if (coin !== undefined)
-      return { key: `not-in-plan-${key}`, text: t('not-in-plan', { name: coin.name, ticker: key, same, ...counted(count) }) };
+      return {
+        key: `not-in-plan-${key}`,
+        text: t('not-in-plan', { name: coin.name, ticker: key, same, ...counted(count) }),
+      };
     const text = t('not-in-list', { ticker: key, ...counted(count) });
     return { key: `not-in-list-${key}`, text, after: <CoinRule query={key} /> };
   });
