@@ -9,6 +9,9 @@
   "plan": {
     "ended": "As compras terminaram a {date}. Guardar uma última compra posterior volta a acrescentar dias de compra."
   },
+  "coins": {
+    "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Removida e guardada, não pode voltar a ser adicionada."
+  },
   "save": "Guardar alterações",
   "saved": "Alterações guardadas.",
   "notSaved": "Não guardado: esta alteração entra em conflito com outra parte do plano.",
