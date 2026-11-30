@@ -66,6 +66,7 @@
     "addCoin": "Add {coin} ({ticker})",
     "search": "Find a coin",
     "description": "Type its name or ticker.",
+    "results": "Coins to add",
     "count": "{count, plural, one {{figure} coin matches.} other {{figure} coins match.}}",
     "none": "No coin in the list matches “{query}”.",
     "in-plan": "{coin} ({ticker}) is in your plan.",
