@@ -63,8 +63,26 @@
     "legend": "Moedas e pesos",
     "share": "Peso de {coin} (%)",
     "remove": "Remover {coin}",
-    "add": "Adicionar uma moeda",
-    "addCoin": "Adicionar {coin}",
+    "addCoin": "Adicionar {coin} ({ticker})",
+    "search": "Procurar uma moeda",
+    "description": "Escreva o nome ou o ticker.",
+    "count": "{count, plural, one {# moeda corresponde.} other {# moedas correspondem.}}",
+    "none": "Nenhuma moeda da lista corresponde a «{query}».",
+    "in-plan": "{coin} ({ticker}) está no seu plano.",
+    "fold": {
+      "show": "{count, plural, one {Mostrar # moeda} other {Mostrar as # moedas}}",
+      "hide": "Ocultar a lista de moedas"
+    },
+    "missing": "Falta uma moeda? A lista segue uma regra.",
+    "rule": {
+      "show": "Mostrar a regra",
+      "text": "A lista reúne cerca de 100 criptoativos: os maiores por valor de mercado na CoinGecko entre os que têm um mercado em euros ou em dólares dos EUA na Kraken ou na Bitstamp, de cujos fechos diários vêm os fechos de referência. Ficam de fora as stablecoins e os tokens envolvidos (wrapped), transferidos entre redes (bridged) ou em staking. A lista é revista todos os trimestres."
+    },
+    "email": "Pedir uma moeda por email ({address})",
+    "subject": {
+      "empty": "Pedido de moeda",
+      "query": "Pedido de moeda: {query}"
+    },
     "limit": "Um plano tem no máximo {max} moedas.",
     "issue": {
       "split-sum": "Ajuste os pesos para que somem 100%.",

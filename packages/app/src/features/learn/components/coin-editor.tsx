@@ -2,20 +2,40 @@
 
 import type { Coin, CoinId } from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@proofofcalm/ui/components/collapsible';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
-import { NumericInput } from '@proofofcalm/ui/components/input';
-import { useEffect, useId, useRef } from 'react';
+import { Input, NumericInput } from '@proofofcalm/ui/components/input';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
+import { COIN_REQUEST_ADDRESS } from '../../../lib/contact';
 import { addCoin, type CoinSplitValue, MAX_COINS, removeCoin, type SplitIssue, setShare } from '../lib/split';
 
 // The coins of a plan and their split (docs/DOMAIN.md §2.1), controlled by the host: Settings' Coins
-// & split tab and onboarding's custom path, its coins step. The catalogue is a plain list of
-// the coins not in the plan, never a suggestion (ADR-0009). Each share is a numeric field (ADR-0034)
-// that shows its own reading or precision message; the sum message sits on the split and describes
-// every share. Adding a coin moves focus to its share, removing one to the first share (to the first
-// coin to add when none is left), so the keyboard never lands on a button that is gone. A row is the label across its width and, under it, the
-// share at one width on every row (room for "100" in tabular figures, 5rem) with Remove after it, so
-// the field never narrows to make room for a longer Remove label.
+// & split tab, onboarding's coins step and the simulator. The catalogue is a plain list of the coins
+// not in the plan, never a suggestion (ADR-0009): a search field finds a coin by a prefix of its
+// ticker or of a word of its name, folded for case and accents, and the full list stays folded behind
+// Show all; neither shows a rank, price or change (ADR-0052, "The picker"). Under it, at all times, the
+// rule the list follows, and an email link only once a request address is set. Each share is a numeric
+// field (ADR-0034) that shows its own reading or precision message; the sum message sits on the split
+// and describes every share. Adding a coin clears the search and moves focus to its share, removing
+// one to the first share (to the search field when none is left), so the keyboard never lands on a
+// button that is gone. A row is the label across its width and, under it, the share at one width on
+// every row (room for "100" in tabular figures, 5rem) with Remove after it, so the field never narrows
+// to make room for a longer Remove label.
+
+const fold = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
+
+/** A prefix of the ticker, or of the name from the start of any of its words. */
+function matches(coin: Coin, query: string): boolean {
+  if (fold(coin.id).startsWith(query)) return true;
+  const name = fold(coin.name);
+  for (let at = 0; at < name.length; at += 1) {
+    const start = at === 0 || /[^\p{L}\p{N}]/u.test(name.charAt(at - 1));
+    if (start && name.startsWith(query, at)) return true;
+  }
+  return false;
+}
 
 export type CoinEditorProps = {
   readonly value: CoinSplitValue;
@@ -29,6 +49,8 @@ export type CoinEditorProps = {
   readonly notes?: Readonly<Partial<Record<CoinId, string>>> | undefined;
   /** A sole coin offers Remove too, for a host whose split may be empty (the simulator); a plan's never is. */
   readonly allowEmpty?: boolean | undefined;
+  /** Where "Missing a coin?" asks for a coin; no email link while null (`lib/contact.ts`). */
+  readonly requestAddress?: string | null | undefined;
 };
 
 export function CoinEditor({
@@ -39,31 +61,40 @@ export function CoinEditor({
   legend = 'shown',
   notes,
   allowEmpty = false,
+  requestAddress = COIN_REQUEST_ADDRESS,
 }: CoinEditorProps) {
   const t = useTranslations('plan.coins');
   const input = useTranslations('errors.input');
   const locale = useLocale();
   const sumId = useId();
   const fields = useRef(new Map<CoinId, HTMLInputElement>());
-  const adds = useRef<HTMLUListElement>(null);
-  // A coin's share, or 'add' for the first coin to add once no share is left.
+  const searchField = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  // A coin's share, or 'add' for the search field once no share is left.
   const focusNext = useRef<CoinId | 'add' | null>(null);
 
   useEffect(() => {
     const id = focusNext.current ?? null;
     if (id === null) return;
     focusNext.current = null;
-    if (id === 'add') adds.current?.querySelector('button')?.focus();
+    if (id === 'add') searchField.current?.focus();
     else fields.current.get(id)?.focus();
   });
 
   const full = value.coins.length >= MAX_COINS;
   const offSum = issues.some((issue) => issue.code === 'split-sum');
+  const inPlan = (coin: Coin) => value.coins.some((current) => current.id === coin.id);
   // Alphabetical by the name shown, in the UI locale's collation (docs/LEGAL.md §3 item 3).
   const byName = new Intl.Collator(locale).compare;
-  const available = catalogue
-    .filter((coin) => !value.coins.some((current) => current.id === coin.id))
-    .sort((a, b) => byName(a.name, b.name));
+  const sorted = [...catalogue].sort((a, b) => byName(a.name, b.name));
+  const available = sorted.filter((coin) => !inPlan(coin));
+  const typed = query.trim();
+  const folded = fold(query);
+  const found = folded === '' ? [] : sorted.filter((coin) => matches(coin, folded));
+  const shown = folded === '' ? (open ? available : []) : found;
+  const status = folded === '' ? '' : found.length === 0 ? t('none', { query: typed }) : t('count', { count: found.length });
+  const subject = typed === '' ? t('subject.empty') : t('subject.query', { query: typed });
   const message = (id: CoinId) => {
     const issue = issues.find((candidate) => candidate.path[0] === 'split' && candidate.path[1] === id);
     if (issue === undefined) return null;
@@ -74,6 +105,7 @@ export function CoinEditor({
   };
   const add = (coin: Coin) => {
     focusNext.current = coin.id;
+    setQuery('');
     onChange(addCoin(value, coin));
   };
   const remove = (id: CoinId) => {
@@ -126,20 +158,63 @@ export function CoinEditor({
         </p>
       )}
       {full && <p className="text-14 text-ink-2">{t('limit', { max: MAX_COINS })}</p>}
-      {!full && available.length > 0 && (
-        <div className="flex flex-col gap-stack-xs">
-          <p className="font-medium text-14 text-ink">{t('add')}</p>
-          <ul ref={adds} className="flex flex-wrap gap-target-gap">
-            {available.map((coin) => (
-              <li key={coin.id}>
-                <Button variant="secondary" onClick={() => add(coin)}>
-                  {t('addCoin', { coin: coin.name })}
-                </Button>
-              </li>
-            ))}
-          </ul>
+      {!full && (
+        <div className="flex flex-col gap-stack-sm">
+          <Field className="min-w-0">
+            <FieldLabel>{t('search')}</FieldLabel>
+            <Input
+              ref={searchField}
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+            />
+            <FieldDescription>{t('description')}</FieldDescription>
+          </Field>
+          {/* Polite, and kept in the tree while empty, so the count is read as it changes. */}
+          <p role="status" aria-live="polite" className="text-14 text-ink-2 empty:sr-only">
+            {status}
+          </p>
+          {shown.length > 0 && (
+            <ul aria-label={t('search')} className="flex flex-wrap items-center gap-target-gap">
+              {shown.map((coin) => (
+                <li key={coin.id}>
+                  {inPlan(coin) ? (
+                    <p className="text-14 text-ink-2">{t('in-plan', { coin: coin.name, ticker: coin.id })}</p>
+                  ) : (
+                    <Button variant="secondary" onClick={() => add(coin)}>
+                      {t('addCoin', { coin: coin.name, ticker: coin.id })}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {folded === '' && available.length > 0 && (
+            <Button variant="secondary" className="self-start" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? t('fold.hide') : t('fold.show', { count: available.length })}
+            </Button>
+          )}
         </div>
       )}
+      <div className="flex flex-col gap-stack-xs">
+        <Collapsible className="gap-stack-xs">
+          <p className="text-14 text-ink-2">{t('missing')}</p>
+          <CollapsibleTrigger>{t('rule.show')}</CollapsibleTrigger>
+          <CollapsibleContent>
+            <p className="text-14 text-ink-2">{t('rule.text')}</p>
+          </CollapsibleContent>
+        </Collapsible>
+        {requestAddress !== null && (
+          <a
+            href={`mailto:${requestAddress}?subject=${encodeURIComponent(subject)}`}
+            className="inline-flex min-h-target w-fit items-center text-16 text-ink underline underline-offset-4 hover:text-ink-2"
+          >
+            {t('email', { address: requestAddress })}
+          </a>
+        )}
+      </div>
     </fieldset>
   );
 }

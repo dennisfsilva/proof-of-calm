@@ -63,8 +63,26 @@
     "legend": "Coins & Anteile",
     "share": "Anteil von {coin} (%)",
     "remove": "{coin} entfernen",
-    "add": "Coin hinzufügen",
-    "addCoin": "{coin} hinzufügen",
+    "addCoin": "{coin} ({ticker}) hinzufügen",
+    "search": "Coin suchen",
+    "description": "Geben Sie den Namen oder das Kürzel ein.",
+    "count": "{count, plural, one {# Coin gefunden.} other {# Coins gefunden.}}",
+    "none": "Kein Coin der Liste passt zu „{query}“.",
+    "in-plan": "{coin} ({ticker}) ist in Ihrem Plan.",
+    "fold": {
+      "show": "{count, plural, one {# Coin anzeigen} other {Alle # Coins anzeigen}}",
+      "hide": "Liste der Coins ausblenden"
+    },
+    "missing": "Fehlt ein Coin? Die Liste folgt einer Regel.",
+    "rule": {
+      "show": "Regel anzeigen",
+      "text": "Die Liste umfasst etwa 100 Kryptowerte: die nach Marktwert auf CoinGecko größten unter denen mit einem Euro- oder US-Dollar-Markt bei Kraken oder Bitstamp, aus deren täglichen Schlusskursen die Referenzschlusskurse stammen. Stablecoins sowie gewrappte, gebridgte oder gestakte Token sind ausgenommen. Die Liste wird jedes Quartal geprüft."
+    },
+    "email": "Coin per E-Mail anfragen ({address})",
+    "subject": {
+      "empty": "Coin-Anfrage",
+      "query": "Coin-Anfrage: {query}"
+    },
     "limit": "Ein Plan umfasst höchstens {max} Coins.",
     "issue": {
       "split-sum": "Wählen Sie Anteile, die zusammen 100 % ergeben.",
