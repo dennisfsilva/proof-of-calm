@@ -252,6 +252,37 @@ describe('TodayScreen', { timeout: 15_000 }, () => {
     expect(screen.getByText(/^Prices as of .* · Price data by CoinGecko$/).classList).toContain('text-14');
   });
 
+  it("a plan holding Litentry under LIT shows Invested, not a value at Lighter's price", async () => {
+    // An imported plan holds Litentry where the catalogue's LIT is Lighter (ADR-0052); its ETH is that coin here.
+    const snapshot = fixtureSnapshot();
+    if (snapshot.plan === null) throw new Error('no plan');
+    const lit = 'LIT' as CoinId;
+    const swap = (coin: CoinId) => (coin === 'ETH' ? lit : coin);
+    const coins = snapshot.plan.coins.map((coin) =>
+      coin.id === 'ETH' ? { ...coin, id: lit, name: 'Litentry', geckoId: 'litentry' } : coin,
+    );
+    const split = Object.fromEntries(
+      Object.entries(snapshot.plan.split).map(([coin, share]) => [swap(coin as CoinId), share]),
+    );
+    const held: Snapshot = {
+      ...snapshot,
+      plan: { ...snapshot.plan, coins, split: split as Plan['split'] },
+      entries: snapshot.entries.map((entry) => ({ ...entry, coin: swap(entry.coin) })),
+    };
+    const { BTC: btc, ETH: eth } = FIXTURE_PRICES.snapshot.prices as Record<string, unknown>;
+    const named = {
+      ...FIXTURE_PRICES,
+      snapshot: {
+        ...FIXTURE_PRICES.snapshot,
+        prices: { BTC: btc, LIT: eth },
+        geckoIds: { BTC: 'bitcoin', LIT: 'lighter' },
+      },
+    } as PricesState;
+    await mount(held, at('2026-10-20'), named);
+    expect(screen.getByText('Invested')).toBeDefined();
+    expect(screen.queryByText('Portfolio value')).toBeNull();
+  });
+
   it('offline, the stored prices keep the value and the line says so; back online it is live again', async () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     try {

@@ -53,7 +53,27 @@ describe('apiPriceSource (ADR-0036)', () => {
         source: 'live',
       },
     });
-    expect(fetch.mock.calls[0]?.[0]).toBe('/api/prices?currency=GBP');
+    expect(fetch.mock.calls[0]?.[0]).toBe('/api/prices?currency=GBP&v=2');
+  });
+
+  it('asks with v=2 and keeps geckoIds', async () => {
+    const named = { ...SNAPSHOT, geckoIds: { BTC: 'bitcoin', LIT: 'lighter' } };
+    const fetch = vi.fn(async (_input: string, _init: RequestInit) => Response.json(named));
+    const answer = await apiPriceSource(
+      createApiClient({ baseUrl: '', fetch }),
+      systemClock('UTC', () => at),
+    ).latest('EUR');
+    expect(fetch.mock.calls[0]?.[0]).toBe('/api/prices?currency=EUR&v=2');
+    expect(answer.ok && answer.value.snapshot).toEqual(named);
+  });
+
+  it('takes an answer without geckoIds (a server before v=2) as given', async () => {
+    const fetch = vi.fn(async () => Response.json(SNAPSHOT));
+    const answer = await apiPriceSource(
+      createApiClient({ baseUrl: '', fetch }),
+      systemClock('UTC', () => at),
+    ).latest('EUR');
+    expect(answer.ok && answer.value.snapshot).toStrictEqual(SNAPSHOT);
   });
 
   it('marks the server’s last good copy stale, and passes a failure on as a value', async () => {

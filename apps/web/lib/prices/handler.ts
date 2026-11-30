@@ -11,11 +11,13 @@ import {
   InstantSchema,
   instantFromEpochMs,
   PRICE_TTL,
+  PriceSnapshotSchema,
 } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import { corsHeaders } from '../http/cors';
 import type { KeyValueStore, SharedCache } from '../server/store';
 import { type Fetch, fetchMatrix } from './coingecko';
+import { geckoIdsOf } from './gecko-ids';
 import { toSnapshot, type UpstreamMatrix, UpstreamMatrixSchema } from './snapshot';
 
 export const LAST_GOOD_KEY = 'prices:last';
@@ -125,7 +127,10 @@ export function createPricesHandler(deps: PricesDeps): (request: Request) => Pro
 
   return async (request) => {
     const cors = corsHeaders(request.headers.get('origin'));
-    const asked = (new URL(request.url).searchParams.get('currency') ?? 'EUR').toUpperCase();
+    const query = new URL(request.url).searchParams;
+    const asked = (query.get('currency') ?? 'EUR').toUpperCase();
+    // `v=2` adds each price's CoinGecko id (docs/DOMAIN.md §3.11); any other value answers as before.
+    const named = query.get('v') === '2';
     const currency = CURRENCIES.find((code): code is CurrencyCode => code === asked);
     if (currency === undefined) {
       return Response.json(
@@ -141,7 +146,8 @@ export function createPricesHandler(deps: PricesDeps): (request: Request) => Pro
         { status: 503, headers: { ...cors, 'Cache-Control': 'no-store' } },
       );
     }
-    return Response.json(snapshot, {
+    const body = named ? PriceSnapshotSchema.parse({ ...snapshot, geckoIds: geckoIdsOf(snapshot.prices) }) : snapshot;
+    return Response.json(body, {
       headers: { ...cors, 'Cache-Control': stale ? STALE : FRESH, 'x-proof-of-calm-stale': String(stale) },
     });
   };
