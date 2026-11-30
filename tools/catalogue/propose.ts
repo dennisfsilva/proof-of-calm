@@ -28,7 +28,13 @@ export type Snapshot = {
   readonly prices: ByExchange<ReadonlyMap<string, string>>;
 };
 type Entry = { readonly geckoId: string; readonly reason: string };
-export type Overrides = { readonly keep: readonly Entry[]; readonly exclude: readonly Entry[] };
+/** A person's yes to Bitstamp markets that only the description matched: the catalogue ticker and its symbols. */
+type Confirmed = { readonly id: string; readonly symbols: readonly string[]; readonly reason: string };
+export type Overrides = {
+  readonly keep: readonly Entry[];
+  readonly exclude: readonly Entry[];
+  readonly bitstamp: readonly Confirmed[];
+};
 type Options = { readonly size: number; readonly keep: number; readonly today: string };
 
 export type Proposal = {
@@ -92,9 +98,26 @@ export function propose(
   const symbols = ranked.map((market) => market.symbol.toUpperCase());
   const result: Proposal = { enter: [], retire: [], restore: [], drift: [], needsHuman: [], pairs: {}, decimals: {} };
 
+  // When CoinGecko maps no Bitstamp market to the coin, one whose base is the ticker and whose description is
+  // the name goes to a person; its pair is recorded once overrides.json confirms it, never for a held code.
+  const confirmed = (id: string) =>
+    heldCode(id) === null ? overrides.bitstamp.filter((c) => c.id === id).flatMap((c) => c.symbols) : [];
+  const described = (id: string, geckoId: string, name: string, quotes: Partial<Record<Quote, string>>) => {
+    const own = snapshot.listings.bitstamp.filter((l) => l.active && QUOTES.includes(l.quote) && code(l.base) === id);
+    for (const l of own) if (confirmed(id).includes(l.symbol)) quotes[l.quote as Quote] ??= l.symbol;
+    if (listed('bitstamp', geckoId).length > 0) return;
+    const open = own.filter((l) => l.name === name && !Object.values(quotes).includes(l.symbol));
+    if (open.length === 0) return;
+    const names = QUOTES.flatMap((quote) => open.filter((l) => l.quote === quote).map((l) => l.symbol)).join(', ');
+    result.needsHuman.push(
+      `${id}: bitstamp lists ${names} as “${name}”, a market CoinGecko does not map to ${geckoId}; ` +
+        'confirm the pairs under bitstamp in tools/catalogue/overrides.json if they are the same asset',
+    );
+  };
+
   // The coin's pairs: its standing ones the exchange still lists, plus each listed one under its own ticker.
   // Recorded only for a coin of the catalogue the proposal leads to: a needs-a-human case is never written (S6).
-  const pairsOf = (id: string, geckoId: string): Pairs[string] => {
+  const pairsOf = (id: string, geckoId: string, name: string): Pairs[string] => {
     const out: Record<string, Partial<Record<Quote, string>>> = {};
     for (const exchange of EXCHANGES) {
       const active = snapshot.listings[exchange].filter((l) => l.active && QUOTES.includes(l.quote));
@@ -106,6 +129,7 @@ export function propose(
         (l) => code(l.base) !== id && !Object.values(quotes).includes(l.symbol),
       );
       for (const l of listed(exchange, geckoId)) if (code(l.base) === id) quotes[l.quote as Quote] ??= l.symbol;
+      if (exchange === 'bitstamp') described(id, geckoId, name, quotes);
       if (odd.length > 0) {
         const names = odd.map((l) => l.symbol).join(', ');
         result.needsHuman.push(
@@ -136,7 +160,7 @@ export function propose(
     const at = index + 1;
     const coin = byGecko.get(market.id);
     if (coin !== undefined) {
-      record(coin.id, pairsOf(coin.id, coin.geckoId));
+      record(coin.id, pairsOf(coin.id, coin.geckoId, coin.name));
       result.decimals[coin.id] = coin.decimals;
       const held = heldCode(coin.id);
       if (held !== null) result.needsHuman.push(`${coin.id}: ${held}`);
@@ -160,7 +184,7 @@ export function propose(
       result.needsHuman.push(`position ${at}, ${market.id}: ${problem}`);
       continue;
     }
-    const found = pairsOf(id, market.id);
+    const found = pairsOf(id, market.id, name);
     if (Object.keys(found).length === 0) continue;
     const price = priceOf(found);
     if (price === undefined) {
@@ -181,7 +205,7 @@ export function propose(
       result.drift.push(`${coin.id}: CoinGecko now gives ${market.symbol.toUpperCase()}, “${market.name}”`);
     }
     if (at === undefined) {
-      record(coin.id, pairsOf(coin.id, coin.geckoId));
+      record(coin.id, pairsOf(coin.id, coin.geckoId, coin.name));
       result.decimals[coin.id] = coin.decimals;
     }
     if (coin.retired !== undefined || (at !== undefined && at <= keep)) continue;
@@ -193,6 +217,28 @@ export function propose(
           ? `beyond position ${ranked.length}`
           : 'not listed';
     result.retire.push({ id: coin.id, date: today, why });
+  }
+
+  // A confirmation is applied or reported, never ignored without a line.
+  const coins = new Set([...current.map((coin) => coin.id), ...result.enter.map((entry) => entry.coin.id)]);
+  for (const { id, symbols } of overrides.bitstamp) {
+    const coin = !coins.has(id)
+      ? 'neither in the catalogue nor entering'
+      : heldCode(id) !== null
+        ? 'whose ticker a person settles first'
+        : null;
+    if (coin !== null) {
+      const confirms = `tools/catalogue/overrides.json confirms bitstamp’s ${symbols.join(', ')}`;
+      result.needsHuman.push(`${id}: ${confirms} for a coin ${coin}; nothing is recorded`);
+      continue;
+    }
+    for (const symbol of symbols) {
+      const own = (l: Listing) => l.symbol === symbol && QUOTES.includes(l.quote) && code(l.base) === id;
+      if (snapshot.listings.bitstamp.some(own)) continue;
+      result.needsHuman.push(
+        `${id}: bitstamp lists no EUR or USD pair ${symbol} with the base ${id}; nothing is recorded for it`,
+      );
+    }
   }
   return result;
 }
