@@ -342,11 +342,11 @@ describe('ValueChart', () => {
   });
 
   it('names a coin outside the catalogue as one without closes, never as a read to retry', async () => {
-    // An imported page file may carry a coin the history route refuses with 400, as it does KAS.
+    // An imported page file may carry a coin the history route refuses with 400, as it does ZZZ.
     const kas = anEntry({
       kind: 'extra',
       slot: null,
-      coin: 'KAS' as never,
+      coin: 'ZZZ' as never,
       date: date('2026-10-19'),
       units: units('100'),
       amount: money('10'),
@@ -355,7 +355,7 @@ describe('ValueChart', () => {
       closes: async (coin, currency) =>
         coin === BTC.id ? closes.closes(coin, currency) : err({ kind: 'http', status: 400 }),
     };
-    const line = 'The price history has fewer than two daily closes for KAS, so there is no chart.';
+    const line = 'The price history has fewer than two daily closes for ZZZ, so there is no chart.';
     const loading: HistorySource = { closes: () => new Promise(() => undefined) };
     for (const source of [refusing, loading]) {
       for (const entries of [[...snapshot.entries, kas], [kas]]) {
