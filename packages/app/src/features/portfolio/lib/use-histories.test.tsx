@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Link, NavigationProvider } from '../../../lib/navigation';
 import type { ApiFailure, CachedHistory, HistorySource } from '../../../lib/ports';
 import { ServicesProvider } from '../../../lib/services';
+import type { Holding } from '../../../lib/services/catalogue';
 import { createTestServices } from '../../../lib/services/testing';
 import { useHistories } from './use-histories';
 
@@ -43,7 +44,10 @@ const closes = (coin: string, currency: CurrencyCode, fetchedAt: string): Answer
 const coins = (...ids: string[]) => ids as CoinId[];
 
 /** Mounted on Portfolio beside Portfolio's own tab, which `reopen` presses. */
-function mount(source: HistorySource, initial: { coins: readonly CoinId[]; currency: CurrencyCode }) {
+type Inputs = { coins: readonly CoinId[]; currency: CurrencyCode; plan?: Holding };
+const NO_PLAN: Holding = { coins: [] };
+
+function mount(source: HistorySource, initial: Inputs) {
   const services = createTestServices({ historySource: source });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ServicesProvider services={services}>
@@ -53,7 +57,10 @@ function mount(source: HistorySource, initial: { coins: readonly CoinId[]; curre
       </NavigationProvider>
     </ServicesProvider>
   );
-  return renderHook((props) => useHistories(props.coins, props.currency), { wrapper, initialProps: initial });
+  return renderHook((props: Inputs) => useHistories(props.plan ?? NO_PLAN, props.coins, props.currency), {
+    wrapper,
+    initialProps: initial,
+  });
 }
 
 const reopen = () => act(() => fireEvent.click(screen.getByRole('link', { name: 'Portfolio' })));
@@ -102,6 +109,14 @@ describe('useHistories', () => {
     const only = mount(none, { coins: coins('KAS'), currency: 'EUR' });
     expect(none.calls).toEqual([]);
     expect(only.result.current).toEqual({ status: 'loading' });
+  });
+
+  it('asks for no closes of a plan coin stored with another CoinGecko id than the catalogue gives its ticker', () => {
+    const source = waitingSource();
+    const plan = { coins: [{ id: 'ETH' as CoinId, geckoId: 'other' }] };
+    const { result } = mount(source, { coins: coins('BTC', 'ETH'), currency: 'EUR', plan });
+    expect(source.calls.map((call) => call.coin)).toEqual(['BTC']);
+    expect(result.current).toEqual({ status: 'loading' });
   });
 
   it('fails with the first failure when a coin has no closes', async () => {

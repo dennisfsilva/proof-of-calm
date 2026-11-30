@@ -1,9 +1,9 @@
-import { COINS } from '@proofofcalm/content';
 import { type CoinId, type CurrencyCode, compareInstants, type Instant, type PriceHistories } from '@proofofcalm/core';
 import { startTransition, useEffect, useState } from 'react';
 import { useReopens } from '../../../lib/navigation';
 import type { ApiFailure } from '../../../lib/ports';
 import { useServices } from '../../../lib/services';
+import { type Holding, listedForPlan } from '../../../lib/services/catalogue';
 
 // The daily closes the value chart needs (ADR-0036: the device keeps them at most 24 hours): one read per
 // coin through the history source, ready only once every coin has its closes, since a value without one
@@ -25,16 +25,19 @@ export type HistoriesState =
 const LOADING: HistoriesState = { status: 'loading' };
 const RETRYING: HistoriesState = { status: 'loading', afterFailure: true };
 
-/** Whether the history route serves the coin's closes: the coin catalogue, the route's allow-list (ADR-0036). */
-export function servesHistory(coin: CoinId): boolean {
-  return COINS.some((known) => known.id === coin);
+/**
+ * Whether the history route serves the plan's coin's closes: the coin catalogue is the route's allow-list
+ * (ADR-0036), and a plan coin stored with another CoinGecko id than the catalogue's for its ticker is not its coin.
+ */
+export function servesHistory(plan: Holding, coin: CoinId): boolean {
+  return listedForPlan(plan, coin);
 }
 
 /** Stays loading for no coins in the catalogue: there is nothing to read. */
-export function useHistories(coins: readonly CoinId[], currency: CurrencyCode): HistoriesState {
+export function useHistories(plan: Holding, coins: readonly CoinId[], currency: CurrencyCode): HistoriesState {
   const { history } = useServices();
-  // The inputs as one value, so a new array of the same coins reads nothing again.
-  const key = `${currency} ${coins.join(' ')}`;
+  // The inputs as one value, so a new array of the same served coins reads nothing again.
+  const key = `${currency} ${coins.filter((coin) => servesHistory(plan, coin)).join(' ')}`;
   const [state, setState] = useState<{
     readonly key: string;
     readonly attempt: number;
@@ -54,8 +57,7 @@ export function useHistories(coins: readonly CoinId[], currency: CurrencyCode): 
 
   useEffect(() => {
     // No coins leaves a trailing space, which splits into one empty id: drop it.
-    const [wanted, ...ids] = key.split(' ').filter((part) => part !== '') as [CurrencyCode, ...CoinId[]];
-    const served = ids.filter(servesHistory);
+    const [wanted, ...served] = key.split(' ').filter((part) => part !== '') as [CurrencyCode, ...CoinId[]];
     if (served.length === 0) return;
     let current = true;
     void Promise.all(served.map((coin) => history.closes(coin, wanted))).then((results) => {
