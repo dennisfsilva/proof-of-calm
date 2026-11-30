@@ -23,8 +23,7 @@ import { addCoin, type CoinSplitValue, MAX_COINS, removeCoin, type SplitIssue, s
 // every row (room for "100" in tabular figures, 5rem) with Remove after it, so the field never narrows
 // to make room for a longer Remove label.
 
-const fold = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
 
 /** A prefix of the ticker, or of the name from the start of any of its words. */
 function matches(coin: Coin, query: string): boolean {
@@ -93,7 +92,11 @@ export function CoinEditor({
   const folded = fold(query);
   const found = folded === '' ? [] : sorted.filter((coin) => matches(coin, folded));
   const shown = folded === '' ? (open ? available : []) : found;
-  const status = folded === '' ? '' : found.length === 0 ? t('none', { query: typed }) : t('count', { count: found.length });
+  // A plural writes the figure, never ICU's '#' (docs/CONTENT-STYLE.md §4). The list holds about 100 coins, so a
+  // count never reaches a group separator and its digits read the same in every country's format.
+  const counted = (count: number) => ({ count, figure: String(count) });
+  const status =
+    folded === '' ? '' : found.length === 0 ? t('none', { query: typed }) : t('count', counted(found.length));
   const subject = typed === '' ? t('subject.empty') : t('subject.query', { query: typed });
   const message = (id: CoinId) => {
     const issue = issues.find((candidate) => candidate.path[0] === 'split' && candidate.path[1] === id);
@@ -193,7 +196,7 @@ export function CoinEditor({
           )}
           {folded === '' && available.length > 0 && (
             <Button variant="secondary" className="self-start" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? t('fold.hide') : t('fold.show', { count: available.length })}
+              {open ? t('fold.hide') : t('fold.show', counted(available.length))}
             </Button>
           )}
         </div>

@@ -133,7 +133,9 @@ describe('CoinEditor', () => {
   it('shows no rank, price or percentage beside a coin', () => {
     mount({ coins: [ETH], shares: shares({ ETH: '100' }) }, FINDABLE);
     find('b');
-    const lines = within(results()).getAllByRole('listitem').map((item) => item.textContent ?? '');
+    const lines = within(results())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent ?? '');
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).not.toMatch(/[\d%€$#]/u);
   });

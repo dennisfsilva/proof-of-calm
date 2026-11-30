@@ -662,11 +662,11 @@
       "addCoin": "Add {coin} ({ticker})",
       "search": "Find a coin",
       "description": "Type its name or ticker.",
-      "count": "{count, plural, one {# coin matches.} other {# coins match.}}",
+      "count": "{count, plural, one {{figure} coin matches.} other {{figure} coins match.}}",
       "none": "No coin in the list matches “{query}”.",
       "in-plan": "{coin} ({ticker}) is in your plan.",
       "fold": {
-        "show": "{count, plural, one {Show # coin} other {Show all # coins}}",
+        "show": "{count, plural, one {Show {figure} coin} other {Show all {figure} coins}}",
         "hide": "Hide the list of coins"
       },
       "missing": "Missing a coin? The list follows one rule.",
