@@ -659,14 +659,14 @@
       "legend": "Coins & split",
       "share": "{coin} share (%)",
       "remove": "Remove {coin}",
-      "addCoin": "Add {coin} ({ticker})",
+      "addCoin": "{named, select, once {Add {coin}} other {Add {coin} ({ticker})}}",
       "search": "Find a coin",
       "description": "Type its name or ticker.",
       "results": "Coins to add",
       "matching": "Matching coins",
       "count": "{count, plural, one {{figure} coin matches.} other {{figure} coins match.}}",
       "none": "No coin in the list matches “{query}”.",
-      "in-plan": "{coin} ({ticker}) is in your plan.",
+      "in-plan": "{named, select, once {{coin} is in your plan.} other {{coin} ({ticker}) is in your plan.}}",
       "fold": {
         "show": "{count, plural, one {Show {figure} coin} other {Show all {figure} coins}}",
         "hide": "Hide the list of coins"
