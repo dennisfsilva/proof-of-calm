@@ -15,9 +15,9 @@ import { CoinRule } from './coin-rule';
 // not in the plan, never a suggestion (ADR-0009): a search field finds a coin by a prefix of its
 // ticker or of a word of its name, folded for case and accents, and the full list stays folded behind
 // Show all; neither shows a rank, price or change (ADR-0052, "The picker"). Under it, at all times, the
-// rule the list follows, and an email link only once a request address is set. Each share is a numeric
-// field (ADR-0034) that shows its own reading or precision message; the sum message sits on the split
-// and describes every share. Adding a coin clears the search and moves focus to its share, removing
+// rule the list follows, its last sentence dated once a review ran, and an email link only once a
+// request address is set (`CoinRule`). Each share is a numeric field (ADR-0034) that shows its own
+// reading or precision message; the sum message sits on the split and describes every share. Adding a coin clears the search and moves focus to its share, removing
 // one to the first share (to the search field when none is left), so the keyboard never lands on a
 // button that is gone. A row is the label across its width and, under it, the share at one width on
 // every row (room for "100" in tabular figures, 5rem) with Remove after it, so the field never narrows
@@ -50,6 +50,8 @@ export type CoinEditorProps = {
   readonly allowEmpty?: boolean | undefined;
   /** Where "Missing a coin?" asks for a coin; no email link while null (`lib/contact.ts`). */
   readonly requestAddress?: string | null | undefined;
+  /** The catalogue's last quarterly review, which the rule's last sentence dates (`CoinRule`); undated while null. */
+  readonly reviewed?: string | null | undefined;
 };
 
 export function CoinEditor({
@@ -61,6 +63,7 @@ export function CoinEditor({
   notes,
   allowEmpty = false,
   requestAddress = COIN_REQUEST_ADDRESS,
+  reviewed,
 }: CoinEditorProps) {
   const t = useTranslations('plan.coins');
   const input = useTranslations('errors.input');
@@ -179,7 +182,10 @@ export function CoinEditor({
             {status}
           </p>
           {shown.length > 0 && (
-            <ul aria-label={t('results')} className="flex flex-wrap items-center gap-target-gap">
+            <ul
+              aria-label={folded === '' ? t('results') : t('matching')}
+              className="flex flex-wrap items-center gap-target-gap"
+            >
               {shown.map((coin) => (
                 <li key={coin.id}>
                   {inPlan(coin) ? (
@@ -200,7 +206,7 @@ export function CoinEditor({
           )}
         </div>
       )}
-      <CoinRule query={typed} requestAddress={requestAddress} />
+      <CoinRule query={typed} requestAddress={requestAddress} reviewed={reviewed} />
     </fieldset>
   );
 }
