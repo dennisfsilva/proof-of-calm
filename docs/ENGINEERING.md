@@ -182,7 +182,9 @@ platform without one.
   Today); with the significant-figure helpers and `percentOf` moved to
   `packages/core/src/money/significant.ts`, which only lazy screens and the server import, 45,915
   of the 46,080 bytes, 165 to spare, locally on 2026-12-01, 131 below its base built in the same
-  folder (its pull-request run's figure decides). Today's entry lists every shared chunk it may load in Vite's preload list, so each
+  folder (its pull-request run's figure decides); with the live prices' coin check (#627), 46,015
+  bytes locally on 2026-12-01 against 45,915 on its base built in the same folder, +100, and CI's
+  figure from its pull-request run decides the merge. Today's entry lists every shared chunk it may load in Vite's preload list, so each
   automatic shared chunk's name cost Today its bytes, and a lazy entry sharing modules with other
   screens added chunks to that list; since 2026-11-30 an automatic shared chunk is named by its hash
   alone (`assets/<hash>.js`; the rule: `packages/config/README.md`, createHostConfig). Measured

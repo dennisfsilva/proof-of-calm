@@ -170,3 +170,13 @@ Reading of 2026-11-23). SENT, the entering coin, and the five names CoinGecko no
 wait for the quarterly review. Between reviews, whenever only pairs change, this is the way: confirm
 each pair in `overrides.json` after 14 days of trades, write the same symbols into `pairs.json`, and
 record a Reading here.
+
+### Reading of 2026-11-30: the live prices name their coin
+
+The ticker check of the history route now covers the live prices too (#627). `/api/prices?v=2` adds
+`geckoIds`, the catalogue's CoinGecko id for each priced ticker, and the app asks with `v=2`; an answer
+without `v=2` is unchanged, so a cached client keeps working. The core's `priceOf` gives a plan coin the
+price only while that id is the one the plan stored, so a coin imported under a ticker that now names
+another coin (LIT held as Litentry, LIT listed as Lighter) has no live price on Today, the Log and
+Portfolio, and the one-tap asks for its units. The check runs on the server's copy of the catalogue,
+which keeps it out of Today's chunks (`docs/DOMAIN.md` §3.11).
