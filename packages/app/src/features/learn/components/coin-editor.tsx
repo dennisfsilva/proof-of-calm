@@ -2,13 +2,13 @@
 
 import type { Coin, CoinId } from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@proofofcalm/ui/components/collapsible';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
 import { Input, NumericInput } from '@proofofcalm/ui/components/input';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { COIN_REQUEST_ADDRESS } from '../../../lib/contact';
 import { addCoin, type CoinSplitValue, MAX_COINS, removeCoin, type SplitIssue, setShare } from '../lib/split';
+import { CoinRule } from './coin-rule';
 
 // The coins of a plan and their split (docs/DOMAIN.md §2.1), controlled by the host: Settings' Coins
 // & split tab, onboarding's coins step and the simulator. The catalogue is a plain list of the coins
@@ -97,7 +97,6 @@ export function CoinEditor({
   const counted = (count: number) => ({ count, figure: String(count) });
   const status =
     folded === '' ? '' : found.length === 0 ? t('none', { query: typed }) : t('count', counted(found.length));
-  const subject = typed === '' ? t('subject.empty') : t('subject.query', { query: typed });
   const message = (id: CoinId) => {
     const issue = issues.find((candidate) => candidate.path[0] === 'split' && candidate.path[1] === id);
     if (issue === undefined) return null;
@@ -201,23 +200,7 @@ export function CoinEditor({
           )}
         </div>
       )}
-      <div className="flex flex-col gap-stack-xs">
-        <Collapsible className="gap-stack-xs">
-          <p className="text-14 text-ink-2">{t('missing')}</p>
-          <CollapsibleTrigger>{t('rule.show')}</CollapsibleTrigger>
-          <CollapsibleContent>
-            <p className="text-14 text-ink-2">{t('rule.text')}</p>
-          </CollapsibleContent>
-        </Collapsible>
-        {requestAddress !== null && (
-          <a
-            href={`mailto:${requestAddress}?subject=${encodeURIComponent(subject)}`}
-            className="inline-flex min-h-target w-fit items-center text-16 text-ink underline underline-offset-4 hover:text-ink-2"
-          >
-            {t('email', { address: requestAddress })}
-          </a>
-        )}
-      </div>
+      <CoinRule query={typed} requestAddress={requestAddress} />
     </fieldset>
   );
 }
