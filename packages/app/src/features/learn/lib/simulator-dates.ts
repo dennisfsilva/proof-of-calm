@@ -1,6 +1,6 @@
 import { addDays, addMonthsClamped, type CalendarDate, dateParts, maxDate, minDate } from '@proofofcalm/core';
 
-// The simulator's default dates (docs/EDUCATION.md §7): mechanical, editable, and taken from the chosen coins'
+// The simulator's default dates (docs/EDUCATION.md §7): mechanical, editable, and taken from the funded coins'
 // closes alone. The start-date table runs the same plan from each of the 11 months before the start and the
 // start itself (startDateSensitivity), so a start 11 months into the closes fills all 12 of its rows.
 
