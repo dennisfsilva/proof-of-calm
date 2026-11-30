@@ -51,7 +51,7 @@ const ethereumRetired = catalogueOf(
   COINS.map((coin) => (coin.id === 'ETH' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin)),
 );
 const ETHEREUM_LEFT =
-  'Ethereum left the list on 1 Jan 2027. Your plan keeps it, with its prices. Removed and saved, it cannot be added again.';
+  'Ethereum left the list on 1 Jan 2027. Your plan keeps it, with its prices. Once you remove it and save, you cannot add it again.';
 
 describe('CoinsTab', () => {
   it('keeps a retired coin of the saved plan addable until Save, under its dated note', async () => {

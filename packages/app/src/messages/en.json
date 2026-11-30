@@ -938,7 +938,7 @@
       "ended": "Buying ended on {date}. Saving a later last buy adds buy days again."
     },
     "coins": {
-      "retired": "{coin} left the list on {date}. Your plan keeps it, with its prices. Removed and saved, it cannot be added again."
+      "retired": "{coin} left the list on {date}. Your plan keeps it, with its prices. Once you remove it and save, you cannot add it again."
     },
     "save": "Save changes",
     "saved": "Changes saved.",

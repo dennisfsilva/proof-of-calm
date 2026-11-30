@@ -10,7 +10,7 @@
     "ended": "As compras terminaram a {date}. Guardar uma última compra posterior volta a acrescentar dias de compra."
   },
   "coins": {
-    "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Removida e guardada, não pode voltar a ser adicionada."
+    "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Depois de a remover e guardar, não a pode voltar a adicionar."
   },
   "save": "Guardar alterações",
   "saved": "Alterações guardadas.",
