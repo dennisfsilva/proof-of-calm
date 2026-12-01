@@ -320,7 +320,7 @@ Page types:
 |---|---|---|
 | Country pages | "Crypto tax in Portugal: the 365-day rule"; "Krypto-Haltefrist in Deutschland" | the country card as a page, in the country's language and in English |
 | Question pages | "Does moving coins to my own wallet restart the 365 days?"; "Gilt die Haltefrist pro Wallet?"; "What Germany's draft law means for coins bought before 2027" | one question, one answer, the sources, the date |
-| Tools | the holding-date page; the simulator | shareable as plain URLs holding their inputs; nothing tracked; the holding-date page, each country's holding rule and the tool that dates a purchase from the URL's fragment (`#country=pt&bought=2026-03-01`), is prerendered at `/en/holding-date` since 2026-11-15, each dated country page linking to it |
+| Tools | the holding-date page; the simulator | shareable as plain URLs holding their inputs (the simulator's after M2: `docs/ROADMAP.md`, Not in M2); nothing tracked; the holding-date page, each country's holding rule and the tool that dates a purchase from the URL's fragment (`#country=pt&bought=2026-03-01`), is prerendered at `/en/holding-date` since 2026-11-15, each dated country page linking to it |
 | History pages | "Bitcoin, €100 a month from January 2021: the path" | one per coin and start month from `packages/data`; path and drawdowns first, result last, the past-performance line, no number in the title; each page carries its own data, because thin pages made at scale break Google's spam policies |
 | Event pages | the halving, DAC8, the German law tracker | dated updates in place |
 | Glossary | DCA, FIFO, Haltefrist, mais-valias, self-custody | one short definition per term and language |
@@ -387,7 +387,8 @@ why (the "what this app leaves out" list is content), and dated rule changes.
 - The tax-year export names the app in its header (`docs/LEGAL.md` §4), so accountants see it.
 - An accountant page per country explains what the export contains. Accountants who suggest it to
   clients who hold crypto are the one referral that fits; nothing is paid for it.
-- The simulator and the holding-date page are shared as plain URLs.
+- The simulator and the holding-date page are shared as plain URLs (the simulator's inputs held in
+  the URL come after M2: `docs/ROADMAP.md`, Not in M2).
 - One store review request after the third logged month, at most once a year, never after a Red
   day.
 - No referral rewards, no invitations, no sharing of holdings.
