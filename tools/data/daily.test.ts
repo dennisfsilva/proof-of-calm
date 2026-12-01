@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { addDays, type CalendarDate } from '@proofofcalm/core';
 import type { Exchange } from '@proofofcalm/data';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type DailyOptions, line, runDaily } from './daily.ts';
+import { type DailyOptions, line, parseOptions, runDaily } from './daily.ts';
 import { REQUEST_TIMEOUT_MS } from './pace.ts';
 import { PAIRS } from './pairs.ts';
 import { dayStart, utcToday } from './sources/read.ts';
@@ -126,7 +126,8 @@ async function run(io: SourceIo, options: Partial<DailyOptions> = {}, sources?: 
   const out: string[] = [];
   const err: string[] = [];
   const print = { out: (text: string) => out.push(text), err: (text: string) => err.push(text) };
-  const clean = await runDaily({ store, dry: false, today: TODAY, ...options }, io, print, sources);
+  const every: Exchange[] = ['bitstamp', 'kraken', 'coinbase'];
+  const clean = await runDaily({ store, dry: false, today: TODAY, exchanges: every, ...options }, io, print, sources);
   for (const text of [...out, ...err]) expect(CLOSED.some((pattern) => pattern.test(text))).toBe(true);
   return { clean, out, err };
 }
@@ -195,6 +196,30 @@ describe('runDaily', { timeout: 45_000 }, () => {
     expect(revised.out[2]).toBe(summary('kraken', 'EUR', 0, 3 * count('kraken', 'EUR')));
     expect(revised.out[0]).toBe(summary('bitstamp', 'EUR', 0, count('bitstamp', 'EUR')));
     expect(readFileSync(file('kraken', 'ETH-USD'), 'utf8')).toBe(before);
+  });
+
+  it('reads only the exchanges named, Bitstamp alone reading no Kraken pair', async () => {
+    const { io, requests } = exchanges();
+    const { clean, out, err } = await run(io, { exchanges: ['bitstamp'] });
+    expect(err).toEqual([]);
+    expect(out).toEqual([
+      summary('bitstamp', 'EUR', count('bitstamp', 'EUR')),
+      summary('bitstamp', 'USD', count('bitstamp', 'USD')),
+    ]);
+    expect(clean).toBe(true);
+    expect(requests.filter(({ url }) => url.hostname !== 'www.bitstamp.net')).toEqual([]);
+    expect(existsSync(join(store, 'closes', 'kraken'))).toBe(false);
+  });
+
+  it('runs the exchanges named in ORDER whatever order they are given in', async () => {
+    const { io, requests } = exchanges();
+    const { out } = await run(io, { exchanges: ['coinbase', 'kraken'] });
+    expect(out).toEqual([
+      summary('kraken', 'EUR', 3 * count('kraken', 'EUR')),
+      summary('kraken', 'USD', 3 * count('kraken', 'USD')),
+      'coinbase: off',
+    ]);
+    expect(requests.filter(({ url }) => url.hostname !== 'api.kraken.com')).toEqual([]);
   });
 
   it('writes nothing under --dry and says so on each count line', async () => {
@@ -441,10 +466,39 @@ const daily = (...args: string[]) =>
     timeout: 20_000,
   });
 
+describe('parseOptions', () => {
+  const now = new Date(`${TODAY}T01:17:00Z`);
+
+  it('runs every exchange without --exchange, and the ones named, in ORDER and once, with it', () => {
+    expect(parseOptions(['--store', '.'], now)).toEqual({
+      store: '.',
+      dry: false,
+      today: TODAY,
+      exchanges: ['bitstamp', 'kraken', 'coinbase'],
+    });
+    const named = ['--exchange', 'coinbase', '--exchange', 'kraken', '--exchange', 'bitstamp', '--exchange', 'kraken'];
+    expect(parseOptions(['--store', '.', ...named], now).exchanges).toEqual(['bitstamp', 'kraken', 'coinbase']);
+    expect(parseOptions(['--exchange', 'kraken', '--store', '.', '--exchange', 'coinbase'], now).exchanges).toEqual([
+      'kraken',
+      'coinbase',
+    ]);
+  });
+
+  it.each([
+    ['an unknown exchange', ['--exchange', 'binance']],
+    ['an exchange in another case', ['--exchange', 'Kraken']],
+    ['an empty exchange', ['--exchange', '']],
+    ['an --exchange without a name', ['--exchange']],
+  ])('refuses %s as usage', (_, args) => {
+    expect(() => parseOptions(['--store', '.', ...args], now)).toThrow('usage');
+  });
+});
+
 describe('the entry', () => {
   it.each([
     ['no arguments', []],
     ['no --store', ['--dry']],
+    ['an unknown exchange', ['--store', '.', '--exchange', 'binance']],
     ['an unknown flag', ['--store', '.', '--since', '2026-01-01']],
     ['a positional', ['--store', '.', 'extra']],
     ['a --today that is not a date', ['--store', '.', '--today', '2026-02-30']],

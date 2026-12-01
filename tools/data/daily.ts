@@ -1,5 +1,6 @@
 // The daily job (daily.md): `node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry]
-// [--today YYYY-MM-DD]` reads each exchange's closes of every pair in pairs.json and appends them to the
+// [--today YYYY-MM-DD] [--exchange <name>]...` reads each exchange's closes of every pair in pairs.json, or
+// only the named exchanges', and appends them to the
 // private store (ADR-0036, Reading of 2026-11-27; ADR-0058). Every line it prints, on every path, is one
 // of the closed set below: names, dates, statuses and whole-number counts, never a close. So that a module
 // failing to load prints from that set too, the pipeline's modules load after the handlers, by import().
@@ -46,7 +47,13 @@ const STORE_REFUSAL =
 const READER_REFUSAL =
   /^refused: (kraken|bitstamp) (unknown pair|[A-Za-z0-9]{1,24} (rate limited|unreachable|http \d{3}|error|malformed|out of window))$/;
 
-export type DailyOptions = { readonly store: string; readonly dry: boolean; readonly today: CalendarDate };
+export type DailyOptions = {
+  readonly store: string;
+  readonly dry: boolean;
+  readonly today: CalendarDate;
+  /** The exchanges this run reads, each once; they run in `ORDER` whatever order they are listed in. */
+  readonly exchanges: readonly Exchange[];
+};
 type Print = { readonly out: (line: string) => void; readonly err: (line: string) => void };
 
 /** A refusal of the job's own: the part after `daily refused: `. */
@@ -67,7 +74,7 @@ function storeRefusal(error: unknown): string {
 }
 
 /**
- * Runs every exchange's pairs into the store, in `ORDER`; false when a pair failed. A store refusal (a
+ * Runs the named exchanges' pairs into the store, in `ORDER`; false when a pair failed. A store refusal (a
  * malformed file, one that cannot be read or written) fails its pair only, so one bad file never costs
  * a later pair's day, Bitstamp's above all; any other error stops the run. `STOP_AFTER` unreachable
  * pairs in a row stop an exchange that `HEALS`, its remaining pairs failed unread, and never stop one
@@ -85,7 +92,7 @@ export async function runDaily(
   const { mergeAppend, readStore, writeStore } = await import('./store.ts');
   const readers = sources ?? (await import('./sources/index.ts')).SOURCES;
   let clean = true;
-  for (const exchange of ORDER) {
+  for (const exchange of ORDER.filter((name) => options.exchanges.includes(name))) {
     const source = readers[exchange];
     const days = WINDOW_DAYS[exchange];
     if (source === null || days === null) {
@@ -164,21 +171,32 @@ export async function runDaily(
 const isDate = (text: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
 
-function options(args: string[], now: Date): DailyOptions {
-  let values: { store?: string; dry?: boolean; today?: string };
+const isExchange = (name: string): name is Exchange => (ORDER as readonly string[]).includes(name);
+
+/**
+ * The job's flags: `--store <dir> [--dry] [--today YYYY-MM-DD] [--exchange <name>]...`. Without `--exchange`
+ * every exchange runs; with it, repeatable, the ones named, in `ORDER` and each once (daily.md, Decision D6).
+ */
+export function parseOptions(args: string[], now: Date): DailyOptions {
+  let values: { store?: string; dry?: boolean; today?: string; exchange?: string[] };
   try {
     ({ values } = parseArgs({
       args,
-      options: { store: { type: 'string' }, dry: { type: 'boolean' }, today: { type: 'string' } },
+      options: {
+        store: { type: 'string' },
+        dry: { type: 'boolean' },
+        today: { type: 'string' },
+        exchange: { type: 'string', multiple: true },
+      },
       strict: true,
       allowPositionals: false,
     }));
   } catch {
     throw new Refusal('usage');
   }
-  const { store, dry = false, today = now.toISOString().slice(0, 10) } = values;
-  if (store === undefined || !isDate(today)) throw new Refusal('usage');
-  return { store, dry, today: today as CalendarDate };
+  const { store, dry = false, today = now.toISOString().slice(0, 10), exchange: named = [...ORDER] } = values;
+  if (store === undefined || !isDate(today) || !named.every(isExchange)) throw new Refusal('usage');
+  return { store, dry, today: today as CalendarDate, exchanges: ORDER.filter((name) => named.includes(name)) };
 }
 
 async function entry(): Promise<void> {
@@ -190,7 +208,7 @@ async function entry(): Promise<void> {
   process.on('unhandledRejection', crash);
   try {
     // The one read of the clock that decides the windows (UTC today, unless --today names one).
-    const settings = options(process.argv.slice(2), new Date());
+    const settings = parseOptions(process.argv.slice(2), new Date());
     try {
       refuseInsideRepository(settings.store);
     } catch {
