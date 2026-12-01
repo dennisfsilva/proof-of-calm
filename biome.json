@@ -12,6 +12,7 @@
       "!**/test-results",
       "!docs/research",
       "!packages/core/test/golden/fixtures",
+      "!packages/data/prices",
       "!packages/content/rules",
       "!.claude/settings.json"
     ]
