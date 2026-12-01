@@ -51,7 +51,7 @@ export type ReportNote =
       readonly there: string;
     };
 /** An import's outcome with the report of what it adjusted: a backup's names only the coins joined and other. */
-export type ReportedOutcome = ImportOutcome & { readonly report: readonly ReportNote[] };
+type ReportedOutcome = ImportOutcome & { readonly report: readonly ReportNote[] };
 /** A prototype import's outcome with its report, or the issues of a plan it cannot take. */
 export type PrototypeOutcome = ReportedOutcome | { readonly kind: 'invalid'; readonly issues: readonly string[] };
 
