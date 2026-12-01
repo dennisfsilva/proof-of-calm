@@ -48,7 +48,10 @@ function problems(dir: string): string[] {
 }
 
 describe('packages/data/prices', () => {
-  it('holds no file while the repository flag is off, and only well-formed files once it is on', () => {
+  // Parses about 10 MB: 0.2 s alone and 2 s under the full suite here, so 20 s covers CI's coverage run.
+  it('holds no file while the repository flag is off, and only well-formed files once it is on', {
+    timeout: 20_000,
+  }, () => {
     if (PUBLISH.repository) expect(problems(PRICES)).toEqual([]);
     else expect(listed(PRICES)).toEqual([]);
   });
