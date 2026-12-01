@@ -27,9 +27,15 @@ import {
   VENUE_MAX_LENGTH,
 } from '../constants';
 import { importPrototype } from '../import/prototype';
+import type { Price } from '../money/decimal';
 import { liveEntries } from '../plan/statuses';
+import { portfolio } from '../portfolio/portfolio';
 import { BACKUP_FORMAT, type BackupFile } from '../schema/backup';
+import type { Coin } from '../schema/coin';
 import type { Entry } from '../schema/entry';
+import type { CoinId } from '../schema/ids';
+import { PlanSchema } from '../schema/plan';
+import type { PriceSnapshot } from '../schema/prices';
 import { applyImport, exportBackup, exportFileName, type ImportResult, readBackup, writtenBackup } from './backup';
 
 const plan = aPlan();
@@ -398,6 +404,36 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
       decimals: 3,
     });
     expect(result.entries.find((entry) => entry.id === 'phype')?.coin).toBe('HYPE');
+  });
+});
+
+// A ticker reads as the plan's coin under it and, out of the plan, as the coin list's (docs/DOMAIN.md §3.11).
+describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () => {
+  const LIT = 'LIT' as CoinId;
+  const litentry: Coin = { id: LIT, name: 'Litentry', geckoId: 'litentry', decimals: 4, color: '#2f6f5e' };
+  const lighter: Coin = { id: LIT, name: 'Lighter', geckoId: 'lighter', decimals: 2 };
+  const list = [BTC, { id: LIT, geckoId: 'lighter' }];
+  const btcOnly = aPlan({ coins: [BTC], split: split({ BTC: '100' }) });
+  const withLit = (coin: Coin) => aPlan({ coins: [BTC, coin], split: split({ BTC: '60', LIT: '40' }) });
+  const lit = () => anEntry({ coin: LIT, kind: 'extra', slot: null });
+  const btc = () => anEntry({ kind: 'extra', slot: null });
+  const counts = (result: ImportResult) => [result.added, result.skipped, result.deleted, result.taken];
+  const others = (result: ImportResult) => result.other.reduce((sum, { count }) => sum + count, 0);
+  const snapshot: PriceSnapshot = {
+    at: now,
+    prices: { BTC: { EUR: '50000' as Price }, LIT: { EUR: '1.25' as Price } },
+    geckoIds: { BTC: 'bitcoin', LIT: 'lighter' },
+  };
+  const position = (result: ImportResult) =>
+    portfolio(result.plan, result.entries, snapshot).positions.find((held) => held.coin === LIT);
+
+  it('Add missing joins the file’s Litentry at 0 % into a plan without LIT, so its units are never valued at Lighter’s price', () => {
+    const file = exportBackup(withLit(litentry), [lit()], exportedAt);
+    const result = applyImport({ plan: btcOnly, entries: [] }, file, 'add-missing', now, list);
+    expect([position(result)?.price, position(result)?.value]).toEqual([null, null]);
+    expect(result.plan.coins).toEqual([BTC, litentry]);
+    expect(result.plan.split).toEqual(split({ BTC: '100', LIT: '0' }));
+    expect(result.joined).toEqual([litentry]);
   });
 });
 
