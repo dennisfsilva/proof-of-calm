@@ -118,7 +118,9 @@ describe('importActions, the prices after an import', () => {
   });
 
   it('asks nothing after a refusal or an Add missing that adds nothing', async () => {
-    const { services, prices } = await started({ ...snapshot, prices: TEST_PRICES });
+    // Prices older than the client TTL, so a refresh here would reach the source and show in `asked`.
+    const aged: PricesState = { ...TEST_PRICES, fetchedAt: '2026-10-20T09:58:00.000Z' as PricesState['fetchedAt'] };
+    const { services, prices } = await started({ ...snapshot, prices: aged });
     const actions = asShown(services);
     expect(await actions.importBackup(usd, 'add-missing')).toMatchObject({ kind: 'refused' });
     expect(await actions.importBackup(file, 'add-missing')).toMatchObject({ kind: 'added', result: { added: 0 } });
