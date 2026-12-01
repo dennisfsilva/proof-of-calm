@@ -24,7 +24,7 @@ import {
 } from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
 import { Table, TableBody, TableGroupHeader, TableHead, TableHeader, TableRow } from '@proofofcalm/ui/components/table';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatters, useRules, useServices, useSnapshot, useToday } from '../../../lib/services';
 import { logActions } from '../actions';
@@ -32,11 +32,11 @@ import { figure } from '../lib/figure';
 import { recordedTitle } from '../lib/recorded';
 import { deleteRefusalTitle, undoRefusalTitle } from '../lib/row-refusal';
 import { transactionKeys, yearStarts } from '../lib/window';
-import { EntrySheet, type EntrySheetProps } from './entry-sheet';
+import type { EntrySheetProps } from './entry-sheet';
+import { LazyEntrySheet, LazyMoveSheet } from './lazy-sheets';
 import { LogEmpty } from './log-empty';
 import { LogPager, LogRangeLine } from './log-pager';
 import { LOG_COLUMNS, LogRow } from './log-row';
-import { MoveSheet } from './move-sheet';
 import { focusInView, rowToggle } from './row-focus';
 import { SetAsideLine } from './set-aside-line';
 import { useLogWindow } from './use-log-window';
@@ -374,19 +374,24 @@ export function LogScreen() {
       )}
       {empty && <LogEmpty plan={plan} stored={live.length > 0} />}
       {content}
-      {target !== null && (
-        <EntrySheet
-          {...target}
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
-          onDone={done}
-          finalFocus={finalFocus}
-          onUndone={() => heading.current?.focus()}
-        />
-      )}
-      {move !== null && (
-        <MoveSheet {...move} open={moveOpen} onOpenChange={setMoveOpen} onDone={moved} finalFocus={finalFocus} />
-      )}
+      {/* One boundary each: the first load of one sheet never hides the other, kept mounted after it closed. */}
+      <Suspense fallback={null}>
+        {target !== null && (
+          <LazyEntrySheet
+            {...target}
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            onDone={done}
+            finalFocus={finalFocus}
+            onUndone={() => heading.current?.focus()}
+          />
+        )}
+      </Suspense>
+      <Suspense fallback={null}>
+        {move !== null && (
+          <LazyMoveSheet {...move} open={moveOpen} onOpenChange={setMoveOpen} onDone={moved} finalFocus={finalFocus} />
+        )}
+      </Suspense>
     </div>
   );
 }
