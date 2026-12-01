@@ -166,7 +166,10 @@ describe('runDataset against the committed days', () => {
       },
       print,
     );
-  const withoutBitstamp = PairsSchema.parse({ BTC: { kraken: { EUR: 'XBTEUR' } }, SOL: pairs.SOL });
+  const withoutBitstamp = PairsSchema.parse({
+    BTC: { kraken: { EUR: 'XBTEUR' } },
+    SOL: { kraken: { EUR: 'SOLEUR', USD: 'SOLUSD' } },
+  });
 
   // Committed: BTC 2020-01-01 and 2020-01-02 two-source, 2020-01-03 Kraken-only; SOL's two days Kraken-only.
   beforeEach(async () => {
