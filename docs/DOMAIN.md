@@ -1002,9 +1002,11 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   plan holds that code (one the prototype import made from Kraken's ticker), so such a plan keeps its earlier
   import and its later purchases; any other movement is `not-in-plan`. So LIGHTER lands in a plan's LIT only
   when that LIT is the list's Lighter, and stays out of one whose LIT is Litentry, with any other exchange's
-  LIT; Kraken's LIT never lands in a plan's LIT. A withdrawal matches a move by the same coin, and one of a
-  ticker the plan holds as another coin matches none. The shell passes the coin list (`ImportContext.list`,
-  retired coins included); without it, the plan reads a ticker as its own coin under it.
+  LIT; Kraken's LIT never lands in a plan's LIT. A withdrawal matches a move by the same coin; one of a
+  ticker the plan holds as another coin matches none and asks for none: it is `not-in-plan`, counted with
+  that ticker's other rows, since a move under the ticker would be the plan's coin. The shell passes the coin
+  list (`ImportContext.list`, retired coins included); without it, the plan reads a ticker as its own coin
+  under it.
   "The bonus rows K1 documents are receipts for a coin; staking, and earn with the reward subtype, are rewards; other earn subtypes, transfer, suffixed and KFEE rows are within Kraken; a deposit or withdrawal
   is cash for fiat and a coin deposit or withdrawal for a coin; every other type is other." A bonus in fiat
   is cash, since an entry's coin is never a currency. "Each type and
