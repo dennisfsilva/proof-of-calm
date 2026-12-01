@@ -137,3 +137,21 @@ recorded only once a person confirms it in `tools/catalogue/overrides.json`'s `b
 entering coin with such pairs, 30 in all. They stay unconfirmed until a pairs-only write or the next
 review (#635), because a `--write` on 2026-11-30 would also have entered SENT outside the quarterly
 cadence.
+
+### Reading of 2026-12-01: confirmed Bitstamp pairs written between reviews
+
+On 2026-12-01 the 14 catalogue coins of the Reading above were confirmed (#635): ZEC, CC, QNT, MNT,
+VVV, MORPHO, WLD, ZRO, WLFI, RAY, APT, XTZ, MON and STRK, 28 pairs. For each, Bitstamp's description
+equals CoinGecko's name without its note, the ticker is not in `KRAKEN_HELD_CODES`, and the asset is
+the same: Bitstamp's currency listing (`https://www.bitstamp.net/api/v2/currencies/`) gives the same
+name on the coin's chain, and its books were compared with Kraken's pairs of the coin in memory, no
+price stored. Each entry and its reason is in `tools/catalogue/overrides.json`'s `bitstamp` list.
+By that day CoinGecko's Bitstamp tickers mapped STRK's pairs to `starknet`, so the dry run no longer
+asked about them; STRK's entry stays, with that in its reason.
+
+The confirmed pairs were written into `tools/data/pairs.json` by hand, without a review:
+`coins.json` and `coins-review.json` did not change. Their closes start with the next daily run;
+Bitstamp has no catch-up, so no earlier day is read (ADR-0036, Reading of 2026-11-23). SENT, the
+entering coin, and the five names CoinGecko now gives differently wait for the quarterly review.
+Between reviews, whenever only pairs change, this is the way: confirm each pair in `overrides.json`,
+write the same symbols into `pairs.json`, and record a Reading here.
