@@ -124,8 +124,8 @@ async function changedDays(out: string, datasets: readonly Dataset[]): Promise<n
 
 /**
  * Computes every coin's days, then, unless dry, writes the coin files, removes those of coins without a
- * day and writes the index; prints the totals. False when a store file is refused or, without
- * `sourcesChange`, a committed day would change its sources or vanish, before any write.
+ * day and writes the index; prints the totals. False, before any write, when a store file or a committed
+ * coin file is refused or, without `sourcesChange`, a committed day would change its sources or vanish.
  */
 export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
@@ -150,14 +150,13 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
     currency: 'EUR',
     coins: datasets.map(({ coin, days }) => ({ coin, first: days[0]?.date, last: days.at(-1)?.date })),
   });
-  if (run.sourcesChange !== true) {
-    try {
-      const changed = await changedDays(run.out, datasets);
-      if (changed > 0) throw new Refusal(`${changed} committed days change their sources`);
-    } catch (error) {
-      print.err(line(error));
-      return false;
-    }
+  // A malformed committed file is refused whatever the flag; the flag skips only the comparison.
+  try {
+    const changed = await changedDays(run.out, datasets);
+    if (changed > 0 && run.sourcesChange !== true) throw new Refusal(`${changed} committed days change their sources`);
+  } catch (error) {
+    print.err(line(error));
+    return false;
   }
   if (!run.dry) {
     await mkdir(run.out, { recursive: true });
