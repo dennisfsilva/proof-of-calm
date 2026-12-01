@@ -268,8 +268,25 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
     const backup = exportBackup(plan, [btc, eth], exportedAt);
     const open = applyImport({ plan, entries: [] }, backup, 'add-missing', now);
     expect([open.added, open.taken]).toEqual([2, 0]);
+    // The file's own BTC row stored here records May for the file alone: the file's ETH for May is added.
     const ownRow = applyImport({ plan, entries: [btc] }, backup, 'add-missing', now);
-    expect([ownRow.added, ownRow.skipped, ownRow.taken]).toEqual([0, 1, 1]);
+    expect([ownRow.added, ownRow.skipped, ownRow.taken]).toEqual([1, 1, 0]);
+    // A monthly buy of this device's own for May, one the file does not hold, takes May: none of the file's is added.
+    const mine = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const taken = applyImport({ plan, entries: [mine] }, backup, 'add-missing', now);
+    expect(taken.entries).toEqual([mine]);
+    expect([taken.added, taken.skipped, taken.taken]).toEqual([0, 0, 2]);
+  });
+
+  it('a shorter export with one coin’s monthly buy for a month, then the whole file, stores the other coin’s monthly buy for it', () => {
+    const btc = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const eth = anEntry({ slot: month('2026-05'), coin: ETH.id });
+    const shorter = applyImport({ plan, entries: [] }, exportBackup(plan, [btc], exportedAt), 'add-missing', now);
+    const whole = exportBackup(plan, [btc, eth], exportedAt);
+    const result = applyImport(shorter, whole, 'add-missing', now);
+    expect([result.added, result.skipped, result.taken]).toEqual([1, 1, 0]);
+    expect(result.entries).toEqual([...shorter.entries, { ...eth, updatedAt: now }]);
+    expect(result.entries).toEqual(applyImport({ plan, entries: [] }, whole, 'add-missing', now).entries);
   });
 
   it('adds only the entries it does not have, by id, and keeps the plan', () => {
