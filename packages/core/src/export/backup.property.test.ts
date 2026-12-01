@@ -174,12 +174,12 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
         const ids = (entries: readonly Entry[]) =>
           new Set(entries.filter((entry) => entry.deletedAt === null).map((entry) => entry.id));
         const [twice, once] = [ids(two.entries), ids(one.entries)];
-        // Less only for a monthly buy of the whole file for a month that a skip the shorter export brought holds: the
-        // device took that skip with the shorter export's plan (it had none), the whole file lacks it, and Add missing
-        // never changes the plan's skips.
-        const kept = new Set([...(start.plan?.skips ?? []), ...whole.plan.skips].map((skip) => skip.id));
+        // Less only on a device with no plan, for a monthly buy of the whole file for a month that a skip the shorter
+        // export brought holds: the device took that skip with the shorter export's plan, the whole file lacks it, and
+        // Add missing never changes the plan's skips. A device with a plan keeps its own skips, so no skip comes in.
+        const kept = new Set(whole.plan.skips.map((skip) => skip.id));
         const brought = new Set<Entry['slot']>(
-          first.plan.skips.filter((skip) => !kept.has(skip.id)).map((skip) => skip.slot),
+          (start.plan === null ? first.plan.skips : []).filter((skip) => !kept.has(skip.id)).map((skip) => skip.slot),
         );
         const skippedThere = new Set(
           wholeEntries.filter((entry) => entry.kind === 'dca' && brought.has(entry.slot)).map((entry) => entry.id),
