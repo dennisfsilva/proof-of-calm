@@ -51,3 +51,7 @@ The planning session kept the decision's shape and changed its source. Shipping 
 - 2026-11-27, the credit line: the Decision's history attribution names Coinbase only for closes that
   use Coinbase's, and while Coinbase is off the simulator's line omits it; the wording is ADR-0036's
   Reading of 2026-11-27 on Coinbase's terms (#602, #603).
+- 2026-12-01, the simulator's credit: the line takes one of three forms, chosen by the days the
+  Result shows, and leaves out the FX part while the simulator shows EUR only; the wording is
+  `packages/data/DATA-LICENSE.md`'s, Credit (ADR-0036's Reading of 2026-12-01 on the simulator's
+  credit, #676).

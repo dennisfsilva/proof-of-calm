@@ -216,7 +216,9 @@ external links and the Risk link in the mobile export (M3).
   (`docs/research/data-licence.md`).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
-  simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3).
+  simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
+  chosen by the days its Result shows, Kraken's own where those days are Kraken's close alone, built
+  on 2026-12-01 (#676, ADR-0036's Reading of that day on the simulator's credit).
 - Annual review prompt in-app. The review page at `/plan/review` built on 2026-11-11 (#114) with its
   units per venue (#117, 2026-11-11), and Today's prompt at the foot with `Later`'s 30-day snooze on
   2026-11-11 (#118, `docs/DOMAIN.md` §3.11 and §3.12).
