@@ -29,6 +29,12 @@ Lines end in LF: a line ending in CR LF is refused as malformed, so the private 
 `.gitattributes` with `*.csv text eol=lf` (2026-11-27, after Git for Windows' default
 `core.autocrlf=true` had written CR LF into a local clone).
 
+On 2026-12-01 the store's quiet rows went (ADR-0036's Readings of 2026-12-01, D4): Bitstamp's 57 rows
+of 2026-11-26 to 2026-11-29 that could not be shown to be trading days were dropped (50 first days and
+7 repeats of the day before), and Kraken's files were rebuilt from its API window (`daily.ts`) and its
+archive (`kraken-bulk.ts`), with 0 closes changed and 0 dates removed. Private commits c426e06 and
+6546f66.
+
 The merge rule (`mergeAppend`): a new date is added; a new row for a stored date with another close
 is a revision, so the stored close stays and the revision is only counted; the same close written
 another way (`1.5` and `1.50`) is neither. The counts of added and revised rows are what a run

@@ -2,12 +2,13 @@
 
 The "Proof of Calm reference close": a daily price history per coin derived from exchange public data
 (Kraken and Bitstamp; Coinbase only with its written consent, ADR-0036), with ECB reference rates
-for currency conversion. Decisions: ADR-0006, ADR-0036 (the Reading of 2026-11-27 governs what may be published), ADR-0037.
+for currency conversion. Decisions: ADR-0006, ADR-0036 (the Readings of 2026-11-27 and 2026-11-30 govern what may be published), ADR-0037.
 
 ## What it holds today
 
-The schemas, the publish switch and the dataset's terms (`DATA-LICENSE.md`, which grants no
-licence yet); no data (`src/index.ts` exports the first two):
+The schemas, the publish switch, the reference closes in EUR (`prices/`, The dataset) and the
+dataset's terms (`DATA-LICENSE.md`, which grants no licence for reuse yet); `src/index.ts` exports the
+first two:
 
 - `src/schema.ts`: the private store's rows (`StoreRowSchema`, `StoreRowsSchema`, `STORE_HEADER`),
   the exchanges and quotes (`ExchangeSchema`, `QuoteSchema`), a reference day (`ReferenceDaySchema`),
@@ -18,26 +19,28 @@ licence yet); no data (`src/index.ts` exports the first two):
   (`data-imports-nothing` in `packages/config/dependency-cruiser.cjs`).
 - `src/publish.ts`: the publish switch `PUBLISH`.
 
-No value lives here yet. Kraken allowed collecting, storing and computing derived figures, and kept
-publication for its own review (ADR-0036, Reading of 2026-11-27), so the reference closes stay in a
-private store until the answers below; ADR-0006's interim rule of publishing derived medians ended
-with that answer (ADR-0006, Readings). Tests use synthetic values only: no Kraken figure and no
-exchange's close enters this repository, in code, fixtures, documents or logs.
+The reference closes are the only values here, and only in `prices/`. Kraken allowed collecting,
+storing and computing derived figures and kept publication for its own review (ADR-0036, Reading of
+2026-11-27), then answered the owner's four questions yes (its Reading of 2026-11-30); ADR-0006's
+interim rule of publishing derived medians ended with the first answer (ADR-0006, Readings). Each
+exchange's own closes stay in the private store. Tests use synthetic values only: no Kraken figure
+and no exchange's close enters this repository in code, fixtures, documents or logs.
 
 ## The publish switch
 
 `PUBLISH` has four flags, one per question of the owner's reply to Kraken (ADR-0036, Reading of
-2026-11-27, questions 1 to 4), and all are `false`:
+2026-11-27, questions 1 to 4). Kraken answered each yes (its Reading of 2026-11-30); a flag turns on by
+the pull request that cites that answer once the work behind it is ready:
 
-| Flag | The use that waits for its yes |
-|---|---|
-| `display` | the reference closes shown to anyone: charts, the simulator, a holding's value over time, the history pages |
-| `csv` | a person's CSV of their own holdings valued at the reference closes on a few dates |
-| `repository` | the reference closes as a downloadable file in this repository, with `DATA-LICENSE.md` granting reuse (planned: M2) |
-| `krakenOnly` | days or coins where Kraken's is the only close, so the reference close is Kraken's own |
+| Flag | The use | State |
+|---|---|---|
+| `display` | the reference closes shown to anyone: charts, the simulator, a holding's value over time, the history pages | `false` |
+| `csv` | a person's CSV of their own holdings valued at the reference closes on a few dates | `false` |
+| `repository` | the reference closes as files in this repository, under `DATA-LICENSE.md` | `true` since 2026-12-01 (ADR-0036, Reading of 2026-12-01) |
+| `krakenOnly` | days or coins where Kraken's is the only close, so the reference close is Kraken's own | `true` since 2026-12-01 |
 
 A flag changes only by a pull request that cites the answer it rests on, and `src/publish.test.ts`
-changes with it. While `repository` is `false`, nothing writes into this package. While `display` is
+changes with it. While `display` is
 `false`, nothing in the app links to the simulator at `/learn/simulator`
 (`packages/app/src/features/learn/simulator-links.test.ts`); before it flips, the simulator screen and its
 Learn module are translated and their visual baselines reviewed.
@@ -73,18 +76,21 @@ Private in fact: never this repository, its Actions logs, artifacts or caches, n
 `DATA-LICENSE.md` holds the dataset's terms: what the values are, how they are made, each source's
 period, the credit line, no warranty and no advice, and that no licence for reuse is granted yet.
 
-Once the switch allows it: `prices/<COIN>-EUR.json` per coin (planned: M2), `{ coin, currency: 'EUR',
-days }` with each day `{ date, close, sources }` and `only` on a one-source day, and `prices/index.json`
-(planned: M2) with each coin's first and last day; `fx/` with the ECB reference rates (planned: M2).
-Never raw exchange files. `tools/data/dataset.ts` writes them from the private store
-(`tools/data/README.md`, Dataset), and `src/prices.test.ts` checks the folder as committed: empty while
-`repository` is `false`, then every file against the schemas and the index, and no one-source day but
-Kraken's.
+Published since 2026-12-01 (ADR-0036, Reading of 2026-12-01): `prices/<COIN>-EUR.json` per coin with
+at least one day, `{ coin, currency: 'EUR', days }` with each day `{ date, close, sources }` and `only`
+on a one-source day, and `prices/index.json` with each coin's first and last day. Each coin's series
+starts on its first day with Kraken's close; a day with two closes holds their exact mean, a day with
+Kraken's alone holds Kraken's close credited to Kraken, and a day with Bitstamp's alone has no entry.
+`fx/` with the ECB reference rates (planned: M2). Never raw exchange files. `tools/data/dataset.ts`
+writes them from the private store (`tools/data/README.md`, Dataset), and `src/prices.test.ts` checks
+the folder as committed: every file against the schemas and the index, and no one-source day but
+Kraken's (empty whenever `repository` is `false`).
 
 Decided on 2026-12-01 (#579):
 
-- D7: until the scheduled refresh exists, a session refreshes the dataset by hand: it runs
-  `dataset.ts` against the private store and opens a pull request with the changed files.
+- D7: until the scheduled refresh exists (a later session; it needs an owner credential), a session
+  refreshes the dataset by hand: it runs `dataset.ts` against the private store, with no `--out`, and
+  opens a pull request with the changed files (ADR-0037, Deviations of 2026-12-01).
 - D8: the hosts do not serve `/data/prices/` until `PUBLISH.display` flips, whatever the folder holds.
 - D12: `index.json` holds each coin's first and last day, so a reader learns each coin's period
   without loading its file.
@@ -97,4 +103,4 @@ path relative to the site's origin, and parses it with `DatasetSchema`
 failure, a request with no answer after 10 s or an error status as offline, and a body that is not JSON,
 fails the schema, names another coin or holds no day as invalid. Whatever publishes the files serves them at
 that path. Both hosts serve the files from their own origin, the web host and the mobile wrapper alike, so the
-mobile static export must carry them when the dataset is published.
+mobile static export must carry them once `PUBLISH.display` flips (D8).

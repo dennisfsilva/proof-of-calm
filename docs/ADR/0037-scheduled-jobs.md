@@ -52,3 +52,9 @@ None.
 - 2026-11-27, the price-history append's cross-check: Coinbase's public candles are not read until
   Coinbase consents in writing (ADR-0036's Reading of 2026-11-27 on Coinbase's terms), so the
   cross-check uses Bitstamp alone.
+- 2026-12-01, the price history published (ADR-0036's Reading of 2026-12-01): `packages/data/prices`
+  holds one EUR file per coin and an index, written from the private store by `tools/data/dataset.ts`.
+  D5: a day without a close, or with Bitstamp's close alone, has no entry, so the Decision's "no
+  gaps" now means that no day with a publishable close is missing. D7: until the scheduled refresh
+  exists (a later session; it needs an owner credential), a session refreshes the folder by hand with
+  `dataset.ts` and a pull request, not by a commit to `main`.
