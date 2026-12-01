@@ -1292,7 +1292,9 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   2026-12-01).
 - CI's local Lighthouse asserts /log's LCP at 2,500 ms and main read 2,453 ms (run 46554743465), and
   Lighthouse runs only on push to main, so a branch that adds to /log's or the price path's loads
-  dispatches `lighthouse-branch.yml` before it merges (#638, #641; 2026-12-01).
+  dispatches `lighthouse-branch.yml` before it merges (#638, #641; 2026-12-01). Loading the Log's
+  entry and move sheets on first tap (#648) brought /log's median LCP to 2,138 ms (lighthouse-branch
+  run 46585309157), a margin of 362 ms (2026-12-01).
 - A refresh that joins a request already in flight can carry the old pay currency: an action that
   changes the plan's currency refreshes again once that request settles, in the lazy action rather
   than in the services of Today's entry (#639; 2026-12-01).
@@ -1304,7 +1306,7 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   its pin edit were separate commits, so three commits on main fail that test, which misleads a
   bisect. A pin checks a subset (`expect.arrayContaining`), and a commit that changes a pinned list
   edits the pin in the same commit (2026-12-01). The core barrel's pin is one now: its list is the
-  floor of names the barrel keeps, and a new export passes it unedited (#644; 2026-12-01).
+  floor of names the barrel keeps, and a new export passes it unedited (#647; 2026-12-01).
 
 ## Known gaps
 
