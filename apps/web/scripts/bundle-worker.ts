@@ -3,11 +3,27 @@
 // @serwist/build writes the precache manifest into dist/sw.js. Revisions come from the files' content.
 import { join } from 'node:path';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
-import { injectManifest } from '@serwist/build';
+import { injectManifest, type ManifestTransform } from '@serwist/build';
 import { build } from 'esbuild';
 
 /** The shell and the offline page are precached under the URLs the pages answer at, not their file names. */
 const PAGE_URLS: Record<string, string> = { 'app.html': '/app', '~offline.html': '/~offline' };
+
+/** What the precache lists, from `dist/`; `bundle-worker.test.ts` reads it. */
+export const PRECACHE = {
+  globPatterns: ['app.html', '~offline.html', 'assets/**/*.{js,css,woff2}', 'icons/*.png', 'manifest.webmanifest'],
+  // The site pages' islands load on their own page alone, and another language's messages only for a person whose
+  // choice or device gives the language (ADR-0045 §8, the entries of 2026-11-15 and 2026-11-18); the assets route
+  // keeps the files a visitor loaded. The reference closes change with every refresh and are fetched when a screen
+  // needs them, revalidated each time (ADR-0045, Deviations of 2026-12-01).
+  globIgnores: ['assets/islands/**', 'assets/messages/**', 'data/**'],
+  dontCacheBustURLsMatching: /^assets\//,
+  manifestTransforms: [
+    ((entries) => ({
+      manifest: entries.map((entry) => ({ ...entry, url: PAGE_URLS[entry.url] ?? entry.url })),
+    })) satisfies ManifestTransform,
+  ],
+};
 
 export type WorkerResult = { count: number; size: number; warnings: string[] };
 
@@ -30,17 +46,7 @@ export async function bundleWorker(root: string): Promise<WorkerResult> {
     swSrc: bundled,
     swDest: join(root, 'dist', 'sw.js'),
     globDirectory: join(root, 'dist'),
-    globPatterns: ['app.html', '~offline.html', 'assets/**/*.{js,css,woff2}', 'icons/*.png', 'manifest.webmanifest'],
-    // The site pages' islands load on their own page alone, and another language's messages only for a person whose
-    // choice or device gives the language (ADR-0045 §8, the entries of 2026-11-15 and 2026-11-18); the assets route
-    // keeps the files a visitor loaded.
-    globIgnores: ['assets/islands/**', 'assets/messages/**'],
-    dontCacheBustURLsMatching: /^assets\//,
-    manifestTransforms: [
-      (entries) => ({
-        manifest: entries.map((entry) => ({ ...entry, url: PAGE_URLS[entry.url] ?? entry.url })),
-      }),
-    ],
+    ...PRECACHE,
   });
   return { count, size, warnings };
 }
