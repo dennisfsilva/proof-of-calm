@@ -964,8 +964,9 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   the plan as stored (`stampAfter`), and named in `joined`. It joins also when its entries are all here already, so importing the same file
   again repairs an earlier import (each entry found by its id: a backup's, or the `p…` id a DCA plan page purchase
   keeps, §7; a purchase whose id the reader regenerated is, once stored, an entry of this device's own, so a later
-  import adds the file's entries under its ticker again, the duplicate the reader's ids-regenerated note warns of,
-  unless this plan lacks the coin and the list holds that ticker under another id, which leaves them out as `other`). A coin known on both sides under different ids is left out: the file's live
+  import adds that purchase again under a new id, the duplicate the reader's ids-regenerated note warns of, while the
+  file's purchases that kept their ids are found by them; unless this plan lacks the coin and the list holds that
+  ticker under another id, which leaves the file's entries under it out as `other`). A coin known on both sides under different ids is left out: the file's live
   entries for it are not added, whether or not they are here, and count in `other: { coin, count }[]`, and the rest
   of the file imports. Any other coin imports as before, a coin the file reads by no id included. With no `list`, no
   coin joins. A join past 20 coins (the most `PlanSchema` holds) applies nothing in the same way and returns
