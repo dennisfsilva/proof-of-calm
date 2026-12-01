@@ -1070,8 +1070,9 @@ needs (decided 2026-11-15). The native reader's review is §8 item 9.
   (`packages/content/i18n/pt-PT/README.md`, §4). The one exception to "never typed by hand".
 - **Outside a template's explanation, a translation joins a numeral to its unit or sign with a
   no-break space (U+00A0) wherever English does**, a date's parts included and with no hyphen:
-  `máximo de 90 dias`, `10 %`, `16 de outubro de 2026`, each unbroken (decided 2026-11-17). A module
-  writes the character itself. A pt-PT profile's check (§4) reads pt-PT's law names (`artigo`,
+  `máximo de 90 dias`, `16 de outubro de 2026`, each unbroken (decided 2026-11-17); a percentage
+  takes §4's spacing, `10%` in Portugal. A module writes the character itself. A pt-PT profile's
+  check (§4) reads pt-PT's law names (`artigo`,
   `secção`, `frase`, `parágrafo`, `exemplo`, `código`, `processo`, `(UE)`; `(UE)` is pt-PT's `(EU)`
   before a regulation's number) and English's, which a translation keeps where it cites the source's
   law (`Topic 409`, `PIV 28969`, `Série I`). It reads each gap of `1 de janeiro de 2023`,
