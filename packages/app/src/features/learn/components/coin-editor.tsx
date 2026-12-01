@@ -21,7 +21,8 @@ import { CoinRule } from './coin-rule';
 // one to the first share (to the search field when none is left), so the keyboard never lands on a
 // button that is gone. A row is the label across its width and, under it, the share at one width on
 // every row (room for "100" in tabular figures, 5rem) with Remove after it, so the field never narrows
-// to make room for a longer Remove label. A coin the host keeps (`kept`) shows no Remove.
+// to make room for a longer Remove label. A coin the host keeps (`kept`) shows no Remove. A host's line under a
+// coin to add (`describe`, the simulator's closes) describes its button.
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
 
@@ -64,6 +65,8 @@ export type CoinEditorProps = {
   readonly reviewed?: string | null | undefined;
   /** Coins that stay in the plan, so with no Remove (Settings: a coin off the list with live entries, DOMAIN §6). */
   readonly kept?: ReadonlySet<CoinId> | undefined;
+  /** A host's line under a coin to add, its button's description (the simulator's closes); none while undefined. */
+  readonly describe?: ((coin: Coin) => string | undefined) | undefined;
 };
 
 export function CoinEditor({
@@ -77,11 +80,13 @@ export function CoinEditor({
   requestAddress = COIN_REQUEST_ADDRESS,
   reviewed,
   kept,
+  describe,
 }: CoinEditorProps) {
   const t = useTranslations('plan.coins');
   const input = useTranslations('errors.input');
   const locale = useLocale();
   const sumId = useId();
+  const listId = useId();
   const fields = useRef(new Map<CoinId, HTMLInputElement>());
   const searchField = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -206,17 +211,30 @@ export function CoinEditor({
               aria-label={folded === '' ? t('results') : t('matching')}
               className="flex flex-wrap items-center gap-target-gap"
             >
-              {shown.map((coin) => (
-                <li key={coin.id}>
-                  {inPlan(coin) ? (
-                    <p className="text-14 text-ink-2">{held(coin)}</p>
-                  ) : (
-                    <Button variant="secondary" onClick={() => add(coin)}>
-                      {t('addCoin', naming(coin))}
-                    </Button>
-                  )}
-                </li>
-              ))}
+              {shown.map((coin) => {
+                const line = inPlan(coin) ? undefined : describe?.(coin);
+                const lineId = `${listId}-${coin.id}`;
+                return (
+                  <li key={coin.id} className={describe && 'flex flex-col items-start gap-stack-xs'}>
+                    {inPlan(coin) ? (
+                      <p className="text-14 text-ink-2">{held(coin)}</p>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        onClick={() => add(coin)}
+                        aria-describedby={line === undefined ? undefined : lineId}
+                      >
+                        {t('addCoin', naming(coin))}
+                      </Button>
+                    )}
+                    {line !== undefined && (
+                      <p id={lineId} className="text-14 text-ink-2">
+                        {line}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
           {folded === '' && available.length > 0 && (
