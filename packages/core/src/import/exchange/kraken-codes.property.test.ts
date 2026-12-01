@@ -20,9 +20,10 @@ const LIST = [
 ];
 const CONTEXT = { ...LISBON, list: LIST };
 const LUNC: Coin = { id: 'LUNC' as CoinId, name: 'Terra Luna Classic', geckoId: 'terra-luna', decimals: 0 };
-// The worst of seeds 1 to 25 under the whole core suite took about 0.3 s at 300 runs (2026-12-01); six times that
-// stays under a third of Vitest's 5 s timeout, the core's default.
+// Measured on 2026-12-01 at 300 runs: 0.13 s at worst alone over seeds 1 to 25, and 0.50 s under the whole core suite
+// with coverage. Six times the latter, 3 s, stays under a third of the 15 s timeout (the core's default is 5 s).
 const RUNS = { numRuns: 300 };
+const TIMEOUT = 15_000;
 
 const line = fc.record({
   asset: fc.constantFrom('LUNA', 'LUNA', 'XXBT'),
@@ -56,30 +57,34 @@ const fileOf = (lines: readonly Line[]) => {
 const shape = (entries: readonly Entry[]) => entries.map((entry) => `${entry.id}:${entry.coin}`).sort();
 
 describe("Kraken's LUNA by the plan LUNA's CoinGecko id", () => {
-  it('stores no LUNA row and logs no LUNA withdrawal under a Terra LUNA, and two imports equal one', () => {
-    fc.assert(
-      fc.property(world, (w) => {
-        const coins: Coin[] = [BTC, ...(w.lunc ? [LUNC] : [])];
-        if (w.luna !== null) coins.push({ id: 'LUNA' as CoinId, name: 'Luna', geckoId: w.luna, decimals: 8 });
-        const plan = aPlan({
-          coins,
-          split: split(Object.fromEntries(coins.map((c, n) => [c.id, n === 0 ? '100' : '0']))),
-        });
-        const moves = w.moved ? [aMove({ coin: 'LUNA' as CoinId, date: date('2026-11-05'), units: units('2') })] : [];
-        const cut = 1 + (w.cut % w.lines.length);
-        const once = planExchangeImport(fileOf(w.lines), { plan, entries: moves }, CHOICES, CONTEXT);
-        const first = planExchangeImport(fileOf(w.lines.slice(0, cut)), { plan, entries: moves }, CHOICES, CONTEXT);
-        const stored = { plan, entries: [...moves, ...first.entries] };
-        const second = planExchangeImport(fileOf(w.lines), stored, CHOICES, CONTEXT);
-        if (w.luna === 'terra-luna-2' && !w.lunc) {
-          for (const result of [once, first, second]) {
-            expect(result.entries.filter((entry) => entry.coin === 'LUNA')).toEqual([]);
-            expect(result.withdrawals.logged.filter((each) => each.coin === 'LUNA')).toEqual([]);
+  it(
+    'stores no LUNA row and logs no LUNA withdrawal under a Terra LUNA, and two imports equal one',
+    () => {
+      fc.assert(
+        fc.property(world, (w) => {
+          const coins: Coin[] = [BTC, ...(w.lunc ? [LUNC] : [])];
+          if (w.luna !== null) coins.push({ id: 'LUNA' as CoinId, name: 'Luna', geckoId: w.luna, decimals: 8 });
+          const plan = aPlan({
+            coins,
+            split: split(Object.fromEntries(coins.map((c, n) => [c.id, n === 0 ? '100' : '0']))),
+          });
+          const moves = w.moved ? [aMove({ coin: 'LUNA' as CoinId, date: date('2026-11-05'), units: units('2') })] : [];
+          const cut = 1 + (w.cut % w.lines.length);
+          const once = planExchangeImport(fileOf(w.lines), { plan, entries: moves }, CHOICES, CONTEXT);
+          const first = planExchangeImport(fileOf(w.lines.slice(0, cut)), { plan, entries: moves }, CHOICES, CONTEXT);
+          const stored = { plan, entries: [...moves, ...first.entries] };
+          const second = planExchangeImport(fileOf(w.lines), stored, CHOICES, CONTEXT);
+          if (w.luna === 'terra-luna-2' && !w.lunc) {
+            for (const result of [once, first, second]) {
+              expect(result.entries.filter((entry) => entry.coin === 'LUNA')).toEqual([]);
+              expect(result.withdrawals.logged.filter((each) => each.coin === 'LUNA')).toEqual([]);
+            }
           }
-        }
-        expect(shape([...first.entries, ...second.entries])).toEqual(shape(once.entries));
-      }),
-      RUNS,
-    );
-  });
+          expect(shape([...first.entries, ...second.entries])).toEqual(shape(once.entries));
+        }),
+        RUNS,
+      );
+    },
+    TIMEOUT,
+  );
 });
