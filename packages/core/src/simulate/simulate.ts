@@ -12,7 +12,6 @@ import {
   minus,
   type Percent,
   type Price,
-  percentOf,
   plus,
   product,
   quotient,
@@ -20,6 +19,7 @@ import {
   sum,
   type Units,
 } from '../money/decimal';
+import { percentOf } from '../money/significant';
 import { splitLargestRemainder } from '../money/split';
 import { type Slot, slots } from '../plan/slots';
 import { err, ok, type Result } from '../result';

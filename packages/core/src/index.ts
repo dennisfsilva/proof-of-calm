@@ -43,6 +43,7 @@ export * from './market/snapshot';
 export * from './market/today-change';
 export * from './money/currency';
 export * from './money/decimal';
+export * from './money/significant';
 export * from './money/split';
 export * from './plan/acknowledgement';
 export * from './plan/parts';
