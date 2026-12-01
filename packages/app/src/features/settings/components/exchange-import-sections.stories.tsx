@@ -29,10 +29,10 @@ import { ExchangeSections, ExchangeSummary } from './exchange-import-sections';
 const fixture = fixtureSnapshot();
 const PLAN = fixture.plan as Plan;
 const CONTEXT = exchangeContext('2026-10-20' as Entry['date'], '2026-10-20T10:00:00.000Z' as Instant, 'Europe/Lisbon');
-const planOf = (csv: string, entries: readonly Entry[], venue = 'Kraken'): ExchangeImportPlan => {
+const planOf = (csv: string, entries: readonly Entry[], venue = 'Kraken', plan = PLAN): ExchangeImportPlan => {
   const read = readExchangeFile(csv);
   if (!read.ok) throw new Error('the synthetic ledger reads');
-  return planExchangeImport(read.value, { plan: PLAN, entries }, { venue, addHeld: false }, CONTEXT);
+  return planExchangeImport(read.value, { plan, entries }, { venue, addHeld: false }, CONTEXT);
 };
 
 const remediesOf = (csv: string, entries: readonly Entry[]) => {
@@ -45,16 +45,18 @@ function Preview({
   shown,
   exchange = 'kraken',
   remedies,
+  plan = PLAN,
 }: {
   shown: ExchangeImportPlan;
   exchange?: ExchangeId;
   remedies?: ImportRemedies;
+  plan?: Plan;
 }) {
   const model = previewModel(shown, shown, remedies);
   return (
     <div className="flex flex-col gap-stack-sm">
-      <ExchangeSummary model={model} plan={PLAN} />
-      <ExchangeSections model={model} plan={PLAN} exchange={exchange} />
+      <ExchangeSummary model={model} plan={plan} />
+      <ExchangeSections model={model} plan={plan} exchange={exchange} />
     </div>
   );
 }
@@ -198,6 +200,28 @@ export const CoinsOutsideThePlan: Story = {
       if (getComputedStyle(box).overflowX === 'visible') continue;
       await expect(left).toBeGreaterThanOrEqual(box.getBoundingClientRect().left + box.clientLeft);
     }
+  },
+};
+
+/** Kraken's LIGHTER, the coin list's Lighter (LIT), in a plan whose LIT is Litentry: left out, naming both coins. */
+const litentry = {
+  ...PLAN,
+  coins: [...PLAN.coins, { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 8 }],
+  split: { ...PLAN.split, LIT: '0' },
+} as Plan;
+const lighter = krakenLedger([
+  ['L1', '2026-10-12 09:00:00', 'trade', 'EUR', '-10.0000', '0.0000'],
+  ['L1', '2026-10-12 09:00:00', 'trade', 'LIGHTER', '2.0000000000', '0.0000000000'],
+]);
+
+export const AnotherCoinUnderItsTicker: Story = {
+  args: { shown: planOf(lighter, fixture.entries, 'Kraken', litentry), plan: litentry },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Left out (1)' }));
+    await expect(
+      canvas.getByText("This plan's LIT is Litentry, not the coin list's Lighter, so 1 LIT transaction was left out."),
+    ).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Show the rule' })).toBeNull();
   },
 };
 

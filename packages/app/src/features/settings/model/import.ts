@@ -2,6 +2,7 @@
 // (a Kraken ledger, or the code that names why it is not one), an export of the DCA plan page is read as a
 // prototype file with its purchase count (its import needs the country, so the core's `importPrototype` runs in
 // the action), and anything else goes to the core's `readBackup`, which validates it with the backup's zod schema.
+import { COINS } from '@proofofcalm/content';
 import {
   type BackupError,
   type BackupFile,
@@ -48,9 +49,12 @@ export function readImport(text: string): Result<ReadImport, BackupError | Excha
   return read.ok ? ok({ kind: 'backup', file: read.value }) : read;
 }
 
-/** The exchange import's context on this device: dates in its zone, ids from the rows' keys (D11). */
+/**
+ * The exchange import's context on this device: dates in its zone, ids from the rows' keys (D11), and the coin list,
+ * which names a ticker's coin out of the plan (`COINS`, retired coins included, never through the catalogue module).
+ */
 export function exchangeContext(today: CalendarDate, now: Instant, timeZone: string): ImportContext {
-  return { today, now, dateOf: (at) => todayIn(epochMs(at), timeZone), idOf: importId };
+  return { today, now, dateOf: (at) => todayIn(epochMs(at), timeZone), idOf: importId, list: COINS };
 }
 
 /**
