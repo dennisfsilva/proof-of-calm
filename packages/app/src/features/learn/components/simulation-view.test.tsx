@@ -19,9 +19,9 @@ import { I18nProvider } from '../../../lib/i18n';
 import { ServicesProvider } from '../../../lib/services';
 import { createTestServices } from '../../../lib/services/testing';
 import learn from '../../../messages/en/learn.json';
+import { headingId } from '../lib/body-elements';
 import type { ClosesCredit } from '../lib/reference-closes';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
-import { headingId } from '../lib/body-elements';
 import { SimulationView } from './simulation-view';
 import type { WhyLinkProps } from './why-link';
 
@@ -34,7 +34,11 @@ vi.mock('./why-link', async () => {
   const { createElement } = await import('react');
   return {
     WhyLink: ({ module, section, name }: WhyLinkProps) =>
-      createElement('button', { type: 'button', 'aria-label': name, 'data-module': module, 'data-section': section }, 'Why?'),
+      createElement(
+        'button',
+        { type: 'button', 'aria-label': name, 'data-module': module, 'data-section': section },
+        'Why?',
+      ),
   };
 });
 
