@@ -86,7 +86,8 @@ export function readAsset(cell: string): { readonly code: string; readonly suffi
 // LIGHTER/USD to lighter, LUNA/EUR and LUNA/USD to terra-luna, APENFT/EUR and APENFT/USD to apenft, and LIT/EUR and
 // LIT/USD to litentry. Kraken's own LIT is that other coin, so it reads under the exchange's name and never as LIT.
 // Trade Republic's symbols keep their codes. `held` says whether a plan that holds Kraken's code itself, one made
-// before the map from the prototype import's tickers, still takes the coin under it: never for LIT, the list's Lighter.
+// before the map from the prototype import's tickers, still takes the coin under it, only as the coin the code names,
+// or under the code in lower case: never for LIT, the list's Lighter.
 const CATALOGUE_CODES = new Map<string, { readonly coin: string; readonly held: boolean }>([
   ['LIGHTER', { coin: 'LIT', held: true }],
   ['LUNA', { coin: 'LUNC', held: true }],
