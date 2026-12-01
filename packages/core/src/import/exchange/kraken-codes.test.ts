@@ -214,9 +214,9 @@ describe("a plan coin whose CoinGecko id is not the list's under its ticker", ()
     expect(plan.entries.map((entry) => entry.coin)).toEqual(['LIGHTER']);
   });
 
-  it('never matches a Lighter withdrawal with a move of a Litentry LIT', () => {
+  it('leaves a Lighter withdrawal out of a plan whose LIT is Litentry, with no move to record', () => {
     const plan = planExchangeImport(
-      fileOf(withdrawal('LIGHTER')),
+      fileOf(...trade(0, 'LIGHTER'), withdrawal('LIGHTER')),
       {
         plan: withLit(LITENTRY),
         entries: [aMove({ coin: 'LIT' as CoinId, date: date('2026-11-30'), units: units('2') })],
@@ -224,7 +224,34 @@ describe("a plan coin whose CoinGecko id is not the list's under its ticker", ()
       CHOICES,
       listed,
     );
-    expect(plan.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'LIT', units: '2', count: 1 }] });
+    // The withdrawal is neither matched nor asked for: a 2 LIT move would be Litentry's. It is counted with the other
+    // LIGHTER rows, which the preview names in one line with no remedy.
+    expect(plan.withdrawals).toEqual({ logged: [], notLogged: [] });
+    expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'LIT', count: 2, units: '4' }]],
+    ]);
+  });
+
+  it('still asks for a move of every other withdrawal with no move in the Log', () => {
+    const second = `"LSYN8-AAAAA-AAAAAA","WSYN8-AAAAA-AAAAAA","2026-11-30 10:00:00","withdrawal","","LIT","-3","0"`;
+    const litentry = planExchangeImport(
+      fileOf(withdrawal('LIGHTER'), second),
+      { plan: withLit(LITENTRY), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(litentry.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'Kraken LIT', units: '3', count: 1 }] });
+    expect(litentry.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'LIT', count: 1, units: '2' }]],
+    ]);
+    const lighter = planExchangeImport(
+      fileOf(withdrawal('LIGHTER')),
+      { plan: withLit(LIGHTER), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(lighter.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'LIT', units: '2', count: 1 }] });
+    expect(lighter.leftOut).toEqual([]);
   });
 
   it('matches a Lighter withdrawal with a move of a Lighter LIT', () => {
