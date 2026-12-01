@@ -458,19 +458,22 @@ describe('DataSection, a file from the DCA plan page (docs/DOMAIN.md §7)', () =
       { id: 'XRP', name: 'XRP', gecko: 'xrp-custom', dec: 2 },
       "1 entry of XRP was not added: the Log here reads XRP under another CoinGecko ID than the file's.",
     ],
-  ])('after Add missing beside this device’s own %s entry, words the Log’s reading of its ticker', async (_, coin, line) => {
-    const snapshot = fixtureSnapshot();
-    const [first] = snapshot.entries;
-    if (first === undefined) throw new Error('the fixture has entries');
-    const own = { ...first, id: '00000000-0000-4000-8000-000000077777', coin: coin.id, kind: 'extra', slot: null };
-    await mount({ ...snapshot, entries: [...snapshot.entries, own as Entry] }, undefined, { rules });
-    const bought = { id: 'p9001', kind: 'extra', date: '2026-03-10', coin: coin.id, eur: 50, units: 100 };
-    const settings = { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, coin] };
-    await choose(JSON.stringify({ ...twoCoins.state, settings, purchases: [...twoCoins.state.purchases, bought] }));
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
-    const notes = within(screen.getByRole('list')).getAllByRole('listitem');
-    expect(notes.map((item) => item.textContent)).toEqual([line]);
-  });
+  ])(
+    'after Add missing beside this device’s own %s entry, words the Log’s reading of its ticker',
+    async (_, coin, line) => {
+      const snapshot = fixtureSnapshot();
+      const [first] = snapshot.entries;
+      if (first === undefined) throw new Error('the fixture has entries');
+      const own = { ...first, id: '00000000-0000-4000-8000-000000077777', coin: coin.id, kind: 'extra', slot: null };
+      await mount({ ...snapshot, entries: [...snapshot.entries, own as Entry] }, undefined, { rules });
+      const bought = { id: 'p9001', kind: 'extra', date: '2026-03-10', coin: coin.id, eur: 50, units: 100 };
+      const settings = { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, coin] };
+      await choose(JSON.stringify({ ...twoCoins.state, settings, purchases: [...twoCoins.state.purchases, bought] }));
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
+      const notes = within(screen.getByRole('list')).getAllByRole('listitem');
+      expect(notes.map((item) => item.textContent)).toEqual([line]);
+    },
+  );
 
   it('a replace by a file that lists no coins names the four starting coins it took', async () => {
     await mount(fixtureSnapshot(), undefined, { rules });

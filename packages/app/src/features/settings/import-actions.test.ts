@@ -261,6 +261,13 @@ describe('importActions, a coin of the file the coin list holds under another id
 
   it('Add missing of a page whose XRP has its own CoinGecko id, beside this device’s own XRP entry, names the Log state', async () => {
     const { report } = await besideOwn({ id: 'XRP', name: 'XRP', gecko: 'xrp-custom', dec: 2 });
-    expect(report).toContainEqual({ code: 'coin-other', coin: 'XRP', count: 1, here: 'XRP', there: 'XRP', held: 'log' });
+    expect(report).toContainEqual({
+      code: 'coin-other',
+      coin: 'XRP',
+      count: 1,
+      here: 'XRP',
+      there: 'XRP',
+      held: 'log',
+    });
   });
 });
