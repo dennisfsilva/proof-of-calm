@@ -520,6 +520,40 @@ Decided:
   stale close, so its condition that a Bitstamp pair enters by hand only after trading on every one
   of the last 14 days lapses for the next review. No pair is added by this Reading.
 
+### Reading of 2026-12-01: the reference closes published
+
+Kraken's third and fourth yes (the Reading of 2026-11-30, questions 3 and 4) are the answers two flags
+of the publish switch rest on, and the work behind them is ready: the reference computation
+(`tools/data/reference.ts`), the writer (`tools/data/dataset.ts`) and the dataset's terms
+(`packages/data/DATA-LICENSE.md`). The private store was cleaned first (D4 below).
+
+Decided:
+
+- `PUBLISH.repository` (question 3) and `PUBLISH.krakenOnly` (question 4) are on
+  (`packages/data/src/publish.ts`, citing the Reading of 2026-11-30); `display` and `csv` stay off
+  until their own pull requests.
+- The dataset is committed in `packages/data/prices`. Its writer's line of 2026-12-01: `dataset: 93
+  coins, 142050 days, 125 two-source, 141925 kraken only`. It holds EUR only. A day with Kraken's and
+  Bitstamp's closes holds their exact mean; a day with Kraken's close alone holds Kraken's own close,
+  credited to Kraken (`only`); each coin's series starts on its first day with Kraken's close in the
+  store. The last day is 2026-11-30.
+- A1: no licence for reuse is granted yet. `DATA-LICENSE.md` says the files may be read but not
+  reused; the grant is the owner's to choose, with counsel's analysis in #579's comment 7316772448.
+- A2: a day with Bitstamp's close alone has no entry until Bitstamp's attestation covers such days:
+  Kraken was asked about its own closes, Bitstamp was not (its Reading of 2026-11-23). One coin with
+  EUR closes in the store has Bitstamp's alone, so the store's 94 coins with closes give 93 files.
+- D4, the store's quiet rows (the Reading of 2026-12-01 on days without trades): Bitstamp's 57 rows
+  dated 2026-11-26 to 2026-11-29 that could not be shown to be trading days were dropped (50 first
+  days, all 2026-11-26, and 7 repeats of the day before); 143 rows of those days stay. Kraken's files
+  were rebuilt from its API window and its archive, with 0 closes changed on a shared date and 0
+  dates removed. Private commits c426e06 and 6546f66.
+- D15: each coin's stated first day is the dataset's own (ADR-0052): BTC's is 2013-09-10, not the
+  2013-09-05 the Reading of 2026-11-30 took from the research of 2026-10-16; ETH's 2015-08-07, LINK's
+  2019-09-25 and SOL's 2021-06-17 match it.
+- D18: CAKE-EUR's 2025-05-14 stays. Kraken's API candle for that day shows no trades, so the daily
+  reader leaves it out, but Kraken's archive, which holds only intervals with trades, has the day, so
+  the rebuilt store keeps the archive's close.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
