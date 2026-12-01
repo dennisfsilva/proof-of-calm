@@ -18,7 +18,7 @@ const SYMBOL = /^[a-z0-9]{2,16}$/;
 const SECONDS = /^\d{1,12}$/;
 
 /**
- * The daily step's `timeout-minutes` in `closes-store.yml`: the longest a step started before midnight
+ * Bitstamp's daily step's `timeout-minutes` in `closes-store.yml`: the longest a step started before midnight
  * can still be reading, so the day before yesterday is a window only this long after 00:00 UTC.
  * `workflow.test.ts` pins it to the template.
  */
