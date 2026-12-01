@@ -241,10 +241,12 @@ const frontMatter = (path: string) => {
     heading: /^## (.+)$/m.exec(text)?.[1] ?? '',
   };
 };
-// Every Learn module has a pt-PT translation since Risk honestly's, so no module reaches a pt-PT screen in English
-// and the sheets below show pt-PT, unmarked. An English module's lang="en" stays held where a chunk fails: the
-// aborted body and metadata chunks below, and the component tests (module-view.test.tsx, learn-screen.test.tsx).
+// Every Learn module but the Simulator has a pt-PT translation, so the sheets below show pt-PT, unmarked. The
+// Simulator module is English only until its native read (#680, D9; ADR-0057): Learn's index lists its title and idea
+// in English, marked lang="en". An English module's lang="en" is also held where a chunk fails: the aborted body and
+// metadata chunks below, and the component tests (module-view.test.tsx, learn-screen.test.tsx).
 const riskHonestly = frontMatter('../../../packages/content/learn/risk-honestly.mdx');
+const simulator = frontMatter('../../../packages/content/learn/simulator.mdx');
 const riskHonestlyPt = frontMatter('../../../packages/content/i18n/pt-PT/learn/risk-honestly.mdx');
 const cyclesPt = frontMatter('../../../packages/content/i18n/pt-PT/learn/cycles.mdx');
 
@@ -423,7 +425,9 @@ const LEARN_META_PT_CHUNK = /\/assets\/messages\/pt-PT\/learn-meta-[^/]+\.js$/;
 test.describe("Learn's index on a pt-PT screen", () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('lists each module by its pt-PT title, unmarked, and no English title', async ({ page }, testInfo) => {
+  test('lists each translated module by its pt-PT title, unmarked, and the Simulator in English, marked lang=en', async ({
+    page,
+  }, testInfo) => {
     // biome-ignore lint/suspicious/noSkippedTests: a runtime skip outside the two named projects, not a disabled test
     test.skip(!ON_TWO.includes(testInfo.project.name), 'desktop and iphone carry the language checks');
     await bootIn(page, 'pt-PT');
@@ -437,7 +441,12 @@ test.describe("Learn's index on a pt-PT screen", () => {
       await expect(translated).not.toHaveAttribute('lang', /./);
       await expect(screenArea(page).getByText(en.title, { exact: true })).toHaveCount(0);
     }
-    await expect(screenArea(page).locator('[lang="en"]')).toHaveCount(0);
+    // The Simulator module has no pt-PT file yet (#680, D9), so its row's title and idea, and only they, are English.
+    const simulatorTitle = screenArea(page).getByText(simulator.title, { exact: true });
+    await expect(simulatorTitle).toBeVisible();
+    await expect(simulatorTitle).toHaveAttribute('lang', 'en');
+    await expect(screenArea(page).getByText(simulator.idea, { exact: true })).toHaveAttribute('lang', 'en');
+    await expect(screenArea(page).locator('[lang="en"]')).toHaveCount(2);
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveAttribute('lang', /./);
   });
 
