@@ -30,16 +30,22 @@ afterEach(() => {
 
 /**
  * Sixty synthetic days of a coin from 2 Mar 2026, rising 1 a day from 100, so a run has a path; two sources each, or
- * Kraken's close alone on the days before `twoFrom` (all of them by default when `kraken` is set).
+ * Kraken's close alone on the days before `twoFrom` (all of them by default when `kraken` is set) and from `aloneFrom`.
  */
-const dataset = (coin: string, count = 60, kraken?: { readonly twoFrom?: number }): Dataset =>
+const dataset = (
+  coin: string,
+  count = 60,
+  kraken?: { readonly twoFrom?: number; readonly aloneFrom?: number },
+): Dataset =>
   ({
     coin,
     currency: 'EUR',
     days: Array.from({ length: count }, (_, index) => ({
       date: addDays('2026-03-02' as CalendarDate, index),
       close: String(100 + index),
-      ...(kraken !== undefined && index < (kraken.twoFrom ?? count) ? { sources: 1, only: 'kraken' } : { sources: 2 }),
+      ...(kraken !== undefined && (index < (kraken.twoFrom ?? count) || index >= (kraken.aloneFrom ?? count))
+        ? { sources: 1, only: 'kraken' }
+        : { sources: 2 }),
     })),
   }) as Dataset;
 
@@ -263,16 +269,26 @@ describe('the simulator screen', () => {
     expect(screen.getAllByText(MIXED)).toHaveLength(1);
   });
 
-  it("credits only the run's days of its funded coins", async () => {
-    // BTC's first 10 days are Kraken's alone, before the start typed; SOL's are all Kraken's, at 0 %.
+  it("credits the start-date table's days too: Kraken's closes alone before the start make the credit mixed", async () => {
+    // BTC's first 10 days are Kraken's alone, before the start typed; the table's rows start up to 11 months earlier.
+    await mount(files({ BTC: { ok: true, value: dataset('BTC', 60, { twoFrom: 10 }) } }));
+    await choose({ Bitcoin: '100' });
+    type(screen.getByLabelText('Start'), '2026-03-12');
+    await act(async () => run());
+    expect(result()).toBeTruthy();
+    expect(screen.getAllByText(MIXED)).toHaveLength(1);
+  });
+
+  it("credits only the shown days of its funded coins: none after the end, none of a 0 % coin's", async () => {
+    // BTC's days from 21 Apr 2026 are Kraken's alone, after the end typed; SOL's are all Kraken's, at 0 %.
     await mount(
       files({
-        BTC: { ok: true, value: dataset('BTC', 60, { twoFrom: 10 }) },
+        BTC: { ok: true, value: dataset('BTC', 60, { twoFrom: 0, aloneFrom: 50 }) },
         SOL: { ok: true, value: dataset('SOL', 60, {}) },
       }),
     );
     await choose({ Bitcoin: '100', Solana: '0' });
-    type(screen.getByLabelText('Start'), '2026-03-12');
+    type(screen.getByLabelText('End'), '2026-04-20');
     await act(async () => run());
     expect(result()).toBeTruthy();
     expect(screen.getAllByText(CREDIT)).toHaveLength(1);

@@ -1,6 +1,7 @@
 import {
   type CalendarDate,
   type CoinId,
+  compareDates,
   type Percent,
   type Result,
   type SensitivityRow,
@@ -140,17 +141,23 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
     const simulation = simulate(full);
     // readForm checks what the core checks, so a refusal here is not expected; it shows no result.
     if (!simulation.ok) return setShown(null);
-    // The credit names whose closes the run's days are: the funded coins' alone, from its start to its end.
+    // The credit names whose closes the Result shows: the funded coins' alone, over the chart's days and every table
+    // row's, so from the earliest row's start to the run's end (a day before a coin's closes does not exist).
     const bought = funded.flatMap((coin) => {
       const result = files[coin];
       return result?.ok ? [result.value] : [];
     });
+    const sensitivity = startDateSensitivity(full);
+    const from = sensitivity.reduce(
+      (earliest, row) => (compareDates(row.startDate, earliest) < 0 ? row.startDate : earliest),
+      input.startDate,
+    );
     setShown({
       simulation: simulation.value,
-      sensitivity: startDateSensitivity(full),
+      sensitivity,
       feePercent: input.feePercent ?? ('0' as Percent),
       closesFrom: window?.first ?? input.startDate,
-      credit: creditOf(bought, input.startDate, input.endDate),
+      credit: creditOf(bought, from, input.endDate),
     });
     setRuns((count) => count + 1);
   };
