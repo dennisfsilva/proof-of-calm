@@ -251,3 +251,36 @@ test('a file from the DCA plan page on a device with no plan asks for the countr
   await expect(page.getByRole('listitem').filter({ hasText: taxNoteLine })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export JSON backup' })).toBeVisible();
 });
+
+// docs/DOMAIN.md §3.13 and §6 "Edit the plan": a page file's Litentry, whose ticker the coin list holds as Lighter,
+// joins this plan at 0 % on Add missing, and Coins & split keeps it, with no Remove, while the Log has its entries.
+test('a pasted page file with Litentry joins it at 0 % on Add missing, and Coins & split keeps it', async ({
+  page,
+}) => {
+  await openSettings(page);
+  const litentry = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2, color: '#2f8f5b' };
+  const bought = { id: 'p9002', kind: 'extra', date: '2026-03-10', coin: 'LIT', eur: 50, units: 100 };
+  const pasted = {
+    ...prototypeFile,
+    settings: { ...prototypeFile.settings, coins: [...prototypeFile.settings.coins, litentry] },
+    purchases: [...prototypeFile.purchases, bought],
+  };
+  await page
+    .getByRole('textbox', { name: 'Paste a backup or an export from the DCA plan page' })
+    .fill(JSON.stringify(pasted));
+  await page.getByRole('button', { name: 'Read the pasted text' }).click();
+  await expect(
+    page.getByText('Pasted text, exported from the DCA plan page. Purchases in this text: 19.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Add missing entries only' }).click();
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: /^Litentry \(LIT\) joined this plan at 0\s% with its entries from this file\./ }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Coins & split' }).click();
+  await expect(page.getByLabel('Litentry share (%)')).toBeVisible();
+  await expect(page.getByText(/^Litentry stays in this plan while the Log has its entries/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Bitcoin' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Litentry' })).toHaveCount(0);
+});
