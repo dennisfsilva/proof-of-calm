@@ -18,7 +18,7 @@ export function listedCoin(coin: CoinId, catalogue: readonly Coin[] = COINS): Co
 
 /**
  * Whether the catalogue lists the coin the plan holds under this ticker: listed, and, for a plan coin, under the
- * same CoinGecko id. A coin whose entries stay after it left the plan has no stored id and is read by its ticker.
+ * same CoinGecko id. Out of the plan, a ticker reads as the catalogue's coin under it (docs/DOMAIN.md §3.11).
  * Tests pass their own catalogue, so they hold whichever coins coins.json lists.
  */
 export function listedForPlan(
