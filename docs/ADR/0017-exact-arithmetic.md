@@ -52,3 +52,8 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   `packages/ui` forbids them outside `packages/app/src/lib/format`, which also holds the
   numeric-input parser (`number-input.ts`); in the core the ban is a review rule
   (`eslint.config.mjs`, `docs/ENGINEERING.md` §1.2). No rule checks `Number()`.
+
+## Corrections recorded on 2026-12-01
+
+- **The 2026-10-18 correction on `number`.** big.js strict mode is set in
+  `packages/core/src/money/exact.ts` since #638, not in `packages/core/src/money/decimal.ts`.

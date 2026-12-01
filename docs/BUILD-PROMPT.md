@@ -1270,6 +1270,22 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - An entry chunk's file name changes whenever a lazy chunk it lists changes, so an unchanged name
   proves nothing: "no new code in Today's entry" is proven by the entry being byte-identical once
   chunk names are normalised (#632, #634; 2026-11-30).
+- A core module that only lazy screens import stays out of Today's entry chunk even though the core
+  barrel re-exports it: the chunk report lists only the modules Today uses (this corrects #627's §5).
+  Moving the significant-figure helpers and `percentOf` into `money/significant.ts` saved 130 bytes
+  on CI (#638; 2026-12-01).
+- A Bitstamp pair's identity is not enough: `tools/data/sources/bitstamp.ts` stores a zero-volume
+  candle's repeated close, so until #579 settles a rule, a pair enters by hand only after trading on
+  every one of the last 14 days (ADR-0052's Reading of 2026-12-01, #640; 2026-12-01).
+- CI's local Lighthouse asserts /log's LCP at 2,500 ms and main read 2,453 ms (run 46554743465), and
+  Lighthouse runs only on push to main, so a branch that adds to /log's or the price path's loads
+  dispatches `lighthouse-branch.yml` before it merges (#638, #641; 2026-12-01).
+- A refresh that joins a request already in flight can carry the old pay currency: an action that
+  changes the plan's currency refreshes again once that request settles, in the lazy action rather
+  than in the services of Today's entry (#639; 2026-12-01).
+- Two branches that both append a Reading to one ADR conflict, and the second needs a rebase; a
+  Reading names the one it builds on by its date and title rather than "above" (#640, #641;
+  2026-12-01).
 
 ## Known gaps
 
