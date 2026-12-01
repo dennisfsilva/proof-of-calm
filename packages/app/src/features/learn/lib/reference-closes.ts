@@ -1,4 +1,4 @@
-import type { CoinId, PriceHistory, Result } from '@proofofcalm/core';
+import { type CalendarDate, type CoinId, compareDates, type PriceHistory, type Result } from '@proofofcalm/core';
 import { type Dataset, DatasetSchema } from '@proofofcalm/data';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8): one dataset file per coin, served by the site at a
@@ -59,3 +59,24 @@ export async function loadReferenceCloses(
 
 /** The dataset as the core's simulation takes it: `[date, close]` per day, the closes as the decimal strings stored. */
 export const toPriceHistory = (dataset: Dataset): PriceHistory => dataset.days.map(({ date, close }) => [date, close]);
+
+/** Whose closes a result shows: the mean of two exchanges, Kraken's own alone, or both (packages/data/DATA-LICENSE.md). */
+export type ClosesCredit = 'mean' | 'kraken' | 'mixed';
+
+/**
+ * The credit for the days from `from` to `to` of the files given, each end included: Kraken's when every such day is
+ * Kraken's close alone (`only`), mixed when some are, the mean when none are. Days outside the range never count.
+ */
+export function creditOf(datasets: readonly Dataset[], from: CalendarDate, to: CalendarDate): ClosesCredit {
+  let kraken = 0;
+  let other = 0;
+  for (const { days } of datasets) {
+    for (const day of days) {
+      if (compareDates(day.date, from) < 0 || compareDates(day.date, to) > 0) continue;
+      if (day.only === 'kraken') kraken += 1;
+      else other += 1;
+    }
+  }
+  if (kraken === 0) return 'mean';
+  return other === 0 ? 'kraken' : 'mixed';
+}
