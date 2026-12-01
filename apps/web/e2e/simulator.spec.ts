@@ -188,7 +188,7 @@ test("after a run, the result's Why? opens the Simulator module on what it leave
 
   const link = page.getByRole('button', { name: words.result.why, exact: true });
   await link.press('Enter');
-  const sheet = page.getByRole('dialog', { name: 'What monthly buying would have done, including the years it hurt.' });
+  const sheet = page.getByRole('dialog', { name: 'A plan replayed on past prices shows its falls, not a forecast.' });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('heading', { level: 2, name: 'What this does not show' })).toBeFocused();
   await expect(page).toHaveURL(/\/learn\/simulator$/);
