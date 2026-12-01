@@ -241,9 +241,14 @@ the monthly amount in euros; the buy day, 1 to 28; the start and the end, bounde
 The dates follow the default window, and the buy day the start, until the person sets them. The fill copies the
 plan's split in its order and its buy day, and its monthly amount only for a euro plan with one, saying otherwise
 why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
-closes names them under the plan's line (`fillMissing`, the coins in the locale's list format), read politely and
-kept until the next fill. Each coin the picker offers carries a line under its add button, which describes the
-button: "Closes from" its first day (`coinFrom`) or "No reference closes yet" (`coinNone`), from the dataset's
+closes names them under the plan's line (`fillMissing`, each by the plan's own name for it, as its row names it, in
+the locale's list format), read politely. The line keeps the coins of the last fill and follows their closes until
+the next fill: a coin whose file answers with closes leaves it, one whose file answers none joins it. A plan coin
+the list holds under its ticker as another coin (another CoinGecko id, ADR-0052's Reading of 2026-12-01: Litentry
+kept under LIT, listed as Lighter) has no closes here, since the ticker's file holds the listed coin's: its file is
+never asked, its row carries the `history-missing` line and the fill names it. Each coin the picker offers carries
+a line under its add button, which describes the button: "Reference closes from" its first day (`coinFrom`) or "No
+reference closes yet" (`coinNone`), from the dataset's
 index, `/data/prices/index.json` (ADR-0052), which the screen asks for once beside BTC's file
 (`loadDatasetIndex` in `packages/app/src/features/learn/lib/reference-closes.ts`). The index is advisory: one that
 answers 404, fails or stalls past the loader's timeout leaves the picker without lines and the screen as it is,

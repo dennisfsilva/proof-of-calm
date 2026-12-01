@@ -123,7 +123,7 @@ test('a coin whose file answers 404 at a share above 0 is marked on its row and 
   await share(page, 'Bitcoin').fill('50');
   await share(page, 'Ethereum').fill('50');
   await amount(page).fill('100');
-  await expect(page.getByText(/^No reference closes for Ethereum yet\./)).toBeVisible();
+  await expect(page.getByText(/^No reference closes for Ethereum yet\. Set/)).toBeVisible();
   await page.getByRole('button', RUN).click();
   await expect(share(page, 'Ethereum')).toBeFocused();
   await expect(result(page)).toHaveCount(0);
@@ -139,7 +139,7 @@ test("with the dataset's index, the picker gives each coin's first close, and De
   await ready(page);
   await search(page).fill('Bitcoin');
   await expect(page.getByRole('button', { name: 'Add Bitcoin (BTC)', exact: true })).toHaveAccessibleDescription(
-    /^Closes from 4\sMar\s2024$/,
+    /^Reference closes from 4\sMar\s2024$/,
   );
   await search(page).fill('Decred');
   await expect(page.getByRole('button', { name: 'Add Decred (DCR)', exact: true })).toHaveAccessibleDescription(
@@ -149,7 +149,7 @@ test("with the dataset's index, the picker gives each coin's first close, and De
   await share(page, 'Decred').fill('100');
   await amount(page).fill('100');
   await page.getByRole('button', RUN).click();
-  await expect(page.getByText(/^No reference closes for Decred yet\./)).toBeVisible();
+  await expect(page.getByText(/^No reference closes for Decred yet\. Set/)).toBeVisible();
   await expect(page.getByText('Choose a full date: day, month, and year.')).toHaveCount(0);
   await expect(share(page, 'Decred')).toBeFocused();
 });

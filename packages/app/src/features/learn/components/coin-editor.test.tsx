@@ -400,7 +400,7 @@ describe('CoinEditor notes', () => {
 // The simulator's line under each coin to add (EDUCATION §7, Form): the host words it; onboarding and Settings pass none.
 describe('CoinEditor describe', () => {
   const DCR = coin('DCR', 'Decred');
-  const lines: Record<string, string> = { BTC: 'Closes from 10 Sept 2013', DCR: 'No reference closes yet' };
+  const lines: Record<string, string> = { BTC: 'Reference closes from 10 Sept 2013', DCR: 'No reference closes yet' };
   const show = (describe?: (coin: Coin) => string | undefined) => {
     render(
       <I18nProvider messages={{ plan, errors }}>
@@ -421,7 +421,7 @@ describe('CoinEditor describe', () => {
   it('puts the host’s line under each coin’s add button as its accessible description', () => {
     show((entry) => lines[entry.id]);
     for (const [name, text] of [
-      [/^Add Bitcoin/, 'Closes from 10 Sept 2013'],
+      [/^Add Bitcoin/, 'Reference closes from 10 Sept 2013'],
       [/^Add Decred/, 'No reference closes yet'],
     ] as const) {
       const line = screen.getByText(text);

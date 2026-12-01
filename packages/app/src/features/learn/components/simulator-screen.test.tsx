@@ -243,7 +243,7 @@ describe('the simulator screen', () => {
   it("an added coin's 404 marks its row and refuses the run with the focus on its share", async () => {
     await mount(files({ ETH: { ok: false, error: { kind: 'unpublished' } } }));
     await choose({ Bitcoin: '50', Ethereum: '50' });
-    expect(screen.getByText(/^No reference closes for Ethereum yet\./)).toBeTruthy();
+    expect(screen.getByText(/^No reference closes for Ethereum yet\. Set/)).toBeTruthy();
     await act(async () => run());
     expect(document.activeElement).toBe(box('Ethereum share (%)'));
     expect(result()).toBeNull();
@@ -377,7 +377,7 @@ describe('the simulator screen with the dataset index', () => {
     await screen.findByRole('button', { name: 'Run the simulation' });
     await act(async () => search('Bitcoin'));
     // The date as the app writes dates, its spaces no-break ones (CONTENT-STYLE §4).
-    expect(describedBy(/^Add Bitcoin \(BTC\)$/)).toMatch(/^Closes from 10\sSept\s2013$/u);
+    expect(describedBy(/^Add Bitcoin \(BTC\)$/)).toMatch(/^Reference closes from 10\sSept\s2013$/u);
     await act(async () => search('Decred'));
     expect(describedBy(/^Add Decred \(DCR\)$/)).toBe('No reference closes yet');
   });
@@ -406,7 +406,7 @@ describe('the simulator screen with the dataset index', () => {
     await mount(files({ ETH: { ok: false, error: { kind: 'unpublished' } } }), { withPlan: true, index: btcOnly });
     await screen.findByRole('button', { name: 'Run the simulation' });
     await act(async () => press('Fill in from your plan'));
-    const line = screen.getByText('No reference closes yet for Ethereum.');
+    const line = screen.getByText('No reference closes for Ethereum yet.');
     expect(line.getAttribute('role')).toBe('status');
   });
 
@@ -414,7 +414,7 @@ describe('the simulator screen with the dataset index', () => {
     await mount(files({ DCR: { ok: false, error: { kind: 'unpublished' } } }), { index: INDEX });
     await choose({ Decred: '100' });
     await act(async () => run());
-    expect(screen.getByText(/^No reference closes for Decred yet\./)).toBeTruthy();
+    expect(screen.getByText(/^No reference closes for Decred yet\. Set/)).toBeTruthy();
     expect(screen.queryByText('Choose a full date: day, month, and year.')).toBeNull();
     expect(document.activeElement).toBe(box('Decred share (%)'));
   });

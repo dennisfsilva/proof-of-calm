@@ -286,7 +286,7 @@ export function SimulatorForm({
             })}
           </p>
           {/* Polite, and kept in the tree while empty, so the line is read when a fill writes it. */}
-          <p role="status" className="text-14 empty:sr-only">
+          <p role="status" className="text-13 text-ink-2 empty:sr-only">
             {missing.length > 0 ? t('fillMissing', { coins: f.list(missing) }) : ''}
           </p>
         </div>
