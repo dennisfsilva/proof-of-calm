@@ -932,8 +932,8 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   `skipped` (live here already), `deleted` and `taken`: in "Add missing entries only" a deletion on
   this device wins, because a restored row would carry `updatedAt = now` and beat the tombstone in
   sync, so the file never brings back an entry deleted here and counts it as `deleted`. After the id
-  check, a `dca` entry of the file is not added for a month this plan skips or one of this device's own monthly buys
-  (one the file does not hold live) records; it counts as `taken`. So no month is recorded twice,
+  check, a `dca` entry of the file is not added for a month that this plan skips or that one of this device's own
+  monthly buys (one the file does not hold live) records; it counts as `taken`. So no month is recorded twice,
   and no month is both recorded and skipped; the file's coins of a month open here are all added. An entry both
   sides hold takes no month, at whichever month or kind either side has it. No stored row says which side moved it,
   and Add missing never rewrites one. So it stays as it is here, and the file's monthly buys of its coin for that
@@ -941,9 +941,9 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   first, then the whole file, holds what one import of the whole file holds, with four exceptions. It holds more
   for a monthly buy the shorter export brought at another month than the whole file has it. One import counts that
   buy as `taken` when one of this device's own monthly buys records the whole file's month, or this plan skips it;
-  Add missing never deletes what the shorter export brought. A device with no plan holds less when the shorter
-  export brought a skip for a month the whole file records with a monthly buy. It takes the shorter export's plan
-  with that skip, which the whole file lacks. The skip is then this device's own by id, and Add missing never
+  Add missing never deletes what the shorter export brought. A device that starts with no plan holds less when the
+  shorter export brought a skip for a month the whole file records with a monthly buy. It takes the shorter export's
+  plan with that skip, which the whole file lacks. The skip is then this device's own by id, and Add missing never
   changes the plan's skips, so the buy counts as `taken`. It also differs when the shorter export holds an entry the whole
   file lacks, or when the joins pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
