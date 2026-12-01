@@ -21,6 +21,7 @@
     "@proofofcalm/config": "workspace:*",
     "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
+    "fast-check": "catalog:",
     "jsdom": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
