@@ -263,13 +263,14 @@ export function applyImport(
   const missing = fileLive.filter((entry) => !present.has(entry.id));
   const deleted = fileLive.filter((entry) => tombstoned.has(entry.id)).length;
   // A month recorded or skipped here stays as it is: the file's monthly buys for it would record it twice.
-  const months = new Set<string | null>([
-    ...liveEntries(current.entries)
-      .filter((entry) => entry.kind === 'dca')
-      .map((entry) => entry.slot),
-    ...(current.plan?.skips ?? []).map((skip) => skip.slot),
-  ]);
-  const added = missing.filter((entry) => entry.kind !== 'dca' || !months.has(entry.slot));
+  const monthly = liveEntries(current.entries).filter((entry) => entry.kind === 'dca');
+  const skipped = (current.plan?.skips ?? []).map((skip) => skip.slot);
+  const months = new Set<string | null>([...monthly.map((entry) => entry.slot), ...skipped]);
+  // Only this device's own monthly buys take a month: one the file holds live records it for the file alone, so a
+  // shorter export imported first leaves the whole file's other coins for that month open.
+  const theirs = new Set(liveEntries(file.entries).map((entry) => entry.id));
+  const own = new Set([...monthly.filter((entry) => !theirs.has(entry.id)).map((entry) => entry.slot), ...skipped]);
+  const added = missing.filter((entry) => entry.kind !== 'dca' || !own.has(entry.slot));
   const tooMany = overCap(liveEntries(current.entries).length + added.length, liveEntries(file.entries).length);
   if (tooMany !== null) return refuse(current, filePlan, tooMany);
   // With no plan here, the file's skips date from its export: a month an entry kept here records stays recorded.
