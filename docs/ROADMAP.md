@@ -205,9 +205,9 @@ external links and the Risk link in the mobile export (M3).
   identity kept in the plan on 2026-12-01 (ADR-0052's Reading of that day): the DCA plan page
   reader completes a coin from the page's own catalogue (#655), Kraken's own code lands only in the
   coin it names (#656), and Add missing joins a file's coin off the list at 0 % while Coins & split
-  keeps such a coin with entries (#657). Add missing takes a month only by this device's own monthly
-  buys and its plan's skips, so a shorter export, then the whole file, stores each coin's monthly
-  buy (#663, `docs/DOMAIN.md` §3.13).
+  keeps such a coin with entries (#657). Add missing now leaves out the file's monthly buys for a
+  month only when this device's own monthly buy or its plan's skip holds that month, so a shorter
+  export, then the whole file, stores each coin's monthly buy (#663, `docs/DOMAIN.md` §3.13).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3).
