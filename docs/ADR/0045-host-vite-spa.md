@@ -1732,7 +1732,13 @@ D8) once `PUBLISH.display` is on.
   any other name under the path, a traversal included, so a screen that reads the files fails in dev as
   it does in the build. The export check of §10 (`apps/mobile/scripts/check-export.ts`) adds a fifth
   assertion: with the flag on, `data/` holds `data/prices/index.json` and exactly the files it lists (a
-  missing one fails, and so does any other file under `data/`, each named); with it off, no `data/`. The hosts' turbo build already depended on the folder through
+  missing one fails, and so does any other file under `data/`, each named); with it off, no `data/`.
+  The check reads the index with `DatasetIndexSchema`, so an index without its currency or a coin, or
+  not JSON, fails alone under the index's name instead of widening what `data/` may hold; a coin listed
+  twice fails the same way, because the schema already refuses it (coins strictly ascending), and the
+  rule stays there so every reader of the index refuses it, the dataset writer first. The package's
+  extensionless imports need `tools/data/hooks.ts`, so `check:export` runs the script with
+  `node --import`. The hosts' turbo build already depended on the folder through
   `@proofofcalm/app`, which depends on `@proofofcalm/data` (a dry run's build hash of both hosts changed
   with one price file), so `turbo.json` is unchanged.
 - **2026-12-01, the reference closes revalidate on every request, stay out of the precache and stay
