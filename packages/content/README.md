@@ -157,7 +157,9 @@ prints these pairs as needing a human and records no pair.
 A person who checks that both name the same asset adds an entry to the `bitstamp` list of
 `tools/catalogue/overrides.json`: `id` (the ticker), `symbols` (Bitstamp's pair symbols, such as
 `apteur`), and `reason`. From then on the review records each confirmed pair while Bitstamp keeps it
-active. The review prints a confirmation as needing a human, and never applies it, in three cases:
+active. Between reviews a confirmed pair is written into `tools/data/pairs.json` by hand only on
+the terms of ADR-0052's Reading of 2026-12-01. The review prints a confirmation as needing a human,
+and never applies it, in three cases:
 
 - the coin is neither in the catalogue nor entering;
 - its ticker is in `KRAKEN_HELD_CODES`;

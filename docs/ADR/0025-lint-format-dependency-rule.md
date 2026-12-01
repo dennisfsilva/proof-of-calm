@@ -145,3 +145,8 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   session's wait on a pull request's checks reads every row, so a pending or failed one lengthens or
   trips the wait. The owner can reverse this by installing the free app
   (https://docs.socket.dev/docs/socket-for-github-installation.md, read 2026-11-19).
+
+## Corrections recorded on 2026-12-01
+
+- **The 2026-10-18 correction on the content lints.** big.js strict mode is set in
+  `packages/core/src/money/exact.ts` since #638, not in `packages/core/src/money/decimal.ts`.

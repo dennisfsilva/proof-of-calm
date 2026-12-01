@@ -487,6 +487,13 @@ Decided:
   read tests in `packages/app/src/lib/adapters/idb-store.test.ts`), so a rollback needs nothing.
 - Copies stored before the change keep their ten decimals until the next fetch replaces them.
 
+### Reading of 2026-12-01: `/api/prices` takes a second parameter
+
+The Decision's "one route, one currency parameter" of 2026-10-17 no longer holds alone: since #641,
+`v=2` adds each price's CoinGecko id to the answer, and the app asks with it. The rule and its
+reasons: ADR-0052's Reading of 2026-11-30, "the live prices name their coin"; the snapshot's
+shape: `docs/DOMAIN.md` §3.11.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
