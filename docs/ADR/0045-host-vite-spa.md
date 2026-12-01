@@ -1731,8 +1731,8 @@ D8) once `PUBLISH.display` is on.
   and writes nothing while the flag is off; the dev server follows the same flag and answers 404 for
   any other name under the path, a traversal included, so a screen that reads the files fails in dev as
   it does in the build. The export check of §10 (`apps/mobile/scripts/check-export.ts`) adds a fifth
-  assertion: with the flag on, `data/prices/index.json` and every file it lists are in the export; with
-  it off, no `data/`. The hosts' turbo build already depended on the folder through
+  assertion: with the flag on, `data/` holds `data/prices/index.json` and exactly the files it lists (a
+  missing one fails, and so does any other file under `data/`, each named); with it off, no `data/`. The hosts' turbo build already depended on the folder through
   `@proofofcalm/app`, which depends on `@proofofcalm/data` (a dry run's build hash of both hosts changed
   with one price file), so `turbo.json` is unchanged.
 - **2026-12-01, the reference closes revalidate on every request, stay out of the precache and stay
