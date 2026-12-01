@@ -39,11 +39,6 @@ const storyProjects = TESTED_VIEWPORTS.flatMap((viewport) =>
     ],
     test: {
       name: `storybook:${viewport}:${theme}`,
-      // In CI, two pages at a time across the four projects (Vitest's maxWorkers bounds the browser
-      // instances and the pages they share; its default on the runner's four cores is three). Cold on
-      // four cores, two pages held 2.4 GB of Chromium working set against 4.0 GB for three, for 6 s
-      // more; locally the default stays (the lost-page lesson in docs/BUILD-PROMPT.md).
-      ...(process.env.CI ? { maxWorkers: 2 } : {}),
       browser: {
         enabled: true,
         provider: playwright(),
