@@ -16,17 +16,24 @@ import {
 } from './simulator-fixture';
 import { test } from './support';
 
-// The simulator's route on the viewport matrix (docs/EDUCATION.md §7): reached by its address alone while the
-// publish switch's `display` is off. The unpublished state is the server's own answer for a dataset's path, a 404
-// (vercel.json rewrites only the app routes and the API); a published coin is a synthetic file served by page.route
-// (simulator-fixture.ts), and a coin left unrouted answers the server's 404 too.
+// The simulator's route on the viewport matrix (docs/EDUCATION.md §7). With the publish switch's `display` on, the
+// build serves the real reference closes at /data/prices/, so each test sends every path there it does not route
+// itself to a 404 (decision P6): a published coin is a synthetic file served by page.route (simulator-fixture.ts),
+// and a coin left unrouted, the index included unless a test routes it, shows the unpublished state. The service
+// worker is blocked, so no request of its own passes the page's routes by.
 
 test.use({ serviceWorkers: 'block' });
+
+// Registered before each test's own routes: Playwright tries the most recently registered matching route first, so
+// a test's synthetic file wins over this catch-all.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/data/prices/**', (route) => route.fulfill({ status: 404 }));
+});
 
 const words = learn.simulator;
 const RUN = { name: words.form.run };
 
-/** Serves the synthetic files of the coins given; every other coin's path reaches the server. */
+/** Serves the synthetic files of the coins given; every other coin's path answers the catch-all's 404. */
 async function serve(page: Page, files: readonly { readonly coin: string }[]) {
   for (const file of files) {
     await page.route(`**${simulatorPath(file.coin)}`, (route) => route.fulfill({ json: file }));
@@ -167,6 +174,28 @@ test('Fill in from your plan copies the stored plan, and the result says the pur
   await expect(amount(page)).toHaveValue(/^100[.,]00$/);
   await run(page);
   await expect(page.getByText(words.result.portfolio, { exact: true })).toBeVisible();
+});
+
+// Decision P5: the result's Why? opens the Simulator module in its sheet on the section about what it leaves out,
+// and closing the sheet gives the focus back to the Why? (as why.spec.ts checks the other links).
+test("after a run, the result's Why? opens the Simulator module on what it leaves out", async ({ page }) => {
+  await serve(page, [SIMULATOR_DATASET]);
+  await ready(page);
+  await addCoin(page, 'Bitcoin', 'BTC');
+  await share(page, 'Bitcoin').fill('100');
+  await amount(page).fill('100');
+  await run(page);
+
+  const link = page.getByRole('button', { name: words.result.why, exact: true });
+  await link.press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'What monthly buying would have done, including the years it hurt.' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('heading', { level: 2, name: 'What this does not show' })).toBeFocused();
+  await expect(page).toHaveURL(/\/learn\/simulator$/);
+
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(link).toBeFocused();
 });
 
 test('the form and Run work by keyboard alone, and the result heading takes the focus', async ({ page }) => {
