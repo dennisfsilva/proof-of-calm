@@ -77,6 +77,7 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
     ],
   });
   const SHELL = { 'index.html': INDEX, 'assets/main-abc.js': BUNDLE };
+  const MALFORMED = 'data/prices/index.json is not a dataset index (DatasetIndexSchema)';
   const PRICES = {
     'data/prices/index.json': INDEX_JSON,
     'data/prices/BTC-EUR.json': '{}',
@@ -93,8 +94,22 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
     expect(checkExport(exportWith({ ...SHELL, ...withoutEth }), { publish: true })).toEqual([
       'data/prices/ETH-EUR.json is missing',
     ]);
-    const broken = { ...SHELL, 'data/prices/index.json': '{"coins":"none"}' };
-    expect(checkExport(exportWith(broken), { publish: true })).toEqual(['data/prices/index.json lists no coins']);
+    const empty = { ...SHELL, 'data/prices/index.json': '{"currency":"EUR","coins":[]}' };
+    expect(checkExport(exportWith(empty), { publish: true })).toEqual(['data/prices/index.json lists no coins']);
+  });
+
+  it('published: fails a malformed index without widening what data/ may hold', () => {
+    const btc = { coin: 'BTC', first: '2014-01-01', last: '2026-11-30' };
+    const malformed = [
+      { coins: [btc] },
+      { currency: 'EUR', coins: [{ first: '2014-01-01', last: '2026-11-30' }] },
+      { currency: 'EUR', coins: [btc, btc] },
+      { coins: 'none' },
+    ].map((index) => JSON.stringify(index));
+    for (const index of [...malformed, 'not json']) {
+      const files = { ...SHELL, ...PRICES, 'data/prices/index.json': index, 'data/prices/BTC-undefined.json': '{}' };
+      expect(checkExport(exportWith(files), { publish: true })).toEqual([MALFORMED]);
+    }
   });
 
   it('published: fails each file under data/ the index does not list, naming each one', () => {
