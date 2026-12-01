@@ -190,13 +190,13 @@ external links and the Risk link in the mobile export (M3).
   private store (Kraken EUR and USD, 26 pairs each) on 2026-11-27, with a second run of the job after it.
   Reworked the same day so a bad store file fails only its pair and the job commits each exchange's
   closes on its own, Bitstamp's first, retrying a rejected push (#585, `tools/data/daily.md`).
-  The screen at `/learn/simulator`, unlinked while `PUBLISH.display` is false, with its
+  The screen at `/learn/simulator`, with its
   data states built on 2026-11-27 (#603, `docs/EDUCATION.md` §7), with the chart (#601), the default
   dates and the chart's geometry (#606), the result view (#607) and the coin editor moved to Learn
   for its inputs (#604); the form's reader and the fill from the plan (#610), the fee in the result's
   caveat (#612) and the form (#613) built on 2026-11-27; the form on the screen, running the
   simulation over each chosen coin's closes with the window over funded coins only, built on
-  2026-11-30 (#619, `docs/EDUCATION.md` §7), still unlinked while `PUBLISH.display` is false.
+  2026-11-30 (#619, `docs/EDUCATION.md` §7).
   The coin catalogue's rule (ADR-0052 and its Reading of 2026-11-30) built on 2026-11-30: the review
   script and the retired mark (#623), the pickers' search and the rule's line (#622), the import's
   Kraken codes (#624), the hosts' catalogue and Today's guard (#625) and a plan coin read under the
@@ -213,7 +213,9 @@ external links and the Risk link in the mobile export (M3).
   `packages/data/README.md`). It holds 93 coins in EUR, 142,050 days up to 30 Nov 2026, 125 of them
   two-source; the Kraken-only days are credited to Kraken, and the Bitstamp-only days are left out
   until Bitstamp's written attestation. `packages/data/DATA-LICENSE.md` grants no reuse yet
-  (`docs/research/data-licence.md`).
+  (`docs/research/data-licence.md`). `PUBLISH.display` on 2026-12-01 (#680, ADR-0036's Reading of
+  2026-11-30): Learn's index links the screen, and the Simulator module, in English, opens from the
+  result's Why?; pt-PT and de show it in English until their native reads.
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
