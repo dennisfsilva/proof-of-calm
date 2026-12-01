@@ -1,4 +1,5 @@
-import { resolve } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { learnPlugins, MODULE_BODY_ELEMENTS } from '@proofofcalm/config/vite';
 import { parseModule } from '@proofofcalm/content/modules';
 import { TESTED_VIEWPORTS } from '@proofofcalm/ui/storybook';
@@ -21,6 +22,23 @@ const PREBUNDLED = [
   'zustand/vanilla',
 ];
 
+// When STORIES_BROWSER_LOG names a folder (the stories job in CI, .github/workflows/ci.yml), Chromium
+// logs to its stderr and Playwright's browser lines (each launch and its pid, that stderr, how the
+// process exited) go to browser-app.log there, so a lost page leaves its cause (docs/BUILD-PROMPT.md).
+// Playwright's `logger` launch option receives only its API calls, so the lines come from its
+// `pw:browser` debug channel, which DEBUG_FILE sends to a file: set here, before the provider loads
+// Playwright, so that packages/ui's run does not write the same file. Unset, nothing changes.
+const browserLogDir = process.env.STORIES_BROWSER_LOG;
+if (browserLogDir) {
+  const dir = resolve(browserLogDir);
+  mkdirSync(dir, { recursive: true });
+  process.env.DEBUG = [process.env.DEBUG, 'pw:browser'].filter(Boolean).join(',');
+  process.env.DEBUG_FILE = join(dir, 'browser-app.log');
+}
+const providerOptions = browserLogDir
+  ? { launchOptions: { args: ['--enable-logging=stderr', '--v=0'] } }
+  : undefined;
+
 // Every story runs as a browser test with axe in each combination of the phone and desktop widths
 // and the light and dark themes (docs/ENGINEERING.md §2), as in packages/ui. The Storybook
 // configuration directory is read relative to the working directory, which turbo and `pnpm --filter`
@@ -41,7 +59,7 @@ const storyProjects = TESTED_VIEWPORTS.flatMap((viewport) =>
       name: `storybook:${viewport}:${theme}`,
       browser: {
         enabled: true,
-        provider: playwright(),
+        provider: playwright(providerOptions),
         headless: true,
         instances: [{ browser: 'chromium' as const }],
       },
