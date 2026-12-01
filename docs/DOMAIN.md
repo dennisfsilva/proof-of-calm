@@ -932,9 +932,11 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   `skipped` (live here already), `deleted` and `taken`: in "Add missing entries only" a deletion on
   this device wins, because a restored row would carry `updatedAt = now` and beat the tombstone in
   sync, so the file never brings back an entry deleted here and counts it as `deleted`. After the id
-  check, a `dca` entry of the file for a month that a live `dca` entry here records, or that this
-  plan skips, is not added and counts as `taken`, so a month is never recorded twice or both recorded
-  and skipped; the file's coins of a month open here are all added. The rule holds for a month an exchange
+  check, a `dca` entry of the file for a month that a live `dca` entry of this device's own records (one the
+  file does not hold live, by id), or that this plan skips, is not added and counts as `taken`, so a month is
+  never recorded twice or both recorded and skipped; the file's coins of a month open here are all added, and a
+  shorter export imported first, then the whole file, ends as the whole file once unless the shorter one holds an
+  entry the whole file lacks, or the joins pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
   comes in by importing the exchange file here, under the same id, and sync (M3) replaces two-device
   merges. It adds and never deletes, so a
