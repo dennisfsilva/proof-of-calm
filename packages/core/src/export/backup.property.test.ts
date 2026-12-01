@@ -14,7 +14,8 @@ const deletedAt = instant('2026-03-01T10:00:00Z');
 const CURRENCIES = Object.keys(MINOR_UNITS) as (keyof typeof MINOR_UNITS)[];
 
 // Each entry is on the device (live or deleted there), in the file (live or a tombstone there), or both.
-// Each is a monthly buy of one of four months, or an extra buy with none.
+// Each is a monthly buy of one of four months, or an extra buy with none; a monthly buy may be moved here to
+// another month after the export (an edit on this device), so one id holds a different month on each side.
 const MONTHS = ['2026-01', '2026-02', '2026-03', '2026-04'] as const;
 const placed = {
   onDevice: fc.boolean(),
@@ -23,13 +24,15 @@ const placed = {
   deletedInFile: fc.boolean(),
   month: fc.option(fc.constantFrom(...MONTHS)),
 };
-const placement = fc.record(placed);
+const placement = fc.record({ ...placed, movedHere: fc.option(fc.constantFrom(...MONTHS)) });
 type Placement = {
   onDevice: boolean;
   deletedHere: boolean;
   inFile: boolean;
   deletedInFile: boolean;
   month: string | null;
+  /** The month a monthly buy holds on this device; its `month` when absent or null. */
+  movedHere?: string | null;
   /** BTC when absent. */
   coin?: string;
 };
@@ -41,9 +44,11 @@ function scene(placements: readonly Placement[]) {
       place.month === null ? anEntry({ kind: 'extra', slot: null, coin }) : anEntry({ slot: month(place.month), coin });
     return { place, entry };
   });
+  const here = (place: Placement, entry: Entry) =>
+    entry.kind === 'dca' && place.movedHere ? { ...entry, slot: month(place.movedHere) } : entry;
   const device = rows
     .filter(({ place }) => place.onDevice)
-    .map(({ place, entry }) => (place.deletedHere ? { ...entry, deletedAt } : entry));
+    .map(({ place, entry }) => (place.deletedHere ? { ...here(place, entry), deletedAt } : here(place, entry)));
   // Our export leaves tombstones out; a file written elsewhere may hold them, and the schema accepts them.
   const file = {
     ...exportBackup(aPlan(), [], now),
@@ -81,10 +86,12 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
           new Set(
             entries.filter((entry) => entry.deletedAt === null && entry.kind === 'dca').map((entry) => entry.slot),
           );
-        // This device's own: the live entries the file does not hold live, by id. A month they record is never
-        // recorded twice; one recorded only by entries the file holds is open to the file's other monthly buys.
-        const theirs = new Set(file.entries.filter((entry) => entry.deletedAt === null).map((entry) => entry.id));
-        const ownMonths = monthOf(device.filter((entry) => !theirs.has(entry.id)));
+        // This device's own: the live entries the file does not hold live by id with the same month, one moved here
+        // to another month included. A month they record is never recorded twice; one recorded only by entries the
+        // file holds for it is open to the file's other monthly buys.
+        const live = file.entries.filter((entry) => entry.deletedAt === null);
+        const theirs = new Map(live.map((entry) => [entry.id, entry.slot]));
+        const ownMonths = monthOf(device.filter((entry) => theirs.get(entry.id) !== entry.slot));
         const added = result.entries.slice(device.length);
         for (const slot of monthOf(added)) {
           expect(ownMonths.has(slot)).toBe(false);
