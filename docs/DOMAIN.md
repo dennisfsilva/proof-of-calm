@@ -1794,7 +1794,7 @@ doubles as the golden-test fixture source.
 |---|---|
 | `settings.base` | `payCurrency` |
 | `settings.quote` | `displayCurrency` |
-| `settings.coins[] { id, name, gecko, dec, color }` | `coins[] { id, name, geckoId, decimals, color }` (the prototype's `normCoin()`: the four recommended coins, with the decimals of `docs/DESIGN.md` §5, when the file lists none; a coin with entries but missing from the list is added) |
+| `settings.coins[] { id, name, gecko, dec, color }` | `coins[] { id, name, geckoId, decimals, color }` (the prototype's `normCoin()`: the four recommended coins, with the decimals of `docs/DESIGN.md` §5, when the file lists none; a coin with entries but missing from the list is added; a coin the file gives no usable `gecko` takes the page's own catalogue entry for its ticker, its name and decimals where the file gives none (the 22 other coins of the page's `CATALOG`, whose ids are the coin list's), else its ticker in lower case, as `normCoin()` did) |
 | `settings.split` | `split` (values to `Decimal` at 4 dp; the sum is normalised to exactly 100 by adjusting the largest share, the first on a tie, by the rounding residue of at most 0.01, the prototype's own tolerance, and the import report says so if it did; a larger gap is the plan's `split-sum`) |
 | `settings.monthly`, `settings.initial` | `monthlyAmount`, `startingAmount` (to 2 dp) |
 | `settings.firstBuy`, `dcaDay`, `lastBuy` | `firstBuy`, `buyDay`, `lastBuy` |
