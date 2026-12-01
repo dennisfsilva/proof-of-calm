@@ -116,8 +116,7 @@ async function choose(shares: Readonly<Record<string, string>>, amount = '100') 
 const FAILED = 'The price history could not be loaded. Check your connection, then reload the page.';
 const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const KRAKEN = "Reference closes: Kraken's own daily closes, from Kraken public data";
-const MIXED =
-  "Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own";
+const MIXED = "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one";
 const PORTFOLIO = 'Your own purchases and their value are on Portfolio.';
 
 describe('the simulator screen', () => {

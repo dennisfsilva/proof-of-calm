@@ -64,7 +64,7 @@
     "unpublished": "O histórico de preços em que o simulador se baseia ainda não está publicado.",
     "failed": "Não foi possível carregar o histórico de preços. Verifique a ligação e depois recarregue a página.",
     "dataFrom": "Dados desde {date}, o primeiro dia com o fecho da Kraken.",
-    "credit": "{sources, select, kraken {Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken} mixed {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp; os dias só com o fecho da Kraken são os da própria Kraken} other {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp}}",
+    "credit": "{sources, select, kraken {Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken} mixed {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único} other {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp}}",
     "form": {
       "errors": {
         "invalid-split": "Ajuste os pesos para que somem 100%, cada um com no máximo 4 casas decimais.",

@@ -128,8 +128,7 @@ const CAVEAT_FEE =
 const CREDIT: Readonly<Record<ClosesCredit, string>> = {
   mean: 'Reference closes derived from Kraken and Bitstamp public data',
   kraken: "Reference closes: Kraken's own daily closes, from Kraken public data",
-  mixed:
-    "Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own",
+  mixed: "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
 };
 
 describe('the simulation view', () => {

@@ -216,7 +216,7 @@ the form under an h2 "Result", which takes the focus after each run; the credit 
 chosen by the reader's `creditOf` from the funded coins' days the Result shows, the chart's and every
 start-date table row's, so from the earliest row's start to the run's end: the
 mean of Kraken and Bitstamp when no such day is Kraken's close alone, Kraken alone when every one is, and the mean
-with the clause on Kraken's own days when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
+with the clause on Kraken's own close where it is the only one when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
 `docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
