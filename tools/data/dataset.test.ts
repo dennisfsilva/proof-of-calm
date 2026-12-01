@@ -129,10 +129,19 @@ describe('runDataset', () => {
 
   it('removes the file of a coin that no longer has a day, and leaves other files', async () => {
     mkdirSync(out);
-    writeFileSync(join(out, 'ETH-EUR.json'), '{}\n');
+    const eth = { coin: 'ETH', currency: 'EUR', days: [{ date: '2020-01-01', close: '86420.7', sources: 2 }] };
+    writeFileSync(join(out, 'ETH-EUR.json'), `${JSON.stringify(eth)}\n`);
     writeFileSync(join(out, 'notes.txt'), 'kept\n');
-    // Its days vanish with it, a change of sources the flag lets through (the next describe).
-    await runDataset({ store, out, pairs, krakenOnly: false, dry: false, sourcesChange: true }, print);
+    const before = listed(out).map((name) => readFileSync(join(out, name), 'utf8'));
+    // ETH's committed day vanishes with its file, a change of sources: refused without the flag.
+    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(false);
+    expect(printed).toEqual(['dataset refused: 1 committed days change their sources']);
+    expect(listed(out)).toEqual(['ETH-EUR.json', 'notes.txt']);
+    expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
+    // The flag lets the vanished day through, so the writer removes the file.
+    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false, sourcesChange: true }, print)).toBe(
+      true,
+    );
     expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json', 'notes.txt']);
   });
 
@@ -256,6 +265,18 @@ describe('runDataset against the committed days', () => {
     expect(await run()).toBe(false);
     expect(printed).toEqual(['dataset refused: committed ETH-EUR.json is malformed']);
     expect(snapshot()).toEqual(before);
+  });
+
+  it('refuses a malformed committed coin file with sourcesChange too, and writes nothing', async () => {
+    // The flag skips only the comparison: a person fixes or deletes such a file in a pull request.
+    for (const text of ['{}\n', '{"coin":"ETH",\n']) {
+      writeFileSync(join(out, 'ETH-EUR.json'), text);
+      const before = snapshot();
+      printed = [];
+      expect(await run({ krakenOnly: false, sourcesChange: true })).toBe(false);
+      expect(printed).toEqual(['dataset refused: committed ETH-EUR.json is malformed']);
+      expect(snapshot()).toEqual(before);
+    }
   });
 });
 
