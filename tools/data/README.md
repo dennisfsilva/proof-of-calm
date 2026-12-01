@@ -134,13 +134,23 @@ It exits 0 after the totals line and 1 on a refusal.
 ## Dataset
 
 `dataset.ts` writes the public dataset from the store, by hand and outside CI, from the repository
-root: `node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]`.
+root: `node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]
+[--sources-change]`.
 It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's days with
 `coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
 and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
 It removes the file of a coin that no longer has a day and leaves every other file. `--dry` computes
 and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
+
+Before any write, and on a dry run too, it reads each `<COIN>-EUR.json` already in `--out` (a missing
+folder holds nothing) and compares every committed day with the new days: a day whose `sources` or
+`only` changes, or that is no longer there (a removed coin file's days included), stops the run with
+one line counting both together, and nothing is written. A changed close with the same `sources` and
+`only` is an exchange's revised close and is written; new dates are written. `--sources-change` lets
+such a run through, and only a pull request that cites the ADR-0036 Reading deciding the change passes
+it (for example the closes recomputed without Bitstamp's before a paid tier, its Reading of
+2026-11-23); `packages/data/README.md`, D7.
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -152,7 +162,9 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
   the end on a dry run: the coins written, their days, those with two sources and Kraken's own;
 - on refusal, on stderr: `dataset refused: usage`, `dataset refused: --store is inside this
   repository`, `dataset refused: --store is not a folder`, `dataset refused: --out is inside this
-  repository`, `dataset refused: publishing is off` or `dataset refused: unexpected error`, or the
-  store's own refusal of a file it cannot read (The store), which stops the run before any write.
+  repository`, `dataset refused: publishing is off`, `dataset refused: <n> committed days change
+  their sources`, `dataset refused: committed <COIN>-EUR.json is malformed` (a file in `--out` that
+  `DatasetSchema` refuses) or `dataset refused: unexpected error`, or the store's own refusal of a file
+  it cannot read (The store), which stops the run before any write.
 
 It exits 0 after its line and 1 on a refusal.
