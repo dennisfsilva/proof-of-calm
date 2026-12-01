@@ -99,7 +99,12 @@ const IN_THE_REPOSITORY: FixtureFiles = {
 
 describe('learnPlugins', () => {
   it("a module in packages/content takes react from the host, under the host configuration's resolution", async () => {
-    const { resolve } = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule });
+    const { resolve } = createHostConfig({
+      host: 'web',
+      root: '/repo/apps/web',
+      parseModule,
+      prices: { dir: '/repo/packages/data/prices', publish: false },
+    });
     const output = await buildLearn(IN_THE_REPOSITORY, undefined, '../../packages/content/learn', {
       root: 'apps/web',
       resolve,

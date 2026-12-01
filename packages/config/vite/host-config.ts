@@ -10,6 +10,7 @@ import { clientNeverImportsServer } from './client-never-imports-server.ts';
 import { fontPreloadPlugin } from './font-preload-plugin.ts';
 import { LEARN_META_ID, learnPlugins, MODULE_BODY_ELEMENTS, type ParseModule } from './learn-plugin.ts';
 import { precompileMessagesPlugin } from './precompile-messages-plugin.ts';
+import { type PricesPluginOptions, pricesPlugin } from './prices-plugin.ts';
 
 export type Host = 'web' | 'mobile';
 
@@ -19,6 +20,8 @@ export type HostConfigOptions = {
   root: string;
   /** `parseModule` from `@proofofcalm/content/modules`, which the host imports (ADR-0048, Deviations). */
   parseModule: ParseModule;
+  /** The reference closes and `PUBLISH.display` of `@proofofcalm/data`: served at `/data/prices/` only while it is on. */
+  prices: PricesPluginOptions;
   /** The build's environment; `process.env` but in the tests. Only `VERCEL_ENV` is read. */
   env?: Record<string, string | undefined>;
 };
@@ -83,10 +86,17 @@ function chunkFileNames(chunk: Rolldown.PreRenderedChunk): string {
  * The shared Vite configuration of both hosts (ADR-0045 §12): the Learn modules' MDX pipeline ahead of
  * React (ADR-0048; mdxjs.com's Vite section has the compiler in the `pre` phase and `.mdx` in React's
  * `include`), React with the compiler through Babel, Tailwind, the precompiled messages, the server
- * guard, the font preload, the web host's chunk report and, last, the boot script; no asset inlined as
- * `data:` (the CSP has no `data:` for fonts, §3). The host spreads it into its own `vite.config.ts`.
+ * guard, the font preload, the reference closes while they are published, the web host's chunk report
+ * and, last, the boot script; no asset inlined as `data:` (the CSP has no `data:` for fonts, §3). The
+ * host spreads it into its own `vite.config.ts`.
  */
-export function createHostConfig({ host, root, parseModule, env = process.env }: HostConfigOptions): UserConfig {
+export function createHostConfig({
+  host,
+  root,
+  parseModule,
+  prices,
+  env = process.env,
+}: HostConfigOptions): UserConfig {
   const { input, apiBase, serviceWorker, chunkReport: report } = HOSTS[host];
   const plugins: PluginOption[] = [
     // The past-performance sentence with its Risk link, the one element a module's body holds (ADR-0048 Deviations).
@@ -98,6 +108,7 @@ export function createHostConfig({ host, root, parseModule, env = process.env }:
     clientNeverImportsServer(),
     fontPreloadPlugin({ file: 'calm-sans-latin' }),
     noChunkCycles(),
+    pricesPlugin(prices),
     ...(report ? [chunkReport({ file: resolve(root, CHUNK_REPORT) })] : []),
     bootScriptPlugin(),
   ];
