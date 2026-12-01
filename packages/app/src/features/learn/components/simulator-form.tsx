@@ -102,7 +102,7 @@ export function SimulatorForm({
     fee: '0',
   });
   const [line, setLine] = useState<PlanFill['line']>(null);
-  /** The plan's coins the last fill brought in: the missing line names those without closes now. */
+  /** The plan's coins the last fill brought in: the missing line names those still in the split without closes now. */
   const [filledCoins, setFilledCoins] = useState<readonly Coin[]>([]);
   const [checked, setChecked] = useState(false);
   const [refusals, setRefusals] = useState(0);
@@ -160,7 +160,9 @@ export function SimulatorForm({
   // A coin's own file decides once loaded; before that, the index's absence of the coin.
   const withoutCloses = (coin: CoinId) =>
     closes[coin] === 'none' || (closes[coin] === undefined && firstCloses !== undefined && !firstCloses.has(coin));
-  const missing = filledCoins.filter((coin) => withoutCloses(coin.id)).map((coin) => coin.name);
+  // Only coins with a row in the split: a removed one leaves the line whatever said it has no closes.
+  const inSplit = (coin: Coin) => draft.split.coins.some((row) => row.id === coin.id && row.geckoId === coin.geckoId);
+  const missing = filledCoins.filter((coin) => inSplit(coin) && withoutCloses(coin.id)).map((coin) => coin.name);
   const fill = (from: Plan) => {
     const filled = fillFromPlan(from, numberInput);
     const amount = filled.amount === null ? {} : { amount: filled.amount };
