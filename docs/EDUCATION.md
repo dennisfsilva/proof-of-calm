@@ -240,11 +240,21 @@ line (`plan.reference.monthly`); the coin editor over the whole catalogue by nam
 the monthly amount in euros; the buy day, 1 to 28; the start and the end, bounded by the window; the fee, at 0.
 The dates follow the default window, and the buy day the start, until the person sets them. The fill copies the
 plan's split in its order and its buy day, and its monthly amount only for a euro plan with one, saying otherwise
-why the amount stays as typed; it never changes the dates and writes nothing. A chosen coin with no closes carries
-the `history-missing` line on its row. Nothing runs until "Run the simulation": a refused run shows each error by
-its field and moves the focus to the first one (a coin's row for its share or its missing closes), and the errors
-then follow what is typed; a change after a run ends the result shown, a date or buy day the window moves included,
-so a result never stands beside inputs it was not run on.
+why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
+closes names them under the plan's line (`fillMissing`, the coins in the locale's list format), read politely and
+kept until the next fill. Each coin the picker offers carries a line under its add button, which describes the
+button: "Closes from" its first day (`coinFrom`) or "No reference closes yet" (`coinNone`), from the dataset's
+index, `/data/prices/index.json` (ADR-0052), which the screen asks for once beside BTC's file
+(`loadDatasetIndex` in `packages/app/src/features/learn/lib/reference-closes.ts`). The index is advisory: one that
+answers 404, fails or stalls past the loader's timeout leaves the picker without lines and the screen as it is,
+and a coin's own file, once loaded, decides its closes over the index; the fill names a coin by its file when that
+has answered and by its absence from the index before then. A chosen coin with no closes carries the
+`history-missing` line on its row. Nothing runs until "Run the simulation": a refused run shows each error by its
+field and moves the focus to the first one (a coin's row for its share or its missing closes), and the errors then
+follow what is typed; when every funded coin lacks closes (Decred alone at 100 %, say), the dates have no window to
+follow, and the run shows each coin's own line with no date error, since there is no date the person could choose.
+A change after a run ends the result shown, a date or buy day the window moves included, so a result never stands
+beside inputs it was not run on.
 
 ## 8. Simulator method (implemented in `packages/core/src/simulate`)
 
