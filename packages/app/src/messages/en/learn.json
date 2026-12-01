@@ -108,7 +108,7 @@
         "value": "Value",
         "invested": "Invested"
       },
-      "closes": "Reference closes, {start} to {end}.",
+      "closes": "Simulated from {start} to {end}.",
       "drawdown": "Maximum drawdown",
       "drawdownDates": "{recovered, select, yes {From the high on {peak} to the low on {trough}, back at that high on {recovery}.} other {From the high on {peak} to the low on {trough}, not back at that high by {end}.}}",
       "noFall": "The value did not fall below an earlier high.",

@@ -108,7 +108,7 @@
         "value": "Wert",
         "invested": "Investiert"
       },
-      "closes": "Referenzschlusskurse, {start} bis {end}.",
+      "closes": "Simuliert vom {start} bis {end}.",
       "drawdown": "Maximaler Rückgang",
       "drawdownDates": "{recovered, select, yes {Vom Höchststand am {peak} zum Tiefststand am {trough}, wieder auf diesem Höchststand am {recovery}.} other {Vom Höchststand am {peak} zum Tiefststand am {trough}, bis {end} nicht wieder auf diesem Höchststand.}}",
       "noFall": "Der Wert fiel nicht unter einen früheren Höchststand.",
