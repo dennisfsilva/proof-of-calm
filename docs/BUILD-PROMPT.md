@@ -1274,9 +1274,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   barrel re-exports it: the chunk report lists only the modules Today uses (this corrects #627's §5).
   Moving the significant-figure helpers and `percentOf` into `money/significant.ts` saved 130 bytes
   on CI (#638; 2026-12-01).
-- A Bitstamp pair's identity is not enough: `tools/data/sources/bitstamp.ts` stores a zero-volume
-  candle's repeated close, so until #579 settles a rule, a pair enters by hand only after trading on
-  every one of the last 14 days (ADR-0052's Reading of 2026-12-01, #640; 2026-12-01).
+- A Bitstamp pair's identity was not enough: the readers stored a quiet day's repeated close. The
+  no-trade rule leaves a day without trades out on both exchanges (ADR-0036's Reading of 2026-12-01,
+  "a day without trades has no close"), so the 14-day condition for a hand-written pair lapsed.
+  Check a source's quiet-day behaviour (volume or trade count) before storing its candles (#640;
+  2026-12-01).
 - CI's local Lighthouse asserts /log's LCP at 2,500 ms and main read 2,453 ms (run 46554743465), and
   Lighthouse runs only on push to main, so a branch that adds to /log's or the price path's loads
   dispatches `lighthouse-branch.yml` before it merges (#638, #641; 2026-12-01).
