@@ -747,8 +747,10 @@ only to `/api/prices?v=2`, which the app asks.
 A plan coin finds its closes by its ticker only while its stored `geckoId` is the catalogue's for that ticker
 (`listedForPlan` in `packages/app/src/lib/services/catalogue.ts`; ADR-0052's Reading of 2026-11-30).
 Otherwise the value chart, the January value and the Red day read it as a coin outside the catalogue; nothing
-stored changes. Example: LIT becomes Lighter. A coin whose entries stay after it left the plan has no stored
-id and is read by its ticker. The live prices make the same check without the catalogue, which Today's chunks do not
+stored changes. Example: LIT becomes Lighter. A ticker reads as the plan's coin under it and, out of the plan, as
+the coin list's coin under it, so a coin whose ticker the coin list holds under another CoinGecko id, or does not
+hold, stays in the plan while it has live entries: Add missing joins such a coin of the file to the plan at 0 %, and
+Coins & split does not remove it. The live prices make the same check without the catalogue, which Today's chunks do not
 carry (`docs/ENGINEERING.md` §4): `priceOf` in `packages/core/src/portfolio/portfolio.ts` gives a plan coin the
 snapshot's price only while `geckoIds` names the coin's stored `geckoId`. A plan coin stored with another id has no
 live price on Today, the Log and Portfolio, and the one-tap asks for its units. A snapshot without `geckoIds` (a
@@ -910,7 +912,7 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   `not-recognised` (no format marker), `newer-version` (a schema version above 6) or `invalid-backup`
   (each issue as `path: code`; a file that holds one entry id twice, which no export writes, is
   `entries: duplicate-id`); files at versions 2 to 6 import, the plan of a version 2 to 5 file read through `upgradePlan` (§2.1):
-  a version 2 file's with no acknowledgement, a version 3 to 5 file's v3 plan in `en` when one is recorded; `applyImport(current, file, mode, now)` then does "Replace everything"
+  a version 2 file's with no acknowledgement, a version 3 to 5 file's v3 plan in `en` when one is recorded; `applyImport(current, file, mode, now, list?)` then does "Replace everything"
   or "Add missing entries only" (by `id`; the file's skips and pauses are not merged), as the prototype.
   Either mode is also the way back for an entry row this device set aside as unreadable (ADR-0019
   Readings 2026-11-26): the file's entry under the same id is stored again, and the lines Today and the Log
@@ -936,8 +938,8 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
   comes in by importing the exchange file here, under the same id, and sync (M3) replaces two-device
   merges. It adds and never deletes, so a
-  deleted entry in the file is ignored (`added + skipped + deleted + taken` is the count of the file's
-  live entries, the count Settings' file line names; a replace counts each of the file's entries as `added` and the other three as 0,
+  deleted entry in the file is ignored (`added + skipped + deleted + taken`, plus the counts in `other` below, is the
+  count of the file's live entries, the count Settings' file line names; a replace counts each of the file's entries as `added` and the other three as 0,
   except the import with no plan over live entries stored, which counts as "Add missing entries only" does, and
   Settings' line after "Plan imported." names its `deleted` and `taken` entries, each when above 0, as that mode's
   line does). An add that adds nothing
@@ -951,6 +953,20 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   plan and entries unchanged, every count 0, and `refused: { code: 'currency-mismatch', file, plan }` (null
   otherwise); nothing is written, and Settings' import alert names both currencies (`docs/CONTENT-STYLE.md`
   §3). "Replace everything" and the import with no plan take the file's plan with its currency.
+  "Add missing entries only" over a plan reads each coin of the file's live entries by its identity (decided
+  2026-12-01, ADR-0052's Reading of that day; §3.11). The file's identity for a ticker is the file plan's coin under
+  it, else the coin list's (`list`: each catalogue coin's `id` and `geckoId`, which Settings passes), else none; this
+  device's is this plan's coin, else the list's. A coin this plan lacks, which the file's plan holds under an id the
+  list does not hold for its ticker (Litentry where the list's LIT is Lighter, or a coin off the list), joins this
+  plan: appended with the file's name, id, decimals and colour at a 0 % share, the plan's `updatedAt` stamped after
+  the plan as stored (`stampAfter`), and named in `joined`. It joins also when its entries are all here already, so importing the same file
+  again repairs an earlier import. A coin known on both sides under different ids is left out: the file's live
+  entries for it are not added, whether or not they are here, and count in `other: { coin, count }[]`, and the rest
+  of the file imports. Any other coin imports as before, a coin the file reads by no id included. With no `list`, no
+  coin joins. A join past 20 coins (the most `PlanSchema` holds) applies nothing in the same way and returns
+  `refused: { code: 'too-many-coins', coins, max }` (the plan's coins after the join, 20). Settings writes the plan
+  with the entries when a coin joins, from a backup and a DCA plan page file alike. "Replace everything" and the
+  import with no plan take the file's plan as before and return `joined` and `other` empty.
   An import in either mode, with or without a plan, that would leave more than `MAX_ENTRIES` live entries
   (§9; the backup schema's cap) applies nothing in the same way and returns `refused: { code: 'too-many-entries',
   entries, file, max }` (the live entries after it, the file's live entries, the cap); with no plan the result

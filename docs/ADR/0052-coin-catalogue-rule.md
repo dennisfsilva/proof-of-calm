@@ -187,3 +187,16 @@ The Reading of 2026-12-01 on confirmed Bitstamp pairs kept 13 quiet pairs out un
 zero-volume candles existed. ADR-0036's Reading of 2026-12-01 ("a day without trades has no close")
 is that rule: both readers now leave such a day out. So the 14-day condition for a pair written by
 hand lapses, and the 13 pairs enter at the next review on the description and identity checks alone.
+
+### Reading of 2026-12-01: a coin's identity lives in the plan
+
+A coin's identity lives only in the plan's stored `geckoId`; out of the plan, a ticker reads as the
+coin list's coin under it, and no stored shape changes (#644). Until now Add missing took a file's
+entries for a coin this plan lacked as the bare ticker, so Litentry's units imported into a plan
+without LIT read as the list's LIT, Lighter, and took Lighter's price. Add missing now reads each of
+the file's coins by the file plan's coin, else the list's: a coin the list does not hold under the
+file's id (Litentry, or any coin off the list) joins this plan at 0 %, also on a re-import, which
+repairs earlier ones; a coin this plan holds under another id is left out and counted as `other`;
+a join past 20 coins refuses the import. Replace, the import with no plan and the DCA plan page
+reader are unchanged. This also keeps a coin off the list safe from a later list entry under the
+same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md` §3.11 and §3.13.
