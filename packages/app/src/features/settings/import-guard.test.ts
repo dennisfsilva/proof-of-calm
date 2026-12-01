@@ -28,7 +28,8 @@ import { type ImportShown, importShown, prototypeCurrency, turnRefusal } from '.
 
 const NOW = instant('2026-10-20T09:00:00.000Z');
 const rules = async (code: string) => FIXTURE_RULES[code as FixtureCountry] ?? null;
-const changed = { kind: 'refused', refusal: { code: 'changed' } };
+// Every import's refusal carries an empty report, a backup's as a DCA plan page file's.
+const changed = { kind: 'refused', refusal: { code: 'changed' }, report: [] };
 const NOTHING_SHOWN: ImportShown = { planShown: false, question: null };
 
 /** Fourteen live entries with amounts, from 1 to 14 January 2026; `kept` stores them beside a set-aside plan row. */
@@ -68,7 +69,7 @@ describe('dataActions: the import’s turn checks what the screen showed (ADR-00
     const actions = dataActions(services);
     expect(await actions.importBackup(fileIn('GBP'), 'replace', NOTHING_SHOWN)).toEqual(changed);
     const gbp = { ...twoCoins.state, settings: { ...twoCoins.state.settings, base: 'GBP' } };
-    expect(await actions.importPrototype(gbp, 'replace', 'PT', NOTHING_SHOWN)).toEqual({ ...changed, report: [] });
+    expect(await actions.importPrototype(gbp, 'replace', 'PT', NOTHING_SHOWN)).toEqual(changed);
     // A question shown for another currency, or for other entries, is not the one the turn finds either.
     const shown = importShown(before, { kind: 'backup', file: fileIn('GBP') });
     const other = { planShown: false, question: shown.question && { ...shown.question, next: 'USD' as const } };
@@ -241,7 +242,7 @@ describe('dataActions over the idb store beside a set-aside plan (ADR-0053, ADR-
     expect(await actions.importBackup(fileIn('GBP'), 'replace', NOTHING_SHOWN)).toEqual(changed);
     expect(await actions.importBackup(fileIn('GBP'), 'add-missing', NOTHING_SHOWN)).toEqual(changed);
     const gbp = { ...twoCoins.state, settings: { ...twoCoins.state.settings, base: 'GBP' } };
-    expect(await actions.importPrototype(gbp, 'replace', 'PT', NOTHING_SHOWN)).toEqual({ ...changed, report: [] });
+    expect(await actions.importPrototype(gbp, 'replace', 'PT', NOTHING_SHOWN)).toEqual(changed);
     expect(await dump()).toBe(before);
   });
 });
