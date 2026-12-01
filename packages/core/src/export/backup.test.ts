@@ -18,6 +18,7 @@ import {
   split,
   units,
 } from '../../test/builders';
+import twoCoins from '../../test/golden/two-coins.json';
 import {
   ENTRY_NOTE_MAX_LENGTH,
   IMPORT_MAX_BYTES,
@@ -26,14 +27,14 @@ import {
   NOTE_MAX_LENGTH,
   VENUE_MAX_LENGTH,
 } from '../constants';
-import { importPrototype } from '../import/prototype';
+import { importPrototype, type PrototypeImportInput } from '../import/prototype';
 import type { Price } from '../money/decimal';
 import { liveEntries } from '../plan/statuses';
 import { portfolio } from '../portfolio/portfolio';
 import { BACKUP_FORMAT, type BackupFile } from '../schema/backup';
 import type { Coin } from '../schema/coin';
 import type { Entry } from '../schema/entry';
-import type { CoinId } from '../schema/ids';
+import type { CoinId, EntityId } from '../schema/ids';
 import { PlanSchema } from '../schema/plan';
 import type { PriceSnapshot } from '../schema/prices';
 import { applyImport, exportBackup, exportFileName, type ImportResult, readBackup, writtenBackup } from './backup';
@@ -531,6 +532,16 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
     expect([result.joined, result.other, counts(result)]).toEqual([[], [], [1, 0, 0, 0]]);
   });
 
+  it('adds the file’s entries of a coin off the list as before, read by no id, beside this device’s own entry under that ticker', () => {
+    const zzz: Coin = { id: 'ZZZ' as CoinId, name: 'Zeta', geckoId: 'zeta-coin', decimals: 2 };
+    const there = aPlan({ coins: [BTC, zzz], split: split({ BTC: '50', ZZZ: '50' }) });
+    const mine = anEntry({ coin: zzz.id, kind: 'extra', slot: null });
+    const file = exportBackup(there, [anEntry({ coin: zzz.id, kind: 'extra', slot: null })], exportedAt);
+    const result = applyImport({ plan: btcOnly, entries: [mine] }, file, 'add-missing', now, list);
+    expect([result.plan, result.joined, result.other, counts(result)]).toEqual([btcOnly, [], [], [1, 0, 0, 0]]);
+    expect(result.entries.map((entry) => entry.coin)).toEqual([zzz.id, zzz.id]);
+  });
+
   it('refuses a join past 20 coins and applies nothing', () => {
     const many = Array.from({ length: 19 }, (_, at): Coin => ({ ...ETH, id: `C${at}` as CoinId, geckoId: `c${at}` }));
     const full = aPlan({ coins: [BTC, ...many], split: split({ BTC: '100' }) });
@@ -554,6 +565,54 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
     const result = applyImport({ plan: withLit(lighter), entries: [] }, file, 'replace', now, list);
     expect(result.plan).toEqual({ ...file.plan, updatedAt: now });
     expect([result.joined, result.other, result.added]).toEqual([[], [], 2]);
+  });
+
+  // A DCA plan page purchase keeps its `p…` id (§7), so main's earlier Add missing, which stored the page's LIT out of
+  // the plan, is found by id on a re-import of the same page file.
+  describe('a DCA plan page file read again', () => {
+    const fresh = (n: number) => `00000000-0000-4000-8000-${String(700_000 + n).padStart(12, '0')}` as EntityId;
+    const pageCoin = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 4, color: '#2f6f5e' };
+    const buy = (pid: string) => ({ id: pid, kind: 'extra', date: '2026-03-10', coin: 'LIT', eur: 50, units: 100 });
+    const page = (...pids: string[]) => {
+      const json = {
+        ...twoCoins.state,
+        settings: { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, pageCoin] },
+        purchases: [...twoCoins.state.purchases, ...pids.map(buy)],
+      };
+      const input: PrototypeImportInput = {
+        planId: fresh(999),
+        country: 'PT' as PrototypeImportInput['country'],
+        countryRuleVersion: 2,
+        ids: Array.from({ length: 40 }, (_, n) => fresh(n)),
+        now,
+        today: date('2026-10-17'),
+      };
+      const read = importPrototype(json, input);
+      if (!read.ok) throw new Error('the page file reads');
+      return exportBackup(read.value.plan, read.value.entries, now);
+    };
+    const here = aPlan({ coins: [BTC, ETH], split: split({ BTC: '70', ETH: '30' }) });
+    /** What main's Add missing stored of the page's LIT: out of the plan, under the purchase's `p…` id. */
+    const byMain = (pid: string) => ({ ...lit(), id: pid as EntityId });
+    const pricedLit = (result: Pick<ImportResult, 'plan' | 'entries'>) => position(result)?.price;
+
+    it('re-importing the same page file joins Litentry over main’s earlier entries, which keep their p ids', () => {
+      const earlier = { plan: here, entries: [byMain('p9002')] };
+      expect(pricedLit(earlier)).toBe('1.25');
+      const result = applyImport(earlier, page('p9002', 'p9003'), 'add-missing', now, list);
+      expect(result.joined.map((coin) => [coin.id, coin.geckoId])).toEqual([['LIT', 'litentry']]);
+      expect(result.entries.filter((entry) => entry.coin === LIT).map((entry) => entry.id)).toEqual(['p9002', 'p9003']);
+      expect(pricedLit(result)).toBeNull();
+    });
+
+    it('a shorter page export than the entries stored here leaves LIT out as other, and the whole file repairs it', () => {
+      const stored = { plan: here, entries: [byMain('p9002'), byMain('p9003')] };
+      const shorter = applyImport(stored, page('p9002'), 'add-missing', now, list);
+      expect([shorter.joined, shorter.other, shorter.plan]).toEqual([[], [{ coin: LIT, count: 1 }], here]);
+      expect(pricedLit(shorter)).toBe('1.25');
+      const whole = applyImport(stored, page('p9002', 'p9003'), 'add-missing', now, list);
+      expect([whole.joined.map((coin) => coin.geckoId), pricedLit(whole)]).toEqual([['litentry'], null]);
+    });
   });
 });
 
