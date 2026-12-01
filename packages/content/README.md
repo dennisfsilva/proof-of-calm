@@ -145,8 +145,9 @@ which the picker's rule then names (`null` until the first review writes; `CATAL
 cannot be read. An entering coin's line shows CoinGecko's name beside Bitstamp's description: check
 that both name the same asset before the content PR.
 When you settle a coin by hand, check its ticker against `KRAKEN_HELD_CODES` (packages/core's Kraken
-code map, ADR-0056). A plan holding a coin under LIGHTER, LUNA or APENFT would take Kraken's rows for
-another coin. The review therefore never writes such a ticker and leaves it for a person to settle.
+code map, ADR-0056). A plan holding a coin under LIGHTER, LUNA or APENFT takes Kraken's rows under that
+code only when its CoinGecko ID is the code map's coin's or the code in lower case; the review still
+leaves such a ticker to a person.
 
 The confirmation step: CoinGecko maps none of Bitstamp's markets to some coins that Bitstamp trades
 under the same ticker. For a coin of the catalogue or an entering one without such a market, the
