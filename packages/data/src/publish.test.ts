@@ -8,8 +8,8 @@ describe('the publish switch', () => {
     expect(Object.keys(PUBLISH).sort()).toEqual(['csv', 'display', 'krakenOnly', 'repository']);
   });
 
-  it('publishes the dataset with its Kraken-only days, and neither shows nor exports a close yet', () => {
-    expect(PUBLISH).toEqual({ display: false, csv: false, repository: true, krakenOnly: true });
+  it('publishes the dataset with its Kraken-only days and shows the closes, but exports none yet', () => {
+    expect(PUBLISH).toEqual({ display: true, csv: false, repository: true, krakenOnly: true });
   });
 
   it('cannot be changed at run time', () => {
