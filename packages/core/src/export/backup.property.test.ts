@@ -1,11 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { anEntry, aPlan, date, id, instant, month } from '../../test/builders';
+import { anEntry, aPlan, date, id, instant, month, split } from '../../test/builders';
 import { compareInstants, epochDay, instantFromEpochMs } from '../dates/calendar';
 import { MINOR_UNITS } from '../money/currency';
+import type { Coin } from '../schema/coin';
 import type { Entry } from '../schema/entry';
-import type { Skip } from '../schema/plan';
-import { applyImport, exportBackup } from './backup';
+import type { CoinId } from '../schema/ids';
+import type { Plan, Skip } from '../schema/plan';
+import { applyImport, type CoinList, exportBackup } from './backup';
 
 const now = instant('2026-10-17T08:00:00Z');
 const deletedAt = instant('2026-03-01T10:00:00Z');
@@ -14,26 +16,31 @@ const CURRENCIES = Object.keys(MINOR_UNITS) as (keyof typeof MINOR_UNITS)[];
 // Each entry is on the device (live or deleted there), in the file (live or a tombstone there), or both.
 // Each is a monthly buy of one of four months, or an extra buy with none.
 const MONTHS = ['2026-01', '2026-02', '2026-03', '2026-04'] as const;
-const placement = fc.record({
+const placed = {
   onDevice: fc.boolean(),
   deletedHere: fc.boolean(),
   inFile: fc.boolean(),
   deletedInFile: fc.boolean(),
   month: fc.option(fc.constantFrom(...MONTHS)),
-});
+};
+const placement = fc.record(placed);
 type Placement = {
   onDevice: boolean;
   deletedHere: boolean;
   inFile: boolean;
   deletedInFile: boolean;
   month: string | null;
+  /** BTC when absent. */
+  coin?: string;
 };
 
 function scene(placements: readonly Placement[]) {
-  const rows = placements.map((place) => ({
-    place,
-    entry: place.month === null ? anEntry({ kind: 'extra', slot: null }) : anEntry({ slot: month(place.month) }),
-  }));
+  const rows = placements.map((place) => {
+    const coin = (place.coin ?? 'BTC') as CoinId;
+    const entry =
+      place.month === null ? anEntry({ kind: 'extra', slot: null, coin }) : anEntry({ slot: month(place.month), coin });
+    return { place, entry };
+  });
   const device = rows
     .filter(({ place }) => place.onDevice)
     .map(({ place, entry }) => (place.deletedHere ? { ...entry, deletedAt } : entry));
@@ -99,6 +106,53 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
         expect(result.plan).toBe(current);
         expect(result.entries).toEqual(device);
         expect(result.added).toBe(0);
+      }),
+    );
+  });
+});
+
+// Each of three tickers is in this plan, the file's plan and the coin list, or not, under one of three ids.
+const TICKERS = ['BTC', 'LIT', 'ZZZ'] as const;
+const geckoId = fc.option(fc.constantFrom('bitcoin', 'lighter', 'litentry'));
+const reading = fc.record({ here: geckoId, there: geckoId, listed: geckoId });
+const readings = fc.tuple(reading, reading, reading);
+const coinPlacement = fc.record({ ...placed, coin: fc.constantFrom(...TICKERS) });
+type Reading = { here: string | null; there: string | null; listed: string | null };
+
+/** The plan, the file's plan and the list each reading's side gives: a coin per ticker with an id there. */
+function sides(read: readonly Reading[]) {
+  const coins = (pick: (one: Reading) => string | null): Coin[] =>
+    read.flatMap((one, at) => {
+      const gecko = pick(one);
+      const coin = TICKERS[at] as CoinId;
+      return gecko === null ? [] : [{ id: coin, name: coin, geckoId: gecko, decimals: 2 }];
+    });
+  const planOf = (own: Coin[]) => aPlan({ coins: own, split: split(Object.fromEntries(own.map((c) => [c.id, '0']))) });
+  return {
+    here: planOf(coins((one) => one.here)),
+    there: planOf(coins((one) => one.there)),
+    list: coins((one) => one.listed),
+  };
+}
+/** The CoinGecko id a ticker reads as: the plan's coin under it, else the list's, else none. */
+const readAs = (plan: Plan, list: CoinList, coin: CoinId) =>
+  (plan.coins.find((own) => own.id === coin) ?? list.find((own) => own.id === coin))?.geckoId;
+
+describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () => {
+  it('counts each live entry of the file once, other included, and adds each under the id the file reads it by', () => {
+    fc.assert(
+      fc.property(fc.array(coinPlacement, { maxLength: 30 }), readings, (placements, read) => {
+        const { device, file } = scene(placements);
+        const { here, there, list } = sides(read);
+        const result = applyImport({ plan: here, entries: device }, { ...file, plan: there }, 'add-missing', now, list);
+        const other = result.other.reduce((sum, { count }) => sum + count, 0);
+        const fileLive = file.entries.filter((entry) => entry.deletedAt === null);
+        expect(result.added + result.skipped + result.deleted + result.taken + other).toBe(fileLive.length);
+        // A coin the file reads by no id (off its plan and off the list) is added as before, under this plan's.
+        for (const entry of result.entries.slice(device.length)) {
+          const theirs = readAs(there, list, entry.coin);
+          if (theirs !== undefined) expect(readAs(result.plan, list, entry.coin)).toBe(theirs);
+        }
       }),
     );
   });
