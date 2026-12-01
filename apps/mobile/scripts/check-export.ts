@@ -4,11 +4,13 @@
 // services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); data/ holds
 // the reference closes' index and exactly the files it lists while PUBLISH.display is on, and is absent
 // while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
-// export. Usage: node scripts/check-export.ts [dist].
+// export. Usage, from apps/mobile (`pnpm check:export`): node --import ../../tools/data/hooks.ts
+// scripts/check-export.ts [dist]; the hooks resolve packages/data's and packages/core's extensionless
+// imports, which plain Node does not.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLISH } from '@proofofcalm/data/publish';
+import { DatasetIndexSchema, PUBLISH } from '@proofofcalm/data';
 
 /** The origin the wrapper calls (packages/config/vite's host table; the CORS allow-list admits it). */
 export const API_ORIGIN = 'https://proofofcalm.com';
@@ -26,18 +28,31 @@ function filesIn(dir: string): string[] {
     .map((name) => name.split(sep).join('/'));
 }
 
+/** A file's JSON, or undefined when it is not JSON, so the schema refuses it like any other shape. */
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * The reference closes: while they are published, data/ holds the index and exactly the files it lists
- * (each listed one present, any other file under data/ named); no data/ otherwise.
+ * The reference closes: while they are published, data/ holds an index DatasetIndexSchema accepts (one
+ * currency, each coin once) and exactly the files it lists (each listed one present, any other file
+ * under data/ named); a malformed index fails alone, since it cannot say what data/ may hold; no data/
+ * otherwise.
  */
 function checkPrices(dist: string, files: readonly string[], publish: boolean): string[] {
   const data = files.filter((file) => file.startsWith('data/'));
   if (!publish) return data.length > 0 ? ['the export holds data/ while PUBLISH.display is off'] : [];
   const index = join(dist, 'data', 'prices', 'index.json');
   if (!existsSync(index)) return ['data/prices/index.json is missing'];
-  const { currency, coins } = JSON.parse(readFileSync(index, 'utf8')) as { currency?: unknown; coins?: unknown };
-  if (!Array.isArray(coins) || coins.length === 0) return ['data/prices/index.json lists no coins'];
-  const listed = coins.map((entry: { coin?: unknown }) => `data/prices/${String(entry.coin)}-${String(currency)}.json`);
+  const parsed = DatasetIndexSchema.safeParse(readJson(index));
+  if (!parsed.success) return ['data/prices/index.json is not a dataset index (DatasetIndexSchema)'];
+  const { currency, coins } = parsed.data;
+  if (coins.length === 0) return ['data/prices/index.json lists no coins'];
+  const listed = coins.map(({ coin }) => `data/prices/${coin}-${currency}.json`);
   const allowed = new Set(['data/prices/index.json', ...listed]);
   return [
     ...listed.filter((file) => !files.includes(file)).map((file) => `${file} is missing`),

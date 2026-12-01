@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "check:export": "node scripts/check-export.ts",
+    "check:export": "node --import ../../tools/data/hooks.ts scripts/check-export.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check . && eslint .",
     "test": "vitest run",
