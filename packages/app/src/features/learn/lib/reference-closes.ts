@@ -1,5 +1,5 @@
 import { type CalendarDate, type CoinId, compareDates, type PriceHistory, type Result } from '@proofofcalm/core';
-import { type Dataset, DatasetSchema } from '@proofofcalm/data';
+import { type Dataset, type DatasetIndex, DatasetIndexSchema, DatasetSchema } from '@proofofcalm/data';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8): one dataset file per coin, served by the site at a
 // relative path once the publish switch allows it (packages/data/README.md, The dataset). Until then the path
@@ -24,38 +24,65 @@ const failed = (kind: ClosesFailure['kind']): Result<Dataset, ClosesFailure> => 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 /**
- * Loads one coin's reference closes in EUR. A 404, or a dataset of this coin with no day, is unpublished; a fetch
- * that rejects (fetch rejects with a TypeError when the network fails), a connection that stalls past `timeoutMs`
- * or drops mid-body, or any other error status is offline; a body that is not JSON, fails the schema or names
- * another coin is invalid.
+ * A static file of the dataset as JSON: a 404 is unpublished; a fetch that rejects (fetch rejects with a TypeError
+ * when the network fails), a connection that stalls past `timeoutMs` or drops mid-body, or any other error status
+ * is offline; a body that is not JSON is invalid.
+ */
+async function loadJson(path: string, fetcher: typeof fetch, timeoutMs: number): Promise<Result<unknown, ClosesFailure>> {
+  let text: string;
+  try {
+    // No cookies, as the api client sends none; the signal also ends a body that stalls mid-read.
+    const response = await fetcher(path, { credentials: 'omit', signal: AbortSignal.timeout(timeoutMs) });
+    if (response.status === 404) return { ok: false, error: { kind: 'unpublished' } };
+    if (!response.ok) return { ok: false, error: { kind: 'offline' } };
+    text = await response.text();
+  } catch {
+    return { ok: false, error: { kind: 'offline' } };
+  }
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch {
+    return { ok: false, error: { kind: 'invalid' } };
+  }
+}
+
+/**
+ * Loads one coin's reference closes in EUR, as `loadJson` reads its file; a dataset of this coin with no day is
+ * unpublished, and one that fails the schema or names another coin is invalid.
  */
 export async function loadReferenceCloses(
   coin: CoinId,
   fetcher: typeof fetch = fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<Result<Dataset, ClosesFailure>> {
-  let response: Response;
-  let text: string;
-  try {
-    // No cookies, as the api client sends none; the signal also ends a body that stalls mid-read.
-    response = await fetcher(closesPath(coin), { credentials: 'omit', signal: AbortSignal.timeout(timeoutMs) });
-    if (response.status === 404) return failed('unpublished');
-    if (!response.ok) return failed('offline');
-    text = await response.text();
-  } catch {
-    return failed('offline');
-  }
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return failed('invalid');
-  }
-  const parsed = DatasetSchema.safeParse(body);
+  const body = await loadJson(closesPath(coin), fetcher, timeoutMs);
+  if (!body.ok) return body;
+  const parsed = DatasetSchema.safeParse(body.value);
   if (!parsed.success || parsed.data.coin !== coin) return failed('invalid');
   if (parsed.data.days.length === 0) return failed('unpublished');
   return { ok: true, value: parsed.data };
 }
+
+/** The dataset's index (ADR-0052): each published coin's first and last close, read by the coin picker. */
+export const INDEX_PATH = '/data/prices/index.json';
+
+/**
+ * Loads the index as `loadJson` reads a file; one that fails the schema is invalid. It is advisory: the picker's
+ * lines come from it, while each coin's own file decides what the form runs on (docs/EDUCATION.md §7, Form).
+ */
+export async function loadDatasetIndex(
+  fetcher: typeof fetch = fetch,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<Result<DatasetIndex, ClosesFailure>> {
+  const body = await loadJson(INDEX_PATH, fetcher, timeoutMs);
+  if (!body.ok) return body;
+  const parsed = DatasetIndexSchema.safeParse(body.value);
+  return parsed.success ? { ok: true, value: parsed.data } : { ok: false, error: { kind: 'invalid' } };
+}
+
+/** Each coin of the index and its first close, by the ticker that also names the coin's own file (`closesPath`). */
+export const firstCloses = (index: DatasetIndex): ReadonlyMap<CoinId, CalendarDate> =>
+  new Map(index.coins.map(({ coin, first }) => [coin, first]));
 
 /** The dataset as the core's simulation takes it: `[date, close]` per day, the closes as the decimal strings stored. */
 export const toPriceHistory = (dataset: Dataset): PriceHistory => dataset.days.map(({ date, close }) => [date, close]);
