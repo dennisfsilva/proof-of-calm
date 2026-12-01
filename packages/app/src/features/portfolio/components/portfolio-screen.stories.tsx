@@ -326,7 +326,9 @@ const asLitentry = (fixture: Snapshot): Snapshot => {
   const coins = fixture.plan.coins.map((coin) =>
     coin.id === 'ETH' ? { ...coin, id: lit, name: 'Litentry', geckoId: 'litentry' } : coin,
   );
-  const split = Object.fromEntries(Object.entries(fixture.plan.split).map(([coin, share]) => [swap(coin as CoinId), share]));
+  const split = Object.fromEntries(
+    Object.entries(fixture.plan.split).map(([coin, share]) => [swap(coin as CoinId), share]),
+  );
   return {
     ...fixture,
     plan: { ...fixture.plan, coins, split: split as Plan['split'] },

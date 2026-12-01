@@ -27,6 +27,7 @@ export function listedForPlan(
   catalogue: readonly Pick<Coin, 'id' | 'geckoId'>[] = COINS,
 ): boolean {
   const listed = catalogue.find((known) => known.id === coin);
-  if (listed === undefined) return false;  const held = plan.coins.find((own) => own.id === coin);
+  if (listed === undefined) return false;
+  const held = plan.coins.find((own) => own.id === coin);
   return held === undefined || held.geckoId === listed.geckoId;
 }
