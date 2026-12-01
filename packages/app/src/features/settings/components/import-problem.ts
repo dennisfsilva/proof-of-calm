@@ -46,7 +46,13 @@ export function useImportProblemText(): (problem: Problem) => string {
                   max: figure(problem.max),
                 })
               : problem.code === 'too-many-coins'
-                ? t('import.tooManyCoins', { coins: figure(problem.coins), max: figure(problem.max) })
+                ? // The fix names how many coins to remove (docs/CONTENT-STYLE.md §1 rule 8).
+                  t('import.tooManyCoins', {
+                    coins: figure(problem.coins),
+                    max: figure(problem.max),
+                    excess: problem.coins - problem.max,
+                    figure: figure(problem.coins - problem.max),
+                  })
                 : problem.code === 'invalid-entries'
                   ? t(problem.pasted ? 'import.invalidEntriesPasted' : 'import.invalidEntries', {
                       count: problem.ids.length,
