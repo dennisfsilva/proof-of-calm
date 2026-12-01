@@ -1,7 +1,15 @@
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
-import type { Dataset } from '@proofofcalm/data';
+import type { Dataset, DatasetIndex } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
-import { closesPath, creditOf, loadReferenceCloses, toPriceHistory } from './reference-closes';
+import {
+  closesPath,
+  creditOf,
+  firstCloses,
+  INDEX_PATH,
+  loadDatasetIndex,
+  loadReferenceCloses,
+  toPriceHistory,
+} from './reference-closes';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8, packages/data/README.md): one dataset file per coin
 // at a relative path, parsed with the data package's schema. Synthetic figures only (ADR-0036, Reading of
@@ -129,6 +137,75 @@ describe('loadReferenceCloses', () => {
       answering(() => json(DATASET)),
     );
     expect(result).toEqual({ ok: true, value: DATASET });
+  });
+});
+
+describe('loadDatasetIndex', () => {
+  const INDEX = {
+    currency: 'EUR',
+    coins: [
+      { coin: 'BTC', first: '2013-09-10', last: '2026-11-30' },
+      { coin: 'ETH', first: '2016-05-23', last: '2026-11-30' },
+    ],
+  };
+
+  it('asks for the index at the relative path, with no credentials and a signal', async () => {
+    const asked: [string, RequestInit | undefined][] = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      asked.push([String(input), init]);
+      return json(INDEX);
+    };
+    await loadDatasetIndex(fetcher);
+    expect(asked.map(([path]) => path)).toEqual([INDEX_PATH]);
+    expect(INDEX_PATH).toBe('/data/prices/index.json');
+    expect(asked[0]?.[1]?.credentials).toBe('omit');
+    expect(asked[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('a valid index is ok, with its coins as written', async () => {
+    expect(await loadDatasetIndex(answering(() => json(INDEX)))).toEqual({ ok: true, value: INDEX });
+  });
+
+  it('a 404 is unpublished', async () => {
+    const result = await loadDatasetIndex(answering(() => new Response('Not found', { status: 404 })));
+    expect(result).toEqual({ ok: false, error: { kind: 'unpublished' } });
+  });
+
+  it('a network failure or an error status is offline', async () => {
+    const fetcher: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+    expect(await loadDatasetIndex(fetcher)).toEqual({ ok: false, error: { kind: 'offline' } });
+    const failed = await loadDatasetIndex(answering(() => new Response('', { status: 503 })));
+    expect(failed).toEqual({ ok: false, error: { kind: 'offline' } });
+  });
+
+  it('a connection that stalls is offline once the timeout ends it', async () => {
+    const stalling: typeof fetch = (_, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      });
+    expect(await loadDatasetIndex(stalling, 20)).toEqual({ ok: false, error: { kind: 'offline' } });
+  });
+
+  it('a body that is not JSON is invalid', async () => {
+    const result = await loadDatasetIndex(answering(() => new Response('<!doctype html>', { status: 200 })));
+    expect(result).toEqual({ ok: false, error: { kind: 'invalid' } });
+  });
+
+  it.each([
+    ['another currency', { ...INDEX, currency: 'USD' }],
+    ['coins out of order', { ...INDEX, coins: [...INDEX.coins].reverse() }],
+    ['a date that is not a day', { ...INDEX, coins: [{ coin: 'BTC', first: '2013-09', last: '2026-11-30' }] }],
+  ])('an index with %s is invalid', async (_, body) => {
+    expect(await loadDatasetIndex(answering(() => json(body)))).toEqual({ ok: false, error: { kind: 'invalid' } });
+  });
+
+  it('firstCloses maps each coin of the index to its first close, by ticker as a coin’s own file is named', () => {
+    const firsts = firstCloses(INDEX as DatasetIndex);
+    expect(firsts.get(BTC)).toBe('2013-09-10');
+    expect(firsts.get('ETH' as CoinId)).toBe('2016-05-23');
+    expect(firsts.has('DCR' as CoinId)).toBe(false);
   });
 });
 
