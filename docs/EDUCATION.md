@@ -243,7 +243,10 @@ plan's split in its order and its buy day, and its monthly amount only for a eur
 why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
 closes names them under the plan's line (`fillMissing`, each by the plan's own name for it, as its row names it, in
 the locale's list format), read politely. The line keeps the coins of the last fill and follows their closes until
-the next fill: a coin whose file answers with closes leaves it, one whose file answers none joins it. A plan coin
+the next fill: a coin whose file answers with closes leaves it, one whose file answers none joins it. The line names
+only coins with a row in the split: a coin removed after the fill leaves it whatever told the screen it has no
+closes (the index leaving it out, its file answering none, or a failed read), and the next fill computes the line
+again (decided in #680). A plan coin
 the list holds under its ticker as another coin (another CoinGecko id, ADR-0052's Reading of 2026-12-01: Litentry
 kept under LIT, listed as Lighter) has no closes here, since the ticker's file holds the listed coin's: its file is
 never asked, its row carries the `history-missing` line and the fill names it. Each coin the picker offers carries
