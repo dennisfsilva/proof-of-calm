@@ -16,10 +16,31 @@ const PINS = [
   'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0',
 ];
 
+/** The lines of a step, from its `- name:` line to the next step. */
+const step = (text: string, name: string) =>
+  new RegExp(String.raw`- name: ${name}\n((?: {8}.*\n?)+)`).exec(text)?.[1] ?? '';
+const minutes = (lines: string, indent: number) =>
+  Number(new RegExp(String.raw`^ {${indent}}timeout-minutes: (\d+)$`, 'm').exec(lines)?.[1]);
+/** The `--exchange` names of each call of the daily job, in the file's order (daily.md, Decision D6). */
+const calls = (text: string) =>
+  (text.match(/tools\/data\/daily\.ts .*/g) ?? []).map((call) =>
+    [...call.matchAll(/--exchange (\S+)/g)].map((match) => match[1]),
+  );
+// The daily job's two steps in each workflow, Bitstamp's first: its day cannot be read again.
+const STEPS = {
+  'closes-store.yml': ["Append Bitstamp's closes", "Append Kraken's closes"],
+  'data-dry.yml': [
+    "Read Bitstamp's pairs into a temporary store, writing nothing",
+    "Read Kraken's pairs into the same store, writing nothing",
+  ],
+} as const;
+// What the job needs beyond the daily steps: the checkouts and install before them, the commit and push after.
+const SETUP_MINUTES = 5;
+
 describe.each([
   ['closes-store.yml', store],
   ['data-dry.yml', dry],
-])('%s', (_, text) => {
+] as const)('%s', (name, text) => {
   it('pins every action by a full SHA the other workflows use, with its version beside it', () => {
     const uses = (text.match(/uses: .*/g) ?? []).map((line) => line.slice('uses: '.length));
     expect(uses.length).toBeGreaterThan(0);
@@ -31,8 +52,33 @@ describe.each([
     expect(text.match(/permissions:/g)).toHaveLength(2);
     expect(text).not.toMatch(/actions\/cache|upload-artifact|^ +cache:/m);
     expect(text).toMatch(/^ {10}package-manager-cache: false$/m);
-    expect(text).toMatch(/^ {4}timeout-minutes: 15$/m);
   });
+
+  it('splits the daily job per exchange: Bitstamp alone, then Kraken with Coinbase’s off line', () => {
+    expect(calls(text)).toEqual([['bitstamp'], ['kraken', 'coinbase']]);
+    const [bitstamp, kraken] = STEPS[name].map((title) => step(text, title));
+    expect(bitstamp).toMatch(/--exchange bitstamp$/m);
+    expect(kraken).toMatch(/--exchange kraken --exchange coinbase$/m);
+    expect(text.indexOf(STEPS[name][0])).toBeLessThan(text.indexOf(STEPS[name][1]));
+  });
+
+  it('gives Bitstamp 8 minutes and Kraken 10, within a job that has room for both and its setup', () => {
+    const [bitstamp, kraken] = STEPS[name].map((title) => minutes(step(text, title), 8));
+    expect([bitstamp, kraken]).toEqual([8, 10]);
+    expect(minutes(text, 4)).toBeGreaterThanOrEqual((bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES);
+  });
+
+  it('runs Kraken’s step after Bitstamp’s failed or timed out, unless cancelled or the install failed', () => {
+    const kraken = step(text, STEPS[name][1]);
+    expect(kraken).toContain(`        if: $\{{ !cancelled() && steps.install.outcome == 'success' }}\n`);
+    // The install comes after the checkout (and closes-store.yml's cmp), so its success means both passed.
+    expect(text).toMatch(/^ {8}id: install\n {8}(working-directory: app\n {8})?run: pnpm install /m);
+    expect(step(text, STEPS[name][0])).not.toContain('if:');
+  });
+});
+
+it('calls the same exchanges in the template and the dry run, so a branch’s dry run proves the split', () => {
+  expect(calls(dry)).toEqual(calls(store));
 });
 
 describe('closes-store.yml', () => {
@@ -60,10 +106,13 @@ describe('closes-store.yml', () => {
   });
 
   it('runs the daily job into the store and commits what changed unless the run was cancelled', () => {
-    expect(store).toMatch(
-      /^ {8}run: node --import \.\/tools\/data\/hooks\.ts tools\/data\/daily\.ts --store \.\.\/store$/m,
-    );
+    for (const exchanges of ['--exchange bitstamp', '--exchange kraken --exchange coinbase'])
+      expect(store).toContain(
+        `        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store ${exchanges}\n`,
+      );
     expect(store).not.toContain('--dry');
+    // The commit comes after both daily steps.
+    expect(store.indexOf("- name: Append Kraken's closes")).toBeLessThan(store.indexOf('- name: Commit the closes'));
     const commit = /- name: Commit the closes\n((?: {8}.*\n)+)/.exec(store)?.[1] ?? '';
     expect(commit).toContain(`        if: $\{{ !cancelled() }}\n`);
     expect(commit).toContain('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"');
@@ -72,18 +121,8 @@ describe('closes-store.yml', () => {
     expect(commit).toContain('if git diff --cached --quiet; then continue; fi');
   });
 
-  it('gives the daily step its own timeout, well under the job’s, so a slow run still reaches the commit', () => {
-    const daily = /- name: Append the closes\n((?: {8}.*\n)+)/.exec(store)?.[1] ?? '';
-    const step = Number(/^ {8}timeout-minutes: (\d+)$/m.exec(daily)?.[1]);
-    const job = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(store)?.[1]);
-    expect(step).toBeGreaterThan(0);
-    // The commit step needs the rest: install before the daily step, the commit and push after it.
-    expect(step).toBeLessThanOrEqual(job - 5);
-  });
-
-  it('gives Bitstamp’s midnight allowance the daily step’s timeout, the longest a step can still read', () => {
-    const daily = /- name: Append the closes\n((?: {8}.*\n)+)/.exec(store)?.[1] ?? '';
-    expect(MIDNIGHT_ALLOWANCE_MINUTES).toBe(Number(/^ {8}timeout-minutes: (\d+)$/m.exec(daily)?.[1]));
+  it('gives Bitstamp’s midnight allowance Bitstamp’s step timeout, the longest that step can still read', () => {
+    expect(MIDNIGHT_ALLOWANCE_MINUTES).toBe(minutes(step(store, "Append Bitstamp's closes"), 8));
   });
 
   it('stages only finished store files, never the temporary file a killed write leaves', () => {

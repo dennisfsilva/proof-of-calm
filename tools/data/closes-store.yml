@@ -2,9 +2,11 @@
 # private repository dennisfsilva/proof-of-calm-closes runs a byte-for-byte copy of it as
 # .github/workflows/closes-store.yml, and the job fails at the cmp step while the two differ. It checks out
 # this repository's main only, with no ref input and no credential kept, runs the daily job into the
-# store's checkout and commits what it added with the private repository's own GITHUB_TOKEN. The commit
-# step runs after a failed pair too, so the other pairs' closes are kept, and after the daily step's own
-# timeout, which fails that step without cancelling the job; it stages only the store's finished .csv
+# store's checkout, one step per exchange, each with its own timeout, Bitstamp's before Kraken's (with
+# Coinbase's off line), and commits what they added with the private repository's own GITHUB_TOKEN. Kraken's step and the
+# commit step run after a failed pair too, so the other pairs' closes are kept, and after an earlier daily
+# step's own timeout, which fails that step without cancelling the job; Kraken's step needs the install to
+# have passed, and with it the cmp. The commit step stages only the store's finished .csv
 # files, never a temporary file a killed write left, in one commit per exchange, Bitstamp's first and
 # Kraken's last; an exchange with no such file, tracked or new (a fresh store, or a first run whose pairs
 # all failed), is skipped and does not stop the other's commit. A push rejected because the store moved on after the checkout (a backfill or a workflow
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   append:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: write
     steps:
@@ -52,12 +54,18 @@ jobs:
           node-version-file: app/.node-version
           package-manager-cache: false
       - name: Install the tools package
+        id: install
         working-directory: app
         run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
-      - name: Append the closes
+      - name: Append Bitstamp's closes
         working-directory: app
         timeout-minutes: 8
-        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --exchange bitstamp
+      - name: Append Kraken's closes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: app
+        timeout-minutes: 10
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --exchange kraken --exchange coinbase
       - name: Commit the closes
         if: ${{ !cancelled() }}
         working-directory: store
