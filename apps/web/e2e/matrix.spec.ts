@@ -149,6 +149,17 @@ async function screenReady(page: Page, heading: string) {
 }
 
 /**
+ * Waits until the entry's data has loaded, when it names `holds`: that text visible, with the URL still on its
+ * path. A screen can keep its own busy state past `screenReady` (the simulator's result area stays an unseen line
+ * until BTC's file settles), so a check or a screenshot waits for this too.
+ */
+async function dataHeld(page: Page, path: string, holds: Entry['holds']) {
+  if (holds === undefined) return;
+  await expect(page.getByText(holds)).toBeVisible();
+  await expect(page, 'the page stays on its path').toHaveURL((url) => url.pathname === path);
+}
+
+/**
  * Interactive elements smaller than the target, leaving out links inside running text (WCAG 2.5.8) and
  * the hidden inputs Base UI's form controls keep for the form (aria-hidden, out of the tab order and
  * 1 × 1 px; the visible control they mirror is the target, and is measured). A native input inside a `label` is
@@ -246,10 +257,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           if (datasets !== undefined) await routeDatasets(page, datasets);
           await page.goto(path);
           await screenReady(page, heading);
-          if (holds !== undefined) {
-            await expect(page.getByText(holds)).toBeVisible();
-            await expect(page, 'the page stays on its path').toHaveURL((url) => url.pathname === path);
-          }
+          await dataHeld(page, path, holds);
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
           expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
           expect(await smallTargets(page, TARGET), 'touch targets of at least 44 × 44 px').toEqual([]);
@@ -273,7 +281,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.describe('screenshots', () => {
       test.use({ serviceWorkers: 'block' });
 
-      for (const { name, path, heading, country, phase, shape, datasets } of PAGES) {
+      for (const { name, path, heading, country, phase, shape, datasets, holds } of PAGES) {
         test(`${name} matches its reviewed baseline`, async ({ page }, testInfo) => {
           const snapshot = `${name}-${colorScheme}.png`;
           const updating = testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed';
@@ -291,6 +299,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           if (phase !== undefined) await seedPlan(page, seeded(name), reviewed);
           await page.goto(path);
           await screenReady(page, heading);
+          await dataHeld(page, path, holds);
           // Today's foot waits for the red-day model (docs/DESIGN.md §8); over the rising history it settles on
           // the backup banner or the durability line.
           if (path === '/today' && phase !== undefined)
