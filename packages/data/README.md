@@ -23,8 +23,10 @@ The reference closes are the only values here, and only in `prices/`. Kraken all
 storing and computing derived figures and kept publication for its own review (ADR-0036, Reading of
 2026-11-27), then answered the owner's four questions yes (its Reading of 2026-11-30); ADR-0006's
 interim rule of publishing derived medians ended with the first answer (ADR-0006, Readings). Each
-exchange's own closes stay in the private store. Tests use synthetic values only: no Kraken figure
-and no exchange's close enters this repository in code, fixtures, documents or logs.
+exchange's own closes stay in the private store, save the Kraken-only days, which hold Kraken's own
+closes, credited to Kraken (`only`; the Readings of 2026-11-30 and 2026-12-01). Tests use synthetic
+values only: no Kraken figure and no exchange's close enters this repository in code, fixtures,
+documents or logs.
 
 ## The publish switch
 
