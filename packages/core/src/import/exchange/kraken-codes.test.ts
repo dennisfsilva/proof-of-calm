@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aMove, anEntry, aPlan, BTC, date, split, units } from '../../../test/builders';
+import { aMove, anEntry, aPlan, BTC, date, money, split, units } from '../../../test/builders';
 import { CHOICES, LISBON, testId } from '../../../test/exchange/plan-fixture';
 import type { Coin } from '../../schema/coin';
 import type { CoinId } from '../../schema/ids';
@@ -7,6 +7,7 @@ import type { Plan } from '../../schema/plan';
 import type { Movement } from './kraken';
 import { KRAKEN_HELD_CODES } from './kraken-types';
 import { leftOutBefore, planExchangeImport } from './plan';
+import { importRemedies } from './plan-remedy';
 import { readExchangeFile } from './read';
 import { readTradeRepublic, TR_READ } from './trade-republic';
 
@@ -96,7 +97,11 @@ describe('a plan that holds a Kraken code the list maps', () => {
   });
 
   it("never takes Kraken's LIT into a plan's LIT, which is the list's Lighter, and takes LIGHTER there", () => {
-    const plan = imported('LIT', planOf('LIT'), ...trade(1, 'LIT'), ...trade(2, 'LIGHTER'));
+    const lighter = aPlan({
+      coins: [BTC, { ...coin('LIT'), geckoId: 'lighter' }],
+      split: split({ BTC: '100', LIT: '0' }),
+    });
+    const plan = imported('LIT', lighter, ...trade(1, 'LIT'), ...trade(2, 'LIGHTER'));
     expect(plan.entries.map((entry) => [entry.id, entry.coin])).toEqual([[testId(keyOf(2, 'LIGHTER')), 'LIT']]);
     expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
       ['not-in-plan', [{ key: 'Kraken LIT', count: 1, units: '2' }]],
@@ -129,5 +134,154 @@ describe('a plan that holds a Kraken code the list maps', () => {
       LISBON,
     );
     expect(plan.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'Kraken LIT', units: '2', count: 1 }] });
+  });
+});
+
+// A coin's identity is the plan's CoinGecko id (docs/DOMAIN.md §3.13): a movement under the list's ticker goes to the
+// plan's coin under it only when the list holds that ticker under the same id, or does not hold the ticker at all.
+const LIST = [
+  { id: 'BTC' as CoinId, geckoId: 'bitcoin' },
+  { id: 'LIT' as CoinId, geckoId: 'lighter' },
+  { id: 'LUNC' as CoinId, geckoId: 'terra-luna' },
+];
+const LITENTRY: Coin = { id: 'LIT' as CoinId, name: 'Litentry', geckoId: 'litentry', decimals: 8 };
+const LIGHTER: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter', decimals: 8 };
+const withLit = (lit: Coin, ...more: Coin[]) =>
+  aPlan({
+    coins: [BTC, lit, ...more],
+    split: split({ BTC: '100', LIT: '0', ...Object.fromEntries(more.map((each) => [each.id, '0'])) }),
+  });
+const listed = { ...LISBON, list: LIST };
+const withdrawal = (asset: string) =>
+  `"LSYN9-AAAAA-AAAAAA","WSYN9-AAAAA-AAAAAA","2026-11-30 09:00:00","withdrawal","","${asset}","-2","0"`;
+
+describe("a plan coin whose CoinGecko id is not the list's under its ticker", () => {
+  it('leaves Kraken LIGHTER rows out of a plan whose LIT is Litentry', () => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LIGHTER')),
+      { plan: withLit(LITENTRY), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries).toEqual([]);
+    expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'LIT', count: 1, units: '2' }]],
+    ]);
+  });
+
+  it('takes Kraken LIGHTER rows into a plan whose LIT is Lighter', () => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LIGHTER')),
+      { plan: withLit(LIGHTER), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries.map((entry) => entry.coin)).toEqual(['LIT']);
+    expect(plan.leftOut).toEqual([]);
+  });
+
+  it('takes a coin the list does not hold under the plan’s own id', () => {
+    const zzz: Coin = { id: 'ZZZ' as CoinId, name: 'Zed', geckoId: 'zed', decimals: 8 };
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'ZZZ')),
+      { plan: withLit(LIGHTER, zzz), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries.map((entry) => entry.coin)).toEqual(['ZZZ']);
+  });
+
+  it.each(['LUNA', 'LIGHTER', 'APENFT'])('still takes Kraken %s rows under a plan coin of its own code', (code) => {
+    const plan = imported(code, planOf(code), ...trade(0, code), ...trade(1, code));
+    const again = planExchangeImport(
+      fileOf(...trade(0, code), ...trade(1, code)),
+      { plan: planOf(code), entries: [storedOf(code)] },
+      CHOICES,
+      listed,
+    );
+    expect(again.entries).toEqual(plan.entries);
+    expect(again.entries.map((entry) => entry.coin)).toEqual([code]);
+  });
+
+  it('takes Kraken LIGHTER rows under a plan coin LIGHTER beside a Litentry LIT', () => {
+    const held = coin('LIGHTER');
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LIGHTER')),
+      { plan: withLit(LITENTRY, held), entries: [] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries.map((entry) => entry.coin)).toEqual(['LIGHTER']);
+  });
+
+  it('never matches a Lighter withdrawal with a move of a Litentry LIT', () => {
+    const plan = planExchangeImport(
+      fileOf(withdrawal('LIGHTER')),
+      {
+        plan: withLit(LITENTRY),
+        entries: [aMove({ coin: 'LIT' as CoinId, date: date('2026-11-30'), units: units('2') })],
+      },
+      CHOICES,
+      listed,
+    );
+    expect(plan.withdrawals).toEqual({ logged: [], notLogged: [{ coin: 'LIT', units: '2', count: 1 }] });
+  });
+
+  it('matches a Lighter withdrawal with a move of a Lighter LIT', () => {
+    const plan = planExchangeImport(
+      fileOf(withdrawal('LIGHTER')),
+      {
+        plan: withLit(LIGHTER),
+        entries: [aMove({ coin: 'LIT' as CoinId, date: date('2026-11-30'), units: units('2') })],
+      },
+      CHOICES,
+      listed,
+    );
+    expect(plan.withdrawals).toEqual({ logged: [{ coin: 'LIT', units: '2', count: 1 }], notLogged: [] });
+  });
+
+  it("leaves Trade Republic's LIT out of a plan whose LIT is Litentry", () => {
+    const row: Record<(typeof TR_READ)[number], string> = {
+      datetime: '2026-11-30T09:00:00.000Z',
+      category: 'TRADING',
+      type: 'BUY',
+      asset_class: 'CRYPTO',
+      symbol: 'LIT',
+      shares: '2',
+      amount: '-10.00',
+      fee: '',
+      tax: '',
+      currency: 'EUR',
+      transaction_id: 'T1',
+    };
+    const file = readTradeRepublic(TR_READ, [TR_READ.map((column) => row[column])]);
+    const [movement] = file.movements;
+    expect(movement && leftOutBefore(withLit(LITENTRY), movement, LIST)).toBe('not-in-plan');
+    expect(movement && leftOutBefore(withLit(LIGHTER), movement, LIST)).toBeNull();
+  });
+
+  it('asks no delete of a Litentry entry for a Lighter purchase on its date, as the plan leaves the purchase out', () => {
+    const hand = anEntry({
+      coin: 'LIT' as CoinId,
+      kind: 'extra',
+      slot: null,
+      date: date('2026-11-30'),
+      amount: money('10'),
+      units: units('2'),
+    });
+    const stored = { plan: withLit(LITENTRY), entries: [hand] };
+    const remedies = (context: typeof LISBON) => importRemedies(fileOf(...trade(0, 'LIGHTER')), stored, false, context);
+    expect([...remedies(LISBON).recorded]).toEqual([hand.id]);
+    expect([...remedies(listed).recorded]).toEqual([]);
+  });
+
+  it("reads the plan's LIT by its ticker alone when no list is given, as before", () => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LIGHTER')),
+      { plan: withLit(LITENTRY), entries: [] },
+      CHOICES,
+      LISBON,
+    );
+    expect(plan.entries.map((entry) => entry.coin)).toEqual(['LIT']);
   });
 });
