@@ -8,12 +8,14 @@ import { MAX_ENTRIES } from '../constants';
 import { type CalendarDate, dateParts, type Instant, stampAfter } from '../dates/calendar';
 import { isRecord } from '../json';
 import type { CurrencyCode } from '../money/currency';
+import type { Percent } from '../money/decimal';
 import { liveEntries } from '../plan/statuses';
 import { err, ok, type Result } from '../result';
 import { BACKUP_FORMAT, BACKUP_SCHEMA_VERSION, type BackupFile, BackupFileSchema } from '../schema/backup';
+import type { Coin } from '../schema/coin';
 import { ENTRY_SCHEMA_VERSION, type Entry, invalidEntryIds, writtenEntryVersion } from '../schema/entry';
-import type { CountryCode, EntityId } from '../schema/ids';
-import { PLAN_SCHEMA_VERSION, type Plan } from '../schema/plan';
+import type { CoinId, CountryCode, EntityId } from '../schema/ids';
+import { PLAN_SCHEMA_VERSION, type Plan, type Split } from '../schema/plan';
 import { planV3, upgradePlan, writtenPlan } from '../schema/upgrade';
 import type { TaxYearSpan } from './tax-year';
 
@@ -103,7 +105,17 @@ export type ImportMode = 'replace' | 'add-missing';
 export type ImportRefusal =
   | { readonly code: 'currency-mismatch'; readonly file: CurrencyCode; readonly plan: CurrencyCode }
   | { readonly code: 'too-many-entries'; readonly entries: number; readonly file: number; readonly max: number }
+  | { readonly code: 'too-many-coins'; readonly coins: number; readonly max: number }
   | { readonly code: 'invalid-entries'; readonly ids: readonly EntityId[] };
+
+/** The coin list's coin under each ticker, by its CoinGecko id: out of the plan, a ticker reads as this coin. */
+export type CoinList = readonly Pick<Coin, 'id' | 'geckoId'>[];
+
+/** Live entries of the file for a coin this plan holds under another CoinGecko id than the file's: not added. */
+export type OtherCoin = { readonly coin: CoinId; readonly count: number };
+
+/** The coins a plan holds (`PlanSchema`); a join past it refuses the import rather than joining in part. */
+const MAX_PLAN_COINS = 20;
 
 export type ImportResult = {
   readonly plan: Plan;
@@ -116,6 +128,10 @@ export type ImportResult = {
   readonly deleted: number;
   /** Monthly buys of the file for a month recorded or skipped on this device (add-missing): not added. */
   readonly taken: number;
+  /** Coins of the file this plan lacked whose ticker the coin list holds under another id, or not at all, joined at 0 %. */
+  readonly joined: readonly Coin[];
+  /** The file's live entries for a coin known here under another id, by coin (add-missing). */
+  readonly other: readonly OtherCoin[];
   /**
    * Set when the import applied nothing: then the entries are this device's, every count is 0 and nothing is to be
    * written; the plan is this device's, or the file's when there is none.
@@ -132,8 +148,39 @@ function refuse(current: Parameters<typeof applyImport>[0], filePlan: Plan, refu
     skipped: 0,
     deleted: 0,
     taken: 0,
+    joined: [],
+    other: [],
     refused,
   };
+}
+
+/**
+ * Add missing over a plan (docs/DOMAIN.md §3.13): a ticker reads as the plan's coin under it, else as the list's.
+ * A coin the file's plan holds and this one lacks joins at 0 % when the list does not hold its ticker under its id
+ * (with a list only); a coin both sides know under different ids is the file's other coin, and its entries stay out.
+ */
+function identities(here: Plan, filePlan: Plan, fileLive: readonly Entry[], list: CoinList | undefined) {
+  const listed = (coin: CoinId) => list?.find((own) => own.id === coin)?.geckoId;
+  const joined: Coin[] = [];
+  const other: OtherCoin[] = [];
+  for (const coin of new Set(fileLive.map((entry) => entry.coin))) {
+    const theirs = filePlan.coins.find((own) => own.id === coin);
+    const ours = here.coins.find((own) => own.id === coin);
+    const fileId = theirs?.geckoId ?? listed(coin);
+    if (ours === undefined && theirs !== undefined && list !== undefined && listed(coin) !== theirs.geckoId) {
+      joined.push(theirs);
+    } else if (ours !== undefined && fileId !== undefined && fileId !== ours.geckoId) {
+      other.push({ coin, count: fileLive.filter((entry) => entry.coin === coin).length });
+    }
+  }
+  return { joined, other };
+}
+
+/** This plan with the joined coins appended at 0 %, stamped after the plan as stored; itself when none joined. */
+function joinedTo(plan: Plan, joined: readonly Coin[], updatedAt: Instant): Plan {
+  if (joined.length === 0) return plan;
+  const zero: Split = Object.fromEntries(joined.map((coin) => [coin.id, '0' as Percent]));
+  return { ...plan, coins: [...plan.coins, ...joined], split: { ...plan.split, ...zero }, updatedAt };
 }
 /** Every entry to store reads as an entry, or the import is refused rather than set aside on the next load. */
 function checked(current: Parameters<typeof applyImport>[0], filePlan: Plan, result: ImportResult): ImportResult {
@@ -150,6 +197,7 @@ export function applyImport(
   file: BackupFile,
   mode: ImportMode,
   now: Instant,
+  list?: CoinList,
 ): ImportResult {
   // A row written over one stored here is stamped after it (and after its deletedAt), even when this clock is behind.
   const stored = new Map(current.entries.map((entry) => [entry.id, entry]));
@@ -179,6 +227,8 @@ export function applyImport(
       skipped: 0,
       deleted: 0,
       taken: 0,
+      joined: [],
+      other: [],
       refused: null,
     });
   }
@@ -188,7 +238,14 @@ export function applyImport(
   }
   // A row brought back here would carry `updatedAt = now` and win over the tombstone in sync. It only
   // adds: the file's own tombstones are ignored, as storing one stamped now would delete it elsewhere.
-  const fileLive = liveEntries(file.entries);
+  const { joined, other } =
+    current.plan === null
+      ? { joined: [], other: [] }
+      : identities(current.plan, file.plan, liveEntries(file.entries), list);
+  const coins = (current.plan?.coins.length ?? 0) + joined.length;
+  if (coins > MAX_PLAN_COINS) return refuse(current, filePlan, { code: 'too-many-coins', coins, max: MAX_PLAN_COINS });
+  const out = new Set(other.map(({ coin }) => coin));
+  const fileLive = liveEntries(file.entries).filter((entry) => !out.has(entry.coin));
   const present = new Set(current.entries.map((entry) => entry.id));
   const tombstoned = new Set(current.entries.filter((entry) => entry.deletedAt !== null).map((entry) => entry.id));
   const missing = fileLive.filter((entry) => !present.has(entry.id));
@@ -201,17 +258,19 @@ export function applyImport(
     ...(current.plan?.skips ?? []).map((skip) => skip.slot),
   ]);
   const added = missing.filter((entry) => entry.kind !== 'dca' || !months.has(entry.slot));
-  const tooMany = overCap(liveEntries(current.entries).length + added.length, fileLive.length);
+  const tooMany = overCap(liveEntries(current.entries).length + added.length, liveEntries(file.entries).length);
   if (tooMany !== null) return refuse(current, filePlan, tooMany);
   // With no plan here, the file's skips date from its export: a month an entry kept here records stays recorded.
   const skips = filePlan.skips.filter((skip) => !months.has(skip.slot));
   return checked(current, filePlan, {
-    plan: current.plan ?? { ...filePlan, skips },
+    plan: current.plan === null ? { ...filePlan, skips } : joinedTo(current.plan, joined, filePlan.updatedAt),
     entries: [...current.entries, ...added.map(stamp)],
     added: added.length,
     skipped: fileLive.length - missing.length - deleted,
     deleted,
     taken: missing.length - added.length,
+    joined,
+    other,
     refused: null,
   });
 }
