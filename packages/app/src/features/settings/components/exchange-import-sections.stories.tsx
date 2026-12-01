@@ -182,14 +182,22 @@ const coinsOutside = krakenLedger(
 
 export const CoinsOutsideThePlan: Story = {
   args: { shown: planOf(coinsOutside, fixture.entries) },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Left out (3)' }));
     await expect(canvas.getByText(/^This plan does not list Toncoin \(TON\), so 1 TON transaction/)).toBeVisible();
     await expect(canvas.getByText('FLOW is not in the coin list, so 1 FLOW transaction was left out.')).toBeVisible();
     // FLOW and Kraken's LIT are both outside the list: one rule follows the list, under it.
     await userEvent.click(canvas.getByRole('button', { name: 'Show the rule' }));
-    await expect(canvas.getByRole('button', { name: 'Hide the rule' })).toHaveAttribute('aria-expanded', 'true');
+    const hide = canvas.getByRole('button', { name: 'Hide the rule' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText(/^The list holds about 100 crypto-assets/)).toBeVisible();
+    // The trigger's focus ring stays whole: its box and the ring around it lie inside every box that clips it.
+    const ring = (name: string) => Number(getComputedStyle(hide).getPropertyValue(name).trim().replace(/px$/, ''));
+    const left = hide.getBoundingClientRect().left - ring('--focus-offset') - ring('--focus-width');
+    for (let box = hide.parentElement; box !== null && box !== canvasElement; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX === 'visible') continue;
+      await expect(left).toBeGreaterThanOrEqual(box.getBoundingClientRect().left + box.clientLeft);
+    }
   },
 };
 
