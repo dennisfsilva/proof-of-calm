@@ -11,7 +11,7 @@
   },
   "coins": {
     "retired": "{coin} hat die Liste am {date} verlassen. Der Plan behält den Coin mit seinen Kursen. Nach dem Entfernen und Speichern können Sie ihn nicht wieder hinzufügen.",
-    "kept": "{named, select, once {{coin} bleibt in diesem Plan, solange das Protokoll Einträge zu diesem Coin hat, damit {product} die CoinGecko-ID des Coins behält.} other {{coin} bleibt in diesem Plan, solange das Protokoll Einträge zu diesem Coin hat, damit {product} {ticker} weiterhin als {coin} liest.}} Sein Anteil kann 0\u00a0% sein."
+    "kept": "{named, select, once {{coin} bleibt in diesem Plan, solange das Protokoll Einträge zu diesem Coin hat, damit {product} die CoinGecko-ID des Coins behält.} other {{coin} bleibt in diesem Plan, solange das Protokoll Einträge zu diesem Coin hat, damit {product} das Kürzel {ticker} weiterhin als {coin} liest.}} Sein Anteil kann {share} sein."
   },
   "save": "Änderungen speichern",
   "saved": "Änderungen gespeichert.",
@@ -275,7 +275,7 @@
         "coins-defaulted": "Die Datei nannte keine Coins, daher hat der Plan die vier Anfangs-Coins der DCA-Planseite: Bitcoin, Chainlink, Ethereum und Solana. Sie können sie unter „Coins\u00a0& Anteile“ ändern.",
         "coin-added": "{coin} hatte Käufe, stand aber nicht in der Coin-Liste der Datei, daher wurde {coin} zum Plan hinzugefügt.",
         "coin-not-in-plan": "{count, plural, one {{figure} Kauf von {coin} wurde} other {{figure} Käufe von {coin} wurden}} hinzugefügt. Dieser Plan listet {coin} nicht, daher erscheint {coin} im Portfolio nach den Coins des Plans{listed, select, yes {; Sie können {coin} unter „Coins\u00a0& Anteile“ hinzufügen} other {}}.",
-        "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} wurde mit den Einträgen aus dieser Datei und einem Anteil von 0\u00a0% zu diesem Plan hinzugefügt. {product} hat keinen Kurs für diesen Coin, daher zeigen „Heute“ und das Portfolio keinen Gesamtwert, solange {coin} im Bestand ist.",
+        "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} wurde mit den Einträgen aus dieser Datei und einem Anteil von {share} zu diesem Plan hinzugefügt. {product} hat keinen Kurs für diesen Coin, daher zeigen „Heute“ und das Portfolio keinen Gesamtwert, solange {coin} im Bestand ist.",
         "coin-other": "{count, plural, one {{figure} Eintrag von {ticker} wurde} other {{figure} Einträge von {ticker} wurden}} nicht hinzugefügt: {same, select, yes {In diesem Plan hat {ticker} eine andere CoinGecko-ID als in der Datei.} other {In diesem Plan steht {ticker} für {here}, in der Datei für {there}.}}",
         "split-from-dca-split": "Die Aufteilung stammt aus der älteren monatlichen Aufteilung der Datei.",
         "split-normalised": "Der Anteil von {coin} wurde von {from} auf {to} geändert, damit die Aufteilung {whole} ergibt.",

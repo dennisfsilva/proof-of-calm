@@ -134,7 +134,7 @@ describe('DataSection, the result of an import', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
     const notes = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(notes.map((item) => item.textContent)).toEqual([
-      'Zed (ZZZ) joined this plan at 0\u00a0% with its entries from this file. Proof of Calm has no price for it, so ' +
+      'Zed (ZZZ) was added to this plan at 0%, with its entries from this file. Proof of Calm has no price for it, so ' +
         'Today and Portfolio show no total value while it is held.',
       "2 entries of LIT were not added: this plan's LIT is Lighter, and the file's is Litentry.",
     ]);
@@ -441,7 +441,7 @@ describe('DataSection, a file from the DCA plan page (docs/DOMAIN.md §7)', () =
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
     const notes = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(notes.map((item) => item.textContent)).toEqual([
-      'XRP joined this plan at 0\u00a0% with its entries from this file. Proof of Calm has no price for it, so ' +
+      'XRP was added to this plan at 0%, with its entries from this file. Proof of Calm has no price for it, so ' +
         'Today and Portfolio show no total value while it is held.',
     ]);
   });

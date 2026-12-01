@@ -162,7 +162,7 @@ describe('CoinsTab, a coin the list holds under another id', () => {
   const LITENTRY = { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Plan['coins'][number];
   const LIGHTER = { id: 'LIT', name: 'Lighter', geckoId: 'lighter', decimals: 3 } as Plan['coins'][number];
   const KEPT =
-    'Litentry stays in this plan while the Log has its entries, so that Proof of Calm keeps reading LIT as Litentry. Its share can be 0\u00a0%.';
+    'Litentry stays in this plan while the Log has its entries, so that Proof of Calm keeps reading LIT as Litentry. Its share can be 0%.';
   const holding = (coin: Plan['coins'][number], logged: boolean): Snapshot => {
     const snapshot = fixtureSnapshot();
     const plan = snapshot.plan as Plan;
@@ -193,6 +193,15 @@ describe('CoinsTab, a coin the list holds under another id', () => {
     await mount(holding(LITENTRY, false));
     expect(screen.getByRole('button', { name: 'Remove Litentry' })).toBeDefined();
     expect(screen.queryByText(KEPT)).toBeNull();
+  });
+
+  // The share is the formatter's, spaced as the plan's country writes a percentage (docs/CONTENT-STYLE.md §4).
+  it('writes the share it can keep in the number format of the plan’s country', async () => {
+    const snapshot = holding(LITENTRY, true);
+    await mount({ ...snapshot, plan: { ...(snapshot.plan as Plan), country: 'DE' as Plan['country'] } });
+    expect(screen.getByText(/^Litentry stays in this plan/).textContent).toBe(
+      KEPT.replace('0%.', `0${String.fromCodePoint(0xa0)}%.`),
+    );
   });
 
   it("keeps the list's own coin removable with its entries", async () => {

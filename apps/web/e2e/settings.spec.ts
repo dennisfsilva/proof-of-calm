@@ -276,7 +276,7 @@ test('a pasted page file with Litentry joins it at 0 % on Add missing, and Coins
   await expect(
     page
       .getByRole('listitem')
-      .filter({ hasText: /^Litentry \(LIT\) joined this plan at 0\s% with its entries from this file\./ }),
+      .filter({ hasText: /^Litentry \(LIT\) was added to this plan at 0\s?%, with its entries from this file\./ }),
   ).toBeVisible();
   await page.getByRole('tab', { name: 'Coins & split' }).click();
   await expect(page.getByLabel('Litentry share (%)')).toBeVisible();

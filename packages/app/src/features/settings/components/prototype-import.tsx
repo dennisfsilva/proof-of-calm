@@ -169,10 +169,17 @@ export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote
         // The split's two shares take the decimals that tell them apart (`49,995%` to `50,000%`), never `50,00%` twice.
         // A count selects the plural as it is and is shown as a figure, grouped as the file line's (`1.234`).
         const decimals = note.code === 'split-normalised' ? sharePrecision(note.from, note.to) : 0;
-        // A coin joined is named once when its name is its ticker (XRP); a coin left out names both plans' coins.
+        // A coin joined is named once when its name is its ticker (XRP), at its share of 0 in the plan's country's
+        // spacing; a coin left out names both plans' coins.
         const shown =
           note.code === 'coin-joined'
-            ? { coin: note.name, ticker: note.coin, named: note.name === note.coin ? 'once' : 'other', product }
+            ? {
+                coin: note.name,
+                ticker: note.coin,
+                named: note.name === note.coin ? 'once' : 'other',
+                product,
+                share: format.percent(decimal('0'), { decimals: 0 }),
+              }
             : note.code === 'coin-other'
               ? {
                   count: note.count,
