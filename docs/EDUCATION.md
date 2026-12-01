@@ -251,8 +251,8 @@ closes names them under the plan's line (`fillMissing`, each by the plan's own n
 the locale's list format), read politely. The line keeps the coins of the last fill and follows their closes until
 the next fill: a coin whose file answers with closes leaves it, one whose file answers none joins it. The line names
 only coins with a row in the split: a coin removed after the fill leaves it whatever told the screen it has no
-closes (the index leaving it out, its file answering none, or a failed read), and the next fill computes the line
-again (decided in #680). A plan coin
+closes (the index leaving it out, its file answering none, or a failed read), and returns to it if its row is added
+again before the next fill, which computes the line again (decided in #680). A plan coin
 the list holds under its ticker as another coin (another CoinGecko id, ADR-0052's Reading of 2026-12-01: Litentry
 kept under LIT, listed as Lighter) has no closes here, since the ticker's file holds the listed coin's: its file is
 never asked, its row carries the `history-missing` line and the fill names it. Each coin the picker offers carries
