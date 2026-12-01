@@ -1,0 +1,50 @@
+---
+slug: simulator
+title: Simulator
+idea: What monthly buying would have done, including the years it hurt.
+caveat: Past prices are facts; a simulation of them is not a forecast. Taxes, slippage, and your own behaviour are not in the result; fees are in it only as the flat percentage you set.
+chart: none
+facts:
+lastReviewed: 2026-12-01
+nextReviewDue: 2027-12-01
+reviewedBy: owner
+---
+
+The simulator replays a monthly plan over past prices. You choose the coins and their shares, a
+monthly amount in euros, a buy day, a start, and an end. It buys on the start date, then on the buy
+day of each month, at that day's close.
+
+## The prices it uses
+
+Each price is a daily reference close in euros, computed by Proof of Calm from Kraken's and
+Bitstamp's public data. A day with both closes takes their exact mean. A day with Kraken's close
+alone takes Kraken's own close, and the credit line under the chart says so. Neither is a price
+anyone could trade at.
+
+Each coin's closes begin on its first day with Kraken's close. The start field names the day from
+which every coin you give a share has closes. A buy day with no close fills at the next close, and
+the result counts those days.
+
+## What it shows
+
+The path comes first: the value of what was bought against the money invested, month by month, with
+the falls below an earlier high shaded. Under it are the deepest fall and its dates, the longest
+time below an earlier high, the months that ended below the money invested, and the buy days with
+no close. The value against the money invested comes last, as a multiple, never as a yearly rate.
+
+Behind one control, a table starts the same plan in each month of the year up to your start. It
+shows how much the outcome depends on the start date alone.
+
+## What this does not show
+
+A simulation of past prices is not a forecast. Prices can fall further, or for longer, than in
+any window in the data.
+
+Taxes are not in the result. Fees are in it only as the flat percentage you set, taken from each
+buy; slippage and an exchange's spread are not. Each buy fills at the day's reference close.
+
+Your own behaviour is not in it either. The simulation buys every month of the span and never
+sells, pauses, or changes the amount after a fall. A person can do any of those.
+
+The result covers only the coins and days in the dataset, in euros. A coin with no closes yet
+cannot be part of a run.
