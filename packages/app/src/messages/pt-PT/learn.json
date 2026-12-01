@@ -108,7 +108,7 @@
         "value": "Valor",
         "invested": "Investido"
       },
-      "closes": "Fechos de referência, de {start} a {end}.",
+      "closes": "Simulado de {start} a {end}.",
       "drawdown": "Queda máxima",
       "drawdownDates": "{recovered, select, yes {Do máximo de {peak} ao mínimo de {trough}, de volta a esse máximo em {recovery}.} other {Do máximo de {peak} ao mínimo de {trough}, ainda abaixo desse máximo em {end}.}}",
       "noFall": "O valor não caiu abaixo de um máximo anterior.",

@@ -181,7 +181,7 @@ describe('the simulation view', () => {
     const text = container.textContent ?? '';
     const order = [
       'Show the values as a table',
-      'Reference closes, ',
+      'Simulated from ',
       'Past performance is not a reliable indicator of future results.',
       CREDIT.mean,
       'Maximum drawdown',
