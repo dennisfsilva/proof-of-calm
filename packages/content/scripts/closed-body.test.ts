@@ -239,7 +239,7 @@ describe('closedBodyProblems: pnpm validate:content refuses what the build refus
 
     it("gives each English module's elements alike from its file and from its body", async () => {
       const names = readdirSync(learn).filter((name) => name.endsWith('.mdx'));
-      expect(names).toHaveLength(6);
+      expect(names).toHaveLength(7);
       for (const name of names) {
         const path = `packages/content/learn/${name}`;
         const source = readFileSync(join(learn, name), 'utf8');

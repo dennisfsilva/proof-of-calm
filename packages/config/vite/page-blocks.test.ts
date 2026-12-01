@@ -183,8 +183,8 @@ describe('blocks and page on the live modules', () => {
   const folders = [new URL('learn/', content), ...languages.map((name) => new URL(`${name}/learn/`, i18n))];
   const files = folders.flatMap((folder) => mdxIn(folder).map((name) => new URL(name, folder)));
 
-  it('covers the 6 English modules and every pt-PT translation', () => {
-    expect(mdxIn(folders[0] as URL)).toHaveLength(6);
+  it('covers the 7 English modules and every pt-PT translation', () => {
+    expect(mdxIn(folders[0] as URL)).toHaveLength(7);
     expect(mdxIn(folders[1] as URL).length).toBeGreaterThan(0);
   });
 
