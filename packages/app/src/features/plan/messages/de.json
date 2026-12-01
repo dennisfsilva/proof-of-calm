@@ -71,7 +71,7 @@
     "count": "{count, plural, one {{figure} Coin gefunden.} other {{figure} Coins gefunden.}}",
     "none": "Kein Coin der Liste passt zu „{query}“.",
     "in-plan": "{named, select, once {{coin} ist in Ihrem Plan.} other {{coin} ({ticker}) ist in Ihrem Plan.}}",
-    "sharesTicker": "{same, select, yes {{listed} ({ticker}) hat dasselbe Kürzel wie ein anderer Coin in Ihrem Plan.} other {{listed} ({ticker}) hat dasselbe Kürzel wie {coin} aus Ihrem Plan.}}",
+    "sharesTicker": "{same, select, yes {{listed} ({ticker}) lässt sich nicht hinzufügen, solange ein anderer Coin mit demselben Kürzel in Ihrem Plan ist.} other {{listed} ({ticker}) lässt sich nicht hinzufügen, solange {coin} mit demselben Kürzel in Ihrem Plan ist.}}",
     "fold": {
       "show": "{count, plural, one {{figure} Coin anzeigen} other {Alle {figure} Coins anzeigen}}",
       "hide": "Liste der Coins ausblenden"

@@ -64,7 +64,7 @@ export const KeptCoin: Story = {
     await expect(canvas.getByText(/^Litentry stays in this plan while the Log has its entries/)).toBeVisible();
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'lit');
     await expect(
-      canvas.getByText('Lighter (LIT) shares its ticker with Litentry, which is in your plan.'),
+      canvas.getByText('Lighter (LIT) cannot be added while Litentry, which has the same ticker, is in your plan.'),
     ).toBeVisible();
   },
 };
