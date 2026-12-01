@@ -28,15 +28,18 @@ afterEach(() => {
   expect(missing).toEqual([]);
 });
 
-/** Sixty synthetic days of a coin from 2 Mar 2026, rising 1 a day from 100, so a run has a path. */
-const dataset = (coin: string, count = 60): Dataset =>
+/**
+ * Sixty synthetic days of a coin from 2 Mar 2026, rising 1 a day from 100, so a run has a path; two sources each, or
+ * Kraken's close alone on the days before `twoFrom` (all of them by default when `kraken` is set).
+ */
+const dataset = (coin: string, count = 60, kraken?: { readonly twoFrom?: number }): Dataset =>
   ({
     coin,
     currency: 'EUR',
     days: Array.from({ length: count }, (_, index) => ({
       date: addDays('2026-03-02' as CalendarDate, index),
       close: String(100 + index),
-      sources: 2,
+      ...(kraken !== undefined && index < (kraken.twoFrom ?? count) ? { sources: 1, only: 'kraken' } : { sources: 2 }),
     })),
   }) as Dataset;
 
@@ -105,7 +108,10 @@ async function choose(shares: Readonly<Record<string, string>>, amount = '100') 
 
 /** The failure line names its fix, in the shell's words (docs/CONTENT-STYLE.md §1 rule 8). */
 const FAILED = 'The price history could not be loaded. Check your connection, then reload the page.';
-const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates';
+const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
+const KRAKEN = "Reference closes: Kraken's own daily closes, from Kraken public data";
+const MIXED =
+  "Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own";
 const PORTFOLIO = 'Your own purchases and their value are on Portfolio.';
 
 describe('the simulator screen', () => {
@@ -121,7 +127,7 @@ describe('the simulator screen', () => {
   it("with BTC's dataset: the form, the data-from line as the start's description, and no credit before a run", async () => {
     await mount(async () => ({ ok: true, value: DATASET }));
     const start = await screen.findByLabelText('Start');
-    const line = screen.getByText('Data from 2 Mar 2026, the first day with closes from two exchanges.');
+    const line = screen.getByText("Data from 2 Mar 2026, the first day with Kraken's close.");
     expect(start.getAttribute('aria-describedby')?.split(' ')).toContain(line.id);
     expect(screen.queryByText(CREDIT)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
@@ -131,7 +137,7 @@ describe('the simulator screen', () => {
     const later = { ...dataset('SOL', 10), days: dataset('SOL', 70).days.slice(60) } as Dataset;
     await mount(files({ BTC: { ok: true, value: dataset('BTC') }, SOL: { ok: true, value: later } }));
     await choose({ Solana: '100' });
-    expect(screen.getByText('Data from 1 May 2026, the first day with closes from two exchanges.')).toBeTruthy();
+    expect(screen.getByText("Data from 1 May 2026, the first day with Kraken's close.")).toBeTruthy();
   });
 
   it('with coins chosen and no window, the start has no data-from line', async () => {
@@ -157,7 +163,7 @@ describe('the simulator screen', () => {
     await choose({ Cardano: '100' });
     expect(dataFrom()).toBeNull();
     await act(async () => press('Remove Cardano'));
-    expect(screen.getByText('Data from 2 Mar 2026, the first day with closes from two exchanges.')).toBeTruthy();
+    expect(screen.getByText("Data from 2 Mar 2026, the first day with Kraken's close.")).toBeTruthy();
   });
 
   it('with nothing published: says so, offers no reload, no form and no credit', async () => {
@@ -244,6 +250,34 @@ describe('the simulator screen', () => {
     expect(screen.queryByText(PORTFOLIO)).toBeNull();
   });
 
+  it("credits Kraken alone after a run over Kraken's closes alone, and adds the clause over a mixed range", async () => {
+    await mount(files({ BTC: { ok: true, value: dataset('BTC', 60, {}) } }));
+    await choose({ Bitcoin: '100' });
+    await act(async () => run());
+    expect(screen.getAllByText(KRAKEN)).toHaveLength(1);
+    expect(screen.queryByText(CREDIT)).toBeNull();
+    await act(async () => add('Solana'));
+    type(box('Bitcoin share (%)'), '50');
+    type(box('Solana share (%)'), '50');
+    await act(async () => run());
+    expect(screen.getAllByText(MIXED)).toHaveLength(1);
+  });
+
+  it("credits only the run's days of its funded coins", async () => {
+    // BTC's first 10 days are Kraken's alone, before the start typed; SOL's are all Kraken's, at 0 %.
+    await mount(
+      files({
+        BTC: { ok: true, value: dataset('BTC', 60, { twoFrom: 10 }) },
+        SOL: { ok: true, value: dataset('SOL', 60, {}) },
+      }),
+    );
+    await choose({ Bitcoin: '100', Solana: '0' });
+    type(screen.getByLabelText('Start'), '2026-03-12');
+    await act(async () => run());
+    expect(result()).toBeTruthy();
+    expect(screen.getAllByText(CREDIT)).toHaveLength(1);
+  });
+
   it('an edit after a run removes the result', async () => {
     await mount(files());
     await choose({ Bitcoin: '100' });
@@ -273,7 +307,7 @@ describe('the simulator screen', () => {
     await mount(files({ SOL: { ok: true, value: inside } }));
     await choose({ Bitcoin: '50', Solana: '50' });
     expect([dates('Start'), dates('End'), buyDay()]).toEqual(['2026-03-22', '2026-04-30', '22']);
-    expect(screen.getByText('Data from 22 Mar 2026, the first day with closes from two exchanges.')).toBeTruthy();
+    expect(screen.getByText("Data from 22 Mar 2026, the first day with Kraken's close.")).toBeTruthy();
     // At 0 %, Solana's closes no longer bound them.
     type(box('Solana share (%)'), '0');
     type(box('Bitcoin share (%)'), '100');
