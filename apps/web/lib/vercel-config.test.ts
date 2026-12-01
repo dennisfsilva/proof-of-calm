@@ -98,7 +98,14 @@ describe('the header rules (ADR-0045 §3)', () => {
       { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/serwist/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
+      { source: '/data/prices/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     ]);
+  });
+
+  it('revalidates the reference closes on every request: their names carry no hash (ADR-0045, 2026-12-01)', () => {
+    const rule = config.headers.find((header) => header.source === '/data/prices/(.*)');
+    expect(rule?.headers).toEqual([{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }]);
+    expect(committed.headers).toContainEqual(rule);
   });
 });
 
@@ -147,6 +154,8 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/.well-known/security.txt',
       '/.well-known/security.txt/',
       '/.well-known/other',
+      '/data/prices/index.json',
+      '/data/prices/BTC-EUR.json',
     ]) {
       expect(blocked.test(path), path).toBe(!isExemptPath(path));
     }
