@@ -34,7 +34,8 @@ vi.mock('@proofofcalm/content', async (original) =>
     await original<typeof import('@proofofcalm/content')>(),
   ),
 );
-await preloadLazyModules();
+// The sheets the screen loads on first use load here too, so a findBy waits on renders, not on Vite's first transform.
+await preloadLazyModules([() => import('./entry-sheet'), () => import('./move-sheet')]);
 
 function withBuys(count: number, showAll = false): Snapshot {
   const snapshot = fixtureSnapshot();
