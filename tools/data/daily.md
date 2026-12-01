@@ -78,15 +78,15 @@ cannot be read again, so each unreachable pair fails on its own and its remainin
 read, and a short network blip costs only the pairs it hit.
 
 The worst case is a whole-day Bitstamp outage. A timed-out try takes its 30 seconds and the next
-slot has already passed, so each pair costs about 30 seconds, and Bitstamp's 106 pairs (53 coins,
-EUR and USD) take about 106 × 30 s = 53 minutes, more than the step's 8. The step then times out
+slot has already passed, so each pair costs about 30 seconds, and Bitstamp's 134 pairs (67 coins,
+EUR and USD) take about 134 × 30 s = 67 minutes, more than the step's 8. The step then times out
 about 16 pairs in, before Kraken runs; the commit step still commits the files already finished,
 and Kraken's missed day returns with the next run's 720-day window. A healthy run reads a pair in
-about a second: the dry run of 2026-11-30 (`.github/workflows/data-dry.yml`, run 46455118376) read
-all 300 pairs, Bitstamp's 106 and Kraken's 194, in 5 min 0 s. A partial outage costs 30 seconds for
-each unreachable Bitstamp pair instead of about one, so only about 6 such pairs still fit before
-Kraken is cut short (6 × 30 s + 294 × 1 s ≈ 8 minutes); 13 take about 11 minutes (13 × 30 s +
-287 × 1 s). A Kraken day cut short heals with the next day's run. The step and job timeouts stay at
+about a second: the dry run of 2026-12-01 (`.github/workflows/data-dry.yml`, run 46558928572) read
+all 328 pairs, Bitstamp's 134 and Kraken's 194, in 5 min 26 s. A partial outage costs 30 seconds for
+each unreachable Bitstamp pair instead of about one, so only about 5 such pairs still fit before
+Kraken is cut short (5 × 30 s + 323 × 1 s ≈ 8 minutes); 13 take about 12 minutes (13 × 30 s +
+315 × 1 s). A Kraken day cut short heals with the next day's run. The step and job timeouts stay at
 8 and 15 minutes here. Whether to raise the step's timeout or split the step per exchange is left
 to the reference closes' session (#579), and the private repository's copy of the workflow changes
 with it; a longer step also widens Bitstamp's midnight allowance, which is the step's timeout.
