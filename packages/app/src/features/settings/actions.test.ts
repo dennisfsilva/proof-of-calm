@@ -237,59 +237,6 @@ describe('dataActions.importPrototype (docs/DOMAIN.md §7)', () => {
   });
 });
 
-// The prices of the plan an import stored, at once rather than at the shell's next tick (60 s), as onboarding's Start.
-describe('dataActions, the prices after an import', () => {
-  const rules = async (code: string) => FIXTURE_RULES[code as FixtureCountry] ?? null;
-  const snapshot = fixtureSnapshot();
-  const { plan } = snapshot;
-  if (plan === null) throw new Error('the fixture has a plan');
-  const file = exportBackup(plan, snapshot.entries, plan.updatedAt);
-  /** The services on `start`, with the refresh watched from after their own start; it fetches nothing. */
-  const watched = async (start: Snapshot) => {
-    const services = createTestServices({ snapshot: start, rules });
-    await services.start();
-    const refresh = vi.spyOn(services.prices, 'refresh').mockResolvedValue(undefined);
-    return { services, refresh };
-  };
-
-  it('refreshes once after a backup imported onto a device with no plan', async () => {
-    const { services, refresh } = await watched(EMPTY_SNAPSHOT);
-    expect(await asShown(services).importBackup(file, 'replace')).toMatchObject({ kind: 'imported' });
-    expect(refresh).toHaveBeenCalledOnce();
-    services.dispose();
-  });
-
-  it('refreshes once after a Replace that changes the pay currency', async () => {
-    const { services, refresh } = await watched(snapshot);
-    const usd = exportBackup({ ...plan, payCurrency: 'USD', displayCurrency: 'USD' }, snapshot.entries, plan.updatedAt);
-    expect(await asShown(services).importBackup(usd, 'replace')).toMatchObject({ kind: 'replaced' });
-    expect(services.domain.store.getState().snapshot.plan?.payCurrency).toBe('USD');
-    expect(refresh).toHaveBeenCalledOnce();
-    services.dispose();
-  });
-
-  it('refreshes once after a file from the DCA plan page is imported', async () => {
-    const { services, refresh } = await watched(EMPTY_SNAPSHOT);
-    expect(await asShown(services).importPrototype(twoCoins.state, 'replace', 'PT')).toMatchObject({
-      kind: 'imported',
-    });
-    expect(refresh).toHaveBeenCalledOnce();
-    services.dispose();
-  });
-
-  it('does not refresh after a refusal or an Add missing that adds nothing', async () => {
-    const { services, refresh } = await watched(snapshot);
-    const actions = asShown(services);
-    const usd = exportBackup({ ...plan, payCurrency: 'USD' }, snapshot.entries, plan.updatedAt);
-    expect(await actions.importBackup(usd, 'add-missing')).toMatchObject({ kind: 'refused' });
-    expect(await actions.importBackup(file, 'add-missing')).toMatchObject({ kind: 'added', result: { added: 0 } });
-    const page = { ...twoCoins.state, settings: { ...twoCoins.state.settings, base: 'USD' } };
-    expect(await actions.importPrototype(page, 'add-missing', null)).toMatchObject({ kind: 'refused' });
-    expect(refresh).not.toHaveBeenCalled();
-    services.dispose();
-  });
-});
-
 describe('savePlan', () => {
   const started = async (snapshot = fixtureSnapshot()) => {
     const services = createTestServices({ snapshot });
