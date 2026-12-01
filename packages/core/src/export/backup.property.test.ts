@@ -91,7 +91,7 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
           expect(skipped.some((skip) => skip === slot)).toBe(false);
         }
         const here = new Set(device.map((entry) => entry.id));
-        const open = (slot: string | null) => !ownMonths.has(slot) && !skipped.some((skip) => skip === slot);
+        const open = (slot: Entry['slot']) => !ownMonths.has(slot) && !skipped.some((skip) => skip === slot);
         const expected = file.entries.filter(
           (entry) => entry.deletedAt === null && !here.has(entry.id) && (entry.kind !== 'dca' || open(entry.slot)),
         );
