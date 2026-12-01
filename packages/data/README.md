@@ -6,7 +6,8 @@ for currency conversion. Decisions: ADR-0006, ADR-0036 (the Reading of 2026-11-2
 
 ## What it holds today
 
-The schemas and the publish switch, no data and no licence (`src/index.ts` exports them):
+The schemas, the publish switch and the dataset's terms (`DATA-LICENSE.md`, which grants no
+licence yet); no data (`src/index.ts` exports the first two):
 
 - `src/schema.ts`: the private store's rows (`StoreRowSchema`, `StoreRowsSchema`, `STORE_HEADER`),
   the exchanges and quotes (`ExchangeSchema`, `QuoteSchema`), a reference day (`ReferenceDaySchema`),
@@ -67,12 +68,28 @@ Private in fact: never this repository, its Actions logs, artifacts or caches, n
   decimal strings above zero, never numbers (ADR-0017);
 - a stored close is never overwritten: a revised close from a source leaves the stored row as it is.
 
-## The dataset (planned: M2)
+## The dataset
 
-Once the switch allows it: `prices/<COIN>-EUR.json` per coin, `{ coin, currency: 'EUR', days }` with
-each day `{ date, close, sources }` and `only` on a one-source day; `fx/` with the ECB reference rates; `DATA-LICENSE.md` naming
-each source's period and saying the values are reference closes, neither any exchange's data nor
-tradable prices. Never raw exchange files.
+`DATA-LICENSE.md` holds the dataset's terms: what the values are, how they are made, each source's
+period, the credit line, no warranty and no advice, and that no licence for reuse is granted yet.
+
+Once the switch allows it: `prices/<COIN>-EUR.json` per coin (planned: M2), `{ coin, currency: 'EUR',
+days }` with each day `{ date, close, sources }` and `only` on a one-source day, and `prices/index.json`
+(planned: M2) with each coin's first and last day; `fx/` with the ECB reference rates (planned: M2).
+Never raw exchange files. `tools/data/dataset.ts` writes them from the private store
+(`tools/data/README.md`, Dataset), and `src/prices.test.ts` checks the folder as committed: empty while
+`repository` is `false`, then every file against the schemas and the index, and no one-source day but
+Kraken's.
+
+Decided on 2026-12-01 (#579):
+
+- D7: until the scheduled refresh exists, a session refreshes the dataset by hand: it runs
+  `dataset.ts` against the private store and opens a pull request with the changed files.
+- D8: the hosts do not serve `/data/prices/` until `PUBLISH.display` flips, whatever the folder holds.
+- D12: `index.json` holds each coin's first and last day, so a reader learns each coin's period
+  without loading its file.
+- D13: Biome leaves the folder out (`biome.json`), as it does the golden fixtures: the writer owns the
+  files' format, one day per line.
 
 The app's side of that file is built: the simulator asks the site for `/data/prices/<COIN>-EUR.json`, a
 path relative to the site's origin, and parses it with `DatasetSchema`
