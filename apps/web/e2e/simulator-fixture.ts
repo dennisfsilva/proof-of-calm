@@ -11,22 +11,29 @@ export const simulatorPath = (coin: string) => `/data/prices/${coin}-EUR.json`;
 /** BTC's path, the file the screen asks for first. */
 export const SIMULATOR_PATH = simulatorPath('BTC');
 
-/** `count` days of `coin` in EUR from `first`, two sources each, the close of day `index` given by `close`. */
-function dataset(coin: string, first: string, count: number, close: (index: number) => number) {
+/**
+ * `count` days of `coin` in EUR from `first`, the close of day `index` given by `close`: two sources each, or with
+ * `kraken` each day Kraken's close alone (`only`), as most of the published days are.
+ */
+function dataset(coin: string, first: string, count: number, close: (index: number) => number, kraken = false) {
   return {
     coin,
     currency: 'EUR',
     days: Array.from({ length: count }, (_, index) => ({
       date: addDays(first as CalendarDate, index),
       close: String(Math.round(close(index))),
-      sources: 2,
+      ...(kraken ? { sources: 1, only: 'kraken' } : { sources: 2 }),
     })),
   };
 }
 
-/** BTC from 4 Mar 2024 for 500 days: a rise, a fall to below the start, and a partial recovery. */
-export const SIMULATOR_DATASET = dataset('BTC', '2024-03-04', 500, (index) =>
-  index < 200 ? 1000 + index * 3 : index < 350 ? 1600 - (index - 200) * 5 : 850 + (index - 350) * 2,
+/** BTC from 4 Mar 2024 for 500 days, Kraken's closes alone: a rise, a fall to below the start, a partial recovery. */
+export const SIMULATOR_DATASET = dataset(
+  'BTC',
+  '2024-03-04',
+  500,
+  (index) => (index < 200 ? 1000 + index * 3 : index < 350 ? 1600 - (index - 200) * 5 : 850 + (index - 350) * 2),
+  true,
 );
 
 /** SOL from 1 Jun 2024 for 400 days: a steady climb, so it rises where BTC falls. */
@@ -36,4 +43,17 @@ export const SIMULATOR_SOL = dataset('SOL', '2024-06-01', 400, (index) => 100 + 
 export const SIMULATOR_ETH = dataset('ETH', '2024-03-04', 500, (index) => 200 + (index % 50));
 
 /** The data-from line for BTC's first day, in the English screen's date format. */
-export const SIMULATOR_DATA_FROM = 'Data from 4 Mar 2024, the first day with closes from two exchanges.';
+export const SIMULATOR_DATA_FROM = "Data from 4 Mar 2024, the first day with Kraken's close.";
+
+/**
+ * The credit after a run (packages/data/DATA-LICENSE.md, Credit): over BTC's file alone every day is Kraken's close
+ * alone; with SOL's two-source days in the run it adds the clause.
+ */
+export const SIMULATOR_CREDIT = {
+  kraken: "Reference closes: Kraken's own daily closes, from Kraken public data",
+  mixed:
+    "Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own",
+};
+
+/** Any wording of the credit, for the states that show none. */
+export const SIMULATOR_ANY_CREDIT = /public data/;
