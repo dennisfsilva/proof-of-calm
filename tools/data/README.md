@@ -98,4 +98,29 @@ to fetch, verify and extract the archive and run it.
 
 ## Reference
 
-- `tools/data/report.ts` (planned: M2)
+`reference.ts` computes the reference closes from the store's EUR rows by the rule
+`packages/data/README.md` owns (Collected and computed): `referenceDay(date, closes)` gives one day
+from each exchange's close of it, or `null` with none; `coinDays(rows, { krakenOnly })` gives a coin's
+days, the union of its exchanges' dates, ascending. A day with one close is kept only when it is
+Kraken's and `krakenOnly` is true (ADR-0036, Reading of 2026-11-30); a day where Bitstamp's is the only
+close is always dropped, since Bitstamp was never asked about such days (its Reading of 2026-11-23).
+A date no exchange has is a gap, never filled.
+
+`report.ts` says what the store holds, by hand and outside CI, from the repository root:
+`node --import ./tools/data/hooks.ts tools/data/report.ts --store <dir>`. `guard.ts` refuses a store
+inside this repository. It reads the EUR file of each pair in `pairs.json`, coin by coin, and no USD
+file. Its lines (Output):
+
+- per coin, `<COIN>: <first>..<last>, <n> days, <t> two-source from <date|none>, <k> kraken only,
+  <b> bitstamp only, <g> gaps, <rk>/<rb> repeats`: the days either exchange holds from the first to
+  the last, those both hold and the first of them, those only one holds, the days between with no
+  close, and per exchange (Kraken, then Bitstamp) the rows whose close equals that exchange's stored
+  close of the day before, the days without trades stored before ADR-0036's Reading of 2026-12-01.
+  The counts describe the store, so a Bitstamp-only day is counted although `coinDays` drops it;
+- `<COIN>: none` for a coin with no EUR row;
+- at the end, `report: <c> coins with closes, <z> without`;
+- on refusal, on stderr: `report refused: usage`, `report refused: --store is inside this
+  repository`, `report refused: --store is not a folder` or `report refused: unexpected error`, or
+  the store's own refusal of a file it cannot read (The store), which stops the run.
+
+It exits 0 after the totals line and 1 on a refusal.
