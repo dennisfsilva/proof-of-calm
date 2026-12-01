@@ -278,6 +278,16 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
     expect([taken.added, taken.skipped, taken.taken]).toEqual([0, 0, 2]);
   });
 
+  it('a monthly buy of the file moved here to another month takes that month: the file’s for it is not added', () => {
+    const x = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const y = anEntry({ slot: month('2026-06'), coin: BTC.id });
+    const moved = { ...x, slot: month('2026-06') };
+    const result = applyImport({ plan, entries: [moved] }, exportBackup(plan, [x, y], exportedAt), 'add-missing', now);
+    const june = liveEntries(result.entries).filter((entry) => entry.kind === 'dca' && entry.slot === '2026-06');
+    expect(june).toEqual([moved]);
+    expect([result.added, result.skipped, result.taken]).toEqual([0, 1, 1]);
+  });
+
   it('a shorter export with one coin’s monthly buy for a month, then the whole file, stores the other coin’s monthly buy for it', () => {
     const btc = anEntry({ slot: month('2026-05'), coin: BTC.id });
     const eth = anEntry({ slot: month('2026-05'), coin: ETH.id });
