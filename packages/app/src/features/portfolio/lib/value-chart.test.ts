@@ -249,17 +249,20 @@ describe('chartState', () => {
     ['the catalogue’s name', 'Ethereum', 'id'],
     ['the ticker', 'ETH', 'id'],
     ['a name of its own', 'Ethereum Classic', 'named'],
-  ] as const)('reads a plan coin under another CoinGecko id, named as %s, as outside the catalogue', (_, name, kind) => {
-    const other = {
-      ...plan,
-      coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, name, geckoId: 'other' } : coin)),
-    };
-    const entries = [buy('BTC', '2026-01-01', '1'), buy('ETH', '2026-01-01', '1')];
-    expect(chartState(other, entries, ready({ BTC: year, ETH: year }), '30d', VIEW)).toEqual({
-      kind: 'outside-catalogue',
-      coins: [{ coin: 'ETH', name, listed: 'Ethereum', kind }],
-    });
-  });
+  ] as const)(
+    'reads a plan coin under another CoinGecko id, named as %s, as outside the catalogue',
+    (_, name, kind) => {
+      const other = {
+        ...plan,
+        coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, name, geckoId: 'other' } : coin)),
+      };
+      const entries = [buy('BTC', '2026-01-01', '1'), buy('ETH', '2026-01-01', '1')];
+      expect(chartState(other, entries, ready({ BTC: year, ETH: year }), '30d', VIEW)).toEqual({
+        kind: 'outside-catalogue',
+        coins: [{ coin: 'ETH', name, listed: 'Ethereum', kind }],
+      });
+    },
+  );
 
   it('names a plan coin whose ticker the catalogue lacks by the plan’s name, as not listed', () => {
     const zzz = { ...BTC, id: 'ZZZ' as CoinId, name: 'Zed', geckoId: 'zed' };

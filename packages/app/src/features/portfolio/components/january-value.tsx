@@ -106,7 +106,9 @@ function OpeningValue({ plan, entries, histories, pastPerformance }: Omit<Januar
   const figure = (() => {
     if (value.coins.length === 0) return <dd className="text-14 text-ink-2">{t('none', { date })}</dd>;
     if (outside.length > 0) {
-      return <dd className="text-14 text-ink-2">{t('outside', { coins: format.list(outside), product: BRAND.name })}</dd>;
+      return (
+        <dd className="text-14 text-ink-2">{t('outside', { coins: format.list(outside), product: BRAND.name })}</dd>
+      );
     }
     if (loading) return <dd className="text-14 text-ink-2">{t('loading', { date })}</dd>;
     if (pending) return <dd className="text-14 text-ink-2">{t('pending', { date })}</dd>;
