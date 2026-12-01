@@ -4,10 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { PUBLISH } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
 
-// The simulator shows the reference closes, so nothing leads to /learn/simulator while the publish switch's
-// `display` is off (packages/data/README.md, The publish switch): the route exists and is reached only by its
-// address. A link, a navigation call or the absolute path in any product file of packages/app is a finding; the
-// route's own `path="/simulator"` is none of these. Once `display` is true, the screen gets its row and this ends.
+// The simulator shows the reference closes, so the way to /learn/simulator rests on the publish switch's `display`
+// (packages/data/README.md, The publish switch). With `display` on, Learn's index reaches the screen through the
+// module of slug `simulator` (its row's link is the slug, no string literal) and the result's Why? opens that module;
+// a link, a navigation call or the absolute path in any other product file of packages/app is a finding, and a new
+// way in changes this test. The route's own `path="/simulator"` is none of these.
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const PRODUCT = /\.tsx?$/;
@@ -29,7 +30,18 @@ function productFiles(folder: string): string[] {
   });
 }
 
-describe('the way to the simulator while PUBLISH.display is false', () => {
+const WHY_SIMULATOR = /<WhyLink\b[^>]*\bmodule=\{?["'`]simulator["'`]/;
+
+const found = (matches: (text: string) => boolean) =>
+  productFiles(SOURCE)
+    .filter((file) => matches(readFileSync(file, 'utf8')))
+    .map((file) => relative(SOURCE, file).replaceAll('\\', '/'));
+
+describe('the way to the simulator with PUBLISH.display on', () => {
+  it('rests on the publish switch', () => {
+    expect(PUBLISH.display).toBe(true);
+  });
+
   it('finds a link, a navigation call and the absolute path, and not the route', () => {
     expect(leadsIn('<Link href="/simulator">')).toBe(true);
     expect(leadsIn("<Link href={'~/learn/simulator'}>")).toBe(true);
@@ -38,12 +50,19 @@ describe('the way to the simulator while PUBLISH.display is false', () => {
     expect(leadsIn('<Route path="/simulator">')).toBe(false);
   });
 
-  it('nothing in the app links or navigates to /learn/simulator', () => {
-    const found = productFiles(SOURCE)
-      .filter((file) => leadsIn(readFileSync(file, 'utf8')))
-      .map((file) => relative(SOURCE, file).replaceAll('\\', '/'));
+  it('nothing else in the app links or navigates to /learn/simulator', () => {
     expect(productFiles(SOURCE).length).toBeGreaterThan(100);
-    expect(PUBLISH.display ? [] : found).toEqual([]);
+    expect(found(leadsIn)).toEqual([]);
+  });
+
+  it('finds a Why? link to the module simulator, and not to another module', () => {
+    expect(WHY_SIMULATOR.test("<WhyLink module='simulator' section='x' name={t('why')} />")).toBe(true);
+    expect(WHY_SIMULATOR.test('<WhyLink\n  module="simulator"\n  name={name}\n/>')).toBe(true);
+    expect(WHY_SIMULATOR.test('<WhyLink module="cycles" name={t(\'simulator\')} />')).toBe(false);
+  });
+
+  it('the result’s Why? opens the module simulator', () => {
+    expect(found((text) => WHY_SIMULATOR.test(text))).toEqual(['features/learn/components/simulation-view.tsx']);
   });
 
   // Learn's index links each module at its slug (components/module-index.tsx), and the module schema allows the
@@ -57,10 +76,10 @@ describe('the way to the simulator while PUBLISH.display is false', () => {
     expect(isSimulatorModule('---\nslug: simulator-notes\n---\n')).toBe(false);
   });
 
-  it('no Learn module has the slug simulator', () => {
-    const found = learnModules().filter((file) => isSimulatorModule(readFileSync(join(LEARN, file), 'utf8')));
+  it('one Learn module has the slug simulator, so the index has its row', () => {
+    const modules = learnModules().filter((file) => isSimulatorModule(readFileSync(join(LEARN, file), 'utf8')));
     expect(learnModules().length).toBeGreaterThan(0);
-    expect(PUBLISH.display ? [] : found).toEqual([]);
+    expect(modules).toEqual(['simulator.mdx']);
   });
 });
 
