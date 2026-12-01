@@ -59,6 +59,13 @@ export type SimulatorFormProps = {
 const DAYS = Array.from({ length: 28 }, (_, index) => index + 1);
 const EMPTY: CoinSplitValue = { coins: [], shares: {} };
 
+/**
+ * A plan coin the list holds under its ticker as another coin (another CoinGecko id; LIT held as Litentry, listed as
+ * Lighter): the ticker's file holds the listed coin's closes, so this one has none and its file is never asked
+ * (ADR-0052's Readings of 2026-11-30 and 2026-12-01).
+ */
+const listedAsOther = (coin: Coin) => COINS.some((listed) => listed.id === coin.id && listed.geckoId !== coin.geckoId);
+
 /** The fields as typed; a null buy day or date still follows the start or the window. */
 type Draft = Omit<SimulatorFields, 'buyDay' | 'start' | 'end'> & {
   readonly buyDay: number | null;
@@ -67,7 +74,7 @@ type Draft = Omit<SimulatorFields, 'buyDay' | 'start' | 'end'> & {
 };
 
 export function SimulatorForm({
-  closes,
+  closes: loaded,
   window,
   plan,
   onCoins,
@@ -95,12 +102,15 @@ export function SimulatorForm({
     fee: '0',
   });
   const [line, setLine] = useState<PlanFill['line']>(null);
-  const [missing, setMissing] = useState<PlanFill['missing']>([]);
+  /** The plan's coins the last fill brought in: the missing line names those without closes now. */
+  const [filledCoins, setFilledCoins] = useState<readonly Coin[]>([]);
   const [checked, setChecked] = useState(false);
   const [refusals, setRefusals] = useState(0);
   /** The refused field and, for the split, the row of its first coin in error (-1: the first control). */
   const target = useRef<{ field: FormError['field']; row: number } | null>(null);
 
+  const others = draft.split.coins.filter(listedAsOther).map((coin) => [coin.id, 'none'] as const);
+  const closes: ClosesByCoin = { ...loaded, ...Object.fromEntries(others) };
   const start = draft.start ?? window?.start ?? '';
   const fields: SimulatorFields = {
     ...draft,
@@ -134,8 +144,10 @@ export function SimulatorForm({
   const change = (patch: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...patch }));
     if (patch.split !== undefined) {
-      const lists = (split: CoinSplitValue) =>
-        [split.coins.map((coin) => coin.id), fundedCoins(split, numberInput)] as const;
+      const lists = (split: CoinSplitValue) => {
+        const asked = split.coins.filter((coin) => !listedAsOther(coin)).map((coin) => coin.id);
+        return [asked, fundedCoins(split, numberInput).filter((coin) => asked.includes(coin))] as const;
+      };
       const [chosen, funded] = lists(patch.split);
       if ([chosen, funded].join(';') !== lists(draft.split).join(';')) onCoins(chosen, funded);
     }
@@ -148,12 +160,13 @@ export function SimulatorForm({
   // A coin's own file decides once loaded; before that, the index's absence of the coin.
   const withoutCloses = (coin: CoinId) =>
     closes[coin] === 'none' || (closes[coin] === undefined && firstCloses !== undefined && !firstCloses.has(coin));
+  const missing = filledCoins.filter((coin) => withoutCloses(coin.id)).map((coin) => coin.name);
   const fill = (from: Plan) => {
-    const filled = fillFromPlan(from, numberInput, withoutCloses);
+    const filled = fillFromPlan(from, numberInput);
     const amount = filled.amount === null ? {} : { amount: filled.amount };
     change({ split: filled.split, buyDay: filled.buyDay, ...amount });
     setLine(filled.line);
-    setMissing(filled.missing);
+    setFilledCoins(filled.split.coins);
     onFill?.();
   };
 
@@ -274,7 +287,7 @@ export function SimulatorForm({
           </p>
           {/* Polite, and kept in the tree while empty, so the line is read when a fill writes it. */}
           <p role="status" className="text-14 empty:sr-only">
-            {missing.length > 0 ? t('fillMissing', { coins: f.list(missing.map(nameOf)) }) : ''}
+            {missing.length > 0 ? t('fillMissing', { coins: f.list(missing) }) : ''}
           </p>
         </div>
       )}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { CalendarDate, CoinId, CurrencyCode, Money, Plan } from '@proofofcalm/core';
+import type { CalendarDate, Coin, CoinId, CurrencyCode, Money, Plan } from '@proofofcalm/core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from 'storybook/test';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -274,5 +274,70 @@ describe('SimulatorForm', () => {
     await act(async () => undefined);
     expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Find a coin' }));
     expect(screen.getByText('Make the shares add up to 100 %.')).toBeDefined();
+  });
+});
+
+describe('SimulatorForm’s line on the plan’s coins without closes', () => {
+  const ONLY_BTC = new Map([[id('BTC'), day('2013-09-10')]]);
+  const BOTH = new Map([...ONLY_BTC, [id('ETH'), day('2015-08-07')]]);
+  const ETHEREUM = 'No reference closes yet for Ethereum.';
+  // Litentry, a coin off the list kept under LIT, which the list gives Lighter (ADR-0052's Reading of 2026-12-01).
+  const LITENTRY = { id: id('LIT'), name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Coin;
+  const [bitcoin] = thePlan.coins as [Coin];
+  const litentryPlan = {
+    ...thePlan,
+    coins: [bitcoin, LITENTRY],
+    split: { [id('BTC')]: '70', [id('LIT')]: '30' },
+  } as Plan;
+
+  it('names a coin as its split row does, the plan’s own coin, never the list’s coin under its ticker', () => {
+    mount({ plan: litentryPlan, closes: { [id('BTC')]: RANGE }, firstCloses: ONLY_BTC });
+    fill();
+    expect(share('Litentry')).toBeDefined();
+    expect(screen.getByText('No reference closes yet for Litentry.').getAttribute('role')).toBe('status');
+    expect(screen.queryByText(/Lighter/)).toBeNull();
+  });
+
+  it('never asks or runs the ticker’s file for a plan coin the list holds as another coin', async () => {
+    const lighter = { [id('BTC')]: RANGE, [id('LIT')]: RANGE };
+    const { props } = mount({
+      plan: litentryPlan,
+      closes: lighter,
+      firstCloses: new Map([...ONLY_BTC, [id('LIT'), day('2025-10-02')]]),
+    });
+    fill();
+    expect(props.onCoins).toHaveBeenLastCalledWith([id('BTC')], [id('BTC')]);
+    expect(screen.getByText('No reference closes yet for Litentry.')).toBeDefined();
+    expect(screen.getByText(/^No reference closes for Litentry yet\./)).toBeDefined();
+    run();
+    await act(async () => undefined);
+    expect(props.onRun).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(share('Litentry'));
+  });
+
+  it('drops a coin the index left out once its own file answers with closes', () => {
+    const { rerender } = mount({ closes: { [id('BTC')]: RANGE }, firstCloses: ONLY_BTC });
+    fill();
+    expect(screen.getByText(ETHEREUM)).toBeDefined();
+    rerender({ closes: CLOSES, firstCloses: ONLY_BTC });
+    expect(screen.queryByText(ETHEREUM)).toBeNull();
+  });
+
+  it('names a coin the index lists once its own file answers with none', () => {
+    const { rerender } = mount({ closes: { [id('BTC')]: RANGE }, firstCloses: BOTH });
+    fill();
+    expect(screen.queryByText(ETHEREUM)).toBeNull();
+    rerender({ closes: { [id('BTC')]: RANGE, [id('ETH')]: 'none' }, firstCloses: BOTH });
+    expect(screen.getByText(ETHEREUM)).toBeDefined();
+  });
+
+  it('names only the coins of the last fill, and none before a fill', () => {
+    const { rerender } = mount({ closes: { [id('BTC')]: RANGE, [id('ETH')]: 'none' }, firstCloses: ONLY_BTC });
+    expect(screen.queryByText(ETHEREUM)).toBeNull();
+    fill();
+    expect(screen.getByText(ETHEREUM)).toBeDefined();
+    rerender({ plan: { ...thePlan, coins: [bitcoin], split: { [id('BTC')]: '100' } } as Plan });
+    fill();
+    expect(screen.queryByText(ETHEREUM)).toBeNull();
   });
 });
