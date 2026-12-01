@@ -22,6 +22,9 @@
     "test:e2e": { "cache": false, "dependsOn": ["build"], "passThroughEnv": ["PORT", "LOG_CAP"] },
     "storybook": { "cache": false, "persistent": true },
     "storybook:build": { "dependsOn": ["transit"], "outputs": ["storybook-static/**"] },
-    "storybook:test": { "dependsOn": ["transit"], "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] }
+    "storybook:test": {
+      "dependsOn": ["transit"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH", "STORIES_BROWSER_LOG"]
+    }
   }
 }
