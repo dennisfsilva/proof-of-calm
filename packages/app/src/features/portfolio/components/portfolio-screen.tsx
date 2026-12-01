@@ -27,7 +27,7 @@ import { Link } from '../../../lib/navigation';
 import { useFormatters, usePrices, useRules, useSnapshot } from '../../../lib/services';
 import { WhyLink } from '../../learn';
 import { NoPlan, PricesSlot, useOnline } from '../../today';
-import { useHistories } from '../lib/use-histories';
+import { servesHistory, useHistories } from '../lib/use-histories';
 import { chartCoins, chartState } from '../lib/value-chart';
 import { formatPnl, Holdings, pnlTone, widestPnl } from './holdings';
 import { JanuaryValue } from './january-value';
@@ -163,7 +163,11 @@ function PlanPortfolio({ plan }: { plan: Plan }) {
   const colours = useMemo(() => positionColours(value), [value]);
 
   const held = value.positions.filter((position) => isPositive(position.units));
+  // A coin the history route does not serve under its id gets no price from the same list either: never "yet".
   const unpriced = held.filter((position) => position.price === null).map((position) => position.coin);
+  const unserved = unpriced.filter((coin) => !servesHistory(plan, coin));
+  const pending = unpriced.filter((coin) => servesHistory(plan, coin));
+  const priced = held.some((position) => position.price !== null);
   const notBought = value.positions.filter((position) => isZero(position.boughtUnits)).map((position) => position.coin);
   const unmatched = value.positions.flatMap(({ coin }) => {
     const match = matchLots(entries, coin, 'global');
@@ -201,7 +205,12 @@ function PlanPortfolio({ plan }: { plan: Plan }) {
                 {' '}
               </span>
               <span className="col-start-1 row-start-1 text-16">
-                {t('summary.unpriced', { coins: unpriced.join(', ') })}
+                {[
+                  pending.length > 0 && t('summary.unpriced', { coins: format.list(pending) }),
+                  unserved.length > 0 && t('summary.noPrice', { coins: format.list(unserved) }),
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               </span>
             </dd>
           ) : (
@@ -210,8 +219,9 @@ function PlanPortfolio({ plan }: { plan: Plan }) {
             </dd>
           )}
         </dl>
-        {/* One fetch gives every price the screen uses, so the line's time is the oldest of them. */}
-        <PricesSlot prices={value.value === null ? null : prices} online={online} failure={failure} />
+        {/* One fetch gives every price the screen uses, so the line's time is the oldest of them. It stands under
+            any price the holdings show, with no total too (ADR-0050). */}
+        <PricesSlot prices={value.value !== null || priced ? prices : null} online={online} failure={failure} />
         <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-stack-xs text-14">
           {pnl !== null && (
             <div className="contents">

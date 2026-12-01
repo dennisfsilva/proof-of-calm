@@ -276,14 +276,69 @@ describe('PortfolioScreen', { timeout: 15_000 }, () => {
     await renderScreen(fixtureSnapshot(), 'buy', null);
     expect(text()).not.toContain('1626,56 €');
     expect(text()).not.toContain('Prices as of');
-    expect(text()).toContain('No price yet for BTC, ETH.');
+    expect(text()).toContain('No price yet for BTC and ETH.');
     expect(screen.getByRole('img', { name: 'Allocation by amount invested: BTC 74%, ETH 26%' })).toBeDefined();
+  });
+
+  // #644: a coin the coin list does not serve under its CoinGecko id never gets a price, so it is never "yet".
+  describe('a coin the coin list does not serve', () => {
+    /** The fixture with its ETH swapped for `to`, as an imported page file can hold it (docs/DOMAIN.md §3.13). */
+    const swapped = (swaps: Readonly<Record<string, Pick<Coin, 'id' | 'name' | 'geckoId'>>>): Snapshot => {
+      const snapshot = fixtureSnapshot();
+      if (snapshot.plan === null) throw new Error('no fixture plan');
+      const id = (coin: string) => (swaps[coin]?.id ?? coin) as Coin['id'];
+      const coins = snapshot.plan.coins.map((coin) => ({ ...coin, ...swaps[coin.id] }));
+      const split = Object.fromEntries(Object.entries(snapshot.plan.split).map(([coin, share]) => [id(coin), share]));
+      const plan = { ...snapshot.plan, coins, split: split as Plan['split'] };
+      return { ...snapshot, plan, entries: snapshot.entries.map((entry) => ({ ...entry, coin: id(entry.coin) })) };
+    };
+    const litentry = { id: 'LIT' as Coin['id'], name: 'Litentry', geckoId: 'litentry' };
+    /** The fixture's prices with ETH's quoted as the coin list's LIT, Lighter (ADR-0052's Reading of 2026-11-30). */
+    const lighter = (): PricesState => {
+      const { BTC: btc, ETH: eth } = FIXTURE_PRICES.snapshot.prices as Record<string, unknown>;
+      const snapshot = { ...FIXTURE_PRICES.snapshot, prices: { BTC: btc, LIT: eth }, geckoIds: { LIT: 'lighter' } };
+      return { ...FIXTURE_PRICES, snapshot } as PricesState;
+    };
+    const W9_LIT =
+      "LIT in this plan is Litentry, and the coin list's LIT is Lighter, so Proof of Calm has no price or price history for Litentry.";
+
+    it('says No price for LIT held as Litentry, never yet, and why where the chart would be', async () => {
+      await renderScreen(swapped({ ETH: litentry }), 'buy', lighter());
+      expect(text()).toContain('No price for LIT.');
+      expect(text()).not.toContain('No price yet');
+      expect(text()).not.toContain('fewer than two daily closes');
+      expect(screen.getByText(W9_LIT)).toBeDefined();
+      // BTC is priced: its time and CoinGecko's credit stand under the value (ADR-0050).
+      expect(screen.getByText(PRICES_AS_OF.buy)).toBeDefined();
+    });
+
+    it('names the served coins as not priced yet while the prices load, with the line already there', async () => {
+      await renderScreen(swapped({ ETH: litentry }), 'buy', null);
+      expect(text()).toContain('No price yet for BTC.');
+      expect(text()).toContain('No price for LIT.');
+      expect(screen.getByText(W9_LIT)).toBeDefined();
+      expect(text()).not.toContain('Prices as of');
+    });
+
+    it('lists two such coins with the serial comma rule, one line for each where the chart would be', async () => {
+      const toncoin = { id: 'TON' as Coin['id'], name: 'Toncoin', geckoId: 'toncoin' };
+      await renderScreen(swapped({ BTC: litentry, ETH: toncoin }), 'buy', lighter());
+      expect(text()).toContain('No price for LIT and TON.');
+      expect(screen.getByText(W9_LIT)).toBeDefined();
+      expect(
+        screen.getByText(
+          "This plan's TON has another CoinGecko id than the coin list's TON, so Proof of Calm has no price or price history for it.",
+        ),
+      ).toBeDefined();
+      // No held coin has a price: no prices line.
+      expect(text()).not.toContain('Prices as of');
+    });
   });
 
   // #548: the priced block's place is kept, unseen and unread, so nothing below moves when the prices land.
   it('keeps the priced block’s place before the prices arrive: the figure, the prices line and the P/L row', async () => {
     await renderScreen(fixtureSnapshot(), 'buy', null);
-    const value = screen.getByText('No price yet for BTC, ETH.').closest('dd');
+    const value = screen.getByText('No price yet for BTC and ETH.').closest('dd');
     const figure = value?.querySelector('[aria-hidden="true"]');
     expect(figure?.className).toContain('text-40');
     expect(figure?.className).toContain('invisible');
@@ -420,7 +475,7 @@ describe('PortfolioScreen', { timeout: 15_000 }, () => {
 
     it('is absent while a held coin has no price, with the P/L line', async () => {
       await renderScreen(fixtureSnapshot(), 'buy', null);
-      expect(text()).toContain('No price yet for BTC, ETH.');
+      expect(text()).toContain('No price yet for BTC and ETH.');
       expect(screen.queryByText('P/L', { selector: 'dt' })).toBeNull();
       expect(why()).toBeNull();
     });
