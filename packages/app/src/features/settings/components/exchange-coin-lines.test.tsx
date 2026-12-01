@@ -35,7 +35,7 @@ const PLAN = fixture.plan as Plan;
 const BCH: Coin = { id: 'BCH' as CoinId, name: 'Bitcoin Cash', geckoId: 'bitcoin-cash', decimals: 8 };
 
 /** A Kraken ledger with one purchase of each asset, read and planned against the fixture plan. */
-async function mount(assets: readonly string[], offered?: readonly Coin[]) {
+async function mount(assets: readonly string[], offered?: readonly Coin[], held: Plan = PLAN) {
   const csv = krakenLedger(
     assets.flatMap((asset, n) => {
       const refid = `TQ9ZZZ-SYNTH-00000${n}`;
@@ -49,7 +49,7 @@ async function mount(assets: readonly string[], offered?: readonly Coin[]) {
   if (!read.ok) throw new Error('the synthetic ledger reads');
   const shown = planExchangeImport(
     read.value,
-    { plan: PLAN, entries: [] },
+    { plan: held, entries: [] },
     { venue: 'Kraken', addHeld: false },
     CONTEXT,
   );
@@ -60,7 +60,7 @@ async function mount(assets: readonly string[], offered?: readonly Coin[]) {
       <I18nProvider locale="en" messages={{ settings, plan }}>
         <ExchangeSections
           model={previewModel(shown, shown)}
-          plan={PLAN}
+          plan={held}
           exchange="kraken"
           {...(offered === undefined ? {} : { offered })}
         />
@@ -113,5 +113,39 @@ describe('the left-out line of a coin the plan does not list', () => {
   it('names several transactions of one coin in the plural', async () => {
     const [flow] = await mount(['FLOW', 'FLOW']);
     expect(first(flow)).toBe('FLOW is not in the coin list, so 2 FLOW transactions were left out.');
+  });
+});
+
+// A ticker the plan holds as another coin than the list's (docs/DOMAIN.md §3.13): the coin list's LIT is Lighter, so
+// Kraken's LIGHTER rows stay out of a plan whose LIT is Litentry, and the line names both coins with no remedy.
+const withLit = (lit: Coin): Plan => ({
+  ...PLAN,
+  coins: [...PLAN.coins, lit],
+  split: { ...PLAN.split, [lit.id]: '0' } as Plan['split'],
+});
+
+describe("the left-out line of a plan coin that is not the coin list's", () => {
+  it("names Litentry and the coin list's Lighter for Kraken LIGHTER rows, with no Coins & split remedy", async () => {
+    const litentry: Coin = { id: 'LIT' as CoinId, name: 'Litentry', geckoId: 'litentry', decimals: 8 };
+    const [lit] = await mount(['LIGHTER', 'LIGHTER'], undefined, withLit(litentry));
+    if (lit === undefined) throw new Error('a left-out line');
+    expect(plain(lit.textContent)).toBe(
+      "This plan's LIT is Litentry, not the coin list's Lighter, so 2 LIT transactions were left out.",
+    );
+    expect(within(lit).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show the rule' })).toBeNull();
+  });
+
+  it('names only the CoinGecko id when both coins carry the same name', async () => {
+    const other: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter-2', decimals: 8 };
+    const [lit] = await mount(['LIGHTER'], undefined, withLit(other));
+    expect(first(lit)).toBe(
+      "This plan's LIT has another CoinGecko id than the coin list's, so 1 LIT transaction was left out.",
+    );
+  });
+
+  it("takes Kraken LIGHTER rows into a plan whose LIT is the coin list's Lighter", async () => {
+    const lighter: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter', decimals: 3 };
+    expect(await mount(['LIGHTER', 'FLOW'], undefined, withLit(lighter))).toHaveLength(1);
   });
 });

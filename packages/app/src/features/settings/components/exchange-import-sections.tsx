@@ -346,7 +346,7 @@ function useLeftOut(
   };
   const currency = group('currency');
   add('currency', currency ? t('currency', { ...w.counted(currency.count), currencies: coins(currency.by) }) : null);
-  const { lines, outside } = useCoinLines(group('not-in-plan')?.by ?? [], offered, w.counted);
+  const { lines, outside } = useCoinLines(group('not-in-plan')?.by ?? [], plan, offered, w.counted);
   items.push(...lines);
   const starting = useStartingLine(model, w);
   if (starting !== null) add('starting', starting.text, starting.hint);
