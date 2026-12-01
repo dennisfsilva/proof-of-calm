@@ -115,9 +115,14 @@ function groupsOf(file: ExchangeFile, stored: Stored, context: ImportContext): G
     const movements = file.movements
       .filter(
         (movement) =>
-          planCoin(stored.plan, movement) === coin && movement.role === role && context.dateOf(movement.at) === date,
+          planCoin(stored.plan, movement, context.list) === coin &&
+          movement.role === role &&
+          context.dateOf(movement.at) === date,
       )
-      .filter((movement) => !known.has(context.idOf(movement.key)) && leftOutBefore(stored.plan, movement) === null);
+      .filter(
+        (movement) =>
+          !known.has(context.idOf(movement.key)) && leftOutBefore(stored.plan, movement, context.list) === null,
+      );
     const [each, amounts] = [movements.map((one) => one.units), movements.map((one) => one.amount as Money)];
     const ids = movements.map((movement) => context.idOf(movement.key));
     return { date, amount: sum(amounts), units: sum(each), each, amounts, ids };

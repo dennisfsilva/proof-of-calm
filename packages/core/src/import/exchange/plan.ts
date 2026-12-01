@@ -7,6 +7,7 @@ import { compare, type Money, plus, round, type Units } from '../../money/decima
 import { liveEntries, type SlotStatus, slotStatuses } from '../../plan/statuses';
 import { compareEntries } from '../../portfolio/lots';
 import { type Entry, isEstimate } from '../../schema/entry';
+import type { Coin } from '../../schema/coin';
 import type { CoinId, EntityId } from '../../schema/ids';
 import type { Plan } from '../../schema/plan';
 import type { ExchangeFile, LeftOutRow, Movement } from './kraken';
@@ -33,6 +34,8 @@ export type ImportContext = {
   readonly now: Instant;
   readonly dateOf: (at: Instant) => CalendarDate;
   readonly idOf: (key: string) => EntityId;
+  /** The coin list's ids (docs/DOMAIN.md §3.13): a ticker it holds names its coin out of the plan. */
+  readonly list?: readonly Pick<Coin, 'id' | 'geckoId'>[];
 };
 
 const REASONS = [
@@ -183,13 +186,13 @@ function withdrawals(
   const moves = live.filter((entry) => entry.kind === 'move' && entry.venue === venue);
   const [logged, notLogged] = [new Map<string, CoinUnits>(), new Map<string, CoinUnits>()];
   for (const row of rows.filter((each) => each.reason === 'coin-withdrawal')) {
-    const [coin, units, date] = [
-      planCoin(plan, row) ?? (row.coin as string),
-      row.units as Units,
-      context.dateOf(row.at as Instant),
-    ];
+    const held = planCoin(plan, row, context.list);
+    const [coin, units, date] = [held ?? (row.coin as string), row.units as Units, context.dateOf(row.at as Instant)];
+    // A ticker the plan holds as another coin than the list's names no move of the Log: the moves are the plan's coin.
+    const other = held === undefined && plan.coins.some((each) => each.id === row.coin);
     const index = moves.findIndex(
       (move) =>
+        !other &&
         move.coin === coin &&
         Math.abs(daysBetween(move.date, date)) <= 1 &&
         compare(shown(plan, coin, move.units), shown(plan, coin, units)) === 0,
@@ -201,19 +204,31 @@ function withdrawals(
 }
 
 /**
- * The plan's coin a movement or row is of: the one the list's ticker names, else the one Kraken's own code names when the
- * reader gives that code (ADR-0052: a plan made before the code map may hold it), else none.
+ * The plan's coin a movement or row is of: the one the list's ticker names, when the coin list holds that ticker under
+ * the plan coin's CoinGecko id or does not hold it (a coin's identity is its id in the plan), else the one Kraken's own
+ * code names when the reader gives that code (ADR-0052: a plan made before the code map may hold it), else none.
  */
-export const planCoin = (plan: Plan, { coin, code }: Pick<LeftOutRow, 'coin' | 'code'>): CoinId | undefined =>
-  (plan.coins.find((each) => each.id === coin) ?? plan.coins.find((each) => each.id === code))?.id;
+export function planCoin(
+  plan: Plan,
+  { coin, code }: Pick<LeftOutRow, 'coin' | 'code'>,
+  list?: ImportContext['list'],
+): CoinId | undefined {
+  const listed = list?.find((each) => each.id === coin);
+  const held = plan.coins.find((each) => each.id === coin && (listed === undefined || listed.geckoId === each.geckoId));
+  return (held ?? plan.coins.find((each) => each.id === code))?.id;
+}
 
 /**
  * Why the plan leaves out a movement that no stored entry holds before any step reads it: a trade in another currency, or
- * a coin the plan does not list; null for a movement the steps consider. The remedies' date groups read it too.
+ * a coin the plan does not list (`planCoin`); null for a movement the steps consider. The remedies' date groups read it too.
  */
-export function leftOutBefore(plan: Plan, movement: Movement): 'currency' | 'not-in-plan' | null {
+export function leftOutBefore(
+  plan: Plan,
+  movement: Movement,
+  list?: ImportContext['list'],
+): 'currency' | 'not-in-plan' | null {
   if (movement.role !== 'receipt' && movement.currency !== plan.payCurrency) return 'currency';
-  return planCoin(plan, movement) === undefined ? 'not-in-plan' : null;
+  return planCoin(plan, movement, list) === undefined ? 'not-in-plan' : null;
 }
 
 export function planExchangeImport(
@@ -247,9 +262,9 @@ export function planExchangeImport(
     const id = context.idOf(movement.key);
     ids.add(id);
     const entry = known.get(id);
-    const coin = planCoin(plan, movement);
+    const coin = planCoin(plan, movement, context.list);
     const item = { movement, id, date: context.dateOf(movement.at), coin: coin as CoinId };
-    const reason = leftOutBefore(plan, movement);
+    const reason = leftOutBefore(plan, movement, context.list);
     if (entry !== undefined) {
       counts[entry.deletedAt === null ? 'imported' : 'deleted'] += 1;
       if (coin !== undefined && movement.role === 'purchase') put(earlier, item, movement.role);
