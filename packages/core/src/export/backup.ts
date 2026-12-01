@@ -126,7 +126,10 @@ export type ImportResult = {
   readonly skipped: number;
   /** Entries of the file deleted on this device (add-missing): the deletion wins, so they stay deleted. */
   readonly deleted: number;
-  /** Monthly buys of the file for a month this device recorded on its own or skips (add-missing): not added. */
+  /**
+   * Monthly buys of the file for a month that one of this device's own monthly buys (one the file does not hold live)
+   * records, or that this plan skips (add-missing): not added.
+   */
   readonly taken: number;
   /** Coins of the file this plan lacked whose ticker the coin list holds under another id, or not at all, joined at 0 %. */
   readonly joined: readonly Coin[];
@@ -262,9 +265,10 @@ export function applyImport(
   const tombstoned = new Set(current.entries.filter((entry) => entry.deletedAt !== null).map((entry) => entry.id));
   const missing = fileLive.filter((entry) => !present.has(entry.id));
   const deleted = fileLive.filter((entry) => tombstoned.has(entry.id)).length;
-  // A month this device recorded on its own or skips stays as it is: the file's monthly buys for it would record it
-  // twice, or both record and skip it. A monthly buy the file holds live is the file's own record, at whichever month
-  // either side has it (no stored row says which side moved it), so it takes no month (DOMAIN §3.13).
+  // A month that one of this device's own monthly buys (one the file does not hold live) records, or that this plan
+  // skips, stays as it is: the file's monthly buys for it would record it twice, or both record and skip it. A monthly
+  // buy the file holds live is the file's own record, at whichever month either side has it (no stored row says which
+  // side moved it), so it takes no month (DOMAIN §3.13).
   const monthly = liveEntries(current.entries).filter((entry) => entry.kind === 'dca');
   const skipped = (current.plan?.skips ?? []).map((skip) => skip.slot);
   const months = new Set<string | null>([...monthly.map((entry) => entry.slot), ...skipped]);

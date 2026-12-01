@@ -932,16 +932,20 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   `skipped` (live here already), `deleted` and `taken`: in "Add missing entries only" a deletion on
   this device wins, because a restored row would carry `updatedAt = now` and beat the tombstone in
   sync, so the file never brings back an entry deleted here and counts it as `deleted`. After the id
-  check, a `dca` entry of the file for a month that a live `dca` entry of this device's own records (one the file
-  does not hold live), or that this plan skips, is not added and counts as `taken`, so a month this device recorded
-  is never recorded twice, and no month is both recorded and skipped; the file's coins of a month open here are all
-  added. An entry both sides hold takes no month, at whichever month or kind either side has it: no stored row says
-  which side moved it, and Add missing never rewrites one, so it stays as it is here and the file's monthly buys of
-  its coin for that month come in beside it ("Replace everything" takes the file's version). A shorter export
-  imported first, then the whole file, holds what the whole file once holds, and more only for a monthly buy the
-  shorter one brought for another month than the whole file has it, a month this device recorded on its own or
-  skips (Add missing never deletes it), unless the shorter one holds an entry the whole file lacks, or the joins
-  pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
+  check, a `dca` entry of the file is not added, and counts as `taken`, for a month that one of this device's own
+  monthly buys (one the file does not hold live) records, or that this plan skips. So no month is recorded twice,
+  and no month is both recorded and skipped; the file's coins of a month open here are all added. An entry both
+  sides hold takes no month, at whichever month or kind either side has it. No stored row says which side moved it,
+  and Add missing never rewrites one. So it stays as it is here, and the file's monthly buys of its coin for that
+  month come in beside it ("Replace everything" takes the file's version). A shorter export imported first, then
+  the whole file, holds what one import of the whole file holds, with four exceptions. It holds more for a monthly
+  buy the shorter export brought at another month than the whole file has it. One import counts that buy as
+  `taken` when one of this device's own monthly buys records the whole file's month, or this plan skips it; Add
+  missing never deletes what the shorter export brought. It holds less for a monthly buy of the whole file at a
+  month that a skip the shorter export brought holds. A device with no plan takes the shorter export's plan with
+  that skip, which the whole file lacks. The skip is then this device's own by id, and Add missing never changes
+  the plan's skips, so the buy counts as `taken`. It also differs when the shorter export holds an entry the whole
+  file lacks, or when the joins pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
   comes in by importing the exchange file here, under the same id, and sync (M3) replaces two-device
   merges. It adds and never deletes, so a
