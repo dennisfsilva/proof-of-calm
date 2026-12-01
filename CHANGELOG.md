@@ -76,10 +76,10 @@ release.
 - In a Kraken ledger, LIGHTER, LUNA and APENFT read as the list's Lighter (LIT), Terra Luna Classic
   (LUNC) and AINFT (NFT); Kraken's own LIT stays a coin outside the list. A plan whose LUNA is
   Terra takes none of Kraken's LUNA rows, which are Terra Luna Classic.
-- Adding the missing entries from a backup or a DCA plan page file adds a coin your plan lacks at
-  0 % when the list names another coin by its ticker (Litentry beside the list's LIT, Lighter), so
-  its entries keep their own coin and price; Coins & split keeps such a coin while the Log has its
-  entries, and says why.
+- With `Add missing entries only`, a backup or a file from the DCA plan page adds a coin your plan
+  lacks at 0 % when the list gives its ticker to another coin, such as Litentry, whose ticker LIT
+  the list gives to Lighter, so its entries keep their own coin and price. Coins & split keeps such
+  a coin while the Log has its entries, and says why.
 - Your browser keeps no identifier for your device and no copy of your changes for syncing, which
   the app does not offer.
 
