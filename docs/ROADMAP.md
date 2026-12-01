@@ -201,7 +201,11 @@ external links and the Risk link in the mobile export (M3).
   script and the retired mark (#623), the pickers' search and the rule's line (#622), the import's
   Kraken codes (#624), the hosts' catalogue and Today's guard (#625) and a plan coin read under the
   catalogue's CoinGecko id (#626); the first review the same day grew the catalogue from 26 to 101
-  coins, each with its Kraken or Bitstamp pairs (#628, `packages/content/README.md`).
+  coins, each with its Kraken or Bitstamp pairs (#628, `packages/content/README.md`). A coin's
+  identity kept in the plan on 2026-12-01 (ADR-0052's Reading of that day): the DCA plan page
+  reader completes a coin from the page's own catalogue (#655), Kraken's own code lands only in the
+  coin it names (#656), and Add missing joins a file's coin off the list at 0 % while Coins & split
+  keeps such a coin with entries (#657).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3).

@@ -1307,6 +1307,21 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   bisect. A pin checks a subset (`expect.arrayContaining`), and a commit that changes a pinned list
   edits the pin in the same commit (2026-12-01). The core barrel's pin is one now: its list is the
   floor of names the barrel keeps, and a new export passes it unedited (#647; 2026-12-01).
+- A rule that decides which side of an import a stored entry belongs to cannot read it from a field
+  either side can edit. Add missing's month rule took a monthly buy here as the file's by id, and a
+  buy moved here to another month doubled that month; then by id and month, and a buy moved in the
+  file dropped another coin's buy for the month it left. Each review round found the other side's
+  edit, so such a rule gets a design check over edits on both sides before its build (#654, #658;
+  2026-12-01).
+- A gate a session writes for the next one names the line each premise rests on. 20g's gate for 20h
+  said the page reader gives every purchase a fresh id; the reader keeps a page's `p…` ids
+  (`packages/core/src/import/prototype.ts`), so the page repair needed only tests and two sentences,
+  and the design check's time went to the defects its designers found instead (#654; 2026-12-01).
+- An integration finding whose expected result contradicts the document that owns the rule is a
+  question for that rule, not a defect. 20h's integrator expected a page's lower-case guess (ETC as
+  `etc`) not to join; the page writes that guess into the file and DOMAIN §3.13 says such a coin
+  joins, so its refuter refuted it and the cost went to the owner's decisions (#597) (#654;
+  2026-12-01).
 
 ## Known gaps
 
