@@ -11,6 +11,11 @@ import type { Coin, CoinId } from '@proofofcalm/core';
 /** What the check reads of a plan: its coins' tickers and stored CoinGecko ids. */
 export type Holding = { readonly coins: readonly Pick<Coin, 'id' | 'geckoId'>[] };
 
+/** The coin the catalogue lists under this ticker, which a ticker out of the plan reads as; none when unlisted. */
+export function listedCoin(coin: CoinId, catalogue: readonly Coin[] = COINS): Coin | undefined {
+  return catalogue.find((known) => known.id === coin);
+}
+
 /**
  * Whether the catalogue lists the coin the plan holds under this ticker: listed, and, for a plan coin, under the
  * same CoinGecko id. A coin whose entries stay after it left the plan has no stored id and is read by its ticker.
@@ -22,7 +27,6 @@ export function listedForPlan(
   catalogue: readonly Pick<Coin, 'id' | 'geckoId'>[] = COINS,
 ): boolean {
   const listed = catalogue.find((known) => known.id === coin);
-  if (listed === undefined) return false;
-  const held = plan.coins.find((own) => own.id === coin);
+  if (listed === undefined) return false;  const held = plan.coins.find((own) => own.id === coin);
   return held === undefined || held.geckoId === listed.geckoId;
 }

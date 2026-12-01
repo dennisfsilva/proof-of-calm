@@ -3,6 +3,7 @@
   "summary": {
     "value": "Valor",
     "unpriced": "Ainda sem preço para {coins}.",
+    "noPrice": "No price for {coins}.",
     "pnl": "Resultado",
     "invested": "Investido",
     "fees": "Comissões (fora do resultado)",
@@ -30,6 +31,7 @@
     "nothingHeld": "Não há valores para desenhar: não detinha moedas de {start} a {end}, as datas que os fechos diários abrangem.",
     "unavailable": "Não foi possível carregar o histórico de preços, por isso não há gráfico. Abra o Portefólio de novo para voltar a carregá-lo.",
     "tooFewCloses": "O histórico de preços tem menos de 2 fechos diários para {coins}, por isso não há gráfico.",
+    "outside": "{kind, select, named {{ticker} in this plan is {name}, and the coin list's {ticker} is {listed}, so {product} has no price or price history for {name}.} id {This plan's {ticker} has another CoinGecko id than the coin list's {ticker}, so {product} has no price or price history for it.} other {{ticker} is not in the coin list, so {product} has no price or price history for it.}}",
     "source": "Fechos diários, {start} a {end}, à data de {date}, às {time} · Dados de preços da CoinGecko",
     "pastPerformance": "Os resultados registados no passado não constituem um indicador fiável dos resultados futuros.",
     "riskLink": "Aviso sobre riscos",
@@ -84,6 +86,7 @@
     "value": "Valor a 1 de janeiro de {year}",
     "estimate": "Estimativa a partir dos fechos diários de {date} para {coins} · Dados de preços da CoinGecko",
     "missing": "O histórico de preços não tem o fecho diário de {date} para {coins}, por isso não há valor a mostrar.",
+    "outside": "{product} has no price history for {coins}, so there is no value to show.",
     "loading": "A carregar os fechos diários de {date}.",
     "pending": "Os fechos diários de {date} ainda não estão no histórico de preços, por isso não há valor a mostrar.",
     "none": "O Registo não mostra moedas detidas no fim de {date}.",

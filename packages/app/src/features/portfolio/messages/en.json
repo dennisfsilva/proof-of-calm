@@ -3,6 +3,7 @@
   "summary": {
     "value": "Value",
     "unpriced": "No price yet for {coins}.",
+    "noPrice": "No price for {coins}.",
     "pnl": "P/L",
     "invested": "Invested",
     "fees": "Fees (not in P/L)",
@@ -30,6 +31,7 @@
     "nothingHeld": "There is no value to draw: you held no coins from {start} to {end}, the dates the daily closes cover.",
     "unavailable": "The price history could not be loaded, so there is no chart. Open Portfolio again to retry.",
     "tooFewCloses": "The price history has fewer than two daily closes for {coins}, so there is no chart.",
+    "outside": "{kind, select, named {{ticker} in this plan is {name}, and the coin list's {ticker} is {listed}, so {product} has no price or price history for {name}.} id {This plan's {ticker} has another CoinGecko id than the coin list's {ticker}, so {product} has no price or price history for it.} other {{ticker} is not in the coin list, so {product} has no price or price history for it.}}",
     "source": "Daily closes, {start} to {end}, as of {time}, {date} · Price data by CoinGecko",
     "pastPerformance": "Past performance is not a reliable indicator of future results.",
     "riskLink": "Risk disclosure",
@@ -84,6 +86,7 @@
     "value": "Value on 1 January {year}",
     "estimate": "Estimate from the daily closes of {date} for {coins} · Price data by CoinGecko",
     "missing": "The price history has no daily close of {date} for {coins}, so there is no value to show.",
+    "outside": "{product} has no price history for {coins}, so there is no value to show.",
     "loading": "Loading the daily closes of {date}.",
     "pending": "The daily closes of {date} are not in the price history yet, so there is no value to show.",
     "none": "The Log shows no coins held at the end of {date}.",

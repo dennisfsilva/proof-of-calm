@@ -3,6 +3,7 @@
   "summary": {
     "value": "Wert",
     "unpriced": "Noch kein Kurs für {coins}.",
+    "noPrice": "No price for {coins}.",
     "pnl": "Ergebnis",
     "invested": "Investiert",
     "fees": "Gebühren (nicht im Ergebnis)",
@@ -30,6 +31,7 @@
     "nothingHeld": "Es gibt keinen Wert zum Zeichnen: Vom {start} bis zum {end}, dem Zeitraum der Tagesschlusskurse, war Ihr Bestand leer.",
     "unavailable": "Der Kursverlauf konnte nicht geladen werden, daher gibt es kein Diagramm. Öffnen Sie das Portfolio erneut, um den Kursverlauf neu zu laden.",
     "tooFewCloses": "Der Kursverlauf hat für {coins} weniger als 2 Tagesschlusskurse, daher gibt es kein Diagramm.",
+    "outside": "{kind, select, named {{ticker} in this plan is {name}, and the coin list's {ticker} is {listed}, so {product} has no price or price history for {name}.} id {This plan's {ticker} has another CoinGecko id than the coin list's {ticker}, so {product} has no price or price history for it.} other {{ticker} is not in the coin list, so {product} has no price or price history for it.}}",
     "source": "Tagesschlusskurse vom {start} bis zum {end}, Stand: {date}, {time} · Kursdaten von CoinGecko",
     "pastPerformance": "Die frühere Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse.",
     "riskLink": "Risikohinweise",
@@ -84,6 +86,7 @@
     "value": "Wert am 1. Januar {year}",
     "estimate": "Schätzung aus den Tagesschlusskursen vom {date} für {coins} · Kursdaten von CoinGecko",
     "missing": "Der Kursverlauf hat keinen Tagesschlusskurs vom {date} für {coins}, daher gibt es keinen Wert.",
+    "outside": "{product} has no price history for {coins}, so there is no value to show.",
     "loading": "Die Tagesschlusskurse vom {date} werden geladen.",
     "pending": "Die Tagesschlusskurse vom {date} sind noch nicht im Kursverlauf, daher gibt es keinen Wert.",
     "none": "Das Protokoll zeigt zum Tagesende am {date} keinen Bestand.",

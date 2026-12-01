@@ -2,6 +2,7 @@ import {
   addDays,
   CHART_RANGES,
   type ChartRange,
+  type CoinId,
   type Entry,
   type Instant,
   type PriceHistories,
@@ -10,7 +11,7 @@ import {
 import { anEntry, aPlan, BTC, date, ETH, money, split, units } from '@proofofcalm/core/testing';
 import { describe, expect, it } from 'vitest';
 import type { HistoriesState } from './use-histories';
-import { type ChartState, chartState, valueChart } from './value-chart';
+import { type ChartState, chartState, type OutsideCoin, valueChart } from './value-chart';
 
 // The value chart's geometry on the core's chart maths (ADR-0022, docs/DOMAIN.md §3.14), at fixed closes.
 
@@ -28,6 +29,7 @@ const closes = (start: string, values: readonly string[]) =>
   values.map((value, offset) => [addDays(date(start), offset), value]) as unknown as PriceHistory;
 const histories = (coins: Record<string, PriceHistory>) => ({ currency: 'EUR', coins }) as unknown as PriceHistories;
 const VIEW = { width: 100, height: 50 };
+const ZZZ: OutsideCoin = { coin: 'ZZZ' as CoinId, name: 'ZZZ', listed: null, kind: 'other' };
 
 describe('valueChart', () => {
   const entries = [buy('BTC', '2026-01-02', '1'), buy('BTC', '2026-01-04', '1')];
@@ -143,28 +145,28 @@ describe('chartState', () => {
       [buy('BTC', '2026-01-01', '1'), buy('ETH', '2026-01-01', '1'), buy('ZZZ', '2026-02-01', '100')],
       ready({ BTC: year, ETH: year }),
       '30d',
-      { kind: 'outside-catalogue', coins: ['ZZZ'] },
+      { kind: 'outside-catalogue', coins: [ZZZ] },
     ],
     [
       'only coins outside the catalogue, whose closes are never asked for',
       [buy('ZZZ', '2026-02-01', '100')],
       { status: 'loading' },
       '30d',
-      { kind: 'outside-catalogue', coins: ['ZZZ'] },
+      { kind: 'outside-catalogue', coins: [ZZZ] },
     ],
     [
       'a coin outside the catalogue beside a read that loads: known before the read, so never a busy frame',
       [buy('BTC', '2026-01-01', '1'), buy('ZZZ', '2026-02-01', '100')],
       { status: 'loading' },
       '30d',
-      { kind: 'outside-catalogue', coins: ['ZZZ'] },
+      { kind: 'outside-catalogue', coins: [ZZZ] },
     ],
     [
       'a coin outside the catalogue beside a read that failed: a retry cannot draw it',
       [buy('BTC', '2026-01-01', '1'), buy('ZZZ', '2026-02-01', '100')],
       { status: 'failed', failure: { kind: 'network' } },
       '30d',
-      { kind: 'outside-catalogue', coins: ['ZZZ'] },
+      { kind: 'outside-catalogue', coins: [ZZZ] },
     ],
     [
       'closes in another currency',
@@ -242,15 +244,30 @@ describe('chartState', () => {
     expect(chartState(plan, entries, state, range, VIEW)).toEqual(expected);
   });
 
-  it('reads a plan coin stored with another CoinGecko id than the catalogue gives its ticker as outside it', () => {
+  // #644: the line says which coin the plan holds under the ticker when its name tells it from the catalogue's.
+  it.each([
+    ['the catalogue’s name', 'Ethereum', 'id'],
+    ['the ticker', 'ETH', 'id'],
+    ['a name of its own', 'Ethereum Classic', 'named'],
+  ] as const)('reads a plan coin under another CoinGecko id, named as %s, as outside the catalogue', (_, name, kind) => {
     const other = {
       ...plan,
-      coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, geckoId: 'other' } : coin)),
+      coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, name, geckoId: 'other' } : coin)),
     };
     const entries = [buy('BTC', '2026-01-01', '1'), buy('ETH', '2026-01-01', '1')];
     expect(chartState(other, entries, ready({ BTC: year, ETH: year }), '30d', VIEW)).toEqual({
       kind: 'outside-catalogue',
-      coins: ['ETH'],
+      coins: [{ coin: 'ETH', name, listed: 'Ethereum', kind }],
+    });
+  });
+
+  it('names a plan coin whose ticker the catalogue lacks by the plan’s name, as not listed', () => {
+    const zzz = { ...BTC, id: 'ZZZ' as CoinId, name: 'Zed', geckoId: 'zed' };
+    const own = aPlan({ coins: [BTC, zzz], split: split({ BTC: '70', ZZZ: '30' }) });
+    const entries = [buy('BTC', '2026-01-01', '1'), buy('ZZZ', '2026-01-01', '1')];
+    expect(chartState(own, entries, { status: 'loading' }, '30d', VIEW)).toEqual({
+      kind: 'outside-catalogue',
+      coins: [{ coin: 'ZZZ', name: 'Zed', listed: null, kind: 'other' }],
     });
   });
 

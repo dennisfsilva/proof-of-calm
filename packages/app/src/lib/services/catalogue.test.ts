@@ -9,7 +9,7 @@ import {
   PlanSchema,
 } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { listedForPlan } from './catalogue';
+import { listedCoin, listedForPlan } from './catalogue';
 
 // A stored plan coin reads as the catalogue's coin only under the catalogue's CoinGecko id for its ticker
 // (docs/DOMAIN.md §3.11). ETH under another id stands for a ticker the catalogue later gives to another coin, as
@@ -73,5 +73,16 @@ describe('listedForPlan', () => {
   it('reads a coin whose entries stay after it left the plan by its ticker alone', () => {
     expect(listed({ coins: [] }, 'ETH' as CoinId)).toBe(true);
     expect(listed({ coins: [] }, 'KAS' as CoinId)).toBe(false);
+  });
+});
+
+describe('listedCoin', () => {
+  it('gives the coin the catalogue lists under a ticker, and none for a ticker it lacks', () => {
+    expect(listedCoin('ETH' as CoinId, CATALOGUE)?.name).toBe('Ethereum');
+    expect(listedCoin('KAS' as CoinId, CATALOGUE)).toBeUndefined();
+  });
+
+  it('reads coins.json by default, where LIT is Lighter (ADR-0052’s Reading of 2026-11-30)', () => {
+    expect(listedCoin('LIT' as CoinId)).toMatchObject({ name: 'Lighter', geckoId: 'lighter' });
   });
 });

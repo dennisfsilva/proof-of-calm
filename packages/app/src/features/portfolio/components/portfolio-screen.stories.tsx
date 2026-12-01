@@ -310,7 +310,7 @@ export const ChartNothingHeld: Story = {
 export const BeforePrices: Story = {
   parameters: at('buy', false),
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('No price yet for BTC, ETH.')).toBeVisible();
+    await expect(await canvas.findByText('No price yet for BTC and ETH.')).toBeVisible();
   },
 };
 

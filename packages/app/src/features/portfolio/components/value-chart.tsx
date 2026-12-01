@@ -4,6 +4,7 @@ import { SegmentedControl } from '@proofofcalm/ui/components/segmented-control';
 import { cn } from '@proofofcalm/ui/lib/utils';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import { BRAND } from '../../../lib/brand';
 import { useClock, useFormatters, useServices } from '../../../lib/services';
 import { widestSources } from '../lib/source-reserve';
 import type { ChartState } from '../lib/value-chart';
@@ -24,7 +25,8 @@ import type { ChartState } from '../lib/value-chart';
 // a range with nothing, closes that end before the first entry, nothing held) keeps that tree, its frame and
 // disclosure unseen and unread, and one line at the frame's top in the polite status slot, mounted empty with
 // the section, so it is spoken once per change and nothing moves. A coin outside the catalogue, known before
-// any read, gets the bare line with no box. Before the first purchase there is no chart.
+// any read, gets a bare line for each such coin with no box, saying why it has no price. Before the first purchase
+// there is no chart.
 
 /**
  * Whether the chart shows the past-performance line (docs/LEGAL.md §4): while it loads or draws. In every other
@@ -78,9 +80,17 @@ export function ValueChart({ currency, range, state }: ValueChartProps) {
     // Nothing bought yet: nothing to chart and no space kept.
     case 'none':
       return null;
-    // Known before any read and never drawn: no box to keep.
+    // Known before any read and never drawn: no box to keep, and one line for each such coin.
     case 'outside-catalogue':
-      return <p className="text-14 text-ink-2">{t('tooFewCloses', { coins: format.list(state.coins) })}</p>;
+      return (
+        <div className="flex flex-col gap-stack-xs">
+          {state.coins.map(({ coin, name, listed, kind }) => (
+            <p key={coin} className="text-14 text-ink-2">
+              {t('outside', { kind, ticker: coin, name, listed: listed ?? coin, product: BRAND.name })}
+            </p>
+          ))}
+        </div>
+      );
     case 'loading':
     case 'draws':
       break;

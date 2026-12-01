@@ -341,7 +341,7 @@ describe('ValueChart', () => {
     expectLine('The price history has fewer than two daily closes for BTC, so there is no chart.');
   });
 
-  it('names a coin outside the catalogue as one without closes, never as a read to retry', async () => {
+  it('says a coin outside the catalogue is not in the coin list, never a read to retry', async () => {
     // An imported page file may carry a coin the history route refuses with 400, as it does ZZZ.
     const kas = anEntry({
       kind: 'extra',
@@ -355,7 +355,7 @@ describe('ValueChart', () => {
       closes: async (coin, currency) =>
         coin === BTC.id ? closes.closes(coin, currency) : err({ kind: 'http', status: 400 }),
     };
-    const line = 'The price history has fewer than two daily closes for ZZZ, so there is no chart.';
+    const line = 'ZZZ is not in the coin list, so Proof of Calm has no price or price history for it.';
     const loading: HistorySource = { closes: () => new Promise(() => undefined) };
     for (const source of [refusing, loading]) {
       for (const entries of [[...snapshot.entries, kas], [kas]]) {

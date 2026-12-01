@@ -23,6 +23,7 @@ import {
   valueRange,
   valueSeries,
 } from '@proofofcalm/core';
+import { listedCoin } from '../../../lib/services/catalogue';
 import { type HistoriesState, servesHistory } from './use-histories';
 
 // The Portfolio value chart's geometry (ADR-0022, docs/DOMAIN.md §3.11 and §3.14): the core's value series
@@ -96,6 +97,28 @@ export function valueChart(
   };
 }
 
+/**
+ * A coin with entries whose closes the history route never serves, and which reading of it the line takes
+ * (docs/CONTENT-STYLE.md §3, Coin with no price): `other`, the catalogue lacks its ticker; `named`, the plan names it
+ * apart from both its ticker and the catalogue's coin; `id`, the plan holds it under another CoinGecko id.
+ */
+export type OutsideCoin = {
+  readonly coin: CoinId;
+  /** The plan's name for it; the ticker for a coin out of the plan. */
+  readonly name: string;
+  /** The catalogue's name for its ticker; null when the catalogue lacks it. */
+  readonly listed: string | null;
+  readonly kind: 'named' | 'id' | 'other';
+};
+
+/** A ticker out of the plan reads as the catalogue's coin (docs/DOMAIN.md §3.11), so only a plan coin is `named` or `id`. */
+function outsideCoin(plan: Plan, coin: CoinId): OutsideCoin {
+  const name = plan.coins.find((own) => own.id === coin)?.name ?? coin;
+  const listed = listedCoin(coin)?.name ?? null;
+  if (listed === null) return { coin, name, listed, kind: 'other' };
+  return { coin, name, listed, kind: name !== coin && name !== listed ? 'named' : 'id' };
+}
+
 /** What the chart shows; the component renders it and decides nothing (docs/CONTENT-STYLE.md §3). */
 export type ChartState =
   /** No coin with live entries: nothing is rendered. */
@@ -106,7 +129,7 @@ export type ChartState =
   /** The coins with entries that have fewer than two closes, in chart order. */
   | { readonly kind: 'too-few-closes'; readonly coins: readonly CoinId[] }
   /** The coins with entries outside the catalogue, whose closes are never read: it never draws. */
-  | { readonly kind: 'outside-catalogue'; readonly coins: readonly CoinId[] }
+  | { readonly kind: 'outside-catalogue'; readonly coins: readonly OutsideCoin[] }
   /** Every entry is dated after the last close, and a coin is held at the end of one of their days. */
   | { readonly kind: 'starts-later'; readonly end: CalendarDate }
   /** Nothing was held on any day of the closes, from their first to their last. */
@@ -159,7 +182,7 @@ export function chartState(
   const coins = chartCoins(plan, entries);
   if (coins.length === 0) return { kind: 'none' };
   const outside = coins.filter((coin) => !servesHistory(plan, coin));
-  if (outside.length > 0) return { kind: 'outside-catalogue', coins: outside };
+  if (outside.length > 0) return { kind: 'outside-catalogue', coins: outside.map((coin) => outsideCoin(plan, coin)) };
   if (histories.status === 'loading') return { kind: 'loading' };
   if (histories.status === 'failed') return { kind: 'unavailable' };
   const closes = histories.histories;
