@@ -53,9 +53,9 @@ vi.mock('@proofofcalm/core', async (original) => {
   const core = await original<typeof import('@proofofcalm/core')>();
   return { ...core, transactions: vi.fn(core.transactions) };
 });
-// The jurisdiction profiles behind `portugal` load while the file loads, outside any test's timeout, so a
-// findBy waits on renders, not on Vite's first transform (seconds under load).
-await preloadLazyModules();
+// The jurisdiction profiles behind `portugal`, and the sheets the screen loads on first use, load while the file
+// loads, outside any test's timeout, so a findBy waits on renders, not on Vite's first transform (seconds under load).
+await preloadLazyModules([() => import('./move-sheet')]);
 
 // Portugal's rules with literal conditions: a content review may reword, add or drop one (docs/CONTENT-OPS.md §8).
 const FIRST_CONDITION = 'The first condition, shown in the note.';

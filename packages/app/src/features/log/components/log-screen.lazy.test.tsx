@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Toaster } from '@proofofcalm/ui/components/toast';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../../lib/i18n';
 import type { Snapshot } from '../../../lib/ports';
 import { ServicesProvider } from '../../../lib/services';
@@ -54,21 +54,24 @@ async function mount(snapshot: Snapshot = fixtureSnapshot()) {
   );
 }
 
-describe('LogScreen sheets', () => {
-  // Runs first: once a sheet has loaded, the module stays loaded for the rest of the file.
-  it('loads neither sheet with the screen', async () => {
-    await mount();
-    expect(screen.getByRole('heading', { level: 1, name: 'Log' })).toBeTruthy();
-    expect(loaded).toEqual({ entry: false, move: false });
-  });
+// Runs first: once a sheet has loaded, the module stays loaded for the rest of the file.
+it('loads neither sheet with the screen', async () => {
+  await mount();
+  expect(screen.getByRole('heading', { level: 1, name: 'Log' })).toBeTruthy();
+  expect(loaded).toEqual({ entry: false, move: false });
+});
 
-  it('opens the move sheet on its first tap and gives the focus back to the button', async () => {
+describe('LogScreen sheets', () => {
+  // The modules load before these tests, outside their timeout, so a findBy waits on React's lazy step and the
+  // render, not on Vite's first transform (seconds under load).
+  beforeAll(() => preloadLazyModules([() => import('./entry-sheet'), () => import('./move-sheet')]));
+
+  it('opens the move sheet through its lazy step and gives the focus back to the button', async () => {
     await mount();
     const button = screen.getByRole('button', { name: 'Log coins you moved' });
     button.focus();
     fireEvent.click(button);
     const dialog = await screen.findByRole('dialog', { name: 'Log coins you moved' });
-    expect(loaded.move).toBe(true);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await vi.waitFor(() => expect(document.activeElement).toBe(button));
@@ -82,7 +85,6 @@ describe('LogScreen sheets', () => {
     edit.focus();
     fireEvent.click(edit);
     const dialog = await screen.findByRole('dialog', { name: 'Edit the entry' });
-    expect(loaded.entry).toBe(true);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await vi.waitFor(() => expect(document.activeElement).toBe(edit));
