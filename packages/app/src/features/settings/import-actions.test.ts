@@ -220,9 +220,47 @@ describe('importActions, a coin of the file the coin list holds under another id
       count: 1,
       here: 'Lighter',
       there: 'Litentry',
+      held: 'plan',
     });
     expect(stored().entries.find((entry) => entry.id === 'p9002')).toBeUndefined();
     expect(stored().plan?.coins.find((coin) => coin.id === 'LIT')?.geckoId).toBe('lighter');
     services.dispose();
+  });
+
+  /** Add missing of a page holding `coin` into the fixture plan, beside this device's own entry of that ticker. */
+  const besideOwn = async (coin: Record<string, unknown>) => {
+    const snapshot = fixtureSnapshot();
+    const [first] = snapshot.entries;
+    if (first === undefined) throw new Error('the fixture has entries');
+    const own = { ...first, id: '00000000-0000-4000-8000-000000077777', coin: coin.id, kind: 'extra', slot: null };
+    const { services, stored } = await started({ ...snapshot, entries: [...snapshot.entries, own as Entry] });
+    const file = {
+      ...page,
+      settings: { ...page.settings, coins: [...twoCoins.state.settings.coins, coin] },
+      purchases: [...twoCoins.state.purchases, { ...bought, coin: coin.id }],
+    };
+    const outcome = await asShown(services).importPrototype(file, 'add-missing', null);
+    if (outcome.kind === 'invalid') throw new Error('the file is valid');
+    const p9002 = stored().entries.find((entry) => entry.id === 'p9002');
+    services.dispose();
+    return { report: outcome.report, p9002 };
+  };
+
+  it('Add missing of a Litentry page into a plan without LIT, beside this device’s own LIT entry, names the list’s Lighter in the Log state', async () => {
+    const { report, p9002 } = await besideOwn(litentry);
+    expect(report).toContainEqual({
+      code: 'coin-other',
+      coin: 'LIT',
+      count: 1,
+      here: 'Lighter',
+      there: 'Litentry',
+      held: 'log',
+    });
+    expect(p9002).toBeUndefined();
+  });
+
+  it('Add missing of a page whose XRP has its own CoinGecko id, beside this device’s own XRP entry, names the Log state', async () => {
+    const { report } = await besideOwn({ id: 'XRP', name: 'XRP', gecko: 'xrp-custom', dec: 2 });
+    expect(report).toContainEqual({ code: 'coin-other', coin: 'XRP', count: 1, here: 'XRP', there: 'XRP', held: 'log' });
   });
 });

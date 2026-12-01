@@ -174,35 +174,35 @@ describe('dataActions.importPrototype (docs/DOMAIN.md §7)', () => {
     const services = await started(EMPTY_SNAPSHOT);
     const actions = asShown(services);
     await actions.importPrototype(prototype, 'replace', 'PT');
-    const xrp = {
+    const zzz = {
       id: 'p9001',
       kind: 'extra',
       date: '2026-03-10',
-      coin: 'XRP',
+      coin: 'ZZZ',
       eur: 50,
       units: 100,
       fee: null,
       note: '',
     };
-    // The page reads Solana as the coin list's solana, so it is the list's; its XRP, with no gecko, as `xrp`, which
-    // the list holds under `ripple`, so XRP joins this plan at 0 % (DOMAIN §3.13).
-    const sol = { ...xrp, id: 'p9002', coin: 'SOL' };
+    // The page reads Solana as the coin list's solana, so it is the list's; its ZZZ, with no gecko and off the page's
+    // catalogue, as `zzz`, which the list lacks, so ZZZ joins this plan at 0 % (DOMAIN §3.13).
+    const sol = { ...zzz, id: 'p9002', coin: 'SOL' };
     const file = {
       ...prototype,
       settings: { ...prototype.settings, dcaDay: 31 },
-      purchases: [...prototype.purchases, xrp, sol],
+      purchases: [...prototype.purchases, zzz, sol],
     };
     const outcome = await actions.importPrototype(file, 'add-missing', null);
     expect(outcome).toMatchObject({ kind: 'added', result: { added: 2, skipped: 18 } });
     if (outcome.kind === 'invalid') throw new Error('the file is valid');
     expect(outcome.report).toEqual([
       { code: 'coin-not-in-plan', coin: 'SOL', count: 1 },
-      { code: 'coin-joined', coin: 'XRP', name: 'XRP' },
+      { code: 'coin-joined', coin: 'ZZZ', name: 'ZZZ' },
     ]);
     const { plan, entries } = stored(services);
-    expect(plan).toMatchObject({ buyDay: 1, coins: [{ id: 'BTC' }, { id: 'ETH' }, { id: 'XRP', geckoId: 'xrp' }] });
-    expect(plan?.split).toMatchObject({ XRP: '0' });
-    expect(entries.find((entry) => entry.id === 'p9001')).toMatchObject({ coin: 'XRP', deletedAt: null });
+    expect(plan).toMatchObject({ buyDay: 1, coins: [{ id: 'BTC' }, { id: 'ETH' }, { id: 'ZZZ', geckoId: 'zzz' }] });
+    expect(plan?.split).toMatchObject({ ZZZ: '0' });
+    expect(entries.find((entry) => entry.id === 'p9001')).toMatchObject({ coin: 'ZZZ', deletedAt: null });
     services.dispose();
   });
 
