@@ -183,7 +183,7 @@ The `drawdown-scale` value stays in §10's schema.
 
 ## 7. Simulator
 
-**Idea**: what monthly buying would have done, including the years it hurt.
+**Idea**: a plan replayed on past prices shows its falls, not a forecast.
 **Says**: pick a split, a monthly amount, a start and an end date; the simulator buys on the chosen
 day of each month at that day's close from bundled daily closes and shows the full path of cost basis
 and value, the maximum drawdown, the longest time under water, and the final multiple; a start-date
