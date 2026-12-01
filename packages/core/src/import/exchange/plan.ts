@@ -206,7 +206,8 @@ function withdrawals(
 /**
  * The plan's coin a movement or row is of: the one the list's ticker names, when the coin list holds that ticker under
  * the plan coin's CoinGecko id or does not hold it (a coin's identity is its id in the plan), else the one Kraken's own
- * code names when the reader gives that code (ADR-0052: a plan made before the code map may hold it), else none.
+ * code names when the reader gives that code (ADR-0052: a plan made before the code map may hold it), held as the coin
+ * the code names or under the code in lower case (the id the DCA plan page gives a ticker it names with none), else none.
  */
 export function planCoin(
   plan: Plan,
@@ -215,12 +216,19 @@ export function planCoin(
 ): CoinId | undefined {
   const listed = list?.find((each) => each.id === coin);
   const held = plan.coins.find((each) => each.id === coin && (listed === undefined || listed.geckoId === each.geckoId));
-  return (held ?? plan.coins.find((each) => each.id === code))?.id;
+  if (held !== undefined || code === undefined) return held?.id;
+  const named = (id: string) => listed === undefined || id === listed.geckoId || id === code.toLowerCase();
+  return plan.coins.find((each) => each.id === code && named(each.geckoId))?.id;
 }
 
-/** A row under a ticker the plan holds as another coin than the list's: `planCoin` names none, yet the plan holds it. */
+/**
+ * A row under a ticker, or Kraken's own code, that the plan holds as another coin than the list's: `planCoin` names
+ * none, yet the plan holds it.
+ */
 function otherCoin(plan: Plan, row: Pick<LeftOutRow, 'coin' | 'code'>, list?: ImportContext['list']) {
-  return planCoin(plan, row, list) === undefined && plan.coins.some((each) => each.id === row.coin);
+  return (
+    planCoin(plan, row, list) === undefined && plan.coins.some((each) => each.id === row.coin || each.id === row.code)
+  );
 }
 
 /**
