@@ -1243,11 +1243,23 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   name, so no builder force-pushes; the next review round's base is the cherry-pick of the last
   reviewed head, and `git diff <old head> <its cherry-pick>` shows what the re-cut changed (#619;
   2026-11-30).
-- The stories job can fail with `VITEST_BROWSER_CONNECTION_CLOSED` after every test has passed
-  (twice on 2026-11-30: #618's run 46395544348 on onboarding's numbers-step story, main's run
-  46399441555 on coins-step); Storybook's config takes only plugins from `packages/config/vite`, so
-  a host-config change cannot cause it: rerun the failed job once, and investigate if it recurs
-  (2026-11-30).
+- The stories job can lose packages/app's browser page (`VITEST_BROWSER_CONNECTION_CLOSED`,
+  `[birpc] rpc is closed`) before its last files run: 242 of 260 files in #618's run 46395544348
+  (numbers-step), 255 of 260 in main's run 46399441555 (coins-step), 250 of 264 in run 46561248188
+  (template-step). Not the dependency optimiser: cold runs with `DEBUG=vite:deps` of the onboarding
+  stories and of both whole suites logged "the scanner found every used dependency" for each project
+  and no new dependency or reload, and none of the three logs holds the optimiser's warning. Not the
+  two packages overlapping: turbo's output shows packages/ui done about 110 s before app lost its page
+  each time (10:00:31 then 10:02:23, 10:25:07 then 10:27:02, 02:30:16 then 02:32:19), so running them
+  one at a time would have saved none. Memory: Vitest's `maxWorkers` bounds both the browser
+  instances and the pages they share, and its default is the cores less one, so a local run on 20
+  cores opens 19 pages and peaked at 13.6 to 14.0 GB of Chromium working set (95.76 to 111.65 s),
+  while CI's four cores open three. Pinned to four cores and cold, three pages peaked at 4.0 GB
+  (largest renderer 984 MB) in 160.6 s and two at 2.4 GB in 166.7 s, the runner being CPU-bound
+  either way, so `packages/app/vitest.config.ts` runs two in CI and leaves the local default. The
+  peak was far from the runner's 16 GB, so if the page is lost again, read the failed run for a
+  renderer crash or a stalled main thread before lowering the cap further, and rerun the failed job
+  once meanwhile (2026-12-01).
 - Builders run in a Workflow hit their 120-turn cap without their JSON report twice in one session
   (wave 2's two builders), though their briefs said to stop at turn 80: give a single branch to an
   Agent-tool builder instead, which one SendMessage resumes and which then reports (#578;
