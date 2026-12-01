@@ -996,10 +996,15 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   Kraken market is the catalogue's coin (ADR-0052; its Kraken tickers of 2026-11-30): LIGHTER is LIT, LUNA
   is LUNC and APENFT is NFT. Kraken's own LIT is another coin, so it reads as `Kraken LIT`, never as the
   list's LIT; Trade Republic's symbols keep their codes. The map changes no stored id: a movement's key keeps
-  Kraken's own code (`poc-csv-1|kraken|<refid>|LUNA|in`). A plan takes a movement under the list's ticker, else,
-  for LIGHTER, LUNA and APENFT, under Kraken's own code when the plan holds that code (one the prototype import
-  made from Kraken's ticker), so such a plan keeps its earlier import and its later purchases; Kraken's LIT never
-  lands in a plan's LIT, which is the list's Lighter. A withdrawal matches a move by the same coin.
+  Kraken's own code (`poc-csv-1|kraken|<refid>|LUNA|in`). A coin's identity is its CoinGecko id in the plan:
+  a plan takes a movement under the list's ticker only when the coin list holds that ticker under the plan
+  coin's id or does not hold it at all, else, for LIGHTER, LUNA and APENFT, under Kraken's own code when the
+  plan holds that code (one the prototype import made from Kraken's ticker), so such a plan keeps its earlier
+  import and its later purchases; any other movement is `not-in-plan`. So LIGHTER lands in a plan's LIT only
+  when that LIT is the list's Lighter, and stays out of one whose LIT is Litentry, with any other exchange's
+  LIT; Kraken's LIT never lands in a plan's LIT. A withdrawal matches a move by the same coin, and one of a
+  ticker the plan holds as another coin matches none. The shell passes the coin list (`ImportContext.list`,
+  retired coins included); without it, the plan reads a ticker as its own coin under it.
   "The bonus rows K1 documents are receipts for a coin; staking, and earn with the reward subtype, are rewards; other earn subtypes, transfer, suffixed and KFEE rows are within Kraken; a deposit or withdrawal
   is cash for fiat and a coin deposit or withdrawal for a coin; every other type is other." A bonus in fiat
   is cash, since an entry's coin is never a currency. "Each type and

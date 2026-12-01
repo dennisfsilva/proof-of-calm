@@ -263,3 +263,16 @@ The rules, worded in `docs/DOMAIN.md` §2.2 and §3.13:
   doubled date is the cut date or, as below it, a date the shorter export stored while its lump claimed
   the cut date's part or stopped its walk at that part, as two live lumps of a coin can do (317.50
   against 263.50 at seed 46; 1,707.50 against 1,280 at seed 212). The rest stands.
+
+## Readings
+
+- 2026-12-01, a coin's identity: the plan matched a movement by ticker alone, so Kraken's LIGHTER, which
+  the coin list names LIT (Lighter), was stored under a plan's LIT that is Litentry, so Lighter's units
+  counted as Litentry's. A coin's identity lives only in the plan's CoinGecko id; out of the plan, a ticker
+  reads as the coin list's coin. The import's context carries the coin list (retired coins included), and
+  the plan takes a movement under the list's ticker only when the list holds that ticker under the plan
+  coin's id or does not hold it at all; the fallback by Kraken's own code is unchanged. Rows the rule
+  skips are left out as `not-in-plan` with a line that names both coins and offers no remedy, since a
+  plan holds one coin per ticker, and a skipped coin's withdrawal matches no move (`docs/DOMAIN.md`
+  §3.13; `docs/CONTENT-STYLE.md` §3). No stored shape changes, and entries stored before the fix stay as
+  they are. The rest stands.
