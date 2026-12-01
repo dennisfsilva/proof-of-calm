@@ -154,7 +154,7 @@ describe("the left-out line of a plan coin that is not the coin list's", () => {
     const other: Coin = { id: 'LIT' as CoinId, name: 'Lighter', geckoId: 'lighter-2', decimals: 8 };
     const [lit] = await mount(['LIGHTER'], undefined, withLit(other));
     expect(first(lit)).toBe(
-      "This plan's LIT has another CoinGecko id than the coin list's, so 1 LIT transaction was left out.",
+      "This plan's LIT has a different CoinGecko ID from the coin list's, so 1 LIT transaction was left out.",
     );
   });
 
