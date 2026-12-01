@@ -19,7 +19,8 @@ stripping does not resolve; `hooks.ts` maps such a specifier, from an importer u
 `tools/data/`, to its `.ts` file or a folder's `index.ts` when that file exists there, and leaves
 every other specifier to Node. It uses Node's `module.registerHooks` (synchronous, in-thread,
 release candidate since Node 24.13.1), so no dependency is added. `hooks.test.ts` runs
-`hooks.fixture.ts` through it.
+`hooks.fixture.ts` through it. Outside `tools/data`, apps/mobile's `check:export` loads it too, for
+`packages/data`'s imports (`apps/mobile/package.json`, #680).
 
 ## The store
 
