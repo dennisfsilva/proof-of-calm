@@ -1,6 +1,7 @@
-import type { CoinId } from '@proofofcalm/core';
+import type { CalendarDate, CoinId } from '@proofofcalm/core';
+import type { Dataset } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
-import { closesPath, loadReferenceCloses, toPriceHistory } from './reference-closes';
+import { closesPath, creditOf, loadReferenceCloses, toPriceHistory } from './reference-closes';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8, packages/data/README.md): one dataset file per coin
 // at a relative path, parsed with the data package's schema. Synthetic figures only (ADR-0036, Reading of
@@ -142,5 +143,46 @@ describe('toPriceHistory', () => {
       ['2026-01-01', '100.5'],
       ['2026-01-02', '101'],
     ]);
+  });
+});
+
+describe('creditOf', () => {
+  const day = (date: string, only?: 'kraken') =>
+    only === undefined ? { date, close: '1', sources: 2 as const } : { date, close: '1', sources: 1 as const, only };
+  const file = (coin: string, ...days: ReturnType<typeof day>[]) => ({ coin, currency: 'EUR', days }) as Dataset;
+  const [from, to] = ['2026-01-02', '2026-01-03'] as CalendarDate[];
+  const MEAN = file('BTC', day('2026-01-02'), day('2026-01-03'));
+  const KRAKEN = file('SOL', day('2026-01-02', 'kraken'), day('2026-01-03', 'kraken'));
+
+  it('names the mean when every day of the range has two sources', () => {
+    expect(creditOf([MEAN], from, to)).toBe('mean');
+  });
+
+  it('names Kraken alone when every day of the range is Kraken’s close alone', () => {
+    expect(creditOf([KRAKEN], from, to)).toBe('kraken');
+  });
+
+  it('is mixed when some days of the range are Kraken’s alone, in one file or across files', () => {
+    expect(creditOf([file('BTC', day('2026-01-02', 'kraken'), day('2026-01-03'))], from, to)).toBe('mixed');
+    expect(creditOf([MEAN, KRAKEN], from, to)).toBe('mixed');
+  });
+
+  it('counts only the days of the range, its first and last included', () => {
+    const edges = file(
+      'BTC',
+      day('2026-01-01', 'kraken'),
+      day('2026-01-02'),
+      day('2026-01-03'),
+      day('2026-01-04', 'kraken'),
+    );
+    expect(creditOf([edges], from, to)).toBe('mean');
+    const inside = file(
+      'SOL',
+      day('2026-01-01'),
+      day('2026-01-02', 'kraken'),
+      day('2026-01-03', 'kraken'),
+      day('2026-01-04'),
+    );
+    expect(creditOf([inside], from, to)).toBe('kraken');
   });
 });
