@@ -1,5 +1,5 @@
 import { addDays, type CalendarDate, type CoinId, type Result } from '@proofofcalm/core';
-import type { Dataset } from '@proofofcalm/data';
+import type { Dataset, DatasetIndex } from '@proofofcalm/data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
 import { fixtureSnapshot } from '../../../lib/services/fixtures';
@@ -8,7 +8,8 @@ import { SimulatorScreen } from './simulator-screen';
 
 // The simulator's route in each state, its closes stubbed through the screen's `load` prop, so no story fetches:
 // still asked, not published yet, failed (offline and invalid) with Reload, the form over BTC's file, an added
-// coin with no closes, a run with its result, a run over Kraken's closes alone, and a fill from the plan. Synthetic closes only (ADR-0036, Reading
+// coin with no closes, the picker's lines from the dataset's index (`loadIndex`, a 404 elsewhere), Decred alone, a
+// run with its result, a run over Kraken's closes alone, and a fill from the plan. Synthetic closes only (ADR-0036, Reading
 // of 2026-11-27). The test projects of vitest.config.ts render each at 360 and 1280 px, light and dark, with axe.
 
 type Loaded = Result<Dataset, ClosesFailure>;
@@ -44,9 +45,25 @@ const FAILED = 'The price history could not be loaded. Check your connection, th
 const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const RUN = { name: 'Run the simulation' };
 
+type LoadIndex = () => Promise<Result<DatasetIndex, ClosesFailure>>;
+/** The index's 404, as the hosts answer before they serve the dataset: no picker lines. */
+const noIndex: LoadIndex = async () => ({ ok: false, error: { kind: 'unpublished' } });
+/** An index of BTC and ETH, so DCR reads as a coin with no closes yet. */
+const index: LoadIndex = async () => ({
+  ok: true,
+  value: {
+    currency: 'EUR',
+    coins: [
+      { coin: 'BTC' as CoinId, first: '2013-09-10' as CalendarDate, last: '2026-11-30' as CalendarDate },
+      { coin: 'ETH' as CoinId, first: '2016-05-23' as CalendarDate, last: '2026-11-30' as CalendarDate },
+    ],
+  },
+});
+
 const meta = {
   title: 'Features/Learn/SimulatorScreen',
   component: SimulatorScreen,
+  args: { loadIndex: noIndex },
   parameters: { path: '/learn/simulator' },
   decorators: [
     (Story) => (
@@ -128,6 +145,38 @@ export const CoinWithoutCloses: Story = {
     await userEvent.click(canvas.getByRole('button', RUN));
     await expect(await canvas.findByText(/^No reference closes for Ethereum yet\./)).toBeVisible();
     await expect(canvas.getByRole('textbox', { name: 'Ethereum share (%)' })).toHaveFocus();
+  },
+};
+
+/** With the dataset's index: each coin to add carries its first close, or says it has none yet. */
+export const PickerFromIndex: Story = {
+  args: { load: files(), loadIndex: index },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /^Show all/ }));
+    await expect(canvas.getByRole('button', { name: 'Add Bitcoin (BTC)' })).toHaveAccessibleDescription(
+      /^Closes from 10\sSept\s2013$/u,
+    );
+    await expect(canvas.getByRole('button', { name: 'Add Decred (DCR)' })).toHaveAccessibleDescription(
+      'No reference closes yet',
+    );
+  },
+};
+
+/** Decred alone at 100 %: its own line is the run's only error, with no date error under the empty dates (20b). */
+export const DecredAlone: Story = {
+  args: {
+    load: async (coin) =>
+      coin === 'DCR' ? { ok: false, error: { kind: 'unpublished' } } : { ok: true, value: dataset(coin) },
+    loadIndex: index,
+  },
+  play: async ({ canvas }) => {
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a coin' }), 'Decred');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Decred (DCR)' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Decred share (%)' }), '100');
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
+    await userEvent.click(canvas.getByRole('button', RUN));
+    await expect(await canvas.findByText(/^No reference closes for Decred yet\./)).toBeVisible();
+    await expect(canvas.queryByText('Choose a full date: day, month, and year.')).toBeNull();
   },
 };
 

@@ -56,9 +56,26 @@ export const NoCloses: Story = {
     await expect(
       canvas.getByText('No reference closes for Ethereum yet. Set its share to 0 to simulate the other coins.'),
     ).toBeVisible();
+    await expect(canvas.getByText('No reference closes yet for Ethereum.')).toHaveAttribute('role', 'status');
     await userEvent.click(canvas.getByRole('button', { name: 'Run the simulation' }));
     await expect(args.onRun).not.toHaveBeenCalled();
     await expect(canvas.getByRole('textbox', { name: 'Ethereum share (%)' })).toHaveFocus();
+  },
+};
+
+/** The dataset's index without Ethereum: the fill names it before its file answers, and the picker words each coin. */
+export const FromIndex: Story = {
+  args: {
+    ...props({ ['BTC' as CoinId]: RANGE }),
+    firstCloses: new Map([['BTC' as CoinId, RANGE.first]]),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Fill in from your plan' }));
+    await expect(canvas.getByText('No reference closes yet for Ethereum.')).toBeVisible();
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'Solana');
+    await expect(canvas.getByRole('button', { name: 'Add Solana (SOL)' })).toHaveAccessibleDescription(
+      'No reference closes yet',
+    );
   },
 };
 

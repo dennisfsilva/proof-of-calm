@@ -9,7 +9,8 @@ import { CoinEditor, type CoinEditorProps } from './coin-editor';
 
 // The coin editor held as a host holds it, with the issues of coinSplit in en-GB: the fixture's split,
 // a split off 100, a single coin, the list shown in full, a search with no match, a host with no plan
-// and a note; the test projects render each at 360 and 1280 px, light and dark, with axe.
+// and a note, and a line under each coin to add (the simulator's); the test projects render each at 360 and
+// 1280 px, light and dark, with axe.
 
 const plan = fixtureSnapshot().plan as Plan;
 const [BTC, ETH] = plan.coins as [Coin, Coin];
@@ -25,11 +26,13 @@ const shares = (entries: Record<string, string>) => entries as Record<CoinId, st
 function Host({
   initial,
   notes,
+  describe,
   requestAddress = null,
   reviewed = null,
 }: {
   initial: CoinSplitValue;
   notes?: CoinEditorProps['notes'];
+  describe?: CoinEditorProps['describe'];
   requestAddress?: string | null;
   reviewed?: string | null;
 }) {
@@ -42,6 +45,7 @@ function Host({
       issues={result.ok ? [] : result.error}
       onChange={setValue}
       notes={notes}
+      describe={describe}
       requestAddress={requestAddress}
       reviewed={reviewed}
     />
@@ -195,5 +199,21 @@ export const WithNote: Story = {
     await expect(note).toBeVisible();
     const field = canvas.getByRole('textbox', { name: 'Solana share (%)' });
     await expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(note.id);
+  },
+};
+
+// The simulator's line under each coin to add, its button's description.
+export const WithDescriptions: Story = {
+  args: {
+    describe: (coin) => (coin.id === 'SOL' ? 'No reference closes yet' : 'Closes from 22 Aug 2019'),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
+    await expect(canvas.getByRole('button', { name: 'Add Solana (SOL)' })).toHaveAccessibleDescription(
+      'No reference closes yet',
+    );
+    await expect(canvas.getByRole('button', { name: 'Add Chainlink (LINK)' })).toHaveAccessibleDescription(
+      'Closes from 22 Aug 2019',
+    );
   },
 };
