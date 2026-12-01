@@ -321,6 +321,16 @@ The decision stands; these are the choices its text left open, made while implem
   Today until the wording is acknowledged; it is not repeated on that screen (27g's integration
   read, #562). None of these touches the store: no row, schema or list change, so no read test is
   owed.
+- **2026-12-01, Add missing reads where a purchase came from by its id alone** (narrows "merges by
+  id" under Decision, Import). Only this device's own monthly buys, whose ids the file does not hold
+  live, and this plan's skips keep a month from the file's monthly buys. A monthly buy both sides
+  hold takes no month, at whichever month or kind either side has it: no stored row says which side
+  moved it, and Add missing never rewrites a row. The cost accepted: a coin can hold two monthly
+  buys in a month, each a purchase the file holds apart, and moving one in the Log fixes the month.
+  The alternative, a buy moved here taking its new month, dropped a purchase the file holds when the
+  file had moved it instead, and both rules fail on the same two-row world, so no rule meets both.
+  This reverses 20h's round-1 finding (a buy moved here doubled its month) on the design check in
+  #658. `docs/DOMAIN.md` §3.13 owns the rule; no row, schema or list change.
 
 ## Disagreement
 
