@@ -188,6 +188,7 @@ export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote
                   same: note.here === note.there ? 'yes' : 'other',
                   here: note.here,
                   there: note.there,
+                  held: note.held,
                 }
               : note.code === 'last-buy-defaulted'
                 ? { date: format.date(note.date) }
