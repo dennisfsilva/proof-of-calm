@@ -185,14 +185,14 @@ function withdrawals(
 ) {
   const moves = live.filter((entry) => entry.kind === 'move' && entry.venue === venue);
   const [logged, notLogged] = [new Map<string, CoinUnits>(), new Map<string, CoinUnits>()];
-  for (const row of rows.filter((each) => each.reason === 'coin-withdrawal')) {
+  // A ticker the plan holds as another coin than the list's is left out with that ticker's other rows (`otherCoin`): a
+  // move under it would be the plan's coin, so the withdrawal neither matches one nor asks for one.
+  const counted = rows.filter((each) => each.reason === 'coin-withdrawal' && !otherCoin(plan, each, context.list));
+  for (const row of counted) {
     const held = planCoin(plan, row, context.list);
     const [coin, units, date] = [held ?? (row.coin as string), row.units as Units, context.dateOf(row.at as Instant)];
-    // A ticker the plan holds as another coin than the list's names no move of the Log: the moves are the plan's coin.
-    const other = held === undefined && plan.coins.some((each) => each.id === row.coin);
     const index = moves.findIndex(
       (move) =>
-        !other &&
         move.coin === coin &&
         Math.abs(daysBetween(move.date, date)) <= 1 &&
         compare(shown(plan, coin, move.units), shown(plan, coin, units)) === 0,
@@ -216,6 +216,11 @@ export function planCoin(
   const listed = list?.find((each) => each.id === coin);
   const held = plan.coins.find((each) => each.id === coin && (listed === undefined || listed.geckoId === each.geckoId));
   return (held ?? plan.coins.find((each) => each.id === code))?.id;
+}
+
+/** A row under a ticker the plan holds as another coin than the list's: `planCoin` names none, yet the plan holds it. */
+function otherCoin(plan: Plan, row: Pick<LeftOutRow, 'coin' | 'code'>, list?: ImportContext['list']) {
+  return planCoin(plan, row, list) === undefined && plan.coins.some((each) => each.id === row.coin);
 }
 
 /**
@@ -337,8 +342,11 @@ export function planExchangeImport(
   const left = [...live, ...entries].filter((other) => !gone.has(other.id) && !replacing.has(other.id));
   const cancelled = paired.map((entry) => ({ entry, estimates: carried(entry, left, stored.entries, replacing) }));
 
+  // A withdrawal is a line of its own (`withdrawals`), but one under a ticker the plan holds as another coin is counted
+  // with that ticker's other rows left out, so its line names it with no remedy.
   for (const row of file.leftOut)
     if (row.reason !== 'coin-withdrawal') leave(row.reason, row.lines, row.coin, row.units);
+    else if (otherCoin(plan, row, context.list)) leave('not-in-plan', row.lines, row.coin, row.units);
   const currencies = new Set(file.movements.flatMap((movement) => movement.currency ?? []));
   return {
     entries: entries.sort(compareEntries),
