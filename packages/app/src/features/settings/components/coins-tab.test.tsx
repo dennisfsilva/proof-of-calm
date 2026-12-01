@@ -184,7 +184,9 @@ describe('CoinsTab, a coin the list holds under another id', () => {
     expect(note.textContent).toBe(KEPT);
     expect(share('Litentry').getAttribute('aria-describedby')).toBe(note.id);
     find('lit');
-    expect(screen.getByText('Lighter (LIT) shares its ticker with Litentry, which is in your plan.')).toBeDefined();
+    expect(
+      screen.getByText('Lighter (LIT) cannot be added while Litentry, which has the same ticker, is in your plan.'),
+    ).toBeDefined();
   });
 
   it('offers Remove once the Log holds none of its entries', async () => {

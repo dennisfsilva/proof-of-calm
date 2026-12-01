@@ -425,15 +425,19 @@ describe('CoinEditor, a plan coin under a ticker the list holds as another coin'
     expect(screen.getByRole('button', { name: 'Remove Litentry' })).toBeDefined();
   });
 
-  it('says the listed coin shares its ticker with the plan’s coin, by name or, under one name, as another coin', () => {
+  it('says the listed coin cannot be added while the plan’s coin holds its ticker, by name or as another coin', () => {
     show(LITENTRY);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'lit' } });
-    expect(screen.getByText('Lighter (LIT) shares its ticker with Litentry, which is in your plan.')).toBeDefined();
+    expect(
+      screen.getByText('Lighter (LIT) cannot be added while Litentry, which has the same ticker, is in your plan.'),
+    ).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Add Lighter (LIT)' })).toBeNull();
     cleanup();
     show({ ...LITENTRY, name: 'Lighter' });
     fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'lit' } });
-    expect(screen.getByText('Lighter (LIT) shares its ticker with another coin in your plan.')).toBeDefined();
+    expect(
+      screen.getByText('Lighter (LIT) cannot be added while another coin with the same ticker is in your plan.'),
+    ).toBeDefined();
   });
 
   it('says the list’s own coin is in your plan', () => {
