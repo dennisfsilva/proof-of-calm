@@ -127,6 +127,34 @@ const KNOWN_COINS: readonly Coin[] = [
   { id: 'SOL' as CoinId, name: 'Solana', geckoId: 'solana', decimals: 4 },
   { id: 'LINK' as CoinId, name: 'Chainlink', geckoId: 'chainlink', decimals: 4 },
 ];
+// The DCA plan page's own catalogue (its CATALOG) beyond those four, as [ticker, name, CoinGecko ID, decimals]: the
+// page read a coin its file gives no CoinGecko ID by this entry (normCoin()). The IDs are the coin list's.
+const PAGE_COINS: readonly Coin[] = (
+  [
+    ['HYPE', 'Hyperliquid', 'hyperliquid', 3],
+    ['BNB', 'BNB', 'binancecoin', 4],
+    ['XRP', 'XRP', 'ripple', 2],
+    ['ADA', 'Cardano', 'cardano', 2],
+    ['DOGE', 'Dogecoin', 'dogecoin', 2],
+    ['AVAX', 'Avalanche', 'avalanche-2', 4],
+    ['DOT', 'Polkadot', 'polkadot', 3],
+    ['LTC', 'Litecoin', 'litecoin', 4],
+    ['TRX', 'TRON', 'tron', 2],
+    ['SUI', 'Sui', 'sui', 3],
+    ['TON', 'Toncoin', 'the-open-network', 3],
+    ['NEAR', 'NEAR', 'near', 3],
+    ['AAVE', 'Aave', 'aave', 4],
+    ['UNI', 'Uniswap', 'uniswap', 3],
+    ['ARB', 'Arbitrum', 'arbitrum', 3],
+    ['OP', 'Optimism', 'optimism', 3],
+    ['POL', 'Polygon', 'polygon-ecosystem-token', 2],
+    ['ATOM', 'Cosmos', 'cosmos', 3],
+    ['XLM', 'Stellar', 'stellar', 2],
+    ['TAO', 'Bittensor', 'bittensor', 4],
+    ['RENDER', 'Render', 'render-token', 3],
+    ['PEPE', 'Pepe', 'pepe', 0],
+  ] as const
+).map(([id, name, geckoId, decimals]) => ({ id: id as CoinId, name, geckoId, decimals }));
 const RANGES: Readonly<Record<string, ChartRange>> = { '7': '7d', '30': '30d', '90': '90d', '365': '1y' };
 const COIN_ID = /^[A-Z0-9.$-]{1,12}$/;
 const GECKO_ID = /^[a-z0-9-]{1,60}$/;
@@ -153,7 +181,8 @@ function readDate(value: unknown): CalendarDate | null {
 const rounded = (value: number, dp: number) => compare(fromFloat(value, dp), fromFloat(value, 30)) !== 0;
 
 function makeCoin(id: string, raw: JsonObject): Coin {
-  const known = KNOWN_COINS.find((coin) => coin.id === id);
+  // The four first, so LINK keeps docs/DESIGN.md §5's 4 decimals over the page's 3.
+  const known = KNOWN_COINS.find((coin) => coin.id === id) ?? PAGE_COINS.find((coin) => coin.id === id);
   const gecko = String(raw.gecko ?? '')
     .trim()
     .toLowerCase();
@@ -173,7 +202,10 @@ function makeCoin(id: string, raw: JsonObject): Coin {
   };
 }
 
-/** The prototype's normCoin(), knowing only the four recommended coins beyond what the file says. */
+/**
+ * The prototype's normCoin(): what the file says, completed from the four recommended coins and the page's own
+ * catalogue, else from the ticker in lower case (docs/DOMAIN.md §7).
+ */
 function readCoins(settings: JsonObject): Coin[] {
   const coins: Coin[] = [];
   for (const raw of Array.isArray(settings.coins) ? settings.coins : []) {
