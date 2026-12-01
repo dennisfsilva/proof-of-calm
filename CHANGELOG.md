@@ -80,6 +80,9 @@ release.
   lacks at 0 % when the list gives its ticker to another coin, such as Litentry, whose ticker LIT
   the list gives to Lighter, so its entries keep their own coin and price. Coins & split keeps such
   a coin while the Log has its entries, and says why.
+- Adding the missing entries from a backup now adds a monthly buy of another coin for a month this
+  device already has from the same file, for example from a shorter export imported first, so
+  each coin's monthly buy is kept.
 - Your browser keeps no identifier for your device and no copy of your changes for syncing, which
   the app does not offer.
 
