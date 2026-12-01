@@ -180,3 +180,10 @@ price only while that id is the one the plan stored, so a coin imported under a 
 another coin (LIT held as Litentry, LIT listed as Lighter) has no live price on Today, the Log and
 Portfolio, and the one-tap asks for its units. The check runs on the server's copy of the catalogue,
 which keeps it out of Today's chunks (`docs/DOMAIN.md` §3.11).
+
+### Reading of 2026-12-01: the readers store no close for a day without trades
+
+The Reading of 2026-12-01 on confirmed Bitstamp pairs kept 13 quiet pairs out until a rule on
+zero-volume candles existed. ADR-0036's Reading of 2026-12-01 ("a day without trades has no close")
+is that rule: both readers now leave such a day out. So the 14-day condition for a pair written by
+hand lapses, and the 13 pairs enter at the next review on the description and identity checks alone.
