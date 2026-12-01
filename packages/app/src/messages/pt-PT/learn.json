@@ -83,6 +83,9 @@
         "no-monthly": "O plano não tem montante mensal; introduza um."
       },
       "loading": "A carregar os fechos de referência de {coin}.",
+      "coinFrom": "Fechos a partir de {date}",
+      "coinNone": "Ainda sem fechos de referência",
+      "fillMissing": "Ainda não há fechos de referência para {coins}.",
       "start": "Início",
       "end": "Fim",
       "fee": "Comissão (%)",

@@ -1,5 +1,5 @@
 import { COINS, OFFERED } from '@proofofcalm/content';
-import { type CalendarDate, type CoinId, decimalPlaces, type Percent, type Plan } from '@proofofcalm/core';
+import { type CalendarDate, type Coin, type CoinId, decimalPlaces, type Percent, type Plan } from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
 import { DateInput, NumericInput } from '@proofofcalm/ui/components/input';
@@ -49,6 +49,11 @@ export type SimulatorFormProps = {
   readonly onFill?: () => void;
   /** The start field's description: the day the data begins. */
   readonly startDescription?: string;
+  /**
+   * Each published coin's first close, from the dataset's index; absent while the index is not there. It words the
+   * picker's lines and the fill's missing line only: a coin's own file, once loaded, decides.
+   */
+  readonly firstCloses?: ReadonlyMap<CoinId, CalendarDate> | undefined;
 };
 
 const DAYS = Array.from({ length: 28 }, (_, index) => index + 1);
@@ -70,6 +75,7 @@ export function SimulatorForm({
   onEdit,
   onFill,
   startDescription,
+  firstCloses,
 }: SimulatorFormProps) {
   const t = useTranslations('learn.simulator.form');
   const p = useTranslations('plan');
@@ -89,6 +95,7 @@ export function SimulatorForm({
     fee: '0',
   });
   const [line, setLine] = useState<PlanFill['line']>(null);
+  const [missing, setMissing] = useState<PlanFill['missing']>([]);
   const [checked, setChecked] = useState(false);
   const [refusals, setRefusals] = useState(0);
   /** The refused field and, for the split, the row of its first coin in error (-1: the first control). */
@@ -138,11 +145,15 @@ export function SimulatorForm({
     }
   };
 
+  // A coin's own file decides once loaded; before that, the index's absence of the coin.
+  const withoutCloses = (coin: CoinId) =>
+    closes[coin] === 'none' || (closes[coin] === undefined && firstCloses !== undefined && !firstCloses.has(coin));
   const fill = (from: Plan) => {
-    const filled = fillFromPlan(from, numberInput);
+    const filled = fillFromPlan(from, numberInput, withoutCloses);
     const amount = filled.amount === null ? {} : { amount: filled.amount };
     change({ split: filled.split, buyDay: filled.buyDay, ...amount });
     setLine(filled.line);
+    setMissing(filled.missing);
     onFill?.();
   };
 
@@ -165,6 +176,11 @@ export function SimulatorForm({
   };
 
   const nameOf = (coin: CoinId | undefined) => COINS.find((entry) => entry.id === coin)?.name ?? String(coin);
+  const describe = (coin: Coin) => {
+    if (firstCloses === undefined) return undefined;
+    const first = firstCloses.get(coin.id);
+    return first === undefined ? t('coinNone') : t('coinFrom', { date: f.date(first) });
+  };
   const message = (field: FormError['field']) => {
     const error = errors.find((candidate) => candidate.field === field);
     switch (error?.code) {
@@ -256,6 +272,10 @@ export function SimulatorForm({
               split: split(plan),
             })}
           </p>
+          {/* Polite, and kept in the tree while empty, so the line is read when a fill writes it. */}
+          <p role="status" className="text-14 empty:sr-only">
+            {missing.length > 0 ? t('fillMissing', { coins: f.list(missing.map(nameOf)) }) : ''}
+          </p>
         </div>
       )}
       <div data-field="split">
@@ -265,6 +285,7 @@ export function SimulatorForm({
           issues={checked && !shares.ok ? shares.error : []}
           onChange={(value) => change({ split: value })}
           notes={notes}
+          describe={describe}
           allowEmpty
         />
       </div>

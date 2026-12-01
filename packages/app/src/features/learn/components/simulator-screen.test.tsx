@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { addDays, type CalendarDate, type CoinId, type Result } from '@proofofcalm/core';
-import type { Dataset } from '@proofofcalm/data';
+import type { Dataset, DatasetIndex } from '@proofofcalm/data';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryPlanStore } from '../../../lib/adapters';
@@ -69,18 +69,36 @@ const files =
   async (coin) =>
     answers[coin] ?? { ok: true, value: dataset(coin) };
 
-async function mount(load: Load, options: { readonly withPlan?: boolean } = {}) {
+/** The index's answer while the hosts do not serve the dataset yet, every test's default. */
+const NO_INDEX: Result<DatasetIndex, ClosesFailure> = { ok: false, error: { kind: 'unpublished' } };
+/** An index that lists BTC and ETH, not DCR. */
+const INDEX: Result<DatasetIndex, ClosesFailure> = {
+  ok: true,
+  value: {
+    currency: 'EUR',
+    coins: [
+      { coin: 'BTC' as CoinId, first: '2013-09-10' as CalendarDate, last: '2026-11-30' as CalendarDate },
+      { coin: 'ETH' as CoinId, first: '2016-05-23' as CalendarDate, last: '2026-11-30' as CalendarDate },
+    ],
+  },
+};
+
+async function mount(
+  load: Load,
+  options: { readonly withPlan?: boolean; readonly index?: Result<DatasetIndex, ClosesFailure> } = {},
+) {
   const platform = recordingPlatform();
   const planStore = memoryPlanStore(options.withPlan ? fixtureSnapshot() : undefined);
   const write = vi.spyOn(planStore, 'write');
   const services = createTestServices({ platform, planStore });
   await services.start();
   write.mockClear();
+  const loadIndex = async () => options.index ?? NO_INDEX;
   render(
     <NavigationProvider location="memory" initialPath="/learn/simulator">
       <ServicesProvider services={services}>
         <I18nProvider messages={{ learn, shell, plan, errors }}>
-          <SimulatorScreen load={load} />
+          <SimulatorScreen load={load} loadIndex={loadIndex} />
         </I18nProvider>
       </ServicesProvider>
     </NavigationProvider>,
@@ -341,5 +359,61 @@ describe('the simulator screen', () => {
     type(box('Fee (%)'), '1');
     expect(screen.queryByText(PORTFOLIO)).toBeNull();
     expect(write).not.toHaveBeenCalled();
+  });
+});
+
+// The dataset's index (EDUCATION §7, Form; ADR-0052): advisory lines in the picker and on the fill; each coin's own
+// file decides what runs.
+describe('the simulator screen with the dataset index', () => {
+  const search = (text: string) =>
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: text } });
+  const describedBy = (name: RegExp) => {
+    const id = screen.getByRole('button', { name }).getAttribute('aria-describedby');
+    return id === null ? null : document.getElementById(id)?.textContent;
+  };
+
+  it('gives each coin to add its first close from the index, or says it has none yet', async () => {
+    await mount(files(), { index: INDEX });
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => search('Bitcoin'));
+    // The date as the app writes dates, its spaces no-break ones (CONTENT-STYLE §4).
+    expect(describedBy(/^Add Bitcoin \(BTC\)$/)).toMatch(/^Closes from 10\sSept\s2013$/u);
+    await act(async () => search('Decred'));
+    expect(describedBy(/^Add Decred \(DCR\)$/)).toBe('No reference closes yet');
+  });
+
+  it('shows no line while the index answers 404, as it does before the hosts serve the dataset', async () => {
+    await mount(files());
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => search('Decred'));
+    expect(describedBy(/^Add Decred \(DCR\)$/)).toBeNull();
+    expect(screen.queryByText('No reference closes yet')).toBeNull();
+    expect(screen.queryByText(FAILED)).toBeNull();
+  });
+
+  it('an index that fails shows no line and leaves the form, never the failed state', async () => {
+    await mount(files(), { index: { ok: false, error: { kind: 'offline' } } });
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => search('Bitcoin'));
+    expect(describedBy(/^Add Bitcoin \(BTC\)$/)).toBeNull();
+    expect(screen.queryByText(FAILED)).toBeNull();
+  });
+
+  it('a fill names the plan’s coins the index does not list', async () => {
+    const btcOnly = INDEX.ok ? { ok: true as const, value: { ...INDEX.value, coins: INDEX.value.coins.slice(0, 1) } } : INDEX;
+    await mount(files({ ETH: { ok: false, error: { kind: 'unpublished' } } }), { withPlan: true, index: btcOnly });
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => press('Fill in from your plan'));
+    const line = screen.getByText('No reference closes yet for Ethereum.');
+    expect(line.getAttribute('role')).toBe('status');
+  });
+
+  it('with Decred alone at 100 %, Run shows its own line and no date error (20b)', async () => {
+    await mount(files({ DCR: { ok: false, error: { kind: 'unpublished' } } }), { index: INDEX });
+    await choose({ Decred: '100' });
+    await act(async () => run());
+    expect(screen.getByText(/^No reference closes for Decred yet\./)).toBeTruthy();
+    expect(screen.queryByText('Choose a full date: day, month, and year.')).toBeNull();
+    expect(document.activeElement).toBe(box('Decred share (%)'));
   });
 });
