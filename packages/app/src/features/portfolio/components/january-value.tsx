@@ -13,6 +13,7 @@ import {
 } from '@proofofcalm/core';
 import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import { BRAND } from '../../../lib/brand';
 import { Link } from '../../../lib/navigation';
 import { useFormatters, useToday } from '../../../lib/services';
 import { type HistoriesState, servesHistory } from '../lib/use-histories';
@@ -22,7 +23,8 @@ import { type HistoriesState, servesHistory } from '../lib/use-histories';
 // §3.13), from the closes the screen already loaded and in their currency, never stored (ADR-0036). It
 // shows only for the `wealth-snapshot` model. The figure is labelled as an estimate with the closes' date,
 // the coins it covers and the credit, unlinked at text-14 (ADR-0050); a coin without a close dated that day,
-// or outside the loaded histories, leaves no partial sum, and its name is said instead. Coins added in the
+// or outside the loaded histories, leaves no partial sum, and its name is said instead; one whose closes the route
+// never serves (lib/use-histories) is named at once, with no closes to wait for. Coins added in the
 // Log with a later date are named, since they may have been held that day (§2.2). A failed read says nothing
 // here: the value chart's line names it and the retry. The retry's read keeps it hidden until it settles
 // (`afterFailure`, use-histories): the line sits last on Portfolio, so showing on success adds content below
@@ -99,8 +101,13 @@ function OpeningValue({ plan, entries, histories, pastPerformance }: Omit<Januar
   const date = format.date(eve);
   const loading = histories.status === 'loading' && value.coins.some((coin) => servesHistory(plan, coin.coin));
   const pending = histories.status === 'ready' && !closedAfter(histories.fetchedAt, year);
+  // Known before any read: a coin held that day whose closes the route never serves leaves no sum to wait for.
+  const outside = value.coins.map(({ coin }) => coin).filter((coin) => !servesHistory(plan, coin));
   const figure = (() => {
     if (value.coins.length === 0) return <dd className="text-14 text-ink-2">{t('none', { date })}</dd>;
+    if (outside.length > 0) {
+      return <dd className="text-14 text-ink-2">{t('outside', { coins: format.list(outside), product: BRAND.name })}</dd>;
+    }
     if (loading) return <dd className="text-14 text-ink-2">{t('loading', { date })}</dd>;
     if (pending) return <dd className="text-14 text-ink-2">{t('pending', { date })}</dd>;
     if (value.total === null) {
@@ -108,7 +115,7 @@ function OpeningValue({ plan, entries, histories, pastPerformance }: Omit<Januar
     }
     return <dd className="nums font-semibold text-16">{format.money(value.total, value.currency)}</dd>;
   })();
-  const priced = !loading && !pending && value.coins.length > 0 && value.total !== null;
+  const priced = !loading && !pending && value.coins.length > 0 && outside.length === 0 && value.total !== null;
 
   return (
     <div className="flex flex-col gap-stack-xs">

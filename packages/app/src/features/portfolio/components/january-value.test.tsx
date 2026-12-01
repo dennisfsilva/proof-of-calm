@@ -143,6 +143,21 @@ describe('JanuaryValue', () => {
     expect(text()).not.toContain('Estimate');
   });
 
+  // #644: a coin the coin list does not serve under its id has no closes to wait for, loaded or not.
+  it.each([
+    ['while the closes load', { status: 'loading' } as const],
+    ['once they are read', histories()],
+  ])('names a coin the coin list does not serve as one with no price history, %s', async (_, state) => {
+    const plan = dutch();
+    const coins = plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, name: 'Other', geckoId: 'other' } : coin));
+    await mount(NL, state, { ...plan, coins });
+    expect(
+      screen.getByText('Proof of Calm has no price history for ETH, so there is no value to show.').className,
+    ).toContain('text-14');
+    expect(text()).not.toContain('€');
+    expect(text()).not.toMatch(/Estimate|Loading|no daily close/);
+  });
+
   // CoinGecko's last point is the price at the call, dated that UTC day, and a copy lives 24 hours: a copy fetched
   // on 31 December holds an intraday price dated that day, not its close.
   it('shows no figure while the closes of the eve were fetched on 31 December', async () => {
