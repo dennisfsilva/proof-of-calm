@@ -1,7 +1,7 @@
 # Known advisories accepted for development and build tooling, each with its reason and an expiry
 # that forces a fresh look (docs/SECURITY.md §9). None of these packages ships in a bundle. Advisories
 # with a fixed release in the same major are fixed with pnpm `overrides` instead (pnpm-workspace.yaml),
-# unless that release is younger than the minimum release age: its entry then expires within weeks.
+# unless that release is still inside the minimum release age (the exception: docs/SECURITY.md §9).
 
 [[IgnoredVulns]]
 id = "GHSA-7pqw-9j4j-h8q3"
