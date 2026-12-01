@@ -97,6 +97,35 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
     expect(checkExport(exportWith(broken), { publish: true })).toEqual(['data/prices/index.json lists no coins']);
   });
 
+  it('published: fails each file under data/ the index does not list, naming each one', () => {
+    const onlyBtc = JSON.stringify({
+      currency: 'EUR',
+      coins: [{ coin: 'BTC', first: '2014-01-01', last: '2026-11-30' }],
+    });
+    const extra = exportWith({
+      ...SHELL,
+      'data/prices/index.json': onlyBtc,
+      'data/prices/BTC-EUR.json': '{}',
+      'data/prices/ETH-EUR.json': '{}',
+      'data/prices/notes.txt': 'notes',
+      'data/other/leak.json': '{}',
+    });
+    expect(checkExport(extra, { publish: true })).toEqual([
+      'data/other/leak.json is not listed by data/prices/index.json',
+      'data/prices/ETH-EUR.json is not listed by data/prices/index.json',
+      'data/prices/notes.txt is not listed by data/prices/index.json',
+    ]);
+  });
+
+  it('published: fails an unlisted coin file, a non-JSON file in data/prices/ and a file elsewhere under data/', () => {
+    const notListed = (file: string) => `${file} is not listed by data/prices/index.json`;
+    for (const file of ['data/prices/SOL-EUR.json', 'data/prices/notes.txt', 'data/other/leak.json']) {
+      expect(checkExport(exportWith({ ...SHELL, ...PRICES, [file]: '{}' }), { publish: true })).toEqual([
+        notListed(file),
+      ]);
+    }
+  });
+
   it('unpublished: passes without data/ and fails with any file under it', () => {
     expect(check(exportWith(SHELL))).toEqual([]);
     expect(check(exportWith({ ...SHELL, ...PRICES }))).toEqual(['the export holds data/ while PUBLISH.display is off']);

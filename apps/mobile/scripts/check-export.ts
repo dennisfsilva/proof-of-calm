@@ -1,8 +1,8 @@
 // The export check of CI's export-build job (ADR-0045 §10) on apps/mobile/dist: the document exists and
 // loads one /assets/ entry; nothing registers a service worker and no sw.js is emitted; the API is never
 // called by a relative path and the absolute origin is in the bundle (the host's main.tsx composes the
-// services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); the reference
-// closes are there with every file their index lists while PUBLISH.display is on, and data/ is absent
+// services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); data/ holds
+// the reference closes' index and exactly the files it lists while PUBLISH.display is on, and is absent
 // while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
 // export. Usage: node scripts/check-export.ts [dist].
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -26,21 +26,26 @@ function filesIn(dir: string): string[] {
     .map((name) => name.split(sep).join('/'));
 }
 
-/** The reference closes: the index and every file it lists while they are published, no data/ otherwise. */
+/**
+ * The reference closes: while they are published, data/ holds the index and exactly the files it lists
+ * (each listed one present, any other file under data/ named); no data/ otherwise.
+ */
 function checkPrices(dist: string, files: readonly string[], publish: boolean): string[] {
-  if (!publish) {
-    return files.some((file) => file.startsWith('data/'))
-      ? ['the export holds data/ while PUBLISH.display is off']
-      : [];
-  }
+  const data = files.filter((file) => file.startsWith('data/'));
+  if (!publish) return data.length > 0 ? ['the export holds data/ while PUBLISH.display is off'] : [];
   const index = join(dist, 'data', 'prices', 'index.json');
   if (!existsSync(index)) return ['data/prices/index.json is missing'];
   const { currency, coins } = JSON.parse(readFileSync(index, 'utf8')) as { currency?: unknown; coins?: unknown };
   if (!Array.isArray(coins) || coins.length === 0) return ['data/prices/index.json lists no coins'];
-  return coins
-    .map((entry: { coin?: unknown }) => `data/prices/${String(entry.coin)}-${String(currency)}.json`)
-    .filter((file) => !files.includes(file))
-    .map((file) => `${file} is missing`);
+  const listed = coins.map((entry: { coin?: unknown }) => `data/prices/${String(entry.coin)}-${String(currency)}.json`);
+  const allowed = new Set(['data/prices/index.json', ...listed]);
+  return [
+    ...listed.filter((file) => !files.includes(file)).map((file) => `${file} is missing`),
+    ...data
+      .filter((file) => !allowed.has(file))
+      .sort()
+      .map((file) => `${file} is not listed by data/prices/index.json`),
+  ];
 }
 
 /** The failures of the five assertions, in order; an empty list is a passing export. */
