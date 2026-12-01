@@ -49,6 +49,8 @@ export type ReportNote =
       readonly count: number;
       readonly here: string;
       readonly there: string;
+      /** Where this device's reading of the ticker lives: this plan's coin, else the Log's entries as the list's. */
+      readonly held: 'plan' | 'log';
     };
 /** An import's outcome with the report of what it adjusted: a backup's names only the coins joined and other. */
 type ReportedOutcome = ImportOutcome & { readonly report: readonly ReportNote[] };
@@ -196,19 +198,24 @@ function takenPlanReport(report: readonly ImportNote[], plan: Plan): ReportNote[
 
 /**
  * Add missing's coins read by identity (docs/DOMAIN.md §3.13): each coin of the file joined to this plan, and each it
- * left out as this plan's other coin, named as this plan has it and as the file's plan, else the coin list, has it.
+ * left out as another coin, named as this plan, else the coin list, has it and as the file's plan, else the list, has it.
  */
 function identityReport(result: ImportResult, here: Plan | null, file: Plan): ReportNote[] {
   const name = (coins: readonly Coin[], coin: CoinId) => coins.find((own) => own.id === coin)?.name ?? coin;
   return [
     ...result.joined.map((coin) => ({ code: 'coin-joined' as const, coin: coin.id, name: coin.name })),
-    ...result.other.map(({ coin, count }) => ({
-      code: 'coin-other' as const,
-      coin,
-      count,
-      here: name(here?.coins ?? [], coin),
-      there: file.coins.some((own) => own.id === coin) ? name(file.coins, coin) : name(COINS, coin),
-    })),
+    ...result.other.map(({ coin, count }) => {
+      // Off this plan, `other` arises only from an own Log entry, which reads as the list's coin (DOMAIN §3.13).
+      const ours = here?.coins.some((own) => own.id === coin) === true;
+      return {
+        code: 'coin-other' as const,
+        coin,
+        count,
+        here: ours ? name(here?.coins ?? [], coin) : name(COINS, coin),
+        there: file.coins.some((own) => own.id === coin) ? name(file.coins, coin) : name(COINS, coin),
+        held: ours ? ('plan' as const) : ('log' as const),
+      };
+    }),
   ];
 }
 
