@@ -179,7 +179,9 @@ platform without one.
   pull-request run); after #619, 46,010 of the 46,080 bytes, 70 to spare, on 2026-11-30 (its
   pull-request run); with the first review's 101 coins (#628), 46,049 of the 46,080 bytes, 31 to
   spare, locally on 2026-11-30, where CI measures about 30 bytes lower (measure on the base before adding to
-  Today). Today's entry lists every shared chunk it may load in Vite's preload list, so each
+  Today); after (local), 45,915 of the 46,080 bytes, 165 to spare, on 2026-12-01 (local); the
+  significant-figure helpers and `percentOf` moved to `packages/core/src/money/significant.ts`, which
+  only lazy screens and the server import. Today's entry lists every shared chunk it may load in Vite's preload list, so each
   automatic shared chunk's name cost Today its bytes, and a lazy entry sharing modules with other
   screens added chunks to that list; since 2026-11-30 an automatic shared chunk is named by its hash
   alone (`assets/<hash>.js`; the rule: `packages/config/README.md`, createHostConfig). Measured
