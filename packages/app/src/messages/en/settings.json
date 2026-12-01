@@ -11,7 +11,7 @@
   },
   "coins": {
     "retired": "{coin} left the list on {date}. Your plan keeps it, with its prices. Once you remove it and save, you cannot add it again.",
-    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko id.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
+    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko ID.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
   },
   "save": "Save changes",
   "saved": "Changes saved.",
@@ -276,7 +276,7 @@
         "coin-added": "{coin} had purchases but was not in the file's list of coins, so it was added to the plan.",
         "coin-not-in-plan": "{count, plural, one {{figure} purchase of {coin} was} other {{figure} purchases of {coin} were}} added. This plan does not list {coin}, so Portfolio shows it after the plan's coins{listed, select, yes {; you can add it in Coins & split} other {}}.",
         "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} joined this plan at 0 % with its entries from this file. {product} has no price for it, so Today and Portfolio show no total value while it is held.",
-        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has another CoinGecko id than the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
+        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has a different CoinGecko ID from the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
         "split-from-dca-split": "The split comes from the file's older monthly split.",
         "split-normalised": "The {coin} share changed from {from} to {to}, so the split adds up to {whole}.",
         "currency-defaulted": "{field, select, payCurrency {The currency you pay in} other {The currency shown}} was missing or unknown, so it is {field, select, payCurrency {EUR} other {USD}}.",

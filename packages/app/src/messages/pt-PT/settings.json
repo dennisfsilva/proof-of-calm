@@ -11,7 +11,7 @@
   },
   "coins": {
     "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Depois de a remover e guardar, não a pode voltar a adicionar.",
-    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko id.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
+    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko ID.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
   },
   "save": "Guardar alterações",
   "saved": "Alterações guardadas.",
@@ -276,7 +276,7 @@
         "coin-added": "{coin} tinha compras, mas não estava na lista de moedas do ficheiro, por isso foi adicionada ao plano.",
         "coin-not-in-plan": "{count, plural, one {{figure} compra de {coin} foi adicionada} other {{figure} compras de {coin} foram adicionadas}}. Este plano não inclui {coin}, por isso o Portefólio mostra-a depois das moedas do plano.{listed, select, yes { Pode adicioná-la em «Moedas e pesos».} other {}}",
         "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} joined this plan at 0 % with its entries from this file. {product} has no price for it, so Today and Portfolio show no total value while it is held.",
-        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has another CoinGecko id than the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
+        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has a different CoinGecko ID from the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
         "split-from-dca-split": "A repartição vem da antiga repartição mensal do ficheiro.",
         "split-normalised": "O peso de {coin} passou de {from} para {to}, para a repartição somar {whole}.",
         "currency-defaulted": "{field, select, payCurrency {A moeda de pagamento} other {A moeda de apresentação}} estava em falta ou era desconhecida, por isso é {field, select, payCurrency {EUR} other {USD}}.",

@@ -11,7 +11,7 @@
   },
   "coins": {
     "retired": "{coin} hat die Liste am {date} verlassen. Der Plan behält den Coin mit seinen Kursen. Nach dem Entfernen und Speichern können Sie ihn nicht wieder hinzufügen.",
-    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko id.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
+    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko ID.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
   },
   "save": "Änderungen speichern",
   "saved": "Änderungen gespeichert.",
@@ -276,7 +276,7 @@
         "coin-added": "{coin} hatte Käufe, stand aber nicht in der Coin-Liste der Datei, daher wurde {coin} zum Plan hinzugefügt.",
         "coin-not-in-plan": "{count, plural, one {{figure} Kauf von {coin} wurde} other {{figure} Käufe von {coin} wurden}} hinzugefügt. Dieser Plan listet {coin} nicht, daher erscheint {coin} im Portfolio nach den Coins des Plans{listed, select, yes {; Sie können {coin} unter „Coins & Anteile“ hinzufügen} other {}}.",
         "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} joined this plan at 0 % with its entries from this file. {product} has no price for it, so Today and Portfolio show no total value while it is held.",
-        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has another CoinGecko id than the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
+        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has a different CoinGecko ID from the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
         "split-from-dca-split": "Die Aufteilung stammt aus der älteren monatlichen Aufteilung der Datei.",
         "split-normalised": "Der Anteil von {coin} wurde von {from} auf {to} geändert, damit die Aufteilung {whole} ergibt.",
         "currency-defaulted": "{field, select, payCurrency {Die Zahlungswährung} other {Die angezeigte Währung}} fehlte oder war unbekannt, daher ist sie {field, select, payCurrency {EUR} other {USD}}.",
