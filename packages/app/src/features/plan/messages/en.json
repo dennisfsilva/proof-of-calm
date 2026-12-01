@@ -71,6 +71,7 @@
     "count": "{count, plural, one {{figure} coin matches.} other {{figure} coins match.}}",
     "none": "No coin in the list matches “{query}”.",
     "in-plan": "{named, select, once {{coin} is in your plan.} other {{coin} ({ticker}) is in your plan.}}",
+    "sharesTicker": "{same, select, yes {{listed} ({ticker}) shares its ticker with another coin in your plan.} other {{listed} ({ticker}) shares its ticker with {coin}, which is in your plan.}}",
     "fold": {
       "show": "{count, plural, one {Show {figure} coin} other {Show all {figure} coins}}",
       "hide": "Hide the list of coins"

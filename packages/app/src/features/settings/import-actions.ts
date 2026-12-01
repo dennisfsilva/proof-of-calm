@@ -2,11 +2,12 @@
 // applied by the core to what the device holds in one write of the domain store's queue, refused while rows from a
 // newer version exist or when the turn finds other than the screen showed (./import-guard). Spread into `dataActions`.
 
-import type { ProfileCode } from '@proofofcalm/content';
+import { COINS, type ProfileCode } from '@proofofcalm/content';
 import {
   applyImport,
   type BackupFile,
   type CalendarDate,
+  type Coin,
   type CoinId,
   EntityIdSchema,
   type Entry,
@@ -33,21 +34,30 @@ export type ImportOutcome =
   | { readonly kind: 'refused'; readonly refusal: DataRefusal };
 /**
  * A note of the report as Settings words it: the core's, two with the value of the plan taken that their words
- * name, and the purchases Add missing stored of a coin this plan does not list.
+ * name, the purchases Add missing stored of a coin this plan does not list, a coin of the file it joined to this plan
+ * at 0 %, and the entries it left out of a coin this plan holds under another CoinGecko id, with both coins' names.
  */
 export type ReportNote =
   | Exclude<ImportNote, { readonly code: 'last-buy-defaulted' | 'buy-day-clamped' }>
   | { readonly code: 'last-buy-defaulted'; readonly date: CalendarDate }
   | { readonly code: 'buy-day-clamped'; readonly day: number }
-  | { readonly code: 'coin-not-in-plan'; readonly coin: CoinId; readonly count: number };
-/** A prototype import's outcome with the report of what it adjusted, or the issues of a plan it cannot take. */
-export type PrototypeOutcome =
-  | (ImportOutcome & { readonly report: readonly ReportNote[] })
-  | { readonly kind: 'invalid'; readonly issues: readonly string[] };
+  | { readonly code: 'coin-not-in-plan'; readonly coin: CoinId; readonly count: number }
+  | { readonly code: 'coin-joined'; readonly coin: CoinId; readonly name: string }
+  | {
+      readonly code: 'coin-other';
+      readonly coin: CoinId;
+      readonly count: number;
+      readonly here: string;
+      readonly there: string;
+    };
+/** An import's outcome with the report of what it adjusted: a backup's names only the coins joined and other. */
+export type ReportedOutcome = ImportOutcome & { readonly report: readonly ReportNote[] };
+/** A prototype import's outcome with its report, or the issues of a plan it cannot take. */
+export type PrototypeOutcome = ReportedOutcome | { readonly kind: 'invalid'; readonly issues: readonly string[] };
 
 export type ImportActions = {
   /** Applies the file to what the device holds in one write; `changed` when the turn finds other than `shown`. */
-  importBackup(file: BackupFile, mode: ImportMode, shown: ImportShown): Promise<ImportOutcome>;
+  importBackup(file: BackupFile, mode: ImportMode, shown: ImportShown): Promise<ReportedOutcome>;
   /**
    * Imports an export of the DCA plan page (docs/DOMAIN.md §7) as a backup is imported. The plan's country
    * when a plan exists, else `country`, confirmed by the person (ADR-0014): the import never guesses one.
@@ -98,22 +108,22 @@ export function importActions(services: Services): ImportActions {
 
   return {
     async importBackup(file, mode, shown) {
-      let outcome: ImportOutcome | null = null;
+      let outcome: ReportedOutcome | null = null;
       await domain.write((snapshot) => {
         const refusal = turnRefusal(snapshot, file.plan.payCurrency, shown);
         if (refusal !== null) {
-          outcome = { kind: 'refused', refusal };
+          outcome = { kind: 'refused', refusal, report: [] };
           return {};
         }
-        const result = applyImport(snapshot, file, mode, clock.now());
+        const result = applyImport(snapshot, file, mode, clock.now(), COINS);
         if (result.refused !== null) {
-          outcome = { kind: 'refused', refusal: result.refused };
+          outcome = { kind: 'refused', refusal: result.refused, report: [] };
           return {};
         }
         const kind = snapshot.plan === null ? 'imported' : mode === 'add-missing' ? 'added' : 'replaced';
-        outcome = { kind, result };
+        outcome = { kind, result, report: identityReport(result, snapshot.plan, file.plan) };
         // Adding nothing changes nothing: a write would stamp changedAt and bring the backup banner back.
-        if (kind === 'added' && result.added === 0) return {};
+        if (kind === 'added' && result.added === 0 && result.joined.length === 0) return {};
         return { plan: result.plan, entries: result.entries, prefs: importedPrefs(snapshot, result.plan) };
       });
       if (outcome === null) throw new Error('the import did not run');
@@ -145,7 +155,7 @@ export function importActions(services: Services): ImportActions {
             return {};
           }
           const { plan, entries, prefs, report } = read.value;
-          const result = applyImport(snapshot, exportBackup(plan, entries, now), mode, now);
+          const result = applyImport(snapshot, exportBackup(plan, entries, now), mode, now, COINS);
           if (result.refused !== null) {
             outcome = { kind: 'refused', refusal: result.refused, report: [] };
             return {};
@@ -154,7 +164,12 @@ export function importActions(services: Services): ImportActions {
           if (kind === 'added' && snapshot.plan !== null) {
             const here = new Set(snapshot.entries.map((entry) => entry.id));
             const added = result.entries.filter((entry) => !here.has(entry.id));
-            outcome = { kind, result, report: keptPlanReport(report, snapshot.plan, added) };
+            const notes = [
+              ...keptPlanReport(report, result.plan, added),
+              ...identityReport(result, snapshot.plan, plan),
+            ];
+            outcome = { kind, result, report: notes };
+            if (result.joined.length > 0) return { plan: result.plan, entries: result.entries };
             return result.added === 0 ? {} : { entries: result.entries };
           }
           outcome = { kind, result, report: takenPlanReport(report, result.plan) };
@@ -180,8 +195,26 @@ function takenPlanReport(report: readonly ImportNote[], plan: Plan): ReportNote[
 }
 
 /**
+ * Add missing's coins read by identity (docs/DOMAIN.md §3.13): each coin of the file joined to this plan, and each it
+ * left out as this plan's other coin, named as this plan has it and as the file's plan, else the coin list, has it.
+ */
+function identityReport(result: ImportResult, here: Plan | null, file: Plan): ReportNote[] {
+  const name = (coins: readonly Coin[], coin: CoinId) => coins.find((own) => own.id === coin)?.name ?? coin;
+  return [
+    ...result.joined.map((coin) => ({ code: 'coin-joined' as const, coin: coin.id, name: coin.name })),
+    ...result.other.map(({ coin, count }) => ({
+      code: 'coin-other' as const,
+      coin,
+      count,
+      here: name(here?.coins ?? [], coin),
+      there: file.coins.some((own) => own.id === coin) ? name(file.coins, coin) : name(COINS, coin),
+    })),
+  ];
+}
+
+/**
  * Add missing keeps this plan, so only the notes on the file's purchases hold (docs/DOMAIN.md §7); the purchases
- * it stored of a coin this plan does not list are named per coin, in the alphabet's order.
+ * it stored of a coin this plan, the coins joined included, does not list are named per coin, in the alphabet's order.
  */
 function keptPlanReport(report: readonly ImportNote[], plan: Plan, added: readonly Entry[]): ReportNote[] {
   const listed = new Set<CoinId>(plan.coins.map((coin) => coin.id));

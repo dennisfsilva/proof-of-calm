@@ -104,7 +104,11 @@ describe('dataActions', () => {
     const theirs: Entry = { ...first, id: '00000000-0000-4000-8000-000000009998' as Entry['id'] };
     const usd = exportBackup({ ...snapshot.plan, payCurrency: 'USD' }, [theirs], snapshot.plan.updatedAt);
     const outcome = await asShown(services).importBackup(usd, 'add-missing');
-    expect(outcome).toEqual({ kind: 'refused', refusal: { code: 'currency-mismatch', file: 'USD', plan: 'EUR' } });
+    expect(outcome).toEqual({
+      kind: 'refused',
+      refusal: { code: 'currency-mismatch', file: 'USD', plan: 'EUR' },
+      report: [],
+    });
     expect(services.domain.store.getState().snapshot).toStrictEqual(before);
     services.dispose();
   });
@@ -180,17 +184,24 @@ describe('dataActions.importPrototype (docs/DOMAIN.md §7)', () => {
       fee: null,
       note: '',
     };
+    // The page reads Solana as the coin list's solana, so it is the list's; its XRP, with no gecko, as `xrp`, which
+    // the list holds under `ripple`, so XRP joins this plan at 0 % (DOMAIN §3.13).
+    const sol = { ...xrp, id: 'p9002', coin: 'SOL' };
     const file = {
       ...prototype,
       settings: { ...prototype.settings, dcaDay: 31 },
-      purchases: [...prototype.purchases, xrp],
+      purchases: [...prototype.purchases, xrp, sol],
     };
     const outcome = await actions.importPrototype(file, 'add-missing', null);
-    expect(outcome).toMatchObject({ kind: 'added', result: { added: 1, skipped: 18 } });
+    expect(outcome).toMatchObject({ kind: 'added', result: { added: 2, skipped: 18 } });
     if (outcome.kind === 'invalid') throw new Error('the file is valid');
-    expect(outcome.report).toEqual([{ code: 'coin-not-in-plan', coin: 'XRP', count: 1 }]);
+    expect(outcome.report).toEqual([
+      { code: 'coin-not-in-plan', coin: 'SOL', count: 1 },
+      { code: 'coin-joined', coin: 'XRP', name: 'XRP' },
+    ]);
     const { plan, entries } = stored(services);
-    expect(plan).toMatchObject({ buyDay: 1, coins: [{ id: 'BTC' }, { id: 'ETH' }] });
+    expect(plan).toMatchObject({ buyDay: 1, coins: [{ id: 'BTC' }, { id: 'ETH' }, { id: 'XRP', geckoId: 'xrp' }] });
+    expect(plan?.split).toMatchObject({ XRP: '0' });
     expect(entries.find((entry) => entry.id === 'p9001')).toMatchObject({ coin: 'XRP', deletedAt: null });
     services.dispose();
   });
@@ -605,7 +616,7 @@ describe('dataActions, the entry cap (docs/DOMAIN.md §3.13)', () => {
     const file = exportBackup(plan, extras(6_000, 100_000), exportedAt);
     const outcome = await asShown(services).importBackup(file, 'add-missing');
     const refusal = { code: 'too-many-entries', entries: 12_000, file: 6_000, max: 10_000 };
-    expect(outcome).toEqual({ kind: 'refused', refusal });
+    expect(outcome).toEqual({ kind: 'refused', refusal, report: [] });
     expect(services.domain.store.getState().snapshot).toStrictEqual(before);
     expect((await nextExport(services, platform)).ok).toBe(true);
     services.dispose();
@@ -699,21 +710,21 @@ describe('dataActions beside rows from a newer version (docs/DOMAIN.md §3.13)',
   it('add-missing over a newer entry of the same id is refused and writes nothing', async () => {
     const { services, plan, newer, before } = await started();
     const file = exportBackup(plan, [newer], NOW);
-    expect(await asShown(services).importBackup(file, 'add-missing')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'add-missing')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
   });
 
   it('replace over a newer entry of the same id is refused', async () => {
     const { services, plan, newer, before } = await started();
     const file = exportBackup({ ...plan, id: OTHER_PLAN }, [newer], NOW);
-    expect(await asShown(services).importBackup(file, 'replace')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'replace')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
   });
 
   it('replace beside a newer entry of the replaced plan is refused', async () => {
     const { services, plan, kept, before } = await started();
     const file = exportBackup({ ...plan, id: OTHER_PLAN }, [kept], NOW);
-    expect(await asShown(services).importBackup(file, 'replace')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'replace')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
   });
 
@@ -730,7 +741,7 @@ describe('dataActions beside rows from a newer version (docs/DOMAIN.md §3.13)',
     const { services, plan, kept, before } = await started(newerPlanTombstone);
     const file = exportBackup({ ...plan, id: OTHER_PLAN }, [kept], NOW);
     const shown = services.domain.store.getState().snapshot;
-    expect(await asShown(services).importBackup(file, 'replace')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'replace')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
     expect(services.domain.store.getState().snapshot.plan).toStrictEqual(shown.plan);
     expect(services.domain.store.getState().snapshot.entries).toStrictEqual(shown.entries);
@@ -743,7 +754,7 @@ describe('dataActions beside rows from a newer version (docs/DOMAIN.md §3.13)',
       await db.clear('entries');
     });
     const file = exportBackup({ ...plan, id: OTHER_PLAN }, [kept], NOW);
-    expect(await asShown(services).importBackup(file, 'replace')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'replace')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
     expect(services.domain.store.getState().snapshot.plan).toBeNull();
   });
@@ -753,7 +764,7 @@ describe('dataActions beside rows from a newer version (docs/DOMAIN.md §3.13)',
       await db.put('entries', { ...entry, ...unknown, ...deleted, schemaVersion: 5 });
     });
     const file = exportBackup(plan, [newer], NOW);
-    expect(await asShown(services).importBackup(file, 'add-missing')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'add-missing')).toEqual({ ...refused, report: [] });
     expect(await synced()).toStrictEqual(before);
     expect(services.domain.store.getState().snapshot.entries.map(({ id }) => id)).not.toContain(newer.id);
   });
@@ -764,7 +775,7 @@ describe('dataActions beside rows from a newer version (docs/DOMAIN.md §3.13)',
     const services = createTestServices({ snapshot: { ...snapshot, newer: { plans: 1, entries: 0 } } });
     await services.start();
     const file = exportBackup(snapshot.plan, snapshot.entries, NOW);
-    expect(await asShown(services).importBackup(file, 'replace')).toEqual(refused);
+    expect(await asShown(services).importBackup(file, 'replace')).toEqual({ ...refused, report: [] });
     services.dispose();
   });
 

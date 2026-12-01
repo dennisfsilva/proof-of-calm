@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
   backupNeeded,
+  type Coin,
   type EntityId,
   type Entry,
   exportBackup,
@@ -103,6 +104,72 @@ describe('DataSection, the result of an import', () => {
         'Month already recorded or skipped on this device, not added: 1.',
     );
     expect(document.activeElement).toBe(status);
+  });
+
+  // DOMAIN §3.13: a backup's report names only the coins joined and the entries left out as another coin.
+  it('after Add missing from a backup, names its Litentry joined and the entries of its other coin left out', async () => {
+    const snapshot = fixtureSnapshot();
+    const [first] = snapshot.entries;
+    if (snapshot.plan === null || first === undefined) throw new Error('the fixture has a plan and entries');
+    const lighter = { id: 'LIT', name: 'Lighter', geckoId: 'lighter', decimals: 3 } as Coin;
+    const here = {
+      ...snapshot.plan,
+      coins: [...snapshot.plan.coins, lighter],
+      split: { BTC: '70', ETH: '30', LIT: '0' },
+    };
+    await mount({ ...snapshot, plan: here as Plan });
+    const coins = [
+      { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 },
+      { id: 'ZZZ', name: 'Zed', geckoId: 'zed-coin', decimals: 2 },
+    ] as Coin[];
+    const filePlan = {
+      ...snapshot.plan,
+      coins: [...snapshot.plan.coins, ...coins],
+      split: { ...here.split, ZZZ: '0' },
+    } as Plan;
+    const more = ['LIT', 'LIT', 'ZZZ'].map(
+      (coin, at) => ({ ...first, id: `00000000-0000-4000-8000-00000000040${at}`, coin }) as Entry,
+    );
+    await choose(JSON.stringify(exportBackup(filePlan, [...snapshot.entries, ...more], NOW)));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
+    const notes = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(notes.map((item) => item.textContent)).toEqual([
+      'Zed (ZZZ) joined this plan at 0\u00a0% with its entries from this file. Proof of Calm has no price for it, so ' +
+        'Today and Portfolio show no total value while it is held.',
+      "2 entries of LIT were not added: this plan's LIT is Lighter, and the file's is Litentry.",
+    ]);
+  });
+
+  it('a backup whose coins would take this plan past 20 is refused with the words of the cap', async () => {
+    const snapshot = fixtureSnapshot();
+    const [first] = snapshot.entries;
+    if (snapshot.plan === null || first === undefined) throw new Error('the fixture has a plan and entries');
+    const sol = { id: 'SOL', name: 'Solana', geckoId: 'solana', decimals: 4 } as Coin;
+    const link = { id: 'LINK', name: 'Chainlink', geckoId: 'chainlink', decimals: 4 } as Coin;
+    const split = { BTC: '70', ETH: '30', SOL: '0', LINK: '0' } as Plan['split'];
+    await mount({ ...snapshot, plan: { ...snapshot.plan, coins: [...snapshot.plan.coins, sol, link], split } });
+    const coins = Array.from({ length: 17 }, (_, at) => ({
+      id: `Z${String.fromCharCode(65 + at)}`,
+      name: `Zed ${at}`,
+      geckoId: `zed-${at}`,
+      decimals: 2,
+    })) as Coin[];
+    const zero = Object.fromEntries(coins.map((coin) => [coin.id, '0']));
+    const filePlan = {
+      ...snapshot.plan,
+      coins: [...snapshot.plan.coins, ...coins],
+      split: { ...snapshot.plan.split, ...zero },
+    } as Plan;
+    const more = coins.map(
+      (coin, at) =>
+        ({ ...first, id: `00000000-0000-4000-8000-0000000005${String(at).padStart(2, '0')}`, coin: coin.id }) as Entry,
+    );
+    await choose(JSON.stringify(exportBackup(filePlan, [...snapshot.entries, ...more], NOW)));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
+    expect(screen.getByRole('alert').textContent).toBe(
+      "Adding this file's coins would leave 21 coins in this plan, more than the 20 a plan holds, so nothing was " +
+        'added. Remove a coin in Coins & split, then import again.',
+    );
   });
 
   it('with no plan shown and entries stored (the plan row set aside), Import this backup keeps every entry live', async () => {
@@ -338,13 +405,26 @@ describe('DataSection, a file from the DCA plan page (docs/DOMAIN.md §7)', () =
 
   it('after Add missing entries only, names a coin this plan does not list and where to add it', async () => {
     await mount(fixtureSnapshot(), undefined, { rules });
+    const sol = { id: 'p9001', kind: 'extra', date: '2026-03-10', coin: 'SOL', eur: 50, units: 100 };
+    await choose(JSON.stringify({ ...twoCoins.state, purchases: [...twoCoins.state.purchases, sol] }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
+    const notes = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(notes.map((item) => item.textContent)).toEqual([
+      "1 purchase of SOL was added. This plan does not list SOL, so Portfolio shows it after the plan's coins; " +
+        'you can add it in Coins & split.',
+    ]);
+  });
+
+  // DOMAIN §3.13: the page's XRP, with no gecko, reads as `xrp`; the coin list holds XRP under `ripple`.
+  it('after Add missing entries only, names a coin joined at 0 %, once when its name is its ticker', async () => {
+    await mount(fixtureSnapshot(), undefined, { rules });
     const xrp = { id: 'p9001', kind: 'extra', date: '2026-03-10', coin: 'XRP', eur: 50, units: 100 };
     await choose(JSON.stringify({ ...twoCoins.state, purchases: [...twoCoins.state.purchases, xrp] }));
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
     const notes = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(notes.map((item) => item.textContent)).toEqual([
-      "1 purchase of XRP was added. This plan does not list XRP, so Portfolio shows it after the plan's coins; " +
-        'you can add it in Coins & split.',
+      'XRP joined this plan at 0\u00a0% with its entries from this file. Proof of Calm has no price for it, so ' +
+        'Today and Portfolio show no total value while it is held.',
     ]);
   });
 

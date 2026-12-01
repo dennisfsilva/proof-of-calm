@@ -173,7 +173,7 @@ export function DataSection() {
     try {
       const done: PrototypeOutcome =
         chosen.read.kind === 'backup'
-          ? { ...(await actions.importBackup(chosen.read.file, mode, shown)), report: [] }
+          ? await actions.importBackup(chosen.read.file, mode, shown)
           : await actions.importPrototype(chosen.read.json, mode, country, shown);
       setChosen(null);
       const ended = done.kind === 'invalid' || done.kind === 'refused';

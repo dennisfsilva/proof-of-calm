@@ -667,6 +667,7 @@
       "count": "{count, plural, one {{figure} coin matches.} other {{figure} coins match.}}",
       "none": "No coin in the list matches “{query}”.",
       "in-plan": "{named, select, once {{coin} is in your plan.} other {{coin} ({ticker}) is in your plan.}}",
+      "sharesTicker": "{same, select, yes {{listed} ({ticker}) shares its ticker with another coin in your plan.} other {{listed} ({ticker}) shares its ticker with {coin}, which is in your plan.}}",
       "fold": {
         "show": "{count, plural, one {Show {figure} coin} other {Show all {figure} coins}}",
         "hide": "Hide the list of coins"
@@ -942,7 +943,8 @@
       "ended": "Buying ended on {date}. Saving a later last buy adds buy days again."
     },
     "coins": {
-      "retired": "{coin} left the list on {date}. Your plan keeps it, with its prices. Once you remove it and save, you cannot add it again."
+      "retired": "{coin} left the list on {date}. Your plan keeps it, with its prices. Once you remove it and save, you cannot add it again.",
+      "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko id.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
     },
     "save": "Save changes",
     "saved": "Changes saved.",
@@ -1067,6 +1069,7 @@
         "currencyMismatch": "The purchases in this file are in {file}, and this plan's are in {plan}, so nothing was added. Amounts are never converted. If you want the file's plan and its currency in place of this one, choose the file again, then Replace everything.",
         "currencyMismatchPasted": "The purchases in the pasted text are in {file}, and this plan's are in {plan}, so nothing was added. Amounts are never converted. If you want the pasted plan and its currency in place of this one, paste the text again, then Replace everything.",
         "tooManyEntries": "Adding these entries would leave {entries} entries in this plan, more than the {max} a plan holds, so nothing was added. Delete entries in the Log, then import again. To keep only the file's entries, import again with Replace everything.",
+        "tooManyCoins": "Adding this file's coins would leave {coins} coins in this plan, more than the {max} a plan holds, so nothing was added. Remove a coin in Coins & split, then import again.",
         "tooManyInFile": "This export from the DCA plan page holds {file} purchases, more than the {max} entries a plan holds, so nothing was imported. Delete purchases there, export again, then import the new file.",
         "tooLarge": "This file is larger than {max} MB, so it was not read. If it is an exchange's export, export a shorter period there, then choose the new file.",
         "newerRows": "A newer version of {product} saved or deleted entries on this device, so nothing was imported. Reload the page, then import again.",
@@ -1205,6 +1208,8 @@
           "coins-defaulted": "The file listed no coins, so the plan has the DCA plan page's four starting coins: Bitcoin, Chainlink, Ethereum, and Solana. You can change them in Coins & split.",
           "coin-added": "{coin} had purchases but was not in the file's list of coins, so it was added to the plan.",
           "coin-not-in-plan": "{count, plural, one {{figure} purchase of {coin} was} other {{figure} purchases of {coin} were}} added. This plan does not list {coin}, so Portfolio shows it after the plan's coins{listed, select, yes {; you can add it in Coins & split} other {}}.",
+          "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} joined this plan at 0 % with its entries from this file. {product} has no price for it, so Today and Portfolio show no total value while it is held.",
+          "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has another CoinGecko id than the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
           "split-from-dca-split": "The split comes from the file's older monthly split.",
           "split-normalised": "The {coin} share changed from {from} to {to}, so the split adds up to {whole}.",
           "currency-defaulted": "{field, select, payCurrency {The currency you pay in} other {The currency shown}} was missing or unknown, so it is {field, select, payCurrency {EUR} other {USD}}.",

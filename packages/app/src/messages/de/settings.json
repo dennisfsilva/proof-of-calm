@@ -10,7 +10,8 @@
     "ended": "Die Kaufphase endete am {date}. Ein späterer letzter Kauf fügt beim Speichern wieder Kauftage hinzu."
   },
   "coins": {
-    "retired": "{coin} hat die Liste am {date} verlassen. Der Plan behält den Coin mit seinen Kursen. Nach dem Entfernen und Speichern können Sie ihn nicht wieder hinzufügen."
+    "retired": "{coin} hat die Liste am {date} verlassen. Der Plan behält den Coin mit seinen Kursen. Nach dem Entfernen und Speichern können Sie ihn nicht wieder hinzufügen.",
+    "kept": "{named, select, once {{coin} stays in this plan while the Log has its entries, so that {product} keeps its CoinGecko id.} other {{coin} stays in this plan while the Log has its entries, so that {product} keeps reading {ticker} as {coin}.}} Its share can be 0 %."
   },
   "save": "Änderungen speichern",
   "saved": "Änderungen gespeichert.",
@@ -135,6 +136,7 @@
       "currencyMismatch": "Die Käufe in dieser Datei sind in {file}, die dieses Plans in {plan}, daher wurde nichts hinzugefügt. Beträge werden nie umgerechnet. Wenn Sie den Plan der Datei und seine Währung statt dieses Plans möchten, wählen Sie die Datei erneut und dann „Alles ersetzen“.",
       "currencyMismatchPasted": "Die Käufe im eingefügten Text sind in {file}, die dieses Plans in {plan}, daher wurde nichts hinzugefügt. Beträge werden nie umgerechnet. Wenn Sie den eingefügten Plan und seine Währung statt dieses Plans möchten, fügen Sie den Text erneut ein und wählen Sie dann „Alles ersetzen“.",
       "tooManyEntries": "Mit diesen Einträgen hätte dieser Plan {entries} Einträge, mehr als die {max}, die ein Plan fasst, daher wurde nichts hinzugefügt. Löschen Sie Einträge im Protokoll und importieren Sie dann erneut. Um nur die Einträge der Datei zu behalten, importieren Sie erneut mit „Alles ersetzen“.",
+      "tooManyCoins": "Adding this file's coins would leave {coins} coins in this plan, more than the {max} a plan holds, so nothing was added. Remove a coin in Coins & split, then import again.",
       "tooManyInFile": "Dieser Export der DCA-Planseite hat {file} Käufe, mehr als die {max} Einträge, die ein Plan fasst, daher wurde nichts importiert. Löschen Sie dort Käufe, exportieren Sie erneut und importieren Sie dann die neue Datei.",
       "tooLarge": "Diese Datei ist größer als {max} MB, daher wurde sie nicht gelesen. Wenn sie der Export einer Börse ist, exportieren Sie dort einen kürzeren Zeitraum und wählen Sie dann die neue Datei.",
       "newerRows": "Eine neuere Version von {product} hat auf diesem Gerät Einträge gespeichert oder gelöscht, daher wurde nichts importiert. Laden Sie die Seite neu und importieren Sie dann erneut.",
@@ -273,6 +275,8 @@
         "coins-defaulted": "Die Datei nannte keine Coins, daher hat der Plan die vier Anfangs-Coins der DCA-Planseite: Bitcoin, Chainlink, Ethereum und Solana. Sie können sie unter „Coins & Anteile“ ändern.",
         "coin-added": "{coin} hatte Käufe, stand aber nicht in der Coin-Liste der Datei, daher wurde {coin} zum Plan hinzugefügt.",
         "coin-not-in-plan": "{count, plural, one {{figure} Kauf von {coin} wurde} other {{figure} Käufe von {coin} wurden}} hinzugefügt. Dieser Plan listet {coin} nicht, daher erscheint {coin} im Portfolio nach den Coins des Plans{listed, select, yes {; Sie können {coin} unter „Coins & Anteile“ hinzufügen} other {}}.",
+        "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} joined this plan at 0 % with its entries from this file. {product} has no price for it, so Today and Portfolio show no total value while it is held.",
+        "coin-other": "{count, plural, one {{figure} entry of {ticker} was} other {{figure} entries of {ticker} were}} not added: {same, select, yes {this plan's {ticker} has another CoinGecko id than the file's.} other {this plan's {ticker} is {here}, and the file's is {there}.}}",
         "split-from-dca-split": "Die Aufteilung stammt aus der älteren monatlichen Aufteilung der Datei.",
         "split-normalised": "Der Anteil von {coin} wurde von {from} auf {to} geändert, damit die Aufteilung {whole} ergibt.",
         "currency-defaulted": "{field, select, payCurrency {Die Zahlungswährung} other {Die angezeigte Währung}} fehlte oder war unbekannt, daher ist sie {field, select, payCurrency {EUR} other {USD}}.",
