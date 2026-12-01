@@ -30,12 +30,19 @@ Kraken's own close (below); neither is a price anyone can trade at. Each date is
 
 ## Credit
 
-Proof of Calm shows these values with this line:
+Proof of Calm shows these values with one line, chosen by the days the chart or figure shows:
 
-> Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates
+- Every day from Kraken and Bitstamp:
+  > Reference closes derived from Kraken and Bitstamp public data
+- Every day Kraken's close alone:
+  > Reference closes: Kraken's own daily closes, from Kraken public data
+- Days of both kinds:
+  > Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone
+  > are Kraken's own
 
-The part after the semicolon applies only to values converted from euros with the ECB's reference
-rates, which these files do not hold yet.
+A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
+line. These files hold no such value yet, so a line over euros alone, such as the simulator's, leaves
+that part out.
 
 ## No warranty and no advice
 

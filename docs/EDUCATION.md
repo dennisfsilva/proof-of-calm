@@ -208,12 +208,15 @@ dataset marks its row as a coin with no closes yet (the run refuses it and focus
 failure, error status or invalid file shows the failed state with Reload in place of the form. The window is the
 default one over the closes of the funded coins, those with a share above 0, whose closes alone bound the dates
 (Default dates below), so a coin at 0 % never moves them. The data's first day, with the reason §8 names
-(the first day with two exchanges' closes), is the start field's description: BTC's while no coin is chosen,
+(the first day with Kraken's close), is the start field's description: BTC's while no coin is chosen,
 then the window's first day, and none while the funded coins have no window (no share above 0 yet, a coin without
 closes alone, closes that do not overlap, or a file still loading).
 A run calls the core's `simulate` and `startDateSensitivity` and shows the Result below
-the form under an h2 "Result", which takes the focus after each run; the credit line ADR-0036 sets while Coinbase
-is off stands once, in the Result. After a fill from the plan, "Your own purchases and their value are on
+the form under an h2 "Result", which takes the focus after each run; the credit line stands once, in the Result,
+chosen by the reader's `creditOf` from the funded coins' days between the run's start and end: the
+mean of Kraken and Bitstamp when no such day is Kraken's close alone, Kraken alone when every one is, and the mean
+with the clause on Kraken's own days when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
+`docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
