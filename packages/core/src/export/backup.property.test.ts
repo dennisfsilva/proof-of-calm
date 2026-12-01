@@ -129,42 +129,43 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
       ? anEntry({ kind: 'extra', slot: null, coin: coin as CoinId })
       : anEntry({ slot: month(slot), coin: coin as CoinId });
   it('a shorter export, then the whole file, holds what the whole file once holds, more only for a buy it held elsewhere', () => {
+    // A device with no plan holds no entries; each file's plan skips months it does not record, the shorter one's
+    // perhaps a month the whole file records (the person undid that skip later and logged the month).
     const world = fc.record({
       rows: fc.array(row, { maxLength: 12 }),
       own: fc.array(ownBuy, { maxLength: 2 }),
       skips: fc.subarray([...MONTHS]),
+      noPlan: fc.boolean(),
+      shortSkips: fc.subarray([...MONTHS]),
+      wholeSkips: fc.subarray([...MONTHS]),
     });
     fc.assert(
-      fc.property(world, ({ rows, own, skips }) => {
+      fc.property(world, ({ rows, own, skips, noPlan, shortSkips, wholeSkips }) => {
         const placed = rows.map((r) => {
           const entry = buy(r.coin, r.month);
           const at = (to: string | null) =>
             entry.slot !== null && to !== null ? { ...entry, slot: month(to) } : entry;
           return { r, entry, here: at(r.movedHere), short: at(r.movedInFile) };
         });
-        const device = [
-          ...own.map((o) => buy(o.coin, o.month)),
-          ...placed
-            .filter((p) => p.r.here !== 'absent')
-            .map((p) => (p.r.here === 'deleted' ? { ...p.here, deletedAt } : p.here)),
-        ];
-        // A device never skips a month it records (actions/plan.ts, skipMonth).
-        const recorded = new Set(device.filter((e) => e.deletedAt === null && e.kind === 'dca').map((e) => e.slot));
-        const skipped = skips.filter((slot) => !recorded.has(month(slot)));
-        const start = {
-          plan: aPlan({ skips: skipped.map((slot) => ({ id: id(), slot: month(slot), note: '', createdAt: now })) }),
-          entries: device,
+        const device = noPlan
+          ? []
+          : [
+              ...own.map((o) => buy(o.coin, o.month)),
+              ...placed
+                .filter((p) => p.r.here !== 'absent')
+                .map((p) => (p.r.here === 'deleted' ? { ...p.here, deletedAt } : p.here)),
+            ];
+        // No plan skips a month its device records (actions/plan.ts, skipMonth); a skip both files hold is one id.
+        const skipOf = new Map(MONTHS.map((slot) => [slot, { id: id(), slot: month(slot), note: '', createdAt: now }]));
+        const skipping = (entries: readonly Entry[], slots: readonly string[]): Skip[] => {
+          const recorded = new Set(entries.filter((e) => e.deletedAt === null && e.kind === 'dca').map((e) => e.slot));
+          return slots.filter((slot) => !recorded.has(month(slot))).map((slot) => skipOf.get(slot) as Skip);
         };
-        const whole = exportBackup(
-          aPlan(),
-          placed.map((p) => p.entry),
-          now,
-        );
-        const shorter = exportBackup(
-          aPlan(),
-          placed.filter((p) => p.r.inShort).map((p) => p.short),
-          now,
-        );
+        const start = { plan: noPlan ? null : aPlan({ skips: skipping(device, skips) }), entries: device };
+        const wholeEntries = placed.map((p) => p.entry);
+        const whole = exportBackup(aPlan({ skips: skipping(wholeEntries, wholeSkips) }), wholeEntries, now);
+        const shortEntries = placed.filter((p) => p.r.inShort).map((p) => p.short);
+        const shorter = exportBackup(aPlan({ skips: skipping(shortEntries, shortSkips) }), shortEntries, now);
         const first = applyImport(start, shorter, 'add-missing', now);
         const two = applyImport(first, whole, 'add-missing', now);
         const one = applyImport(start, whole, 'add-missing', now);

@@ -331,6 +331,22 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
     expect(result.entries).toEqual(applyImport({ plan, entries: [] }, whole, 'add-missing', now).entries);
   });
 
+  it('a skip the shorter export brought to a device with no plan takes the whole file’s buy for that month: counted as taken', () => {
+    // The person later undid the May skip and logged May: the whole file holds that buy and no skip. The skip the
+    // shorter export brought is this device's own record by id, and Add missing never changes the plan's skips.
+    const may = { id: id(), slot: month('2026-05'), note: '', createdAt: exportedAt };
+    const shorter = exportBackup(aPlan({ skips: [may] }), [], exportedAt);
+    const buy = anEntry({ slot: month('2026-05') });
+    const whole = exportBackup(aPlan(), [buy], exportedAt);
+    const once = applyImport({ plan: null, entries: [] }, whole, 'add-missing', now);
+    expect([once.added, once.skipped, once.taken]).toEqual([1, 0, 0]);
+    const first = applyImport({ plan: null, entries: [] }, shorter, 'add-missing', now);
+    const two = applyImport(first, whole, 'add-missing', now);
+    expect([two.added, two.skipped, two.taken]).toEqual([0, 0, 1]);
+    expect(liveEntries(two.entries)).toEqual([]);
+    expect(two.plan.skips).toEqual([may]);
+  });
+
   it('adds only the entries it does not have, by id, and keeps the plan', () => {
     const result = applyImport({ plan, entries: [mine, gone] }, file, 'add-missing', now);
     expect(result.plan).toBe(plan);
