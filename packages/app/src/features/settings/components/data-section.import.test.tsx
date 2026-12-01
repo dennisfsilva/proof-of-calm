@@ -140,37 +140,55 @@ describe('DataSection, the result of an import', () => {
     ]);
   });
 
-  it('a backup whose coins would take this plan past 20 is refused with the words of the cap', async () => {
-    const snapshot = fixtureSnapshot();
-    const [first] = snapshot.entries;
-    if (snapshot.plan === null || first === undefined) throw new Error('the fixture has a plan and entries');
-    const sol = { id: 'SOL', name: 'Solana', geckoId: 'solana', decimals: 4 } as Coin;
-    const link = { id: 'LINK', name: 'Chainlink', geckoId: 'chainlink', decimals: 4 } as Coin;
-    const split = { BTC: '70', ETH: '30', SOL: '0', LINK: '0' } as Plan['split'];
-    await mount({ ...snapshot, plan: { ...snapshot.plan, coins: [...snapshot.plan.coins, sol, link], split } });
-    const coins = Array.from({ length: 17 }, (_, at) => ({
-      id: `Z${String.fromCharCode(65 + at)}`,
-      name: `Zed ${at}`,
-      geckoId: `zed-${at}`,
-      decimals: 2,
-    })) as Coin[];
-    const zero = Object.fromEntries(coins.map((coin) => [coin.id, '0']));
-    const filePlan = {
-      ...snapshot.plan,
-      coins: [...snapshot.plan.coins, ...coins],
-      split: { ...snapshot.plan.split, ...zero },
-    } as Plan;
-    const more = coins.map(
-      (coin, at) =>
-        ({ ...first, id: `00000000-0000-4000-8000-0000000005${String(at).padStart(2, '0')}`, coin: coin.id }) as Entry,
-    );
-    await choose(JSON.stringify(exportBackup(filePlan, [...snapshot.entries, ...more], NOW)));
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
-    expect(screen.getByRole('alert').textContent).toBe(
-      "Adding this file's coins would leave 21 coins in this plan, more than the 20 a plan holds, so nothing was " +
-        'added. Remove a coin in Coins & split, then import again.',
-    );
-  });
+  // The fix names how many coins to remove (docs/CONTENT-STYLE.md §1 rule 8): one past the cap, and three. A
+  // backup holds at most 20 coins itself, so the plan here holds the extra two of the second case.
+  const SOL = { id: 'SOL', name: 'Solana', geckoId: 'solana', decimals: 4 } as Coin;
+  const LINK = { id: 'LINK', name: 'Chainlink', geckoId: 'chainlink', decimals: 4 } as Coin;
+  const ADA = { id: 'ADA', name: 'Cardano', geckoId: 'cardano', decimals: 4 } as Coin;
+  const DOT = { id: 'DOT', name: 'Polkadot', geckoId: 'polkadot', decimals: 4 } as Coin;
+  it.each([
+    [21, [SOL, LINK], '1 coin'],
+    [23, [SOL, LINK, ADA, DOT], '3 coins'],
+  ])(
+    'a backup that would leave %i coins is refused with the words of the cap and the coins to remove',
+    async (total, held, remove) => {
+      const snapshot = fixtureSnapshot();
+      const [first] = snapshot.entries;
+      if (snapshot.plan === null || first === undefined) throw new Error('the fixture has a plan and entries');
+      const split = {
+        BTC: '70',
+        ETH: '30',
+        ...Object.fromEntries(held.map((coin) => [coin.id, '0'])),
+      } as Plan['split'];
+      await mount({ ...snapshot, plan: { ...snapshot.plan, coins: [...snapshot.plan.coins, ...held], split } });
+      const coins = Array.from({ length: 17 }, (_, at) => ({
+        id: `Z${String.fromCharCode(65 + at)}`,
+        name: `Zed ${at}`,
+        geckoId: `zed-${at}`,
+        decimals: 2,
+      })) as Coin[];
+      const zero = Object.fromEntries(coins.map((coin) => [coin.id, '0']));
+      const filePlan = {
+        ...snapshot.plan,
+        coins: [...snapshot.plan.coins, ...coins],
+        split: { ...snapshot.plan.split, ...zero },
+      } as Plan;
+      const more = coins.map(
+        (coin, at) =>
+          ({
+            ...first,
+            id: `00000000-0000-4000-8000-0000000005${String(at).padStart(2, '0')}`,
+            coin: coin.id,
+          }) as Entry,
+      );
+      await choose(JSON.stringify(exportBackup(filePlan, [...snapshot.entries, ...more], NOW)));
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
+      expect(screen.getByRole('alert').textContent).toBe(
+        `Adding this file's coins would leave ${total} coins in this plan, more than the 20 a plan holds, so nothing ` +
+          `was added. Remove ${remove} in Coins & split, then import again.`,
+      );
+    },
+  );
 
   it('with no plan shown and entries stored (the plan row set aside), Import this backup keeps every entry live', async () => {
     const snapshot = fixtureSnapshot();
