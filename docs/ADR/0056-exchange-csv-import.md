@@ -277,3 +277,12 @@ The rules, worded in `docs/DOMAIN.md` §2.2 and §3.13:
   asks for none, since a move under the ticker would be the plan's coin (`docs/DOMAIN.md`
   §3.13; `docs/CONTENT-STYLE.md` §3). No stored shape changes, and entries stored before the fix stay as
   they are. The rest stands.
+- 2026-12-01, Kraken's own code: the fallback by Kraken's own code read the plan coin by its ticker alone,
+  so a plan that held LUNA as CoinGecko's Terra (`terra-luna-2`) took Kraken's LUNA rows, which are Terra
+  Luna Classic, and matched its withdrawals with the Log's moves of Terra. The fallback now takes the code
+  only where the plan holds it as the coin the code names (the list's id, `terra-luna` for LUNA) or under
+  the code in lower case (`luna`, the id the DCA plan page and its reader give a ticker named with none);
+  under any other id the code's rows are `not-in-plan`, and its withdrawals match no move and ask for none,
+  as the reading above has it for a ticker. An entry an earlier import stored under such a coin keeps it,
+  counts as imported, and later rows of the code add none; the person deletes it in the Log
+  (`docs/DOMAIN.md` §3.13). No stored shape changes. The rest stands.
