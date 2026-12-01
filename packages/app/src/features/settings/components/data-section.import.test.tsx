@@ -451,12 +451,12 @@ describe('DataSection, a file from the DCA plan page (docs/DOMAIN.md §7)', () =
     [
       'LIT',
       { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2 },
-      "1 entry of LIT was not added: the Log here reads LIT as Lighter, and the file's LIT is Litentry.",
+      "1 entry of LIT was not added: the Log on this device holds LIT as Lighter, and the file's LIT is Litentry.",
     ],
     [
       'XRP',
       { id: 'XRP', name: 'XRP', gecko: 'xrp-custom', dec: 2 },
-      "1 entry of XRP was not added: the Log here reads XRP under another CoinGecko ID than the file's.",
+      "1 entry of XRP was not added: the Log on this device holds XRP with a different CoinGecko ID from the file's.",
     ],
   ])(
     'after Add missing beside this device’s own %s entry, words the Log’s reading of its ticker',
