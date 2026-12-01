@@ -124,3 +124,29 @@ file. Its lines (Output):
   the store's own refusal of a file it cannot read (The store), which stops the run.
 
 It exits 0 after the totals line and 1 on a refusal.
+
+## Dataset
+
+`dataset.ts` writes the public dataset from the store, by hand and outside CI, from the repository
+root: `node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]`.
+It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's days with
+`coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
+coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
+and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
+It removes the file of a coin that no longer has a day and leaves every other file. `--dry` computes
+and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
+
+`--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
+true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
+a folder outside it is allowed whatever the flags, so a session can try the writer on the real store.
+`guard.ts` compares the folders by identity and refuses a store inside this repository. Its lines
+(Output):
+
+- `dataset: <n> coins, <d> days, <t> two-source, <k> kraken only`, with ` (dry: nothing written)` at
+  the end on a dry run: the coins written, their days, those with two sources and Kraken's own;
+- on refusal, on stderr: `dataset refused: usage`, `dataset refused: --store is inside this
+  repository`, `dataset refused: --store is not a folder`, `dataset refused: --out is inside this
+  repository`, `dataset refused: publishing is off` or `dataset refused: unexpected error`, or the
+  store's own refusal of a file it cannot read (The store), which stops the run before any write.
+
+It exits 0 after its line and 1 on a refusal.
