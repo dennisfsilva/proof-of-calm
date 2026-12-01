@@ -1,0 +1,192 @@
+// The dataset writer (README.md, Dataset): `node --import ./tools/data/hooks.ts tools/data/dataset.ts
+// --store <dir> [--out <dir>] [--dry]` computes each coin's reference days from the store's EUR files
+// with `coinDays` and writes `<COIN>-EUR.json` per coin with a day, then `index.json`, into
+// packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
+// while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). Every
+// line it prints is one of the closed set below: counts, never a close (ADR-0036, Reading of
+// 2026-11-27). The pipeline's modules load after the handlers, by import(), as report.ts's do.
+
+import { statSync } from 'node:fs';
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import type { Dataset, DatasetIndex, Exchange, StoreRow } from '@proofofcalm/data';
+import { refuseInsideRepository } from './guard.ts';
+import type { Pairs } from './pairs.ts';
+
+type Print = { readonly out: (line: string) => void; readonly err: (line: string) => void };
+
+const REPOSITORY = fileURLToPath(new URL('../..', import.meta.url));
+
+/** The exchanges a reference close is computed from while Coinbase stays off (README.md, The pairs). */
+const EXCHANGES = ['kraken', 'bitstamp'] as const satisfies readonly Exchange[];
+
+// The store's own refusals of a read (store.ts), already closed: a store-relative file and an error code.
+const STORE_REFUSAL =
+  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/;
+
+// A dataset file's name; any other file in the output folder is left as it is.
+const COIN_FILE = /^([A-Z0-9]{1,12})-EUR\.json$/;
+
+/** A refusal of the writer's own: the part after `dataset refused: `. */
+class Refusal extends Error {}
+
+const message = (error: unknown): string => (error instanceof Error ? error.message : '');
+
+/** The one line printed for an error that stops the run. */
+function line(error: unknown): string {
+  if (error instanceof Refusal) return `dataset refused: ${error.message}`;
+  return STORE_REFUSAL.test(message(error)) ? message(error) : 'dataset refused: unexpected error';
+}
+
+const identity = (path: string): string | undefined => {
+  const stats = statSync(path, { bigint: true, throwIfNoEntry: false });
+  return stats === undefined ? undefined : `${stats.dev}:${stats.ino}`;
+};
+
+// `out` names the folder `prices` in the repository's packages/data, compared by the parent's identity.
+function isPrices(out: string, root: string): boolean {
+  const written = resolve(out);
+  const name = process.platform === 'win32' ? basename(written).toLowerCase() : basename(written);
+  const data = identity(join(root, 'packages', 'data'));
+  return name === 'prices' && data !== undefined && identity(dirname(written)) === data;
+}
+
+/**
+ * Why `out` may not be written, or undefined when it may: a folder outside the repository always may;
+ * inside it, only packages/data/prices, and only while the repository flag is on or on a dry run.
+ */
+export function outRefusal(
+  out: string,
+  flags: { readonly repository: boolean; readonly dry: boolean },
+  root: string = REPOSITORY,
+): string | undefined {
+  try {
+    refuseInsideRepository(out, root);
+    return undefined;
+  } catch {
+    if (!isPrices(out, root)) return '--out is inside this repository';
+    return flags.repository || flags.dry ? undefined : 'publishing is off';
+  }
+}
+
+// An object's fields, then its list one item per line: the files diff a day at a time.
+function format(fields: Record<string, unknown>, key: string, items: readonly unknown[]): string {
+  const head = Object.entries(fields).map(([name, value]) => `  ${JSON.stringify(name)}: ${JSON.stringify(value)},\n`);
+  const body = items.map((item) => `    ${JSON.stringify(item)}`).join(',\n');
+  return `{\n${head.join('')}  ${JSON.stringify(key)}: [\n${body}\n  ]\n}\n`;
+}
+
+type Run = {
+  readonly store: string;
+  readonly out: string;
+  readonly pairs: Pairs;
+  readonly krakenOnly: boolean;
+  readonly dry: boolean;
+};
+
+/**
+ * Computes every coin's days, then, unless dry, writes the coin files, removes those of coins without a
+ * day and writes the index; prints the totals. False when a store file is refused, before any write.
+ */
+export async function runDataset(run: Run, print: Print): Promise<boolean> {
+  const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
+  const { readStore } = await import('./store.ts');
+  const { coinDays } = await import('./reference.ts');
+  const datasets: Dataset[] = [];
+  for (const [coin, venues] of Object.entries(run.pairs).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const rows: Partial<Record<Exchange, StoreRow[]>> = {};
+    for (const exchange of EXCHANGES) {
+      if (venues[exchange]?.EUR === undefined) continue;
+      try {
+        rows[exchange] = await readStore(run.store, exchange, `${coin}-EUR`);
+      } catch (error) {
+        print.err(line(error));
+        return false;
+      }
+    }
+    const days = coinDays(rows, { krakenOnly: run.krakenOnly });
+    if (days.length > 0) datasets.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
+  }
+  const index: DatasetIndex = DatasetIndexSchema.parse({
+    currency: 'EUR',
+    coins: datasets.map(({ coin, days }) => ({ coin, first: days[0]?.date, last: days.at(-1)?.date })),
+  });
+  if (!run.dry) {
+    await mkdir(run.out, { recursive: true });
+    for (const dataset of datasets) {
+      await writeFile(
+        join(run.out, `${dataset.coin}-EUR.json`),
+        format({ coin: dataset.coin, currency: 'EUR' }, 'days', dataset.days),
+      );
+    }
+    const kept = new Set<string>(datasets.map(({ coin }) => coin));
+    for (const name of await readdir(run.out)) {
+      const coin = COIN_FILE.exec(name)?.[1];
+      if (coin !== undefined && !kept.has(coin)) await rm(join(run.out, name));
+    }
+    await writeFile(join(run.out, 'index.json'), format({ currency: 'EUR' }, 'coins', index.coins));
+  }
+  const days = datasets.flatMap((dataset) => dataset.days);
+  const count = (keep: (day: (typeof days)[number]) => boolean) => days.filter(keep).length;
+  print.out(
+    `dataset: ${datasets.length} coins, ${days.length} days, ${count((day) => day.sources === 2)} two-source, ` +
+      `${count((day) => day.only === 'kraken')} kraken only${run.dry ? ' (dry: nothing written)' : ''}`,
+  );
+  return true;
+}
+
+function options(args: string[]): { store: string; out: string; dry: boolean } {
+  try {
+    const { values } = parseArgs({
+      args,
+      options: { store: { type: 'string' }, out: { type: 'string' }, dry: { type: 'boolean' } },
+      strict: true,
+      allowPositionals: false,
+    });
+    if (values.store !== undefined) {
+      return {
+        store: values.store,
+        out: values.out ?? join(REPOSITORY, 'packages', 'data', 'prices'),
+        dry: values.dry === true,
+      };
+    }
+  } catch {
+    // A parse error is the usage refusal below.
+  }
+  throw new Refusal('usage');
+}
+
+async function entry(): Promise<void> {
+  const crash = (error: unknown) => {
+    process.stderr.write(`${line(error)}\n`);
+    process.exit(1);
+  };
+  process.on('uncaughtException', crash);
+  process.on('unhandledRejection', crash);
+  try {
+    const { store, out, dry } = options(process.argv.slice(2));
+    try {
+      refuseInsideRepository(store);
+    } catch {
+      throw new Refusal('--store is inside this repository');
+    }
+    if (!(await stat(store).catch(() => undefined))?.isDirectory()) throw new Refusal('--store is not a folder');
+    const { PUBLISH } = await import('@proofofcalm/data');
+    const refused = outRefusal(out, { repository: PUBLISH.repository, dry });
+    if (refused !== undefined) throw new Refusal(refused);
+    const { PAIRS } = await import('./pairs.ts');
+    const print = {
+      out: (text: string) => process.stdout.write(`${text}\n`),
+      err: (text: string) => process.stderr.write(`${text}\n`),
+    };
+    const run = { store, out, pairs: PAIRS, krakenOnly: PUBLISH.krakenOnly, dry };
+    process.exitCode = (await runDataset(run, print)) ? 0 : 1;
+  } catch (error) {
+    process.stderr.write(`${line(error)}\n`);
+    process.exitCode = 1;
+  }
+}
+
+if (import.meta.main) await entry();

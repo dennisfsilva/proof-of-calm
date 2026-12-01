@@ -1,0 +1,229 @@
+// Synthetic closes only, in stores and outputs under the system's temporary folder, outside this
+// repository (ADR-0036, Reading of 2026-11-27). Every close carries the digits 73519 or 86420, which no
+// count in these tests reaches, so a close in the output would show. Nothing here writes into
+// packages/data/prices: the folder a test publishes into is a temporary copy of the repository's shape.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { CalendarDate, Price } from '@proofofcalm/core';
+import { DatasetIndexSchema, DatasetSchema, type StoreRow } from '@proofofcalm/data';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { outRefusal, runDataset } from './dataset.ts';
+import { PairsSchema } from './pairs.ts';
+import { writeStore } from './store.ts';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+
+const rows = (...days: [string, string][]): StoreRow[] =>
+  days.map(([date, close]) => ({ date: date as CalendarDate, close: close as Price }));
+
+const pairs = PairsSchema.parse({
+  BTC: { kraken: { EUR: 'XBTEUR' }, bitstamp: { EUR: 'btceur' } },
+  ETH: { bitstamp: { EUR: 'etheur' } },
+  SOL: { kraken: { EUR: 'SOLEUR', USD: 'SOLUSD' } },
+});
+
+// BTC: two two-source days, one Kraken-only day, one Bitstamp-only day; ETH: Bitstamp's closes only;
+// SOL: Kraken's closes only.
+async function synthetic(store: string): Promise<void> {
+  await writeStore(
+    store,
+    'kraken',
+    'BTC-EUR',
+    rows(['2020-01-01', '73519.1'], ['2020-01-02', '73519.5'], ['2020-01-03', '73519.3']),
+  );
+  await writeStore(
+    store,
+    'bitstamp',
+    'BTC-EUR',
+    rows(['2020-01-01', '86420.2'], ['2020-01-02', '73519.5'], ['2020-01-04', '86420.4']),
+  );
+  await writeStore(store, 'bitstamp', 'ETH-EUR', rows(['2020-01-01', '86420.1']));
+  await writeStore(store, 'kraken', 'SOL-EUR', rows(['2020-01-02', '73519.7'], ['2020-01-03', '73519.8']));
+}
+
+// The lines the writer may print: its closed set, nothing else.
+const CLOSED = [
+  /^dataset: \d+ coins, \d+ days, \d+ two-source, \d+ kraken only( \(dry: nothing written\))?$/,
+  /^dataset refused: (usage|--store is inside this repository|--store is not a folder|--out is inside this repository|publishing is off|unexpected error)$/,
+  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
+];
+const closed = (lines: readonly string[]) => lines.every((text) => CLOSED.some((pattern) => pattern.test(text)));
+
+const parseFile = (dir: string, name: string) => DatasetSchema.parse(JSON.parse(readFileSync(join(dir, name), 'utf8')));
+
+describe('runDataset', () => {
+  let temp: string;
+  let store: string;
+  let out: string;
+  let printed: string[];
+  const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+  beforeEach(async () => {
+    temp = mkdtempSync(join(tmpdir(), 'dataset-'));
+    store = join(temp, 'store');
+    out = join(temp, 'out');
+    printed = [];
+    await synthetic(store);
+  });
+  afterEach(() => rmSync(temp, { recursive: true, force: true }));
+
+  it('writes each coin with a day, its name matching its coin, and an index of their first and last days', async () => {
+    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(true);
+    expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json']);
+    const btc = parseFile(out, 'BTC-EUR.json');
+    expect(btc.coin).toBe('BTC');
+    // The two-source mean, never one exchange's close unless the two are equal; no one-source day.
+    expect(btc.days).toEqual([
+      { date: '2020-01-01', close: '79969.65', sources: 2 },
+      { date: '2020-01-02', close: expect.stringMatching(/^73519\.50*$/), sources: 2 },
+    ]);
+    const index = DatasetIndexSchema.parse(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')));
+    expect(index).toEqual({ currency: 'EUR', coins: [{ coin: 'BTC', first: '2020-01-01', last: '2020-01-02' }] });
+    expect(printed).toEqual(['dataset: 1 coins, 2 days, 2 two-source, 0 kraken only']);
+    expect(closed(printed)).toBe(true);
+  });
+
+  it('writes one day per line, LF line endings and a final newline', async () => {
+    await runDataset({ store, out, pairs, krakenOnly: true, dry: false }, print);
+    for (const name of readdirSync(out)) {
+      const text = readFileSync(join(out, name), 'utf8');
+      expect(text).not.toContain('\r');
+      expect(text.endsWith('}\n')).toBe(true);
+    }
+    const lines = readFileSync(join(out, 'BTC-EUR.json'), 'utf8').split('\n');
+    expect(lines.filter((text) => text.trimStart().startsWith('{"date":'))).toHaveLength(3);
+  });
+
+  it('writes a Kraken-only day only with krakenOnly true, credited to Kraken, and never a Bitstamp-only day', async () => {
+    expect(await runDataset({ store, out, pairs, krakenOnly: true, dry: false }, print)).toBe(true);
+    expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'SOL-EUR.json', 'index.json']);
+    const btc = parseFile(out, 'BTC-EUR.json');
+    expect(btc.days.map((day) => day.date)).toEqual(['2020-01-01', '2020-01-02', '2020-01-03']);
+    expect(btc.days[2]).toEqual({ date: '2020-01-03', close: '73519.3', sources: 1, only: 'kraken' });
+    expect(parseFile(out, 'SOL-EUR.json').days.every((day) => day.only === 'kraken')).toBe(true);
+    expect(printed).toEqual(['dataset: 2 coins, 5 days, 2 two-source, 3 kraken only']);
+  });
+
+  it('writes nothing on a dry run', async () => {
+    expect(await runDataset({ store, out, pairs, krakenOnly: true, dry: true }, print)).toBe(true);
+    expect(existsSync(out)).toBe(false);
+    expect(printed).toEqual(['dataset: 2 coins, 5 days, 2 two-source, 3 kraken only (dry: nothing written)']);
+  });
+
+  it('removes the file of a coin that no longer has a day, and leaves other files', async () => {
+    mkdirSync(out);
+    writeFileSync(join(out, 'ETH-EUR.json'), '{}\n');
+    writeFileSync(join(out, 'notes.txt'), 'kept\n');
+    await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print);
+    expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json', 'notes.txt']);
+  });
+
+  it('stops on a malformed store file with the store’s own refusal and writes nothing', async () => {
+    writeFileSync(join(store, 'closes', 'kraken', 'SOL-EUR.csv'), 'date,close\n2020-01-01,73519.86420,1\n');
+    expect(await runDataset({ store, out, pairs, krakenOnly: true, dry: false }, print)).toBe(false);
+    expect(printed).toEqual(['refused: closes/kraken/SOL-EUR.csv is malformed']);
+    expect(existsSync(out)).toBe(false);
+  });
+});
+
+describe('outRefusal', () => {
+  // A copy of the repository's shape: a root git recognises as a checkout, with packages/data in it.
+  let repository: string;
+  let prices: string;
+  beforeEach(() => {
+    repository = mkdtempSync(join(tmpdir(), 'dataset-repository-'));
+    mkdirSync(join(repository, '.git'));
+    mkdirSync(join(repository, 'packages', 'data'), { recursive: true });
+    prices = join(repository, 'packages', 'data', 'prices');
+  });
+  afterEach(() => rmSync(repository, { recursive: true, force: true }));
+
+  it('refuses the prices folder while the repository flag is off, and allows it when on', async () => {
+    expect(outRefusal(prices, { repository: false, dry: false }, repository)).toBe('publishing is off');
+    expect(outRefusal(prices, { repository: true, dry: false }, repository)).toBeUndefined();
+    const store = join(repository, '..', `${repository.split(/[\\/]/).at(-1)}-store`);
+    try {
+      await synthetic(store);
+      expect(
+        await runDataset({ store, out: prices, pairs, krakenOnly: false, dry: false }, { out() {}, err() {} }),
+      ).toBe(true);
+      expect(readdirSync(prices).sort()).toEqual(['BTC-EUR.json', 'index.json']);
+    } finally {
+      rmSync(store, { recursive: true, force: true });
+    }
+  });
+
+  it('allows a dry run aimed at the prices folder, since it writes nothing', () => {
+    expect(outRefusal(prices, { repository: false, dry: true }, repository)).toBeUndefined();
+  });
+
+  it('refuses any other folder inside the repository, whatever the flags', () => {
+    for (const out of [join(repository, 'packages', 'data'), join(prices, 'nested'), join(repository, 'prices')]) {
+      expect(outRefusal(out, { repository: true, dry: false }, repository)).toBe('--out is inside this repository');
+    }
+  });
+
+  it('allows a folder outside the repository whatever the flags', () => {
+    const outside = mkdtempSync(join(tmpdir(), 'dataset-outside-'));
+    try {
+      expect(outRefusal(join(outside, 'prices'), { repository: false, dry: false }, repository)).toBeUndefined();
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+});
+
+// The entry as it is run by hand (README.md, Dataset).
+const dataset = (...args: string[]) =>
+  spawnSync(process.execPath, ['--import', './tools/data/hooks.ts', 'tools/data/dataset.ts', ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 20_000,
+  });
+
+describe('the entry', () => {
+  let temp: string;
+  let store: string;
+  beforeEach(async () => {
+    temp = mkdtempSync(join(tmpdir(), 'dataset-entry-'));
+    store = join(temp, 'store');
+    await synthetic(store);
+  });
+  afterEach(() => rmSync(temp, { recursive: true, force: true }));
+
+  it('prints only lines of its closed set and never a close', { timeout: 30_000 }, () => {
+    const result = dataset('--store', store, '--out', join(temp, 'out'));
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    const lines = result.stdout.split('\n').filter((text) => text !== '');
+    expect(lines).toHaveLength(1);
+    expect(closed(lines)).toBe(true);
+    for (const digits of ['73519', '86420']) expect(result.stdout).not.toContain(digits);
+    expect(readdirSync(join(temp, 'out')).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['no arguments', () => [], 'usage'],
+    ['a positional', () => ['--store', store, 'extra'], 'usage'],
+    [
+      'a store inside this repository',
+      () => ['--store', join(root, 'node_modules', '.dataset-store')],
+      '--store is inside this repository',
+    ],
+    ['a store that is not a folder', () => ['--store', join(temp, 'no-such-folder')], '--store is not a folder'],
+    [
+      'an out elsewhere in this repository',
+      () => ['--store', store, '--out', join(root, 'node_modules', '.dataset-out')],
+      '--out is inside this repository',
+    ],
+    ['the prices folder while publishing is off', () => ['--store', store], 'publishing is off'],
+  ])('refuses %s', { timeout: 30_000 }, (_, args, reason) => {
+    const result = dataset(...args());
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe(`dataset refused: ${reason}\n`);
+    expect(result.status).toBe(1);
+    expect(existsSync(join(root, 'packages', 'data', 'prices'))).toBe(false);
+  });
+});
