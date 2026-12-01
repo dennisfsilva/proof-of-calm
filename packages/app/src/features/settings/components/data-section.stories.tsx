@@ -179,7 +179,7 @@ export const PrototypeCoinJoined: Story = {
     await userEvent.upload(canvas.getByLabelText('Choose a file'), file);
     await userEvent.click(await canvas.findByRole('button', { name: 'Add missing entries only' }));
     await expect(
-      await canvas.findByText(/^Litentry \(LIT\) joined this plan at 0.% with its entries from this file\./),
+      await canvas.findByText(/^Litentry \(LIT\) was added to this plan at 0\s?%, with its entries from this file\./),
     ).toBeVisible();
   },
 };

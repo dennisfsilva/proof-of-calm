@@ -98,6 +98,27 @@ describe('PrototypeReport’s split line', () => {
   });
 });
 
+// A coin joined at 0: the share is the formatter's, spaced as the plan's country writes a percentage.
+describe('PrototypeReport’s line on a coin joined', () => {
+  const joined: ReportNote = { code: 'coin-joined', coin: 'LIT' as CoinId, name: 'Litentry' };
+
+  it.each([
+    ['PT', 'en', '0%'],
+    ['DE', 'en', `0${NO_BREAK_SPACE}%`],
+    ['PT', 'pt-PT', '0%'],
+    ['DE', 'pt-PT', `0${NO_BREAK_SPACE}%`],
+  ] as const)('writes the share in %s’s numbers in %s', async (country, language, share) => {
+    const line = await reportLine(country, language, joined);
+    expect(line).toContain(` ${share}, `);
+    if (language === 'en') {
+      expect(line).toBe(
+        `Litentry (LIT) was added to this plan at ${share}, with its entries from this file. Proof of Calm has no ` +
+          'price for it, so Today and Portfolio show no total value while it is held.',
+      );
+    }
+  });
+});
+
 // Coins & split offers only the coins in the list (ADR-0052), so the line names it as the remedy only for those.
 describe('PrototypeReport’s line on a coin the plan does not list', () => {
   const added = (coin: string): ReportNote => ({ code: 'coin-not-in-plan', coin: coin as CoinId, count: 1 });

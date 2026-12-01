@@ -62,6 +62,8 @@ export function CoinsTab({ onImport, catalogue = { COINS, OFFERED, RETIRED } }: 
       ticker: coin.id,
       named: coin.name === coin.id ? 'once' : 'other',
       product: BRAND.name,
+      // The share it can keep, spaced as the plan's country writes a percentage (docs/CONTENT-STYLE.md §4).
+      share: f.percent(ZERO, { decimals: 0 }),
     });
   const offeredWith = (plan: Plan) => [
     ...catalogue.OFFERED,
