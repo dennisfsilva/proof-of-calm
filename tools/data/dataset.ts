@@ -158,6 +158,33 @@ function options(args: string[]): { store: string; out: string; dry: boolean } {
   throw new Refusal('usage');
 }
 
+type Flags = { readonly repository: boolean; readonly krakenOnly: boolean };
+
+/**
+ * The entry's run from its arguments: the exit code. `flags` defaults to `PUBLISH`; a test passes its
+ * own, so the refusal of the default `--out` is proven whatever the switch holds and writes nothing.
+ */
+export async function main(args: string[], print: Print, flags?: Flags): Promise<number> {
+  try {
+    const { store, out, dry } = options(args);
+    try {
+      refuseInsideRepository(store);
+    } catch {
+      throw new Refusal('--store is inside this repository');
+    }
+    if (!(await stat(store).catch(() => undefined))?.isDirectory()) throw new Refusal('--store is not a folder');
+    const publish = flags ?? (await import('@proofofcalm/data')).PUBLISH;
+    const refused = outRefusal(out, { repository: publish.repository, dry });
+    if (refused !== undefined) throw new Refusal(refused);
+    const { PAIRS } = await import('./pairs.ts');
+    const run = { store, out, pairs: PAIRS, krakenOnly: publish.krakenOnly, dry };
+    return (await runDataset(run, print)) ? 0 : 1;
+  } catch (error) {
+    print.err(line(error));
+    return 1;
+  }
+}
+
 async function entry(): Promise<void> {
   const crash = (error: unknown) => {
     process.stderr.write(`${line(error)}\n`);
@@ -165,28 +192,11 @@ async function entry(): Promise<void> {
   };
   process.on('uncaughtException', crash);
   process.on('unhandledRejection', crash);
-  try {
-    const { store, out, dry } = options(process.argv.slice(2));
-    try {
-      refuseInsideRepository(store);
-    } catch {
-      throw new Refusal('--store is inside this repository');
-    }
-    if (!(await stat(store).catch(() => undefined))?.isDirectory()) throw new Refusal('--store is not a folder');
-    const { PUBLISH } = await import('@proofofcalm/data');
-    const refused = outRefusal(out, { repository: PUBLISH.repository, dry });
-    if (refused !== undefined) throw new Refusal(refused);
-    const { PAIRS } = await import('./pairs.ts');
-    const print = {
-      out: (text: string) => process.stdout.write(`${text}\n`),
-      err: (text: string) => process.stderr.write(`${text}\n`),
-    };
-    const run = { store, out, pairs: PAIRS, krakenOnly: PUBLISH.krakenOnly, dry };
-    process.exitCode = (await runDataset(run, print)) ? 0 : 1;
-  } catch (error) {
-    process.stderr.write(`${line(error)}\n`);
-    process.exitCode = 1;
-  }
+  const print = {
+    out: (text: string) => process.stdout.write(`${text}\n`),
+    err: (text: string) => process.stderr.write(`${text}\n`),
+  };
+  process.exitCode = await main(process.argv.slice(2), print);
 }
 
 if (import.meta.main) await entry();

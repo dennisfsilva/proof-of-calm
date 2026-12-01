@@ -1,16 +1,27 @@
 // Synthetic closes only, in stores and outputs under the system's temporary folder, outside this
 // repository (ADR-0036, Reading of 2026-11-27). Every close carries the digits 73519 or 86420, which no
 // count in these tests reaches, so a close in the output would show. Nothing here writes into
-// packages/data/prices: the folder a test publishes into is a temporary copy of the repository's shape.
+// packages/data/prices: the folder a test publishes into is a temporary copy of the repository's shape,
+// the entry's refusal of the default --out runs with the flags passed in, and each entry test checks
+// that the committed folder is unchanged.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CalendarDate, Price } from '@proofofcalm/core';
 import { DatasetIndexSchema, DatasetSchema, type StoreRow } from '@proofofcalm/data';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { outRefusal, runDataset } from './dataset.ts';
+import { main, outRefusal, runDataset } from './dataset.ts';
 import { PairsSchema } from './pairs.ts';
 import { writeStore } from './store.ts';
 
@@ -51,6 +62,8 @@ const CLOSED = [
   /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
 const closed = (lines: readonly string[]) => lines.every((text) => CLOSED.some((pattern) => pattern.test(text)));
+
+const listed = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sort() : []);
 
 const parseFile = (dir: string, name: string) => DatasetSchema.parse(JSON.parse(readFileSync(join(dir, name), 'utf8')));
 
@@ -183,15 +196,50 @@ const dataset = (...args: string[]) =>
     timeout: 20_000,
   });
 
+// The committed dataset, which no test may write: each file's name, size and modification time.
+const PRICES = join(root, 'packages', 'data', 'prices');
+const committed = () =>
+  listed(PRICES).map((name) => {
+    const stats = statSync(join(PRICES, name));
+    return `${name} ${stats.size} ${stats.mtimeMs}`;
+  });
+
 describe('the entry', () => {
   let temp: string;
   let store: string;
+  let before: string[];
   beforeEach(async () => {
     temp = mkdtempSync(join(tmpdir(), 'dataset-entry-'));
     store = join(temp, 'store');
     await synthetic(store);
+    before = committed();
   });
-  afterEach(() => rmSync(temp, { recursive: true, force: true }));
+  afterEach(() => {
+    rmSync(temp, { recursive: true, force: true });
+    expect(committed()).toEqual(before);
+  });
+
+  // In process, with the flags passed in: the default --out is the real prices folder, which the switch
+  // as committed would let a run write.
+  it('refuses the prices folder while publishing is off, before any write', async () => {
+    const printed: string[] = [];
+    const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+    expect(await main(['--store', store], print, { repository: false, krakenOnly: true })).toBe(1);
+    expect(printed).toEqual(['dataset refused: publishing is off']);
+    expect(await main(['--store', store, '--out', PRICES], print, { repository: false, krakenOnly: true })).toBe(1);
+    expect(printed).toEqual(['dataset refused: publishing is off', 'dataset refused: publishing is off']);
+  });
+
+  it('takes krakenOnly from the flags it is given', async () => {
+    const printed: string[] = [];
+    const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+    const out = join(temp, 'out');
+    expect(await main(['--store', store, '--out', out], print, { repository: false, krakenOnly: false })).toBe(0);
+    expect(await main(['--store', store, '--out', out], print, { repository: false, krakenOnly: true })).toBe(0);
+    expect(closed(printed)).toBe(true);
+    expect(printed[0]).toMatch(/, 0 kraken only$/);
+    expect(printed[1]).toMatch(/, [1-9]\d* kraken only$/);
+  });
 
   it('prints only lines of its closed set and never a close', { timeout: 30_000 }, () => {
     const result = dataset('--store', store, '--out', join(temp, 'out'));
@@ -218,12 +266,10 @@ describe('the entry', () => {
       () => ['--store', store, '--out', join(root, 'node_modules', '.dataset-out')],
       '--out is inside this repository',
     ],
-    ['the prices folder while publishing is off', () => ['--store', store], 'publishing is off'],
   ])('refuses %s', { timeout: 30_000 }, (_, args, reason) => {
     const result = dataset(...args());
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe(`dataset refused: ${reason}\n`);
     expect(result.status).toBe(1);
-    expect(existsSync(join(root, 'packages', 'data', 'prices'))).toBe(false);
   });
 });
