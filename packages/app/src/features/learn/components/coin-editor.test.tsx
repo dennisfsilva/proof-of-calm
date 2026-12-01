@@ -397,6 +397,48 @@ describe('CoinEditor notes', () => {
   });
 });
 
+// The simulator's line under each coin to add (EDUCATION §7, Form): the host words it; onboarding and Settings pass none.
+describe('CoinEditor describe', () => {
+  const DCR = coin('DCR', 'Decred');
+  const lines: Record<string, string> = { BTC: 'Closes from 10 Sept 2013', DCR: 'No reference closes yet' };
+  const show = (describe?: (coin: Coin) => string | undefined) => {
+    render(
+      <I18nProvider messages={{ plan, errors }}>
+        <CoinEditor
+          value={{ coins: [ETH], shares: shares({ ETH: '100' }) }}
+          catalogue={[BTC, ETH, DCR, SOL]}
+          issues={[]}
+          onChange={() => undefined}
+          {...(describe === undefined ? {} : { describe })}
+        />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Show all/ }));
+  };
+  const add = (name: RegExp) => screen.getByRole('button', { name });
+  const described = (name: RegExp) => add(name).getAttribute('aria-describedby');
+
+  it('puts the host’s line under each coin’s add button as its accessible description', () => {
+    show((entry) => lines[entry.id]);
+    for (const [name, text] of [
+      [/^Add Bitcoin/, 'Closes from 10 Sept 2013'],
+      [/^Add Decred/, 'No reference closes yet'],
+    ] as const) {
+      const line = screen.getByText(text);
+      expect(described(name)).toBe(line.id);
+      expect(line.id).not.toBe('');
+      expect(line.closest('li')).toBe(add(name).closest('li'));
+    }
+    expect(described(/^Add Solana/)).toBeNull();
+  });
+
+  it('shows no line and no description without describe', () => {
+    show();
+    expect(screen.queryByText('No reference closes yet')).toBeNull();
+    for (const name of [/^Add Bitcoin/, /^Add Decred/, /^Add Solana/]) expect(described(name)).toBeNull();
+  });
+});
+
 // DOMAIN §6: a coin the list does not hold under its ticker's id stays while the Log has its entries.
 describe('CoinEditor, a plan coin under a ticker the list holds as another coin', () => {
   const LITENTRY = { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Coin;
