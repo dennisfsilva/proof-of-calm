@@ -156,7 +156,9 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
                 .map((p) => (p.r.here === 'deleted' ? { ...p.here, deletedAt } : p.here)),
             ];
         // No plan skips a month its device records (actions/plan.ts, skipMonth); a skip both files hold is one id.
-        const skipOf = new Map(MONTHS.map((slot) => [slot, { id: id(), slot: month(slot), note: '', createdAt: now }]));
+        const skipOf = new Map<string, Skip>(
+          MONTHS.map((slot) => [slot, { id: id(), slot: month(slot), note: '', createdAt: now }]),
+        );
         const skipping = (entries: readonly Entry[], slots: readonly string[]): Skip[] => {
           const recorded = new Set(entries.filter((e) => e.deletedAt === null && e.kind === 'dca').map((e) => e.slot));
           return slots.filter((slot) => !recorded.has(month(slot))).map((slot) => skipOf.get(slot) as Skip);
@@ -176,7 +178,9 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
         // device took that skip with the shorter export's plan (it had none), the whole file lacks it, and Add missing
         // never changes the plan's skips.
         const kept = new Set([...(start.plan?.skips ?? []), ...whole.plan.skips].map((skip) => skip.id));
-        const brought = new Set(first.plan.skips.filter((skip) => !kept.has(skip.id)).map((skip) => skip.slot));
+        const brought = new Set<Entry['slot']>(
+          first.plan.skips.filter((skip) => !kept.has(skip.id)).map((skip) => skip.slot),
+        );
         const skippedThere = new Set(
           wholeEntries.filter((entry) => entry.kind === 'dca' && brought.has(entry.slot)).map((entry) => entry.id),
         );
