@@ -9,8 +9,9 @@ import { JanuaryValue } from './january-value';
 
 // The Dutch Portfolio line over the fixture plan seen on 15 March 2030, so 0.02215 BTC and 0.119 ETH are held at
 // the end of 31 December 2029: the value from made-up closes of that day, labelled and credited; while the
-// closes load; with no ETH close that day; before the close of that day is final; with coins added in the Log after it; and carrying the
-// past-performance line when the value chart shows none. The test projects of
+// closes load; with no ETH close that day; with ETH outside the coin list; before the close of that day is final;
+// with coins added in the Log after it; and carrying the past-performance line when the value chart shows none.
+// The test projects of
 // vitest.config.ts render each at 360 and 1280 px, light and dark, with axe.
 
 const profile = await loadProfile('NL');
@@ -100,6 +101,19 @@ export const MissingClose: Story = {
       await canvas.findByText(
         'The price history has no daily close of 31 Dec 2029 for ETH, so there is no value to show.',
       ),
+    ).toBeVisible();
+  },
+};
+
+/** ETH held under another CoinGecko id than the coin list's: no closes to wait for, so the line says so at once. */
+export const OutsideTheList: Story = {
+  args: {
+    plan: { ...plan, coins: plan.coins.map((coin) => (coin.id === 'ETH' ? { ...coin, geckoId: 'other' } : coin)) },
+    histories: { status: 'loading' },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('Proof of Calm has no price history for ETH, so there is no value to show.'),
     ).toBeVisible();
   },
 };
