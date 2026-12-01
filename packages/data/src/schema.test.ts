@@ -72,9 +72,7 @@ describe('a store file', () => {
 
 describe('a reference day', () => {
   it('records one, two or three sources', () => {
-    expect(ReferenceDaySchema.safeParse({ ...row('2020-01-01', '10'), sources: 1, only: 'kraken' }).success).toBe(
-      true,
-    );
+    expect(ReferenceDaySchema.safeParse({ ...row('2020-01-01', '10'), sources: 1, only: 'kraken' }).success).toBe(true);
     for (const sources of [2, 3]) {
       expect(ReferenceDaySchema.safeParse({ ...row('2020-01-01', '10'), sources }).success).toBe(true);
     }
@@ -110,9 +108,7 @@ describe('a dataset index', () => {
     expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [coin('ETH'), coin('BTC')] }).success).toBe(false);
     expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [coin('BTC'), coin('BTC')] }).success).toBe(false);
     expect(DatasetIndexSchema.safeParse({ currency: 'USD', coins: [coin('BTC')] }).success).toBe(false);
-    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [{ ...coin('BTC'), days: 2 }] }).success).toBe(
-      false,
-    );
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [{ ...coin('BTC'), days: 2 }] }).success).toBe(false);
   });
 
   it('refuses a coin that is not a ticker or a day that is not a calendar date, without throwing', () => {
