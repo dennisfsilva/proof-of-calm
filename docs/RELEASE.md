@@ -45,7 +45,7 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       them (`docs/CONTENT-STYLE.md` §8).
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
       (`docs/CONTENT-OPS.md` §3).
-- [ ] If the simulator ships: its attribution text under every price and chart (ADR-0036).
+- [ ] The simulator, linked from Learn since 2026-12-01 (#680): its attribution text under every price and chart (ADR-0036).
 - [ ] Before the public pages under `/en/` are indexed: a daily production rebuild in place, since they
       render at the build's UTC date (ADR-0045, Deviations of 2026-11-15). The mechanism: a Vercel
       deploy hook called once a day by a scheduled workflow, which fails when production does not
