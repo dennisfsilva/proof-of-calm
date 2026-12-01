@@ -156,6 +156,20 @@ describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, �
       }),
     );
   });
+
+  it('keeps the coin every live entry here reads as, unless the file holds that entry live', () => {
+    fc.assert(
+      fc.property(fc.array(coinPlacement, { maxLength: 30 }), readings, (placements, read) => {
+        const { device, file } = scene(placements);
+        const { here, there, list } = sides(read);
+        const result = applyImport({ plan: here, entries: device }, { ...file, plan: there }, 'add-missing', now, list);
+        const theirs = new Set(file.entries.filter((entry) => entry.deletedAt === null).map((entry) => entry.id));
+        for (const entry of device.filter((row) => row.deletedAt === null && !theirs.has(row.id))) {
+          expect(readAs(result.plan, list, entry.coin)).toBe(readAs(here, list, entry.coin));
+        }
+      }),
+    );
+  });
 });
 
 describe('applyImport with no plan shown (docs/DOMAIN.md §3.13, ADR-0019)', () => {
