@@ -426,7 +426,7 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
     prices: { BTC: { EUR: '50000' as Price }, LIT: { EUR: '1.25' as Price } },
     geckoIds: { BTC: 'bitcoin', LIT: 'lighter' },
   } as PriceSnapshot;
-  const position = (result: ImportResult) =>
+  const position = (result: Pick<ImportResult, 'plan' | 'entries'>) =>
     portfolio(result.plan, result.entries, snapshot).positions.find((held) => held.coin === LIT);
 
   it('Add missing joins the file’s Litentry at 0 % into a plan without LIT, so its units are never valued at Lighter’s price', () => {
@@ -495,6 +495,40 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
     expect([result.joined, counts(result)]).toEqual([[litentry], [0, 1, 0, 0]]);
     expect(result.plan.updatedAt).toBe('2026-10-18T00:00:00.001Z');
     expect(result.entries).toEqual([entry]);
+  });
+
+  it('Add missing does not join the file’s Litentry while this device holds its own LIT entry out of the plan, which keeps Lighter’s price', () => {
+    const mine = lit();
+    const current = { plan: btcOnly, entries: [mine] };
+    const before = position(current);
+    const file = exportBackup(withLit(litentry), [lit()], at);
+    const result = applyImport(current, file, 'add-missing', now, list);
+    expect([before?.price, before?.value]).toEqual(['1.25', '0.00125']);
+    expect([result.joined, result.other, result.plan]).toEqual([[], [{ coin: LIT, count: 1 }], btcOnly]);
+    expect([position(result)?.price, position(result)?.value]).toEqual(['1.25', '0.00125']);
+    expect([result.entries, counts(result)]).toEqual([[mine], [0, 0, 0, 0]]);
+  });
+
+  it('still joins on a re-import when this device’s only LIT entries are the file’s own, beside one deleted here', () => {
+    const [entry, gone] = [lit(), { ...lit(), deletedAt: now }];
+    const file = exportBackup(withLit(litentry), [entry, lit()], exportedAt);
+    const result = applyImport({ plan: btcOnly, entries: [entry, gone] }, file, 'add-missing', now, list);
+    expect([result.joined, result.other, counts(result)]).toEqual([[litentry], [], [1, 1, 0, 0]]);
+  });
+
+  it('joins nothing when this device holds the file’s own LIT entry and one of its own, and leaves the file’s LIT out', () => {
+    const [entry, mine] = [lit(), lit()];
+    const file = exportBackup(withLit(litentry), [entry, lit(), btc()], exportedAt);
+    const result = applyImport({ plan: btcOnly, entries: [entry, mine] }, file, 'add-missing', now, list);
+    expect([result.joined, result.other, result.plan]).toEqual([[], [{ coin: LIT, count: 2 }], btcOnly]);
+    expect([result.entries.length, counts(result)]).toEqual([3, [1, 0, 0, 0]]);
+  });
+
+  it('adds the file’s LIT entries as before when its plan holds LIT under the list’s id and this device holds its own', () => {
+    const mine = lit();
+    const file = exportBackup(withLit(lighter), [lit()], exportedAt);
+    const result = applyImport({ plan: btcOnly, entries: [mine] }, file, 'add-missing', now, list);
+    expect([result.joined, result.other, counts(result)]).toEqual([[], [], [1, 0, 0, 0]]);
   });
 
   it('refuses a join past 20 coins and applies nothing', () => {

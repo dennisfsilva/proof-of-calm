@@ -157,19 +157,31 @@ function refuse(current: Parameters<typeof applyImport>[0], filePlan: Plan, refu
 /**
  * Add missing over a plan (docs/DOMAIN.md §3.13): a ticker reads as the plan's coin under it, else as the list's.
  * A coin the file's plan holds and this one lacks joins at 0 % when the list does not hold its ticker under its id
- * (with a list only); a coin both sides know under different ids is the file's other coin, and its entries stay out.
+ * (with a list only) and every live entry here under it is one of the file's live ones; a live entry of this
+ * device's own reads as the list's coin, so then this device knows the ticker by the list's id. A coin both sides
+ * know under different ids is the file's other coin, and its entries stay out.
  */
-function identities(here: Plan, filePlan: Plan, fileLive: readonly Entry[], list: CoinList | undefined) {
+function identities(
+  here: Plan,
+  hereLive: readonly Entry[],
+  filePlan: Plan,
+  fileLive: readonly Entry[],
+  list: CoinList | undefined,
+) {
   const listed = (coin: CoinId) => list?.find((own) => own.id === coin)?.geckoId;
+  const theirIds = new Set(fileLive.map((entry) => entry.id));
+  const own = new Set(hereLive.filter((entry) => !theirIds.has(entry.id)).map((entry) => entry.coin));
   const joined: Coin[] = [];
   const other: OtherCoin[] = [];
   for (const coin of new Set(fileLive.map((entry) => entry.coin))) {
-    const theirs = filePlan.coins.find((own) => own.id === coin);
-    const ours = here.coins.find((own) => own.id === coin);
+    const theirs = filePlan.coins.find((one) => one.id === coin);
+    const ours = here.coins.find((one) => one.id === coin);
     const fileId = theirs?.geckoId ?? listed(coin);
-    if (ours === undefined && theirs !== undefined && list !== undefined && listed(coin) !== theirs.geckoId) {
+    const hereId = ours?.geckoId ?? (own.has(coin) ? listed(coin) : undefined);
+    const unread = ours === undefined && !own.has(coin);
+    if (unread && theirs !== undefined && list !== undefined && listed(coin) !== theirs.geckoId) {
       joined.push(theirs);
-    } else if (ours !== undefined && fileId !== undefined && fileId !== ours.geckoId) {
+    } else if (hereId !== undefined && fileId !== undefined && fileId !== hereId) {
       other.push({ coin, count: fileLive.filter((entry) => entry.coin === coin).length });
     }
   }
@@ -241,7 +253,7 @@ export function applyImport(
   const { joined, other } =
     current.plan === null
       ? { joined: [], other: [] }
-      : identities(current.plan, file.plan, liveEntries(file.entries), list);
+      : identities(current.plan, liveEntries(current.entries), file.plan, liveEntries(file.entries), list);
   const coins = (current.plan?.coins.length ?? 0) + joined.length;
   if (coins > MAX_PLAN_COINS) return refuse(current, filePlan, { code: 'too-many-coins', coins, max: MAX_PLAN_COINS });
   const out = new Set(other.map(({ coin }) => coin));
