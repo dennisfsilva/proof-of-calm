@@ -864,7 +864,7 @@
       "nothingHeld": "There is no value to draw: you held no coins from {start} to {end}, the dates the daily closes cover.",
       "unavailable": "The price history could not be loaded, so there is no chart. Open Portfolio again to retry.",
       "tooFewCloses": "The price history has fewer than two daily closes for {coins}, so there is no chart.",
-      "outside": "{kind, select, named {{ticker} in this plan is {name}, and the coin list's {ticker} is {listed}, so {product} has no price or price history for {name}.} id {This plan's {ticker} has another CoinGecko id than the coin list's {ticker}, so {product} has no price or price history for it.} other {{ticker} is not in the coin list, so {product} has no price or price history for it.}}",
+      "outside": "{kind, select, named {{ticker} in this plan is {name}, and the coin list's {ticker} is {listed}, so {product} has no price or price history for {name}.} id {This plan's {ticker} has a different CoinGecko ID from the coin list's {ticker}, so {product} has no price or price history for it.} other {{ticker} is not in the coin list, so {product} has no price or price history for it.}}",
       "source": "Daily closes, {start} to {end}, as of {time}, {date} · Price data by CoinGecko",
       "pastPerformance": "Past performance is not a reliable indicator of future results.",
       "riskLink": "Risk disclosure",

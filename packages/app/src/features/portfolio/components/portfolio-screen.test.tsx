@@ -327,7 +327,7 @@ describe('PortfolioScreen', { timeout: 15_000 }, () => {
       expect(screen.getByText(W9_LIT)).toBeDefined();
       expect(
         screen.getByText(
-          "This plan's TON has another CoinGecko id than the coin list's TON, so Proof of Calm has no price or price history for it.",
+          "This plan's TON has a different CoinGecko ID from the coin list's TON, so Proof of Calm has no price or price history for it.",
         ),
       ).toBeDefined();
       // No held coin has a price: no prices line.
