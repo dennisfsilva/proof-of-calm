@@ -205,7 +205,7 @@ export const WithNote: Story = {
 // The simulator's line under each coin to add, its button's description.
 export const WithDescriptions: Story = {
   args: {
-    describe: (coin) => (coin.id === 'SOL' ? 'No reference closes yet' : 'Closes from 22 Aug 2019'),
+    describe: (coin) => (coin.id === 'SOL' ? 'No reference closes yet' : 'Reference closes from 22 Aug 2019'),
   },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show all 2 coins' }));
@@ -213,7 +213,7 @@ export const WithDescriptions: Story = {
       'No reference closes yet',
     );
     await expect(canvas.getByRole('button', { name: 'Add Chainlink (LINK)' })).toHaveAccessibleDescription(
-      'Closes from 22 Aug 2019',
+      'Reference closes from 22 Aug 2019',
     );
   },
 };

@@ -220,9 +220,9 @@
           "no-monthly": "Your plan has no monthly amount; enter one."
         },
         "loading": "The reference closes for {coin} are still loading.",
-        "coinFrom": "Closes from {date}",
+        "coinFrom": "Reference closes from {date}",
         "coinNone": "No reference closes yet",
-        "fillMissing": "No reference closes yet for {coins}.",
+        "fillMissing": "No reference closes for {coins} yet.",
         "start": "Start",
         "end": "End",
         "fee": "Fee (%)",

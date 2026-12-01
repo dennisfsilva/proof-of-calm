@@ -56,7 +56,7 @@ export const NoCloses: Story = {
     await expect(
       canvas.getByText('No reference closes for Ethereum yet. Set its share to 0 to simulate the other coins.'),
     ).toBeVisible();
-    await expect(canvas.getByText('No reference closes yet for Ethereum.')).toHaveAttribute('role', 'status');
+    await expect(canvas.getByText('No reference closes for Ethereum yet.')).toHaveAttribute('role', 'status');
     await userEvent.click(canvas.getByRole('button', { name: 'Run the simulation' }));
     await expect(args.onRun).not.toHaveBeenCalled();
     await expect(canvas.getByRole('textbox', { name: 'Ethereum share (%)' })).toHaveFocus();
@@ -71,7 +71,7 @@ export const FromIndex: Story = {
   },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Fill in from your plan' }));
-    await expect(canvas.getByText('No reference closes yet for Ethereum.')).toBeVisible();
+    await expect(canvas.getByText('No reference closes for Ethereum yet.')).toBeVisible();
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'Solana');
     await expect(canvas.getByRole('button', { name: 'Add Solana (SOL)' })).toHaveAccessibleDescription(
       'No reference closes yet',

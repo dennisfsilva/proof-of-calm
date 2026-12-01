@@ -257,7 +257,7 @@ describe('SimulatorForm', () => {
     expect(share('Ethereum').getAttribute('aria-describedby')).toContain(screen.getByText(loading).id);
     rerender({ closes: { [id('BTC')]: RANGE, [id('ETH')]: 'none' } });
     expect(screen.queryByText(loading)).toBeNull();
-    expect(screen.getByText(/^No reference closes for Ethereum yet\./)).toBeDefined();
+    expect(screen.getByText(/^No reference closes for Ethereum yet\. Set/)).toBeDefined();
     rerender({ closes: CLOSES });
     expect(screen.queryByText(/reference closes for Ethereum/)).toBeNull();
   });
@@ -280,7 +280,7 @@ describe('SimulatorForm', () => {
 describe('SimulatorForm’s line on the plan’s coins without closes', () => {
   const ONLY_BTC = new Map([[id('BTC'), day('2013-09-10')]]);
   const BOTH = new Map([...ONLY_BTC, [id('ETH'), day('2015-08-07')]]);
-  const ETHEREUM = 'No reference closes yet for Ethereum.';
+  const ETHEREUM = 'No reference closes for Ethereum yet.';
   // Litentry, a coin off the list kept under LIT, which the list gives Lighter (ADR-0052's Reading of 2026-12-01).
   const LITENTRY = { id: id('LIT'), name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Coin;
   const [bitcoin] = thePlan.coins as [Coin];
@@ -294,7 +294,7 @@ describe('SimulatorForm’s line on the plan’s coins without closes', () => {
     mount({ plan: litentryPlan, closes: { [id('BTC')]: RANGE }, firstCloses: ONLY_BTC });
     fill();
     expect(share('Litentry')).toBeDefined();
-    expect(screen.getByText('No reference closes yet for Litentry.').getAttribute('role')).toBe('status');
+    expect(screen.getByText('No reference closes for Litentry yet.').getAttribute('role')).toBe('status');
     expect(screen.queryByText(/Lighter/)).toBeNull();
   });
 
@@ -307,8 +307,8 @@ describe('SimulatorForm’s line on the plan’s coins without closes', () => {
     });
     fill();
     expect(props.onCoins).toHaveBeenLastCalledWith([id('BTC')], [id('BTC')]);
-    expect(screen.getByText('No reference closes yet for Litentry.')).toBeDefined();
-    expect(screen.getByText(/^No reference closes for Litentry yet\./)).toBeDefined();
+    expect(screen.getByText('No reference closes for Litentry yet.')).toBeDefined();
+    expect(screen.getByText(/^No reference closes for Litentry yet\. Set/)).toBeDefined();
     run();
     await act(async () => undefined);
     expect(props.onRun).not.toHaveBeenCalled();

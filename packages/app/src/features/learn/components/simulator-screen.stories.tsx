@@ -143,7 +143,7 @@ export const CoinWithoutCloses: Story = {
     await userEvent.type(canvas.getByRole('textbox', { name: 'Ethereum share (%)' }), '100');
     await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
     await userEvent.click(canvas.getByRole('button', RUN));
-    await expect(await canvas.findByText(/^No reference closes for Ethereum yet\./)).toBeVisible();
+    await expect(await canvas.findByText(/^No reference closes for Ethereum yet\. Set/)).toBeVisible();
     await expect(canvas.getByRole('textbox', { name: 'Ethereum share (%)' })).toHaveFocus();
   },
 };
@@ -154,7 +154,7 @@ export const PickerFromIndex: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: /^Show all/ }));
     await expect(canvas.getByRole('button', { name: 'Add Bitcoin (BTC)' })).toHaveAccessibleDescription(
-      /^Closes from 10\sSept\s2013$/u,
+      /^Reference closes from 10\sSept\s2013$/u,
     );
     await expect(canvas.getByRole('button', { name: 'Add Decred (DCR)' })).toHaveAccessibleDescription(
       'No reference closes yet',
@@ -175,7 +175,7 @@ export const DecredAlone: Story = {
     await userEvent.type(canvas.getByRole('textbox', { name: 'Decred share (%)' }), '100');
     await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
     await userEvent.click(canvas.getByRole('button', RUN));
-    await expect(await canvas.findByText(/^No reference closes for Decred yet\./)).toBeVisible();
+    await expect(await canvas.findByText(/^No reference closes for Decred yet\. Set/)).toBeVisible();
     await expect(canvas.queryByText('Choose a full date: day, month, and year.')).toBeNull();
   },
 };
