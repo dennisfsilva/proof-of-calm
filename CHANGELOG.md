@@ -115,5 +115,8 @@ release.
 
 - Install the app on a phone's home screen. It opens offline and shows the last prices with the
   time they were fetched.
+- The daily closing prices in euro behind the coming simulator are published in this repository:
+  one file for each of 93 coins, up to 30 Nov 2026. A day with Kraken's price alone says it is
+  Kraken's. The files may be read, but not reused yet.
 - The Learn modules, one page per country, and a holding-date page open on the web without the app.
   Search engines do not list them yet.

@@ -1,11 +1,14 @@
 # tools/data
 
-The private reference-close pipeline (ADR-0036, Reading of 2026-11-27): it reads each exchange's
-daily closes, keeps them in a private store and computes the reference closes from them. The store
-lives in the private repository dennisfsilva/proof-of-calm-closes, never in this one; ADR-0058
-owns how the pipeline reaches it. Nothing here writes into `packages/data` while its
-publish switch is off (`packages/data/README.md`), and no exchange's close enters this repository:
-the tests use synthetic values.
+The reference-close pipeline (ADR-0036, Reading of 2026-11-27): it reads each exchange's daily
+closes, keeps them in a private store and computes the reference closes from them. The store lives
+in the private repository dennisfsilva/proof-of-calm-closes, never in this one; ADR-0058 owns how
+the pipeline reaches it. The reference closes it computes are published in `packages/data/prices`
+since #673 (`PUBLISH.repository` and `PUBLISH.krakenOnly` on, ADR-0036's Reading of 2026-12-01;
+`packages/data/README.md`). No exchange's close of a day with more than one source, and no Kraken
+file, candle, volume or trade, enters this repository; a Kraken-only day holds Kraken's own close,
+published and credited to Kraken on its yes of 2026-11-27 (ADR-0036's Reading of 2026-11-30). The
+tests use synthetic values.
 
 ## Running
 
