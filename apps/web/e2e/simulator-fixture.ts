@@ -51,7 +51,8 @@ export const SIMULATOR_DATA_FROM = "Data from 4 Mar 2024, the first day with Kra
  */
 export const SIMULATOR_CREDIT = {
   kraken: "Reference closes: Kraken's own daily closes, from Kraken public data",
-  mixed: "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
+  mixed:
+    "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
 };
 
 /** Any wording of the credit, for the states that show none. */
