@@ -9,8 +9,8 @@
   "bitstamp": [
     {
       "id": "ZEC",
-      "symbols": ["zeceur", "zecusd"],
-      "reason": "Bitstamp's description 'Zcash' equals CoinGecko's name 'Zcash'; same asset checked by Bitstamp's currency listing (network zcash, the coin's own chain) and both books within 2 % of Kraken's ZEC pairs, read in memory, 2026-12-01 (#635)"
+      "symbols": ["zecusd"],
+      "reason": "Bitstamp's description 'Zcash' equals CoinGecko's name 'Zcash'; same asset checked by Bitstamp's currency listing (network zcash, the coin's own chain) and both books within 2 % of Kraken's ZEC pairs, read in memory, 2026-12-01 (#635); zeceur waits: 3 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "CC",
@@ -24,18 +24,18 @@
     },
     {
       "id": "MNT",
-      "symbols": ["mnteur", "mntusd"],
-      "reason": "Bitstamp's description 'Mantle' equals CoinGecko's name 'Mantle'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for mantle) and both books' mid within 2 % of Kraken's MNT pairs, read in memory, 2026-12-01 (#635)"
+      "symbols": ["mntusd"],
+      "reason": "Bitstamp's description 'Mantle' equals CoinGecko's name 'Mantle'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for mantle) and both books' mid within 2 % of Kraken's MNT pairs, read in memory, 2026-12-01 (#635); mnteur waits: 11 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "VVV",
-      "symbols": ["vvveur", "vvvusd"],
-      "reason": "Bitstamp's description 'Venice Token' equals CoinGecko's name 'Venice Token'; same asset checked by Bitstamp's currency listing (network base, CoinGecko's platform for venice-token) and both books' mid within 2 % of Kraken's VVV pairs, read in memory, 2026-12-01 (#635)"
+      "symbols": ["vvvusd"],
+      "reason": "Bitstamp's description 'Venice Token' equals CoinGecko's name 'Venice Token'; same asset checked by Bitstamp's currency listing (network base, CoinGecko's platform for venice-token) and both books' mid within 2 % of Kraken's VVV pairs, read in memory, 2026-12-01 (#635); vvveur waits: 2 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "MORPHO",
-      "symbols": ["morphoeur", "morphousd"],
-      "reason": "Bitstamp's description 'Morpho' equals CoinGecko's name 'Morpho'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for morpho) and both books within 2 % of Kraken's MORPHO pairs, read in memory, 2026-12-01 (#635)"
+      "symbols": ["morphoeur"],
+      "reason": "Bitstamp's description 'Morpho' equals CoinGecko's name 'Morpho'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for morpho) and both books within 2 % of Kraken's MORPHO pairs, read in memory, 2026-12-01 (#635); morphousd waits: 1 zero-volume day in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "WLD",
@@ -44,23 +44,13 @@
     },
     {
       "id": "ZRO",
-      "symbols": ["zroeur", "zrousd"],
-      "reason": "Bitstamp's description 'LayerZero' equals CoinGecko's name 'LayerZero'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for layerzero) and both books' mid within 2 % of Kraken's ZRO pairs, read in memory, 2026-12-01 (#635)"
+      "symbols": ["zrousd"],
+      "reason": "Bitstamp's description 'LayerZero' equals CoinGecko's name 'LayerZero'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for layerzero) and both books' mid within 2 % of Kraken's ZRO pairs, read in memory, 2026-12-01 (#635); zroeur waits: 8 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "WLFI",
-      "symbols": ["wlfieur", "wlfiusd"],
-      "reason": "Bitstamp's description 'World Liberty Financial' equals CoinGecko's name 'World Liberty Financial'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for world-liberty-financial) and both pairs' last trade within 2 % of Kraken's WLFI pairs, read in memory, 2026-12-01 (#635)"
-    },
-    {
-      "id": "RAY",
-      "symbols": ["rayeur", "rayusd"],
-      "reason": "Bitstamp's description 'Raydium' equals CoinGecko's name 'Raydium'; same asset checked by Bitstamp's currency listing (network solana, CoinGecko's platform for raydium) and the EUR book within 2 % of Kraken's RAYEUR, read in memory; the USD pair had no trade in 24 h, 2026-12-01 (#635)"
-    },
-    {
-      "id": "APT",
-      "symbols": ["apteur", "aptusd"],
-      "reason": "Bitstamp's description 'Aptos' equals CoinGecko's name 'Aptos'; same asset checked by Bitstamp's currency listing (network aptos, the coin's own chain and CoinGecko's platform for aptos); both pairs had no trade in 24 h and a wide book, with Kraken's APTEUR mid inside Bitstamp's EUR bid and ask, read in memory, 2026-12-01 (#635)"
+      "symbols": ["wlfiusd"],
+      "reason": "Bitstamp's description 'World Liberty Financial' equals CoinGecko's name 'World Liberty Financial'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for world-liberty-financial) and both pairs' last trade within 2 % of Kraken's WLFI pairs, read in memory, 2026-12-01 (#635); wlfieur waits: 7 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     },
     {
       "id": "XTZ",
@@ -69,13 +59,8 @@
     },
     {
       "id": "MON",
-      "symbols": ["moneur", "monusd"],
-      "reason": "Bitstamp's description 'Monad' equals CoinGecko's name 'Monad'; same asset checked by Bitstamp's currency listing (network mon, the coin's own chain) and both books' mid within 2 % of Kraken's MON pairs, read in memory, 2026-12-01 (#635)"
-    },
-    {
-      "id": "STRK",
-      "symbols": ["strkeur", "strkusd"],
-      "reason": "Bitstamp's description 'Starknet' equals CoinGecko's name 'Starknet'; same asset checked by Bitstamp's currency listing (network ethereum, one of CoinGecko's platforms for starknet), the EUR book's mid and the USD pair's last trade within 2 % of Kraken's STRK pairs, read in memory, and CoinGecko's Bitstamp tickers mapping them to starknet by 2026-12-01 (#635)"
+      "symbols": ["monusd"],
+      "reason": "Bitstamp's description 'Monad' equals CoinGecko's name 'Monad'; same asset checked by Bitstamp's currency listing (network mon, the coin's own chain) and both books' mid within 2 % of Kraken's MON pairs, read in memory, 2026-12-01 (#635); moneur waits: 4 zero-volume days in the 14 to 2026-11-30, so bitstamp.ts would store a stale close"
     }
   ]
 }
