@@ -21,7 +21,7 @@ const YESTERDAY = addDays(TODAY, -1);
 
 // Every line the job may print (daily.md, Output).
 const CLOSED = [
-  /^(kraken|bitstamp) (EUR|USD): \d+ pairs, \d+ added, \d+ revised, \d+ failed( \(dry: nothing written\))?$/,
+  /^(kraken|bitstamp) (EUR|USD): \d+ pairs, \d+ added, \d+ revised, \d+ failed, \d+ quiet( \(dry: nothing written\))?$/,
   /^(kraken|bitstamp|coinbase): off$/,
   /^kraken: stopped after 3 unreachable$/,
   /^refused: (kraken|bitstamp) [A-Za-z0-9]{1,24} (rate limited|unreachable|http \d{3}|error|malformed|out of window|unexpected error)$/,
@@ -50,9 +50,17 @@ type Request = { url: URL; at: number };
 
 // Synthetic exchanges. Kraken: the three complete days before the clock's UTC day and the running one,
 // or, stalled, no answer until the try's timeout. Bitstamp: the daily candle of the day it is asked for,
-// or, for its first `bitstampDown` requests, no answer until the try's timeout.
+// or, for its first `bitstampDown` requests, no answer until the try's timeout. A symbol in `quiet` had no
+// trades on any day: its candles repeat the close with volume zero (Bitstamp) or a count of zero (Kraken).
 function exchanges(
-  options: { bitstampDown?: number; close?: string; fail?: string; start?: string; stall?: boolean } = {},
+  options: {
+    bitstampDown?: number;
+    close?: string;
+    fail?: string;
+    quiet?: readonly string[];
+    start?: string;
+    stall?: boolean;
+  } = {},
 ) {
   const close = options.close ?? '1.5';
   const requests: Request[] = [];
@@ -80,9 +88,10 @@ function exchanges(
         const pair = url.searchParams.get('pair') ?? '';
         if (pair === options.fail) return new Response('', { status: 500 });
         const days = [-3, -2, -1, 0].map((offset) => dayStart(addDays(utcToday(new Date(clock)), offset)));
+        const trades = options.quiet?.includes(pair) ? 0 : 3;
         return Response.json({
           error: [],
-          result: { [pair]: days.map((day) => [day, '1', '1', '1', close]), last: 0 },
+          result: { [pair]: days.map((day) => [day, '1', '1', '1', close, '1', String(trades), trades]), last: 0 },
         });
       }
       if (url.hostname === 'www.bitstamp.net') {
@@ -92,7 +101,9 @@ function exchanges(
           throw new DOMException('The operation timed out.', 'TimeoutError');
         }
         const start = url.searchParams.get('start') ?? '';
-        return Response.json({ data: { pair: 'X/Y', ohlc: [{ timestamp: start, close }] } });
+        const symbol = url.pathname.split('/').at(-2) ?? '';
+        const volume = options.quiet?.includes(symbol) ? '0.00000000' : '2.5';
+        return Response.json({ data: { pair: 'X/Y', ohlc: [{ timestamp: start, close, volume }] } });
       }
       throw new Error('no network in tests');
     },
@@ -120,8 +131,16 @@ async function run(io: SourceIo, options: Partial<DailyOptions> = {}, sources?: 
   return { clean, out, err };
 }
 
-const summary = (exchange: Exchange, quote: 'EUR' | 'USD', added: number, revised = 0, failed = 0, tail = '') =>
-  `${exchange} ${quote}: ${count(exchange, quote)} pairs, ${added} added, ${revised} revised, ${failed} failed${tail}`;
+const summary = (
+  exchange: Exchange,
+  quote: 'EUR' | 'USD',
+  added: number,
+  revised = 0,
+  failed = 0,
+  quiet = 0,
+  tail = '',
+) =>
+  `${exchange} ${quote}: ${count(exchange, quote)} pairs, ${added} added, ${revised} revised, ${failed} failed, ${quiet} quiet${tail}`;
 const file = (exchange: Exchange, pair: string) => join(store, 'closes', exchange, `${pair}.csv`);
 
 // Each case runs the whole job over every pair, and its time is the store's writes in the temporary folder: nothing
@@ -180,8 +199,8 @@ describe('runDaily', { timeout: 45_000 }, () => {
 
   it('writes nothing under --dry and says so on each count line', async () => {
     const { clean, out } = await run(exchanges().io, { dry: true });
-    expect(out[2]).toBe(summary('kraken', 'EUR', 3 * count('kraken', 'EUR'), 0, 0, ' (dry: nothing written)'));
-    expect(out[1]).toBe(summary('bitstamp', 'USD', count('bitstamp', 'USD'), 0, 0, ' (dry: nothing written)'));
+    expect(out[2]).toBe(summary('kraken', 'EUR', 3 * count('kraken', 'EUR'), 0, 0, 0, ' (dry: nothing written)'));
+    expect(out[1]).toBe(summary('bitstamp', 'USD', count('bitstamp', 'USD'), 0, 0, 0, ' (dry: nothing written)'));
     expect(clean).toBe(true);
     expect(existsSync(join(store, 'closes'))).toBe(false);
   });
@@ -202,7 +221,7 @@ describe('runDaily', { timeout: 45_000 }, () => {
       closes: async (pair) => {
         if (pair === 'XBTUSD') throw new TypeError('close 61234.5 at https://api.kraken.com');
         if (pair === 'ETHUSD') throw new Error('refused: kraken ETHUSD 61234.5');
-        return [];
+        return { rows: [], quiet: 0 };
       },
     };
     const { clean, out, err } = await run(exchanges().io, {}, { kraken: thrower, bitstamp: null, coinbase: null });
@@ -268,15 +287,57 @@ describe('runDaily', { timeout: 45_000 }, () => {
       exchange: 'kraken',
       closes: async (pair) => {
         calls += 1;
-        if (calls % 3 === 0) return [];
+        if (calls % 3 === 0) return { rows: [], quiet: 0 };
         throw new Error(`refused: kraken ${pair} unreachable`);
       },
     };
     const { clean, out, err } = await run(exchanges().io, {}, { kraken: flaky, bitstamp: null, coinbase: null });
     expect(calls).toBe(count('kraken', 'EUR') + count('kraken', 'USD'));
     expect(err).not.toContain('kraken: stopped after 3 unreachable');
-    expect(out[1]).toMatch(/^kraken EUR: \d+ pairs, 0 added, 0 revised, \d+ failed$/);
+    expect(out[1]).toMatch(/^kraken EUR: \d+ pairs, 0 added, 0 revised, \d+ failed, 0 quiet$/);
     expect(clean).toBe(false);
+  });
+
+  // A day without trades is no close (ADR-0036, Reading of 2026-12-01): neither a failure nor a refusal.
+  it('counts a day without trades as quiet, never as failed, and writes every other pair', async () => {
+    const quietBitstamp = symbols('bitstamp', 'EUR').slice(0, 4);
+    const quietKraken = symbols('kraken', 'EUR').slice(0, 4);
+    const { io, requests } = exchanges({ quiet: [...quietBitstamp, ...quietKraken] });
+    const { clean, out, err } = await run(io);
+    expect(err).toEqual([]);
+    expect(out).toEqual([
+      summary('bitstamp', 'EUR', count('bitstamp', 'EUR') - 4, 0, 0, 4),
+      summary('bitstamp', 'USD', count('bitstamp', 'USD')),
+      summary('kraken', 'EUR', 3 * (count('kraken', 'EUR') - 4), 0, 0, 3 * 4),
+      summary('kraken', 'USD', 3 * count('kraken', 'USD')),
+      'coinbase: off',
+    ]);
+    expect(clean).toBe(true);
+    const all = (exchange: Exchange) => count(exchange, 'EUR') + count(exchange, 'USD');
+    expect(requests).toHaveLength(all('bitstamp') + all('kraken'));
+    for (const pair of pairs('bitstamp', 'EUR').slice(0, 4)) expect(existsSync(file('bitstamp', pair))).toBe(false);
+    for (const pair of pairs('kraken', 'EUR').slice(0, 4)) expect(existsSync(file('kraken', pair))).toBe(false);
+    expect(readFileSync(file('bitstamp', pairs('bitstamp', 'EUR')[4] ?? ''), 'utf8')).toBe(
+      `date,close\n${YESTERDAY},1.5\n`,
+    );
+    expect(existsSync(file('kraken', pairs('kraken', 'EUR')[4] ?? ''))).toBe(true);
+  });
+
+  it('does not count a quiet pair toward the unreachable pairs that stop Kraken', async () => {
+    let calls = 0;
+    const sparse: Source = {
+      exchange: 'kraken',
+      closes: async (pair) => {
+        calls += 1;
+        if (calls % 3 === 0) return { rows: [], quiet: 1 };
+        throw new Error(`refused: kraken ${pair} unreachable`);
+      },
+    };
+    const { out, err } = await run(exchanges().io, {}, { kraken: sparse, bitstamp: null, coinbase: null });
+    expect(calls).toBe(count('kraken', 'EUR') + count('kraken', 'USD'));
+    expect(err).not.toContain('kraken: stopped after 3 unreachable');
+    const quiet = Math.floor(count('kraken', 'EUR') / 3);
+    expect(out[1]).toBe(summary('kraken', 'EUR', 0, 0, count('kraken', 'EUR') - quiet, quiet));
   });
 
   it.each([

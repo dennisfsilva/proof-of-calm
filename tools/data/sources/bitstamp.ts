@@ -6,9 +6,9 @@
 // window is one day, and that day is yesterday, or the day before yesterday while the clock is less
 // than `MIDNIGHT_ALLOWANCE_MINUTES` past 00:00 UTC (a daily step that passed midnight after it started).
 // Any other window is refused as a failure, unread, so a `--today` in the past fails every pair, except
-// a `--today` of yesterday within that allowance after 00:00 UTC.
-import { addDays, compareDates } from '@proofofcalm/core';
-import type { StoreRow } from '@proofofcalm/data';
+// a `--today` of yesterday within that allowance after 00:00 UTC. A candle of volume zero, a day without
+// trades, is left out and counted as quiet, never refused.
+import { addDays, compareDates, isNegative, isZero, parseDecimal, type Units } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import { candleRow, dayStart, getJson, refused, utcToday } from './read.ts';
 import type { Source } from './source.ts';
@@ -25,8 +25,17 @@ const SECONDS = /^\d{1,12}$/;
 export const MIDNIGHT_ALLOWANCE_MINUTES = 8;
 
 const BodySchema = z.object({
-  data: z.object({ ohlc: z.array(z.object({ timestamp: z.string(), close: z.unknown() })) }),
+  data: z.object({ ohlc: z.array(z.object({ timestamp: z.string(), close: z.unknown(), volume: z.string() })) }),
 });
+
+// Whether a candle's volume, a decimal string never read as a float, shows a trade; null for a bad volume. On a
+// day without trades Bitstamp repeats the last close at volume zero, which is no close of that day (ADR-0036,
+// Reading of 2026-12-01).
+function showsTrade(volume: string): boolean | null {
+  const units = parseDecimal<Units>(volume);
+  if (units === null || isNegative(units)) return null;
+  return !isZero(units);
+}
 // Bitstamp's error answers carry `errors`, `code` or `response_code` (its API's error format).
 const ErrorSchema = z.union([
   z.object({ errors: z.unknown() }),
@@ -54,10 +63,14 @@ export const bitstamp: Source = {
     const json = await getJson('bitstamp', pair, `https://www.bitstamp.net/api/v2/ohlc/${pair}/?${query}`, io);
     const body = BodySchema.safeParse(json);
     if (!body.success) throw refused('bitstamp', pair, ErrorSchema.safeParse(json).success ? 'error' : 'malformed');
-    const rows = body.data.data.ohlc.map((candle) =>
-      candleRow(SECONDS.test(candle.timestamp) ? Number.parseInt(candle.timestamp, 10) : null, candle.close),
-    );
-    if (rows.some((row) => row === null)) throw refused('bitstamp', pair, 'malformed');
-    return rows.filter((row): row is StoreRow => row?.date === from).slice(0, 1);
+    const candles = body.data.data.ohlc.map((candle) => ({
+      row: candleRow(SECONDS.test(candle.timestamp) ? Number.parseInt(candle.timestamp, 10) : null, candle.close),
+      traded: showsTrade(candle.volume),
+    }));
+    if (candles.some(({ row, traded }) => row === null || traded === null))
+      throw refused('bitstamp', pair, 'malformed');
+    const day = candles.find(({ row }) => row?.date === from);
+    if (day === undefined || day.row === null) return { rows: [], quiet: 0 };
+    return day.traded ? { rows: [day.row], quiet: 0 } : { rows: [], quiet: 1 };
   },
 };

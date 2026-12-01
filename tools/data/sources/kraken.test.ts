@@ -78,6 +78,12 @@ const read = (answer: () => Response | Promise<Response>, from = '2026-11-20', t
   if (kraken === null) throw new Error('the Kraken reader is not built');
   return kraken.closes('XBTEUR', day(from), day(to), io(answer).io);
 };
+// The rows of a read, for the cases that are about the closes kept.
+const rowsOf = (answer: () => Response | Promise<Response>, from = '2026-11-20', to = '2026-11-27') =>
+  read(answer, from, to).then((closes) => closes.rows);
+// A candle without trades in Kraken's layout: time, open, high, low, close, vwap, volume, count (docs.kraken.com,
+// Get OHLC Data), its close the last one repeated.
+const quiet = (date: string, close: string) => [seconds(date), close, close, close, close, '0', '0.00000000', 0];
 
 describe("Kraken's reader", () => {
   it('asks for daily candles of the pair since the first day, with no header of its own', async () => {
@@ -95,7 +101,7 @@ describe("Kraken's reader", () => {
   });
 
   it('drops the running candle, the last one, even when it is dated before today', async () => {
-    const rows = await read(() =>
+    const rows = await rowsOf(() =>
       Response.json(body([candle('2026-11-24', '1.5'), candle('2026-11-25', '2.5'), candle('2026-11-26', '3.5')])),
     );
     expect(rows).toEqual([
@@ -106,9 +112,9 @@ describe("Kraken's reader", () => {
 
   it('keeps only complete days from `from` to `to`, none dated today or later', async () => {
     const candles = ['2026-11-19', '2026-11-20', '2026-11-21', '2026-11-27', '2026-11-28', '2026-11-29'];
-    const rows = await read(() => Response.json(body(candles.map((date) => candle(date, '4')))), '2026-11-20');
+    const rows = await rowsOf(() => Response.json(body(candles.map((date) => candle(date, '4')))), '2026-11-20');
     expect(rows.map((row) => row.date)).toEqual(['2026-11-20', '2026-11-21']);
-    const narrow = await read(
+    const narrow = await rowsOf(
       () => Response.json(body(candles.map((date) => candle(date, '4')))),
       '2026-11-19',
       '2026-11-20',
@@ -117,7 +123,7 @@ describe("Kraken's reader", () => {
   });
 
   it("maps each candle's UTC epoch seconds to its UTC day", async () => {
-    const rows = await read(
+    const rows = await rowsOf(
       () => Response.json(body([[1_764_288_000, '1', '1', '1', '7', '1', '1', 1], candle('2026-11-27', '1')])),
       '2025-01-01',
     );
@@ -127,10 +133,48 @@ describe("Kraken's reader", () => {
   it('keeps closes as exact decimal strings and converts exponent notation exactly', async () => {
     const closes = ['12345.678900000000000123', '1.5e-7', '12E3', '0.05e1'];
     const dates = ['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24'];
-    const rows = await read(() =>
+    const rows = await rowsOf(() =>
       Response.json(body([...dates.map((date, i) => candle(date, closes[i])), candle('2026-11-27', '1')])),
     );
     expect(rows.map((row) => row.close)).toEqual(['12345.678900000000000123', '0.00000015', '12000', '0.5']);
+  });
+
+  // A day without trades is no close: Kraken's bulk files have no candle for it, so neither does the store.
+  it('leaves out a candle with no trades and counts each such day of the window as quiet', async () => {
+    const candles = [
+      quiet('2026-11-19', '2'),
+      candle('2026-11-20', '2'),
+      quiet('2026-11-21', '2'),
+      quiet('2026-11-22', '2'),
+      candle('2026-11-23', '3'),
+      candle('2026-11-27', '1'),
+    ];
+    expect(await read(() => Response.json(body(candles)))).toEqual({
+      rows: [
+        { date: '2026-11-20', close: '2' },
+        { date: '2026-11-23', close: '3' },
+      ],
+      quiet: 2,
+    });
+  });
+
+  it('keeps a candle with one trade, and leaves out a quiet running candle without counting it', async () => {
+    const one = [seconds('2026-11-24'), '5', '5', '5', '5', '5', '0.00000001', 1];
+    expect(await read(() => Response.json(body([one, quiet('2026-11-27', '5')])))).toEqual({
+      rows: [{ date: '2026-11-24', close: '5' }],
+      quiet: 0,
+    });
+  });
+
+  it.each([
+    ['a float count', 1.5],
+    ['a negative count', -1],
+    ['a count as a string', '3'],
+    ['a missing count', undefined],
+  ])('refuses %s without naming it', async (_, count) => {
+    const bad = [seconds('2026-11-25'), '1', '1', '1', '2', '1', '1', count];
+    const answer = () => Response.json(body([bad, candle('2026-11-27', '1')]));
+    await expect(read(answer)).rejects.toThrow(/^refused: kraken XBTEUR malformed$/);
   });
 
   it.each([
@@ -200,8 +244,8 @@ describe("Kraken's reader", () => {
   it('reads a pair limited three times and then answered, each answer slow', async () => {
     const tooMany = () => new Response('', { status: 429 });
     const fake = clockIo([tooMany, tooMany, tooMany], 5000);
-    const rows = await kraken?.closes('XBTEUR', day('2026-11-20'), day('2026-11-26'), pace(1000, fake.io));
-    expect(rows).toEqual([{ date: '2026-11-25', close: '2' }]);
+    const closes = await kraken?.closes('XBTEUR', day('2026-11-20'), day('2026-11-26'), pace(1000, fake.io));
+    expect(closes).toEqual({ rows: [{ date: '2026-11-25', close: '2' }], quiet: 0 });
     expect(fake.requests).toHaveLength(4);
     // The read as a whole outlasts one request's timeout: 4 answers of 5 s and 14 s of back-off.
     expect(fake.io.now().getTime() - NOW.getTime()).toBe(34_000);
