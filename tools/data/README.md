@@ -150,7 +150,9 @@ one line counting both together, and nothing is written. A changed close with th
 `only` is an exchange's revised close and is written; new dates are written. `--sources-change` lets
 such a run through, and only a pull request that cites the ADR-0036 Reading deciding the change passes
 it (for example the closes recomputed without Bitstamp's before a paid tier, its Reading of
-2026-11-23); `packages/data/README.md`, D7.
+2026-11-23); `packages/data/README.md`, D7. The flag skips only that comparison: a committed coin file
+that `DatasetSchema` refuses stops the run with or without it, so a person fixes or deletes such a file
+in a pull request and the writer never overwrites or removes it.
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
