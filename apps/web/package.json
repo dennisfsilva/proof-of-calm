@@ -34,6 +34,7 @@
     "@lhci/cli": "catalog:",
     "@playwright/test": "catalog:",
     "@proofofcalm/config": "workspace:*",
+    "@proofofcalm/data": "workspace:*",
     "@serwist/build": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

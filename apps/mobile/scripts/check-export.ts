@@ -1,11 +1,14 @@
 // The export check of CI's export-build job (ADR-0045 §10) on apps/mobile/dist: the document exists and
 // loads one /assets/ entry; nothing registers a service worker and no sw.js is emitted; the API is never
 // called by a relative path and the absolute origin is in the bundle (the host's main.tsx composes the
-// services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin). The
-// smoke test (e2e/smoke.spec.ts) then renders the export. Usage: node scripts/check-export.ts [dist].
+// services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); the reference
+// closes are there with every file their index lists while PUBLISH.display is on, and data/ is absent
+// while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
+// export. Usage: node scripts/check-export.ts [dist].
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PUBLISH } from '@proofofcalm/data/publish';
 
 /** The origin the wrapper calls (packages/config/vite's host table; the CORS allow-list admits it). */
 export const API_ORIGIN = 'https://proofofcalm.com';
@@ -23,8 +26,25 @@ function filesIn(dir: string): string[] {
     .map((name) => name.split(sep).join('/'));
 }
 
-/** The failures of the four assertions, in order; an empty list is a passing export. */
-export function checkExport(dist: string): string[] {
+/** The reference closes: the index and every file it lists while they are published, no data/ otherwise. */
+function checkPrices(dist: string, files: readonly string[], publish: boolean): string[] {
+  if (!publish) {
+    return files.some((file) => file.startsWith('data/'))
+      ? ['the export holds data/ while PUBLISH.display is off']
+      : [];
+  }
+  const index = join(dist, 'data', 'prices', 'index.json');
+  if (!existsSync(index)) return ['data/prices/index.json is missing'];
+  const { currency, coins } = JSON.parse(readFileSync(index, 'utf8')) as { currency?: unknown; coins?: unknown };
+  if (!Array.isArray(coins) || coins.length === 0) return ['data/prices/index.json lists no coins'];
+  return coins
+    .map((entry: { coin?: unknown }) => `data/prices/${String(entry.coin)}-${String(currency)}.json`)
+    .filter((file) => !files.includes(file))
+    .map((file) => `${file} is missing`);
+}
+
+/** The failures of the five assertions, in order; an empty list is a passing export. */
+export function checkExport(dist: string, { publish }: { publish: boolean }): string[] {
   const index = join(dist, 'index.html');
   if (!existsSync(index)) return ['dist/index.html is missing'];
   const failures: string[] = [];
@@ -40,13 +60,13 @@ export function checkExport(dist: string): string[] {
   if (REGISTERS_WORKER.test(code)) failures.push('the export registers a service worker');
   if (RELATIVE_API_CALL.test(code)) failures.push('the bundle calls /api/ by a relative path');
   if (!code.includes(API_ORIGIN)) failures.push(`the bundle calls the API without ${API_ORIGIN}`);
-  return failures;
+  return [...failures, ...checkPrices(dist, files, publish)];
 }
 
 const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
   const dist = resolve(process.argv[2] ?? join(import.meta.dirname, '..', 'dist'));
-  const failures = checkExport(dist);
+  const failures = checkExport(dist, { publish: PUBLISH.display });
   for (const failure of failures) process.stderr.write(`export: ${failure}\n`);
   if (failures.length > 0) process.exit(1);
   process.stdout.write(`export: ${dist} passes\n`);
