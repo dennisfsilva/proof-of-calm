@@ -44,7 +44,7 @@ prices:
 | Exchange | Listing | Symbol | Pairs |
 |---|---|---|---|
 | Kraken | `https://api.kraken.com/0/public/AssetPairs` | `altname` (`XBTEUR`) | 194 pairs for all 101 coins: EUR and USD, USD only for DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE; status online |
-| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | EUR and USD for 53 coins (106 pairs), trading enabled |
+| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | EUR and USD for 67 coins (134 pairs), trading enabled |
 | Coinbase | none | none | none |
 
 Coinbase stays off until it consents in writing (ADR-0036, the Reading of Coinbase's terms): no
