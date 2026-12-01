@@ -24,9 +24,15 @@ const COUNTRIES = ['de', 'es', 'fr', 'gb', 'ie', 'it', 'nl', 'pt', 'us'];
 const countryPages = COUNTRIES.map((code) => `/en/countries/${code}`);
 const publicPages = [
   '/en/learn',
-  ...['start-here', 'noise', 'cycles', 'when-the-market-drops', 'risk-honestly', 'taxes-where-you-live'].map(
-    (slug) => `/en/learn/${slug}`,
-  ),
+  ...[
+    'start-here',
+    'noise',
+    'cycles',
+    'when-the-market-drops',
+    'risk-honestly',
+    'taxes-where-you-live',
+    'simulator',
+  ].map((slug) => `/en/learn/${slug}`),
   '/en/countries',
   ...countryPages,
   '/en/holding-date',

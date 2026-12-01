@@ -139,9 +139,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
         'noise',
         'when-the-market-drops',
         'taxes-where-you-live',
+        'simulator',
       ]),
     );
-    expect(data.learn.modules).toHaveLength(6);
+    expect(data.learn.modules).toHaveLength(7);
   });
 
   for (const name of sitePages(data)) {
