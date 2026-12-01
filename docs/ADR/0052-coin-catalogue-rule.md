@@ -196,7 +196,9 @@ entries for a coin this plan lacked as the bare ticker, so Litentry's units impo
 without LIT read as the list's LIT, Lighter, and took Lighter's price. Add missing now reads each of
 the file's coins by the file plan's coin, else the list's: a coin the list does not hold under the
 file's id (Litentry, or any coin off the list) joins this plan at 0 %, also on a re-import, which
-repairs earlier ones; a coin this plan holds under another id is left out and counted as `other`;
+repairs earlier ones, unless this device holds a live entry of its own under that ticker, which
+reads as the list's coin and would change with it; a coin this plan holds under another id, or that
+such an entry holds under the list's, is left out and counted as `other`;
 a join past 20 coins refuses the import. Replace, the import with no plan and the DCA plan page
 reader are unchanged. This also keeps a coin off the list safe from a later list entry under the
 same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md` §3.11 and §3.13.

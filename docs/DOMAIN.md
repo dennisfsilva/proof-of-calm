@@ -958,7 +958,8 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   it, else the coin list's (`list`: each catalogue coin's `id` and `geckoId`, which Settings passes), else none; this
   device's is this plan's coin, else the list's. A coin this plan lacks, which the file's plan holds under an id the
   list does not hold for its ticker (Litentry where the list's LIT is Lighter, or a coin off the list), joins this
-  plan: appended with the file's name, id, decimals and colour at a 0 % share, the plan's `updatedAt` stamped after
+  plan when every live entry this device holds under that ticker is one of the file's live entries (an entry of this
+  device's own reads as the list's coin, so this device then knows the ticker by the list's id): appended with the file's name, id, decimals and colour at a 0 % share, the plan's `updatedAt` stamped after
   the plan as stored (`stampAfter`), and named in `joined`. It joins also when its entries are all here already, so importing the same file
   again repairs an earlier import. A coin known on both sides under different ids is left out: the file's live
   entries for it are not added, whether or not they are here, and count in `other: { coin, count }[]`, and the rest
