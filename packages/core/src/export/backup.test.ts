@@ -26,6 +26,7 @@ import {
   NOTE_MAX_LENGTH,
   VENUE_MAX_LENGTH,
 } from '../constants';
+import { importPrototype } from '../import/prototype';
 import { liveEntries } from '../plan/statuses';
 import { BACKUP_FORMAT, type BackupFile } from '../schema/backup';
 import type { Entry } from '../schema/entry';
@@ -380,6 +381,23 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
       expect(result.plan).toEqual({ ...dollars.plan, updatedAt: now });
       expect(result.entries).toEqual([mine, { ...theirs, updatedAt: now }]);
     }
+  });
+
+  it('on Replace with a DCA plan page’s backup, stores its HYPE as the page read it: hyperliquid (docs/DOMAIN.md §7)', () => {
+    // A page that lists no coins, as the earlier DCA plan page wrote it; the reader gives it the page's own HYPE.
+    const purchase = { id: 'phype', kind: 'extra', date: '2026-02-01', coin: 'HYPE', eur: 10, units: 0.5 };
+    const input = { planId: id(), country: 'PT', countryRuleVersion: 2, ids: [id()], now, today: date('2026-10-17') };
+    const read = importPrototype({ settings: {}, purchases: [purchase] }, input);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
+    const backup = exportBackup(read.value.plan, read.value.entries, exportedAt);
+    const result = applyImport({ plan, entries: [mine] }, backup, 'replace', now);
+    expect(result.plan.coins.find((coin) => coin.id === 'HYPE')).toEqual({
+      id: 'HYPE',
+      name: 'Hyperliquid',
+      geckoId: 'hyperliquid',
+      decimals: 3,
+    });
+    expect(result.entries.find((entry) => entry.id === 'phype')?.coin).toBe('HYPE');
   });
 });
 
