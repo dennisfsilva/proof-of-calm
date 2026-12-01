@@ -1,7 +1,8 @@
 # The daily job's dry run (tools/data/daily.md; ADR-0058, Decision 4): a branch's evidence for a change to
 # tools/data. It reads every pair from the exchanges' public endpoints into a store under the runner's
 # temporary folder with --dry, so nothing is written, and prints only the job's closed set of lines:
-# names, statuses and whole-number counts, never a close. No secret, no cache, no artifact. A workflow
+# names, statuses and whole-number counts, never a close. It mirrors closes-store.yml's two daily steps,
+# Bitstamp's then Kraken's, with their flags and timeouts. No secret, no cache, no artifact. A workflow
 # that is not on main cannot be dispatched, so a branch proves itself by its push run.
 name: Data dry run
 
@@ -19,7 +20,7 @@ permissions: {}
 jobs:
   dry:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -31,8 +32,15 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
-      - name: Read every pair into a temporary store, writing nothing
+      - name: Install the tools package
+        id: install
+        run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
+      - name: Read Bitstamp's pairs into a temporary store, writing nothing
+        timeout-minutes: 8
         run: |
           mkdir "$RUNNER_TEMP/store"
-          node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry
+          node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry --exchange bitstamp
+      - name: Read Kraken's pairs into the same store, writing nothing
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 10
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry --exchange kraken --exchange coinbase

@@ -38,10 +38,10 @@ const pairs = (exchange: Exchange, quote: 'EUR' | 'USD') =>
     venues[exchange]?.[quote] === undefined ? [] : [`${coin}-${quote}`],
   );
 
-// The daily step's own timeout in the store's workflow (closes-store.yml), in milliseconds.
+// Kraken's daily step's own timeout in the store's workflow (closes-store.yml), in milliseconds.
 const STEP_TIMEOUT_MS =
   Number(
-    /- name: Append the closes\n(?: {8}.*\n)*? {8}timeout-minutes: (\d+)\n/.exec(
+    /- name: Append Kraken's closes\n(?: {8}.*\n)*? {8}timeout-minutes: (\d+)\n/.exec(
       readFileSync(join(root, 'tools/data/closes-store.yml'), 'utf8').replaceAll('\r\n', '\n'),
     )?.[1] ?? Number.NaN,
   ) * 60_000;
@@ -274,7 +274,7 @@ describe('runDaily', { timeout: 45_000 }, () => {
     expect(requests.filter(({ url }) => url.hostname === 'api.kraken.com')).toHaveLength(3);
     expect(readFileSync(file('bitstamp', 'ETH-EUR'), 'utf8')).toBe(`date,close\n${YESTERDAY},1.5\n`);
     expect(existsSync(join(store, 'closes', 'kraken'))).toBe(false);
-    // Well inside the daily step's own timeout, so the commit step keeps Bitstamp's day.
+    // Well inside Kraken's step timeout, with Bitstamp's pairs counted too, so the commit step runs in time.
     expect(STEP_TIMEOUT_MS).toBeGreaterThan(0);
     expect(elapsed()).toBeLessThan(STEP_TIMEOUT_MS / 2);
   });
