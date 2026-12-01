@@ -82,7 +82,7 @@ alone, the boot script with the one island under `/assets/islands/` as its entry
 (`apps/web/src/site/islands/holding-date.ts`, built by `apps/web/scripts/bundle-islands.ts`): both texts are
 the two hashed above, so the policy is the same, and the worker does not precache the island. The UK route of `vercel.json` sends the same headers
 with the 451 page (ADR-0029) and `Cache-Control: no-store`; the assets under `/assets/` and the
-worker carry the eight headers without the CSP. The redirects Vercel answers before the app carry
+worker carry the eight headers without the CSP. The reference closes under `/data/prices/`, built only while `PUBLISH.display` is on, carry a page's headers with `Cache-Control: public, max-age=0, must-revalidate`, stay out of the worker's precache and answer 451 under the UK route (ADR-0045, Deviations of 2026-12-01). The redirects Vercel answers before the app carry
 none of them, only Vercel's own
 `Strict-Transport-Security: max-age=63072000` over HTTPS: the 308 from a path that ends in `/`
 (ADR-0045's deviations) and the 308s to `https://proofofcalm.com` from `http://`, `www` and

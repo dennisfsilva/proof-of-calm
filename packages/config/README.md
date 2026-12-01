@@ -14,8 +14,8 @@ configs live in their packages. See `docs/ENGINEERING.md`.
   the two test-data rules, `product-reaches-only-product` and `no-test-data-in-product`:
   `docs/ARCHITECTURE.md`, Packages and their boundaries.
 - `vite/`: the hosts' Vite factory and its plugins (`@proofofcalm/config/vite`, ADR-0045):
-  - `createHostConfig({ host, root, parseModule, env })`: the Learn modules' plugins ahead of React, React
-    with the compiler through Babel (its `include` covers `.mdx`), Tailwind, the five plugins below
+  - `createHostConfig({ host, root, parseModule, prices, env })`: the Learn modules' plugins ahead of React, React
+    with the compiler through Babel (its `include` covers `.mdx`), Tailwind, the six plugins below
     (and, on the web host, the chunk report), `resolve.dedupe: ['react']`, `build.assetsInlineLimit: 0`,
     Rolldown's `output.codeSplitting` from `chunkGroups()` and `output.chunkFileNames`, which puts
     another language's chunks of messages and content (a translated Learn module's and the language's
@@ -87,6 +87,13 @@ configs live in their packages. See `docs/ENGINEERING.md`.
   - `noChunkCycles()`: both hosts; fails the build on a static import cycle between chunks, naming
     it, since without `strictExecutionOrder` a chunk in one can run before the chunk it reads
     (`docs/ENGINEERING.md` §4).
+  - `pricesPlugin({ dir, publish })`: the reference closes (`packages/data/README.md`, D8). The hosts pass
+    `packages/data/prices` and `PUBLISH.display` from `@proofofcalm/data/publish`. While `publish` is on,
+    the client build copies each `<COIN>-EUR.json` and `index.json` to `<outDir>/data/prices/` and the dev
+    server answers `/data/prices/<name>` for those names alone as `application/json; charset=utf-8`; every
+    other name under the path, a traversal included, is a 404. While it is off, the build writes no `data/`
+    and the dev server answers 404 there too, so dev shows what the build serves (ADR-0045, Deviations of
+    2026-12-01).
   - `chunkGroups()` (`packages/config/vite/chunk-groups.ts`): not a plugin; the code-splitting
     options, one group that keeps the modules Today's entry imports statically in its chunk, entering
     another feature's modules only for the names Today imports (`docs/ENGINEERING.md` §4).
