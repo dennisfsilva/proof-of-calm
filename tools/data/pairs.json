@@ -2,7 +2,7 @@
   "AAVE": { "kraken": { "EUR": "AAVEEUR", "USD": "AAVEUSD" }, "bitstamp": { "EUR": "aaveeur", "USD": "aaveusd" } },
   "ADA": { "kraken": { "EUR": "ADAEUR", "USD": "ADAUSD" }, "bitstamp": { "EUR": "adaeur", "USD": "adausd" } },
   "ALGO": { "kraken": { "EUR": "ALGOEUR", "USD": "ALGOUSD" }, "bitstamp": { "EUR": "algoeur", "USD": "algousd" } },
-  "APT": { "kraken": { "EUR": "APTEUR", "USD": "APTUSD" }, "bitstamp": { "EUR": "apteur", "USD": "aptusd" } },
+  "APT": { "kraken": { "EUR": "APTEUR", "USD": "APTUSD" } },
   "ARB": { "kraken": { "EUR": "ARBEUR", "USD": "ARBUSD" }, "bitstamp": { "EUR": "arbeur", "USD": "arbusd" } },
   "ASTER": { "kraken": { "EUR": "ASTEREUR", "USD": "ASTERUSD" }, "bitstamp": { "EUR": "astereur", "USD": "asterusd" } },
   "ATOM": { "kraken": { "EUR": "ATOMEUR", "USD": "ATOMUSD" }, "bitstamp": { "EUR": "atomeur", "USD": "atomusd" } },
@@ -47,11 +47,11 @@
   "LIT": { "kraken": { "USD": "LIGHTERUSD" }, "bitstamp": { "EUR": "liteur", "USD": "litusd" } },
   "LTC": { "kraken": { "EUR": "LTCEUR", "USD": "LTCUSD" }, "bitstamp": { "EUR": "ltceur", "USD": "ltcusd" } },
   "LUNC": { "kraken": { "EUR": "LUNAEUR", "USD": "LUNAUSD" } },
-  "MNT": { "kraken": { "EUR": "MNTEUR", "USD": "MNTUSD" }, "bitstamp": { "EUR": "mnteur", "USD": "mntusd" } },
-  "MON": { "kraken": { "EUR": "MONEUR", "USD": "MONUSD" }, "bitstamp": { "EUR": "moneur", "USD": "monusd" } },
+  "MNT": { "kraken": { "EUR": "MNTEUR", "USD": "MNTUSD" }, "bitstamp": { "USD": "mntusd" } },
+  "MON": { "kraken": { "EUR": "MONEUR", "USD": "MONUSD" }, "bitstamp": { "USD": "monusd" } },
   "MORPHO": {
     "kraken": { "EUR": "MORPHOEUR", "USD": "MORPHOUSD" },
-    "bitstamp": { "EUR": "morphoeur", "USD": "morphousd" }
+    "bitstamp": { "EUR": "morphoeur" }
   },
   "NEAR": { "kraken": { "EUR": "NEAREUR", "USD": "NEARUSD" }, "bitstamp": { "EUR": "neareur", "USD": "nearusd" } },
   "NEXO": { "kraken": { "USD": "NEXOUSD" } },
@@ -70,7 +70,7 @@
   "PUMP": { "kraken": { "EUR": "PUMPEUR", "USD": "PUMPUSD" } },
   "PYTH": { "kraken": { "EUR": "PYTHEUR", "USD": "PYTHUSD" }, "bitstamp": { "EUR": "pytheur", "USD": "pythusd" } },
   "QNT": { "kraken": { "EUR": "QNTEUR", "USD": "QNTUSD" }, "bitstamp": { "EUR": "qnteur", "USD": "qntusd" } },
-  "RAY": { "kraken": { "EUR": "RAYEUR", "USD": "RAYUSD" }, "bitstamp": { "EUR": "rayeur", "USD": "rayusd" } },
+  "RAY": { "kraken": { "EUR": "RAYEUR", "USD": "RAYUSD" } },
   "RENDER": {
     "kraken": { "EUR": "RENDEREUR", "USD": "RENDERUSD" },
     "bitstamp": { "EUR": "rendereur", "USD": "renderusd" }
@@ -82,7 +82,7 @@
   "SOL": { "kraken": { "EUR": "SOLEUR", "USD": "SOLUSD" }, "bitstamp": { "EUR": "soleur", "USD": "solusd" } },
   "SPX": { "kraken": { "EUR": "SPXEUR", "USD": "SPXUSD" } },
   "STABLE": { "kraken": { "USD": "STABLEUSD" } },
-  "STRK": { "kraken": { "EUR": "STRKEUR", "USD": "STRKUSD" }, "bitstamp": { "EUR": "strkeur", "USD": "strkusd" } },
+  "STRK": { "kraken": { "EUR": "STRKEUR", "USD": "STRKUSD" } },
   "STX": { "kraken": { "EUR": "STXEUR", "USD": "STXUSD" } },
   "SUI": { "kraken": { "EUR": "SUIEUR", "USD": "SUIUSD" }, "bitstamp": { "EUR": "suieur", "USD": "suiusd" } },
   "SUN": { "kraken": { "EUR": "SUNEUR", "USD": "SUNUSD" } },
@@ -97,16 +97,16 @@
     "kraken": { "EUR": "VIRTUALEUR", "USD": "VIRTUALUSD" },
     "bitstamp": { "EUR": "virtualeur", "USD": "virtualusd" }
   },
-  "VVV": { "kraken": { "EUR": "VVVEUR", "USD": "VVVUSD" }, "bitstamp": { "EUR": "vvveur", "USD": "vvvusd" } },
+  "VVV": { "kraken": { "EUR": "VVVEUR", "USD": "VVVUSD" }, "bitstamp": { "USD": "vvvusd" } },
   "WBT": { "kraken": { "EUR": "WBTEUR", "USD": "WBTUSD" } },
   "WLD": { "kraken": { "EUR": "WLDEUR", "USD": "WLDUSD" }, "bitstamp": { "EUR": "wldeur", "USD": "wldusd" } },
-  "WLFI": { "kraken": { "EUR": "WLFIEUR", "USD": "WLFIUSD" }, "bitstamp": { "EUR": "wlfieur", "USD": "wlfiusd" } },
+  "WLFI": { "kraken": { "EUR": "WLFIEUR", "USD": "WLFIUSD" }, "bitstamp": { "USD": "wlfiusd" } },
   "XDC": { "kraken": { "EUR": "XDCEUR", "USD": "XDCUSD" }, "bitstamp": { "EUR": "xdceur", "USD": "xdcusd" } },
   "XLM": { "kraken": { "EUR": "XLMEUR", "USD": "XLMUSD" }, "bitstamp": { "EUR": "xlmeur", "USD": "xlmusd" } },
   "XMR": { "kraken": { "EUR": "XMREUR", "USD": "XMRUSD" } },
   "XPL": { "kraken": { "EUR": "XPLEUR", "USD": "XPLUSD" }, "bitstamp": { "EUR": "xpleur", "USD": "xplusd" } },
   "XRP": { "kraken": { "EUR": "XRPEUR", "USD": "XRPUSD" }, "bitstamp": { "EUR": "xrpeur", "USD": "xrpusd" } },
   "XTZ": { "kraken": { "EUR": "XTZEUR", "USD": "XTZUSD" }, "bitstamp": { "EUR": "xtzeur", "USD": "xtzusd" } },
-  "ZEC": { "kraken": { "EUR": "ZECEUR", "USD": "ZECUSD" }, "bitstamp": { "EUR": "zeceur", "USD": "zecusd" } },
-  "ZRO": { "kraken": { "EUR": "ZROEUR", "USD": "ZROUSD" }, "bitstamp": { "EUR": "zroeur", "USD": "zrousd" } }
+  "ZEC": { "kraken": { "EUR": "ZECEUR", "USD": "ZECUSD" }, "bitstamp": { "USD": "zecusd" } },
+  "ZRO": { "kraken": { "EUR": "ZROEUR", "USD": "ZROUSD" }, "bitstamp": { "USD": "zrousd" } }
 }
