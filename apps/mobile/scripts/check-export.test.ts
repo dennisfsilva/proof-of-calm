@@ -6,6 +6,8 @@ import { API_ORIGIN, checkExport } from './check-export';
 
 const INDEX =
   '<!doctype html><html><body><div id="root"></div><script data-entry="/assets/main-abc.js">(function(){})()</script></body></html>';
+/** The checks with the reference closes unpublished, PUBLISH.display as it stands. */
+const check = (dist: string) => checkExport(dist, { publish: false });
 const BUNDLE = `const base="${API_ORIGIN}";fetch(\`\${base}\${"/api/prices"}\`);`;
 
 const dirs: string[] = [];
@@ -24,22 +26,22 @@ afterEach(() => {
 
 describe('checkExport (ADR-0045 §10)', () => {
   it('passes an export with one entry, no worker and the API at the absolute origin', () => {
-    expect(checkExport(exportWith({ 'index.html': INDEX, 'assets/main-abc.js': BUNDLE }))).toEqual([]);
+    expect(check(exportWith({ 'index.html': INDEX, 'assets/main-abc.js': BUNDLE }))).toEqual([]);
   });
 
   it('fails when the document is missing, and says nothing else then', () => {
-    expect(checkExport(exportWith({ 'assets/main-abc.js': BUNDLE }))).toEqual(['dist/index.html is missing']);
+    expect(check(exportWith({ 'assets/main-abc.js': BUNDLE }))).toEqual(['dist/index.html is missing']);
   });
 
   it('fails a document without exactly one /assets/ entry', () => {
     const none = exportWith({ 'index.html': '<!doctype html><html><body></body></html>' });
-    expect(checkExport(none)).toContain('index.html loads 0 /assets/ entries, not one');
+    expect(check(none)).toContain('index.html loads 0 /assets/ entries, not one');
     const two = exportWith({ 'index.html': INDEX.replace('</body>', '<script src="/assets/b.js"></script></body>') });
-    expect(checkExport(two)).toContain('index.html loads 2 /assets/ entries, not one');
+    expect(check(two)).toContain('index.html loads 2 /assets/ entries, not one');
   });
 
   it('fails an emitted sw.js and any service-worker registration', () => {
-    const failures = checkExport(
+    const failures = check(
       exportWith({
         'index.html': INDEX,
         'sw.js': 'self.addEventListener("install",()=>{})',
@@ -51,17 +53,52 @@ describe('checkExport (ADR-0045 §10)', () => {
 
   it('fails a relative API call and an API path without the absolute origin', () => {
     const relative = exportWith({ 'index.html': INDEX, 'assets/main-abc.js': 'fetch("/api/prices")' });
-    expect(checkExport(relative)).toEqual([
+    expect(check(relative)).toEqual([
       'the bundle calls /api/ by a relative path',
       `the bundle calls the API without ${API_ORIGIN}`,
     ]);
     const joined = exportWith({ 'index.html': INDEX, 'assets/main-abc.js': 'const p="/api/prices";fetch(base+p)' });
-    expect(checkExport(joined)).toEqual([`the bundle calls the API without ${API_ORIGIN}`]);
+    expect(check(joined)).toEqual([`the bundle calls the API without ${API_ORIGIN}`]);
   });
 
   it('fails a bundle without the absolute origin even where no API path is visible: the base is in the bundle', () => {
-    expect(checkExport(exportWith({ 'index.html': INDEX, 'assets/main-abc.js': 'console.log(1)' }))).toEqual([
+    expect(check(exportWith({ 'index.html': INDEX, 'assets/main-abc.js': 'console.log(1)' }))).toEqual([
       `the bundle calls the API without ${API_ORIGIN}`,
     ]);
+  });
+});
+
+describe('checkExport, the reference closes (packages/data/README.md, D8)', () => {
+  const INDEX_JSON = JSON.stringify({
+    currency: 'EUR',
+    coins: [
+      { coin: 'BTC', first: '2014-01-01', last: '2026-11-30' },
+      { coin: 'ETH', first: '2016-01-01', last: '2026-11-30' },
+    ],
+  });
+  const SHELL = { 'index.html': INDEX, 'assets/main-abc.js': BUNDLE };
+  const PRICES = {
+    'data/prices/index.json': INDEX_JSON,
+    'data/prices/BTC-EUR.json': '{}',
+    'data/prices/ETH-EUR.json': '{}',
+  };
+
+  it('published: passes the index with every file it lists', () => {
+    expect(checkExport(exportWith({ ...SHELL, ...PRICES }), { publish: true })).toEqual([]);
+  });
+
+  it('published: fails without the index, or without a file the index lists', () => {
+    expect(checkExport(exportWith(SHELL), { publish: true })).toEqual(['data/prices/index.json is missing']);
+    const { 'data/prices/ETH-EUR.json': _eth, ...withoutEth } = PRICES;
+    expect(checkExport(exportWith({ ...SHELL, ...withoutEth }), { publish: true })).toEqual([
+      'data/prices/ETH-EUR.json is missing',
+    ]);
+    const broken = { ...SHELL, 'data/prices/index.json': '{"coins":"none"}' };
+    expect(checkExport(exportWith(broken), { publish: true })).toEqual(['data/prices/index.json lists no coins']);
+  });
+
+  it('unpublished: passes without data/ and fails with any file under it', () => {
+    expect(check(exportWith(SHELL))).toEqual([]);
+    expect(check(exportWith({ ...SHELL, ...PRICES }))).toEqual(['the export holds data/ while PUBLISH.display is off']);
   });
 });

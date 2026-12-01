@@ -22,6 +22,7 @@
     "@playwright/test": "catalog:",
     "@proofofcalm/config": "workspace:*",
     "@proofofcalm/content": "workspace:*",
+    "@proofofcalm/data": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

@@ -411,6 +411,9 @@ importers:
       '@proofofcalm/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@proofofcalm/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
@@ -475,6 +478,9 @@ importers:
       '@proofofcalm/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@proofofcalm/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@serwist/build':
         specifier: 'catalog:'
         version: 9.5.13(browserslist@4.29.3)(typescript@6.0.3)
