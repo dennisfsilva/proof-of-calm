@@ -10,7 +10,8 @@
     "ended": "As compras terminaram a {date}. Guardar uma última compra posterior volta a acrescentar dias de compra."
   },
   "coins": {
-    "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Depois de a remover e guardar, não a pode voltar a adicionar."
+    "retired": "{coin} saiu da lista a {date}. O seu plano mantém-na, com os seus preços. Depois de a remover e guardar, não a pode voltar a adicionar.",
+    "kept": "{named, select, once {{coin} fica neste plano enquanto o Registo tiver movimentos desta moeda, para que a {product} conserve o ID da CoinGecko dela.} other {{coin} fica neste plano enquanto o Registo tiver movimentos desta moeda, para que a {product} continue a ler {ticker} como a {coin}.}} O peso desta moeda pode ser 0%."
   },
   "save": "Guardar alterações",
   "saved": "Alterações guardadas.",
@@ -135,6 +136,7 @@
       "currencyMismatch": "As compras deste ficheiro estão em {file} e as deste plano estão em {plan}, por isso nada foi adicionado. Os montantes nunca são convertidos. Se quiser o plano do ficheiro e a respetiva moeda de pagamento em vez deste, escolha o ficheiro de novo e depois «Substituir tudo».",
       "currencyMismatchPasted": "As compras do texto colado estão em {file} e as deste plano estão em {plan}, por isso nada foi adicionado. Os montantes nunca são convertidos. Se quiser o plano colado e a respetiva moeda de pagamento em vez deste, cole o texto de novo e depois «Substituir tudo».",
       "tooManyEntries": "Adicionar estes movimentos deixaria {entries} movimentos neste plano, mais do que os {max} que um plano comporta, por isso nada foi adicionado. Elimine movimentos no Registo e depois importe de novo. Para conservar só os movimentos do ficheiro, importe de novo com «Substituir tudo».",
+      "tooManyCoins": "Adicionar as moedas deste ficheiro deixaria {coins} moedas neste plano, mais do que as {max} que um plano comporta, por isso nada foi adicionado. Remova uma moeda em «Moedas e pesos» e depois importe de novo.",
       "tooManyInFile": "Esta exportação da página do plano DCA tem {file} compras, mais do que os {max} movimentos que um plano comporta, por isso nada foi importado. Elimine compras lá, exporte de novo e depois importe o novo ficheiro.",
       "tooLarge": "Este ficheiro tem mais de {max} MB, por isso não foi lido. Se for a exportação de uma plataforma, exporte lá um período mais curto e depois escolha o novo ficheiro.",
       "newerRows": "Uma versão mais recente da {product} guardou ou eliminou movimentos neste dispositivo, por isso nada foi importado. Recarregue a página e depois importe de novo.",
@@ -273,6 +275,8 @@
         "coins-defaulted": "O ficheiro não listava moedas, por isso o plano tem as quatro moedas de partida da página do plano DCA: Bitcoin, Chainlink, Ethereum e Solana. Pode alterá-las em «Moedas e pesos».",
         "coin-added": "{coin} tinha compras, mas não estava na lista de moedas do ficheiro, por isso foi adicionada ao plano.",
         "coin-not-in-plan": "{count, plural, one {{figure} compra de {coin} foi adicionada} other {{figure} compras de {coin} foram adicionadas}}. Este plano não inclui {coin}, por isso o Portefólio mostra-a depois das moedas do plano.{listed, select, yes { Pode adicioná-la em «Moedas e pesos».} other {}}",
+        "coin-joined": "{named, select, once {{coin}} other {{coin} ({ticker})}} entrou neste plano com um peso de 0%, juntamente com os seus movimentos deste ficheiro. A {product} não tem preço para esta moeda, por isso Hoje e o Portefólio não mostram o valor total enquanto estiver entre as moedas detidas.",
+        "coin-other": "{count, plural, one {{figure} movimento de {ticker} não foi adicionado} other {{figure} movimentos de {ticker} não foram adicionados}}: {same, select, yes {neste plano, {ticker} tem um ID da CoinGecko diferente do ID no ficheiro.} other {neste plano, {ticker} é a {here}, e no ficheiro é a {there}.}}",
         "split-from-dca-split": "A repartição vem da antiga repartição mensal do ficheiro.",
         "split-normalised": "O peso de {coin} passou de {from} para {to}, para a repartição somar {whole}.",
         "currency-defaulted": "{field, select, payCurrency {A moeda de pagamento} other {A moeda de apresentação}} estava em falta ou era desconhecida, por isso é {field, select, payCurrency {EUR} other {USD}}.",
