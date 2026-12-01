@@ -213,7 +213,8 @@ then the window's first day, and none while the funded coins have no window (no 
 closes alone, closes that do not overlap, or a file still loading).
 A run calls the core's `simulate` and `startDateSensitivity` and shows the Result below
 the form under an h2 "Result", which takes the focus after each run; the credit line stands once, in the Result,
-chosen by the reader's `creditOf` from the funded coins' days between the run's start and end: the
+chosen by the reader's `creditOf` from the funded coins' days the Result shows, the chart's and every
+start-date table row's, so from the earliest row's start to the run's end: the
 mean of Kraken and Bitstamp when no such day is Kraken's close alone, Kraken alone when every one is, and the mean
 with the clause on Kraken's own days when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
 `docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1). After a fill from the plan, "Your own purchases and their value are on
