@@ -83,6 +83,9 @@
         "no-monthly": "Der Plan hat keinen monatlichen Betrag; geben Sie einen ein."
       },
       "loading": "Die Referenzschlusskurse für {coin} werden noch geladen.",
+      "coinFrom": "Schlusskurse ab {date}",
+      "coinNone": "Noch keine Referenzschlusskurse",
+      "fillMissing": "Für {coins} gibt es noch keine Referenzschlusskurse.",
       "start": "Start",
       "end": "Ende",
       "fee": "Gebühr (%)",

@@ -9,7 +9,7 @@ import {
   simulate,
   startDateSensitivity,
 } from '@proofofcalm/core';
-import type { Dataset } from '@proofofcalm/data';
+import type { Dataset, DatasetIndex } from '@proofofcalm/data';
 import { Button } from '@proofofcalm/ui/components/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -18,6 +18,8 @@ import {
   type ClosesCredit,
   type ClosesFailure,
   creditOf,
+  firstCloses,
+  loadDatasetIndex,
   loadReferenceCloses,
   toPriceHistory,
 } from '../lib/reference-closes';
@@ -46,6 +48,8 @@ type Shown = {
 export type SimulatorScreenProps = {
   /** The dataset's loader; the tests pass their own. */
   readonly load?: (coin: CoinId) => Promise<Loaded>;
+  /** The dataset index's loader; the tests pass their own. */
+  readonly loadIndex?: () => Promise<Result<DatasetIndex, ClosesFailure>>;
 };
 
 /** The first and last day of a dataset; the loader refuses one without a day. */
@@ -68,7 +72,7 @@ function Failed() {
   );
 }
 
-export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenProps) {
+export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDatasetIndex }: SimulatorScreenProps) {
   const t = useTranslations('learn.simulator');
   const f = useFormatters();
   const plan = useSnapshot((snapshot) => snapshot.plan);
@@ -78,6 +82,7 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
   const [shown, setShown] = useState<Shown | null>(null);
   const [filled, setFilled] = useState(false);
   const [runs, setRuns] = useState(0);
+  const [firsts, setFirsts] = useState<ReadonlyMap<CoinId, CalendarDate>>();
   const heading = useRef<HTMLHeadingElement>(null);
   const asked = useRef(new Set<CoinId>());
   const alive = useRef(true);
@@ -101,6 +106,19 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
       alive.current = false;
     };
   }, [ask]);
+  // The index is advisory: one that fails, stalls or answers 404 leaves the picker without lines, never the screen.
+  useEffect(() => {
+    let live = true;
+    loadIndex().then(
+      (result) => {
+        if (live && result.ok) setFirsts(firstCloses(result.value));
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [loadIndex]);
   useEffect(() => {
     if (runs > 0) heading.current?.focus();
   }, [runs]);
@@ -184,6 +202,7 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
           onRun={onRun}
           onEdit={() => setShown(null)}
           onFill={() => setFilled(true)}
+          firstCloses={firsts}
           {...(dataFrom === undefined ? {} : { startDescription: t('dataFrom', { date: f.date(dataFrom) }) })}
         />
         {shown !== null && (
