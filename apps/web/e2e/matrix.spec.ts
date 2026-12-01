@@ -7,6 +7,13 @@ import type { CalendarDate, Instant, Entry as PlanEntry } from '@proofofcalm/cor
 import { classConflicts } from '@proofofcalm/ui/lib/class-conflicts.testing';
 import portugal from '../../../packages/content/jurisdictions/pt.json' with { type: 'json' };
 import { seedPlan } from './seed';
+import {
+  SIMULATOR_DATA_FROM,
+  SIMULATOR_DATASET,
+  SIMULATOR_INDEX_PATH,
+  simulatorIndex,
+  simulatorPath,
+} from './simulator-fixture';
 import { routeFixturePrices, test } from './support';
 
 // docs/ENGINEERING.md §3: every page on every project of the matrix, in light and dark, with no
@@ -19,7 +26,10 @@ import { routeFixturePrices, test } from './support';
 // `heading` is the page's own h1, which says its screen has rendered. A `shape` routes the closes of that
 // shape (support.ts), so the fall page has a fall of the held coins to show; `holds` is text the screen shows
 // once its data has loaded, with the URL still on `path` (the fall page gives way to the module without a fall).
+// `datasets` are the synthetic price files the page is served in place of whatever the build has under
+// /data/prices/ (`routeDatasets`).
 type Shape = Parameters<typeof routeFixturePrices>[2];
+type Datasets = Parameters<typeof simulatorIndex>[0];
 type Entry = {
   name: string;
   path: string;
@@ -27,7 +37,8 @@ type Entry = {
   country?: string;
   phase?: FixturePhase;
   shape?: Shape;
-  holds?: RegExp;
+  datasets?: Datasets;
+  holds?: RegExp | string;
 };
 const PAGES: readonly Entry[] = [
   { name: 'today', path: '/today', heading: 'Today' },
@@ -73,6 +84,14 @@ const PAGES: readonly Entry[] = [
   },
   { name: 'learn-countries', path: '/learn/countries', heading: 'Countries' },
   { name: 'learn-country-pt', path: '/learn/countries/pt', heading: portugal.name },
+  // The form shows once BTC's file has loaded; until then the area holds an unseen line.
+  {
+    name: 'learn-simulator',
+    path: '/learn/simulator',
+    heading: 'Simulator',
+    datasets: [SIMULATOR_DATASET],
+    holds: SIMULATOR_DATA_FROM,
+  },
   { name: 'onboarding', path: '/onboarding', heading: 'Set up a plan' },
   { name: 'offline', path: '/~offline', heading: 'Offline' },
   { name: 'holding', path: '/', heading: 'proof of calm' },
@@ -93,6 +112,20 @@ const PAGES: readonly Entry[] = [
   { name: 'not-found', path: '/no-such-page', heading: 'Page not found' },
 ];
 const TARGET = 44;
+
+/**
+ * Serves the files given and nothing else under /data/prices/: a 404 for every path there, then each file at its
+ * coin's path and the index of those files. The most recently registered matching route answers first
+ * (Playwright's page.route), so the files and the index win over the 404, and the page shows the same closes
+ * whether the build serves the dataset or not.
+ */
+async function routeDatasets(page: Page, files: Datasets) {
+  await page.route('**/data/prices/**', (route) => route.fulfill({ status: 404 }));
+  for (const file of files) {
+    await page.route(`**${simulatorPath(file.coin)}`, (route) => route.fulfill({ json: file }));
+  }
+  await page.route(`**${SIMULATOR_INDEX_PATH}`, (route) => route.fulfill({ json: simulatorIndex(files) }));
+}
 
 /**
  * The fixture plan a page seeds. The review page's plan carries a note and has seen PT's profile at version 1 (it is
@@ -196,12 +229,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
     test.use({ colorScheme });
 
-    for (const { name, path, heading, country, phase, shape, holds } of PAGES) {
-      // An entry that routes the closes blocks the worker: on WebKit a page the worker controls sends its
-      // fetches past the page's routes (support.ts), and the fall page, given the server's closes, turns into
-      // the module. The others keep it, as a visitor has it.
+    for (const { name, path, heading, country, phase, shape, datasets, holds } of PAGES) {
+      // An entry that routes the closes or the dataset files blocks the worker: on WebKit a page the worker
+      // controls sends its fetches past the page's routes (support.ts), and the fall page, given the server's
+      // closes, turns into the module. The others keep it, as a visitor has it.
       test.describe(() => {
-        test.use({ serviceWorkers: shape === undefined ? 'allow' : 'block' });
+        test.use({ serviceWorkers: shape === undefined && datasets === undefined ? 'allow' : 'block' });
         test(`${name} fits the viewport, keeps its targets and passes axe`, async ({ page }, testInfo) => {
           if (country !== undefined) await page.setExtraHTTPHeaders({ 'x-vercel-ip-country': country });
           if (phase !== undefined) {
@@ -210,6 +243,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await seedPlan(page, seeded(name));
           }
           if (shape !== undefined) await routeFixturePrices(page, fixtureNowMs(phase ?? 'buy'), shape);
+          if (datasets !== undefined) await routeDatasets(page, datasets);
           await page.goto(path);
           await screenReady(page, heading);
           if (holds !== undefined) {
@@ -232,14 +266,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
 
     // The screenshots hold still: the clock is fixed for every page (on the buying phase's date when the
-    // page seeds no plan), /api/prices and the closes come from fixtures with the worker blocked, and the
-    // prices line, which names the time of the fetch, is masked. So is the holding-date page's date field
+    // page seeds no plan), /api/prices, the closes and the dataset files come from fixtures with the worker
+    // blocked, and the prices line, which names the time of the fetch, is masked. So is the holding-date page's date field
     // (`#holding-bought`, a locator that matches nothing on the other pages): WebKit draws the day of the run
     // into an empty `input type=date`, which the fixed clock does not reach, so its image would fail the next day.
     test.describe('screenshots', () => {
       test.use({ serviceWorkers: 'block' });
 
-      for (const { name, path, heading, country, phase, shape } of PAGES) {
+      for (const { name, path, heading, country, phase, shape, datasets } of PAGES) {
         test(`${name} matches its reviewed baseline`, async ({ page }, testInfo) => {
           const snapshot = `${name}-${colorScheme}.png`;
           const updating = testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed';
@@ -249,6 +283,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           const nowMs = fixtureNowMs(phase ?? 'buy');
           await page.clock.setFixedTime(new Date(nowMs));
           await routeFixturePrices(page, nowMs, shape);
+          if (datasets !== undefined) await routeDatasets(page, datasets);
           if (country !== undefined) await page.setExtraHTTPHeaders({ 'x-vercel-ip-country': country });
           // Today's pages were reviewed on the phase's day, so the foot keeps the box its baseline holds: on
           // 15 March 2030 the annual review would otherwise take the backup banner's place (docs/DOMAIN.md §3.12).
