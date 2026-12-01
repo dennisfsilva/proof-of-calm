@@ -94,13 +94,15 @@ describe('DataSection, the result of an import', () => {
     const buy = snapshot.entries.find((entry) => entry.kind === 'dca' && entry.deletedAt === null);
     if (snapshot.plan === null || buy === undefined) throw new Error('the fixture has a plan and a monthly buy');
     await mount(snapshot);
-    // The same month recorded on another device: a row of its own, under another id.
+    // The same month recorded on another device: a row of its own, under another id, in a file that lacks this
+    // device's own monthly buy for it (DOMAIN §3.13: only this device's own monthly buys take a month).
     const elsewhere = { ...buy, id: '00000000-0000-4000-8000-000000000300' as EntityId };
-    await choose(JSON.stringify(exportBackup(snapshot.plan, [...snapshot.entries, elsewhere], NOW)));
+    const others = snapshot.entries.filter((entry) => entry.id !== buy.id);
+    await choose(JSON.stringify(exportBackup(snapshot.plan, [...others, elsewhere], NOW)));
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add missing entries only' })));
     const status = screen.getByRole('status');
     expect(status.textContent).toBe(
-      `Entries added: 0. Already in this plan, not added: ${snapshot.entries.length}. ` +
+      `Entries added: 0. Already in this plan, not added: ${others.length}. ` +
         'Month already recorded or skipped on this device, not added: 1.',
     );
     expect(document.activeElement).toBe(status);
