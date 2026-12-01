@@ -59,6 +59,8 @@ async function synthetic(store: string): Promise<void> {
 const CLOSED = [
   /^dataset: \d+ coins, \d+ days, \d+ two-source, \d+ kraken only( \(dry: nothing written\))?$/,
   /^dataset refused: (usage|--store is inside this repository|--store is not a folder|--out is inside this repository|publishing is off|unexpected error)$/,
+  /^dataset refused: \d+ committed days change their sources$/,
+  /^dataset refused: committed [A-Z0-9]{1,12}-EUR\.json is malformed$/,
   /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
 const closed = (lines: readonly string[]) => lines.every((text) => CLOSED.some((pattern) => pattern.test(text)));
@@ -129,7 +131,8 @@ describe('runDataset', () => {
     mkdirSync(out);
     writeFileSync(join(out, 'ETH-EUR.json'), '{}\n');
     writeFileSync(join(out, 'notes.txt'), 'kept\n');
-    await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print);
+    // Its days vanish with it, a change of sources the flag lets through (the next describe).
+    await runDataset({ store, out, pairs, krakenOnly: false, dry: false, sourcesChange: true }, print);
     expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json', 'notes.txt']);
   });
 
@@ -138,6 +141,118 @@ describe('runDataset', () => {
     expect(await runDataset({ store, out, pairs, krakenOnly: true, dry: false }, print)).toBe(false);
     expect(printed).toEqual(['refused: closes/kraken/SOL-EUR.csv is malformed']);
     expect(existsSync(out)).toBe(false);
+  });
+});
+
+// A hand refresh recomputes every past day; a committed date keeps its sources and its `only` unless
+// the run passes the override that only a pull request citing an ADR-0036 Reading may pass.
+describe('runDataset against the committed days', () => {
+  let temp: string;
+  let store: string;
+  let out: string;
+  let printed: string[];
+  const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+  // Each file in the output folder with its bytes.
+  const snapshot = () => listed(out).map((name) => `${name}\n${readFileSync(join(out, name), 'utf8')}`);
+  const run = (extra: { pairs?: typeof pairs; krakenOnly?: boolean; dry?: boolean; sourcesChange?: boolean } = {}) =>
+    runDataset(
+      {
+        store,
+        out,
+        pairs: extra.pairs ?? pairs,
+        krakenOnly: extra.krakenOnly ?? true,
+        dry: extra.dry ?? false,
+        sourcesChange: extra.sourcesChange ?? false,
+      },
+      print,
+    );
+  const withoutBitstamp = PairsSchema.parse({ BTC: { kraken: { EUR: 'XBTEUR' } }, SOL: pairs.SOL });
+
+  // Committed: BTC 2020-01-01 and 2020-01-02 two-source, 2020-01-03 Kraken-only; SOL's two days Kraken-only.
+  beforeEach(async () => {
+    temp = mkdtempSync(join(tmpdir(), 'dataset-committed-'));
+    store = join(temp, 'store');
+    out = join(temp, 'out');
+    printed = [];
+    await synthetic(store);
+    expect(await run()).toBe(true);
+    printed = [];
+  });
+  afterEach(() => rmSync(temp, { recursive: true, force: true }));
+
+  const refusesUnchanged = async (count: number, extra: Parameters<typeof run>[0]) => {
+    const before = snapshot();
+    expect(await run(extra)).toBe(false);
+    expect(printed).toEqual([`dataset refused: ${count} committed days change their sources`]);
+    expect(closed(printed)).toBe(true);
+    for (const digits of ['73519', '86420']) expect(printed.join('\n')).not.toContain(digits);
+    expect(snapshot()).toEqual(before);
+  };
+
+  it('refuses a committed two-source day that would become Kraken-only, and writes nothing', async () => {
+    await refusesUnchanged(2, { pairs: withoutBitstamp });
+  });
+
+  it('refuses a committed Kraken-only day that would become two-source', async () => {
+    await writeStore(
+      store,
+      'bitstamp',
+      'BTC-EUR',
+      rows(['2020-01-01', '86420.2'], ['2020-01-02', '73519.5'], ['2020-01-03', '86420.3']),
+    );
+    await refusesUnchanged(1, {});
+  });
+
+  it('refuses committed days that would vanish, a removed coin file’s included', async () => {
+    // Without krakenOnly, BTC's 2020-01-03 and both of SOL's days have no entry.
+    await refusesUnchanged(3, { krakenOnly: false });
+  });
+
+  it('refuses on a dry run with the same line, and writes nothing', async () => {
+    await refusesUnchanged(3, { krakenOnly: false, dry: true });
+  });
+
+  it('lets each change through with sourcesChange, and writes it', async () => {
+    await writeStore(
+      store,
+      'bitstamp',
+      'BTC-EUR',
+      rows(['2020-01-01', '86420.2'], ['2020-01-02', '73519.5'], ['2020-01-03', '86420.3']),
+    );
+    expect(await run({ sourcesChange: true })).toBe(true);
+    expect(parseFile(out, 'BTC-EUR.json').days[2]).toMatchObject({ date: '2020-01-03', sources: 2 });
+    expect(await run({ pairs: withoutBitstamp, sourcesChange: true })).toBe(true);
+    expect(parseFile(out, 'BTC-EUR.json').days.every((day) => day.only === 'kraken')).toBe(true);
+    // SOL's Kraken-only days vanish with its file; BTC's three days are two-source again.
+    expect(await run({ krakenOnly: false, sourcesChange: true })).toBe(true);
+    expect(listed(out)).toEqual(['BTC-EUR.json', 'index.json']);
+    expect(parseFile(out, 'BTC-EUR.json').days.map((day) => day.sources)).toEqual([2, 2, 2]);
+    expect(closed(printed)).toBe(true);
+  });
+
+  it('writes a changed close whose day keeps its sources, and appends new dates', async () => {
+    await writeStore(
+      store,
+      'kraken',
+      'BTC-EUR',
+      rows(['2020-01-01', '73519.9'], ['2020-01-02', '73519.5'], ['2020-01-03', '73519.3'], ['2020-01-05', '73519.6']),
+    );
+    expect(await run()).toBe(true);
+    expect(parseFile(out, 'BTC-EUR.json').days).toEqual([
+      { date: '2020-01-01', close: '79970.05', sources: 2 },
+      { date: '2020-01-02', close: expect.stringMatching(/^73519\.50*$/), sources: 2 },
+      { date: '2020-01-03', close: '73519.3', sources: 1, only: 'kraken' },
+      { date: '2020-01-05', close: '73519.6', sources: 1, only: 'kraken' },
+    ]);
+    expect(printed).toEqual(['dataset: 2 coins, 6 days, 2 two-source, 4 kraken only']);
+  });
+
+  it('refuses a committed coin file that is not a dataset, naming the file only', async () => {
+    writeFileSync(join(out, 'ETH-EUR.json'), '{}\n');
+    const before = snapshot();
+    expect(await run()).toBe(false);
+    expect(printed).toEqual(['dataset refused: committed ETH-EUR.json is malformed']);
+    expect(snapshot()).toEqual(before);
   });
 });
 
@@ -239,6 +354,19 @@ describe('the entry', () => {
     expect(closed(printed)).toBe(true);
     expect(printed[0]).toMatch(/, 0 kraken only$/);
     expect(printed[1]).toMatch(/, [1-9]\d* kraken only$/);
+  });
+
+  it('refuses a change of committed sources unless --sources-change is passed', async () => {
+    const printed: string[] = [];
+    const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+    const out = join(temp, 'out');
+    const args = ['--store', store, '--out', out];
+    expect(await main(args, print, { repository: false, krakenOnly: true })).toBe(0);
+    expect(await main(args, print, { repository: false, krakenOnly: false })).toBe(1);
+    expect(printed[1]).toBe('dataset refused: 3 committed days change their sources');
+    expect(await main([...args, '--sources-change'], print, { repository: false, krakenOnly: false })).toBe(0);
+    expect(printed[2]).toMatch(/, 0 kraken only$/);
+    expect(closed(printed)).toBe(true);
   });
 
   it('prints only lines of its closed set and never a close', { timeout: 30_000 }, () => {
