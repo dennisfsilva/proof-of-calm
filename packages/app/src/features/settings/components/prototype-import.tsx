@@ -13,6 +13,7 @@ import { Textarea } from '@proofofcalm/ui/components/textarea';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { deviceLocale } from '../../../lib/adapters';
+import { BRAND } from '../../../lib/brand';
 import { reportError } from '../../../lib/errors';
 import { createNumberInput } from '../../../lib/format';
 import { loadNamespace } from '../../../lib/i18n';
@@ -158,6 +159,7 @@ export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote
   const t = useTranslations('settings.data.prototype.report');
   const format = useFormatters();
   const figures = useMemo(() => createNumberInput(format.locales.numbers), [format.locales.numbers]);
+  const product = BRAND.name;
   if (notes.length === 0) return null;
   return (
     <ul className="flex list-disc flex-col gap-stack-sm pl-5 text-ink-2">
@@ -167,21 +169,33 @@ export function PrototypeReport({ notes }: { readonly notes: readonly ReportNote
         // The split's two shares take the decimals that tell them apart (`49,995%` to `50,000%`), never `50,00%` twice.
         // A count selects the plural as it is and is shown as a figure, grouped as the file line's (`1.234`).
         const decimals = note.code === 'split-normalised' ? sharePrecision(note.from, note.to) : 0;
+        // A coin joined is named once when its name is its ticker (XRP); a coin left out names both plans' coins.
         const shown =
-          note.code === 'last-buy-defaulted'
-            ? { date: format.date(note.date) }
-            : note.code === 'split-normalised'
+          note.code === 'coin-joined'
+            ? { coin: note.name, ticker: note.coin, named: note.name === note.coin ? 'once' : 'other', product }
+            : note.code === 'coin-other'
               ? {
-                  coin: note.coin,
-                  from: format.percent(note.from, { decimals }),
-                  to: format.percent(note.to, { decimals }),
-                  whole: format.percent(decimal('100'), { decimals: 0 }),
+                  count: note.count,
+                  figure: figures.format(decimal(String(note.count))),
+                  ticker: note.coin,
+                  same: note.here === note.there ? 'yes' : 'other',
+                  here: note.here,
+                  there: note.there,
                 }
-              : note.code === 'expectation-dropped'
-                ? { scenario: note.key }
-                : 'count' in note
-                  ? { ...values, figure: figures.format(decimal(String(note.count))), listed: listed(note) }
-                  : values;
+              : note.code === 'last-buy-defaulted'
+                ? { date: format.date(note.date) }
+                : note.code === 'split-normalised'
+                  ? {
+                      coin: note.coin,
+                      from: format.percent(note.from, { decimals }),
+                      to: format.percent(note.to, { decimals }),
+                      whole: format.percent(decimal('100'), { decimals: 0 }),
+                    }
+                  : note.code === 'expectation-dropped'
+                    ? { scenario: note.key }
+                    : 'count' in note
+                      ? { ...values, figure: figures.format(decimal(String(note.count))), listed: listed(note) }
+                      : values;
         return <li key={JSON.stringify(note)}>{t(code, shown)}</li>;
       })}
     </ul>

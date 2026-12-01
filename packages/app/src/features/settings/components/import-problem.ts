@@ -45,13 +45,15 @@ export function useImportProblemText(): (problem: Problem) => string {
                   file: figure(problem.file),
                   max: figure(problem.max),
                 })
-              : problem.code === 'invalid-entries'
-                ? t(problem.pasted ? 'import.invalidEntriesPasted' : 'import.invalidEntries', {
-                    count: problem.ids.length,
-                    figure: figure(problem.ids.length),
-                    product,
-                  })
-                : problem.code === 'exchange'
-                  ? exchangeText(problem.problem)
-                  : tErrors(`backup.${problem.code}`, { product });
+              : problem.code === 'too-many-coins'
+                ? t('import.tooManyCoins', { coins: figure(problem.coins), max: figure(problem.max) })
+                : problem.code === 'invalid-entries'
+                  ? t(problem.pasted ? 'import.invalidEntriesPasted' : 'import.invalidEntries', {
+                      count: problem.ids.length,
+                      figure: figure(problem.ids.length),
+                      product,
+                    })
+                  : problem.code === 'exchange'
+                    ? exchangeText(problem.problem)
+                    : tErrors(`backup.${problem.code}`, { product });
 }
