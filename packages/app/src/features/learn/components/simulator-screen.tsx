@@ -28,8 +28,8 @@ import type { ClosesByCoin, SimulatorInputs } from '../lib/simulator-form';
 import { SimulationView } from './simulation-view';
 import { SimulatorForm } from './simulator-form';
 
-// The simulator at /learn/simulator (docs/EDUCATION.md §7), its own chunk under Learn's. Nothing links here while
-// the publish switch's `display` is off (packages/data/README.md). BTC's file decides the screen: not published
+// The simulator at /learn/simulator (docs/EDUCATION.md §7), its own chunk under Learn's. Learn's index row for
+// the module `simulator` links here while the publish switch's `display` is on (packages/data/README.md). BTC's file decides the screen: not published
 // yet, failed with Reload, or the form; each coin the form adds has its file asked once, and a file that fails for
 // any reason but a 404 fails the screen as BTC's does. A run shows the result under its heading until an edit.
 

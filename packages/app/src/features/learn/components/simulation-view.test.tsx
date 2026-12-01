@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   addDays,
   type CalendarDate,
@@ -19,11 +21,22 @@ import { createTestServices } from '../../../lib/services/testing';
 import learn from '../../../messages/en/learn.json';
 import type { ClosesCredit } from '../lib/reference-closes';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
+import { headingId } from '../lib/body-elements';
 import { SimulationView } from './simulation-view';
+import type { WhyLinkProps } from './why-link';
 
 // The simulator's result (docs/EDUCATION.md §7): the path with its table view, the past-performance line and the
 // credit under it, the figures, the multiple, the caveat, then the start-date table behind one disclosure. The
 // closes are synthetic (ADR-0036, Reading of 2026-11-27), run through the core's simulate.
+
+// The Why? stands in as a button that shows where it points: the sheet's own loading is why-link.test.tsx's.
+vi.mock('./why-link', async () => {
+  const { createElement } = await import('react');
+  return {
+    WhyLink: ({ module, section, name }: WhyLinkProps) =>
+      createElement('button', { type: 'button', 'aria-label': name, 'data-module': module, 'data-section': section }, 'Why?'),
+  };
+});
 
 const logged = vi.spyOn(console, 'error');
 afterEach(() => {
@@ -247,5 +260,23 @@ describe('the simulation view', () => {
     expect(line.textContent).toMatch(/, so 11 of its 12 rows have none\.$/);
     expect(within(details).getAllByText('No closes')).toHaveLength(11);
     expect(within(details).getAllByText(/^The table starts/)).toHaveLength(1);
+  });
+
+  // docs/EDUCATION.md §7: the result's Why? opens the Simulator module on what the result leaves out.
+  it('links the Simulator module’s section on what it does not show, under the caveat', async () => {
+    const container = await mount(run(FLAT));
+    const why = screen.getByRole('button', { name: 'Why? What it leaves out' });
+    expect(why.dataset.module).toBe('simulator');
+    expect(why.dataset.section).toBe('what-this-does-not-show');
+    const card = container.querySelector('[data-slot="card"]') as HTMLElement;
+    const table = screen.getByText('Show the plan from 12 start dates as a table');
+    expect(card.compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(why.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('points at a section the module has', () => {
+    const module = readFileSync(resolve(import.meta.dirname, '../../../../../content/learn/simulator.mdx'), 'utf8');
+    const ids = [...module.matchAll(/^## (.+)$/gm)].map(([, heading]) => headingId(heading ?? ''));
+    expect(ids).toContain('what-this-does-not-show');
   });
 });

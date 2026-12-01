@@ -17,12 +17,14 @@ import { createNumberInput } from '../../../lib/format';
 import { useFormatters } from '../../../lib/services';
 import type { ClosesCredit } from '../lib/reference-closes';
 import { simulatorGeometry } from '../lib/simulator-chart';
+import { WhyLink } from './why-link';
 
 // The simulator's result (docs/EDUCATION.md §7 and §8): the path first, with its table view by month; directly
 // under it the past-performance line of the first view of historic data (docs/LEGAL.md §4) with the Risk link, as a
 // Learn module sets it, and the closes' credit at text-14 (docs/CONTENT-STYLE.md §3); then the falls, the months in
 // loss and the gaps; then the multiple, never an annualised return; the caveat in the box a Learn module gives its
-// caveat, which names a fee above 0 as the one cost in the chart; and the same plan started in each of 12 months behind one disclosure, the rows the closes cannot cover
+// caveat, which names a fee above 0 as the one cost in the chart, with the Why? to the Simulator module's section on
+// what it leaves out under it; and the same plan started in each of 12 months behind one disclosure, the rows the closes cannot cover
 // said once above it.
 
 /** The chart's viewBox: simulatorGeometry places the paths in it. */
@@ -183,6 +185,9 @@ export function SimulationView({
           })}
         </p>
       </Card>
+      <div>
+        <WhyLink module="simulator" section="what-this-does-not-show" name={t('simulator.result.why')} standalone />
+      </div>
       <ChartTable
         summary={t('simulator.result.starts.summary')}
         {...(refused === 0
