@@ -6,8 +6,8 @@ import { type CalendarDate, compareDates, daysBetween, type Instant, type MonthK
 import { compare, type Money, plus, round, type Units } from '../../money/decimal';
 import { liveEntries, type SlotStatus, slotStatuses } from '../../plan/statuses';
 import { compareEntries } from '../../portfolio/lots';
-import { type Entry, isEstimate } from '../../schema/entry';
 import type { Coin } from '../../schema/coin';
+import { type Entry, isEstimate } from '../../schema/entry';
 import type { CoinId, EntityId } from '../../schema/ids';
 import type { Plan } from '../../schema/plan';
 import type { ExchangeFile, LeftOutRow, Movement } from './kraken';
