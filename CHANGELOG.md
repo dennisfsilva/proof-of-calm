@@ -67,7 +67,8 @@ release.
 ### Your data
 
 - Export everything as a JSON backup and import it again, export the Log as a CSV file, or delete
-  everything.
+  everything. After an import the prices show at once, in the imported plan's currency, rather than
+  up to a minute later.
 - Import the buys and sales from an exchange's export file into the Log, after a preview; the import
   lists the formats it reads.
 - In a Kraken ledger, LIGHTER, LUNA and APENFT read as the list's Lighter (LIT), Terra Luna Classic

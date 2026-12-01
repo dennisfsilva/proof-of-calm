@@ -75,8 +75,18 @@ export async function current(services: Services): Promise<{ snapshot: Snapshot;
 }
 
 export function importActions(services: Services): ImportActions {
-  const { domain, clock, ui } = services;
+  const { domain, clock, ui, prices } = services;
   const today = () => ui.getState().today;
+  /**
+   * The prices of a plan the write stored or changed, at once rather than at the shell's next tick, as onboarding's
+   * Start does: a replace can change the pay currency the prices are fetched in. A refusal or an add of nothing wrote
+   * nothing, so it fetches nothing.
+   */
+  const priced = <T extends ImportOutcome | PrototypeOutcome>(outcome: T): T => {
+    const wrote = outcome.kind === 'imported' || outcome.kind === 'replaced';
+    if (wrote || (outcome.kind === 'added' && outcome.result.added > 0)) void prices.refresh();
+    return outcome;
+  };
 
   return {
     async importBackup(file, mode, shown) {
@@ -99,7 +109,7 @@ export function importActions(services: Services): ImportActions {
         return { plan: result.plan, entries: result.entries, prefs: importedPrefs(snapshot, result.plan) };
       });
       if (outcome === null) throw new Error('the import did not run');
-      return outcome;
+      return priced(outcome);
     },
     async importPrototype(json, mode, confirmed, shown) {
       // The rules load before the write; a plan whose country another tab changed meanwhile loads them again.
@@ -143,7 +153,7 @@ export function importActions(services: Services): ImportActions {
           // The plan taken brings the device preferences of the page with it (§7); Add missing keeps this one's.
           return { plan: result.plan, entries: result.entries, prefs: importedPrefs(snapshot, result.plan, prefs) };
         });
-        if (outcome !== null) return outcome;
+        if (outcome !== null) return priced(outcome);
       }
       throw new Error('the plan’s country kept changing during the import');
     },

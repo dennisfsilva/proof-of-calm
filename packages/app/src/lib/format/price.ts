@@ -1,4 +1,4 @@
-// A coin's price as Portfolio and onboarding show it (docs/DESIGN.md §5, Number typography, rule 11): half-even
+// A coin's price as Portfolio shows it (docs/DESIGN.md §5, Number typography, rule 11): half-even
 // at PRICE_FIGURES significant figures, never at fewer decimals than the currency's minor unit, trailing zeros
 // kept, so a coin under a cent never reads 0,00 € (0.000000312345679 shows 0,0000003123 €), 1.2003 shows 1,200 €
 // beside 1,234 € and a price of 10 or more reads as before.

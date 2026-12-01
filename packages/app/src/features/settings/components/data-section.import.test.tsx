@@ -181,6 +181,8 @@ describe('DataSection, one import at a time', () => {
     await choose(JSON.stringify(exportBackup(snapshot.plan, snapshot.entries.slice(0, 2), NOW)));
     fireEvent.click(screen.getByRole('button', { name: 'Replace everything' }));
     const dialog = await screen.findByRole('dialog');
+    // The prices the import then fetches are a write of their own, not a second import.
+    vi.spyOn(services.prices, 'refresh').mockResolvedValue(undefined);
     const write = vi.spyOn(services.domain, 'write');
     const replace = within(dialog).getByRole('button', { name: 'Replace everything' });
     await act(async () => {
@@ -427,6 +429,8 @@ describe('DataSection, a file from the DCA plan page (docs/DOMAIN.md §7)', () =
     await choose(JSON.stringify(twoCoins.state));
     await choosePortugal();
     const confirm = await screen.findByRole('button', { name: 'Continue with Portugal' });
+    // The prices the import then fetches are a write of their own, not a second import.
+    vi.spyOn(services.prices, 'refresh').mockResolvedValue(undefined);
     const write = vi.spyOn(services.domain, 'write');
     await act(async () => {
       fireEvent.click(confirm);
