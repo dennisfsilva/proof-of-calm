@@ -34,17 +34,21 @@ const fixture = fixtureSnapshot();
 const PLAN = fixture.plan as Plan;
 const BCH: Coin = { id: 'BCH' as CoinId, name: 'Bitcoin Cash', geckoId: 'bitcoin-cash', decimals: 8 };
 
-/** A Kraken ledger with one purchase of each asset, read and planned against the fixture plan. */
-async function mount(assets: readonly string[], offered?: readonly Coin[], held: Plan = PLAN) {
-  const csv = krakenLedger(
-    assets.flatMap((asset, n) => {
+/** A Kraken ledger with one purchase of each asset and a 2-unit withdrawal of each `withdrawn` one, read and planned. */
+async function mount(assets: readonly string[], offered?: readonly Coin[], held: Plan = PLAN, withdrawn: string[] = []) {
+  const csv = krakenLedger([
+    ...assets.flatMap((asset, n) => {
       const refid = `TQ9ZZZ-SYNTH-00000${n}`;
       return [
         [refid, '2026-11-30 09:00:00', 'trade', 'EUR', '-10.0000', '0.0000'],
         [refid, '2026-11-30 09:00:00', 'trade', asset, '2.0000000000', '0.0000000000'],
       ] as const;
     }),
-  );
+    ...withdrawn.map(
+      (asset, n) =>
+        [`WQ9ZZZ-SYNTH-00000${n}`, '2026-11-30 10:00:00', 'withdrawal', asset, '-2.0000000000', '0.0000000000'] as const,
+    ),
+  ]);
   const read = readExchangeFile(csv);
   if (!read.ok) throw new Error('the synthetic ledger reads');
   const shown = planExchangeImport(
@@ -134,6 +138,16 @@ describe("the left-out line of a plan coin that is not the coin list's", () => {
     );
     expect(within(lit).queryByRole('button')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show the rule' })).toBeNull();
+  });
+
+  it('counts a Kraken LIGHTER withdrawal in that line and asks for no move of the plan’s LIT', async () => {
+    const litentry: Coin = { id: 'LIT' as CoinId, name: 'Litentry', geckoId: 'litentry', decimals: 8 };
+    const items = await mount(['LIGHTER'], undefined, withLit(litentry), ['LIGHTER']);
+    expect(items.map(first)).toEqual([
+      "This plan's LIT is Litentry, not the coin list's Lighter, so 2 LIT transactions were left out.",
+    ]);
+    expect(screen.queryByText(/with no matching move in the Log/u)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Log coins you moved/u })).toBeNull();
   });
 
   it('names only the CoinGecko id when both coins carry the same name', async () => {
