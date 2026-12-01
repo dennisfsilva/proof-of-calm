@@ -1258,7 +1258,13 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   working set (largest renderer 984 MB) and two at 2.4 GB (largest 1,163 MB), far from the runner's
   16 GB, and a cap of two in CI lost the page on #649's own second rerun, so it was dropped. If it
   recurs, rerun the failed job once, and capture what closes the page (a renderer crash or a
-  navigation) on the next failure before changing the run (2026-12-01).
+  navigation) on the next failure before changing the run (2026-12-01). The job keeps that capture:
+  its summary step prints one line (each log's size, the memory samples, `oom_kill` before and
+  after, the lines matching an exit, a crash or a navigation), and a failed attempt uploads the
+  folder as the artefact `stories-browser-log-<attempt>`: `browser-app.log` (each launch of
+  packages/app's four story browsers with its pid, their stderr and how each process exited, from
+  Playwright's `pw:browser` channel; `STORIES_BROWSER_LOG` in `packages/app/vitest.config.ts`) and
+  `memory.log` (the container's memory, its OOM kills and the five largest processes every 5 s).
 - Builders run in a Workflow hit their 120-turn cap without their JSON report twice in one session
   (wave 2's two builders), though their briefs said to stop at turn 80: give a single branch to an
   Agent-tool builder instead, which one SendMessage resumes and which then reports (#578;
