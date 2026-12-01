@@ -1,0 +1,107 @@
+// The dataset as committed in packages/data/prices (README.md, The dataset): empty while the repository
+// flag is off; once it is on, every coin file well formed and listed in the index with its first and
+// last day, and every one-source day Kraken's (ADR-0036, Reading of 2026-11-30): a day where Bitstamp's
+// or Coinbase's is the only close is never published. The check itself is proven on synthetic folders
+// under the system's temporary folder, so it holds before the first file is committed.
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PUBLISH } from './publish';
+import { DatasetIndexSchema, DatasetSchema } from './schema';
+
+const PRICES = fileURLToPath(new URL('../prices', import.meta.url));
+
+const listed = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sort() : []);
+
+/** What is wrong with a dataset folder, one line per problem; none for a well-formed one. */
+function problems(dir: string): string[] {
+  const found: string[] = [];
+  const read = (name: string): unknown => {
+    const text = readFileSync(join(dir, name), 'utf8');
+    if (text.includes('\r') || !text.endsWith('\n')) found.push(`${name}: not LF with a final newline`);
+    return JSON.parse(text);
+  };
+  const names = listed(dir);
+  if (!names.includes('index.json')) return [...found, 'no index.json'];
+  const index = DatasetIndexSchema.safeParse(read('index.json'));
+  if (!index.success) return [...found, 'index.json: malformed'];
+  const coins: { coin: string; first: string; last: string }[] = [];
+  for (const name of names.filter((entry) => entry !== 'index.json')) {
+    const coin = /^([A-Z0-9]{1,12})-EUR\.json$/.exec(name)?.[1];
+    const dataset = coin === undefined ? undefined : DatasetSchema.safeParse(read(name));
+    if (dataset?.success !== true) {
+      found.push(`${name}: not a dataset file`);
+      continue;
+    }
+    const { days } = dataset.data;
+    if (dataset.data.coin !== coin) found.push(`${name}: names another coin`);
+    if (days.some((day) => day.sources === 1 && day.only !== 'kraken'))
+      found.push(`${name}: a one-source day not Kraken's`);
+    const [first, last] = [days[0]?.date, days.at(-1)?.date];
+    if (first === undefined || last === undefined) found.push(`${name}: no day`);
+    else coins.push({ coin: dataset.data.coin, first, last });
+  }
+  if (JSON.stringify(index.data.coins) !== JSON.stringify(coins)) found.push('index.json: does not list the files');
+  return found;
+}
+
+describe('packages/data/prices', () => {
+  it('holds no file while the repository flag is off, and only well-formed files once it is on', () => {
+    if (PUBLISH.repository) expect(problems(PRICES)).toEqual([]);
+    else expect(listed(PRICES)).toEqual([]);
+  });
+});
+
+describe('the folder check', () => {
+  let dir: string;
+  const write = (name: string, value: unknown) => writeFileSync(join(dir, name), `${JSON.stringify(value)}\n`);
+  const btc = {
+    coin: 'BTC',
+    currency: 'EUR',
+    days: [
+      { date: '2020-01-01', close: '1.5', sources: 2 },
+      { date: '2020-01-02', close: '2', sources: 1, only: 'kraken' },
+    ],
+  };
+  const index = { currency: 'EUR', coins: [{ coin: 'BTC', first: '2020-01-01', last: '2020-01-02' }] };
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'prices-'));
+    write('BTC-EUR.json', btc);
+    write('index.json', index);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('passes a well-formed folder', () => {
+    expect(problems(dir)).toEqual([]);
+  });
+
+  it('finds a one-source day of Bitstamp or Coinbase', () => {
+    for (const only of ['bitstamp', 'coinbase']) {
+      write('BTC-EUR.json', { ...btc, days: [btc.days[0], { ...btc.days[1], only }] });
+      expect(problems(dir)).toEqual(["BTC-EUR.json: a one-source day not Kraken's"]);
+    }
+  });
+
+  it('finds a file named for another coin, a stray file and an index that does not list the files', () => {
+    write('ETH-EUR.json', btc);
+    mkdirSync(join(dir, 'notes'));
+    expect(problems(dir)).toEqual([
+      'ETH-EUR.json: names another coin',
+      'notes: not a dataset file',
+      'index.json: does not list the files',
+    ]);
+  });
+
+  it('finds a file without a day, a missing or malformed index and CRLF line endings', () => {
+    write('BTC-EUR.json', { ...btc, days: [] });
+    expect(problems(dir)).toEqual(['BTC-EUR.json: no day', 'index.json: does not list the files']);
+    writeFileSync(join(dir, 'index.json'), `${JSON.stringify(index)}\r\n`);
+    expect(problems(dir)).toContain('index.json: not LF with a final newline');
+    write('index.json', { currency: 'USD', coins: [] });
+    expect(problems(dir)).toEqual(['index.json: malformed']);
+    rmSync(join(dir, 'index.json'));
+    expect(problems(dir)).toEqual(['no index.json']);
+  });
+});
