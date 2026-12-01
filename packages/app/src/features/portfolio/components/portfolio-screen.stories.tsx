@@ -1,5 +1,5 @@
 import { countryRules, loadProfile } from '@proofofcalm/content';
-import { err, ok } from '@proofofcalm/core';
+import { type CoinId, err, ok, type Plan } from '@proofofcalm/core';
 import { anEntry, BTC, date, money, units } from '@proofofcalm/core/testing';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -12,8 +12,8 @@ import { PortfolioScreen } from './portfolio-screen';
 // own time (so the sell-phase story's prices are dated 15 March 2030), with a holdings row open on its
 // chart and one opened while the closes load, before any price, with no price
 // history for the value chart, with closes that end before the first purchase, with a coin short of two
-// closes, sold out before the closes, and without a plan; the test projects of vitest.config.ts render each
-// at 360 and 1280 px, light and dark, with axe.
+// closes, sold out before the closes, with a coin the coin list does not serve, before and after the prices, and
+// without a plan; the test projects of vitest.config.ts render each at 360 and 1280 px, light and dark, with axe.
 // The plan is Portugal's and its rules are loaded, so the figures are the product's, in pt-PT.
 
 const portugal = async () => {
@@ -24,10 +24,14 @@ const portugal = async () => {
 const at = (
   phase: FixturePhase,
   priced = true,
-  { entries, ...history }: { historySource?: HistorySource; entries?: Snapshot['entries'] } = {},
+  {
+    entries,
+    held = (fixture) => fixture,
+    ...history
+  }: { historySource?: HistorySource; entries?: Snapshot['entries']; held?: (fixture: Snapshot) => Snapshot } = {},
 ) => {
   const nowMs = fixtureNowMs(phase);
-  const fixture = fixtureSnapshot();
+  const fixture = held(fixtureSnapshot());
   const snapshot: Snapshot = {
     ...fixture,
     entries: entries ?? fixture.entries,
@@ -311,6 +315,44 @@ export const BeforePrices: Story = {
   parameters: at('buy', false),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('No price yet for BTC and ETH.')).toBeVisible();
+  },
+};
+
+/** The fixture with its ETH held as Litentry under LIT, the coin list's Lighter (ADR-0052), as a page file can hold it. */
+const asLitentry = (fixture: Snapshot): Snapshot => {
+  if (fixture.plan === null) return fixture;
+  const lit = 'LIT' as CoinId;
+  const swap = (coin: CoinId) => (coin === 'ETH' ? lit : coin);
+  const coins = fixture.plan.coins.map((coin) =>
+    coin.id === 'ETH' ? { ...coin, id: lit, name: 'Litentry', geckoId: 'litentry' } : coin,
+  );
+  const split = Object.fromEntries(Object.entries(fixture.plan.split).map(([coin, share]) => [swap(coin as CoinId), share]));
+  return {
+    ...fixture,
+    plan: { ...fixture.plan, coins, split: split as Plan['split'] },
+    entries: fixture.entries.map((entry) => ({ ...entry, coin: swap(entry.coin) })),
+  };
+};
+const LITENTRY_LINE =
+  "LIT in this plan is Litentry, and the coin list's LIT is Lighter, so Proof of Calm has no price or price history for Litentry.";
+
+/** BTC is priced and LIT never is: no total, the reason in the chart's place, and the prices line with its credit. */
+export const CoinOutsideTheList: Story = {
+  parameters: at('buy', true, { held: asLitentry }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('No price for LIT.')).toBeVisible();
+    await expect(canvas.getByText(LITENTRY_LINE)).toBeVisible();
+    await expect(canvas.getByText(/^Prices as of .+ · Price data by CoinGecko$/)).toBeVisible();
+    await expect(canvas.queryByText(/No price yet|fewer than two daily closes/)).toBeNull();
+  },
+};
+
+/** Before any price, BTC's is not there yet, and LIT's reason already stands where the chart would be. */
+export const CoinOutsideTheListBeforePrices: Story = {
+  parameters: at('buy', false, { held: asLitentry }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('No price yet for BTC. No price for LIT.')).toBeVisible();
+    await expect(canvas.getByText(LITENTRY_LINE)).toBeVisible();
   },
 };
 
