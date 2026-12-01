@@ -273,6 +273,7 @@ The rules, worded in `docs/DOMAIN.md` §2.2 and §3.13:
   the plan takes a movement under the list's ticker only when the list holds that ticker under the plan
   coin's id or does not hold it at all; the fallback by Kraken's own code is unchanged. Rows the rule
   skips are left out as `not-in-plan` with a line that names both coins and offers no remedy, since a
-  plan holds one coin per ticker, and a skipped coin's withdrawal matches no move (`docs/DOMAIN.md`
+  plan holds one coin per ticker; a skipped coin's withdrawal is counted in that line, matches no move and
+  asks for none, since a move under the ticker would be the plan's coin (`docs/DOMAIN.md`
   §3.13; `docs/CONTENT-STYLE.md` §3). No stored shape changes, and entries stored before the fix stay as
   they are. The rest stands.
