@@ -148,10 +148,19 @@ describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, �
         const other = result.other.reduce((sum, { count }) => sum + count, 0);
         const fileLive = file.entries.filter((entry) => entry.deletedAt === null);
         expect(result.added + result.skipped + result.deleted + result.taken + other).toBe(fileLive.length);
-        // A coin the file reads by no id (off its plan and off the list) is added as before, under this plan's.
+        // A coin the file reads by no id (off its plan and off the list) is added as before, under this plan's; so is
+        // one this device's own live entry reads by no id (off this plan and off the list), which does not join.
+        const theirIds = new Set(fileLive.map((entry) => entry.id));
+        const unread = new Set(
+          device
+            .filter((entry) => entry.deletedAt === null && !theirIds.has(entry.id))
+            .filter((entry) => readAs(here, list, entry.coin) === undefined)
+            .map((entry) => entry.coin),
+        );
         for (const entry of result.entries.slice(device.length)) {
           const theirs = readAs(there, list, entry.coin);
-          if (theirs !== undefined) expect(readAs(result.plan, list, entry.coin)).toBe(theirs);
+          const expected = unread.has(entry.coin) ? undefined : theirs;
+          if (theirs !== undefined) expect(readAs(result.plan, list, entry.coin)).toBe(expected);
         }
       }),
     );
@@ -168,6 +177,48 @@ describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, �
           expect(readAs(result.plan, list, entry.coin)).toBe(readAs(here, list, entry.coin));
         }
       }),
+    );
+  });
+
+  // Extra buys only: a month's monthly buys from a shorter export are the month rule's (DOMAIN §3.13's month sentence).
+  const extra = (coin: string) => anEntry({ kind: 'extra', slot: null, coin: coin as CoinId });
+  const stored = fc.record({ coin: fc.constantFrom(...TICKERS), here: fc.boolean() });
+  const ticker = fc.constantFrom(...TICKERS);
+  const liveIds = (entries: readonly Entry[]) =>
+    entries
+      .filter((entry) => entry.deletedAt === null)
+      .map((entry) => `${entry.id}:${entry.coin}`)
+      .sort();
+  it('a prefix export, then the whole file, ends as the whole file once', () => {
+    fc.assert(
+      fc.property(
+        fc.array(stored, { maxLength: 12 }),
+        fc.array(ticker, { maxLength: 2 }),
+        fc.nat(),
+        readings,
+        (rows, own, cut, read) => {
+          const { here, there, list } = sides(read);
+          const whole = rows.map((row) => ({ ...row, entry: extra(row.coin) }));
+          const kept = whole.filter((row) => row.here).map((row) => row.entry);
+          const device = { plan: here, entries: [...own.map(extra), ...kept] };
+          const fileOf = (part: typeof whole) =>
+            exportBackup(
+              there,
+              part.map((row) => row.entry),
+              now,
+            );
+          const first = applyImport(device, fileOf(whole.slice(0, cut % (whole.length + 1))), 'add-missing', now, list);
+          const two = applyImport(first, fileOf(whole), 'add-missing', now, list);
+          const one = applyImport(device, fileOf(whole), 'add-missing', now, list);
+          const shape = (result: typeof one) => ({
+            refused: result.refused,
+            coins: result.plan.coins.map((coin) => `${coin.id}:${coin.geckoId}`).sort(),
+            live: liveIds(result.entries),
+          });
+          expect(shape(two)).toEqual(shape(one));
+        },
+      ),
+      { numRuns: 200 },
     );
   });
 });
