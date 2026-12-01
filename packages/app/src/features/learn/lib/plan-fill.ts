@@ -1,4 +1,4 @@
-import { isPositive, type Plan } from '@proofofcalm/core';
+import { type CoinId, isPositive, type Plan } from '@proofofcalm/core';
 import type { NumberInput } from '../../../lib/format';
 import { type CoinSplitValue, splitValueOf } from './split';
 
@@ -17,13 +17,21 @@ export type PlanFill = {
   /** The monthly amount written in the formatting locale, or null when the fill leaves the amount as it is. */
   readonly amount: string | null;
   readonly line: PlanFillLine | null;
+  /** The plan's coins with no reference closes, in its order: the fill keeps them and names them. */
+  readonly missing: readonly CoinId[];
 };
 
 /** The currency of the reference closes the simulator runs on (packages/data, ADR-0036). */
 const CLOSES_CURRENCY = 'EUR';
 
-export function fillFromPlan(plan: Plan, numberInput: NumberInput): PlanFill {
-  const filled = { split: splitValueOf(plan, numberInput), buyDay: plan.buyDay };
+/** `withoutCloses` says which coins have no reference closes as far as the screen knows; none by default. */
+export function fillFromPlan(
+  plan: Plan,
+  numberInput: NumberInput,
+  withoutCloses: (coin: CoinId) => boolean = () => false,
+): PlanFill {
+  const missing = plan.coins.map((coin) => coin.id).filter(withoutCloses);
+  const filled = { split: splitValueOf(plan, numberInput), buyDay: plan.buyDay, missing };
   if (plan.payCurrency !== CLOSES_CURRENCY) return { ...filled, amount: null, line: 'other-currency' };
   if (!isPositive(plan.monthlyAmount)) return { ...filled, amount: null, line: 'no-monthly' };
   return { ...filled, amount: numberInput.format(plan.monthlyAmount, 2), line: null };

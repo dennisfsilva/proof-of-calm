@@ -118,17 +118,28 @@ function bound(ranges: readonly [CoinId, ClosesRange][], later: (a: ClosesRange,
   );
 }
 
-/** The dates against each other and against the closes of the coins bought: one refusal per date at most. */
-function checkDates(fields: SimulatorFields, ranges: readonly [CoinId, ClosesRange][], errors: FieldError[]) {
+/**
+ * The dates against each other and against the closes of the coins bought: one refusal per date at most. An empty
+ * date is refused only while `required`: with every coin bought lacking closes there is no window to choose from,
+ * so the coins' own lines are the run's only errors (EDUCATION §7, Form).
+ */
+function checkDates(
+  fields: SimulatorFields,
+  ranges: readonly [CoinId, ClosesRange][],
+  required: boolean,
+  errors: FieldError[],
+) {
   const { start, end } = fields;
   const first = bound(ranges, (a, b) => a.first > b.first);
   const last = bound(ranges, (a, b) => a.last < b.last);
-  if (start === '') errors.push({ field: 'start', code: 'date-required' });
-  else if (first !== undefined && first[1].first > start) {
+  if (start === '') {
+    if (required) errors.push({ field: 'start', code: 'date-required' });
+  } else if (first !== undefined && first[1].first > start) {
     errors.push({ field: 'start', code: 'history-starts-later', coin: first[0], date: first[1].first });
   }
-  if (end === '') errors.push({ field: 'end', code: 'date-required' });
-  else if (start !== '' && end < start) errors.push({ field: 'end', code: 'invalid-dates' });
+  if (end === '') {
+    if (required) errors.push({ field: 'end', code: 'date-required' });
+  } else if (start !== '' && end < start) errors.push({ field: 'end', code: 'invalid-dates' });
   else if (last !== undefined && last[1].last < end) {
     errors.push({ field: 'end', code: 'history-ends-earlier', coin: last[0], date: last[1].last });
   }
@@ -139,7 +150,8 @@ function checkDates(fields: SimulatorFields, ranges: readonly [CoinId, ClosesRan
  * the split (the share issues of `readShares`, then each coin bought with no closes), the amount (above 0, at most
  * 2 decimals; empty reads as 0), the buy day (1 to 28), the dates (each one full, the end on or after the start, and
  * within the closes of every coin bought, naming the coin and its date), the fee (empty as 0, from 0 up to but not
- * including 100, at most 4 decimals). A coin missing from `closes` counts as one with none.
+ * including 100, at most 4 decimals). A coin missing from `closes` counts as one with none; while every coin bought
+ * has none, an empty date is not refused (`checkDates`).
  */
 export function readForm(
   fields: SimulatorFields,
@@ -159,7 +171,7 @@ export function readForm(
   const amount = readAmount(fields.amount, numberInput, errors);
   const { buyDay } = fields;
   if (!Number.isInteger(buyDay) || buyDay < 1 || buyDay > 28) errors.push({ field: 'buyDay', code: 'invalid-buy-day' });
-  checkDates(fields, ranges, errors);
+  checkDates(fields, ranges, bought.length === 0 || ranges.length > 0, errors);
   const fee = readFee(fields.fee, numberInput, errors);
   if (errors.length > 0 || !shares.ok || amount === null || fee === null || fields.start === '' || fields.end === '') {
     return { ok: false, error: errors };

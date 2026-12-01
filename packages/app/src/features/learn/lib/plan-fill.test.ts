@@ -22,7 +22,20 @@ describe('fillFromPlan', () => {
       buyDay: 5,
       amount: '100.00',
       line: null,
+      missing: [],
     });
+  });
+
+  it('names the plan’s coins without closes, in the plan’s order, and still fills them', () => {
+    const DCR = { ...BTC, id: 'DCR', name: 'Decred' } as Coin;
+    const DOT = { ...BTC, id: 'DOT', name: 'Polkadot' } as Coin;
+    const coins = [DOT, BTC, DCR];
+    const split = { DOT: '20', BTC: '50', DCR: '30' } as Plan['split'];
+    const without = new Set<string>(['DCR', 'DOT']);
+    const fill = fillFromPlan(with_({ coins, split }), english, (coin) => without.has(coin));
+    expect(fill.missing).toEqual(['DOT', 'DCR']);
+    expect(fill.split.coins).toEqual(coins);
+    expect(fillFromPlan(with_({ coins, split }), english).missing).toEqual([]);
   });
 
   it.each([1, 28])('copies the plan’s buy day %i', (buyDay) => {
@@ -68,8 +81,8 @@ describe('fillFromPlan', () => {
   it('carries no dates, starting amount, fee, pauses or skips, and leaves the plan as it was', () => {
     const before = structuredClone(plan);
     const fill: PlanFill = fillFromPlan(plan, english);
-    expect(Object.keys(fill).sort()).toEqual(['amount', 'buyDay', 'line', 'split']);
+    expect(Object.keys(fill).sort()).toEqual(['amount', 'buyDay', 'line', 'missing', 'split']);
     expect(plan).toEqual(before);
-    expectTypeOf<keyof PlanFill>().toEqualTypeOf<'split' | 'buyDay' | 'amount' | 'line'>();
+    expectTypeOf<keyof PlanFill>().toEqualTypeOf<'split' | 'buyDay' | 'amount' | 'line' | 'missing'>();
   });
 });
