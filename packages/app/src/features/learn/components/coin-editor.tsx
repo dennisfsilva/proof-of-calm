@@ -21,7 +21,7 @@ import { CoinRule } from './coin-rule';
 // one to the first share (to the search field when none is left), so the keyboard never lands on a
 // button that is gone. A row is the label across its width and, under it, the share at one width on
 // every row (room for "100" in tabular figures, 5rem) with Remove after it, so the field never narrows
-// to make room for a longer Remove label.
+// to make room for a longer Remove label. A coin the host keeps (`kept`) shows no Remove.
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
 
@@ -62,6 +62,8 @@ export type CoinEditorProps = {
   readonly requestAddress?: string | null | undefined;
   /** The catalogue's last quarterly review, which the rule's last sentence dates (`CoinRule`); undated while null. */
   readonly reviewed?: string | null | undefined;
+  /** Coins that stay in the plan, so with no Remove (Settings: a coin off the list with live entries, DOMAIN §6). */
+  readonly kept?: ReadonlySet<CoinId> | undefined;
 };
 
 export function CoinEditor({
@@ -74,6 +76,7 @@ export function CoinEditor({
   allowEmpty = false,
   requestAddress = COIN_REQUEST_ADDRESS,
   reviewed,
+  kept,
 }: CoinEditorProps) {
   const t = useTranslations('plan.coins');
   const input = useTranslations('errors.input');
@@ -97,6 +100,13 @@ export function CoinEditor({
   const full = value.coins.length >= MAX_COINS;
   const offSum = issues.some((issue) => issue.code === 'split-sum');
   const inPlan = (coin: Coin) => value.coins.some((current) => current.id === coin.id);
+  // A listed coin whose ticker the plan holds as another coin (another CoinGecko id) says so, never "in your plan".
+  const held = (coin: Coin) => {
+    const own = value.coins.find((current) => current.id === coin.id);
+    if (own === undefined || own.geckoId === coin.geckoId) return t('in-plan', naming(coin));
+    const same = own.name === coin.name ? 'yes' : 'other';
+    return t('sharesTicker', { listed: coin.name, ticker: coin.id, coin: own.name, same });
+  };
   // Alphabetical by the name shown, in the UI locale's collation (docs/LEGAL.md §3 item 3).
   const byName = new Intl.Collator(locale).compare;
   const sorted = [...catalogue].sort((a, b) => byName(a.name, b.name));
@@ -154,7 +164,7 @@ export function CoinEditor({
                       aria-describedby={offSum ? sumId : undefined}
                     />
                   </div>
-                  {(allowEmpty || value.coins.length > 1) && (
+                  {(allowEmpty || value.coins.length > 1) && kept?.has(coin.id) !== true && (
                     <Button variant="secondary" onClick={() => remove(coin.id)}>
                       {t('remove', { coin: coin.name })}
                     </Button>
@@ -199,7 +209,7 @@ export function CoinEditor({
               {shown.map((coin) => (
                 <li key={coin.id}>
                   {inPlan(coin) ? (
-                    <p className="text-14 text-ink-2">{t('in-plan', naming(coin))}</p>
+                    <p className="text-14 text-ink-2">{held(coin)}</p>
                   ) : (
                     <Button variant="secondary" onClick={() => add(coin)}>
                       {t('addCoin', naming(coin))}

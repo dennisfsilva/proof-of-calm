@@ -397,6 +397,52 @@ describe('CoinEditor notes', () => {
   });
 });
 
+// DOMAIN §6: a coin the list does not hold under its ticker's id stays while the Log has its entries.
+describe('CoinEditor, a plan coin under a ticker the list holds as another coin', () => {
+  const LITENTRY = { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Coin;
+  const LIGHTER = { id: 'LIT', name: 'Lighter', geckoId: 'lighter', decimals: 3 } as Coin;
+  const show = (held: Coin, kept?: ReadonlySet<CoinId>) =>
+    render(
+      <I18nProvider messages={{ plan, errors }}>
+        <CoinEditor
+          value={{ coins: [BTC, held], shares: shares({ BTC: '100', LIT: '0' }) }}
+          catalogue={[BTC, LIGHTER]}
+          issues={[]}
+          onChange={() => undefined}
+          kept={kept}
+        />
+      </I18nProvider>,
+    );
+
+  it('shows no Remove for a kept coin, and Remove for the others', () => {
+    show(LITENTRY, new Set(['LIT' as CoinId]));
+    expect(screen.queryByRole('button', { name: 'Remove Litentry' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove Bitcoin' })).toBeDefined();
+  });
+
+  it('offers Remove on every coin with nothing kept', () => {
+    show(LITENTRY);
+    expect(screen.getByRole('button', { name: 'Remove Litentry' })).toBeDefined();
+  });
+
+  it('says the listed coin shares its ticker with the plan’s coin, by name or, under one name, as another coin', () => {
+    show(LITENTRY);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'lit' } });
+    expect(screen.getByText('Lighter (LIT) shares its ticker with Litentry, which is in your plan.')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Add Lighter (LIT)' })).toBeNull();
+    cleanup();
+    show({ ...LITENTRY, name: 'Lighter' });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'lit' } });
+    expect(screen.getByText('Lighter (LIT) shares its ticker with another coin in your plan.')).toBeDefined();
+  });
+
+  it('says the list’s own coin is in your plan', () => {
+    show(LIGHTER);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find a coin' }), { target: { value: 'lit' } });
+    expect(screen.getByText('Lighter (LIT) is in your plan.')).toBeDefined();
+  });
+});
+
 describe('CoinEditor with an empty split allowed', () => {
   function EmptyHost() {
     const [value, setValue] = useState<CoinSplitValue>({ coins: [BTC], shares: shares({ BTC: '100' }) });
