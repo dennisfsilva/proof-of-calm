@@ -10,7 +10,8 @@ const p = (value: string) => decimal<Price>(value);
 const pct = (value: string) => decimal<Percent>(value);
 
 // The barrel's value exports before the significant-figure helpers left decimal.ts (main at 5d2c2f4e):
-// moving them changes where they live, never what the package exports.
+// moving them changes where they live, never what the package exports. GeckoIdSchema joined them with the live
+// prices' coin check (#627).
 const BARREL_NAMES = [
   'ACTION_ERROR_CODES',
   'BACKUP_FORMAT',
@@ -39,6 +40,7 @@ const BARREL_NAMES = [
   'EntrySchema',
   'EntrySourceSchema',
   'ExpectationsSchema',
+  'GeckoIdSchema',
   'HoldingEffectSchema',
   'HoldingRuleOverrideSchema',
   'HoldingRuleSchema',
