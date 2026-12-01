@@ -57,3 +57,15 @@ export const SIMULATOR_CREDIT = {
 
 /** Any wording of the credit, for the states that show none. */
 export const SIMULATOR_ANY_CREDIT = /public data/;
+
+/** The dataset index's served path (ADR-0052), asked once beside BTC's file; unrouted, the server's 404. */
+export const SIMULATOR_INDEX_PATH = '/data/prices/index.json';
+
+/** The index of the files given, each coin's first and last day from its file, as the dataset job writes it. */
+export const simulatorIndex = (files: readonly ReturnType<typeof dataset>[]) => ({
+  currency: 'EUR',
+  coins: files
+    .map((file) => ({ coin: file.coin, first: file.days[0]?.date, last: file.days.at(-1)?.date }))
+    // Ascending by code unit, as the schema reads the order.
+    .sort((a, b) => (a.coin < b.coin ? -1 : 1)),
+});
