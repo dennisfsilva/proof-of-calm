@@ -1,6 +1,8 @@
 export { PUBLISH } from './publish';
 export {
   type Dataset,
+  type DatasetIndex,
+  DatasetIndexSchema,
   DatasetSchema,
   type Exchange,
   ExchangeSchema,

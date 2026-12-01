@@ -49,12 +49,19 @@ const ASCENDING = 'Expected dates in ascending order, each once';
 /** A store file's rows, in file order. */
 export const StoreRowsSchema = z.array(StoreRowSchema).check(z.refine(ascending, ASCENDING));
 
-/** A reference close: the mean of the day's closes, and how many exchanges gave one. */
-export const ReferenceDaySchema = z.strictObject({
-  date: CalendarDateSchema,
-  close: CloseSchema,
-  sources: z.literal([1, 2, 3]),
-});
+/**
+ * A reference close (README.md, Collected and computed): how many exchanges gave the day a close, and
+ * on a day with one, which exchange (`only`), so that close is credited to it; `only` is there exactly
+ * when `sources` is 1.
+ */
+export const ReferenceDaySchema = z
+  .strictObject({
+    date: CalendarDateSchema,
+    close: CloseSchema,
+    sources: z.literal([1, 2, 3]),
+    only: z.optional(ExchangeSchema),
+  })
+  .check(z.refine((day) => (day.only !== undefined) === (day.sources === 1), 'Expected only on a one-source day'));
 export type ReferenceDay = z.infer<typeof ReferenceDaySchema>;
 
 /** The dataset file `prices/<COIN>-EUR.json`. */
@@ -64,6 +71,25 @@ export const DatasetSchema = z.strictObject({
   days: z.array(ReferenceDaySchema).check(z.refine(ascending, ASCENDING)),
 });
 export type Dataset = z.infer<typeof DatasetSchema>;
+
+// Coins strictly ascending, so each is listed once; written for any input, like `ascending`.
+function coinsAscending(coins: readonly { readonly coin: string }[]): boolean {
+  let previous: string | undefined;
+  for (const { coin } of coins) {
+    if (previous !== undefined && previous >= coin) return false;
+    previous = coin;
+  }
+  return true;
+}
+
+/** The dataset's index: each coin with a file, ascending, with its first and last day. */
+export const DatasetIndexSchema = z.strictObject({
+  currency: z.literal('EUR'),
+  coins: z
+    .array(z.strictObject({ coin: CoinIdSchema, first: CalendarDateSchema, last: CalendarDateSchema }))
+    .check(z.refine(coinsAscending, 'Expected coins in ascending order, each once')),
+});
+export type DatasetIndex = z.infer<typeof DatasetIndexSchema>;
 
 /** The ECB reference rates file: USD per EUR on each day the ECB published one (the shape only). */
 export const FxFileSchema = z.strictObject({

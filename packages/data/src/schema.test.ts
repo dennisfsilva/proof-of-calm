@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DatasetIndexSchema,
   DatasetSchema,
   ExchangeSchema,
   FxFileSchema,
@@ -71,7 +72,10 @@ describe('a store file', () => {
 
 describe('a reference day', () => {
   it('records one, two or three sources', () => {
-    for (const sources of [1, 2, 3]) {
+    expect(ReferenceDaySchema.safeParse({ ...row('2020-01-01', '10'), sources: 1, only: 'kraken' }).success).toBe(
+      true,
+    );
+    for (const sources of [2, 3]) {
       expect(ReferenceDaySchema.safeParse({ ...row('2020-01-01', '10'), sources }).success).toBe(true);
     }
     for (const sources of [0, 4, 1.5, '2']) {
@@ -79,8 +83,42 @@ describe('a reference day', () => {
     }
   });
 
-  it('refuses a numeric close', () => {
+  it('names the one exchange of a one-source day, and only then', () => {
+    const day = row('2020-01-01', '10');
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1 }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 2, only: 'kraken' }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 3, only: 'bitstamp' }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'binance' }).success).toBe(false);
+  });
+
+  it('refuses a numeric close, and anything that is not an object, without throwing', () => {
     expect(ReferenceDaySchema.safeParse({ date: '2020-01-01', close: 10, sources: 2 }).success).toBe(false);
+    for (const input of [null, '2020-01-01', 10]) expect(ReferenceDaySchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe('a dataset index', () => {
+  const coin = (id: string) => ({ coin: id, first: '2020-01-01', last: '2020-02-01' });
+
+  it('lists each coin of the dataset once, ascending, with its first and last day', () => {
+    const index = { currency: 'EUR', coins: [coin('BTC'), coin('ETH')] };
+    expect(DatasetIndexSchema.parse(index)).toEqual(index);
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [] }).success).toBe(true);
+  });
+
+  it('refuses coins out of order or repeated, another currency and another field', () => {
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [coin('ETH'), coin('BTC')] }).success).toBe(false);
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [coin('BTC'), coin('BTC')] }).success).toBe(false);
+    expect(DatasetIndexSchema.safeParse({ currency: 'USD', coins: [coin('BTC')] }).success).toBe(false);
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [{ ...coin('BTC'), days: 2 }] }).success).toBe(
+      false,
+    );
+  });
+
+  it('refuses a coin that is not a ticker or a day that is not a calendar date, without throwing', () => {
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [coin('bitcoin')] }).success).toBe(false);
+    const bad = { coin: 'BTC', first: '2020-02-30', last: '2020-03-01' };
+    expect(DatasetIndexSchema.safeParse({ currency: 'EUR', coins: [bad, 7] }).success).toBe(false);
   });
 });
 
