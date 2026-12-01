@@ -217,7 +217,7 @@ chosen by the reader's `creditOf` from the funded coins' days the Result shows, 
 start-date table row's, so from the earliest row's start to the run's end: the
 mean of Kraken and Bitstamp when no such day is Kraken's close alone, Kraken alone when every one is, and the mean
 with the clause on Kraken's own close where it is the only one when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
-`docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1). After a fill from the plan, "Your own purchases and their value are on
+`docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
