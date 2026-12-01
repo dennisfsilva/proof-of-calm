@@ -400,7 +400,9 @@ describe('the simulator screen with the dataset index', () => {
   });
 
   it('a fill names the plan’s coins the index does not list', async () => {
-    const btcOnly = INDEX.ok ? { ok: true as const, value: { ...INDEX.value, coins: INDEX.value.coins.slice(0, 1) } } : INDEX;
+    const btcOnly = INDEX.ok
+      ? { ok: true as const, value: { ...INDEX.value, coins: INDEX.value.coins.slice(0, 1) } }
+      : INDEX;
     await mount(files({ ETH: { ok: false, error: { kind: 'unpublished' } } }), { withPlan: true, index: btcOnly });
     await screen.findByRole('button', { name: 'Run the simulation' });
     await act(async () => press('Fill in from your plan'));
