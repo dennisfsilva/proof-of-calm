@@ -278,14 +278,46 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
     expect([taken.added, taken.skipped, taken.taken]).toEqual([0, 0, 2]);
   });
 
-  it('a monthly buy of the file moved here to another month takes that month: the file’s for it is not added', () => {
+  // A buy both sides hold takes no month: no stored row says which side moved it (DOMAIN §3.13).
+  const monthOf = (entries: readonly Entry[], slot: string) =>
+    liveEntries(entries).filter((entry) => entry.kind === 'dca' && entry.slot === slot);
+
+  it('a monthly buy of the file moved here to another month takes no month: the file’s buys for it are added beside it', () => {
     const x = anEntry({ slot: month('2026-05'), coin: BTC.id });
     const y = anEntry({ slot: month('2026-06'), coin: BTC.id });
+    const z = anEntry({ slot: month('2026-06'), coin: ETH.id });
     const moved = { ...x, slot: month('2026-06') };
-    const result = applyImport({ plan, entries: [moved] }, exportBackup(plan, [x, y], exportedAt), 'add-missing', now);
-    const june = liveEntries(result.entries).filter((entry) => entry.kind === 'dca' && entry.slot === '2026-06');
-    expect(june).toEqual([moved]);
-    expect([result.added, result.skipped, result.taken]).toEqual([0, 1, 1]);
+    const file = exportBackup(plan, [x, y, z], exportedAt);
+    const result = applyImport({ plan, entries: [moved] }, file, 'add-missing', now);
+    expect(monthOf(result.entries, '2026-06')).toEqual([moved, { ...y, updatedAt: now }, { ...z, updatedAt: now }]);
+    expect([result.added, result.skipped, result.taken]).toEqual([2, 1, 0]);
+  });
+
+  it('a monthly buy moved in the file after a shorter export: the whole file’s buys for the month it left are added', () => {
+    const x = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const b = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const e = anEntry({ slot: month('2026-05'), coin: ETH.id });
+    const shorter = applyImport({ plan, entries: [] }, exportBackup(plan, [x], exportedAt), 'add-missing', now);
+    const whole = exportBackup(plan, [{ ...x, slot: month('2026-06') }, b, e], exportedAt);
+    const result = applyImport(shorter, whole, 'add-missing', now);
+    expect([result.added, result.skipped, result.taken]).toEqual([2, 1, 0]);
+    // X stays at the month the shorter export brought (Add missing never rewrites a row); the ids are one import's.
+    expect(monthOf(result.entries, '2026-05').map((entry) => entry.id)).toEqual([x.id, b.id, e.id]);
+    const once = applyImport({ plan, entries: [] }, whole, 'add-missing', now);
+    const ids = (entries: readonly Entry[]) =>
+      liveEntries(entries)
+        .map((entry) => entry.id)
+        .sort();
+    expect(ids(result.entries)).toEqual(ids(once.entries));
+  });
+
+  it('a buy held here as a monthly buy and in the file as an extra takes no month', () => {
+    const x = anEntry({ slot: month('2026-05'), coin: BTC.id, source: 'import-csv' });
+    const y = anEntry({ slot: month('2026-05'), coin: BTC.id });
+    const e = anEntry({ slot: month('2026-05'), coin: ETH.id });
+    const file = exportBackup(plan, [{ ...x, kind: 'extra', slot: null }, y, e], exportedAt);
+    const result = applyImport({ plan, entries: [x] }, file, 'add-missing', now);
+    expect([result.added, result.skipped, result.taken]).toEqual([2, 1, 0]);
   });
 
   it('a shorter export with one coin’s monthly buy for a month, then the whole file, stores the other coin’s monthly buy for it', () => {
