@@ -6,8 +6,8 @@ version and its date (`docs/RELEASE.md`).
 
 ## Unreleased
 
-There has been no release yet. This section lists what the app does on 18 Nov 2026, before its first
-release.
+There has been no release yet. This section lists what the app and its published data are on 1 Dec
+2026, before its first release.
 
 ### The plan and the monthly loop
 
@@ -115,8 +115,12 @@ release.
 
 - Install the app on a phone's home screen. It opens offline and shows the last prices with the
   time they were fetched.
-- The daily closing prices in euro behind the coming simulator are published in this repository:
-  one file for each of 93 coins, up to 30 Nov 2026. A day with Kraken's price alone says it is
-  Kraken's. The files may be read, but not reused yet.
 - The Learn modules, one page per country, and a holding-date page open on the web without the app.
   Search engines do not list them yet.
+
+### Data
+
+- The daily reference closes in euros, derived from Kraken and Bitstamp public data, are published
+  in this repository: one file for each of 93 coins, up to 30 Nov 2026. 125 days are the mean of
+  Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
+  The files may be read but not reused yet.

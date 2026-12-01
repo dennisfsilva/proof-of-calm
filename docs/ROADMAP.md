@@ -190,7 +190,7 @@ external links and the Risk link in the mobile export (M3).
   private store (Kraken EUR and USD, 26 pairs each) on 2026-11-27, with a second run of the job after it.
   Reworked the same day so a bad store file fails only its pair and the job commits each exchange's
   closes on its own, Bitstamp's first, retrying a rejected push (#585, `tools/data/daily.md`).
-  The screen at `/learn/simulator`, unlinked while the reference closes are unpublished, with its
+  The screen at `/learn/simulator`, unlinked while `PUBLISH.display` is false, with its
   data states built on 2026-11-27 (#603, `docs/EDUCATION.md` §7), with the chart (#601), the default
   dates and the chart's geometry (#606), the result view (#607) and the coin editor moved to Learn
   for its inputs (#604); the form's reader and the fill from the plan (#610), the fee in the result's
@@ -208,11 +208,12 @@ external links and the Risk link in the mobile export (M3).
   keeps such a coin with entries (#657). Add missing now leaves out the file's monthly buys for a
   month only when this device's own monthly buy or its plan's skip holds that month, so a shorter
   export, then the whole file, stores each coin's monthly buy (#663, `docs/DOMAIN.md` §3.13).
-  The reference computation (#665), the daily job's step per exchange (#666), the dataset's writer
-  (#667) and the dataset (#673) built on 2026-12-01 (ADR-0036's Reading of that day,
-  `packages/data/README.md`): 93 coins in EUR, 142,050 days, 125 of them two-source, the Kraken-only
-  days credited to Kraken and the Bitstamp-only days left out until Bitstamp's attestation;
-  `packages/data/DATA-LICENSE.md` grants no reuse yet (`docs/research/data-licence.md`).
+  The reference computation (#665), the daily job's step per exchange (#666) and the writer (#667)
+  built on 2026-12-01, and the dataset (#673) published that day (ADR-0036's Reading of that day,
+  `packages/data/README.md`). It holds 93 coins in EUR, 142,050 days up to 30 Nov 2026, 125 of them
+  two-source; the Kraken-only days are credited to Kraken, and the Bitstamp-only days are left out
+  until Bitstamp's written attestation. `packages/data/DATA-LICENSE.md` grants no reuse yet
+  (`docs/research/data-licence.md`).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3).
@@ -550,10 +551,10 @@ data before it; the email domain's authentication to M3, where the provider is p
 `docs/OWNER-SETUP.md` §6); CoinGecko Basic to M5, since ADR-0036 needs it before Plus launches; and,
 dropped, a mailing list to choose the CSV exchanges, which would need a third-party account and
 something public. Deferred beyond M2 on 2026-12-01 (#579, D17; neither is in M2's Done-when, and the
-stage audit #22 confirms): the fall from the cycle high on Red day's page, and the simulator's inputs
-held in the URL (`docs/GROWTH.md` §4.1). Decided against on 2026-11-05, not deferred, for coins held before the plan: an
-onboarding step, a screen for everyone (a sentence in the starting amount's hint names the way in
-instead); a date range, because one date keeps the form and every reader simple, and the latest
+stage audit #22 confirms): the fall from the cycle high on the Red day page, and the simulator's
+inputs held in the URL (`docs/GROWTH.md` §4.1). Decided against on 2026-11-05, not deferred, for
+coins held before the plan: an onboarding step, a screen for everyone (a sentence in the starting
+amount's hint names the way in instead); a date range, because one date keeps the form and every reader simple, and the latest
 day it might have been is the cautious choice for the holding rules, so a tax-free date never comes
 early (the value chart and the Dutch 1 January value then count the units from that day, which can
 leave a 1 January out); a stored mark
