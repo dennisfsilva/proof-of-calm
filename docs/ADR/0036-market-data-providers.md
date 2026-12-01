@@ -554,6 +554,23 @@ Decided:
   reader leaves it out, but Kraken's archive, which holds only intervals with trades, has the day, so
   the rebuilt store keeps the archive's close.
 
+### Reading of 2026-12-01: the simulator's credit (K1, #668)
+
+The Coinbase Reading of 2026-11-27 fixes the credit line, while Coinbase is off, as one line ending
+in "; FX: ECB reference rates". The published dataset holds Kraken's own closes as well as the
+two-close mean (the Reading of 2026-12-01 on the reference closes published), and it holds EUR only.
+
+Decided:
+
+- The credit has three forms, chosen by the days a chart or figure shows: the mean's line when none
+  of those days is Kraken's close alone, Kraken's own line when every one is, and the mean's line
+  with Kraken's own close where it is the only one when some are. The wording is
+  `packages/data/DATA-LICENSE.md`'s, Credit.
+- The simulator's Result shows the run's chart and its start-date table, so its days run from the
+  table's earliest row's start to the run's end, for the coins with a share above 0.
+- "; FX: ECB reference rates" is added only to values converted with the ECB's rates; the
+  simulator, in EUR only, leaves it out.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
