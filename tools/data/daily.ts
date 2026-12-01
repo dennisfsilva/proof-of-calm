@@ -108,6 +108,8 @@ export async function runDaily(
       let added = 0;
       let revised = 0;
       let failed = 0;
+      // Days a reader left out because their candle had no trades: an answer, never a failure.
+      let quiet = 0;
       for (const { pair, symbol } of pairs) {
         if (unreachable >= stopAfter) {
           failed += 1;
@@ -134,7 +136,8 @@ export async function runDaily(
           if (unreachable === stopAfter) print.err(`${exchange}: stopped after ${STOP_AFTER} unreachable`);
           continue;
         }
-        const merged = mergeAppend(stored, fresh);
+        quiet += fresh.quiet;
+        const merged = mergeAppend(stored, fresh.rows);
         if (!options.dry && merged.added > 0) {
           try {
             await writeStore(options.store, exchange, pair, merged.rows);
@@ -149,7 +152,7 @@ export async function runDaily(
       }
       const tail = options.dry ? ' (dry: nothing written)' : '';
       print.out(
-        `${exchange} ${quote}: ${pairs.length} pairs, ${added} added, ${revised} revised, ${failed} failed${tail}`,
+        `${exchange} ${quote}: ${pairs.length} pairs, ${added} added, ${revised} revised, ${failed} failed, ${quiet} quiet${tail}`,
       );
       clean &&= failed === 0;
     }

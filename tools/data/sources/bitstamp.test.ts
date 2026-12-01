@@ -38,12 +38,15 @@ const read = (answer: () => Response | Promise<Response>, from = '2026-11-26', t
   if (bitstamp === null) throw new Error('the Bitstamp reader is not built');
   return bitstamp.closes('btceur', day(from), day(to), io(answer).io);
 };
+// The rows of a read, for the cases that are about the closes kept.
+const rowsOf = (answer: () => Response | Promise<Response>, from = '2026-11-26', to = from) =>
+  read(answer, from, to).then((closes) => closes.rows);
 
 describe("Bitstamp's reader", () => {
   it("asks for the window's daily candle only, without the open one and with no header of its own", async () => {
     const fake = io(() => Response.json(body([candle('2026-11-26', '2')])));
-    const rows = await bitstamp?.closes('btceur', day('2026-11-26'), day('2026-11-26'), fake.io);
-    expect(rows).toEqual([{ date: '2026-11-26', close: '2' }]);
+    const closes = await bitstamp?.closes('btceur', day('2026-11-26'), day('2026-11-26'), fake.io);
+    expect(closes).toEqual({ rows: [{ date: '2026-11-26', close: '2' }], quiet: 0 });
     expect(fake.calls).toHaveLength(1);
     const url = new URL(fake.calls[0]?.url ?? '');
     expect(`${url.origin}${url.pathname}`).toBe('https://www.bitstamp.net/api/v2/ohlc/btceur/');
@@ -60,7 +63,7 @@ describe("Bitstamp's reader", () => {
     'reads the day before yesterday at %s UTC, for a daily step that passed midnight after it started',
     async (time) => {
       const fake = io(() => Response.json(body([candle('2026-11-25', '2')])), at(time));
-      expect(await bitstamp?.closes('btceur', day('2026-11-25'), day('2026-11-25'), fake.io)).toEqual([
+      expect((await bitstamp?.closes('btceur', day('2026-11-25'), day('2026-11-25'), fake.io))?.rows).toEqual([
         { date: '2026-11-25', close: '2' },
       ]);
       expect(new URL(fake.calls[0]?.url ?? '').searchParams.get('start')).toBe(String(seconds('2026-11-25')));
@@ -82,7 +85,7 @@ describe("Bitstamp's reader", () => {
     'reads yesterday at %s UTC',
     async (time) => {
       const fake = io(() => Response.json(body([candle('2026-11-26', '2')])), at(time));
-      expect(await bitstamp?.closes('btceur', day('2026-11-26'), day('2026-11-26'), fake.io)).toEqual([
+      expect((await bitstamp?.closes('btceur', day('2026-11-26'), day('2026-11-26'), fake.io))?.rows).toEqual([
         { date: '2026-11-26', close: '2' },
       ]);
     },
@@ -106,17 +109,37 @@ describe("Bitstamp's reader", () => {
 
   it("drops a candle dated other than the window's day", async () => {
     const candles = [candle('2026-11-25', '1'), candle('2026-11-26', '2'), candle('2026-11-27', '3')];
-    expect(await read(() => Response.json(body(candles)))).toEqual([{ date: '2026-11-26', close: '2' }]);
-    expect(await read(() => Response.json(body([candle('2026-11-27', '3')])))).toEqual([]);
-    expect(await read(() => Response.json(body([candle('2026-11-26', '2')])), '2026-11-25')).toEqual([]);
-    expect(await read(() => Response.json(body([])))).toEqual([]);
+    expect(await rowsOf(() => Response.json(body(candles)))).toEqual([{ date: '2026-11-26', close: '2' }]);
+    expect(await rowsOf(() => Response.json(body([candle('2026-11-27', '3')])))).toEqual([]);
+    expect(await rowsOf(() => Response.json(body([candle('2026-11-26', '2')])), '2026-11-25')).toEqual([]);
+    expect(await rowsOf(() => Response.json(body([])))).toEqual([]);
+  });
+
+  // A day without trades: Bitstamp repeats the last close with volume zero, which is no close of that day.
+  it.each(['0', '0.00000000'])(
+    'leaves out a candle of volume %s, its close repeated, and counts the day as quiet',
+    async (volume) => {
+      const quiet = { ...candle('2026-11-26', '2'), open: '2', high: '2', low: '2', volume };
+      expect(await read(() => Response.json(body([quiet])))).toEqual({ rows: [], quiet: 1 });
+    },
+  );
+
+  it('keeps a traded candle, however small its volume, and counts no quiet day', async () => {
+    const traded = { ...candle('2026-11-26', '2'), volume: '0.00000001' };
+    expect(await read(() => Response.json(body([traded])))).toEqual({
+      rows: [{ date: '2026-11-26', close: '2' }],
+      quiet: 0,
+    });
+    // A quiet candle of another day is neither a close nor a quiet day of the window.
+    const other = { ...candle('2026-11-25', '2'), volume: '0' };
+    expect(await read(() => Response.json(body([other])))).toEqual({ rows: [], quiet: 0 });
   });
 
   it('keeps the close an exact decimal string and converts exponent notation exactly', async () => {
-    expect(await read(() => Response.json(body([candle('2026-11-26', '98765.432100000000000001')])))).toEqual([
+    expect(await rowsOf(() => Response.json(body([candle('2026-11-26', '98765.432100000000000001')])))).toEqual([
       { date: '2026-11-26', close: '98765.432100000000000001' },
     ]);
-    expect(await read(() => Response.json(body([candle('2026-11-26', '2.5E-6')])))).toEqual([
+    expect(await rowsOf(() => Response.json(body([candle('2026-11-26', '2.5E-6')])))).toEqual([
       { date: '2026-11-26', close: '0.0000025' },
     ]);
   });
@@ -125,6 +148,10 @@ describe("Bitstamp's reader", () => {
     ['a float close', candle('2026-11-26', 2.5)],
     ['a malformed close', candle('2026-11-26', '2,5')],
     ['a zero close', candle('2026-11-26', '0')],
+    ['a float volume', { ...candle('2026-11-26', '2'), volume: 0 }],
+    ['a malformed volume', { ...candle('2026-11-26', '2'), volume: '0,0' }],
+    ['a negative volume', { ...candle('2026-11-26', '2'), volume: '-1' }],
+    ['a missing volume', { timestamp: String(seconds('2026-11-26')), close: '2' }],
     ['a timestamp that is not whole seconds', { ...candle('2026-11-26', '2'), timestamp: '1.5e9' }],
     [
       'a timestamp that does not start a UTC day',

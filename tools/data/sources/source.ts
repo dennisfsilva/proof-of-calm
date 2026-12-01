@@ -11,8 +11,14 @@ export type SourceIo = {
   readonly timeout: (ms: number) => AbortSignal;
 };
 
+/**
+ * A reader's answer: the closes it read, and how many days of the window it left out because their candle
+ * had no trades, which is no close (ADR-0036, Reading of 2026-12-01).
+ */
+export type Closes = { readonly rows: StoreRow[]; readonly quiet: number };
+
 /** One exchange's closes of a pair (its symbol in `pairs.json`) for the UTC days `from` to `to`. */
 export type Source = {
   readonly exchange: Exchange;
-  closes(pair: string, from: CalendarDate, to: CalendarDate, io: SourceIo): Promise<StoreRow[]>;
+  closes(pair: string, from: CalendarDate, to: CalendarDate, io: SourceIo): Promise<Closes>;
 };
