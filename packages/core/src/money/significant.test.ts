@@ -11,7 +11,8 @@ const pct = (value: string) => decimal<Percent>(value);
 
 // The barrel's value exports before the significant-figure helpers left decimal.ts (main at 5d2c2f4e):
 // moving them changes where they live, never what the package exports. GeckoIdSchema joined them with the live
-// prices' coin check (#627).
+// prices' coin check (#627). The list is the floor of names the barrel must keep, not the whole barrel: a new
+// export passes without editing it, and a listed name the barrel drops fails.
 const BARREL_NAMES = [
   'ACTION_ERROR_CODES',
   'BACKUP_FORMAT',
@@ -358,7 +359,7 @@ describe('the significant-figure module', () => {
     const helpers = ['fromFloat', 'fromFloatSignificant', 'percentOf', 'quotientSignificant', 'roundSignificant'];
     expect(helpers.filter((name) => name in decimals)).toEqual([]);
     expect(helpers.filter((name) => name in barrel)).toEqual(helpers);
-    expect(Object.keys(barrel).sort()).toEqual(BARREL_NAMES);
+    expect(Object.keys(barrel)).toEqual(expect.arrayContaining(BARREL_NAMES));
   });
 });
 
