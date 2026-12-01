@@ -8,8 +8,10 @@ import {
   SIMULATOR_DATA_FROM,
   SIMULATOR_DATASET,
   SIMULATOR_ETH,
+  SIMULATOR_INDEX_PATH,
   SIMULATOR_PATH,
   SIMULATOR_SOL,
+  simulatorIndex,
   simulatorPath,
 } from './simulator-fixture';
 import { test } from './support';
@@ -125,6 +127,31 @@ test('a coin whose file answers 404 at a share above 0 is marked on its row and 
   await page.getByRole('button', RUN).click();
   await expect(share(page, 'Ethereum')).toBeFocused();
   await expect(result(page)).toHaveCount(0);
+});
+
+test("with the dataset's index, the picker gives each coin's first close, and Decred alone runs to its own line", async ({
+  page,
+}) => {
+  await serve(page, [SIMULATOR_DATASET]);
+  await page.route(`**${SIMULATOR_INDEX_PATH}`, (route) =>
+    route.fulfill({ json: simulatorIndex([SIMULATOR_DATASET]) }),
+  );
+  await ready(page);
+  await search(page).fill('Bitcoin');
+  await expect(page.getByRole('button', { name: 'Add Bitcoin (BTC)', exact: true })).toHaveAccessibleDescription(
+    /^Closes from 4\sMar\s2024$/,
+  );
+  await search(page).fill('Decred');
+  await expect(page.getByRole('button', { name: 'Add Decred (DCR)', exact: true })).toHaveAccessibleDescription(
+    words.form.coinNone,
+  );
+  await addCoin(page, 'Decred', 'DCR');
+  await share(page, 'Decred').fill('100');
+  await amount(page).fill('100');
+  await page.getByRole('button', RUN).click();
+  await expect(page.getByText(/^No reference closes for Decred yet\./)).toBeVisible();
+  await expect(page.getByText('Choose a full date: day, month, and year.')).toHaveCount(0);
+  await expect(share(page, 'Decred')).toBeFocused();
 });
 
 test('Fill in from your plan copies the stored plan, and the result says the purchases are on Portfolio', async ({
