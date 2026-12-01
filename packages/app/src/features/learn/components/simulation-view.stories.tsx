@@ -16,8 +16,8 @@ import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
 import { SimulationView, type SimulationViewProps } from './simulation-view';
 
 // The simulator's result over synthetic closes, not closes of any exchange (ADR-0036, Reading of 2026-11-27), run
-// through the core's simulate with V2's default dates: three years with a fall that recovered, and five weeks, where
-// 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
+// through the core's simulate with V2's default dates: three years with a fall that recovered, the same years over
+// Kraken's closes alone, and five weeks, where 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
 // 1280 px, light and dark, with axe.
 
 const BTC = 'BTC' as CoinId;
@@ -45,6 +45,7 @@ function props(history: PriceHistory): SimulationViewProps {
     currency: 'EUR',
     closesFrom: window.first,
     feePercent: '0' as Percent,
+    credit: 'mean',
   };
 }
 
@@ -85,6 +86,17 @@ export const Years: Story = {
     await expect(Number(getComputedStyle(figure).rowGap.replace(/px$/, ''))).toBeGreaterThan(0);
     await userEvent.click(canvas.getByText('Show the plan from 12 start dates as a table'));
     await expect(canvas.getAllByRole('table').at(-1)?.querySelectorAll('tbody tr')).toHaveLength(12);
+  },
+};
+
+/** A range of Kraken's closes alone, as most of the published days are: the credit names Kraken alone. */
+export const KrakenCloses: Story = {
+  args: { ...props(WAVE), credit: 'kraken' },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("Reference closes: Kraken's own daily closes, from Kraken public data"),
+    ).toBeVisible();
+    await expect(canvas.queryByText(/Bitstamp/)).toBeNull();
   },
 };
 

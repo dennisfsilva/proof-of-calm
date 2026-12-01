@@ -150,7 +150,7 @@ describe('creditOf', () => {
   const day = (date: string, only?: 'kraken') =>
     only === undefined ? { date, close: '1', sources: 2 as const } : { date, close: '1', sources: 1 as const, only };
   const file = (coin: string, ...days: ReturnType<typeof day>[]) => ({ coin, currency: 'EUR', days }) as Dataset;
-  const [from, to] = ['2026-01-02', '2026-01-03'] as CalendarDate[];
+  const [from, to] = ['2026-01-02', '2026-01-03'] as [CalendarDate, CalendarDate];
   const MEAN = file('BTC', day('2026-01-02'), day('2026-01-03'));
   const KRAKEN = file('SOL', day('2026-01-02', 'kraken'), day('2026-01-03', 'kraken'));
 

@@ -8,21 +8,24 @@ import { SimulatorScreen } from './simulator-screen';
 
 // The simulator's route in each state, its closes stubbed through the screen's `load` prop, so no story fetches:
 // still asked, not published yet, failed (offline and invalid) with Reload, the form over BTC's file, an added
-// coin with no closes, a run with its result, and a fill from the plan. Synthetic closes only (ADR-0036, Reading
+// coin with no closes, a run with its result, a run over Kraken's closes alone, and a fill from the plan. Synthetic closes only (ADR-0036, Reading
 // of 2026-11-27). The test projects of vitest.config.ts render each at 360 and 1280 px, light and dark, with axe.
 
 type Loaded = Result<Dataset, ClosesFailure>;
 type Load = (coin: CoinId) => Promise<Loaded>;
 
-/** Sixty synthetic days of a coin from 2 Mar 2026, rising 1 a day from 100: not closes of any exchange. */
-const dataset = (coin: CoinId): Dataset =>
+/**
+ * Sixty synthetic days of a coin from 2 Mar 2026, rising 1 a day from 100: not closes of any exchange. Two sources a
+ * day, or with `kraken` each day Kraken's close alone, as most of the published days are.
+ */
+const dataset = (coin: CoinId, kraken = false): Dataset =>
   ({
     coin,
     currency: 'EUR',
     days: Array.from({ length: 60 }, (_, index) => ({
       date: addDays('2026-03-02' as CalendarDate, index),
       close: String(100 + index),
-      sources: 2,
+      ...(kraken ? { sources: 1, only: 'kraken' } : { sources: 2 }),
     })),
   }) as Dataset;
 
@@ -38,7 +41,7 @@ const files =
     (coin === 'ETH' ? eth : undefined) ?? { ok: true, value: dataset(coin) };
 
 const FAILED = 'The price history could not be loaded. Check your connection, then reload the page.';
-const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates';
+const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const RUN = { name: 'Run the simulation' };
 
 const meta = {
@@ -107,9 +110,7 @@ export const FailedInvalid: Story = {
 export const Data: Story = {
   args: { load: files() },
   play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByText('Data from 2 Mar 2026, the first day with closes from two exchanges.'),
-    ).toBeVisible();
+    await expect(await canvas.findByText("Data from 2 Mar 2026, the first day with Kraken's close.")).toBeVisible();
     await expect(canvas.getByRole('button', RUN)).toBeVisible();
     await expect(canvas.queryByText(CREDIT)).toBeNull();
     await expect(canvas.queryByRole('button', { name: 'Reload' })).toBeNull();
@@ -141,6 +142,23 @@ export const Ran: Story = {
     await userEvent.click(canvas.getByRole('button', RUN));
     await expect(await canvas.findByRole('heading', { level: 2, name: 'Result' })).toHaveFocus();
     await expect(canvas.getAllByText(CREDIT)).toHaveLength(1);
+  },
+};
+
+/** A run over BTC's file of Kraken's closes alone: the one credit names Kraken alone. */
+export const RanOnKrakenCloses: Story = {
+  args: { load: async (coin) => ({ ok: true, value: dataset(coin, true) }) },
+  play: async ({ canvas }) => {
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Find a coin' }), 'Bitcoin');
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Bitcoin (BTC)' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Bitcoin share (%)' }), '100');
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Monthly amount (EUR)' }), '100');
+    await userEvent.click(canvas.getByRole('button', RUN));
+    await expect(await canvas.findByRole('heading', { level: 2, name: 'Result' })).toHaveFocus();
+    await expect(
+      canvas.getAllByText("Reference closes: Kraken's own daily closes, from Kraken public data"),
+    ).toHaveLength(1);
+    await expect(canvas.queryByText(CREDIT)).toBeNull();
   },
 };
 

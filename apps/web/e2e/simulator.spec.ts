@@ -3,6 +3,8 @@ import { fixtureSnapshot } from '@proofofcalm/app/lib/services/fixtures';
 import learn from '../../../packages/app/src/features/learn/messages/en.json' with { type: 'json' };
 import { seedPlan } from './seed';
 import {
+  SIMULATOR_ANY_CREDIT,
+  SIMULATOR_CREDIT,
   SIMULATOR_DATA_FROM,
   SIMULATOR_DATASET,
   SIMULATOR_ETH,
@@ -69,7 +71,7 @@ test('with no dataset on the server, the screen says the price history is not pu
   expect((await answer).status()).toBe(404);
   await expect(page.getByText(words.unpublished, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', RUN)).toHaveCount(0);
-  await expect(page.getByText(words.credit, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(SIMULATOR_ANY_CREDIT)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Reload' })).toHaveCount(0);
   await expect(page).toHaveURL(/\/learn\/simulator$/);
 });
@@ -81,7 +83,7 @@ test("with BTC's dataset, the form gives the data's first day under the start, a
   await ready(page);
   await expect(page.getByText(SIMULATOR_DATA_FROM, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', RUN)).toBeVisible();
-  await expect(page.getByText(words.credit, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(SIMULATOR_ANY_CREDIT)).toHaveCount(0);
 });
 
 test('a run, then a changed split and changed dates, each run again, give different multiples', async ({ page }) => {
@@ -91,7 +93,8 @@ test('a run, then a changed split and changed dates, each run again, give differ
   await share(page, 'Bitcoin').fill('100');
   await amount(page).fill('100');
   const first = await run(page);
-  await expect(page.getByText(words.credit, { exact: true })).toHaveCount(1);
+  // BTC's file holds Kraken's closes alone, so the credit names Kraken alone; SOL's two-source days add the clause.
+  await expect(page.getByText(SIMULATOR_CREDIT.kraken, { exact: true })).toHaveCount(1);
 
   await addCoin(page, 'Solana', 'SOL');
   await expect(result(page)).toHaveCount(0);
@@ -99,6 +102,8 @@ test('a run, then a changed split and changed dates, each run again, give differ
   await share(page, 'Solana').fill('50');
   const second = await run(page);
   expect(second).not.toBe(first);
+  await expect(page.getByText(SIMULATOR_CREDIT.mixed, { exact: true })).toHaveCount(1);
+  await expect(page.getByText(SIMULATOR_ANY_CREDIT)).toHaveCount(1);
 
   await page.getByLabel(words.form.start, { exact: true }).fill('2024-10-01');
   await expect(result(page)).toHaveCount(0);
