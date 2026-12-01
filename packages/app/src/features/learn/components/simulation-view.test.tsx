@@ -269,7 +269,7 @@ describe('the simulation view', () => {
   // docs/EDUCATION.md §7: the result's Why? opens the Simulator module on what the result leaves out.
   it('links the Simulator module’s section on what it does not show, under the caveat', async () => {
     const container = await mount(run(FLAT));
-    const why = screen.getByRole('button', { name: 'Why? What it leaves out' });
+    const why = screen.getByRole('button', { name: 'Why? What the simulation leaves out' });
     expect(why.dataset.module).toBe('simulator');
     expect(why.dataset.section).toBe('what-this-does-not-show');
     const card = container.querySelector('[data-slot="card"]') as HTMLElement;
