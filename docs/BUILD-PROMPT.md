@@ -1292,7 +1292,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   #638) fails in every commit that adds to the list without editing the pin: #641's new export and
   its pin edit were separate commits, so three commits on main fail that test, which misleads a
   bisect. A pin checks a subset (`expect.arrayContaining`), and a commit that changes a pinned list
-  edits the pin in the same commit (2026-12-01).
+  edits the pin in the same commit (2026-12-01). The core barrel's pin is one now: its list is the
+  floor of names the barrel keeps, and a new export passes it unedited (#644; 2026-12-01).
 
 ## Known gaps
 
