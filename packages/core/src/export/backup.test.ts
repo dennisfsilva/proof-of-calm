@@ -573,17 +573,18 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
     const fresh = (n: number) => `00000000-0000-4000-8000-${String(700_000 + n).padStart(12, '0')}` as EntityId;
     const pageCoin = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 4, color: '#2f6f5e' };
     const buy = (pid: string) => ({ id: pid, kind: 'extra', date: '2026-03-10', coin: 'LIT', eur: 50, units: 100 });
-    const page = (...pids: string[]) => {
+    /** The page file with `coin` and `buys` added, read with fresh ids from `from` on, as each read draws its own. */
+    const pageOf = (coin: typeof pageCoin, buys: readonly ReturnType<typeof buy>[], from = 0) => {
       const json = {
         ...twoCoins.state,
-        settings: { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, pageCoin] },
-        purchases: [...twoCoins.state.purchases, ...pids.map(buy)],
+        settings: { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, coin] },
+        purchases: [...twoCoins.state.purchases, ...buys],
       };
       const input: PrototypeImportInput = {
         planId: fresh(999),
         country: 'PT' as PrototypeImportInput['country'],
         countryRuleVersion: 2,
-        ids: Array.from({ length: 40 }, (_, n) => fresh(n)),
+        ids: Array.from({ length: 40 }, (_, n) => fresh(from + n)),
         now,
         today: date('2026-10-17'),
       };
@@ -591,6 +592,7 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
       if (!read.ok) throw new Error('the page file reads');
       return exportBackup(read.value.plan, read.value.entries, now);
     };
+    const page = (...pids: string[]) => pageOf(pageCoin, pids.map(buy));
     const here = aPlan({ coins: [BTC, ETH], split: split({ BTC: '70', ETH: '30' }) });
     /** What main's Add missing stored of the page's LIT: out of the plan, under the purchase's `p…` id. */
     const byMain = (pid: string) => ({ ...lit(), id: pid as EntityId });
@@ -612,6 +614,17 @@ describe('applyImport, a coin’s identity (docs/DOMAIN.md §3.11, §3.13)', () 
       expect(pricedLit(shorter)).toBe('1.25');
       const whole = applyImport(stored, page('p9002', 'p9003'), 'add-missing', now, list);
       expect([whole.joined.map((coin) => coin.geckoId), pricedLit(whole)]).toEqual([['litentry'], null]);
+    });
+
+    it('adds a purchase of a coin off the list again on a re-import when the reader regenerated its id', () => {
+      const zeta = { id: 'ZZZ', name: 'Zeta', gecko: 'zeta-coin', dec: 2, color: '#123456' };
+      const buys = [{ ...buy('X-1'), coin: 'ZZZ' }];
+      const first = applyImport({ plan: here, entries: [] }, pageOf(zeta, buys), 'add-missing', now, list);
+      expect(first.joined.map((coin) => [coin.id, coin.geckoId])).toEqual([['ZZZ', 'zeta-coin']]);
+      const again = applyImport(first, pageOf(zeta, buys, 100), 'add-missing', now, list);
+      expect([again.other, again.joined]).toEqual([[], []]);
+      const zzz = liveEntries(again.entries).filter((entry) => entry.coin === 'ZZZ');
+      expect([zzz.length, new Set(zzz.map((entry) => entry.id)).size, again.added]).toEqual([2, 2, 1]);
     });
   });
 });
