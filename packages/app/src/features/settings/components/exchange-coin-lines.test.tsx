@@ -35,7 +35,12 @@ const PLAN = fixture.plan as Plan;
 const BCH: Coin = { id: 'BCH' as CoinId, name: 'Bitcoin Cash', geckoId: 'bitcoin-cash', decimals: 8 };
 
 /** A Kraken ledger with one purchase of each asset and a 2-unit withdrawal of each `withdrawn` one, read and planned. */
-async function mount(assets: readonly string[], offered?: readonly Coin[], held: Plan = PLAN, withdrawn: string[] = []) {
+async function mount(
+  assets: readonly string[],
+  offered?: readonly Coin[],
+  held: Plan = PLAN,
+  withdrawn: string[] = [],
+) {
   const csv = krakenLedger([
     ...assets.flatMap((asset, n) => {
       const refid = `TQ9ZZZ-SYNTH-00000${n}`;
@@ -46,7 +51,14 @@ async function mount(assets: readonly string[], offered?: readonly Coin[], held:
     }),
     ...withdrawn.map(
       (asset, n) =>
-        [`WQ9ZZZ-SYNTH-00000${n}`, '2026-11-30 10:00:00', 'withdrawal', asset, '-2.0000000000', '0.0000000000'] as const,
+        [
+          `WQ9ZZZ-SYNTH-00000${n}`,
+          '2026-11-30 10:00:00',
+          'withdrawal',
+          asset,
+          '-2.0000000000',
+          '0.0000000000',
+        ] as const,
     ),
   ]);
   const read = readExchangeFile(csv);
