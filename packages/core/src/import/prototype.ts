@@ -16,7 +16,6 @@ import { CURRENCIES, type CurrencyCode } from '../money/currency';
 import {
   abs,
   compare,
-  fromFloat,
   isPositive,
   isZero,
   type Money,
@@ -27,6 +26,7 @@ import {
   sum,
   type Units,
 } from '../money/decimal';
+import { fromFloat } from '../money/significant';
 import { defined, err, ok, type Result } from '../result';
 import { BACKUP_FORMAT } from '../schema/backup';
 import type { Coin } from '../schema/coin';

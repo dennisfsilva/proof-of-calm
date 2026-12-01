@@ -12,12 +12,12 @@ import {
   isPositive,
   type Money,
   type Price,
-  quotientSignificant,
   round,
   type Units,
   unitsFor,
   valueAt,
 } from '../money/decimal';
+import { quotientSignificant } from '../money/significant';
 import { assertNever } from '../result';
 import { MAX_UNIT_DECIMALS } from '../schema/entry';
 
