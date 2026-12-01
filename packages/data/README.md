@@ -36,16 +36,18 @@ the pull request that cites that answer once the work behind it is ready:
 
 | Flag | The use | State |
 |---|---|---|
-| `display` | the reference closes shown to anyone: charts, the simulator, a holding's value over time, the history pages | `false` |
+| `display` | the reference closes shown to anyone: charts, the simulator, a holding's value over time, the history pages | `true` since 2026-12-01 (ADR-0036, Reading of 2026-11-30, question 1; #680) |
 | `csv` | a person's CSV of their own holdings valued at the reference closes on a few dates | `false` |
 | `repository` | the reference closes as files in this repository, under `DATA-LICENSE.md` | `true` since 2026-12-01 (ADR-0036, Reading of 2026-12-01) |
 | `krakenOnly` | days or coins where Kraken's is the only close, so the reference close is Kraken's own | `true` since 2026-12-01 |
 
 A flag changes only by a pull request that cites the answer it rests on, and `src/publish.test.ts`
-changes with it. While `display` is
-`false`, nothing in the app links to the simulator at `/learn/simulator`
-(`packages/app/src/features/learn/simulator-links.test.ts`); before it flips, the simulator screen and its
-Learn module are translated and their visual baselines reviewed.
+changes with it. The flip is no owner step: the Reading of 2026-11-30 says each flag turns on by such a
+pull request. `display` flipped with the simulator screen in its three languages and its Learn module in
+English (#680): Learn's index row for the module `simulator` opens the screen at `/learn/simulator`, and the
+result's Why? opens the module (`packages/app/src/features/learn/simulator-links.test.ts`). pt-PT and de
+show the English module until their native reads; those languages are hidden locales meanwhile (D9,
+ADR-0057). The visual baselines the flip changes follow one merge later (K5, #680).
 
 ## Collected and computed
 
@@ -97,7 +99,7 @@ Decided on 2026-12-01 (#579):
   `only` or vanishes, so git history never holds two kinds of number for one date by accident. Only a
   pull request that cites an ADR-0036 Reading deciding that change passes `--sources-change`
   (`tools/data/README.md`, Dataset).
-- D8: the hosts do not serve `/data/prices/` until `PUBLISH.display` flips, whatever the folder holds.
+- D8: the hosts serve `/data/prices/` only while `PUBLISH.display` is on, whatever the folder holds.
   Built: `pricesPlugin` in the hosts' Vite factory copies the folder into both builds only while
   `display` is on (`packages/config/README.md`), `apps/mobile/scripts/check-export.ts` fails an export
   that then lacks a listed file, holds a file under `data/` the index does not list, or holds an index
@@ -115,4 +117,4 @@ path relative to the site's origin, and parses it with `DatasetSchema`
 failure, a request with no answer after 10 s or an error status as offline, and a body that is not JSON,
 fails the schema, names another coin or holds no day as invalid. Whatever publishes the files serves them at
 that path. Both hosts serve the files from their own origin, the web host and the mobile wrapper alike, so the
-mobile static export must carry them once `PUBLISH.display` flips (D8).
+mobile static export carries them while `PUBLISH.display` is on (D8).

@@ -196,8 +196,14 @@ your own behaviour are not in this chart." With a fee above 0 the chart holds th
 reads "Taxes, slippage, and your own behaviour are not in this chart; fees are in it only as the flat 0.5% you
 set.", the fee as typed (one `learn.simulator.result.caveat` message with a select on the fee).
 **Facts needed**: data sources and licensing from ADR-0036; the method in §8.
+**Module**: `packages/content/learn/simulator.mdx`, in English: what the simulator does, the prices it uses,
+what the Result shows and, under "What this does not show", what it leaves out. It states no figure and no
+date: each coin's first day comes from the screen's own start field (#680). Learn's index row for the slug
+`simulator` opens the screen, not the module; the module's text shows at the site's `/en/learn/simulator` and in
+the sheet of the Why? under the Result's caveat (`learn.simulator.result.why`), which opens on the section
+`what-this-does-not-show`.
 **Screen**: `/learn/simulator` (`packages/app/src/features/learn/components/simulator-screen.tsx`), its own
-chunk under Learn's, reached only by its address while `PUBLISH.display` is false (`packages/data/README.md`).
+chunk under Learn's, linked from Learn's index while `PUBLISH.display` is true (`packages/data/README.md`).
 It reads the dataset files through `packages/app/src/features/learn/lib/reference-closes.ts`, BTC's first, and
 shows one state, worded in `learn.simulator`: the result area busy while BTC's file loads; a 404, or a dataset with
 no day yet, says the price history is not published yet and shows no form; a network failure, an error status, or
