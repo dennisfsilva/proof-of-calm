@@ -155,3 +155,58 @@ describe('CoinsTab', () => {
     expect(screen.getByText('No plan yet')).toBeDefined();
   });
 });
+
+// DOMAIN §6: a plan coin under a ticker the list holds as another coin (or not at all) stays while the Log has its
+// entries, since removed, those entries would read as the list's coin; the list's own coin is removable as ever.
+describe('CoinsTab, a coin the list holds under another id', () => {
+  const LITENTRY = { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Plan['coins'][number];
+  const LIGHTER = { id: 'LIT', name: 'Lighter', geckoId: 'lighter', decimals: 3 } as Plan['coins'][number];
+  const KEPT =
+    'Litentry stays in this plan while the Log has its entries, so that Proof of Calm keeps reading LIT as Litentry. Its share can be 0\u00a0%.';
+  const holding = (coin: Plan['coins'][number], logged: boolean): Snapshot => {
+    const snapshot = fixtureSnapshot();
+    const plan = snapshot.plan as Plan;
+    const [first] = snapshot.entries as [Snapshot['entries'][number]];
+    const entry = { ...first, id: '00000000-0000-4000-8000-000000009001' as typeof first.id, coin: coin.id };
+    return {
+      ...snapshot,
+      plan: { ...plan, coins: [...plan.coins, coin], split: { ...plan.split, [coin.id]: '0' } as Plan['split'] },
+      entries: logged ? [...snapshot.entries, entry] : snapshot.entries,
+    };
+  };
+
+  it('offers no Remove while the Log has its entries, and says why under its share', async () => {
+    await mount(holding(LITENTRY, true));
+    expect(screen.queryByRole('button', { name: 'Remove Litentry' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove Bitcoin' })).toBeDefined();
+    // The note's text is matched whole, since the matcher reads its no-break space as a plain one.
+    const note = screen.getByText(/^Litentry stays in this plan/);
+    expect(note.textContent).toBe(KEPT);
+    expect(share('Litentry').getAttribute('aria-describedby')).toBe(note.id);
+    find('lit');
+    expect(screen.getByText('Lighter (LIT) shares its ticker with Litentry, which is in your plan.')).toBeDefined();
+  });
+
+  it('offers Remove once the Log holds none of its entries', async () => {
+    await mount(holding(LITENTRY, false));
+    expect(screen.getByRole('button', { name: 'Remove Litentry' })).toBeDefined();
+    expect(screen.queryByText(KEPT)).toBeNull();
+  });
+
+  it("keeps the list's own coin removable with its entries", async () => {
+    await mount(holding(LIGHTER, true));
+    expect(screen.getByRole('button', { name: 'Remove Lighter' })).toBeDefined();
+    expect(screen.queryByText(/stays in this plan/)).toBeNull();
+  });
+
+  it('dates the retired note only for the list’s own coin', async () => {
+    const lighterRetired = catalogueOf(
+      COINS.map((coin) => (coin.id === 'LIT' ? { ...coin, retired: '2027-01-01' as CalendarDate } : coin)),
+    );
+    await mount(holding(LITENTRY, false), lighterRetired);
+    expect(screen.queryByText(/left the list/)).toBeNull();
+    cleanup();
+    await mount(holding(LIGHTER, false), lighterRetired);
+    expect(screen.getByText(/^Lighter left the list on 1 Jan 2027/)).toBeDefined();
+  });
+});
