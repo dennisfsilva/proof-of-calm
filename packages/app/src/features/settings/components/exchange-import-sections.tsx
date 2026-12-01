@@ -130,13 +130,13 @@ export function ExchangeSummary({ model, plan }: Props) {
   );
 }
 
-/** `after` follows the list, once for all its items, as the coin list's rule does. */
+/** `after` follows the list once, as the coin list's rule does; the clip takes in its trigger's -mx-2 and ring. */
 function Section({ title, items, after }: { title: string; items: readonly Item[]; after?: ReactNode }) {
   if (items.length === 0) return null;
   return (
     <Collapsible className="flex flex-col gap-stack-sm">
       <CollapsibleTrigger>{title}</CollapsibleTrigger>
-      <CollapsibleContent className="flex flex-col gap-stack-sm">
+      <CollapsibleContent className="-ml-[calc(--spacing(2)+var(--focus-offset)+var(--focus-width))] flex flex-col gap-stack-sm pl-[calc(--spacing(2)+var(--focus-offset)+var(--focus-width))]">
         <ul aria-label={title} className="flex list-disc flex-col gap-stack-xs pl-5">
           {items.map((item) => (
             <li key={item.key}>
