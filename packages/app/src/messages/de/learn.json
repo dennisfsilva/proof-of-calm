@@ -63,8 +63,8 @@
     "title": "Simulator",
     "unpublished": "Die Kurshistorie, mit der der Simulator rechnet, ist noch nicht veröffentlicht.",
     "failed": "Die Kurshistorie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite dann neu.",
-    "dataFrom": "Daten ab {date}, dem ersten Tag mit Krakens Schlusskurs.",
-    "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp; Tage nur mit Krakens Schlusskurs sind Krakens eigene} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}",
+    "dataFrom": "Daten ab {date}, dem ersten Tag mit Krakens Tagesschlusskurs.",
+    "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}",
     "form": {
       "errors": {
         "invalid-split": "Wählen Sie Anteile, die zusammen 100 % ergeben, jeder mit höchstens 4 Nachkommastellen.",

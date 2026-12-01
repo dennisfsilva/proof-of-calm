@@ -201,7 +201,7 @@
       "unpublished": "The price history the simulator runs on is not published yet.",
       "failed": "The price history could not be loaded. Check your connection, then reload the page.",
       "dataFrom": "Data from {date}, the first day with Kraken's close.",
-      "credit": "{sources, select, kraken {Reference closes: Kraken's own daily closes, from Kraken public data} mixed {Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own} other {Reference closes derived from Kraken and Bitstamp public data}}",
+      "credit": "{sources, select, kraken {Reference closes: Kraken's own daily closes, from Kraken public data} mixed {Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one} other {Reference closes derived from Kraken and Bitstamp public data}}",
       "form": {
         "errors": {
           "invalid-split": "Make the shares add up to 100 %, each with at most 4 decimal places.",

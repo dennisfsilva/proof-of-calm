@@ -37,8 +37,8 @@ Proof of Calm shows these values with one line, chosen by the days the chart or 
 - Every day Kraken's close alone:
   > Reference closes: Kraken's own daily closes, from Kraken public data
 - Days of both kinds:
-  > Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone
-  > are Kraken's own
+  > Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is
+  > the only one
 
 A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
 line. These files hold no such value yet, so a line over euros alone, such as the simulator's, leaves
