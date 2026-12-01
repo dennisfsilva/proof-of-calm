@@ -15,6 +15,7 @@ import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 import { createNumberInput } from '../../../lib/format';
 import { useFormatters } from '../../../lib/services';
+import type { ClosesCredit } from '../lib/reference-closes';
 import { simulatorGeometry } from '../lib/simulator-chart';
 
 // The simulator's result (docs/EDUCATION.md §7 and §8): the path first, with its table view by month; directly
@@ -36,6 +37,8 @@ export type SimulationViewProps = {
   readonly closesFrom: CalendarDate;
   /** The flat fee the simulation took from each buy, which the caveat names once it is above 0. */
   readonly feePercent: Percent;
+  /** Whose closes the run's days are, which the credit line names (packages/data/DATA-LICENSE.md, Credit). */
+  readonly credit: ClosesCredit;
 };
 
 function Figure({
@@ -56,7 +59,14 @@ function Figure({
   );
 }
 
-export function SimulationView({ simulation, sensitivity, currency, closesFrom, feePercent }: SimulationViewProps) {
+export function SimulationView({
+  simulation,
+  sensitivity,
+  currency,
+  closesFrom,
+  feePercent,
+  credit,
+}: SimulationViewProps) {
   const t = useTranslations('learn');
   const f = useFormatters();
   const geometry = useMemo(() => simulatorGeometry(simulation.series, SIMULATION_VIEW_BOX), [simulation.series]);
@@ -119,7 +129,7 @@ export function SimulationView({ simulation, sensitivity, currency, closesFrom, 
             {t('module.riskLink')}
           </a>
         </p>
-        <p className="text-14 text-ink-2">{t('simulator.credit')}</p>
+        <p className="text-14 text-ink-2">{t('simulator.credit', { sources: credit })}</p>
       </div>
       <dl className="grid grid-cols-1 gap-stack-sm sm:grid-cols-2">
         <Figure term={t('simulator.result.drawdown')} value={f.percent(fall?.depth ?? zero)}>

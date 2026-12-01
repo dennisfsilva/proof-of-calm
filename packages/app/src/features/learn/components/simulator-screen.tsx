@@ -13,7 +13,13 @@ import { Button } from '@proofofcalm/ui/components/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatters, usePlatform, useSnapshot } from '../../../lib/services';
-import { type ClosesFailure, loadReferenceCloses, toPriceHistory } from '../lib/reference-closes';
+import {
+  type ClosesCredit,
+  type ClosesFailure,
+  creditOf,
+  loadReferenceCloses,
+  toPriceHistory,
+} from '../lib/reference-closes';
 import { type ClosesRange, defaultWindow } from '../lib/simulator-dates';
 import type { ClosesByCoin, SimulatorInputs } from '../lib/simulator-form';
 import { SimulationView } from './simulation-view';
@@ -33,6 +39,7 @@ type Shown = {
   readonly sensitivity: readonly SensitivityRow[];
   readonly feePercent: Percent;
   readonly closesFrom: CalendarDate;
+  readonly credit: ClosesCredit;
 };
 
 export type SimulatorScreenProps = {
@@ -133,11 +140,17 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
     const simulation = simulate(full);
     // readForm checks what the core checks, so a refusal here is not expected; it shows no result.
     if (!simulation.ok) return setShown(null);
+    // The credit names whose closes the run's days are: the funded coins' alone, from its start to its end.
+    const bought = funded.flatMap((coin) => {
+      const result = files[coin];
+      return result?.ok ? [result.value] : [];
+    });
     setShown({
       simulation: simulation.value,
       sensitivity: startDateSensitivity(full),
       feePercent: input.feePercent ?? ('0' as Percent),
       closesFrom: window?.first ?? input.startDate,
+      credit: creditOf(bought, input.startDate, input.endDate),
     });
     setRuns((count) => count + 1);
   };
@@ -177,6 +190,7 @@ export function SimulatorScreen({ load = loadReferenceCloses }: SimulatorScreenP
               currency="EUR"
               closesFrom={shown.closesFrom}
               feePercent={shown.feePercent}
+              credit={shown.credit}
             />
             {filled && <p className="text-16">{t('result.portfolio')}</p>}
           </section>

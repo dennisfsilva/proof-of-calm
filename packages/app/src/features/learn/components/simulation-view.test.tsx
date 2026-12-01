@@ -17,6 +17,7 @@ import { I18nProvider } from '../../../lib/i18n';
 import { ServicesProvider } from '../../../lib/services';
 import { createTestServices } from '../../../lib/services/testing';
 import learn from '../../../messages/en/learn.json';
+import type { ClosesCredit } from '../lib/reference-closes';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
 import { SimulationView } from './simulation-view';
 
@@ -90,7 +91,7 @@ function runWithout(missing: Readonly<Partial<Record<CoinId, readonly string[]>>
   };
 }
 
-async function mount(result: ReturnType<typeof run>, feePercent = '0') {
+async function mount(result: ReturnType<typeof run>, feePercent = '0', credit: ClosesCredit = 'mean') {
   const services = createTestServices();
   await services.start();
   const view = render(
@@ -102,6 +103,7 @@ async function mount(result: ReturnType<typeof run>, feePercent = '0') {
           currency="EUR"
           closesFrom={result.first}
           feePercent={feePercent as Percent}
+          credit={credit}
         />
       </I18nProvider>
     </ServicesProvider>,
@@ -122,7 +124,21 @@ const CAVEAT =
 const CAVEAT_FEE =
   'Past prices are facts; a simulation of them is not a forecast. Taxes, slippage, and your own behaviour are not in this chart; fees are in it only as the flat 0.0001% you set.';
 
+/** The credit line per whose closes the range holds (packages/data/DATA-LICENSE.md, Credit); no FX part while EUR-only. */
+const CREDIT: Readonly<Record<ClosesCredit, string>> = {
+  mean: 'Reference closes derived from Kraken and Bitstamp public data',
+  kraken: "Reference closes: Kraken's own daily closes, from Kraken public data",
+  mixed:
+    "Reference closes derived from Kraken and Bitstamp public data; days with Kraken's close alone are Kraken's own",
+};
+
 describe('the simulation view', () => {
+  it.each(Object.entries(CREDIT))('credits the closes of a %s range once, with no FX part', async (credit, line) => {
+    await mount(run(FLAT), '0', credit as ClosesCredit);
+    expect(screen.getAllByText(line, { selector: 'p' })).toHaveLength(1);
+    expect(screen.queryByText(/ECB/)).toBeNull();
+  });
+
   it('reads 1.00× at a constant price', async () => {
     await mount(run(FLAT));
     expect(figureOf('Value against money invested')).toBe('1.00×');
@@ -150,7 +166,7 @@ describe('the simulation view', () => {
       'Show the values as a table',
       'Reference closes, ',
       'Past performance is not a reliable indicator of future results.',
-      'Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates',
+      CREDIT.mean,
       'Maximum drawdown',
       'Longest time below an earlier high',
       'Months in loss',
