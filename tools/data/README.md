@@ -39,12 +39,14 @@ reports.
 `pairs.json` names, per coin of `packages/content/coins.json`, each exchange's symbol of its EUR and
 USD spot pairs, one line per coin (Biome wraps the one that passes 120 characters); `pairs.ts` loads
 it through a zod schema. Read on 2026-11-30 (the first review, `packages/content/README.md`) from the exchanges' public listings, which hold no
-prices:
+prices; on 2026-12-01 the Bitstamp pairs of CC, QNT, WLD and XTZ, and one pair each of MNT, MON,
+MORPHO, VVV, WLFI, ZEC and ZRO, were added by hand as `tools/catalogue/overrides.json` confirms
+them (ADR-0052, Reading of 2026-12-01):
 
 | Exchange | Listing | Symbol | Pairs |
 |---|---|---|---|
 | Kraken | `https://api.kraken.com/0/public/AssetPairs` | `altname` (`XBTEUR`) | 194 pairs for all 101 coins: EUR and USD, USD only for DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE; status online |
-| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | EUR and USD for 67 coins (134 pairs), trading enabled |
+| Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | 121 pairs for 64 coins: EUR and USD, USD only for MNT, MON, VVV, WLFI, ZEC and ZRO, EUR only for MORPHO; trading enabled |
 | Coinbase | none | none | none |
 
 Coinbase stays off until it consents in writing (ADR-0036, the Reading of Coinbase's terms): no

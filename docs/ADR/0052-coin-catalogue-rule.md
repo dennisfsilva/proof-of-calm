@@ -145,13 +145,28 @@ VVV, MORPHO, WLD, ZRO, WLFI, RAY, APT, XTZ, MON and STRK, 28 pairs. For each, Bi
 equals CoinGecko's name without its note, the ticker is not in `KRAKEN_HELD_CODES`, and the asset is
 the same: Bitstamp's currency listing (`https://www.bitstamp.net/api/v2/currencies/`) gives the same
 name on the coin's chain, and its books were compared with Kraken's pairs of the coin in memory, no
-price stored. Each entry and its reason is in `tools/catalogue/overrides.json`'s `bitstamp` list.
-By that day CoinGecko's Bitstamp tickers mapped STRK's pairs to `starknet`, so the dry run no longer
-asked about them; STRK's entry stays, with that in its reason.
+price stored. By that day CoinGecko's Bitstamp tickers mapped STRK's pairs to `starknet`, so the
+dry run no longer asked about them.
 
-The confirmed pairs were written into `tools/data/pairs.json` by hand, without a review:
-`coins.json` and `coins-review.json` did not change. Their closes start with the next daily run;
-Bitstamp has no catch-up, so no earlier day is read (ADR-0036, Reading of 2026-11-23). SENT, the
-entering coin, and the five names CoinGecko now gives differently wait for the quarterly review.
-Between reviews, whenever only pairs change, this is the way: confirm each pair in `overrides.json`,
-write the same symbols into `pairs.json`, and record a Reading here.
+The same asset is not enough. `tools/data/sources/bitstamp.ts` reads a candle's close and not its
+volume, and a day without trades repeats the previous close, so a quiet pair would store a stale
+close as the day's and ADR-0036's two-close mean would carry it into the reference close. The 28
+pairs' daily candles for the 14 days to 2026-11-30 were read in memory, their volumes only counted:
+15 pairs traded on every day and were written into `tools/data/pairs.json`, CC's, QNT's, WLD's and
+XTZ's EUR and USD, ZEC's, MNT's, VVV's, ZRO's, WLFI's and MON's USD, and MORPHO's EUR. The other 13
+had zero-volume days and are left out: APT's (EUR 13 days, USD 14), RAY's (EUR 9, USD 6) and STRK's
+(EUR 6, USD 12) both pairs, so their entries left `tools/catalogue/overrides.json`; and the other
+quote of the seven coins with one pair (MNT's EUR 11 days, ZRO's EUR 8, WLFI's EUR 7, MON's EUR 4,
+ZEC's EUR 3, VVV's EUR 2, MORPHO's USD 1), so those entries confirm the written pair only and their
+reason names the pair that waits. The 13 wait for a rule on zero-volume candles in the reference
+closes' work (#579), then the next review. Until that rule exists, a Bitstamp pair enters by hand
+only after it traded on every day of the last 14. STRK's pairs are mapped by CoinGecko, so the next
+review proposes them without a person: whoever runs it checks their volume first.
+
+The 15 pairs were written by hand, without a review: `coins.json` and `coins-review.json` did not
+change. Each confirmed entry and its reason is in `overrides.json`'s `bitstamp` list. Their closes
+start with the next daily run; Bitstamp has no catch-up, so no earlier day is read (ADR-0036,
+Reading of 2026-11-23). SENT, the entering coin, and the five names CoinGecko now gives differently
+wait for the quarterly review. Between reviews, whenever only pairs change, this is the way: confirm
+each pair in `overrides.json` after 14 days of trades, write the same symbols into `pairs.json`, and
+record a Reading here.
