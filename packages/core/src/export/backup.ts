@@ -266,10 +266,14 @@ export function applyImport(
   const monthly = liveEntries(current.entries).filter((entry) => entry.kind === 'dca');
   const skipped = (current.plan?.skips ?? []).map((skip) => skip.slot);
   const months = new Set<string | null>([...monthly.map((entry) => entry.slot), ...skipped]);
-  // Only this device's own monthly buys take a month: one the file holds live records it for the file alone, so a
-  // shorter export imported first leaves the whole file's other coins for that month open.
-  const theirs = new Set(liveEntries(file.entries).map((entry) => entry.id));
-  const own = new Set([...monthly.filter((entry) => !theirs.has(entry.id)).map((entry) => entry.slot), ...skipped]);
+  // Only this device's own monthly buys take a month: one the file holds live for the same month records it for the
+  // file alone, so a shorter export imported first leaves the whole file's other coins for that month open. One moved
+  // here to another month is this device's own record of that month.
+  const theirs = new Map(liveEntries(file.entries).map((entry) => [entry.id, entry.slot]));
+  const own = new Set([
+    ...monthly.filter((entry) => theirs.get(entry.id) !== entry.slot).map((entry) => entry.slot),
+    ...skipped,
+  ]);
   const added = missing.filter((entry) => entry.kind !== 'dca' || !own.has(entry.slot));
   const tooMany = overCap(liveEntries(current.entries).length + added.length, liveEntries(file.entries).length);
   if (tooMany !== null) return refuse(current, filePlan, tooMany);
