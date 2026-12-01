@@ -1328,6 +1328,18 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   `etc`) not to join; the page writes that guess into the file and DOMAIN §3.13 says such a coin
   joins, so its refuter refuted it and the cost went to the owner's decisions (#597) (#654;
   2026-12-01).
+- The Proven-by items a session writes for a matching rule are checked against each other before
+  the build. #658 asked both that a shorter export, then the whole file, end as the whole file once,
+  and that no month hold a second live monthly buy of one coin. The judge's runs shrank the
+  planner's failures of the first and the blind designer's failures of the second to one two-row
+  world (a buy moved here and a buy moved in the file are the same stored state), so no rule meets
+  both, and the design check reworded them before the build (#658; 2026-12-01).
+- A property of two imports draws every piece of state the first import writes, and its oracle
+  excuses only the world the owning document names. The month rule's two-import property drew
+  entries only, and the first review round found a skip that a device with no plan takes from the
+  shorter export's plan; the fix then excused such a skip on every device, and the second round's
+  mutant (a device with a plan merging the file's skips) passed all ten backup properties. Each
+  excuse in an oracle is run against a mutant it must not hide (#658; 2026-12-01).
 
 ## Known gaps
 
