@@ -1,5 +1,13 @@
 import type { ProfileCode } from '@proofofcalm/content';
-import { type BackupFile, exportBackup, type ImportMode, ok } from '@proofofcalm/core';
+import {
+  type BackupFile,
+  type Coin,
+  type Entry,
+  exportBackup,
+  type ImportMode,
+  ok,
+  type Plan,
+} from '@proofofcalm/core';
 import { FIXTURE_RULES, type FixtureCountry } from '@proofofcalm/core/testing/country-change';
 import { describe, expect, it, vi } from 'vitest';
 import twoCoins from '../../../../core/test/golden/two-coins.json';
@@ -128,6 +136,93 @@ describe('importActions, the prices after an import', () => {
     expect(await actions.importPrototype(page, 'add-missing', null)).toMatchObject({ kind: 'refused' });
     await settled();
     expect(prices.asked).toEqual([]);
+    services.dispose();
+  });
+});
+
+// DOMAIN §3.13: on Add missing, a ticker reads as this plan's coin, else as the coin list's (Lighter for LIT).
+describe('importActions, a coin of the file the coin list holds under another id', () => {
+  const litentry = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2, color: '#2f8f5b' };
+  const bought = {
+    id: 'p9002',
+    kind: 'extra',
+    date: '2026-03-10',
+    coin: 'LIT',
+    eur: 50,
+    units: 100,
+    fee: null,
+    note: '',
+  };
+  const page = {
+    ...twoCoins.state,
+    settings: { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, litentry] },
+    purchases: [...twoCoins.state.purchases, bought],
+  };
+  const started = async (start: Snapshot) => {
+    const services = createTestServices({
+      snapshot: start,
+      rules: async (code) => FIXTURE_RULES[code as FixtureCountry] ?? null,
+    });
+    await services.start();
+    return { services, stored: () => services.domain.store.getState().snapshot };
+  };
+
+  it('Add missing of a page file holding Litentry joins LIT as litentry at 0 % and reports it', async () => {
+    const { services, stored } = await started(fixtureSnapshot());
+    const outcome = await asShown(services).importPrototype(page, 'add-missing', null);
+    if (outcome.kind === 'invalid') throw new Error('the file is valid');
+    expect(outcome).toMatchObject({ kind: 'added', result: { joined: [{ id: 'LIT', geckoId: 'litentry' }] } });
+    expect(outcome.report).toContainEqual({ code: 'coin-joined', coin: 'LIT', name: 'Litentry' });
+    expect(outcome.report.map(({ code }) => code)).not.toContain('coin-not-in-plan');
+    const { plan, entries } = stored();
+    expect(plan?.coins.find((coin) => coin.id === 'LIT')).toMatchObject({ name: 'Litentry', geckoId: 'litentry' });
+    expect(plan?.split).toMatchObject({ LIT: '0' });
+    expect(entries.find((entry) => entry.id === 'p9002')).toMatchObject({ coin: 'LIT', deletedAt: null });
+    services.dispose();
+  });
+
+  it('Add missing of a backup joins its Litentry and reports only the coins joined and the other coins', async () => {
+    const snapshot = fixtureSnapshot();
+    if (snapshot.plan === null) throw new Error('the fixture has a plan');
+    const [first] = snapshot.entries;
+    if (first === undefined) throw new Error('the fixture has entries');
+    const coin = { id: 'LIT', name: 'Litentry', geckoId: 'litentry', decimals: 2 } as Coin;
+    const plan = {
+      ...snapshot.plan,
+      coins: [...snapshot.plan.coins, coin],
+      split: { ...snapshot.plan.split, LIT: '0' },
+    };
+    const lit = { ...first, id: '00000000-0000-4000-8000-000000009998', coin: 'LIT' } as Entry;
+    const file = exportBackup(plan as Plan, [...snapshot.entries, lit], snapshot.plan.updatedAt);
+    const { services, stored } = await started(snapshot);
+    const outcome = await asShown(services).importBackup(file, 'add-missing');
+    expect(outcome).toMatchObject({ kind: 'added', result: { added: 1 } });
+    expect(outcome.report).toEqual([{ code: 'coin-joined', coin: 'LIT', name: 'Litentry' }]);
+    expect(stored().plan?.coins.map(({ id }) => id)).toEqual(['BTC', 'ETH', 'LIT']);
+    services.dispose();
+  });
+
+  it('Add missing of a page file whose LIT is Litentry into a plan whose LIT is Lighter leaves its entries out', async () => {
+    const snapshot = fixtureSnapshot();
+    if (snapshot.plan === null) throw new Error('the fixture has a plan');
+    const lighter = { id: 'LIT', name: 'Lighter', geckoId: 'lighter', decimals: 3 } as Coin;
+    const plan = {
+      ...snapshot.plan,
+      coins: [...snapshot.plan.coins, lighter],
+      split: { ...snapshot.plan.split, LIT: '0' },
+    };
+    const { services, stored } = await started({ ...snapshot, plan: plan as Plan });
+    const outcome = await asShown(services).importPrototype(page, 'add-missing', null);
+    if (outcome.kind === 'invalid') throw new Error('the file is valid');
+    expect(outcome.report).toContainEqual({
+      code: 'coin-other',
+      coin: 'LIT',
+      count: 1,
+      here: 'Lighter',
+      there: 'Litentry',
+    });
+    expect(stored().entries.find((entry) => entry.id === 'p9002')).toBeUndefined();
+    expect(stored().plan?.coins.find((coin) => coin.id === 'LIT')?.geckoId).toBe('lighter');
     services.dispose();
   });
 });
