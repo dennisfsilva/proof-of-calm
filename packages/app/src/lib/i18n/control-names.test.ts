@@ -124,6 +124,7 @@ describe('a control named inside a German sentence', () => {
         'settings.tabs.hold in plan.earlyWindow.notice',
         'settings.tabs.hold in plan.earlyWindow.refused',
         'settings.tabs.hold in settings.country.notSaved',
+        'settings.tabs.coins in settings.data.import.tooManyCoins',
         'settings.tabs.hold in settings.data.prototype.country',
         'settings.tabs.data in settings.data.prototype.country',
         'settings.tabs.coins in settings.data.prototype.report.coins-defaulted',
