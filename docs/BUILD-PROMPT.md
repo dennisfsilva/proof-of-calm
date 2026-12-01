@@ -1286,6 +1286,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - Two branches that both append a Reading to one ADR conflict, and the second needs a rebase; a
   Reading names the one it builds on by its date and title rather than "above" (#640, #641;
   2026-12-01).
+- A test that pins a whole list (the core barrel's export names in `money/significant.test.ts`,
+  #638) fails in every commit that adds to the list without editing the pin: #641's new export and
+  its pin edit were separate commits, so three commits on main fail that test, which misleads a
+  bisect. A pin checks a subset (`expect.arrayContaining`), and a commit that changes a pinned list
+  edits the pin in the same commit (2026-12-01).
 
 ## Known gaps
 
