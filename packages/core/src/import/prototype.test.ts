@@ -310,6 +310,43 @@ describe('importPrototype (docs/DOMAIN.md §7)', () => {
     expect(defaulted.report.slice(0, 2)).toEqual([{ code: 'coins-defaulted' }, { code: 'coin-added', coin: 'BTC.B' }]);
   });
 
+  it('gives a page that lists no coins its own HYPE: Hyperliquid, hyperliquid, 3 decimals', () => {
+    const purchases = [{ kind: 'extra', date: '2026-02-01', coin: 'HYPE', eur: 10, units: 0.5 }];
+    const result = imported(withSettings({ coins: [] }, purchases));
+    expect(result.plan.coins.at(-1)).toEqual({ id: 'HYPE', name: 'Hyperliquid', geckoId: 'hyperliquid', decimals: 3 });
+    expect(result.report.slice(0, 2)).toEqual([{ code: 'coins-defaulted' }, { code: 'coin-added', coin: 'HYPE' }]);
+  });
+
+  it('gives a catalogue coin the page’s entry where its file gives none: an unlisted XRP is ripple', () => {
+    // The file's own name and decimals still win, as in the page's normCoin(); LINK keeps docs/DESIGN.md §5's 4.
+    const coins = [{ id: 'BTC' }, { id: 'DOGE', name: 'Doge', dec: 4 }, { id: 'LINK' }];
+    const purchases = [{ kind: 'extra', date: '2026-02-01', coin: 'XRP', eur: 10, units: 5 }];
+    const result = imported(withSettings({ coins, split: { BTC: 100 } }, purchases));
+    expect(result.plan.coins).toEqual([
+      { id: 'BTC', name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8 },
+      { id: 'DOGE', name: 'Doge', geckoId: 'dogecoin', decimals: 4 },
+      { id: 'LINK', name: 'Chainlink', geckoId: 'chainlink', decimals: 4 },
+      { id: 'XRP', name: 'XRP', geckoId: 'ripple', decimals: 2 },
+    ]);
+  });
+
+  it('keeps the ticker in lower case outside the page’s catalogue: LUNA luna, LIGHTER lighter, APENFT apenft, LIT lit', () => {
+    const purchases = ['LUNA', 'LIGHTER', 'APENFT', 'LIT'].map((coin) => ({
+      kind: 'extra',
+      date: '2026-02-01',
+      coin,
+      eur: 10,
+      units: 1,
+    }));
+    const result = imported(withSettings({ coins: [{ id: 'BTC' }], split: { BTC: 100 } }, purchases));
+    expect(result.plan.coins.slice(1)).toEqual([
+      { id: 'LUNA', name: 'LUNA', geckoId: 'luna', decimals: 4 },
+      { id: 'LIGHTER', name: 'LIGHTER', geckoId: 'lighter', decimals: 4 },
+      { id: 'APENFT', name: 'APENFT', geckoId: 'apenft', decimals: 4 },
+      { id: 'LIT', name: 'LIT', geckoId: 'lit', decimals: 4 },
+    ]);
+  });
+
   it('defaults what the prototype defaulted, saying so', () => {
     const state = withSettings({
       base: 'SEK',
