@@ -19,13 +19,15 @@ const OWN = [
   'poc:client-never-imports-server',
   'poc:font-preload',
   'poc:no-chunk-cycles',
+  'poc:prices',
   'poc:boot-script',
 ];
 const parseModule = () => ({ ok: false as const, error: [] });
+const prices = { dir: '/repo/packages/data/prices', publish: false };
 
 describe('createHostConfig', () => {
-  it('web: React with the compiler through Babel, Tailwind, the five plugins and the chunk report, app.html, no inlined assets', () => {
-    const config = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, env: {} });
+  it('web: React with the compiler through Babel, Tailwind, the six plugins and the chunk report, app.html, no inlined assets', () => {
+    const config = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices, env: {} });
     const names = pluginNames(config.plugins);
     for (const name of OWN) expect(names).toContain(name);
     expect(names.some((name) => name.includes('react'))).toBe(true);
@@ -44,7 +46,7 @@ describe('createHostConfig', () => {
   });
 
   it('mobile: index.html, the absolute API origin, no service worker and no chunk report (ADR-0045 §10)', () => {
-    const config = createHostConfig({ host: 'mobile', root: '/repo/apps/mobile', parseModule, env: {} });
+    const config = createHostConfig({ host: 'mobile', root: '/repo/apps/mobile', parseModule, prices, env: {} });
     expect(pluginNames(config.plugins)).toEqual(expect.arrayContaining(OWN));
     expect(pluginNames(config.plugins)).not.toContain('poc:chunk-report');
     expect(config.build?.rolldownOptions?.input).toBe(resolve('/repo/apps/mobile', 'index.html'));
@@ -60,7 +62,7 @@ describe('createHostConfig', () => {
   // VITE_* variable included (Vite hands every one to import.meta.env), gives English alone.
   describe('the languages flag', () => {
     const flag = (host: 'web' | 'mobile', env: Record<string, string | undefined>) =>
-      createHostConfig({ host, root: `/repo/apps/${host}`, parseModule, env }).define?.__POC_LANGUAGES__;
+      createHostConfig({ host, root: `/repo/apps/${host}`, parseModule, prices, env }).define?.__POC_LANGUAGES__;
 
     it("lists the preview languages on the web host's preview and development deployments", () => {
       expect(flag('web', { VERCEL_ENV: 'preview' })).toBe('"listed"');
@@ -83,7 +85,7 @@ describe('createHostConfig', () => {
         VITE_POC_LANGUAGES: 'listed',
         VITE_VERCEL_ENV: 'preview',
       };
-      const config = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, env });
+      const config = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices, env });
       expect(config.define?.__POC_LANGUAGES__).toBe('"visible"');
       // The flag is no import.meta.env key, so no VITE_* variable can stand in for it.
       expect(Object.keys(config.define ?? {}).filter((key) => /LANGUAGE/i.test(key))).toEqual(['__POC_LANGUAGES__']);
@@ -93,9 +95,9 @@ describe('createHostConfig', () => {
       const before = process.env.VERCEL_ENV;
       process.env.VERCEL_ENV = 'preview';
       try {
-        expect(createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule }).define?.__POC_LANGUAGES__).toBe(
-          '"listed"',
-        );
+        expect(
+          createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices }).define?.__POC_LANGUAGES__,
+        ).toBe('"listed"');
       } finally {
         if (before === undefined) delete process.env.VERCEL_ENV;
         else process.env.VERCEL_ENV = before;
@@ -105,7 +107,8 @@ describe('createHostConfig', () => {
 
   it("both hosts carry the code-splitting groups that keep Today's static modules together", () => {
     for (const host of ['web', 'mobile'] as const) {
-      const output = createHostConfig({ host, root: `/repo/apps/${host}`, parseModule }).build?.rolldownOptions?.output;
+      const output = createHostConfig({ host, root: `/repo/apps/${host}`, parseModule, prices }).build?.rolldownOptions
+        ?.output;
       const splitting = output && !Array.isArray(output) ? output.codeSplitting : undefined;
       if (typeof splitting !== 'object') throw new Error(`${host}: expected codeSplitting groups`);
       expect(splitting.groups?.map((group) => group.debugName)).toEqual(['today']);
@@ -113,7 +116,7 @@ describe('createHostConfig', () => {
   });
 
   it("puts a hidden language's message chunks under assets/messages/<locale>/, English's and the rest under assets/", () => {
-    const output = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule }).build?.rolldownOptions
+    const output = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices }).build?.rolldownOptions
       ?.output;
     const name = output && !Array.isArray(output) ? output.chunkFileNames : undefined;
     if (typeof name !== 'function') throw new Error('expected a chunkFileNames function');
@@ -154,7 +157,8 @@ describe('createHostConfig', () => {
   // name is dropped, every other chunk keeps it.
   it("names an automatic shared chunk by its hash alone and keeps the name of entries and Today's group", () => {
     for (const host of ['web', 'mobile'] as const) {
-      const output = createHostConfig({ host, root: `/repo/apps/${host}`, parseModule }).build?.rolldownOptions?.output;
+      const output = createHostConfig({ host, root: `/repo/apps/${host}`, parseModule, prices }).build?.rolldownOptions
+        ?.output;
       const name = output && !Array.isArray(output) ? output.chunkFileNames : undefined;
       if (typeof name !== 'function') throw new Error('expected a chunkFileNames function');
       const chunk = (fields: { name: string; isEntry?: boolean; isDynamicEntry?: boolean; facade?: string | null }) =>
@@ -190,7 +194,7 @@ describe('createHostConfig', () => {
   });
 
   it('the MDX plugins run before react (ADR-0048)', () => {
-    const names = pluginNames(createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule }).plugins);
+    const names = pluginNames(createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices }).plugins);
     const react = names.findIndex((name) => name.includes('react'));
     for (const name of ['poc:learn-front-matter', '@mdx-js/rollup', 'poc:learn-modules']) {
       expect(names).toContain(name);
