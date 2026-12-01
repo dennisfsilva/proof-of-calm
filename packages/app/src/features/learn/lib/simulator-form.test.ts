@@ -257,6 +257,27 @@ describe('readForm', () => {
       ]);
     });
 
+    it('a funded coin without closes alone leaves no window, so its own line is the only error (20b’s Decred)', () => {
+      const DCR = coin('DCR', 'Decred');
+      const split = { coins: [DCR], shares: { [id('DCR')]: '100' } };
+      const result = readForm(fields({ split, start: '', end: '' }), { [id('DCR')]: 'none' }, english);
+      expect(errorsOf(result)).toEqual([{ field: 'split', code: 'history-missing', coin: 'DCR' }]);
+      const both = { coins: [DCR, SOL], shares: { [id('DCR')]: '50', [id('SOL')]: '50' } };
+      expect(errorsOf(readForm(fields({ split: both, start: '', end: '' }), closes, english))).toEqual([
+        { field: 'split', code: 'history-missing', coin: 'DCR' },
+        { field: 'split', code: 'history-missing', coin: 'SOL' },
+      ]);
+    });
+
+    it('a funded coin with closes beside one without still asks for an empty date', () => {
+      const split = { coins: [BTC, SOL], shares: { [id('BTC')]: '50', [id('SOL')]: '50' } };
+      expect(errorsOf(readForm(fields({ split, start: '', end: '' }), closes, english))).toEqual([
+        { field: 'split', code: 'history-missing', coin: 'SOL' },
+        { field: 'start', code: 'date-required' },
+        { field: 'end', code: 'date-required' },
+      ]);
+    });
+
     it('a coin added whose closes start after the start names that coin and its first date', () => {
       const start = date('2024-02-01');
       const btcOnly = fields({ start, split: { coins: [BTC], shares: { [id('BTC')]: '100' } } });
