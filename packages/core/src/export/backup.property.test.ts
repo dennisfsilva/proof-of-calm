@@ -71,7 +71,7 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
     );
   });
 
-  it('never leaves a month recorded by live monthly buys of both the device and the file, nor adds one to a skipped month', () => {
+  it('adds a monthly buy only to a month neither this device’s own live monthly buys record nor this plan skips', () => {
     fc.assert(
       fc.property(fc.array(placement, { maxLength: 30 }), fc.subarray([...MONTHS]), (placements, skipped) => {
         const { device, file } = scene(placements);
@@ -81,12 +81,21 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
           new Set(
             entries.filter((entry) => entry.deletedAt === null && entry.kind === 'dca').map((entry) => entry.slot),
           );
-        const deviceMonths = monthOf(device);
+        // This device's own: the live entries the file does not hold live, by id. A month they record is never
+        // recorded twice; one recorded only by entries the file holds is open to the file's other monthly buys.
+        const theirs = new Set(file.entries.filter((entry) => entry.deletedAt === null).map((entry) => entry.id));
+        const ownMonths = monthOf(device.filter((entry) => !theirs.has(entry.id)));
         const added = result.entries.slice(device.length);
         for (const slot of monthOf(added)) {
-          expect(deviceMonths.has(slot)).toBe(false);
+          expect(ownMonths.has(slot)).toBe(false);
           expect(skipped.some((skip) => skip === slot)).toBe(false);
         }
+        const here = new Set(device.map((entry) => entry.id));
+        const open = (slot: string | null) => !ownMonths.has(slot) && !skipped.some((skip) => skip === slot);
+        const expected = file.entries.filter(
+          (entry) => entry.deletedAt === null && !here.has(entry.id) && (entry.kind !== 'dca' || open(entry.slot)),
+        );
+        expect(added.map((entry) => entry.id)).toEqual(expected.map((entry) => entry.id));
         const fileLive = file.entries.filter((entry) => entry.deletedAt === null);
         expect(result.added + result.skipped + result.deleted + result.taken).toBe(fileLive.length);
       }),
@@ -180,10 +189,14 @@ describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, �
     );
   });
 
-  // Extra buys only: a month's monthly buys from a shorter export are the month rule's (DOMAIN §3.13's month sentence).
-  const extra = (coin: string) => anEntry({ kind: 'extra', slot: null, coin: coin as CoinId });
-  const stored = fc.record({ coin: fc.constantFrom(...TICKERS), here: fc.boolean() });
-  const ticker = fc.constantFrom(...TICKERS);
+  // Monthly buys of a few months and extra buys: only this device's own monthly buys take a month (DOMAIN §3.13).
+  const buy = ({ coin, month: slot }: { coin: string; month: string | null }) =>
+    slot === null
+      ? anEntry({ kind: 'extra', slot: null, coin: coin as CoinId })
+      : anEntry({ slot: month(slot), coin: coin as CoinId });
+  const bought = { coin: fc.constantFrom(...TICKERS), month: fc.option(fc.constantFrom(...MONTHS.slice(0, 2))) };
+  const stored = fc.record({ ...bought, here: fc.boolean() });
+  const ownBuy = fc.record(bought);
   const liveIds = (entries: readonly Entry[]) =>
     entries
       .filter((entry) => entry.deletedAt === null)
@@ -193,14 +206,14 @@ describe('applyImport add-missing, a coin’s identity (docs/DOMAIN.md §3.11, �
     fc.assert(
       fc.property(
         fc.array(stored, { maxLength: 12 }),
-        fc.array(ticker, { maxLength: 2 }),
+        fc.array(ownBuy, { maxLength: 2 }),
         fc.nat(),
         readings,
         (rows, own, cut, read) => {
           const { here, there, list } = sides(read);
-          const whole = rows.map((row) => ({ ...row, entry: extra(row.coin) }));
+          const whole = rows.map((row) => ({ ...row, entry: buy(row) }));
           const kept = whole.filter((row) => row.here).map((row) => row.entry);
-          const device = { plan: here, entries: [...own.map(extra), ...kept] };
+          const device = { plan: here, entries: [...own.map(buy), ...kept] };
           const fileOf = (part: typeof whole) =>
             exportBackup(
               there,
