@@ -35,9 +35,7 @@ if (browserLogDir) {
   process.env.DEBUG = [process.env.DEBUG, 'pw:browser'].filter(Boolean).join(',');
   process.env.DEBUG_FILE = join(dir, 'browser-app.log');
 }
-const providerOptions = browserLogDir
-  ? { launchOptions: { args: ['--enable-logging=stderr', '--v=0'] } }
-  : undefined;
+const providerOptions = browserLogDir ? { launchOptions: { args: ['--enable-logging=stderr', '--v=0'] } } : undefined;
 
 // Every story runs as a browser test with axe in each combination of the phone and desktop widths
 // and the light and dark themes (docs/ENGINEERING.md §2), as in packages/ui. The Storybook
