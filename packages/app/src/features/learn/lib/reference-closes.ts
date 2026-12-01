@@ -28,7 +28,11 @@ const DEFAULT_TIMEOUT_MS = 10_000;
  * when the network fails), a connection that stalls past `timeoutMs` or drops mid-body, or any other error status
  * is offline; a body that is not JSON is invalid.
  */
-async function loadJson(path: string, fetcher: typeof fetch, timeoutMs: number): Promise<Result<unknown, ClosesFailure>> {
+async function loadJson(
+  path: string,
+  fetcher: typeof fetch,
+  timeoutMs: number,
+): Promise<Result<unknown, ClosesFailure>> {
   let text: string;
   try {
     // No cookies, as the api client sends none; the signal also ends a body that stalls mid-read.
