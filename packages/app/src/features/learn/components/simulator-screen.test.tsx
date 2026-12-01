@@ -410,6 +410,20 @@ describe('the simulator screen with the dataset index', () => {
     expect(line.getAttribute('role')).toBe('status');
   });
 
+  // The line names only coins with a row in the split, whatever told the screen a removed one has no closes (20p).
+  it.each([
+    ['the index leaves it out', { ok: true as const, value: { currency: 'EUR' as const, coins: [] } }],
+    ['the index lists it and its file answers none', INDEX],
+    ['the index read fails', { ok: false as const, error: { kind: 'offline' as const } }],
+  ])('a coin removed after the fill leaves the line when %s', async (_, index) => {
+    await mount(files({ ETH: { ok: false, error: { kind: 'unpublished' } } }), { withPlan: true, index });
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => press('Fill in from your plan'));
+    await screen.findByText('No reference closes for Ethereum yet.');
+    await act(async () => press('Remove Ethereum'));
+    expect(screen.queryByText(/Ethereum yet\.$/u)).toBeNull();
+  });
+
   it('with Decred alone at 100 %, Run shows its own line and no date error (20b)', async () => {
     await mount(files({ DCR: { ok: false, error: { kind: 'unpublished' } } }), { index: INDEX });
     await choose({ Decred: '100' });
