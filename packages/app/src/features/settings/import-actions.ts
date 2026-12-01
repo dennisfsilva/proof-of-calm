@@ -84,8 +84,16 @@ export function importActions(services: Services): ImportActions {
    */
   const priced = <T extends ImportOutcome | PrototypeOutcome>(outcome: T): T => {
     const wrote = outcome.kind === 'imported' || outcome.kind === 'replaced';
-    if (wrote || (outcome.kind === 'added' && outcome.result.added > 0)) void prices.refresh();
+    if (wrote || (outcome.kind === 'added' && outcome.result.added > 0)) void prices.refresh().then(again);
     return outcome;
+  };
+  /**
+   * A refresh while one is under way joins it, so when the shell's tick had asked for the old currency, the prices
+   * that land are that currency's: ask once more in the plan's. Prices already in the plan's currency ask nothing.
+   */
+  const again = () => {
+    const { plan, prices: stored } = domain.store.getState().snapshot;
+    if (plan !== null && stored?.currency !== plan.payCurrency) void prices.refresh();
   };
 
   return {
