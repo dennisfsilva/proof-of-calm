@@ -234,7 +234,7 @@ it still ends by the window's last day; otherwise the window's first day. The en
 buy day is the start's day of the month, at most the 28th.
 **Result** (`packages/app/src/features/learn/components/simulation-view.tsx`), worded in
 `learn.simulator.result`, in this order: the chart of value and money invested with the falls below an earlier
-high shaded, and its table by month; under it the closes' first and last day with the past-performance sentence
+high shaded, and its table by month; under it the simulated span's first and last day with the past-performance sentence
 and the Risk link of a Learn module, then the credit line at text-14, the screen's only one; the maximum drawdown
 with its dates, the longest time under water, the months in loss and the buy days with no close; the multiple of
 value against money invested, never an annualised return; the caveat above; and behind one disclosure the
