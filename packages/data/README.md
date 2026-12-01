@@ -10,7 +10,8 @@ The schemas and the publish switch, no data and no licence (`src/index.ts` expor
 
 - `src/schema.ts`: the private store's rows (`StoreRowSchema`, `StoreRowsSchema`, `STORE_HEADER`),
   the exchanges and quotes (`ExchangeSchema`, `QuoteSchema`), a reference day (`ReferenceDaySchema`),
-  the dataset file (`DatasetSchema`) and the ECB rates file (`FxFileSchema`, the shape only). Dates
+  the dataset file (`DatasetSchema`), the dataset's index of coins with their first and last day
+  (`DatasetIndexSchema`) and the ECB rates file (`FxFileSchema`, the shape only). Dates
   and decimals are the core's `CalendarDateSchema`, `PriceSchema` and `RatioSchema`, so the dataset's
   types are never written twice: this package imports `packages/core` and zod, nothing else
   (`data-imports-nothing` in `packages/config/dependency-cruiser.cjs`).
@@ -47,7 +48,13 @@ Learn module are translated and their visual baselines reviewed.
 - A reference day takes the closes the pipeline has for that day: on a day with Kraken's and
   Bitstamp's, the mean of the two, never one of them, and it records how many sources it used
   (`sources`). The schema also allows three sources, for the day Coinbase consents in writing
-  (ADR-0036's Reading of Coinbase's terms); a day with three closes would take the middle one.
+  (ADR-0036's Reading of Coinbase's terms).
+- Decided on 2026-12-01 (#579): the two-source mean is exact, never rounded. The mean of two decimals
+  has at most one more decimal place than the longer of them, so it is computed at that many places
+  and nothing is lost (ADR-0017). Three sources give the middle close, compared exactly.
+- A day with one close takes that close as it is and names its exchange (`only`), so the close is
+  credited to it; `only` is there exactly when `sources` is 1. Which one-source days are kept, and
+  the computation itself: `tools/data/README.md`, Reference.
 
 ## The private store
 
@@ -63,7 +70,7 @@ Private in fact: never this repository, its Actions logs, artifacts or caches, n
 ## The dataset (planned: M2)
 
 Once the switch allows it: `prices/<COIN>-EUR.json` per coin, `{ coin, currency: 'EUR', days }` with
-each day `{ date, close, sources }`; `fx/` with the ECB reference rates; `DATA-LICENSE.md` naming
+each day `{ date, close, sources }` and `only` on a one-source day; `fx/` with the ECB reference rates; `DATA-LICENSE.md` naming
 each source's period and saying the values are reference closes, neither any exchange's data nor
 tradable prices. Never raw exchange files.
 
