@@ -126,7 +126,7 @@ export type ImportResult = {
   readonly skipped: number;
   /** Entries of the file deleted on this device (add-missing): the deletion wins, so they stay deleted. */
   readonly deleted: number;
-  /** Monthly buys of the file for a month recorded or skipped on this device (add-missing): not added. */
+  /** Monthly buys of the file for a month this device recorded on its own or skips (add-missing): not added. */
   readonly taken: number;
   /** Coins of the file this plan lacked whose ticker the coin list holds under another id, or not at all, joined at 0 %. */
   readonly joined: readonly Coin[];
@@ -262,18 +262,14 @@ export function applyImport(
   const tombstoned = new Set(current.entries.filter((entry) => entry.deletedAt !== null).map((entry) => entry.id));
   const missing = fileLive.filter((entry) => !present.has(entry.id));
   const deleted = fileLive.filter((entry) => tombstoned.has(entry.id)).length;
-  // A month recorded or skipped here stays as it is: the file's monthly buys for it would record it twice.
+  // A month this device recorded on its own or skips stays as it is: the file's monthly buys for it would record it
+  // twice, or both record and skip it. A monthly buy the file holds live is the file's own record, at whichever month
+  // either side has it (no stored row says which side moved it), so it takes no month (DOMAIN §3.13).
   const monthly = liveEntries(current.entries).filter((entry) => entry.kind === 'dca');
   const skipped = (current.plan?.skips ?? []).map((skip) => skip.slot);
   const months = new Set<string | null>([...monthly.map((entry) => entry.slot), ...skipped]);
-  // Only this device's own monthly buys take a month: one the file holds live for the same month records it for the
-  // file alone, so a shorter export imported first leaves the whole file's other coins for that month open. One moved
-  // here to another month is this device's own record of that month.
-  const theirs = new Map(liveEntries(file.entries).map((entry) => [entry.id, entry.slot]));
-  const own = new Set([
-    ...monthly.filter((entry) => theirs.get(entry.id) !== entry.slot).map((entry) => entry.slot),
-    ...skipped,
-  ]);
+  const theirs = new Set(liveEntries(file.entries).map((entry) => entry.id));
+  const own = new Set([...monthly.filter((entry) => !theirs.has(entry.id)).map((entry) => entry.slot), ...skipped]);
   const added = missing.filter((entry) => entry.kind !== 'dca' || !own.has(entry.slot));
   const tooMany = overCap(liveEntries(current.entries).length + added.length, liveEntries(file.entries).length);
   if (tooMany !== null) return refuse(current, filePlan, tooMany);
