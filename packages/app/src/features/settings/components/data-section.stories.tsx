@@ -1,12 +1,16 @@
+import { countryRules, loadProfile } from '@proofofcalm/content';
 import { exportBackup, type Instant } from '@proofofcalm/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import twoCoins from '../../../../../core/test/golden/two-coins.json';
 import { fixtureNowMs, fixtureSnapshot } from '../../../lib/services/fixtures';
+import { createTestServices } from '../../../lib/services/testing';
 import { DataSection } from './data-section';
 
 // The data section with the fixture plan, with entries from a newer version left out of the exports, with a set-aside plan brought back, before a
-// plan exists, Replace everything over a plan, which asks first, and a file from the DCA plan page with no plan, chosen or pasted, which asks for the country; the test projects of vitest.config.ts render each at 360 and 1280 px, light and
+// plan exists, Replace everything over a plan, which asks first, a file from the DCA plan page with no plan, chosen or pasted, which asks
+// for the country, and Add missing of a page file whose Litentry joins the plan; the test projects of vitest.config.ts render each at 360
+// and 1280 px, light and
 // dark, with axe.
 const withPlan = { path: '/settings', snapshot: fixtureSnapshot(), nowMs: fixtureNowMs('buy') };
 
@@ -137,6 +141,46 @@ export const PrototypePasted: Story = {
     // The country step takes the focus when it appears (docs/DESIGN.md §6).
     const intro = await canvas.findByText(/^Files from the DCA plan page have no country\./);
     await waitFor(() => expect(intro).toHaveFocus());
+  },
+};
+
+// A DCA plan page file holding Litentry, whose ticker the list holds as Lighter: Add missing joins it at 0 % and says so.
+const litentry = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2, color: '#2f8f5b' };
+const bought = {
+  id: 'p9002',
+  kind: 'extra',
+  date: '2026-03-10',
+  coin: 'LIT',
+  eur: 50,
+  units: 100,
+  fee: null,
+  note: '',
+};
+const litentryPage = {
+  ...twoCoins.state,
+  settings: { ...twoCoins.state.settings, coins: [...twoCoins.state.settings.coins, litentry] },
+  purchases: [...twoCoins.state.purchases, bought],
+};
+
+// The import reads the plan's country's rules, so this story's services load Portugal's as the browser does.
+const portugal = async () => {
+  const profile = await loadProfile('PT');
+  return profile === null ? null : countryRules(profile);
+};
+
+export const PrototypeCoinJoined: Story = {
+  parameters: {
+    ...withPlan,
+    services: () => createTestServices({ snapshot: withPlan.snapshot, nowMs: withPlan.nowMs, rules: portugal }),
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Export JSON backup' })).toBeVisible());
+    const file = new File([JSON.stringify(litentryPage)], 'DCA-Plan.json', { type: 'application/json' });
+    await userEvent.upload(canvas.getByLabelText('Choose a file'), file);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Add missing entries only' }));
+    await expect(
+      await canvas.findByText(/^Litentry \(LIT\) joined this plan at 0.% with its entries from this file\./),
+    ).toBeVisible();
   },
 };
 
