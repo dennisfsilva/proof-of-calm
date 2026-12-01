@@ -128,7 +128,7 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
     slot === null
       ? anEntry({ kind: 'extra', slot: null, coin: coin as CoinId })
       : anEntry({ slot: month(slot), coin: coin as CoinId });
-  it('a shorter export, then the whole file, holds what the whole file once holds, more only for a buy it held elsewhere', () => {
+  it('a shorter export, then the whole file, holds what one import of the whole file holds, but for a buy it held elsewhere or a month it skips', () => {
     // A device with no plan holds no entries; each file's plan skips months it does not record, the shorter one's
     // perhaps a month the whole file records (the person undid that skip later and logged the month).
     const world = fc.record({
@@ -172,7 +172,15 @@ describe('applyImport add-missing properties (docs/DOMAIN.md §3.13, ADR-0019)',
         const ids = (entries: readonly Entry[]) =>
           new Set(entries.filter((entry) => entry.deletedAt === null).map((entry) => entry.id));
         const [twice, once] = [ids(two.entries), ids(one.entries)];
-        expect([...once].filter((each) => !twice.has(each))).toEqual([]);
+        // Less only for a monthly buy of the whole file for a month that a skip the shorter export brought holds: the
+        // device took that skip with the shorter export's plan (it had none), the whole file lacks it, and Add missing
+        // never changes the plan's skips.
+        const kept = new Set([...(start.plan?.skips ?? []), ...whole.plan.skips].map((skip) => skip.id));
+        const brought = new Set(first.plan.skips.filter((skip) => !kept.has(skip.id)).map((skip) => skip.slot));
+        const skippedThere = new Set(
+          wholeEntries.filter((entry) => entry.kind === 'dca' && brought.has(entry.slot)).map((entry) => entry.id),
+        );
+        expect([...once].filter((each) => !twice.has(each) && !skippedThere.has(each))).toEqual([]);
         // More only for a monthly buy the shorter export brought at another month than the whole file, which one
         // import takes because its month there is this device's own or skipped: Add missing never deletes it.
         const elsewhere = new Set(
