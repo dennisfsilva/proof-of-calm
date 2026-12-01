@@ -120,7 +120,7 @@ There has been no release yet. This section lists what the app and its published
 
 ### Data
 
-- The daily reference closes in euros, derived from Kraken and Bitstamp public data, are published
+- The daily reference closes in euros, from Kraken and Bitstamp public data, are published
   in this repository: one file for each of 93 coins, up to 30 Nov 2026. 125 days are the mean of
   Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
   The files may be read but not reused yet.
