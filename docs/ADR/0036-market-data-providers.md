@@ -494,6 +494,32 @@ The Decision's "one route, one currency parameter" of 2026-10-17 no longer holds
 reasons: ADR-0052's Reading of 2026-11-30, "the live prices name their coin"; the snapshot's
 shape: `docs/DOMAIN.md` §3.11.
 
+### Reading of 2026-12-01: a day without trades has no close
+
+On a day without trades Bitstamp's daily candle repeats the previous close, open, high and low equal
+to it, at volume zero, and `tools/data/sources/bitstamp.ts` read only a candle's time and close, so
+the daily job stored that frozen close as the day's. It happens to pairs already in
+`tools/data/pairs.json`: read in memory, volumes only, etcusd, atomusd and skyusd had volume zero on
+each of 2026-11-28 to 2026-11-30, and 14 pairs had such days in the 14 days to 2026-11-30. Kraken's
+OHLC endpoint gives such a day a candle too, its eighth entry, the trade count, 0 (docs.kraken.com,
+Get OHLC Data), while its bulk files, which filled the store's history (`tools/data/kraken-bulk.ts`),
+have no candle for it. The two-close mean (Kraken's Reading of 2026-11-27) would carry a frozen close
+into the reference close.
+
+Decided:
+
+- A daily candle without trades is no close, on both exchanges: Bitstamp's whose volume is zero,
+  compared as a decimal and never as a float, and Kraken's whose trade count is 0. The readers leave
+  it out, the store keeps no row for that day, and the daily job counts it as quiet, never as failed
+  (`tools/data/daily.md`, Output).
+- The reference close of such a day takes the other exchange's close alone, as a day with one
+  source; a day without trades on both has no close of either.
+- The rows stored before this rule for such days stay in the private store; the reference closes'
+  work (#579) finds and drops them.
+- This is the rule ADR-0052's Reading of 2026-12-01 waited for: a quiet pair no longer stores a
+  stale close, so its condition that a Bitstamp pair enters by hand only after trading on every one
+  of the last 14 days lapses for the next review. No pair is added by this Reading.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
