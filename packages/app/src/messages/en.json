@@ -258,7 +258,7 @@
         "multiple": "Value against money invested",
         "multipleLine": "Simulated value of {value} on {end} for {invested} invested.",
         "caveat": "Past prices are facts; a simulation of them is not a forecast. {fee, select, flat {Taxes, slippage, and your own behaviour are not in this chart; fees are in it only as the flat {percent} you set.} other {Taxes, fees, slippage, and your own behaviour are not in this chart.}}",
-        "why": "Why? What it leaves out",
+        "why": "Why? What the simulation leaves out",
         "starts": {
           "summary": "Show the plan from 12 start dates as a table",
           "start": "Start",
