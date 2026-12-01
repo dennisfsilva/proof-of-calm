@@ -45,6 +45,18 @@ test('a public page under /en/ answers at its nested clean URL, out of search un
   expect(await response.text()).toContain('Risk honestly');
 });
 
+// K3 (#680): with the publish switch's `display` on, the reference closes are static files the host serves with
+// `max-age=0, must-revalidate`, so a published refresh reaches the reader at the next read (vercel.json's header
+// rule for /data/prices/; docs/SECURITY.md §4).
+test('the reference closes index answers 200 as JSON that must be revalidated', async ({ request }) => {
+  const response = await request.get('/data/prices/index.json');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/json');
+  const cacheControl = response.headers()['cache-control'] ?? '';
+  record('/data/prices/index.json cache-control', cacheControl);
+  expect(cacheControl).toContain('must-revalidate');
+});
+
 // The checklist runs on previews only, where VERCEL_ENV lists the preview languages (ADR-0023, Deviations of
 // 2026-11-18): Settings offers English, Português and Deutsch, each named in itself with its lang. Nothing is
 // chosen, so the run stays in English.
