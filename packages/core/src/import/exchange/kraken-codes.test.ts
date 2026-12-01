@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aMove, anEntry, aPlan, BTC, date, money, split, units } from '../../../test/builders';
 import { CHOICES, LISBON, testId } from '../../../test/exchange/plan-fixture';
 import type { Coin } from '../../schema/coin';
+import type { Entry } from '../../schema/entry';
 import type { CoinId } from '../../schema/ids';
 import type { Plan } from '../../schema/plan';
 import type { Movement } from './kraken';
@@ -310,5 +311,88 @@ describe("a plan coin whose CoinGecko id is not the list's under its ticker", ()
       LISBON,
     );
     expect(plan.entries.map((entry) => entry.coin)).toEqual(['LIT']);
+  });
+});
+
+// Under Kraken's own code a plan takes the coin the code names only as that coin (the list's id) or under the code in
+// lower case, the id the DCA plan page gives a ticker it names with none (docs/DOMAIN.md §3.13): CoinGecko's Terra
+// (`terra-luna-2`) held as LUNA is another coin than Kraken's LUNA, which is Terra Luna Classic.
+const terra = (geckoId: string) =>
+  aPlan({ coins: [BTC, { ...coin('LUNA'), name: 'Terra', geckoId }], split: split({ BTC: '100', LUNA: '0' }) });
+const lunaMove = aMove({ coin: 'LUNA' as CoinId, date: date('2026-11-30'), units: units('2') });
+
+describe("a plan coin under Kraken's own code whose CoinGecko id is another coin's", () => {
+  it('leaves Kraken LUNA rows out of a plan whose LUNA is Terra, storing none and matching or asking no move', () => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LUNA'), withdrawal('LUNA')),
+      { plan: terra('terra-luna-2'), entries: [lunaMove] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries).toEqual([]);
+    expect(plan.withdrawals).toEqual({ logged: [], notLogged: [] });
+    expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'LUNC', count: 2, units: '4' }]],
+    ]);
+  });
+
+  it('two imports store nothing under a Terra LUNA, as one', () => {
+    const stored = (entries: readonly Entry[]) => ({ plan: terra('terra-luna-2'), entries: [...entries, lunaMove] });
+    const first = planExchangeImport(fileOf(...trade(0, 'LUNA')), stored([]), CHOICES, listed);
+    const whole = fileOf(...trade(0, 'LUNA'), ...trade(1, 'LUNA'), withdrawal('LUNA'));
+    const second = planExchangeImport(whole, stored(first.entries), CHOICES, listed);
+    expect([first.entries, second.entries, second.withdrawals]).toEqual([[], [], { logged: [], notLogged: [] }]);
+  });
+
+  it('keeps an entry an earlier import stored under a Terra LUNA, counts it imported, adds no later LUNA row', () => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LUNA'), ...trade(1, 'LUNA')),
+      { plan: terra('terra-luna-2'), entries: [storedOf('LUNA')] },
+      CHOICES,
+      listed,
+    );
+    expect([plan.imported, plan.entries]).toEqual([1, []]);
+    expect(plan.leftOut.map((group) => [group.reason, group.by])).toEqual([
+      ['not-in-plan', [{ key: 'LUNC', count: 1, units: '2' }]],
+    ]);
+  });
+
+  it('asks no delete of a Terra LUNA hand entry for a Classic purchase on its date', () => {
+    const hand = anEntry({
+      coin: 'LUNA' as CoinId,
+      kind: 'extra',
+      slot: null,
+      date: date('2026-11-30'),
+      amount: money('10'),
+      units: units('2'),
+    });
+    const stored = { plan: terra('terra-luna-2'), entries: [hand] };
+    expect([...importRemedies(fileOf(...trade(0, 'LUNA')), stored, false, listed).recorded]).toEqual([]);
+  });
+
+  it.each(['terra-luna', 'luna'])('takes Kraken LUNA rows into a plan LUNA held as %s', (geckoId) => {
+    const plan = planExchangeImport(
+      fileOf(...trade(0, 'LUNA'), withdrawal('LUNA')),
+      { plan: terra(geckoId), entries: [lunaMove] },
+      CHOICES,
+      listed,
+    );
+    expect(plan.entries.map((entry) => entry.coin)).toEqual(['LUNA']);
+    expect(plan.withdrawals).toEqual({ logged: [{ coin: 'LUNA', units: '2', count: 1 }], notLogged: [] });
+  });
+
+  it('takes LIGHTER and APENFT under their own codes and ids, and leaves another id out', () => {
+    const list = { ...listed, list: [...LIST, { id: 'NFT' as CoinId, geckoId: 'apenft' }] };
+    const own = (code: string, geckoId: string) =>
+      aPlan({ coins: [BTC, { ...coin(code), geckoId }], split: split({ BTC: '100', [code]: '0' }) });
+    const take = (code: string, geckoId: string) =>
+      planExchangeImport(fileOf(...trade(0, code)), { plan: own(code, geckoId), entries: [] }, CHOICES, list).entries
+        .length;
+    expect([
+      take('LIGHTER', 'lighter'),
+      take('APENFT', 'apenft'),
+      take('LIGHTER', 'litentry'),
+      take('APENFT', 'ape'),
+    ]).toEqual([1, 1, 0, 0]);
   });
 });
