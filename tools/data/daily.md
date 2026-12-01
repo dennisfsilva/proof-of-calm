@@ -77,6 +77,17 @@ timeout per pair, and the missed day returns with the next run's window. Bitstam
 cannot be read again, so each unreachable pair fails on its own and its remaining pairs are still
 read, and a short network blip costs only the pairs it hit.
 
+A daily candle without trades is no close (ADR-0036, Reading of 2026-12-01). On such a day an
+exchange repeats the previous close: Bitstamp's candle has volume zero (`"0"` or `"0.00000000"`,
+compared as a decimal), Kraken's a trade count of 0, the last entry of its candle. The readers leave
+that candle out and return the day as quiet, so the store keeps no row for it, and the job counts it
+as `quiet`: an answer, never a failure. A quiet pair is not refused, so it never counts as failed or
+as one of the 3 unreachable pairs that stop Kraken, and it does not change the exit code; the commit
+step commits the exchange's other pairs as on any day (Where it runs). For
+Bitstamp a quiet pair is one quiet day, yesterday; for Kraken each quiet day of its 720-day window
+counts, so the same days are counted again on every run. Rows stored before the rule for such days
+stay in the private store until the reference closes' work (#579) drops them.
+
 The worst case is a whole-day Bitstamp outage. A timed-out try takes its 30 seconds and the next
 slot has already passed, so each pair costs about 30 seconds, and Bitstamp's 121 pairs (64 coins,
 most with EUR and USD) take about 121 × 30 s ≈ 61 minutes, more than the step's 8. The step then
@@ -99,7 +110,7 @@ close, a price or an exchange's response:
 
 | Line | Stream | When |
 |---|---|---|
-| `<exchange> <QUOTE>: <n> pairs, <a> added, <r> revised, <f> failed` | stdout | after each exchange and quote; ` (dry: nothing written)` follows under `--dry` |
+| `<exchange> <QUOTE>: <n> pairs, <a> added, <r> revised, <f> failed, <q> quiet` | stdout | after each exchange and quote; `quiet` counts the days left out for no trades (Windows, above); ` (dry: nothing written)` follows under `--dry` |
 | `coinbase: off` | stdout | the exchange with no reader |
 | `refused: <exchange> <symbol> <status>` | stderr | a reader's refusal (`README.md`, Output), and the pair counts as failed |
 | `refused: <exchange> <symbol> unexpected error` | stderr | any other error of a reader, and the pair counts as failed |
