@@ -1,33 +1,21 @@
 // Settings' writers (docs/ARCHITECTURE.md "Inside packages/app"): the plan tabs' save (docs/DOMAIN.md §6
 // "Edit the plan"), the country change (§6 "Change country") and the Data section's (docs/DOMAIN.md §3.13). For the data section the core builds the files and the import, the platform saves a file, the domain store writes the rows.
 // A JSON backup records `lastBackupAt` (the backup line), unless it left out rows from a newer version;
-// the CSV log is not a backup and does not. An import is refused while such rows exist (§3.13).
+// the CSV log is not a backup and does not. An import is refused while such rows exist (§3.13; ./import-actions).
 // Both exports count `export_downloaded` (ADR-0028), the one event an export has. Every read and write runs in
 // the domain store's queue, on the snapshot as earlier writes and the other tabs' changes left it.
 
-import type { ProfileCode } from '@proofofcalm/content';
 import {
-  applyImport,
-  type BackupFile,
-  type CalendarDate,
-  type CoinId,
   type CountryRules,
   type CurrencyAnswer,
   type CurrencyCode,
   changeCountry,
   changePayCurrency,
   currencyQuestion,
-  EntityIdSchema,
-  type Entry,
   err,
   exportBackup,
   exportFileName,
   holdingContext,
-  type ImportMode,
-  type ImportNote,
-  type ImportResult,
-  type Instant,
-  importPrototype,
   logCsv,
   ok,
   type Plan,
@@ -39,54 +27,24 @@ import {
 } from '@proofofcalm/core';
 import { BRAND } from '../../lib/brand';
 import { reportError } from '../../lib/errors';
-import type { Snapshot, WipedRows } from '../../lib/ports';
+import type { WipedRows } from '../../lib/ports';
 import type { Services } from '../../lib/services';
-import { type DataRefusal, type ImportShown, leavesRowsOut, prototypeCurrency, turnRefusal } from './import-guard';
-import { importedPrefs } from './model/import';
+import { current, type ImportActions, importActions } from './import-actions';
+import { leavesRowsOut } from './import-guard';
 import { downloadTaxYear, type TaxYearWords } from './tax-year';
+
+export type { ImportOutcome, PrototypeOutcome, ReportNote } from './import-actions';
 
 /** Saved and recorded; not saved (no plan, or the platform could not); saved, but its date not stored. */
 type ExportOutcome = 'saved' | 'not-saved' | 'date-not-stored';
-/**
- * What an import did: a plan replaced, a plan taken onto a device without one, or entries added; or why it applied
- * nothing and wrote nothing (Add missing from a file in another pay currency, or more entries than a plan holds,
- * docs/DOMAIN.md §3.13, or rows from a newer version on this device).
- */
-export type ImportOutcome =
-  | { readonly kind: 'replaced' | 'imported' | 'added'; readonly result: ImportResult }
-  | { readonly kind: 'refused'; readonly refusal: DataRefusal };
-/**
- * A note of the report as Settings words it: the core's, two with the value of the plan taken that their words
- * name, and the purchases Add missing stored of a coin this plan does not list.
- */
-export type ReportNote =
-  | Exclude<ImportNote, { readonly code: 'last-buy-defaulted' | 'buy-day-clamped' }>
-  | { readonly code: 'last-buy-defaulted'; readonly date: CalendarDate }
-  | { readonly code: 'buy-day-clamped'; readonly day: number }
-  | { readonly code: 'coin-not-in-plan'; readonly coin: CoinId; readonly count: number };
-/** A prototype import's outcome with the report of what it adjusted, or the issues of a plan it cannot take. */
-export type PrototypeOutcome =
-  | (ImportOutcome & { readonly report: readonly ReportNote[] })
-  | { readonly kind: 'invalid'; readonly issues: readonly string[] };
 
-export type DataActions = {
+/** The exports, the two imports (./import-actions) and Delete everything with its undo. */
+export type DataActions = ImportActions & {
   exportJson(): Promise<ExportOutcome>;
   /** Saves the log as CSV; false when there is no plan or the platform could not save it. */
   exportCsv(): Promise<boolean>;
   /** Saves the file of the tax year ending in `endingIn`, its header in `words` (./tax-year); false as exportCsv. */
   exportTaxYear(endingIn: number, words: TaxYearWords): Promise<boolean>;
-  /** Applies the file to what the device holds in one write; `changed` when the turn finds other than `shown`. */
-  importBackup(file: BackupFile, mode: ImportMode, shown: ImportShown): Promise<ImportOutcome>;
-  /**
-   * Imports an export of the DCA plan page (docs/DOMAIN.md §7) as a backup is imported. The plan's country
-   * when a plan exists, else `country`, confirmed by the person (ADR-0014): the import never guesses one.
-   */
-  importPrototype(
-    json: unknown,
-    mode: ImportMode,
-    country: ProfileCode | null,
-    shown: ImportShown,
-  ): Promise<PrototypeOutcome>;
   /**
    * "Delete everything": the plan, the entries and what the device keeps beside them go at once; the rows
    * come back for the undo. Null when nothing is left to delete, so a second press keeps the first undo.
@@ -96,25 +54,12 @@ export type DataActions = {
   undoDelete(rows: WipedRows): Promise<boolean>;
 };
 
-/**
- * The snapshot and the moment in its turn in the queue: an empty write stores nothing and tells no other
- * tab. A write queued behind it stamps a later `changedAt` than this moment (docs/DOMAIN.md §3.11).
- */
-async function current(services: Services): Promise<{ snapshot: Snapshot; now: Instant }> {
-  let read: { snapshot: Snapshot; now: Instant } | null = null;
-  await services.domain.write((snapshot) => {
-    read = { snapshot, now: services.clock.now() };
-    return {};
-  });
-  if (read === null) throw new Error('the queued read did not run');
-  return read;
-}
-
 export function dataActions(services: Services): DataActions {
-  const { domain, platform, clock, analytics, ui } = services;
+  const { domain, platform, analytics, ui } = services;
   const today = () => ui.getState().today;
 
   return {
+    ...importActions(services),
     async exportJson() {
       const { snapshot, now } = await current(services);
       const { plan, entries } = snapshot;
@@ -150,103 +95,9 @@ export function dataActions(services: Services): DataActions {
       const { plan, entries } = (await current(services)).snapshot;
       return plan !== null && downloadTaxYear(services, { plan, entries }, endingIn, words);
     },
-    async importBackup(file, mode, shown) {
-      let outcome: ImportOutcome | null = null;
-      await domain.write((snapshot) => {
-        const refusal = turnRefusal(snapshot, file.plan.payCurrency, shown);
-        if (refusal !== null) {
-          outcome = { kind: 'refused', refusal };
-          return {};
-        }
-        const result = applyImport(snapshot, file, mode, clock.now());
-        if (result.refused !== null) {
-          outcome = { kind: 'refused', refusal: result.refused };
-          return {};
-        }
-        const kind = snapshot.plan === null ? 'imported' : mode === 'add-missing' ? 'added' : 'replaced';
-        outcome = { kind, result };
-        // Adding nothing changes nothing: a write would stamp changedAt and bring the backup banner back.
-        if (kind === 'added' && result.added === 0) return {};
-        return { plan: result.plan, entries: result.entries, prefs: importedPrefs(snapshot, result.plan) };
-      });
-      if (outcome === null) throw new Error('the import did not run');
-      return outcome;
-    },
-    async importPrototype(json, mode, confirmed, shown) {
-      // The rules load before the write; a plan whose country another tab changed meanwhile loads them again.
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        const country = (await current(services)).snapshot.plan?.country ?? confirmed;
-        if (country === null) throw new Error('a prototype import with no plan needs a confirmed country');
-        const rules = await services.rules(country);
-        if (rules === null) throw new Error(`no rules for ${country}`);
-        const purchases = (json as { readonly purchases?: unknown }).purchases;
-        const ids = (Array.isArray(purchases) ? purchases : []).map(() => EntityIdSchema.parse(crypto.randomUUID()));
-        let outcome: PrototypeOutcome | null = null;
-        await domain.write((snapshot) => {
-          const refusal = turnRefusal(snapshot, prototypeCurrency(json), shown);
-          if (refusal !== null) {
-            outcome = { kind: 'refused', refusal, report: [] };
-            return {};
-          }
-          if ((snapshot.plan?.country ?? confirmed) !== country) return {};
-          const now = clock.now();
-          const planId = snapshot.plan?.id ?? EntityIdSchema.parse(crypto.randomUUID());
-          const input = { planId, country, countryRuleVersion: rules.status.version, ids, now, today: today() };
-          const read = importPrototype(json, input);
-          if (!read.ok) {
-            outcome = { kind: 'invalid', issues: read.error.code === 'invalid-plan' ? read.error.issues : [] };
-            return {};
-          }
-          const { plan, entries, prefs, report } = read.value;
-          const result = applyImport(snapshot, exportBackup(plan, entries, now), mode, now);
-          if (result.refused !== null) {
-            outcome = { kind: 'refused', refusal: result.refused, report: [] };
-            return {};
-          }
-          const kind = snapshot.plan === null ? 'imported' : mode === 'add-missing' ? 'added' : 'replaced';
-          if (kind === 'added' && snapshot.plan !== null) {
-            const here = new Set(snapshot.entries.map((entry) => entry.id));
-            const added = result.entries.filter((entry) => !here.has(entry.id));
-            outcome = { kind, result, report: keptPlanReport(report, snapshot.plan, added) };
-            return result.added === 0 ? {} : { entries: result.entries };
-          }
-          outcome = { kind, result, report: takenPlanReport(report, result.plan) };
-          // The plan taken brings the device preferences of the page with it (§7); Add missing keeps this one's.
-          return { plan: result.plan, entries: result.entries, prefs: importedPrefs(snapshot, result.plan, prefs) };
-        });
-        if (outcome !== null) return outcome;
-      }
-      throw new Error('the plan’s country kept changing during the import');
-    },
     deleteEverything: () => domain.wipe(),
     undoDelete: (rows) => domain.restore(rows),
   };
-}
-
-/** The plan taken: every note holds, the last buy and the buy day named as that plan has them. */
-function takenPlanReport(report: readonly ImportNote[], plan: Plan): ReportNote[] {
-  return report.map((note) =>
-    note.code === 'last-buy-defaulted'
-      ? { code: note.code, date: plan.lastBuy }
-      : note.code === 'buy-day-clamped'
-        ? { code: note.code, day: plan.buyDay }
-        : note,
-  );
-}
-
-/**
- * Add missing keeps this plan, so only the notes on the file's purchases hold (docs/DOMAIN.md §7); the purchases
- * it stored of a coin this plan does not list are named per coin, in the alphabet's order.
- */
-function keptPlanReport(report: readonly ImportNote[], plan: Plan, added: readonly Entry[]): ReportNote[] {
-  const listed = new Set<CoinId>(plan.coins.map((coin) => coin.id));
-  const unlisted = new Map<CoinId, number>();
-  for (const entry of added) if (!listed.has(entry.coin)) unlisted.set(entry.coin, (unlisted.get(entry.coin) ?? 0) + 1);
-  const coins = [...unlisted].sort(([a], [b]) => (a < b ? -1 : 1));
-  return [
-    ...report.filter((note) => 'count' in note),
-    ...coins.map(([coin, count]) => ({ code: 'coin-not-in-plan' as const, coin, count })),
-  ];
 }
 
 /** What the plan tabs change: Plan's amounts and dates, Coins & split's coins and split, Hold & sell's rule and window. */
