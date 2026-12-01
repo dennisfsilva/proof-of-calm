@@ -145,7 +145,7 @@ export const PrototypePasted: Story = {
 };
 
 // A DCA plan page file holding Litentry, whose ticker the list holds as Lighter: Add missing joins it at 0 % and says so.
-const litentry = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2, color: '#2f8f5b' };
+const litentry = { id: 'LIT', name: 'Litentry', gecko: 'litentry', dec: 2 };
 const bought = {
   id: 'p9002',
   kind: 'extra',
