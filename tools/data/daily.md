@@ -6,8 +6,12 @@ Reading of 2026-11-27 covers what it reads and keeps; ADR-0058 covers where it r
 reaches the store; ADR-0037 covers the schedule and the gaps a missed day leaves.
 
 ```
-node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry] [--today YYYY-MM-DD]
+node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry] [--today YYYY-MM-DD] [--exchange <name>]...
 ```
+
+`--exchange` names one exchange, `bitstamp`, `kraken` or `coinbase`, and repeats; the job then runs
+only those, each once and in `ORDER` (Windows, below) whatever their order on the command line.
+Without it the job runs every exchange.
 
 `--store` is a folder outside this repository: `guard.ts` refuses one inside it however the path
 is written (as it is, through a junction or symlink, or through a loopback share such as
@@ -26,15 +30,23 @@ Every day at 01:17 UTC, and by a dispatch that takes no inputs, in the private r
 dennisfsilva/proof-of-calm-closes. Its workflow is a byte-for-byte copy of
 `tools/data/closes-store.yml`. The job checks out its own repository into `store/` and this
 repository's `main` into `app/` with no credential kept, fails at its first step while the two
-copies differ (`cmp`), installs the tools package, runs the daily job with `--store ../store`, and
-then commits the store's files, `closes/<exchange>/*.csv` and never the `.tmp` file a killed write
+copies differ (`cmp`), installs the tools package, runs the daily job with `--store ../store` in two
+steps, `Append Bitstamp's closes` with `--exchange bitstamp`, then `Append Kraken's closes` with
+`--exchange kraken --exchange coinbase` (so `coinbase: off` still prints), and then commits the store's files, `closes/<exchange>/*.csv` and never the `.tmp` file a killed write
 leaves (`store.ts`), as `github-actions[bot]`, in one commit per exchange that changed, Bitstamp's
 first with the message `data: bitstamp closes of <UTC date>`, then Kraken's (`data: kraken closes of
 <UTC date>`). An exchange with no such file, tracked or new (a fresh store, or a first run in which
-every one of its pairs failed), gets no commit and does not stop the other exchange's. The daily step has its own 8-minute timeout inside the job's 15: a step timeout
-fails that step without cancelling the job (GitHub's runner marks the step failed), so the commit
-step, which runs unless the run was cancelled, keeps what a slow or failed run wrote. The commit step
-runs after a failed pair too, so the other pairs' closes are kept. A push to the private repository
+every one of its pairs failed), gets no commit and does not stop the other exchange's.
+
+Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
+short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
+(Windows), Kraken's step 10 minutes, and the job 25, which leaves about 7 minutes for the checkouts,
+the install and the commit. A step timeout fails that step without cancelling the job (GitHub's runner
+marks the step failed), so Kraken's step and the commit step, which run unless the run was cancelled,
+still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow or failed
+step wrote. Kraken's step also needs the install step to have passed, and with it the `cmp`, so a copy
+that differs reads nothing. The commit step runs after a failed pair too, so the other pairs' closes
+are kept. A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
 push rejected; the commit step then pulls with rebase and pushes again, up to 3 times 10 seconds
 apart, and fails after the last try, so the run is red for the owner and the day's closes, committed
@@ -57,11 +69,12 @@ changed, and checks before the push that the private commit's blob id for the fi
 | Exchange | From | To | Why |
 |---|---|---|---|
 | Kraken | today minus 720 days | yesterday | every complete day of the endpoint's latest 720 candles, so the first run fills Kraken's last two years and a missed day heals on the next run |
-| Bitstamp | yesterday | yesterday | yesterday's close only, with no catch-up (ADR-0036, Reading of 2026-11-23), so its store starts from the day before the job's first run, and nothing older is read (ADR-0036, Reading of 2026-11-27 on Bitstamp's first run); the reader reads the window's day only when the real clock puts it at yesterday, or at the day before yesterday while that clock is less than the daily step's 8-minute timeout past 00:00 UTC (`MIDNIGHT_ALLOWANCE_MINUTES` in `sources/bitstamp.ts`, pinned to the step by `workflow.test.ts`), the longest a step started before midnight can still be reading, and refuses any other window as a failure |
+| Bitstamp | yesterday | yesterday | yesterday's close only, with no catch-up (ADR-0036, Reading of 2026-11-23), so its store starts from the day before the job's first run, and nothing older is read (ADR-0036, Reading of 2026-11-27 on Bitstamp's first run); the reader reads the window's day only when the real clock puts it at yesterday, or at the day before yesterday while that clock is less than Bitstamp's daily step's 8-minute timeout past 00:00 UTC (`MIDNIGHT_ALLOWANCE_MINUTES` in `sources/bitstamp.ts`, pinned to the step by `workflow.test.ts`), the longest a step started before midnight can still be reading, and refuses any other window as a failure |
 | Coinbase | none | none | off until it consents in writing (ADR-0036); no request |
 
 The exchanges run in a fixed order, `ORDER` in `daily.ts`: Bitstamp first, since its day cannot be
-read again, then Kraken, whose window heals a missed day, then Coinbase (off). For each exchange and
+read again, then Kraken, whose window heals a missed day, then Coinbase (off); `--exchange` leaves
+out the ones it does not name and keeps this order. For each exchange and
 each quote, EUR then USD, the job reads each pair's stored rows, asks the reader for the window,
 merges with `mergeAppend` and writes the file only when it gained rows, never under `--dry`. A store
 file the job cannot use (malformed, say with a merge-conflict marker, or one that cannot be read or
@@ -90,18 +103,17 @@ stay in the private store until the reference closes' work (#579) drops them.
 
 The worst case is a whole-day Bitstamp outage. A timed-out try takes its 30 seconds and the next
 slot has already passed, so each pair costs about 30 seconds, and Bitstamp's 121 pairs (64 coins,
-most with EUR and USD) take about 121 × 30 s ≈ 61 minutes, more than the step's 8. The step then
-times out about 16 pairs in, before Kraken runs; the commit step still commits the files already
-finished, and Kraken's missed day returns with the next run's 720-day window. A healthy run reads a
-pair in about a second: the dry run of 2026-12-01 with 134 Bitstamp pairs
-(`.github/workflows/data-dry.yml`, run 46558928572) read 328 pairs, those and Kraken's 194, in
-5 min 26 s; the pairs now number 315, Bitstamp's 121 and Kraken's 194. A partial outage costs
-30 seconds for each unreachable Bitstamp pair instead of about one, so only about 5 such pairs still
-fit before Kraken is cut short (5 × 30 s + 310 × 1 s ≈ 8 minutes); 13 take about 11.5 minutes
-(13 × 30 s + 302 × 1 s). A Kraken day cut short heals with the next day's run. The step and job timeouts stay at
-8 and 15 minutes here. Whether to raise the step's timeout or split the step per exchange is left
-to the reference closes' session (#579), and the private repository's copy of the workflow changes
-with it; a longer step also widens Bitstamp's midnight allowance, which is the step's timeout.
+most with EUR and USD) take about 121 × 30 s ≈ 61 minutes, more than its step's 8. Bitstamp's step
+then times out about 16 pairs in; Kraken's step runs with its own 10 minutes, and the commit step
+commits the files both steps finished. A healthy run reads a pair in about a second: the dry run of
+2026-12-01 with 134 Bitstamp pairs (`.github/workflows/data-dry.yml`, run 46558928572) read 328
+pairs, those and Kraken's 194, in 5 min 26 s; the pairs now number 315, Bitstamp's 121 and Kraken's
+194. Before the split (Decision D6, Where it runs) a partial outage of only about 5 Bitstamp pairs,
+30 seconds each instead of about one, cut Kraken short in the shared 8 minutes (5 × 30 s + 310 × 1 s);
+now a Bitstamp outage of any length costs Bitstamp's step only, and Kraken's 194 pairs, about
+3.5 minutes, fit its 10 with room for the 3 unreachable pairs that stop it (about 90 seconds). A Kraken
+day cut short still heals with the next day's run. Bitstamp's step stays at 8 minutes: a longer step
+would widen its midnight allowance, which is that step's timeout.
 
 ## Output
 
@@ -111,23 +123,26 @@ close, a price or an exchange's response:
 | Line | Stream | When |
 |---|---|---|
 | `<exchange> <QUOTE>: <n> pairs, <a> added, <r> revised, <f> failed, <q> quiet` | stdout | after each exchange and quote; `quiet` counts the days left out for no trades (Windows, above); ` (dry: nothing written)` follows under `--dry` |
-| `coinbase: off` | stdout | the exchange with no reader |
+| `coinbase: off` | stdout | the exchange with no reader, when the run includes it |
 | `refused: <exchange> <symbol> <status>` | stderr | a reader's refusal (`README.md`, Output), and the pair counts as failed |
 | `refused: <exchange> <symbol> unexpected error` | stderr | any other error of a reader, and the pair counts as failed |
 | `kraken: stopped after 3 unreachable` | stderr | after Kraken's third pair in a row refused as `unreachable`: its remaining pairs count as failed, unread; Bitstamp never stops |
 | `refused: closes/<exchange>/<COIN>-<QUOTE>.csv <reason>` | stderr | a store file that is malformed or cannot be read or written: the pair counts as failed and the run goes on |
-| `daily refused: usage` | stderr | a missing `--store`, an unknown flag or argument, a `--today` that is not a date |
+| `daily refused: usage` | stderr | a missing `--store`, an unknown flag or argument, a `--today` that is not a date, an `--exchange` that names no exchange |
 | `daily refused: --store is inside this repository` | stderr | the guard's refusal, before any request |
 | `daily refused: --store is not a folder` | stderr | before any request |
 | `daily refused: unexpected error` | stderr | anything else, a module that fails to load and an uncaught error among them |
 
-The exit code is 0 when every pair was read and nothing was refused, and 1 otherwise.
+The exit code is 0 when every pair of the exchanges run was read and nothing was refused, and 1
+otherwise; each of the two daily steps has its own.
 
 ## The dry run
 
 `.github/workflows/data-dry.yml` is a branch's evidence for a change to `tools/data` (ADR-0058,
 Decision 4): on a push to a branch other than `main` that changes `tools/data/**` or the workflow
 itself, and by dispatch, it runs the job with `--dry` into a folder under the runner's temporary
-folder, with `contents: read`, no secret, no cache and no artifact. Its log holds only lines of the
+folder, with `contents: read`, no secret, no cache and no artifact. It mirrors the private workflow's
+two daily steps, their `--exchange` flags, timeouts and conditions, and its job's 25 minutes, so a
+branch's push run exercises the split (`workflow.test.ts` holds the two files to the same calls). Its log holds only lines of the
 table above from the job. A workflow that is not on `main` cannot be dispatched, so a
 branch proves itself by its push run, named by its run id in the pull request.
