@@ -98,6 +98,10 @@ Decided on 2026-12-01 (#579):
   pull request that cites an ADR-0036 Reading deciding that change passes `--sources-change`
   (`tools/data/README.md`, Dataset).
 - D8: the hosts do not serve `/data/prices/` until `PUBLISH.display` flips, whatever the folder holds.
+  Built: `pricesPlugin` in the hosts' Vite factory copies the folder into both builds only while
+  `display` is on (`packages/config/README.md`), `apps/mobile/scripts/check-export.ts` fails an export
+  that lacks a listed file then or holds `data/` otherwise, and the web host revalidates the path on every
+  request and leaves it out of the worker's precache (ADR-0045, Deviations of 2026-12-01).
 - D12: `index.json` holds each coin's first and last day, so a reader learns each coin's period
   without loading its file.
 - D13: Biome leaves the folder out (`biome.json`), as it does the golden fixtures: the writer owns the

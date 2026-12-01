@@ -1719,3 +1719,28 @@ The decision stands; this records how the hosts name the automatic shared chunks
   its preload list, so the names counted against Today's budget. Nothing reads a shared chunk's
   name: the worker's precache, the `/assets/` headers and the size report match the folder or the
   facade. The rule is in `packages/config/README.md`, the figures in `docs/ENGINEERING.md` §4.
+
+## Deviations recorded on 2026-12-01
+
+The decision stands; this records how both hosts serve the reference closes (`packages/data/README.md`,
+D8) once `PUBLISH.display` is on.
+
+- **2026-12-01, the hosts serve `/data/prices/` only while `PUBLISH.display` is on** (§1, §5, §10).
+  `pricesPlugin` in the hosts' Vite factory (`packages/config/README.md`) copies each `<COIN>-EUR.json`
+  and `index.json` of `packages/data/prices` to `dist/data/prices/` in the client build of both hosts,
+  and writes nothing while the flag is off; the dev server follows the same flag and answers 404 for
+  any other name under the path, a traversal included, so a screen that reads the files fails in dev as
+  it does in the build. The export check of §10 (`apps/mobile/scripts/check-export.ts`) adds a fifth
+  assertion: with the flag on, `data/prices/index.json` and every file it lists are in the export; with
+  it off, no `data/`. The hosts' turbo build already depended on the folder through
+  `@proofofcalm/app`, which depends on `@proofofcalm/data` (a dry run's build hash of both hosts changed
+  with one price file), so `turbo.json` is unchanged.
+- **2026-12-01, the reference closes revalidate on every request, stay out of the precache and stay
+  under the UK route** (§1, §4, §5). The files keep their names from one refresh to the next, so
+  `vercel.json` gives `/data/prices/(.*)` `Cache-Control: public, max-age=0, must-revalidate`, Vercel's default for a
+  static file (https://vercel.com/docs/caching/cache-control-headers, accessed 2026-12-01) written out so
+  no later rule changes it unnoticed, and the CDN answers a repeat request by ETag. The worker's `globIgnores` adds `data/**`: the files change
+  with every refresh and a screen fetches the one coin it shows. `data/` is not among the UK route's
+  exemptions, so a GB request for a file answers 451 like any other path the route covers
+  (`docs/SECURITY.md` §4). `tools/serve/vercel-local.ts` applies the same rule from the same file; it
+  sends `application/json` without a charset and no ETag, which no spec reads.
