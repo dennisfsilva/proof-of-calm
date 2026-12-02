@@ -93,7 +93,10 @@ closing days. Never raw exchange files. `tools/data/dataset.ts` writes the close
 store (`tools/data/README.md`, Dataset) and `tools/data/ecb.ts` the rates from the ECB's file (its
 ECB section), and `src/prices.test.ts` checks the folder as committed: every file against the schemas
 and the index, each rates file present, and no one-source day but Kraken's (empty whenever
-`repository` is `false`).
+`repository` is `false`). It also fails when a rates file ends more than `RATE_CARRY_DAYS`
+(`packages/core/src/market/convert.ts`) before the latest close in the index, since the converted
+history drops every close past that reach, so a refresh of the closes runs `tools/data/ecb.ts` in
+the same pull request.
 
 Decided on 2026-12-01 (#579):
 
