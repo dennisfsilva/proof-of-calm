@@ -1398,8 +1398,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - A property over a form's openings closes the form and opens it again with the live price moved,
   since only then does a draft that keeps a filled price as the person's own show: #712's dated
   opening kept the live price it brought back on today as typed, and its tests and property held the
-  live price still between openings. The integration read found it, confirmed through the component
-  (#709; 2026-12-02).
+  live price still between openings. The integration read found it, confirmed through the component,
+  and #715 fixed it (#709; 2026-12-02).
 
 ## Known gaps
 
