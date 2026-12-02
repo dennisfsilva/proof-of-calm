@@ -1227,7 +1227,10 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      side (it ends inside the date, begins inside it, or both), can change the Log (W2). The shorter
      export, then the whole file, leaves the Log one import leaves, plus the purchases the shorter export
      stored of the purchase dates hand entries, or live one-tap `lump`s, claim in one import (with the
-     one-tap estimates whose months' imported buys then reach half; a hand sale claims sales only, never a date's purchases, #228), less
+     one-tap estimates whose months' imported buys then reach half; a hand sale claims sales only, never a date's purchases, #228),
+     plus the sales one import leaves out that either import then stores because those purchases, dated
+     on or before them, count in their cover (step 4: 0.007 BTC of 1 Apr 2026, stored, covers a sale of
+     0.44328 on 11 Aug that one import leaves out at 0.43651, while a one-tap lump claims 1 Apr), less
      the purchases of the dates a hand entry, or a live one-tap `lump`, that falls back to its nearest
      date (an extra buy, a monthly buy whose month has no date, a `lump` at its coin's monthly part, hand
      or one-tap) claims in the second import instead

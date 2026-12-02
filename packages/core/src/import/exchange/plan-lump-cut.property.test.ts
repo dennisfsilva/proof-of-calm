@@ -5,7 +5,7 @@ import { coverCut, excepted, withoutExcepted } from '../../../test/exchange/plan
 import { LISBON, NOW } from '../../../test/exchange/plan-fixture';
 import { lumpCut, partOf, splitsLumpDay, withLumpCut } from '../../../test/exchange/plan-late';
 import { storedByRuleM } from '../../../test/exchange/plan-months';
-import { CUT_46, CUT_212, CUT_SALE } from '../../../test/exchange/plan-seeds';
+import { CUT_46, CUT_212, CUT_SALE, CUT_SALE_LATER } from '../../../test/exchange/plan-seeds';
 import { type CalendarDate, daysBetween } from '../../dates/calendar';
 import { compare, type Money } from '../../money/decimal';
 import { portfolio } from '../../portfolio/portfolio';
@@ -32,7 +32,12 @@ import { type ExchangeImportPlan, planExchangeImport } from './plan';
 // ("a one-tap lump beside the lump of 1,000"); the oracle's `gone` holds for each. A hand sale claims sales only,
 // never a date's purchases: until 2026-11-15 the oracle keyed a sale's claim as a purchase date's,
 // and seed -605869711 drew the one world of 30,000 that tells them apart (seeds 1 to 8, CI's two and 40 random seeds,
-// 600 runs each, measured that day); keyed by role, the oracle meets the Log in all 30,000.
+// 600 runs each, measured that day); keyed by role, the oracle meets the Log in all 30,000. A sale one import leaves
+// out (step 4's sale guard) comes with the doubled purchases when one of its coin, dated on or before it, counts in its
+// cover in either import: until 2026-12-02 the oracle left such a sale out, and CI's seed -215811343 drew two, the
+// first `it`'s third and fourth examples: one import claims 1 Apr's BTC for a one-tap lump, so a sale of 0.44328 on 11
+// Aug stays out; the shorter export stores 1 Apr's 0.007 and the sale (CUT_SALE), or 1 Apr's 0.002, which the whole
+// file's cover counts after it (CUT_SALE_LATER). The stored purchases cover the sale, so the Log keeps both.
 
 /** What the write does with a plan: tombstones the estimates it replaces and adds its entries. */
 function store(entries: readonly Entry[], plan: ExchangeImportPlan): Entry[] {
@@ -117,14 +122,22 @@ const property = (reach: Map<string, number>) =>
       (entry.kind === 'dca' || entry.kind === 'extra') && keys.has(`${entry.coin}|${entry.date}`);
     const doubled = first.entries.filter((entry) => on(claims, entry));
     const gone = once.entries.filter((entry) => on(claims2, entry) && !on(claims, entry));
-    // The Log predicted: the stored one, plus one import's entries less `gone`, plus `doubled`, its estimates
+    // DOMAIN §3.13 step 5's one exception: a sale the shorter export stores on another import's entry (plan-cover.ts).
+    const out = coverCut(drawn.entries, drawn.file, first, once);
+    // The sales one import leaves out (`uncovered`) that either import stores with a doubled purchase of their coin
+    // dated on or before them in their cover: the shorter export's (CUT_SALE), or the whole file's after it, whose
+    // cover counts the stored purchases (CUT_SALE_LATER).
+    const left = new Set(once.uncovered.map(({ id }) => id));
+    const before = (sale: Entry) => doubled.some((entry) => entry.coin === sale.coin && entry.date <= sale.date);
+    const sold = [...first.entries, ...then.entries].filter(
+      (sale) => sale.kind === 'sell' && left.has(sale.id) && !out.has(sale.id) && before(sale),
+    );
+    // The Log predicted: the stored one, plus one import's entries less `gone`, plus `doubled` and `sold`, its estimates
     // tombstoned by rule M over that Log (step 5's gate): a coin's estimates for a month go when it adds a monthly buy
     // for it and the live exchange-imported buys reach half the largest.
     const goneIds = new Set(gone.map((entry) => entry.id));
-    const added = [...once.entries.filter((entry) => !goneIds.has(entry.id)), ...doubled];
+    const added = [...once.entries.filter((entry) => !goneIds.has(entry.id)), ...doubled, ...sold];
     const plus = storedByRuleM(drawn.entries, added, NOW);
-    // DOMAIN §3.13 step 5's one exception: a sale the shorter export stores on another import's entry (plan-cover.ts).
-    const out = coverCut(drawn.entries, drawn.file, first, once);
     expect(held(drawn, withoutExcepted(twice, out))).toEqual(held(drawn, plus));
     if (gone.length > 0) expect(doubled.length).toBeGreaterThan(0);
     const cuts = cutDays(drawn.file, shorter);
@@ -158,7 +171,7 @@ describe("planExchangeImport, an export cut at a lump's date", () => {
     "a shorter export, then the whole file: one import's Log, plus the stored purchases of its claimed dates, less those claimed instead",
     () => {
       excepted.worlds = 0;
-      fc.assert(property(new Map()), { ...RUNS, examples: [CUT_46, CUT_212, CUT_SALE] });
+      fc.assert(property(new Map()), { ...RUNS, examples: [CUT_46, CUT_212, CUT_SALE, CUT_SALE_LATER] });
       expect(excepted.worlds).toBeLessThan(RUNS.numRuns / 10);
     },
     TIMEOUT,
