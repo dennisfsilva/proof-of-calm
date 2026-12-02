@@ -1372,6 +1372,15 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   through `publish.ts` and the catalogue, and came back to main's chunk set once both reads moved
   inside the lazy closes module (#671). A builder that adds an import builds main and the branch side
   by side and compares their chunk lists, not only the bytes (2026-12-02).
+- A property that holds a fill's rules is run against mutants of the code before the first review,
+  each reverted fix and each guard dropped, and every mutant fails on an explicit example. 20t's first
+  property over the Log form's close fill passed a mutant that dropped the `kept` guard, since no rule
+  said the opening day's fill runs, and that path was round 3's confirmed finding; round 4's property
+  killed ten mutants of `dated.ts` (#708; 2026-12-02).
+- An e2e assertion on an en-GB date in September matches `Sept?`: Linux Chromium in CI writes `Sept`
+  where the Windows and macOS builds write `Sep`. A branch carried across sessions without a pull
+  request has not met CI's e2e run, and #708's first run failed its own new test on every project for
+  this (run 46886006866; 2026-12-02).
 
 ## Known gaps
 
