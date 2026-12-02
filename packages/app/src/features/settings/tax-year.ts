@@ -45,11 +45,11 @@ import { PUBLISH } from '@proofofcalm/data';
 import { useLocale, useTranslations } from 'use-intl';
 import { createTranslator } from 'use-intl/core';
 import { BRAND } from '../../lib/brand';
-import { type LoadFileCloses, loadFileCloses } from '../../lib/closes/file-closes';
+import type { LoadFileCloses } from '../../lib/closes/file-closes';
 import { type CountriesTranslator, type CountryArgs, countryArgs } from '../../lib/countries';
 import { NAMESPACE_LOADERS, type UiLanguage } from '../../lib/i18n';
 import type { Services } from '../../lib/services';
-import { cessionValueLines, type FileWords, snapshotValueLines, type ValueLines } from './tax-year-values';
+import type { FileWords, ValueLines } from './tax-year-values';
 
 /** The languages whose settings messages write the header's own words; every other screen gets English's (D10). */
 export const HEADER_LANGUAGES: readonly UiLanguage[] = ['en', 'pt-PT', 'de'];
@@ -272,6 +272,11 @@ function perLotFile(input: HeaderInput, entries: readonly Entry[], t: FileWords)
 /** Whether the value cells fill (`PUBLISH.csv`) and what reads the closes; the tests pass their own. */
 export type TaxYearOptions = { readonly csv?: boolean; readonly loadCloses?: LoadFileCloses };
 
+// Loaded on demand, as the lines in tax-year-values.ts: a static import put the closes reader, which the simulator
+// shares, in a chunk of its own whose name Today's entry then listed (docs/ENGINEERING.md §4).
+const loadFromSite: LoadFileCloses = async (coins, currency) =>
+  (await import('../../lib/closes/file-closes')).loadFileCloses(coins, currency);
+
 /**
  * Saves the file of the tax year ending in `endingIn`; false when the platform saved none. Throws while the
  * rules or the profile of the plan's country are not on the device: the control is not offered then.
@@ -281,7 +286,7 @@ export async function downloadTaxYear(
   { plan, entries }: { readonly plan: Plan; readonly entries: readonly Entry[] },
   endingIn: number,
   words: TaxYearWords,
-  { csv = PUBLISH.csv, loadCloses = loadFileCloses }: TaxYearOptions = {},
+  { csv = PUBLISH.csv, loadCloses = loadFromSite }: TaxYearOptions = {},
 ): Promise<boolean> {
   const loaded = services.ui.getState().rules;
   const rules = loaded !== null && loaded.country === plan.country ? loaded.rules : null;
@@ -297,17 +302,18 @@ export async function downloadTaxYear(
   const closes =
     csv && model.kind !== 'per-lot' ? await loadCloses(coinsWithEntries(plan, entries), plan.payCurrency) : null;
   const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
+  const lines = closes && (await import('./tax-year-values'));
   let content: string;
   switch (model.kind) {
     case 'portfolio-wide': {
       const file = taxYearCessions(plan, entries, rules, span, histories, today);
-      const valued = closes && cessionValueLines(file, closes, t);
+      const valued = closes && lines && lines.cessionValueLines(file, closes, t);
       content = taxYearCessionsCsv(file, cessionsHeader(input, file, t, valued));
       break;
     }
     case 'wealth-snapshot': {
       const file = taxYearSnapshot(plan, entries, rules, span, histories, today);
-      const valued = closes && snapshotValueLines(file, closes, t);
+      const valued = closes && lines && lines.snapshotValueLines(file, closes, t);
       content = taxYearSnapshotCsv(file, snapshotHeader(input, file, t, valued));
       break;
     }
