@@ -21,7 +21,8 @@ import { WhyLink } from './why-link';
 
 // The simulator's result (docs/EDUCATION.md §7 and §8): the path first, with its table view by month; directly
 // under it the past-performance line of the first view of historic data (docs/LEGAL.md §4) with the Risk link, as a
-// Learn module sets it, and the closes' credit at text-14 (docs/CONTENT-STYLE.md §3); then the falls, the months in
+// Learn module sets it, and the closes' credit at text-14 (docs/CONTENT-STYLE.md §3), which on converted closes names
+// the ECB's rates and has the line on the conversion under it (packages/data/DATA-LICENSE.md); then the falls, the months in
 // loss and the gaps; then the multiple, never an annualised return; the caveat in the box a Learn module gives its
 // caveat, which names a fee above 0 as the one cost in the chart, with the Why? to the Simulator module's section on
 // what it leaves out under it; and the same plan started in each of 12 months behind one disclosure, the rows the closes cannot cover
@@ -41,6 +42,8 @@ export type SimulationViewProps = {
   readonly feePercent: Percent;
   /** Whose closes the run's days are, which the credit line names (packages/data/DATA-LICENSE.md, Credit). */
   readonly credit: ClosesCredit;
+  /** The closes were converted from euros with the ECB's rates: the credit names them and a line says how. */
+  readonly converted: boolean;
 };
 
 function Figure({
@@ -68,6 +71,7 @@ export function SimulationView({
   closesFrom,
   feePercent,
   credit,
+  converted,
 }: SimulationViewProps) {
   const t = useTranslations('learn');
   const f = useFormatters();
@@ -131,7 +135,10 @@ export function SimulationView({
             {t('module.riskLink')}
           </a>
         </p>
-        <p className="text-14 text-ink-2">{t('simulator.credit', { sources: credit })}</p>
+        <p className="text-14 text-ink-2">
+          {t('simulator.credit', { sources: credit, fx: converted ? 'ecb' : 'none' })}
+        </p>
+        {converted && <p className="text-14 text-ink-2">{t('simulator.fxLine')}</p>}
       </div>
       <dl className="grid grid-cols-1 gap-stack-sm sm:grid-cols-2">
         <Figure term={t('simulator.result.drawdown')} value={f.percent(fall?.depth ?? zero)}>

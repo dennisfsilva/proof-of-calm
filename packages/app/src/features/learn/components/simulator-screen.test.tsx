@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { addDays, type CalendarDate, type CoinId, type Result } from '@proofofcalm/core';
-import type { Dataset, DatasetIndex } from '@proofofcalm/data';
+import { addDays, type CalendarDate, type CoinId, type CurrencyCode, type Result } from '@proofofcalm/core';
+import type { Dataset, DatasetIndex, FxCurrency, FxFile } from '@proofofcalm/data';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryPlanStore } from '../../../lib/adapters';
@@ -83,22 +83,48 @@ const INDEX: Result<DatasetIndex, ClosesFailure> = {
   },
 };
 
+type Rates = Result<FxFile, ClosesFailure>;
+
+/** A dollar per euro rate of 2 on each day from 12 Mar 2026, ten days after the closes begin (synthetic). */
+const RATES: Rates = {
+  ok: true,
+  value: {
+    base: 'EUR',
+    currency: 'USD',
+    days: Array.from({ length: 60 }, (_, index) => ({
+      date: addDays('2026-03-12' as CalendarDate, index),
+      rate: '2' as FxFile['days'][number]['rate'],
+    })),
+  },
+};
+
 async function mount(
   load: Load,
-  options: { readonly withPlan?: boolean; readonly index?: Result<DatasetIndex, ClosesFailure> } = {},
+  options: {
+    readonly withPlan?: boolean;
+    readonly index?: Result<DatasetIndex, ClosesFailure>;
+    /** The plan's pay currency; a plan is set up whenever one is given. */
+    readonly currency?: CurrencyCode;
+    readonly rates?: (currency: FxCurrency) => Promise<Rates>;
+  } = {},
 ) {
   const platform = recordingPlatform();
-  const planStore = memoryPlanStore(options.withPlan ? fixtureSnapshot() : undefined);
+  const fixture = fixtureSnapshot();
+  const { currency } = options;
+  const snapshot =
+    currency === undefined ? fixture : { ...fixture, plan: fixture.plan && { ...fixture.plan, payCurrency: currency } };
+  const planStore = memoryPlanStore(options.withPlan || currency !== undefined ? snapshot : undefined);
   const write = vi.spyOn(planStore, 'write');
   const services = createTestServices({ platform, planStore });
   await services.start();
   write.mockClear();
   const loadIndex = async () => options.index ?? NO_INDEX;
+  const loadRates = options.rates ?? (async () => RATES);
   render(
     <NavigationProvider location="memory" initialPath="/learn/simulator">
       <ServicesProvider services={services}>
         <I18nProvider messages={{ learn, shell, plan, errors }}>
-          <SimulatorScreen load={load} loadIndex={loadIndex} />
+          <SimulatorScreen load={load} loadIndex={loadIndex} loadRates={loadRates} />
         </I18nProvider>
       </ServicesProvider>
     </NavigationProvider>,
@@ -121,13 +147,13 @@ const dates = (name: 'Start' | 'End') => (screen.getByLabelText(name) as HTMLInp
 const buyDay = () => screen.getByRole('combobox', { name: 'Buy day' }).textContent?.match(/^\d+/)?.[0];
 
 /** Adds the coins by name and types their shares and the amount. */
-async function choose(shares: Readonly<Record<string, string>>, amount = '100') {
+async function choose(shares: Readonly<Record<string, string>>, amount = '100', currency: CurrencyCode = 'EUR') {
   await screen.findByRole('button', { name: 'Run the simulation' });
   for (const [name, value] of Object.entries(shares)) {
     await act(async () => add(name));
     type(box(`${name} share (%)`), value);
   }
-  type(box('Monthly amount (EUR)'), amount);
+  type(box(`Monthly amount (${currency})`), amount);
 }
 
 /** The failure line names its fix, in the shell's words (docs/CONTENT-STYLE.md §1 rule 8). */
@@ -137,6 +163,8 @@ const KRAKEN = "Reference closes: Kraken's own daily closes, from Kraken public 
 const MIXED =
   "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one";
 const PORTFOLIO = 'Your own purchases and their value are on Portfolio.';
+const FX =
+  "Converted from euros at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.";
 
 describe('the simulator screen', () => {
   it('shows its title, and the result area is busy while the closes load', async () => {
@@ -359,6 +387,55 @@ describe('the simulator screen', () => {
     type(box('Fee (%)'), '1');
     expect(screen.queryByText(PORTFOLIO)).toBeNull();
     expect(write).not.toHaveBeenCalled();
+  });
+});
+
+// The run's currency (EDUCATION §7): the plan's pay currency, EUR without a plan. Another currency converts every
+// coin's closes with the ECB's rates of that currency before the window, the form and the run.
+describe('the simulator screen in the plan’s currency', () => {
+  it('a USD plan runs in dollars on closes converted from 12 Mar, the first day with a rate, with the FX credit and line', async () => {
+    const rates = vi.fn(async () => RATES);
+    await mount(files(), { currency: 'USD', rates });
+    await choose({ Bitcoin: '100' }, '100', 'USD');
+    expect(rates.mock.calls).toEqual([['USD']]);
+    expect(dates('Start')).toBe('2026-03-12');
+    expect(screen.getByText("Data from 12 Mar 2026, the first day with Kraken's close.")).toBeTruthy();
+    await act(async () => run());
+    expect(result()).toBeTruthy();
+    // Two buys of 100 dollars, on 12 Mar and 12 Apr, at BTC's closes of 110 and 141 euros times the rate of 2, valued at
+    // 159 euros times 2 on 30 Apr; the plan's country, Portugal, writes the amounts.
+    expect(screen.getByText('Simulated value of 257,31 US$ on 30 Apr 2026 for 200,00 US$ invested.')).toBeTruthy();
+    expect(screen.queryByText(/€/u)).toBeNull();
+    expect(screen.getAllByText(`${CREDIT}; FX: ECB reference rates`)).toHaveLength(1);
+    expect(screen.getAllByText(FX)).toHaveLength(1);
+  });
+
+  it.each([
+    ['a EUR plan', true],
+    ['no plan', false],
+  ])('%s runs in euros on the closes as published, with neither the FX credit nor the line', async (_, withPlan) => {
+    const rates = vi.fn(async () => RATES);
+    await mount(files(), { withPlan, rates });
+    await choose({ Bitcoin: '100' });
+    expect(dates('Start')).toBe('2026-03-02');
+    await act(async () => run());
+    expect(screen.getAllByText(CREDIT)).toHaveLength(1);
+    expect(screen.queryByText(/FX: ECB/u)).toBeNull();
+    expect(screen.queryByText(FX)).toBeNull();
+    expect(rates).not.toHaveBeenCalled();
+  });
+
+  it('a 404 on the rates shows the unpublished state, as the closes’ own 404 does', async () => {
+    await mount(files(), { currency: 'USD', rates: async () => ({ ok: false, error: { kind: 'unpublished' } }) });
+    expect(await screen.findByText('The price history the simulator runs on is not published yet.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Run the simulation' })).toBeNull();
+    expect(area().getAttribute('aria-busy')).toBe('false');
+  });
+
+  it.each(['offline', 'invalid'] as const)('rates that fail (%s) show the failed state with Reload', async (kind) => {
+    await mount(files(), { currency: 'USD', rates: async () => ({ ok: false, error: { kind } }) });
+    expect(await screen.findByText(FAILED)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 });
 
