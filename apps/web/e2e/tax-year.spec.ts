@@ -6,7 +6,7 @@ import {
   fixtureNowMs,
   fixtureSnapshot,
 } from '@proofofcalm/app/lib/services/fixtures';
-import type { Plan } from '@proofofcalm/core';
+import type { Entry, Plan } from '@proofofcalm/core';
 import deCountries from '../../../packages/app/src/messages/de/countries.json' with { type: 'json' };
 import deSettings from '../../../packages/app/src/messages/de/settings.json' with { type: 'json' };
 import countries from '../../../packages/app/src/messages/en/countries.json' with { type: 'json' };
@@ -16,11 +16,13 @@ import netherlands from '../../../packages/content/jurisdictions/nl.json' with {
 import portugal from '../../../packages/content/jurisdictions/pt.json' with { type: 'json' };
 import { seedPlan } from './seed';
 import { cspViolations, recordCspViolations, test } from './support';
+import { routeTaxYearCloses } from './tax-year-closes';
 
 // The tax-year export under Settings → Currency & data → Your data on the viewport matrix (docs/DOMAIN.md §3.13):
 // the fixture plan under Portugal (FIFO per venue, the 365-day rule) downloads the running year's per-lot file,
 // under the United Kingdom (a pooled lot rule) the running 2026 to 2027 year's raw listing, under France (the
-// portfolio-wide model) the cessions file and under the Netherlands (the snapshot model) the snapshot file, each
+// portfolio-wide model) the cessions file and under the Netherlands (the snapshot model) the snapshot file, these two
+// valued at the synthetic reference closes of tax-year-closes.ts (the `-valued` files), each
 // a UTF-8 byte order mark, then the file in packages/app/src/features/settings/fixtures: its rows and the app's own
 // header words byte for byte, and what a profile fills (the country's name, the review line, the lot note, the
 // holding rule's length, the conditions, the rows' holding dates) built from the profile file the app loads, which a content review may
@@ -28,16 +30,38 @@ import { cspViolations, recordCspViolations, test } from './support';
 // itself. Portugal's plan holds the profile's holding rule, as a change of country would derive it. The local run
 // sends no UK geolocation, so ADR-0029's 451 route does not apply. The Tax year select opens with no CSP violation,
 // and on the sell clock the latest ended year is chosen and downloads. On a German screen the Netherlands' file opens
-// with the German header lines of the merged German messages and keeps the English file's columns and rows.
+// with the German header lines of the merged German messages and keeps the English valued file's columns and rows.
 
 test.use({ serviceWorkers: 'block' });
 
 const fixture = fixtureSnapshot();
 const plan = fixture.plan as Plan;
 
-async function openData(page: Page, patch: Partial<Plan>, phase: FixturePhase = 'buy') {
-  await page.clock.setFixedTime(new Date(fixtureNowMs(phase)));
-  await seedPlan(page, { ...fixture, plan: { ...plan, ...patch } });
+/** A BTC entry beside the fixture's, as the component test adds it (synthetic amounts). */
+const extra = (n: number, kind: Entry['kind'], date: string) =>
+  ({
+    ...(fixture.entries[0] as Entry),
+    id: `c0000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    kind,
+    date,
+    coin: 'BTC',
+    amount: '100',
+    units: '0.002',
+  }) as Entry;
+// A BTC sale on 2026-10-10, a day ETH has no close; a BTC purchase before 2026, held on its eve; a clock after 2026.
+const LATER_SALE = extra(1, 'sell', '2026-10-10');
+const BEFORE_YEAR = extra(2, 'extra', '2025-12-05');
+const YEAR_ENDED = Date.UTC(2027, 0, 15, 10);
+
+async function openData(
+  page: Page,
+  patch: Partial<Plan>,
+  phase: FixturePhase = 'buy',
+  { nowMs = fixtureNowMs(phase), entries = fixture.entries }: { nowMs?: number; entries?: typeof fixture.entries } = {},
+) {
+  await routeTaxYearCloses(page);
+  await page.clock.setFixedTime(new Date(nowMs));
+  await seedPlan(page, { ...fixture, plan: { ...plan, ...patch }, entries });
   await page.goto('/settings');
   await expect(page.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
   await page.getByRole('tab', { name: 'Currency & data' }).click();
@@ -248,14 +272,30 @@ test('the GB fixture downloads the expected CSV', async ({ page }) => {
   expect(file.text).toBe(await expected('GB', 'tax-year-2026-27-GB.csv'));
 });
 
-for (const country of ['FR', 'NL'] as const) {
-  test(`the ${country} fixture downloads the expected CSV`, async ({ page }) => {
-    await openData(page, { country: country as Plan['country'] });
+// Over the synthetic reference closes (tax-year-closes.ts), France's running year with a later BTC sale and the
+// Netherlands' ended 2026 with a BTC purchase before it download their `-valued` files; France shows the line on how
+// far the closes reach under the button.
+const VALUED = [
+  { country: 'FR', entry: LATER_SALE, nowMs: fixtureNowMs('buy'), year: '2026 (still running)', on: FIXTURE_DATES.buy },
+  { country: 'NL', entry: BEFORE_YEAR, nowMs: YEAR_ENDED, year: '2026', on: '2027-01-15' },
+] as const;
+
+for (const { country, entry, nowMs, year, on } of VALUED) {
+  test(`the ${country} fixture with reference closes downloads the expected CSV`, async ({ page }) => {
+    await openData(page, { country: country as Plan['country'] }, 'buy', {
+      nowMs,
+      entries: [...fixture.entries, entry],
+    });
+    if (country === 'FR') {
+      await expect(
+        page.getByText(/^The file's values are estimates from reference closes dated up to 31\sDec\s2026, /u),
+      ).toBeVisible();
+    }
     await yearSelect(page).click();
-    await page.getByRole('option', { name: '2026 (still running)' }).click();
+    await page.getByRole('option', { name: year, exact: true }).click();
     const file = await exportYear(page);
-    expect(file.name).toBe(`proof-of-calm-tax-year-2026-${country}-${FIXTURE_DATES.buy}.csv`);
-    expect(file.text).toBe(await expected(country, `tax-year-2026-${country}.csv`));
+    expect(file.name).toBe(`proof-of-calm-tax-year-2026-${country}-${on}.csv`);
+    expect(file.text).toBe(await expected(country, `tax-year-2026-${country}-valued.csv`));
   });
 }
 
@@ -269,8 +309,13 @@ const fill = (message: string, values: Readonly<Record<string, string>>) =>
 // the country in its German `for` form (`für die Niederlande`), while the columns and the rows stay the file's own.
 test('in German the NL file opens with the German header lines and keeps the rows', async ({ page }) => {
   await page.addInitScript((key) => window.localStorage.setItem(key, 'de'), LANGUAGE_STORAGE_KEY);
-  await page.clock.setFixedTime(new Date(fixtureNowMs('buy')));
-  await seedPlan(page, { ...fixture, plan: { ...plan, country: 'NL' as Plan['country'] } });
+  await routeTaxYearCloses(page);
+  await page.clock.setFixedTime(new Date(YEAR_ENDED));
+  await seedPlan(page, {
+    ...fixture,
+    plan: { ...plan, country: 'NL' as Plan['country'] },
+    entries: [...fixture.entries, BEFORE_YEAR],
+  });
   await page.goto('/settings');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
@@ -278,12 +323,12 @@ test('in German the NL file opens with the German header lines and keeps the row
   await expect(page.getByRole('heading', { level: 2, name: deSettings.data.heading })).toBeVisible();
   const words = deSettings.data.taxYear;
   await page.getByRole('combobox', { name: words.label }).click();
-  await page.getByRole('option', { name: fill(words.running, { year: '2026' }) }).click();
+  await page.getByRole('option', { name: '2026', exact: true }).click();
   const event = page.waitForEvent('download');
   await page.getByRole('button', { name: words.export }).click();
   const bytes = await readFile(await (await event).path());
   const text = bytes.subarray(3).toString('utf8');
-  const english = await expected('NL', 'tax-year-2026-NL.csv');
+  const english = await expected('NL', 'tax-year-2026-NL-valued.csv');
   const split = text.indexOf('\n\n');
   const header = text.slice(0, split).split('\n').map(unquoted);
   const sources = [...new Set([sourceOf(netherlands, 'lotRule'), sourceOf(netherlands, 'holdingRule')])];
