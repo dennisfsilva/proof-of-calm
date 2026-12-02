@@ -1593,9 +1593,12 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   rate of each close's date or the last rate before it. Under the export button (decided 2026-12-02), for a
   `portfolio-wide` or `wealth-snapshot` country while the switch is on, the screen reads the dataset's index once
   (`loadDatasetIndex`) and, once it has loaded, shows one line (`settings.data.taxYear.closes`): the file's values
-  are estimates from reference closes dated up to the earliest last close among the log's coins, reference values,
-  not prices traded at, and the log's coins the index does not hold have empty value cells (with none held, only
-  that); nothing shows while the index loads or after it fails, so the button never moves. The per-lot file's and the raw listing's header, its words in
+  are estimates from reference closes, reference values, not prices traded at; the log's coins the index does not
+  hold have empty value cells; and every coin in the log with a published series has reference closes to at least
+  the date shown, the earliest last close among them (when no coin has a series, only the coins without one). A
+  date a file needs after a coin's last close gives an empty cell, which the file's own per-coin line names. The
+  log's coins come from its live entries only, as the files' do; nothing shows while the index loads or after it
+  fails, so the button never moves. The per-lot file's and the raw listing's header, its words in
   `docs/CONTENT-STYLE.md` §3, holds in order: the app, the country and the span; the sentence of
   `docs/JURISDICTIONS.md` §4, which names no currency; the currency line, which says the amounts from the log are as logged
   and not converted (in a valued French or Dutch file of a plan outside the euro, the values and prices from the

@@ -636,9 +636,13 @@ reference closes (`docs/DOMAIN.md` §3.13 owns the rules):
   close.
 - No header cell holds a semicolon, so the file writes the credit's FX part as " · FX: ECB reference
   rates".
-- Under the export button the screen says how far the reference closes of the log's coins reach and
-  which coins have none, once the dataset's index has loaded; it shows nothing while the index loads or
-  after it fails, so the button never moves and the file explains itself.
+- The files give only the closes of the dates a person's own sales or 1 January snapshot need, never a
+  series. The paid-tier and non-commercial conditions of the Readings of 2026-11-23 and 2026-11-30
+  stand.
+- Under the export button the screen says the date up to which every coin of the log with a published
+  series has reference closes, and which coins have none, once the dataset's index has loaded; it shows
+  nothing while the index loads or after it fails, so the button never moves and the file explains
+  itself.
 
 ## Disagreement
 
