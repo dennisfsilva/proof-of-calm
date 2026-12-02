@@ -73,8 +73,12 @@ export async function loadFileCloses(
   };
 }
 
-/** A coin's reference close of one day, and whether it is Kraken's alone (`only`), for the credit. */
-export type DayClose = { readonly close: Price; readonly krakenOnly: boolean };
+/**
+ * A coin's reference close of one day in the plan's currency, whether it is Kraken's alone (`only`) and whether it was
+ * converted from euros at the ECB's rate, for the credit; `close` is null when a plan outside the euro has no rate
+ * within RATE_CARRY_DAYS of that day.
+ */
+export type DayClose = { readonly close: Price | null; readonly krakenOnly: boolean; readonly converted: boolean };
 /** The close dated exactly `date`, else null: no neighbouring close stands in (packages/data/DATA-LICENSE.md). */
 export type DayCloses = (coin: CoinId, date: CalendarDate) => DayClose | null;
 /** The publish switch's two flags the fill needs, and the fetch; the tests pass their own. */
@@ -97,8 +101,8 @@ function listedFor(plan: Holding, coin: CoinId): boolean {
 /**
  * The closes the Log form fills an earlier date's price with (docs/DOMAIN.md §6, Fill a form row), asked for the
  * coins the catalogue lists for the plan (`listedForPlan`) alone: `off`, asking nothing, unless `PUBLISH.display` and
- * `PUBLISH.csv` are both on, the plan is in euros and a coin is listed; `failed` when a file could not be read now;
- * else the closes, a coin whose file is not published having none.
+ * `PUBLISH.csv` are both on and a coin is listed; `failed` when a file or the rates could not be read now; else the
+ * closes, a coin whose file is not published having none, converted as the tax-year files convert them.
  */
 export async function loadDayCloses(
   plan: Holding,
@@ -107,12 +111,15 @@ export async function loadDayCloses(
   { publish = PUBLISH, fetcher = fetch }: DayClosesOptions = {},
 ): Promise<DayCloses | 'failed' | 'off'> {
   const listed = coins.filter((coin) => listedFor(plan, coin));
-  if (!publish.display || !publish.csv || currency !== 'EUR' || listed.length === 0) return 'off';
-  const { datasets, unavailable } = await loadFileCloses(listed, currency, fetcher);
+  if (!publish.display || !publish.csv || listed.length === 0) return 'off';
+  const { histories, datasets, converted, unavailable } = await loadFileCloses(listed, currency, fetcher);
   if (unavailable) return 'failed';
   const days = new Map<string, DayClose>();
-  for (const { coin, days: each } of datasets)
-    for (const { date, close, only } of each) days.set(`${coin} ${date}`, { close, krakenOnly: only === 'kraken' });
+  for (const { coin, days: each } of datasets) {
+    const closes = new Map(histories.coins[coin]);
+    for (const { date, only } of each)
+      days.set(`${coin} ${date}`, { close: closes.get(date) ?? null, krakenOnly: only === 'kraken', converted });
+  }
   return (coin, date) => days.get(`${coin} ${date}`) ?? null;
 }
 
