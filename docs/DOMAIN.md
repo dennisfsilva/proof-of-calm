@@ -760,6 +760,15 @@ stored copy or a server from before `v=2`) is read by ticker, as is a coin out o
   `coins` (the plan's, in order) priced in both currencies (port of `fx()`; 12 decimals; `1` when
   `from === to`; null when no coin is priced in both); used only for the display-currency toggle, never
   to convert stored amounts.
+- Converted closes, `convertCloses(history, rates)` and `rateOn(rates, date)` in
+  `packages/core/src/market/convert.ts`: the reference closes in EUR read in another currency through the
+  ECB's euro reference rates, `FxRates` (`Array<{ date, rate }>`, units of the currency per euro, rates
+  above zero, strictly ascending by date). The ECB publishes a rate on each TARGET working day and none on
+  weekends and TARGET closing days; its longest gap since 2013 is 5 days (Easter 2014, 17 to 22 April),
+  so a rate is carried at most `RATE_CARRY_DAYS` (4) days: `rateOn` is the latest rate dated on the
+  day or up to 4 days before it, else null. Each close becomes `close × rate`, exact and unrounded, in
+  plain decimal notation (ADR-0017). A close with no rate in reach (before the first rate, or 5 days
+  or more after the latest) is dropped and leaves a gap, never an invented price. One pass over both lists.
 - `valueSeries(plan, entries, histories, range)`: port of `valueSeries()`: on the grid of the longest
   history (on a tie, the first coin's) among the coins with entries that have at least two closes, the
   value at each date is `Σ unitsHeldOn(date) × close(date)`; units held on a date count the non-deleted
