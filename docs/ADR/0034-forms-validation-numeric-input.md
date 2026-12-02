@@ -133,6 +133,13 @@ The decision stands; these are the choices its text left open, made while implem
 - **The date input keeps no `min` or `max`** (2026-11-25). A native `min` or `max` refuses no typed
   date, `docs/DOMAIN.md` §6 holds no future-date rule, and the kind `held` has no natural minimum,
   so the attributes would give a person only a picker hint.
+- **An earlier date's price is that day's reference close** (2026-12-02). The price a new purchase
+  opened with belongs to the opening day; dated earlier, a EUR plan's row takes the exact day's
+  reference close where one is published, rounded as the live price is, and derives the units from
+  it, while a coin with no close that day keeps the empty price. A close is a market figure, not what
+  the person paid, so it never fills the amount: units typed beside it leave the amount for the person
+  to type, and the session draft keeps no close (`docs/DOMAIN.md` §6, Fill a form row; ADR-0036's
+  Reading of 2026-12-02 on the Log form).
 
 ## Disagreement
 

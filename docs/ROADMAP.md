@@ -267,9 +267,10 @@ external links and the Risk link in the mobile export (M3).
   button and the onboarding sentence are the way out of it. Built on 2026-11-06: the Log's button
   (#369); on 2026-11-07 the Portfolio's line for the units with no recorded cost, the not-bought
   line's link to the Log and the onboarding sentence on both paths (#374). It shares one rise of the entries' version with the CSV
-  import's receipt at no cost, and decides whether that receipt is this kind at cost 0. A price
-  filled from a daily close for an earlier date waits for the reference closes of `packages/data`,
-  decided then with counsel, and never fills the cost of these coins, whose date is a bound.
+  import's receipt at no cost, and decides whether that receipt is this kind at cost 0. Since
+  2026-12-02 a new purchase dated earlier takes that day's reference close as its price on a EUR plan
+  (`docs/DOMAIN.md` §6, Fill a form row; ADR-0036's Reading of 2026-12-02 on the Log form); coins
+  added take none, and no close ever fills the cost of these coins, whose date is a bound.
 - Launch scope (ADR-0041, `docs/GROWTH.md` §3.3): pt-PT and de locales complete, reviewed by native
   readers (`docs/CONTENT-STYLE.md` §8); pt-PT's machinery shipped on 2026-11-15 (#258: per-locale
   message files and the boot in a stored language; #259: the translated content overlays' checks),
