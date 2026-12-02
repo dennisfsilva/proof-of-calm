@@ -184,7 +184,9 @@ platform without one.
   #638, 45,885 of the 46,080 bytes, 195 to spare, on 2026-12-01 (its pull-request run
   46558941605); with the live prices' coin check (#627), after #641, 45,992 of the 46,080 bytes,
   88 to spare, on 2026-12-01 (its pull-request run 46567004090 on the merged head); after #651,
-  45,973 of the 46,080 bytes, 107 to spare, on 2026-12-01 (its pull-request run 46595762353). Today's entry lists every shared chunk it may load in Vite's preload list, so each
+  45,973 of the 46,080 bytes, 107 to spare, on 2026-12-01 (its pull-request run 46595762353); with the rate schemas moved out of
+  `packages/core/src/schema/prices.ts` into `packages/core/src/schema/fx.ts` (#695, after #692's 46,065),
+  45,984 of the 46,080 bytes, 96 to spare, on 2026-12-02 (its pull-request run 46803621387). Today's entry lists every shared chunk it may load in Vite's preload list, so each
   automatic shared chunk's name cost Today its bytes, and a lazy entry sharing modules with other
   screens added chunks to that list; since 2026-11-30 an automatic shared chunk is named by its hash
   alone (`assets/<hash>.js`; the rule: `packages/config/README.md`, createHostConfig). Measured

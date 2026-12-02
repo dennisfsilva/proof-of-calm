@@ -55,3 +55,5 @@ The planning session kept the decision's shape and changed its source. Shipping 
   Result shows, and leaves out the FX part while the simulator shows EUR only; the wording is
   `packages/data/DATA-LICENSE.md`'s, Credit (ADR-0036's Reading of 2026-12-01 on the simulator's
   credit, #676).
+- 2026-12-02, the simulator's credit: on converted values, in a plan's USD, GBP or CHF, the line now
+  carries the FX part (ADR-0036's Reading of 2026-12-02 on the simulator in the plan's currency, #694).
