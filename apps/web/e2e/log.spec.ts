@@ -4,6 +4,7 @@ import { FIXTURE_DATES, fixtureNowMs, fixtureSnapshot } from '@proofofcalm/app/l
 import type { CalendarDate, Entry } from '@proofofcalm/core';
 import { seedPlan } from './seed';
 import { routeFixturePrices, test } from './support';
+import { routeTaxYearCloses } from './tax-year-closes';
 
 // The Log on the viewport matrix (docs/DOMAIN.md §3.9 and §6): the fixture plan with five more buys,
 // 13 transactions and July's skip, seen on the fixture's buying-phase date. The last 12 transactions
@@ -299,6 +300,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         const nowMs = fixtureNowMs('buy');
         await page.clock.setFixedTime(new Date(nowMs));
         await routeFixturePrices(page, nowMs);
+        await routeTaxYearCloses(page);
         // The fixture's first buy day is 5 Apr 2026 and October's monthly buy is open.
         await seedPlan(page, fixtureSnapshot());
         const ready = () => expect(page.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
@@ -332,13 +334,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await sheet.getByRole('button', { name: 'Extra buy' }).click();
         await expect(sheet).toContainText('Log an extra buy');
         await sheet.getByLabel('Date').fill('2026-03-15');
-        // The price the form filled as it opened does not apply to an earlier date: the field empties and a line says so.
+        // No reference close is dated that day: the price the form filled as it opened empties, and the lines say so
+        // (docs/DOMAIN.md §6, Fill a form row).
         await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue('');
-        // The line shows at once with no live role; the form's one hidden status repeats it once the form is still.
-        const earlier =
-          /^The price the form filled in does not apply to an earlier date\. Type the cost before fees and the units received, as your exchange's confirmation shows them\.$/u;
-        await expect(sheet.locator('[data-form-line]', { hasText: earlier })).toBeVisible();
-        await expect(sheet.getByRole('status')).toHaveText(earlier);
+        // The lines show with no live role; the form's one hidden status repeats them once the form is still.
+        const none = /^BTC and ETH have no reference close on 15\sMar\s2026\.$/u;
+        const typeLine =
+          /^Type the cost before fees and the units received, as your exchange's confirmation shows them\.$/u;
+        for (const line of [none, typeLine]) {
+          await expect(sheet.locator('[data-form-line]', { hasText: line })).toBeVisible();
+        }
+        await expect(sheet.getByRole('status')).toContainText(/have no reference close on 15\sMar\s2026\./u);
         await sheet.getByLabel('BTC cost before fees (EUR)').fill('100');
         await sheet.getByLabel('BTC received (units)').fill('0.002');
         await sheet.getByRole('button', { name: 'Save' }).click();
@@ -352,6 +358,44 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto('/portfolio');
         await ready();
         await expect.poll(cents).toBe(investedBefore + 10_000);
+      });
+
+      // An earlier date's price is that day's reference close, said not to be the purchase price and credited; with
+      // the closes unread, the earlier-date line stays (docs/DOMAIN.md §6, Fill a form row). Synthetic closes only.
+      test(`on ${FIXTURE_DATES.buy} Record a purchase's Extra buy dated 20 Sep 2026 fills its prices from that day's closes`, async ({
+        page,
+      }) => {
+        const nowMs = fixtureNowMs('buy');
+        await page.clock.setFixedTime(new Date(nowMs));
+        await routeFixturePrices(page, nowMs);
+        await routeTaxYearCloses(page);
+        await seedPlan(page, fixtureSnapshot());
+        const sheet = page.getByRole('dialog');
+        const open = async () => {
+          await page.goto('/log');
+          await expect(page.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
+          await page.getByRole('button', { name: 'Record a purchase' }).click();
+          await sheet.getByRole('button', { name: 'Extra buy' }).click();
+          await expect(sheet).toContainText('Log an extra buy');
+          await sheet.getByLabel('Date').fill('2026-09-20');
+        };
+        await open();
+        await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue(/^60\D000\D00$/u);
+        await expect(sheet.getByLabel('ETH price (EUR)')).toHaveValue(/^2\D?400\D00$/u);
+        const filled =
+          /^Filled in for BTC and ETH: the reference closes of 20\sSep\s2026, not your purchase prices; the units come from them\.$/u;
+        await expect(sheet.locator('[data-form-line]', { hasText: filled })).toBeVisible();
+        await expect(sheet.getByText('Reference closes derived from Kraken and Bitstamp public data')).toBeVisible();
+
+        // A fresh page with the closes' files unreachable: the read fails, and the form says what to type.
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+        await routeFixturePrices(page, nowMs);
+        await page.route('**/data/prices/**', (route) => route.abort());
+        await open();
+        await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue('');
+        const earlier =
+          /^The price the form filled in does not apply to an earlier date\. Type the cost before fees and the units received, as your exchange's confirmation shows them\.$/u;
+        await expect(sheet.locator('[data-form-line]', { hasText: earlier })).toBeVisible();
       });
 
       // Coins already held, dated before the first buy day with no cost (CONTENT-STYLE §3, Record on the Log): the
