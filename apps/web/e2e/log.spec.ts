@@ -382,13 +382,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await open();
         await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue(/^60\D000\D00$/u);
         await expect(sheet.getByLabel('ETH price (EUR)')).toHaveValue(/^2\D?400\D00$/u);
-        const filled =
-          /^Filled in for BTC and ETH: the reference closes of 20\sSept?\s2026, not your purchase prices; the units come from them\.$/u;
-        await expect(sheet.locator('[data-form-line]', { hasText: filled })).toBeVisible();
+        // The line names units only where they came from a close (counsel, #709): none yet, then BTC's, then all.
+        const filled = (units: string) =>
+          sheet.locator('[data-form-line]', {
+            hasText: new RegExp(
+              `^Filled in for BTC and ETH: the reference closes of 20\\sSept?\\s2026, not your purchase prices${units}\\.$`,
+              'u',
+            ),
+          });
+        await expect(filled('')).toBeVisible();
         await expect(sheet.getByText('Reference closes derived from Kraken and Bitstamp public data')).toBeVisible();
         await expect(sheet.getByText(/^Converted from euros/u)).toHaveCount(0);
+        // A cost typed beside the close derives the units: 120 at 60,000 is 0.002 BTC, 48 at 2,400 is 0.02 ETH.
+        await sheet.getByLabel('BTC cost before fees (EUR)').fill('120');
+        await expect(sheet.getByLabel('BTC received (units)')).toHaveValue(/^0\D0020*$/u);
+        await expect(sheet.getByLabel('ETH received (units)')).toHaveValue('');
+        await expect(filled('; BTC units come from them')).toBeVisible();
+        await sheet.getByLabel('ETH cost before fees (EUR)').fill('48');
+        await expect(sheet.getByLabel('ETH received (units)')).toHaveValue(/^0\D020*$/u);
+        await expect(filled('; the units come from them')).toBeVisible();
 
-        // A fresh page with the closes' files unreachable: the read fails, and the form says what to type.
+        // A fresh page with the closes' files unreachable: the read fails, and the form says what to type. The costs
+        // typed above are kept for the session as the form's draft; it goes, so the form opens as it would anew.
+        await page.evaluate(() => {
+          for (const key of Object.keys(sessionStorage).filter((name) => name.includes(':draft:entry:'))) {
+            sessionStorage.removeItem(key);
+          }
+        });
         await page.unrouteAll({ behavior: 'ignoreErrors' });
         await routeFixturePrices(page, nowMs);
         await page.route('**/data/prices/**', (route) => route.abort());
