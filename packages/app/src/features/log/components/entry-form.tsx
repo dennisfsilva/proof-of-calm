@@ -1,5 +1,6 @@
 import { countryLocales } from '@proofofcalm/content';
 import {
+  type CalendarDate,
   EntityIdSchema,
   type Entry,
   type FillField,
@@ -56,6 +57,8 @@ export type EntryFormProps = {
   readonly editing: readonly Entry[];
   /** The month a monthly buy is for; the focus slot when omitted. */
   readonly slot?: MonthKey;
+  /** The date a new purchase opens dated (Today's "Bought on <buy day>", DOMAIN §3.4); today when omitted. */
+  readonly date?: CalendarDate;
   /**
    * Called with the saved entries, or with none when an entry being edited was deleted meanwhile; the host unmounts
    * the form after onDone (a new entry's ids are made once per mount).
@@ -96,9 +99,9 @@ export function EntryForm(props: EntryFormProps) {
   );
 }
 
-type PlanEntryFormProps = EntryFormProps & { readonly plan: Plan; readonly numberInput: NumberInput };
+type PlanFormProps = EntryFormProps & { readonly plan: Plan; readonly numberInput: NumberInput };
 
-function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone, loadCloses }: PlanEntryFormProps) {
+function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, date, onDone, loadCloses }: PlanFormProps) {
   const t = useTranslations();
   const services = useServices();
   const entries = useSnapshot((snapshot) => snapshot.entries);
@@ -114,17 +117,19 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
   const currency = plan.payCurrency;
   // What was typed before the form was left comes back from the session draft while it fits, replayed over the form
   // as it opens now (`restoredState`); `initial` stays the form as it opens now, so a restored change still counts.
+  // A dated opening moves it to its date once (`moved`, the draft's baseline); `initial` keeps today as the opening day.
   const [opened] = useState(() => {
     const initial = initialState(kind, editing, slot, { plan, entries, today, prices: live, numberInput });
-    const entity = draftEntity(initial, editing);
+    const moved = date === undefined ? initial : withDate(initial, date, initial, numberInput, currency);
+    const entity = draftEntity(initial, editing, date);
     const base = draftBase(editing);
     const draft = services.drafts.read(DRAFT_FORM, entity, EntryFormDraftSchema);
-    const fit = { numberLocale, base, initial, numberInput, currency };
+    const fit = { numberLocale, base, initial, moved, numberInput, currency };
     // A new entry's prices come from the snapshot; CoinGecko's carry its credit, prices typed by hand none (ADR-0050).
     const credited = editing.length === 0 && prices?.source === 'live';
-    return { initial, entity, base, credited, state: restoredState(draft, fit) ?? initial };
+    return { initial, moved, entity, base, credited, state: restoredState(draft, fit) ?? moved };
   });
-  const { initial, entity, base, credited } = opened;
+  const { initial, moved, entity, base, credited } = opened;
   const [state, setState] = useState(opened.state);
   const [ids] = useState(() => opened.state.rows.map(() => EntityIdSchema.parse(crypto.randomUUID())));
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -146,9 +151,9 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
     [state, initial, numberInput, currency, closeOn],
   );
   useEffect(() => {
-    if (sameForm(kept, initial)) services.drafts.clear(DRAFT_FORM, entity);
-    else services.drafts.write(DRAFT_FORM, entity, { numberLocale, base, opened: initial, state: kept });
-  }, [services, initial, entity, base, numberLocale, kept]);
+    if (sameForm(kept, moved)) services.drafts.clear(DRAFT_FORM, entity);
+    else services.drafts.write(DRAFT_FORM, entity, { numberLocale, base, opened: moved, state: kept });
+  }, [services, moved, entity, base, numberLocale, kept]);
 
   const [outcome, submit, pending] = useActionState(async (): Promise<Outcome> => {
     const draft = toDraft(state, numberInput);

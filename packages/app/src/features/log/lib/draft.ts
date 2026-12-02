@@ -1,4 +1,4 @@
-import type { CurrencyCode, Entry, FillField } from '@proofofcalm/core';
+import type { CalendarDate, CurrencyCode, Entry, FillField } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import type { NumberInput } from '../../../lib/format';
 import { withDate } from './dated';
@@ -20,14 +20,17 @@ export const EntryFormDraftSchema = z.object({
 });
 export type EntryFormDraft = z.infer<typeof EntryFormDraftSchema>;
 
-/** The drafts entity of a form: a new transaction's kind and month, or the sorted ids of the entries it edits. */
-export function draftEntity(opened: FormState, editing: readonly Entry[]): string {
+/**
+ * The drafts entity of a form: a new transaction's kind and month, and the date it opened dated (Today's "Bought on
+ * <buy day>"), or the sorted ids of the entries it edits.
+ */
+export function draftEntity(opened: FormState, editing: readonly Entry[], date?: CalendarDate): string {
   if (editing.length > 0)
     return editing
       .map((entry) => entry.id as string)
       .sort()
       .join(',');
-  return `new:${opened.kind}:${opened.slot ?? 'none'}`;
+  return `new:${opened.kind}:${opened.slot ?? 'none'}${date === undefined ? '' : `@${date}`}`;
 }
 
 /** What a draft is typed over: each entry an edit opened, with the moment it was last written; '' for a new one. */
@@ -116,6 +119,8 @@ export type DraftFit = {
   readonly numberLocale: string;
   readonly base: string;
   readonly initial: FormState;
+  /** The form as a dated opening first shows it, `initial` moved to its date; `initial` when omitted. */
+  readonly moved?: FormState;
   readonly numberInput: NumberInput;
   readonly currency: CurrencyCode;
 };
@@ -131,8 +136,8 @@ const coinsOf = (state: FormState): string => state.rows.map((row) => row.coin).
 export function restoredState(draft: EntryFormDraft | null, fit: DraftFit): FormState | null {
   if (draft === null || draft.numberLocale !== fit.numberLocale || draft.base !== fit.base) return null;
   const { opened, state } = draft;
-  if (sameForm(opened, state) || coinsOf(state) !== coinsOf(fit.initial) || coinsOf(opened) !== coinsOf(state))
-    return null;
-  const replayed = replayTyped(opened, state, fit.initial, fit.numberInput, fit.currency);
+  const fresh = fit.moved ?? fit.initial;
+  if (sameForm(opened, state) || coinsOf(state) !== coinsOf(fresh) || coinsOf(opened) !== coinsOf(state)) return null;
+  const replayed = replayTyped(opened, state, fresh, fit.numberInput, fit.currency);
   return withDate(replayed, replayed.date, fit.initial, fit.numberInput, fit.currency);
 }
