@@ -181,7 +181,7 @@ test('an entry recorded offline is in the Log after an offline reload, and the l
 }) => {
   await installed(page, context);
   await goOffline(page);
-  await page.getByRole('button', { name: 'Bought as planned' }).click();
+  await page.getByRole('button', { name: 'Bought today as planned' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'October 2026 is recorded' })).toBeFocused();
   await expect(pricesLine(page)).toHaveText(OFFLINE_LINE);
 

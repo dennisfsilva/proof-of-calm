@@ -207,7 +207,7 @@ test.describe('with the keyboard open, the focused field and Save stay visible a
     );
     await holdToasts(page);
     await seeded(page, '/today');
-    await page.getByRole('button', { name: 'Bought as planned' }).click();
+    await page.getByRole('button', { name: 'Bought today as planned' }).click();
     await toastShown(page);
     await page.getByRole('link', { name: 'Log', exact: true }).click();
     await page
