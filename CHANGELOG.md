@@ -6,7 +6,7 @@ version and its date (`docs/RELEASE.md`).
 
 ## Unreleased
 
-There has been no release yet. This section lists what the app and its published data are on 1 Dec
+There has been no release yet. This section lists what the app and its published data are on 2 Dec
 2026, before its first release.
 
 ### The plan and the monthly loop
@@ -60,11 +60,17 @@ There has been no release yet. This section lists what the app and its published
 
 ### Learn
 
-- 6 short modules: Start here, Cycles, Noise, Risk honestly, Taxes where you live, and When the
-  market drops. A `Why?` link opens a module in a sheet without leaving the screen.
+- 7 short modules: Start here, Cycles, Noise, Risk honestly, Taxes where you live, When the market
+  drops, and Simulator. A `Why?` link opens a module in a sheet without leaving the screen.
 - When the coins you hold fall 10 % or more in 7 days, or end a day 30 % or more below their 90-day
   high, Today shows one line, once per fall, that opens a page about it. The page shows that fall
   beside each coin's earlier dated falls, where the app has any, and your note, if you wrote one.
+- The simulator replays a plan on the published daily reference closes in euros: its coins and
+  split, the monthly amount, the buy day, the start and end dates and an optional fee; the split,
+  the buy day and a euro plan's monthly amount can come from your plan. It shows the value against
+  the money invested, the maximum drawdown, the longest time below an earlier high, the months in
+  loss and the same plan from 12 start dates. Its `Why?` opens the Simulator module, which says
+  what the result leaves out.
 
 ### Your data
 
@@ -100,16 +106,31 @@ There has been no release yet. This section lists what the app and its published
 
 ### In Portuguese
 
-- Today, the set-up, Portfolio, Plan, the menus and the error messages in Portuguese (Portugal).
-  The language stays hidden until a native reader has read every screen.
+- Every screen in Portuguese (Portugal): Today, the set-up, Portfolio, the Log, Plan, Learn,
+  Settings, the menus, the error messages, the exchange import and the tax-year file's header. The
+  language stays hidden until a native reader has read every screen.
 - With the app's language set to Portuguese, the risk text you accept when you start a plan is
   shown in Portuguese, and the plan records that you accepted the Portuguese text.
-- Germany's and Spain's rules in Portuguese.
+- Every country's rules and the 4 templates in Portuguese.
 - In Portuguese, a `Porquê?` link opens its Learn module at the section it names.
-- In Portuguese, Learn's list of modules shows each translated module's title and summary in
-  Portuguese; the others stay in English.
+- All 7 Learn modules in Portuguese, the Simulator module included, and Learn's list of modules
+  shows each one's title and summary in Portuguese.
 - The sources heading names the country the way each language does: «Fontes dos Países
   Baixos», "Sources for the Netherlands".
+
+### In German
+
+- Every screen in German: Today, the set-up, Portfolio, the Log, Plan, Learn, Settings, the menus,
+  the error messages, the exchange import and the tax-year file's header. The language stays hidden
+  until a native reader has read every screen.
+- With the app's language set to German, the risk text you accept when you start a plan stays in
+  English, and the plan records that you accepted the English text.
+- Every country's rules and the 4 templates in German.
+- In German, a `Warum?` link opens its Learn module at the section it names.
+- All 7 Learn modules in German, the Simulator module included, and Learn's list of modules shows
+  each one's title and summary in German.
+- The sources heading names the country the way German does: „Quellen für die Niederlande“,
+  "Sources for the Netherlands".
 
 ### On the web and offline
 

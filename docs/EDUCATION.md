@@ -196,8 +196,9 @@ your own behaviour are not in this chart." With a fee above 0 the chart holds th
 reads "Taxes, slippage, and your own behaviour are not in this chart; fees are in it only as the flat 0.5% you
 set.", the fee as typed (one `learn.simulator.result.caveat` message with a select on the fee).
 **Facts needed**: data sources and licensing from ADR-0036; the method in §8.
-**Module**: `packages/content/learn/simulator.mdx`, in English: what the simulator does, the prices it uses,
-what the Result shows and, under "What this does not show", what it leaves out. It states no figure and no
+**Module**: `packages/content/learn/simulator.mdx`, translated into pt-PT and de, which stay hidden until their
+native reads (ADR-0057; the overlays' READMEs under `packages/content/i18n/`): what the simulator does, the prices
+it uses, what the Result shows and, under "What this does not show", what it leaves out. It states no figure and no
 date: each coin's first day comes from the screen's own start field (#680). Learn's index row for the slug
 `simulator` opens the screen, not the module; the module's text shows at the site's `/en/learn/simulator` and in
 the sheet of the Why? under the Result's caveat (`learn.simulator.result.why`), which opens on the section
@@ -248,7 +249,8 @@ The dates follow the default window, and the buy day the start, until the person
 plan's split in its order and its buy day, and its monthly amount only for a euro plan with one, saying otherwise
 why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
 closes names them under the plan's line (`fillMissing`, each by the plan's own name for it, as its row names it, in
-the locale's list format), read politely. The line keeps the coins of the last fill and follows their closes until
+the locale's list format), read politely and visually hidden in every state, since each coin's row carries its own
+line (#690). The line keeps the coins of the last fill and follows their closes until
 the next fill: a coin whose file answers with closes leaves it, one whose file answers none joins it. The line names
 only coins with a row in the split: a coin removed after the fill leaves it whatever told the screen it has no
 closes (the index leaving it out, its file answering none, or a failed read), and returns to it if its row is added
