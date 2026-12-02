@@ -14,6 +14,7 @@ import type { Snapshot } from '../../../lib/ports';
 import { ServicesProvider } from '../../../lib/services';
 import { fixtureNowMs, fixtureSnapshot } from '../../../lib/services/fixtures';
 import { createTestServices, preloadLazyModules, recordingPlatform } from '../../../lib/services/testing';
+import germanSettings from '../../../messages/de/settings.json';
 import countries from '../../../messages/en/countries.json';
 import errors from '../../../messages/en/errors.json';
 import settings from '../../../messages/en/settings.json';
@@ -894,6 +895,16 @@ describe('TaxYearExport with the reference closes line', () => {
     expect(await shownLine()).toBe(
       'There are no reference closes for ETH and BTC, so their value cells in the file are empty.',
     );
+  });
+
+  it("says the log in German as 'im Protokoll', never 'in Ihrem Protokoll', in both branches", () => {
+    const t = createTranslator({ locale: 'de', messages: { settings: germanSettings }, namespace: 'settings.data' });
+    const lines = [0, 1].map((count) =>
+      t('taxYear.closes', { date: '30. Nov. 2026', coins: count === 0 ? '' : 'ETH', count }),
+    );
+    expect(lines[0]).toContain('Jeder Coin im Protokoll hat Referenzschlusskurse');
+    expect(lines[1]).toContain('Jeder andere Coin im Protokoll hat Referenzschlusskurse');
+    for (const text of lines) expect(text).not.toContain('Ihrem Protokoll');
   });
 
   it('with no log coin in the index, says the file has no reference closes for them', async () => {
