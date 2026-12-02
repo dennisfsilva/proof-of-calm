@@ -2,10 +2,13 @@
 import { CountryProfileSchema, countryRules, loadProfile } from '@proofofcalm/content';
 import { type CalendarDate, type CountryCode, type Entry, type Plan, textCell } from '@proofofcalm/core';
 import { aMove } from '@proofofcalm/core/testing';
+import type { DatasetIndex } from '@proofofcalm/data';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from 'storybook/test';
 import { createTranslator } from 'use-intl/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type LoadFileCloses, loadFileCloses } from '../../../lib/closes/file-closes';
+import { loadDatasetIndex } from '../../../lib/closes/reference-closes';
 import { I18nProvider } from '../../../lib/i18n';
 import type { Snapshot } from '../../../lib/ports';
 import { ServicesProvider } from '../../../lib/services';
@@ -15,9 +18,10 @@ import countries from '../../../messages/en/countries.json';
 import errors from '../../../messages/en/errors.json';
 import settings from '../../../messages/en/settings.json';
 import gbFile from '../fixtures/tax-year-2026-27-GB.csv?raw';
-import frFile from '../fixtures/tax-year-2026-FR.csv?raw';
-import nlFile from '../fixtures/tax-year-2026-NL.csv?raw';
+import frValued from '../fixtures/tax-year-2026-FR-valued.csv?raw';
+import nlValued from '../fixtures/tax-year-2026-NL-valued.csv?raw';
 import ptFile from '../fixtures/tax-year-2026-PT.csv?raw';
+import { closesFetcher } from '../fixtures/tax-year-closes';
 import { TAX_YEAR_PROFILES } from '../fixtures/tax-year-profiles';
 import { TaxYearExport } from './tax-year-export';
 
@@ -45,8 +49,24 @@ vi.mock('@proofofcalm/content', async (original) => {
   };
 });
 
-afterEach(cleanup);
+// The data package's switch as the component and the file read it: `csv` on, as the release has it, unless a test
+// turns it off.
+const publish = vi.hoisted(() => ({ display: true, csv: true, repository: true, krakenOnly: true }));
+vi.mock('@proofofcalm/data', async (original) => ({
+  ...(await original<typeof import('@proofofcalm/data')>()),
+  PUBLISH: publish,
+}));
+
+afterEach(() => {
+  cleanup();
+  publish.csv = true;
+});
 await preloadLazyModules();
+
+/** The synthetic closes and index of fixtures/tax-year-closes.ts, as the site would serve them. */
+const fixtureCloses: LoadFileCloses = (coins, currency) => loadFileCloses(coins, currency, closesFetcher());
+const fixtureIndex = () => loadDatasetIndex(closesFetcher());
+type Loaders = Parameters<typeof TaxYearExport>[0];
 
 const rules = async (code: CountryCode) => {
   const profile = await loadProfile(code);
@@ -67,16 +87,19 @@ function withPlan(patch: Partial<Plan>, entries?: (all: readonly Entry[]) => Ent
 const yearEarlier = (all: readonly Entry[]) =>
   all.map((entry) => ({ ...entry, date: entry.date.replace('2026-', '2025-') as CalendarDate }));
 
-type MountOptions = { load?: typeof rules; nowMs?: number };
+type MountOptions = { load?: typeof rules; nowMs?: number; loaders?: Loaders };
 
-async function mountServices(snapshot: Snapshot, { load = rules, nowMs }: MountOptions = {}) {
+async function mountServices(
+  snapshot: Snapshot,
+  { load = rules, nowMs, loaders = { loadCloses: fixtureCloses, loadIndex: fixtureIndex } }: MountOptions = {},
+) {
   const platform = recordingPlatform();
   const services = createTestServices({ snapshot, platform, rules: load, ...(nowMs === undefined ? {} : { nowMs }) });
   await services.start();
   render(
     <ServicesProvider services={services}>
       <I18nProvider messages={{ countries, settings, errors }}>
-        <TaxYearExport />
+        <TaxYearExport {...loaders} />
       </I18nProvider>
     </ServicesProvider>,
   );
@@ -126,7 +149,7 @@ async function savedFile(platform: ReturnType<typeof recordingPlatform>, year?: 
     await user.click(await screen.findByRole('option', { name: year }));
   }
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Export tax-year CSV' })));
-  expect(platform.calls.downloads).toHaveLength(1);
+  await vi.waitFor(() => expect(platform.calls.downloads).toHaveLength(1));
   return platform.calls.downloads[0] as { name: string; content: string; type: string };
 }
 
@@ -164,6 +187,22 @@ const heldNoCost = (all: readonly Entry[], on: string, units: string): Entry => 
   units: units as Entry['units'],
   amount: null,
 });
+
+/** An entry of the fixture's first entry's shape, as tax-year.test.ts writes its valued files' extra entries. */
+const extra = (n: number, kind: Entry['kind'], date: string, amount: string, units: string) =>
+  ({
+    ...(fixtureSnapshot().entries[0] as Entry),
+    id: `c0000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    kind,
+    date,
+    coin: 'BTC',
+    amount,
+    units,
+  }) as Entry;
+// A BTC sale on 2026-10-10, a day ETH has no close; a BTC purchase before 2026, held on its eve; a clock after 2026.
+const LATER_SALE = extra(1, 'sell', '2026-10-10', '100', '0.002');
+const BEFORE_YEAR = extra(2, 'extra', '2025-12-05', '100', '0.002');
+const YEAR_ENDED = Date.UTC(2027, 0, 15, 10);
 
 describe('TaxYearExport', () => {
   it('lists the tax years newest first, GB as 2026 to 2027', async () => {
@@ -413,11 +452,23 @@ describe('TaxYearExport', () => {
       '2026 to 2027 (still running)',
       gbFile,
     ],
-    ['FR', { country: 'FR' }, '2026 (still running)', frFile],
-    ['NL', { country: 'NL' }, '2026 (still running)', nlFile],
   ] as const)('the %s file is the e2e fixture', async (_, patch, year, expected) => {
     const platform = await mount(withPlan(patch as Partial<Plan>), { nowMs: fixtureNowMs('buy') });
     expect((await exportYear(platform, year)).content).toBe(expected);
+  });
+
+  // France's and the Netherlands' files with the switch on, over the synthetic closes the e2e spec also serves: the
+  // seeds and clocks of tax-year.test.ts's valued files (a BTC sale on 2026-10-10; a BTC purchase before 2026, read
+  // once 2026 has ended).
+  it.each([
+    ['FR', LATER_SALE, fixtureNowMs('buy'), '2026 (still running)', frValued],
+    ['NL', BEFORE_YEAR, YEAR_ENDED, '2026', nlValued],
+  ] as const)('the %s file with closes is the e2e fixture', async (country, entry, nowMs, year, expected) => {
+    const loadCloses = vi.fn(fixtureCloses);
+    const snapshot = withPlan({ country: country as Plan['country'] }, (all) => [...all, entry]);
+    const platform = await mount(snapshot, { nowMs, loaders: { loadCloses, loadIndex: fixtureIndex } });
+    expect((await exportYear(platform, year)).content).toBe(expected);
+    expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['BTC', 'ETH'], 'EUR');
   });
 
   // Excel opens a CSV as UTF-8 only when it starts with a byte order mark, so Portugal's "n.º" and the pt-PT
@@ -696,7 +747,8 @@ describe('TaxYearExport', () => {
     );
   });
 
-  it('the Dutch file of an ended year names the year-end column and leaves every held value empty', async () => {
+  it('with the switch off, the Dutch file of an ended year names the year-end column and leaves every held value empty', async () => {
+    publish.csv = false;
     const platform = await mount(withPlan({ country: 'NL' as Plan['country'] }, yearEarlier));
     const { content } = await exportYear(platform, '2025');
     expect(headerOf(content)).toContain(
@@ -735,5 +787,98 @@ describe('TaxYearExport', () => {
 
   it("no line of the app's own header copy holds a semicolon, whichever the code picks", () => {
     for (const line of Object.values(settings.data.taxYear.file)) expect(line).not.toContain(';');
+  });
+});
+
+// D11 (docs/DOMAIN.md §3.13): for France and the Netherlands, while the switch is on, one line under the button says
+// how far the reference closes of the log's coins reach and which coins have none; nothing while the index loads or
+// after it fails, and nothing for a per-lot country. Synthetic indexes: no exchange's dates.
+describe('TaxYearExport with the reference closes line', () => {
+  const indexOf =
+    (lasts: Readonly<Record<string, string>>): NonNullable<NonNullable<Loaders>['loadIndex']> =>
+    async () => ({
+      ok: true,
+      value: {
+        currency: 'EUR',
+        coins: Object.entries(lasts).map(([coin, last]) => ({ coin, first: '2025-12-31', last })),
+      } as DatasetIndex,
+    });
+  const french = withPlan({ country: 'FR' as Plan['country'] });
+  const dutch = withPlan({ country: 'NL' as Plan['country'] });
+  const line = () => screen.queryByText(/reference closes/u);
+  /** The line once shown, its no-break spaces (the screen date's) read as spaces. */
+  const shownLine = async () => (await screen.findByText(/reference closes/u)).textContent?.replace(/\s/gu, ' ');
+
+  it('reaches the earliest last close among the log coins, under the button', async () => {
+    await mount(french, {
+      loaders: { loadIndex: indexOf({ BTC: '2026-12-31', ETH: '2026-11-30', SOL: '2026-01-31' }) },
+    });
+    expect(await shownLine()).toBe(
+      "The file's values are estimates from reference closes dated up to 30 Nov 2026, which are reference values, not prices traded at.",
+    );
+    const button = screen.getByRole('button', { name: 'Export tax-year CSV' });
+    expect(button.compareDocumentPosition(line() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('names a log coin the index does not hold, without "yet"', async () => {
+    await mount(dutch, { loaders: { loadIndex: indexOf({ BTC: '2026-12-31' }) } });
+    expect(await shownLine()).toBe(
+      "The file's values are estimates from reference closes dated up to 31 Dec 2026, which are reference values, not prices traded at. There are no reference closes for ETH, so its value cells are empty.",
+    );
+  });
+
+  it('with no log coin in the index, says the file has no reference closes for them', async () => {
+    await mount(french, { loaders: { loadIndex: indexOf({ SOL: '2026-12-31' }) } });
+    expect(await shownLine()).toBe(
+      'There are no reference closes for BTC and ETH, so their value cells in the file are empty.',
+    );
+  });
+
+  it('shows nothing while the index loads, then the line', async () => {
+    const held = deferred<void>();
+    const loadIndex = indexOf({ BTC: '2026-12-31', ETH: '2026-12-31' });
+    await mount(french, {
+      loaders: {
+        loadIndex: async () => {
+          await held.promise;
+          return loadIndex();
+        },
+      },
+    });
+    await yearSelect();
+    expect(line()).toBeNull();
+    await act(async () => held.settle());
+    expect(await screen.findByText(/reference closes/u)).toBeTruthy();
+  });
+
+  it.each([
+    ['fails', async () => ({ ok: false as const, error: { kind: 'offline' as const } })],
+    ['throws', async () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('shows nothing when the index read %s', async (_, loadIndex) => {
+    const read = vi.fn(loadIndex);
+    await mount(french, { loaders: { loadIndex: read } });
+    await yearSelect();
+    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
+    await act(async () => {});
+    expect(line()).toBeNull();
+  });
+
+  it('reads no index for a per-lot country (Portugal)', async () => {
+    const loadIndex = vi.fn(fixtureIndex);
+    await mount(fixtureSnapshot(), { loaders: { loadIndex } });
+    await yearSelect();
+    await act(async () => {});
+    expect(loadIndex).not.toHaveBeenCalled();
+    expect(line()).toBeNull();
+  });
+
+  it('reads no index while the csv switch is off', async () => {
+    publish.csv = false;
+    const loadIndex = vi.fn(fixtureIndex);
+    await mount(french, { loaders: { loadIndex } });
+    await yearSelect();
+    await act(async () => {});
+    expect(loadIndex).not.toHaveBeenCalled();
+    expect(line()).toBeNull();
   });
 });

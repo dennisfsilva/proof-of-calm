@@ -26,6 +26,7 @@ import {
   writtenBackup,
 } from '@proofofcalm/core';
 import { BRAND } from '../../lib/brand';
+import type { LoadFileCloses } from '../../lib/closes/file-closes';
 import { reportError } from '../../lib/errors';
 import type { WipedRows } from '../../lib/ports';
 import type { Services } from '../../lib/services';
@@ -43,8 +44,11 @@ export type DataActions = ImportActions & {
   exportJson(): Promise<ExportOutcome>;
   /** Saves the log as CSV; false when there is no plan or the platform could not save it. */
   exportCsv(): Promise<boolean>;
-  /** Saves the file of the tax year ending in `endingIn`, its header in `words` (./tax-year); false as exportCsv. */
-  exportTaxYear(endingIn: number, words: TaxYearWords): Promise<boolean>;
+  /**
+   * Saves the file of the tax year ending in `endingIn`, its header in `words` (./tax-year); false as exportCsv.
+   * `loadCloses` reads the closes a French or Dutch file values at; without one, the site's files.
+   */
+  exportTaxYear(endingIn: number, words: TaxYearWords, loadCloses?: LoadFileCloses): Promise<boolean>;
   /**
    * "Delete everything": the plan, the entries and what the device keeps beside them go at once; the rows
    * come back for the undo. Null when nothing is left to delete, so a second press keeps the first undo.
@@ -91,9 +95,11 @@ export function dataActions(services: Services): DataActions {
       if (saved) analytics.count('export_downloaded');
       return saved;
     },
-    async exportTaxYear(endingIn, words) {
+    async exportTaxYear(endingIn, words, loadCloses) {
       const { plan, entries } = (await current(services)).snapshot;
-      return plan !== null && downloadTaxYear(services, { plan, entries }, endingIn, words);
+      return (
+        plan !== null && downloadTaxYear(services, { plan, entries }, endingIn, words, loadCloses ? { loadCloses } : {})
+      );
     },
     deleteEverything: () => domain.wipe(),
     undoDelete: (rows) => domain.restore(rows),

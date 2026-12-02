@@ -1,4 +1,15 @@
-import { assertNever, defaultTaxYear, taxYearSpan, taxYears } from '@proofofcalm/core';
+import {
+  assertNever,
+  type CalendarDate,
+  type CoinId,
+  coinsWithEntries,
+  compareDates,
+  defaultTaxYear,
+  type Result,
+  taxYearSpan,
+  taxYears,
+} from '@proofofcalm/core';
+import { type DatasetIndex, PUBLISH } from '@proofofcalm/data';
 import { Button } from '@proofofcalm/ui/components/button';
 import {
   Select,
@@ -8,11 +19,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@proofofcalm/ui/components/select';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { BRAND } from '../../../lib/brand';
+import type { LoadFileCloses } from '../../../lib/closes/file-closes';
+import type { ClosesFailure } from '../../../lib/closes/reference-closes';
 import { reportError } from '../../../lib/errors';
-import { useProfileLoad, useRules, useRulesSettled, useServices, useSnapshot, useToday } from '../../../lib/services';
+import {
+  useFormatters,
+  useProfileLoad,
+  useRules,
+  useRulesSettled,
+  useServices,
+  useSnapshot,
+  useToday,
+} from '../../../lib/services';
 import { dataActions } from '../actions';
 import { useTaxYearWords } from '../tax-year';
 
@@ -25,20 +46,64 @@ import { useTaxYearWords } from '../tax-year';
 // Netherlands' snapshot; the switch ends in assertNever, so a new model fails the typecheck here first.
 // Not a native <select>: one mounting in WebKit records a style-src-attr violation under the hashed CSP
 // (docs/SECURITY.md §4); the ui Select does not.
+// For France and the Netherlands, while the data package's csv switch is on, the dataset's index loads once and
+// one line under the button says how far the reference closes reach and which of the log's coins have none
+// (docs/DOMAIN.md §3.13); nothing shows while it loads or after a failure, so the button never moves.
 
-export function TaxYearExport() {
+type LoadIndex = () => Promise<Result<DatasetIndex, ClosesFailure>>;
+
+// Loaded on demand, as tax-year.ts loads the closes: the reader is the simulator's, kept out of Today's chunks.
+const indexFromSite: LoadIndex = async () => (await import('../../../lib/closes/reference-closes')).loadDatasetIndex();
+
+/** How far the published closes of the log's coins reach (the earliest last close) and the coins with none. */
+function closesReach(index: DatasetIndex, coins: readonly CoinId[]) {
+  const last = new Map(index.coins.map(({ coin, last }) => [coin, last]));
+  const dates = coins.flatMap((coin) => last.get(coin) ?? []).sort(compareDates);
+  return { date: dates[0] ?? null, missing: coins.filter((coin) => !last.has(coin)) };
+}
+
+/** The index of the dataset while a valued file (France, the Netherlands) is offered and the switch is on. */
+function useDatasetIndex(valued: boolean, loadIndex: LoadIndex): DatasetIndex | null {
+  const [index, setIndex] = useState<DatasetIndex | null>(null);
+  useEffect(() => {
+    if (!valued || !PUBLISH.csv) return;
+    let cancelled = false;
+    void loadIndex().then(
+      (result) => {
+        if (!cancelled && result.ok) setIndex(result.value);
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [valued, loadIndex]);
+  return valued ? index : null;
+}
+
+export function TaxYearExport({
+  loadCloses,
+  loadIndex = indexFromSite,
+}: {
+  loadCloses?: LoadFileCloses;
+  loadIndex?: LoadIndex;
+} = {}) {
   const t = useTranslations('settings.data');
   const tErrors = useTranslations('errors');
+  const format = useFormatters();
   const words = useTaxYearWords();
   const services = useServices();
   const actions = useMemo(() => dataActions(services), [services]);
   const rules = useRules();
   const rulesSettled = useRulesSettled();
   const { profile, settled: profileSettled } = useProfileLoad(rules?.code);
+  const plan = useSnapshot((snapshot) => snapshot.plan);
   const entries = useSnapshot((snapshot) => snapshot.entries);
   const today = useToday();
   const [chosen, setChosen] = useState<number | null>(null);
   const [failed, setFailed] = useState<'not-saved' | 'unknown' | null>(null);
+  const kind = rules?.computationModel.kind;
+  const index = useDatasetIndex(kind === 'portfolio-wide' || kind === 'wealth-snapshot', loadIndex);
 
   const notLoaded = <p className="text-ink-2">{t('taxYear.notLoaded')}</p>;
   if (rules === null) return rulesSettled ? notLoaded : null;
@@ -63,10 +128,22 @@ export function TaxYearExport() {
     return today <= span.to ? t('taxYear.running', { year: name }) : name;
   };
 
+  const coins = index === null || plan === null ? [] : coinsWithEntries(plan, entries);
+  const closes = index === null ? null : closesReach(index, coins);
+  const reach =
+    closes === null || coins.length === 0
+      ? null
+      : t('taxYear.closes', {
+          // `none` selects the wording for a log whose coins have no published closes at all.
+          date: closes.date === null ? 'none' : format.date(closes.date as CalendarDate),
+          coins: format.list(closes.missing),
+          count: closes.missing.length,
+        });
+
   const exportYear = async () => {
     if (year === null) return;
     try {
-      setFailed((await actions.exportTaxYear(year, words)) ? null : 'not-saved');
+      setFailed((await actions.exportTaxYear(year, words, loadCloses)) ? null : 'not-saved');
     } catch (error) {
       reportError(error);
       setFailed('unknown');
@@ -95,6 +172,7 @@ export function TaxYearExport() {
           {t('taxYear.export')}
         </Button>
       </div>
+      {reach !== null && <p className="text-ink-2">{reach}</p>}
       {failed !== null && (
         <p role="alert" className="text-ink">
           {failed === 'unknown' ? tErrors('unknown', { product: BRAND.name }) : t('exportNotSaved')}

@@ -76,6 +76,7 @@
       "export": "Steuerjahr als CSV exportieren",
       "noEntries": "Noch keine Einträge, daher gibt es kein Steuerjahr zum Exportieren.",
       "notLoaded": "Die Regeln Ihres Landes sind auf diesem Gerät nicht geladen. Laden Sie die Seite neu, wenn Sie online sind, um ein Steuerjahr zu exportieren.",
+      "closes": "{count, plural, =0 {Die Werte der Datei sind Schätzungen aus Referenzschlusskursen bis zum {date}. Das sind Referenzwerte, keine Kurse, zu denen gehandelt wurde.} other {{date, select, none {Für {coins} gibt es keine Referenzschlusskurse, daher sind {count, plural, one {seine} other {ihre}} Wertzellen in der Datei leer.} other {Die Werte der Datei sind Schätzungen aus Referenzschlusskursen bis zum {date}, also Referenzwerte, keine Kurse, zu denen gehandelt wurde. Für {coins} gibt es keine Referenzschlusskurse, daher sind {count, plural, one {seine} other {ihre}} Wertzellen leer.}}}}",
       "file": {
         "title": "{product}: Datei für das Steuerjahr · {country} · {from} bis {to}",
         "owned": "Daten aus Ihrem Protokoll. Keine Steuerberechnung.",
