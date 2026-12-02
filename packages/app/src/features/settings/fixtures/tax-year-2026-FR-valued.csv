@@ -1,14 +1,14 @@
 Proof of Calm tax-year file · France · 2026-01-01 to 2026-12-31
 Data from your log. Not a tax computation.
-Amounts are as you logged them and are not converted. Your pay currency is EUR.
+Amounts from your log are as you logged them and are not converted. Your pay currency is EUR.
 "Rules for France reviewed on 2026-11-05 · general information, not advice · Sources: https://bofip.impots.gouv.fr/bofip/11968-PGP.html/identifiant=BOI-RPPM-PVBMC-30-20-20190902, https://www.impots.gouv.fr/particulier/questions/comment-declarer-les-plus-ou-moins-values-sur-cessions-dactifs-numeriques"
 "Each block is one sale from your log: a holding row for each coin held just before it, then the sale row. Purchases have no rows here: the CSV log lists every entry. The calculation from these figures is left to you or your accountant."
-"On holding rows, the coin sold is valued at its own sale price, and each other coin at its reference close dated the sale day, the date column: the price at 00:00 UTC on the next day. Reference closes are reference values, not prices traded at. value and estimated_portfolio_value are estimates to be checked and cover only the coins in this log. estimated_portfolio_value is empty when a value in the sale's block is empty or your log holds fewer units than the sale."
+"On holding rows, the coin sold is valued at its own sale price. Each other coin is valued at its reference close dated the sale day (the date column), as at 00:00 UTC on the next day. Reference closes are reference values, not prices traded at. value and estimated_portfolio_value are estimates to be checked and cover only the coins in this log. estimated_portfolio_value is empty when a value in the sale's block is empty or your log holds fewer units than the sale."
 Reference closes derived from Kraken and Bitstamp public data
 "purchase_costs_to_date sums the amounts of the purchases and the recorded costs of the Coins added entries logged before each sale, and purchase_fees_to_date their fees. Neither is reduced by earlier sales. Amounts are as you logged them, whether or not they include a fee."
 "sale_price is each sale's amount as you logged it, whether or not a fee was deducted from it, and sale_fee its fee."
 Dates are YYYY-MM-DD. Amounts and units use a decimal point.
-Empty value cells for ETH: it has no reference close dated 2026-10-10.
+Empty value cells for ETH: no reference close dated 2026-10-10 was available when this file was saved.
 The tax year ends on 2026-12-31. This file shows your log as of 2026-10-20.
 
 row,cession,date,coin,units,units_estimated,venue,sale_price,sale_fee,price,price_source,value,estimated_portfolio_value,purchase_costs_to_date,purchase_fees_to_date,held_without_cost_to_date

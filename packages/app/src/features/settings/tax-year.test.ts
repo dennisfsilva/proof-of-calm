@@ -4,7 +4,7 @@ import { createTranslator } from 'use-intl/core';
 import { describe, expect, it, vi } from 'vitest';
 import { headerTexts } from '../../../../content/src/header-validate.ts';
 import { type LoadFileCloses, loadFileCloses } from '../../lib/closes/file-closes';
-import { closesPath } from '../../lib/closes/reference-closes';
+import { closesPath, ratesPath } from '../../lib/closes/reference-closes';
 import type { Snapshot } from '../../lib/ports';
 import { fixtureSnapshot } from '../../lib/services/fixtures';
 import { createTestServices, preloadLazyModules, recordingPlatform } from '../../lib/services/testing';
@@ -310,6 +310,7 @@ describe('the tax-year files with reference closes', () => {
     expect(lines).toContain(t('credit', { sources: 'mean', fx: 'none' }));
     expect(lines).toContain(t('noClose', { coin: 'ETH', dates: '2026-10-10' }));
     expect(lines).not.toContain(t('cessionPrices'));
+    expect(lines[2]).toBe('Amounts from your log are as you logged them and are not converted. Your pay currency is EUR.');
   });
 
   it("the NL file of an ended year fills value_on_01-01 at the eve's close and value_on_12-31", async () => {
@@ -331,19 +332,54 @@ describe('the tax-year files with reference closes', () => {
     const { content } = await saved('FR', { csv: true, loadCloses: fromFixture() }, { plan });
     const lines = headerLines(content);
     expect(lines).toContain('Reference closes derived from Kraken and Bitstamp public data · FX: ECB reference rates');
-    expect(lines).toContain(t('fxLine'));
+    expect(lines).toContain(
+      "Reference closes and the values from them are in USD, converted from euros. Each close is converted at the ECB's reference rate of its date, or on a weekend or holiday at the last rate before it.",
+    );
+    expect(lines[2]).toBe(
+      'Amounts from your log are as you logged them and are not converted to EUR. Your pay currency is USD.',
+    );
     // BTC's 60000 euros at the rate of Friday 2026-09-18, 1.5, carried to the Sunday sale: 0.02215 x 90000.
     expect(content).toContain('\nholding,1,2026-09-20,BTC,0.02215,no,,,,90000,close,1993.50,');
     expect(lines.filter((line) => line.includes(';'))).toEqual([]);
   });
 
-  it('unavailable closes still save, with closesUnavailable', async () => {
+  it("one coin's file offline still saves: the other's cells fill and the line says not every close was read", async () => {
     const loadCloses = fromFixture([closesPath('ETH' as never)]);
     const { done, content } = await saved('FR', { csv: true, loadCloses }, { entries: [LATER_SALE] });
     expect(done).toBe(true);
+    expect(content).toContain('\nholding,1,2026-09-20,BTC,0.02215,no,,,,60000,close,1329.00,');
     const lines = headerLines(content);
-    expect(lines).toContain(t('closesUnavailable'));
-    expect(lines.indexOf(t('closesUnavailable'))).toBe(lines.indexOf(t('format')) + 1);
+    const unavailable =
+      'Not every reference close could be read when this file was saved, so the value cells that need one are empty. Save the file again to fill them.';
+    expect(lines.slice(lines.indexOf(t('format')) + 1, -1)).toEqual([
+      unavailable,
+      'Empty value cells for ETH: no reference close dated 2026-10-10 was available when this file was saved.',
+    ]);
+  });
+
+  it("a USD plan whose rates could not be read names them, and every coin's empty cells", async () => {
+    const plan = { payCurrency: 'USD', displayCurrency: 'USD' } as const;
+    const loadCloses = fromFixture([ratesPath('USD')]);
+    const { done, content } = await saved('FR', { csv: true, loadCloses }, { plan, entries: [LATER_SALE] });
+    expect(done).toBe(true);
+    const lines = headerLines(content);
+    expect(lines.slice(lines.indexOf(t('format')) + 1, -1)).toEqual([
+      'Not every reference close or ECB rate could be read when this file was saved, so the value cells that need one are empty. Save the file again to fill them.',
+      'Empty value cells for BTC: no reference close dated 2026-09-20 was available when this file was saved.',
+      'Empty value cells for ETH: no reference close dated 2026-10-10 was available when this file was saved.',
+    ]);
+    expect(lines.some((line) => line.startsWith('Reference closes'))).toBe(false);
+  });
+
+  it('the NL file of a year still running says value_on_12-31 and its total stay empty, and leaves them so', async () => {
+    const { content } = await saved('NL', { csv: true, loadCloses: fromFixture() }, { entries: [BEFORE_YEAR] });
+    expect(headerLines(content)).toContain(
+      "value_on_01-01 values units_on_01-01 at each coin's reference close dated 2025-12-31, as at 00:00 UTC on the next day. value_on_12-31 and its total stay empty until the year has ended. The values are estimates to be checked and cover only the coins in this log. Reference closes are reference values, not prices traded at. A value is 0.00 where you held none, and a total is empty when one of its values is.",
+    );
+    const rows = content.split('\n').filter((line) => /^(coin|total),/u.test(line));
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(row.endsWith(',,')).toBe(true);
+    expect(content).toContain('\ncoin,BTC,0.002,100.00,');
   });
 
   it.each([
@@ -357,7 +393,11 @@ describe('the tax-year files with reference closes', () => {
 
   it('a per-lot country never loads closes', async () => {
     const loadCloses = fromFixture();
-    expect((await saved('PT', { csv: true, loadCloses })).content).toBe(ptFile);
+    const { content } = await saved('PT', { csv: true, loadCloses });
+    expect(content).toBe(ptFile);
     expect(loadCloses).not.toHaveBeenCalled();
+    expect(headerLines(content)[2]).toBe(
+      'Amounts from your log are as you logged them and are not converted. Your pay currency is EUR.',
+    );
   });
 });
