@@ -35,6 +35,7 @@ const locales = [
 type Kind = 'dca' | 'lump' | 'extra';
 type Field = 'amount' | 'units' | 'price';
 type Step = { readonly day: string } | { readonly row: number; readonly field: Field; readonly text: string };
+type Owners = { readonly price: readonly boolean[]; readonly amount: readonly boolean[] };
 
 /** Whether the rows show an earlier full date's fill: the date they were filled for (`filledAt`) is before opening. */
 const earlierShown = (state: FormState) => {
@@ -80,46 +81,67 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN ย
   );
   const fills = (state: FormState, initial: FormState) => closeFills(state, initial, input, 'EUR', closes);
 
+  /**
+   * Per row, whose price and amount the form shows after `each`: the person's (typed, or derived from what they typed)
+   * or a fill's. A derived amount the step recomputed is the person's only beside their own price; one the step left
+   * as it was (a pause, ADR-0034) keeps its source.
+   */
+  const owners = (each: Step, state: FormState, next: FormState, before: Owners): Owners => {
+    const price = before.price.map((was, at) => {
+      const row = next.rows[at];
+      if ('day' in each || at !== each.row || row === undefined) return was;
+      if (each.field === 'price') return each.text !== '';
+      return row.derived === 'price' || (was && row.price === state.rows[at]?.price);
+    });
+    const amount = before.amount.map((was, at) => {
+      const [row, last] = [next.rows[at], state.rows[at]];
+      if (row?.derived !== 'amount') return true;
+      // A price the person types takes the row out of every fill, the amount it paused included.
+      if (!('day' in each) && at === each.row && each.field === 'price' && each.text !== '') return true;
+      if (last?.derived === 'amount' && row.amount === last.amount) return was;
+      return !('day' in each) && (price[at] ?? false);
+    });
+    return { price, amount };
+  };
+
+  /** DOMAIN ยง6's rules on the form after a step. */
+  const holds = (next: FormState, initial: FormState, own: Owners) => {
+    const shownEarlier = earlierShown(next);
+    const full = CalendarDateSchema.safeParse(next.date).success;
+    const filled = fills(next, initial);
+    const draft = withoutCloses(next, fills(filledAt(next), initial));
+    expect(draft.filledOn).toBeUndefined();
+    next.rows.forEach((row, at) => {
+      // (a) A close never fills an amount: beside an earlier date's fill no amount is derived from a fill.
+      if (shownEarlier && row.derived === 'amount' && !own.amount[at])
+        expect(row.amount, `row ${at}'s amount`).toBe('');
+      if (own.price[at]) return;
+      // (b) A filled price on a full date is that day's close, which shows its line and credit, or the live price.
+      if (full && row.price !== '') {
+        const expected = shownEarlier ? filled[at] : initial.rows[at]?.price;
+        expect(row.price, `row ${at}'s filled price`).toBe(expected);
+      }
+      // (d) The draft holds no close.
+      if (shownEarlier) expect(draft.rows[at]?.price, `row ${at}'s draft price`).toBe('');
+    });
+  };
+
   /** Runs `steps` from the opened form, asserting DOMAIN ยง6's rules after each one. */
   const run = (kind: Kind, steps: readonly Step[]) => {
     const initial = opened(kind);
-    // Per row, whether its price is the person's: typed, or derived from the amount and units they typed.
-    let own = initial.rows.map(() => false);
+    let own: Owners = { price: initial.rows.map(() => false), amount: initial.rows.map(() => true) };
     steps.reduce((state, each) => {
       const next =
         'day' in each
           ? withDate(state, each.day, initial, input, 'EUR', closes)
           : editBesideClose(state, each.row, each.field, each.text, initial, input, 'EUR', closes);
-      if ('day' in each) {
-        // (c) A price the person typed or derived is never touched by a fill.
+      // (c) A price the person typed or derived is never touched by a fill.
+      if ('day' in each)
         state.rows.forEach((row, at) => {
-          if (own[at]) expect(next.rows[at]?.price, `row ${at}'s own price`).toBe(row.price);
+          if (own.price[at]) expect(next.rows[at]?.price, `row ${at}'s own price`).toBe(row.price);
         });
-      } else {
-        own = own.map((was, at) => {
-          const row = next.rows[at];
-          if (at !== each.row || row === undefined) return was;
-          if (each.field === 'price') return each.text !== '';
-          return row.derived === 'price' || (was && row.price === state.rows[at]?.price);
-        });
-      }
-      const shownEarlier = earlierShown(next);
-      const full = CalendarDateSchema.safeParse(next.date).success;
-      const filled = fills(next, initial);
-      const draft = withoutCloses(next, fills(filledAt(next), initial));
-      expect(draft.filledOn).toBeUndefined();
-      next.rows.forEach((row, at) => {
-        if (own[at]) return;
-        // (a) A close never fills an amount: beside a fill of an earlier date no amount is derived.
-        if (shownEarlier && row.derived === 'amount') expect(row.amount, `row ${at}'s amount`).toBe('');
-        // (b) A filled price on a full date is that day's close, which shows its line and credit, or the live price.
-        if (full && row.price !== '') {
-          const expected = shownEarlier ? filled[at] : initial.rows[at]?.price;
-          expect(row.price, `row ${at}'s filled price`).toBe(expected);
-        }
-        // (d) The draft holds no close.
-        if (shownEarlier) expect(draft.rows[at]?.price, `row ${at}'s draft price`).toBe('');
-      });
+      own = owners(each, state, next, own);
+      holds(next, initial, own);
       return next;
     }, initial);
   };
@@ -145,7 +167,7 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN ย
   it('keeps every rule of the close fill after each step', () => {
     fc.assert(
       fc.property(kinds, fc.array(step, { maxLength: 14 }), (kind, steps) => run(kind, steps)),
-      { numRuns: 200, examples },
+      { numRuns: 300, examples },
     );
   });
 });
