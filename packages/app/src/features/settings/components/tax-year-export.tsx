@@ -2,10 +2,8 @@ import {
   assertNever,
   type CalendarDate,
   type CoinId,
-  coinsWithEntries,
   compareDates,
   defaultTaxYear,
-  liveEntries,
   type Result,
   taxYearSpan,
   taxYears,
@@ -36,7 +34,7 @@ import {
   useToday,
 } from '../../../lib/services';
 import { dataActions } from '../actions';
-import { useTaxYearWords } from '../tax-year';
+import { logCoins, useTaxYearWords } from '../tax-year';
 
 // The tax-year export under Your data's export buttons (docs/DOMAIN.md §3.13), below the one export line that
 // covers it (docs/LEGAL.md §4): the ui Select of the country's tax years, newest first, the latest ended one
@@ -129,7 +127,7 @@ export function TaxYearExport({
     return today <= span.to ? t('taxYear.running', { year: name }) : name;
   };
 
-  const coins = index === null || plan === null ? [] : coinsWithEntries(plan, liveEntries(entries));
+  const coins = index === null || plan === null ? [] : logCoins(plan, entries);
   const closes = index === null ? null : closesReach(index, coins);
   const reach =
     closes === null || coins.length === 0
