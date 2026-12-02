@@ -137,8 +137,7 @@ packages/content/
 └── src/             schemas, loaders (the public index and its subpaths: `packages/content/README.md`), tests that validate every file
 
 packages/data/           the schemas, the publish switch and the reference closes (packages/data/README.md)
-├── prices/          <COIN>-EUR.json daily reference closes in EUR, and index.json
-├── fx/              ECB reference rates (planned: M2)
+├── prices/          <COIN>-EUR.json daily reference closes in EUR, index.json, and the ECB's euro reference rates EUR-USD.json, EUR-GBP.json and EUR-CHF.json
 ├── DATA-LICENSE.md  the dataset's terms: sources, periods, derivation, credit line, no reuse licence yet
 └── src/             the store's, the dataset's and the rates' schemas over the core's, and PUBLISH
 ```
