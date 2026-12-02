@@ -13,8 +13,8 @@ import {
   type MonthKey,
   type Pause,
   type Phase,
-  phase as phaseOf,
   type Plan,
+  phase as phaseOf,
 } from '@proofofcalm/core';
 import { Toaster } from '@proofofcalm/ui/components/toast';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -408,5 +408,16 @@ describe('PrimaryAction', () => {
     expect(await screen.findByRole('dialog', { name: 'Log the monthly buy' })).toBeDefined();
     expect(screen.getByText('For October 2026')).toBeDefined();
     expect(screen.queryByRole('group', { name: 'Type of transaction' })).toBeNull();
+  });
+
+  // The sheet's save of a new buy takes the same Log words as the one tap, with Edit.
+  it('a new buy saved from the sheet says what was recorded, with Edit', async () => {
+    await mount(late, priced());
+    fireEvent.click(screen.getByRole('button', { name: 'Bought a different amount' }));
+    expect(await screen.findByRole('dialog', { name: 'Log the monthly buy' })).toBeDefined();
+    expect([paid('BTC'), paid('ETH')]).toEqual(['70,00', '30,00']);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/^Recorded: 100,00\s€ on 20 Oct 2026\.$/u)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDefined();
   });
 });
