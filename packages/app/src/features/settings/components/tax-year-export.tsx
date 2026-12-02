@@ -8,7 +8,7 @@ import {
   taxYearSpan,
   taxYears,
 } from '@proofofcalm/core';
-import { type DatasetIndex, PUBLISH } from '@proofofcalm/data';
+import type { DatasetIndex } from '@proofofcalm/data';
 import { Button } from '@proofofcalm/ui/components/button';
 import {
   Select,
@@ -51,8 +51,10 @@ import { logCoins, useTaxYearWords } from '../tax-year';
 
 type LoadIndex = () => Promise<Result<DatasetIndex, ClosesFailure>>;
 
-// Loaded on demand, as tax-year.ts loads the closes: the reader is the simulator's, kept out of Today's chunks.
+// Loaded on demand, as tax-year.ts loads the closes: the reader is the simulator's, kept out of Today's chunks. The
+// publish switch is read there too, from the closes' module, so the data package's PUBLISH stays in its chunk.
 const indexFromSite: LoadIndex = async () => (await import('../../../lib/closes/reference-closes')).loadDatasetIndex();
+const csvOn = async () => (await import('../../../lib/closes/file-closes')).PUBLISH.csv;
 
 /** How far the published closes of the log's coins reach (the earliest last close) and the coins with none. */
 function closesReach(index: DatasetIndex, coins: readonly CoinId[]) {
@@ -65,14 +67,16 @@ function closesReach(index: DatasetIndex, coins: readonly CoinId[]) {
 function useDatasetIndex(valued: boolean, loadIndex: LoadIndex): DatasetIndex | null {
   const [index, setIndex] = useState<DatasetIndex | null>(null);
   useEffect(() => {
-    if (!valued || !PUBLISH.csv) return;
+    if (!valued) return;
     let cancelled = false;
-    void loadIndex().then(
-      (result) => {
-        if (!cancelled && result.ok) setIndex(result.value);
-      },
-      () => undefined,
-    );
+    void csvOn()
+      .then((on) => (on && !cancelled ? loadIndex() : null))
+      .then(
+        (result) => {
+          if (!cancelled && result?.ok) setIndex(result.value);
+        },
+        () => undefined,
+      );
     return () => {
       cancelled = true;
     };

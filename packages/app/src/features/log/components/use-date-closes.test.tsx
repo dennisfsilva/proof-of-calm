@@ -18,7 +18,7 @@ type Call = { readonly coins: readonly CoinId[]; answer(result: Answer): Promise
 /** A loader whose reads wait until the test answers them. */
 function waitingLoad(): { readonly load: LoadDayCloses; readonly calls: Call[] } {
   const calls: Call[] = [];
-  const load: LoadDayCloses = (coins) =>
+  const load: LoadDayCloses = (_plan, coins) =>
     new Promise<Answer>((resolve) => {
       calls.push({ coins, answer: (result) => act(async () => resolve(result)) });
     });
@@ -27,6 +27,7 @@ function waitingLoad(): { readonly load: LoadDayCloses; readonly calls: Call[] }
 
 const BTC = 'BTC' as CoinId;
 const coins = [BTC];
+const plan = { coins: [{ id: BTC, geckoId: 'bitcoin' }] };
 const initial: FormState = {
   kind: 'extra',
   date: '2026-10-20',
@@ -44,7 +45,7 @@ function mount(load: LoadDayCloses, strict = false) {
   const wrapper = ({ children }: { children: ReactNode }) => (strict ? <StrictMode>{children}</StrictMode> : children);
   return renderHook(
     ({ date, form = initial, currency = 'EUR' }: Props) =>
-      useDateCloses({ date, initial: form, coins, currency, load }),
+      useDateCloses({ date, initial: form, plan, coins, currency, load }),
     { wrapper, initialProps: { date: '2026-10-20' } as Props },
   );
 }

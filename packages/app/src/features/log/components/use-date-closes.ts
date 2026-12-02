@@ -1,17 +1,23 @@
 import type { CoinId, CurrencyCode } from '@proofofcalm/core';
 import { useEffect, useRef, useState } from 'react';
 import type { DayCloses } from '../../../lib/closes/file-closes';
+import type { Holding } from '../../../lib/services/catalogue';
 import { type CloseOn, follows } from '../lib/dated';
 import type { FormState } from '../lib/form';
 
-export type LoadDayCloses = (coins: readonly CoinId[], currency: CurrencyCode) => Promise<DayCloses | 'failed' | 'off'>;
+export type LoadDayCloses = (
+  plan: Holding,
+  coins: readonly CoinId[],
+  currency: CurrencyCode,
+) => Promise<DayCloses | 'failed' | 'off'>;
 type DateClosesStatus = 'idle' | 'loading' | 'ready' | 'failed' | 'off';
 export type DateCloses = { readonly closes: DayCloses | null; readonly status: DateClosesStatus };
 
 // Loaded on demand, as the tax-year file loads them: a static import would put the closes reader, which the simulator
-// shares, in a chunk of its own whose name Today's entry then lists (docs/ENGINEERING.md §4).
-const loadFromSite: LoadDayCloses = async (coins, currency) =>
-  (await import('../../../lib/closes/file-closes')).loadDayCloses(coins, currency);
+// shares, in a chunk of its own whose name Today's entry then lists (docs/ENGINEERING.md §4). The catalogue's filter
+// runs there too: imported here, the catalogue would leave its chunk for one more name in that list.
+const loadFromSite: LoadDayCloses = async (plan, coins, currency) =>
+  (await import('../../../lib/closes/file-closes')).loadDayCloses(plan, coins, currency);
 
 /** The closes as the price fill reads them (`withDate`): the close alone, without its source. */
 export const pricesOf = (closes: DayCloses | null): CloseOn | undefined =>
@@ -22,7 +28,9 @@ type Answer = { readonly status: 'ready' | 'failed' | 'off'; readonly closes: Da
 export type DateClosesInput = {
   readonly date: string;
   readonly initial: FormState;
-  /** The coins whose closes to read: the form's coins the catalogue lists for the plan (`listedForPlan`). */
+  /** The plan, whose coins the catalogue must list (`listedForPlan`) for their closes to be read. */
+  readonly plan: Holding;
+  /** The form's coins; the closes are read for those the catalogue lists for the plan. */
   readonly coins: readonly CoinId[];
   readonly currency: CurrencyCode;
   readonly load?: LoadDayCloses | undefined;
@@ -33,7 +41,14 @@ export type DateClosesInput = {
  * open form, at its first full date before the opening day, and kept for the form's life whichever render asked; a
  * failure is not kept, so the next full date change asks again.
  */
-export function useDateCloses({ date, initial, coins, currency, load = loadFromSite }: DateClosesInput): DateCloses {
+export function useDateCloses({
+  date,
+  initial,
+  plan,
+  coins,
+  currency,
+  load = loadFromSite,
+}: DateClosesInput): DateCloses {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const asking = useRef(false);
   const earlier = coins.length > 0 && follows(initial, date) && date < initial.date;
@@ -50,8 +65,8 @@ export function useDateCloses({ date, initial, coins, currency, load = loadFromS
           : { status: result, closes: null, at: date },
       );
     };
-    load(coins, currency).then(settle, () => settle('failed'));
-  }, [ask, coins, currency, date, load]);
+    load(plan, coins, currency).then(settle, () => settle('failed'));
+  }, [ask, plan, coins, currency, date, load]);
   if (ask) return { closes: null, status: 'loading' };
   return answer === null ? { closes: null, status: 'idle' } : { closes: answer.closes, status: answer.status };
 }

@@ -15,7 +15,8 @@ import { aMove, anEntry, aPlan, BTC, date, ETH, instant, money, month, split, un
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_SNAPSHOT, memoryPlanStore, sessionDrafts } from '../../../lib/adapters';
-import type { DayClose } from '../../../lib/closes/file-closes';
+import { type DayClose, loadDayCloses } from '../../../lib/closes/file-closes';
+import { closesPath } from '../../../lib/closes/reference-closes';
 import { setErrorReporter } from '../../../lib/errors';
 import { I18nProvider } from '../../../lib/i18n';
 import { type Services, ServicesProvider } from '../../../lib/services';
@@ -209,20 +210,30 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       "The price the form filled in does not apply to an earlier date. Type the cost before fees and the units received, as your exchange's confirmation shows them.";
     const unlisted = (coin: typeof BTC) => ({ ...coin, geckoId: `not-${coin.geckoId}` });
 
+    // The form hands the loader its plan and coins; the loader asks the files of the listed ones only.
     it('asks only for the listed coins, and nothing with none listed', async () => {
-      const load = vi.fn<LoadDayCloses>(async () => 'failed');
+      const asked: string[] = [];
+      const fetcher: typeof fetch = async (input) => {
+        asked.push(String(input));
+        return new Response(null, { status: 404 });
+      };
+      const publish = { display: true, csv: true };
+      const load = vi.fn<LoadDayCloses>((plan, coins, currency) =>
+        loadDayCloses(plan, coins, currency, { publish, fetcher }),
+      );
       const otherEth = aPlan({ coins: [BTC, unlisted(ETH)] });
       await renderForm({ loadCloses: load }, [], servicesWith([], {}, otherEth));
       type('Date', '2026-10-18');
       await settle();
-      expect(load.mock.calls.map(([coins]) => coins)).toEqual([['BTC']]);
+      expect(load.mock.calls.map(([, coins]) => coins)).toEqual([['BTC', 'ETH']]);
+      expect(asked).toEqual([closesPath(BTC.id)]);
       cleanup();
-      load.mockClear();
+      asked.length = 0;
       const none = aPlan({ coins: [unlisted(BTC), unlisted(ETH)] });
       await renderForm({ loadCloses: load }, [], servicesWith([], {}, none));
       type('Date', '2026-10-18');
       await settle();
-      expect(load).not.toHaveBeenCalled();
+      expect(asked).toEqual([]);
       expect(shown()).toEqual([EARLIER]);
     });
 

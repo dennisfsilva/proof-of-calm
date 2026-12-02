@@ -28,7 +28,6 @@ import {
   useSnapshot,
   useToday,
 } from '../../../lib/services';
-import { listedForPlan } from '../../../lib/services/catalogue';
 import { closeFills, editBesideClose, withDate } from '../lib/dated';
 import { draftBase, draftEntity, EntryFormDraftSchema, restoredState, sameForm, withoutCloses } from '../lib/draft';
 import {
@@ -129,10 +128,10 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
   const [state, setState] = useState(opened.state);
   const [ids] = useState(() => opened.state.rows.map(() => EntityIdSchema.parse(crypto.randomUUID())));
   const [detailsOpen, setDetailsOpen] = useState(false);
-  // An earlier date's prices are its reference closes, read once at the first earlier date for the listed coins; once
-  // read, the prices still empty for that date fill (docs/DOMAIN.md §6, Fill a form row).
-  const [coins] = useState(() => initial.rows.map((row) => row.coin).filter((coin) => listedForPlan(plan, coin)));
-  const dayCloses = useDateCloses({ date: state.date, initial, coins, currency, load: loadCloses });
+  // An earlier date's prices are its reference closes, read once at the first earlier date for the coins the catalogue
+  // lists; once read, the prices still empty for that date fill (docs/DOMAIN.md §6, Fill a form row).
+  const [coins] = useState(() => initial.rows.map((row) => row.coin));
+  const dayCloses = useDateCloses({ date: state.date, initial, plan, coins, currency, load: loadCloses });
   const [closeOn, setCloseOn] = useState(() => pricesOf(dayCloses.closes));
   if ((closeOn === undefined) !== (dayCloses.closes === null)) {
     const read = pricesOf(dayCloses.closes);

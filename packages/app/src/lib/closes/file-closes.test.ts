@@ -1,6 +1,8 @@
+import { COINS } from '@proofofcalm/content';
 import { type CalendarDate, type CoinId, RATE_CARRY_DAYS } from '@proofofcalm/core';
 import type { Dataset } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
+import { listedForPlan } from '../services/catalogue';
 import { creditOn, loadDayCloses, loadFileCloses } from './file-closes';
 import { closesPath, ratesPath } from './reference-closes';
 
@@ -162,10 +164,17 @@ describe('creditOn', () => {
 
 describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
   const on = { display: true, csv: true };
+  // The plan's coins as the catalogue lists them (packages/content/coins.json).
+  const PLAN = {
+    coins: [
+      { id: BTC, geckoId: 'bitcoin' },
+      { id: ETH, geckoId: 'ethereum' },
+    ],
+  };
 
   it("gives each coin's close dated exactly the day asked, and whether it is Kraken's alone", async () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
-    const closes = await loadDayCloses([BTC, ETH], 'EUR', { publish: on, fetcher });
+    const closes = await loadDayCloses(PLAN, [BTC, ETH], 'EUR', { publish: on, fetcher });
     if (typeof closes === 'string') throw new Error(closes);
     expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false });
     expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true });
@@ -177,19 +186,58 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
 
   it('sends nothing while a publish flag is off, for no coin, or for a plan outside the euro', async () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
-    expect(await loadDayCloses([BTC], 'EUR', { publish: { display: true, csv: false }, fetcher })).toBe('off');
-    expect(await loadDayCloses([BTC], 'EUR', { publish: { display: false, csv: true }, fetcher })).toBe('off');
-    expect(await loadDayCloses([], 'EUR', { publish: on, fetcher })).toBe('off');
-    expect(await loadDayCloses([BTC], 'USD', { publish: on, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: { display: true, csv: false }, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: { display: false, csv: true }, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, [], 'EUR', { publish: on, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, [BTC], 'USD', { publish: on, fetcher })).toBe('off');
     expect(asked).toEqual([]);
+  });
+
+  // Only coins the catalogue lists for the plan (`listedForPlan`): a plan coin under another CoinGecko id is not the
+  // catalogue's, and with none listed nothing is sent and the form keeps its earlier-date line.
+  it('asks only for the coins the catalogue lists for the plan, and nothing with none listed', async () => {
+    const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
+    const otherEth = {
+      coins: [
+        { id: BTC, geckoId: 'bitcoin' },
+        { id: ETH, geckoId: 'not-ethereum' },
+      ],
+    };
+    const closes = await loadDayCloses(otherEth, [BTC, ETH], 'EUR', { publish: on, fetcher });
+    if (typeof closes === 'string') throw new Error(closes);
+    expect(asked).toEqual([closesPath(BTC)]);
+    asked.length = 0;
+    const none = {
+      coins: [
+        { id: BTC, geckoId: 'not-bitcoin' },
+        { id: ETH, geckoId: 'not-ethereum' },
+      ],
+    };
+    expect(await loadDayCloses(none, [BTC, ETH], 'EUR', { publish: on, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, ['NOTACOIN' as CoinId], 'EUR', { publish: on, fetcher })).toBe('off');
+    expect(asked).toEqual([]);
+  });
+
+  // The filter reads the catalogue itself, so the catalogue's module stays in its chunk (docs/ENGINEERING.md §4):
+  // it must ask exactly the coins `listedForPlan` passes, for every listed coin, in or out of the plan.
+  it('asks exactly the coins listedForPlan passes', async () => {
+    const coins = [...COINS.map((coin) => coin.id), 'NOTACOIN' as CoinId];
+    const plan = { coins: COINS.map((coin, index) => ({ ...coin, geckoId: index % 3 ? coin.geckoId : 'other' })) };
+    for (const holding of [plan, { coins: [] }]) {
+      const { asked, fetcher } = serving({});
+      await loadDayCloses(holding, coins, 'EUR', { publish: on, fetcher });
+      const expected = coins.filter((coin) => listedForPlan(holding, coin));
+      expect(expected.length).toBeGreaterThan(0);
+      expect(asked).toEqual(expected.map(closesPath));
+    }
   });
 
   it('fails when a file cannot be read now', async () => {
     const fetcher: typeof fetch = async () => {
       throw new TypeError('network');
     };
-    expect(await loadDayCloses([BTC], 'EUR', { publish: on, fetcher })).toBe('failed');
+    expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: on, fetcher })).toBe('failed');
     const { fetcher: broken } = serving({ [closesPath(BTC)]: () => json({ coin: 'ETH' }) });
-    expect(await loadDayCloses([BTC], 'EUR', { publish: on, fetcher: broken })).toBe('failed');
+    expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: on, fetcher: broken })).toBe('failed');
   });
 });
