@@ -14,6 +14,7 @@ import {
   type Pause,
   type Phase,
   phase as phaseOf,
+  type Plan,
 } from '@proofofcalm/core';
 import { Toaster } from '@proofofcalm/ui/components/toast';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -267,6 +268,17 @@ describe('PrimaryAction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(await screen.findByRole('dialog', { name: 'Edit the entry' })).toBeDefined();
     expect([paid('BTC'), paid('ETH')]).toEqual(['70,00', '30,00']);
+  });
+
+  // The words come from the Log's toast title, loaded with the entry sheet's chunk: one coin is named, as before.
+  it('the tap on a one-coin plan names the coin in the Log words, with Edit', async () => {
+    const snapshot = priced();
+    const plan = snapshot.plan as Plan;
+    const one = { ...plan, coins: [plan.coins[0] as Plan['coins'][number]], split: { BTC: '100' } as Plan['split'] };
+    await mount(late, { ...snapshot, plan: one });
+    fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
+    expect(await screen.findByText(/^Recorded: 100,00\s€ of BTC on 20 Oct 2026\.$/u)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDefined();
   });
 
   // Offline on an installed app in another language, the Log's message chunk sits outside the precache, so its
