@@ -224,7 +224,7 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     // today, so back to today restores the live price; a cleared or partly typed date changes no price.
     it('opened dated an earlier day: fills that close, back to today the live price, and follows each later date', async () => {
       const closes: LoadDayCloses = async () => (coin, day) => {
-        const btc = { '2026-10-05': '58000', '2026-10-12': '59000' }[day];
+        const btc = ({ '2026-10-05': '58000', '2026-10-12': '59000' } as Record<string, string>)[day];
         return coin === 'BTC' && btc !== undefined ? { close: price(btc), krakenOnly: false } : null;
       };
       const drafts = createTestServices().drafts;
