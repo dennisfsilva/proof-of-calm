@@ -20,6 +20,7 @@ import {
   entryRole,
   type HoldingRule,
   isPositive,
+  liveEntries,
   minus,
   type Plan,
   POOLED_MATCH_DAYS,
@@ -300,7 +301,9 @@ export async function downloadTaxYear(
   const model = rules.computationModel;
   // With the switch off, no closes load and the value cells stay empty (ADR-0036 Readings); a per-lot file has none.
   const closes =
-    csv && model.kind !== 'per-lot' ? await loadCloses(coinsWithEntries(plan, entries), plan.payCurrency) : null;
+    csv && model.kind !== 'per-lot'
+      ? await loadCloses(coinsWithEntries(plan, liveEntries(entries)), plan.payCurrency)
+      : null;
   const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
   const lines = closes && (await import('./tax-year-values'));
   let content: string;

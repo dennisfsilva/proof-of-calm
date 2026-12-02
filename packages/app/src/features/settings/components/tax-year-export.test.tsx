@@ -827,6 +827,27 @@ describe('TaxYearExport with the reference closes line', () => {
     );
   });
 
+  // A deleted entry stays in the store for the undo window and sync; its coin is not in the log the file reads.
+  const deletedXyz = {
+    ...extra(3, 'extra', '2026-03-05', '50', '1'),
+    coin: 'XYZ',
+    deletedAt: '2026-03-06T10:00:00.000Z',
+  } as Entry;
+  it.each([
+    ['lowers the date', { BTC: '2026-12-31', ETH: '2026-12-31', XYZ: '2026-01-31' }],
+    ['is named', { BTC: '2026-12-31', ETH: '2026-12-31' }],
+  ])("a deleted entry's coin outside the plan neither %s", async (_, lasts) => {
+    await mount(
+      withPlan({ country: 'FR' as Plan['country'] }, (all) => [...all, deletedXyz]),
+      {
+        loaders: { loadIndex: indexOf(lasts) },
+      },
+    );
+    expect(await shownLine()).toBe(
+      "The file's values are estimates from reference closes dated up to 31 Dec 2026, which are reference values, not prices traded at.",
+    );
+  });
+
   it('with no log coin in the index, says the file has no reference closes for them', async () => {
     await mount(french, { loaders: { loadIndex: indexOf({ SOL: '2026-12-31' }) } });
     expect(await shownLine()).toBe(
