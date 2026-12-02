@@ -814,7 +814,7 @@ describe('TaxYearExport with the reference closes line', () => {
       loaders: { loadIndex: indexOf({ BTC: '2026-12-31', ETH: '2026-11-30', SOL: '2026-01-31' }) },
     });
     expect(await shownLine()).toBe(
-      "The file's values are estimates from reference closes dated up to 30 Nov 2026, which are reference values, not prices traded at.",
+      "The file's values are estimates from reference closes, which are reference values, not prices traded at. Every coin in your log has reference closes to at least 30 Nov 2026.",
     );
     const button = screen.getByRole('button', { name: 'Export tax-year CSV' });
     expect(button.compareDocumentPosition(line() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -823,7 +823,7 @@ describe('TaxYearExport with the reference closes line', () => {
   it('names a log coin the index does not hold, without "yet"', async () => {
     await mount(dutch, { loaders: { loadIndex: indexOf({ BTC: '2026-12-31' }) } });
     expect(await shownLine()).toBe(
-      "The file's values are estimates from reference closes dated up to 31 Dec 2026, which are reference values, not prices traded at. There are no reference closes for ETH, so its value cells are empty.",
+      "The file's values are estimates from reference closes, which are reference values, not prices traded at. There are no reference closes for ETH, so its value cells are empty. Every other coin in your log has reference closes to at least 31 Dec 2026.",
     );
   });
 
@@ -844,7 +844,7 @@ describe('TaxYearExport with the reference closes line', () => {
       },
     );
     expect(await shownLine()).toBe(
-      "The file's values are estimates from reference closes dated up to 31 Dec 2026, which are reference values, not prices traded at.",
+      "The file's values are estimates from reference closes, which are reference values, not prices traded at. Every coin in your log has reference closes to at least 31 Dec 2026.",
     );
   });
 
