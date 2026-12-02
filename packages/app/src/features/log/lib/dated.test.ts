@@ -208,3 +208,40 @@ describe('withDate across a cleared or partly typed date', () => {
     expect(draft.ok && draft.value.rows[0]).toMatchObject({ amount: null, units: '0.003' });
   });
 });
+
+// Round 3 of feat/entry-price-by-date: an earlier day whose close reads as the live price (a stablecoin's would) took
+// the amount, and back on the opening day the fill must run from the opened price again, though its text is the same.
+describe('withDate back on the opening day from a close that reads as the live price', () => {
+  const closes: CloseOn = (coin, day) => {
+    if (coin !== 'BTC') return null;
+    if (day === '2026-09-22') return '60000.12' as Price;
+    return day === '2026-09-21' ? ('50000' as Price) : null;
+  };
+  const closed = (state: FormState, day: string) => withDate(state, day, extra, en, 'EUR', closes);
+  const units = (state: FormState) => editBesideClose(state, 0, 'units', '0.5', extra, en, 'EUR', closes);
+  const derived = { amount: '30,000.06', units: '0.5', price: '60,000.12', derived: 'amount' };
+  const gaps: { gap: string[] }[] = [{ gap: [] }, { gap: [''] }, { gap: ['2026-09-2'] }];
+
+  it.each(gaps)('derives the amount again from units typed on the opening day, through $gap', ({ gap }) => {
+    for (const earlier of ['2026-09-22', '2026-09-21']) {
+      const away = closed(units(extra), earlier);
+      expect(btc(away)).toMatchObject({ amount: '', units: '0.5', derived: null });
+      const back = closed(gap.reduce(closed, away), '2026-10-20');
+      expect(btc(back)).toMatchObject(derived);
+      const draft = toDraft(back, en);
+      expect(draft.ok && draft.value.rows[0]).toMatchObject({ amount: '30000.06', units: '0.5' });
+    }
+  });
+
+  it.each(gaps)('derives the amount from units typed on the earlier day, through $gap', ({ gap }) => {
+    for (const earlier of ['2026-09-22', '2026-09-21']) {
+      const typedThere = units(closed(extra, earlier));
+      expect(btc(typedThere)).toMatchObject({ amount: '', units: '0.5', derived: null });
+      expect(btc(closed(gap.reduce(closed, typedThere), '2026-10-20'))).toMatchObject(derived);
+      // Typed while the date is cleared or partly typed, beside the close the rows still show.
+      const typedBetween = units(gap.reduce(closed, closed(extra, earlier)));
+      expect(btc(typedBetween)).toMatchObject({ amount: '', units: '0.5', derived: null });
+      expect(btc(closed(typedBetween, '2026-10-20'))).toMatchObject(derived);
+    }
+  });
+});
