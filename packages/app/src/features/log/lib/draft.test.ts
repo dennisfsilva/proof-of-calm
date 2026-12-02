@@ -2,7 +2,7 @@ import type { Entry, Price, PriceSnapshot } from '@proofofcalm/core';
 import { anEntry, aPlan, BTC, date, id, instant, money, month, split, units } from '@proofofcalm/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
-import { type CloseOn, closeFills, withDate } from './dated';
+import { type CloseOn, closeFills, filledAt, withDate } from './dated';
 import {
   draftBase,
   draftEntity,
@@ -244,7 +244,8 @@ describe('withoutCloses', () => {
   const fits = { numberLocale: 'en-GB', base: '', initial, numberInput: en, currency: 'EUR' } as const;
   const amount = editRow(initial, 0, 'amount', '120.00', en, 'EUR');
   const filled = withDate(amount, '2026-09-20', initial, en, 'EUR', closes);
-  const fills = (state: FormState) => closeFills(state, initial, en, 'EUR', closes);
+  // As the entry form keeps its draft: the closes the rows show, at the date they were filled for.
+  const fills = (state: FormState) => closeFills(filledAt(state), initial, en, 'EUR', closes);
 
   it('takes each close filled back with the field derived from it, and keeps the rest', () => {
     expect(fills(filled)).toEqual(['60,000.00', '60,000.00']);
@@ -267,5 +268,20 @@ describe('withoutCloses', () => {
     const draft = { numberLocale: 'en-GB', base: '', opened: initial, state: emptied };
     expect(restoredState(draft, fits)).toEqual(emptied);
     expect(withoutCloses(emptied, fills(emptied))).toEqual(emptied);
+  });
+
+  it('keeps no close, and no date it was filled for, while the date is cleared or partly typed', () => {
+    for (const gap of ['', '2026-09-2']) {
+      const between = withDate(filled, gap, initial, en, 'EUR', closes);
+      expect(between.rows).toEqual(filled.rows);
+      // No close line names a day the date input does not show.
+      expect(closeFills(between, initial, en, 'EUR', closes)).toEqual([null, null]);
+      const kept = withoutCloses(between, fills(between));
+      expect(kept.rows[0]).toMatchObject({ amount: '120.00', units: '', price: '', derived: 'units' });
+      expect(kept.rows[1]).toMatchObject({ price: '' });
+      expect(kept).toEqual({ ...amount, date: gap, rows: kept.rows });
+      const restored = restoredState({ numberLocale: 'en-GB', base: '', opened: initial, state: kept }, fits);
+      expect(withDate(restored!, '2026-09-20', initial, en, 'EUR', closes)).toEqual(filled);
+    }
   });
 });

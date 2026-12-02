@@ -28,7 +28,7 @@ import {
   useSnapshot,
   useToday,
 } from '../../../lib/services';
-import { closeFills, editBesideClose, withDate } from '../lib/dated';
+import { closeFills, editBesideClose, filledAt, withDate } from '../lib/dated';
 import { draftBase, draftEntity, EntryFormDraftSchema, restoredState, sameForm, withoutCloses } from '../lib/draft';
 import {
   actionMessage,
@@ -139,9 +139,10 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
     setState((current) => withDate(current, current.date, initial, numberInput, currency, read));
   }
   // Every change is kept for the session with the form as it opened, so a later opening replays only what was typed;
-  // a form that reads as it opened is not kept, and neither is a draft that no longer fits. It keeps no close.
+  // a form that reads as it opened is not kept, and neither is a draft that no longer fits. It keeps no close, also
+  // while the date is cleared (`filledAt`).
   const kept = useMemo(
-    () => withoutCloses(state, closeFills(state, initial, numberInput, currency, closeOn)),
+    () => withoutCloses(state, closeFills(filledAt(state), initial, numberInput, currency, closeOn)),
     [state, initial, numberInput, currency, closeOn],
   );
   useEffect(() => {
