@@ -646,6 +646,26 @@ reference closes (`docs/DOMAIN.md` §3.13 owns the rules):
   nothing while the index loads or after it fails, so the button never moves and the file explains
   itself.
 
+### Reading of 2026-12-02: the Log form's price for an earlier date
+
+The Log form fills a new purchase's price on an earlier date with the reference close of that day,
+never a neighbouring day's (`docs/DOMAIN.md` §6, Fill a form row, owns the rules). Counsel's
+conditions of 2026-11-05 stand as (a), a close reaches an entry only through the visible price field
+and the person's Save, and (b), the entry stores no price, source or flag; (c) and (d) concerned
+CoinGecko's cache and 365 days, not these closes, which Kraken's answers of 2026-11-27 and 2026-11-30
+cover (the Reading of 2026-11-30, Kraken says yes to the four questions); this Reading is (e). The
+fill runs while `PUBLISH.display` and `PUBLISH.csv` are on, since a saved entry gives the close back
+as amount ÷ units in the backup and the CSV log, and it never fills an amount. Bitstamp's two-source
+days rest on its non-commercial grant (`packages/data/DATA-LICENSE.md`), and the fill never runs in a
+paid tier before Kraken's review (the Reading of 2026-11-27 on Kraken's terms).
+
+- The form reads the published files, the same ones the tax-year files read and never
+  `/api/history`, once per open form, for the plan's listed coins and on a EUR plan only; USD, GBP and
+  CHF plans keep the empty price and its line until their closes are converted.
+- A line under the rows says the price is the day's reference close, not the purchase price, and the
+  credit follows the coin-days filled in the three forms of `packages/data/DATA-LICENSE.md`, with no
+  FX part, since a EUR close is not converted.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.

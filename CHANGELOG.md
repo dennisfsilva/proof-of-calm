@@ -23,6 +23,9 @@ There has been no release yet. This section lists what the app and its published
   day's price on Today, in the Log and on Portfolio, and you type its units yourself.
 - Record an extra buy or a sale on any day, coins you held before the plan or received as a gift,
   and moves between an exchange and a wallet.
+- A purchase you date earlier, on a plan in euros, fills its price from that day's reference close,
+  says that it is not your purchase price and credits it; you type the cost from your exchange's
+  confirmation.
 - Coins you move between an exchange and a wallet keep each purchase's date and cost.
 - Add the monthly buy day to your calendar with a calendar file.
 
