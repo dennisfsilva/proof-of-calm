@@ -106,7 +106,10 @@ Decided on 2026-12-01 (#579):
   keeps its sources: the writer refuses a refresh in which a committed day changes its `sources` or
   `only` or vanishes, so git history never holds two kinds of number for one date by accident. Only a
   pull request that cites an ADR-0036 Reading deciding that change passes `--sources-change`
-  (`tools/data/README.md`, Dataset).
+  (`tools/data/README.md`, Dataset). The pull request also runs
+  `docs/research/scripts/analysis/red_day_templates.py` from the repository root and quotes each
+  template's episodes a year: one above 8 reopens the question of a minimum gap between Red day
+  banners (`docs/research/red-day-frequency.md`; added on 2026-12-02, #671).
 - D8: the hosts serve `/data/prices/` only while `PUBLISH.display` is on, whatever the folder holds.
   Built: `pricesPlugin` in the hosts' Vite factory copies the folder into both builds only while
   `display` is on (`packages/config/README.md`), `apps/mobile/scripts/check-export.ts` fails an export
