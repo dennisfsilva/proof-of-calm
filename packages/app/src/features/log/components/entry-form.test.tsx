@@ -26,6 +26,7 @@ import { crossTabChannel } from '../../../lib/store';
 import errors from '../../../messages/en/errors.json';
 import log from '../../../messages/en/log.json';
 import { EntryForm, type EntryFormProps } from './entry-form';
+import { SETTLE_MS } from './form-status';
 import type { LoadDayCloses } from './use-date-closes';
 
 // The entry form (ADR-0034) over the test services: the clock reads 20 Oct 2026, BTC costs €60,000.12. The plan is
@@ -148,6 +149,18 @@ describe('EntryForm', { timeout: 15_000 }, () => {
   });
 
   describe("an earlier date's reference closes (docs/DOMAIN.md §6, Fill a form row)", () => {
+    // The status after Save reads the lines as shown once the form settles (form-status.tsx): faked, so no test waits.
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => {
+      cleanup();
+      vi.useRealTimers();
+    });
+    /** What the status says once the form has stayed unchanged for SETTLE_MS, one entry per line. */
+    const heard = async () => {
+      await act(() => void vi.advanceTimersByTime(SETTLE_MS));
+      const said = screen.getByRole('status').querySelectorAll('p');
+      return [...said].map((each) => each.textContent?.replace(/[  ]/gu, ' '));
+    };
     const value = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
     const closesOf =
       (days: Readonly<Record<string, Omit<DayClose, 'converted'>>>): LoadDayCloses =>
@@ -172,6 +185,7 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       ]);
       expect(screen.getByText(MEAN)).toBeTruthy();
       expect(screen.queryByText('Price data by CoinGecko')).toBeNull();
+      expect(await heard()).toEqual(shown());
     });
 
     it.each([
@@ -245,6 +259,7 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       await settle();
       expect(screen.getByLabelText<HTMLInputElement>('BTC price (EUR)').value).toBe('');
       expect(shown()).toEqual([EARLIER]);
+      expect(await heard()).toEqual(shown());
     });
 
     // The units clause names units only where they came from the close (counsel, #709): units derived from it count;
@@ -264,10 +279,13 @@ describe('EntryForm', { timeout: 15_000 }, () => {
         type('Date', '2026-10-18');
         await settle();
         expect(first()).toBe(`${PLURAL}.`);
+        expect(await heard()).toEqual(shown());
         type('BTC cost before fees (EUR)', '120.00');
         expect(first()).toBe(`${PLURAL}; BTC units come from them.`);
+        expect(await heard()).toEqual(shown());
         type('ETH cost before fees (EUR)', '50');
         expect(first()).toBe(`${PLURAL}; the units come from them.`);
+        expect(await heard()).toEqual(shown());
       });
 
       it('leaves the units out when they were typed', async () => {
@@ -308,12 +326,16 @@ describe('EntryForm', { timeout: 15_000 }, () => {
         [closesPath(ETH.id)]: file('ETH', '2000'),
         [ratesPath('USD')]: { base: 'EUR', currency: 'USD', days: [{ date: '2026-09-18', rate: '1.5' }] },
       };
-      const fetcher: typeof fetch = async (input) => {
-        const body = files[String(input)];
-        return body === undefined ? new Response(null, { status: 404 }) : Response.json(body);
-      };
-      const load: LoadDayCloses = (plan, coins, currency) =>
-        loadDayCloses(plan, coins, currency, { publish: { display: true, csv: true }, fetcher });
+      const loadFrom =
+        (served: Record<string, unknown>): LoadDayCloses =>
+        (plan, coins, currency) => {
+          const fetcher: typeof fetch = async (input) => {
+            const body = served[String(input)];
+            return body === undefined ? new Response(null, { status: 404 }) : Response.json(body);
+          };
+          return loadDayCloses(plan, coins, currency, { publish: { display: true, csv: true }, fetcher });
+        };
+      const load = loadFrom(files);
       const FX =
         "Converted from euros at the ECB's reference rate of that day; a weekend or holiday uses the last rate before it.";
 
@@ -332,6 +354,7 @@ describe('EntryForm', { timeout: 15_000 }, () => {
           "Type the cost before fees and the units received, as your exchange's confirmation shows them.",
         ]);
         expect(screen.getByText(`${MEAN}; FX: ECB reference rates`)).toBeTruthy();
+        expect(await heard()).toEqual(shown());
       });
 
       // Counsel's condition 5 (#709): a close with no rate in reach is not "no reference close"; the form fills none.
@@ -342,6 +365,18 @@ describe('EntryForm', { timeout: 15_000 }, () => {
         expect(value('BTC price (USD)')).toBe('');
         expect(shown()).toEqual([EARLIER]);
         expect(screen.queryByText(/FX: ECB/u)).toBeNull();
+        expect(await heard()).toEqual(shown());
+      });
+
+      // Review round 1 (#709): beside a coin with no closes file, an unrated close kept the earlier-date line on screen
+      // while the status read the closeNone and closeType lines too.
+      it('says only the earlier-date line when one coin has no closes file and the other no rate', async () => {
+        const served = { ...files, [closesPath(ETH.id)]: undefined };
+        await renderForm({ loadCloses: loadFrom(served) }, [], servicesWith([], {}, usd));
+        type('Date', '2026-09-23');
+        await settle();
+        expect(shown()).toEqual([EARLIER]);
+        expect(await heard()).toEqual(shown());
       });
     });
   });
