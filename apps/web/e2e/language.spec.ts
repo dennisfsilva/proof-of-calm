@@ -425,9 +425,7 @@ const LEARN_META_PT_CHUNK = /\/assets\/messages\/pt-PT\/learn-meta-[^/]+\.js$/;
 test.describe("Learn's index on a pt-PT screen", () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('lists each module by its pt-PT title, unmarked, the Simulator included', async ({
-    page,
-  }, testInfo) => {
+  test('lists each module by its pt-PT title, unmarked, the Simulator included', async ({ page }, testInfo) => {
     // biome-ignore lint/suspicious/noSkippedTests: a runtime skip outside the two named projects, not a disabled test
     test.skip(!ON_TWO.includes(testInfo.project.name), 'desktop and iphone carry the language checks');
     await bootIn(page, 'pt-PT');
