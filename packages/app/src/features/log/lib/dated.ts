@@ -122,7 +122,10 @@ export function closeFills(
   });
 }
 
-/** `editRow`, with units typed beside a close filled leaving the amount empty (`withoutCloseCost`). */
+/**
+ * `editRow`, with units typed beside a close filled leaving the amount empty (`withoutCloseCost`); the close is the one
+ * the rows show (`filledAt`), so a cleared or partly typed date keeps it.
+ */
 export function editBesideClose(
   state: FormState,
   at: number,
@@ -134,7 +137,7 @@ export function editBesideClose(
   closes?: CloseOn,
 ): FormState {
   const next = editRow(state, at, field, typed, numberInput, currency);
-  const close = closeFills(next, initial, numberInput, currency, closes)[at] ?? null;
+  const close = closeFills(filledAt(next), initial, numberInput, currency, closes)[at] ?? null;
   return { ...next, rows: next.rows.map((row, index) => (index === at ? withoutCloseCost(row, close) : row)) };
 }
 
