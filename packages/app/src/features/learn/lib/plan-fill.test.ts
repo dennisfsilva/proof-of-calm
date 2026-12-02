@@ -6,8 +6,8 @@ import { fillFromPlan, type PlanFill } from './plan-fill';
 import { readShares } from './split';
 
 // `Fill in from your plan` (docs/EDUCATION.md §7, the verdict V1 of #14): the split in the plan's order, the buy
-// day, and the amount only for a euro plan with a monthly amount above 0. Never the dates, the starting amount,
-// pauses, skips or the fee, and nothing is written.
+// day, and the amount when the plan has a monthly amount above 0, in the plan's own currency, which the simulator
+// runs in. Never the dates, the starting amount, pauses, skips or the fee, and nothing is written.
 
 const plan = fixtureSnapshot().plan as Plan;
 const [BTC, ETH] = plan.coins as [Coin, Coin];
@@ -40,16 +40,19 @@ describe('fillFromPlan', () => {
     expect(fill).toMatchObject({ amount: '0.01', line: null });
   });
 
-  it('a plan paid in another currency fills no amount and says the simulator works in euros', () => {
-    const usd = fillFromPlan(with_({ payCurrency: 'USD' as Plan['payCurrency'] }), english);
-    expect(usd).toMatchObject({ amount: null, line: 'other-currency', buyDay: 5 });
-    expect(usd.split.coins).toEqual(plan.coins);
-    const none = fillFromPlan(
-      with_({ payCurrency: 'USD' as Plan['payCurrency'], monthlyAmount: '0' as Plan['monthlyAmount'] }),
-      english,
-    );
-    expect(none.line).toBe('other-currency');
-  });
+  it.each(['USD', 'GBP', 'CHF'])(
+    'a plan paid in %s fills its amount, as the simulator runs in its currency',
+    (currency) => {
+      const fill = fillFromPlan(with_({ payCurrency: currency as Plan['payCurrency'] }), english);
+      expect(fill).toMatchObject({ amount: '100.00', line: null, buyDay: 5 });
+      expect(fill.split.coins).toEqual(plan.coins);
+      const none = fillFromPlan(
+        with_({ payCurrency: currency as Plan['payCurrency'], monthlyAmount: '0' as Plan['monthlyAmount'] }),
+        english,
+      );
+      expect(none).toMatchObject({ amount: null, line: 'no-monthly' });
+    },
+  );
 
   it('writes the amount and the shares in the person’s locale, and they read back as the plan’s', () => {
     const german = createNumberInput('de-DE');

@@ -54,6 +54,7 @@ function mount(overrides: Partial<Props> = {}) {
     closes: CLOSES,
     window: WINDOW,
     plan: thePlan,
+    currency: 'EUR',
     onCoins: vi.fn(),
     onRun: vi.fn(),
     onEdit: vi.fn(),
@@ -164,18 +165,20 @@ describe('SimulatorForm', () => {
     expect(props.onCoins).toHaveBeenCalledTimes(2);
   });
 
-  it('leaves the amount of a plan in another currency or with no monthly amount, saying why', () => {
-    for (const [patch, line] of [
-      [{ payCurrency: 'USD' as CurrencyCode }, 'The simulator works in euros for now; enter the amount in euros.'],
-      [{ monthlyAmount: '0' as Money }, 'Your plan has no monthly amount; enter one.'],
-    ] as const) {
-      mount({ plan: { ...thePlan, ...patch } });
-      type(box(MONTHLY), '50');
-      fill();
-      expect(box(MONTHLY).value).toBe('50');
-      expect(screen.getByText(line)).toBeDefined();
-      cleanup();
-    }
+  it('leaves the amount of a plan with no monthly amount, saying why', () => {
+    mount({ plan: { ...thePlan, monthlyAmount: '0' as Money } });
+    type(box(MONTHLY), '50');
+    fill();
+    expect(box(MONTHLY).value).toBe('50');
+    expect(screen.getByText('Your plan has no monthly amount; enter one.')).toBeDefined();
+  });
+
+  it('labels the amount in the run’s currency and fills a USD plan’s amount with no line', () => {
+    mount({ plan: { ...thePlan, payCurrency: 'USD' as CurrencyCode }, currency: 'USD' });
+    fill();
+    expect(box('Monthly amount (USD)').value).toBe('100.00');
+    expect(screen.queryByRole('textbox', { name: MONTHLY })).toBeNull();
+    expect(screen.queryByText(/euros/u)).toBeNull();
   });
 
   it('runs only on its button, with the inputs read from the fields', () => {

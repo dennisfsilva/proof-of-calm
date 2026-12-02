@@ -1,6 +1,7 @@
 import {
   type CalendarDate,
   type CoinId,
+  type CurrencyCode,
   compare,
   decimalPlaces,
   isNegative,
@@ -29,7 +30,7 @@ export type ClosesByCoin = Readonly<Record<CoinId, ClosesRange | 'none'>>;
 
 export type SimulatorFields = {
   readonly split: CoinSplitValue;
-  /** Typed in the locale, in euros, the closes' currency. */
+  /** Typed in the locale, in the run's currency. */
   readonly amount: string;
   readonly buyDay: number;
   /** The date fields' values: empty until a full date is chosen. */
@@ -54,8 +55,7 @@ export type FieldError = {
   readonly example?: string;
 };
 
-/** The core's bounds (simulate.ts's inputError), which it exports no constant for. */
-const AMOUNT_DECIMALS = MINOR_UNITS.EUR;
+/** The core's bounds (simulate.ts's inputError), which it exports no constant for; the amount's is its currency's. */
 const FEE_DECIMALS = 4;
 const HUNDRED = '100' as Percent;
 
@@ -80,14 +80,14 @@ export function fundedCoins(value: CoinSplitValue, numberInput: NumberInput): Co
     });
 }
 
-function readAmount(typed: string, numberInput: NumberInput, errors: FieldError[]): Money | null {
+function readAmount(typed: string, numberInput: NumberInput, decimals: number, errors: FieldError[]): Money | null {
   const text = typed.trim();
   const read = text === '' ? null : numberInput.parse<Money>(text);
   if (read !== null && !read.ok) {
     errors.push(unread('amount', read.error));
     return null;
   }
-  if (read === null || !isPositive(read.value) || decimalPlaces(read.value) > AMOUNT_DECIMALS) {
+  if (read === null || !isPositive(read.value) || decimalPlaces(read.value) > decimals) {
     errors.push({ field: 'amount', code: 'invalid-amount' });
     return null;
   }
@@ -148,15 +148,17 @@ function checkDates(
 /**
  * The core's input from the form, without the histories, or every field's refusal in the order of the fields:
  * the split (the share issues of `readShares`, then each coin bought with no closes), the amount (above 0, at most
- * 2 decimals; empty reads as 0), the buy day (1 to 28), the dates (each one full, the end on or after the start, and
- * within the closes of every coin bought, naming the coin and its date), the fee (empty as 0, from 0 up to but not
- * including 100, at most 4 decimals). A coin missing from `closes` counts as one with none; while every coin bought
- * has none, an empty date is not refused (`checkDates`).
+ * the decimals of the minor unit of `currency`, the run's, EUR by default; empty reads as 0), the buy day (1 to 28),
+ * the dates (each one full, the end on or after the start, and within the closes of every coin bought, naming the
+ * coin and its date), the fee (empty as 0, from 0 up to but not including 100, at most 4 decimals). A coin missing
+ * from `closes` counts as one with none; while every coin bought has none, an empty date is not refused
+ * (`checkDates`).
  */
 export function readForm(
   fields: SimulatorFields,
   closes: ClosesByCoin,
   numberInput: NumberInput,
+  currency: CurrencyCode = 'EUR',
 ): Result<SimulatorInputs, FieldError[]> {
   const errors: FieldError[] = [];
   const shares = readShares(fields.split, numberInput);
@@ -168,7 +170,7 @@ export function readForm(
     if (range === 'none') errors.push({ field: 'split', code: 'history-missing', coin });
     else ranges.push([coin, range]);
   }
-  const amount = readAmount(fields.amount, numberInput, errors);
+  const amount = readAmount(fields.amount, numberInput, MINOR_UNITS[currency], errors);
   const { buyDay } = fields;
   if (!Number.isInteger(buyDay) || buyDay < 1 || buyDay > 28) errors.push({ field: 'buyDay', code: 'invalid-buy-day' });
   checkDates(fields, ranges, bought.length === 0 || ranges.length > 0, errors);

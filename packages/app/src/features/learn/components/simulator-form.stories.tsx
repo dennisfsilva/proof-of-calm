@@ -15,6 +15,7 @@ function props(closes: SimulatorFormProps['closes']): SimulatorFormProps {
     closes,
     window: defaultWindow([RANGE]),
     plan: fixtureSnapshot().plan as Plan,
+    currency: 'EUR',
     onCoins: fn(),
     onRun: fn(),
     onEdit: fn(),
