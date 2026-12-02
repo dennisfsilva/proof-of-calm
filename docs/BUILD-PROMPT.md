@@ -352,7 +352,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - A page with an empty native date field takes its WebKit baselines with the field masked: WebKit
   draws the day of the run into an empty `input type=date`, so the image fails the next day. The
   holding-date page's iphone pair was left out of #246 for this and moved to session 24
-  (2026-11-15).
+  (2026-11-15). The mask goes in with the page's matrix entry, before its first baseline renders:
+  #683's `learn-simulator` entry had none, so #686 left the iphone pair out (2026-12-01).
 - A scroll container on a prerendered page, which runs no client script, is always a focusable
   region named by its caption (`tabIndex` 0, `role="region"`, `aria-labelledby`): the UI kit's
   `Table` makes its wrapper focusable only after an effect measures the overflow, and that effect
