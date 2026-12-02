@@ -276,6 +276,10 @@ describe('EntryForm', { timeout: 15_000 }, () => {
         await settle();
         type('BTC received (units)', '0.002');
         expect(first()).toBe(`${ONE}.`);
+        // A cost that agrees with the close beside typed units keeps the close and leaves the units the person's.
+        type('BTC cost before fees (EUR)', '116');
+        expect(value('BTC price (EUR)')).toBe('58 000,00');
+        expect(first()).toBe(`${ONE}.`);
       });
 
       it('leaves the units out while a cost that no longer reads pauses them', async () => {
