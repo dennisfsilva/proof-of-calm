@@ -1341,6 +1341,10 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   shorter export's plan; the fix then excused such a skip on every device, and the second round's
   mutant (a device with a plan merging the file's skips) passed all ten backup properties. Each
   excuse in an oracle is run against a mutant it must not hide (#658; 2026-12-01).
+- A new zod schema goes in a module Today does not import, because Rollup keeps the module-level
+  schema calls of a module it includes, read or not: #692's rate schemas in
+  `packages/core/src/schema/prices.ts` added 90 bytes to Today's chunks, and a helper Today shares
+  keeps the shape it had, since a date-getter argument cost 29 of them (2026-12-02).
 
 ## Known gaps
 
