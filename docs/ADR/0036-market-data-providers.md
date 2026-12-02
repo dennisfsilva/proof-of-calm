@@ -103,7 +103,8 @@ Decided: the tax-year files carry no value derived from CoinGecko closes, neithe
 portfolio value before each sale nor the Netherlands' values on 1 January and 31 December. The core
 keeps the value columns and computes them from the closes it is given; the shell gives none, so the
 cells stay empty and each file's header says so in plain words (`docs/DOMAIN.md` §3.13). They fill
-from the reference closes of `packages/data` (planned: M2), which carry their own credit. On-screen
+from the reference closes of `packages/data`, which carry their own credit, since 2026-12-02 (the
+Reading of 2026-12-02 on the tax-year files' value cells). On-screen
 values stay as the value chart shows them, credited and unlinked (ADR-0050). The plan the app uses at
 launch is decided in #21: Demo is for testing, and Basic's licence covers commercial display but asks
 for a linked credit.
@@ -134,7 +135,8 @@ Its support answered on 2026-11-09:
   24 hours, and stored data is deleted when API access ends. The answer says nothing on the credit's link.
 
 Decided: the Reading of 2026-11-08 stands. No downloaded file holds a value derived from CoinGecko
-data, and the value cells wait for the reference closes of `packages/data` (planned: M2). The three
+data, and the value cells wait for the reference closes of `packages/data`, which fill them since
+2026-12-02 (the Reading of 2026-12-02 on the tax-year files' value cells). The three
 caches above already keep a copy one day from the fetch. The paid plan (Basic at least) and the
 credit's link stay the owner's decision in #21.
 
@@ -636,8 +638,8 @@ reference closes (`docs/DOMAIN.md` §3.13 owns the rules):
   close.
 - No header cell holds a semicolon, so the file writes the credit's FX part as " · FX: ECB reference
   rates".
-- The files give only the closes of the dates a person's own sales or 1 January snapshot need, never a
-  series. The paid-tier and non-commercial conditions of the Readings of 2026-11-23 and 2026-11-30
+- The files give only the closes of the dates a person's own sales, or the Dutch file's 1 January and
+  31 December values, need, never a series. The paid-tier and non-commercial conditions of the Readings of 2026-11-23 and 2026-11-30
   stand.
 - Under the export button the screen says the date up to which every coin of the log with a published
   series has reference closes, and which coins have none, once the dataset's index has loaded; it shows
