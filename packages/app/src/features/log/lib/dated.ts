@@ -95,6 +95,21 @@ export function withDate(
   return { ...state, date, rows };
 }
 
+/** Per row, the close its price still shows on an earlier date, as `withDate` filled it; null for any other price. */
+export function closeFills(
+  state: FormState,
+  initial: FormState,
+  numberInput: NumberInput,
+  currency: CurrencyCode,
+  closes?: CloseOn,
+): (string | null)[] {
+  const earlier = follows(initial, state.date) && state.date < initial.date;
+  return state.rows.map((row) => {
+    const fill = earlier ? closeText(closes, row.coin, state.date, numberInput, currency) : null;
+    return fill !== null && row.derived !== 'price' && row.price === fill ? fill : null;
+  });
+}
+
 /** Whether the date is before the opening day and a price the form opened with is still emptied, so it says what to type. */
 export function emptiedFills(state: FormState, initial: FormState): boolean {
   if (!follows(initial, state.date) || state.date >= initial.date) return false;
