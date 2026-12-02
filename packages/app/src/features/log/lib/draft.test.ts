@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
 import { type CloseOn, closeFills, filledAt, withDate } from './dated';
 import {
+  cleared,
   draftBase,
   draftEntity,
   EntryFormDraftSchema,
+  keptForm,
   replayTyped,
   restoredState,
   sameForm,
@@ -303,5 +305,59 @@ describe('withoutCloses', () => {
       const restored = restoredState({ numberLocale: 'en-GB', base: '', opened: initial, state: kept }, fits);
       expect(withDate(restored!, '2026-09-20', initial, en, 'EUR', closes)).toEqual(filled);
     }
+  });
+});
+
+// Session 20u's integration read: a dated opening's draft kept the live price its later date brought back as typed,
+// so a reopened form showed it after the live price moved and saved it for the buy day (docs/DOMAIN.md §6).
+describe('keptForm', () => {
+  const monthly = initialState('dca', [], undefined, context());
+  const moved = withDate(monthly, '2026-10-05', monthly, en, 'EUR');
+  const later = { ...prices, prices: { BTC: { EUR: '61000' as Price } } as PriceSnapshot['prices'] };
+  const fresh = initialState('dca', [], undefined, context({ prices: later }));
+  const fits = {
+    numberLocale: 'en-GB',
+    base: '',
+    initial: fresh,
+    moved: withDate(fresh, '2026-10-05', fresh, en, 'EUR'),
+    numberInput: en,
+    currency: 'EUR',
+  } as const;
+  const reopened = (state: FormState) => restoredState({ numberLocale: 'en-GB', base: '', opened: moved, state }, fits);
+
+  it("keeps a dated opening's live price out of its draft, so a reopened form fills the live price of then", () => {
+    const today = withDate(moved, '2026-10-20', monthly, en, 'EUR');
+    expect(today.rows[0]).toMatchObject({ price: '60,000.12', units: '0.00116666' });
+    const kept = keptForm(today, monthly, moved, en, 'EUR');
+    expect(kept.rows[0]).toMatchObject({ amount: '70.00', price: '', units: '' });
+    expect(reopened(kept)?.rows[0]).toMatchObject({ price: '61,000.00', units: '0.00114754', derived: 'units' });
+  });
+
+  it('keeps a price typed over it, and leaves the undated opening, whose baseline shows the live price, as it is', () => {
+    const typed = editRow(withDate(moved, '2026-10-20', monthly, en, 'EUR'), 0, 'price', '59000', en, 'EUR');
+    expect(keptForm(typed, monthly, moved, en, 'EUR')).toEqual(typed);
+    const note = { ...monthly, note: 'typed' };
+    expect(keptForm(note, monthly, monthly, en, 'EUR')).toEqual(note);
+  });
+});
+
+// Session 20u's integration read: a save of a month left its dated draft, which an Undo then brought back.
+describe('cleared', () => {
+  const plan = aPlan();
+  const monthly = initialState('dca', [], month('2026-10'), context());
+  const own = 'new:dca:2026-10';
+  const due = 'new:dca:2026-10@2026-10-01';
+
+  it("clears a new planned buy's own draft, its month's undated one and the one dated its due day", () => {
+    expect(cleared(monthly, [], plan)).toEqual([own, due]);
+    expect(cleared(monthly, [], plan, date('2026-10-01'))).toEqual([own, due]);
+    expect(cleared(monthly, [], plan, date('2026-10-05'))).toEqual([own, 'new:dca:2026-10@2026-10-05', due]);
+    const lump = initialState('lump', [], undefined, context());
+    expect(cleared(lump, [], plan)).toEqual(['new:lump:none', 'new:lump:none@2026-01-01']);
+  });
+
+  it('clears only its own draft for an edit or an extra buy', () => {
+    expect(cleared(monthly, [september], plan)).toEqual([draftEntity(monthly, [september])]);
+    expect(cleared(initialState('extra', [], undefined, context()), [], plan)).toEqual(['new:extra:none']);
   });
 });

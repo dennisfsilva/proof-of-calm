@@ -29,8 +29,8 @@ import {
   useSnapshot,
   useToday,
 } from '../../../lib/services';
-import { closeFills, editBesideClose, filledAt, withDate } from '../lib/dated';
-import { draftBase, draftEntity, EntryFormDraftSchema, restoredState, sameForm, withoutCloses } from '../lib/draft';
+import { editBesideClose, withDate } from '../lib/dated';
+import { cleared, draftBase, draftEntity, EntryFormDraftSchema, keptForm, restoredState, sameForm } from '../lib/draft';
 import {
   actionMessage,
   type DetailField,
@@ -144,11 +144,10 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, date, 
     setState((current) => withDate(current, current.date, initial, numberInput, currency, read));
   }
   // Every change is kept for the session with the form as it opened, so a later opening replays only what was typed;
-  // a form that reads as it opened is not kept, and neither is a draft that no longer fits. It keeps no close, also
-  // while the date is cleared (`filledAt`).
+  // a form that reads as it opened is not kept, and neither is a draft that no longer fits. It keeps no filled price.
   const kept = useMemo(
-    () => withoutCloses(state, closeFills(filledAt(state), initial, numberInput, currency, closeOn)),
-    [state, initial, numberInput, currency, closeOn],
+    () => keptForm(state, initial, moved, numberInput, currency, closeOn),
+    [state, initial, moved, numberInput, currency, closeOn],
   );
   useEffect(() => {
     if (sameForm(kept, moved)) services.drafts.clear(DRAFT_FORM, entity);
@@ -198,7 +197,7 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, date, 
     }
     // An entry being edited was deleted meanwhile: nothing is saved, so the edit never brings it back.
     if (result === null) services.toasts.add({ title: t('log.form.deleted'), timeout: UNDO_WINDOW_MS });
-    services.drafts.clear(DRAFT_FORM, entity);
+    for (const each of cleared(initial, editing, plan, date)) services.drafts.clear(DRAFT_FORM, each);
     onDone(result?.ok === true ? result.value : []);
     return NOTHING;
   }, NOTHING);
