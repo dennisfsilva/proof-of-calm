@@ -123,7 +123,7 @@
         "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}{fx, select, ecb { · Wechselkurse: Referenzkurse der EZB} other {}}",
         "fxLine": "Die Referenzschlusskurse und die Werte daraus stehen in {currency}, aus Euro umgerechnet. Jeder Referenzschlusskurs ist mit dem Referenzkurs der EZB vom selben Tag umgerechnet, an Wochenenden und Feiertagen mit dem letzten Referenzkurs davor.",
         "noClose": "Leere Wertzellen für {coin}: Für {dates} war beim Speichern dieser Datei kein Referenzschlusskurs verfügbar.",
-        "closesUnavailable": "{converted, select, yes {Nicht alle Referenzschlusskurse oder EZB-Referenzkurse konnten} other {Nicht alle Referenzschlusskurse konnten}} beim Speichern dieser Datei gelesen werden, daher sind die Wertzellen leer, die sie brauchen. Speichern Sie die Datei erneut, um sie zu füllen."
+        "closesUnavailable": "{converted, select, yes {Nicht alle Referenzschlusskurse oder EZB-Referenzkurse konnten} other {Nicht alle Referenzschlusskurse konnten}} beim Speichern dieser Datei gelesen werden, daher sind die Wertzellen, die einen davon brauchen, leer. Speichern Sie die Datei erneut, um sie zu füllen."
       }
     },
     "import": {
