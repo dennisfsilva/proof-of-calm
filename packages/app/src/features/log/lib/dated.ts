@@ -1,30 +1,70 @@
-import { CalendarDateSchema, type CurrencyCode } from '@proofofcalm/core';
+import {
+  type CalendarDate,
+  CalendarDateSchema,
+  type CoinId,
+  type CurrencyCode,
+  MINOR_UNITS,
+  PRICE_FIGURES,
+  type Price,
+  roundSignificant,
+} from '@proofofcalm/core';
 import type { NumberInput } from '../../../lib/format';
 import type { FormState } from './form';
 import { type FormRow, fillFrom } from './row';
 
-// The price a new purchase opens with is the opening day's: an earlier date empties it (ADR-0034 Readings).
+// The price a new purchase opens with is the opening day's; an earlier date takes that day's reference close where
+// one was read, else empties it (ADR-0034 Readings, docs/DOMAIN.md §6, Fill a form row).
 
-/**
- * Whether `row`'s price is still the one the form opened with (`opened`): not derived, an opened price to fill, and
- * the same text or none. A price typed as the opened text counts as the fill, and a cleared one is filled again once
- * the date is the opening day or later.
- */
-export function isFilledPrice(row: FormRow, opened: FormRow | undefined): boolean {
-  if (opened === undefined || row.derived === 'price' || opened.price === '') return false;
-  return row.price === opened.price || row.price === '';
+/** The reference close of a coin dated exactly `date`, else null: no neighbouring close stands in. */
+export type CloseOn = (coin: CoinId, date: CalendarDate) => Price | null;
+
+/** The text a close fills a price with, rounded as the live price is (`buyRow`); null without a close that day. */
+export function closeText(
+  closes: CloseOn | undefined,
+  coin: CoinId,
+  date: string,
+  numberInput: NumberInput,
+  currency: CurrencyCode,
+): string | null {
+  const day = CalendarDateSchema.safeParse(date);
+  const close = closes !== undefined && day.success ? closes(coin, day.data) : null;
+  if (close === null) return null;
+  const digits = MINOR_UNITS[currency];
+  return numberInput.format(roundSignificant(close, PRICE_FIGURES, digits, 'half-even'), digits);
 }
 
-/** A new purchase with a full date: the dates its filled prices follow. A sale's and an edit's prices are their own. */
+/**
+ * Whether `row`'s price is still the fill: not derived, and the text the form opened with, the close filled for the
+ * date (`fill`), or none. A price typed as either text counts as the fill, and a cleared one is filled again.
+ */
+export function isFilledPrice(row: FormRow, opened: FormRow | undefined, fill: string | null = null): boolean {
+  if (opened === undefined || row.derived === 'price') return false;
+  return row.price === opened.price || row.price === '' || row.price === fill;
+}
+
+/**
+ * A new purchase with a full date: the dates its filled prices follow. A sale's and an edit's prices are their own,
+ * and coins added (`held`) open with none to follow (DOMAIN §2.2).
+ */
 const follows = (initial: FormState, date: string): boolean =>
   initial.kind !== 'sell' &&
+  initial.kind !== 'held' &&
   initial.rows.every((row) => row.source === null) &&
   CalendarDateSchema.safeParse(date).success;
 
 /**
- * The form at `date`. Before the opening day (`initial.date`) every filled price is emptied with the field derived
- * from it, its marker kept; directly, since an edit to '' pauses the fill. On the opening day or later an emptied
- * price is the opened one again, and the fill runs from it, unless that would change a field the person typed.
+ * A close never fills a cost (docs/DOMAIN.md §6): an amount derived from a price that is still the close filled
+ * (`close`) is left empty, unmarked, so Save asks for it.
+ */
+export function withoutCloseCost(row: FormRow, close: string | null): FormRow {
+  return close !== null && row.price === close && row.derived === 'amount' ? { ...row, amount: '', derived: null } : row;
+}
+
+/**
+ * The form at `date`. A filled price (`isFilledPrice`) is emptied with the field derived from it, its marker kept;
+ * directly, since an edit to '' pauses the fill. Before the opening day (`initial.date`) the close of that day
+ * (`closes`) then fills it, and on the opening day or later the opened price, unless that would change a field the
+ * person typed.
  */
 export function withDate(
   state: FormState,
@@ -32,25 +72,31 @@ export function withDate(
   initial: FormState,
   numberInput: NumberInput,
   currency: CurrencyCode,
+  closes?: CloseOn,
 ): FormState {
   if (!follows(initial, date)) return { ...state, date };
+  const fill = (coin: CoinId, day: string) => closeText(closes, coin, day, numberInput, currency);
   const rows = state.rows.map((row, at) => {
     const opened = initial.rows[at];
-    if (opened === undefined || !isFilledPrice(row, opened)) return row;
-    if (date < initial.date)
-      return row.derived === null ? { ...row, price: '' } : { ...row, price: '', [row.derived]: '' };
-    if (row.price !== '') return row;
-    const filled = fillFrom({ ...row }, 'price', opened.price, numberInput, currency);
+    if (opened === undefined || !isFilledPrice(row, opened, fill(row.coin, state.date))) return row;
+    const close = date < initial.date ? fill(row.coin, date) : null;
+    const price = date < initial.date ? (close ?? '') : opened.price;
+    if (row.price === price) return row;
+    const emptied = row.derived === null ? { ...row, price: '' } : { ...row, price: '', [row.derived]: '' };
+    if (price === '') return emptied;
+    const filled = withoutCloseCost(fillFrom(emptied, 'price', price, numberInput, currency), close);
     const kept = (['amount', 'units'] as const).every(
       (f) => f === row.derived || row[f] === '' || filled[f] === row[f],
     );
-    return kept ? filled : { ...row, price: opened.price };
+    return kept ? filled : { ...emptied, price };
   });
   return { ...state, date, rows };
 }
 
-/** Whether the date is before the opening day and a filled price is still emptied, so the form says what to type. */
+/** Whether the date is before the opening day and a price the form opened with is still emptied, so it says what to type. */
 export function emptiedFills(state: FormState, initial: FormState): boolean {
   if (!follows(initial, state.date) || state.date >= initial.date) return false;
-  return state.rows.some((row, at) => row.price === '' && isFilledPrice(row, initial.rows[at]));
+  return state.rows.some(
+    (row, at) => row.price === '' && initial.rows[at]?.price !== '' && isFilledPrice(row, initial.rows[at]),
+  );
 }
