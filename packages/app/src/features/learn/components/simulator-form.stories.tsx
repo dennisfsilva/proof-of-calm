@@ -71,7 +71,10 @@ export const FromIndex: Story = {
   },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Fill in from your plan' }));
-    await expect(canvas.getByText('No reference closes for Ethereum yet.')).toBeVisible();
+    // The status line is read out, not shown: the coin's row carries the line sighted readers see.
+    const status = canvas.getByText('No reference closes for Ethereum yet.');
+    await expect(status).toHaveAttribute('role', 'status');
+    await expect(status).toHaveClass('sr-only');
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Find a coin' }), 'Solana');
     await expect(canvas.getByRole('button', { name: 'Add Solana (SOL)' })).toHaveAccessibleDescription(
       'No reference closes yet',

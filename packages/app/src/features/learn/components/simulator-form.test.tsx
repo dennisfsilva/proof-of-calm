@@ -331,6 +331,19 @@ describe('SimulatorForm’s line on the plan’s coins without closes', () => {
     expect(screen.getByText(ETHEREUM)).toBeDefined();
   });
 
+  // The line repeats each coin row's own line, which sighted readers see beside the coin: it is read out, not shown.
+  it('keeps the line a visually hidden status, empty before a fill and after a fill that misses a coin', () => {
+    mount({ closes: { [id('BTC')]: RANGE }, firstCloses: ONLY_BTC });
+    const before = screen.getAllByRole('status');
+    fill();
+    const line = screen.getByText(ETHEREUM);
+    // The same element was in the tree, empty, before the fill wrote it.
+    expect(before).toContain(line);
+    expect(line.getAttribute('role')).toBe('status');
+    expect(line.className.split(' ')).toContain('sr-only');
+    expect(line.className).not.toMatch(/empty:sr-only/);
+  });
+
   it('names only the coins of the last fill, and none before a fill', () => {
     const { rerender } = mount({ closes: { [id('BTC')]: RANGE, [id('ETH')]: 'none' }, firstCloses: ONLY_BTC });
     expect(screen.queryByText(ETHEREUM)).toBeNull();
