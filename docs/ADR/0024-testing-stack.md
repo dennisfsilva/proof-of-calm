@@ -150,3 +150,6 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
 - 2026-11-15: the Visual row's masks also cover the holding-date page's empty date field
   (`#holding-bought`) on every project, because WebKit draws the day of the run into an empty
   `input type=date` and the image would fail the next day (#256).
+- 2026-12-02: the masks also cover the simulator's empty Start and End fields (the date inputs
+  inside `simulator-result`) on every project; the 12 Chromium `learn-simulator` images are
+  re-rendered with the mask and its iphone pair is added, which #686 left out (#687).
