@@ -278,10 +278,10 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       });
       await reopen(later, dated);
       await settle();
-      expect(btc()).toEqual(['2026-10-20', '0,00114754', '61 000,00']);
+      expect(btc()).toEqual(['2026-10-20', '0,00114754', '61 000,00']);
       type('Date', '2026-10-05');
       await settle();
-      expect(btc()).toEqual(['2026-10-05', '0,0014', '50 000,00']);
+      expect(btc()).toEqual(['2026-10-05', '0,0014', '50 000,00']);
       later.dispose();
     });
 
@@ -693,12 +693,12 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     // and "Bought on <buy day>" brought back what that save replaced. A save clears the month's drafts alike.
     it("clears the month's dated and undated drafts when either form saves its buy", async () => {
       const drafts = createTestServices().drafts;
-      const services = servicesWith([], { drafts });
       const monthly = { kind: 'dca', slot: month('2026-10') } as const;
       // Today's "Bought on <buy day>" dates the form the month's due day: the plan's buy day, the 1st.
       const buyDay = { ...monthly, date: date('2026-10-01'), loadCloses: async () => 'off' as const };
       const keys = ['new:dca:2026-10', 'new:dca:2026-10@2026-10-01'];
       for (const dated of [true, false]) {
+        const services = servicesWith([], { drafts });
         await reopen(services, buyDay);
         type('BTC cost before fees (EUR)', '80');
         await reopen(services, monthly);
@@ -708,10 +708,10 @@ describe('EntryForm', { timeout: 15_000 }, () => {
         type('BTC price (EUR)', '60000');
         type('ETH cost before fees (EUR)', '');
         await save();
+        expect(stored(services)).toHaveLength(1);
         expect(keys.map((key) => drafts.read('entry', key, anything))).toEqual([null, null]);
-        await act(() => services.domain.write(() => ({ entries: [] })));
+        services.dispose();
       }
-      services.dispose();
     });
 
     it('keeps the draft of an edit apart from the draft of a new entry', async () => {
