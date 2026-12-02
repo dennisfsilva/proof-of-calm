@@ -1,3 +1,4 @@
+import { COINS } from '@proofofcalm/content';
 import {
   type CalendarDate,
   type CoinId,
@@ -8,12 +9,20 @@ import {
   type PriceHistory,
 } from '@proofofcalm/core';
 import { type Dataset, PUBLISH } from '@proofofcalm/data';
+import type { Holding } from '../services/catalogue';
 import { type ClosesCredit, loadRates, loadReferenceCloses, toPriceHistory } from './reference-closes';
 
 // The closes the French and Dutch tax-year files value holdings at (docs/DOMAIN.md §3.13): the reference closes of
 // the log's coins, in the plan's currency. A plan in another currency converts them at the ECB's rates, the
 // simulator's conversion (docs/EDUCATION.md §7), so a file never values in euros what the log paid in dollars. The
 // Log form's earlier-date fill reads the same files by day (`loadDayCloses`), only ever through import().
+
+/**
+ * The data package's publish switch, which the tax-year export reads from here, through the same import() as the
+ * closes: read from one lazy chunk alone, it stays in this module's chunk instead of a chunk of its own, whose name
+ * Today's entry would list (docs/ENGINEERING.md §4).
+ */
+export { PUBLISH };
 
 /**
  * The closes of the coins asked for, in the plan's currency: a coin is absent when its file is not published, and
@@ -75,17 +84,31 @@ export type DayClosesOptions = {
 };
 
 /**
- * The closes the Log form fills an earlier date's price with (docs/DOMAIN.md §6, Fill a form row): `off`, asking
- * nothing, unless `PUBLISH.display` and `PUBLISH.csv` are both on and the plan is in euros; `failed` when a file
- * could not be read now; else the closes, a coin whose file is not published having none.
+ * `listedForPlan` (lib/services/catalogue.ts), read from the catalogue itself: imported from there, the catalogue's
+ * module would leave the chunk it shares for one of its own, whose name Today's entry would list
+ * (docs/ENGINEERING.md §4). Its test holds the two to the same answer for every listed coin.
+ */
+function listedFor(plan: Holding, coin: CoinId): boolean {
+  const listed = COINS.find((known) => known.id === coin);
+  const held = plan.coins.find((own) => own.id === coin);
+  return listed !== undefined && (held === undefined || held.geckoId === listed.geckoId);
+}
+
+/**
+ * The closes the Log form fills an earlier date's price with (docs/DOMAIN.md §6, Fill a form row), asked for the
+ * coins the catalogue lists for the plan (`listedForPlan`) alone: `off`, asking nothing, unless `PUBLISH.display` and
+ * `PUBLISH.csv` are both on, the plan is in euros and a coin is listed; `failed` when a file could not be read now;
+ * else the closes, a coin whose file is not published having none.
  */
 export async function loadDayCloses(
+  plan: Holding,
   coins: readonly CoinId[],
   currency: CurrencyCode,
   { publish = PUBLISH, fetcher = fetch }: DayClosesOptions = {},
 ): Promise<DayCloses | 'failed' | 'off'> {
-  if (!publish.display || !publish.csv || currency !== 'EUR' || coins.length === 0) return 'off';
-  const { datasets, unavailable } = await loadFileCloses(coins, currency, fetcher);
+  const listed = coins.filter((coin) => listedFor(plan, coin));
+  if (!publish.display || !publish.csv || currency !== 'EUR' || listed.length === 0) return 'off';
+  const { datasets, unavailable } = await loadFileCloses(listed, currency, fetcher);
   if (unavailable) return 'failed';
   const days = new Map<string, DayClose>();
   for (const { coin, days: each } of datasets)

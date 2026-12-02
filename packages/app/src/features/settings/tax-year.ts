@@ -43,7 +43,6 @@ import {
   taxYearSpan,
   underReview,
 } from '@proofofcalm/core';
-import { PUBLISH } from '@proofofcalm/data';
 import { useLocale, useTranslations } from 'use-intl';
 import { createTranslator } from 'use-intl/core';
 import { BRAND } from '../../lib/brand';
@@ -278,13 +277,14 @@ export function logCoins(plan: Plan, entries: readonly Entry[]): CoinId[] {
   return coinsWithEntries(plan, live).filter((coin) => logged.has(coin));
 }
 
-/** Whether the value cells fill (`PUBLISH.csv`) and what reads the closes; the tests pass their own. */
+/** Whether the value cells fill (`PUBLISH.csv` when omitted) and what reads the closes; the tests pass their own. */
 export type TaxYearOptions = { readonly csv?: boolean; readonly loadCloses?: LoadFileCloses };
 
 // Loaded on demand, as the lines in tax-year-values.ts: a static import put the closes reader, which the simulator
-// shares, in a chunk of its own whose name Today's entry then listed (docs/ENGINEERING.md §4).
-const loadFromSite: LoadFileCloses = async (coins, currency) =>
-  (await import('../../lib/closes/file-closes')).loadFileCloses(coins, currency);
+// shares, in a chunk of its own whose name Today's entry then listed (docs/ENGINEERING.md §4). The publish switch
+// is read from the same module, so the data package's PUBLISH stays in its chunk.
+const closesModule = () => import('../../lib/closes/file-closes');
+const loadFromSite: LoadFileCloses = async (coins, currency) => (await closesModule()).loadFileCloses(coins, currency);
 
 /**
  * Saves the file of the tax year ending in `endingIn`; false when the platform saved none. Throws while the
@@ -295,7 +295,7 @@ export async function downloadTaxYear(
   { plan, entries }: { readonly plan: Plan; readonly entries: readonly Entry[] },
   endingIn: number,
   words: TaxYearWords,
-  { csv = PUBLISH.csv, loadCloses = loadFromSite }: TaxYearOptions = {},
+  { csv, loadCloses = loadFromSite }: TaxYearOptions = {},
 ): Promise<boolean> {
   const loaded = services.ui.getState().rules;
   const rules = loaded !== null && loaded.country === plan.country ? loaded.rules : null;
@@ -308,7 +308,8 @@ export async function downloadTaxYear(
   const t = words.file;
   const model = rules.computationModel;
   // With the switch off, no closes load and the value cells stay empty (ADR-0036 Readings); a per-lot file has none.
-  const closes = csv && model.kind !== 'per-lot' ? await loadCloses(logCoins(plan, entries), plan.payCurrency) : null;
+  const valued = model.kind !== 'per-lot' && (csv ?? (await closesModule()).PUBLISH.csv);
+  const closes = valued ? await loadCloses(logCoins(plan, entries), plan.payCurrency) : null;
   const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
   const lines = closes && (await import('./tax-year-values'));
   let content: string;
