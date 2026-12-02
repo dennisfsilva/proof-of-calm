@@ -1,7 +1,7 @@
-import type { CalendarDate, CurrencyCode, Entry, FillField } from '@proofofcalm/core';
+import { type CalendarDate, type CurrencyCode, type Entry, type FillField, type Plan, slots } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import type { NumberInput } from '../../../lib/format';
-import { withDate } from './dated';
+import { type CloseOn, closeFills, filledAt, withDate } from './dated';
 import { editRow, type FormState, FormStateSchema } from './form';
 import { fillFrom } from './row';
 
@@ -31,6 +31,18 @@ export function draftEntity(opened: FormState, editing: readonly Entry[], date?:
       .sort()
       .join(',');
   return `new:${opened.kind}:${opened.slot ?? 'none'}${date === undefined ? '' : `@${date}`}`;
+}
+
+/**
+ * The drafts a save clears: its own, and for a new planned buy its month's undated one and the one Today's "Bought on
+ * <buy day>" keeps for it (the slot's due day, the first buy for the starting amount), since the save replaces both.
+ */
+export function cleared(opened: FormState, editing: readonly Entry[], plan: Plan, date?: CalendarDate): string[] {
+  if (editing.length > 0 || (opened.kind !== 'dca' && opened.kind !== 'lump'))
+    return [draftEntity(opened, editing, date)];
+  const due = opened.kind === 'lump' ? plan.firstBuy : slots(plan).find((slot) => slot.key === opened.slot)?.due;
+  const dates = new Set([undefined, date, due]);
+  return [...dates].map((each) => draftEntity(opened, editing, each));
 }
 
 /** What a draft is typed over: each entry an edit opened, with the moment it was last written; '' for a new one. */
@@ -112,6 +124,30 @@ export function withoutCloses(state: FormState, fills: readonly (string | null)[
     return row.derived === null ? { ...row, price: '' } : { ...row, price: '', [row.derived]: '' };
   });
   return { ...rest, rows };
+}
+
+/**
+ * The form as its draft keeps it (`withoutCloses`): without each price the form filled that its baseline (`moved`)
+ * does not show, a close or the live price the form opened with (`initial`; a dated opening's later date brings it
+ * back), so a reopened form fills the price of then, as the undated opening's baseline does (docs/DOMAIN.md §6).
+ */
+export function keptForm(
+  state: FormState,
+  initial: FormState,
+  moved: FormState,
+  numberInput: NumberInput,
+  currency: CurrencyCode,
+  closes?: CloseOn,
+): FormState {
+  const fills = closeFills(filledAt(state), initial, numberInput, currency, closes);
+  const live = (row: FormRow, at: number) => {
+    const opened = initial.rows[at]?.price;
+    return row.derived !== 'price' && row.price === opened && moved.rows[at]?.price !== opened ? opened : null;
+  };
+  return withoutCloses(
+    state,
+    state.rows.map((row, at) => fills[at] ?? live(row, at)),
+  );
 }
 
 /** What the form opens with now, against which a draft is restored, and how its numbers read and fill. */
