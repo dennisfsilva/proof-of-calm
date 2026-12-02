@@ -11,6 +11,7 @@ import unitedKingdom from '../../../packages/content/jurisdictions/gb.json' with
 import netherlands from '../../../packages/content/jurisdictions/nl.json' with { type: 'json' };
 import { seedPlan } from './seed';
 import { routeFixturePrices, test } from './support';
+import { routeTaxYearCloses } from './tax-year-closes';
 
 // German Settings on the narrow projects, android-small and zoom-125 (docs/DESIGN.md §7 and §8,
 // docs/CONTENT-STYLE.md §10), found by the merged German file's words: the tab bar, the Plan tab's save and calendar
@@ -54,6 +55,8 @@ async function boot(page: Page, snapshot: Snapshot = fixture, nowMs = fixtureNow
   await page.addInitScript((key) => window.localStorage.setItem(key, 'de'), LANGUAGE_STORAGE_KEY);
   await page.clock.setFixedTime(new Date(nowMs));
   await routeFixturePrices(page, nowMs);
+  // The Netherlands' Settings reads the closes' index under the tax-year export: the synthetic files, never a 404.
+  await routeTaxYearCloses(page);
   await seedPlan(page, snapshot);
   return errors;
 }
