@@ -138,6 +138,8 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN Â
   examples.push(
     ['extra', [units(0, '0.5'), { day: '2026-09-22' }]],
     ['extra', [units(1, '0.003'), { day: '2026-09-21' }]],
+    // And the price cleared after it, which pauses the amount, then an earlier day without a close kept that amount.
+    ['extra', [units(0, '0.5'), { row: 0, field: 'price', text: '' }, { day: '2026-09-19' }]],
   );
 
   it('keeps every rule of the close fill after each step', () => {
