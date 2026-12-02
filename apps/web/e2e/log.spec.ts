@@ -496,7 +496,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(totalsLine).toHaveText(totals);
         await page.goto('/today');
         await ready();
-        await expect(page.getByRole('button', { name: 'Bought as planned' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Bought today as planned' })).toBeVisible();
       });
     });
 

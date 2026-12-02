@@ -247,7 +247,7 @@ test('a month recorded in another tab after the preview showed refuses Import an
   await routeFixturePrices(other, NOW);
   await other.goto('/today');
   await expect(other.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
-  await other.getByRole('button', { name: 'Bought as planned' }).click();
+  await other.getByRole('button', { name: 'Bought today as planned' }).click();
   await expect(other.getByRole('status').filter({ hasText: /^Recorded: /u })).toBeVisible();
   await other.close();
   await heard;
