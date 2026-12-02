@@ -1,5 +1,13 @@
 import { COINS, OFFERED } from '@proofofcalm/content';
-import { type CalendarDate, type Coin, type CoinId, decimalPlaces, type Percent, type Plan } from '@proofofcalm/core';
+import {
+  type CalendarDate,
+  type Coin,
+  type CoinId,
+  type CurrencyCode,
+  decimalPlaces,
+  type Percent,
+  type Plan,
+} from '@proofofcalm/core';
 import { Button } from '@proofofcalm/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
 import { DateInput, NumericInput } from '@proofofcalm/ui/components/input';
@@ -38,6 +46,8 @@ export type SimulatorFormProps = {
   readonly closes: ClosesByCoin;
   readonly window: DefaultWindow | null;
   readonly plan: Plan | null;
+  /** The run's currency, the plan's pay currency or EUR without a plan: the amount's label and decimals follow it. */
+  readonly currency: CurrencyCode;
   /**
    * The chosen coins and those funded (a share above 0), whenever either changes, so the screen loads the chosen
    * coins' closes and takes the window over the funded ones, as readForm bounds the dates.
@@ -77,6 +87,7 @@ export function SimulatorForm({
   closes: loaded,
   window,
   plan,
+  currency,
   onCoins,
   onRun,
   onEdit,
@@ -118,7 +129,7 @@ export function SimulatorForm({
     end: draft.end ?? window?.end ?? '',
     buyDay: draft.buyDay ?? (start === '' ? 1 : buyDayFor(start)),
   };
-  const result = numberInput === null ? null : readForm(fields, closes, numberInput);
+  const result = numberInput === null ? null : readForm(fields, closes, numberInput, currency);
   const errors = checked && result !== null && !result.ok ? result.error : [];
   const derived = `${fields.start} ${fields.end} ${fields.buyDay}`;
 
@@ -305,7 +316,7 @@ export function SimulatorForm({
           allowEmpty
         />
       </div>
-      {text('amount', p('schedule.monthly', { currency: 'EUR' }), line === null ? null : t(`fillLine.${line}`))}
+      {text('amount', p('schedule.monthly', { currency }), line === null ? null : t(`fillLine.${line}`))}
       <div data-field="buyDay">
         <Select<number> value={fields.buyDay} onValueChange={(value) => value !== null && change({ buyDay: value })}>
           <SelectLabel>{p('schedule.buyDay')}</SelectLabel>
