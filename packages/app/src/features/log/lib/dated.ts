@@ -95,8 +95,9 @@ export function withDate(
     if (opened === undefined || !isFilledPrice(row, opened, fill(row.coin, shown))) return row;
     const close = date < initial.date ? fill(row.coin, date) : null;
     const price = date < initial.date ? (close ?? '') : opened.price;
-    // A close that reads as the price already shown (a stablecoin's live price) takes no amount derived from it either.
-    if (row.price === price) return withoutCloseCost(row, close);
+    // A close that reads as the price already shown (a stablecoin's live price) takes no amount derived from it either;
+    // an emptied price takes the field it paused with it.
+    if (row.price === price && price !== '') return withoutCloseCost(row, close);
     const emptied = row.derived === null ? { ...row, price: '' } : { ...row, price: '', [row.derived]: '' };
     if (price === '') return emptied;
     const filled = withoutCloseCost(fillFrom(emptied, 'price', price, numberInput, currency), close);
