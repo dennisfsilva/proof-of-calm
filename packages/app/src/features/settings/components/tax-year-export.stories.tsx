@@ -92,8 +92,10 @@ export const ReferenceClosesLine: Story = {
   parameters: at(withPlan({ country: 'FR' as Plan['country'] })),
   args: { loadIndex: async () => ({ ok: true, value: BTC_ONLY }) },
   play: async ({ canvas }) => {
-    const line = await canvas.findByText(/^The file's values are estimates from reference closes dated up to 30/u);
-    await expect(line).toHaveTextContent(/There are no reference closes for ETH, so its value cells are empty\.$/u);
+    const line = await canvas.findByText(/^The file's values are estimates from reference closes, which/u);
+    await expect(line).toHaveTextContent(
+      /no reference closes for ETH, so its value cells are empty\. Every other coin in your log has reference closes to at least 30\sNov\s2026\.$/u,
+    );
     await expect(line).toBeVisible();
   },
 };

@@ -288,7 +288,7 @@ for (const { country, entry, nowMs, year, on } of VALUED) {
     });
     if (country === 'FR') {
       await expect(
-        page.getByText(/^The file's values are estimates from reference closes dated up to 31\sDec\s2026, /u),
+        page.getByText(/ Every coin in your log has reference closes to at least 31\sDec\s2026\.$/u),
       ).toBeVisible();
     }
     await yearSelect(page).click();

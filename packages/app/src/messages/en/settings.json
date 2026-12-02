@@ -76,7 +76,7 @@
       "export": "Export tax-year CSV",
       "noEntries": "No entries yet, so there is no tax year to export.",
       "notLoaded": "Your country's rules are not loaded on this device. Reload the page when you are online to export a tax year.",
-      "closes": "{count, plural, =0 {The file's values are estimates from reference closes dated up to {date}, which are reference values, not prices traded at.} other {{date, select, none {There are no reference closes for {coins}, so {count, plural, one {its} other {their}} value cells in the file are empty.} other {The file's values are estimates from reference closes dated up to {date}, which are reference values, not prices traded at. There are no reference closes for {coins}, so {count, plural, one {its} other {their}} value cells are empty.}}}}",
+      "closes": "{count, plural, =0 {The file's values are estimates from reference closes, which are reference values, not prices traded at. Every coin in your log has reference closes to at least {date}.} other {{date, select, none {There are no reference closes for {coins}, so {count, plural, one {its} other {their}} value cells in the file are empty.} other {The file's values are estimates from reference closes, which are reference values, not prices traded at. There are no reference closes for {coins}, so {count, plural, one {its} other {their}} value cells are empty. Every other coin in your log has reference closes to at least {date}.}}}}",
       "file": {
         "title": "{product} tax-year file · {country} · {from} to {to}",
         "owned": "Data from your log. Not a tax computation.",
