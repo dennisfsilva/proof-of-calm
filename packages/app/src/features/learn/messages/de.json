@@ -65,7 +65,7 @@
     "failed": "Die Kurshistorie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite dann neu.",
     "dataFrom": "Daten ab {date}, dem ersten Tag mit Krakens Tagesschlusskurs.",
     "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}{fx, select, ecb {; Wechselkurse: Referenzkurse der EZB} other {}}",
-    "fxLine": "Aus Euro umgerechnet mit dem Referenzkurs der EZB des jeweiligen Tages; an Wochenenden und Feiertagen gilt der letzte Kurs davor.",
+    "fxLine": "Mit dem Referenzkurs der EZB vom jeweiligen Tag aus Euro umgerechnet; an Wochenenden und Feiertagen gilt der letzte Referenzkurs davor.",
     "form": {
       "errors": {
         "invalid-split": "Wählen Sie Anteile, die zusammen 100\u00a0% ergeben, jeder mit höchstens 4 Nachkommastellen.",

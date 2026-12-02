@@ -65,7 +65,7 @@
     "failed": "Não foi possível carregar o histórico de preços. Verifique a ligação e depois recarregue a página.",
     "dataFrom": "Dados desde {date}, o primeiro dia com o fecho da Kraken.",
     "credit": "{sources, select, kraken {Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken} mixed {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único} other {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp}}{fx, select, ecb {; câmbio: taxas de referência do BCE} other {}}",
-    "fxLine": "Convertido de euros com a taxa de referência do BCE de cada dia; num fim de semana ou feriado, aplica-se a última taxa anterior.",
+    "fxLine": "Valores convertidos de euros à taxa de câmbio de referência do BCE de cada dia; num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele.",
     "form": {
       "errors": {
         "invalid-split": "Ajuste os pesos para que somem 100%, cada um com no máximo 4 casas decimais.",
