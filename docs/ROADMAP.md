@@ -159,7 +159,7 @@ external links and the Risk link in the mobile export (M3).
   at each sale and the Dutch 1 January snapshot, their core built on 2026-11-08 in
   dennisfsilva/proof-of-calm-archive#388, dennisfsilva/proof-of-calm-archive#389, #38 and #39 and offered in
   Your data the same day, their value cells filled from the reference closes of `packages/data` (#13) since
-  2026-12-02, when its `csv` switch turned on, a line under the button saying how far the closes reach (ADR-0036
+  2026-12-02, when its `csv` switch turned on (#702), a line under the button saying how far the closes reach (ADR-0036
   Readings, 2026-11-08 and 2026-12-02); the "Value on 1 January" line on Portfolio for Dutch
   users, built on 2026-11-08 (#40); holding-rule conditions shown beside the first date on the Log and the Plan (Portugal's
   counterparty rule), built on 2026-11-02 (#312); the dated

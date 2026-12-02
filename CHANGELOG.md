@@ -49,6 +49,11 @@ There has been no release yet. This section lists what the app and its published
   load that country's rules.
 - A tax-year export: a CSV of the lots in your country's tax year, with the day each lot passes the
   country's holding rule where there is one. The file says it is not a tax computation.
+- The French and Dutch tax-year files fill their value cells from the published daily reference
+  closes. For a plan in USD, GBP, or CHF, they convert the closes from euros at the ECB's rates.
+  The file's header credits the closes and says the values are estimates. Under the export,
+  Settings names any coin in your log with no reference closes, and says that every other coin
+  has them to at least the date it shows.
 - Portugal's rules show their counts as numerals, such as 5 years and 6 brackets.
 - In the rules' text, a law's number such as 24‑D/2022 never breaks at its hyphen. A source's
   title writes the number as the source does.
@@ -68,7 +73,7 @@ There has been no release yet. This section lists what the app and its published
 - The simulator replays a plan on the published daily reference closes in euros: its coins and
   split, the monthly amount, the buy day, the start and end dates and an optional fee; the split,
   the buy day and the monthly amount can come from your plan. It runs in your plan's currency, or
-  in euros without a plan. In USD, GBP or CHF the closes are converted from euros at the European
+  in euros without a plan. In USD, GBP, or CHF the closes are converted from euros at the European
   Central Bank (ECB) reference rate of each day, or the last one published before that day. Its
   credit then ends in `FX: ECB reference rates`, with one line under it on the conversion. It
   shows the value against the money invested, the maximum drawdown, the longest time below an
