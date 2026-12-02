@@ -10,5 +10,5 @@ export const loadLogScreen = () => import('./components/log-screen').then((m) =>
  * Today's chunk, and an `import()` of it there made that chunk import the sheets' chunk back, a cycle the
  * build refuses (`noChunkCycles`, ADR-0045 §9).
  */
-export const loadEntrySheet = () => import('./components/entry-sheet').then((m) => ({ default: m.EntrySheet }));
+export const loadEntrySheet = () => import('./components/entry-sheet');
 export const loadSkipSheet = () => import('./components/skip-sheet').then((m) => ({ default: m.SkipSheet }));

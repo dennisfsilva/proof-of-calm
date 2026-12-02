@@ -1,7 +1,6 @@
 import {
   type Action,
   assertNever,
-  type CurrencyCode,
   daysBetween,
   decimal,
   type Entry,
@@ -11,9 +10,7 @@ import {
   type Plan,
   type PlannedPart,
   plannedParts,
-  recordedAmounts,
   slotStatuses,
-  sum,
   UNDO_WINDOW_MS,
 } from '@proofofcalm/core';
 import { Button, buttonVariants } from '@proofofcalm/ui/components/button';
@@ -37,11 +34,9 @@ import { type Shown, todayActions } from '../actions';
 // "Bought as planned", a late one "Bought today as planned" and "Bought on <buy day>"; both "Bought a different
 // amount", a monthly one "Skip <month>" (CONTENT-STYLE §3); the pause, "Resume"; else the "Record a purchase" link.
 
-/** The Log's entry sheet with its messages, loaded on first use: never part of Today's script budget. */
-const EntrySheet = lazy(async () => {
-  const [sheet] = await Promise.all([loadEntrySheet(), loadNamespace('log')]);
-  return sheet;
-});
+/** The Log's entry sheet's module with its messages, loaded on first use: never part of Today's script budget. */
+const loadSheet = () => Promise.all([loadEntrySheet(), loadNamespace('log')]).then(([sheet]) => sheet);
+const EntrySheet = lazy(() => loadSheet().then((sheet) => ({ default: sheet.EntrySheet })));
 /** The Log's skip sheet, loaded the same way. */
 const SkipSheet = lazy(async () => {
   const [sheet] = await Promise.all([loadSkipSheet(), loadNamespace('log')]);
@@ -270,15 +265,26 @@ function useOneTap(heading: RefObject<HTMLHeadingElement | null>) {
     opener.current = document.activeElement;
     setSkipping({ slot, open: true });
   };
-  const toastRecorded = (saved: readonly Entry[], title: ReactNode, editable = true) => {
+  // The toast's words are the Log's ("Recorded: …"), from the entry sheet's module with the Log's messages. The
+  // entries are stored by now, so a failed load (offline, a language's chunk outside the precache) says so in Today's
+  // words, never "Try again", and offers no Edit, since the entry sheet is what failed; the Log edits the entry once
+  // they load (ADR-0045).
+  const recordedTitle = (saved: readonly Entry[]) =>
+    loadSheet().then(
+      (sheet) => <sheet.RecordedTitle entries={saved} />,
+      () => null,
+    );
+  const toastRecorded = (saved: readonly Entry[], title: ReactNode) => {
     const [first] = saved;
     if (first === undefined) return;
     const kind = first.kind === 'lump' ? 'lump' : 'dca';
     const edit = { children: t('today.action.edit'), onClick: () => open({ kind, editing: saved }) };
-    services.toasts.add({ title, timeout: UNDO_WINDOW_MS, ...(editable ? { actionProps: edit } : {}) });
+    services.toasts.add({
+      title: title ?? t('today.action.recorded'),
+      timeout: UNDO_WINDOW_MS,
+      ...(title !== null && { actionProps: edit }),
+    });
   };
-  const recorded = (saved: readonly Entry[], currency: CurrencyCode) =>
-    toastRecorded(saved, <Recorded entries={saved} currency={currency} />);
   const tap = async (action: Action, shown: Shown) => {
     try {
       const result = await actions.boughtAsPlanned(action, shown);
@@ -300,25 +306,17 @@ function useOneTap(heading: RefObject<HTMLHeadingElement | null>) {
         return;
       }
       if (result.value.length === 0) return;
-      // The toast's words are the Log's, its namespace loaded first. The entries are stored by now, so a failed load
-      // (offline, a language's chunk outside the precache) says so in Today's words, never "Try again", and offers no
-      // Edit, since the entry sheet needs the same messages; the Log edits the entry once they load (ADR-0045).
-      const loaded = await loadNamespace('log').then(
-        () => true,
-        () => false,
-      );
-      const title = loaded ? <Recorded entries={result.value} currency={shown.currency} /> : t('today.action.recorded');
+      const title = await recordedTitle(result.value);
       heading.current?.focus();
-      toastRecorded(result.value, title, loaded);
+      toastRecorded(result.value, title);
     } catch (error) {
       say(error);
     }
   };
   const done = (saved: readonly Entry[]) => {
     setSheetOpen(false);
-    const currency = services.domain.store.getState().snapshot.plan?.payCurrency;
-    if (target === null || currency === undefined) return;
-    if (target.editing.length === 0) recorded(saved, currency);
+    if (target === null || services.domain.store.getState().snapshot.plan === null) return;
+    if (target.editing.length === 0) void recordedTitle(saved).then((title) => toastRecorded(saved, title));
     else if (saved.length > 0) services.toasts.add({ title: t('log.form.saved'), timeout: UNDO_WINDOW_MS });
   };
   const [resuming, setResuming] = useState(false);
@@ -361,18 +359,6 @@ function useOneTap(heading: RefObject<HTMLHeadingElement | null>) {
     </Suspense>
   );
   return { tap, open, skip, resume, resuming, sheet };
-}
-
-/** "Recorded: 100,00 € on 20 Oct 2026.", in the Log's words; rendered by the toast, under the provider. */
-function Recorded({ entries, currency }: { readonly entries: readonly Entry[]; readonly currency: CurrencyCode }) {
-  const t = useTranslations('log');
-  const f = useFormatters();
-  const [first] = entries as readonly [Entry, ...Entry[]];
-  const amount = f.money(sum(recordedAmounts(entries)), currency);
-  const date = f.date(first.date);
-  return entries.every((entry) => entry.coin === first.coin)
-    ? t('recorded.one', { amount, coin: first.coin, date })
-    : t('recorded.several', { amount, date });
 }
 
 function Chips({ plan, parts, label }: { plan: Plan; parts: readonly PlannedPart[]; label: string }) {

@@ -16,8 +16,20 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@proofofcalm/ui/co
 import { type ComponentProps, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatters, useSnapshot, useToday } from '../../../lib/services';
+import { recordedTitle } from '../lib/recorded';
 import { EntryForm, type EntryFormProps } from './entry-form';
 import { SkipSheet } from './skip-sheet';
+
+/**
+ * The Log's "Recorded: …" toast title for entries saved elsewhere (Today's one tap and its sheet), rendered by the
+ * toast under the provider. It lives in this chunk, which Today loads lazily, so its words cost Today no bytes.
+ */
+export function RecordedTitle({ entries }: { readonly entries: readonly Entry[] }) {
+  const t = useTranslations('log');
+  const f = useFormatters();
+  const plan = useSnapshot((snapshot) => snapshot.plan);
+  return plan === null ? null : recordedTitle(entries, plan, f, t);
+}
 
 export type EntrySheetProps = EntryFormProps & {
   readonly open: boolean;
