@@ -13,7 +13,8 @@ first two:
 - `src/schema.ts`: the private store's rows (`StoreRowSchema`, `StoreRowsSchema`, `STORE_HEADER`),
   the exchanges and quotes (`ExchangeSchema`, `QuoteSchema`), a reference day (`ReferenceDaySchema`),
   the dataset file (`DatasetSchema`), the dataset's index of coins with their first and last day
-  (`DatasetIndexSchema`) and the ECB rates file (`FxFileSchema`, the shape only). Dates
+  (`DatasetIndexSchema`) and the ECB rates file (`FxFileSchema`, its currencies `FxCurrencySchema`:
+  USD, GBP and CHF, the core's currencies but EUR). Dates
   and decimals are the core's `CalendarDateSchema`, `PriceSchema` and `RatioSchema`, so the dataset's
   types are never written twice: this package imports `packages/core` and zod, nothing else
   (`data-imports-nothing` in `packages/config/dependency-cruiser.cjs`).
@@ -84,10 +85,15 @@ at least one day, `{ coin, currency: 'EUR', days }` with each day `{ date, close
 on a one-source day, and `prices/index.json` with each coin's first and last day. Each coin's series
 starts on its first day with Kraken's close; a day with two closes holds their exact mean, a day with
 Kraken's alone holds Kraken's close credited to Kraken, and a day with Bitstamp's alone has no entry.
-`fx/` with the ECB reference rates (planned: M2). Never raw exchange files. `tools/data/dataset.ts`
-writes them from the private store (`tools/data/README.md`, Dataset), and `src/prices.test.ts` checks
-the folder as committed: every file against the schemas and the index, and no one-source day but
-Kraken's (empty whenever `repository` is `false`).
+Beside them since 2026-12-02 (ADR-0036, Reading of 2026-12-02): the ECB's euro reference rates,
+`prices/EUR-USD.json`, `prices/EUR-GBP.json` and `prices/EUR-CHF.json`, `{ base: 'EUR', currency,
+days }` with each day `{ date, rate }`, the units of the currency per euro as the ECB wrote them, from
+the last rate day on or before the earliest first day in the index; no day on weekends and TARGET
+closing days. Never raw exchange files. `tools/data/dataset.ts` writes the closes from the private
+store (`tools/data/README.md`, Dataset) and `tools/data/ecb.ts` the rates from the ECB's file (its
+ECB section), and `src/prices.test.ts` checks the folder as committed: every file against the schemas
+and the index, each rates file present, and no one-source day but Kraken's (empty whenever
+`repository` is `false`).
 
 Decided on 2026-12-01 (#579):
 
