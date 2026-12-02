@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
 import { type CloseOn, editBesideClose, withDate } from './dated';
+import { keptForm, restoredState, sameForm } from './draft';
 import { type FormState, initialState } from './form';
 
 // A form Today's "Bought on <buy day>" opens dated the buy day (docs/DOMAIN.md §3.4, §6 Fill a form row), as
@@ -11,6 +12,8 @@ import { type FormState, initialState } from './form';
 // today kept as the opening day. Over any sequence of date changes, cleared and partly typed dates included, and
 // edits, it is the form opened today with the buy day typed first, so every rule of dated.property.test.ts holds for
 // it; and back on the opening day or later, with nothing typed, it is today's form again, the live price included.
+// Left and opened again from its draft after the live price may have moved, it still is, and shows no price the
+// form filled before it was left.
 
 const opening = '2026-10-20';
 const buyDays = ['2026-10-05', '2026-10-01'] as const;
@@ -32,21 +35,30 @@ const locales = [
   { name: 'pt-PT', input: createNumberInput('pt-PT'), point: ',' },
 ] as const;
 
+/** The live price after the person leaves the form and comes back: unchanged, or moved. */
+const moves: readonly PriceSnapshot[] = [
+  live,
+  { ...live, prices: { BTC: { EUR: '61000' }, ETH: { EUR: '2450' } } as PriceSnapshot['prices'] },
+];
+
 type Kind = 'dca' | 'lump';
 type Field = 'amount' | 'units' | 'price';
-type Step = { readonly day: string } | { readonly row: number; readonly field: Field; readonly text: string };
+type Step =
+  | { readonly day: string }
+  | { readonly row: number; readonly field: Field; readonly text: string }
+  | { readonly leave: number };
 
 describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, §6)', ({ input, point }) => {
-  const today = (kind: Kind) =>
+  const today = (kind: Kind, prices = live) =>
     initialState(kind, [], undefined, {
       plan: aPlan(),
       entries: [],
       today: date(opening),
-      prices: live,
+      prices,
       numberInput: input,
     });
   const typed = (text: string) => text.replace('.', point);
-  const apply = (state: FormState, each: Step, initial: FormState) =>
+  const apply = (state: FormState, each: Exclude<Step, { leave: number }>, initial: FormState) =>
     'day' in each
       ? withDate(state, each.day, initial, input, 'EUR', closes)
       : editBesideClose(state, each.row, each.field, each.text, initial, input, 'EUR', closes);
@@ -57,21 +69,72 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
     return withDate(moved, moved.date, initial, input, 'EUR', closes);
   };
 
-  /** Runs `steps` from the dated opening beside the form opened today with the buy day typed first. */
+  /** A form as EntryForm holds it: what it shows, the form as it opened today, and the draft's baseline. */
+  type Open = { readonly state: FormState; readonly initial: FormState; readonly moved: FormState };
+  /**
+   * EntryForm left and opened again over `fresh`: the draft it kept (`keptForm`, none while it reads as its baseline)
+   * restored over the form as it opens then (moved to `buyDay` for the dated opening), then the closes' arrival.
+   */
+  const reopen = ({ state, initial, moved }: Open, fresh: FormState, buyDay: CalendarDate | null): Open => {
+    const kept = keptForm(state, initial, moved, input, 'EUR', closes);
+    const draft = sameForm(kept, moved) ? null : { numberLocale: 'n', base: '', opened: moved, state: kept };
+    const now = buyDay === null ? fresh : withDate(fresh, buyDay, fresh, input, 'EUR');
+    const fit = {
+      numberLocale: 'n',
+      base: '',
+      initial: fresh,
+      moved: now,
+      numberInput: input,
+      currency: 'EUR',
+    } as const;
+    const restored = restoredState(draft, fit) ?? now;
+    return { state: withDate(restored, restored.date, fresh, input, 'EUR', closes), initial: fresh, moved: now };
+  };
+
+  /**
+   * Runs `steps` from the dated opening beside the form opened today with the buy day typed first, each left and
+   * opened again at a `leave` with the live price of then.
+   */
   const run = (kind: Kind, buyDay: CalendarDate, steps: readonly Step[]) => {
     const initial = today(kind);
-    let dated = opened(initial, buyDay);
-    let undated = apply(initial, { day: buyDay }, initial);
-    expect(dated, 'the opened form').toEqual(undated);
+    let dated: Open = {
+      state: opened(initial, buyDay),
+      initial,
+      moved: withDate(initial, buyDay, initial, input, 'EUR'),
+    };
+    let undated: Open = { state: apply(initial, { day: buyDay }, initial), initial, moved: initial };
+    expect(dated.state, 'the opened form').toEqual(undated.state);
     let touched = false;
     for (const each of steps) {
-      dated = apply(dated, each, initial);
-      undated = apply(undated, each, initial);
-      touched ||= !('day' in each);
-      expect(dated, `after ${JSON.stringify(each)}`).toEqual(undated);
-      // Back on the opening day or later with nothing typed: today's rows, the live price and its units.
-      if (!touched && 'day' in each && /^\d{4}-\d{2}-\d{2}$/u.test(each.day) && each.day >= opening)
-        expect(dated.rows, `the rows on ${each.day}`).toEqual(initial.rows);
+      if ('leave' in each) {
+        const fresh = today(kind, moves[each.leave]);
+        const full = /^\d{4}-\d{2}-\d{2}$/u.test(dated.state.date);
+        [dated, undated] = [reopen(dated, fresh, buyDay), reopen(undated, fresh, null)];
+        // Both show the same text in every field. Left while the date is cleared or partly typed, the undated form
+        // shows the live price of then as its own opening's, and the dated one, whose baseline shows none, no filled
+        // price until a full date fills it; neither shows the price it was left with. A field derived from nothing may
+        // carry its marker on one side only (the baselines differ since #712), so from here the undated form goes on
+        // from the dated one's state.
+        const texts = (state: FormState, filled: boolean) =>
+          state.rows.map((row, at) =>
+            filled && row.price === fresh.rows[at]?.price && row.derived !== 'price'
+              ? [row.amount, row.derived === 'units' ? '' : row.units, '']
+              : [row.amount, row.units, row.price],
+          );
+        const left = `after ${JSON.stringify(each)}`;
+        expect(texts(dated.state, false), left).toEqual(texts(undated.state, !full));
+        expect({ ...dated.state, rows: [] }, left).toEqual({ ...undated.state, rows: [] });
+        undated = { ...undated, state: dated.state };
+      } else {
+        dated = { ...dated, state: apply(dated.state, each, dated.initial) };
+        undated = { ...undated, state: apply(undated.state, each, undated.initial) };
+      }
+      touched ||= 'row' in each;
+      expect(dated.state, `after ${JSON.stringify(each)}`).toEqual(undated.state);
+      // On the opening day or later with nothing typed: today's rows, the live price of then and its units.
+      const { date: shown } = dated.state;
+      if (!touched && /^\d{4}-\d{2}-\d{2}$/u.test(shown) && shown >= opening)
+        expect(dated.state.rows, `the rows on ${shown}`).toEqual(dated.initial.rows);
     }
   };
 
@@ -86,12 +149,20 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
     fc
       .record({ row: fc.integer({ min: 0, max: 1 }), field: fc.constantFrom<Field>('amount', 'units', 'price') })
       .chain(({ row, field }) => fc.constantFrom(...texts[field]).map((text) => ({ row, field, text: typed(text) }))),
+    fc.record({ leave: fc.integer({ min: 0, max: moves.length - 1 }) }),
   );
   const units = (row: number, text: string): Step => ({ row, field: 'units', text: typed(text) });
-  // The mutants each example kills: the opening not moved to the buy day (the first), the buy day applied again after
-  // each change (the returns to today), and the buy day taken as the opening day (the buy day typed again, which
-  // would read as the opening day and keep today's price instead of the day's close).
+  const price = (row: number, text: string): Step => ({ row, field: 'price', text: typed(text) });
+  // The mutants each example kills. The first three: a draft that keeps the live price the date brought back as typed
+  // (session 20u: reopened after the price moved, it shows the old one, then saves it for the buy day), one that drops
+  // it only at a full date (the second), and one that drops every price its baseline does not show, typed ones too
+  // (the third). Then: the opening not moved to the buy day (the empty one), the buy day applied again after each
+  // change (the returns to today), and the buy day taken as the opening day (the buy day typed again, which would
+  // read as the opening day and keep today's price instead of the day's close).
   const examples: [Kind, CalendarDate, Step[]][] = [
+    ['dca', date('2026-10-05'), [{ day: opening }, { leave: 1 }, { day: '2026-10-05' }]],
+    ['lump', date('2026-10-01'), [{ day: '2026-10-21' }, { day: '' }, { leave: 1 }]],
+    ['dca', date('2026-10-05'), [{ day: opening }, price(0, '58500'), { leave: 1 }, { day: '2026-10-12' }]],
     ['dca', date('2026-10-05'), []],
     ['dca', date('2026-10-05'), [{ day: '2026-10-05' }]],
     ['lump', date('2026-10-05'), [{ day: '2026-10-12' }, { day: '2026-10-05' }]],
