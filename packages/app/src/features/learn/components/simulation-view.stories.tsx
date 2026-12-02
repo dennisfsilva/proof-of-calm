@@ -2,6 +2,7 @@ import {
   addDays,
   type CalendarDate,
   type CoinId,
+  type CurrencyCode,
   type Money,
   type Percent,
   type Price,
@@ -17,7 +18,7 @@ import { SimulationView, type SimulationViewProps } from './simulation-view';
 
 // The simulator's result over synthetic closes, not closes of any exchange (ADR-0036, Reading of 2026-11-27), run
 // through the core's simulate with V2's default dates: three years with a fall that recovered, the same years over
-// Kraken's closes alone, and five weeks, where 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
+// Kraken's closes alone, the same years in dollars as a USD plan's converted closes, and five weeks, where 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
 // 1280 px, light and dark, with axe.
 
 const BTC = 'BTC' as CoinId;
@@ -26,7 +27,7 @@ const BTC = 'BTC' as CoinId;
 const closes = (first: string, count: number, close: (index: number) => string): PriceHistory =>
   Array.from({ length: count }, (_, index) => [addDays(first as CalendarDate, index), close(index) as Price] as const);
 
-function props(history: PriceHistory): SimulationViewProps {
+function props(history: PriceHistory, currency: CurrencyCode = 'EUR'): SimulationViewProps {
   const window = defaultWindow([{ first: history[0]?.[0] as CalendarDate, last: history.at(-1)?.[0] as CalendarDate }]);
   if (window === null) throw new Error('no window');
   const input: SimulationInput = {
@@ -35,17 +36,18 @@ function props(history: PriceHistory): SimulationViewProps {
     startDate: window.start,
     endDate: window.end,
     buyDay: buyDayFor(window.start),
-    histories: { currency: 'EUR', coins: { [BTC]: history } },
+    histories: { currency, coins: { [BTC]: history } },
   };
   const simulation = simulate(input);
   if (!simulation.ok) throw new Error(simulation.error.code);
   return {
     simulation: simulation.value,
     sensitivity: startDateSensitivity(input),
-    currency: 'EUR',
+    currency,
     closesFrom: window.first,
     feePercent: '0' as Percent,
     credit: 'mean',
+    converted: currency !== 'EUR',
   };
 }
 
@@ -97,6 +99,22 @@ export const KrakenCloses: Story = {
       canvas.getByText("Reference closes: Kraken's own daily closes, from Kraken public data"),
     ).toBeVisible();
     await expect(canvas.queryByText(/Bitstamp/)).toBeNull();
+  },
+};
+
+/** A USD plan's run on closes converted with the ECB's rates: dollar amounts, the credit's FX part and the line. */
+export const ConvertedUsd: Story = {
+  args: props(WAVE, 'USD'),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: /^Simulated value and money invested, .*US\$/ })).toBeVisible();
+    await expect(
+      canvas.getByText('Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates'),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(
+        "Converted from euros at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.",
+      ),
+    ).toBeVisible();
   },
 };
 

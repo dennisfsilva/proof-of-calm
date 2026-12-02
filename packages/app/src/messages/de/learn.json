@@ -44,8 +44,8 @@
     "row": "Die Coins in Ihrem Bestand, gemessen an ihrem 90‑Tage‑Hoch, und die früheren Rückgänge jedes Coins.",
     "back": "Zurück zu „Heute“",
     "title": "Der laufende Rückgang und Ihr Plan",
-    "one": "{coin} liegt {high} unter {window, select, short {seinem höchsten Schlusskurs seit dem {since}} other {seinem 90‑Tage‑Hoch}}{change, select, fell { und fiel in den 7 Tagen bis zum {date} um {seven}.} rose { und stieg in den 7 Tagen bis zum {date} um {seven}.} other { ({date}).}}",
-    "several": "{coins} liegen in den Mengen Ihres Bestands {high} unter {window, select, short {ihrem höchsten Schlusskurs seit dem {since}} other {ihrem 90‑Tage‑Hoch}}{change, select, fell {. Sie fielen in den 7 Tagen bis zum {date} um {seven}.} rose {. Sie stiegen in den 7 Tagen bis zum {date} um {seven}.} other { ({date}).}}",
+    "one": "{coin} liegt {high} unter {window, select, short {seinem höchsten Tagesschlusskurs seit dem {since}} other {seinem 90‑Tage‑Hoch}}{change, select, fell { und fiel in den 7 Tagen bis zum {date} um {seven}.} rose { und stieg in den 7 Tagen bis zum {date} um {seven}.} other { ({date}).}}",
+    "several": "{coins} liegen in den Mengen Ihres Bestands {high} unter {window, select, short {ihrem höchsten Tagesschlusskurs seit dem {since}} other {ihrem 90‑Tage‑Hoch}}{change, select, fell {. Sie fielen in den 7 Tagen bis zum {date} um {seven}.} rose {. Sie stiegen in den 7 Tagen bis zum {date} um {seven}.} other { ({date}).}}",
     "why": "Warum? Der laufende Rückgang",
     "missing": "{coin} fehlt in diesen Zahlen: {product} hat keinen Kursverlauf dafür.",
     "data": "Tagesschlusskurse in {currency}, {first} bis {last} · Kursdaten von CoinGecko",
@@ -64,7 +64,8 @@
     "unpublished": "Die Kurshistorie, mit der der Simulator rechnet, ist noch nicht veröffentlicht.",
     "failed": "Die Kurshistorie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite dann neu.",
     "dataFrom": "Daten ab {date}, dem ersten Tag mit Krakens Tagesschlusskurs.",
-    "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}",
+    "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}{fx, select, ecb {; Wechselkurse: Referenzkurse der EZB} other {}}",
+    "fxLine": "Aus Euro umgerechnet mit dem Referenzkurs der EZB des jeweiligen Tages; an Wochenenden und Feiertagen gilt der letzte Kurs davor.",
     "form": {
       "errors": {
         "invalid-split": "Wählen Sie Anteile, die zusammen 100 % ergeben, jeder mit höchstens 4 Nachkommastellen.",
@@ -79,7 +80,6 @@
       },
       "fill": "Aus dem Plan übernehmen",
       "fillLine": {
-        "other-currency": "Der Simulator rechnet vorerst in Euro; geben Sie den Betrag in Euro ein.",
         "no-monthly": "Der Plan hat keinen monatlichen Betrag; geben Sie einen ein."
       },
       "loading": "Die Referenzschlusskurse für {coin} werden noch geladen.",

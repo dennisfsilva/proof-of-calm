@@ -1,17 +1,20 @@
 import {
   type CalendarDate,
   type CoinId,
+  type CurrencyCode,
   compareDates,
+  convertCloses,
   type Percent,
+  type PriceHistory,
   type Result,
   type SensitivityRow,
   type Simulation,
   simulate,
   startDateSensitivity,
 } from '@proofofcalm/core';
-import type { Dataset, DatasetIndex } from '@proofofcalm/data';
+import type { Dataset, DatasetIndex, FxCurrency, FxFile } from '@proofofcalm/data';
 import { Button } from '@proofofcalm/ui/components/button';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { useFormatters, usePlatform, useSnapshot } from '../../../lib/services';
 import {
@@ -20,6 +23,7 @@ import {
   creditOf,
   firstCloses,
   loadDatasetIndex,
+  loadRates,
   loadReferenceCloses,
   toPriceHistory,
 } from '../lib/reference-closes';
@@ -31,12 +35,16 @@ import { SimulatorForm } from './simulator-form';
 // The simulator at /learn/simulator (docs/EDUCATION.md §7), its own chunk under Learn's. Learn's index row for
 // the module `simulator` links here while the publish switch's `display` is on (packages/data/README.md). BTC's file decides the screen: not published
 // yet, failed with Reload, or the form; each coin the form adds has its file asked once, and a file that fails for
-// any reason but a 404 fails the screen as BTC's does. A run shows the result under its heading until an edit.
+// any reason but a 404 fails the screen as BTC's does. A run shows the result under its heading until an edit. The
+// run's currency is the plan's pay currency, EUR without a plan: in another, the ECB's rates of that currency are asked
+// once, their 404 or failure reads as the closes' own, and every coin's closes are converted before the window, the
+// form's ranges and the run (EDUCATION §7 and §8).
 
 /** The coin whose file is asked first: its answer says whether the closes are published at all. */
 const FIRST_COIN = 'BTC' as CoinId;
 
 type Loaded = Result<Dataset, ClosesFailure>;
+type Rates = Result<FxFile, ClosesFailure>;
 type Shown = {
   readonly simulation: Simulation;
   readonly sensitivity: readonly SensitivityRow[];
@@ -50,13 +58,18 @@ export type SimulatorScreenProps = {
   readonly load?: (coin: CoinId) => Promise<Loaded>;
   /** The dataset index's loader; the tests pass their own. */
   readonly loadIndex?: () => Promise<Result<DatasetIndex, ClosesFailure>>;
+  /** The ECB rates' loader for a plan in another currency than EUR; the tests pass their own. */
+  readonly loadRates?: (currency: FxCurrency) => Promise<Rates>;
 };
 
-/** The first and last day of a dataset; the loader refuses one without a day. */
-function rangeOf(dataset: Dataset): ClosesRange | null {
-  const [first, last] = [dataset.days[0], dataset.days.at(-1)];
-  return first === undefined || last === undefined ? null : { first: first.date, last: last.date };
+/** The first and last day of a history; null for one without a day (converted closes no rate reaches). */
+function rangeOf(history: PriceHistory): ClosesRange | null {
+  const [first, last] = [history[0], history.at(-1)];
+  return first === undefined || last === undefined ? null : { first: first[0], last: last[0] };
 }
+
+const failure = (result: Loaded | Rates | undefined, unpublished: boolean) =>
+  result !== undefined && !result.ok && (result.error.kind === 'unpublished') === unpublished;
 
 function Failed() {
   const t = useTranslations('learn.simulator');
@@ -72,7 +85,18 @@ function Failed() {
   );
 }
 
-export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDatasetIndex }: SimulatorScreenProps) {
+export function SimulatorScreen(props: SimulatorScreenProps) {
+  const currency = useSnapshot((snapshot) => snapshot.plan?.payCurrency ?? 'EUR');
+  // A plan that arrives or changes its currency starts the screen over in that currency.
+  return <Simulator key={currency} currency={currency} {...props} />;
+}
+
+function Simulator({
+  load = loadReferenceCloses,
+  loadIndex = loadDatasetIndex,
+  loadRates: askRates = loadRates,
+  currency,
+}: SimulatorScreenProps & { readonly currency: CurrencyCode }) {
   const t = useTranslations('learn.simulator');
   const f = useFormatters();
   const plan = useSnapshot((snapshot) => snapshot.plan);
@@ -83,6 +107,8 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
   const [filled, setFilled] = useState(false);
   const [runs, setRuns] = useState(0);
   const [firsts, setFirsts] = useState<ReadonlyMap<CoinId, CalendarDate>>();
+  const [rates, setRates] = useState<Rates>();
+  const fx = currency === 'EUR' ? null : currency;
   const heading = useRef<HTMLHeadingElement>(null);
   const asked = useRef(new Set<CoinId>());
   const alive = useRef(true);
@@ -120,19 +146,36 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
     };
   }, [loadIndex]);
   useEffect(() => {
+    if (fx === null) return;
+    let live = true;
+    const settle = (result: Rates) => live && setRates(result);
+    askRates(fx).then(settle, () => settle({ ok: false, error: { kind: 'offline' } }));
+    return () => {
+      live = false;
+    };
+  }, [fx, askRates]);
+  useEffect(() => {
     if (runs > 0) heading.current?.focus();
   }, [runs]);
+  // Each loaded coin's closes in the run's currency; a close no rate reaches is a gap (packages/core convertCloses).
+  const histories = useMemo(() => {
+    const convert = (history: PriceHistory) => (rates?.ok ? convertCloses(history, rates.value.days) : history);
+    return new Map(
+      Object.entries(files).flatMap(([coin, result]) =>
+        result.ok ? [[coin as CoinId, convert(toPriceHistory(result.value))] as const] : [],
+      ),
+    );
+  }, [files, rates]);
+  const rangeFor = (coin: CoinId) => {
+    const history = histories.get(coin);
+    return history === undefined ? null : rangeOf(history);
+  };
 
   const first = files[FIRST_COIN];
   // Only a 404 or a dataset with no day says a coin has no closes; anything else is the network or the file.
-  const broken = Object.values(files).some((result) => !result.ok && result.error.kind !== 'unpublished');
+  const broken = [...Object.values(files), rates].some((result) => failure(result, false));
   const closes: ClosesByCoin = Object.fromEntries(
-    chosen.flatMap((coin) => {
-      const result = files[coin];
-      if (result === undefined) return [];
-      const range = result.ok ? rangeOf(result.value) : null;
-      return [[coin, range ?? 'none']];
-    }),
+    chosen.flatMap((coin) => (files[coin] === undefined ? [] : [[coin, rangeFor(coin) ?? 'none']])),
   );
   // The window over the funded coins alone, as readForm bounds the dates: a 0 % coin's closes never move them.
   const ranges = funded.flatMap((coin) => {
@@ -141,7 +184,7 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
   });
   const window = defaultWindow(ranges);
   // BTC's first day only while no coin is chosen; a split with no window has no day to give.
-  const dataFrom = chosen.length > 0 ? window?.first : first?.ok ? rangeOf(first.value)?.first : undefined;
+  const dataFrom = chosen.length > 0 ? window?.first : rangeFor(FIRST_COIN)?.first;
 
   const onCoins = (ids: CoinId[], bought: CoinId[]) => {
     setChosen(ids);
@@ -151,11 +194,11 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
   const onRun = (input: SimulatorInputs) => {
     const coins = Object.fromEntries(
       chosen.flatMap((coin) => {
-        const result = files[coin];
-        return result?.ok ? [[coin, toPriceHistory(result.value)]] : [];
+        const history = histories.get(coin);
+        return history === undefined ? [] : [[coin, history]];
       }),
     );
-    const full = { ...input, histories: { currency: 'EUR' as const, coins } };
+    const full = { ...input, histories: { currency, coins } };
     const simulation = simulate(full);
     // readForm checks what the core checks, so a refusal here is not expected; it shows no result.
     if (!simulation.ok) return setShown(null);
@@ -180,9 +223,9 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
     setRuns((count) => count + 1);
   };
 
-  const busy = first === undefined;
+  const busy = first === undefined || (fx !== null && rates === undefined);
   const body = () => {
-    if (first === undefined) {
+    if (busy) {
       // The unpublished line's length, unseen, keeps the area's place while the closes are asked for.
       return (
         <p aria-hidden className="invisible text-16">
@@ -190,7 +233,7 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
         </p>
       );
     }
-    if (!first.ok && first.error.kind === 'unpublished') return <p className="text-16">{t('unpublished')}</p>;
+    if (failure(first, true) || failure(rates, true)) return <p className="text-16">{t('unpublished')}</p>;
     if (broken) return <Failed />;
     return (
       <>
@@ -198,6 +241,7 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
           closes={closes}
           window={window}
           plan={plan}
+          currency={currency}
           onCoins={onCoins}
           onRun={onRun}
           onEdit={() => setShown(null)}
@@ -213,7 +257,8 @@ export function SimulatorScreen({ load = loadReferenceCloses, loadIndex = loadDa
             <SimulationView
               simulation={shown.simulation}
               sensitivity={shown.sensitivity}
-              currency="EUR"
+              currency={currency}
+              converted={fx !== null}
               closesFrom={shown.closesFrom}
               feePercent={shown.feePercent}
               credit={shown.credit}
