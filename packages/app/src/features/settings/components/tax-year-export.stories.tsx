@@ -1,15 +1,20 @@
 import { loadRules } from '@proofofcalm/content';
 import type { Plan } from '@proofofcalm/core';
+import type { DatasetIndex } from '@proofofcalm/data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent, waitFor, type within } from 'storybook/test';
+import { loadFileCloses } from '../../../lib/closes/file-closes';
+import { loadDatasetIndex } from '../../../lib/closes/reference-closes';
 import type { Snapshot } from '../../../lib/ports';
 import { fixtureNowMs, fixtureSnapshot } from '../../../lib/services/fixtures';
 import { createTestServices, recordingPlatform } from '../../../lib/services/testing';
+import { closesFetcher } from '../fixtures/tax-year-closes';
 import { TaxYearExport } from './tax-year-export';
 
 // The tax-year export under Your data over the fixture plan in Portugal (the running 2026 chosen), the same plan
 // in the United Kingdom with the select open (its years across two calendar years), in France and in the
-// Netherlands (each downloading its own file), a device that saves no file, a plan with no entries and a device
+// Netherlands (each downloading its own file over synthetic closes), France's line on the reference closes with a
+// coin the index lacks, a device that saves no file, a plan with no entries and a device
 // without the country's rules; the test projects of vitest.config.ts render each at 360 and 1280 px, light and
 // dark, with axe.
 
@@ -28,6 +33,11 @@ const meta = {
   title: 'Features/Settings/TaxYearExport',
   component: TaxYearExport,
   parameters: { path: '/settings', ...at(fixture) },
+  // The synthetic closes and index of fixtures/tax-year-closes.ts, never the site's files.
+  args: {
+    loadCloses: (coins, currency) => loadFileCloses(coins, currency, closesFetcher()),
+    loadIndex: () => loadDatasetIndex(closesFetcher()),
+  },
 } satisfies Meta<typeof TaxYearExport>;
 
 export default meta;
@@ -71,6 +81,22 @@ row,${firstColumns}`);
 export const France: Story = downloads('FR', 'cession,date,coin');
 
 export const Netherlands: Story = downloads('NL', 'coin,units_on_01-01');
+
+/** A synthetic index that holds BTC up to 2026-11-30 and no ETH. */
+const BTC_ONLY: DatasetIndex = {
+  currency: 'EUR',
+  coins: [{ coin: 'BTC', first: '2025-12-31', last: '2026-11-30' }],
+} as DatasetIndex;
+
+export const ReferenceClosesLine: Story = {
+  parameters: at(withPlan({ country: 'FR' as Plan['country'] })),
+  args: { loadIndex: async () => ({ ok: true, value: BTC_ONLY }) },
+  play: async ({ canvas }) => {
+    const line = await canvas.findByText(/^The file's values are estimates from reference closes dated up to 30/u);
+    await expect(line).toHaveTextContent(/There are no reference closes for ETH, so its value cells are empty\.$/u);
+    await expect(line).toBeVisible();
+  },
+};
 
 export const NotSaved: Story = {
   parameters: at(fixture, { platform: { ...recordingPlatform(), download: async () => false } }),
