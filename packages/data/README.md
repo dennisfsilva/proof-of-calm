@@ -121,7 +121,7 @@ Decided on 2026-12-01 (#579):
 
 The app's side of that file is built: the simulator asks the site for `/data/prices/<COIN>-EUR.json`, a
 path relative to the site's origin, and parses it with `DatasetSchema`
-(`packages/app/src/features/learn/lib/reference-closes.ts`). A 404 reads as not published yet, a network
+(`packages/app/src/lib/closes/reference-closes.ts`). A 404 reads as not published yet, a network
 failure, a request with no answer after 10 s or an error status as offline, and a body that is not JSON,
 fails the schema, names another coin or holds no day as invalid. Whatever publishes the files serves them at
 that path. Both hosts serve the files from their own origin, the web host and the mobile wrapper alike, so the

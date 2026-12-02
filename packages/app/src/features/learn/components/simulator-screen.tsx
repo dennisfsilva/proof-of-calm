@@ -26,7 +26,7 @@ import {
   loadRates,
   loadReferenceCloses,
   toPriceHistory,
-} from '../lib/reference-closes';
+} from '../../../lib/closes/reference-closes';
 import { type ClosesRange, defaultWindow } from '../lib/simulator-dates';
 import type { ClosesByCoin, SimulatorInputs } from '../lib/simulator-form';
 import { SimulationView } from './simulation-view';

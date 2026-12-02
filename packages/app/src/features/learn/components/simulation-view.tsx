@@ -15,7 +15,7 @@ import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 import { createNumberInput } from '../../../lib/format';
 import { useFormatters } from '../../../lib/services';
-import type { ClosesCredit } from '../lib/reference-closes';
+import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { simulatorGeometry } from '../lib/simulator-chart';
 import { WhyLink } from './why-link';
 
