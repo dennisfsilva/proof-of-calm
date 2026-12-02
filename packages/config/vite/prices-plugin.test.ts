@@ -10,7 +10,11 @@ const FILES: Record<string, string> = {
   'BTC-EUR.json': '{"coin":"BTC"}\n',
   '1INCH-EUR.json': '{"coin":"1INCH"}\n',
   'index.json': '{"currency":"EUR","coins":[]}\n',
+  'EUR-USD.json': '{"base":"EUR","currency":"USD"}\n',
 };
+
+// A rates file of a currency without an ECB file of ours: in the folder, never copied or served.
+const OTHER = { 'EUR-JPY.json': '{"base":"EUR","currency":"JPY"}\n' };
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -37,7 +41,7 @@ type Middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) 
 
 /** Asks the dev server's middleware for `url` and records what it answered, or that it passed the request on. */
 function serve(url: string, publish = true): Answer {
-  const prices = tempDir(FILES);
+  const prices = tempDir({ ...FILES, ...OTHER });
   let middleware: Middleware | undefined;
   const server = { middlewares: { use: (fn: Middleware) => (middleware = fn) } } as unknown as ViteDevServer;
   const hook = pricesPlugin({ dir: prices, publish }).configureServer as (server: ViteDevServer) => void;
@@ -73,8 +77,8 @@ describe('pricesPlugin, the build (ADR-0045, Deviations of 2026-12-01)', () => {
     }
   });
 
-  it('leaves out a file that is neither a coin’s nor the index', () => {
-    const prices = tempDir({ ...FILES, 'notes.txt': 'x', 'btc-eur.json': '{}' });
+  it('leaves out a file that is neither a coin’s, one of our ECB rates files nor the index', () => {
+    const prices = tempDir({ ...FILES, ...OTHER, 'notes.txt': 'x', 'btc-eur.json': '{}' });
     mkdirSync(join(prices, 'sub'));
     const out = tempDir();
     const hook = pricesPlugin({ dir: prices, publish: true }).writeBundle as (options: { dir?: string }) => void;
@@ -94,7 +98,7 @@ describe('pricesPlugin, the build (ADR-0045, Deviations of 2026-12-01)', () => {
 });
 
 describe('pricesPlugin, the dev server', () => {
-  it('serves a coin’s file and the index as JSON', () => {
+  it('serves a coin’s file, the index and a rates file as JSON', () => {
     expect(serve('/data/prices/BTC-EUR.json')).toEqual({
       status: 200,
       type: 'application/json; charset=utf-8',
@@ -102,6 +106,12 @@ describe('pricesPlugin, the dev server', () => {
       next: false,
     });
     expect(serve('/data/prices/index.json?v=1').body).toBe(FILES['index.json']);
+    expect(serve('/data/prices/EUR-USD.json')).toEqual({
+      status: 200,
+      type: 'application/json; charset=utf-8',
+      body: FILES['EUR-USD.json'],
+      next: false,
+    });
   });
 
   it('answers 404 for a missing coin, another name and a traversal', () => {
@@ -112,6 +122,7 @@ describe('pricesPlugin, the dev server', () => {
       '/data/prices/../package.json',
       '/data/prices/sub/BTC-EUR.json',
       '/data/prices/btc-eur.json',
+      '/data/prices/EUR-JPY.json',
       '/data/prices/',
     ]) {
       const answer = serve(url);

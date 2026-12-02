@@ -78,10 +78,17 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
   });
   const SHELL = { 'index.html': INDEX, 'assets/main-abc.js': BUNDLE };
   const MALFORMED = 'data/prices/index.json is not a dataset index (DatasetIndexSchema)';
+  // The ECB rates files, one per currency of FxCurrencySchema, required whatever the index lists.
+  const RATES = {
+    'data/prices/EUR-USD.json': '{}',
+    'data/prices/EUR-GBP.json': '{}',
+    'data/prices/EUR-CHF.json': '{}',
+  };
   const PRICES = {
     'data/prices/index.json': INDEX_JSON,
     'data/prices/BTC-EUR.json': '{}',
     'data/prices/ETH-EUR.json': '{}',
+    ...RATES,
   };
 
   it('published: passes the index with every file it lists', () => {
@@ -93,6 +100,10 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
     const { 'data/prices/ETH-EUR.json': _eth, ...withoutEth } = PRICES;
     expect(checkExport(exportWith({ ...SHELL, ...withoutEth }), { publish: true })).toEqual([
       'data/prices/ETH-EUR.json is missing',
+    ]);
+    const { 'data/prices/EUR-GBP.json': _gbp, ...withoutGbp } = PRICES;
+    expect(checkExport(exportWith({ ...SHELL, ...withoutGbp }), { publish: true })).toEqual([
+      'data/prices/EUR-GBP.json is missing',
     ]);
     const empty = { ...SHELL, 'data/prices/index.json': '{"currency":"EUR","coins":[]}' };
     expect(checkExport(exportWith(empty), { publish: true })).toEqual(['data/prices/index.json lists no coins']);
@@ -122,6 +133,7 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
       'data/prices/index.json': onlyBtc,
       'data/prices/BTC-EUR.json': '{}',
       'data/prices/ETH-EUR.json': '{}',
+      ...RATES,
       'data/prices/notes.txt': 'notes',
       'data/other/leak.json': '{}',
     });
@@ -132,9 +144,15 @@ describe('checkExport, the reference closes (packages/data/README.md, D8)', () =
     ]);
   });
 
-  it('published: fails an unlisted coin file, a non-JSON file in data/prices/ and a file elsewhere under data/', () => {
+  it('published: fails an unlisted coin file, another currency’s rates, a non-JSON file and a file elsewhere under data/', () => {
     const notListed = (file: string) => `${file} is not listed by data/prices/index.json`;
-    for (const file of ['data/prices/SOL-EUR.json', 'data/prices/notes.txt', 'data/other/leak.json']) {
+    const unlisted = [
+      'data/prices/SOL-EUR.json',
+      'data/prices/EUR-JPY.json',
+      'data/prices/notes.txt',
+      'data/other/leak.json',
+    ];
+    for (const file of unlisted) {
       expect(checkExport(exportWith({ ...SHELL, ...PRICES, [file]: '{}' }), { publish: true })).toEqual([
         notListed(file),
       ]);
