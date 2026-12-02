@@ -1,0 +1,89 @@
+// The header lines of the French and Dutch tax-year files once their value cells fill from the reference closes
+// (docs/DOMAIN.md §3.13): what each value is and the close's date, the credit of the coin-days the values use
+// (packages/data/DATA-LICENSE.md, Credit), the conversion when the plan pays outside the euro, and after the format
+// line, why some cells are empty: the closes could not be read, or a coin has no close on a date.
+import {
+  type CalendarDate,
+  type CoinId,
+  isPositive,
+  type SnapshotValue,
+  type TaxYearCessions,
+  type TaxYearSnapshot,
+} from '@proofofcalm/core';
+import type { useTranslations } from 'use-intl';
+import { creditOn, type FileCloses } from '../../lib/closes/file-closes';
+
+/** The header's words, `settings.data.taxYear.file`. */
+export type FileWords = ReturnType<typeof useTranslations<'settings.data.taxYear.file'>>;
+
+/**
+ * The lines a file's values add: `values` take the place of the line that said the cells stay empty, `notes` follow
+ * the format line.
+ */
+export type ValueLines = { readonly values: readonly string[]; readonly notes: readonly string[] };
+
+type CoinDays = Map<CoinId, Set<CalendarDate>>;
+
+function add(days: CoinDays, coin: CoinId, date: CalendarDate): void {
+  const dates = days.get(coin) ?? new Set<CalendarDate>();
+  days.set(coin, dates.add(date));
+}
+
+/** The credit and conversion lines after the value line, and the notes on empty cells, coins in `order`. */
+function lines(
+  value: string,
+  closes: FileCloses,
+  used: CoinDays,
+  missing: CoinDays,
+  order: readonly CoinId[],
+  t: FileWords,
+): ValueLines {
+  const credit = creditOn(closes.datasets, used);
+  const fx = closes.converted ? 'ecb' : 'none';
+  const coins = order.filter((coin, index) => missing.has(coin) && order.indexOf(coin) === index);
+  return {
+    values: [
+      value,
+      ...(credit === null ? [] : [t('credit', { sources: credit, fx })]),
+      ...(credit !== null && closes.converted ? [t('fxLine')] : []),
+    ],
+    notes: [
+      ...(closes.unavailable ? [t('closesUnavailable')] : []),
+      ...coins.map((coin) => t('noClose', { coin, dates: [...(missing.get(coin) ?? [])].sort().join(', ') })),
+    ],
+  };
+}
+
+/** France: each other coin's holding valued at the close dated the sale day, or left empty without one. */
+export function cessionValueLines(file: TaxYearCessions, closes: FileCloses, t: FileWords): ValueLines {
+  const used: CoinDays = new Map();
+  const missing: CoinDays = new Map();
+  for (const sale of file.cessions) {
+    for (const holding of sale.holdings) {
+      if (holding.source === 'close') add(used, holding.coin, sale.date);
+      if (holding.source === null) add(missing, holding.coin, sale.date);
+    }
+  }
+  return lines(t('cessionValues'), closes, used, missing, file.missing, t);
+}
+
+/** The Netherlands: the units at the eve's close and, once the year has ended, at the close of its last day. */
+export function snapshotValueLines(file: TaxYearSnapshot, closes: FileCloses, t: FileWords): ValueLines {
+  const used: CoinDays = new Map();
+  const missing: CoinDays = new Map();
+  const values = [file.opening, file.closing].filter((each): each is SnapshotValue => each !== null);
+  for (const { date, coins, missing: unvalued } of values) {
+    for (const coin of coins) if (coin.value !== null && isPositive(coin.units)) add(used, coin.coin, date);
+    for (const coin of unvalued) add(missing, coin, date);
+  }
+  const columns = { opening: file.reference.slice(5), closing: file.span.to.slice(5) };
+  const value = t('snapshotCloses', { ...columns, eve: file.opening.date, to: file.span.to });
+  return lines(
+    value,
+    closes,
+    used,
+    missing,
+    file.rows.map((row) => row.coin),
+    t,
+  );
+}

@@ -1054,7 +1054,13 @@
           "heldInYear": "held_units counts the units of Coins added entries dated in this year. If you had those coins before {reference}, units_on_{opening} leaves them out.",
           "feeUnits": "fee_units: units the year's Coins moved entries paid as network fees, in the coin.",
           "heldCost": "An empty held_cost means a Coins added entry has no recorded cost, not a cost of zero.",
-          "estimatedUnits": "Some units come from {product}'s Bought as planned button, filled in from the day's price, not from your exchange's confirmation. Any fee it copied came from your latest purchase or sale that recorded one."
+          "estimatedUnits": "Some units come from {product}'s Bought as planned button, filled in from the day's price, not from your exchange's confirmation. Any fee it copied came from your latest purchase or sale that recorded one.",
+          "cessionValues": "On holding rows, the coin sold is valued at its own sale price, and each other coin at its reference close dated the sale day, the date column: the price at 00:00 UTC on the next day. Reference closes are reference values, not prices traded at. value and estimated_portfolio_value are estimates to be checked and cover only the coins in this log. estimated_portfolio_value is empty when a value in the sale's block is empty or your log holds fewer units than the sale.",
+          "snapshotCloses": "value_on_{opening} values units_on_{opening} at each coin's reference close dated {eve}, the price at 00:00 UTC on the next day, and value_on_{closing} values units_on_{closing} at the close dated {to}. Both are estimates to be checked and cover only the coins in this log. Reference closes are reference values, not prices traded at. A value is 0.00 where you held none, and a total is empty when one of its values is.",
+          "credit": "{sources, select, kraken {Reference closes: Kraken's own daily closes, from Kraken public data} mixed {Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one} other {Reference closes derived from Kraken and Bitstamp public data}}{fx, select, ecb { · FX: ECB reference rates} other {}}",
+          "fxLine": "The estimates are converted from euros at the ECB's reference rate of each close's date. A weekend or holiday uses the last rate before it.",
+          "noClose": "Empty value cells for {coin}: it has no reference close dated {dates}.",
+          "closesUnavailable": "The reference closes could not be read when this file was saved, so its value cells are empty. Save the file again to fill them."
         }
       },
       "import": {

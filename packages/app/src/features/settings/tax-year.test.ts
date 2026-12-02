@@ -3,6 +3,8 @@ import { type CalendarDate, type CountryCode, type Entry, type Plan, taxYearEndi
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it, vi } from 'vitest';
 import { headerTexts } from '../../../../content/src/header-validate.ts';
+import { type LoadFileCloses, loadFileCloses } from '../../lib/closes/file-closes';
+import { closesPath } from '../../lib/closes/reference-closes';
 import type { Snapshot } from '../../lib/ports';
 import { fixtureSnapshot } from '../../lib/services/fixtures';
 import { createTestServices, preloadLazyModules, recordingPlatform } from '../../lib/services/testing';
@@ -12,7 +14,13 @@ import englishCountries from '../../messages/en/countries.json';
 import english from '../../messages/en/settings.json';
 import portugueseCountries from '../../messages/pt-PT/countries.json';
 import portuguese from '../../messages/pt-PT/settings.json';
-import { downloadTaxYear, HEADER_LANGUAGES } from './tax-year';
+import frFile from './fixtures/tax-year-2026-FR.csv?raw';
+import frValued from './fixtures/tax-year-2026-FR-valued.csv?raw';
+import nlFile from './fixtures/tax-year-2026-NL.csv?raw';
+import nlValued from './fixtures/tax-year-2026-NL-valued.csv?raw';
+import ptFile from './fixtures/tax-year-2026-PT.csv?raw';
+import { closesFetcher } from './fixtures/tax-year-closes';
+import { downloadTaxYear, HEADER_LANGUAGES, type TaxYearOptions } from './tax-year';
 
 // D10 (docs/DOMAIN.md §3.13): the tax-year file's header lines follow the UI language, and none holds a `;`, the
 // list separator a spreadsheet in a comma-decimal locale splits a cell on. A line is a message of
@@ -21,11 +29,21 @@ import { downloadTaxYear, HEADER_LANGUAGES } from './tax-year';
 // packages/content refuses a `;` in every profile text `headerTexts` names (`header-semicolon`).
 // The drift case below keeps that list the header's.
 
-vi.mock('@proofofcalm/content', async (original) =>
-  (await import('../../lib/services/testing-modules')).profilesInMemory(
+// The valued files' tests compare whole files, made from the literal profiles of fixtures/tax-year-profiles.ts (a
+// content review may change the live ones); every other test reads the live profiles.
+const literal = vi.hoisted(() => ({ on: false }));
+vi.mock('@proofofcalm/content', async (original) => {
+  const content = await (await import('../../lib/services/testing-modules')).profilesInMemory(
     await original<typeof import('@proofofcalm/content')>(),
-  ),
-);
+  );
+  const { TAX_YEAR_PROFILES } = await import('./fixtures/tax-year-profiles');
+  const fixed = (code: string) => (literal.on ? TAX_YEAR_PROFILES[code as keyof typeof TAX_YEAR_PROFILES] : undefined);
+  return {
+    ...content,
+    loadProfile: async (...args: Parameters<typeof content.loadProfile>) =>
+      fixed(args[0]) ?? content.loadProfile(...args),
+  };
+});
 
 await preloadLazyModules();
 
@@ -227,5 +245,119 @@ describe('the tax-year header lines', () => {
     const translated = [lines[5], ...lines.slice(7, 7 + portugal.holdingRuleConditions.length)];
     expect(translated).toEqual([portugal.lotRuleNote, ...portugal.holdingRuleConditions]);
     expect(translated.filter((line) => line?.includes(';'))).toEqual([]);
+  });
+});
+
+// The French and Dutch files' value cells from the reference closes (docs/DOMAIN.md §3.13), over the synthetic closes
+// of fixtures/tax-year-closes.ts and the literal profiles; `csv` stands for the data package's switch.
+describe('the tax-year files with reference closes', () => {
+  const WORDS = {
+    file: createTranslator({ locale: 'en', messages: { settings: english }, namespace: FILE }),
+    countries: createTranslator({ locale: 'en', messages: { countries: englishCountries }, namespace: 'countries' }),
+    language: 'en' as const,
+  };
+  const fromFixture = (offline: readonly string[] = []) =>
+    vi.fn<LoadFileCloses>((coins, currency) => loadFileCloses(coins, currency, closesFetcher(offline)));
+  const entry = (n: number, kind: Entry['kind'], date: string, coin: string, amount: string, units: string) =>
+    ({
+      ...(fixtureSnapshot().entries[0] as Entry),
+      id: `c0000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+      kind,
+      date,
+      coin,
+      amount,
+      units,
+    }) as Entry;
+  // A BTC sale on 2026-10-10, a day ETH has no close; a BTC purchase before 2026, held on its eve.
+  const LATER_SALE = entry(1, 'sell', '2026-10-10', 'BTC', '100', '0.002');
+  const BEFORE_YEAR = entry(2, 'extra', '2025-12-05', 'BTC', '100', '0.002');
+  const YEAR_ENDED = Date.UTC(2027, 0, 15, 10);
+
+  /** The file of 2026 saved for the fixture plan in `country`, with `entries` added, BOM removed. */
+  async function saved(
+    country: string,
+    options: TaxYearOptions,
+    { plan = {}, entries = [], nowMs }: { plan?: Partial<Plan>; entries?: Entry[]; nowMs?: number } = {},
+  ) {
+    literal.on = true;
+    try {
+      const base = fixtureSnapshot();
+      const snapshot = {
+        ...base,
+        plan: { ...(base.plan as Plan), country: country as Plan['country'], ...plan },
+        entries: [...base.entries, ...entries],
+      };
+      const platform = recordingPlatform();
+      const services = createTestServices({ snapshot, platform, rules, language: 'en', ...(nowMs ? { nowMs } : {}) });
+      await services.start();
+      await vi.waitFor(() => expect(services.ui.getState().rules?.country).toBe(country));
+      const data = { plan: snapshot.plan, entries: snapshot.entries };
+      const done = await downloadTaxYear(services, data, 2026, WORDS, options);
+      return { done, content: (platform.calls.downloads[0]?.content ?? '').slice(1) };
+    } finally {
+      literal.on = false;
+    }
+  }
+  const headerLines = (content: string) => content.slice(0, content.indexOf('\n\n')).split('\n').map(uncell);
+  const t = WORDS.file;
+
+  it('with csv on, the FR file equals tax-year-2026-FR-valued.csv', async () => {
+    const loadCloses = fromFixture();
+    const { content } = await saved('FR', { csv: true, loadCloses }, { entries: [LATER_SALE] });
+    expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['BTC', 'ETH'], 'EUR');
+    expect(content).toBe(frValued);
+    const lines = headerLines(content);
+    expect(lines).toContain(t('credit', { sources: 'mean', fx: 'none' }));
+    expect(lines).toContain(t('noClose', { coin: 'ETH', dates: '2026-10-10' }));
+    expect(lines).not.toContain(t('cessionPrices'));
+  });
+
+  it("the NL file of an ended year fills value_on_01-01 at the eve's close and value_on_12-31", async () => {
+    const { content } = await saved(
+      'NL',
+      { csv: true, loadCloses: fromFixture() },
+      { entries: [BEFORE_YEAR], nowMs: YEAR_ENDED },
+    );
+    expect(content).toBe(nlValued);
+    // BTC: 0.002 at 50000 on the eve, 0.02415 at 70000 (Kraken's alone) on 2026-12-31; ETH: 0.119 at 3000.
+    expect(content).toContain('\ncoin,BTC,0.002,100.00,');
+    expect(content).toMatch(/\ncoin,BTC,.*,0\.02415,1690\.50\n/u);
+    expect(content).toMatch(/\ncoin,ETH,.*,0\.119,357\.00\n/u);
+    expect(headerLines(content)).toContain(t('credit', { sources: 'mixed', fx: 'none' }));
+  });
+
+  it("a USD plan's file carries ' · FX: ECB reference rates' and fxLine, and no header cell holds a ';'", async () => {
+    const plan = { payCurrency: 'USD', displayCurrency: 'USD' } as const;
+    const { content } = await saved('FR', { csv: true, loadCloses: fromFixture() }, { plan });
+    const lines = headerLines(content);
+    expect(lines).toContain('Reference closes derived from Kraken and Bitstamp public data · FX: ECB reference rates');
+    expect(lines).toContain(t('fxLine'));
+    // BTC's 60000 euros at the rate of Friday 2026-09-18, 1.5, carried to the Sunday sale: 0.02215 x 90000.
+    expect(content).toContain('\nholding,1,2026-09-20,BTC,0.02215,no,,,,90000,close,1993.50,');
+    expect(lines.filter((line) => line.includes(';'))).toEqual([]);
+  });
+
+  it('unavailable closes still save, with closesUnavailable', async () => {
+    const loadCloses = fromFixture([closesPath('ETH' as never)]);
+    const { done, content } = await saved('FR', { csv: true, loadCloses }, { entries: [LATER_SALE] });
+    expect(done).toBe(true);
+    const lines = headerLines(content);
+    expect(lines).toContain(t('closesUnavailable'));
+    expect(lines.indexOf(t('closesUnavailable'))).toBe(lines.indexOf(t('format')) + 1);
+  });
+
+  it.each([
+    ['FR', frFile],
+    ['NL', nlFile],
+  ])('with csv off the loader is never called and the %s file is today’s', async (country, expected) => {
+    const loadCloses = fromFixture();
+    expect((await saved(country, { csv: false, loadCloses })).content).toBe(expected);
+    expect(loadCloses).not.toHaveBeenCalled();
+  });
+
+  it('a per-lot country never loads closes', async () => {
+    const loadCloses = fromFixture();
+    expect((await saved('PT', { csv: true, loadCloses })).content).toBe(ptFile);
+    expect(loadCloses).not.toHaveBeenCalled();
   });
 });

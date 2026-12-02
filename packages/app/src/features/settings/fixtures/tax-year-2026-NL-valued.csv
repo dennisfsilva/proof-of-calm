@@ -1,0 +1,14 @@
+Proof of Calm tax-year file · Netherlands · 2026-01-01 to 2026-12-31
+Data from your log. Not a tax computation.
+Amounts are as you logged them and are not converted. Your pay currency is EUR.
+"Rules for the Netherlands reviewed on 2026-11-05 · general information, not advice · Sources: https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/aangifte-doen-en-belasting-betalen-met-cryptos"
+"units_on_01-01 is your log at the start of 2026-01-01, which is the end of 2025-12-31. units_on_12-31 is your log at the end of 2026-12-31."
+"value_on_01-01 values units_on_01-01 at each coin's reference close dated 2025-12-31, the price at 00:00 UTC on the next day, and value_on_12-31 values units_on_12-31 at the close dated 2026-12-31. Both are estimates to be checked and cover only the coins in this log. Reference closes are reference values, not prices traded at. A value is 0.00 where you held none, and a total is empty when one of its values is."
+"Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one"
+"fee_units: units the year's Coins moved entries paid as network fees, in the coin."
+Dates are YYYY-MM-DD. Amounts and units use a decimal point.
+
+row,coin,units_on_01-01,value_on_01-01,bought_units,bought_amount,bought_fee,held_units,held_cost,sold_units,sold_proceeds,sold_fee,fee_units,units_on_12-31,value_on_12-31
+coin,BTC,0.002,100.00,0.02215,1250.00,0.00,0,0.00,0,0.00,0.00,0,0.02415,1690.50
+coin,ETH,0,0.00,0.179,450.00,0.00,0,0.00,0.06,150.00,0.00,0,0.119,357.00
+total,,,100.00,,1700.00,0.00,,0.00,,150.00,0.00,,,2047.50
