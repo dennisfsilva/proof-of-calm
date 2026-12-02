@@ -117,7 +117,13 @@
         "heldInYear": "held_units conta as unidades dos movimentos de moedas adicionadas com data neste ano. Se já tinha essas moedas antes de {reference}, units_on_{opening} deixa-as de fora.",
         "feeUnits": "fee_units: unidades que as transferências do ano pagaram como comissões de rede, na moeda.",
         "heldCost": "Um held_cost vazio significa que um movimento de moedas adicionadas não tem custo registado, e não um custo zero.",
-        "estimatedUnits": "Algumas unidades vêm do botão «Comprado como planeado» da {product}, preenchidas a partir do preço do dia, e não a partir da confirmação da plataforma. A comissão que copiou veio da última compra ou venda que tinha uma registada."
+        "estimatedUnits": "Algumas unidades vêm do botão «Comprado como planeado» da {product}, preenchidas a partir do preço do dia, e não a partir da confirmação da plataforma. A comissão que copiou veio da última compra ou venda que tinha uma registada.",
+        "cessionValues": "Nas linhas de detenção, a moeda vendida é valorizada pelo seu próprio preço de venda e cada outra moeda pelo seu fecho de referência com a data da venda, a coluna date: o preço às 00:00 UTC do dia seguinte. Os fechos de referência são valores de referência, não preços a que se negociou. value e estimated_portfolio_value são estimativas a verificar e abrangem só as moedas deste Registo. estimated_portfolio_value fica vazio quando um valor do bloco da venda está vazio ou quando o Registo tem menos unidades do que as vendidas.",
+        "snapshotCloses": "value_on_{opening} valoriza units_on_{opening} pelo fecho de referência de cada moeda com a data {eve}, o preço às 00:00 UTC do dia seguinte, e value_on_{closing} valoriza units_on_{closing} pelo fecho com a data {to}. Ambos são estimativas a verificar e abrangem só as moedas deste Registo. Os fechos de referência são valores de referência, não preços a que se negociou. Um valor é 0.00 onde não detinha nenhuma unidade, e um total fica vazio quando um dos seus valores está vazio.",
+        "credit": "{sources, select, kraken {Fechos de referência: os fechos diários da própria Kraken, a partir de dados públicos da Kraken} mixed {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único} other {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp}}{fx, select, ecb { · Câmbio: taxas de referência do BCE} other {}}",
+        "fxLine": "As estimativas são convertidas de euros à taxa de referência do BCE da data de cada fecho. Num fim de semana ou feriado, aplica-se a última taxa anterior.",
+        "noClose": "Células de valor vazias para {coin}: não tem fecho de referência em {dates}.",
+        "closesUnavailable": "Não foi possível ler os fechos de referência quando este ficheiro foi guardado, por isso as células de valor ficam vazias. Guarde o ficheiro de novo para as preencher."
       }
     },
     "import": {

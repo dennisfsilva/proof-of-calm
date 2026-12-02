@@ -5,8 +5,9 @@
 // with a matched lot rule (`fifo`, `lifo`, `unspecified`) gets the lot pieces, one with a rule the app does not
 // match (`pooled`, `specific`, `average`) the raw listing. A `portfolio-wide` country (France) gets the cessions
 // file and a `wealth-snapshot` one (the Netherlands) the snapshot file, switched on the model first, so France's
-// `unspecified` lot rule never reaches the lot pieces. Neither gets closes: no downloaded file holds values derived
-// from CoinGecko data (ADR-0036 Readings, 2026-11-08), so their value cells stay empty and the header says so.
+// `unspecified` lot rule never reaches the lot pieces. Their value cells fill from the reference closes of the log's
+// coins only while the data package's `csv` switch is on (`tax-year-values.ts`); off, no closes load, the cells stay
+// empty and the header says so, since no downloaded file holds values derived from CoinGecko data (ADR-0036 Readings).
 // The download counts nothing (ADR-0028: `export_downloaded` stays the backup's and the log's).
 import { type CountryProfile, GENERIC_COUNTRY, loadProfile, ruleSource } from '@proofofcalm/content';
 import {
@@ -14,6 +15,7 @@ import {
   assertNever,
   type CalendarDate,
   type CountryRules,
+  coinsWithEntries,
   type Entry,
   entryRole,
   type HoldingRule,
@@ -39,12 +41,15 @@ import {
   taxYearSpan,
   underReview,
 } from '@proofofcalm/core';
+import { PUBLISH } from '@proofofcalm/data';
 import { useLocale, useTranslations } from 'use-intl';
 import { createTranslator } from 'use-intl/core';
 import { BRAND } from '../../lib/brand';
+import { type LoadFileCloses, loadFileCloses } from '../../lib/closes/file-closes';
 import { type CountriesTranslator, type CountryArgs, countryArgs } from '../../lib/countries';
 import { NAMESPACE_LOADERS, type UiLanguage } from '../../lib/i18n';
 import type { Services } from '../../lib/services';
+import { cessionValueLines, type FileWords, snapshotValueLines, type ValueLines } from './tax-year-values';
 
 /** The languages whose settings messages write the header's own words; every other screen gets English's (D10). */
 export const HEADER_LANGUAGES: readonly UiLanguage[] = ['en', 'pt-PT', 'de'];
@@ -62,7 +67,6 @@ export function useTaxYearWords() {
   };
 }
 export type TaxYearWords = ReturnType<typeof useTaxYearWords>;
-type FileWords = TaxYearWords['file'];
 
 /**
  * The country forms of the header's language: the screen's own where its words are the screen's language, else
@@ -190,14 +194,15 @@ function taxYearHeader(input: HeaderInput & { readonly facts: FileFacts }, t: Fi
  * The cessions file's header (France): no lot, matching or holding-rule line, and no threshold or form line number.
  * Its estimate line names the block, since a sale row carries the flag of every row in it.
  */
-function cessionsHeader(input: HeaderInput, file: TaxYearCessions, t: FileWords): string[] {
+function cessionsHeader(input: HeaderInput, file: TaxYearCessions, t: FileWords, valued: ValueLines | null): string[] {
   return [
     ...openingLines(input, t),
     t('cessions'),
-    t('cessionPrices'),
+    ...(valued?.values ?? [t('cessionPrices')]),
     t('cessionCosts'),
     t('salePrice'),
     t('format'),
+    ...(valued?.notes ?? []),
     ...(file.uncosted ? [t('heldWithoutCost')] : []),
     ...(file.estimated ? [t('estimatedBlock', { product: BRAND.name })] : []),
     ...(file.ongoing ? [t('ongoing', { to: input.span.to, today: input.today })] : []),
@@ -205,7 +210,7 @@ function cessionsHeader(input: HeaderInput, file: TaxYearCessions, t: FileWords)
 }
 
 /** The snapshot file's header (the Netherlands), naming the columns by the dates the core writes into them. */
-function snapshotHeader(input: HeaderInput, file: TaxYearSnapshot, t: FileWords): string[] {
+function snapshotHeader(input: HeaderInput, file: TaxYearSnapshot, t: FileWords, valued: ValueLines | null): string[] {
   const { reference } = file;
   const columns = { opening: reference.slice(5), closing: input.span.to.slice(5) };
   return [
@@ -217,9 +222,10 @@ function snapshotHeader(input: HeaderInput, file: TaxYearSnapshot, t: FileWords)
       to: input.span.to,
       ongoing: file.ongoing ? 'yes' : 'no',
     }),
-    t('snapshotValues', columns),
+    ...(valued?.values ?? [t('snapshotValues', columns)]),
     t('feeUnits'),
     t('format'),
+    ...(valued?.notes ?? []),
     ...(file.heldInYear ? [t('heldInYear', { reference, opening: columns.opening })] : []),
     ...(file.uncosted ? [t('heldCost')] : []),
     ...(file.estimated ? [t('estimatedUnits', { product: BRAND.name })] : []),
@@ -263,6 +269,9 @@ function perLotFile(input: HeaderInput, entries: readonly Entry[], t: FileWords)
   }
 }
 
+/** Whether the value cells fill (`PUBLISH.csv`) and what reads the closes; the tests pass their own. */
+export type TaxYearOptions = { readonly csv?: boolean; readonly loadCloses?: LoadFileCloses };
+
 /**
  * Saves the file of the tax year ending in `endingIn`; false when the platform saved none. Throws while the
  * rules or the profile of the plan's country are not on the device: the control is not offered then.
@@ -272,6 +281,7 @@ export async function downloadTaxYear(
   { plan, entries }: { readonly plan: Plan; readonly entries: readonly Entry[] },
   endingIn: number,
   words: TaxYearWords,
+  { csv = PUBLISH.csv, loadCloses = loadFileCloses }: TaxYearOptions = {},
 ): Promise<boolean> {
   const loaded = services.ui.getState().rules;
   const rules = loaded !== null && loaded.country === plan.country ? loaded.rules : null;
@@ -282,19 +292,23 @@ export async function downloadTaxYear(
   const country = countryArgs(await headerForms(services, words), rules.code);
   const input: HeaderInput = { plan, rules, profile, span, today, country };
   const t = words.file;
-  // No closes: the value cells stay empty until the reference closes of packages/data exist (ADR-0036 Readings).
-  const noCloses: PriceHistories = { currency: plan.payCurrency, coins: {} };
   const model = rules.computationModel;
+  // With the switch off, no closes load and the value cells stay empty (ADR-0036 Readings); a per-lot file has none.
+  const closes =
+    csv && model.kind !== 'per-lot' ? await loadCloses(coinsWithEntries(plan, entries), plan.payCurrency) : null;
+  const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
   let content: string;
   switch (model.kind) {
     case 'portfolio-wide': {
-      const file = taxYearCessions(plan, entries, rules, span, noCloses, today);
-      content = taxYearCessionsCsv(file, cessionsHeader(input, file, t));
+      const file = taxYearCessions(plan, entries, rules, span, histories, today);
+      const valued = closes && cessionValueLines(file, closes, t);
+      content = taxYearCessionsCsv(file, cessionsHeader(input, file, t, valued));
       break;
     }
     case 'wealth-snapshot': {
-      const file = taxYearSnapshot(plan, entries, rules, span, noCloses, today);
-      content = taxYearSnapshotCsv(file, snapshotHeader(input, file, t));
+      const file = taxYearSnapshot(plan, entries, rules, span, histories, today);
+      const valued = closes && snapshotValueLines(file, closes, t);
+      content = taxYearSnapshotCsv(file, snapshotHeader(input, file, t, valued));
       break;
     }
     case 'per-lot':
