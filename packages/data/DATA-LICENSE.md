@@ -1,6 +1,6 @@
 # The reference closes: terms
 
-This file covers the dataset in this package's prices folder: one file per coin and an index. The
+This file covers the dataset in this package's prices folder: one file per coin, an index, and the ECB's rates files (below). The
 folder is empty until the dataset is published.
 
 ## What the values are
@@ -58,8 +58,8 @@ Past performance is not a reliable indicator of future results.
 
 ## Reuse
 
-No licence is granted yet. The files may be read but not reused until the owner of this repository
+For the reference closes: no licence is granted yet. Their files may be read but not reused until the owner of this repository
 chooses a licence; the code is in the same position (ADR-0051). The sources allow non-commercial use
-only and give no right in their own data, so no licence of these files can allow more. Bitstamp has
+only and give no right in their own data, so no licence of their files can allow more. Bitstamp has
 allowed Proof of Calm to use its data for non-commercial purposes only, pending its written
 attestation, and that condition applies to every close that includes Bitstamp's.
