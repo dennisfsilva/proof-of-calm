@@ -91,10 +91,17 @@ export const DatasetIndexSchema = z.strictObject({
 });
 export type DatasetIndex = z.infer<typeof DatasetIndexSchema>;
 
-/** The ECB reference rates file: USD per EUR on each day the ECB published one (the shape only). */
+/** The currencies with an ECB rates file: every currency of the core's set but EUR, the base. */
+export const FxCurrencySchema = z.enum(['USD', 'GBP', 'CHF']);
+export type FxCurrency = z.infer<typeof FxCurrencySchema>;
+
+/**
+ * An ECB reference rates file `prices/EUR-<CUR>.json`: units of the currency per euro on each day the
+ * ECB published one, as the ECB wrote it.
+ */
 export const FxFileSchema = z.strictObject({
   base: z.literal('EUR'),
-  currency: z.literal('USD'),
+  currency: FxCurrencySchema,
   days: z
     .array(
       z.strictObject({

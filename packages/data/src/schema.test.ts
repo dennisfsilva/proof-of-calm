@@ -1,8 +1,10 @@
+import { CURRENCIES } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import {
   DatasetIndexSchema,
   DatasetSchema,
   ExchangeSchema,
+  FxCurrencySchema,
   FxFileSchema,
   QuoteSchema,
   ReferenceDaySchema,
@@ -156,5 +158,14 @@ describe('an fx file', () => {
       { date: '2020-01-02', rate: '1.2' },
     ];
     expect(FxFileSchema.safeParse({ ...base, days: unsorted }).success).toBe(false);
+  });
+
+  it('names the currencies other than EUR, each with its own file', () => {
+    expect(FxCurrencySchema.options).toEqual(CURRENCIES.filter((currency) => currency !== 'EUR'));
+    for (const currency of ['GBP', 'CHF']) {
+      expect(FxFileSchema.safeParse({ base: 'EUR', currency, days: [] }).success).toBe(true);
+    }
+    expect(FxFileSchema.safeParse({ base: 'EUR', currency: 'EUR', days: [] }).success).toBe(false);
+    expect(FxFileSchema.safeParse({ base: 'EUR', currency: 'JPY', days: [] }).success).toBe(false);
   });
 });
