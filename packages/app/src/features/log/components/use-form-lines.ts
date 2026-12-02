@@ -15,7 +15,7 @@ import type { NumberInput } from '../../../lib/format';
 import { useFormatters, useToday } from '../../../lib/services';
 import { closeFills, emptiedFills, follows, isFilledPrice } from '../lib/dated';
 import { changedFields, type FormState, moveShortLines, proseDigits, toDraft } from '../lib/form';
-import type { FormRow } from '../lib/row';
+import { type FormRow, positive, read } from '../lib/row';
 import { freshIds, storedSales } from '../lib/source';
 import { namedWarnings, saleWarningKey } from '../lib/warning';
 import { type DateCloses, pricesOf } from './use-date-closes';
@@ -97,25 +97,35 @@ export function useFormLines(input: FormLinesInput): FormLines {
     return { key: `${warning.coin}-${index}`, text };
   });
   // After a good read the close lines replace the earlier-date line, which waits while the closes are read and stays
-  // for a failed read or none asked (docs/CONTENT-STYLE.md §3, Entry form, an earlier date).
+  // for a failed read, a close with no ECB rate in reach (it fills nothing, and is no "no reference close") or none
+  // asked (docs/CONTENT-STYLE.md §3, Entry form, an earlier date).
   const { closes, status } = input.dayCloses;
   const fills = closeFills(state, initial, numberInput, plan.payCurrency, pricesOf(closes));
   const date = state.date as CalendarDate;
   const earlierDay = status === 'ready' && follows(initial, date) && date < initial.date;
   const filled = state.rows.filter((_, at) => fills[at] !== null).map((row) => row.coin);
-  const unclosed = (row: FormRow, at: number) =>
-    row.price === '' && isFilledPrice(row, initial.rows[at]) && !closes?.(row.coin, date);
-  const none = earlierDay ? state.rows.filter(unclosed).map((row) => row.coin) : [];
+  const emptied = (row: FormRow, at: number) => row.price === '' && isFilledPrice(row, initial.rows[at]);
+  const none = earlierDay ? state.rows.filter((row, at) => emptied(row, at) && !closes?.(row.coin, date)) : [];
+  const unrated =
+    earlierDay && state.rows.some((row, at) => emptied(row, at) && closes?.(row.coin, date)?.close === null);
+  // Units derived from the close and backed by a cost that reads; typed, paused or blanked units are not the close's.
+  const derives = (row: FormRow) => [row.units, row.amount].every((text) => positive(read(text, numberInput)));
+  const fromClose = state.rows
+    .filter((row, at) => fills[at] !== null && row.derived === 'units' && derives(row))
+    .map((row) => row.coin);
+  const units = fromClose.length === 0 ? 'other' : fromClose.length === filled.length ? 'all' : 'some';
   const day = { date: earlierDay ? format.date(date) : '' };
+  const fill = { ...day, count: filled.length, coins: format.list(filled), units, unitsCoins: format.list(fromClose) };
+  const closeDays = filled.flatMap((coin) => closes?.(coin, date) ?? []);
   const closeLines = [
-    ...(filled.length > 0
-      ? [t('log.form.closeFill', { ...day, count: filled.length, coins: format.list(filled) })]
+    ...(filled.length > 0 ? [t('log.form.closeFill', fill)] : []),
+    ...(closeDays.some((each) => each.converted) ? [t('log.form.closeFx')] : []),
+    ...(none.length > 0
+      ? [t('log.form.closeNone', { ...day, count: none.length, coins: format.list(none.map((row) => row.coin)) })]
       : []),
-    ...(none.length > 0 ? [t('log.form.closeNone', { ...day, count: none.length, coins: format.list(none) })] : []),
   ];
   if (closeLines.length > 0) closeLines.push(t('log.form.closeType'));
-  const closeDays = filled.flatMap((coin) => closes?.(coin, date) ?? []);
-  const shown = status === 'ready' || status === 'loading';
+  const shown = (status === 'ready' && !unrated) || status === 'loading';
   const earlier = !shown && emptiedFills(state, initial) ? t('log.form.earlierDate') : null;
   const lines = { earlier, closeLines, closeDays };
   // LEGAL §4: the data line once, beside the holding status.
