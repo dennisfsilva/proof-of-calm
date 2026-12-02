@@ -268,8 +268,9 @@ external links and the Risk link in the mobile export (M3).
   (#369); on 2026-11-07 the Portfolio's line for the units with no recorded cost, the not-bought
   line's link to the Log and the onboarding sentence on both paths (#374). It shares one rise of the entries' version with the CSV
   import's receipt at no cost, and decides whether that receipt is this kind at cost 0. Since
-  2026-12-02 a new purchase dated earlier takes that day's reference close as its price on a EUR plan
-  (#708; `docs/DOMAIN.md` §6, Fill a form row; ADR-0036's Reading of 2026-12-02 on the Log form); coins
+  2026-12-02 a new purchase dated earlier takes that day's reference close as its price (#708; on a
+  USD, GBP or CHF plan converted at the ECB's rate, #711; `docs/DOMAIN.md` §6, Fill a form row;
+  ADR-0036's Readings of 2026-12-02 on the Log form); coins
   added take none, and no close ever fills the cost of these coins, whose date is a bound.
 - Launch scope (ADR-0041, `docs/GROWTH.md` §3.3): pt-PT and de locales complete, reviewed by native
   readers (`docs/CONTENT-STYLE.md` §8); pt-PT's machinery shipped on 2026-11-15 (#258: per-locale
