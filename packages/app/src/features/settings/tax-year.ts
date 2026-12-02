@@ -307,13 +307,13 @@ export async function downloadTaxYear(
   switch (model.kind) {
     case 'portfolio-wide': {
       const file = taxYearCessions(plan, entries, rules, span, histories, today);
-      const valued = closes && lines && lines.cessionValueLines(file, closes, t);
+      const valued = closes && lines ? lines.cessionValueLines(file, closes, t) : null;
       content = taxYearCessionsCsv(file, cessionsHeader(input, file, t, valued));
       break;
     }
     case 'wealth-snapshot': {
       const file = taxYearSnapshot(plan, entries, rules, span, histories, today);
-      const valued = closes && lines && lines.snapshotValueLines(file, closes, t);
+      const valued = closes && lines ? lines.snapshotValueLines(file, closes, t) : null;
       content = taxYearSnapshotCsv(file, snapshotHeader(input, file, t, valued));
       break;
     }
