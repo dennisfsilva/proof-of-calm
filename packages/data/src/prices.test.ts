@@ -2,12 +2,14 @@
 // flag is off; once it is on, every coin file well formed and listed in the index with its first and
 // last day, and every one-source day Kraken's (ADR-0036, Reading of 2026-11-30): a day where Bitstamp's
 // or Coinbase's is the only close is never published; and the ECB rates file of each FxCurrencySchema
-// currency, `EUR-<CUR>.json`, beside them (tools/data/README.md, ECB). The check itself is proven on synthetic folders
+// currency, `EUR-<CUR>.json`, beside them (tools/data/README.md, ECB), reaching to within RATE_CARRY_DAYS
+// of the latest close, so convertCloses drops none. The check itself is proven on synthetic folders
 // under the system's temporary folder, so it holds before the first file is committed.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addDays, type CalendarDate, maxDate, RATE_CARRY_DAYS } from '@proofofcalm/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PUBLISH } from './publish';
 import { DatasetIndexSchema, DatasetSchema, FxCurrencySchema, FxFileSchema } from './schema';
@@ -31,6 +33,8 @@ function problems(dir: string): string[] {
   for (const currency of FxCurrencySchema.options) {
     if (!names.includes(`EUR-${currency}.json`)) found.push(`EUR-${currency}.json: missing`);
   }
+  const [lastClose, ...lasts] = index.data.coins.map((entry) => entry.last);
+  const latest = lastClose === undefined ? undefined : maxDate(lastClose, ...lasts);
   const coins: { coin: string; first: string; last: string }[] = [];
   for (const name of names.filter((entry) => entry !== 'index.json')) {
     const currency = FxCurrencySchema.safeParse(/^EUR-([A-Z]{3})\.json$/.exec(name)?.[1]);
@@ -38,6 +42,13 @@ function problems(dir: string): string[] {
       const rates = FxFileSchema.safeParse(read(name));
       if (!rates.success) found.push(`${name}: not a rates file`);
       else if (rates.data.currency !== currency.data) found.push(`${name}: names another currency`);
+      else if (latest !== undefined) {
+        // convertCloses leaves out a close more than RATE_CARRY_DAYS after the last rate day.
+        const end = rates.data.days.at(-1)?.date;
+        if (end === undefined) found.push(`${name}: no rate day, the latest close is on ${latest}`);
+        else if (addDays(end, RATE_CARRY_DAYS) < latest)
+          found.push(`${name}: ends on ${end}, more than ${RATE_CARRY_DAYS} days before the latest close on ${latest}`);
+      }
       continue;
     }
     const coin = /^([A-Z0-9]{1,12})-EUR\.json$/.exec(name)?.[1];
@@ -121,6 +132,20 @@ describe('the folder check', () => {
       'EUR-JPY.json: not a dataset file',
       'EUR-USD.json: not a rates file',
     ]);
+  });
+
+  it('finds a rates file that ends more than RATE_CARRY_DAYS before the latest close, or holds no day', () => {
+    const ending = (currency: string, date: string) => ({ ...rates(currency), days: [{ date, rate: '1.25' }] });
+    const early = addDays('2020-01-02' as CalendarDate, -RATE_CARRY_DAYS - 1);
+    write('EUR-USD.json', ending('USD', early));
+    write('EUR-GBP.json', { ...rates('GBP'), days: [] });
+    expect(problems(dir)).toEqual([
+      'EUR-GBP.json: no rate day, the latest close is on 2020-01-02',
+      `EUR-USD.json: ends on ${early}, more than ${RATE_CARRY_DAYS} days before the latest close on 2020-01-02`,
+    ]);
+    write('EUR-GBP.json', rates('GBP'));
+    write('EUR-USD.json', ending('USD', addDays(early, 1)));
+    expect(problems(dir)).toEqual([]);
   });
 
   it('finds a file without a day, a missing or malformed index and CRLF line endings', () => {
