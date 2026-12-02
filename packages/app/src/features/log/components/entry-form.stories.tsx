@@ -1,11 +1,12 @@
 import { countryRules, loadProfile } from '@proofofcalm/content';
-import { DEFAULT_PREFS, type Entry } from '@proofofcalm/core';
+import { DEFAULT_PREFS, type Entry, type Price } from '@proofofcalm/core';
 import { anEntry, aPlan, date, instant, month, units } from '@proofofcalm/core/testing';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { EMPTY_SNAPSHOT, memoryPlanStore } from '../../../lib/adapters';
 import { createTestServices, TEST_PRICES } from '../../../lib/services/testing';
 import { EntryForm } from './entry-form';
+import type { LoadDayCloses } from './use-date-closes';
 
 // The entry form over the test services (20 Oct 2026, BTC at €60,000.12): 0.003 BTC bought on
 // 1 Sep 2025 and 0.002 BTC on 1 Oct 2026.
@@ -46,6 +47,24 @@ export const NewBuy: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText('BTC cost before fees (EUR)')).toHaveValue('70,00');
     await expect(canvas.getByLabelText('BTC received (units)')).toHaveValue('0,00116666');
+  },
+};
+
+// Synthetic closes, not any exchange's (ADR-0036, Reading of 2026-11-27): BTC's alone on 18 Oct 2026.
+const btcClose: LoadDayCloses = async () => (coin, day) =>
+  coin === 'BTC' && day === '2026-10-18' ? { close: '58000' as Price, krakenOnly: false } : null;
+
+/** An earlier date fills BTC's price from that day's reference close, names ETH as without one, and credits it. */
+export const EarlierDateFromCloses: Story = {
+  args: { loadCloses: btcClose },
+  play: async ({ canvas }) => {
+    const day = await canvas.findByLabelText('Date');
+    await userEvent.clear(day);
+    await userEvent.type(day, '2026-10-18');
+    await waitFor(() => expect(canvas.getByLabelText('BTC price (EUR)')).toHaveValue('58 000,00'));
+    await expect(canvas.getByLabelText('BTC received (units)')).toHaveValue('0,00120689');
+    await expect(canvas.getByText('ETH has no reference close on 18 Oct 2026.')).toBeVisible();
+    await expect(canvas.getByText('Reference closes derived from Kraken and Bitstamp public data')).toBeVisible();
   },
 };
 
