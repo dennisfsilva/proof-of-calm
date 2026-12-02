@@ -1356,6 +1356,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - `packages/data` matches no `.claude/rules` path, so a change there would take tier 1 by default. A
   session holds a change to the publish switch or to the dataset to tier 2 and names its proof: the
   dataset and switch tests, and the Reading a flag cites (20m's D10, #670; 2026-12-02).
+- A docs sync's CHANGELOG bullet is copy a person reads, so counsel and brand read it before the sync
+  opens (`.claude/rules/docs.md`), and the docs-keeper's brief quotes the shipped strings the bullet
+  sums up, so a bound or a claim stays as the screen states it: 20s's docs-keeper wrote "up to which
+  date" for the Settings line's lower bound, and brand found 3 voice findings in the bullet
+  (CONTENT-STYLE §1 rules 4, 9 and 10; #700; 2026-12-02).
 
 ## Known gaps
 
