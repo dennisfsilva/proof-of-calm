@@ -383,7 +383,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue(/^60\D000\D00$/u);
         await expect(sheet.getByLabel('ETH price (EUR)')).toHaveValue(/^2\D?400\D00$/u);
         const filled =
-          /^Prices filled in for BTC and ETH are the reference closes of 20\sSep\s2026, not your purchase prices; the units come from them\.$/u;
+          /^Prices filled in for BTC and ETH are the reference closes of 20\sSept?\s2026, not your purchase prices; the units come from them\.$/u;
         await expect(sheet.locator('[data-form-line]', { hasText: filled })).toBeVisible();
         await expect(sheet.getByText('Reference closes derived from Kraken and Bitstamp public data')).toBeVisible();
 
