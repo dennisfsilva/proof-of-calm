@@ -46,6 +46,15 @@ describe('the session draft', () => {
     );
   });
 
+  // Issue #671, Q2: Today's "Bought on <buy day>" and "Bought a different amount" open the same month apart.
+  it('keeps a dated opening of a month apart from its undated one', () => {
+    const opened = initialState('dca', [], undefined, context());
+    const dated = draftEntity(opened, [], date('2026-10-05'));
+    expect(dated).not.toBe(draftEntity(opened, []));
+    expect(dated).not.toBe(draftEntity(opened, [], date('2026-10-06')));
+    expect(draftEntity(opened, [], undefined)).toBe('new:dca:2026-10');
+  });
+
   it('reads back a draft stored as JSON, and refuses one in another shape', () => {
     const opened = initialState('dca', [], undefined, context());
     const state = editRow(opened, 1, 'amount', '30.5', en, 'EUR');
@@ -147,6 +156,17 @@ describe('the session draft', () => {
         restoredState(typedOver({ ...monthly, date: '2026-10-01' }, monthly), { ...fits, initial: monthly })?.rows ??
         [];
       expect(planned).toMatchObject({ amount: '70.00', units: '', price: '' });
+    });
+
+    // Issue #671, Q2: a form opened dated its buy day keeps that date as its default, and today stays the opening day.
+    it('restores a dated opening over the form moved to its date, and today still brings the live price back', () => {
+      const monthly = initialState('dca', [], undefined, context());
+      const moved = withDate(monthly, '2026-10-05', monthly, en, 'EUR');
+      const dated = { ...fits, initial: monthly, moved };
+      expect(restoredState(typedOver({ ...moved, note: 'typed' }, moved), dated)).toEqual({ ...moved, note: 'typed' });
+      expect(restoredState(typedOver(moved, moved), dated)).toBeNull();
+      const back = restoredState(typedOver({ ...moved, date: '2026-10-20' }, moved), dated);
+      expect(back?.rows[0]).toMatchObject({ amount: '70.00', price: '60,000.12', units: '0.00116666' });
     });
 
     it('keeps typed units and derives the price from them and the amount the form opens with now', () => {

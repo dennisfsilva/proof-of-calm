@@ -220,6 +220,42 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       expect(Object.keys(saved ?? {}).sort()).toEqual(Object.keys(older).sort());
     });
 
+    // Issue #671, Q2: Today's "Bought on <buy day>" opens the form dated the buy day, while its opening day stays
+    // today, so back to today restores the live price; a cleared or partly typed date changes no price.
+    it('opened dated an earlier day: fills that close, back to today the live price, and follows each later date', async () => {
+      const closes: LoadDayCloses = async () => (coin, day) => {
+        const btc = { '2026-10-05': '58000', '2026-10-12': '59000' }[day];
+        return coin === 'BTC' && btc !== undefined ? { close: price(btc), krakenOnly: false } : null;
+      };
+      const drafts = createTestServices().drafts;
+      const services = servicesWith([older, october], { drafts });
+      await renderForm(
+        { kind: 'dca', slot: month('2026-10'), date: date('2026-10-05'), loadCloses: closes },
+        [],
+        services,
+      );
+      const btc = () => [value('Date'), value('BTC received (units)'), value('BTC price (EUR)')];
+      expect(value('BTC cost before fees (EUR)')).toBe('70,00');
+      await settle();
+      const fifth = ['2026-10-05', '0,00120689', '58 000,00'];
+      expect(btc()).toEqual(fifth);
+      // Opened as it is, the dated form keeps no draft, nor does it write over the month's undated one.
+      expect(
+        drafts.read('entry', 'new:dca:2026-10', { safeParse: (data: unknown) => ({ success: true as const, data }) }),
+      ).toBeNull();
+      type('Date', '');
+      expect(btc()).toEqual(['', ...fifth.slice(1)]);
+      type('Date', '2026-10-20');
+      expect(btc()).toEqual(['2026-10-20', '0,00116666', '60 000,12']);
+      type('Date', '2026-10-1');
+      // A date input holds no partial date: it reads as cleared.
+      expect(btc().slice(1)).toEqual(['0,00116666', '60 000,12']);
+      type('Date', '2026-10-12');
+      expect(btc()).toEqual(['2026-10-12', '0,00118644', '59 000,00']);
+      type('Date', '2026-10-05');
+      expect(btc()).toEqual(fifth);
+    });
+
     // Only coins the catalogue lists for the plan (`listedForPlan`); none listed, or the closes off (a USD, GBP or
     // CHF plan, a publish flag off), keeps the earlier-date line.
     const EARLIER =
