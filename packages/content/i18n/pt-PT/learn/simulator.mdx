@@ -1,0 +1,45 @@
+---
+slug: simulator
+title: Simulador
+idea: Um plano reproduzido sobre preços passados mostra as suas quedas, não uma previsão.
+caveat: Os preços passados são factos; uma simulação feita com eles não é uma previsão. Os impostos, a derrapagem e o seu próprio comportamento não estão no resultado; as comissões só entram como uma percentagem fixa, quando define uma.
+---
+
+O simulador reproduz um plano mensal sobre preços passados. Escolhe as moedas e os respetivos pesos, um montante
+mensal em euros, um dia de compra, um início e um fim. O simulador faz uma compra na data de início e depois no dia de
+compra de cada mês, ao fecho desse dia.
+
+## Os preços que usa
+
+Cada preço é um fecho de referência diário em euros, calculado pela Proof of Calm a partir dos dados públicos da
+Kraken, e dos da Bitstamp quando as duas têm um fecho. Um dia com os dois fechos usa a média exata deles. Um dia só
+com o fecho da Kraken usa o fecho da própria Kraken, e a linha de créditos sob o gráfico indica-o. Nenhum deles é o
+preço a que uma compra real sua teria sido feita.
+
+Os fechos de cada moeda começam no primeiro dia com o fecho da Kraken. O campo «Início» indica o dia a partir do qual
+todas as moedas a que dá um peso têm fechos. Num dia de compra sem fecho, a compra é feita ao fecho seguinte, e o
+resultado conta esses dias.
+
+## O que mostra
+
+Primeiro vem o percurso: o valor do que foi comprado face ao montante investido, com as quedas abaixo de um máximo
+anterior sombreadas. Por baixo estão a maior queda e as suas datas, o período mais longo abaixo de um máximo anterior,
+os meses que terminaram abaixo do montante investido e os dias de compra sem fecho. O valor face ao montante investido
+vem no fim, como múltiplo, nunca como percentagem anual.
+
+Por trás de um controlo, uma tabela começa o mesmo plano em cada mês do ano até ao início que escolheu. Mostra quanto
+o resultado depende apenas da data de início.
+
+## O que isto não mostra
+
+Uma simulação de preços passados não é uma previsão. Os preços podem cair mais, ou durante mais tempo, do que em
+qualquer janela dos dados.
+
+Os impostos não estão no resultado. As comissões só entram quando define uma, como uma percentagem fixa retirada de
+cada compra; a derrapagem e o spread de uma plataforma não entram. Cada compra é feita ao fecho de referência do dia.
+
+O seu próprio comportamento também não está incluído. A simulação faz uma compra em todos os meses do período e nunca
+vende, nunca faz uma pausa nem altera o montante depois de uma queda. Uma pessoa pode fazer qualquer uma dessas coisas.
+
+O resultado abrange apenas as moedas e os dias do conjunto de dados, em euros. Uma moeda ainda sem fechos não pode
+fazer parte de uma simulação.
