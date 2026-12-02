@@ -12,6 +12,7 @@ import errors from '../../../messages/en/errors.json';
 import log from '../../../messages/en/log.json';
 import { EntryForm, type EntryFormProps } from './entry-form';
 import { SETTLE_MS } from './form-status';
+import type { LoadDayCloses } from './use-date-closes';
 
 // The entry form's one polite status (docs/DESIGN.md §6, session 27c's DC2): the lines before Save show at once with
 // no live role, and the hidden status after Save repeats them once the form has stayed unchanged for SETTLE_MS. The
@@ -67,6 +68,11 @@ async function renderForm(
   return { onDone };
 }
 
+/** A read of the reference closes that fails: an earlier date keeps the earlier-date line (docs/DOMAIN.md §6). */
+const failed: LoadDayCloses = async () => 'failed';
+/** Lets a read of the closes settle. */
+const settle = () => act(async () => {});
+
 const plain = (text: string | null | undefined) => text?.replace(/[  ]/gu, ' ');
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
@@ -107,9 +113,10 @@ describe('the entry form status', () => {
   });
 
   it('E2: the earlier-date line, a warning and the move line show with no live role', async () => {
-    await renderForm();
+    await renderForm({ loadCloses: failed });
     type('BTC cost before fees (EUR)', '120.00');
     type('Date', '2026-10-18');
+    await settle();
     expect(lines()).toEqual([EARLIER]);
     expectNoLiveLine();
     cleanup();
@@ -146,9 +153,10 @@ describe('the entry form status', () => {
   });
 
   it('E4: the earlier-date line reaches the status only after the settle, and leaves it with the date', async () => {
-    await renderForm();
+    await renderForm({ loadCloses: failed });
     type('BTC cost before fees (EUR)', '120.00');
     type('Date', '2026-10-18');
+    await settle();
     expect(lines()).toEqual([EARLIER]);
     await wait(SETTLE_MS - 1);
     expect(status().textContent).toBe('');

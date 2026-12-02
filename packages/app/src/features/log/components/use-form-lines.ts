@@ -1,4 +1,5 @@
 import {
+  type CalendarDate,
   type EntityId,
   type Entry,
   type HoldingContext,
@@ -9,12 +10,15 @@ import {
 } from '@proofofcalm/core';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import type { DayClose } from '../../../lib/closes/file-closes';
 import type { NumberInput } from '../../../lib/format';
 import { useFormatters, useToday } from '../../../lib/services';
-import { emptiedFills } from '../lib/dated';
+import { closeFills, emptiedFills, follows, isFilledPrice } from '../lib/dated';
 import { changedFields, type FormState, moveShortLines, proseDigits, toDraft } from '../lib/form';
+import type { FormRow } from '../lib/row';
 import { freshIds, storedSales } from '../lib/source';
 import { namedWarnings, saleWarningKey } from '../lib/warning';
+import { type DateCloses, pricesOf } from './use-date-closes';
 
 /** What the entry form's lines before Save read: the stored entries, the form as opened and as typed, its ids. */
 export type FormLinesInput = {
@@ -28,14 +32,19 @@ export type FormLinesInput = {
   readonly numberInput: NumberInput;
   readonly holding: HoldingContext;
   readonly now: Instant;
+  /** The reference closes an earlier date fills from (`useDateCloses`). */
+  readonly dayCloses: DateCloses;
 };
 
 /**
- * The entry form's lines before Save, worded, in the column's order: the earlier-date line, each holding warning of a
- * sale, the data line beside them (LEGAL §4), and the first move left short. Null for a line not shown.
+ * The entry form's lines before Save, worded, in the column's order: the earlier-date line, or the close lines and
+ * the coin-days whose closes they credit, each holding warning of a sale, the data line beside them (LEGAL §4), and
+ * the first move left short. Null for a line not shown.
  */
 export type FormLines = {
   readonly earlier: string | null;
+  readonly closeLines: readonly string[];
+  readonly closeDays: readonly DayClose[];
   readonly warnings: readonly { readonly key: string; readonly text: string }[];
   readonly note: string | null;
   readonly moveShort: string | null;
@@ -87,10 +96,31 @@ export function useFormLines(input: FormLinesInput): FormLines {
     });
     return { key: `${warning.coin}-${index}`, text };
   });
-  const earlier = emptiedFills(state, initial) ? t('log.form.earlierDate') : null;
+  // After a good read the close lines replace the earlier-date line, which waits while the closes are read and stays
+  // for a failed read or none asked (docs/CONTENT-STYLE.md §3, Entry form, an earlier date).
+  const { closes, status } = input.dayCloses;
+  const fills = closeFills(state, initial, numberInput, plan.payCurrency, pricesOf(closes));
+  const date = state.date as CalendarDate;
+  const earlierDay = status === 'ready' && follows(initial, date) && date < initial.date;
+  const filled = state.rows.filter((_, at) => fills[at] !== null).map((row) => row.coin);
+  const unclosed = (row: FormRow, at: number) =>
+    row.price === '' && isFilledPrice(row, initial.rows[at]) && !closes?.(row.coin, date);
+  const none = earlierDay ? state.rows.filter(unclosed).map((row) => row.coin) : [];
+  const day = { date: earlierDay ? format.date(date) : '' };
+  const closeLines = [
+    ...(filled.length > 0
+      ? [t('log.form.closeFill', { ...day, count: filled.length, coins: format.list(filled) })]
+      : []),
+    ...(none.length > 0 ? [t('log.form.closeNone', { ...day, count: none.length, coins: format.list(none) })] : []),
+  ];
+  if (closeLines.length > 0) closeLines.push(t('log.form.closeType'));
+  const closeDays = filled.flatMap((coin) => closes?.(coin, date) ?? []);
+  const shown = status === 'ready' || status === 'loading';
+  const earlier = !shown && emptiedFills(state, initial) ? t('log.form.earlierDate') : null;
+  const lines = { earlier, closeLines, closeDays };
   // LEGAL §4: the data line once, beside the holding status.
   const note = warnings.length > 0 ? t('log.holding.note') : null;
-  if (!moved) return { earlier, warnings, note, moveShort: null };
+  if (!moved) return { ...lines, warnings, note, moveShort: null };
   const typed = drafted ?? toDraft(state, numberInput);
   const save = { plan, editing, ids: freshIds(ids, state.rows, editing), now, source: 'manual' as const };
   const [short] = typed.ok
@@ -104,5 +134,5 @@ export function useFormLines(input: FormLinesInput): FormLines {
           date: format.date(short.date),
           short: format.units(short.short, short.coin, proseDigits(decimalsOf(short.coin), short.short)),
         });
-  return { earlier, warnings, note, moveShort };
+  return { ...lines, warnings, note, moveShort };
 }

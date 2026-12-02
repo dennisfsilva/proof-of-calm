@@ -13,7 +13,7 @@ import {
 import { Button } from '@proofofcalm/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@proofofcalm/ui/components/field';
 import { DateInput, NumericInput } from '@proofofcalm/ui/components/input';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { type ErrorMessage, errorMessage } from '../../../lib/errors';
 import type { NumberInput } from '../../../lib/format';
@@ -28,13 +28,13 @@ import {
   useSnapshot,
   useToday,
 } from '../../../lib/services';
-import { withDate } from '../lib/dated';
-import { draftBase, draftEntity, EntryFormDraftSchema, restoredState, sameForm } from '../lib/draft';
+import { listedForPlan } from '../../../lib/services/catalogue';
+import { closeFills, editBesideClose, withDate } from '../lib/dated';
+import { draftBase, draftEntity, EntryFormDraftSchema, restoredState, sameForm, withoutCloses } from '../lib/draft';
 import {
   actionMessage,
   type DetailField,
   detailFieldOf,
-  editRow,
   type FieldIssue,
   type FormState,
   initialState,
@@ -43,9 +43,11 @@ import {
 } from '../lib/form';
 import { reveal } from '../lib/reveal-box';
 import { freshIds } from '../lib/source';
+import { CloseLines } from './close-credit';
 import { EntryDetails } from './entry-details';
 import { FormHints } from './form-hints';
 import { FormStatus } from './form-status';
+import { type LoadDayCloses, pricesOf, useDateCloses } from './use-date-closes';
 import { useFormLines } from './use-form-lines';
 
 export type EntryFormProps = {
@@ -60,6 +62,8 @@ export type EntryFormProps = {
    * the form after onDone (a new entry's ids are made once per mount).
    */
   onDone(saved: readonly Entry[]): void;
+  /** Reads an earlier date's reference closes; the site's files when omitted (tests and stories pass their own). */
+  readonly loadCloses?: LoadDayCloses;
 };
 
 /** The failure shows under `field` when the save named one (a venue or note too long), else by Save. */
@@ -95,7 +99,7 @@ export function EntryForm(props: EntryFormProps) {
 
 type PlanEntryFormProps = EntryFormProps & { readonly plan: Plan; readonly numberInput: NumberInput };
 
-function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone }: PlanEntryFormProps) {
+function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone, loadCloses }: PlanEntryFormProps) {
   const t = useTranslations();
   const services = useServices();
   const entries = useSnapshot((snapshot) => snapshot.entries);
@@ -125,12 +129,26 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
   const [state, setState] = useState(opened.state);
   const [ids] = useState(() => opened.state.rows.map(() => EntityIdSchema.parse(crypto.randomUUID())));
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // An earlier date's prices are its reference closes, read once at the first earlier date for the listed coins; once
+  // read, the prices still empty for that date fill (docs/DOMAIN.md §6, Fill a form row).
+  const [coins] = useState(() => initial.rows.map((row) => row.coin).filter((coin) => listedForPlan(plan, coin)));
+  const dayCloses = useDateCloses({ date: state.date, initial, coins, currency, load: loadCloses });
+  const [closeOn, setCloseOn] = useState(() => pricesOf(dayCloses.closes));
+  if ((closeOn === undefined) !== (dayCloses.closes === null)) {
+    const read = pricesOf(dayCloses.closes);
+    setCloseOn(() => read);
+    setState((current) => withDate(current, current.date, initial, numberInput, currency, read));
+  }
   // Every change is kept for the session with the form as it opened, so a later opening replays only what was typed;
-  // a form that reads as it opened is not kept, and neither is a draft that no longer fits.
+  // a form that reads as it opened is not kept, and neither is a draft that no longer fits. It keeps no close.
+  const kept = useMemo(
+    () => withoutCloses(state, closeFills(state, initial, numberInput, currency, closeOn)),
+    [state, initial, numberInput, currency, closeOn],
+  );
   useEffect(() => {
-    if (sameForm(state, initial)) services.drafts.clear(DRAFT_FORM, entity);
-    else services.drafts.write(DRAFT_FORM, entity, { numberLocale, base, opened: initial, state });
-  }, [services, initial, entity, base, numberLocale, state]);
+    if (sameForm(kept, initial)) services.drafts.clear(DRAFT_FORM, entity);
+    else services.drafts.write(DRAFT_FORM, entity, { numberLocale, base, opened: initial, state: kept });
+  }, [services, initial, entity, base, numberLocale, kept]);
 
   const [outcome, submit, pending] = useActionState(async (): Promise<Outcome> => {
     const draft = toDraft(state, numberInput);
@@ -183,9 +201,11 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
   const say = (message: ErrorMessage) => t(message.key as Parameters<typeof t>[0], message.values);
   const issueOf = (field: string) => outcome.issues.find((issue) => issue.field === field);
   const set = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
-  const dated = (typed: string) => setState((current) => withDate(current, typed, initial, numberInput, currency));
+  const dated = (typed: string) =>
+    setState((current) => withDate(current, typed, initial, numberInput, currency, closeOn));
+  // Units typed beside a close leave the amount empty: a close never fills a cost (docs/DOMAIN.md §6).
   const type = (at: number, field: FillField, typed: string) =>
-    setState((current) => editRow(current, at, field, typed, numberInput, currency));
+    setState((current) => editBesideClose(current, at, field, typed, initial, numberInput, currency, closeOn));
   // On blur a readable value is written back in the locale's format (ADR-0034); money keeps two decimals.
   const tidy = (typed: string, digits: number) => {
     const parsed = typed.trim() === '' ? null : numberInput.parse(typed);
@@ -203,8 +223,8 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
   const holding = holdingContext(plan, rules);
   // Where the venue decides the warning (per-venue lots), a sale shows it beside the units; coins added always do.
   const venueShown = added || (sale && holding.lotScope === 'per-venue');
-  const lines = { plan, entries, editing, ids, state, initial, numberInput, holding, now: clock.now() };
-  const { earlier, warnings, note, moveShort } = useFormLines(lines);
+  const lines = { plan, entries, editing, ids, state, initial, numberInput, holding, now: clock.now(), dayCloses };
+  const { earlier, closeLines, closeDays, warnings, note, moveShort } = useFormLines(lines);
   // A cleared or partly typed date input gives '': toDraft refuses it before the save.
   const dateIssue = issueOf('date') !== undefined;
   const failureAt = (field: DetailField | null) => (outcome.field === field ? outcome.failure : null);
@@ -311,11 +331,7 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
         );
       })}
       {/* The lines before Save show at once with no live role; the status after Save repeats them (DESIGN §6). */}
-      {earlier !== null && (
-        <p data-form-line className="text-13 text-ink-2">
-          {earlier}
-        </p>
-      )}
+      <CloseLines earlier={earlier} lines={closeLines} days={closeDays} waiting={dayCloses.status === 'loading'} />
       {warnings.map((warning) => (
         <p key={warning.key} data-form-line className="text-14">
           {warning.text}
@@ -370,7 +386,10 @@ function PlanEntryForm({ plan, numberInput: mounted, kind, editing, slot, onDone
           {t('log.form.save')}
         </Button>
       </div>
-      <FormStatus lines={[earlier, ...warnings.map((warning) => warning.text), note, moveShort]} typed={state} />
+      <FormStatus
+        lines={[earlier, ...closeLines, ...warnings.map((warning) => warning.text), note, moveShort]}
+        typed={state}
+      />
     </form>
   );
 }

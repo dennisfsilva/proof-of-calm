@@ -8,12 +8,14 @@ import {
   matchLots,
   movesLeftShort,
   type Plan,
+  type Price,
   VENUE_MAX_LENGTH,
 } from '@proofofcalm/core';
 import { aMove, anEntry, aPlan, BTC, date, ETH, instant, money, month, split, units } from '@proofofcalm/core/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_SNAPSHOT, memoryPlanStore, sessionDrafts } from '../../../lib/adapters';
+import type { DayClose } from '../../../lib/closes/file-closes';
 import { setErrorReporter } from '../../../lib/errors';
 import { I18nProvider } from '../../../lib/i18n';
 import { type Services, ServicesProvider } from '../../../lib/services';
@@ -23,6 +25,7 @@ import { crossTabChannel } from '../../../lib/store';
 import errors from '../../../messages/en/errors.json';
 import log from '../../../messages/en/log.json';
 import { EntryForm, type EntryFormProps } from './entry-form';
+import type { LoadDayCloses } from './use-date-closes';
 
 // The entry form (ADR-0034) over the test services: the clock reads 20 Oct 2026, BTC costs €60,000.12. The plan is
 // Portugal's, so the form shows its numbers in pt-PT, rules loaded or not (ADR-0023).
@@ -90,6 +93,9 @@ async function reopen(services: Services, props: Partial<EntryFormProps> = {}) {
 
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const save = () => act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+/** Lets a read of the reference closes settle. */
+const settle = () => act(async () => {});
+const price = (value: string) => value as Price;
 const stored = (services: Services) => services.domain.store.getState().snapshot.entries;
 /** The control's invalid mark and the error shown in its own field. */
 const fieldError = (label: string) => {
@@ -123,10 +129,13 @@ describe('EntryForm', { timeout: 15_000 }, () => {
   });
 
   // Session 12a (#350): the price filled as the form opened stayed beside an earlier date and derived its units.
+  // A failed read of the reference closes keeps that line (docs/DOMAIN.md §6, Fill a form row).
   it('empties the filled price and the units from it on an earlier date, says what to type, and fills it again', async () => {
-    await renderForm();
+    await renderForm({ loadCloses: async () => 'failed' });
     type('BTC cost before fees (EUR)', '120.00');
     type('Date', '2026-10-18');
+    expect(shown()).toEqual([]);
+    await settle();
     const value = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
     expect([value('BTC received (units)'), value('BTC price (EUR)')]).toEqual(['', '']);
     expect(shown()).toEqual([
@@ -135,6 +144,64 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     type('Date', '2026-10-20');
     expect([value('BTC received (units)'), value('BTC price (EUR)')]).toEqual(['0,00199999', '60\u00a0000,12']);
     expect(shown()).toEqual([]);
+  });
+
+  describe("an earlier date's reference closes (docs/DOMAIN.md §6, Fill a form row)", () => {
+    const value = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
+    const closesOf =
+      (days: Readonly<Record<string, DayClose>>): LoadDayCloses =>
+      async () =>
+      (coin, day) =>
+        day === '2026-10-18' ? (days[coin] ?? null) : null;
+    const MEAN = 'Reference closes derived from Kraken and Bitstamp public data';
+
+    it('fills the price from the day’s close, names it and the coin without one, and credits it', async () => {
+      await renderForm({ loadCloses: closesOf({ BTC: { close: price('58000'), krakenOnly: false } }) });
+      type('BTC cost before fees (EUR)', '120.00');
+      type('Date', '2026-10-18');
+      expect(value('BTC price (EUR)')).toBe('');
+      await settle();
+      expect([value('BTC received (units)'), value('BTC price (EUR)')]).toEqual(['0,00206896', '58 000,00']);
+      expect(shown()).toEqual([
+        'The price filled in for BTC is the reference close of 18 Oct 2026, not your purchase price; the units come from it.',
+        'ETH has no reference close on 18 Oct 2026.',
+        "Type the cost before fees and the units received, as your exchange's confirmation shows them.",
+      ]);
+      expect(screen.getByText(MEAN)).toBeTruthy();
+      expect(screen.queryByText('Price data by CoinGecko')).toBeNull();
+    });
+
+    it.each([
+      [false, false, MEAN],
+      [true, true, "Reference closes: Kraken's own daily closes, from Kraken public data"],
+      [
+        true,
+        false,
+        "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
+      ],
+    ])('credits closes Kraken alone gave (BTC %s, ETH %s) as the file credits them', async (btc, eth, credit) => {
+      const days = { BTC: { close: price('58000'), krakenOnly: btc }, ETH: { close: price('2500'), krakenOnly: eth } };
+      await renderForm({ loadCloses: closesOf(days) });
+      type('Date', '2026-10-18');
+      await settle();
+      expect(screen.getByText(credit)).toBeTruthy();
+    });
+
+    it('leaves the cost empty beside a close, and saves what was typed as any manual entry', async () => {
+      const { services } = await renderForm({
+        loadCloses: closesOf({ BTC: { close: price('58000'), krakenOnly: false } }),
+      });
+      type('Date', '2026-10-18');
+      await settle();
+      type('BTC received (units)', '0.002');
+      expect(value('BTC cost before fees (EUR)')).toBe('');
+      type('BTC cost before fees (EUR)', '117');
+      type('ETH cost before fees (EUR)', '');
+      await save();
+      const [saved] = stored(services).filter((entry) => entry.date === '2026-10-18');
+      expect(saved).toMatchObject({ coin: 'BTC', amount: '117', units: '0.002', source: 'manual' });
+      expect(Object.keys(saved ?? {}).sort()).toEqual(Object.keys(older).sort());
+    });
   });
 
   // "Type 2 of the 3; the form fills the third": units beside the live price filled nothing, and the save refused.
