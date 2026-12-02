@@ -19,7 +19,7 @@ day of each month, at that day's close.
 Each price is a daily reference close in euros, computed by Proof of Calm from Kraken's public
 data, and Bitstamp's where both have a close. A day with both closes takes their exact mean. A day
 with Kraken's close alone takes Kraken's own close, and the credit line under the chart says so.
-Neither is the price a buy of yours would have filled at.
+Neither is the price a real buy of yours would have filled at.
 
 Each coin's closes begin on its first day with Kraken's close. The start field names the day from
 which every coin you give a share has closes. A buy day with no close fills at the next close, and
@@ -39,7 +39,7 @@ shows how much the outcome depends on the start date alone.
 A simulation of past prices is not a forecast. Prices can fall further, or for longer, than in
 any window in the data.
 
-Taxes are not in the result. Fees are in it only as a flat percentage, when you set one, taken
+Taxes are not in the result. Fees are in it only when you set one, as a flat percentage taken
 from each buy; slippage and an exchange's spread are not. Each buy fills at the day's reference close.
 
 Your own behaviour is not in it either. The simulation buys every month of the span and never
