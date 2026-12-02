@@ -8,11 +8,11 @@ import {
   CalendarDateSchema,
   CoinIdSchema,
   compareDates,
+  FxRatesSchema,
   type Decimal,
   isDecimalString,
   isPositive,
   PriceSchema,
-  RatioSchema,
 } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 
@@ -102,13 +102,6 @@ export type FxCurrency = z.infer<typeof FxCurrencySchema>;
 export const FxFileSchema = z.strictObject({
   base: z.literal('EUR'),
   currency: FxCurrencySchema,
-  days: z
-    .array(
-      z.strictObject({
-        date: CalendarDateSchema,
-        rate: RatioSchema.check(z.refine(aboveZero, 'Expected a rate above zero')),
-      }),
-    )
-    .check(z.refine(ascending, ASCENDING)),
+  days: FxRatesSchema,
 });
 export type FxFile = z.infer<typeof FxFileSchema>;

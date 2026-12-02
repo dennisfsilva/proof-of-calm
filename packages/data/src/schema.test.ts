@@ -1,4 +1,4 @@
-import { CURRENCIES } from '@proofofcalm/core';
+import { CURRENCIES, FxRatesSchema } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import {
   DatasetIndexSchema,
@@ -158,6 +158,10 @@ describe('an fx file', () => {
       { date: '2020-01-02', rate: '1.2' },
     ];
     expect(FxFileSchema.safeParse({ ...base, days: unsorted }).success).toBe(false);
+  });
+
+  it("reads its days with the core's rates schema, so the rates type is written once", () => {
+    expect(FxFileSchema.shape.days).toBe(FxRatesSchema);
   });
 
   it('names the currencies other than EUR, each with its own file', () => {
