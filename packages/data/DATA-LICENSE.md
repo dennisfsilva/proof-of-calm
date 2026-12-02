@@ -43,7 +43,9 @@ Proof of Calm shows these values with one line, chosen by the days the chart or 
 A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
 line, on converted values only, as the simulator's in a plan's USD, GBP or CHF. The closes files hold
 no such value: they are in euros, so a line over euros alone, such as the simulator's for a euro plan or
-none, leaves that part out.
+none, leaves that part out. The French and Dutch tax-year files choose the line by the days their values use
+and write that part as " · FX: ECB reference rates", since no header cell of theirs holds a `;`
+(`docs/DOMAIN.md` §3.13).
 
 ## The ECB rates files
 
