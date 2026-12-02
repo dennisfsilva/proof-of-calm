@@ -225,7 +225,7 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     it('opened dated an earlier day: fills that close, back to today the live price, and follows each later date', async () => {
       const closes: LoadDayCloses = async () => (coin, day) => {
         const btc = ({ '2026-10-05': '58000', '2026-10-12': '59000' } as Record<string, string>)[day];
-        return coin === 'BTC' && btc !== undefined ? { close: price(btc), krakenOnly: false } : null;
+        return coin === 'BTC' && btc !== undefined ? { close: price(btc), krakenOnly: false, converted: false } : null;
       };
       const drafts = createTestServices().drafts;
       const services = servicesWith([older, october], { drafts });
