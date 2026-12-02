@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { date } from '../../test/builders';
-import { type FxRates, FxRatesSchema, type PriceHistory } from '../schema/prices';
+import { type FxRates, FxRatesSchema } from '../schema/fx';
+import type { PriceHistory } from '../schema/prices';
 import { convertCloses, RATE_CARRY_DAYS, rateOn } from './convert';
 
 // docs/DOMAIN.md §3.11, Converted closes. Synthetic rates and closes only: the calendar days are real

@@ -65,6 +65,7 @@ export * from './schema/backup';
 export * from './schema/coin';
 export * from './schema/country';
 export * from './schema/entry';
+export * from './schema/fx';
 export * from './schema/holding-rule';
 export * from './schema/ids';
 export * from './schema/plan';
