@@ -163,6 +163,15 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN Â
     // And the price cleared after it, which pauses the amount, then an earlier day without a close kept that amount.
     ['extra', [units(0, '0.5'), { row: 0, field: 'price', text: '' }, { day: '2026-09-19' }]],
   );
+  // Round 3: back on the opening day from that close, the fill runs from the opened price though its text is the same,
+  // with the units typed on the opening day or the earlier one, and a cleared or partly typed date before the return.
+  for (const gap of [[], [{ day: '' }], [{ day: '2026-09-2' }]]) {
+    examples.push(
+      ['extra', [units(0, '0.5'), { day: '2026-09-22' }, ...gap, { day: opening }]],
+      ['extra', [{ day: '2026-09-22' }, units(0, '0.5'), ...gap, { day: opening }]],
+      ['extra', [{ day: '2026-09-22' }, ...gap, units(0, '0.5'), { day: opening }]],
+    );
+  }
 
   it('keeps every rule of the close fill after each step', () => {
     fc.assert(
