@@ -193,4 +193,14 @@ describe('data-dry.yml', () => {
     expect(dry).toContain('mkdir "$RUNNER_TEMP/store"');
     expect(dry).toContain('node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry');
   });
+
+  it('reads the ECB’s rates dry against the committed folder after the daily steps, within 2 minutes', () => {
+    const ecb = step(dry, "Read the ECB's reference rates, writing nothing");
+    expect(ecb).toMatch(/^ {8}run: node --import \.\/tools\/data\/hooks\.ts tools\/data\/ecb\.ts --dry$/m);
+    expect(ecb).toContain(`        if: $\{{ !cancelled() && steps.install.outcome == 'success' }}\n`);
+    expect(minutes(ecb, 8)).toBe(2);
+    expect(dry.indexOf(STEPS['data-dry.yml'][1])).toBeLessThan(dry.indexOf("Read the ECB's reference rates"));
+    const daily = STEPS['data-dry.yml'].map((title) => minutes(step(dry, title), 8) ?? 0);
+    expect(minutes(dry, 4)).toBeGreaterThanOrEqual(daily.reduce((sum, value) => sum + value, 2 + SETUP_MINUTES));
+  });
 });

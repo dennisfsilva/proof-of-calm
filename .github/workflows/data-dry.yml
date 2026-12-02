@@ -2,8 +2,10 @@
 # tools/data. It reads every pair from the exchanges' public endpoints into a store under the runner's
 # temporary folder with --dry, so nothing is written, and prints only the job's closed set of lines:
 # names, statuses and whole-number counts, never a close. It mirrors closes-store.yml's two daily steps,
-# Bitstamp's then Kraken's, with their flags and timeouts. No secret, no cache, no artifact. A workflow
-# that is not on main cannot be dispatched, so a branch proves itself by its push run.
+# Bitstamp's then Kraken's, with their flags and timeouts. It then reads the ECB's reference rates file
+# with tools/data/ecb.ts --dry against the committed packages/data/prices (tools/data/README.md, ECB):
+# one line of counts and dates, never a rate, and nothing written. No secret, no cache, no artifact. A
+# workflow that is not on main cannot be dispatched, so a branch proves itself by its push run.
 name: Data dry run
 
 on:
@@ -44,3 +46,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 10
         run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry --exchange kraken --exchange coinbase
+      - name: Read the ECB's reference rates, writing nothing
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node --import ./tools/data/hooks.ts tools/data/ecb.ts --dry
