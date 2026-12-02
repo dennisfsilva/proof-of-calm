@@ -127,7 +127,8 @@ export function useFormLines(input: FormLinesInput): FormLines {
   if (closeLines.length > 0) closeLines.push(t('log.form.closeType'));
   const shown = (status === 'ready' && !unrated) || status === 'loading';
   const earlier = !shown && emptiedFills(state, initial) ? t('log.form.earlierDate') : null;
-  const lines = { earlier, closeLines, closeDays };
+  // The earlier-date line shows alone, so the status after Save, which reads these lines, says only what is shown.
+  const lines = earlier === null ? { earlier, closeLines, closeDays } : { earlier, closeLines: [], closeDays: [] };
   // LEGAL §4: the data line once, beside the holding status.
   const note = warnings.length > 0 ? t('log.holding.note') : null;
   if (!moved) return { ...lines, warnings, note, moveShort: null };
