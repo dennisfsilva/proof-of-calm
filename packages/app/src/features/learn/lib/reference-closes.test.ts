@@ -7,7 +7,9 @@ import {
   firstCloses,
   INDEX_PATH,
   loadDatasetIndex,
+  loadRates,
   loadReferenceCloses,
+  ratesPath,
   toPriceHistory,
 } from './reference-closes';
 
@@ -137,6 +139,57 @@ describe('loadReferenceCloses', () => {
       answering(() => json(DATASET)),
     );
     expect(result).toEqual({ ok: true, value: DATASET });
+  });
+});
+
+describe('loadRates', () => {
+  // Synthetic rates, not the ECB's.
+  const RATES = {
+    base: 'EUR',
+    currency: 'USD',
+    days: [
+      { date: '2026-01-02', rate: '1.5' },
+      { date: '2026-01-05', rate: '1.25' },
+    ],
+  };
+
+  it('asks for the currency’s rates file at the relative path and reads it as written', async () => {
+    const asked: string[] = [];
+    const fetcher: typeof fetch = async (input) => {
+      asked.push(String(input));
+      return json(RATES);
+    };
+    expect(await loadRates('USD', fetcher)).toEqual({ ok: true, value: RATES });
+    expect(asked).toEqual(['/data/prices/EUR-USD.json']);
+    expect(ratesPath('CHF')).toBe('/data/prices/EUR-CHF.json');
+  });
+
+  it('a 404 is unpublished', async () => {
+    const result = await loadRates(
+      'USD',
+      answering(() => new Response('Not found', { status: 404 })),
+    );
+    expect(result).toEqual({ ok: false, error: { kind: 'unpublished' } });
+  });
+
+  it.each([
+    ['another currency', { ...RATES, currency: 'GBP' }],
+    ['a rate as a number', { ...RATES, days: [{ date: '2026-01-02', rate: 1.5 }] }],
+    ['dates out of order', { ...RATES, days: [...RATES.days].reverse() }],
+  ])('a file with %s is invalid', async (_, body) => {
+    const result = await loadRates(
+      'USD',
+      answering(() => json(body)),
+    );
+    expect(result).toEqual({ ok: false, error: { kind: 'invalid' } });
+  });
+
+  it('a connection that stalls is offline once the timeout ends it', async () => {
+    const stalling: typeof fetch = (_, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      });
+    expect(await loadRates('USD', stalling, 20)).toEqual({ ok: false, error: { kind: 'offline' } });
   });
 });
 
