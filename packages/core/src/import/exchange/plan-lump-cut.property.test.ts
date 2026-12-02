@@ -98,7 +98,10 @@ function cutDays(file: ExchangeFile, shorter: ExchangeFile) {
  * six times it 30.8 s, past a third of 90 s, so the timeout is 120 s (a third: 40 s). Measured again on 2026-11-24,
  * after a doubled date above the part may be one the shorter export's lump reached (seeds 46 and 212, the first
  * `it`'s examples), seeds 1 to 8, the lower of two runs: the first `it`'s worst was 4.07 s (seed 5; the best 3.25 s,
- * seed 2), six times it 24.4 s, and the second's 3.08 s (seed 4), 18.5 s, each under 40 s.
+ * seed 2), six times it 24.4 s, and the second's 3.08 s (seed 4), 18.5 s, each under 40 s. Measured again on
+ * 2026-12-02, after the sales the doubled purchases cover (CUT_SALE and CUT_SALE_LATER, the first `it`'s examples),
+ * seeds 1 to 8 and CI's -215811343: the first `it`'s worst was 3.98 s (seed 8; the best 2.54 s, seed 6), six times it
+ * 23.9 s, and the second's 2.97 s (seed 6), 17.8 s, each under 40 s.
  */
 const RUNS = { numRuns: 600 };
 const TIMEOUT = 120_000;
