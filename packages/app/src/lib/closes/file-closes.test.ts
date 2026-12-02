@@ -1,0 +1,161 @@
+import { type CalendarDate, type CoinId, RATE_CARRY_DAYS } from '@proofofcalm/core';
+import type { Dataset } from '@proofofcalm/data';
+import { describe, expect, it } from 'vitest';
+import { creditOn, loadFileCloses } from './file-closes';
+import { closesPath, ratesPath } from './reference-closes';
+
+// The closes the French and Dutch tax-year files value holdings at (docs/DOMAIN.md §3.13): the log's coins read from
+// the site's dataset files and, for a plan in another currency, converted at the ECB's rates. Synthetic figures
+// only: round invented values, no exchange's close (ADR-0036, Reading of 2026-11-27).
+
+const BTC = 'BTC' as CoinId;
+const ETH = 'ETH' as CoinId;
+const SOL = 'SOL' as CoinId;
+const day = (date: string) => date as CalendarDate;
+
+const BTC_FILE = {
+  coin: 'BTC',
+  currency: 'EUR',
+  days: [
+    { date: '2026-01-02', close: '100', sources: 2 },
+    { date: '2026-01-06', close: '110', sources: 2 },
+    { date: '2026-01-07', close: '120', sources: 1, only: 'kraken' },
+  ],
+};
+const ETH_FILE = { coin: 'ETH', currency: 'EUR', days: [{ date: '2026-01-02', close: '10', sources: 2 }] };
+// One rate on Friday 2 January: the close of Tuesday 6 January is RATE_CARRY_DAYS later, Wednesday's one more.
+const USD_FILE = { base: 'EUR', currency: 'USD', days: [{ date: '2026-01-02', rate: '2' }] };
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+/** Answers each path from the table, 404 for any other, and records what was asked. */
+function serving(files: Record<string, () => Response>) {
+  const asked: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    const path = String(input);
+    asked.push(path);
+    return files[path]?.() ?? json({}, 404);
+  };
+  return { asked, fetcher };
+}
+
+describe('loadFileCloses', () => {
+  it('gives a euro plan the closes as stored, reading each coin once and no rates', async () => {
+    const { asked, fetcher } = serving({
+      [closesPath(BTC)]: () => json(BTC_FILE),
+      [closesPath(ETH)]: () => json(ETH_FILE),
+    });
+    const closes = await loadFileCloses([BTC, ETH], 'EUR', fetcher);
+    expect(closes.histories).toEqual({
+      currency: 'EUR',
+      coins: {
+        BTC: [
+          ['2026-01-02', '100'],
+          ['2026-01-06', '110'],
+          ['2026-01-07', '120'],
+        ],
+        ETH: [['2026-01-02', '10']],
+      },
+    });
+    expect(closes.datasets.map((dataset) => dataset.coin)).toEqual(['BTC', 'ETH']);
+    expect(closes.converted).toBe(false);
+    expect(closes.unavailable).toBe(false);
+    expect(asked.toSorted()).toEqual([closesPath(BTC), closesPath(ETH)]);
+  });
+
+  it('leaves out a coin whose file is not published and keeps the closes available', async () => {
+    const { fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
+    const closes = await loadFileCloses([BTC, SOL], 'EUR', fetcher);
+    expect(Object.keys(closes.histories.coins)).toEqual(['BTC']);
+    expect(closes.datasets).toHaveLength(1);
+    expect(closes.unavailable).toBe(false);
+  });
+
+  it.each([
+    [
+      'offline',
+      () => {
+        throw new TypeError('Failed to fetch');
+      },
+    ],
+    ['invalid', () => json({ coin: 'ETH', currency: 'EUR', days: [{ date: 'soon', close: '1', sources: 2 }] })],
+  ])('marks the closes unavailable when a file is %s, keeping the coins that read', async (_, answer) => {
+    const { fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE), [closesPath(ETH)]: answer });
+    const closes = await loadFileCloses([BTC, ETH], 'EUR', fetcher);
+    expect(Object.keys(closes.histories.coins)).toEqual(['BTC']);
+    expect(closes.unavailable).toBe(true);
+  });
+
+  it('converts a dollar plan at the rates, a rate carried at most RATE_CARRY_DAYS, reading the rates once', async () => {
+    expect(RATE_CARRY_DAYS).toBe(4);
+    const { asked, fetcher } = serving({
+      [closesPath(BTC)]: () => json(BTC_FILE),
+      [closesPath(ETH)]: () => json(ETH_FILE),
+      [ratesPath('USD')]: () => json(USD_FILE),
+    });
+    const closes = await loadFileCloses([BTC, ETH], 'USD', fetcher);
+    expect(closes.histories.currency).toBe('USD');
+    expect(closes.histories.coins[BTC]?.map(([date]) => date)).toEqual(['2026-01-02', '2026-01-06']);
+    expect(Number(closes.histories.coins[BTC]?.[1]?.[1])).toBe(220);
+    expect(Number(closes.histories.coins[ETH]?.[0]?.[1])).toBe(20);
+    expect(closes.converted).toBe(true);
+    expect(closes.unavailable).toBe(false);
+    expect(asked.filter((path) => path === ratesPath('USD'))).toHaveLength(1);
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['of another currency', () => json({ ...USD_FILE, currency: 'GBP' })],
+  ])('gives no closes and marks them unavailable when the rates are %s', async (_, answer) => {
+    const files: Record<string, () => Response> = { [closesPath(BTC)]: () => json(BTC_FILE) };
+    if (answer) files[ratesPath('USD')] = answer;
+    const closes = await loadFileCloses([BTC], 'USD', serving(files).fetcher);
+    expect(closes.histories).toEqual({ currency: 'USD', coins: {} });
+    expect(closes.converted).toBe(false);
+    expect(closes.unavailable).toBe(true);
+  });
+
+  it('reads nothing for a log with no coins', async () => {
+    const { asked, fetcher } = serving({});
+    const closes = await loadFileCloses([], 'USD', fetcher);
+    expect(closes).toEqual({
+      histories: { currency: 'USD', coins: {} },
+      datasets: [],
+      converted: false,
+      unavailable: false,
+    });
+    expect(asked).toEqual([]);
+  });
+});
+
+describe('creditOn', () => {
+  const datasets = [BTC_FILE, ETH_FILE] as Dataset[];
+  const used = (...pairs: [CoinId, string][]) => {
+    const map = new Map<CoinId, Set<CalendarDate>>();
+    for (const [coin, date] of pairs) map.set(coin, (map.get(coin) ?? new Set()).add(day(date)));
+    return map;
+  };
+
+  it('credits the mean when no used day is Kraken’s close alone', () => {
+    expect(creditOn(datasets, used([BTC, '2026-01-06'], [ETH, '2026-01-02']))).toBe('mean');
+  });
+
+  it('credits Kraken when every used day is its close alone', () => {
+    expect(creditOn(datasets, used([BTC, '2026-01-07']))).toBe('kraken');
+  });
+
+  it('credits both when some used days are Kraken’s alone', () => {
+    expect(creditOn(datasets, used([BTC, '2026-01-07'], [ETH, '2026-01-02']))).toBe('mixed');
+  });
+
+  it('never counts a day the file holds but no value uses, nor a coin’s day from another coin', () => {
+    // BTC's 7 January is Kraken's alone, but only ETH's 7 January is "used", and ETH has no close that day.
+    expect(creditOn(datasets, used([BTC, '2026-01-02'], [ETH, '2026-01-07']))).toBe('mean');
+  });
+
+  it('gives no credit when no value uses a close', () => {
+    expect(creditOn(datasets, used())).toBeNull();
+    expect(creditOn(datasets, used([SOL, '2026-01-02'], [ETH, '2026-01-07']))).toBeNull();
+  });
+});
