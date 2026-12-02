@@ -176,20 +176,20 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
     const closes = await loadDayCloses(PLAN, [BTC, ETH], 'EUR', { publish: on, fetcher });
     if (typeof closes === 'string') throw new Error(closes);
-    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false });
-    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true });
+    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false, converted: false });
+    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true, converted: false });
     // No neighbouring close stands in, and a coin whose file is not published (404) has none.
     expect(closes(BTC, day('2026-01-05'))).toBeNull();
     expect(closes(ETH, day('2026-01-02'))).toBeNull();
     expect(asked).toEqual([closesPath(BTC), closesPath(ETH)]);
   });
 
-  it('sends nothing while a publish flag is off, for no coin, or for a plan outside the euro', async () => {
+  it('sends nothing while a publish flag is off or for no coin', async () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
     expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: { display: true, csv: false }, fetcher })).toBe('off');
     expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: { display: false, csv: true }, fetcher })).toBe('off');
     expect(await loadDayCloses(PLAN, [], 'EUR', { publish: on, fetcher })).toBe('off');
-    expect(await loadDayCloses(PLAN, [BTC], 'USD', { publish: on, fetcher })).toBe('off');
+    expect(await loadDayCloses(PLAN, [], 'USD', { publish: on, fetcher })).toBe('off');
     expect(asked).toEqual([]);
   });
 
@@ -239,5 +239,55 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
     expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: on, fetcher })).toBe('failed');
     const { fetcher: broken } = serving({ [closesPath(BTC)]: () => json({ coin: 'ETH' }) });
     expect(await loadDayCloses(PLAN, [BTC], 'EUR', { publish: on, fetcher: broken })).toBe('failed');
+  });
+  // A plan in dollars, pounds or francs: the euro close of that exact day times the ECB's rate of that day, a weekend
+  // or holiday taking the last rate before it, at most RATE_CARRY_DAYS (convertCloses, as the tax-year files convert).
+  describe('in another currency than EUR', () => {
+    const SEPT = {
+      coin: 'BTC',
+      currency: 'EUR',
+      days: ['2026-09-18', '2026-09-20', '2026-09-22', '2026-09-23'].map((date) => ({
+        date,
+        close: '60000',
+        sources: 2,
+      })),
+    };
+    // Friday 18 September's rate alone: Tuesday 22nd is RATE_CARRY_DAYS later, Wednesday 23rd one more.
+    const rates = (currency: string, rate: string) => ({ base: 'EUR', currency, days: [{ date: '2026-09-18', rate }] });
+
+    it("takes Friday's rate for Sunday's close, carries it 4 days and no further, reading the rates once", async () => {
+      const { asked, fetcher } = serving({
+        [closesPath(BTC)]: () => json(SEPT),
+        [ratesPath('USD')]: () => json(rates('USD', '1.5')),
+      });
+      const closes = await loadDayCloses(PLAN, [BTC], 'USD', { publish: on, fetcher });
+      if (typeof closes === 'string') throw new Error(closes);
+      expect(Number(closes(BTC, day('2026-09-20'))?.close)).toBe(90000);
+      expect(closes(BTC, day('2026-09-20'))?.converted).toBe(true);
+      expect(Number(closes(BTC, day('2026-09-22'))?.close)).toBe(90000);
+      // A close with no rate in reach has no converted value, unlike a day with no close at all.
+      expect(closes(BTC, day('2026-09-23'))).toEqual({ close: null, krakenOnly: false, converted: true });
+      expect(closes(BTC, day('2026-09-21'))).toBeNull();
+      expect(asked.toSorted()).toEqual([closesPath(BTC), ratesPath('USD')]);
+    });
+
+    it.each([
+      ['GBP', '0.8', 48000],
+      ['CHF', '0.9', 54000],
+    ] as const)('converts a %s plan at its own rate', async (currency, rate, value) => {
+      const { asked, fetcher } = serving({
+        [closesPath(BTC)]: () => json(SEPT),
+        [ratesPath(currency)]: () => json(rates(currency, rate)),
+      });
+      const closes = await loadDayCloses(PLAN, [BTC], currency, { publish: on, fetcher });
+      if (typeof closes === 'string') throw new Error(closes);
+      expect(Number(closes(BTC, day('2026-09-20'))?.close)).toBe(value);
+      expect(asked).toContain(ratesPath(currency));
+    });
+
+    it('fails when the rates cannot be read now, as for a close file', async () => {
+      const { fetcher } = serving({ [closesPath(BTC)]: () => json(SEPT) });
+      expect(await loadDayCloses(PLAN, [BTC], 'USD', { publish: on, fetcher })).toBe('failed');
+    });
   });
 });
