@@ -13,9 +13,9 @@ import { SimulatorChart } from '@proofofcalm/ui/charts/simulator-chart';
 import { Card } from '@proofofcalm/ui/components/card';
 import { type ReactNode, useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { createNumberInput } from '../../../lib/format';
 import { useFormatters } from '../../../lib/services';
-import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { simulatorGeometry } from '../lib/simulator-chart';
 import { WhyLink } from './why-link';
 

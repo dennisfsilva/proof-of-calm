@@ -16,7 +16,6 @@ import type { Dataset, DatasetIndex, FxCurrency, FxFile } from '@proofofcalm/dat
 import { Button } from '@proofofcalm/ui/components/button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import { useFormatters, usePlatform, useSnapshot } from '../../../lib/services';
 import {
   type ClosesCredit,
   type ClosesFailure,
@@ -27,6 +26,7 @@ import {
   loadReferenceCloses,
   toPriceHistory,
 } from '../../../lib/closes/reference-closes';
+import { useFormatters, usePlatform, useSnapshot } from '../../../lib/services';
 import { type ClosesRange, defaultWindow } from '../lib/simulator-dates';
 import type { ClosesByCoin, SimulatorInputs } from '../lib/simulator-form';
 import { SimulationView } from './simulation-view';
