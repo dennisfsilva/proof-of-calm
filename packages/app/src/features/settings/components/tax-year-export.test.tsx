@@ -820,6 +820,20 @@ describe('TaxYearExport with the reference closes line', () => {
     expect(button.compareDocumentPosition(line() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('says the earliest last close as a lower bound, while the file values BTC at its later close', async () => {
+    const snapshot = withPlan({ country: 'NL' as Plan['country'] }, (all) => [...all, BEFORE_YEAR]);
+    const platform = await mount(snapshot, {
+      nowMs: YEAR_ENDED,
+      loaders: { loadCloses: fixtureCloses, loadIndex: indexOf({ BTC: '2026-12-31', ETH: '2026-11-30' }) },
+    });
+    expect(await shownLine()).toBe(
+      "The file's values are estimates from reference closes, which are reference values, not prices traded at. Every coin in your log has reference closes to at least 30 Nov 2026.",
+    );
+    const btc = rowsOf((await exportYear(platform, '2026')).content).find((row) => row.coin === 'BTC');
+    // 0.02415 BTC at the synthetic close of 70000 dated 2026-12-31, a month past the line's date.
+    expect(btc?.['value_on_12-31']).toBe('1690.50');
+  });
+
   it('names a log coin the index does not hold, without "yet"', async () => {
     await mount(dutch, { loaders: { loadIndex: indexOf({ BTC: '2026-12-31' }) } });
     expect(await shownLine()).toBe(
