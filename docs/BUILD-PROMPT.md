@@ -1361,6 +1361,17 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   sums up, so a bound or a claim stays as the screen states it: 20s's docs-keeper wrote "up to which
   date" for the Settings line's lower bound, and brand found 3 voice findings in the bullet
   (CONTENT-STYLE §1 rules 4, 9 and 10; #700; 2026-12-02).
+- A rule that follows the Log form's date reads the date its fills were made for, never only the date
+  the input shows, since a cleared or partly typed date reaches the form as `''`. 20n's close fill met
+  one more path through that state in each review round: a close kept as if typed after a clear, then
+  an amount derived from a close while the date stood cleared (rounds 1 and 2 of the branch
+  feat/entry-price-by-date; #671, #706). Such a rule gets a property test over edit sequences, with
+  dates cleared and partly typed, before its first review (2026-12-02).
+- An import that adds a module to a second lazy chunk splits that module into a chunk of its own, and
+  each new chunk's name lands in Today's entry preload map: 20n's branch A grew Today by 37 bytes
+  through `publish.ts` and the catalogue, and came back to main's chunk set once both reads moved
+  inside the lazy closes module (#671). A builder that adds an import builds main and the branch side
+  by side and compares their chunk lists, not only the bytes (2026-12-02).
 
 ## Known gaps
 
