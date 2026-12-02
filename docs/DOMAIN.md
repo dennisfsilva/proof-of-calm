@@ -1584,15 +1584,17 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   empty histories (ADR-0036 Readings, 2026-11-08), and the files and their header lines are those of before. A
   coin whose file is not published has no closes; a file that cannot be read now marks the closes unavailable, and
   rates that cannot be read give no closes at all; the file still saves. The French file values each other coin
-  at the close dated the sale day, its `date` column, the price at 00:00 UTC of the next day; the Dutch file
+  at the close dated the sale day, its `date` column, as at 00:00 UTC on the next day; the Dutch file
   values the opening units at the close dated 31 December of the year before, UTC, the start of 1 January, and
   the year-end units at the close dated `span.to`. The credit line follows the coin-days the file's values use
   (`creditOn`): the mean, Kraken's alone or both, in the three forms of `packages/data/DATA-LICENSE.md`, unlinked,
-  and none when no value uses a close; converted values add " · FX: ECB reference rates" to it and a line on the
-  conversion after it. The per-lot file's and the raw listing's header, its words in
+  and none when no value uses a close; converted values add " · FX: ECB reference rates" to it and, after it, a
+  line saying that the closes and the values from them are in the pay currency, converted from euros at the ECB's
+  rate of each close's date or the last rate before it. The per-lot file's and the raw listing's header, its words in
   `docs/CONTENT-STYLE.md` §3, holds in order: the app, the country and the span; the sentence of
-  `docs/JURISDICTIONS.md` §4, which names no currency; the currency line, which says the amounts are as logged
-  and not converted and names the pay currency, and the country's currency when it differs; no line says that
+  `docs/JURISDICTIONS.md` §4, which names no currency; the currency line, which says the amounts from the log are as logged
+  and not converted (in a valued French or Dutch file of a plan outside the euro, the values and prices from the
+  closes are the converted figures, which the conversion line names) and names the pay currency, and the country's currency when it differs; no line says that
   every amount is in the pay currency, since after a change of country the amounts logged before it keep the old currency and nothing
   stored dates the change; the country's review line with the lot and holding rules' sources, or under review
   (`docs/JURISDICTIONS.md` §1) its under-review line and then no `lotRuleNote`, condition or source; the
@@ -1615,18 +1617,21 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   their accountant; that only the coin sold has a price (its sale price), so the estimate
   fills only when it was the only coin held and the log holds the units sold, or with closes in its place how
   each holding is valued (the coin sold at its sale price, the others at the close dated the sale day, the
-  `date` column, the price at 00:00 UTC of the next day), that the values are estimates to be checked, cover
+  `date` column, as at 00:00 UTC on the next day), that the values are estimates to be checked, cover
   only the coins in the log and are reference values, not prices traded at, and when the estimate is empty,
   then the credit and the conversion line; what the two running sums hold
   (the amounts of the purchases and the recorded costs of the `held` entries logged before the sale, and
-  their fees); the format line; with closes, when they could not be read, a line saying so, then one line per
-  coin with an empty value cell naming the coin and its dates, in the plan's coin order (a coin with no
+  their fees); the format line; with closes, when not every close (in a plan outside the euro, every close or ECB
+  rate) could be read, a line saying so and that the value cells needing one are empty, true whether one coin's file
+  or the rates failed, then one line per coin with an empty value cell naming the coin and its dates and saying that
+  no close of those dates was available when the file was saved (never published, not read, or with no rate within
+  `RATE_CARRY_DAYS` to convert it), in the plan's coin order (a coin with no
   published closes is only named so); and, when set, `uncosted` (as `held_without_cost_to_date`), `estimatedBlock`
   (in place of `estimated`, since a sale row's `units_estimated` is its block's: yes when the sale or any
   holding row in it counts estimated units) and `ongoing`. The snapshot header then says which day each `units_on_` column is, the opening as the start of
   the reference date and the end of the day before, and while the year runs that the year-end column stays
   empty; that the value cells are empty (0.00 where none was held), or with closes in its place the close each
-  value column uses, that the values are estimates to be checked, cover only the coins in the log and are
+  value column uses (while the year runs, that the year-end value column and its total stay empty), that the values are estimates to be checked, cover only the coins in the log and are
   reference values, not prices traded at, then the credit and the conversion line; what `fee_units` holds; the
   format line; with closes, the same unavailable and per-coin lines as the cessions header; and, when set,
   `heldInYear` (the coins of such entries may have been there before the reference date), `uncosted` (an empty
