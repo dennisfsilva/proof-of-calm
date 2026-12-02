@@ -9,7 +9,7 @@ import { closesPath, INDEX_PATH, ratesPath } from '../../../lib/closes/reference
  * BTC has a close on 2025-12-31 (the eve of 2026), on the fixture's sale day 2026-09-20 and on 2026-12-31, that
  * last one Kraken's alone; ETH none on 2026-10-10, so a sale that day leaves its holding without a value.
  */
-export const TAX_YEAR_DATASETS: readonly Dataset[] = [
+const TAX_YEAR_DATASETS: readonly Dataset[] = [
   {
     coin: 'BTC',
     currency: 'EUR',
@@ -30,7 +30,7 @@ export const TAX_YEAR_DATASETS: readonly Dataset[] = [
   },
 ] as Dataset[];
 
-export const TAX_YEAR_INDEX: DatasetIndex = {
+const TAX_YEAR_INDEX: DatasetIndex = {
   currency: 'EUR',
   coins: TAX_YEAR_DATASETS.map(({ coin, days }) => ({
     coin,
@@ -40,7 +40,7 @@ export const TAX_YEAR_INDEX: DatasetIndex = {
 } as DatasetIndex;
 
 /** One rate on Friday 2026-09-18, carried to the sale on Sunday 2026-09-20. */
-export const TAX_YEAR_USD_RATES: FxFile = {
+const TAX_YEAR_USD_RATES: FxFile = {
   base: 'EUR',
   currency: 'USD',
   days: [{ date: '2026-09-18', rate: '1.5' }],
