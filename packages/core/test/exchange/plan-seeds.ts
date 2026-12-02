@@ -1,6 +1,6 @@
 import type { ExchangeFile } from '../../src/import/exchange/kraken';
 import type { CoinId } from '../../src/schema/ids';
-import { anEntry, aPlan, date, money, units } from '../builders';
+import { anEntry, aPlan, date, money, month, units } from '../builders';
 import { fileOf, type World } from './plan-arbitraries';
 import { testId, trade } from './plan-fixture';
 import type { LumpCut } from './plan-late';
@@ -136,7 +136,7 @@ export const CUT_212: [World, LumpCut] = [
 const hand = (kind: 'dca' | 'held', day: string, figures: { units: string; amount: string | null }) =>
   anEntry({
     kind,
-    slot: kind === 'dca' ? '2026-03' : null,
+    slot: kind === 'dca' ? month('2026-03') : null,
     coin: 'BTC' as CoinId,
     date: date(day),
     units: units(figures.units),
