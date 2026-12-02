@@ -666,6 +666,20 @@ paid tier before Kraken's review (the Kraken Reading of 2026-11-27).
   credit follows the coin-days filled in the three forms of `packages/data/DATA-LICENSE.md`, with no
   FX part, since a EUR close is not converted.
 
+### Reading of 2026-12-02: the Log form's converted closes
+
+The Reading above keeps USD, GBP and CHF plans out of the Log form's fill until their closes are
+converted. They are now: on such a plan the form fills the euro close of that exact day times the
+ECB's reference rate of that day, a weekend or holiday taking the last rate before it, at most 4 days
+(`docs/DOMAIN.md` §6, Fill a form row). The form reads the rates file once per open form beside the
+closes and converts with the same function the tax-year files use (`loadFileCloses`, the core's
+`convertCloses`), so a converted close is the same value in both. A close with no rate in reach fills
+nothing, and the form shows the earlier-date line, not "has no reference close", which would be
+false; a failed read of the rates is a failed read. Counsel's ruling of 2026-12-02 (#709) words the
+lines: a line under the close line states the conversion and the carry, as the ECB's terms ask (the
+Reading of 2026-12-02 on the ECB rates files quotes them), and the credit adds "; FX: ECB reference
+rates", both only when a converted value fills; a EUR plan shows neither.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.

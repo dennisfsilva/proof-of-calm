@@ -141,8 +141,9 @@ profile lists no conditions, with Sources once
 the rule's source is known and plain until then; under review the conditions stay beside the date, with the
 under-review form of the line (`docs/JURISDICTIONS.md` §2); the template cards'
 dated drawdown bands (the Template row); the Log form's close lines for an earlier date, which say a
-price filled in is the day's reference close and not the purchase price, and their credit line
-(`docs/CONTENT-STYLE.md` §3, Entry form, an earlier date); the site line of §5 on site pages and in
+price filled in is the day's reference close and not the purchase price, the conversion line under
+them on a plan paid in USD, GBP or CHF, and their credit line (`docs/CONTENT-STYLE.md` §3, Entry
+form, an earlier date); the site line of §5 on site pages and in
 Settings → About.
 
 Removed on 2026-10-19, one reason each: the footer in the app (the app shell has no footer; the line
