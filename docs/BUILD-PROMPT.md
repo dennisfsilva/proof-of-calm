@@ -1381,6 +1381,25 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   where the Windows and macOS builds write `Sep`. A branch carried across sessions without a pull
   request has not met CI's e2e run, and #708's first run failed its own new test on every project for
   this (run 46886006866; 2026-12-02).
+- A label change searches the specs, stories and tests for the label's message key and the helpers
+  that read it, not only for its English words: 20u's first builder on the late card searched for
+  `Bought as planned` and missed `import-failure.spec.ts`, which finds the button through
+  `today.action.asPlanned`, round 1's confirmed finding (#712; 2026-12-02).
+- An e2e assertion on a sentence that a select over the form's state words asserts the state the test
+  has reached at that line: #711's euro test expected the close line's `all` units clause right after
+  the date fill, before any cost was typed, where the form rightly said `other`, and CI's first run
+  failed it on every project (run 46905827234). A builder who cannot run the e2e suite reads each such
+  assertion beside the unit test that walks the same states, and names it as one CI runs first
+  (2026-12-02).
+- A random-seed property failure on a pull request that changes none of the property's package is
+  main's: the session reruns that pull request's failed job once, and a fix branch pins the seed's
+  world as an example before anything else, failing first. #712's run 46914954395 met the lump-cut
+  property's fourth such world, where the code was right and the model was not (2026-12-02).
+- A property over a form's openings closes the form and opens it again with the live price moved,
+  since only then does a draft that keeps a filled price as the person's own show: #712's dated
+  opening kept the live price it brought back on today as typed, and its tests and property held the
+  live price still between openings. The integration read found it, confirmed through the component
+  (#709; 2026-12-02).
 
 ## Known gaps
 

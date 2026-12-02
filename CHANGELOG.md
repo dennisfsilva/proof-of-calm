@@ -19,12 +19,17 @@ There has been no release yet. This section lists what the app and its published
 - Today shows this month's buy. `Bought as planned` records it in one tap and estimates its units
   from the day's price. You can edit it, delete it with an undo, or skip the month. You can pause the
   plan or end buying.
+- When the buy day has passed and the month is still open, Today's one tap reads
+  `Bought today as planned`. It records the buy with today's date. `Bought on` with the buy day's
+  date opens the Log form dated that day with the planned amounts.
 - A coin whose ticker now names another coin in the list, such as LIT imported as Litentry, has no
   day's price on Today, in the Log and on Portfolio, and you type its units yourself.
 - Record an extra buy or a sale on any day, coins you held before the plan or received as a gift,
   and moves between an exchange and a wallet.
-- On a euro plan, the Log form fills an earlier purchase's price with that day's credited reference
-  close, marked as not your purchase price.
+- The Log form fills an earlier purchase's price with that day's credited reference close, marked
+  as not your purchase price. On a plan in US dollars, pounds, or Swiss francs, it converts the
+  close from euros at the ECB's reference rate of that day. A weekend or holiday uses the last
+  rate before it.
 - Coins you move between an exchange and a wallet keep each purchase's date and cost.
 - Add the monthly buy day to your calendar with a calendar file.
 

@@ -140,6 +140,9 @@ The decision stands; these are the choices its text left open, made while implem
   the person paid, so it never fills the amount: units typed beside it leave the amount for the person
   to type, and the session draft keeps no close (`docs/DOMAIN.md` §6, Fill a form row; ADR-0036's
   Reading of 2026-12-02 on the Log form).
+- **USD, GBP and CHF plans take the close too** (2026-12-02, later the same day). The Reading above
+  holds for them since #711, the close converted at the ECB's rate of that day (ADR-0036's Reading
+  of 2026-12-02 on the Log form's converted closes).
 
 ## Disagreement
 
