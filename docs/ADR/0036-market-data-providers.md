@@ -584,7 +584,8 @@ Decided:
   switch (`packages/config/vite/prices-plugin.ts`), and the mobile export check requires them
   (`apps/mobile/scripts/check-export.ts`), so the closes and the rates arrive together or not at all.
 - Each rate is the ECB's string, unchanged: no rounding, no fill for weekends or TARGET closing days,
-  no derived rate. Nothing is modified, so no modification note is due. A committed rate never
+  no derived rate. The values are unchanged; the files reformat the ECB's XML as JSON and keep three
+  currencies from 2013-09-10, which `packages/data/DATA-LICENSE.md` states. A committed rate never
   changes; a run that would change one is refused. The files start at the last rate day on or before
   the dataset's earliest first day (BTC's, 2013-09-10).
 - A session runs `tools/data/ecb.ts` by hand beside `tools/data/dataset.ts`, in the same pull request
