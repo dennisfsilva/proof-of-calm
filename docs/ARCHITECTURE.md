@@ -125,7 +125,7 @@ packages/content/
 ├── jurisdictions/   pt.json, de.json, …, xx.json (schema: docs/JURISDICTIONS.md §2)
 ├── rules/           <code>.json, generated from each profile by `pnpm --filter @proofofcalm/content rules`: the core's rules the shell boots on, and locales.json, every country's locales, the fallback when a rules chunk fails (ADR-0049); <language>/<code>.json, the same over that language's overlays (ADR-0057)
 ├── templates/       four starting points (docs/DOMAIN.md §5)
-├── learn/           MDX modules with front matter (docs/EDUCATION.md §10): start-here, risk-honestly, cycles, taxes-where-you-live, noise, when-the-market-drops and simulator (English only, #680)
+├── learn/           MDX modules with front matter (docs/EDUCATION.md §10): start-here, risk-honestly, cycles, taxes-where-you-live, noise, when-the-market-drops and simulator (pt-PT and de translated, hidden until their native reads, ADR-0057)
 ├── facts/           every cited number with source, date, lastReviewed (docs/CONTENT-OPS.md §7)
 ├── i18n/            <language>/: sparse prose translations over the English files (ADR-0057; what each holds: `packages/content/README.md`)
 ├── cycles/          completed cycles' maximum drawdowns per coin; the current cycle is computed, never stored (docs/EDUCATION.md §2 and §6)
