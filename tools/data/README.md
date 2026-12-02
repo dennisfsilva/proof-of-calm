@@ -59,6 +59,11 @@ them (ADR-0052, Reading of 2026-12-01):
 | Bitstamp | `https://www.bitstamp.net/api/v2/trading-pairs-info/` | `url_symbol` (`btceur`) | 121 pairs for 64 coins: EUR and USD, USD only for MNT, MON, VVV, WLFI, ZEC and ZRO, EUR only for MORPHO; trading enabled |
 | Coinbase | none | none | none |
 
+On 2026-12-02 Bitstamp's LIT is Lighter: `https://www.bitstamp.net/api/v2/currencies/` names LIT
+Lighter on the ethereum network, and `https://www.bitstamp.net/api/v2/trading-pairs-info/` describes
+`liteur` as Lighter / Euro and `litusd` as Lighter / U.S. dollar. The dataset still leaves out
+Bitstamp-only days (#579, A2).
+
 Coinbase stays off until it consents in writing (ADR-0036, the Reading of Coinbase's terms): no
 agent reads its endpoints, `pairs.json` has no Coinbase entry, and its reader stays `null`.
 
@@ -172,5 +177,36 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
   their sources`, `dataset refused: committed <COIN>-EUR.json is malformed` (a file in `--out` that
   `DatasetSchema` refuses) or `dataset refused: unexpected error`, or the store's own refusal of a file
   it cannot read (The store), which stops the run before any write.
+
+It exits 0 after its line and 1 on a refusal.
+
+## ECB
+
+`ecb.ts` writes the ECB's euro foreign exchange reference rates beside the closes, by hand and outside
+CI, from the repository root, after each run of `dataset.ts`:
+`node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. It reads one file,
+`https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, the whole history (about 8 MB on
+2026-12-02), with a 30-second timeout, a 16 MiB cap and no redirect, and accepts only a 200 answer. It
+writes `EUR-USD.json`, `EUR-GBP.json` and `EUR-CHF.json` in the shape `FxFileSchema` checks, in
+`dataset.ts`'s format: each rate as the string the ECB wrote, from the last rate day on or before the
+earliest first day in `--out`'s `index.json`, then every later rate day. The ECB publishes none on
+weekends and TARGET closing days, and the files hold none for them. `--dry` reads and compares, and
+writes nothing; `.github/workflows/data-dry.yml` runs it so on each branch push that touches
+`tools/data`. ADR-0036's Reading of 2026-12-02 decides the files; their terms:
+`packages/data/DATA-LICENSE.md`.
+
+Before any write, and on a dry run too, it compares every rate already in `--out` with the new days:
+a rate that changes, or a day that is no longer there, stops the run, and nothing is written, so a
+published day never changes. `--out` follows `dataset.ts`'s rules (Dataset). Its lines, counts and
+dates only, never a rate:
+
+- `ecb: 3 currencies, <n> days, <first>..<last>`, with ` (dry: nothing written)` at the end on a dry
+  run;
+- on refusal, on stderr: `ecb refused: usage`, `ecb refused: --out is inside this repository`,
+  `ecb refused: publishing is off`, `ecb refused: index.json cannot be read`, `ecb refused: the rates
+  file cannot be read` (no 200 answer, a timeout, a body over the cap, or one that is not the ECB's
+  XML), `ecb refused: <date> lacks <CUR>` (a day without a decimal rate above zero for USD, GBP or
+  CHF), `ecb refused: <n> committed rates change`, `ecb refused: committed EUR-<CUR>.json is malformed`
+  or `ecb refused: unexpected error`.
 
 It exits 0 after its line and 1 on a refusal.

@@ -44,6 +44,12 @@ A value converted from euros with the ECB's reference rates adds "; FX: ECB refe
 line. These files hold no such value yet, so a line over euros alone, such as the simulator's, leaves
 that part out.
 
+## The ECB rates files
+
+EUR-USD.json, EUR-GBP.json and EUR-CHF.json hold the euro foreign exchange reference rates of the
+European Central Bank as the ECB publishes them. Source: European Central Bank. This repository grants
+no licence for them; the ECB's own terms apply.
+
 ## No warranty and no advice
 
 The values are given as they are, with no warranty of any kind: they can be wrong, late, or missing.

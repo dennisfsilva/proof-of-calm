@@ -571,6 +571,36 @@ Decided:
 - "; FX: ECB reference rates" is added only to values converted with the ECB's rates; the
   simulator, in EUR only, leaves it out.
 
+### Reading of 2026-12-02: the ECB rates files
+
+The Decision's FX row names the ECB's `eurofxref-hist` file for history. The dataset holds EUR only,
+so a screen that shows a close in USD, GBP or CHF needs the rate of the same day, from the same place
+as the closes.
+
+Decided:
+
+- The rates live beside the closes in `packages/data/prices`, as `EUR-USD.json`, `EUR-GBP.json` and
+  `EUR-CHF.json` (`FxFileSchema`): the hosts already copy and serve that folder under the publish
+  switch (`packages/config/vite/prices-plugin.ts`), and the mobile export check requires them
+  (`apps/mobile/scripts/check-export.ts`), so the closes and the rates arrive together or not at all.
+- Each rate is the ECB's string, unchanged: no rounding, no fill for weekends or TARGET closing days,
+  no derived rate. Nothing is modified, so no modification note is due. A committed rate never
+  changes; a run that would change one is refused. The files start at the last rate day on or before
+  the dataset's earliest first day (BTC's, 2013-09-10).
+- A session runs `tools/data/ecb.ts` by hand beside `tools/data/dataset.ts`, in the same pull request
+  as the closes it refreshes (`tools/data/README.md`, ECB); `.github/workflows/data-dry.yml` reads the
+  file dry on each branch push that touches `tools/data`. The writer's line of 2026-12-02: `ecb: 3
+  currencies, 3385 days, 2013-09-10..2026-12-01`.
+- The terms, read on 2026-12-02. The ECB's disclaimer
+  (https://www.ecb.europa.eu/services/using-our-site/disclaimer/), Copyright: its information may be
+  used free of charge; when it is distributed or reproduced it must appear accurately and the ECB must
+  be cited as the source, and a modification must be stated. It names no separate terms for exchange
+  rates and accepts no liability for their use. The rates page
+  (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html):
+  the rates are usually updated at around 16:00 CET every working day, except on TARGET closing days,
+  and are published for information purposes only. `packages/data/DATA-LICENSE.md` cites the ECB as
+  the source and grants no licence for the files.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
