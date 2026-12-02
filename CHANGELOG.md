@@ -67,11 +67,11 @@ There has been no release yet. This section lists what the app and its published
   beside each coin's earlier dated falls, where the app has any, and your note, if you wrote one.
 - The simulator replays a plan on the published daily reference closes in euros: its coins and
   split, the monthly amount, the buy day, the start and end dates and an optional fee; the split,
-  the buy day and the monthly amount can come from your plan. It runs in your plan's currency, in
-  euros for a euro plan or without one; in USD, GBP or CHF the closes are converted from euros at
-  the European Central Bank's (ECB) reference rate of each day, or the last one published before
-  it, and its credit ends in `FX: ECB reference rates`, with one line under it on the conversion.
-  It shows the value against the money invested, the maximum drawdown, the longest time below an
+  the buy day and the monthly amount can come from your plan. It runs in your plan's currency, or
+  in euros without a plan. In USD, GBP or CHF the closes are converted from euros at the European
+  Central Bank (ECB) reference rate of each day, or the last one published before that day. Its
+  credit then ends in `FX: ECB reference rates`, with one line under it on the conversion. It
+  shows the value against the money invested, the maximum drawdown, the longest time below an
   earlier high, the months in loss and the same plan from 12 start dates. Its `Why?` opens the
   Simulator module, which says what the result leaves out.
 
