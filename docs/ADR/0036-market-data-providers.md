@@ -593,10 +593,18 @@ Decided:
   file dry on each branch push that touches `tools/data`. The writer's line of 2026-12-02: `ecb: 3
   currencies, 3385 days, 2013-09-10..2026-12-01`.
 - The terms, read on 2026-12-02. The ECB's disclaimer
-  (https://www.ecb.europa.eu/services/using-our-site/disclaimer/), Copyright: its information may be
-  used free of charge; when it is distributed or reproduced it must appear accurately and the ECB must
-  be cited as the source, and a modification must be stated. It names no separate terms for exchange
-  rates and accepts no liability for their use. The rates page
+  (https://www.ecb.europa.eu/services/using-our-site/disclaimer/), Copyright: "Subject to the
+  exception below, users of this website may make free use of the information obtained directly from
+  it subject to the following conditions:", among them "When such information is distributed or
+  reproduced, it must appear accurately and the ECB must be cited as the source." and "If the
+  information is modified by the user (e.g. by seasonal adjustment of statistical data or calculation
+  of growth rates) this must be stated explicitly." The exception covers "documents that bear the name
+  of their authors, such as ECB Working Papers and ECB Occasional Papers". On liability: "While the
+  euro short-term rate (€STR), the euro foreign exchange reference rates and other price information
+  published on this website are based on sources which the ECB considers to be reliable, the ECB
+  accepts no responsibility or liability for any loss, damage, expense or claim incurred in connection
+  with any decision made or action or inaction on the part of any party in reliance upon such
+  publication." The rates page
   (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html):
   the rates are usually updated at around 16:00 CET every working day, except on TARGET closing days,
   and are published for information purposes only. `packages/data/DATA-LICENSE.md` cites the ECB as
