@@ -809,7 +809,11 @@ stored copy or a server from before `v=2`) is read by ticker, as is a coin out o
   belongs to it while at most 6 clear days lie between them; it ends once the condition has been clear
   for `RED_DAY.episodeClearDays` (7) consecutive days, missing days counting as clear. Flags dated after
   `today` are not read, so `start <= last <= today`. The banner shows on one visit per episode
-  (`bannerFor` below); the page stays reachable from Learn.
+  (`bannerFor` below); the page stays reachable from Learn. The banner keeps no minimum gap beyond `RED_DAY.coverDays`: measured
+  on the reference closes to 30 Nov 2026, a person who opens Today every day would have met 5.6 to 6.0
+  episodes a year on each template (BTC alone 5.7, ETH alone 6.1), starting at least 8 and a median of
+  41 to 53.5 days apart, and a 30-day gap would have hidden 28 to 30 % of those banners, each a new fall
+  after at least 7 clear days (`docs/research/red-day-frequency.md`).
 - The complete-closes rule, which the Red day figures follow: the history route dates its last point,
   the live price at the fetch, with the UTC day of the fetch, so a copy's closes count only before the
   UTC day of its `fetchedAt` and never after the user's `today`. The red-day port (`redDay` on the
