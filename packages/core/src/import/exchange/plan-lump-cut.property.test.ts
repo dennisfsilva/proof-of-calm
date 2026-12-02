@@ -5,7 +5,7 @@ import { coverCut, excepted, withoutExcepted } from '../../../test/exchange/plan
 import { LISBON, NOW } from '../../../test/exchange/plan-fixture';
 import { lumpCut, partOf, splitsLumpDay, withLumpCut } from '../../../test/exchange/plan-late';
 import { storedByRuleM } from '../../../test/exchange/plan-months';
-import { CUT_46, CUT_212 } from '../../../test/exchange/plan-seeds';
+import { CUT_46, CUT_212, CUT_SALE } from '../../../test/exchange/plan-seeds';
 import { type CalendarDate, daysBetween } from '../../dates/calendar';
 import { compare, type Money } from '../../money/decimal';
 import { portfolio } from '../../portfolio/portfolio';
@@ -158,7 +158,7 @@ describe("planExchangeImport, an export cut at a lump's date", () => {
     "a shorter export, then the whole file: one import's Log, plus the stored purchases of its claimed dates, less those claimed instead",
     () => {
       excepted.worlds = 0;
-      fc.assert(property(new Map()), { ...RUNS, examples: [CUT_46, CUT_212] });
+      fc.assert(property(new Map()), { ...RUNS, examples: [CUT_46, CUT_212, CUT_SALE] });
       expect(excepted.worlds).toBeLessThan(RUNS.numRuns / 10);
     },
     TIMEOUT,
