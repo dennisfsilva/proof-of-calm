@@ -1345,6 +1345,17 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   schema calls of a module it includes, read or not: #692's rate schemas in
   `packages/core/src/schema/prices.ts` added 90 bytes to Today's chunks, and a helper Today shares
   keeps the shape it had, since a date-getter argument cost 29 of them (2026-12-02).
+- A line that names a set of the log's coins takes them from the live entries' coins, not from
+  `coinsWithEntries`, which starts from every plan coin, and not from all entries, which keep deleted
+  ones: the files build their rows from live entries only. 20m's wave 2 named a deleted coin and a plan
+  coin never logged on the Settings line before its reviewer caught both (rounds 1 and 2 of
+  the branch feat/tax-year-csv-on; #670; 2026-12-02).
+- A date shown as how far several coins' data reaches says which bound it is: the earliest last close
+  among them is a lower bound ("to at least"), never "dated up to", since the file still uses a later
+  close for a coin whose series goes on (20m's wave 2, round 1; #670; 2026-12-02).
+- `packages/data` matches no `.claude/rules` path, so a change there would take tier 1 by default. A
+  session holds a change to the publish switch or to the dataset to tier 2 and names its proof: the
+  dataset and switch tests, and the Reading a flag cites (20m's D10, #670; 2026-12-02).
 
 ## Known gaps
 
