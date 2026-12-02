@@ -1590,7 +1590,12 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   (`creditOn`): the mean, Kraken's alone or both, in the three forms of `packages/data/DATA-LICENSE.md`, unlinked,
   and none when no value uses a close; converted values add " · FX: ECB reference rates" to it and, after it, a
   line saying that the closes and the values from them are in the pay currency, converted from euros at the ECB's
-  rate of each close's date or the last rate before it. The per-lot file's and the raw listing's header, its words in
+  rate of each close's date or the last rate before it. Under the export button (decided 2026-12-02), for a
+  `portfolio-wide` or `wealth-snapshot` country while the switch is on, the screen reads the dataset's index once
+  (`loadDatasetIndex`) and, once it has loaded, shows one line (`settings.data.taxYear.closes`): the file's values
+  are estimates from reference closes dated up to the earliest last close among the log's coins, reference values,
+  not prices traded at, and the log's coins the index does not hold have empty value cells (with none held, only
+  that); nothing shows while the index loads or after it fails, so the button never moves. The per-lot file's and the raw listing's header, its words in
   `docs/CONTENT-STYLE.md` §3, holds in order: the app, the country and the span; the sentence of
   `docs/JURISDICTIONS.md` §4, which names no currency; the currency line, which says the amounts from the log are as logged
   and not converted (in a valued French or Dutch file of a plan outside the euro, the values and prices from the

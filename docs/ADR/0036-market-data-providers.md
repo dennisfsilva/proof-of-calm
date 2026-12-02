@@ -619,6 +619,27 @@ the ECB's rate of each day; a weekend or holiday uses the last rate before it, a
 a line under it states the conversion and the carry, as the ECB's terms ask (the Reading of
 2026-12-02 on the ECB rates files quotes them); a EUR run shows neither.
 
+### Reading of 2026-12-02: the tax-year files' value cells
+
+The publish switch's `csv` flag turns on, citing Kraken's yes to question 2 in the Reading of
+2026-11-30 ("Same as above"). The French and Dutch tax-year files now fill their value cells from the
+reference closes (`docs/DOMAIN.md` §3.13 owns the rules):
+
+- The closes load for the log's coins only, only for a `portfolio-wide` or `wealth-snapshot` country,
+  and only while the flag is on. The code keeps checking the flag, so turning it off again, as Kraken's
+  approval can be withdrawn (EEA §11.1), brings back the empty cells and the header lines of before.
+- A plan paid in USD, GBP or CHF gets its values converted at the ECB's rates with the core's
+  `convertCloses`, as the simulator does (the Reading of 2026-12-02 on the simulator); the credit adds
+  the FX part, and a conversion line follows it.
+- The credit line follows the coin-days the file's values use, in the three forms of
+  `packages/data/DATA-LICENSE.md` (the mean, Kraken's alone, or both), and none when no value uses a
+  close.
+- No header cell holds a semicolon, so the file writes the credit's FX part as " · FX: ECB reference
+  rates".
+- Under the export button the screen says how far the reference closes of the log's coins reach and
+  which coins have none, once the dataset's index has loaded; it shows nothing while the index loads or
+  after it fails, so the button never moves and the file explains itself.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
