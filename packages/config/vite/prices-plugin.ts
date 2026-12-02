@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 export type PricesPluginOptions = {
-  /** The reference closes, `packages/data/prices`: one `<COIN>-EUR.json` per coin and `index.json`. */
+  /** `packages/data/prices`: one `<COIN>-EUR.json` per coin, `EUR-<CUR>.json` per ECB rate and `index.json`. */
   dir: string;
   /** `PUBLISH.display` of `@proofofcalm/data`: nothing is written or served while it is off. */
   publish: boolean;
@@ -11,8 +11,11 @@ export type PricesPluginOptions = {
 
 /** Where the hosts serve the files: `/data/prices/<name>`. */
 const PRICES_PATH = '/data/prices/';
-/** A coin's file or the index; no other name is copied or served, so no path can leave the folder. */
-const PRICE_FILE = /^(?:[A-Z0-9]+-EUR|index)[.]json$/;
+/**
+ * A coin's file, an ECB rates file or the index; no other name is copied or served, so no path can leave
+ * the folder.
+ */
+const PRICE_FILE = /^(?:[A-Z0-9]+-EUR|EUR-(?:USD|GBP|CHF)|index)[.]json$/;
 
 /**
  * Serves the published reference closes at `/data/prices/` (`packages/data/README.md`, D8; ADR-0045's

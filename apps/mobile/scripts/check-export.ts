@@ -2,7 +2,7 @@
 // loads one /assets/ entry; nothing registers a service worker and no sw.js is emitted; the API is never
 // called by a relative path and the absolute origin is in the bundle (the host's main.tsx composes the
 // services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); data/ holds
-// the reference closes' index and exactly the files it lists while PUBLISH.display is on, and is absent
+// the reference closes' index, exactly the files it lists and the ECB rates files while PUBLISH.display is on, and is absent
 // while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
 // export. Usage, from apps/mobile (`pnpm check:export`): node --import ../../tools/data/hooks.ts
 // scripts/check-export.ts [dist]; the hooks resolve packages/data's and packages/core's extensionless
@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatasetIndexSchema, PUBLISH } from '@proofofcalm/data';
+import { DatasetIndexSchema, FxCurrencySchema, PUBLISH } from '@proofofcalm/data';
 
 /** The origin the wrapper calls (packages/config/vite's host table; the CORS allow-list admits it). */
 export const API_ORIGIN = 'https://proofofcalm.com';
@@ -39,9 +39,9 @@ function readJson(file: string): unknown {
 
 /**
  * The reference closes: while they are published, data/ holds an index DatasetIndexSchema accepts (one
- * currency, each coin once) and exactly the files it lists (each listed one present, any other file
- * under data/ named); a malformed index fails alone, since it cannot say what data/ may hold; no data/
- * otherwise.
+ * currency, each coin once), exactly the files it lists and the ECB rates file `EUR-<CUR>.json` of each
+ * FxCurrencySchema currency (each one present, any other file under data/ named); a malformed index
+ * fails alone, since it cannot say what data/ may hold; no data/ otherwise.
  */
 function checkPrices(dist: string, files: readonly string[], publish: boolean): string[] {
   const data = files.filter((file) => file.startsWith('data/'));
@@ -52,7 +52,10 @@ function checkPrices(dist: string, files: readonly string[], publish: boolean): 
   if (!parsed.success) return ['data/prices/index.json is not a dataset index (DatasetIndexSchema)'];
   const { currency, coins } = parsed.data;
   if (coins.length === 0) return ['data/prices/index.json lists no coins'];
-  const listed = coins.map(({ coin }) => `data/prices/${coin}-${currency}.json`);
+  const listed = [
+    ...coins.map(({ coin }) => `data/prices/${coin}-${currency}.json`),
+    ...FxCurrencySchema.options.map((fx) => `data/prices/EUR-${fx}.json`),
+  ];
   const allowed = new Set(['data/prices/index.json', ...listed]);
   return [
     ...listed.filter((file) => !files.includes(file)).map((file) => `${file} is missing`),
