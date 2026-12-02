@@ -2,8 +2,16 @@ import type { Price, PriceSnapshot } from '@proofofcalm/core';
 import { anEntry, aPlan, date, instant, month } from '@proofofcalm/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
-import { type CloseOn, emptiedFills, isFilledPrice, withDate, withoutCloseCost } from './dated';
-import { editRow, type FormContext, type FormState, initialState } from './form';
+import {
+  type CloseOn,
+  closeFills,
+  editBesideClose,
+  emptiedFills,
+  isFilledPrice,
+  withDate,
+  withoutCloseCost,
+} from './dated';
+import { editRow, type FormContext, type FormState, initialState, toDraft } from './form';
 
 // The price the form fills belongs to the day it opened (ADR-0034 Readings, DOMAIN §6 "Fill a form row").
 
@@ -182,5 +190,21 @@ describe('withDate across a cleared or partly typed date', () => {
   it('keeps a price typed while the date was cleared', () => {
     const own = typed(closed(first, ''), 'price', '58000');
     expect(btc(closed(own, '2026-09-21'))).toMatchObject({ price: '58000' });
+  });
+
+  // Round 2 of feat/entry-price-by-date: units typed while the date is cleared or partly typed sit beside the close
+  // the rows still show, so they fill no amount from it, and back on its date the close line has no cost beside it.
+  it.each(['', '2026-09-2'])("fills no amount from a close left in place by the date '%s'", (gap) => {
+    const edit = (state: FormState, field: 'amount' | 'units', text: string) =>
+      editBesideClose(state, 0, field, text, extra, en, 'EUR', closes);
+    const set = closed(extra, '2026-09-20');
+    expect(btc(set)?.price).toBe('60,000.00');
+    const between = edit(edit(closed(set, gap), 'amount', ''), 'units', '0.003');
+    expect(btc(between)).toMatchObject({ amount: '', units: '0.003', price: '60,000.00', derived: null });
+    const back = closed(between, '2026-09-20');
+    expect(btc(back)).toMatchObject({ amount: '', units: '0.003', price: '60,000.00', derived: null });
+    expect(closeFills(back, extra, en, 'EUR', closes)[0]).toBe('60,000.00');
+    const draft = toDraft(back, en);
+    expect(draft.ok && draft.value.rows[0]).toMatchObject({ amount: null, units: '0.003' });
   });
 });
