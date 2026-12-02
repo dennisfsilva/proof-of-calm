@@ -117,17 +117,17 @@
       "underwaterDates": "{recovered, select, yes {{from} bis {to}.} other {{from} bis {to}, bis dahin nicht wieder auf dem Höchststand.}}",
       "monthsInLoss": "Monate im Verlust",
       "monthsOf": "{figure} von {months}",
-      "gaps": "Kauftage ohne Schlusskurs",
+      "gaps": "Kauftage ohne Tagesschlusskurs",
       "multiple": "Wert im Verhältnis zum investierten Betrag",
       "multipleLine": "Simulierter Wert von {value} am {end} für {invested} investiert.",
-      "caveat": "Vergangene Kurse sind Tatsachen; eine Simulation damit ist keine Prognose. {fee, select, flat {Steuern, Slippage und Ihr eigenes Verhalten sind in diesem Diagramm nicht enthalten; Gebühren sind nur als der feste Satz von {percent} enthalten, den Sie festgelegt haben.} other {Steuern, Gebühren, Slippage und Ihr eigenes Verhalten sind in diesem Diagramm nicht enthalten.}}",
+      "caveat": "Vergangene Kurse sind Tatsachen; eine Simulation damit ist keine Vorhersage. {fee, select, flat {Steuern, Slippage und Ihr eigenes Verhalten sind in diesem Diagramm nicht enthalten; Gebühren sind nur als der feste Satz von {percent} enthalten, den Sie festgelegt haben.} other {Steuern, Gebühren, Slippage und Ihr eigenes Verhalten sind in diesem Diagramm nicht enthalten.}}",
       "why": "Warum? Was die Simulation nicht enthält",
       "starts": {
         "summary": "Den Plan ab 12 Startdaten als Tabelle anzeigen",
         "start": "Start",
         "end": "Ende",
-        "none": "Keine Schlusskurse",
-        "refused": "Die Tabelle startet denselben Plan bis zu 11 Monate früher; die Schlusskurse beginnen am {date}, daher {count, plural, one {hat {figure} ihrer 12 Zeilen keine} other {haben {figure} ihrer 12 Zeilen keine}}."
+        "none": "Keine Tagesschlusskurse",
+        "refused": "Die Tabelle startet denselben Plan bis zu 11 Monate früher; die Tagesschlusskurse beginnen am {date}, daher {count, plural, one {hat {figure} ihrer 12 Zeilen keine} other {haben {figure} ihrer 12 Zeilen keine}}."
       }
     }
   },
