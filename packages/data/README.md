@@ -46,8 +46,7 @@ changes with it. The flip is no owner step: the Reading of 2026-11-30 says each 
 pull request. `display` flipped with the simulator screen in its three languages and its Learn module in
 English (#680): Learn's index row for the module `simulator` opens the screen at `/learn/simulator`, and the
 result's Why? opens the module (`packages/app/src/features/learn/simulator-links.test.ts`). pt-PT and de
-show the English module until their native reads; those languages are hidden locales meanwhile (D9,
-ADR-0057). The visual baselines the flip changes follow one merge later (K5, #680).
+show the module translated; those languages are hidden locales until their native reads (D9, ADR-0057). The visual baselines the flip changes follow one merge later (K5, #680).
 
 ## Collected and computed
 
