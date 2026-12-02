@@ -2,19 +2,19 @@
 slug: simulator
 title: Simulador
 idea: Um plano reproduzido sobre preços passados mostra as suas quedas, não uma previsão.
-caveat: Os preços passados são factos; uma simulação feita com eles não é uma previsão. Os impostos, a derrapagem e o seu próprio comportamento não estão no resultado; as comissões só entram como uma percentagem fixa, quando define uma.
+caveat: Os preços passados são factos; uma simulação feita com eles não é uma previsão. Os impostos, a derrapagem e o seu próprio comportamento não estão no resultado; as comissões só entram quando define uma, como uma percentagem fixa.
 ---
 
-O simulador reproduz um plano mensal sobre preços passados. Escolhe as moedas e os respetivos pesos, um montante
-mensal em euros, um dia de compra, um início e um fim. O simulador faz uma compra na data de início e depois no dia de
-compra de cada mês, ao fecho desse dia.
+O simulador reproduz um plano mensal sobre preços passados. As moedas e os respetivos pesos, um montante mensal em
+euros, um dia de compra, um início e um fim são escolhidos por si. O simulador faz uma compra na data de início e
+depois no dia de compra de cada mês, ao fecho desse dia.
 
-## Os preços que usa
+## Os preços que o simulador usa
 
 Cada preço é um fecho de referência diário em euros, calculado pela Proof of Calm a partir dos dados públicos da
-Kraken, e dos da Bitstamp quando as duas têm um fecho. Um dia com os dois fechos usa a média exata deles. Um dia só
-com o fecho da Kraken usa o fecho da própria Kraken, e a linha de créditos sob o gráfico indica-o. Nenhum deles é o
-preço a que uma compra real sua teria sido feita.
+Kraken, e dos da Bitstamp quando as duas têm um fecho. Num dia com os dois fechos, usa-se a média exata deles. Num
+dia só com o fecho da Kraken, usa-se o fecho da própria Kraken, e a indicação da fonte sob o gráfico refere-o. Nenhum
+deles é o preço a que uma compra real sua teria sido feita.
 
 Os fechos de cada moeda começam no primeiro dia com o fecho da Kraken. O campo «Início» indica o dia a partir do qual
 todas as moedas a que dá um peso têm fechos. Num dia de compra sem fecho, a compra é feita ao fecho seguinte, e o
