@@ -6,6 +6,8 @@ export {
   DatasetSchema,
   type Exchange,
   ExchangeSchema,
+  type FxCurrency,
+  FxCurrencySchema,
   type FxFile,
   FxFileSchema,
   type Quote,
