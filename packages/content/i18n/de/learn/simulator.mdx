@@ -1,0 +1,47 @@
+---
+slug: simulator
+title: Simulator
+idea: Ein Plan, mit vergangenen Kursen nachgespielt, zeigt seine Rückgänge, keine Prognose.
+caveat: Vergangene Kurse sind Tatsachen; eine Simulation damit ist keine Prognose. Steuern, Slippage und Ihr eigenes Verhalten sind im Ergebnis nicht enthalten; Gebühren sind nur als fester Prozentsatz enthalten, wenn Sie einen festlegen.
+---
+
+Der Simulator spielt einen monatlichen Plan mit vergangenen Kursen nach. Sie wählen die Coins und ihre Anteile, einen
+Monatsbetrag in Euro, einen Kauftag, einen Start und ein Ende. Der erste Kauf ist am Startdatum, jeder weitere am
+Kauftag jedes Monats, zum Tagesschlusskurs dieses Tages.
+
+## Die Kurse, mit denen er rechnet
+
+Jeder Kurs ist ein täglicher Referenzschlusskurs in Euro, von Proof of Calm aus öffentlichen Daten von Kraken
+berechnet, und aus denen von Bitstamp, wo beide einen Tagesschlusskurs haben. Ein Tag mit beiden Tagesschlusskursen
+nimmt deren exakten Mittelwert. Ein Tag mit Krakens Tagesschlusskurs allein nimmt Krakens eigenen Tagesschlusskurs,
+und die Quellenzeile unter dem Diagramm sagt das. Keiner von beiden ist der Kurs, den ein echter Kauf von Ihnen
+erzielt hätte.
+
+Die Tagesschlusskurse jedes Coins beginnen an seinem ersten Tag mit einem Tagesschlusskurs von Kraken. Das Feld
+„Start“ nennt den Tag, ab dem jeder Coin, dem Sie einen Anteil geben, Tagesschlusskurse hat. Ein Kauftag ohne
+Tagesschlusskurs wird zum nächsten Tagesschlusskurs abgerechnet, und das Ergebnis zählt diese Tage.
+
+## Was er zeigt
+
+Zuerst kommt der Verlauf: der Wert des Gekauften gegenüber dem investierten Betrag, mit den Rückgängen unter einen
+früheren Höchststand schattiert. Darunter stehen der tiefste Rückgang und seine Daten, die längste Zeit unter einem
+früheren Höchststand, die Monate, die unter dem investierten Betrag endeten, und die Kauftage ohne Tagesschlusskurs.
+Der Wert im Verhältnis zum investierten Betrag kommt zuletzt, als Vielfaches, nie als Prozentsatz pro Jahr.
+
+Hinter einem Bedienelement startet eine Tabelle denselben Plan in jedem Monat des Jahres bis zu Ihrem Start. Sie
+zeigt, wie sehr das Ergebnis allein vom Startdatum abhängt.
+
+## Was dies nicht zeigt
+
+Eine Simulation vergangener Kurse ist keine Prognose. Kurse können tiefer oder länger fallen als in jedem Zeitraum
+der Daten.
+
+Steuern sind im Ergebnis nicht enthalten. Gebühren sind nur enthalten, wenn Sie eine festlegen, als fester
+Prozentsatz, der von jedem Kauf abgezogen wird; Slippage und der Spread einer Börse sind es nicht. Jeder Kauf wird zum
+Referenzschlusskurs des Tages abgerechnet.
+
+Auch Ihr eigenes Verhalten ist nicht enthalten. Die Simulation kauft in jedem Monat des Zeitraums und verkauft nie,
+pausiert nie und ändert nach einem Rückgang nie den Betrag. Ein Mensch kann jedes davon tun.
+
+Das Ergebnis umfasst nur die Coins und Tage im Datensatz, in Euro. Ein Coin, für den es noch keine
+Tagesschlusskurse gibt, kann nicht Teil einer Simulation sein.
