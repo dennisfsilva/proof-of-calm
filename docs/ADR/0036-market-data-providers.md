@@ -610,6 +610,15 @@ Decided:
   and are published for information purposes only. `packages/data/DATA-LICENSE.md` cites the ECB as
   the source and grants no licence for the files.
 
+### Reading of 2026-12-02: the simulator in the plan's currency (#669)
+
+The Reading of 2026-12-01 on the simulator's credit leaves the FX part out because the simulator ran
+in EUR only. It now runs in the plan's pay currency, EUR without a plan, its closes converted with
+the ECB's rate of each day; a weekend or holiday uses the last rate before it, at most 4 days
+(`docs/DOMAIN.md` §3.11). Its credit adds "; FX: ECB reference rates" on converted values only, and
+a line under it states the conversion and the carry, as the ECB's terms ask (the Reading of
+2026-12-02 on the ECB rates files quotes them); a EUR run shows neither.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
