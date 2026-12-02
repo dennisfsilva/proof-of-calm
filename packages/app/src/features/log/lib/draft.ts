@@ -97,6 +97,18 @@ export function replayTyped(
   return { ...fresh, date: pick('date'), fee: pick('fee'), venue: pick('venue'), note: pick('note'), rows };
 }
 
+/**
+ * The form as its draft keeps it: each price a close filled (`fills`, from `closeFills`) taken back with the field
+ * derived from it, as an earlier date empties it, so a restored draft refills after its read (docs/DOMAIN.md §6).
+ */
+export function withoutCloses(state: FormState, fills: readonly (string | null)[]): FormState {
+  const rows = state.rows.map((row, at) => {
+    if ((fills[at] ?? null) === null) return row;
+    return row.derived === null ? { ...row, price: '' } : { ...row, price: '', [row.derived]: '' };
+  });
+  return { ...state, rows };
+}
+
 /** What the form opens with now, against which a draft is restored, and how its numbers read and fill. */
 export type DraftFit = {
   readonly numberLocale: string;

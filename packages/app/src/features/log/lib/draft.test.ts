@@ -2,7 +2,16 @@ import type { Entry, Price, PriceSnapshot } from '@proofofcalm/core';
 import { anEntry, aPlan, BTC, date, id, instant, money, month, split, units } from '@proofofcalm/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
-import { draftBase, draftEntity, EntryFormDraftSchema, replayTyped, restoredState, sameForm } from './draft';
+import { type CloseOn, closeFills, withDate } from './dated';
+import {
+  draftBase,
+  draftEntity,
+  EntryFormDraftSchema,
+  replayTyped,
+  restoredState,
+  sameForm,
+  withoutCloses,
+} from './draft';
 import { editRow, type FormContext, type FormState, initialState, saveOn, toDraft } from './form';
 
 const en = createNumberInput('en-GB');
@@ -224,5 +233,39 @@ describe('the session draft', () => {
       const [btc] = replayTyped(opened, typed, fresh, en, 'EUR').rows;
       expect(btc).toMatchObject({ amount: '', units: '', price: '60,000.12', derived: 'units' });
     });
+  });
+});
+
+// The session draft never holds a close (docs/DOMAIN.md §6, Fill a form row): a restored earlier draft refills after
+// its read, and a draft written before the fill existed restores as it did.
+describe('withoutCloses', () => {
+  const initial = initialState('extra', [], undefined, context());
+  const closes: CloseOn = (_, day) => (day === '2026-09-20' ? ('60000' as Price) : null);
+  const fits = { numberLocale: 'en-GB', base: '', initial, numberInput: en, currency: 'EUR' } as const;
+  const amount = editRow(initial, 0, 'amount', '120.00', en, 'EUR');
+  const filled = withDate(amount, '2026-09-20', initial, en, 'EUR', closes);
+  const fills = (state: FormState) => closeFills(state, initial, en, 'EUR', closes);
+
+  it('takes each close filled back with the field derived from it, and keeps the rest', () => {
+    expect(fills(filled)).toEqual(['60,000.00', '60,000.00']);
+    const kept = withoutCloses(filled, fills(filled));
+    expect(kept.rows[0]).toMatchObject({ amount: '120.00', units: '', price: '', derived: 'units' });
+    expect(kept.rows[1]).toMatchObject({ price: '' });
+    const typed = editRow(filled, 0, 'price', '58000', en, 'EUR');
+    expect(withoutCloses(typed, fills(typed)).rows[0]).toMatchObject({ price: '58000' });
+  });
+
+  it('restores an earlier draft without its closes, and refills it once they are read', () => {
+    const draft = { numberLocale: 'en-GB', base: '', opened: initial, state: withoutCloses(filled, fills(filled)) };
+    const restored = restoredState(draft, fits);
+    expect(restored?.rows[0]).toMatchObject({ amount: '120.00', units: '', price: '' });
+    expect(withDate(restored!, '2026-09-20', initial, en, 'EUR', closes)).toEqual(filled);
+  });
+
+  it("restores main's draft of an earlier date, which holds no close, as before", () => {
+    const emptied = withDate(amount, '2026-09-20', initial, en, 'EUR');
+    const draft = { numberLocale: 'en-GB', base: '', opened: initial, state: emptied };
+    expect(restoredState(draft, fits)).toEqual(emptied);
+    expect(withoutCloses(emptied, fills(emptied))).toEqual(emptied);
   });
 });
