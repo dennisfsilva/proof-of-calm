@@ -36,6 +36,7 @@ export * from './import/prototype';
 export * from './json';
 export * from './log/group';
 export * from './log/transactions';
+export * from './market/convert';
 export * from './market/fx';
 export * from './market/red-day';
 export * from './market/series';
