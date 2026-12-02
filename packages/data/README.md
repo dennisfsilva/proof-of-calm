@@ -38,7 +38,7 @@ the pull request that cites that answer once the work behind it is ready:
 | Flag | The use | State |
 |---|---|---|
 | `display` | the reference closes shown to anyone: charts, the simulator, a holding's value over time, the history pages | `true` since 2026-12-01 (ADR-0036, Reading of 2026-11-30, question 1; #680) |
-| `csv` | a person's CSV of their own holdings valued at the reference closes on a few dates | `false` |
+| `csv` | a person's CSV of their own holdings valued at the reference closes on a few dates | `true` since 2026-12-02 (ADR-0036, Reading of 2026-11-30, question 2; this PR) |
 | `repository` | the reference closes as files in this repository, under `DATA-LICENSE.md` | `true` since 2026-12-01 (ADR-0036, Reading of 2026-12-01) |
 | `krakenOnly` | days or coins where Kraken's is the only close, so the reference close is Kraken's own | `true` since 2026-12-01 |
 

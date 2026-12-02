@@ -6,8 +6,9 @@ export const PUBLISH = Object.freeze({
   /** 1: the reference closes shown to anyone (charts, simulator, holdings' value, history pages). On:
    * ADR-0036, Reading of 2026-11-30, question 1 ("this is permitted"). */
   display: true,
-  /** 2: a person's CSV of their own holdings valued at the reference closes on a few dates. */
-  csv: false,
+  /** 2: a person's CSV of their own holdings valued at the reference closes on a few dates. On: ADR-0036,
+   * Reading of 2026-11-30, question 2 ("Same as above"). */
+  csv: true,
   /** 3: the reference closes as a downloadable file in the public repository. On: ADR-0036, Reading of
    * 2026-11-30, question 3 ("Same as above."). */
   repository: true,
