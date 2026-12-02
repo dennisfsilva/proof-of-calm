@@ -31,7 +31,7 @@ const closes = (overrides: Partial<FileCloses> = {}): FileCloses => ({
 const UNAVAILABLE =
   'Not every reference close could be read when this file was saved, so the value cells that need one are empty. Save the file again to fill them.';
 
-type Holding ={ coin: string; source: 'sale' | 'close' | null };
+type Holding = { coin: string; source: 'sale' | 'close' | null };
 const cessions = (sales: readonly { date: string; holdings: readonly Holding[] }[], missing: readonly string[]) =>
   ({ cessions: sales, missing }) as unknown as TaxYearCessions;
 

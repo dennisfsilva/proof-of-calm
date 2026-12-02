@@ -310,7 +310,9 @@ describe('the tax-year files with reference closes', () => {
     expect(lines).toContain(t('credit', { sources: 'mean', fx: 'none' }));
     expect(lines).toContain(t('noClose', { coin: 'ETH', dates: '2026-10-10' }));
     expect(lines).not.toContain(t('cessionPrices'));
-    expect(lines[2]).toBe('Amounts from your log are as you logged them and are not converted. Your pay currency is EUR.');
+    expect(lines[2]).toBe(
+      'Amounts from your log are as you logged them and are not converted. Your pay currency is EUR.',
+    );
   });
 
   it("the NL file of an ended year fills value_on_01-01 at the eve's close and value_on_12-31", async () => {

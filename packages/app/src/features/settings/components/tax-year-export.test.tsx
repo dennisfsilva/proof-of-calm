@@ -354,14 +354,18 @@ describe('TaxYearExport', () => {
   it('a plan in USD under Portugal says the amounts are not converted', async () => {
     const platform = await mount(withPlan({ payCurrency: 'USD', displayCurrency: 'USD' }, yearEarlier));
     const header = headerOf((await exportYear(platform)).content);
-    expect(header).toContain('Amounts from your log are as you logged them and are not converted to EUR. Your pay currency is USD.');
+    expect(header).toContain(
+      'Amounts from your log are as you logged them and are not converted to EUR. Your pay currency is USD.',
+    );
   });
 
   it('after a change of country, no header line claims the amounts are in the new pay currency', async () => {
     // The store dates no change of currency (#272): amounts logged before it keep the old one.
     const platform = await mount(withPlan({ country: 'GB' as Plan['country'], payCurrency: 'GBP' }));
     const header = headerOf((await exportYear(platform, '2026 to 2027 (still running)')).content);
-    expect(header).toContain('Amounts from your log are as you logged them and are not converted. Your pay currency is GBP.');
+    expect(header).toContain(
+      'Amounts from your log are as you logged them and are not converted. Your pay currency is GBP.',
+    );
     expect(header).not.toMatch(/Amounts (are )?in GBP/u);
     expect(header).not.toMatch(/in (your|the) pay currency/u);
   });
