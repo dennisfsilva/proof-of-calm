@@ -287,8 +287,9 @@ export function SimulatorForm({
               split: split(plan),
             })}
           </p>
-          {/* Polite, and kept in the tree while empty, so the line is read when a fill writes it. */}
-          <p role="status" className="text-13 text-ink-2 empty:sr-only">
+          {/* Polite, and kept in the tree while empty, so the line is read when a fill writes it. Visually hidden
+              in every state: it repeats each coin row's own line, which sighted readers see beside the coin. */}
+          <p role="status" className="sr-only">
             {missing.length > 0 ? t('fillMissing', { coins: f.list(missing) }) : ''}
           </p>
         </div>
