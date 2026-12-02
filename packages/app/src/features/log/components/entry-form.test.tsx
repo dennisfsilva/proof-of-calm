@@ -21,7 +21,7 @@ import { setErrorReporter } from '../../../lib/errors';
 import { I18nProvider } from '../../../lib/i18n';
 import { type Services, ServicesProvider } from '../../../lib/services';
 import { fixtureNowMs, fixtureSnapshot } from '../../../lib/services/fixtures';
-import { createTestServices, TEST_NOW_MS, TEST_PRICES } from '../../../lib/services/testing';
+import { createTestServices, fixedPriceSource, TEST_NOW_MS, TEST_PRICES } from '../../../lib/services/testing';
 import { crossTabChannel } from '../../../lib/store';
 import errors from '../../../messages/en/errors.json';
 import log from '../../../messages/en/log.json';
@@ -254,6 +254,35 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       expect(btc()).toEqual(['2026-10-12', '0,00118644', '59 000,00']);
       type('Date', '2026-10-05');
       expect(btc()).toEqual(fifth);
+    });
+
+    // Session 20u's integration read: the live price the date brought back entered the draft as typed, so a reopened
+    // form kept it after the live price moved, and the buy day's close never filled again (DOMAIN §6, Fill a form row).
+    it('opened dated, back to today and left: reopened after the live price moved, shows it and the buy day its close', async () => {
+      const closes: LoadDayCloses = async () => (coin, day) =>
+        coin === 'BTC' && day === '2026-10-05' ? { close: price('50000'), krakenOnly: false, converted: false } : null;
+      const dated = { kind: 'dca', slot: month('2026-10'), date: date('2026-10-05'), loadCloses: closes } as const;
+      const drafts = createTestServices().drafts;
+      const first = servicesWith([], { drafts });
+      await renderForm(dated, [], first);
+      await settle();
+      type('Date', '2026-10-20');
+      first.dispose();
+      const btc = () => [value('Date'), value('BTC received (units)'), value('BTC price (EUR)')];
+      const live = { BTC: { EUR: price('61000') } } as typeof TEST_PRICES.snapshot.prices;
+      const moved = { ...TEST_PRICES, snapshot: { ...TEST_PRICES.snapshot, prices: live } };
+      const later = createTestServices({
+        snapshot: { ...EMPTY_SNAPSHOT, prefs: DEFAULT_PREFS, plan, entries: [], prices: moved },
+        priceSource: fixedPriceSource(moved),
+        drafts,
+      });
+      await reopen(later, dated);
+      await settle();
+      expect(btc()).toEqual(['2026-10-20', '0,00114754', '61 000,00']);
+      type('Date', '2026-10-05');
+      await settle();
+      expect(btc()).toEqual(['2026-10-05', '0,0014', '50 000,00']);
+      later.dispose();
     });
 
     // Only coins the catalogue lists for the plan (`listedForPlan`); none listed, or the closes off (a USD, GBP or
@@ -658,6 +687,31 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       await reopen(services);
       expect(value('BTC cost before fees (EUR)')).toBe('');
       expect(value('Date')).toBe('2026-10-20');
+    });
+
+    // Session 20u's integration read: a dated draft outlived a save of its month through the undated form, so an Undo
+    // and "Bought on <buy day>" brought back what that save replaced. A save clears the month's drafts alike.
+    it("clears the month's dated and undated drafts when either form saves its buy", async () => {
+      const drafts = createTestServices().drafts;
+      const services = servicesWith([], { drafts });
+      const monthly = { kind: 'dca', slot: month('2026-10') } as const;
+      // Today's "Bought on <buy day>" dates the form the month's due day: the plan's buy day, the 1st.
+      const buyDay = { ...monthly, date: date('2026-10-01'), loadCloses: async () => 'off' as const };
+      const keys = ['new:dca:2026-10', 'new:dca:2026-10@2026-10-01'];
+      for (const dated of [true, false]) {
+        await reopen(services, buyDay);
+        type('BTC cost before fees (EUR)', '80');
+        await reopen(services, monthly);
+        type('BTC cost before fees (EUR)', '90');
+        expect(keys.map((key) => drafts.read('entry', key, anything) !== null)).toEqual([true, true]);
+        if (dated) await reopen(services, buyDay);
+        type('BTC price (EUR)', '60000');
+        type('ETH cost before fees (EUR)', '');
+        await save();
+        expect(keys.map((key) => drafts.read('entry', key, anything))).toEqual([null, null]);
+        await act(() => services.domain.write(() => ({ entries: [] })));
+      }
+      services.dispose();
     });
 
     it('keeps the draft of an edit apart from the draft of a new entry', async () => {
