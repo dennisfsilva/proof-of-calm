@@ -150,7 +150,7 @@ test("a lazy namespace alone: Today's one tap says the purchase is recorded in T
   browser,
   baseURL,
 }) => {
-  const asPlanned = (target: Page) => target.getByRole('button', { name: today.action.asPlanned });
+  const asPlanned = (target: Page) => target.getByRole('button', { name: today.action.asPlannedToday });
   const chunks = await chunksOf(browser, baseURL, seededToday, async (probe) => {
     await asPlanned(probe).click();
     await expect(probe.getByRole('button', { name: 'Edit' })).toBeVisible();
