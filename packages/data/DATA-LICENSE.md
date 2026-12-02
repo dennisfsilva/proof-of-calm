@@ -47,8 +47,9 @@ that part out.
 ## The ECB rates files
 
 EUR-USD.json, EUR-GBP.json and EUR-CHF.json hold the euro foreign exchange reference rates of the
-European Central Bank as the ECB publishes them. Source: European Central Bank. This repository grants
-no licence for them; the ECB's own terms apply.
+European Central Bank as the ECB publishes them: the values are unchanged, and the files reformat the
+ECB's XML as JSON and keep three currencies from 2013-09-10. Source: European Central Bank. This
+repository grants no licence for them; the ECB's own terms apply.
 
 ## No warranty and no advice
 
