@@ -1,7 +1,7 @@
 import type { CoinId, CurrencyCode } from '@proofofcalm/core';
 import { useEffect, useRef, useState } from 'react';
 import type { DayCloses } from '../../../lib/closes/file-closes';
-import { follows } from '../lib/dated';
+import { type CloseOn, follows } from '../lib/dated';
 import type { FormState } from '../lib/form';
 
 export type LoadDayCloses = (coins: readonly CoinId[], currency: CurrencyCode) => Promise<DayCloses | 'failed' | 'off'>;
@@ -13,6 +13,10 @@ export type DateCloses = { readonly closes: DayCloses | null; readonly status: D
 const loadFromSite: LoadDayCloses = async (coins, currency) =>
   (await import('../../../lib/closes/file-closes')).loadDayCloses(coins, currency);
 
+/** The closes as the price fill reads them (`withDate`): the close alone, without its source. */
+export const pricesOf = (closes: DayCloses | null): CloseOn | undefined =>
+  closes === null ? undefined : (coin, date) => closes(coin, date)?.close ?? null;
+
 type Answer = { readonly status: 'ready' | 'failed' | 'off'; readonly closes: DayCloses | null; readonly at: string };
 
 export type DateClosesInput = {
@@ -21,7 +25,7 @@ export type DateClosesInput = {
   /** The coins whose closes to read: the form's coins the catalogue lists for the plan (`listedForPlan`). */
   readonly coins: readonly CoinId[];
   readonly currency: CurrencyCode;
-  readonly load?: LoadDayCloses;
+  readonly load?: LoadDayCloses | undefined;
 };
 
 /**

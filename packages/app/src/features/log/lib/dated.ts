@@ -3,13 +3,14 @@ import {
   CalendarDateSchema,
   type CoinId,
   type CurrencyCode,
+  type FillField,
   MINOR_UNITS,
   PRICE_FIGURES,
   type Price,
   roundSignificant,
 } from '@proofofcalm/core';
 import type { NumberInput } from '../../../lib/format';
-import type { FormState } from './form';
+import { editRow, type FormState } from './form';
 import { type FormRow, fillFrom } from './row';
 
 // The price a new purchase opens with is the opening day's; an earlier date takes that day's reference close where
@@ -108,6 +109,22 @@ export function closeFills(
     const fill = earlier ? closeText(closes, row.coin, state.date, numberInput, currency) : null;
     return fill !== null && row.derived !== 'price' && row.price === fill ? fill : null;
   });
+}
+
+/** `editRow`, with units typed beside a close filled leaving the amount empty (`withoutCloseCost`). */
+export function editBesideClose(
+  state: FormState,
+  at: number,
+  field: FillField,
+  typed: string,
+  initial: FormState,
+  numberInput: NumberInput,
+  currency: CurrencyCode,
+  closes?: CloseOn,
+): FormState {
+  const next = editRow(state, at, field, typed, numberInput, currency);
+  const close = closeFills(next, initial, numberInput, currency, closes)[at] ?? null;
+  return { ...next, rows: next.rows.map((row, index) => (index === at ? withoutCloseCost(row, close) : row)) };
 }
 
 /** Whether the date is before the opening day and a price the form opened with is still emptied, so it says what to type. */
