@@ -64,6 +64,8 @@ export const FormStateSchema = z.readonly(
     kind: TransactionKindSchema,
     /** The date input's text: '' when cleared or partly typed, so `toDraft` reads it (ADR-0034). */
     date: z.string(),
+    /** While `date` is cleared or partly typed, the earlier full date whose closes the rows still show (`withDate`). */
+    filledOn: z.optional(z.string()),
     slot: z.nullable(MonthKeySchema),
     fee: z.string(),
     venue: z.string(),

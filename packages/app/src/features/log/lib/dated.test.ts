@@ -158,3 +158,29 @@ describe('withDate with the reference closes (DOMAIN §6, Fill a form row)', () 
     expect(closed(edit, '2026-09-20', edit)).toEqual({ ...edit, date: '2026-09-20' });
   });
 });
+
+// A cleared or partly typed date changes no price, and the next full date still knows a close it left in place.
+describe('withDate across a cleared or partly typed date', () => {
+  const closes: CloseOn = (coin, day) => {
+    if (coin !== 'BTC') return null;
+    if (day === '2026-09-20') return '60000' as Price;
+    return day === '2026-09-21' ? ('50000' as Price) : null;
+  };
+  const closed = (state: FormState, day: string) => withDate(state, day, extra, en, 'EUR', closes);
+  const first = closed(typed(extra, 'amount', '120.00'), '2026-09-20');
+
+  it.each(['', '2026-09-2'])("refills a close left in place by the date '%s' from the next full date", (gap) => {
+    expect(btc(first)).toMatchObject({ amount: '120.00', units: '0.002', price: '60,000.00' });
+    const between = closed(first, gap);
+    expect(between.rows).toEqual(first.rows);
+    expect(btc(closed(between, '2026-09-21'))).toMatchObject({ amount: '120.00', units: '0.0024', price: '50,000.00' });
+    expect(btc(closed(closed(between, '2026-09-2'), '2026-09-21'))?.price).toBe('50,000.00');
+    expect(closed(between, '2026-09-20')).toEqual(first);
+    expect(btc(closed(between, '2026-10-20'))).toMatchObject({ units: '0.00199999', price: '60,000.12' });
+  });
+
+  it('keeps a price typed while the date was cleared', () => {
+    const own = typed(closed(first, ''), 'price', '58000');
+    expect(btc(closed(own, '2026-09-21'))).toMatchObject({ price: '58000' });
+  });
+});

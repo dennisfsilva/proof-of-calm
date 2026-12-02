@@ -64,10 +64,18 @@ export function withoutCloseCost(row: FormRow, close: string | null): FormRow {
 }
 
 /**
- * The form at `date`. A filled price (`isFilledPrice`) is emptied with the field derived from it, its marker kept;
- * directly, since an edit to '' pauses the fill. Before the opening day (`initial.date`) the close of that day
- * (`closes`) then fills it, and on the opening day or later the opened price, unless that would change a field the
- * person typed.
+ * The form at the date its rows' closes were filled for: while the date is cleared or partly typed, the earlier full
+ * date it had (`filledOn`), so the next full date still knows a close left in place.
+ */
+export const filledAt = (state: FormState): FormState =>
+  state.filledOn === undefined ? state : { ...state, date: state.filledOn };
+
+/**
+ * The form at `date`. A cleared or partly typed date changes no price; it keeps the earlier date the rows were filled
+ * for (`filledAt`). A full date empties a filled price (`isFilledPrice`, against that date's close) with the field
+ * derived from it, its marker kept; directly, since an edit to '' pauses the fill. Before the opening day
+ * (`initial.date`) the close of that day (`closes`) then fills it, and on the opening day or later the opened price,
+ * unless that would change a field the person typed.
  */
 export function withDate(
   state: FormState,
@@ -77,11 +85,14 @@ export function withDate(
   currency: CurrencyCode,
   closes?: CloseOn,
 ): FormState {
-  if (!follows(initial, date)) return { ...state, date };
+  const { filledOn: _left, ...rest } = state;
+  const shown = filledAt(state).date;
+  if (!follows(initial, date))
+    return follows(initial, shown) && shown < initial.date ? { ...rest, date, filledOn: shown } : { ...rest, date };
   const fill = (coin: CoinId, day: string) => closeText(closes, coin, day, numberInput, currency);
   const rows = state.rows.map((row, at) => {
     const opened = initial.rows[at];
-    if (opened === undefined || !isFilledPrice(row, opened, fill(row.coin, state.date))) return row;
+    if (opened === undefined || !isFilledPrice(row, opened, fill(row.coin, shown))) return row;
     const close = date < initial.date ? fill(row.coin, date) : null;
     const price = date < initial.date ? (close ?? '') : opened.price;
     if (row.price === price) return row;
@@ -93,7 +104,7 @@ export function withDate(
     );
     return kept ? filled : { ...emptied, price };
   });
-  return { ...state, date, rows };
+  return { ...rest, date, rows };
 }
 
 /** Per row, the close its price still shows on an earlier date, as `withDate` filled it; null for any other price. */
