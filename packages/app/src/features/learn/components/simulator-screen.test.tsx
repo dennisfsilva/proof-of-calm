@@ -4,6 +4,7 @@ import type { Dataset, DatasetIndex, FxCurrency, FxFile } from '@proofofcalm/dat
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { memoryPlanStore } from '../../../lib/adapters';
+import { type ClosesFailure, loadReferenceCloses } from '../../../lib/closes/reference-closes';
 import { I18nProvider } from '../../../lib/i18n';
 import { NavigationProvider } from '../../../lib/navigation';
 import { ServicesProvider } from '../../../lib/services';
@@ -13,7 +14,6 @@ import errors from '../../../messages/en/errors.json';
 import learn from '../../../messages/en/learn.json';
 import plan from '../../../messages/en/plan.json';
 import shell from '../../../messages/en/shell.json';
-import { type ClosesFailure, loadReferenceCloses } from '../../../lib/closes/reference-closes';
 import { SimulatorScreen } from './simulator-screen';
 
 // The simulator's route (docs/EDUCATION.md §7): the title, then BTC's file decides the screen: busy, not

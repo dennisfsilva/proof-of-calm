@@ -2,8 +2,8 @@ import { addDays, type CalendarDate, type CoinId, type Result } from '@proofofca
 import type { Dataset, DatasetIndex } from '@proofofcalm/data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
-import { fixtureSnapshot } from '../../../lib/services/fixtures';
 import type { ClosesFailure } from '../../../lib/closes/reference-closes';
+import { fixtureSnapshot } from '../../../lib/services/fixtures';
 import { SimulatorScreen } from './simulator-screen';
 
 // The simulator's route in each state, its closes stubbed through the screen's `load` prop, so no story fetches:

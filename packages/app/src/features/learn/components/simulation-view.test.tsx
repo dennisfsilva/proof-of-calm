@@ -15,12 +15,12 @@ import {
 } from '@proofofcalm/core';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { I18nProvider } from '../../../lib/i18n';
 import { ServicesProvider } from '../../../lib/services';
 import { createTestServices } from '../../../lib/services/testing';
 import learn from '../../../messages/en/learn.json';
 import { headingId } from '../lib/body-elements';
-import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
 import { SimulationView } from './simulation-view';
 import type { WhyLinkProps } from './why-link';
