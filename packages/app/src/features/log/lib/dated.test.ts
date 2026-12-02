@@ -2,7 +2,7 @@ import type { Price, PriceSnapshot } from '@proofofcalm/core';
 import { anEntry, aPlan, date, instant, month } from '@proofofcalm/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createNumberInput } from '../../../lib/format';
-import { emptiedFills, isFilledPrice, withDate } from './dated';
+import { type CloseOn, emptiedFills, isFilledPrice, withDate, withoutCloseCost } from './dated';
 import { editRow, type FormContext, type FormState, initialState } from './form';
 
 // The price the form fills belongs to the day it opened (ADR-0034 Readings, DOMAIN §6 "Fill a form row").
@@ -79,7 +79,10 @@ describe('isFilledPrice and emptiedFills', () => {
     expect(isFilledPrice({ ...opened!, price: '' }, opened)).toBe(true);
     expect(isFilledPrice({ ...opened!, price: '50,000' }, opened)).toBe(false);
     expect(isFilledPrice(opened!, undefined)).toBe(false);
-    expect(isFilledPrice(extra.rows[1]!, extra.rows[1])).toBe(false);
+    // A row opened without a live price follows the date too, so a close can fill it (DOMAIN §6).
+    expect(isFilledPrice(extra.rows[1]!, extra.rows[1])).toBe(true);
+    expect(isFilledPrice({ ...extra.rows[1]!, price: '2,500.50' }, extra.rows[1], '2,500.50')).toBe(true);
+    expect(isFilledPrice({ ...extra.rows[1]!, price: '2,400' }, extra.rows[1], '2,500.50')).toBe(false);
   });
 
   it('tell an earlier date with an emptied fill, until a price is typed or derived', () => {
@@ -89,5 +92,69 @@ describe('isFilledPrice and emptiedFills', () => {
     expect(emptiedFills(dated(earlier, ''), extra)).toBe(false);
     expect(emptiedFills(typed(earlier, 'price', '58000'), extra)).toBe(false);
     expect(emptiedFills(typed(typed(earlier, 'amount', '120'), 'units', '0.002'), extra)).toBe(false);
+  });
+});
+
+describe('withDate with the reference closes (DOMAIN §6, Fill a form row)', () => {
+  const closes: CloseOn = (coin, day) => {
+    if (day !== '2026-09-20') return null;
+    return coin === 'BTC' ? ('60000' as Price) : ('2500.5' as Price);
+  };
+  const closed = (state: FormState, day: string, initial = extra, on: CloseOn | null = closes) =>
+    withDate(state, day, initial, en, 'EUR', on ?? undefined);
+  const eth = (state: FormState) => state.rows[1];
+
+  it("fills the exact day's close and the units from the amount, never a neighbouring day's", () => {
+    const filled = closed(typed(extra, 'amount', '120.00'), '2026-09-20');
+    expect(btc(filled)).toMatchObject({ amount: '120.00', units: '0.002', price: '60,000.00', derived: 'units' });
+    expect(btc(closed(filled, '2026-09-19'))).toMatchObject({ amount: '120.00', units: '', price: '' });
+    expect(btc(closed(extra, '2026-09-19'))).toMatchObject({ price: '' });
+    const planned = closed(monthly, '2026-09-20', monthly);
+    expect(btc(planned)).toMatchObject({ amount: '70.00', units: '0.00116666', price: '60,000.00' });
+    expect(eth(planned)).toMatchObject({ amount: '30.00', price: '2,500.50', derived: 'units' });
+  });
+
+  it('rounds the close as the live price is rounded', () => {
+    const odd: CloseOn = (coin) => (coin === 'BTC' ? ('73732.759' as Price) : null);
+    expect(btc(closed(extra, '2026-09-20', extra, odd))?.price).toBe('73,732.76');
+  });
+
+  it('never fills an amount: units typed beside a close leave it empty', () => {
+    const units = closed(typed(extra, 'units', '0.002'), '2026-09-20');
+    expect(btc(units)).toMatchObject({ amount: '', units: '0.002', price: '60,000.00', derived: null });
+    const after = typed(closed(extra, '2026-09-20'), 'units', '0.001');
+    expect(withoutCloseCost(btc(after)!, '60,000.00')).toMatchObject({ amount: '', units: '0.001', derived: null });
+    // A price the person typed fills the amount as before.
+    const own = typed(closed(extra, '2026-09-20'), 'price', '61000');
+    expect(withoutCloseCost(btc(typed(own, 'units', '0.001'))!, '60,000.00')).toMatchObject({ amount: '61.00' });
+  });
+
+  it('keeps what was typed while the closes were read, and fills the rest once they are', () => {
+    const reading = closed(extra, '2026-09-20', extra, null);
+    expect(btc(reading)?.price).toBe('');
+    const price = closed(typed(reading, 'price', '58000'), '2026-09-20');
+    expect(btc(price)?.price).toBe('58000');
+    expect(eth(price)?.price).toBe('2,500.50');
+    const amount = closed(typed(reading, 'amount', '120.00'), '2026-09-20');
+    expect(btc(amount)).toMatchObject({ amount: '120.00', units: '0.002', price: '60,000.00' });
+  });
+
+  it('fills a row opened without a live price, and empties it again on the opening day', () => {
+    const filled = closed(extra, '2026-09-20');
+    expect(eth(filled)?.price).toBe('2,500.50');
+    expect(eth(closed(filled, '2026-10-20'))?.price).toBe('');
+    expect(btc(closed(closed(typed(extra, 'amount', '120.00'), '2026-09-20'), '2026-10-20'))).toMatchObject({
+      units: '0.00199999',
+      price: '60,000.12',
+    });
+  });
+
+  it('never fills coins added, a sale or an edit', () => {
+    const held = initialState('held', [], undefined, context());
+    expect(closed(held, '2026-09-20', held)).toEqual({ ...held, date: '2026-09-20' });
+    const sell = initialState('sell', [], undefined, context());
+    expect(closed(sell, '2026-09-20', sell)).toEqual({ ...sell, date: '2026-09-20' });
+    const edit = initialState('dca', [september], undefined, context());
+    expect(closed(edit, '2026-09-20', edit)).toEqual({ ...edit, date: '2026-09-20' });
   });
 });
