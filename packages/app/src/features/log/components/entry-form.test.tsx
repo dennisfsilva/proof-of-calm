@@ -202,6 +202,37 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       expect(saved).toMatchObject({ coin: 'BTC', amount: '117', units: '0.002', source: 'manual' });
       expect(Object.keys(saved ?? {}).sort()).toEqual(Object.keys(older).sort());
     });
+
+    // Only coins the catalogue lists for the plan (`listedForPlan`); none listed, or the closes off (a USD, GBP or
+    // CHF plan, a publish flag off), keeps the earlier-date line.
+    const EARLIER =
+      "The price the form filled in does not apply to an earlier date. Type the cost before fees and the units received, as your exchange's confirmation shows them.";
+    const unlisted = (coin: typeof BTC) => ({ ...coin, geckoId: `not-${coin.geckoId}` });
+
+    it('asks only for the listed coins, and nothing with none listed', async () => {
+      const load = vi.fn<LoadDayCloses>(async () => 'failed');
+      const otherEth = aPlan({ coins: [BTC, unlisted(ETH)] });
+      await renderForm({ loadCloses: load }, [], servicesWith([], {}, otherEth));
+      type('Date', '2026-10-18');
+      await settle();
+      expect(load.mock.calls.map(([coins]) => coins)).toEqual([['BTC']]);
+      cleanup();
+      load.mockClear();
+      const none = aPlan({ coins: [unlisted(BTC), unlisted(ETH)] });
+      await renderForm({ loadCloses: load }, [], servicesWith([], {}, none));
+      type('Date', '2026-10-18');
+      await settle();
+      expect(load).not.toHaveBeenCalled();
+      expect(shown()).toEqual([EARLIER]);
+    });
+
+    it('keeps the earlier-date line when the closes are off', async () => {
+      await renderForm({ loadCloses: async () => 'off' });
+      type('Date', '2026-10-18');
+      await settle();
+      expect(screen.getByLabelText<HTMLInputElement>('BTC price (EUR)').value).toBe('');
+      expect(shown()).toEqual([EARLIER]);
+    });
   });
 
   // "Type 2 of the 3; the form fills the third": units beside the live price filled nothing, and the save refused.
