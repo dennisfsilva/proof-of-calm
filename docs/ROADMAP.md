@@ -216,11 +216,16 @@ external links and the Risk link in the mobile export (M3).
   (`docs/research/data-licence.md`). `PUBLISH.display` on 2026-12-01 (#680, ADR-0036's Reading of
   2026-11-30): Learn's index links the screen, and the Simulator module opens from the result's Why?;
   pt-PT and de show it translated, and stay hidden until their native reads (ADR-0057).
+  The ECB's euro reference rates for USD, GBP and CHF built on 2026-12-02: the core's conversion
+  (#692, #695, `docs/DOMAIN.md` §3.11) and the rates' files with their script (#693,
+  `tools/data/README.md`, ECB); the simulator runs in the plan's pay currency, USD, GBP or CHF
+  converted from euros at those rates, the same day (#694, `docs/EDUCATION.md` §7).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
   chosen by the days its Result shows, Kraken's own where those days are Kraken's close alone, built
-  on 2026-12-01 (#676, ADR-0036's Reading of that day on the simulator's credit).
+  on 2026-12-01 (#676, ADR-0036's Reading of that day on the simulator's credit). Its FX part,
+  `FX: ECB reference rates`, and the conversion's line on converted values built on 2026-12-02 (#694).
 - Annual review prompt in-app. The review page at `/plan/review` built on 2026-11-11 (#114) with its
   units per venue (#117, 2026-11-11), and Today's prompt at the foot with `Later`'s 30-day snooze on
   2026-11-11 (#118, `docs/DOMAIN.md` §3.11 and §3.12).
