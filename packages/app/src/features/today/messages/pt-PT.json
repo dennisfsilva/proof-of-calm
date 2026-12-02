@@ -27,6 +27,8 @@
     "next": "Próximo dia de compra: {date}.",
     "record": "Registar compra",
     "asPlanned": "Comprado como planeado",
+    "asPlannedToday": "Comprado hoje como planeado",
+    "boughtOn": "Comprado a {date}",
     "different": "Comprado outro montante",
     "skip": "Saltar {month}",
     "edit": "Editar",
