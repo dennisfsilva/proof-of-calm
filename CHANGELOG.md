@@ -67,13 +67,13 @@ There has been no release yet. This section lists what the app and its published
   beside each coin's earlier dated falls, where the app has any, and your note, if you wrote one.
 - The simulator replays a plan on the published daily reference closes in euros: its coins and
   split, the monthly amount, the buy day, the start and end dates and an optional fee; the split,
-  the buy day and the monthly amount can come from your plan. With a plan paid in USD, GBP
-  or CHF it runs in that currency, the closes converted from euros at the ECB's reference rate of
-  each day, and its credit adds the ECB's reference rates with one line on the conversion; without a
-  plan it runs in euros. It shows the value against
-  the money invested, the maximum drawdown, the longest time below an earlier high, the months in
-  loss and the same plan from 12 start dates. Its `Why?` opens the Simulator module, which says
-  what the result leaves out.
+  the buy day and the monthly amount can come from your plan. It runs in your plan's currency, in
+  euros for a euro plan or without one; in USD, GBP or CHF the closes are converted from euros at
+  the European Central Bank's (ECB) reference rate of each day, or the last one published before
+  it, and its credit ends in `FX: ECB reference rates`, with one line under it on the conversion.
+  It shows the value against the money invested, the maximum drawdown, the longest time below an
+  earlier high, the months in loss and the same plan from 12 start dates. Its `Why?` opens the
+  Simulator module, which says what the result leaves out.
 
 ### Your data
 
@@ -149,5 +149,5 @@ There has been no release yet. This section lists what the app and its published
   Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
   The files may be read but not reused yet.
 - Beside them, the European Central Bank's euro reference rates for USD, GBP and CHF, as the ECB
-  publishes them, from 10 Sep 2013 to 1 Dec 2026: the rates the simulator converts with. The ECB's own
-  terms apply to them.
+  publishes them, from 10 Sep 2013 to 1 Dec 2026: the rates the simulator converts with. The
+  ECB's own terms apply to them.
