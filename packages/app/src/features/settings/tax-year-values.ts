@@ -1,7 +1,8 @@
 // The header lines of the French and Dutch tax-year files once their value cells fill from the reference closes
 // (docs/DOMAIN.md §3.13): what each value is and the close's date, the credit of the coin-days the values use
 // (packages/data/DATA-LICENSE.md, Credit), the conversion when the plan pays outside the euro, and after the format
-// line, why some cells are empty: the closes could not be read, or a coin has no close on a date.
+// line, why some cells are empty: not every close or rate could be read, or no close of a coin's date was available
+// (never published, not read, or with no rate to convert it).
 import {
   type CalendarDate,
   type CoinId,
@@ -40,15 +41,18 @@ function lines(
 ): ValueLines {
   const credit = creditOn(closes.datasets, used);
   const fx = closes.converted ? 'ecb' : 'none';
+  const { currency } = closes.histories;
+  // A plan outside the euro reads the rates too, and failed rates drop every close, so its line names them.
+  const converted = currency === 'EUR' ? 'no' : 'yes';
   const coins = order.filter((coin, index) => missing.has(coin) && order.indexOf(coin) === index);
   return {
     values: [
       value,
       ...(credit === null ? [] : [t('credit', { sources: credit, fx })]),
-      ...(credit !== null && closes.converted ? [t('fxLine')] : []),
+      ...(credit !== null && closes.converted ? [t('fxLine', { currency })] : []),
     ],
     notes: [
-      ...(closes.unavailable ? [t('closesUnavailable')] : []),
+      ...(closes.unavailable ? [t('closesUnavailable', { converted })] : []),
       ...coins.map((coin) => t('noClose', { coin, dates: [...(missing.get(coin) ?? [])].sort().join(', ') })),
     ],
   };
@@ -77,7 +81,8 @@ export function snapshotValueLines(file: TaxYearSnapshot, closes: FileCloses, t:
     for (const coin of unvalued) add(missing, coin, date);
   }
   const columns = { opening: file.reference.slice(5), closing: file.span.to.slice(5) };
-  const value = t('snapshotCloses', { ...columns, eve: file.opening.date, to: file.span.to });
+  const ongoing = file.ongoing ? 'yes' : 'no';
+  const value = t('snapshotCloses', { ...columns, eve: file.opening.date, to: file.span.to, ongoing });
   return lines(
     value,
     closes,

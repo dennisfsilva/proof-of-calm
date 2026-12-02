@@ -1016,8 +1016,8 @@
         "file": {
           "title": "{product} tax-year file · {country} · {from} to {to}",
           "owned": "Data from your log. Not a tax computation.",
-          "currency": "Amounts are as you logged them and are not converted. Your pay currency is {currency}.",
-          "notConverted": "Amounts are as you logged them and are not converted to {countryCurrency}. Your pay currency is {currency}.",
+          "currency": "Amounts from your log are as you logged them and are not converted. Your pay currency is {currency}.",
+          "notConverted": "Amounts from your log are as you logged them and are not converted to {countryCurrency}. Your pay currency is {currency}.",
           "reviewed": "Rules {countryFor} reviewed on {date} · general information, not advice",
           "reviewedSources": "Rules {countryFor} reviewed on {date} · general information, not advice · Sources: {sources}",
           "generic": "Reviewed on {date}: the general profile, not a rule for your country · general information, not advice",
@@ -1055,12 +1055,12 @@
           "feeUnits": "fee_units: units the year's Coins moved entries paid as network fees, in the coin.",
           "heldCost": "An empty held_cost means a Coins added entry has no recorded cost, not a cost of zero.",
           "estimatedUnits": "Some units come from {product}'s Bought as planned button, filled in from the day's price, not from your exchange's confirmation. Any fee it copied came from your latest purchase or sale that recorded one.",
-          "cessionValues": "On holding rows, the coin sold is valued at its own sale price, and each other coin at its reference close dated the sale day, the date column: the price at 00:00 UTC on the next day. Reference closes are reference values, not prices traded at. value and estimated_portfolio_value are estimates to be checked and cover only the coins in this log. estimated_portfolio_value is empty when a value in the sale's block is empty or your log holds fewer units than the sale.",
-          "snapshotCloses": "value_on_{opening} values units_on_{opening} at each coin's reference close dated {eve}, the price at 00:00 UTC on the next day, and value_on_{closing} values units_on_{closing} at the close dated {to}. Both are estimates to be checked and cover only the coins in this log. Reference closes are reference values, not prices traded at. A value is 0.00 where you held none, and a total is empty when one of its values is.",
+          "cessionValues": "On holding rows, the coin sold is valued at its own sale price. Each other coin is valued at its reference close dated the sale day (the date column), as at 00:00 UTC on the next day. Reference closes are reference values, not prices traded at. value and estimated_portfolio_value are estimates to be checked and cover only the coins in this log. estimated_portfolio_value is empty when a value in the sale's block is empty or your log holds fewer units than the sale.",
+          "snapshotCloses": "value_on_{opening} values units_on_{opening} at each coin's reference close dated {eve}, as at 00:00 UTC on the next day. {ongoing, select, yes {value_on_{closing} and its total stay empty until the year has ended.} other {value_on_{closing} values units_on_{closing} at the reference close dated {to}.}} The values are estimates to be checked and cover only the coins in this log. Reference closes are reference values, not prices traded at. A value is 0.00 where you held none, and a total is empty when one of its values is.",
           "credit": "{sources, select, kraken {Reference closes: Kraken's own daily closes, from Kraken public data} mixed {Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one} other {Reference closes derived from Kraken and Bitstamp public data}}{fx, select, ecb { · FX: ECB reference rates} other {}}",
-          "fxLine": "The estimates are converted from euros at the ECB's reference rate of each close's date. A weekend or holiday uses the last rate before it.",
-          "noClose": "Empty value cells for {coin}: it has no reference close dated {dates}.",
-          "closesUnavailable": "The reference closes could not be read when this file was saved, so its value cells are empty. Save the file again to fill them."
+          "fxLine": "Reference closes and the values from them are in {currency}, converted from euros. Each close is converted at the ECB's reference rate of its date, or on a weekend or holiday at the last rate before it.",
+          "noClose": "Empty value cells for {coin}: no reference close dated {dates} was available when this file was saved.",
+          "closesUnavailable": "{converted, select, yes {Not every reference close or ECB rate could be read} other {Not every reference close could be read}} when this file was saved, so the value cells that need one are empty. Save the file again to fill them."
         }
       },
       "import": {
