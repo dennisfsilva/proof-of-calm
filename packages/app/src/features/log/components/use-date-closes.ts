@@ -5,7 +5,7 @@ import { type CloseOn, follows } from '../lib/dated';
 import type { FormState } from '../lib/form';
 
 export type LoadDayCloses = (coins: readonly CoinId[], currency: CurrencyCode) => Promise<DayCloses | 'failed' | 'off'>;
-export type DateClosesStatus = 'idle' | 'loading' | 'ready' | 'failed' | 'off';
+type DateClosesStatus = 'idle' | 'loading' | 'ready' | 'failed' | 'off';
 export type DateCloses = { readonly closes: DayCloses | null; readonly status: DateClosesStatus };
 
 // Loaded on demand, as the tax-year file loads them: a static import would put the closes reader, which the simulator

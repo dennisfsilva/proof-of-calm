@@ -20,7 +20,7 @@ import { type FormRow, fillFrom } from './row';
 export type CloseOn = (coin: CoinId, date: CalendarDate) => Price | null;
 
 /** The text a close fills a price with, rounded as the live price is (`buyRow`); null without a close that day. */
-export function closeText(
+function closeText(
   closes: CloseOn | undefined,
   coin: CoinId,
   date: string,

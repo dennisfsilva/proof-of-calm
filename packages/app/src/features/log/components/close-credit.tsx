@@ -7,7 +7,7 @@ import type { ClosesCredit } from '../../../lib/closes/reference-closes';
  * coin-days filled, as `creditOn` chooses a file's: Kraken's when every one is Kraken's close alone, mixed when some
  * are, the mean when none are; none when no price is a close.
  */
-export function closesCredit(days: readonly DayClose[]): ClosesCredit | null {
+function closesCredit(days: readonly DayClose[]): ClosesCredit | null {
   if (days.length === 0) return null;
   const kraken = days.filter((day) => day.krakenOnly).length;
   if (kraken === 0) return 'mean';
