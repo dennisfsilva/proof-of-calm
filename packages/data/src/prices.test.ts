@@ -1,7 +1,8 @@
 // The dataset as committed in packages/data/prices (README.md, The dataset): empty while the repository
 // flag is off; once it is on, every coin file well formed and listed in the index with its first and
 // last day, and every one-source day Kraken's (ADR-0036, Reading of 2026-11-30): a day where Bitstamp's
-// or Coinbase's is the only close is never published. The check itself is proven on synthetic folders
+// or Coinbase's is the only close is never published; and the ECB rates file of each FxCurrencySchema
+// currency, `EUR-<CUR>.json`, beside them (tools/data/README.md, ECB). The check itself is proven on synthetic folders
 // under the system's temporary folder, so it holds before the first file is committed.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PUBLISH } from './publish';
-import { DatasetIndexSchema, DatasetSchema } from './schema';
+import { DatasetIndexSchema, DatasetSchema, FxCurrencySchema, FxFileSchema } from './schema';
 
 const PRICES = fileURLToPath(new URL('../prices', import.meta.url));
 
@@ -27,8 +28,18 @@ function problems(dir: string): string[] {
   if (!names.includes('index.json')) return [...found, 'no index.json'];
   const index = DatasetIndexSchema.safeParse(read('index.json'));
   if (!index.success) return [...found, 'index.json: malformed'];
+  for (const currency of FxCurrencySchema.options) {
+    if (!names.includes(`EUR-${currency}.json`)) found.push(`EUR-${currency}.json: missing`);
+  }
   const coins: { coin: string; first: string; last: string }[] = [];
   for (const name of names.filter((entry) => entry !== 'index.json')) {
+    const currency = FxCurrencySchema.safeParse(/^EUR-([A-Z]{3})\.json$/.exec(name)?.[1]);
+    if (currency.success) {
+      const rates = FxFileSchema.safeParse(read(name));
+      if (!rates.success) found.push(`${name}: not a rates file`);
+      else if (rates.data.currency !== currency.data) found.push(`${name}: names another currency`);
+      continue;
+    }
     const coin = /^([A-Z0-9]{1,12})-EUR\.json$/.exec(name)?.[1];
     const dataset = coin === undefined ? undefined : DatasetSchema.safeParse(read(name));
     if (dataset?.success !== true) {
@@ -69,10 +80,12 @@ describe('the folder check', () => {
     ],
   };
   const index = { currency: 'EUR', coins: [{ coin: 'BTC', first: '2020-01-01', last: '2020-01-02' }] };
+  const rates = (currency: string) => ({ base: 'EUR', currency, days: [{ date: '2020-01-01', rate: '1.25' }] });
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'prices-'));
     write('BTC-EUR.json', btc);
     write('index.json', index);
+    for (const currency of ['USD', 'GBP', 'CHF']) write(`EUR-${currency}.json`, rates(currency));
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -94,6 +107,19 @@ describe('the folder check', () => {
       'ETH-EUR.json: names another coin',
       'notes: not a dataset file',
       'index.json: does not list the files',
+    ]);
+  });
+
+  it('finds a missing ECB rates file, one naming another currency, a malformed one and another currency’s', () => {
+    rmSync(join(dir, 'EUR-GBP.json'));
+    write('EUR-CHF.json', rates('USD'));
+    write('EUR-USD.json', { ...rates('USD'), days: [{ date: '2020-01-01', rate: 1.25 }] });
+    write('EUR-JPY.json', rates('USD'));
+    expect(problems(dir)).toEqual([
+      'EUR-GBP.json: missing',
+      'EUR-CHF.json: names another currency',
+      'EUR-JPY.json: not a dataset file',
+      'EUR-USD.json: not a rates file',
     ]);
   });
 

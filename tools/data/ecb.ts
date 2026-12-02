@@ -91,7 +91,10 @@ export function parseEcbXml(xml: string): Result<Map<CalendarDate, Record<FxCurr
   return ok(days);
 }
 
-/** One currency's days, ascending, from the last rate day on or before `from` (or the first day), then every later day. */
+/**
+ * One currency's days, ascending: the last rate day on or before `from` (the first day when none is),
+ * then every later day.
+ */
 export function ratesFrom(days: ReadonlyMap<CalendarDate, Ratio>, from: CalendarDate): FxFile['days'] {
   const sorted = [...days].map(([date, rate]) => ({ date, rate })).sort((a, b) => compareDates(a.date, b.date));
   return sorted.slice(

@@ -2,8 +2,8 @@
 // loads one /assets/ entry; nothing registers a service worker and no sw.js is emitted; the API is never
 // called by a relative path and the absolute origin is in the bundle (the host's main.tsx composes the
 // services with VITE_API_BASE, so a bundle without it would call the wrapper's own origin); data/ holds
-// the reference closes' index, exactly the files it lists and the ECB rates files while PUBLISH.display is on, and is absent
-// while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
+// the reference closes' index, exactly the files it lists and the ECB rates files while PUBLISH.display
+// is on, and is absent while it is off (packages/data/README.md, D8). The smoke test (e2e/smoke.spec.ts) then renders the
 // export. Usage, from apps/mobile (`pnpm check:export`): node --import ../../tools/data/hooks.ts
 // scripts/check-export.ts [dist]; the hooks resolve packages/data's and packages/core's extensionless
 // imports, which plain Node does not.
