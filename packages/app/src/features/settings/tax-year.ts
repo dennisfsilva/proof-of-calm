@@ -14,6 +14,7 @@ import {
   addDays,
   assertNever,
   type CalendarDate,
+  type CoinId,
   type CountryRules,
   coinsWithEntries,
   type Entry,
@@ -270,6 +271,13 @@ function perLotFile(input: HeaderInput, entries: readonly Entry[], t: FileWords)
   }
 }
 
+/** The log's coins (docs/DOMAIN.md §3.13): those of the live entries only, the plan's first in its coin order. */
+export function logCoins(plan: Plan, entries: readonly Entry[]): CoinId[] {
+  const live = liveEntries(entries);
+  const logged = new Set(live.map((entry) => entry.coin));
+  return coinsWithEntries(plan, live).filter((coin) => logged.has(coin));
+}
+
 /** Whether the value cells fill (`PUBLISH.csv`) and what reads the closes; the tests pass their own. */
 export type TaxYearOptions = { readonly csv?: boolean; readonly loadCloses?: LoadFileCloses };
 
@@ -300,10 +308,7 @@ export async function downloadTaxYear(
   const t = words.file;
   const model = rules.computationModel;
   // With the switch off, no closes load and the value cells stay empty (ADR-0036 Readings); a per-lot file has none.
-  const closes =
-    csv && model.kind !== 'per-lot'
-      ? await loadCloses(coinsWithEntries(plan, liveEntries(entries)), plan.payCurrency)
-      : null;
+  const closes = csv && model.kind !== 'per-lot' ? await loadCloses(logCoins(plan, entries), plan.payCurrency) : null;
   const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
   const lines = closes && (await import('./tax-year-values'));
   let content: string;

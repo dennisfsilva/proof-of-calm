@@ -400,6 +400,29 @@ describe('the tax-year files with reference closes', () => {
     expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['BTC', 'ETH'], 'EUR');
   });
 
+  // The log's coins are the live entries' coins in the plan's order: a plan coin with none is not asked for.
+  const SOL = { id: 'SOL', name: 'Solana', geckoId: 'solana', decimals: 9 } as Plan['coins'][number];
+  const withSol = (coins: Plan['coins']) => [...coins, SOL];
+  it.each([
+    ['has no entry', []],
+    [
+      'has only a deleted entry',
+      [{ ...entry(4, 'extra', '2026-03-05', 'SOL', '50', '1'), deletedAt: '2026-03-06T10:00:00.000Z' }],
+    ],
+  ])('never asks the loader for a plan coin that %s', async (_, extra) => {
+    const loadCloses = fromFixture();
+    const coins = withSol((fixtureSnapshot().plan as Plan).coins);
+    await saved('FR', { csv: true, loadCloses }, { plan: { coins }, entries: [LATER_SALE, ...(extra as Entry[])] });
+    expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['BTC', 'ETH'], 'EUR');
+  });
+
+  it("asks the loader for the log's coins in the plan's coin order", async () => {
+    const loadCloses = fromFixture();
+    const coins = [...(fixtureSnapshot().plan as Plan).coins].reverse();
+    await saved('NL', { csv: true, loadCloses }, { plan: { coins }, entries: [BEFORE_YEAR] });
+    expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['ETH', 'BTC'], 'EUR');
+  });
+
   it('a per-lot country never loads closes', async () => {
     const loadCloses = fromFixture();
     const { content } = await saved('PT', { csv: true, loadCloses });

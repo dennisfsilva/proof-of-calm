@@ -1577,8 +1577,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   `fifo`, `lifo` and `unspecified` take `taxYearLots`, the other lot rules `taxYearPool`. The download counts
   nothing (ADR-0028). The shell's closes (decided 2026-12-02; the core is unchanged and fills its value cells from
   whatever histories it is given): while `PUBLISH.csv` of `packages/data` is on, the download of a
-  `portfolio-wide` or `wealth-snapshot` file reads the reference closes of the log's coins (`coinsWithEntries`)
-  with `loadFileCloses` (`packages/app/src/lib/closes/file-closes.ts`), each coin's file once and, for a plan
+  `portfolio-wide` or `wealth-snapshot` file reads the reference closes of the log's coins (the coins of its live entries
+  only, the plan's first in its coin order; `logCoins` in `packages/app/src/features/settings/tax-year.ts`) with `loadFileCloses` (`packages/app/src/lib/closes/file-closes.ts`), each coin's file once and, for a plan
   paid in USD, GBP or CHF, the ECB's rates file once, converting each close with the core's `convertCloses` as the
   simulator does (`docs/EDUCATION.md` §7). With the switch off, or under `per-lot`, it reads nothing and passes
   empty histories (ADR-0036 Readings, 2026-11-08), and the files and their header lines are those of before. A
@@ -1597,7 +1597,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   hold have empty value cells; and every coin in the log with a published series has reference closes to at least
   the date shown, the earliest last close among them (when no coin has a series, only the coins without one). A
   date a file needs after a coin's last close gives an empty cell, which the file's own per-coin line names. The
-  log's coins come from its live entries only, as the files' do; nothing shows while the index loads or after it
+  log's coins come from its live entries only, as the files' do (a plan coin with none is neither named nor read);
+  nothing shows while the index loads or after it
   fails, so the button never moves. The per-lot file's and the raw listing's header, its words in
   `docs/CONTENT-STYLE.md` §3, holds in order: the app, the country and the span; the sentence of
   `docs/JURISDICTIONS.md` §4, which names no currency; the currency line, which says the amounts from the log are as logged

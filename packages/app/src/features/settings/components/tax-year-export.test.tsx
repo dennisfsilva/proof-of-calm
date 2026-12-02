@@ -862,6 +862,40 @@ describe('TaxYearExport with the reference closes line', () => {
     );
   });
 
+  // A plan coin with no live entry is not in the log: the line reads the live entries' coins only.
+  const SOL = { id: 'SOL', name: 'Solana', geckoId: 'solana', decimals: 9 } as Plan['coins'][number];
+  const withSol = (entries?: (all: readonly Entry[]) => Entry[]) =>
+    withPlan({ country: 'FR' as Plan['country'], coins: [...(french.plan as Plan).coins, SOL] }, entries);
+  const deletedSol = { ...deletedXyz, coin: 'SOL' } as Entry;
+  it.each([
+    ['without a series, is not named', withSol(), { BTC: '2026-12-31', ETH: '2026-12-31' }],
+    [
+      'with an earlier series, does not lower the date',
+      withSol(),
+      { BTC: '2026-12-31', ETH: '2026-12-31', SOL: '2026-01-31' },
+    ],
+    [
+      'whose only entry is deleted, is not named',
+      withSol((all) => [...all, deletedSol]),
+      { BTC: '2026-12-31', ETH: '2026-12-31' },
+    ],
+  ])('a plan coin with no live entry, %s', async (_, snapshot, lasts) => {
+    await mount(snapshot, { loaders: { loadIndex: indexOf(lasts) } });
+    expect(await shownLine()).toBe(
+      "The file's values are estimates from reference closes, which are reference values, not prices traded at. Every coin in your log has reference closes to at least 31 Dec 2026.",
+    );
+  });
+
+  it("names the log's coins without closes in the plan's coin order", async () => {
+    const plan = french.plan as Plan;
+    await mount(withPlan({ ...plan, coins: [...plan.coins].reverse() }), {
+      loaders: { loadIndex: indexOf({ SOL: '2026-12-31' }) },
+    });
+    expect(await shownLine()).toBe(
+      'There are no reference closes for ETH and BTC, so their value cells in the file are empty.',
+    );
+  });
+
   it('with no log coin in the index, says the file has no reference closes for them', async () => {
     await mount(french, { loaders: { loadIndex: indexOf({ SOL: '2026-12-31' }) } });
     expect(await shownLine()).toBe(
