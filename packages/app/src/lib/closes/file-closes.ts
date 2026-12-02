@@ -3,15 +3,17 @@ import {
   type CoinId,
   type CurrencyCode,
   convertCloses,
+  type Price,
   type PriceHistories,
   type PriceHistory,
 } from '@proofofcalm/core';
-import type { Dataset } from '@proofofcalm/data';
+import { type Dataset, PUBLISH } from '@proofofcalm/data';
 import { type ClosesCredit, loadRates, loadReferenceCloses, toPriceHistory } from './reference-closes';
 
 // The closes the French and Dutch tax-year files value holdings at (docs/DOMAIN.md §3.13): the reference closes of
 // the log's coins, in the plan's currency. A plan in another currency converts them at the ECB's rates, the
-// simulator's conversion (docs/EDUCATION.md §7), so a file never values in euros what the log paid in dollars.
+// simulator's conversion (docs/EDUCATION.md §7), so a file never values in euros what the log paid in dollars. The
+// Log form's earlier-date fill reads the same files by day (`loadDayCloses`), only ever through import().
 
 /**
  * The closes of the coins asked for, in the plan's currency: a coin is absent when its file is not published, and
@@ -60,6 +62,35 @@ export async function loadFileCloses(
     converted: rates !== null,
     unavailable,
   };
+}
+
+/** A coin's reference close of one day, and whether it is Kraken's alone (`only`), for the credit. */
+export type DayClose = { readonly close: Price; readonly krakenOnly: boolean };
+/** The close dated exactly `date`, else null: no neighbouring close stands in (packages/data/DATA-LICENSE.md). */
+export type DayCloses = (coin: CoinId, date: CalendarDate) => DayClose | null;
+/** The publish switch's two flags the fill needs, and the fetch; the tests pass their own. */
+export type DayClosesOptions = {
+  readonly publish?: { readonly display: boolean; readonly csv: boolean };
+  readonly fetcher?: typeof fetch;
+};
+
+/**
+ * The closes the Log form fills an earlier date's price with (docs/DOMAIN.md §6, Fill a form row): `off`, asking
+ * nothing, unless `PUBLISH.display` and `PUBLISH.csv` are both on and the plan is in euros; `failed` when a file
+ * could not be read now; else the closes, a coin whose file is not published having none.
+ */
+export async function loadDayCloses(
+  coins: readonly CoinId[],
+  currency: CurrencyCode,
+  { publish = PUBLISH, fetcher = fetch }: DayClosesOptions = {},
+): Promise<DayCloses | 'failed' | 'off'> {
+  if (!publish.display || !publish.csv || currency !== 'EUR' || coins.length === 0) return 'off';
+  const { datasets, unavailable } = await loadFileCloses(coins, currency, fetcher);
+  if (unavailable) return 'failed';
+  const days = new Map<string, DayClose>();
+  for (const { coin, days: each } of datasets)
+    for (const { date, close, only } of each) days.set(`${coin} ${date}`, { close, krakenOnly: only === 'kraken' });
+  return (coin, date) => days.get(`${coin} ${date}`) ?? null;
 }
 
 /**

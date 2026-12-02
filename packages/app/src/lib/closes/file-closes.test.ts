@@ -1,7 +1,7 @@
 import { type CalendarDate, type CoinId, RATE_CARRY_DAYS } from '@proofofcalm/core';
 import type { Dataset } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
-import { creditOn, loadFileCloses } from './file-closes';
+import { creditOn, loadDayCloses, loadFileCloses } from './file-closes';
 import { closesPath, ratesPath } from './reference-closes';
 
 // The closes the French and Dutch tax-year files value holdings at (docs/DOMAIN.md §3.13): the log's coins read from
@@ -157,5 +157,39 @@ describe('creditOn', () => {
   it('gives no credit when no value uses a close', () => {
     expect(creditOn(datasets, used())).toBeNull();
     expect(creditOn(datasets, used([SOL, '2026-01-02'], [ETH, '2026-01-07']))).toBeNull();
+  });
+});
+
+describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
+  const on = { display: true, csv: true };
+
+  it("gives each coin's close dated exactly the day asked, and whether it is Kraken's alone", async () => {
+    const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
+    const closes = await loadDayCloses([BTC, ETH], 'EUR', { publish: on, fetcher });
+    if (typeof closes === 'string') throw new Error(closes);
+    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false });
+    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true });
+    // No neighbouring close stands in, and a coin whose file is not published (404) has none.
+    expect(closes(BTC, day('2026-01-05'))).toBeNull();
+    expect(closes(ETH, day('2026-01-02'))).toBeNull();
+    expect(asked).toEqual([closesPath(BTC), closesPath(ETH)]);
+  });
+
+  it('sends nothing while a publish flag is off, for no coin, or for a plan outside the euro', async () => {
+    const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
+    expect(await loadDayCloses([BTC], 'EUR', { publish: { display: true, csv: false }, fetcher })).toBe('off');
+    expect(await loadDayCloses([BTC], 'EUR', { publish: { display: false, csv: true }, fetcher })).toBe('off');
+    expect(await loadDayCloses([], 'EUR', { publish: on, fetcher })).toBe('off');
+    expect(await loadDayCloses([BTC], 'USD', { publish: on, fetcher })).toBe('off');
+    expect(asked).toEqual([]);
+  });
+
+  it('fails when a file cannot be read now', async () => {
+    const fetcher: typeof fetch = async () => {
+      throw new TypeError('network');
+    };
+    expect(await loadDayCloses([BTC], 'EUR', { publish: on, fetcher })).toBe('failed');
+    const { fetcher: broken } = serving({ [closesPath(BTC)]: () => json({ coin: 'ETH' }) });
+    expect(await loadDayCloses([BTC], 'EUR', { publish: on, fetcher: broken })).toBe('failed');
   });
 });
