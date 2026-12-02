@@ -16,7 +16,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_SNAPSHOT, memoryPlanStore, sessionDrafts } from '../../../lib/adapters';
 import { type DayClose, loadDayCloses } from '../../../lib/closes/file-closes';
-import { closesPath } from '../../../lib/closes/reference-closes';
+import { closesPath, ratesPath } from '../../../lib/closes/reference-closes';
 import { setErrorReporter } from '../../../lib/errors';
 import { I18nProvider } from '../../../lib/i18n';
 import { type Services, ServicesProvider } from '../../../lib/services';
@@ -150,10 +150,12 @@ describe('EntryForm', { timeout: 15_000 }, () => {
   describe("an earlier date's reference closes (docs/DOMAIN.md §6, Fill a form row)", () => {
     const value = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value;
     const closesOf =
-      (days: Readonly<Record<string, DayClose>>): LoadDayCloses =>
+      (days: Readonly<Record<string, Omit<DayClose, 'converted'>>>): LoadDayCloses =>
       async () =>
-      (coin, day) =>
-        day === '2026-10-18' ? (days[coin] ?? null) : null;
+      (coin, day) => {
+        const close = day === '2026-10-18' ? days[coin] : undefined;
+        return close === undefined ? null : { ...close, converted: false };
+      };
     const MEAN = 'Reference closes derived from Kraken and Bitstamp public data';
 
     it('fills the price from the day’s close, names it and the coin without one, and credits it', async () => {
@@ -243,6 +245,100 @@ describe('EntryForm', { timeout: 15_000 }, () => {
       await settle();
       expect(screen.getByLabelText<HTMLInputElement>('BTC price (EUR)').value).toBe('');
       expect(shown()).toEqual([EARLIER]);
+    });
+
+    // The units clause names units only where they came from the close (counsel, #709): units derived from it count;
+    // units typed, none, or derived ones paused by a cost that no longer reads do not.
+    describe('the units clause', () => {
+      const both = closesOf({
+        BTC: { close: price('58000'), krakenOnly: false },
+        ETH: { close: price('2500'), krakenOnly: false },
+      });
+      const btcOnly = closesOf({ BTC: { close: price('58000'), krakenOnly: false } });
+      const PLURAL = 'Filled in for BTC and ETH: the reference closes of 18 Oct 2026, not your purchase prices';
+      const ONE = 'The price filled in for BTC is the reference close of 18 Oct 2026, not your purchase price';
+      const first = () => shown()[0];
+
+      it('says none, some or all the units come from the closes as costs are typed beside them', async () => {
+        await renderForm({ loadCloses: both });
+        type('Date', '2026-10-18');
+        await settle();
+        expect(first()).toBe(`${PLURAL}.`);
+        type('BTC cost before fees (EUR)', '120.00');
+        expect(first()).toBe(`${PLURAL}; BTC units come from them.`);
+        type('ETH cost before fees (EUR)', '50');
+        expect(first()).toBe(`${PLURAL}; the units come from them.`);
+      });
+
+      it('leaves the units out when they were typed', async () => {
+        await renderForm({ loadCloses: btcOnly });
+        type('Date', '2026-10-18');
+        await settle();
+        type('BTC received (units)', '0.002');
+        expect(first()).toBe(`${ONE}.`);
+      });
+
+      it('leaves the units out while a cost that no longer reads pauses them', async () => {
+        await renderForm({ loadCloses: btcOnly });
+        type('Date', '2026-10-18');
+        await settle();
+        type('BTC cost before fees (EUR)', '120.00');
+        expect(first()).toBe(`${ONE}; the units come from it.`);
+        type('BTC cost before fees (EUR)', '0');
+        expect(value('BTC received (units)')).not.toBe('');
+        expect(first()).toBe(`${ONE}.`);
+      });
+    });
+
+    // A plan in dollars: the euro close of that day times the ECB's rate of that day, Friday's carried to Sunday and
+    // at most 4 days (docs/DOMAIN.md §6). Synthetic files, read through the real loader.
+    describe('on a plan in dollars', () => {
+      const usd = aPlan({ payCurrency: 'USD' });
+      const file = (coin: string, close: string) => ({
+        coin,
+        currency: 'EUR',
+        days: ['2026-09-20', '2026-09-23'].map((day) => ({ date: day, close, sources: 2 })),
+      });
+      const files: Record<string, unknown> = {
+        [closesPath(BTC.id)]: file('BTC', '60000'),
+        [closesPath(ETH.id)]: file('ETH', '2000'),
+        [ratesPath('USD')]: { base: 'EUR', currency: 'USD', days: [{ date: '2026-09-18', rate: '1.5' }] },
+      };
+      const fetcher: typeof fetch = async (input) => {
+        const body = files[String(input)];
+        return body === undefined ? new Response(null, { status: 404 }) : Response.json(body);
+      };
+      const load: LoadDayCloses = (plan, coins, currency) =>
+        loadDayCloses(plan, coins, currency, { publish: { display: true, csv: true }, fetcher });
+      const FX =
+        "Converted from euros at the ECB's reference rate of that day; a weekend or holiday uses the last rate before it.";
+
+      it("fills Sunday's close at Friday's rate, says it was converted, and credits the rates", async () => {
+        await renderForm({ loadCloses: load }, [], servicesWith([], {}, usd));
+        type('Date', '2026-09-20');
+        await settle();
+        expect(value('BTC price (USD)').replace(/\s/gu, ' ')).toBe('90 000,00');
+        expect(value('ETH price (USD)').replace(/\s/gu, ' ')).toBe('3000,00');
+        const [fill, ...rest] = shown();
+        expect(fill).toMatch(
+          /^Filled in for BTC and ETH: the reference closes of 20 Sept? 2026, not your purchase prices\.$/u,
+        );
+        expect(rest).toEqual([
+          FX,
+          "Type the cost before fees and the units received, as your exchange's confirmation shows them.",
+        ]);
+        expect(screen.getByText(`${MEAN}; FX: ECB reference rates`)).toBeTruthy();
+      });
+
+      // Counsel's condition 5 (#709): a close with no rate in reach is not "no reference close"; the form fills none.
+      it('fills nothing and keeps the earlier-date line five days after the last rate', async () => {
+        await renderForm({ loadCloses: load }, [], servicesWith([], {}, usd));
+        type('Date', '2026-09-23');
+        await settle();
+        expect(value('BTC price (USD)')).toBe('');
+        expect(shown()).toEqual([EARLIER]);
+        expect(screen.queryByText(/FX: ECB/u)).toBeNull();
+      });
     });
   });
 

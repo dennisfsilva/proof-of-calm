@@ -383,9 +383,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(sheet.getByLabel('BTC price (EUR)')).toHaveValue(/^60\D000\D00$/u);
         await expect(sheet.getByLabel('ETH price (EUR)')).toHaveValue(/^2\D?400\D00$/u);
         const filled =
-          /^Prices filled in for BTC and ETH are the reference closes of 20\sSept?\s2026, not your purchase prices; the units come from them\.$/u;
+          /^Filled in for BTC and ETH: the reference closes of 20\sSept?\s2026, not your purchase prices; the units come from them\.$/u;
         await expect(sheet.locator('[data-form-line]', { hasText: filled })).toBeVisible();
         await expect(sheet.getByText('Reference closes derived from Kraken and Bitstamp public data')).toBeVisible();
+        await expect(sheet.getByText(/^Converted from euros/u)).toHaveCount(0);
 
         // A fresh page with the closes' files unreachable: the read fails, and the form says what to type.
         await page.unrouteAll({ behavior: 'ignoreErrors' });
@@ -396,6 +397,35 @@ for (const colorScheme of ['light', 'dark'] as const) {
         const earlier =
           /^The price the form filled in does not apply to an earlier date\. Type the cost before fees and the units received, as your exchange's confirmation shows them\.$/u;
         await expect(sheet.locator('[data-form-line]', { hasText: earlier })).toBeVisible();
+      });
+
+      // A plan paid in dollars: the euro close of that day times the ECB's rate of that day, Friday 18 September's 1.5
+      // carried to Sunday the 20th, said and credited (docs/DOMAIN.md §6, Fill a form row). Synthetic closes and rate.
+      test(`on ${FIXTURE_DATES.buy} a dollar plan's Extra buy dated 20 Sep 2026 fills the closes converted at the ECB's rate`, async ({
+        page,
+      }) => {
+        const nowMs = fixtureNowMs('buy');
+        await page.clock.setFixedTime(new Date(nowMs));
+        await routeFixturePrices(page, nowMs);
+        await routeTaxYearCloses(page);
+        const { plan, ...snapshot } = fixtureSnapshot();
+        if (plan === null) throw new Error('The fixture has a plan.');
+        await seedPlan(page, { ...snapshot, plan: { ...plan, payCurrency: 'USD' } });
+        const sheet = page.getByRole('dialog');
+        await page.goto('/log');
+        await expect(page.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
+        await page.getByRole('button', { name: 'Record a purchase' }).click();
+        await sheet.getByRole('button', { name: 'Extra buy' }).click();
+        await sheet.getByLabel('Date').fill('2026-09-20');
+        await expect(sheet.getByLabel('BTC price (USD)')).toHaveValue(/^90\D000\D00$/u);
+        await expect(sheet.getByLabel('ETH price (USD)')).toHaveValue(/^3\D?600\D00$/u);
+        const filled = /^Filled in for BTC and ETH: the reference closes of 20\sSept?\s2026, not your purchase prices/u;
+        await expect(sheet.locator('[data-form-line]', { hasText: filled })).toBeVisible();
+        const fx =
+          "Converted from euros at the ECB's reference rate of that day; a weekend or holiday uses the last rate before it.";
+        await expect(sheet.locator('[data-form-line]', { hasText: fx })).toBeVisible();
+        const credit = 'Reference closes derived from Kraken and Bitstamp public data; FX: ECB reference rates';
+        await expect(sheet.getByText(credit)).toBeVisible();
       });
 
       // Coins already held, dated before the first buy day with no cost (CONTENT-STYLE §3, Record on the Log): the
