@@ -46,7 +46,7 @@ export function isFilledPrice(row: FormRow, opened: FormRow | undefined, fill: s
  * A new purchase with a full date: the dates its filled prices follow. A sale's and an edit's prices are their own,
  * and coins added (`held`) open with none to follow (DOMAIN §2.2).
  */
-const follows = (initial: FormState, date: string): boolean =>
+export const follows = (initial: FormState, date: string): boolean =>
   initial.kind !== 'sell' &&
   initial.kind !== 'held' &&
   initial.rows.every((row) => row.source === null) &&
@@ -57,7 +57,9 @@ const follows = (initial: FormState, date: string): boolean =>
  * (`close`) is left empty, unmarked, so Save asks for it.
  */
 export function withoutCloseCost(row: FormRow, close: string | null): FormRow {
-  return close !== null && row.price === close && row.derived === 'amount' ? { ...row, amount: '', derived: null } : row;
+  return close !== null && row.price === close && row.derived === 'amount'
+    ? { ...row, amount: '', derived: null }
+    : row;
 }
 
 /**
