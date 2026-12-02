@@ -5,6 +5,7 @@ import {
   coinsWithEntries,
   compareDates,
   defaultTaxYear,
+  liveEntries,
   type Result,
   taxYearSpan,
   taxYears,
@@ -128,7 +129,7 @@ export function TaxYearExport({
     return today <= span.to ? t('taxYear.running', { year: name }) : name;
   };
 
-  const coins = index === null || plan === null ? [] : coinsWithEntries(plan, entries);
+  const coins = index === null || plan === null ? [] : coinsWithEntries(plan, liveEntries(entries));
   const closes = index === null ? null : closesReach(index, coins);
   const reach =
     closes === null || coins.length === 0

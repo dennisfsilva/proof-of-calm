@@ -393,6 +393,13 @@ describe('the tax-year files with reference closes', () => {
     expect(loadCloses).not.toHaveBeenCalled();
   });
 
+  it("never asks the loader for a deleted entry's coin outside the plan", async () => {
+    const deleted = { ...entry(3, 'extra', '2026-03-05', 'XYZ', '50', '1'), deletedAt: '2026-03-06T10:00:00.000Z' };
+    const loadCloses = fromFixture();
+    await saved('FR', { csv: true, loadCloses }, { entries: [LATER_SALE, deleted as Entry] });
+    expect(loadCloses).toHaveBeenCalledExactlyOnceWith(['BTC', 'ETH'], 'EUR');
+  });
+
   it('a per-lot country never loads closes', async () => {
     const loadCloses = fromFixture();
     const { content } = await saved('PT', { csv: true, loadCloses });
