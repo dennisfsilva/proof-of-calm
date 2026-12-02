@@ -215,7 +215,7 @@ external links and the Risk link in the mobile export (M3).
   until Bitstamp's written attestation. `packages/data/DATA-LICENSE.md` grants no reuse yet
   (`docs/research/data-licence.md`). `PUBLISH.display` on 2026-12-01 (#680, ADR-0036's Reading of
   2026-11-30): Learn's index links the screen, and the Simulator module, in English, opens from the
-  result's Why?; pt-PT and de show it in English until their native reads.
+  result's Why?; pt-PT and de show it translated, and stay hidden until their native reads (ADR-0057).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
