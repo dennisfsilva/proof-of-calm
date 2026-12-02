@@ -1,5 +1,13 @@
 import { type CalendarDate, type CoinId, compareDates, type PriceHistory, type Result } from '@proofofcalm/core';
-import { type Dataset, type DatasetIndex, DatasetIndexSchema, DatasetSchema } from '@proofofcalm/data';
+import {
+  type Dataset,
+  type DatasetIndex,
+  DatasetIndexSchema,
+  DatasetSchema,
+  type FxCurrency,
+  type FxFile,
+  FxFileSchema,
+} from '@proofofcalm/data';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8): one dataset file per coin, served by the site at a
 // relative path once the publish switch allows it (packages/data/README.md, The dataset). Until then the path
@@ -15,7 +23,7 @@ export type ClosesFailure =
 /** The dataset file of a coin, relative to the site's origin. */
 export const closesPath = (coin: CoinId) => `/data/prices/${coin}-EUR.json`;
 
-const failed = (kind: ClosesFailure['kind']): Result<Dataset, ClosesFailure> => ({ ok: false, error: { kind } });
+const failed = <T>(kind: ClosesFailure['kind']): Result<T, ClosesFailure> => ({ ok: false, error: { kind } });
 
 /**
  * The api client's wait (lib/adapters/api-client.ts), kept here rather than imported: the closes are static data
@@ -65,6 +73,24 @@ export async function loadReferenceCloses(
   if (!parsed.success || parsed.data.coin !== coin) return failed('invalid');
   if (parsed.data.days.length === 0) return failed('unpublished');
   return { ok: true, value: parsed.data };
+}
+
+/** The ECB's euro reference rates of a currency, relative to the site's origin (packages/data/DATA-LICENSE.md). */
+export const ratesPath = (currency: FxCurrency) => `/data/prices/EUR-${currency}.json`;
+
+/**
+ * Loads the rates a plan's currency converts the closes with (docs/EDUCATION.md §7), as `loadJson` reads a file; one
+ * that fails the schema or holds another currency is invalid.
+ */
+export async function loadRates(
+  currency: FxCurrency,
+  fetcher: typeof fetch = fetch,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<Result<FxFile, ClosesFailure>> {
+  const body = await loadJson(ratesPath(currency), fetcher, timeoutMs);
+  if (!body.ok) return body;
+  const parsed = FxFileSchema.safeParse(body.value);
+  return parsed.success && parsed.data.currency === currency ? { ok: true, value: parsed.data } : failed('invalid');
 }
 
 /** The dataset's index (ADR-0052): each published coin's first and last close, read by the coin picker. */
