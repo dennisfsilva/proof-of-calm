@@ -657,7 +657,7 @@ cover (the Reading of 2026-11-30, Kraken says yes to the four questions); this R
 fill runs while `PUBLISH.display` and `PUBLISH.csv` are on, since a saved entry gives the close back
 as amount ÷ units in the backup and the CSV log, and it never fills an amount. Bitstamp's two-source
 days rest on its non-commercial grant (`packages/data/DATA-LICENSE.md`), and the fill never runs in a
-paid tier before Kraken's review (the Reading of 2026-11-27 on Kraken's terms).
+paid tier before Kraken's review (the Kraken Reading of 2026-11-27).
 
 - The form reads the published files, the same ones the tax-year files read and never
   `/api/history`, once per open form, for the plan's listed coins and on a EUR plan only; USD, GBP and
