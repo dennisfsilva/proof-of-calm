@@ -74,7 +74,7 @@ export function outRefusal(
 }
 
 // An object's fields, then its list one item per line: the files diff a day at a time.
-function format(fields: Record<string, unknown>, key: string, items: readonly unknown[]): string {
+export function format(fields: Record<string, unknown>, key: string, items: readonly unknown[]): string {
   const head = Object.entries(fields).map(([name, value]) => `  ${JSON.stringify(name)}: ${JSON.stringify(value)},\n`);
   const body = items.map((item) => `    ${JSON.stringify(item)}`).join(',\n');
   return `{\n${head.join('')}  ${JSON.stringify(key)}: [\n${body}\n  ]\n}\n`;
