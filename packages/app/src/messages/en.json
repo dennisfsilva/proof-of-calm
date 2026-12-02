@@ -1367,6 +1367,8 @@
       "next": "Next buy day: {date}.",
       "record": "Record a purchase",
       "asPlanned": "Bought as planned",
+      "asPlannedToday": "Bought today as planned",
+      "boughtOn": "Bought on {date}",
       "different": "Bought a different amount",
       "skip": "Skip {month}",
       "edit": "Edit",

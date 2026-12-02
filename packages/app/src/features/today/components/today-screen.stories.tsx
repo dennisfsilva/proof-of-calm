@@ -55,7 +55,8 @@ export const Late: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('heading', { name: 'October\u00a02026 is still open' })).toBeVisible();
     await expect(canvas.getByRole('list', { name: 'Planned split' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Bought as planned' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Bought today as planned' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Bought on 5 Oct 2026' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Your plan' })).toBeVisible();
     await expect(await canvas.findByRole('link', { name: 'Export a copy.' })).toBeVisible();
   },

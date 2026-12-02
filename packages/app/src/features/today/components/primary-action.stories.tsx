@@ -48,7 +48,7 @@ export const Late: Story = {
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('button', { name: 'Bought a different amount' })).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: 'Bought as planned' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Bought today as planned' }));
     await waitFor(() => expect(canvas.getByRole('heading', { name: 'October\u00a02026 is still open' })).toHaveFocus());
   },
 };

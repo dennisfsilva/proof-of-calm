@@ -109,6 +109,11 @@ const oneTaps = (services: { domain: { store: { getState(): { snapshot: Snapshot
   services.domain.store.getState().snapshot.entries.filter((entry) => entry.source === 'one-tap');
 const paid = (coin: string) =>
   (screen.getByRole('textbox', { name: `${coin} cost before fees (EUR)` }) as HTMLInputElement).value;
+/** The card's buttons as they read, in order, spaces as typed. */
+const buttons = () =>
+  [...document.querySelectorAll('section[aria-labelledby="today-action"] button')].map((button) =>
+    button.textContent?.replace(/\s/gu, ' '),
+  );
 
 describe('PrimaryAction', () => {
   it('the starting amount, late: the heading of the pending row and how long ago it was due', async () => {
@@ -148,7 +153,7 @@ describe('PrimaryAction', () => {
       { ...snapshot, plan: snapshot.plan && { ...snapshot.plan, pauses: [pause] } },
     );
     expect(heading()).toBe('Paused since 1\u00a0Oct\u00a02026');
-    expect(screen.queryByRole('button', { name: 'Bought as planned' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /as planned$/u })).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Resume' })));
     expect(services.domain.store.getState().snapshot.plan?.pauses).toMatchObject([{ until: '2026-10-19' }]);
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2 }));
@@ -157,7 +162,7 @@ describe('PrimaryAction', () => {
   it('a late month with a pause from today: the month leads, with no Resume', async () => {
     const pause = { id: 'p', from: '2026-10-20', until: null, note: '' } as Pause;
     await mount({ ...late, phase: phase('buy', pause) });
-    expect(screen.getByRole('button', { name: 'Bought as planned' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Bought today as planned' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Resume' })).toBeNull();
   });
 
@@ -212,12 +217,37 @@ describe('PrimaryAction', () => {
     expect(screen.queryByText('Record a purchase')).toBeNull();
   });
 
-  it('a late month: "Bought as planned" and "Bought a different amount" in place of the Log link', async () => {
+  // Issue #671, Q2: the late card names the day each way records; the buy day shows day, month and year.
+  it('a late month: four buttons in order, the tap today, the buy day, a different amount and Skip', async () => {
     await mount(late);
     expect(heading()).toBe('October\u00a02026 is still open');
-    expect(screen.getByRole('button', { name: 'Bought as planned' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Bought a different amount' })).toBeDefined();
+    expect(buttons()).toEqual([
+      'Bought today as planned',
+      'Bought on 5 Oct 2026',
+      'Bought a different amount',
+      'Skip October 2026',
+    ]);
     expect(screen.queryByRole('link', { name: 'Record a purchase' })).toBeNull();
+  });
+
+  it('a late starting amount: three buttons and no Skip', async () => {
+    const starting: Action = { ...october('late'), kind: 'lump', slot: null, due: '2026-10-01' as CalendarDate };
+    await mount({ ...late, action: starting });
+    expect(buttons()).toEqual(['Bought today as planned', 'Bought on 1 Oct 2026', 'Bought a different amount']);
+  });
+
+  it('a due month keeps its card: the tap, a different amount and Skip, with no buy day button', async () => {
+    await mount({ ...late, action: october('due') });
+    expect(buttons()).toEqual(['Bought as planned', 'Bought a different amount', 'Skip October 2026']);
+  });
+
+  it('"Bought on 5 Oct 2026" opens the form for October dated its buy day, with the planned amounts', async () => {
+    await mount(late, priced());
+    fireEvent.click(screen.getByRole('button', { name: /^Bought on 5\sOct\s2026$/u }));
+    expect(await screen.findByRole('dialog', { name: 'Log the monthly buy' })).toBeDefined();
+    expect(screen.getByText('For October 2026')).toBeDefined();
+    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe('2026-10-05');
+    expect([paid('BTC'), paid('ETH')]).toEqual(['70,00', '30,00']);
   });
 
   it('a due month gets the tap too; an upcoming one keeps the link to the Log', async () => {
@@ -231,7 +261,7 @@ describe('PrimaryAction', () => {
 
   it('the tap records the planned split, says so, and Edit opens the new entries', async () => {
     const services = await mount(late, priced());
-    fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
     expect(await screen.findByText(/^Recorded: 100,00\s€ on 20 Oct 2026\.$/u)).toBeDefined();
     expect(oneTaps(services).map((entry) => entry.amount)).toEqual(expect.arrayContaining(['70', '30']));
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
@@ -253,7 +283,7 @@ describe('PrimaryAction', () => {
     it('after a stored one-tap save, a rejected log namespace says recorded with no Edit action', async () => {
       await mount(late, priced());
       offline();
-      fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
       expect(await screen.findByText(today.action.recorded)).toBeDefined();
       expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
       expect(screen.queryByText(/Try again/u)).toBeNull();
@@ -264,20 +294,20 @@ describe('PrimaryAction', () => {
       const services = await mount('live', priced());
       expect(heading()).toBe('October 2026 is still open');
       offline();
-      fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
       expect(await screen.findByText(today.action.recorded)).toBeDefined();
       // One save of the month: the planned split once, 70 € of BTC and 30 € of ETH, and no second tap to offer.
       expect(oneTaps(services).map((entry) => entry.amount)).toEqual(expect.arrayContaining(['70', '30']));
       expect(oneTaps(services)).toHaveLength(2);
       expect(heading()).toBe('October 2026 is recorded');
-      expect(screen.queryByRole('button', { name: 'Bought as planned' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /as planned$/u })).toBeNull();
     });
   });
 
   it('a coin with no price: the tap writes nothing and opens the form with the planned amounts', async () => {
     const services = await mount(late, { ...fixtureSnapshot(), prices: TEST_PRICES });
     const before = services.domain.store.getState().snapshot.entries;
-    fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
     expect(await screen.findByRole('dialog', { name: 'Log the monthly buy' })).toBeDefined();
     expect(services.domain.store.getState().snapshot.entries).toBe(before);
     expect([paid('BTC'), paid('ETH')]).toEqual(['70,00', '30,00']);
@@ -287,7 +317,7 @@ describe('PrimaryAction', () => {
     // The card shows 90 € (63/27) while the plan as stored now asks for 100 € (70/30).
     const services = await mount({ ...late, action: { ...october('late'), plannedAmount: '90' as Money } }, priced());
     const before = services.domain.store.getState().snapshot.entries;
-    fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
     expect(await screen.findByText(errors.action['plan-changed'])).toBeDefined();
     await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2 })));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -311,7 +341,7 @@ describe('PrimaryAction', () => {
       }));
       const services = await mount(late, { ...snapshot, entries: [...snapshot.entries, ...extras] });
       const before = services.domain.store.getState().snapshot.entries;
-      fireEvent.click(screen.getByRole('button', { name: 'Bought as planned' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Bought today as planned' }));
       expect(
         await screen.findByText(
           /^Recording this would take the plan past 10[\s.,]000 entries, the most a plan holds\. Delete entries in the Log to make room\.$/,
@@ -355,7 +385,7 @@ describe('PrimaryAction', () => {
   it('the starting amount cannot be skipped', async () => {
     const starting: Action = { ...october('late'), kind: 'lump', slot: null, plannedAmount: '1000' as Money };
     await mount({ ...late, action: starting });
-    expect(screen.getByRole('button', { name: 'Bought as planned' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Bought today as planned' })).toBeDefined();
     expect(screen.queryByRole('button', { name: /^Skip/u })).toBeNull();
   });
 

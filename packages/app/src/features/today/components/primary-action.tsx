@@ -30,13 +30,12 @@ import { WhyLink } from '../../learn';
 import { loadEntrySheet, loadSkipSheet } from '../../log';
 import { type Shown, todayActions } from '../actions';
 
-// Today's hero (docs/DOMAIN.md §3.3, §3.5; docs/DESIGN.md §7): the one action that still asks for a buy,
-// with one coin chip per planned part; otherwise the pause while it lasts; otherwise, past buying, where
-// the plan is, one copy per phase kind; otherwise the handled current month (recorded, skipped, or paused
-// by a pause that has ended) with the next buy day; otherwise the next buy day, never a past one, or that
-// no buy day is left. A due or late action gets "Bought as planned" and "Bought a different amount", and a
-// monthly one "Skip <month>" (CONTENT-STYLE §3, "Buy day, the one tap"); the pause, "Resume"; anything else
-// to record, the "Record a purchase" link.
+// Today's hero (docs/DOMAIN.md §3.3, §3.5; docs/DESIGN.md §7): the one action that still asks for a buy, with one
+// coin chip per planned part; otherwise the pause while it lasts; otherwise, past buying, where the plan is, one copy
+// per phase kind; otherwise the handled current month (recorded, skipped, or paused by a pause that has ended) with
+// the next buy day; otherwise the next buy day, never a past one, or that no buy day is left. A due action gets
+// "Bought as planned", a late one "Bought today as planned" and "Bought on <buy day>"; both "Bought a different
+// amount", a monthly one "Skip <month>" (CONTENT-STYLE §3); the pause, "Resume"; else the "Record a purchase" link.
 
 /** The Log's entry sheet with its messages, loaded on first use: never part of Today's script budget. */
 const EntrySheet = lazy(async () => {
@@ -161,6 +160,7 @@ export function PrimaryAction({ action, handled, phase }: PrimaryActionProps) {
   const parts = action === null ? null : plannedParts(plan, action.plannedAmount);
   const tappable = action !== null && (action.status === 'due' || action.status === 'late');
   const skippable = tappable ? action.slot : null;
+  const late = tappable && action.status === 'late';
   const recordable = action !== null || (buying && phase.pause === null && settled !== null);
   // While the pause lasts and nothing asks for a buy: Resume, never a link (CONTENT-STYLE §3, "Today, the month handled").
   const resumable = action === null && phase.pause !== null;
@@ -194,8 +194,13 @@ export function PrimaryAction({ action, handled, phase }: PrimaryActionProps) {
       {tappable ? (
         <div className="flex flex-wrap gap-target-gap">
           <Button onClick={() => void oneTap.tap(action, { parts: parts ?? [], currency: plan.payCurrency })}>
-            {t('action.asPlanned')}
+            {t(late ? 'action.asPlannedToday' : 'action.asPlanned')}
           </Button>
+          {late && (
+            <Button variant="secondary" onClick={() => oneTap.open({ ...planned(action), date: action.due })}>
+              {t('action.boughtOn', { date: f.date(action.due) })}
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => oneTap.open(planned(action))}>
             {t('action.different')}
           </Button>
@@ -230,7 +235,7 @@ export function PrimaryAction({ action, handled, phase }: PrimaryActionProps) {
   );
 }
 
-type Target = { readonly kind: Action['kind']; readonly editing: readonly Entry[]; readonly slot?: MonthKey };
+type Target = { kind: Action['kind']; editing: readonly Entry[]; slot?: MonthKey; date?: Action['due'] };
 const planned = (action: Action): Target => ({
   kind: action.kind,
   editing: [],
@@ -239,10 +244,9 @@ const planned = (action: Action): Target => ({
 
 /**
  * "Bought as planned" (docs/DOMAIN.md §3.4, §6): the tap records the planned entries and says so for 8 s with
- * Edit; a coin with no price opens the form with the planned amounts instead, and a plan at the entry cap
- * says so in a toast. The sheet stays mounted once
- * loaded, so it closes with its content; it gives the focus back to its opener, or to the heading once the
- * opener is gone (the month is recorded, the toast closed).
+ * Edit; a coin with no price opens the form with the planned amounts instead, and a plan at the entry cap says
+ * so in a toast. The sheet stays mounted once loaded, so it closes with its content; it gives the focus back to
+ * its opener, or to the heading once the opener is gone (the month is recorded, the toast closed).
  */
 function useOneTap(heading: RefObject<HTMLHeadingElement | null>) {
   const t = useTranslations();
@@ -279,8 +283,7 @@ function useOneTap(heading: RefObject<HTMLHeadingElement | null>) {
     try {
       const result = await actions.boughtAsPlanned(action, shown);
       if (!result.ok && result.error.code === 'too-many-entries') {
-        // The tap would take the plan past the cap, so no form opens (a smaller buy can still be saved on the Log):
-        // the toast names the cap, grouped as the locale groups it.
+        // Past the cap no form opens (a smaller buy still saves on the Log); the toast names the cap, locale-grouped.
         const max = createNumberInput(format.locales.numbers).format(decimal(String(result.error.max)));
         say({ ...result.error, max });
         heading.current?.focus();

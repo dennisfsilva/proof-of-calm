@@ -585,7 +585,7 @@ describe('TodayScreen, the red-day banner', () => {
   it('shows nothing at the foot while the model is on its way', async () => {
     const waiting = episodeRedDay(CLEAR_LAST, undefined, () => new Promise<RedDayModel>(() => {}));
     await mount(fixtureSnapshot(), at('2026-10-20'), false, { redDay: waiting });
-    expect(screen.getByRole('button', { name: 'Bought as planned' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Bought today as planned' })).toBeDefined();
     expect(screen.queryByText(BACKUP)).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
