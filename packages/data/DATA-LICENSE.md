@@ -1,4 +1,4 @@
-# The reference closes: terms
+# The reference closes and the ECB rates files: terms
 
 This file covers the dataset in this package's prices folder: one file per coin, an index, and the ECB's rates files (below). The
 folder is empty until the dataset is published.
@@ -41,8 +41,9 @@ Proof of Calm shows these values with one line, chosen by the days the chart or 
   > the only one
 
 A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
-line. These files hold no such value yet, so a line over euros alone, such as the simulator's, leaves
-that part out.
+line, on converted values only, as the simulator's in a plan's USD, GBP or CHF. The closes files hold
+no such value: they are in euros, so a line over euros alone, such as the simulator's for a euro plan or
+none, leaves that part out.
 
 ## The ECB rates files
 

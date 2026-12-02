@@ -205,7 +205,13 @@ the sheet of the Why? under the Result's caveat (`learn.simulator.result.why`), 
 `what-this-does-not-show`.
 **Screen**: `/learn/simulator` (`packages/app/src/features/learn/components/simulator-screen.tsx`), its own
 chunk under Learn's, linked from Learn's index while `PUBLISH.display` is true (`packages/data/README.md`).
-It reads the dataset files through `packages/app/src/features/learn/lib/reference-closes.ts`, BTC's first, and
+It runs in the plan's pay currency, EUR without a plan, with no currency picker; a plan that arrives or changes its
+currency starts the screen over in that currency. In USD, GBP or CHF it also asks once for the ECB's rates of that
+currency, `/data/prices/EUR-<currency>.json` (`loadRates`), and the result area stays busy until they answer: their
+404 reads as the closes' 404 (not published yet, no form) and their network failure, error status or invalid file
+as the closes' failed state with Reload, with no copy of their own. Every coin's closes then go through the core's
+`convertCloses` (§8) before the window, the ranges the form offers, the data's first day and the run, so a close
+before the first rate, or past the rates' carry, is a day without a close. It reads the dataset files through `packages/app/src/features/learn/lib/reference-closes.ts`, BTC's first, and
 shows one state, worded in `learn.simulator`: the result area busy while BTC's file loads; a 404, or a dataset with
 no day yet, says the price history is not published yet and shows no form; a network failure, an error status, or
 a file that is not that coin's dataset says it could not be loaded, names the fix (check the connection, then
@@ -224,7 +230,10 @@ chosen by the reader's `creditOf` from the funded coins' days the Result shows, 
 start-date table row's, so from the earliest row's start to the run's end: the
 mean of Kraken and Bitstamp when no such day is Kraken's close alone, Kraken alone when every one is, and the mean
 with the clause on Kraken's own close where it is the only one when some are (`packages/data/DATA-LICENSE.md`, Credit; the wording in
-`docs/CONTENT-STYLE.md`, Prices attribution). The FX part is left out while the simulator shows EUR only. Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
+`docs/CONTENT-STYLE.md`, Prices attribution). On converted values only, in USD, GBP or CHF, the credit ends in
+`; FX: ECB reference rates` and one line at text-14 under it (`learn.simulator.fxLine`) says the values were
+converted from euros at the ECB's rate of each day, a weekend or holiday at the last rate before it; a EUR run
+carries neither. Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
@@ -236,7 +245,8 @@ buy day is the start's day of the month, at most the 28th.
 **Result** (`packages/app/src/features/learn/components/simulation-view.tsx`), worded in
 `learn.simulator.result`, in this order: the chart of value and money invested with the falls below an earlier
 high shaded, and its table by month; under it the simulated span's first and last day with the past-performance sentence
-and the Risk link of a Learn module, then the credit line at text-14, the screen's only one; the maximum drawdown
+and the Risk link of a Learn module, then the credit line at text-14, the screen's only one, with the conversion's
+line under it on converted values; the maximum drawdown
 with its dates, the longest time under water, the months in loss and the buy days with no close; the multiple of
 value against money invested, never an annualised return; the caveat above; and behind one disclosure the
 start-date table, 12 rows oldest first. A row that starts before the closes reads as having none, and one line
@@ -244,10 +254,10 @@ above the table says once how many of the 12 rows have none and the day the clos
 **Form** (`packages/app/src/features/learn/components/simulator-form.tsx`), worded in
 `learn.simulator.form`, in this order: "Fill in from your plan" when there is a plan, described by the plan's own
 line (`plan.reference.monthly`); the coin editor over the whole catalogue by name, opening with no coin chosen;
-the monthly amount in euros; the buy day, 1 to 28; the start and the end, bounded by the window; the fee, at 0.
+the monthly amount in the run's currency, its label and decimals following it; the buy day, 1 to 28; the start and the end, bounded by the window; the fee, at 0.
 The dates follow the default window, and the buy day the start, until the person sets them. The fill copies the
-plan's split in its order and its buy day, and its monthly amount only for a euro plan with one, saying otherwise
-why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
+plan's split in its order, its buy day and its monthly amount, which is in the run's currency since the run takes
+the plan's, saying for a plan with no monthly amount why the amount stays as typed; it never changes the dates and writes nothing. A fill whose plan holds coins without
 closes names them under the plan's line (`fillMissing`, each by the plan's own name for it, as its row names it, in
 the locale's list format), read politely and visually hidden in every state, since each coin's row carries its own
 line (#690). The line keeps the coins of the last fill and follows their closes until
@@ -276,7 +286,9 @@ beside inputs it was not run on.
 
 - Inputs: `split`, `monthlyAmount`, `startDate`, `endDate`, `buyDay`, `feePercent` (default 0),
   `history` per coin from `packages/data` (the Proof of Calm reference close in EUR, converted to USD,
-  GBP and CHF with ECB reference rates, conversion stated in the UI; ADR-0036). Available from each
+  GBP and CHF with ECB reference rates by `convertCloses`, conversion stated in the UI: the credit's FX part
+  and the line under it, on converted values only; ADR-0036). The run's currency is the plan's pay currency,
+  EUR without a plan, and there is no picker (§7, Screen). Available from each
   coin's first day in the dataset, said so on the page with its date (ADR-0052): its first day with
   Kraken's close, since Kraken allows the days where its close is the only one (ADR-0036's Reading of
   2026-11-30 holds the dates). No day-of-month optimisation is offered: buy-day sensitivity is
