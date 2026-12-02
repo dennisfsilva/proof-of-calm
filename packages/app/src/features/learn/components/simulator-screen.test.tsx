@@ -13,7 +13,7 @@ import errors from '../../../messages/en/errors.json';
 import learn from '../../../messages/en/learn.json';
 import plan from '../../../messages/en/plan.json';
 import shell from '../../../messages/en/shell.json';
-import { type ClosesFailure, loadReferenceCloses } from '../lib/reference-closes';
+import { type ClosesFailure, loadReferenceCloses } from '../../../lib/closes/reference-closes';
 import { SimulatorScreen } from './simulator-screen';
 
 // The simulator's route (docs/EDUCATION.md §7): the title, then BTC's file decides the screen: busy, not

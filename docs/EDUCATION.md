@@ -211,7 +211,7 @@ currency, `/data/prices/EUR-<currency>.json` (`loadRates`), and the result area 
 404 reads as the closes' 404 (not published yet, no form) and their network failure, error status or invalid file
 as the closes' failed state with Reload, with no copy of their own. Every coin's closes then go through the core's
 `convertCloses` (§8) before the window, the ranges the form offers, the data's first day and the run, so a close
-before the first rate, or past the rates' carry, is a day without a close. It reads the dataset files through `packages/app/src/features/learn/lib/reference-closes.ts`, BTC's first, and
+before the first rate, or past the rates' carry, is a day without a close. It reads the dataset files through `packages/app/src/lib/closes/reference-closes.ts`, BTC's first, and
 shows one state, worded in `learn.simulator`: the result area busy while BTC's file loads; a 404, or a dataset with
 no day yet, says the price history is not published yet and shows no form; a network failure, an error status, or
 a file that is not that coin's dataset says it could not be loaded, names the fix (check the connection, then
@@ -271,7 +271,7 @@ never asked, its row carries the `history-missing` line and the fill names it. E
 a line under its add button, which describes the button: "Reference closes from" its first day (`coinFrom`) or "No
 reference closes yet" (`coinNone`), from the dataset's
 index, `/data/prices/index.json` (ADR-0052), which the screen asks for once beside BTC's file
-(`loadDatasetIndex` in `packages/app/src/features/learn/lib/reference-closes.ts`). The index is advisory: one that
+(`loadDatasetIndex` in `packages/app/src/lib/closes/reference-closes.ts`). The index is advisory: one that
 answers 404, fails or stalls past the loader's timeout leaves the picker without lines and the screen as it is,
 and a coin's own file, once loaded, decides its closes over the index; the fill names a coin by its file when that
 has answered and by its absence from the index before then. A chosen coin with no closes carries the

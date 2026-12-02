@@ -20,7 +20,7 @@ import { ServicesProvider } from '../../../lib/services';
 import { createTestServices } from '../../../lib/services/testing';
 import learn from '../../../messages/en/learn.json';
 import { headingId } from '../lib/body-elements';
-import type { ClosesCredit } from '../lib/reference-closes';
+import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
 import { SimulationView } from './simulation-view';
 import type { WhyLinkProps } from './why-link';
