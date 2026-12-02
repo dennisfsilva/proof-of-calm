@@ -144,48 +144,53 @@ const hand = (kind: 'dca' | 'held', day: string, figures: { units: string; amoun
     venue: kind === 'held' ? 'Ledger' : null,
   });
 
+/** CI's seed -215811343's world: BTC's hand buys and a hand `held` entry of 15 Aug that reaches the file's sale. */
+const saleWorld: World = {
+  ...kraken(
+    aPlan({ firstBuy: date('2026-03-01'), startingAmount: money('500') }),
+    [
+      hand('dca', '2026-05-17', { units: '0.004', amount: '280' }),
+      hand('held', '2026-08-15', { units: '0.00001', amount: null }),
+    ],
+    fileOf([
+      {
+        ...trade('S319-1', 'purchase', 'BTC', '2026-07-03', { units: '0.42031', amount: '0', fee: '0' }, 2),
+        role: 'receipt',
+        currency: null,
+        amount: null,
+        fee: null,
+      },
+      trade('S319-2', 'sale', 'BTC', '2026-08-10T23:30:00Z', { units: '0.44328', amount: '638.50', fee: '0' }, 4),
+    ]),
+  ),
+  addHeld: true,
+};
+const saleCut = (times: number, fills: [number, number], other: { off: number; tenths: number }): LumpCut => ({
+  slot: 0,
+  coin: 'BTC' as CoinId,
+  dayOff: 0,
+  tapOff: 0,
+  size: 'above',
+  times,
+  fills: fills.map((tenths) => ({ of: 'lump', tenths })),
+  others: [{ off: other.off, share: { of: 'lump', tenths: other.tenths } }],
+  side: 'begins',
+  from: 0,
+  to: 0,
+  source: 'one-tap',
+});
+
 /**
  * CI's seed -215811343 (run 319, 2026-12-02): a one-tap lump of 140 EUR of BTC on 1 Apr 2026, BTC's part 70, and 84,
- * 14 and 14 bought on 1 Apr; a hand `held` entry of 15 Aug reaches a sale of 0.44328 on 11 Aug. One import claims 1 Apr
- * for the lump, so the sale's cover is 0.43651 and it stays out; the export from 1 Apr's second fill leaves 1 Apr's
- * 0.007 to the cover, so it stores the sale, and the whole file then keeps it.
+ * 14 and 14 bought on 1 Apr; the hand `held` entry reaches a sale of 0.44328 on 11 Aug. One import claims 1 Apr for
+ * the lump, so the sale's cover is 0.43651 and it stays out; the export from 1 Apr's second fill leaves 1 Apr's 0.007
+ * to the cover, so it stores the sale, and the whole file then keeps it.
  */
-export const CUT_SALE: [World, LumpCut] = [
-  {
-    ...kraken(
-      aPlan({ firstBuy: date('2026-03-01'), startingAmount: money('500') }),
-      [
-        hand('dca', '2026-05-17', { units: '0.004', amount: '280' }),
-        hand('held', '2026-08-15', { units: '0.00001', amount: null }),
-      ],
-      fileOf([
-        {
-          ...trade('S319-1', 'purchase', 'BTC', '2026-07-03', { units: '0.42031', amount: '0', fee: '0' }, 2),
-          role: 'receipt',
-          currency: null,
-          amount: null,
-          fee: null,
-        },
-        trade('S319-2', 'sale', 'BTC', '2026-08-10T23:30:00Z', { units: '0.44328', amount: '638.50', fee: '0' }, 4),
-      ]),
-    ),
-    addHeld: true,
-  },
-  {
-    slot: 0,
-    coin: 'BTC' as CoinId,
-    dayOff: 0,
-    tapOff: 0,
-    size: 'above',
-    times: 2,
-    fills: [
-      { of: 'lump', tenths: 6 },
-      { of: 'lump', tenths: 1 },
-    ],
-    others: [{ off: 0, share: { of: 'lump', tenths: 1 } }],
-    side: 'begins',
-    from: 0,
-    to: 0,
-    source: 'one-tap',
-  },
-];
+export const CUT_SALE: [World, LumpCut] = [saleWorld, saleCut(2, [6, 1], { off: 0, tenths: 1 })];
+
+/**
+ * The same seed's run 320: a one-tap lump of 280 EUR of BTC on 1 Apr, 196 and 28 bought on 1 Apr and 140 on 2 Apr. One
+ * import claims 1 Apr, so the sale's cover is 0.44151 and it stays out; the export from 1 Apr's 28 stores it and lets
+ * the lump claim 2 Apr, and the whole file then claims 1 Apr and stores the sale, which 1 Apr's stored 0.002 covers.
+ */
+export const CUT_SALE_LATER: [World, LumpCut] = [saleWorld, saleCut(4, [7, 1], { off: 1, tenths: 5 })];
