@@ -6,6 +6,7 @@ import { createNumberInput } from '../../../lib/format';
 import { type CloseOn, closeFills, editBesideClose, filledAt, withDate } from './dated';
 import { withoutCloses } from './draft';
 import { type FormState, initialState } from './form';
+import { fillFrom } from './row';
 
 // The close fill of a new purchase on an earlier date (docs/DOMAIN.md ยง6, Fill a form row), over any sequence of
 // date changes, cleared and partly typed dates included, and edits to the amount, the units and the price. Each
@@ -126,6 +127,38 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN ย
     });
   };
 
+  /**
+   * (e) After a full date on the opening day or later, a row whose price is the opened one and not the person's, with
+   * exactly one of the amount and the units the person's, shows the other derived from that price: the fill ran.
+   */
+  const reopened = (next: FormState, initial: FormState, own: Owners) => {
+    if (!CalendarDateSchema.safeParse(next.date).success || next.date < opening) return;
+    next.rows.forEach((row, at) => {
+      const price = initial.rows[at]?.price;
+      if (own.price[at] || price === undefined || price === '' || row.price !== price) return;
+      const typed = (['amount', 'units'] as const).filter((f) => row.derived !== f && row[f] !== '');
+      const other = typed.length === 1 ? (typed[0] === 'amount' ? 'units' : 'amount') : null;
+      if (other === null) return;
+      const expected = fillFrom({ ...row, [other]: '', derived: null }, 'price', price, input, 'EUR')[other];
+      expect(row[other], `row ${at}'s ${other} from the opened price`).toBe(expected);
+    });
+  };
+
+  /** What a date step leaves as it was: the person's prices and typed fields, and the rows at the day they show. */
+  const untouched = (state: FormState, next: FormState, initial: FormState, day: string, own: Owners) => {
+    // (g) The earlier day the rows already show leaves a row showing its close as it was.
+    const again = day === filledAt(state).date && earlierShown(state);
+    const shown = fills(filledAt(state), initial);
+    state.rows.forEach((row, at) => {
+      if (again && shown[at] !== null) expect(next.rows[at], `row ${at} beside its close`).toEqual(row);
+      // (c) A price the person typed or derived is never touched by a fill.
+      if (own.price[at]) expect(next.rows[at]?.price, `row ${at}'s own price`).toBe(row.price);
+      // (f) Nor is an amount or units the person typed: a fill changes only the field derived from it.
+      for (const f of ['amount', 'units'] as const)
+        if (row.derived !== f && row[f] !== '') expect(next.rows[at]?.[f], `row ${at}'s typed ${f}`).toBe(row[f]);
+    });
+  };
+
   /** Runs `steps` from the opened form, asserting DOMAIN ยง6's rules after each one. */
   const run = (kind: Kind, steps: readonly Step[]) => {
     const initial = opened(kind);
@@ -135,13 +168,10 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN ย
         'day' in each
           ? withDate(state, each.day, initial, input, 'EUR', closes)
           : editBesideClose(state, each.row, each.field, each.text, initial, input, 'EUR', closes);
-      // (c) A price the person typed or derived is never touched by a fill.
-      if ('day' in each)
-        state.rows.forEach((row, at) => {
-          if (own.price[at]) expect(next.rows[at]?.price, `row ${at}'s own price`).toBe(row.price);
-        });
+      if ('day' in each) untouched(state, next, initial, each.day, own);
       own = owners(each, state, next, own);
       holds(next, initial, own);
+      if ('day' in each) reopened(next, initial, own);
       return next;
     }, initial);
   };
@@ -162,6 +192,14 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN ย
     ['extra', [units(1, '0.003'), { day: '2026-09-21' }]],
     // And the price cleared after it, which pauses the amount, then an earlier day without a close kept that amount.
     ['extra', [units(0, '0.5'), { row: 0, field: 'price', text: '' }, { day: '2026-09-19' }]],
+  );
+  // Mutants this property must kill every run: a fill that changes typed units of none beside a typed amount (f), the
+  // same earlier day typed again emptying the units a cleared amount paused beside its close (g), and an amount derived
+  // from a close that reads differently from the live price (a).
+  examples.push(
+    ['extra', [units(0, '0.5'), { day: '2026-09-21' }]],
+    ['extra', [amount(0, '120.00'), units(0, '0'), { day: '2026-09-21' }]],
+    ['extra', [{ day: '2026-09-20' }, amount(0, '120.00'), amount(0, ''), { day: '2026-09-20' }]],
   );
   // Round 3: back on the opening day from that close, the fill runs from the opened price though its text is the same,
   // with the units typed on the opening day or the earlier one, and a cleared or partly typed date before the return.
