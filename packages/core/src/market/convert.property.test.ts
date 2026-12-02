@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { date } from '../../test/builders';
 import { addDays, type CalendarDate, daysBetween } from '../dates/calendar';
 import { decimal, type Price, product, type Ratio } from '../money/decimal';
-import { type FxRates, FxRatesSchema, type PriceHistory, PriceHistorySchema } from '../schema/prices';
+import { type FxRates, FxRatesSchema } from '../schema/fx';
+import { type PriceHistory, PriceHistorySchema } from '../schema/prices';
 import { convertCloses, RATE_CARRY_DAYS, rateOn } from './convert';
 
 // docs/DOMAIN.md §3.11, Converted closes. Whatever the closes and the rates: the merge gives each close

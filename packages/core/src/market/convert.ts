@@ -3,7 +3,8 @@
 // out, so the history keeps a gap rather than an invented price.
 import { type CalendarDate, daysBetween } from '../dates/calendar';
 import { type Price, product, type Ratio } from '../money/decimal';
-import type { FxRates, PriceHistory } from '../schema/prices';
+import type { FxRates } from '../schema/fx';
+import type { PriceHistory } from '../schema/prices';
 
 /** The ECB's longest gap since 2013 is 5 days (Easter 2014, 17 to 22 April), so a rate is carried 4. */
 export const RATE_CARRY_DAYS = 4;

@@ -1,7 +1,7 @@
 import * as z from 'zod/mini';
 import { CalendarDateSchema, InstantSchema } from '../dates/calendar';
 import { CurrencyCodeSchema } from '../money/currency';
-import { isDecimalString, isPositive, PercentSchema, PriceSchema, type Ratio, RatioSchema } from '../money/decimal';
+import { PercentSchema, PriceSchema } from '../money/decimal';
 import { GeckoIdSchema } from './coin';
 import { CoinIdSchema } from './ids';
 
@@ -17,10 +17,14 @@ export const PriceSnapshotSchema = z.strictObject({
 });
 export type PriceSnapshot = z.infer<typeof PriceSnapshotSchema>;
 
-function ascending<T>(items: readonly T[], dateOf: (item: T) => string): boolean {
+/**
+ * True when the items' dates, each item's first element, are strictly ascending: one item per day, in
+ * order; the closes' check and the rates' (./fx). It takes tuples, the closes' own shape, beside the
+ * schemas Today reads: a date-getter argument cost Today's chunks 29 bytes (docs/BUILD-PROMPT.md).
+ */
+export function ascending(items: readonly (readonly [date: string, ...rest: unknown[]])[]): boolean {
   let previous = '';
-  for (const item of items) {
-    const date = dateOf(item);
+  for (const [date] of items) {
     if (date <= previous) return false;
     previous = date;
   }
@@ -30,9 +34,7 @@ function ascending<T>(items: readonly T[], dateOf: (item: T) => string): boolean
 /** Daily closes of one coin in one currency, strictly ascending by date. */
 export const PriceHistorySchema = z
   .array(z.tuple([CalendarDateSchema, PriceSchema]))
-  .check(
-    z.refine((closes) => ascending(closes, ([date]) => date), 'Expected closes in ascending date order, one per day'),
-  );
+  .check(z.refine(ascending, 'Expected closes in ascending date order, one per day'));
 export type PriceHistory = z.infer<typeof PriceHistorySchema>;
 
 /** The daily closes of several coins, all in one currency (the pay currency for the value chart). */
@@ -41,18 +43,3 @@ export const PriceHistoriesSchema = z.strictObject({
   coins: z.record(CoinIdSchema, PriceHistorySchema),
 });
 export type PriceHistories = z.infer<typeof PriceHistoriesSchema>;
-
-// The refine runs after the decimal check fails as well, so it tests the shape before reading the value.
-const aboveZero = (value: Ratio) => isDecimalString(value) && isPositive(value);
-
-/** One euro reference rate (docs/DOMAIN.md §3.11, Converted closes): units of a currency per euro. */
-export const FxDaySchema = z.strictObject({
-  date: CalendarDateSchema,
-  rate: RatioSchema.check(z.refine(aboveZero, 'Expected a rate above zero')),
-});
-
-/** The rates of one currency, strictly ascending by date, none on the days the ECB published none. */
-export const FxRatesSchema = z
-  .array(FxDaySchema)
-  .check(z.refine((days) => ascending(days, (day) => day.date), 'Expected rates in ascending date order, one per day'));
-export type FxRates = z.infer<typeof FxRatesSchema>;
