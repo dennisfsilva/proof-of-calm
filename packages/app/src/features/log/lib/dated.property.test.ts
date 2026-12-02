@@ -167,7 +167,8 @@ describe.each(locales)('the close fill over any edit sequence in $name (DOMAIN Â
   it('keeps every rule of the close fill after each step', () => {
     fc.assert(
       fc.property(kinds, fc.array(step, { maxLength: 14 }), (kind, steps) => run(kind, steps)),
-      { numRuns: 300, examples },
+      // About 65 ms per locale alone and 200 ms under the full suite: 6 times that stays inside a third of the timeout.
+      { numRuns: 150, examples },
     );
   });
 });
