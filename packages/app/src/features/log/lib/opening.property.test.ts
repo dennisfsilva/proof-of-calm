@@ -88,11 +88,13 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
       .chain(({ row, field }) => fc.constantFrom(...texts[field]).map((text) => ({ row, field, text: typed(text) }))),
   );
   const units = (row: number, text: string): Step => ({ row, field: 'units', text: typed(text) });
-  // The mutants each example kills: the opening not moved to the buy day (every one), the buy day applied again after
-  // each change (the returns to today and to 12 Oct), and the buy day taken as the opening day (the returns to today,
-  // whose price would stay empty).
+  // The mutants each example kills: the opening not moved to the buy day (the first), the buy day applied again after
+  // each change (the returns to today), and the buy day taken as the opening day (the buy day typed again, which
+  // would read as the opening day and keep today's price instead of the day's close).
   const examples: [Kind, CalendarDate, Step[]][] = [
     ['dca', date('2026-10-05'), []],
+    ['dca', date('2026-10-05'), [{ day: '2026-10-05' }]],
+    ['lump', date('2026-10-05'), [{ day: '2026-10-12' }, { day: '2026-10-05' }]],
     ['dca', date('2026-10-05'), [{ day: opening }]],
     ['lump', date('2026-10-01'), [{ day: opening }]],
     ['dca', date('2026-10-05'), [{ day: '' }, { day: '2026-10-12' }, { day: '2026-10-0' }, { day: opening }]],
