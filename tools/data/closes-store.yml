@@ -14,7 +14,13 @@
 # top of a pull with rebase. A rebase that conflicts only on Kraken files skips Kraken's commit (the next
 # run's 720-day window reads that day again) and goes on, so Bitstamp's day, which cannot be read again,
 # is pushed, and the step fails at the end; a conflict on any other file aborts the rebase and fails the
-# step. No cache, no artifact.
+# step. A step before the daily steps pins the UTC day, and both read it with --today, so a run that
+# crosses midnight keeps one day. The day guard (daily.md, The day guard; ADR-0036, Reading of
+# 2026-12-03) reads an exchange at most once that day: not while the store holds a close of yesterday for
+# it or for an exchange whose step runs after it, and not while its mark of the day is in the cache. A
+# mark is an empty file named by exchange and date, written by the daily job at the exchange's first
+# answer and saved right after its step, so a commit or push that fails later leaves the day read. The
+# marks are the only cache; no artifact.
 name: Closes store
 
 on:
@@ -57,15 +63,41 @@ jobs:
         id: install
         working-directory: app
         run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
+      - name: Pin the UTC day both daily steps read
+        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
+      - name: Look up Bitstamp's mark of the day
+        id: bitstamp-mark
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: marks
+          key: closes-read-bitstamp-${{ env.DAY }}
+      - name: Look up Kraken's mark of the day
+        id: kraken-mark
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: marks
+          key: closes-read-kraken-${{ env.DAY }}
       - name: Append Bitstamp's closes
         working-directory: app
         timeout-minutes: 8
-        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --exchange bitstamp
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --today "$DAY" --marks ../marks --exchange bitstamp
+      - name: Keep Bitstamp's mark of the day
+        if: ${{ always() && steps.bitstamp-mark.outputs.cache-hit != 'true' && hashFiles('marks/bitstamp-*') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: marks
+          key: closes-read-bitstamp-${{ env.DAY }}
       - name: Append Kraken's closes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: app
         timeout-minutes: 10
-        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --exchange kraken --exchange coinbase
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --today "$DAY" --marks ../marks --exchange kraken --exchange coinbase
+      - name: Keep Kraken's mark of the day
+        if: ${{ always() && steps.kraken-mark.outputs.cache-hit != 'true' && hashFiles('marks/kraken-*') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: marks
+          key: closes-read-kraken-${{ env.DAY }}
       - name: Commit the closes
         if: ${{ !cancelled() }}
         working-directory: store
