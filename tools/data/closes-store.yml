@@ -16,8 +16,10 @@
 # top of a pull with rebase. A rebase that conflicts only on Kraken files skips Kraken's commit (the next
 # run's 720-day window reads that day again) and goes on, so Bitstamp's day, which cannot be read again,
 # is pushed, and the step fails at the end; a conflict on any other file aborts the rebase and fails the
-# step. A step before the daily steps pins the UTC day, after sleeping past midnight when 120 s or less
-# are left, and both read it with --today, so a run that crosses midnight keeps one day. The day guard (daily.md, The day guard; ADR-0036, Reading of
+# step. A step before the daily steps pins the UTC day, and both read it with --today, so a run that
+# crosses midnight keeps one day. With 120 s or less left in the UTC day, or less than 630 s past
+# midnight, it first sleeps until 00:10:30 UTC, at most 750 s, so no daily step starts between 23:58:00
+# and 00:10:30 UTC (daily.md, The day guard; ADR-0036, Reading of 2026-12-03 on the pin's margin). The day guard (daily.md, The day guard; ADR-0036, Reading of
 # 2026-12-03) reads an exchange at most once that day: not while the store holds a close of yesterday for
 # it or for an exchange whose step runs after it, and not while its mark of the day is in the cache. A
 # mark is an empty file named by exchange and date, written by the daily job at the exchange's first
@@ -42,7 +44,7 @@ concurrency:
 jobs:
   append:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 36
     permissions:
       contents: write
     steps:
@@ -71,8 +73,9 @@ jobs:
       - name: Pin the UTC day both daily steps read
         run: |
           now=$(date -u +%s)
-          left=$(( 86400 - now % 86400 ))
-          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi
+          past=$(( now % 86400 ))
+          left=$(( 86400 - past ))
+          if [ "$left" -le 120 ]; then sleep "$(( left + 630 ))"; elif [ "$past" -lt 630 ]; then sleep "$(( 630 - past ))"; fi
           echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
       - name: Look up Bitstamp's mark of the day
         id: bitstamp-mark
