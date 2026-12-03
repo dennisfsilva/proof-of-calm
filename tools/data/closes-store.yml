@@ -48,7 +48,8 @@
 # request. It commits as the owner's noreply address; ends with publish: no change since #<n> when the open
 # data pull request holds the same folder; disables that pull request's auto-merge and refuses while it
 # stays armed; pushes to data/closes under a lease, with the token only through gh's credential helper;
-# opens one pull request labelled bot when none from this repository is open; labels it needs-owner on a
+# opens one pull request labelled bot when none from this repository is open, or retitles the open one with
+# the new commit's subject; labels it needs-owner on a
 # revised close or keeps that label, and otherwise arms auto-merge by rebase on the pushed commit, ending
 # with a notice when the repository refuses it.
 name: Closes store
@@ -264,7 +265,7 @@ jobs:
           rates=${BASH_REMATCH[1]}
           last=$(grep -o '"last": *"[^"]*"' prices/index.json | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort | tail -n 1 || true)
           if ! [[ $last =~ $date_re && $rates =~ $date_re ]]; then echo "publish refused: a date outside its pattern"; exit 1; fi
-          subject="chore(data): add the reference closes through $last and the ECB's rates through $rates"
+          subject="chore(data): update the reference closes through $last and the ECB's rates through $rates"
           prs=$(gh pr list --repo "$REPO" --head data/closes --state open --json number,isCrossRepository,labels --jq '.[] | [.number, .isCrossRepository, ([.labels[].name] | join(","))] | @tsv')
           open=
           owner=
@@ -293,9 +294,9 @@ jobs:
           pushed=$(run rev-parse HEAD)
           if [ -z "$open" ]; then
             body="$RUNNER_TEMP/publish-body.md"
-            : > "$body"
-            if [[ $DATASET_LINE =~ $dataset_re ]]; then printf '%s\n\n' "$DATASET_LINE" >> "$body"; fi
-            if [[ $ECB_LINE =~ $ecb_re ]]; then printf '%s\n\n' "$ECB_LINE" >> "$body"; fi
+            printf '%s\n' '```' > "$body"
+            if [[ $DATASET_LINE =~ $dataset_re ]]; then printf '%s\n' "$DATASET_LINE" >> "$body"; fi
+            printf '%s\n%s\n\n' "$ECB_LINE" '```' >> "$body"
             printf '%s\n\n%s\n' "Private run: $RUN_ID" "The files' terms are in packages/data/DATA-LICENSE.md." >> "$body"
             url=$(gh pr create --repo "$REPO" --head data/closes --base main --label bot --title "$subject" --body-file "$body")
             number=${url##*/}
@@ -303,6 +304,7 @@ jobs:
             echo "publish: #$number opened"
           else
             number=$open
+            gh pr edit "$number" --repo "$REPO" --title "$subject" > /dev/null
             echo "publish: #$number updated"
           fi
           if [ "$REVISED" != 0 ] || [ -n "$owner" ]; then
@@ -311,5 +313,5 @@ jobs:
           elif gh pr merge "$number" --repo "$REPO" --auto --rebase --match-head-commit "$pushed" > /dev/null 2>&1; then
             echo "publish: auto-merge armed on #$number"
           else
-            echo "::notice::publish: auto-merge refused on #$number"
+            echo "::notice::publish: auto-merge refused on #$number; it waits for the owner"
           fi
