@@ -82,9 +82,9 @@ timings (`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which igno
 runner runs none of them: the closes read that run are lost, and with them Bitstamp's day, which a
 rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
 running private job, and none force-cancels it. No session reruns a run of the private job, whatever
-its result: a red run is reported, and the next scheduled run, at 01:17 UTC the next day, reads its
-own day, with Kraken's missed days in its window (Windows); a Bitstamp day a run missed is not read
-again. After a lost runner or a force-cancel, no session dispatches the job that UTC day either: a
+its result: a red run is reported, and what it left unread waits for the next scheduled run (01:17
+UTC), whose Kraken window holds Kraken's missed days; Bitstamp's window holds only yesterday, so a
+Bitstamp day a run missed is not read again (Windows). After a lost runner or a force-cancel, no session dispatches the job that UTC day either: a
 run whose Bitstamp mark was not saved would read Bitstamp's delivered pairs again. A session dispatches the job only before 23:30 UTC, while no run
 of it is in progress or queued, and only once both of that UTC day's marks,
 `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's Actions
