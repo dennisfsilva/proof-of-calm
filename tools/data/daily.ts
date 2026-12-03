@@ -1,10 +1,12 @@
 // The daily job (daily.md): `node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry]
-// [--today YYYY-MM-DD] [--exchange <name>]...` reads each exchange's closes of every pair in pairs.json, or
-// only the named exchanges', and appends them to the
-// private store (ADR-0036, Reading of 2026-11-27; ADR-0058). Every line it prints, on every path, is one
+// [--today YYYY-MM-DD] [--marks <dir>] [--exchange <name>]...` reads each exchange's closes of every pair in
+// pairs.json, or only the named exchanges', and appends them to the
+// private store (ADR-0036, Reading of 2026-11-27; ADR-0058), at most once a UTC day per exchange: the day
+// guard (ADR-0036, Reading of 2026-12-03). Every line it prints, on every path, is one
 // of the closed set below: names, dates, statuses and whole-number counts, never a close. So that a module
 // failing to load prints from that set too, the pipeline's modules load after the handlers, by import().
-import { stat } from 'node:fs/promises';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { CalendarDate } from '@proofofcalm/core';
 import type { Exchange } from '@proofofcalm/data';
@@ -53,6 +55,8 @@ export type DailyOptions = {
   readonly today: CalendarDate;
   /** The exchanges this run reads, each once; they run in `ORDER` whatever order they are listed in. */
   readonly exchanges: readonly Exchange[];
+  /** A folder of empty files, `<exchange>-<yesterday>`, each written once that exchange answered that day. */
+  readonly marks?: string;
 };
 type Print = { readonly out: (line: string) => void; readonly err: (line: string) => void };
 
@@ -73,8 +77,41 @@ function storeRefusal(error: unknown): string {
   throw error;
 }
 
+/** Whether any pair's file of the exchange holds a close dated `date`; a file it cannot read holds none. */
+async function holds(store: string, exchange: Exchange, date: CalendarDate): Promise<boolean> {
+  const { readStore } = await import('./store.ts');
+  for (const name of await readdir(join(store, 'closes', exchange)).catch(() => [])) {
+    const rows = await readStore(store, exchange, name.replace(/\.csv$/, '')).catch(() => []);
+    if (rows.some((row) => row.date === date)) return true;
+  }
+  return false;
+}
+
 /**
- * Runs the named exchanges' pairs into the store, in `ORDER`; false when a pair failed. A store refusal (a
+ * Whether the exchange's day is already read: its mark is in `marks`, or the store holds a close dated
+ * yesterday of it or of an exchange that runs after it, so a rerun never makes a Kraken-only day two-source.
+ */
+async function alreadyRead(options: DailyOptions, exchange: Exchange, yesterday: CalendarDate): Promise<boolean> {
+  const mark = options.marks === undefined ? undefined : join(options.marks, `${exchange}-${yesterday}`);
+  if (mark !== undefined && (await stat(mark).catch(() => undefined)) !== undefined) return true;
+  for (const name of ORDER.slice(ORDER.indexOf(exchange))) if (await holds(options.store, name, yesterday)) return true;
+  return false;
+}
+
+/** Writes the exchange's mark of the day; false when it cannot. */
+async function writeMark(marks: string, exchange: Exchange, yesterday: CalendarDate): Promise<boolean> {
+  try {
+    await mkdir(marks, { recursive: true });
+    await writeFile(join(marks, `${exchange}-${yesterday}`), '');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Runs the named exchanges' pairs into the store, in `ORDER`; false when a pair failed. An exchange whose
+ * day is already read (`alreadyRead`) prints its guard line and sends nothing. A store refusal (a
  * malformed file, one that cannot be read or written) fails its pair only, so one bad file never costs
  * a later pair's day, Bitstamp's above all; any other error stops the run. `STOP_AFTER` unreachable
  * pairs in a row stop an exchange that `HEALS`, its remaining pairs failed unread, and never stop one
@@ -99,10 +136,16 @@ export async function runDaily(
       print.out(`${exchange}: off`);
       continue;
     }
+    const to = addDays(options.today, -1);
+    if (await alreadyRead(options, exchange, to)) {
+      print.out(`${exchange}: ${to} already read`);
+      continue;
+    }
     // One pacer per exchange and run, so the spacing holds across all its pairs.
     const paced = pace(PACE_MS, io);
     const from = addDays(options.today, -days);
-    const to = addDays(options.today, -1);
+    // Marked once, at the exchange's first answer: a later failed commit or push leaves the day read.
+    let marked = options.marks === undefined;
     // Unreachable pairs in a row, across both quotes: an outage of a healing exchange costs STOP_AFTER
     // timeouts, not one per pair; one that cannot heal tries every pair.
     const stopAfter = HEALS[exchange] ? STOP_AFTER : Number.POSITIVE_INFINITY;
@@ -143,6 +186,13 @@ export async function runDaily(
           if (unreachable === stopAfter) print.err(`${exchange}: stopped after ${STOP_AFTER} unreachable`);
           continue;
         }
+        if (!marked && options.marks !== undefined) {
+          marked = true;
+          if (!(await writeMark(options.marks, exchange, to))) {
+            print.err(`${exchange}: mark not written`);
+            clean = false;
+          }
+        }
         quiet += fresh.quiet;
         const merged = mergeAppend(stored, fresh.rows);
         if (!options.dry && merged.added > 0) {
@@ -174,11 +224,11 @@ const isDate = (text: string) =>
 const isExchange = (name: string): name is Exchange => (ORDER as readonly string[]).includes(name);
 
 /**
- * The job's flags: `--store <dir> [--dry] [--today YYYY-MM-DD] [--exchange <name>]...`. Without `--exchange`
+ * The job's flags: `--store <dir> [--dry] [--today YYYY-MM-DD] [--marks <dir>] [--exchange <name>]...`. Without `--exchange`
  * every exchange runs; with it, repeatable, the ones named, in `ORDER` and each once (daily.md, Decision D6).
  */
 export function parseOptions(args: string[], now: Date): DailyOptions {
-  let values: { store?: string; dry?: boolean; today?: string; exchange?: string[] };
+  let values: { store?: string; dry?: boolean; today?: string; marks?: string; exchange?: string[] };
   try {
     ({ values } = parseArgs({
       args,
@@ -186,6 +236,7 @@ export function parseOptions(args: string[], now: Date): DailyOptions {
         store: { type: 'string' },
         dry: { type: 'boolean' },
         today: { type: 'string' },
+        marks: { type: 'string' },
         exchange: { type: 'string', multiple: true },
       },
       strict: true,
@@ -194,9 +245,10 @@ export function parseOptions(args: string[], now: Date): DailyOptions {
   } catch {
     throw new Refusal('usage');
   }
-  const { store, dry = false, today = now.toISOString().slice(0, 10), exchange: named = [...ORDER] } = values;
+  const { store, dry = false, today = now.toISOString().slice(0, 10), marks, exchange: named = [...ORDER] } = values;
   if (store === undefined || !isDate(today) || !named.every(isExchange)) throw new Refusal('usage');
-  return { store, dry, today: today as CalendarDate, exchanges: ORDER.filter((name) => named.includes(name)) };
+  const exchanges = ORDER.filter((name) => named.includes(name));
+  return { store, dry, today: today as CalendarDate, exchanges, ...(marks === undefined ? {} : { marks }) };
 }
 
 async function entry(): Promise<void> {
