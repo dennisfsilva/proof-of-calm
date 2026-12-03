@@ -1408,6 +1408,26 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   opening kept the live price it brought back on today as typed, and its tests and property held the
   live price still between openings. The integration read found it, confirmed through the component,
   and #715 fixed it (#709; 2026-12-02).
+- A writer that must keep a rule about what is already published, such as a published day's sources
+  never changing, names in its design note, before the first build, the CI check that holds the rule
+  on every pull request. The writer reads only the folder and cannot see a hand edit's history. The
+  refresh step's two review rounds each found another hand cut of `packages/data/prices` that a
+  later refresh would write back with other sources: a coin file cut to its later days, and the
+  index deleted with a coin file. Counsel's C4 breach was about removing a published day by hand
+  (#672; 2026-12-03).
+- A guard that counts a read as done at its first delivered answer is tested on the mixed cases, not
+  only the whole ones:
+  - a run cancelled after the mark is saved (a job's `timeout-minutes` is a cancel, so an `always()`
+    step runs and a `!cancelled()` step does not);
+  - an exchange whose first pair answers and whose later pairs fail;
+  - a day pinned before steps that may start after midnight.
+
+  20o's integration read confirmed all three on #719's day guard, whose tests covered only an
+  exchange whose pairs all answered or all failed (#672; 2026-12-03).
+- Under Remote Control a review workflow writes no transcript. A tier-2 review of data that returns
+  no findings is backed by the session's own reproduction before the merge: #720's data review
+  returned an empty list, so the session ran the writer again from the private store's clone and
+  compared the 97 files (#672; 2026-12-03).
 
 ## Known gaps
 
