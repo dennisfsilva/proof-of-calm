@@ -1262,10 +1262,18 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   navigation) on the next failure before changing the run (2026-12-01). The job keeps that capture:
   its summary step prints one line (each log's size, the memory samples, `oom_kill` before and
   after, the lines matching an exit, a crash or a navigation), and a failed attempt uploads the
-  folder as the artefact `stories-browser-log-<attempt>`: `browser-app.log` (each launch of
-  packages/app's four story browsers with its pid, their stderr and how each process exited, from
-  Playwright's `pw:browser` channel; `STORIES_BROWSER_LOG` in `packages/app/vitest.config.ts`) and
-  `memory.log` (the container's memory, its OOM kills and the five largest processes every 5 s).
+  folder as the artefact `stories-browser-log-<attempt>`: `app-1/browser-app.log` and
+  `app-2/browser-app.log`, one per half of packages/app's run (each launch of its four story browsers
+  with its pid, their stderr and how each process exited, from Playwright's `pw:browser` channel;
+  `STORIES_BROWSER_LOG` in `packages/app/vitest.config.ts`), and `memory.log` (the container's
+  memory, its OOM kills and the five largest processes every 5 s). The third record changed the run
+  (2026-12-03): in #714's run 46927075544, attempt 1, the container's memory peaked at 12.53 GB at
+  16:38:36 while packages/ui and packages/app ran side by side, Vitest's main thread grew from 2.41
+  to 2.90 GB, and three browsers exited with code 0 at 16:40:55 with `oom_kill=0` in all 41 samples;
+  every loss came late, at 242 to 257 of 260 to 264 files. The stories job now runs packages/ui's
+  stories alone, then packages/app's in two halves of 132 files each, one after the other (Vitest's
+  `--shard=1/2` and `--shard=2/2`, which split the files, not the tests; the header of
+  `.github/workflows/ci.yml`), so no run nears the earliest loss and the two packages never overlap.
 - Builders run in a Workflow hit their 120-turn cap without their JSON report twice in one session
   (wave 2's two builders), though their briefs said to stop at turn 80: give a single branch to an
   Agent-tool builder instead, which one SendMessage resumes and which then reports (#578;
