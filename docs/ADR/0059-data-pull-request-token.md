@@ -157,5 +157,5 @@ None.
   writer refuses no change of sources: it keeps a published day's committed row and counts it as a
   source kept, and a changed close with the same sources is a revision, which goes out only in a pull
   request labelled `needs-owner` (ADR-0036's Reading of 2026-12-03 on a published day's sources;
-  `tools/data/README.md`, Dataset). A public job's drifting closes would come out as revisions;
+  Decision, step 7). A public job's drifting closes would come out as revisions;
   option 4 stays rejected for its second reads.
