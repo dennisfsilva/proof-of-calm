@@ -57,15 +57,17 @@ A cancel, by hand or by the job's 25-minute timeout (GitHub cancels a job that r
 `timeout-minutes`), stops the running step: GitHub's runner sends it SIGINT, then SIGTERM 7.5 seconds
 later, and kills it 2.5 seconds after that. The steps whose condition holds on a cancel then run: the
 two mark saves and the commit step, whose condition is `always()` with the install passed, so the
-closes the daily steps wrote reach the store. Kraken's step does not run after a cancel (`!cancelled()`).
+commit step commits and pushes the closes the daily steps wrote. Kraken's step does not run after a cancel (`!cancelled()`).
 A store write is a temporary file renamed (`store.ts`) and the commit stages only `.csv` files, so a
 step stopped mid-write leaves only finished files to commit. GitHub ends everything still running
 5 minutes after the cancel; the commit step's own timeout is 3 minutes, and each mark save took about
-a second in the private run 47132176408 of 2026-12-03, so both saves and the commit fit
-(`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which ignores `always()`) or a lost
+a second in the private run 47132176408 of 2026-12-03, so both saves and the commit fit in that run's
+timings (`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which ignores `always()`) or a lost
 runner runs none of them: the closes read that run are lost, and with them Bitstamp's day, which a
 rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
-running private job, and none force-cancels it.
+running private job, and none force-cancels it. After a lost runner or a force-cancel, no rerun or
+dispatch starts that UTC day, since one whose Bitstamp mark was not saved would read Bitstamp's
+delivered pairs again.
 
 A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
@@ -102,14 +104,15 @@ run. A delivered answer marks the day: a read pair, or a 200 answer the reader r
 `malformed`, whose body may hold the closes. An HTTP error status, a rate limit, an error body
 (Kraken's `error` array, Bitstamp's error object), a timeout or a network failure carries no candle
 and leaves the day open, so a later run that day may read the exchange again, but only while no pair
-of that exchange has delivered: the day is the exchange's, and a pair that fails after one delivered
-is not read again that day (ADR-0036, Reading of 2026-12-03). A mark it cannot
+of that exchange has delivered: the day is the exchange's, and once one pair has delivered, no pair of
+that exchange is read again that day, whether it failed before or after the first delivered answer
+(ADR-0036, Reading of 2026-12-03). A mark it cannot
 write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
 reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
 `--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day
-that step first sleeps past midnight, so the two cache restores between it and Bitstamp's step (under
-a second each in the private run 47132176408 of 2026-12-03) never start Bitstamp's step after
-midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
+that step first sleeps past midnight, which leaves 2 minutes for the two cache restores between it and
+Bitstamp's step (under a second each in the private run 47132176408 of 2026-12-03), so that
+Bitstamp's step does not start after midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
 (Windows) while the earlier ones had marked the day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
 puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
