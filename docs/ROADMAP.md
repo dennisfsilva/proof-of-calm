@@ -230,7 +230,14 @@ external links and the Risk link in the mobile export (M3).
   `tools/data/README.md`, The published-days check). The day guard's gaps closed: the commit step
   runs after a cancel, the pinned day waits past midnight when 2 minutes or less are left, the read
   day is the exchange's, not the pair's, and a session dispatches the private job only under
-  `tools/data/daily.md`'s rule (#725, ADR-0036's Reading of 2026-12-03).
+  `tools/data/daily.md`'s rule (#725, ADR-0036's Reading of 2026-12-03). From the same day the
+  private job pins no day between 23:58:00 and 00:10:30 UTC (#728). Its refresh step writes the
+  dataset and the rates after the day's commit and keeps a changed folder as the run's `prices`
+  artifact for 1 day. Its writer refuses coin files that differ from the committed index, counts
+  revised closes and kept sources, and no flag lets a published day go (#729,
+  `tools/data/daily.md`, Where it runs; ADR-0059's corrections). The first dispatch after #729
+  matched `main`, so the run kept no artifact. The pull request job that publishes the folder and the re-entry
+  check are carried (#730); until they and the owner's token exist, the hand refresh stays.
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit

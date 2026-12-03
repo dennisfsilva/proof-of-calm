@@ -160,7 +160,9 @@ There has been no release yet. This section lists what the app and its published
   in this repository: one file for each of 93 coins, up to 2 Dec 2026. 229 days are the mean of
   Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
   The files may be read but not reused yet. The repository's checks refuse a change that removes
-  a published day or changes its sources, unless the whole dataset is withdrawn.
+  a published day or changes its sources, unless the whole dataset is withdrawn. From 3 Dec 2026, a
+  scheduled private job writes these files and the rates again after the day's closes. They still
+  reach this repository by hand.
 - Beside them, the European Central Bank's euro reference rates for USD, GBP and CHF, as the ECB
   publishes them, from 10 Sep 2013 to 3 Dec 2026: the rates the simulator converts with. The
   ECB's own terms apply to them.
