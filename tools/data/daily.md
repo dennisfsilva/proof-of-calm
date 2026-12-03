@@ -80,9 +80,11 @@ a second in the private run 47132176408 of 2026-12-03, so both saves and the com
 timings (`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which ignores `always()`) or a lost
 runner runs none of them: the closes read that run are lost, and with them Bitstamp's day, which a
 rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
-running private job, and none force-cancels it. After a lost runner or a force-cancel, no session
-reruns or dispatches the job that UTC day: a run whose Bitstamp mark was not saved would read
-Bitstamp's delivered pairs again. A session dispatches the job only before 23:30 UTC, while no run
+running private job, and none force-cancels it. No session reruns a run of the private job, whatever
+its result: a red run is reported, and the next scheduled run, at 01:17 UTC the next day, reads its
+own day, with Kraken's missed days in its window (Windows); a Bitstamp day a run missed is not read
+again. After a lost runner or a force-cancel, no session dispatches the job that UTC day either: a
+run whose Bitstamp mark was not saved would read Bitstamp's delivered pairs again. A session dispatches the job only before 23:30 UTC, while no run
 of it is in progress or queued, and only once both of that UTC day's marks,
 `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's Actions
 cache: a run that pins that day reads no exchange. A dispatch closer to midnight can pin the next
@@ -148,7 +150,8 @@ the earlier ones had marked the day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
 puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
-push that fails afterwards leaves the day read and a rerun or a second dispatch reads nothing. The
+push that fails afterwards leaves the day read, and a rerun or a second dispatch that pins the same
+UTC day reads nothing; one that pins the next day reads that day's exchanges (Where it runs). The
 cache, not a commit, holds the mark because the cache entry is written whether or not the store's
 push succeeds. Besides an open day, a later run that day can read a delivered day again whenever no
 mark of it reached the cache and the store holds no close that turns the exchange away (above), for
