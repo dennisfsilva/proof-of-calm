@@ -6,8 +6,10 @@ Reading of 2026-11-27 covers what it reads and keeps; ADR-0058 covers where it r
 reaches the store; ADR-0037 covers the schedule and the gaps a missed day leaves.
 
 ```
-node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry] [--today YYYY-MM-DD] [--exchange <name>]...
+node --import ./tools/data/hooks.ts tools/data/daily.ts --store <dir> [--dry] [--today YYYY-MM-DD] [--marks <dir>] [--exchange <name>]...
 ```
+
+`--marks` names the folder of the day's marks (The day guard, below); without it the job keeps none.
 
 `--exchange` names one exchange, `bitstamp`, `kraken` or `coinbase`, and repeats; the job then runs
 only those, each once and in `ORDER` (Windows, below) whatever their order on the command line.
@@ -30,9 +32,12 @@ Every day at 01:17 UTC, and by a dispatch that takes no inputs, in the private r
 dennisfsilva/proof-of-calm-closes. Its workflow is a byte-for-byte copy of
 `tools/data/closes-store.yml`. The job checks out its own repository into `store/` and this
 repository's `main` into `app/` with no credential kept, fails at its first step while the two
-copies differ (`cmp`), installs the tools package, runs the daily job with `--store ../store` in two
-steps, `Append Bitstamp's closes` with `--exchange bitstamp`, then `Append Kraken's closes` with
-`--exchange kraken --exchange coinbase` (so `coinbase: off` still prints), and then commits the store's files, `closes/<exchange>/*.csv` and never the `.tmp` file a killed write
+copies differ (`cmp`), installs the tools package, pins the UTC day into `DAY` (`Pin the UTC day both
+daily steps read`), looks up each exchange's mark of that day in the private repository's Actions
+cache (The day guard, below), runs the daily job with `--store ../store --today "$DAY" --marks
+../marks` in two steps, `Append Bitstamp's closes` with `--exchange bitstamp`, then `Append Kraken's
+closes` with `--exchange kraken --exchange coinbase` (so `coinbase: off` still prints), each followed
+by the step that saves that exchange's new mark, and then commits the store's files, `closes/<exchange>/*.csv` and never the `.tmp` file a killed write
 leaves (`store.ts`), as `github-actions[bot]`, in one commit per exchange that changed, Bitstamp's
 first with the message `data: bitstamp closes of <UTC date>`, then Kraken's (`data: kraken closes of
 <UTC date>`). An exchange with no such file, tracked or new (a fresh store, or a first run in which
@@ -55,14 +60,38 @@ only on the runner, are not lost unseen. A rebase that conflicts only on files u
 window reads again, and goes on pushing, so Bitstamp's day, which cannot be read again (ADR-0036's
 Reading of 2026-11-23), reaches the store; the step still fails at the end, so the owner sees that a
 Kraken day was dropped. A conflict on any other file aborts the rebase and fails the step at once;
-nothing with a conflict marker is ever committed. It keeps
-no cache and uploads no artifact.
+nothing with a conflict marker is ever committed. Its only cache is the day's marks, and it uploads
+no artifact.
 
 The copy rule: when a merged pull request changes `tools/data/closes-store.yml`, the session copies
 it into the private repository the same day, with git from a clone under `P:\dev\sandbox` (ADR-0058,
 Decision 2), since the job fails while the two differ and that day's closes become a gap. It writes the
 merged blob from `git show`, never a working-tree file whose line endings `core.autocrlf` may have
 changed, and checks before the push that the private commit's blob id for the file equals main's.
+
+## The day guard
+
+The job reads each exchange at most once a UTC day (ADR-0036, Reading of 2026-12-03). Before an
+exchange's first request it turns the exchange away, printing `<exchange>: <yesterday> already read`
+and sending nothing, when either holds:
+
+- the store holds a close dated yesterday (the `--today` day's yesterday) in any pair's file of that
+  exchange or of an exchange that runs after it in `ORDER`, so a rerun after Kraken's step never reads
+  Bitstamp again and makes the day two-source; a file it cannot read holds no close for this check;
+- its mark is in the `--marks` folder: an empty file `<exchange>-<yesterday>`, which holds a date and
+  no value.
+
+The job writes the mark at the exchange's first answer, before any store file, and once per run; a
+mark it cannot write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
+reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
+`--today`, so a run that crosses midnight keeps one day. The marks live in the private repository's
+Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
+puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
+keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
+push that fails afterwards leaves the day read and a rerun or a second dispatch reads nothing. The
+cache, not a commit, holds the mark because the cache entry is written whether or not the store's
+push succeeds. A day whose answer was lost before its mark (a step killed between the answer and the
+write) can be read again; nothing else is.
 
 ## Windows
 
@@ -124,6 +153,8 @@ close, a price or an exchange's response:
 |---|---|---|
 | `<exchange> <QUOTE>: <n> pairs, <a> added, <r> revised, <f> failed, <q> quiet` | stdout | after each exchange and quote; `quiet` counts the days left out for no trades (Windows, above); ` (dry: nothing written)` follows under `--dry` |
 | `coinbase: off` | stdout | the exchange with no reader, when the run includes it |
+| `<exchange>: <YYYY-MM-DD> already read` | stdout | the day guard turned the exchange away, before any request (The day guard, above) |
+| `<exchange>: mark not written` | stderr | the exchange answered but its mark could not be written; the run goes on and exits 1 |
 | `refused: <exchange> <symbol> <status>` | stderr | a reader's refusal (`README.md`, Output), and the pair counts as failed |
 | `refused: <exchange> <symbol> unexpected error` | stderr | any other error of a reader, and the pair counts as failed |
 | `kraken: stopped after 3 unreachable` | stderr | after Kraken's third pair in a row refused as `unreachable`: its remaining pairs count as failed, unread; Bitstamp never stops |
@@ -140,9 +171,16 @@ otherwise; each of the two daily steps has its own.
 
 `.github/workflows/data-dry.yml` is a branch's evidence for a change to `tools/data` (ADR-0058,
 Decision 4): on a push to a branch other than `main` that changes `tools/data/**` or the workflow
-itself, and by dispatch, it runs the job with `--dry` into a folder under the runner's temporary
-folder, with `contents: read`, no secret, no cache and no artifact. It mirrors the private workflow's
-two daily steps, their `--exchange` flags, timeouts and conditions, and its job's 25 minutes, so a
-branch's push run exercises the split (`workflow.test.ts` holds the two files to the same calls). Its log holds only lines of the
-table above from the job. A workflow that is not on `main` cannot be dispatched, so a
-branch proves itself by its push run, named by its run id in the pull request.
+itself, and by dispatch, it runs the job with `--dry`, with `contents: read`, no secret, no cache and
+no artifact, and sends no request to an exchange (ADR-0036, Reading of 2026-12-03). Its first step
+points every host the readers name (`sources/*.ts`) at `0.0.0.0` and `::` in `/etc/hosts` and checks
+that they resolve to nothing else, so a guard bug fails the run instead of reading. It pins the UTC
+day as the private workflow does, seeds a store under the runner's temporary folder with a synthetic
+close of 1 dated that day's yesterday for Bitstamp and Kraken, never a real price or a recorded
+answer, and runs the private workflow's two daily steps on it with `--today "$DAY" --dry`, their
+`--exchange` flags, timeouts and conditions, and its job's 25 minutes; it passes no `--marks` and has
+no mark steps, since it writes no cache. The guard turns both exchanges away, so its log holds
+`bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
+job (`workflow.test.ts` holds the two files to the same calls and the dry run to its seed and its
+blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
+its push run, named by its run id in the pull request.
