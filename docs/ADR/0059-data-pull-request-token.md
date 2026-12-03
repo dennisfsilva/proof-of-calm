@@ -73,11 +73,14 @@ The vendors' pages, read on 2026-12-03 (none carries a date):
    store. A stolen token could merge a passing branch of its own, so it is never to sit on a runner
    that has run repository code. It is to be renewed by its expiry date, which the tracker #23 will
    record, and at once on any suspicion.
-2. **Reads (ADR-0036's Reading of 2026-12-03).** The private job reads each exchange at most once a
-   UTC day per pair. A step pins the UTC day and both daily steps take it. A day guard sends nothing
-   once the store holds yesterday's close for that exchange or for one whose step runs after it; a
-   same-day marker counts Bitstamp's read as done once Bitstamp answered, even when the store's
-   commit or push then fails. Kraken takes one request per pair, one a second, from one address.
+2. **Reads (ADR-0036's Reading of 2026-12-03).** The private job takes at most one delivered answer
+   per exchange and pair a UTC day. A step pins the UTC day and both daily steps take it. A day guard
+   sends nothing once the store holds yesterday's close for that exchange or for one whose step runs
+   after it. An exchange's same-day mark is written at its first delivered answer, a successful read
+   or a 200 answer the reader refuses as malformed, and holds even when the store's commit or push
+   then fails; an HTTP error status, a rate limit, Kraken's error array, a timeout or a network
+   failure delivers no candle and writes no mark, so a later run that day may read again. Kraken
+   takes one request per pair, one a second, from one address.
 3. **No weekly job.** Each day's first run re-reads Kraken's latest 720 candles per pair, more than
    365 days, which Kraken's yes covers (ADR-0036's Reading of 2026-11-27: its public OHLC endpoint,
    at most one request a second per address), and the store's merge counts a changed close as
