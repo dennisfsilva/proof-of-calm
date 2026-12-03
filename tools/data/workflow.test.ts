@@ -378,6 +378,8 @@ describe('data-dry.yml', () => {
     expect(minutes(ecb, 8)).toBe(2);
     expect(dry.indexOf(STEPS['data-dry.yml'][1])).toBeLessThan(dry.indexOf("Read the ECB's reference rates"));
     const daily = STEPS['data-dry.yml'].map((title) => minutes(step(dry, title), 8) ?? 0);
-    expect(minutes(dry, 4)).toBeGreaterThanOrEqual(daily.reduce((sum, value) => sum + value, 2 + SETUP_MINUTES));
+    expect(minutes(dry, 4)).toBeGreaterThanOrEqual(
+      daily.reduce((sum, value) => sum + value, 2 + SETUP_MINUTES + PIN_WAIT_MINUTES),
+    );
   });
 });
