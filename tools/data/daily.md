@@ -204,8 +204,9 @@ that they resolve to nothing else, so a guard bug fails the run instead of readi
 day as the private workflow does, seeds a store under the runner's temporary folder with a synthetic
 close of 1 dated that day's yesterday for Bitstamp and Kraken, never a real price or a recorded
 answer, and runs the private workflow's two daily steps on it with `--today "$DAY" --dry`, their
-`--exchange` flags, timeouts and conditions, and its job's 25 minutes; it passes no `--marks` and has
-no mark steps, since it writes no cache. The guard turns both exchanges away, so its log holds
+`--exchange` flags, timeouts and conditions; its job gets 27 minutes, the private job's 25 and 2 for
+its dry read of the ECB's rates (`tools/data/README.md`, ECB). It passes no `--marks` and has no mark
+steps, since it writes no cache. The guard turns both exchanges away, so its log holds
 `bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
 job (`workflow.test.ts` holds the two files to the same calls and the dry run to its seed and its
 blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
