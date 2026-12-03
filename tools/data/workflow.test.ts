@@ -26,10 +26,11 @@ const PINS = [
 // The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. It pins no day
 // between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or less
 // left in the UTC day, or less than 630 s past midnight, it waits until 00:10:30 UTC, CoinGecko's documented
-// bound for a final close (ADR-0036, Reading of 2026-11-08), since neither exchange's API reference, nor the
-// support pages searched on 2026-12-03, gives one. Otherwise the cache restores between the pin and Bitstamp's
-// step (under 1 s each in the private run 47132176408, 2026-12-03) have more than 2 minutes, so that step does
-// not start after midnight on the day before.
+// bound for a final close (ADR-0036, Reading of 2026-11-08), since neither exchange's API reference, nor
+// Kraken's support search for "OHLC" on 2026-12-03, gives one (Bitstamp's support pages could not be read that
+// day). Otherwise the cache restores between the pin and Bitstamp's step (under 1 s each in the private run
+// 47132176408, 2026-12-03) have more than 2 minutes, so that step does not start after midnight on the day
+// before.
 const PIN = [
   '      - name: Pin the UTC day both daily steps read',
   '        run: |',
