@@ -128,9 +128,10 @@ const REFUSED_BTC = "published refused: BTC-EUR.json re-enters 1 dates with othe
 describe('comparePublished on a re-entry', () => {
   it('refuses a re-entered date whose sources or only differ from the history', () => {
     const was = history({ BTC: [BTC] });
-    expect(comparePublished(NONE, folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), was)).toMatchObject(
-      { checked: 3, reentries: [{ file: 'BTC-EUR.json', changed: 1 }] },
-    );
+    expect(comparePublished(NONE, folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), was)).toMatchObject({
+      checked: 3,
+      reentries: [{ file: 'BTC-EUR.json', changed: 1 }],
+    });
     expect(verdict(folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), NONE, was)).toEqual({
       lines: [REFUSED_BTC],
       refused: true,
@@ -181,7 +182,10 @@ describe('comparePublished on a re-entry', () => {
 
   it('still passes a folder emptied at the head', () => {
     const was = history({ BTC: [BTC] });
-    expect(verdict(new Map(), BASE, was)).toEqual({ lines: ['published: the folder is empty at the head'], refused: false });
+    expect(verdict(new Map(), BASE, was)).toEqual({
+      lines: ['published: the folder is empty at the head'],
+      refused: false,
+    });
   });
 });
 
