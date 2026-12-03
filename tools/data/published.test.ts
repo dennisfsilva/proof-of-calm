@@ -5,8 +5,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { useGitDecoy } from '../git-decoy.ts';
 import { GIT_FREE_ENV } from '../git-env.ts';
 import { comparePublished, publishedLines } from './published.ts';
@@ -43,7 +43,8 @@ const BTC: [Day, Day, Day] = [
 ];
 const ETH: [Day, Day] = [day('2024-01-02', '2000'), day('2024-01-03', '2100', 'kraken')];
 const BASE = folder({ BTC, ETH });
-const verdict = (head: Map<string, string>, base = BASE) => publishedLines(comparePublished(base, head));
+const verdict = (head: Map<string, string>, base = BASE, history = new Map<string, string[]>()) =>
+  publishedLines(comparePublished(base, head, history));
 
 describe('comparePublished', () => {
   it('passes unchanged and added days, a new coin among them, and leaves the ECB rates out', () => {
@@ -116,13 +117,84 @@ describe('comparePublished', () => {
   });
 });
 
+/** A re-entered coin's history: its versions, newest first. */
+const history = (entries: Record<string, Day[][]>) =>
+  new Map(
+    Object.entries(entries).map(([name, versions]) => [`${name}-EUR.json`, versions.map((days) => coin(name, days))]),
+  );
+const NONE = new Map<string, string>();
+const REFUSED_BTC = "published refused: BTC-EUR.json re-enters 1 dates with other sources than the folder's history";
+
+describe('comparePublished on a re-entry', () => {
+  it('refuses a re-entered date whose sources or only differ from the history', () => {
+    const was = history({ BTC: [BTC] });
+    expect(comparePublished(NONE, folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), was)).toMatchObject(
+      { checked: 3, reentries: [{ file: 'BTC-EUR.json', changed: 1 }] },
+    );
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), NONE, was)).toEqual({
+      lines: [REFUSED_BTC],
+      refused: true,
+    });
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000', 'bitstamp'), ...BTC.slice(1)] }), NONE, was)).toEqual({
+      lines: [REFUSED_BTC],
+      refused: true,
+    });
+  });
+
+  it('passes a re-entry with the old values, counted as checked, and a date the history lacks as added', () => {
+    const head = folder({ BTC: [...BTC, day('2024-01-04', '43000')], SOL: [day('2024-01-04', '90')] });
+    const was = history({ BTC: [BTC], SOL: [] });
+    expect(comparePublished(NONE, head, was)).toMatchObject({ checked: 3, added: 5, reentries: [] });
+    expect(verdict(head, NONE, was)).toEqual({
+      lines: ['published: no published day at the base, 3 dates checked against the history'],
+      refused: false,
+    });
+    expect(verdict(folder({ SOL: [day('2024-01-04', '90')] }), NONE, was).lines).toEqual([
+      'published: no published day at the base',
+    ]);
+  });
+
+  it('skips a newer version without the date and compares the older one that holds it', () => {
+    const was = history({ BTC: [BTC.slice(1), BTC] });
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000')] }), NONE, was).lines).toEqual([REFUSED_BTC]);
+    expect(verdict(folder({ BTC: [BTC[0]] }), NONE, was).lines).toEqual([
+      'published: no published day at the base, 1 dates checked against the history',
+    ]);
+  });
+
+  it('compares with the newest version that holds the date (S3)', () => {
+    const was = history({ BTC: [[day('2024-01-01', '40000')], [BTC[0]]] });
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000')] }), NONE, was).refused).toBe(false);
+    expect(verdict(folder({ BTC: [BTC[0]] }), NONE, was).lines).toEqual([REFUSED_BTC]);
+  });
+
+  it('refuses a coin re-entered beside published days, and counts it when it matches', () => {
+    const base = folder({ ETH });
+    const was = history({ BTC: [BTC] });
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)], ETH }), base, was).lines).toEqual([
+      REFUSED_BTC,
+    ]);
+    expect(verdict(folder({ BTC, ETH }), base, was).lines).toEqual([
+      'published: 2 coins, 2 days kept, 0 revised, 3 added, 3 checked against the history',
+    ]);
+  });
+
+  it('still passes a folder emptied at the head', () => {
+    const was = history({ BTC: [BTC] });
+    expect(verdict(new Map(), BASE, was)).toEqual({ lines: ['published: the folder is empty at the head'], refused: false });
+  });
+});
+
 // A scratch repository with no system or user configuration, as the runner has none of this machine's.
 let scratch: string;
 let env: NodeJS.ProcessEnv;
+const gitEnv = (dir: string) => {
+  writeFileSync(join(dir, 'gitconfig'), '');
+  return { ...GIT_FREE_ENV, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(dir, 'gitconfig') };
+};
 beforeEach(() => {
   scratch = mkdtempSync(join(tmpdir(), 'published-'));
-  writeFileSync(join(scratch, 'gitconfig'), '');
-  env = { ...GIT_FREE_ENV, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(scratch, 'gitconfig') };
+  env = gitEnv(scratch);
 });
 afterEach(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -186,6 +258,48 @@ describe('published.ts', { timeout: 15_000 }, () => {
     for (const args of [[], ['--base'], ['--base', '--dir'], ['--base', 'HEAD', '--other']]) {
       expect(run(repo, ...args)).toEqual({ status: 1, out: ['published refused: usage'] });
     }
+  });
+});
+
+// One repository for the describe: the folder committed, then committed emptied; each case re-adds it in the
+// working tree. The emptying commit is in the file's log with no version, so every case also skips a missing one.
+describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
+  let home: string;
+  let repo: string;
+  let emptied: string;
+  beforeAll(() => {
+    home = mkdtempSync(join(tmpdir(), 'published-reentry-'));
+    env = gitEnv(home);
+    repo = join(home, 'repo');
+    git(home, 'init', '--quiet', '--initial-branch=main', repo);
+    for (const [name, text] of BASE) put(repo, `${PRICES}/${name}`, text);
+    git(repo, 'add', '--all');
+    git(repo, 'commit', '--quiet', '--message', 'published');
+    git(repo, 'rm', '--quiet', '-r', PRICES);
+    git(repo, 'commit', '--quiet', '--message', 'emptied');
+    emptied = git(repo, 'rev-parse', 'HEAD');
+  });
+  afterAll(() => rmSync(home, { recursive: true, force: true }));
+  beforeEach(() => rmSync(join(repo, PRICES), { recursive: true, force: true }));
+
+  it('refuses a coin re-added with other sources than the history', () => {
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [day('2024-01-01', '40000'), ...BTC.slice(1)]));
+    expect(run(repo, '--base', emptied)).toEqual({ status: 1, out: [REFUSED_BTC] });
+  });
+
+  it('passes a coin re-added with its old values', () => {
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC, day('2024-01-04', '43000')]));
+    expect(run(repo, '--base', emptied)).toEqual({
+      status: 0,
+      out: ['published: no published day at the base, 3 dates checked against the history'],
+    });
+  });
+
+  it('refuses a re-entry in a shallow clone, whose history it cannot read', () => {
+    const clone = join(home, 'clone');
+    git(home, 'clone', '--quiet', '--depth', '1', pathToFileURL(repo).href, clone);
+    put(clone, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC));
+    expect(run(clone, '--base', 'HEAD')).toEqual({ status: 1, out: ['published refused: the history cannot be read'] });
   });
 });
 
