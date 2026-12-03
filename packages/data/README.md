@@ -110,7 +110,9 @@ Decided on 2026-12-01 (#579):
   files. While `PUBLISH.repository` is on, no pull request removes a published day, a coin file or
   `index.json` by hand; an exit that takes a source out turns the flag off first (ADR-0036, Reading of
   2026-12-03 on a published day's sources), and the published-days check in `ci.yml`'s verify job
-  fails any pull request that breaks this (`tools/data/README.md`, The published-days check). A
+  fails any pull request that breaks this; a decided change of sources reaches `main` only through
+  its full exit, one pull request that turns the flag off and empties the folder
+  (`tools/data/README.md`, The published-days check). A
   refresh that revises a published close goes out only in a pull request labelled
   `needs-owner` (amended on 2026-12-03: ADR-0036, Reading of 2026-12-03 on a published day's sources,
   #672; `tools/data/README.md`, Dataset). The pull request also runs

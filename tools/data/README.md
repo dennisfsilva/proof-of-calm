@@ -180,7 +180,8 @@ included.
 An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published day's sources) turns
 `PUBLISH.repository` off before any published day is removed, and while it is on no pull request
 removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
-verify job fails any pull request that breaks this rule (The published-days check).
+verify job fails any pull request that breaks this rule, and a decided change of sources reaches
+`main` only through its full exit (The published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -245,7 +246,8 @@ It exits 0 after its line and 1 on a refusal.
 `published.ts` holds one rule on every pull request and every push to main: a day published in
 `packages/data/prices` stays there with the same `sources` and `only`, whoever wrote the files, unless
 the folder is emptied, the exit with the publish switch off. The rule's source is #672's D5 and
-counsel's condition C4 (2026-12-03), and the check is part of D7's proof; a folder emptied at the head
+counsel's condition C4 (2026-12-03), recorded in ADR-0036's Reading of 2026-12-03 on a published
+day's sources, and the check is part of D7's proof; a folder emptied at the head
 is the one exception (below). `dataset.ts` keeps it for its own writes (Dataset), but it reads only
 the folder and cannot see a hand edit's history, and
 `packages/data`'s tests check only that the index matches the coin files. Two hand edits pass both:
@@ -258,8 +260,16 @@ missing, or whose `sources` or `only` differ, is refused; a changed close with t
 and `only` is a revised close and passes; new days and new coins pass. The coin files are the list of
 coins: `index.json` is not read, since a hand edit can move it to match a cut file. The ECB's rates
 (`EUR-*.json`) are out of its scope; `ecb.ts` compares them (ECB). A folder that holds no file at the
-head passes, the exit when `PUBLISH.repository` turns off, which `packages/data`'s tests allow only
-with that flag off. Its lines, counts only, never a close or a date:
+head passes: the full exit, one pull request that turns `PUBLISH.repository` off and empties the
+folder, which `packages/data`'s tests allow only with that flag off, and the only way a decided change
+of sources reaches `main` (ADR-0036, Reading of 2026-12-03 on a published day's sources). A partial
+exit, `PUBLISH.krakenOnly` turned off or the closes recomputed without Kraken's as ADR-0036's Reading
+of 2026-11-27 on Kraken's collection, storage and derived metrics plans if Kraken withdraws its yes,
+is refused as lost days, so it too goes through the full exit. A re-entry after a full exit is not
+compared with history, since a base with no published day passes any sources: its pull request cites
+the ADR-0036 Reading that decides the new sources, and its review checks the days against it.
+
+The check's lines, counts only, never a close or a date:
 
 - `published: <c> coins, <k> days kept, <r> revised, <a> added`, `published: no published day at
   the base` or `published: the folder is empty at the head`, on stdout;
