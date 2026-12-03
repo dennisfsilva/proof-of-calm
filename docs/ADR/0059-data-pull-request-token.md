@@ -159,3 +159,7 @@ None.
   request labelled `needs-owner` (ADR-0036's Reading of 2026-12-03 on a published day's sources;
   Decision, step 7). A public job's drifting closes would come out as revisions;
   option 4 stays rejected for its second reads.
+- **2026-12-03.** Consequences' "A day whose store and `main` disagree on sources is refused, the run
+  turns red, and a session decides with a Reading" is no longer true of the writer: it keeps such a
+  day's committed row and counts it as a source kept (Decision, step 7). No Reading changes a
+  published day's sources (ADR-0036's Reading of 2026-12-03 on a published day's sources).
