@@ -218,9 +218,11 @@ It exits 0 after its line and 1 on a refusal.
 ## The published-days check
 
 `published.ts` holds one rule on every pull request and every push to main: a day published in
-`packages/data/prices` stays there with the same `sources` and `only`, whoever wrote the files. The
-rule's source is #672, D7 and counsel's condition C4 (2026-12-03). `dataset.ts` keeps it for its own
-writes (Dataset), but it reads only the folder and cannot see a hand edit's history, and
+`packages/data/prices` stays there with the same `sources` and `only`, whoever wrote the files, unless
+the folder is emptied, the exit with the publish switch off. The rule's source is #672's D5 and
+counsel's condition C4 (2026-12-03), and the check is part of D7's proof; a folder emptied at the head
+is the one exception (below). `dataset.ts` keeps it for its own writes (Dataset), but it reads only
+the folder and cannot see a hand edit's history, and
 `packages/data`'s tests check only that the index matches the coin files. Two hand edits pass both:
 a coin file cut to its later days with `index.json` edited to match, and a coin dropped from
 `index.json` with its file deleted. Only a comparison with the base commit holds them.
