@@ -162,10 +162,11 @@ There has been no release yet. This section lists what the app and its published
   The files may be read but not reused yet. The repository's checks refuse a change that removes
   a published day or changes its sources, unless the whole dataset is withdrawn. From 3 Dec 2026, a
   scheduled private job writes these files and the rates again after the day's closes. They still
-  reach this repository by hand. From 3 Dec 2026, that job can also propose changed files and rates
-  as a pull request to this repository, titled `chore(data): update the reference closes through
-  <L> and the ECB's rates through <R>`. Until the owner adds its token, it proposes nothing and
-  prints `publish: no token, <n> files changed`.
+  reach this repository by hand. That job can also propose the changed files as a pull request to
+  this repository under the owner's token, but only when the refresh changed them and the ECB's
+  rates were read. Its title is `chore(data): update the reference closes through <L> and the
+  ECB's rates through <R>`. Until the owner adds that token, it proposes nothing and prints
+  `publish: no token, <n> files changed`.
 - Beside them, the European Central Bank's euro reference rates for USD, GBP and CHF, as the ECB
   publishes them, from 10 Sep 2013 to 3 Dec 2026: the rates the simulator converts with. The
   ECB's own terms apply to them.
