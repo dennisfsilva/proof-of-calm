@@ -796,12 +796,16 @@ Rejected:
   committed row on every path and counts it as a source kept, and no flag publishes such a change
   (`--sources-change` is gone; `tools/data/README.md`, Dataset).
 - The exits above that recompute the reference closes without a source (Bitstamp's agreement not
-  signed before a paid tier, Kraken's yes withdrawn) apply to the days not yet published. A published
-  day that holds the close of the source taken out is removed, unless that source's agreement is
-  signed. The writer has no path that removes a published day: it refuses a refresh in which a
-  committed day vanishes or a committed coin file is missing. Removing published days, with a
-  committed record of the removed dates that every later refresh honours so that a removed date is
-  never written again, is built with its own Reading before a paid tier.
+  signed before a paid tier, Kraken's yes withdrawn) apply to the days not yet published. If such an
+  exit takes a source out, the published days that hold that source's close are to be removed, unless
+  that source's agreement is signed. The writer has no path that removes a published day: it refuses a
+  refresh in which a committed day vanishes, a committed coin file is missing, a coin file's first or
+  last day differs from the committed `index.json` or the index does not list it, or coin files lie
+  there without `index.json`. Removing published days, with a committed record of the removed dates
+  that every later refresh honours so that a removed date is never written again, is built with its
+  own Reading before a paid tier. Until then, an exit that takes a source out turns
+  `PUBLISH.repository` off before any published day is removed, and while it is on no pull request
+  removes a published day, a coin file or `index.json` by hand.
 - The dataset through 2026-12-02 (#720) holds 229 two-source days in 57 coin files (its `dataset:`
   line), and each day Bitstamp is read adds more. Whether new days keep taking Bitstamp's close into
   the mean, though each published two-source day then keeps it unless removed, or the dataset leaves
