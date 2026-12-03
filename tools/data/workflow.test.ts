@@ -84,13 +84,16 @@ const STEPS = {
 } as const;
 // What the job needs beyond the daily steps: the checkouts and install before them, the commit and push after.
 const SETUP_MINUTES = 5;
-// The other steps' own bounds, in minutes: the daily steps' and the dry run's ECB read.
+// The other steps' own bounds, in minutes: the daily steps', the dry run's ECB read and the upload of the
+// prices folder (97 files, 11 MB on 2026-12-03), which only closes-store.yml makes.
 const BITSTAMP_MINUTES = 8;
 const KRAKEN_MINUTES = 10;
 const ECB_MINUTES = 2;
+const UPLOAD_MINUTES = 2;
 // Each job's timeout: its steps' bounds, its setup and the pin's wait, so a change to one part changes one number.
 const BUDGET = {
-  'closes-store.yml': BITSTAMP_MINUTES + KRAKEN_MINUTES + REFRESH_MINUTES + SETUP_MINUTES + PIN_WAIT_MINUTES,
+  'closes-store.yml':
+    BITSTAMP_MINUTES + KRAKEN_MINUTES + REFRESH_MINUTES + UPLOAD_MINUTES + SETUP_MINUTES + PIN_WAIT_MINUTES,
   'data-dry.yml': BITSTAMP_MINUTES + KRAKEN_MINUTES + ECB_MINUTES + REFRESH_MINUTES + SETUP_MINUTES + PIN_WAIT_MINUTES,
 } as const;
 
@@ -399,6 +402,7 @@ describe('closes-store.yml', () => {
     expect(upload).toBe(
       [
         `        if: $\{{ !cancelled() && steps.refresh.outputs.refreshed == 'true' }}`,
+        `        timeout-minutes: ${UPLOAD_MINUTES}`,
         `        uses: ${UPLOAD}`,
         '        with:',
         '          name: prices',

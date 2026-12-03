@@ -52,22 +52,23 @@ closed pattern, and fails without printing a line outside it. It then refuses, b
 in the folder other than a regular file named `<COIN>-EUR.json`, `EUR-USD.json`, `EUR-GBP.json`,
 `EUR-CHF.json` or `index.json`. It sets the job's outputs: `refreshed` (`true` when a file there
 changed), `revised` (from the dataset's line), `ecb` (`true` when the rates were written),
-`dataset-line`, `ecb-line` and `sha`, the `main` commit it read. When the folder changed, the next step
-uploads it as the run's one artifact, `prices`, kept 1 day: the published files only, nothing else
+`dataset-line`, `ecb-line` and `sha`, the `main` commit it read. When the folder changed, the next step,
+with a 2-minute timeout (97 files, 11 MB on 2026-12-03), uploads it as the run's one artifact,
+`prices`, kept 1 day: the published files only, nothing else
 from the store. A failed ECB read fails the step after its outputs are set, and the dataset still goes
 up; a refused dataset stops the step before anything is uploaded.
 
 Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
 short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
-(Windows), Kraken's step 10 minutes, the refresh step 3 and the job 39, which leaves 5 minutes for the
-checkouts, the install and the commit and 13 for the pin step's wait of up to 750 seconds (The day guard). A step timeout fails
+(Windows), Kraken's step 10 minutes, the refresh step 3, the upload 2 and the job 41, which leaves 5 minutes
+for the checkouts, the install and the commit and 13 for the pin step's wait of up to 750 seconds (The day guard). A step timeout fails
 that step without cancelling the job (GitHub's runner marks the step failed), so Kraken's step and the
 commit step still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow
 or failed step wrote. Kraken's step and the commit step both need the install step to have passed, and
 with it the `cmp`, so a copy that differs reads and commits nothing. The commit step runs after a
 failed pair too, so the other pairs' closes are kept.
 
-A cancel, by hand or by the job's 39-minute timeout (GitHub cancels a job that reaches its
+A cancel, by hand or by the job's 41-minute timeout (GitHub cancels a job that reaches its
 `timeout-minutes`), stops the running step: GitHub's runner sends it SIGINT, then SIGTERM 7.5 seconds
 later, and kills it 2.5 seconds after that. The steps whose condition holds on a cancel then run: the
 two mark saves and the commit step, whose condition is `always()` with the install passed, so the
