@@ -168,6 +168,16 @@ describe('published.ts', { timeout: 15_000 }, () => {
     });
   });
 
+  it('refuses a coin file that is a folder at the head, reading none of it', () => {
+    const { repo, base } = repository();
+    rmSync(join(repo, PRICES, 'ETH-EUR.json'));
+    mkdirSync(join(repo, PRICES, 'ETH-EUR.json'));
+    expect(run(repo, '--base', base)).toEqual({
+      status: 1,
+      out: ['published refused: ETH-EUR.json loses 2 published days'],
+    });
+  });
+
   it('refuses a base it cannot read and arguments it does not take', () => {
     const { repo } = repository();
     expect(run(repo, '--base', 'no-such-commit')).toEqual({
