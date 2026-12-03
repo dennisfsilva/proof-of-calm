@@ -124,6 +124,9 @@ const history = (entries: Record<string, Day[][]>) =>
   );
 const NONE = new Map<string, string>();
 const REFUSED_BTC = "published refused: BTC-EUR.json re-enters 1 dates with other sources than the folder's history";
+const ONE_COMMIT = (count: number) =>
+  `published refused: ${count} commits change the prices folder; a pull request changes it in one commit`;
+const ONE_CHANGES = 'published: 1 commit changes the prices folder';
 
 describe('comparePublished on a re-entry', () => {
   it('refuses a re-entered date whose sources or only differ from the history', () => {
@@ -340,6 +343,19 @@ describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
   });
 });
 
+describe('published.ts on a missing version', { timeout: 15_000 }, () => {
+  it('refuses a version that git log lists and the object store lacks', () => {
+    const { repo } = repository();
+    const blob = git(repo, 'rev-parse', `HEAD:${PRICES}/BTC-EUR.json`);
+    git(repo, 'rm', '--quiet', '-r', PRICES);
+    git(repo, 'commit', '--quiet', '--message', 'emptied');
+    rmSync(join(repo, '.git', 'objects', blob.slice(0, 2), blob.slice(2)));
+    expect(spawnSync('git', ['cat-file', '-e', blob], { cwd: repo, env }).status).not.toBe(0);
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC));
+    expect(run(repo, '--base', 'HEAD')).toEqual({ status: 1, out: ['published refused: the history cannot be read'] });
+  });
+});
+
 /** A commit of a linear history: the path it drops first (a folder drops all below it), then the files it puts. */
 type Step = { drop?: string; put?: Record<string, string> };
 /** A repository on main written by one `git fast-import`, each step a commit; returns its folder. */
@@ -402,6 +418,21 @@ describe('published.ts across pull requests', { timeout: 15_000 }, () => {
     }
   });
 
+  // The working tree after git fast-import holds no folder: the exit's head.
+  it('refuses an exit in two commits, a source change and then the emptying, and passes it in one', () => {
+    const changed = coinFile([day('2024-01-01', '40000'), ...BTC.slice(1)]);
+    const twice = imported([GUARD, PUBLISHED, changed, EXIT]);
+    expect(run(twice, '--base', 'HEAD~2')).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
+    rmSync(twice, { recursive: true, force: true });
+    const once = imported([GUARD, PUBLISHED, EXIT]);
+    expect(run(once, '--base', 'HEAD~1')).toEqual({
+      status: 0,
+      out: [ONE_CHANGES, 'published: the folder is empty at the head'],
+    });
+    put(once, `${PRICES}/BTC-EUR.json`, coin('BTC', [day('2024-01-01', '40000'), ...BTC.slice(1)]));
+    expect(run(once, '--base', 'HEAD')).toEqual({ status: 1, out: [REFUSED_BTC] });
+  });
+
   it('passes an ordinary new day as added, which no version holds', () => {
     const repo = imported([GUARD, PUBLISHED]);
     for (const [name, text] of BASE) put(repo, `${PRICES}/${name}`, text);
@@ -411,6 +442,72 @@ describe('published.ts across pull requests', { timeout: 15_000 }, () => {
       status: 0,
       out: ['published: 2 coins, 5 days kept, 0 revised, 1 added'],
     });
+  });
+});
+
+const commitAll = (repo: string, message: string) => {
+  git(repo, 'add', '--all');
+  git(repo, 'commit', '--quiet', '--message', message);
+  return git(repo, 'rev-parse', 'HEAD');
+};
+const ADD_BTC = { [`${PRICES}/BTC-EUR.json`]: coin('BTC', [...BTC, day('2024-01-04', '43000')]) };
+const ADD_SOL = { [`${PRICES}/SOL-EUR.json`]: coin('SOL', [day('2024-01-04', '90')]) };
+const NOTE = { 'notes.txt': 'not data\n' };
+/** The fork holds BASE; main then adds a day to ETH; branch `pr` starts at the fork, one commit per step. */
+const pullRequest = (steps: Record<string, string>[]) => {
+  const { repo, base: fork } = repository();
+  put(repo, `${PRICES}/ETH-EUR.json`, coin('ETH', [...ETH, day('2024-01-04', '2200')]));
+  const main = commitAll(repo, 'main adds a day');
+  git(repo, 'switch', '--quiet', '--create', 'pr', fork);
+  steps.forEach((files, i) => {
+    for (const [path, text] of Object.entries(files)) put(repo, path, text);
+    commitAll(repo, `step ${i}`);
+  });
+  return { repo, fork, main };
+};
+/** actions/checkout on pull_request: the merge ref, a merge commit of the base and the pull request's head. */
+const mergeRef = (repo: string, main: string) => {
+  git(repo, 'switch', '--quiet', '--detach', main);
+  git(repo, 'merge', '--quiet', '--no-ff', '--message', 'merge ref', 'pr');
+};
+/** A push to main after a rebase merge: the pull request's commits on top of the push's before. */
+const rebased = (repo: string, main: string, fork: string) => {
+  git(repo, 'switch', '--quiet', '--detach', main);
+  git(repo, 'cherry-pick', `${fork}..pr`);
+};
+const PASSED = [ONE_CHANGES, 'published: 2 coins, 6 days kept, 0 revised, 1 added'];
+
+describe('published.ts on the commits a pull request adds', { timeout: 15_000 }, () => {
+  it('refuses two commits that change the folder on the merge ref and passes one beside a commit outside it', () => {
+    const two = pullRequest([ADD_BTC, ADD_SOL]);
+    mergeRef(two.repo, two.main);
+    expect(run(two.repo, '--base', two.main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
+    rmSync(two.repo, { recursive: true, force: true });
+    const one = pullRequest([ADD_BTC, NOTE]);
+    mergeRef(one.repo, one.main);
+    expect(run(one.repo, '--base', one.main)).toEqual({ status: 0, out: PASSED });
+    // A base older than the merge ref's first parent: main moved after the event.
+    expect(run(one.repo, '--base', one.fork)).toEqual({
+      status: 0,
+      out: [ONE_CHANGES, 'published: 2 coins, 5 days kept, 0 revised, 2 added'],
+    });
+  });
+
+  it('refuses two commits that change the folder on a push to main and passes one', () => {
+    const two = pullRequest([ADD_BTC, ADD_SOL]);
+    rebased(two.repo, two.main, two.fork);
+    expect(run(two.repo, '--base', two.main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
+    rmSync(two.repo, { recursive: true, force: true });
+    const one = pullRequest([ADD_BTC, NOTE]);
+    rebased(one.repo, one.main, one.fork);
+    expect(run(one.repo, '--base', one.main)).toEqual({ status: 0, out: PASSED });
+  });
+
+  it('counts a merge of main into the pull request that changes the folder', () => {
+    const { repo, main } = pullRequest([ADD_BTC]);
+    git(repo, 'merge', '--quiet', '--no-ff', '--message', 'update branch', main);
+    mergeRef(repo, main);
+    expect(run(repo, '--base', main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
   });
 });
 
