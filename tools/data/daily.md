@@ -45,15 +45,15 @@ every one of its pairs failed), gets no commit and does not stop the other excha
 
 Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
 short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
-(Windows), Kraken's step 10 minutes, and the job 25, which leaves about 7 minutes for the checkouts,
-the install, the pin step's wait of up to 2 minutes (The day guard) and the commit. A step timeout fails
+(Windows), Kraken's step 10 minutes, and the job 36, which leaves 5 minutes for the checkouts, the
+install and the commit and 13 for the pin step's wait of up to 750 seconds (The day guard). A step timeout fails
 that step without cancelling the job (GitHub's runner marks the step failed), so Kraken's step and the
 commit step still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow
 or failed step wrote. Kraken's step and the commit step both need the install step to have passed, and
 with it the `cmp`, so a copy that differs reads and commits nothing. The commit step runs after a
 failed pair too, so the other pairs' closes are kept.
 
-A cancel, by hand or by the job's 25-minute timeout (GitHub cancels a job that reaches its
+A cancel, by hand or by the job's 36-minute timeout (GitHub cancels a job that reaches its
 `timeout-minutes`), stops the running step: GitHub's runner sends it SIGINT, then SIGTERM 7.5 seconds
 later, and kills it 2.5 seconds after that. The steps whose condition holds on a cancel then run: the
 two mark saves and the commit step, whose condition is `always()` with the install passed, so the
@@ -72,8 +72,8 @@ of it is in progress or queued, and only once both of that UTC day's marks,
 `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's Actions
 cache: a run that pins that day reads no exchange. A dispatch closer to midnight, or one queued behind
 another run (concurrency group `closes-store`), can pin the next day, since the pin step runs after
-the checkouts, the setup and the install and sleeps past midnight with 120 seconds or less left; that
-day's marks do not exist yet, so the run can read both exchanges.
+the checkouts, the setup and the install and, with 120 seconds or less left in the UTC day, sleeps
+until 00:10:30 UTC; that day's marks do not exist yet, so the run can read both exchanges.
 
 A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
@@ -115,11 +115,17 @@ that exchange is read again that day, whether it failed before or after the firs
 (ADR-0036, Reading of 2026-12-03). A mark it cannot
 write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
 reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
-`--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day
-that step first sleeps past midnight; otherwise more than 2 minutes are left for the two cache
-restores between it and Bitstamp's step (under a second each in the private run 47132176408 of
-2026-12-03). Either way Bitstamp's step does not start after midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
-(Windows) while the earlier ones had marked the day. The marks live in the private repository's
+`--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day,
+or less than 630 seconds past midnight, that step first sleeps until 00:10:30 UTC, at most 750
+seconds, and then pins the day, so it pins no day between 23:58:00 and 00:10:30 UTC. A run that pins
+the new day reads the day that closed at midnight only from 00:10:30 UTC on: neither exchange
+documents when its daily candle is final, and an answer of Bitstamp's that holds no candle of that day
+marks the day all the same, so Bitstamp's close of it would never be read (ADR-0036, the Reading of
+2026-12-03 on the pin's margin). A run that pins the running day has more than 2 minutes for the two
+cache restores between that step and Bitstamp's (under a second each in the private run 47132176408
+of 2026-12-03), so while they take less than that, Bitstamp's step does not start after midnight on
+the day before, when its pairs read after 00:08 UTC would be refused `out of window` (Windows) while
+the earlier ones had marked the day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
 puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
@@ -217,7 +223,7 @@ that they resolve to nothing else, so a guard bug fails the run instead of readi
 day as the private workflow does, seeds a store under the runner's temporary folder with a synthetic
 close of 1 dated that day's yesterday for Bitstamp and Kraken, never a real price or a recorded
 answer, and runs the private workflow's two daily steps on it with `--today "$DAY" --dry`, their
-`--exchange` flags, timeouts and conditions; its job gets 27 minutes, the private job's 25 and 2 for
+`--exchange` flags, timeouts and conditions; its job gets 38 minutes, the private job's 36 and 2 for
 its dry read of the ECB's rates (`tools/data/README.md`, ECB). It passes no `--marks` and has no mark
 steps, since it writes no cache. The guard turns both exchanges away, so its log holds
 `bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
