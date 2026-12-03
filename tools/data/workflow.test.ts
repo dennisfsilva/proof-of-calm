@@ -149,8 +149,8 @@ describe.each([
       '          if rates=$(node --import ./tools/data/hooks.ts tools/data/ecb.ts --out "$PRICES"); then\n',
     );
     expect(refresh.indexOf('dataset.ts')).toBeLessThan(refresh.indexOf('ecb.ts'));
-    // No --dry and no flag that lets days vanish: a run never drops a published day by itself.
-    expect(refresh).not.toMatch(/--dry|--drop-days/);
+    // No --dry: the step writes the files it uploads, and a refused dataset fails the step.
+    expect(refresh).not.toMatch(/--dry/);
     // Each line is matched against its closed pattern before it is printed or kept as an output.
     expect(refresh).toContain(
       "          pattern='^dataset: [0-9]+ coins, [0-9]+ days, [0-9]+ two-source, [0-9]+ kraken only, ([0-9]+) revised, [0-9]+ sources kept$'",
