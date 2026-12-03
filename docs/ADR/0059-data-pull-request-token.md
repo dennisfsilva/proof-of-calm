@@ -152,3 +152,10 @@ None.
   read again" does not describe what the job does: such a failure leaves the day open only while no pair of
   that exchange has delivered an answer that day, since the day is the exchange's, not the pair's.
   ADR-0036's Reading of 2026-12-03 owns the rule (#723).
+- **2026-12-03.** Options considered, option 4's "its closes drift from the store's, which
+  `tools/data/dataset.ts` refuses as a change of sources", is no longer true of the writer. The
+  writer refuses no change of sources: it keeps a published day's committed row and counts it as a
+  source kept, and a changed close with the same sources is a revision, which goes out only in a pull
+  request labelled `needs-owner` (ADR-0036's Reading of 2026-12-03 on a published day's sources;
+  `tools/data/README.md`, Dataset). A public job's drifting closes would come out as revisions;
+  option 4 stays rejected for its second reads.
