@@ -812,8 +812,8 @@ Rejected:
   request turns `PUBLISH.repository` off and empties `packages/data/prices`. The published-days check
   in `ci.yml`'s verify job passes a folder emptied at the head and has no other way through
   (`tools/data/README.md`, The published-days check). A re-entry never publishes a date that the
-  folder's git history holds with other sources; its review checks every re-entered date against
-  that history.
+  folder's git history holds with other sources; the published-days check compares every re-entered
+  date with that history.
 - The dataset through 2026-12-02 (#720) holds 229 two-source days in 57 coin files (its `dataset:`
   line), and each day Bitstamp is read adds more. Whether new days keep taking Bitstamp's close into
   the mean, though each published two-source day then keeps it unless removed, or the dataset leaves

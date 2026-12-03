@@ -182,8 +182,8 @@ An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published 
 removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
 verify job fails any pull request that breaks this rule. Published days that hold a source taken out
 leave `main` only through the full exit, and a re-entry never publishes a date that the folder's git
-history holds with other sources; its review checks every re-entered date against that history (The
-published-days check).
+history holds with other sources; the published-days check compares every re-entered date with that
+history (The published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -268,18 +268,27 @@ that hold a source taken out leave `main` (ADR-0036, Reading of 2026-12-03 on a 
 sources). A partial
 exit, `PUBLISH.krakenOnly` turned off or the closes recomputed without Kraken's as ADR-0036's Reading
 of 2026-11-27 on Kraken's collection, storage and derived metrics plans if Kraken withdraws its yes,
-is refused as lost days, so it too goes through the full exit. The check does not compare a re-entry
-after a full exit with history, since a base with no published day passes any sources. A re-entry
-never publishes a date that the folder's git history holds with other sources; its review checks
-every re-entered date against that history.
+is refused as lost days, so it too goes through the full exit. A re-entry never publishes a date that
+the folder's git history holds with other sources. A coin file at the head that the base lacks, after
+a full exit or beside published coins, is a re-entry: each of its dates is compared with the newest
+version of that file reachable from the base that holds the date, and a date whose `sources` or
+`only` differ is refused. The newest version is the folder's last published state of that date, so
+an older value that a later commit replaced does not count; a date that no version holds is added.
+The check reads the history only when the head adds a coin file the base lacks, with one `git log`
+and one `git cat-file`, and refuses a shallow repository, whose history ends early; `ci.yml`'s verify
+job checks out the whole history.
 
 The check's lines, counts only, never a close or a date:
 
-- `published: <c> coins, <k> days kept, <r> revised, <a> added`, `published: no published day at
-  the base` or `published: the folder is empty at the head`, on stdout;
+- `published: <c> coins, <k> days kept, <r> revised, <a> added`, followed by `, <h> checked against
+  the history` when the history holds a date of a re-entry, `published: no published day at the base`,
+  followed by `, <h> dates checked against the history` in the same case, or `published: the folder
+  is empty at the head`, on stdout;
 - on refusal, on stderr: `published refused: <COIN>-EUR.json loses <n> published days`, `published
   refused: <COIN>-EUR.json changes the sources of <n> published days` (one line per file and kind),
-  `published refused: usage` or `published refused: the base cannot be read`.
+  `published refused: <COIN>-EUR.json re-enters <n> dates with other sources than the folder's
+  history` (one line per file), `published refused: usage`, `published refused: the base cannot be
+  read` or `published refused: the history cannot be read`.
 
 It exits 0 after a line on stdout and 1 on a refusal. It imports nothing outside Node, so it runs
 without `hooks.ts` and before `pnpm install`. ci.yml's `verify` job runs it in the step "Published
