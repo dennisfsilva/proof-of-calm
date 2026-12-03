@@ -1,12 +1,14 @@
 // The dataset writer (README.md, Dataset): `node --import ./tools/data/hooks.ts tools/data/dataset.ts
-// --store <dir> [--out <dir>] [--dry] [--drop-days]` computes each coin's reference days from the
-// store's EUR files with `coinDays` and writes `<COIN>-EUR.json` per coin with a day, then `index.json`,
-// into packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
+// --store <dir> [--out <dir>] [--dry]` computes each coin's reference days from the store's EUR files
+// with `coinDays` and writes `<COIN>-EUR.json` per coin with a day, then `index.json`, into
+// packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
 // while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). A day
-// already in `--out` keeps its sources on every path, its committed row kept and counted; the run is
-// refused when such a day would vanish, unless `--drop-days` is passed. Every line it prints is one of the
-// closed set below: counts, never a close (ADR-0036, Reading of 2026-11-27). The pipeline's modules load
-// after the handlers, by import(), as report.ts's do.
+// already in `--out` keeps its sources and `only`, its committed row kept and counted. Before any write,
+// dry or real, the run is refused when a coin that the committed `index.json` lists has no file, when a
+// committed file is malformed, or when a committed day would vanish; no flag lets a published day go, so
+// the writer has no path that removes one (ADR-0036, Reading of 2026-12-03). Every line it prints is one
+// of the closed set below: counts, never a close (ADR-0036, Reading of 2026-11-27). The pipeline's
+// modules load after the handlers, by import(), as report.ts's do.
 
 import { statSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -86,8 +88,6 @@ type Run = {
   readonly pairs: Pairs;
   readonly krakenOnly: boolean;
   readonly dry: boolean;
-  /** Lets committed days vanish (`--drop-days`); off unless passed. No flag changes a day's sources. */
-  readonly dropDays?: boolean;
 };
 
 type Day = Dataset['days'][number];
@@ -100,7 +100,7 @@ type Changes = {
   readonly sources: number;
   /** Committed days whose close changes as a decimal while their sources and `only` stay. */
   readonly revised: number;
-  /** Committed days the new datasets no longer hold, a removed coin file's included. */
+  /** Committed days the new datasets no longer hold, those of a coin that left the pairs included. */
   readonly vanished: number;
   readonly datasets: readonly Dataset[];
 };
@@ -110,15 +110,32 @@ type Changes = {
  * whose sources or `only` would change keeps its committed row, so a published date never moves between
  * one and two sources (C4: Kraken's close beside the two-source mean would reveal Bitstamp's); a close
  * equal as a decimal keeps its committed text; a changed one is a revision and is written. A missing
- * folder holds nothing committed. A coin file that is not a dataset is refused by name.
+ * folder or `index.json` holds no committed coin. A coin the committed index lists without its file is
+ * refused, counted, since its days could not be compared; a coin file or index that is not one is refused
+ * by name.
  */
 async function committedChanges(out: string, datasets: readonly Dataset[]): Promise<Changes> {
-  const { DatasetSchema } = await import('@proofofcalm/data');
+  const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { compare } = await import('@proofofcalm/core');
+  const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
   const names = await readdir(out).catch((error: unknown) => {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    if (absent(error)) return [];
     throw error;
   });
+  const text = await readFile(join(out, 'index.json'), 'utf8').catch((error: unknown) => {
+    if (absent(error)) return undefined;
+    throw error;
+  });
+  let listed: readonly string[] = [];
+  if (text !== undefined) {
+    try {
+      listed = DatasetIndexSchema.parse(JSON.parse(text)).coins.map(({ coin }) => coin);
+    } catch {
+      throw new Refusal('committed index.json is malformed');
+    }
+  }
+  const missing = listed.filter((coin) => !names.includes(`${coin}-EUR.json`)).length;
+  if (missing > 0) throw new Refusal(`${missing} committed coin files are missing`);
   const committed = new Map<string, Map<string, Day>>();
   for (const name of names) {
     const coin = COIN_FILE.exec(name)?.[1];
@@ -155,8 +172,8 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
 /**
  * Computes every coin's days, keeps each committed day's sources, then, unless dry, writes the coin
  * files, removes those of coins without a day and writes the index; prints the totals. False, before any
- * write, when a store file or a committed coin file is refused or, without `dropDays`, a committed day
- * would vanish.
+ * write, when a store file, the committed index or a committed coin file is refused, a committed coin
+ * file is missing, or a committed day would vanish.
  */
 export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
@@ -177,12 +194,11 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
     const days = coinDays(rows, { krakenOnly: run.krakenOnly });
     if (days.length > 0) computed.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
   }
-  // A malformed committed file is refused whatever the flag; the flag lets only vanished days through.
+  // No path lets a committed day go: a published date never comes back with other sources (C4).
   let changes: Changes;
   try {
     changes = await committedChanges(run.out, computed);
-    if (changes.vanished > 0 && run.dropDays !== true)
-      throw new Refusal(`${changes.vanished} committed days would vanish`);
+    if (changes.vanished > 0) throw new Refusal(`${changes.vanished} committed days would vanish`);
   } catch (error) {
     print.err(line(error));
     return false;
@@ -217,16 +233,11 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
   return true;
 }
 
-function options(args: string[]): { store: string; out: string; dry: boolean; dropDays: boolean } {
+function options(args: string[]): { store: string; out: string; dry: boolean } {
   try {
     const { values } = parseArgs({
       args,
-      options: {
-        store: { type: 'string' },
-        out: { type: 'string' },
-        dry: { type: 'boolean' },
-        'drop-days': { type: 'boolean' },
-      },
+      options: { store: { type: 'string' }, out: { type: 'string' }, dry: { type: 'boolean' } },
       strict: true,
       allowPositionals: false,
     });
@@ -235,7 +246,6 @@ function options(args: string[]): { store: string; out: string; dry: boolean; dr
         store: values.store,
         out: values.out ?? join(REPOSITORY, 'packages', 'data', 'prices'),
         dry: values.dry === true,
-        dropDays: values['drop-days'] === true,
       };
     }
   } catch {
@@ -252,7 +262,7 @@ type Flags = { readonly repository: boolean; readonly krakenOnly: boolean };
  */
 export async function main(args: string[], print: Print, flags?: Flags): Promise<number> {
   try {
-    const { store, out, dry, dropDays } = options(args);
+    const { store, out, dry } = options(args);
     try {
       refuseInsideRepository(store);
     } catch {
@@ -263,7 +273,7 @@ export async function main(args: string[], print: Print, flags?: Flags): Promise
     const refused = outRefusal(out, { repository: publish.repository, dry });
     if (refused !== undefined) throw new Refusal(refused);
     const { PAIRS } = await import('./pairs.ts');
-    const run = { store, out, pairs: PAIRS, krakenOnly: publish.krakenOnly, dry, dropDays };
+    const run = { store, out, pairs: PAIRS, krakenOnly: publish.krakenOnly, dry };
     return (await runDataset(run, print)) ? 0 : 1;
   } catch (error) {
     print.err(line(error));
