@@ -322,7 +322,7 @@ describe('the propose step', { timeout: 90_000 }, () => {
     const run = publish(ws, { REMOTE: url, SHA: sha });
     expect([run.status, run.stdout]).toEqual([
       0,
-      'publish: #41 opened\n::notice::publish: auto-merge refused on #41; it waits for the owner\n',
+      'publish: #41 opened\n::notice::publish: auto-merge refused on #41; #41 waits for the owner\n',
     ]);
   });
 
