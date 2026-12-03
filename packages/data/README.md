@@ -105,8 +105,13 @@ Decided on 2026-12-01 (#579):
   opens a pull request with the changed files (ADR-0037, Deviations of 2026-12-01). A published date
   keeps its sources: the writer keeps a committed day's row when its `sources` or `only` would change
   and counts it as a source kept, and no flag publishes such a change; it refuses a refresh in which a
-  committed day vanishes or a committed coin file is missing, so a refresh never changes a published
-  date's sources. A refresh that revises a published close goes out only in a pull request labelled
+  committed day vanishes, a committed coin file is missing or differs from the committed `index.json`,
+  or coin files lie without one, so a refresh never changes the sources of a day in the committed
+  files. While `PUBLISH.repository` is on, no pull request removes a published day, a coin file or
+  `index.json` by hand; an exit that takes a source out turns the flag off first (ADR-0036, Reading of
+  2026-12-03 on a published day's sources), and the published-days check in `ci.yml`'s verify job
+  fails any pull request that breaks this (`tools/data/README.md`, The published-days check). A
+  refresh that revises a published close goes out only in a pull request labelled
   `needs-owner` (amended on 2026-12-03: ADR-0036, Reading of 2026-12-03 on a published day's sources,
   #672; `tools/data/README.md`, Dataset). The pull request also runs
   `docs/research/scripts/analysis/red_day_templates.py` from the repository root and quotes each

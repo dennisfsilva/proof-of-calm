@@ -154,7 +154,7 @@ It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's
 `coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
 and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
-It removes a coin file that holds no day and leaves every other file. `--dry` computes
+It leaves every other file in `--out` as it is and removes none. `--dry` computes
 and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
 
 Before any write, and on a dry run too, it reads each `<COIN>-EUR.json` already in `--out` (a missing
@@ -168,10 +168,19 @@ keeps its committed text. New dates are written. A committed day that is no long
 coin file's days included) stops the run with one line counting them, and nothing is written; no flag
 lets a published day go (ADR-0036, Reading of 2026-12-03 on a published day's sources). A coin that
 the committed `index.json` lists without its `<COIN>-EUR.json` stops the run with one line counting
-such files, as an `index.json` that `DatasetIndexSchema` refuses does by name, and a folder without
-`index.json` holds no committed coin. A committed coin file that `DatasetSchema` refuses stops the
-run, so a person restores such a file from its last commit in a pull request, never deletes it, and
-the writer never overwrites or removes it.
+such files, as an `index.json` that `DatasetIndexSchema` refuses does by name. A committed coin file
+that `DatasetSchema` refuses stops the run, so a person restores such a file from its last commit in a
+pull request, never deletes it, and the writer never overwrites or removes it. A folder with coin
+files and no `index.json` is refused, and so is each coin file whose first or last day differs from
+the committed `index.json` or that the index does not list, counted: a coin file cut by hand, or the
+index deleted or edited with one, would otherwise let a refresh write the cut dates back with other
+sources. These are the writer's own checks on the folder it reads, a working tree edited by hand
+included.
+
+An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published day's sources) turns
+`PUBLISH.repository` off before any published day is removed, and while it is on no pull request
+removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
+verify job fails any pull request that breaks this rule (The published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -187,7 +196,10 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
   repository`, `dataset refused: --store is not a folder`, `dataset refused: --out is inside this
   repository`, `dataset refused: publishing is off`, `dataset refused: <n> committed days would
   vanish`, `dataset refused: <n> committed coin files are missing` (coins the committed `index.json`
-  lists without their file), `dataset refused: committed <COIN>-EUR.json is malformed` (a file in
+  lists without their file), `dataset refused: committed coin files without index.json`, `dataset
+  refused: <n> committed coin files differ from index.json` (coin files whose first or last day
+  differs from the committed index, or that it does not list), `dataset refused: committed
+  <COIN>-EUR.json is malformed` (a file in
   `--out` that `DatasetSchema` refuses), `dataset refused: committed index.json is malformed` (one
   that `DatasetIndexSchema` refuses) or `dataset refused: unexpected error`, or the store's own
   refusal of a file it cannot read (The store), which stops the run before any write.
