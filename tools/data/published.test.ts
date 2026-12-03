@@ -1,0 +1,249 @@
+// The published-days check (README.md, The published-days check): every day a coin file of
+// packages/data/prices holds at the base keeps its date, `sources` and `only` at the head. The comparison on
+// file maps, the script on a scratch repository, and ci.yml's step that runs it, run with bash as the runner
+// runs it.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useGitDecoy } from '../git-decoy.ts';
+import { GIT_FREE_ENV } from '../git-env.ts';
+import { comparePublished, publishedLines } from './published.ts';
+
+useGitDecoy();
+const SCRIPT = fileURLToPath(new URL('./published.ts', import.meta.url));
+
+type Day = { date: string; close: string; sources: 1 | 2 | 3; only?: string };
+const day = (date: string, close: string, only?: string): Day =>
+  only === undefined ? { date, close, sources: 2 } : { date, close, sources: 1, only };
+const coin = (name: string, days: Day[]) =>
+  `{\n  "coin": "${name}",\n  "currency": "EUR",\n  "days": [\n${days.map((entry) => `    ${JSON.stringify(entry)}`).join(',\n')}\n  ]\n}\n`;
+const index = (entries: Record<string, Day[]>) =>
+  `${JSON.stringify({
+    currency: 'EUR',
+    coins: Object.entries(entries).map(([name, days]) => ({
+      coin: name,
+      first: days[0]?.date,
+      last: days.at(-1)?.date,
+    })),
+  })}\n`;
+/** A folder's files: one coin file per coin, the index of them, and an ECB rates file. */
+const folder = (entries: Record<string, Day[]>) =>
+  new Map([
+    ...Object.entries(entries).map(([name, days]) => [`${name}-EUR.json`, coin(name, days)] as const),
+    ['index.json', index(entries)],
+    ['EUR-USD.json', '{"base":"EUR","currency":"USD","days":[{"date":"2024-01-01","rate":"1.1"}]}\n'],
+  ]);
+
+const BTC = [day('2024-01-01', '40000', 'kraken'), day('2024-01-02', '41000'), day('2024-01-03', '42000')];
+const ETH = [day('2024-01-02', '2000'), day('2024-01-03', '2100', 'kraken')];
+const BASE = folder({ BTC, ETH });
+const verdict = (head: Map<string, string>, base = BASE) => publishedLines(comparePublished(base, head));
+
+describe('comparePublished', () => {
+  it('passes unchanged and added days, a new coin among them, and leaves the ECB rates out', () => {
+    const head = folder({ BTC: [...BTC, day('2024-01-04', '43000')], ETH, SOL: [day('2024-01-04', '90')] });
+    head.delete('EUR-USD.json');
+    expect(comparePublished(BASE, head)).toMatchObject({ coins: 3, kept: 5, revised: 0, added: 2, losses: [] });
+    expect(verdict(head)).toEqual({ lines: ['published: 3 coins, 5 days kept, 0 revised, 2 added'], refused: false });
+  });
+
+  it('passes a revised close with the same sources and counts it', () => {
+    const head = folder({ BTC: [BTC[0], day('2024-01-02', '41001'), BTC[2]], ETH });
+    expect(verdict(head)).toEqual({ lines: ['published: 2 coins, 4 days kept, 1 revised, 0 added'], refused: false });
+  });
+
+  it('refuses a removed day, sources from two to one and a changed only, one line per file and kind', () => {
+    const head = folder({
+      BTC: [BTC[0], day('2024-01-02', '41000', 'kraken')],
+      ETH: [ETH[0], day('2024-01-03', '2100', 'bitstamp')],
+    });
+    expect(comparePublished(BASE, head).losses).toEqual([
+      { file: 'BTC-EUR.json', lost: 1, changed: 1 },
+      { file: 'ETH-EUR.json', lost: 0, changed: 1 },
+    ]);
+    expect(verdict(head)).toEqual({
+      lines: [
+        'published refused: BTC-EUR.json loses 1 published days',
+        'published refused: BTC-EUR.json changes the sources of 1 published days',
+        'published refused: ETH-EUR.json changes the sources of 1 published days',
+      ],
+      refused: true,
+    });
+  });
+
+  it('refuses a coin file cut to its later days with index.json moved to match', () => {
+    const head = folder({ BTC: BTC.slice(2), ETH });
+    expect(verdict(head).lines).toEqual(['published refused: BTC-EUR.json loses 2 published days']);
+  });
+
+  it('refuses a coin dropped from index.json with its file deleted, and index.json deleted with a coin file', () => {
+    expect(verdict(folder({ BTC })).lines).toEqual(['published refused: ETH-EUR.json loses 2 published days']);
+    const head = folder({ ETH });
+    head.delete('index.json');
+    expect(verdict(head).lines).toEqual(['published refused: BTC-EUR.json loses 3 published days']);
+  });
+
+  it('refuses every day of a coin file the head cannot parse', () => {
+    const head = folder({ BTC, ETH });
+    head.set('ETH-EUR.json', '{"days": [');
+    expect(verdict(head).lines).toEqual(['published refused: ETH-EUR.json loses 2 published days']);
+  });
+
+  it('passes a folder emptied at the head and a base without the folder', () => {
+    expect(verdict(new Map())).toEqual({ lines: ['published: the folder is empty at the head'], refused: false });
+    expect(verdict(folder({ BTC }), new Map())).toEqual({
+      lines: ['published: no published day at the base'],
+      refused: false,
+    });
+  });
+
+  it('refuses a head that keeps only the index and the rates: empty means no file at all', () => {
+    const head = folder({});
+    expect(verdict(head).lines).toEqual([
+      'published refused: BTC-EUR.json loses 3 published days',
+      'published refused: ETH-EUR.json loses 2 published days',
+    ]);
+  });
+
+  it('throws on a base coin file it cannot parse', () => {
+    expect(() => comparePublished(new Map([['BTC-EUR.json', 'not json']]), BASE)).toThrow();
+  });
+});
+
+// A scratch repository with no system or user configuration, as the runner has none of this machine's.
+let scratch: string;
+let env: NodeJS.ProcessEnv;
+beforeEach(() => {
+  scratch = mkdtempSync(join(tmpdir(), 'published-'));
+  writeFileSync(join(scratch, 'gitconfig'), '');
+  env = { ...GIT_FREE_ENV, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(scratch, 'gitconfig') };
+});
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', ...args], {
+    cwd,
+    env,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+const put = (repo: string, path: string, text: string) => {
+  mkdirSync(dirname(join(repo, path)), { recursive: true });
+  writeFileSync(join(repo, path), text);
+};
+const PRICES = 'packages/data/prices';
+/** A repository whose one commit holds BASE in the prices folder; returns its folder and the commit. */
+const repository = () => {
+  const repo = join(scratch, 'repo');
+  git(scratch, 'init', '--quiet', '--initial-branch=main', repo);
+  for (const [name, text] of BASE) put(repo, `${PRICES}/${name}`, text);
+  git(repo, 'add', '--all');
+  git(repo, 'commit', '--quiet', '--message', 'base');
+  return { repo, base: git(repo, 'rev-parse', 'HEAD') };
+};
+const run = (repo: string, ...args: string[]) => {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: repo, env, encoding: 'utf8' });
+  return { status: result.status, out: `${result.stdout}${result.stderr}`.trim().split('\n') };
+};
+
+describe('published.ts', () => {
+  it('compares a base commit with the working tree: refused, then passing', () => {
+    const { repo, base } = repository();
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC.slice(1)));
+    expect(run(repo, '--base', base)).toEqual({
+      status: 1,
+      out: ['published refused: BTC-EUR.json loses 1 published days'],
+    });
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC, day('2024-01-04', '43000')]));
+    expect(run(repo, '--base', base, '--dir', PRICES)).toEqual({
+      status: 0,
+      out: ['published: 2 coins, 5 days kept, 0 revised, 1 added'],
+    });
+  });
+
+  it('refuses a base it cannot read and arguments it does not take', () => {
+    const { repo } = repository();
+    expect(run(repo, '--base', 'no-such-commit')).toEqual({
+      status: 1,
+      out: ['published refused: the base cannot be read'],
+    });
+    for (const args of [[], ['--base'], ['--base', '--dir'], ['--base', 'HEAD', '--other']]) {
+      expect(run(repo, ...args)).toEqual({ status: 1, out: ['published refused: usage'] });
+    }
+  });
+});
+
+// ci.yml's step, from its `- name:` line to the next step of the verify job.
+const ci = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const verifyJob = /^ {2}verify:\n([\s\S]*?)(?=^ {2}\S)/m.exec(ci)?.[1] ?? '';
+const STEP = 'Published days keep their sources';
+const stepText = new RegExp(String.raw`- name: ${STEP}\n((?: {8}.*\n)+)`).exec(verifyJob)?.[1] ?? '';
+const runText = (/ {8}run: \|\n((?: {10}.*\n)+)/.exec(stepText)?.[1] ?? '').replaceAll(/^ {10}/gm, '');
+
+describe("ci.yml's step", () => {
+  it('runs in verify on both events, after the content guard and before pnpm', () => {
+    expect(stepText).not.toBe('');
+    expect(stepText).not.toMatch(/^ {8}if:/m);
+    const at = (text: string) => verifyJob.indexOf(text);
+    expect(at('- name: Content data only on agent PRs')).toBeLessThan(at(`- name: ${STEP}`));
+    expect(at(`- name: ${STEP}`)).toBeLessThan(at('uses: pnpm/action-setup'));
+    expect(verifyJob).toMatch(/fetch-depth: 0\n/);
+  });
+
+  it('takes the base SHA through env and runs the base’s copy of the script', () => {
+    expect(stepText).toContain(
+      '        env:\n          BASE_SHA: ${{ github.event_name == \'pull_request\' && github.event.pull_request.base.sha || github.event.before }}\n',
+    );
+    expect(runText).not.toContain('${{');
+    expect(runText).toContain('git cat-file blob "$BASE_SHA:$script" > "$check"');
+    expect(runText).toContain('check="$RUNNER_TEMP/published.mts"');
+  });
+
+  // GitHub's bash for a run step; Git for Windows carries the bash of a Windows machine.
+  const bash =
+    process.platform === 'win32'
+      ? join(
+          dirname(dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim()))),
+          'bin',
+          'bash.exe',
+        )
+      : 'bash';
+  const runStep = (repo: string, base: string) => {
+    const temp = join(scratch, 'runner-temp');
+    mkdirSync(temp, { recursive: true });
+    const result = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', runText], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...env, BASE_SHA: base, RUNNER_TEMP: temp.replaceAll('\\', '/') },
+    });
+    return { status: result.status, out: `${result.stdout}${result.stderr}`.trim().split('\n') };
+  };
+
+  it('passes with one line when the push’s before is all zeros', () => {
+    const { repo } = repository();
+    expect(runStep(repo, '0'.repeat(40))).toEqual({ status: 0, out: [expect.stringContaining('all zeros')] });
+  });
+
+  it('runs the branch’s copy on a base without the script, and the base’s copy once the base has one', () => {
+    const { repo, base } = repository();
+    put(repo, `${PRICES}/ETH-EUR.json`, coin('ETH', ETH.slice(1)));
+    put(repo, 'tools/data/published.ts', readFileSync(SCRIPT, 'utf8'));
+    expect(runStep(repo, base)).toEqual({
+      status: 1,
+      out: [
+        expect.stringContaining("the branch's own copy runs"),
+        'published refused: ETH-EUR.json loses 1 published days',
+      ],
+    });
+    // A base whose copy passes everything: its line proves which copy ran.
+    git(repo, 'checkout', '--quiet', '--', PRICES);
+    put(repo, 'tools/data/published.ts', 'console.log("the base copy"); process.exit(0);\n');
+    git(repo, 'add', '--all');
+    git(repo, 'commit', '--quiet', '--message', 'the base copy');
+    put(repo, 'tools/data/published.ts', 'process.exit(1);\n');
+    expect(runStep(repo, git(repo, 'rev-parse', 'HEAD'))).toEqual({ status: 0, out: ['the base copy'] });
+  });
+});
