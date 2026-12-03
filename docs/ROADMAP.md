@@ -237,7 +237,19 @@ external links and the Risk link in the mobile export (M3).
   revised closes and kept sources, and no flag lets a published day go (#729,
   `tools/data/daily.md`, Where it runs; ADR-0059's corrections). The first dispatch after #729
   matched `main`, so the run kept no artifact. The pull request job that publishes the folder and the re-entry
-  check are carried (#730); until they and the owner's token exist, the hand refresh stays.
+  check are carried (#730); until they and the owner's token exist, the hand refresh stays. On
+  2026-12-03 the private job gained its publish job (#732, `tools/data/daily.md`, The data pull
+  request; ADR-0059's corrections), merged and copied into the private repository the same day.
+  It proposes the `packages/data/prices` pull request with the owner's token, arms auto-merge only
+  with no revised close and no `needs-owner` label, and until that token exists prints
+  `publish: no token, <n> files changed` and sends nothing; the proof dispatch after the copy
+  matched `main`, so the publish job was skipped and its first real run waits for a refresh that
+  changes the folder. The re-entry check is carried (#733, with the one-commit rule for the prices
+  folder) after two review rounds: a two-commit exit, a source change and then the emptying,
+  lets a later re-entry with the changed sources pass, because the published-days check compares a
+  pull request's base with its head and merges here are rebases; and a history object missing from
+  the clone is skipped, so the check fails open. Until the owner's token exists, the hand refresh
+  stays.
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit

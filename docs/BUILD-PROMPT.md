@@ -1448,6 +1448,17 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   round confirmed a finding in a sentence the round before had added to explain a figure: "later
   each day", "can reach the pin step", "within 36 s". Round 5 found none once the bullet kept only
   the five runs' start times (#726; 2026-12-03).
+- A check that reads the prices folder's git history is sized against the folder's growth before
+  its first review. Every data pull request rewrites the 93 coin files, about 11 MB. 20x's first
+  re-entry check read every version into one 1 GiB buffer, so after about 100 daily commits it
+  would have refused every re-entry (round 1, confirmed). The fix reads every version from before
+  the check's own start, and after it only each file's last version before a deletion (#730;
+  2026-12-03).
+- A design that rests on another check's rule first names where that rule does not hold. 20x's
+  re-entry read assumed the published-days check had compared every commit since its start, but
+  that check compares a pull request's base with its head, and merges here are rebases. So a
+  two-commit exit, a source change and then the emptying, passed (round 2, confirmed; carried to
+  20y, #733; 2026-12-03).
 
 ## Known gaps
 
