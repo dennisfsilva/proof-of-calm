@@ -97,7 +97,10 @@ export function publishedLines(comparison: Comparison): { lines: string[]; refus
     return { lines, refused: true };
   }
   const { coins, kept, revised, added } = comparison;
-  return { lines: [`published: ${coins} coins, ${kept} days kept, ${revised} revised, ${added} added`], refused: false };
+  return {
+    lines: [`published: ${coins} coins, ${kept} days kept, ${revised} revised, ${added} added`],
+    refused: false,
+  };
 }
 
 const git = (args: string[], input?: string) => {
@@ -108,7 +111,9 @@ const git = (args: string[], input?: string) => {
 
 /** The folder's coin files at the base commit, read from the repository in the current folder. */
 function readBase(base: string, dir: string): Map<string, string> {
-  const commit = git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`]).toString().trim();
+  const commit = git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`])
+    .toString()
+    .trim();
   const paths = git(['ls-tree', '-z', '--name-only', commit, '--', `${dir}/`])
     .toString()
     .split('\0')
