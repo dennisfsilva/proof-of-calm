@@ -182,8 +182,8 @@ An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published 
 removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
 verify job fails any pull request that breaks this rule. Published days that hold a source taken out
 leave `main` only through the full exit, and a re-entry never publishes a date that the folder's git
-history holds with other sources; the published-days check compares every re-entered date with that
-history (The published-days check).
+history holds with other sources; the published-days check compares every re-entered date with each
+version of that history it reads (The published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -269,19 +269,32 @@ sources). A partial
 exit, `PUBLISH.krakenOnly` turned off or the closes recomputed without Kraken's as ADR-0036's Reading
 of 2026-11-27 on Kraken's collection, storage and derived metrics plans if Kraken withdraws its yes,
 is refused as lost days, so it too goes through the full exit. A re-entry never publishes a date that
-the folder's git history holds with other sources. A coin file at the head that the base lacks, after
-a full exit or beside published coins, is a re-entry: each of its dates is compared with the newest
-version of that file reachable from the base that holds the date, and a date whose `sources` or
-`only` differ is refused. The newest version is the folder's last published state of that date, so
-an older value that a later commit replaced does not count; a date that no version holds is added.
-The check reads the history only when the head adds a coin file the base lacks, with one `git log`
-and one `git cat-file`, and refuses a shallow repository, whose history ends early; `ci.yml`'s verify
-job checks out the whole history.
+the folder's git history holds with other sources. Each date a coin file at the head adds, one the
+base's version of that file lacks or any date of a file the base lacks (a re-entry after a full exit,
+one spread over several pull requests, or a new coin), is compared with every version of that file
+the check reads that holds the date, and a date that any of them holds with other `sources` or `only`
+is refused: two versions that differ already let one source's close be derived from the other's and
+the mean. A date that no version holds is added. The check reads two kinds of version. Before its
+start, the oldest commit reachable from the base that adds `tools/data/published.ts`, a published day
+could change its sources or leave the folder unchecked, so every version of the file at that commit
+or before it is read (every version reachable from the base when no commit adds the script). Since
+that start it reads only the version just before each commit that deletes the file: the check
+refuses, on every pull request and push, a published day that is lost or changes its `sources` or
+`only` while its file exists, and lets a file go only with the whole folder, so that last version
+holds every date the file's era published, with the sources each version of that era gave it. This
+rests on the check comparing a pull request's base with its head only: a pull request whose own
+commits change a published day and then restore it passes, and its middle commit stays in `main`'s
+history, where the check does not read it. The check reads the history only when a coin file at the
+head adds a date, once for all such files, with one `git log` for its start, one for the versions
+before it, one for the deletions since and one `git cat-file` that reads each distinct version once
+and skips a missing one, so the read grows with the exits, not with the commits. It refuses a
+shallow repository, whose history ends early, and a version it cannot read as days; `ci.yml`'s
+verify job checks out the whole history.
 
 The check's lines, counts only, never a close or a date:
 
 - `published: <c> coins, <k> days kept, <r> revised, <a> added`, followed by `, <h> checked against
-  the history` when the history holds a date of a re-entry, `published: no published day at the base`,
+  the history` when a version the check reads holds an added date, `published: no published day at the base`,
   followed by `, <h> dates checked against the history` in the same case, or `published: the folder
   is empty at the head`, on stdout;
 - on refusal, on stderr: `published refused: <COIN>-EUR.json loses <n> published days`, `published
