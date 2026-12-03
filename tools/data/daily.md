@@ -122,8 +122,10 @@ reading. In the private workflow the step pinned before Bitstamp's gives both da
 or less than 630 seconds past midnight, that step first sleeps until 00:10:30 UTC, at most 750
 seconds, and then pins the day, so it pins no day between 23:58:00 and 00:10:30 UTC. A run that pins
 the new day reads the day that closed at midnight only from 00:10:30 UTC on: neither exchange's API
-reference, nor the support pages searched on 2026-12-03, states when a daily candle is final, and an answer of Bitstamp's that holds no candle of that day
-marks the day all the same, so Bitstamp's close of it would never be read (ADR-0036, the Reading of
+reference, nor Kraken's support search for "OHLC" on 2026-12-03, states when a daily candle is final
+(Bitstamp's support pages could not be read that day), and an answer of Bitstamp's that holds no
+candle of that day marks the day all the same, so Bitstamp's close of it would never be read
+(ADR-0036, the Reading of
 2026-12-03 on the pin's margin). A run that pins the running day has more than 2 minutes for the two
 cache restores between that step and Bitstamp's (under a second each in the private run 47132176408
 of 2026-12-03), so while they take less than that, Bitstamp's step does not start after midnight on
