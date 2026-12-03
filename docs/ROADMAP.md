@@ -237,13 +237,14 @@ external links and the Risk link in the mobile export (M3).
   revised closes and kept sources, and no flag lets a published day go (#729,
   `tools/data/daily.md`, Where it runs; ADR-0059's corrections). The first dispatch after #729
   matched `main`, so the run kept no artifact. The pull request job that publishes the folder and the re-entry
-  check are carried (#730); until they and the owner's token exist, the hand refresh stays. On
-  2026-12-03 the private job gained its publish job (#732, `tools/data/daily.md`, The data pull
-  request; ADR-0059's corrections), merged and copied into the private repository the same day.
-  It proposes the `packages/data/prices` pull request with the owner's token, arms auto-merge only
-  with no revised close and no `needs-owner` label, and until that token exists prints
-  `publish: no token, <n> files changed` and sends nothing; the proof dispatch after the copy
-  matched `main`, so the publish job was skipped and its first real run waits for a refresh that
+  check are carried (#730). On 2026-12-03 the private job gained its publish job (#732,
+  `tools/data/daily.md`, The data pull request; ADR-0059's corrections), merged and copied into the
+  private repository the same day. It proposes the `packages/data/prices` pull request under the
+  owner's token, only when the refresh changed the folder and the ECB's rates were read. It arms
+  auto-merge only with no revised close and no `needs-owner` label, which merges nothing while the
+  repository keeps auto-merge off until the owner's yes. Until that token exists it prints
+  `publish: no token, <n> files changed` and sends nothing. The proof dispatch after the copy
+  matched `main`, so the publish job was skipped; its first real run waits for a refresh that
   changes the folder. The re-entry check is carried (#733, with the one-commit rule for the prices
   folder) after two review rounds: a two-commit exit, a source change and then the emptying,
   lets a later re-entry with the changed sources pass, because the published-days check compares a
