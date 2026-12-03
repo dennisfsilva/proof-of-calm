@@ -6,10 +6,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGitDecoy } from '../git-decoy.ts';
 import { GIT_FREE_ENV } from '../git-env.ts';
-import { comparePublished, publishedLines } from './published.ts';
+import { comparePublished, publishedLines, readHistory } from './published.ts';
 
 useGitDecoy();
 const SCRIPT = fileURLToPath(new URL('./published.ts', import.meta.url));
@@ -163,10 +163,16 @@ describe('comparePublished on a re-entry', () => {
     ]);
   });
 
-  it('compares with the newest version that holds the date (S3)', () => {
+  // Two versions that disagree already let Bitstamp's close be derived (2M - K): either re-entry is refused.
+  it('compares with every version that holds the date, counting each date once', () => {
     const was = history({ BTC: [[day('2024-01-01', '40000')], [BTC[0]]] });
-    expect(verdict(folder({ BTC: [day('2024-01-01', '40000')] }), NONE, was).refused).toBe(false);
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000')] }), NONE, was).lines).toEqual([REFUSED_BTC]);
     expect(verdict(folder({ BTC: [BTC[0]] }), NONE, was).lines).toEqual([REFUSED_BTC]);
+    const twice = history({ BTC: [[day('2024-01-01', '40000', 'kraken')], [day('2024-01-01', '40000', 'bitstamp')]] });
+    expect(comparePublished(NONE, folder({ BTC: [day('2024-01-01', '40000')] }), twice).reentries).toEqual([
+      { file: 'BTC-EUR.json', changed: 1 },
+    ]);
+    expect(comparePublished(NONE, folder({ BTC }), history({ BTC: [BTC, BTC] })).checked).toBe(3);
   });
 
   it('refuses a coin re-entered beside published days, and counts it when it matches', () => {
@@ -186,6 +192,33 @@ describe('comparePublished on a re-entry', () => {
       lines: ['published: the folder is empty at the head'],
       refused: false,
     });
+  });
+});
+
+// A re-entry spread over two pull requests: the base already holds the coin file again, with fewer dates.
+describe("comparePublished on a date the base's file lacks", () => {
+  it('refuses a date re-added before or after the base file’s days with other sources than the history', () => {
+    const was = history({ BTC: [BTC] });
+    const later = folder({ BTC: BTC.slice(1) });
+    expect(verdict(folder({ BTC: [day('2024-01-01', '40000'), ...BTC.slice(1)] }), later, was)).toEqual({
+      lines: [REFUSED_BTC],
+      refused: true,
+    });
+    const earlier = folder({ BTC: BTC.slice(0, 2) });
+    expect(
+      verdict(folder({ BTC: [...BTC.slice(0, 2), day('2024-01-03', '42000', 'kraken')] }), earlier, was).lines,
+    ).toEqual([REFUSED_BTC]);
+    expect(verdict(folder({ BTC }), later, was).lines).toEqual([
+      'published: 1 coins, 2 days kept, 0 revised, 1 added, 1 checked against the history',
+    ]);
+  });
+
+  it('reads the history once, for the files with added dates, and passes a date no version holds', () => {
+    const read = vi.fn((_files: readonly string[]) => history({ BTC: [BTC] }));
+    const head = folder({ BTC: [...BTC, day('2024-01-04', '43000')], ETH });
+    expect(comparePublished(BASE, head, read)).toMatchObject({ added: 1, checked: 0, reentries: [] });
+    expect(publishedLines(comparePublished(BASE, BASE, read)).refused).toBe(false);
+    expect(read.mock.calls).toEqual([[['BTC-EUR.json']]]);
   });
 });
 
@@ -304,6 +337,80 @@ describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
     git(home, 'clone', '--quiet', '--depth', '1', pathToFileURL(repo).href, clone);
     put(clone, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC));
     expect(run(clone, '--base', 'HEAD')).toEqual({ status: 1, out: ['published refused: the history cannot be read'] });
+  });
+});
+
+/** A commit of a linear history: the path it drops first (a folder drops all below it), then the files it puts. */
+type Step = { drop?: string; put?: Record<string, string> };
+/** A repository on main written by one `git fast-import`, each step a commit; returns its folder. */
+const imported = (steps: Step[]) => {
+  const repo = join(scratch, 'repo');
+  git(scratch, 'init', '--quiet', '--initial-branch=main', repo);
+  const data = (text: string) => `data ${Buffer.byteLength(text)}\n${text}\n`;
+  const stream = steps.map(({ drop, put: files = {} }, i) =>
+    [
+      `commit refs/heads/main\nmark :${i + 1}\ncommitter test <test@example.invalid> ${1_700_000_000 + i} +0000\n`,
+      data(`step ${i}`),
+      i > 0 ? `from :${i}\n` : '',
+      drop === undefined ? '' : `D ${drop}\n`,
+      ...Object.entries(files).map(([path, text]) => `M 100644 inline ${path}\n${data(text)}`),
+    ].join(''),
+  );
+  execFileSync('git', ['fast-import', '--quiet'], { cwd: repo, env, input: stream.join('') });
+  return repo;
+};
+/** The commit that adds the script: the published-days check's start, before which the history is read whole. */
+const GUARD: Step = { put: { 'tools/data/published.ts': 'the check\n' } };
+const coinFile = (days: Day[]) => ({ put: { [`${PRICES}/BTC-EUR.json`]: coin('BTC', days) } });
+const EXIT: Step = { drop: PRICES };
+const PUBLISHED: Step = { put: Object.fromEntries([...BASE].map(([name, text]) => [`${PRICES}/${name}`, text])) };
+const dated = (count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    day(new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), `${40000 + i}`, i === 0 ? 'kraken' : undefined),
+  );
+const versionsOf = (repo: string) =>
+  readHistory('HEAD', PRICES, ['BTC-EUR.json'], { cwd: repo, env }).get('BTC-EUR.json') ?? [];
+
+describe('published.ts across pull requests', { timeout: 15_000 }, () => {
+  it('refuses a re-entry whose first part the base already holds, with and without the check’s start', () => {
+    for (const start of [[GUARD], []]) {
+      const repo = imported([...start, PUBLISHED, EXIT, coinFile(BTC.slice(1))]);
+      put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [day('2024-01-01', '40000'), ...BTC.slice(1)]));
+      expect(run(repo, '--base', 'HEAD')).toEqual({ status: 1, out: [REFUSED_BTC] });
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a date after the base file’s last day that an earlier era held with other sources', () => {
+    const repo = imported([GUARD, coinFile(BTC), EXIT, coinFile(BTC.slice(0, 2))]);
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC.slice(0, 2), day('2024-01-03', '42000', 'kraken')]));
+    expect(run(repo, '--base', 'HEAD')).toEqual({ status: 1, out: [REFUSED_BTC] });
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC));
+    expect(run(repo, '--base', 'HEAD')).toEqual({
+      status: 0,
+      out: ['published: 1 coins, 2 days kept, 0 revised, 1 added, 1 checked against the history'],
+    });
+  });
+
+  it('reads the versions up to the check’s start and the one before each exit, however many commits between', () => {
+    for (const count of [40, 80]) {
+      const days = dated(count + 1);
+      const between = Array.from({ length: count }, (_, i) => coinFile(days.slice(0, i + 2)));
+      const repo = imported([coinFile(days.slice(0, 1)), GUARD, ...between, EXIT]);
+      expect([...versionsOf(repo)].sort()).toEqual([coin('BTC', days), coin('BTC', days.slice(0, 1))].sort());
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  it('passes an ordinary new day as added, which no version holds', () => {
+    const repo = imported([GUARD, PUBLISHED]);
+    for (const [name, text] of BASE) put(repo, `${PRICES}/${name}`, text);
+    put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC, day('2024-01-04', '43000')]));
+    expect(versionsOf(repo)).toEqual([]);
+    expect(run(repo, '--base', 'HEAD')).toEqual({
+      status: 0,
+      out: ['published: 2 coins, 5 days kept, 0 revised, 1 added'],
+    });
   });
 });
 
