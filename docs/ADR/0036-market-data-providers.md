@@ -806,6 +806,10 @@ Rejected:
   own Reading before a paid tier. Until then, an exit that takes a source out turns
   `PUBLISH.repository` off before any published day is removed, and while it is on no pull request
   removes a published day, a coin file or `index.json` by hand.
+- A decided change of a published day's sources reaches `main` only through the full exit: one pull
+  request turns `PUBLISH.repository` off and empties `packages/data/prices`. The published-days check
+  in `ci.yml`'s verify job passes a folder emptied at the head and has no other way through
+  (`tools/data/README.md`, The published-days check).
 - The dataset through 2026-12-02 (#720) holds 229 two-source days in 57 coin files (its `dataset:`
   line), and each day Bitstamp is read adds more. Whether new days keep taking Bitstamp's close into
   the mean, though each published two-source day then keeps it unless removed, or the dataset leaves

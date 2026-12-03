@@ -9,7 +9,7 @@ origin `https://proofofcalm.com` only, where no deployment protection is in the 
 lint (`lint/styles.ts`), message merging (`messages/merge.ts`), the secret scan of client bundles
 (`scan/secrets.ts`), Today's application code (`size/today.ts`), the `security.txt` check (`security-txt/check.ts`) and the local servers
 (`serve/`). Content validation is `packages/content/scripts/validate.ts`. The reference-close
-pipeline (`tools/data/`, ADR-0036): its private store, pairs, readers, daily job, backfill, reference computation, store report, dataset writer and ECB rates writer, `tools/data/README.md`.
+pipeline (`tools/data/`, ADR-0036): its private store, pairs, readers, daily job, backfill, reference computation, store report, dataset writer, ECB rates writer and published-days check (`tools/data/published.ts`), `tools/data/README.md`.
 The coin catalogue's quarterly review (`catalogue/review.ts`, ADR-0052): its sources (`catalogue/sources.ts`),
 its proposal (`catalogue/propose.ts`), the files `--write` sets (`catalogue/files.ts`) and the hand list (`catalogue/overrides.json`); the rule and the
 command: `packages/content/README.md`, The catalogue.
