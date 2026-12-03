@@ -44,21 +44,35 @@ first with the message `data: bitstamp closes of <UTC date>`, then Kraken's (`da
 <UTC date>`). An exchange with no such file, tracked or new (a fresh store, or a first run in which
 every one of its pairs failed), gets no commit and does not stop the other exchange's.
 
+After a commit step that passed (and the install with it), the step `Write the dataset and the rates`
+runs, with no secret and a 3-minute timeout, in `app/`: `dataset.ts --store ../store --out
+packages/data/prices`, then `ecb.ts --out packages/data/prices` (`README.md`, Dataset and ECB), on
+the `main` commit the job checked out. It prints only each writer's line after matching it against its
+closed pattern, and fails without printing a line outside it. It then refuses, by a count, any entry
+in the folder other than a regular file named `<COIN>-EUR.json`, `EUR-USD.json`, `EUR-GBP.json`,
+`EUR-CHF.json` or `index.json`. It sets the job's outputs: `refreshed` (`true` when a file there
+changed), `revised` (from the dataset's line), `ecb` (`true` when the rates were written),
+`dataset-line`, `ecb-line` and `sha`, the `main` commit it read. When the folder changed, the next step
+uploads it as the run's one artifact, `prices`, kept 1 day: the published files only, nothing else
+from the store. A failed ECB read fails the step after its outputs are set, and the dataset still goes
+up; a refused dataset stops the step before anything is uploaded.
+
 Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
 short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
-(Windows), Kraken's step 10 minutes, and the job 36, which leaves 5 minutes for the checkouts, the
-install and the commit and 13 for the pin step's wait of up to 750 seconds (The day guard). A step timeout fails
+(Windows), Kraken's step 10 minutes, the refresh step 3 and the job 39, which leaves 5 minutes for the
+checkouts, the install and the commit and 13 for the pin step's wait of up to 750 seconds (The day guard). A step timeout fails
 that step without cancelling the job (GitHub's runner marks the step failed), so Kraken's step and the
 commit step still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow
 or failed step wrote. Kraken's step and the commit step both need the install step to have passed, and
 with it the `cmp`, so a copy that differs reads and commits nothing. The commit step runs after a
 failed pair too, so the other pairs' closes are kept.
 
-A cancel, by hand or by the job's 36-minute timeout (GitHub cancels a job that reaches its
+A cancel, by hand or by the job's 39-minute timeout (GitHub cancels a job that reaches its
 `timeout-minutes`), stops the running step: GitHub's runner sends it SIGINT, then SIGTERM 7.5 seconds
 later, and kills it 2.5 seconds after that. The steps whose condition holds on a cancel then run: the
 two mark saves and the commit step, whose condition is `always()` with the install passed, so the
-commit step commits and pushes the closes the daily steps wrote. Kraken's step does not run after a cancel (`!cancelled()`).
+commit step commits and pushes the closes the daily steps wrote. Kraken's step, the refresh step and
+the upload do not run after a cancel (`!cancelled()`).
 A store write is a temporary file renamed (`store.ts`) and the commit stages only `.csv` files, so a
 step stopped mid-write leaves only finished files to commit. GitHub ends everything still running
 5 minutes after the cancel; the commit step's own timeout is 3 minutes, and each mark save took about
@@ -87,8 +101,8 @@ only on the runner, are not lost unseen. A rebase that conflicts only on files u
 window reads again, and goes on pushing, so Bitstamp's day, which cannot be read again (ADR-0036's
 Reading of 2026-11-23), reaches the store; the step still fails at the end, so the owner sees that a
 Kraken day was dropped. A conflict on any other file aborts the rebase and fails the step at once;
-nothing with a conflict marker is ever committed. Its only cache is the day's marks, and it uploads
-no artifact.
+nothing with a conflict marker is ever committed. Its only cache is the day's marks, and its only
+artifact the prices folder (above).
 
 The copy rule: when a merged pull request changes `tools/data/closes-store.yml`, the session copies
 it into the private repository the same day, with git from a clone under `P:\dev\sandbox` (ADR-0058,
@@ -217,6 +231,11 @@ close, a price or an exchange's response:
 The exit code is 0 when every pair of the exchanges run was read and nothing was refused, and 1
 otherwise; each of the two daily steps has its own.
 
+The refresh step prints the dataset's and the ECB's lines (`README.md`, Dataset and ECB), each only
+after it matched its closed pattern, the writers' own refusals on stderr, and its own refusals:
+`refresh refused: the dataset's line is outside its closed set`, `refresh refused: the ECB's line is
+outside its closed set` and `refresh refused: <n> entries outside the published names`.
+
 ## The dry run
 
 `.github/workflows/data-dry.yml` is a branch's evidence for a change to `tools/data` (ADR-0058,
@@ -228,12 +247,16 @@ that they resolve to nothing else, so a guard bug fails the run instead of readi
 day as the private workflow does, seeds a store under the runner's temporary folder with a synthetic
 close of 1 dated that day's yesterday for Bitstamp and Kraken, never a real price or a recorded
 answer, and runs the private workflow's two daily steps on it with `--today "$DAY" --dry`, their
-`--exchange` flags, timeouts and conditions; its job gets 38 minutes, the private job's 36 and 2 for
-its dry read of the ECB's rates (`tools/data/README.md`, ECB). It passes no `--marks` and has no mark
+`--exchange` flags, timeouts and conditions; its job gets 41 minutes: the daily steps' 8 and 10, 2
+for its dry read of the ECB's rates (`tools/data/README.md`, ECB), 3 for the refresh step, and the
+private job's 5 for the setup and 13 for the pin step's wait. It passes no `--marks` and has no mark
 steps, since it writes no cache. The guard turns both exchanges away, so its log holds
 `bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
-job (`workflow.test.ts` holds the two files to the same calls and the dry run to its seed and its
-blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
+job. After the ECB's dry read it runs the refresh step's script unchanged on the seeded store, its
+output folder under the runner's temporary folder: it writes the synthetic dataset and reads the
+ECB, prints the two closed lines, checks the published names, uploads nothing and sets no job output
+(`workflow.test.ts` holds the two files to the same calls and the same refresh script, and the dry run
+to its seed and its blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
 its push run, named by its run id in the pull request. A branch cut before ADR-0036's Reading of
 2026-12-03 merged runs its own older copy, which reads every pair, so it is rebased on `main` before
 any push, and the dry run is never dispatched on it.

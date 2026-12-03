@@ -146,9 +146,10 @@ It exits 0 after the totals line and 1 on a refusal.
 
 ## Dataset
 
-`dataset.ts` writes the public dataset from the store, by hand and outside CI, from the repository
-root: `node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]
-[--sources-change]`.
+`dataset.ts` writes the public dataset from the store, from the repository root:
+`node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]
+[--drop-days]`. The store's daily job runs it after its commit (`daily.md`, Where it runs); a session
+runs it by hand as ECB says.
 It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's days with
 `coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
@@ -157,15 +158,17 @@ It removes the file of a coin that no longer has a day and leaves every other fi
 and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
 
 Before any write, and on a dry run too, it reads each `<COIN>-EUR.json` already in `--out` (a missing
-folder holds nothing) and compares every committed day with the new days: a day whose `sources` or
-`only` changes, or that is no longer there (a removed coin file's days included), stops the run with
-one line counting both together, and nothing is written. A changed close with the same `sources` and
-`only` is an exchange's revised close and is written; new dates are written. `--sources-change` lets
-such a run through, and only a pull request that cites the ADR-0036 Reading deciding the change passes
-it (for example the closes recomputed without Bitstamp's before a paid tier, its Reading of
-2026-11-23); `packages/data/README.md`, D7. The flag skips only that comparison: a committed coin file
-that `DatasetSchema` refuses stops the run with or without it, so a person fixes or deletes such a file
-in a pull request and the writer never overwrites or removes it.
+folder holds nothing) and compares every committed day with the new days. A day whose `sources` or
+`only` would change keeps its committed row on every path, dry or not, and is counted as a source
+kept: Kraken's close beside a published two-source mean would reveal Bitstamp's, so a published date
+never moves between one and two sources, and no flag changes that (a run that passes the former
+`--sources-change` is refused as usage). A changed close with the same `sources` and `only`, compared
+as decimals (1.5 equals 1.50), is an exchange's revised close: it is written and counted; an equal one
+keeps its committed text. New dates are written. A committed day that is no longer there (a removed
+coin file's days included) stops the run with one line counting them, and nothing is written, unless
+`--drop-days` is passed. A committed coin file that `DatasetSchema` refuses stops the run with or
+without the flag, so a person fixes or deletes such a file in a pull request and the writer never
+overwrites or removes it.
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -173,12 +176,14 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
 `guard.ts` compares the folders by identity and refuses a store inside this repository. Its lines
 (Output):
 
-- `dataset: <n> coins, <d> days, <t> two-source, <k> kraken only`, with ` (dry: nothing written)` at
-  the end on a dry run: the coins written, their days, those with two sources and Kraken's own;
+- `dataset: <n> coins, <d> days, <t> two-source, <k> kraken only, <r> revised, <s> sources kept`,
+  with ` (dry: nothing written)` at the end on a dry run: the coins written, their days, those with
+  two sources, Kraken's own, the committed days whose close is revised and those that keep their
+  committed sources;
 - on refusal, on stderr: `dataset refused: usage`, `dataset refused: --store is inside this
   repository`, `dataset refused: --store is not a folder`, `dataset refused: --out is inside this
-  repository`, `dataset refused: publishing is off`, `dataset refused: <n> committed days change
-  their sources`, `dataset refused: committed <COIN>-EUR.json is malformed` (a file in `--out` that
+  repository`, `dataset refused: publishing is off`, `dataset refused: <n> committed days would
+  vanish`, `dataset refused: committed <COIN>-EUR.json is malformed` (a file in `--out` that
   `DatasetSchema` refuses) or `dataset refused: unexpected error`, or the store's own refusal of a file
   it cannot read (The store), which stops the run before any write.
 
@@ -186,9 +191,11 @@ It exits 0 after its line and 1 on a refusal.
 
 ## ECB
 
-`ecb.ts` writes the ECB's euro foreign exchange reference rates beside the closes, by hand and outside
-CI, from the repository root, after each run of `dataset.ts`:
-`node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. It reads one file,
+`ecb.ts` writes the ECB's euro foreign exchange reference rates beside the closes, from the repository
+root, after each run of `dataset.ts`:
+`node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. The store's daily job
+runs both writers after its commit (`daily.md`, Where it runs). A session runs them by hand only for a
+revision, a change of sources, or while the owner's token `DATA_PR_TOKEN` does not exist. It reads one file,
 `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, the whole history (about 8 MB on
 2026-12-02), with a 30-second timeout, a 16 MiB cap and no redirect, and accepts only a 200 answer. It
 writes `EUR-USD.json`, `EUR-GBP.json` and `EUR-CHF.json` in the shape `FxFileSchema` checks, in
@@ -196,7 +203,8 @@ writes `EUR-USD.json`, `EUR-GBP.json` and `EUR-CHF.json` in the shape `FxFileSch
 earliest first day in `--out`'s `index.json`, then every later rate day. The ECB publishes none on
 weekends and TARGET closing days, and the files hold none for them. `--dry` reads and compares, and
 writes nothing; `.github/workflows/data-dry.yml` runs it so on each branch push that touches
-`tools/data`. ADR-0036's Reading of 2026-12-02 decides the files; their terms:
+`tools/data`, then runs the daily job's refresh step into a temporary folder (`daily.md`, The dry
+run). ADR-0036's Reading of 2026-12-02 decides the files; their terms:
 `packages/data/DATA-LICENSE.md`.
 
 Before any write, and on a dry run too, it compares every rate already in `--out` with the new days:
