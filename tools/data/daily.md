@@ -81,8 +81,12 @@ and sending nothing, when either holds:
 - its mark is in the `--marks` folder: an empty file `<exchange>-<yesterday>`, which holds a date and
   no value.
 
-The job writes the mark at the exchange's first answer, before any store file, and once per run; a
-mark it cannot write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
+The job writes the mark at the exchange's first delivered answer, before any store file, and once per
+run. A delivered answer marks the day: a read pair, or a 200 answer the reader refuses as
+`malformed`, whose body may hold the closes. An HTTP error status, a rate limit, an error body
+(Kraken's `error` array, Bitstamp's error object), a timeout or a network failure carries no candle
+and leaves the day open, so a later run that day may read the exchange again. A mark it cannot
+write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
 reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
 `--today`, so a run that crosses midnight keeps one day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
@@ -90,8 +94,8 @@ puts a mark saved earlier that day into `marks/` before the daily steps, and `ac
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
 push that fails afterwards leaves the day read and a rerun or a second dispatch reads nothing. The
 cache, not a commit, holds the mark because the cache entry is written whether or not the store's
-push succeeds. A day whose answer was lost before its mark (a step killed between the answer and the
-write) can be read again; nothing else is.
+push succeeds. Besides an open day, only a day whose delivered answer was lost before its mark (a step
+killed between the answer and the write) can be read again.
 
 ## Windows
 
@@ -154,7 +158,7 @@ close, a price or an exchange's response:
 | `<exchange> <QUOTE>: <n> pairs, <a> added, <r> revised, <f> failed, <q> quiet` | stdout | after each exchange and quote; `quiet` counts the days left out for no trades (Windows, above); ` (dry: nothing written)` follows under `--dry` |
 | `coinbase: off` | stdout | the exchange with no reader, when the run includes it |
 | `<exchange>: <YYYY-MM-DD> already read` | stdout | the day guard turned the exchange away, before any request (The day guard, above) |
-| `<exchange>: mark not written` | stderr | the exchange answered but its mark could not be written; the run goes on and exits 1 |
+| `<exchange>: mark not written` | stderr | the exchange delivered an answer (The day guard, above) but its mark could not be written; the run goes on and exits 1 |
 | `refused: <exchange> <symbol> <status>` | stderr | a reader's refusal (`README.md`, Output), and the pair counts as failed |
 | `refused: <exchange> <symbol> unexpected error` | stderr | any other error of a reader, and the pair counts as failed |
 | `kraken: stopped after 3 unreachable` | stderr | after Kraken's third pair in a row refused as `unreachable`: its remaining pairs count as failed, unread; Bitstamp never stops |
@@ -183,4 +187,6 @@ no mark steps, since it writes no cache. The guard turns both exchanges away, so
 `bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
 job (`workflow.test.ts` holds the two files to the same calls and the dry run to its seed and its
 blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
-its push run, named by its run id in the pull request.
+its push run, named by its run id in the pull request. A branch cut before ADR-0036's Reading of
+2026-12-03 merged runs its own older copy, which reads every pair, so it is rebased on `main` before
+any push, and the dry run is never dispatched on it.
