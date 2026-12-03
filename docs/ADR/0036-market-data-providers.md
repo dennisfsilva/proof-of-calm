@@ -777,10 +777,12 @@ Decided:
   ECB's 2). `tools/data/workflow.test.ts` reads the pin's wait from the step's own numbers.
 - A run reaches the pin step between 23:58:00 and 00:10:30 UTC as a scheduled run that GitHub
   starts late, a dispatch, a run queued behind another in the concurrency group `closes-store`, or a
-  rerun (when a session may rerun it: `tools/data/daily.md`, Where it runs). The schedule is 01:17
-  UTC, but from 2026-11-28 to 2026-12-02 GitHub started the scheduled runs 7.5 to 21.5 h late: the
-  run 46702750481 at 17:24 UTC on 2026-12-01 and the run 46987891680 at 22:43 UTC on 2026-12-02. A
-  scheduled run started that late can reach the pin step between 23:58:00 and 00:10:30 UTC.
+  rerun (the rule on reruns: `tools/data/daily.md`, Where it runs). The schedule is 01:17 UTC, but
+  from 2026-11-28 to 2026-12-02 GitHub started the scheduled runs 7.5 to 21.5 h late: the run
+  46702750481 at 17:24 UTC on 2026-12-01 and the run 46987891680 at 22:43 UTC on 2026-12-02, which
+  passed the pin step within 36 s of its start, about 74 minutes before 23:58:00. A scheduled run
+  reaches the pin step in that window only if GitHub starts it about 22 h 40 min to 22 h 53 min
+  after its cron time, later than any of the cited runs.
 
 Rejected:
 
