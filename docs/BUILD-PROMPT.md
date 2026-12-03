@@ -1262,8 +1262,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   navigation) on the next failure before changing the run (2026-12-01). The job keeps that capture:
   its summary step prints one line (each log's size, the memory samples, `oom_kill` before and
   after, the lines matching an exit, a crash or a navigation), and a failed attempt uploads the
-  folder as the artefact `stories-browser-log-<attempt>`: `app-1/browser-app.log` and
-  `app-2/browser-app.log`, one per half of packages/app's run (each launch of its four story browsers
+  folder as the artefact `stories-browser-log-<attempt>`: `browser-app.log` in the folders app-1
+  and app-2, one per half of packages/app's run (each launch of its four story browsers
   with its pid, their stderr and how each process exited, from Playwright's `pw:browser` channel;
   `STORIES_BROWSER_LOG` in `packages/app/vitest.config.ts`), and `memory.log` (the container's
   memory, its OOM kills and the five largest processes every 5 s). The third record changed the run
