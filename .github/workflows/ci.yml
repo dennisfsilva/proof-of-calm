@@ -9,7 +9,8 @@
 # (`node tools/content-review/propose.ts finish`) refuses one before any push; every other PR gets the
 # listing as a report); and the published-days check (`node tools/data/published.ts`, the base's copy, before pnpm): a day
 # published in packages/data/prices at the base keeps its sources at the head, unless the folder is emptied (the exit with
-# the publish switch off; tools/data/README.md). stories: every story at
+# the publish switch off; tools/data/README.md), and a coin file the base lacks keeps the sources the folder's git history
+# gives each of its dates (a re-entry; verify's full-history checkout reaches it). stories: every story at
 # two widths in both themes with axe, in three runs in sequence (packages/ui, then packages/app's story
 # files in two halves, Vitest's --shard=1/2 and --shard=2/2), keeping each app half's browser log and
 # a memory trace, printed in one line and uploaded as stories-browser-log-<attempt> when the job fails. export-build: the Vite export of apps/mobile, its export check and its smoke test in the
@@ -173,8 +174,10 @@ jobs:
             | node "$guard" pr-files "$HEAD_REF" --expect "$changed" "${enforce[@]}" || [ -n "$report" ]
       # The published-days check (tools/data/README.md, The published-days check): every day a coin file of
       # packages/data/prices holds at the base is still there, with the same sources and only, whoever wrote
-      # the files, unless the folder is emptied (the exit with the publish switch off). The base is the pull
-      # request's base, or on a push the push's before (all zeros: a new branch, nothing to compare). As the
+      # the files, unless the folder is emptied (the exit with the publish switch off), and each date of a coin
+      # file the base lacks keeps the sources of the newest version in the folder's git history that holds it
+      # (a re-entry; it reads that history from this checkout's fetch-depth 0 and refuses a shallow one). The
+      # base is the pull request's base, or on a push the push's before (all zeros: a new branch, nothing to compare). As the
       # guard above, the base's copy of the script runs, before pnpm or any PR code; the branch's copy runs
       # only on the pull request, and the push, that adds it.
       - name: Published days keep their sources
