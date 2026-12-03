@@ -211,7 +211,7 @@ external links and the Risk link in the mobile export (M3).
   export, then the whole file, stores each coin's monthly buy (#663, `docs/DOMAIN.md` §3.13).
   The reference computation (#665), the daily job's step per exchange (#666) and the writer (#667)
   built on 2026-12-01, and the dataset (#673) published that day (ADR-0036's Reading of that day,
-  `packages/data/README.md`). It holds 93 coins in EUR, 142,050 days up to 30 Nov 2026, 125 of them
+  `packages/data/README.md`). It held 93 coins in EUR, 142,050 days up to 30 Nov 2026, 125 of them
   two-source; the Kraken-only days are credited to Kraken, and the Bitstamp-only days are left out
   until Bitstamp's written attestation. `packages/data/DATA-LICENSE.md` grants no reuse yet
   (`docs/research/data-licence.md`). `PUBLISH.display` on 2026-12-01 (#680, ADR-0036's Reading of
@@ -221,6 +221,11 @@ external links and the Risk link in the mobile export (M3).
   (#692, #695, `docs/DOMAIN.md` §3.11) and the rates' files with their script (#693,
   `tools/data/README.md`, ECB); the simulator runs in the plan's pay currency, USD, GBP or CHF
   converted from euros at those rates, the same day (#694, `docs/EDUCATION.md` §7).
+  On 2026-12-03 the private job reads each exchange at most once a UTC day, by its day guard and
+  same-day marks, and the public dry run reads no exchange (#719, ADR-0036's Reading of that day).
+  The refresh by a data pull request under the owner's token is decided (#718, ADR-0059), so
+  "refreshed by the scheduled job" waits for that token; until then the dataset is refreshed by
+  hand, through 2 Dec 2026 so far (#720).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit

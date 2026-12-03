@@ -183,4 +183,8 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   four questions of the owner's reply yes on 2026-11-27 (ADR-0036's Reading of 2026-11-30), so
   showing and publishing the reference closes waits for nothing from Kraken. Bitstamp's attestation
   keeps this item open.
+- The data pull request's token (ADR-0059, The owner's item; decided 2026-12-03): after the owner's
+  yes, the owner creates the fine-grained token, saves it as `DATA_PR_TOKEN` in the private
+  repository and allows auto-merge on this repository. Until then a session refreshes the dataset by
+  hand.
 - The email provider's final pick at M3 (ADR-0026); the `Mailer` port makes it a one-file change.

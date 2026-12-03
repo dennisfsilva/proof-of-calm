@@ -101,3 +101,7 @@ None.
   for that token, and the owner's list gains it. Until the token exists, that job ends with a
   notice and a session refreshes the dataset by hand. Decision 1's cost: about 6 minutes a run
   since 2026-12-01, about 8 with the refresh, about USD 1.44 a month.
+- 2026-12-03 (ADR-0036's Reading of 2026-12-03): the first Consequence's fetch of the public
+  endpoints no longer holds. The dry run makes the exchanges' hosts unreachable and runs the
+  daily steps on a store seeded with a synthetic close, which the day guard turns away; it still
+  prints only the closed set's lines (`tools/data/daily.md`, The dry run).
