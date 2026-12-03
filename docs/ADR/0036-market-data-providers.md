@@ -752,13 +752,15 @@ Read with WebFetch on 2026-12-03:
 - Kraken's REST reference for OHLC, https://docs.kraken.com/api/docs/rest-api/get-ohlc-data: "The
   last entry in the OHLC array is for the current, not-yet-committed timeframe and will always be
   present, regardless of the value of since." It gives no time at which a timeframe is committed.
-- Neither exchange's support site has an article on how its candles are built or revised.
+- The support pages searched the same day: Bitstamp's FAQ, https://www.bitstamp.net/faq/, returned
+  no text, and support.bitstamp.net did not resolve; Kraken's support search for "OHLC", on
+  support.kraken.com, returned no article on candles.
 
 Decided:
 
-- Neither exchange documents when its daily candle is final, so the job takes the one publish time
-  and cache the pipeline cites, the Reading of 2026-11-08, "a close dated D is final from 00:10:30
-  UTC on D+1": CoinGecko's 00:00 point appears at 00:10 UTC and its last point is cached 30 s. It is
+- Neither exchange's API reference, nor the support pages searched on 2026-12-03, states when a
+  daily candle is final, so the job takes the one publish time and cache the pipeline cites, the
+  Reading of 2026-11-08, "a close dated D is final from 00:10:30 UTC on D+1": CoinGecko's 00:00 point appears at 00:10 UTC and its last point is cached 30 s. It is
   CoinGecko's bound, not the exchanges'; the job uses it as its margin because no other bound has a
   source (`docs/BUILD-PROMPT.md` asks for one before a rule on when external data is final).
 - The pin step, in both workflows: with 120 s or less left in the UTC day, or less than 630 s past
@@ -771,8 +773,12 @@ Decided:
   The private job's timeout goes from 25 to 36 minutes (Bitstamp's step 8, Kraken's 10, the
   checkouts, the install and the commit 5, the pin 13), the dry run's from 27 to 38 (the same and the
   ECB's 2). `tools/data/workflow.test.ts` reads the pin's wait from the step's own numbers.
-- The scheduled run starts at 01:17 UTC and does not reach the margin; a dispatch, or a run queued
-  behind another, can.
+- A run reaches the pin step between 23:58:00 and 00:10:30 UTC in three ways: a scheduled run that
+  GitHub starts late, a dispatch, or a run queued behind another in the concurrency group
+  `closes-store`. The schedule is 01:17 UTC, but from 2026-11-28 to 2026-12-02 GitHub started the
+  scheduled runs 7.5 to 21.5 h late, later each day: the run 46702750481 at 17:24 UTC on 2026-12-01
+  and the run 46987891680 at 22:43 UTC on 2026-12-02. A scheduled run started that late can reach the pin step in the UTC day's last
+  2 minutes.
 
 Rejected:
 
