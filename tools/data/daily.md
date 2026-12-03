@@ -258,7 +258,7 @@ git with hooks off and gh from the runner image, and no pnpm, node or script of 
    `publish: unchanged` when nothing differs;
 3. without the token, ends with `::notice::publish: no token, <n> files changed` before any request;
 4. commits as the owner's noreply address, with the subject
-   `chore(data): add the reference closes through <L> and the ECB's rates through <R>`, L the last
+   `chore(data): update the reference closes through <L> and the ECB's rates through <R>`, L the last
    close day in `index.json` and R the ECB line's last day, refusing either when it is not a date;
 5. finds the open pull request from this repository whose head is data/closes, ignoring a fork's,
    and ends with `publish: no change since #<n>` when that branch already holds the same folder;
@@ -266,13 +266,16 @@ git with hooks off and gh from the runner image, and no pnpm, node or script of 
 6. pushes to data/closes with a lease on the commit it read there (none when the branch is absent),
    the token reaching git only through gh's credential helper, and ends with
    `publish refused: the push was rejected` when the branch moved meanwhile;
-7. with no open pull request, opens one labelled `bot`, its body the dataset's and the ECB's lines,
-   each only when it matches its closed pattern, the private run's id and one sentence pointing to
-   `packages/data/DATA-LICENSE.md`; it prints `publish: #<n> opened` or `publish: #<n> updated`;
+7. with no open pull request, opens one labelled `bot` and titled with the commit's subject, its body
+   the dataset's and the ECB's lines in one fenced block, each only when it matches its closed
+   pattern, the private run's id and one sentence pointing to `packages/data/DATA-LICENSE.md`, and
+   prints `publish: #<n> opened`; with one open, sets its title to the new subject and prints
+   `publish: #<n> updated`;
 8. with a revised close, or a pull request already labelled `needs-owner`, labels it `needs-owner`
    and prints `publish: #<n> waits for the owner, <r> revised`; otherwise it arms auto-merge by
    rebase on the pushed commit and prints `publish: auto-merge armed on #<n>`, or
-   `::notice::publish: auto-merge refused on #<n>` and exits 0 when the repository refuses it.
+   `::notice::publish: auto-merge refused on #<n>; it waits for the owner` and exits 0 when the
+   repository refuses it.
 
 Its other refusals print `publish refused: <reason>` and fail the job. Until the owner's token
 exists, every run that changes the folder ends at step 3 (ADR-0059, The owner's item).

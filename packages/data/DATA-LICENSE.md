@@ -1,9 +1,10 @@
 # The reference closes and the ECB rates files: terms
 
 This file covers the dataset in this package's prices folder: one file per coin, an index, and the ECB's rates files (below). The
-folder is empty until the dataset is published. The files are updated by pull requests to this
-repository, from a scheduled job once its token exists; a changed published close is recorded in
-ADR-0036.
+folder is empty until the dataset is published. Pull requests to this repository change the files.
+Today they are opened by hand. Once the owner of this repository adds a token for it, a scheduled
+job opens them too. A pull request that changes a published close merges only after ADR-0036
+records the change.
 
 ## What the values are
 
