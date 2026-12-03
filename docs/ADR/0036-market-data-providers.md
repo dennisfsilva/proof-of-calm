@@ -774,7 +774,9 @@ Decided:
 - The budgets: the pin step's wait rises from at most 121 s to at most 750 s, 13 minutes rounded up.
   The private job's timeout goes from 25 to 36 minutes (Bitstamp's step 8, Kraken's 10, the
   checkouts, the install and the commit 5, the pin 13), the dry run's from 27 to 38 (the same and the
-  ECB's 2). `tools/data/workflow.test.ts` reads the pin's wait from the step's own numbers.
+  ECB's 2). `tools/data/workflow.test.ts` reads the pin's wait from the step's own numbers. #729
+  raised both to 41 minutes the same day: the refresh step's 3 in each job and the upload's 2 in the
+  private job (`tools/data/daily.md`, Where it runs and The dry run).
 - A run reaches the pin step between 23:58:00 and 00:10:30 UTC as a scheduled run that GitHub
   starts late, a dispatch, a run queued behind another in the concurrency group `closes-store`, or a
   rerun (the rule on reruns: `tools/data/daily.md`, Where it runs). The schedule is 01:17 UTC, but
