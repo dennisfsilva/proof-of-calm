@@ -94,7 +94,7 @@ None.
 ## Deviations
 
 - 2026-12-03 (ADR-0059): after its commit, the job writes the dataset and the ECB's rates, and a
-  second job proposes them to this repository's `main` as a pull request, using a fine-grained
+  second job is to propose them to this repository's `main` as a pull request, using a fine-grained
   token the owner will create (Contents and Pull requests write on this repository only). The
   token is to be the private repository's secret `DATA_PR_TOKEN`, read by one step of a job that
   runs no code of this repository. Decision 3's "nothing for the owner to create" no longer holds

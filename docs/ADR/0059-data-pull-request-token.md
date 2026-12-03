@@ -64,13 +64,13 @@ The vendors' pages, read on 2026-12-03 (none carries a date):
 
 1. **The credential.** One fine-grained token of the owner's account: "Only select repositories",
    dennisfsilva/proof-of-calm; Contents and Pull requests read and write; no Workflows permission;
-   366 days. It is held only as the Actions secret `DATA_PR_TOKEN` of the private repository and
-   read by one step of a job that runs no code of this repository. It can push any branch except
-   `main`, push tags, and open, label and merge a pull request whose checks pass; it cannot reach
-   `main` directly, the settings, the ruleset, the secrets, the workflow files or the store. A stolen
-   token could merge a passing branch of its own, so it never sits on a runner that has run
-   repository code. It is renewed by its expiry date, which the tracker #23 records, and at once on
-   any suspicion.
+   366 days. It is to be held only as the Actions secret `DATA_PR_TOKEN` of the private repository
+   and read by one step of a job that runs no code of this repository. It will be able to push any
+   branch except `main`, push tags, and open, label and merge a pull request whose checks pass; it
+   will not reach `main` directly, the settings, the ruleset, the secrets, the workflow files or the
+   store. A stolen token could merge a passing branch of its own, so it is never to sit on a runner
+   that has run repository code. It is to be renewed by its expiry date, which the tracker #23 will
+   record, and at once on any suspicion.
 2. **Reads (ADR-0036's Reading of 2026-12-03).** The private job reads each exchange at most once a
    UTC day per pair. A step pins the UTC day and both daily steps take it. A day guard sends nothing
    once the store holds yesterday's close for that exchange or for one whose step runs after it; a
@@ -131,7 +131,8 @@ Deviation of 2026-12-01), and M2's "refreshed by the scheduled job" waits for th
 - A missed day heals through Kraken's window; Bitstamp's close for that day is lost, so the day is
   Kraken's own close. A day whose store and `main` disagree on sources is refused, the run turns
   red, and a session decides with a Reading.
-- The secrets of ADR-0037's Consequences gain `DATA_PR_TOKEN`, held in the private repository.
+- The secrets of ADR-0037's Consequences are to gain `DATA_PR_TOKEN`, held in the private
+  repository once the owner creates it.
 - ADR-0058's Consequence "The owner's list gains no item beyond the optional budget" no longer
   holds: the list gains the token.
 
