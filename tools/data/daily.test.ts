@@ -598,7 +598,9 @@ describe('the day guard', { timeout: 45_000 }, () => {
   // the pairs that failed after it have no Bitstamp close that day.
   const [first] = symbols('bitstamp', 'EUR');
   const firstOnly = (url: URL) =>
-    url.hostname === HOST.bitstamp && !url.pathname.includes(`/${first}/`) ? new Response('', { status: 500 }) : undefined;
+    url.hostname === HOST.bitstamp && !url.pathname.includes(`/${first}/`)
+      ? new Response('', { status: 500 })
+      : undefined;
 
   it('marks the Bitstamp day once its first pair delivered and the rest answered http 500, so a rerun sends nothing', async () => {
     const { clean, out, err } = await run(exchanges({ answer: firstOnly }).io, { exchanges: ['bitstamp'], marks });

@@ -103,9 +103,7 @@ describe.each([
   it('gives Bitstamp 8 minutes and Kraken 10, within a job that has room for both, the pin’s wait and its setup', () => {
     const [bitstamp, kraken] = STEPS[name].map((title) => minutes(step(text, title), 8));
     expect([bitstamp, kraken]).toEqual([8, 10]);
-    expect(minutes(text, 4)).toBeGreaterThanOrEqual(
-      (bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES + PIN_WAIT_MINUTES,
-    );
+    expect(minutes(text, 4)).toBeGreaterThanOrEqual((bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES + PIN_WAIT_MINUTES);
   });
 
   it('runs Kraken’s step after Bitstamp’s failed or timed out, unless cancelled or the install failed', () => {
@@ -124,12 +122,15 @@ it('calls the same exchanges in the template and the dry run, so a branch’s dr
 // The pin step's script run by bash, as the runner runs it (commit-step.test.ts finds the same bash), with `date`
 // and `sleep` stubbed on PATH: `date` reads a clock file, `sleep` records its seconds and moves that clock on.
 describe('the pin step', { timeout: 30_000 }, () => {
-  const script = (/ {8}run: \|\n((?: {10}.*\n)+)/.exec(step(store, 'Pin the UTC day both daily steps read'))?.[1] ?? '')
-    .replaceAll(/^ {10}/gm, '');
+  const script = (
+    / {8}run: \|\n((?: {10}.*\n)+)/.exec(step(store, 'Pin the UTC day both daily steps read'))?.[1] ?? ''
+  ).replaceAll(/^ {10}/gm, '');
   const bash =
     process.platform === 'win32'
       ? join(
-          dirname(dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim()))),
+          dirname(
+            dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim())),
+          ),
           'bin',
           'bash.exe',
         )
@@ -163,11 +164,15 @@ describe('the pin step', { timeout: 30_000 }, () => {
         BEFORE: at.slice(0, 10),
         AFTER: new Date(midnight).toISOString().slice(0, 10),
       };
-      const result = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `PATH="$PWD/bin:$PATH"\n${script}`], {
-        cwd: dir,
-        env,
-        encoding: 'utf8',
-      });
+      const result = spawnSync(
+        bash,
+        ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `PATH="$PWD/bin:$PATH"\n${script}`],
+        {
+          cwd: dir,
+          env,
+          encoding: 'utf8',
+        },
+      );
       expect(result.status, result.stderr).toBe(0);
       const slept = existsSync(join(dir, 'sleeps')) ? readFileSync(join(dir, 'sleeps'), 'utf8') : '';
       return { slept, written: readFileSync(join(dir, 'github-env'), 'utf8') };
