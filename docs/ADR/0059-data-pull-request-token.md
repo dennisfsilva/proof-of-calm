@@ -9,11 +9,13 @@ appends each day's closes to the private store in dennisfsilva/proof-of-calm-clo
 refreshes `packages/data/prices` by hand with `tools/data/dataset.ts` and `tools/data/ecb.ts` and a
 pull request (ADR-0037's Deviation of 2026-12-01, D7). `main` takes changes only through a pull
 request whose four required checks pass, with no approval and no bypass actor. ADR-0058 Decision 3
-gave the owner nothing to create. The letters read each exchange's previous day's candle once a day
-per pair (`docs/research/letters/bitstamp.md`, `docs/research/letters/kraken-market-data.md`), and
-Kraken's yes covers one request a second from one address, never spread over several addresses
-(ADR-0036's Reading of 2026-11-27). On 2026-11-27 and 2026-12-01 the private job read Bitstamp's
-pairs a second time on the same day; ADR-0036's Reading of 2026-12-03 records those runs.
+gave the owner nothing to create. The letters describe reading each exchange's previous day's candle
+once a day per pair (`docs/research/letters/bitstamp.md`,
+`docs/research/letters/kraken-market-data.md`). Kraken's yes covers its public OHLC endpoint at one
+request a second from one address, never spread over several addresses, which covers re-reading its
+latest 720 candles per pair (ADR-0036's Reading of 2026-11-27). On 2026-11-27 and 2026-12-01 the
+private job read both exchanges' pairs a second time on the same day, and the public dry runs read
+them from 2026-11-27 to 2026-12-02; ADR-0036's Reading of 2026-12-03 records those runs.
 
 The vendors' pages, read on 2026-12-03 (none carries a date):
 
@@ -77,9 +79,10 @@ The vendors' pages, read on 2026-12-03 (none carries a date):
    same-day marker counts Bitstamp's read as done once Bitstamp answered, even when the store's
    commit or push then fails. Kraken takes one request per pair, one a second, from one address.
 3. **No weekly job.** Each day's first run re-reads Kraken's latest 720 candles per pair, more than
-   365 days, and the store's merge counts a changed close as revised without storing it. Bitstamp's
-   past candles are never read again. The ECB's whole file is read on each run, and `tools/data/ecb.ts`
-   refuses a changed committed rate. `tools/data/dataset.ts` counts the committed days whose close a
+   365 days, which Kraken's yes covers (ADR-0036's Reading of 2026-11-27: its public OHLC endpoint,
+   at most one request a second per address), and the store's merge counts a changed close as
+   revised without storing it. Bitstamp's past candles are never read again. The ECB's whole file
+   is read on each run, and `tools/data/ecb.ts` refuses a changed committed rate. `tools/data/dataset.ts` counts the committed days whose close a
    run changes while their sources stay the same (`revised`). Every output line is a count.
 4. **The jobs.** After the store's commit, the private job writes the dataset and the ECB's rates
    and passes the folder to a second job, `publish`, as a private artefact kept 1 day. `publish`

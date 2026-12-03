@@ -59,14 +59,15 @@ None.
   exists (a later session; it needs an owner credential), a session refreshes the folder by hand with
   `dataset.ts` and a pull request, not by a commit to `main`.
 - 2026-12-03, the weekly re-read and the refresh's commit (ADR-0059): no weekly job. Each day's
-  first run re-reads Kraken's latest 720 candles per pair, more than the 365 days above, and the
-  store's merge counts a changed close as revised without storing it; Bitstamp's past candles are
-  never read again (ADR-0036's Reading of 2026-11-23); the ECB's whole file is read on each run,
-  and a changed committed rate stops `tools/data/ecb.ts`; `tools/data/dataset.ts` counts the
-  published closes a refresh would change. Every line is a count. Once the owner creates the
-  token, the refresh is to reach `main` by a pull request that the private job opens with it,
-  merging by itself only when no published close changes; a revised close is to go out labelled
-  `needs-owner`, which the owner merges after a session's review; a change between one and two
-  sources on a published day never reaches `main`. Every refresh before the token exists is by
-  hand (the entry above, D7). The secrets in the Consequences are to gain `DATA_PR_TOKEN`, held in
-  the private repository once it exists.
+  first run re-reads Kraken's latest 720 candles per pair, more than the 365 days above, which
+  Kraken's yes covers (ADR-0036's Reading of 2026-11-27: its public OHLC endpoint, at most one
+  request a second per address), and the store's merge counts a changed close as revised without
+  storing it; Bitstamp's past candles are never read again (ADR-0036's Reading of 2026-11-23); the
+  ECB's whole file is read on each run, and a changed committed rate stops `tools/data/ecb.ts`;
+  `tools/data/dataset.ts` counts the published closes a refresh would change. Every line is a
+  count. Once the owner creates the token, the refresh is to reach `main` by a pull request that
+  the private job opens with it, merging by itself only when no published close changes; a
+  revised close is to go out labelled `needs-owner`, which the owner merges after a session's
+  review; a change between one and two sources on a published day never reaches `main`. Every
+  refresh before the token exists is by hand (the entry above, D7). The secrets in the
+  Consequences are to gain `DATA_PR_TOKEN`, held in the private repository once it exists.
