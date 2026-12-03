@@ -720,8 +720,13 @@ Decided:
   is absent, so a failed commit or push leaves the day read (`tools/data/daily.md`, The day guard).
   A delivered answer marks the day: a read pair, or a 200 answer the reader refuses as `malformed`,
   whose body may hold the closes. An HTTP error status, a rate limit, an error body (Kraken's `error`
-  array, Bitstamp's error object), a timeout or a network failure carries no candle and leaves the
-  day open, so a later run that day may read the exchange again (counsel's ruling on C2, #672).
+  array, Bitstamp's error object), a timeout or a network failure carries no candle. The day is the
+  exchange's, not the pair's: while no pair of that exchange has delivered an answer that day, such a
+  failure leaves the day open, so a later run that day may read the exchange again; once one pair has
+  delivered, the day is read for every pair of that exchange. A Bitstamp pair that failed after it
+  has no Bitstamp close for that day, and the day's reference close is Kraken's alone where Kraken has
+  one; a Kraken pair that failed is read again by the next day's window (counsel's ruling on C2, #672;
+  decided in #723, since marks per pair would help only a same-day dispatch).
   Kraken's job sends one request per pair, paced one a second, from one address per run.
 - Whether to tell Bitstamp about the second reads is the owner's decision (counsel's finding 3).
 
