@@ -163,3 +163,7 @@ None.
   turns red, and a session decides with a Reading" is no longer true of the writer: it keeps such a
   day's committed row and counts it as a source kept (Decision, step 7). No Reading changes a
   published day's sources (ADR-0036's Reading of 2026-12-03 on a published day's sources).
+- **2026-12-03.** Decision 5's subject begins `chore(data): update the reference closes`, not
+  `add`, since a commit with a revised close adds nothing; on an update of the open data pull
+  request the job also sets its title to the new subject, so the title's dates stay those of its
+  head (`tools/data/daily.md`, The data pull request).
