@@ -185,6 +185,7 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   keeps this item open.
 - The data pull request's token (ADR-0059, The owner's item; decided 2026-12-03): after the owner's
   yes, the owner creates the fine-grained token, saves it as `DATA_PR_TOKEN` in the private
-  repository and allows auto-merge on this repository. Until then a session refreshes the dataset by
-  hand.
+  repository, and a session then turns on auto-merge on this repository. Until then the private
+  job's publish step ends with its notice and the count of changed files, and a session refreshes the
+  dataset by hand (`tools/data/daily.md`, The data pull request).
 - The email provider's final pick at M3 (ADR-0026); the `Mailer` port makes it a one-file change.

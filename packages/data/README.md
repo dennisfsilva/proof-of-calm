@@ -100,8 +100,8 @@ the same pull request.
 
 Decided on 2026-12-01 (#579):
 
-- D7: until the scheduled refresh exists (a later session; it needs an owner credential), a session
-  refreshes the dataset by hand: it runs `dataset.ts` against the private store, with no `--out`, and
+- D7: until the private job's data pull request runs (it waits for the owner's token: ADR-0059, The
+  owner's item; `tools/data/daily.md`, The data pull request), a session refreshes the dataset by hand: it runs `dataset.ts` against the private store, with no `--out`, and
   opens a pull request with the changed files (ADR-0037, Deviations of 2026-12-01). A published date
   keeps its sources: the writer keeps a committed day's row when its `sources` or `only` would change
   and counts it as a source kept, and no flag publishes such a change; it refuses a refresh in which a
@@ -112,8 +112,7 @@ Decided on 2026-12-01 (#579):
   hand (ADR-0036, Reading of 2026-12-03 on a published day's sources). The published-days check in
   `ci.yml`'s verify job fails any pull request that breaks this. Published days that hold a source
   taken out leave `main` only through the full exit, one pull request that turns the flag off and
-  empties the folder, and a re-entry never publishes a date that the folder's git history holds with
-  other sources; its review checks every re-entered date against that history
+  empties the folder, and a re-entry keeps the sources the folder's history gives each date
   (`tools/data/README.md`, The published-days check). A refresh that revises a published close goes
   out only in a pull request labelled `needs-owner` (amended on 2026-12-03: ADR-0036, Reading of
   2026-12-03 on a published day's sources, #672; ADR-0059, Decision, step 7): a session's hand refresh
