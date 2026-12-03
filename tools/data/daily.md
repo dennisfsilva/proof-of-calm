@@ -67,10 +67,13 @@ runner runs none of them: the closes read that run are lost, and with them Bitst
 rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
 running private job, and none force-cancels it. After a lost runner or a force-cancel, no session
 reruns or dispatches the job that UTC day: a run whose Bitstamp mark was not saved would read
-Bitstamp's delivered pairs again. A session dispatches the job only once both of that UTC day's
-marks, `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's
-Actions cache, so its run reads no exchange, and a dispatch that loses its runner leaves nothing for
-that day's scheduled run to read again.
+Bitstamp's delivered pairs again. A session dispatches the job only before 23:30 UTC, while no run
+of it is in progress or queued, and only once both of that UTC day's marks,
+`closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's Actions
+cache: a run that pins that day reads no exchange. A dispatch closer to midnight, or one queued behind
+another run (concurrency group `closes-store`), can pin the next day, since the pin step runs after
+the checkouts, the setup and the install and sleeps past midnight with 120 seconds or less left; that
+day's marks do not exist yet, so the run can read both exchanges.
 
 A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
@@ -122,10 +125,12 @@ puts a mark saved earlier that day into `marks/` before the daily steps, and `ac
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
 push that fails afterwards leaves the day read and a rerun or a second dispatch reads nothing. The
 cache, not a commit, holds the mark because the cache entry is written whether or not the store's
-push succeeds. Besides an open day, a day can be read again only when its delivered answer was lost
-before its mark was written (a step killed between the answer and the write), or when its mark was
-written but never saved to the cache (a lost runner or a force-cancel); the session rule above keeps
-sessions from starting such a run.
+push succeeds. Besides an open day, a later run that day can read a delivered day again whenever no
+mark of it reached the cache and the store holds no close that turns the exchange away (above), for
+example when its answer was lost before its mark was written (a step killed between the answer and
+the write), when its mark could not be written (`<exchange>: mark not written`) or was not saved to
+the cache, or when its mark was lost with a lost runner or a force-cancel. A session starts no such
+run: it dispatches only once both of the day's marks are cached (Where it runs, above).
 
 ## Windows
 
