@@ -23,9 +23,9 @@ const PINS = [
   'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
 ];
-// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. No daily step
-// starts between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or
-// less left in the UTC day, or less than 630 s past midnight, it waits until 00:10:30 UTC, CoinGecko's documented
+// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. It pins no day
+// between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or less
+// left in the UTC day, or less than 630 s past midnight, it waits until 00:10:30 UTC, CoinGecko's documented
 // bound for a final close (ADR-0036, Reading of 2026-11-08), since neither exchange documents one. Otherwise the
 // cache restores between the pin and Bitstamp's step (under 1 s each in the private run 47132176408, 2026-12-03)
 // have more than 2 minutes, so that step does not start after midnight on the day before.
