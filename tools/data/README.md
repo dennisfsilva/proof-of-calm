@@ -287,7 +287,7 @@ holds every date the file's era published, with the sources each version of that
 holds when every commit since the start that changes the folder was itself compared with its parent,
 which the one-commit rule below makes true: no commit after the start, 30663446a (2026-12-03, 16:45
 UTC), changed the folder before that rule, the last one before it being 164bf2498 (15:07 UTC the same
-day). The check reads the history only when a coin file at the head adds a date, once for all such
+day). The check reads the file versions only when a coin file at the head adds a date, once for all such
 files, with one `git log` for its start, one for the versions before it, one for the deletions since
 and one `git cat-file` that reads each distinct version once, so the read grows with the exits, not
 with the commits. It refuses a shallow repository, whose history ends early, a version that `git log`
@@ -323,7 +323,7 @@ The check's lines, counts only, never a close or a date:
   request changes it in one commit`, `published refused: usage`, `published refused: the base cannot
   be read` or `published refused: the history cannot be read`.
 
-It exits 0 after a line on stdout and 1 on a refusal. It imports nothing outside Node, so it runs
+It exits 0 after its lines on stdout and 1 on a refusal. It imports nothing outside Node, so it runs
 without `hooks.ts` and before `pnpm install`. ci.yml's `verify` job runs it in the step "Published
 days keep their sources", right after the content review guard: the base is the pull request's base,
 or on a push to main the push's previous head; the step copies the base commit's own script into the
