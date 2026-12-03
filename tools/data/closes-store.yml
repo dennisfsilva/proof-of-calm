@@ -5,8 +5,10 @@
 # store's checkout, one step per exchange, each with its own timeout, Bitstamp's before Kraken's (with
 # Coinbase's off line), and commits what they added with the private repository's own GITHUB_TOKEN. Kraken's step and the
 # commit step run after a failed pair too, so the other pairs' closes are kept, and after an earlier daily
-# step's own timeout, which fails that step without cancelling the job; Kraken's step needs the install to
-# have passed, and with it the cmp. The commit step stages only the store's finished .csv
+# step's own timeout, which fails that step without cancelling the job; both need the install to have
+# passed, and with it the cmp. On a cancel, by hand or by the job's timeout, the mark saves and the commit
+# step still run (always()), within the 3 minutes of the commit's own timeout, and Kraken's step does not
+# (daily.md, Where it runs); a force-cancel runs none of them. The commit step stages only the store's finished .csv
 # files, never a temporary file a killed write left, in one commit per exchange, Bitstamp's first and
 # Kraken's last; an exchange with no such file, tracked or new (a fresh store, or a first run whose pairs
 # all failed), is skipped and does not stop the other's commit. A push rejected because the store moved on after the checkout (a backfill or a workflow
@@ -14,13 +16,14 @@
 # top of a pull with rebase. A rebase that conflicts only on Kraken files skips Kraken's commit (the next
 # run's 720-day window reads that day again) and goes on, so Bitstamp's day, which cannot be read again,
 # is pushed, and the step fails at the end; a conflict on any other file aborts the rebase and fails the
-# step. A step before the daily steps pins the UTC day, and both read it with --today, so a run that
-# crosses midnight keeps one day. The day guard (daily.md, The day guard; ADR-0036, Reading of
+# step. A step before the daily steps pins the UTC day, after sleeping past midnight when 120 s or less
+# are left, and both read it with --today, so a run that crosses midnight keeps one day. The day guard (daily.md, The day guard; ADR-0036, Reading of
 # 2026-12-03) reads an exchange at most once that day: not while the store holds a close of yesterday for
 # it or for an exchange whose step runs after it, and not while its mark of the day is in the cache. A
 # mark is an empty file named by exchange and date, written by the daily job at the exchange's first
 # delivered answer (a read pair, or a 200 answer refused as malformed; an HTTP error, a rate limit, an
-# error body, a timeout or a network failure leaves the day open) and saved right after its step, so a
+# error body, a timeout or a network failure leaves the day open only while no pair of that exchange has
+# delivered, since the day is the exchange's, not the pair's) and saved right after its step, so a
 # commit or push that fails later leaves the day read. The
 # marks are the only cache; no artifact.
 name: Closes store

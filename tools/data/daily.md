@@ -46,12 +46,28 @@ every one of its pairs failed), gets no commit and does not stop the other excha
 Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
 short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
 (Windows), Kraken's step 10 minutes, and the job 25, which leaves about 7 minutes for the checkouts,
-the install and the commit. A step timeout fails that step without cancelling the job (GitHub's runner
-marks the step failed), so Kraken's step and the commit step, which run unless the run was cancelled,
-still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow or failed
-step wrote. Kraken's step also needs the install step to have passed, and with it the `cmp`, so a copy
-that differs reads nothing. The commit step runs after a failed pair too, so the other pairs' closes
-are kept. A push to the private repository
+the install, the pin step's wait of up to 2 minutes (The day guard) and the commit. A step timeout fails
+that step without cancelling the job (GitHub's runner marks the step failed), so Kraken's step and the
+commit step still run after Bitstamp's step timed out or failed, and the commit step keeps what a slow
+or failed step wrote. Kraken's step and the commit step both need the install step to have passed, and
+with it the `cmp`, so a copy that differs reads and commits nothing. The commit step runs after a
+failed pair too, so the other pairs' closes are kept.
+
+A cancel, by hand or by the job's 25-minute timeout (GitHub cancels a job that reaches its
+`timeout-minutes`), stops the running step: GitHub's runner sends it SIGINT, then SIGTERM 7.5 seconds
+later, and kills it 2.5 seconds after that. The steps whose condition holds on a cancel then run: the
+two mark saves and the commit step, whose condition is `always()` with the install passed, so the
+closes the daily steps wrote reach the store. Kraken's step does not run after a cancel (`!cancelled()`).
+A store write is a temporary file renamed (`store.ts`) and the commit stages only `.csv` files, so a
+step stopped mid-write leaves only finished files to commit. GitHub ends everything still running
+5 minutes after the cancel; the commit step's own timeout is 3 minutes, and each mark save took about
+a second in the private run 47132176408 of 2026-12-03, so both saves and the commit fit
+(`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which ignores `always()`) or a lost
+runner runs none of them: the closes read that run are lost, and with them Bitstamp's day, which a
+rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
+running private job, and none force-cancels it.
+
+A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
 push rejected; the commit step then pulls with rebase and pushes again, up to 3 times 10 seconds
 apart, and fails after the last try, so the run is red for the owner and the day's closes, committed
@@ -85,10 +101,16 @@ The job writes the mark at the exchange's first delivered answer, before any sto
 run. A delivered answer marks the day: a read pair, or a 200 answer the reader refuses as
 `malformed`, whose body may hold the closes. An HTTP error status, a rate limit, an error body
 (Kraken's `error` array, Bitstamp's error object), a timeout or a network failure carries no candle
-and leaves the day open, so a later run that day may read the exchange again. A mark it cannot
+and leaves the day open, so a later run that day may read the exchange again, but only while no pair
+of that exchange has delivered: the day is the exchange's, and a pair that fails after one delivered
+is not read again that day (ADR-0036, Reading of 2026-12-03). A mark it cannot
 write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
 reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
-`--today`, so a run that crosses midnight keeps one day. The marks live in the private repository's
+`--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day
+that step first sleeps past midnight, so the two cache restores between it and Bitstamp's step (under
+a second each in the private run 47132176408 of 2026-12-03) never start Bitstamp's step after
+midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
+(Windows) while the earlier ones had marked the day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
 puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
