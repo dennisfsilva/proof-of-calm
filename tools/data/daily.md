@@ -274,7 +274,7 @@ git with hooks off and gh from the runner image, and no pnpm, node or script of 
 8. with a revised close, or a pull request already labelled `needs-owner`, labels it `needs-owner`
    and prints `publish: #<n> waits for the owner, <r> revised`; otherwise it arms auto-merge by
    rebase on the pushed commit and prints `publish: auto-merge armed on #<n>`, or
-   `::notice::publish: auto-merge refused on #<n>; it waits for the owner` and exits 0 when the
+   `::notice::publish: auto-merge refused on #<n>; #<n> waits for the owner` and exits 0 when the
    repository refuses it.
 
 Its other refusals print `publish refused: <reason>` and fail the job. Until the owner's token
