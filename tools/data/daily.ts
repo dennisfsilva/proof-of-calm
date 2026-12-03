@@ -144,8 +144,17 @@ export async function runDaily(
     // One pacer per exchange and run, so the spacing holds across all its pairs.
     const paced = pace(PACE_MS, io);
     const from = addDays(options.today, -days);
-    // Marked once, at the exchange's first answer: a later failed commit or push leaves the day read.
-    let marked = options.marks === undefined;
+    // Marked once, at the exchange's first delivered answer (daily.md, The day guard): a read, or a 200 body the
+    // reader refuses as malformed, which may hold the closes. A later failed commit or push leaves the day read.
+    let marked = false;
+    const mark = async () => {
+      if (marked || options.marks === undefined) return;
+      marked = true;
+      if (!(await writeMark(options.marks, exchange, to))) {
+        print.err(`${exchange}: mark not written`);
+        clean = false;
+      }
+    };
     // Unreachable pairs in a row, across both quotes: an outage of a healing exchange costs STOP_AFTER
     // timeouts, not one per pair; one that cannot heal tries every pair.
     const stopAfter = HEALS[exchange] ? STOP_AFTER : Number.POSITIVE_INFINITY;
@@ -182,17 +191,12 @@ export async function runDaily(
           const refusal = message(error);
           const closed = READER_REFUSAL.test(refusal);
           print.err(closed ? refusal : `refused: ${exchange} ${symbol} unexpected error`);
+          if (closed && refusal.endsWith(' malformed')) await mark();
           unreachable = closed && refusal.endsWith(' unreachable') ? unreachable + 1 : 0;
           if (unreachable === stopAfter) print.err(`${exchange}: stopped after ${STOP_AFTER} unreachable`);
           continue;
         }
-        if (!marked && options.marks !== undefined) {
-          marked = true;
-          if (!(await writeMark(options.marks, exchange, to))) {
-            print.err(`${exchange}: mark not written`);
-            clean = false;
-          }
-        }
+        await mark();
         quiet += fresh.quiet;
         const merged = mergeAppend(stored, fresh.rows);
         if (!options.dry && merged.added > 0) {

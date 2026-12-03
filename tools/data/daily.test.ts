@@ -54,8 +54,10 @@ type Request = { url: URL; at: number };
 // or, stalled, no answer until the try's timeout. Bitstamp: the daily candle of the day it is asked for,
 // or, for its first `bitstampDown` requests, no answer until the try's timeout. A symbol in `quiet` had no
 // trades on any day: its candles repeat the close with volume zero (Bitstamp) or a count of zero (Kraken).
+// `answer`, when it gives a response for a request, answers that request instead.
 function exchanges(
   options: {
+    answer?: (url: URL) => Response | undefined;
     bitstampDown?: number;
     close?: string;
     fail?: string;
@@ -82,6 +84,8 @@ function exchanges(
     fetch: async (input) => {
       const url = new URL(String(input));
       requests.push({ url, at: clock });
+      const given = options.answer?.(url);
+      if (given !== undefined) return given;
       if (url.hostname === 'api.kraken.com') {
         if (options.stall) {
           clock += REQUEST_TIMEOUT_MS;
@@ -528,6 +532,66 @@ describe('the day guard', { timeout: 45_000 }, () => {
     const { io, requests } = exchanges();
     await run(io, { exchanges: ['bitstamp'], marks });
     expect(requests).toHaveLength(pairs);
+  });
+
+  // The delivered answers (daily.md, The day guard; counsel's ruling on C2, #672): a read, or a 200 body the reader
+  // refuses as malformed, which may hold the closes, marks the day; an answer that carries no candle leaves it open.
+  const HOST = { bitstamp: 'www.bitstamp.net', kraken: 'api.kraken.com' } as const;
+  const listed = (exchange: 'bitstamp' | 'kraken') => count(exchange, 'EUR') + count(exchange, 'USD');
+  // The exchange alone, twice with the marks: every request of the first run gets `answer`, the second run's are read.
+  async function twice(exchange: 'bitstamp' | 'kraken', answer: () => Response) {
+    const first = exchanges({ answer: (url) => (url.hostname === HOST[exchange] ? answer() : undefined) });
+    await run(first.io, { exchanges: [exchange], marks });
+    const marked = readdirSync(marks);
+    const second = exchanges();
+    await run(second.io, { exchanges: [exchange], marks });
+    return { marked, again: second.requests.length };
+  }
+
+  it.each([
+    ['bitstamp', 'http 500', () => new Response('', { status: 500 })],
+    ['kraken', 'http 500', () => new Response('', { status: 500 })],
+    ['bitstamp', 'a rate limit', () => new Response('', { status: 429 })],
+    ['kraken', 'its error array', () => Response.json({ error: ['EQuery:Unknown asset pair'] })],
+    ['bitstamp', 'its error object', () => Response.json({ code: 'API0005', errors: [] })],
+  ] as const)(
+    'marks no %s day whose every pair answers %s, so a second run reads it again',
+    async (exchange, _, answer) => {
+      const { marked, again } = await twice(exchange, answer);
+      expect(marked).toEqual([]);
+      expect(again).toBe(listed(exchange));
+    },
+  );
+
+  it.each([
+    ['bitstamp', 'a 200 body in a changed shape', () => Response.json({ changed: { ohlc: [] } })],
+    ['kraken', 'a 200 body in a changed shape', () => Response.json({ changed: [] })],
+    ['bitstamp', 'a 200 body that is not JSON', () => new Response('<html>', { status: 200 })],
+  ] as const)(
+    'marks the %s day whose every pair answers %s, so a second run sends nothing',
+    async (exchange, _, answer) => {
+      const { marked, again } = await twice(exchange, answer);
+      expect(marked).toEqual([`${exchange}-${YESTERDAY}`]);
+      expect(again).toBe(0);
+    },
+  );
+
+  it('marks once when one malformed pair comes before good ones', async () => {
+    const [symbol] = symbols('bitstamp', 'EUR');
+    const malformed = (url: URL) => (url.pathname.includes(`/${symbol}/`) ? Response.json({ changed: [] }) : undefined);
+    const { io, requests } = exchanges({ answer: malformed });
+    await run(io, { exchanges: ['bitstamp'], marks });
+    expect(readdirSync(marks)).toEqual([`bitstamp-${YESTERDAY}`]);
+    expect(requests).toHaveLength(listed('bitstamp'));
+    // With the marks folder unwritable and the store emptied, the try at the malformed pair is the only mark line.
+    rmSync(join(store, 'closes'), { recursive: true });
+    const blocked = join(marks, 'file');
+    writeFileSync(blocked, '');
+    const { err } = await run(exchanges({ answer: malformed }).io, {
+      exchanges: ['bitstamp'],
+      marks: join(blocked, 'm'),
+    });
+    expect(err).toEqual([`refused: bitstamp ${symbol} malformed`, 'bitstamp: mark not written']);
   });
 
   it('reads every pair when the mark cannot be written, and fails the run with one line', async () => {
