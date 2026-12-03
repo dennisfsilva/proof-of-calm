@@ -313,5 +313,5 @@ jobs:
           elif gh pr merge "$number" --repo "$REPO" --auto --rebase --match-head-commit "$pushed" > /dev/null 2>&1; then
             echo "publish: auto-merge armed on #$number"
           else
-            echo "::notice::publish: auto-merge refused on #$number; it waits for the owner"
+            echo "::notice::publish: auto-merge refused on #$number; #$number waits for the owner"
           fi
