@@ -1,7 +1,7 @@
 // The published-days check (README.md, The published-days check): every day a coin file of
 // packages/data/prices holds at the base keeps its date, `sources` and `only` at the head. The comparison on
 // file maps, the script on a scratch repository, and ci.yml's step that runs it, run with bash as the runner
-// runs it.
+// runs it. The git and bash cases take under 1 s each here; 15 s leaves room for a slower runner.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -149,7 +149,7 @@ const run = (repo: string, ...args: string[]) => {
   return { status: result.status, out: `${result.stdout}${result.stderr}`.trim().split('\n') };
 };
 
-describe('published.ts', () => {
+describe('published.ts', { timeout: 15_000 }, () => {
   it('compares a base commit with the working tree: refused, then passing', () => {
     const { repo, base } = repository();
     put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC.slice(1)));
@@ -183,7 +183,7 @@ const STEP = 'Published days keep their sources';
 const stepText = new RegExp(String.raw`- name: ${STEP}\n((?: {8}.*\n)+)`).exec(verifyJob)?.[1] ?? '';
 const runText = (/ {8}run: \|\n((?: {10}.*\n)+)/.exec(stepText)?.[1] ?? '').replaceAll(/^ {10}/gm, '');
 
-describe("ci.yml's step", () => {
+describe("ci.yml's step", { timeout: 15_000 }, () => {
   it('runs in verify on both events, after the content guard and before pnpm', () => {
     expect(stepText).not.toBe('');
     expect(stepText).not.toMatch(/^ {8}if:/m);

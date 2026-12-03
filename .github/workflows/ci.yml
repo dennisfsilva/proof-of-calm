@@ -7,7 +7,8 @@
 # script before pnpm or any PR code runs, in a step the PR's copy of this file holds, so a PR that edits ci.yml can change it: a
 # tripwire; the owner's diff read sees any .github/ change, and the review's finish
 # (`node tools/content-review/propose.ts finish`) refuses one before any push; every other PR gets the
-# listing as a report). stories: every story at
+# listing as a report); and the published-days check (`node tools/data/published.ts`, the base's copy, before pnpm): a day
+# published in packages/data/prices at the base keeps its sources at the head (tools/data/README.md). stories: every story at
 # two widths in both themes with axe, in three runs in sequence (packages/ui, then packages/app's story
 # files in two halves, Vitest's --shard=1/2 and --shard=2/2), keeping each app half's browser log and
 # a memory trace, printed in one line and uploaded as stories-browser-log-<attempt> when the job fails. export-build: the Vite export of apps/mobile, its export check and its smoke test in the
@@ -169,6 +170,23 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
             --jq '.[] | [.filename, .previous_filename // "", .status] | @tsv' \
             | node "$guard" pr-files "$HEAD_REF" --expect "$changed" "${enforce[@]}" || [ -n "$report" ]
+      # The published-days check (tools/data/README.md, The published-days check): every day a coin file of
+      # packages/data/prices holds at the base is still there, with the same sources and only, whoever wrote
+      # the files. The base is the pull request's base, or on a push the push's before (all zeros: a new
+      # branch, nothing to compare). As the guard above, the base's copy of the script runs, before pnpm or
+      # any PR code; the branch's copy runs only on the pull request, and the push, that adds it.
+      - name: Published days keep their sources
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then echo "published: no base to compare, the push's before is all zeros"; exit 0; fi
+          script=tools/data/published.ts check="$RUNNER_TEMP/published.mts"
+          if git cat-file -e "$BASE_SHA:$script" 2>/dev/null; then
+            git cat-file blob "$BASE_SHA:$script" > "$check"
+          else
+            echo "the base $BASE_SHA has no $script: the branch's own copy runs"; check=$script
+          fi
+          node "$check" --base "$BASE_SHA"
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
