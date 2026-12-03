@@ -28,7 +28,12 @@
 # error body, a timeout or a network failure leaves the day open only while no pair of that exchange has
 # delivered, since the day is the exchange's, not the pair's) and saved right after its step, so a
 # commit or push that fails later leaves the day read. The
-# marks are the only cache; no artifact.
+# marks are the only cache. After a commit step that passed, the refresh step writes the dataset
+# (dataset.ts, from the store) and then the ECB's rates (ecb.ts) into main's packages/data/prices, with no
+# secret, prints only their closed lines, refuses any entry there but a regular file with a published
+# name, and sets the job's outputs (refreshed, revised, ecb, both lines and the main commit it read); a
+# changed folder is the one artifact, prices, kept one day. A failed ECB read fails the step after the
+# outputs are set, and the dataset still goes up.
 name: Closes store
 
 on:
@@ -45,7 +50,14 @@ concurrency:
 jobs:
   append:
     runs-on: ubuntu-24.04
-    timeout-minutes: 36
+    timeout-minutes: 39
+    outputs:
+      refreshed: ${{ steps.refresh.outputs.refreshed }}
+      revised: ${{ steps.refresh.outputs.revised }}
+      ecb: ${{ steps.refresh.outputs.ecb }}
+      dataset-line: ${{ steps.refresh.outputs.dataset-line }}
+      ecb-line: ${{ steps.refresh.outputs.ecb-line }}
+      sha: ${{ steps.refresh.outputs.sha }}
     permissions:
       contents: write
     steps:
@@ -112,6 +124,7 @@ jobs:
           path: marks
           key: closes-read-kraken-${{ env.DAY }}
       - name: Commit the closes
+        id: commit
         if: ${{ always() && steps.install.outcome == 'success' }}
         working-directory: store
         timeout-minutes: 3
@@ -142,3 +155,43 @@ jobs:
             if ! git rebase --skip; then git rebase --abort || true; exit 1; fi
             dropped=1
           done
+      - name: Write the dataset and the rates
+        id: refresh
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.commit.outcome == 'success' }}
+        working-directory: app
+        timeout-minutes: 3
+        env:
+          STORE: ../store
+          PRICES: packages/data/prices
+        run: |
+          mkdir -p "$PRICES"
+          digest() { find "$PRICES" -type f -exec sha256sum {} + | sort | sha256sum; }
+          before=$(digest)
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")
+          pattern='^dataset: [0-9]+ coins, [0-9]+ days, [0-9]+ two-source, [0-9]+ kraken only, ([0-9]+) revised, [0-9]+ sources kept$'
+          if ! [[ $dataset =~ $pattern ]]; then echo "refresh refused: the dataset's line is outside its closed set"; exit 1; fi
+          echo "$dataset"
+          echo "revised=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"
+          ecb=false
+          if rates=$(node --import ./tools/data/hooks.ts tools/data/ecb.ts --out "$PRICES"); then
+            pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            if ! [[ $rates =~ $pattern ]]; then echo "refresh refused: the ECB's line is outside its closed set"; exit 1; fi
+            echo "$rates"
+            echo "ecb-line=$rates" >> "$GITHUB_OUTPUT"
+            ecb=true
+          fi
+          echo "ecb=$ecb" >> "$GITHUB_OUTPUT"
+          strays=$(find "$PRICES" -mindepth 1 -regextype posix-extended ! \( -type f -regex '.*/([A-Z0-9]{1,12}-EUR|EUR-(USD|GBP|CHF)|index)\.json' \) | wc -l)
+          if [ "$strays" != 0 ]; then echo "refresh refused: $strays entries outside the published names"; exit 1; fi
+          if [ "$(digest)" != "$before" ]; then echo "refreshed=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$ecb" = false ]; then exit 1; fi
+      - name: Keep the prices folder for the publish job
+        if: ${{ !cancelled() && steps.refresh.outputs.refreshed == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prices
+          path: app/packages/data/prices
+          retention-days: 1
+          if-no-files-found: error
