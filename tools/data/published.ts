@@ -1,5 +1,6 @@
 // The published-days check. The rule, its source and its one exception are described in README.md, The
-// published-days check; this file only compares each coin file of packages/data/prices at the base commit
+// published-days check; this file only counts the commits the head adds that change packages/data/prices
+// (`folderCommits`; more than one is refused), compares each coin file of that folder at the base commit
 // with the head, the working tree, and each date a head coin file adds with every version of that file in the
 // folder's git history that `readHistory` reads and that holds the date (a re-entry after an exit). The coin
 // files are the list of coins: index.json is not read, since a hand edit can move it to match a cut file, and
@@ -216,8 +217,8 @@ const RAW = /^:\d+ \d+ ([0-9a-f]+) ([0-9a-f]+) [A-Z]\d*\t(.+)$/;
  * check): every version at the check's start, the oldest commit reachable from the base that adds
  * tools/data/published.ts, or before it (every version reachable from the base when no commit adds it), and
  * since that start only the version just before each commit that deletes the file. Each distinct blob is read
- * once, in one `git cat-file --batch`; a missing one is skipped. Throws in a shallow repository, whose history
- * ends early, and on a version it cannot read as days.
+ * once, in one `git cat-file --batch`. Throws in a shallow repository, whose history ends early, on a version
+ * the object store lacks, and on one it cannot read as days.
  */
 export function readHistory(commit: string, dir: string, files: readonly string[], at: At = {}): Map<string, string[]> {
   if (git(['rev-parse', '--is-shallow-repository'], at).toString().trim() !== 'false') throw new Error('shallow');
@@ -255,11 +256,55 @@ export function readHistory(commit: string, dir: string, files: readonly string[
   const texts = new Map(readBlobs(oids, at).map((text, i) => [oids[i], text] as const));
   return new Map(
     [...blobs].map(([file, set]) => {
-      const versions = [...set].flatMap((oid) => texts.get(oid) ?? []);
+      const versions = [...set].map((oid) => {
+        const text = texts.get(oid);
+        if (text === undefined) throw new Error('a listed version is missing');
+        return text;
+      });
       for (const text of versions) daysOf(text);
       return [file, versions] as const;
     }),
   );
+}
+
+/**
+ * The commits the head adds that change the folder (README.md, The published-days check): those of `<merge
+ * base of the base and the head>..<head>` whose tree under `<dir>/` differs from their first parent's, merges
+ * included. The head is HEAD, or HEAD's second parent when HEAD is a merge commit whose first parent is the
+ * base or descends from it (a pull request's merge ref, or a merge pushed to main). Throws in a shallow
+ * repository, whose history ends early.
+ */
+function folderCommits(commit: string, dir: string, at: At = {}): number {
+  if (git(['rev-parse', '--is-shallow-repository'], at).toString().trim() !== 'false') throw new Error('shallow');
+  const parentsOf = (range: string[]) =>
+    git(['rev-list', '--parents', ...range], at)
+      .toString()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.split(' '));
+  const [top = '', first, second] = parentsOf(['-n', '1', 'HEAD'])[0] ?? [];
+  const onBase =
+    first !== undefined &&
+    (first === commit ||
+      spawnSync('git', ['merge-base', '--is-ancestor', commit, first], { ...at, stdio: 'ignore' }).status === 0);
+  const head = second !== undefined && onBase ? second : top;
+  const fork = git(['merge-base', commit, head], at).toString().trim();
+  const commits = parentsOf([`${fork}..${head}`]);
+  // One `git cat-file --batch-check` for each commit's and first parent's `<id>:<dir>`: the folder's tree id,
+  // or none (`<spec> missing`) where the commit has no such folder.
+  const specs = [...new Set(commits.flatMap((ids) => ids.slice(0, 2)))].map((id) => `${id}:${dir}`);
+  const answers = specs.length === 0 ? [] : git(['cat-file', '--batch-check'], at, `${specs.join('\n')}\n`);
+  const lines = answers.toString().split('\n');
+  const trees = new Map(
+    specs.map((spec, i) => {
+      const line = lines[i] ?? '';
+      const tree = line === `${spec} missing` ? '' : /^([0-9a-f]+) [a-z]+ \d+$/.exec(line)?.[1];
+      if (tree === undefined) throw new Error('git cat-file answered no object');
+      return [spec, tree] as const;
+    }),
+  );
+  const treeOf = (id: string | undefined) => (id === undefined ? '' : trees.get(`${id}:${dir}`));
+  return commits.filter(([id, parent]) => treeOf(id) !== treeOf(parent)).length;
 }
 
 /**
@@ -310,6 +355,13 @@ if (isMain) {
   } catch {
     refuse('the base cannot be read');
   }
+  let count = 0;
+  try {
+    count = folderCommits(commit, args.dir);
+  } catch {
+    refuse('the history cannot be read');
+  }
+  if (count > 1) refuse(`${count} commits change the prices folder; a pull request changes it in one commit`);
   // Only a head that adds a date to a coin file reads the history, once, for the files that add one.
   const history = (files: readonly string[]) => {
     try {
@@ -325,6 +377,8 @@ if (isMain) {
     refuse('the base cannot be read');
   }
   const { lines, refused } = publishedLines(comparison);
+  const counted = count === 1 ? '1 commit changes' : `${count} commits change`;
+  if (!refused) console.log(`published: ${counted} the prices folder`);
   for (const line of lines) (refused ? console.error : console.log)(line);
   process.exit(refused ? 1 : 0);
 }
