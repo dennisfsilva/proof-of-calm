@@ -118,7 +118,7 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { compare } = await import('@proofofcalm/core');
   const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
-  const names = await readdir(out).catch((error: unknown) => {
+  const names = await readdir(out).catch((error: unknown): string[] => {
     if (absent(error)) return [];
     throw error;
   });
