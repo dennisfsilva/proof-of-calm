@@ -730,6 +730,57 @@ Decided:
   Kraken's job sends one request per pair, paced one a second, from one address per run.
 - Whether to tell Bitstamp about the second reads is the owner's decision (counsel's finding 3).
 
+### Reading of 2026-12-03: the pin's margin, no day pinned between 23:58:00 and 00:10:30 UTC (#726)
+
+The daily job pins the UTC day both daily steps read (`tools/data/daily.md`, The day guard). From
+#725 on, a run that reached the pin step with 120 s or less left in the UTC day slept until about
+00:00:01 UTC and pinned the new day, so Bitstamp's step asked for the day that had closed 1 to 3 s
+earlier. Bitstamp's reader excludes the open candle and returns no rows when no candle is dated that
+day (`tools/data/sources/bitstamp.ts`), and the daily job marks the day at any answer the reader does
+not refuse. A candle not yet rolled over would leave the day marked with no Bitstamp close, never
+read again, and the day's reference close would be Kraken's alone; a candle not yet final would be
+stored for good. A run whose pin step ran in the first seconds after midnight had the same exposure
+before #725.
+
+Read with WebFetch on 2026-12-03:
+
+- Bitstamp's HTTP API reference, https://www.bitstamp.net/api/, the OHLC endpoint
+  GET /api/v2/ohlc/{market_symbol}/: its parameter exclude_current_candle, "If set, results won't
+  include current (open) candle." The page says nothing on when a candle is final, closed or
+  delayed, and nothing on a cache for OHLC; its only cache sentence, "This API call is cached for 10
+  seconds.", stands under the two open-orders calls.
+- Kraken's REST reference for OHLC, https://docs.kraken.com/api/docs/rest-api/get-ohlc-data: "The
+  last entry in the OHLC array is for the current, not-yet-committed timeframe and will always be
+  present, regardless of the value of since." It gives no time at which a timeframe is committed.
+- Neither exchange's support site has an article on how its candles are built or revised.
+
+Decided:
+
+- Neither exchange documents when its daily candle is final, so the job takes the one publish time
+  and cache the pipeline cites, the Reading of 2026-11-08, "a close dated D is final from 00:10:30
+  UTC on D+1": CoinGecko's 00:00 point appears at 00:10 UTC and its last point is cached 30 s. It is
+  CoinGecko's bound, not the exchanges'; the job uses it as its margin because no other bound has a
+  source (`docs/BUILD-PROMPT.md` asks for one before a rule on when external data is final).
+- The pin step, in both workflows: with 120 s or less left in the UTC day, or less than 630 s past
+  midnight, it sleeps until 00:10:30 UTC and then pins the day. It pins no day between 23:58:00 and
+  00:10:30 UTC, so a run reads the day that closed at midnight only from 00:10:30 UTC on. The 120 s
+  stay: a run that pins the running day has more than 2 minutes for the two cache restores before
+  Bitstamp's step, which then starts before midnight while they take less than that, and its 8
+  minutes end within the reader's midnight allowance of 8 minutes.
+- The budgets: the pin step's wait rises from at most 121 s to at most 750 s, 13 minutes rounded up.
+  The private job's timeout goes from 25 to 36 minutes (Bitstamp's step 8, Kraken's 10, the
+  checkouts, the install and the commit 5, the pin 13), the dry run's from 27 to 38 (the same and the
+  ECB's 2). `tools/data/workflow.test.ts` reads the pin's wait from the step's own numbers.
+- The scheduled run starts at 01:17 UTC and does not reach the margin; a dispatch, or a run queued
+  behind another, can.
+
+Rejected:
+
+- A margin of a few seconds after midnight: no source gives one, and it is the case the pin step had.
+- Leaving an answer with no candle of the day unmarked: it would change the mark ADR-0059 sets at
+  the first delivered answer (Decision 2), and the next run that day would read Bitstamp a second
+  time.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
