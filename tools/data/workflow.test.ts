@@ -14,6 +14,9 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const store = read('./closes-store.yml');
 const dry = read('../../.github/workflows/data-dry.yml');
 
+// The upload of the prices folder, which only closes-store.yml makes: the pin of the vendor's release page
+// for v7.0.2, the one ci.yml uses.
+const UPLOAD = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2';
 // The SHAs the repository's other workflows pin (ci.yml, daily-rebuild.yml), and the cache's halves, which
 // only closes-store.yml uses for the day's marks (actions/cache v6.1.0, its restore and save READMEs).
 const PINS = [
@@ -22,6 +25,7 @@ const PINS = [
   'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0',
   'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
+  UPLOAD,
 ];
 // The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. It pins no day
 // between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or less
@@ -48,6 +52,13 @@ const [PIN_LEFT, PIN_MARGIN] = (/-le (\d+) \]; then sleep "\$\(\( left \+ (\d+) 
 const PIN_WAIT_SECONDS = (PIN_LEFT ?? Number.NaN) + (PIN_MARGIN ?? Number.NaN);
 // In minutes, rounded up: 750 s is 13 minutes.
 const PIN_WAIT_MINUTES = Math.ceil(PIN_WAIT_SECONDS / 60);
+// The step that writes the dataset and the rates: the same script in both files, their folders in its env.
+const REFRESH = 'Write the dataset and the rates';
+const REFRESH_MINUTES = 3;
+/** The `run: |` block of a step, its script lines only. */
+const script = (lines: string) => /^ {8}run: \|\n((?: {10}.*\n?)+)/m.exec(lines)?.[1] ?? '';
+// The published file names, the only entries the artefact may hold (C5).
+const NAMES = String.raw`'.*/([A-Z0-9]{1,12}-EUR|EUR-(USD|GBP|CHF)|index)\.json'`;
 // Every host the exchanges' readers name (sources/*.ts), which the dry run makes unreachable.
 const HOSTS = readdirSync(new URL('./sources', import.meta.url))
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
@@ -73,6 +84,15 @@ const STEPS = {
 } as const;
 // What the job needs beyond the daily steps: the checkouts and install before them, the commit and push after.
 const SETUP_MINUTES = 5;
+// The other steps' own bounds, in minutes: the daily steps' and the dry run's ECB read.
+const BITSTAMP_MINUTES = 8;
+const KRAKEN_MINUTES = 10;
+const ECB_MINUTES = 2;
+// Each job's timeout: its steps' bounds, its setup and the pin's wait, so a change to one part changes one number.
+const BUDGET = {
+  'closes-store.yml': BITSTAMP_MINUTES + KRAKEN_MINUTES + REFRESH_MINUTES + SETUP_MINUTES + PIN_WAIT_MINUTES,
+  'data-dry.yml': BITSTAMP_MINUTES + KRAKEN_MINUTES + ECB_MINUTES + REFRESH_MINUTES + SETUP_MINUTES + PIN_WAIT_MINUTES,
+} as const;
 
 describe.each([
   ['closes-store.yml', store],
@@ -84,12 +104,13 @@ describe.each([
     for (const action of uses) expect(PINS).toContain(action);
   });
 
-  it('grants nothing at the top, keeps no cache but the day’s marks and uploads no artifact, within a timeout', () => {
+  it('grants nothing at the top and keeps no cache but the day’s marks, within a timeout', () => {
     expect(text).toMatch(/^permissions: \{\}$/m);
     expect(text.match(/permissions:/g)).toHaveLength(2);
-    expect(text).not.toMatch(/upload-artifact|^ +cache:/m);
+    expect(text).not.toMatch(/^ +cache:/m);
     // The marks are the only cache: empty files named by exchange and date, under keys named by the pinned day.
-    for (const path of text.match(/^ {10}path: (?!store$|app$).*$/gm) ?? []) expect(path).toBe('          path: marks');
+    for (const path of text.match(/^ {10}path: (?!store$|app$|app\/packages\/data\/prices$).*$/gm) ?? [])
+      expect(path).toBe('          path: marks');
     for (const key of text.match(/^ {10}key: .*$/gm) ?? [])
       expect(key).toMatch(/^ {10}key: closes-read-(bitstamp|kraken)-\$\{\{ env\.DAY \}\}$/);
     expect(text).toMatch(/^ {10}package-manager-cache: false$/m);
@@ -112,10 +133,53 @@ describe.each([
     expect(text.indexOf(STEPS[name][0])).toBeLessThan(text.indexOf(STEPS[name][1]));
   });
 
-  it('gives Bitstamp 8 minutes and Kraken 10, within a job that has room for both, the pin’s wait and its setup', () => {
+  it('gives Bitstamp 8 minutes, Kraken 10 and the refresh 3, in a job of its steps’ bounds, the pin’s wait and setup', () => {
     const [bitstamp, kraken] = STEPS[name].map((title) => minutes(step(text, title), 8));
-    expect([bitstamp, kraken]).toEqual([8, 10]);
-    expect(minutes(text, 4)).toBeGreaterThanOrEqual((bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES + PIN_WAIT_MINUTES);
+    expect([bitstamp, kraken]).toEqual([BITSTAMP_MINUTES, KRAKEN_MINUTES]);
+    expect(minutes(step(text, REFRESH), 8)).toBe(REFRESH_MINUTES);
+    expect(minutes(text, 4)).toBe(BUDGET[name]);
+  });
+
+  it('writes the dataset, then the rates, prints only their closed lines and refuses an unpublished name', () => {
+    const refresh = script(step(text, REFRESH));
+    expect(refresh).toContain(
+      '          dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")\n',
+    );
+    expect(refresh).toContain(
+      '          if rates=$(node --import ./tools/data/hooks.ts tools/data/ecb.ts --out "$PRICES"); then\n',
+    );
+    expect(refresh.indexOf('dataset.ts')).toBeLessThan(refresh.indexOf('ecb.ts'));
+    // No --dry and no flag that lets days vanish: a run never drops a published day by itself.
+    expect(refresh).not.toMatch(/--dry|--drop-days/);
+    // Each line is matched against its closed pattern before it is printed or kept as an output.
+    expect(refresh).toContain(
+      "          pattern='^dataset: [0-9]+ coins, [0-9]+ days, [0-9]+ two-source, [0-9]+ kraken only, ([0-9]+) revised, [0-9]+ sources kept$'",
+    );
+    expect(refresh).toContain(
+      String.raw`            pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'`,
+    );
+    // What the step prints or keeps: the two closed lines, its own refusals and the outputs, nothing else.
+    expect(refresh.match(/echo [^;\n]*/g)).toEqual([
+      'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"',
+      `echo "refresh refused: the dataset's line is outside its closed set"`,
+      'echo "$dataset"',
+      `echo "revised=$\{BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"`,
+      'echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"',
+      `echo "refresh refused: the ECB's line is outside its closed set"`,
+      'echo "$rates"',
+      'echo "ecb-line=$rates" >> "$GITHUB_OUTPUT"',
+      'echo "ecb=$ecb" >> "$GITHUB_OUTPUT"',
+      'echo "refresh refused: $strays entries outside the published names"',
+      'echo "refreshed=true" >> "$GITHUB_OUTPUT"',
+    ]);
+    expect(refresh.indexOf('[[ $dataset =~ $pattern ]]')).toBeLessThan(refresh.indexOf('echo "$dataset"'));
+    expect(refresh.indexOf('[[ $rates =~ $pattern ]]')).toBeLessThan(refresh.indexOf('echo "$rates"'));
+    // Only regular files with a published name; anything else stops the step before refreshed is set.
+    expect(refresh).toContain(
+      `          strays=$(find "$PRICES" -mindepth 1 -regextype posix-extended ! \\( -type f -regex ${NAMES} \\) | wc -l)\n`,
+    );
+    expect(refresh.indexOf('strays=')).toBeLessThan(refresh.indexOf('refreshed=true'));
+    expect(text).not.toContain('secrets.');
   });
 
   it('runs Kraken’s step after Bitstamp’s failed or timed out, unless cancelled or the install failed', () => {
@@ -290,10 +354,61 @@ describe('closes-store.yml', () => {
     const SAVE_SECONDS = 30;
     const commit = minutes(step(store, 'Commit the closes'), 8) * 60;
     expect(SIGNALS_SECONDS + 2 * SAVE_SECONDS + commit).toBeLessThanOrEqual(5 * 60);
-    // What runs on a cancel: the two saves and the commit, nothing that reads an exchange.
-    const runs = [...store.matchAll(/- name: (.*)\n {8}if: \$\{\{ always\(\) .*\n/g)].map((match) => match[1]);
+    // What runs on a cancel: the two saves and the commit, nothing that reads an exchange or writes the folder.
+    const runs = [...store.matchAll(/- name: (.*)\n(?: {8}id: .*\n)? {8}if: \$\{\{ always\(\) .*\n/g)].map(
+      (match) => match[1],
+    );
     expect(runs).toEqual(["Keep Bitstamp's mark of the day", "Keep Kraken's mark of the day", 'Commit the closes']);
     expect(step(store, "Append Kraken's closes")).toContain(`if: $\{{ !cancelled() `);
+  });
+
+  it('writes the dataset and the rates after the commit, only when the install and the commit passed', () => {
+    expect(step(store, 'Commit the closes')).toMatch(
+      /^ {8}id: commit\n {8}if: \$\{\{ always\(\) && steps\.install\.outcome == 'success' \}\}\n/,
+    );
+    expect(step(store, REFRESH)).toMatch(
+      new RegExp(
+        `^${[
+          '        id: refresh',
+          `        if: \\$\\{\\{ !cancelled\\(\\) && steps\\.install\\.outcome == 'success' && steps\\.commit\\.outcome == 'success' \\}\\}`,
+          '        working-directory: app',
+          `        timeout-minutes: ${REFRESH_MINUTES}`,
+          '        env:',
+          '          STORE: \\.\\./store',
+          '          PRICES: packages/data/prices',
+          '        run: \\|',
+        ].join('\n')}\n`,
+      ),
+    );
+    expect(store.indexOf('- name: Commit the closes')).toBeLessThan(store.indexOf(`- name: ${REFRESH}`));
+    // The job's outputs, for the publish job: each is the refresh step's.
+    expect(store).toContain(
+      [
+        '    outputs:',
+        ...['refreshed', 'revised', 'ecb', 'dataset-line', 'ecb-line', 'sha'].map(
+          (output) => `      ${output}: $\{{ steps.refresh.outputs.${output} }}`,
+        ),
+        '    permissions:\n',
+      ].join('\n'),
+    );
+  });
+
+  it('uploads one artefact, the prices folder kept one day, only after the refresh found it changed', () => {
+    expect(store.match(/upload-artifact/g)).toHaveLength(1);
+    const upload = step(store, 'Keep the prices folder for the publish job');
+    expect(upload).toBe(
+      [
+        `        if: $\{{ !cancelled() && steps.refresh.outputs.refreshed == 'true' }}`,
+        `        uses: ${UPLOAD}`,
+        '        with:',
+        '          name: prices',
+        '          path: app/packages/data/prices',
+        '          retention-days: 1',
+        '          if-no-files-found: error\n',
+      ].join('\n'),
+    );
+    // The last step: nothing after it can add a file to the folder.
+    expect(store.trimEnd().endsWith(upload.trimEnd())).toBe(true);
   });
 
   it('gives Bitstamp’s midnight allowance Bitstamp’s step timeout, the longest that step can still read', () => {
@@ -403,11 +518,26 @@ describe('data-dry.yml', () => {
     const ecb = step(dry, "Read the ECB's reference rates, writing nothing");
     expect(ecb).toMatch(/^ {8}run: node --import \.\/tools\/data\/hooks\.ts tools\/data\/ecb\.ts --dry$/m);
     expect(ecb).toContain(`        if: $\{{ !cancelled() && steps.install.outcome == 'success' }}\n`);
-    expect(minutes(ecb, 8)).toBe(2);
+    expect(minutes(ecb, 8)).toBe(ECB_MINUTES);
     expect(dry.indexOf(STEPS['data-dry.yml'][1])).toBeLessThan(dry.indexOf("Read the ECB's reference rates"));
-    const daily = STEPS['data-dry.yml'].map((title) => minutes(step(dry, title), 8) ?? 0);
-    expect(minutes(dry, 4)).toBeGreaterThanOrEqual(
-      daily.reduce((sum, value) => sum + value, 2 + SETUP_MINUTES + PIN_WAIT_MINUTES),
+  });
+
+  it('mirrors the refresh step on the seeded store into a temporary folder, and uploads nothing', () => {
+    expect(script(step(dry, REFRESH))).toBe(script(step(store, REFRESH)));
+    expect(script(step(dry, REFRESH))).not.toBe('');
+    expect(step(dry, REFRESH)).toMatch(
+      new RegExp(
+        `^${[
+          `        if: \\$\\{\\{ !cancelled\\(\\) && steps\\.install\\.outcome == 'success' \\}\\}`,
+          `        timeout-minutes: ${REFRESH_MINUTES}`,
+          '        env:',
+          '          STORE: \\$\\{\\{ runner\\.temp \\}\\}/store',
+          '          PRICES: \\$\\{\\{ runner\\.temp \\}\\}/prices',
+          '        run: \\|',
+        ].join('\n')}\n`,
+      ),
     );
+    expect(dry.indexOf(STEPS['data-dry.yml'][1])).toBeLessThan(dry.indexOf(`- name: ${REFRESH}`));
+    expect(dry).not.toMatch(/upload-artifact|^ {4}outputs:/m);
   });
 });
