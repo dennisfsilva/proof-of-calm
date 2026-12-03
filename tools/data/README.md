@@ -147,14 +147,14 @@ It exits 0 after the totals line and 1 on a refusal.
 ## Dataset
 
 `dataset.ts` writes the public dataset from the store, from the repository root:
-`node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]
-[--drop-days]`. The store's daily job runs it after its commit (`daily.md`, Where it runs); a session
-runs it by hand as ECB says.
+`node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]`. The
+store's daily job runs it after its commit (`daily.md`, Where it runs); a session runs it by hand as
+ECB says.
 It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's days with
 `coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
 and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
-It removes the file of a coin that no longer has a day and leaves every other file. `--dry` computes
+It removes a coin file that holds no day and leaves every other file. `--dry` computes
 and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
 
 Before any write, and on a dry run too, it reads each `<COIN>-EUR.json` already in `--out` (a missing
@@ -165,13 +165,13 @@ never moves between one and two sources, and no flag changes that (a run that pa
 `--sources-change` is refused as usage). A changed close with the same `sources` and `only`, compared
 as decimals (1.5 equals 1.50), is an exchange's revised close: it is written and counted; an equal one
 keeps its committed text. New dates are written. A committed day that is no longer there (a removed
-coin file's days included) stops the run with one line counting them, and nothing is written, unless
-`--drop-days` is passed, which only a pull request citing the ADR-0036 Reading that decides the
-removal does; a removed date is never published again with other sources, since git history keeps its
-old row (ADR-0036, Reading of 2026-12-03 on a published day's sources). A committed coin file that
-`DatasetSchema` refuses stops the run with or
-without the flag, so a person fixes or deletes such a file in a pull request and the writer never
-overwrites or removes it.
+coin file's days included) stops the run with one line counting them, and nothing is written; no flag
+lets a published day go (ADR-0036, Reading of 2026-12-03 on a published day's sources). A coin that
+the committed `index.json` lists without its `<COIN>-EUR.json` stops the run with one line counting
+such files, as an `index.json` that `DatasetIndexSchema` refuses does by name, and a folder without
+`index.json` holds no committed coin. A committed coin file that `DatasetSchema` refuses stops the
+run, so a person restores such a file from its last commit in a pull request, never deletes it, and
+the writer never overwrites or removes it.
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -186,9 +186,11 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
 - on refusal, on stderr: `dataset refused: usage`, `dataset refused: --store is inside this
   repository`, `dataset refused: --store is not a folder`, `dataset refused: --out is inside this
   repository`, `dataset refused: publishing is off`, `dataset refused: <n> committed days would
-  vanish`, `dataset refused: committed <COIN>-EUR.json is malformed` (a file in `--out` that
-  `DatasetSchema` refuses) or `dataset refused: unexpected error`, or the store's own refusal of a file
-  it cannot read (The store), which stops the run before any write.
+  vanish`, `dataset refused: <n> committed coin files are missing` (coins the committed `index.json`
+  lists without their file), `dataset refused: committed <COIN>-EUR.json is malformed` (a file in
+  `--out` that `DatasetSchema` refuses), `dataset refused: committed index.json is malformed` (one
+  that `DatasetIndexSchema` refuses) or `dataset refused: unexpected error`, or the store's own
+  refusal of a file it cannot read (The store), which stops the run before any write.
 
 It exits 0 after its line and 1 on a refusal.
 
@@ -198,7 +200,7 @@ It exits 0 after its line and 1 on a refusal.
 root, after each run of `dataset.ts`:
 `node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. The store's daily job
 runs both writers after its commit (`daily.md`, Where it runs). A session runs them by hand only for a
-revision, a change of sources, or while the owner's token `DATA_PR_TOKEN` does not exist. It reads one file,
+revision, or while the owner's token `DATA_PR_TOKEN` does not exist. It reads one file,
 `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, the whole history (about 8 MB on
 2026-12-02), with a 30-second timeout, a 16 MiB cap and no redirect, and accepts only a 200 answer. It
 writes `EUR-USD.json`, `EUR-GBP.json` and `EUR-CHF.json` in the shape `FxFileSchema` checks, in

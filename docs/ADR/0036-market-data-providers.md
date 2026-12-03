@@ -796,14 +796,18 @@ Rejected:
   committed row on every path and counts it as a source kept, and no flag publishes such a change
   (`--sources-change` is gone; `tools/data/README.md`, Dataset).
 - The exits above that recompute the reference closes without a source (Bitstamp's agreement not
-  signed before a paid tier, Kraken's approval withdrawn) apply to the days not yet published. A
-  published day that holds the close of the source taken out is kept or removed: only a pull request
-  that cites a Reading deciding the removal passes `--drop-days`, and a removed date is never
-  published again with other sources, since git history keeps its old row.
-- On 2026-12-02 the dataset held 229 two-source days, and each day Bitstamp is read adds more.
-  Whether new days keep taking Bitstamp's close into the mean, or the dataset leaves it out of the days
-  not yet published before a paid tier (no switch does that today; `PUBLISH.krakenOnly` only lets a
-  day with Kraken's close alone be published), is the owner's decision (#23, Needs the owner).
+  signed before a paid tier, Kraken's yes withdrawn) apply to the days not yet published. A published
+  day that holds the close of the source taken out is removed, unless that source's agreement is
+  signed. The writer has no path that removes a published day: it refuses a refresh in which a
+  committed day vanishes or a committed coin file is missing. Removing published days, with a
+  committed record of the removed dates that every later refresh honours so that a removed date is
+  never written again, is built with its own Reading before a paid tier.
+- The dataset through 2026-12-02 (#720) holds 229 two-source days in 57 coin files (its `dataset:`
+  line), and each day Bitstamp is read adds more. Whether new days keep taking Bitstamp's close into
+  the mean, though each published two-source day then keeps it unless removed, or the dataset leaves
+  it out of new days now, ahead of the agreement the Reading of 2026-11-23 requires before a paid
+  tier, is the owner's decision (#23, Needs the owner). No switch does the second today:
+  `PUBLISH.krakenOnly` only lets a day with Kraken's close alone be published.
 
 ## Disagreement
 
