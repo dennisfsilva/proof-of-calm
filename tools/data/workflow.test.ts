@@ -2,8 +2,12 @@
 // repository runs a byte-for-byte copy of, and data-dry.yml, the public dry run that is a branch's evidence.
 // Their pins, permissions and triggers, and what neither may hold: an artifact, a ref input, and in the dry
 // run a cache or a request to an exchange.
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { GIT_FREE_ENV } from '../git-env.ts';
 import { MIDNIGHT_ALLOWANCE_MINUTES } from './sources/bitstamp.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -19,9 +23,19 @@ const PINS = [
   'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
 ];
-// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it.
-const PIN =
-  '      - name: Pin the UTC day both daily steps read\n        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"\n';
+// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. With 120 s or
+// less left in the UTC day it waits past midnight first, so the cache restores between the pin and Bitstamp's step
+// (under 1 s each in the private run 47132176408, 2026-12-03) never start that step after midnight on the day before.
+const PIN = [
+  '      - name: Pin the UTC day both daily steps read',
+  '        run: |',
+  '          now=$(date -u +%s)',
+  '          left=$(( 86400 - now % 86400 ))',
+  '          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi',
+  '          echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"\n',
+].join('\n');
+// The longest the pin step waits, in minutes: 121 s rounded up.
+const PIN_WAIT_MINUTES = 2;
 // Every host the exchanges' readers name (sources/*.ts), which the dry run makes unreachable.
 const HOSTS = readdirSync(new URL('./sources', import.meta.url))
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
@@ -86,10 +100,12 @@ describe.each([
     expect(text.indexOf(STEPS[name][0])).toBeLessThan(text.indexOf(STEPS[name][1]));
   });
 
-  it('gives Bitstamp 8 minutes and Kraken 10, within a job that has room for both and its setup', () => {
+  it('gives Bitstamp 8 minutes and Kraken 10, within a job that has room for both, the pin’s wait and its setup', () => {
     const [bitstamp, kraken] = STEPS[name].map((title) => minutes(step(text, title), 8));
     expect([bitstamp, kraken]).toEqual([8, 10]);
-    expect(minutes(text, 4)).toBeGreaterThanOrEqual((bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES);
+    expect(minutes(text, 4)).toBeGreaterThanOrEqual(
+      (bitstamp ?? 0) + (kraken ?? 0) + SETUP_MINUTES + PIN_WAIT_MINUTES,
+    );
   });
 
   it('runs Kraken’s step after Bitstamp’s failed or timed out, unless cancelled or the install failed', () => {
@@ -103,6 +119,70 @@ describe.each([
 
 it('calls the same exchanges in the template and the dry run, so a branch’s dry run proves the split', () => {
   expect(calls(dry)).toEqual(calls(store));
+});
+
+// The pin step's script run by bash, as the runner runs it (commit-step.test.ts finds the same bash), with `date`
+// and `sleep` stubbed on PATH: `date` reads a clock file, `sleep` records its seconds and moves that clock on.
+describe('the pin step', { timeout: 30_000 }, () => {
+  const script = (/ {8}run: \|\n((?: {10}.*\n)+)/.exec(step(store, 'Pin the UTC day both daily steps read'))?.[1] ?? '')
+    .replaceAll(/^ {10}/gm, '');
+  const bash =
+    process.platform === 'win32'
+      ? join(
+          dirname(dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim()))),
+          'bin',
+          'bash.exe',
+        )
+      : 'bash';
+  const DATE = [
+    '#!/bin/bash',
+    't=$(cat "$CLOCK")',
+    'case "$*" in',
+    '  "-u +%s") echo "$t" ;;',
+    '  "-u +%F") if [ "$t" -lt "$MIDNIGHT" ]; then echo "$BEFORE"; else echo "$AFTER"; fi ;;',
+    '  *) exit 2 ;;',
+    'esac\n',
+  ].join('\n');
+  const SLEEP = ['#!/bin/bash', 'echo "$1" >> "$SLEEPS"', 'echo $(( $(cat "$CLOCK") + $1 )) > "$CLOCK"\n'].join('\n');
+
+  /** Runs the pin step at the instant `at` (UTC): the seconds it slept, if any, and what it wrote to GITHUB_ENV. */
+  function pin(at: string) {
+    const dir = mkdtempSync(join(tmpdir(), 'closes-pin-'));
+    try {
+      mkdirSync(join(dir, 'bin'));
+      writeFileSync(join(dir, 'bin', 'date'), DATE, { mode: 0o755 });
+      writeFileSync(join(dir, 'bin', 'sleep'), SLEEP, { mode: 0o755 });
+      writeFileSync(join(dir, 'clock'), String(Date.parse(at) / 1000));
+      const midnight = Date.parse(`${at.slice(0, 10)}T00:00:00Z`) + 86_400_000;
+      const env = {
+        ...process.env,
+        GITHUB_ENV: 'github-env',
+        CLOCK: 'clock',
+        SLEEPS: 'sleeps',
+        MIDNIGHT: String(midnight / 1000),
+        BEFORE: at.slice(0, 10),
+        AFTER: new Date(midnight).toISOString().slice(0, 10),
+      };
+      const result = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `PATH="$PWD/bin:$PATH"\n${script}`], {
+        cwd: dir,
+        env,
+        encoding: 'utf8',
+      });
+      expect(result.status, result.stderr).toBe(0);
+      const slept = existsSync(join(dir, 'sleeps')) ? readFileSync(join(dir, 'sleeps'), 'utf8') : '';
+      return { slept, written: readFileSync(join(dir, 'github-env'), 'utf8') };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('waits past midnight with 120 s or less left in the UTC day, then pins the new day', () => {
+    expect(pin('2026-11-27T23:58:30Z')).toEqual({ slept: '91\n', written: 'DAY=2026-11-28\n' });
+  });
+
+  it('pins the running day at once with more than 120 s left', () => {
+    expect(pin('2026-11-27T23:57:59Z')).toEqual({ slept: '', written: 'DAY=2026-11-27\n' });
+  });
 });
 
 describe('closes-store.yml', () => {
@@ -129,7 +209,7 @@ describe('closes-store.yml', () => {
     expect(store.indexOf('run: cmp')).toBeLessThan(store.indexOf('pnpm/action-setup'));
   });
 
-  it('runs the daily job into the store and commits what changed unless the run was cancelled', () => {
+  it('runs the daily job into the store and commits what changed, after a cancel too, within 3 minutes', () => {
     for (const exchanges of ['--exchange bitstamp', '--exchange kraken --exchange coinbase'])
       expect(store).toContain(
         `        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --today "$DAY" --marks ../marks ${exchanges}\n`,
@@ -138,7 +218,10 @@ describe('closes-store.yml', () => {
     // The commit comes after both daily steps.
     expect(store.indexOf("- name: Append Kraken's closes")).toBeLessThan(store.indexOf('- name: Commit the closes'));
     const commit = /- name: Commit the closes\n((?: {8}.*\n)+)/.exec(store)?.[1] ?? '';
-    expect(commit).toContain(`        if: $\{{ !cancelled() }}\n`);
+    // A cancel, by hand or by the job's timeout, still commits the closes the daily steps wrote: the store's writes
+    // are a temporary file renamed (store.ts), and the step stages only finished .csv files.
+    expect(commit).toContain(`        if: $\{{ always() && steps.install.outcome == 'success' }}\n`);
+    expect(minutes(commit, 8)).toBe(3);
     expect(commit).toContain('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"');
     expect(commit).toContain('git commit --quiet --message "data: $exchange closes of $day"');
     expect(commit).toContain('day=$(date -u +%F)\n');
@@ -163,6 +246,21 @@ describe('closes-store.yml', () => {
     // Saved right after the exchange's own step, before anything that could stop the job.
     const next = store.indexOf('- name: ', store.indexOf(`- name: Append ${title}'s closes`) + 1);
     expect(store.indexOf(`- name: Keep ${title}'s mark of the day`)).toBe(next);
+  });
+
+  // GitHub's workflow cancellation reference: the running step gets SIGINT, SIGTERM 7,500 ms later and is killed
+  // 2,500 ms after that; the steps whose condition holds on a cancel then run, and 5 minutes after the cancel
+  // everything still running is terminated. A job's timeout-minutes cancels the job the same way.
+  it('saves both marks and commits within GitHub’s 5 minutes after a cancel, Kraken’s step skipped', () => {
+    const SIGNALS_SECONDS = 7.5 + 2.5;
+    // Each save of the marks folder took about 1 s in the private run 47132176408 (2026-12-03); 30 s is the budget.
+    const SAVE_SECONDS = 30;
+    const commit = minutes(step(store, 'Commit the closes'), 8) * 60;
+    expect(SIGNALS_SECONDS + 2 * SAVE_SECONDS + commit).toBeLessThanOrEqual(5 * 60);
+    // What runs on a cancel: the two saves and the commit, nothing that reads an exchange.
+    const runs = [...store.matchAll(/- name: (.*)\n {8}if: \$\{\{ always\(\) .*\n/g)].map((match) => match[1]);
+    expect(runs).toEqual(["Keep Bitstamp's mark of the day", "Keep Kraken's mark of the day", 'Commit the closes']);
+    expect(step(store, "Append Kraken's closes")).toContain(`if: $\{{ !cancelled() `);
   });
 
   it('gives Bitstamp’s midnight allowance Bitstamp’s step timeout, the longest that step can still read', () => {

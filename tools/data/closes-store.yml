@@ -66,7 +66,11 @@ jobs:
         working-directory: app
         run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
       - name: Pin the UTC day both daily steps read
-        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
+        run: |
+          now=$(date -u +%s)
+          left=$(( 86400 - now % 86400 ))
+          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi
+          echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
       - name: Look up Bitstamp's mark of the day
         id: bitstamp-mark
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -101,8 +105,9 @@ jobs:
           path: marks
           key: closes-read-kraken-${{ env.DAY }}
       - name: Commit the closes
-        if: ${{ !cancelled() }}
+        if: ${{ always() && steps.install.outcome == 'success' }}
         working-directory: store
+        timeout-minutes: 3
         run: |
           if ! ls closes/*/*.csv > /dev/null 2>&1; then exit 0; fi
           git config user.name "github-actions[bot]"

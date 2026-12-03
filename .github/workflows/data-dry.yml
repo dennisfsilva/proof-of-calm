@@ -46,7 +46,11 @@ jobs:
         id: install
         run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
       - name: Pin the UTC day both daily steps read
-        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
+        run: |
+          now=$(date -u +%s)
+          left=$(( 86400 - now % 86400 ))
+          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi
+          echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
       - name: Seed a temporary store with a synthetic close of the pinned day's yesterday
         run: |
           before=$(date -u -d "$DAY -1 day" +%F)
