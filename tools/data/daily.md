@@ -56,7 +56,8 @@ changed), `revised` (from the dataset's line), `ecb` (`true` when the rates were
 with a 2-minute timeout (97 files, 11 MB on 2026-12-03), uploads it as the run's one artifact,
 `prices`, kept 1 day: the published files only, nothing else
 from the store. A failed ECB read fails the step after its outputs are set, and the dataset still goes
-up; a refused dataset stops the step before anything is uploaded.
+up, but nothing is published that day: `ecb` is `false`, so the publish job does not run (The data
+pull request); a refused dataset stops the step before anything is uploaded.
 
 Decision D6 (#579): the daily step is split per exchange, so a slow Bitstamp no longer cuts Kraken
 short. Bitstamp's step has its own 8-minute timeout, the length its midnight allowance is pinned to
@@ -239,6 +240,44 @@ The refresh step prints the dataset's and the ECB's lines (`README.md`, Dataset 
 after it matched its closed pattern, the writers' own refusals on stderr, and its own refusals:
 `refresh refused: the dataset's line is outside its closed set`, `refresh refused: the ECB's line is
 outside its closed set` and `refresh refused: <n> entries outside the published names`.
+
+## The data pull request
+
+The private workflow's second job, `publish` (ADR-0059, Decisions 4 to 8), runs after the first one
+unless the run was cancelled, and only when the refresh set `refreshed` and `ecb` to `true`. The ECB
+condition is the only guard against a half-written folder: `tools/data/ecb.ts` writes its three rate
+files one after another, and the published-days check reads neither the rate files nor `index.json`.
+The job runs on a fresh runner with `permissions: {}` and a 5-minute timeout. It downloads the
+`prices` artifact, refuses by the refresh step's count any entry other than a regular file with a
+published name, and checks out this repository at the `main` commit the refresh read, keeping no
+credential. One step, the only one given the secret `DATA_PR_TOKEN` (`docs/SECURITY.md` §8), uses
+git with hooks off and gh from the runner image, and no pnpm, node or script of this repository. It:
+
+1. refuses unless `sha` is a full commit id equal to the checkout's;
+2. replaces the checkout's `packages/data/prices` with the artifact, and ends with
+   `publish: unchanged` when nothing differs;
+3. without the token, ends with `::notice::publish: no token, <n> files changed` before any request;
+4. commits as the owner's noreply address, with the subject
+   `chore(data): add the reference closes through <L> and the ECB's rates through <R>`, L the last
+   close day in `index.json` and R the ECB line's last day, refusing either when it is not a date;
+5. finds the open pull request from this repository whose head is data/closes, ignoring a fork's,
+   and ends with `publish: no change since #<n>` when that branch already holds the same folder;
+   otherwise it disables that pull request's auto-merge and refuses while it stays armed;
+6. pushes to data/closes with a lease on the commit it read there (none when the branch is absent),
+   the token reaching git only through gh's credential helper, and ends with
+   `publish refused: the push was rejected` when the branch moved meanwhile;
+7. with no open pull request, opens one labelled `bot`, its body the dataset's and the ECB's lines,
+   each only when it matches its closed pattern, the private run's id and one sentence pointing to
+   `packages/data/DATA-LICENSE.md`; it prints `publish: #<n> opened` or `publish: #<n> updated`;
+8. with a revised close, or a pull request already labelled `needs-owner`, labels it `needs-owner`
+   and prints `publish: #<n> waits for the owner, <r> revised`; otherwise it arms auto-merge by
+   rebase on the pushed commit and prints `publish: auto-merge armed on #<n>`, or
+   `::notice::publish: auto-merge refused on #<n>` and exits 0 when the repository refuses it.
+
+Its other refusals print `publish refused: <reason>` and fail the job. Until the owner's token
+exists, every run that changes the folder ends at step 3 (ADR-0059, The owner's item).
+`publish-step.test.ts` runs the step's script against a bare repository and a stub gh, and
+`workflow.test.ts` holds the job to its pins, its permissions and its one secret.
 
 ## The dry run
 

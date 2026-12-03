@@ -171,8 +171,13 @@ the server cannot.
   private key.
 - Rotation: the CoinGecko key and the Supabase secret key (`sb_secret_…`) yearly or on suspicion;
   the rotation checklist goes here and is not written yet. The private repository's
-  `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet;
-  its scope, the one step that will read it, and its renewal: ADR-0059, Decision 1.
+  `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet.
+  It is to reach this one repository with Contents and Pull requests read and write, and no
+  Workflows permission, for 366 days, renewed by its expiry date and at once on any suspicion. One
+  step reads it: the private workflow's "Propose the data pull request", in a job with
+  `permissions: {}` that runs no code of this repository and hands the token to git only through
+  gh's credential helper (`tools/data/daily.md`, The data pull request). Its scope and renewal are
+  ADR-0059's, Decision 1.
 - No secrets in logs; no request bodies in logs.
 
 ## 9. Dependencies and supply chain

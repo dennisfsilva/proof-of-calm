@@ -1,7 +1,9 @@
 # The reference closes and the ECB rates files: terms
 
 This file covers the dataset in this package's prices folder: one file per coin, an index, and the ECB's rates files (below). The
-folder is empty until the dataset is published.
+folder is empty until the dataset is published. The files are updated by pull requests to this
+repository, from a scheduled job once its token exists; a changed published close is recorded in
+ADR-0036.
 
 ## What the values are
 
@@ -16,8 +18,8 @@ Kraken's own close (below); neither is a price anyone can trade at. Each date is
   rounded. Its entry says `"sources": 2`.
 - A day with Kraken's close alone takes that close as it is. Its entry says `"sources": 1` and
   `"only": "kraken"`: that value is Kraken's own close, and Proof of Calm credits it to Kraken where
-  it shows it. Kraken allowed such days to be published on 27 Nov 2026 (ADR-0036, the Reading of
-  2026-11-30).
+  it shows it. ADR-0036's Reading of 2026-11-30 records Kraken's answer of 27 Nov 2026 on such
+  days.
 - A day with no close, or with Bitstamp's close alone, has no entry. A missing day is never filled.
 - An exchange that recorded no trades on a day has no close for that day.
 
