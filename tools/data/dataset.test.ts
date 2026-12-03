@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import type { CalendarDate, Price } from '@proofofcalm/core';
 import { DatasetIndexSchema, DatasetSchema, type StoreRow } from '@proofofcalm/data';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { main, outRefusal, runDataset } from './dataset.ts';
+import { format, main, outRefusal, runDataset } from './dataset.ts';
 import { PairsSchema } from './pairs.ts';
 import { writeStore } from './store.ts';
 
@@ -61,6 +61,8 @@ const CLOSED = [
   /^dataset refused: (usage|--store is inside this repository|--store is not a folder|--out is inside this repository|publishing is off|unexpected error)$/,
   /^dataset refused: \d+ committed days would vanish$/,
   /^dataset refused: \d+ committed coin files are missing$/,
+  /^dataset refused: \d+ committed coin files differ from index\.json$/,
+  /^dataset refused: committed coin files without index\.json$/,
   /^dataset refused: committed ([A-Z0-9]{1,12}-EUR|index)\.json is malformed$/,
   /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
@@ -134,20 +136,23 @@ describe('runDataset', () => {
     mkdirSync(out);
     const eth = { coin: 'ETH', currency: 'EUR', days: [{ date: '2020-01-01', close: '86420.7', sources: 2 }] };
     writeFileSync(join(out, 'ETH-EUR.json'), `${JSON.stringify(eth)}\n`);
+    const index = { currency: 'EUR', coins: [{ coin: 'ETH', first: '2020-01-01', last: '2020-01-01' }] };
+    writeFileSync(join(out, 'index.json'), `${JSON.stringify(index)}\n`);
     writeFileSync(join(out, 'notes.txt'), 'kept\n');
     const before = listed(out).map((name) => readFileSync(join(out, name), 'utf8'));
     expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(false);
     expect(printed).toEqual(['dataset refused: 1 committed days would vanish']);
-    expect(listed(out)).toEqual(['ETH-EUR.json', 'notes.txt']);
+    expect(listed(out)).toEqual(['ETH-EUR.json', 'index.json', 'notes.txt']);
     expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
   });
 
-  it('removes a coin file that holds no day, and leaves other files', async () => {
+  it('refuses a coin file without index.json, one that holds no day too, and leaves every file', async () => {
     mkdirSync(out);
     writeFileSync(join(out, 'ETH-EUR.json'), `${JSON.stringify({ coin: 'ETH', currency: 'EUR', days: [] })}\n`);
     writeFileSync(join(out, 'notes.txt'), 'kept\n');
-    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(true);
-    expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json', 'notes.txt']);
+    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(false);
+    expect(printed).toEqual(['dataset refused: committed coin files without index.json']);
+    expect(readdirSync(out).sort()).toEqual(['ETH-EUR.json', 'notes.txt']);
   });
 
   it('stops on a malformed store file with the store’s own refusal and writes nothing', async () => {
@@ -263,11 +268,36 @@ describe('runDataset against the committed days', () => {
     await refusesUnchanged('dataset refused: committed index.json is malformed', {});
   });
 
-  it('reads a folder without index.json as one without a committed coin', async () => {
+  // A hand edit that would let a refresh write cut dates back with other sources (C4).
+  const writeCoin = (coin: string, days: readonly unknown[]) =>
+    writeFileSync(join(out, `${coin}-EUR.json`), format({ coin, currency: 'EUR' }, 'days', days));
+
+  it('refuses coin files without index.json, dry or real', async () => {
     rmSync(join(out, 'index.json'));
-    expect(await run()).toBe(true);
-    expect(printed).toEqual(['dataset: 2 coins, 5 days, 2 two-source, 3 kraken only, 0 revised, 0 sources kept']);
-    expect(listed(out)).toEqual(['BTC-EUR.json', 'SOL-EUR.json', 'index.json']);
+    await refusesUnchanged('dataset refused: committed coin files without index.json', {});
+  });
+
+  it('refuses a coin file cut to its later days while index.json is untouched', async () => {
+    writeCoin('BTC', parseFile(out, 'BTC-EUR.json').days.slice(1));
+    await refusesUnchanged('dataset refused: 1 committed coin files differ from index.json', {});
+  });
+
+  it('refuses a coin file cut to its earlier days while index.json is untouched', async () => {
+    writeCoin('SOL', parseFile(out, 'SOL-EUR.json').days.slice(0, 1));
+    await refusesUnchanged('dataset refused: 1 committed coin files differ from index.json', {});
+  });
+
+  it('refuses a coin file the index does not list, an index edited with a cut file included', async () => {
+    writeCoin('ETH', [{ date: '2020-01-01', close: '86420.1', sources: 1, only: 'bitstamp' }]);
+    await refusesUnchanged('dataset refused: 1 committed coin files differ from index.json', {});
+    const index = DatasetIndexSchema.parse(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')));
+    const coins = index.coins.filter(({ coin }) => coin !== 'SOL');
+    writeFileSync(join(out, 'index.json'), format({ currency: 'EUR' }, 'coins', coins));
+    await refusesUnchanged('dataset refused: 2 committed coin files differ from index.json', {});
+  });
+
+  it('writes an untouched committed folder as before', async () => {
+    await keepsPublished('dataset: 2 coins, 5 days, 2 two-source, 3 kraken only, 0 revised, 0 sources kept', {});
   });
 
   it('writes a changed close whose day keeps its sources, counts it revised, and appends new dates', async () => {
