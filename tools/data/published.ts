@@ -133,10 +133,21 @@ function readBase(base: string, dir: string): Map<string, string> {
   return files;
 }
 
-/** Every file of the folder in the working tree; a missing folder holds none. */
+/**
+ * Every entry of the folder in the working tree, so any entry makes it not empty; only a coin file that is a
+ * file is read, and any other entry holds no text (a coin name that is a folder then loses its days).
+ */
 function readHead(dir: string): Map<string, string> {
   if (!existsSync(dir)) return new Map();
-  return new Map(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), 'utf8')] as const));
+  return new Map(
+    readdirSync(dir, { withFileTypes: true }).map(
+      (entry) =>
+        [
+          entry.name,
+          COIN_FILE.test(entry.name) && entry.isFile() ? readFileSync(join(dir, entry.name), 'utf8') : '',
+        ] as const,
+    ),
+  );
 }
 
 /** `--base <commit> [--dir <folder>]`, each once, no value starting with `-`; undefined otherwise. */
