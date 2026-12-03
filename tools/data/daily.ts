@@ -55,7 +55,7 @@ export type DailyOptions = {
   readonly today: CalendarDate;
   /** The exchanges this run reads, each once; they run in `ORDER` whatever order they are listed in. */
   readonly exchanges: readonly Exchange[];
-  /** A folder of empty files, `<exchange>-<yesterday>`, each written once that exchange answered that day. */
+  /** A folder of empty files, `<exchange>-<yesterday>`, each written at that exchange's first delivered answer that day (daily.md, The day guard). */
   readonly marks?: string;
 };
 type Print = { readonly out: (line: string) => void; readonly err: (line: string) => void };
