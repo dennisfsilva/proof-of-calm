@@ -594,6 +594,37 @@ describe('the day guard', { timeout: 45_000 }, () => {
     expect(err).toEqual([`refused: bitstamp ${symbol} malformed`, 'bitstamp: mark not written']);
   });
 
+  // The day is the exchange's, not the pair's (ADR-0036, Reading of 2026-12-03): once one Bitstamp pair delivered,
+  // the pairs that failed after it have no Bitstamp close that day.
+  const [first] = symbols('bitstamp', 'EUR');
+  const firstOnly = (url: URL) =>
+    url.hostname === HOST.bitstamp && !url.pathname.includes(`/${first}/`) ? new Response('', { status: 500 }) : undefined;
+
+  it('marks the Bitstamp day once its first pair delivered and the rest answered http 500, so a rerun sends nothing', async () => {
+    const { clean, out, err } = await run(exchanges({ answer: firstOnly }).io, { exchanges: ['bitstamp'], marks });
+    expect(readdirSync(marks)).toEqual([`bitstamp-${YESTERDAY}`]);
+    expect(out).toEqual([
+      summary('bitstamp', 'EUR', 1, 0, count('bitstamp', 'EUR') - 1),
+      summary('bitstamp', 'USD', 0, 0, count('bitstamp', 'USD')),
+    ]);
+    expect(err).toHaveLength(listed('bitstamp') - 1);
+    expect(clean).toBe(false);
+    const { io, requests } = exchanges();
+    expect((await run(io, { exchanges: ['bitstamp'], marks })).out).toEqual([guarded('bitstamp')]);
+    expect(requests).toEqual([]);
+  });
+
+  it('reads the Bitstamp day once by the store alone, with no mark, when its first pair’s close is kept', async () => {
+    await run(exchanges({ answer: firstOnly }).io, { exchanges: ['bitstamp'] });
+    expect(readFileSync(file('bitstamp', pairs('bitstamp', 'EUR')[0] ?? ''), 'utf8')).toBe(
+      `date,close\n${YESTERDAY},1.5\n`,
+    );
+    const { io, requests } = exchanges();
+    expect((await run(io, { exchanges: ['bitstamp'] })).out).toEqual([guarded('bitstamp')]);
+    expect(requests).toEqual([]);
+    expect(readdirSync(marks)).toEqual([]);
+  });
+
   it('reads every pair when the mark cannot be written, and fails the run with one line', async () => {
     const blocked = join(marks, 'file');
     writeFileSync(blocked, '');
