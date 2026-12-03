@@ -153,6 +153,7 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
   );
   const units = (row: number, text: string): Step => ({ row, field: 'units', text: typed(text) });
   const price = (row: number, text: string): Step => ({ row, field: 'price', text: typed(text) });
+  const cleared = (row: number): Step => ({ row, field: 'amount', text: '' });
   // The mutants each example kills. The first three: a draft that keeps the live price the date brought back as typed
   // (session 20u: reopened after the price moved, it shows the old one, then saves it for the buy day), one that drops
   // it only at a full date (the second), and one that drops every price its baseline does not show, typed ones too
@@ -170,6 +171,10 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
     ['lump', date('2026-10-01'), [{ day: opening }]],
     ['dca', date('2026-10-05'), [{ day: '' }, { day: '2026-10-12' }, { day: '2026-10-0' }, { day: opening }]],
     ['dca', date('2026-10-05'), [units(0, '0.003'), { day: '2026-10-21' }]],
+    // Random seeds -944481551 and 958088115 (session 20o): an amount derived from typed units and the live price a
+    // later date brought back, left with the date cleared, comes back empty on the dated side, with its price.
+    ['lump', date('2026-10-05'), [units(1, '0.003'), cleared(1), { day: '2026-10-21' }, { day: '' }, { leave: 0 }]],
+    ['dca', date('2026-10-05'), [cleared(0), units(0, '0.003'), { day: opening }, { day: '' }, { leave: 0 }]],
   ];
 
   it('is the form opened today with the buy day typed, after each step', () => {
