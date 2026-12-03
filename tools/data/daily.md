@@ -65,9 +65,12 @@ a second in the private run 47132176408 of 2026-12-03, so both saves and the com
 timings (`workflow.test.ts`). A force-cancel (GitHub's REST endpoint, which ignores `always()`) or a lost
 runner runs none of them: the closes read that run are lost, and with them Bitstamp's day, which a
 rerun meets as read once Bitstamp's mark was saved before Kraken's step. So no session cancels a
-running private job, and none force-cancels it. After a lost runner or a force-cancel, no rerun or
-dispatch starts that UTC day, since one whose Bitstamp mark was not saved would read Bitstamp's
-delivered pairs again.
+running private job, and none force-cancels it. After a lost runner or a force-cancel, no session
+reruns or dispatches the job that UTC day: a run whose Bitstamp mark was not saved would read
+Bitstamp's delivered pairs again. A session dispatches the job only once both of that UTC day's
+marks, `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's
+Actions cache, so its run reads no exchange, and a dispatch that loses its runner leaves nothing for
+that day's scheduled run to read again.
 
 A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
@@ -110,17 +113,19 @@ that exchange is read again that day, whether it failed before or after the firs
 write prints `<exchange>: mark not written`, makes the exit code 1 and leaves the run
 reading. In the private workflow the step pinned before Bitstamp's gives both daily steps the same
 `--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day
-that step first sleeps past midnight, which leaves 2 minutes for the two cache restores between it and
-Bitstamp's step (under a second each in the private run 47132176408 of 2026-12-03), so that
-Bitstamp's step does not start after midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
+that step first sleeps past midnight; otherwise more than 2 minutes are left for the two cache
+restores between it and Bitstamp's step (under a second each in the private run 47132176408 of
+2026-12-03). Either way Bitstamp's step does not start after midnight on the day before, when its pairs read after 00:08 UTC would be refused `out of window`
 (Windows) while the earlier ones had marked the day. The marks live in the private repository's
 Actions cache, one key per exchange and day, `closes-read-<exchange>-<DAY>`: `actions/cache/restore`
 puts a mark saved earlier that day into `marks/` before the daily steps, and `actions/cache/save`
 keeps a new one right after the exchange's own step, whatever that step's result, so a commit or
 push that fails afterwards leaves the day read and a rerun or a second dispatch reads nothing. The
 cache, not a commit, holds the mark because the cache entry is written whether or not the store's
-push succeeds. Besides an open day, only a day whose delivered answer was lost before its mark (a step
-killed between the answer and the write) can be read again.
+push succeeds. Besides an open day, a day can be read again only when its delivered answer was lost
+before its mark was written (a step killed between the answer and the write), or when its mark was
+written but never saved to the cache (a lost runner or a force-cancel); the session rule above keeps
+sessions from starting such a run.
 
 ## Windows
 

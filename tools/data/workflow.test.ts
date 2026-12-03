@@ -24,8 +24,9 @@ const PINS = [
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
 ];
 // The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. With 120 s or
-// less left in the UTC day it waits past midnight first, so the cache restores between the pin and Bitstamp's step
-// (under 1 s each in the private run 47132176408, 2026-12-03) never start that step after midnight on the day before.
+// less left in the UTC day it waits past midnight first; otherwise the cache restores between the pin and Bitstamp's
+// step (under 1 s each in the private run 47132176408, 2026-12-03) have more than 2 minutes, so that step does not
+// start after midnight on the day before.
 const PIN = [
   '      - name: Pin the UTC day both daily steps read',
   '        run: |',
