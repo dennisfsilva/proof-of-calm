@@ -60,7 +60,8 @@ const CLOSED = [
   /^dataset: \d+ coins, \d+ days, \d+ two-source, \d+ kraken only, \d+ revised, \d+ sources kept( \(dry: nothing written\))?$/,
   /^dataset refused: (usage|--store is inside this repository|--store is not a folder|--out is inside this repository|publishing is off|unexpected error)$/,
   /^dataset refused: \d+ committed days would vanish$/,
-  /^dataset refused: committed [A-Z0-9]{1,12}-EUR\.json is malformed$/,
+  /^dataset refused: \d+ committed coin files are missing$/,
+  /^dataset refused: committed ([A-Z0-9]{1,12}-EUR|index)\.json is malformed$/,
   /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
 const closed = (lines: readonly string[]) => lines.every((text) => CLOSED.some((pattern) => pattern.test(text)));
@@ -129,19 +130,23 @@ describe('runDataset', () => {
     ]);
   });
 
-  it('removes the file of a coin that no longer has a day, and leaves other files', async () => {
+  it('refuses a committed coin whose day would vanish, and leaves every file as it is', async () => {
     mkdirSync(out);
     const eth = { coin: 'ETH', currency: 'EUR', days: [{ date: '2020-01-01', close: '86420.7', sources: 2 }] };
     writeFileSync(join(out, 'ETH-EUR.json'), `${JSON.stringify(eth)}\n`);
     writeFileSync(join(out, 'notes.txt'), 'kept\n');
     const before = listed(out).map((name) => readFileSync(join(out, name), 'utf8'));
-    // ETH's committed day vanishes with its file: refused without the flag.
     expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(false);
     expect(printed).toEqual(['dataset refused: 1 committed days would vanish']);
     expect(listed(out)).toEqual(['ETH-EUR.json', 'notes.txt']);
     expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
-    // The flag lets the vanished day through, so the writer removes the file.
-    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false, dropDays: true }, print)).toBe(true);
+  });
+
+  it('removes a coin file that holds no day, and leaves other files', async () => {
+    mkdirSync(out);
+    writeFileSync(join(out, 'ETH-EUR.json'), `${JSON.stringify({ coin: 'ETH', currency: 'EUR', days: [] })}\n`);
+    writeFileSync(join(out, 'notes.txt'), 'kept\n');
+    expect(await runDataset({ store, out, pairs, krakenOnly: false, dry: false }, print)).toBe(true);
     expect(readdirSync(out).sort()).toEqual(['BTC-EUR.json', 'index.json', 'notes.txt']);
   });
 
@@ -154,8 +159,8 @@ describe('runDataset', () => {
 });
 
 // A refresh recomputes every past day; a committed date keeps its sources and its `only` on every path
-// (C4: Kraken's close beside the two-source mean would reveal Bitstamp's), and a day vanishes only with
-// the override that only a pull request citing an ADR-0036 Reading may pass.
+// (C4: Kraken's close beside the two-source mean would reveal Bitstamp's), and no flag lets a committed
+// day vanish or a committed coin file go missing.
 describe('runDataset against the committed days', () => {
   let temp: string;
   let store: string;
@@ -164,16 +169,9 @@ describe('runDataset against the committed days', () => {
   const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
   // Each file in the output folder with its bytes.
   const snapshot = () => listed(out).map((name) => `${name}\n${readFileSync(join(out, name), 'utf8')}`);
-  const run = (extra: { pairs?: typeof pairs; krakenOnly?: boolean; dry?: boolean; dropDays?: boolean } = {}) =>
+  const run = (extra: { pairs?: typeof pairs; krakenOnly?: boolean; dry?: boolean } = {}) =>
     runDataset(
-      {
-        store,
-        out,
-        pairs: extra.pairs ?? pairs,
-        krakenOnly: extra.krakenOnly ?? true,
-        dry: extra.dry ?? false,
-        dropDays: extra.dropDays ?? false,
-      },
+      { store, out, pairs: extra.pairs ?? pairs, krakenOnly: extra.krakenOnly ?? true, dry: extra.dry ?? false },
       print,
     );
   const withoutBitstamp = PairsSchema.parse({
@@ -198,10 +196,10 @@ describe('runDataset against the committed days', () => {
     for (const digits of ['73519', '86420']) expect(printed.join('\n')).not.toContain(digits);
   };
 
-  // The published rows stay byte for byte, on a dry run, a real run and with dropDays alike.
+  // The published rows stay byte for byte, on a dry run and a real run alike.
   const keepsPublished = async (line: string, extra: Parameters<typeof run>[0]) => {
     const before = snapshot();
-    for (const flags of [{ dry: true }, {}, { dropDays: true }]) {
+    for (const flags of [{ dry: true }, {}]) {
       printed = [];
       expect(await run({ ...extra, ...flags })).toBe(true);
       expect(printed).toEqual([`${line}${flags.dry ? ' (dry: nothing written)' : ''}`]);
@@ -210,12 +208,16 @@ describe('runDataset against the committed days', () => {
     }
   };
 
-  const refusesUnchanged = async (count: number, extra: Parameters<typeof run>[0]) => {
+  // Refused before any write, on a dry run and a real run alike, with the one line given.
+  const refusesUnchanged = async (line: string, extra: Parameters<typeof run>[0]) => {
     const before = snapshot();
-    expect(await run(extra)).toBe(false);
-    expect(printed).toEqual([`dataset refused: ${count} committed days would vanish`]);
-    quiet();
-    expect(snapshot()).toEqual(before);
+    for (const dry of [true, false]) {
+      printed = [];
+      expect(await run({ ...extra, dry })).toBe(false);
+      expect(printed).toEqual([line]);
+      quiet();
+      expect(snapshot()).toEqual(before);
+    }
   };
 
   it('keeps committed two-source days that would become Kraken-only as published, and counts them', async () => {
@@ -234,20 +236,38 @@ describe('runDataset against the committed days', () => {
     await keepsPublished('dataset: 2 coins, 5 days, 2 two-source, 3 kraken only, 0 revised, 1 sources kept', {});
   });
 
-  it('refuses committed days that would vanish, a removed coin file’s included', async () => {
+  it('refuses committed days that would vanish, counting them, and writes nothing, dry or real', async () => {
     // Without krakenOnly, BTC's 2020-01-03 and both of SOL's days have no entry.
-    await refusesUnchanged(3, { krakenOnly: false });
+    await refusesUnchanged('dataset refused: 3 committed days would vanish', { krakenOnly: false });
   });
 
-  it('refuses on a dry run with the same line, and writes nothing', async () => {
-    await refusesUnchanged(3, { krakenOnly: false, dry: true });
+  it('refuses a run in which a committed coin leaves the pairs, its committed days counted', async () => {
+    await refusesUnchanged('dataset refused: 2 committed days would vanish', {
+      pairs: PairsSchema.parse({ BTC: pairs.BTC }),
+    });
   });
 
-  it('lets days vanish with dropDays, and removes them', async () => {
-    expect(await run({ krakenOnly: false, dropDays: true })).toBe(true);
-    expect(listed(out)).toEqual(['BTC-EUR.json', 'index.json']);
-    expect(parseFile(out, 'BTC-EUR.json').days.map((day) => day.sources)).toEqual([2, 2]);
-    expect(printed).toEqual(['dataset: 1 coins, 2 days, 2 two-source, 0 kraken only, 0 revised, 0 sources kept']);
+  it('refuses a committed coin file that the committed index lists and the folder lacks, dry or real', async () => {
+    rmSync(join(out, 'SOL-EUR.json'));
+    await refusesUnchanged('dataset refused: 1 committed coin files are missing', {});
+  });
+
+  it('counts every missing committed coin file', async () => {
+    rmSync(join(out, 'SOL-EUR.json'));
+    rmSync(join(out, 'BTC-EUR.json'));
+    await refusesUnchanged('dataset refused: 2 committed coin files are missing', {});
+  });
+
+  it('refuses a committed index that is not an index, and writes nothing', async () => {
+    writeFileSync(join(out, 'index.json'), '{"currency":"EUR"}\n');
+    await refusesUnchanged('dataset refused: committed index.json is malformed', {});
+  });
+
+  it('reads a folder without index.json as one without a committed coin', async () => {
+    rmSync(join(out, 'index.json'));
+    expect(await run()).toBe(true);
+    expect(printed).toEqual(['dataset: 2 coins, 5 days, 2 two-source, 3 kraken only, 0 revised, 0 sources kept']);
+    expect(listed(out)).toEqual(['BTC-EUR.json', 'SOL-EUR.json', 'index.json']);
   });
 
   it('writes a changed close whose day keeps its sources, counts it revised, and appends new dates', async () => {
@@ -301,15 +321,11 @@ describe('runDataset against the committed days', () => {
     expect(snapshot()).toEqual(before);
   });
 
-  it('refuses a malformed committed coin file with dropDays too, and writes nothing', async () => {
-    // The flag skips only the comparison: a person fixes or deletes such a file in a pull request.
+  it('refuses a malformed committed coin file on a dry run too, and never overwrites or removes it', async () => {
+    // A person restores such a file from its last commit in a pull request.
     for (const text of ['{}\n', '{"coin":"ETH",\n']) {
       writeFileSync(join(out, 'ETH-EUR.json'), text);
-      const before = snapshot();
-      printed = [];
-      expect(await run({ krakenOnly: false, dropDays: true })).toBe(false);
-      expect(printed).toEqual(['dataset refused: committed ETH-EUR.json is malformed']);
-      expect(snapshot()).toEqual(before);
+      await refusesUnchanged('dataset refused: committed ETH-EUR.json is malformed', { krakenOnly: false });
     }
   });
 });
@@ -414,20 +430,38 @@ describe('the entry', () => {
     expect(printed[1]).toMatch(/, [1-9]\d* kraken only, /);
   });
 
-  it('refuses committed days that would vanish unless --drop-days is passed, and knows no --sources-change', async () => {
+  it('refuses committed days that would vanish with no flag, and knows no --sources-change or --drop-days', async () => {
     const printed: string[] = [];
     const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
     const out = join(temp, 'out');
     const args = ['--store', store, '--out', out];
     expect(await main(args, print, { repository: false, krakenOnly: true })).toBe(0);
+    const before = listed(out).map((name) => readFileSync(join(out, name), 'utf8'));
     expect(await main(args, print, { repository: false, krakenOnly: false })).toBe(1);
     expect(printed[1]).toBe('dataset refused: 3 committed days would vanish');
-    // No flag publishes a change of sources on a published day (C4): the old override is a usage error.
-    expect(await main([...args, '--sources-change'], print, { repository: false, krakenOnly: false })).toBe(1);
-    expect(printed[2]).toBe('dataset refused: usage');
-    expect(await main([...args, '--drop-days'], print, { repository: false, krakenOnly: false })).toBe(0);
-    expect(printed[3]).toMatch(/, 0 kraken only, 0 revised, 0 sources kept$/);
+    // No flag changes a published day's sources or lets a published day go (C4): each is a usage error.
+    for (const flag of ['--sources-change', '--drop-days']) {
+      expect(await main([...args, flag], print, { repository: false, krakenOnly: false })).toBe(1);
+      expect(printed.at(-1)).toBe('dataset refused: usage');
+    }
+    expect(printed).toHaveLength(4);
+    expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
     expect(closed(printed)).toBe(true);
+  });
+
+  it('refuses a missing committed coin file on stderr with exit 1, dry or real', { timeout: 30_000 }, async () => {
+    const out = join(temp, 'out');
+    const silent = { out: () => {}, err: () => {} };
+    expect(await main(['--store', store, '--out', out], silent, { repository: false, krakenOnly: true })).toBe(0);
+    rmSync(join(out, 'SOL-EUR.json'));
+    const before = listed(out).map((name) => readFileSync(join(out, name), 'utf8'));
+    for (const dry of [['--dry'], []]) {
+      const result = dataset('--store', store, '--out', out, ...dry);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toBe('dataset refused: 1 committed coin files are missing\n');
+      expect(result.status).toBe(1);
+    }
+    expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
   });
 
   it('prints only lines of its closed set and never a close', { timeout: 30_000 }, () => {
