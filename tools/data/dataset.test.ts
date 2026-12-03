@@ -243,7 +243,7 @@ describe('runDataset against the committed days', () => {
 
   it('refuses a run in which a committed coin leaves the pairs, its committed days counted', async () => {
     await refusesUnchanged('dataset refused: 2 committed days would vanish', {
-      pairs: PairsSchema.parse({ BTC: pairs.BTC }),
+      pairs: PairsSchema.parse({ BTC: { kraken: { EUR: 'XBTEUR' }, bitstamp: { EUR: 'btceur' } } }),
     });
   });
 
