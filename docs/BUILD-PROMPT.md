@@ -1428,6 +1428,17 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   no findings is backed by the session's own reproduction before the merge: #720's data review
   returned an empty list, so the session ran the writer again from the private store's clone and
   compared the 97 files (#672; 2026-12-03).
+- A rule for sessions about a scheduled job is checked against the job's own step order and timing
+  before it is written. It states its conditions, not its outcome, and names every way a session
+  starts a run: a dispatch, a rerun of a red run, a rerun after a lost runner. On #725 each docs
+  round's new rule drew the next round's findings. "A dispatch once both of the day's marks are
+  cached reads no exchange" was false near midnight, since the job pins its day after about a
+  minute of setup and may sleep past midnight. The next wording barred a rerun only after a lost
+  runner, not a rerun of a red run whose mark was never saved (#723; 2026-12-03).
+- A brief that corrects a rule's wording lists every place the rule is stated, found by a search
+  for its citation, not only the place the finding names. The first fix of #724 changed the
+  README's citation to #672's D5 and C4 and left the script's header comment citing D7 with no
+  exception, which took a second fix round (#723; 2026-12-03).
 
 ## Known gaps
 
