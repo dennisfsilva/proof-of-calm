@@ -1,7 +1,8 @@
 // The daily job's two workflows (daily.md; ADR-0058): closes-store.yml, the template the private
 // repository runs a byte-for-byte copy of, and data-dry.yml, the public dry run that is a branch's evidence.
-// Their pins, permissions and triggers, and what neither may hold: a cache, an artifact, a ref input.
-import { readFileSync } from 'node:fs';
+// Their pins, permissions and triggers, and what neither may hold: an artifact, a ref input, and in the dry
+// run a cache or a request to an exchange.
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MIDNIGHT_ALLOWANCE_MINUTES } from './sources/bitstamp.ts';
 
@@ -9,12 +10,22 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const store = read('./closes-store.yml');
 const dry = read('../../.github/workflows/data-dry.yml');
 
-// The SHAs the repository's other workflows pin (ci.yml, daily-rebuild.yml).
+// The SHAs the repository's other workflows pin (ci.yml, daily-rebuild.yml), and the cache's halves, which
+// only closes-store.yml uses for the day's marks (actions/cache v6.1.0, its restore and save READMEs).
 const PINS = [
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
   'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0',
   'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0',
+  'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
+  'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
 ];
+// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it.
+const PIN =
+  '      - name: Pin the UTC day both daily steps read\n        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"\n';
+// Every host the exchanges' readers name (sources/*.ts), which the dry run makes unreachable.
+const HOSTS = readdirSync(new URL('./sources', import.meta.url))
+  .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+  .flatMap((name) => [...read(`./sources/${name}`).matchAll(/https:\/\/([a-z0-9.-]+)\//g)].map((match) => match[1]));
 
 /** The lines of a step, from its `- name:` line to the next step. */
 const step = (text: string, name: string) =>
@@ -30,8 +41,8 @@ const calls = (text: string) =>
 const STEPS = {
   'closes-store.yml': ["Append Bitstamp's closes", "Append Kraken's closes"],
   'data-dry.yml': [
-    "Read Bitstamp's pairs into a temporary store, writing nothing",
-    "Read Kraken's pairs into the same store, writing nothing",
+    "Run Bitstamp's step on the seeded store, which turns its read away",
+    "Run Kraken's step on the seeded store, which turns its read away",
   ],
 } as const;
 // What the job needs beyond the daily steps: the checkouts and install before them, the commit and push after.
@@ -47,11 +58,24 @@ describe.each([
     for (const action of uses) expect(PINS).toContain(action);
   });
 
-  it('grants nothing at the top, keeps no cache and uploads no artifact, within a timeout', () => {
+  it('grants nothing at the top, keeps no cache but the day’s marks and uploads no artifact, within a timeout', () => {
     expect(text).toMatch(/^permissions: \{\}$/m);
     expect(text.match(/permissions:/g)).toHaveLength(2);
-    expect(text).not.toMatch(/actions\/cache|upload-artifact|^ +cache:/m);
+    expect(text).not.toMatch(/upload-artifact|^ +cache:/m);
+    // The marks are the only cache: empty files named by exchange and date, under keys named by the pinned day.
+    for (const path of text.match(/^ {10}path: (?!store$|app$).*$/gm) ?? []) expect(path).toBe('          path: marks');
+    for (const key of text.match(/^ {10}key: .*$/gm) ?? [])
+      expect(key).toMatch(/^ {10}key: closes-read-(bitstamp|kraken)-\$\{\{ env\.DAY \}\}$/);
     expect(text).toMatch(/^ {10}package-manager-cache: false$/m);
+  });
+
+  it('pins the UTC day before Bitstamp’s step, and both daily steps read that day', () => {
+    expect(text).toContain(PIN);
+    expect(text.indexOf(PIN)).toBeLessThan(text.indexOf(STEPS[name][0]));
+    expect(text.match(/tools\/data\/daily\.ts .*/g)?.map((call) => call.includes(' --today "$DAY" '))).toEqual([
+      true,
+      true,
+    ]);
   });
 
   it('splits the daily job per exchange: Bitstamp alone, then Kraken with Coinbase’s off line', () => {
@@ -108,7 +132,7 @@ describe('closes-store.yml', () => {
   it('runs the daily job into the store and commits what changed unless the run was cancelled', () => {
     for (const exchanges of ['--exchange bitstamp', '--exchange kraken --exchange coinbase'])
       expect(store).toContain(
-        `        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store ${exchanges}\n`,
+        `        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store ../store --today "$DAY" --marks ../marks ${exchanges}\n`,
       );
     expect(store).not.toContain('--dry');
     // The commit comes after both daily steps.
@@ -119,6 +143,26 @@ describe('closes-store.yml', () => {
     expect(commit).toContain('git commit --quiet --message "data: $exchange closes of $day"');
     expect(commit).toContain('day=$(date -u +%F)\n');
     expect(commit).toContain('if git diff --cached --quiet; then continue; fi');
+  });
+
+  it.each([
+    ['bitstamp', 'Bitstamp'],
+    ['kraken', 'Kraken'],
+  ])('looks up %s’s mark of the day before the daily steps and keeps a new one even after a failure', (id, title) => {
+    const key = `          path: marks\n          key: closes-read-${id}-$\{{ env.DAY }}\n`;
+    const restore = step(store, `Look up ${title}'s mark of the day`);
+    expect(restore).toBe(
+      `        id: ${id}-mark\n        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0\n        with:\n${key}`,
+    );
+    expect(store.indexOf(PIN)).toBeLessThan(store.indexOf(restore));
+    expect(store.indexOf(restore)).toBeLessThan(store.indexOf("- name: Append Bitstamp's closes"));
+    const save = step(store, `Keep ${title}'s mark of the day`);
+    expect(save).toBe(
+      `        if: $\{{ always() && steps.${id}-mark.outputs.cache-hit != 'true' && hashFiles('marks/${id}-*') != '' }}\n        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0\n        with:\n${key}`,
+    );
+    // Saved right after the exchange's own step, before anything that could stop the job.
+    const next = store.indexOf('- name: ', store.indexOf(`- name: Append ${title}'s closes`) + 1);
+    expect(store.indexOf(`- name: Keep ${title}'s mark of the day`)).toBe(next);
   });
 
   it('gives Bitstamp’s midnight allowance Bitstamp’s step timeout, the longest that step can still read', () => {
@@ -189,9 +233,39 @@ describe('data-dry.yml', () => {
     expect(dry).toContain('        with:\n          persist-credentials: false\n');
   });
 
-  it('runs the daily job dry into a store under the runner’s temporary folder', () => {
-    expect(dry).toContain('mkdir "$RUNNER_TEMP/store"');
-    expect(dry).toContain('node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry');
+  it('runs the daily job dry, with no marks, on a store seeded with a synthetic close of the pinned yesterday', () => {
+    const calls = dry.match(/tools\/data\/daily\.ts .*/g) ?? [];
+    for (const call of calls)
+      expect(call).toMatch(/^tools\/data\/daily\.ts --store "\$RUNNER_TEMP\/store" --today "\$DAY" --dry /);
+    expect(dry.replaceAll(/^#.*\n/gm, '')).not.toMatch(/--marks|actions\/cache|mark of the day/);
+    // A close of 1, never a real price or a recorded answer, dated the pinned day's yesterday, for both exchanges.
+    const seed = step(dry, "Seed a temporary store with a synthetic close of the pinned day's yesterday");
+    expect(seed).toBe(
+      [
+        '        run: |',
+        '          before=$(date -u -d "$DAY -1 day" +%F)',
+        '          for exchange in bitstamp kraken; do',
+        '            mkdir -p "$RUNNER_TEMP/store/closes/$exchange"',
+        `            printf 'date,close\\n%s,1\\n' "$before" > "$RUNNER_TEMP/store/closes/$exchange/BTC-EUR.csv"`,
+        '          done\n',
+      ].join('\n'),
+    );
+    expect(dry.indexOf(PIN)).toBeLessThan(dry.indexOf(seed));
+    expect(dry.indexOf(seed)).toBeLessThan(dry.indexOf(STEPS['data-dry.yml'][0]));
+  });
+
+  it('makes every host the exchanges’ readers name unreachable before anything else runs', () => {
+    expect(HOSTS.sort()).toEqual(['api.kraken.com', 'www.bitstamp.net']);
+    const block = step(dry, 'Make the exchanges unreachable from this run');
+    const names = HOSTS.join(' ');
+    expect(block).toBe(
+      [
+        '        run: |',
+        `          printf '%s\\n' '0.0.0.0 ${names}' ':: ${names}' | sudo tee -a /etc/hosts > /dev/null`,
+        `          for host in ${names}; do getent ahosts "$host" | awk '$1 != "0.0.0.0" && $1 != "::" { bad = 1 } END { exit bad }'; done\n`,
+      ].join('\n'),
+    );
+    expect(dry).toMatch(/^ {4}steps:\n {6}- name: Make the exchanges unreachable from this run$/m);
   });
 
   it('reads the ECB’s rates dry against the committed folder after the daily steps, within 2 minutes', () => {

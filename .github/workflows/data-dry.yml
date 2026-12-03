@@ -1,11 +1,15 @@
-# The daily job's dry run (tools/data/daily.md; ADR-0058, Decision 4): a branch's evidence for a change to
-# tools/data. It reads every pair from the exchanges' public endpoints into a store under the runner's
-# temporary folder with --dry, so nothing is written, and prints only the job's closed set of lines:
-# names, statuses and whole-number counts, never a close. It mirrors closes-store.yml's two daily steps,
-# Bitstamp's then Kraken's, with their flags and timeouts. It then reads the ECB's reference rates file
-# with tools/data/ecb.ts --dry against the committed packages/data/prices (tools/data/README.md, ECB):
-# one line of counts and dates, never a rate, and nothing written. No secret, no cache, no artifact. A
-# workflow that is not on main cannot be dispatched, so a branch proves itself by its push run.
+# The daily job's dry run (tools/data/daily.md; ADR-0058, Decision 4; ADR-0036, Reading of 2026-12-03): a
+# branch's evidence for a change to tools/data that sends no request to an exchange. Its first step points
+# every host the exchanges' readers name at no address, so a guard bug fails the run instead of reading.
+# It pins the UTC day as closes-store.yml does, seeds a store under the runner's temporary folder with a
+# synthetic close of 1 dated the pinned day's yesterday for Bitstamp and Kraken (never a real price or a
+# recorded answer), and runs closes-store.yml's two daily steps on it, Bitstamp's then Kraken's, with
+# their flags and timeouts and --dry: the day guard turns every read away, and the job prints only its
+# closed set of lines (names, dates, statuses and counts, never a close). It passes no --marks and keeps
+# none of the store workflow's mark steps: it writes no store, cache or artifact. It then reads the ECB's
+# reference rates file with tools/data/ecb.ts --dry against the committed packages/data/prices
+# (tools/data/README.md, ECB): one line of counts and dates, never a rate, and nothing written. No secret.
+# A workflow that is not on main cannot be dispatched, so a branch proves itself by its push run.
 name: Data dry run
 
 on:
@@ -26,6 +30,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Make the exchanges unreachable from this run
+        run: |
+          printf '%s\n' '0.0.0.0 api.kraken.com www.bitstamp.net' ':: api.kraken.com www.bitstamp.net' | sudo tee -a /etc/hosts > /dev/null
+          for host in api.kraken.com www.bitstamp.net; do getent ahosts "$host" | awk '$1 != "0.0.0.0" && $1 != "::" { bad = 1 } END { exit bad }'; done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -37,15 +45,22 @@ jobs:
       - name: Install the tools package
         id: install
         run: pnpm install --frozen-lockfile --filter @proofofcalm/tools...
-      - name: Read Bitstamp's pairs into a temporary store, writing nothing
-        timeout-minutes: 8
+      - name: Pin the UTC day both daily steps read
+        run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
+      - name: Seed a temporary store with a synthetic close of the pinned day's yesterday
         run: |
-          mkdir "$RUNNER_TEMP/store"
-          node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry --exchange bitstamp
-      - name: Read Kraken's pairs into the same store, writing nothing
+          before=$(date -u -d "$DAY -1 day" +%F)
+          for exchange in bitstamp kraken; do
+            mkdir -p "$RUNNER_TEMP/store/closes/$exchange"
+            printf 'date,close\n%s,1\n' "$before" > "$RUNNER_TEMP/store/closes/$exchange/BTC-EUR.csv"
+          done
+      - name: Run Bitstamp's step on the seeded store, which turns its read away
+        timeout-minutes: 8
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --today "$DAY" --dry --exchange bitstamp
+      - name: Run Kraken's step on the seeded store, which turns its read away
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 10
-        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --dry --exchange kraken --exchange coinbase
+        run: node --import ./tools/data/hooks.ts tools/data/daily.ts --store "$RUNNER_TEMP/store" --today "$DAY" --dry --exchange kraken --exchange coinbase
       - name: Read the ECB's reference rates, writing nothing
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 2
