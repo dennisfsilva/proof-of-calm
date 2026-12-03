@@ -5,13 +5,15 @@
 // while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). A day
 // already in `--out` keeps its sources and `only`, its committed row kept and counted. Before any write,
 // dry or real, the run is refused when a coin that the committed `index.json` lists has no file, when a
-// committed file is malformed, or when a committed day would vanish; no flag lets a published day go, so
-// the writer has no path that removes one (ADR-0036, Reading of 2026-12-03). Every line it prints is one
+// committed file is malformed, when coin files lie there without `index.json`, when a coin file's first
+// or last day differs from the index or the index does not list it, or when a committed day would
+// vanish; no flag lets a published day go, so the writer has no path that removes one (ADR-0036,
+// Reading of 2026-12-03). Every line it prints is one
 // of the closed set below: counts, never a close (ADR-0036, Reading of 2026-11-27). The pipeline's
 // modules load after the handlers, by import(), as report.ts's do.
 
 import { statSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -110,9 +112,11 @@ type Changes = {
  * whose sources or `only` would change keeps its committed row, so a published date never moves between
  * one and two sources (C4: Kraken's close beside the two-source mean would reveal Bitstamp's); a close
  * equal as a decimal keeps its committed text; a changed one is a revision and is written. A missing
- * folder or `index.json` holds no committed coin. A coin the committed index lists without its file is
- * refused, counted, since its days could not be compared; a coin file or index that is not one is refused
- * by name.
+ * folder holds no committed coin. A coin the committed index lists without its file is refused, counted,
+ * since its days could not be compared; a coin file or index that is not one is refused by name; coin
+ * files without `index.json` are refused, and so is each coin file whose first or last day differs from
+ * the index or that the index does not list, counted, since a file cut by hand would let a cut date
+ * come back with other sources.
  */
 async function committedChanges(out: string, datasets: readonly Dataset[]): Promise<Changes> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
@@ -126,15 +130,15 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
     if (absent(error)) return undefined;
     throw error;
   });
-  let listed: readonly string[] = [];
+  let listed: DatasetIndex['coins'] = [];
   if (text !== undefined) {
     try {
-      listed = DatasetIndexSchema.parse(JSON.parse(text)).coins.map(({ coin }) => coin);
+      listed = DatasetIndexSchema.parse(JSON.parse(text)).coins;
     } catch {
       throw new Refusal('committed index.json is malformed');
     }
   }
-  const missing = listed.filter((coin) => !names.includes(`${coin}-EUR.json`)).length;
+  const missing = listed.filter(({ coin }) => !names.includes(`${coin}-EUR.json`)).length;
   if (missing > 0) throw new Refusal(`${missing} committed coin files are missing`);
   const committed = new Map<string, Map<string, Day>>();
   for (const name of names) {
@@ -147,6 +151,14 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
       throw new Refusal(`committed ${name} is malformed`);
     }
   }
+  // A coin file cut by hand, or the index deleted or edited with one, would bring cut dates back.
+  if (text === undefined && committed.size > 0) throw new Refusal('committed coin files without index.json');
+  const ends = new Map<string, string>(listed.map(({ coin, first, last }) => [coin, `${first}:${last}`]));
+  const differ = [...committed].filter(([coin, days]) => {
+    const dates = [...days.keys()];
+    return ends.get(coin) !== `${dates[0]}:${dates.at(-1)}`;
+  }).length;
+  if (differ > 0) throw new Refusal(`${differ} committed coin files differ from index.json`);
   let sources = 0;
   let revised = 0;
   const merged = datasets.map(({ coin, currency, days }) => {
@@ -171,9 +183,9 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
 
 /**
  * Computes every coin's days, keeps each committed day's sources, then, unless dry, writes the coin
- * files, removes those of coins without a day and writes the index; prints the totals. False, before any
- * write, when a store file, the committed index or a committed coin file is refused, a committed coin
- * file is missing, or a committed day would vanish.
+ * files and the index; prints the totals. False, before any write, when a store file, the committed
+ * index or a committed coin file is refused, a committed coin file is missing or differs from the
+ * index, or a committed day would vanish. Every committed coin file is then one the run writes again.
  */
 export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
@@ -215,11 +227,6 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
         join(run.out, `${dataset.coin}-EUR.json`),
         format({ coin: dataset.coin, currency: 'EUR' }, 'days', dataset.days),
       );
-    }
-    const kept = new Set<string>(datasets.map(({ coin }) => coin));
-    for (const name of await readdir(run.out)) {
-      const coin = COIN_FILE.exec(name)?.[1];
-      if (coin !== undefined && !kept.has(coin)) await rm(join(run.out, name));
     }
     await writeFile(join(run.out, 'index.json'), format({ currency: 'EUR' }, 'coins', index.coins));
   }
