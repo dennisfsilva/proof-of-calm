@@ -180,8 +180,10 @@ included.
 An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published day's sources) turns
 `PUBLISH.repository` off before any published day is removed, and while it is on no pull request
 removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
-verify job fails any pull request that breaks this rule, and a decided change of sources reaches
-`main` only through its full exit (The published-days check).
+verify job fails any pull request that breaks this rule. Published days that hold a source taken out
+leave `main` only through the full exit, and a re-entry never publishes a date that the folder's git
+history holds with other sources; its review checks every re-entered date against that history (The
+published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -261,13 +263,15 @@ and `only` is a revised close and passes; new days and new coins pass. The coin 
 coins: `index.json` is not read, since a hand edit can move it to match a cut file. The ECB's rates
 (`EUR-*.json`) are out of its scope; `ecb.ts` compares them (ECB). A folder that holds no file at the
 head passes: the full exit, one pull request that turns `PUBLISH.repository` off and empties the
-folder, which `packages/data`'s tests allow only with that flag off, and the only way a decided change
-of sources reaches `main` (ADR-0036, Reading of 2026-12-03 on a published day's sources). A partial
+folder, which `packages/data`'s tests allow only with that flag off, and the only way published days
+that hold a source taken out leave `main` (ADR-0036, Reading of 2026-12-03 on a published day's
+sources). A partial
 exit, `PUBLISH.krakenOnly` turned off or the closes recomputed without Kraken's as ADR-0036's Reading
 of 2026-11-27 on Kraken's collection, storage and derived metrics plans if Kraken withdraws its yes,
-is refused as lost days, so it too goes through the full exit. A re-entry after a full exit is not
-compared with history, since a base with no published day passes any sources: its pull request cites
-the ADR-0036 Reading that decides the new sources, and its review checks the days against it.
+is refused as lost days, so it too goes through the full exit. The check does not compare a re-entry
+after a full exit with history, since a base with no published day passes any sources. A re-entry
+never publishes a date that the folder's git history holds with other sources; its review checks
+every re-entered date against that history.
 
 The check's lines, counts only, never a close or a date:
 
