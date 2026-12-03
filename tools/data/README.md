@@ -214,3 +214,36 @@ dates only, never a rate:
   or `ecb refused: unexpected error`.
 
 It exits 0 after its line and 1 on a refusal.
+
+## The published-days check
+
+`published.ts` holds one rule on every pull request and every push to main: a day published in
+`packages/data/prices` stays there with the same `sources` and `only`, whoever wrote the files. The
+rule's source is #672, D7 and counsel's condition C4 (2026-12-03). `dataset.ts` keeps it for its own
+writes (Dataset), but it reads only the folder and cannot see a hand edit's history, and
+`packages/data`'s tests check only that the index matches the coin files. Two hand edits pass both:
+a coin file cut to its later days with `index.json` edited to match, and a coin dropped from
+`index.json` with its file deleted. Only a comparison with the base commit holds them.
+
+`node tools/data/published.ts --base <commit> [--dir packages/data/prices]`, from the repository
+root, compares each `<COIN>-EUR.json` at the base commit with the working tree. A base day that is
+missing, or whose `sources` or `only` differ, is refused; a changed close with the same `sources`
+and `only` is a revised close and passes; new days and new coins pass. The coin files are the list of
+coins: `index.json` is not read, since a hand edit can move it to match a cut file. The ECB's rates
+(`EUR-*.json`) are out of its scope; `ecb.ts` compares them (ECB). A folder that holds no file at the
+head passes, the exit when `PUBLISH.repository` turns off, which `packages/data`'s tests allow only
+with that flag off. Its lines, counts only, never a close or a date:
+
+- `published: <c> coins, <k> days kept, <r> revised, <a> added`, `published: no published day at
+  the base` or `published: the folder is empty at the head`, on stdout;
+- on refusal, on stderr: `published refused: <COIN>-EUR.json loses <n> published days`, `published
+  refused: <COIN>-EUR.json changes the sources of <n> published days` (one line per file and kind),
+  `published refused: usage` or `published refused: the base cannot be read`.
+
+It exits 0 after a line on stdout and 1 on a refusal. It imports nothing outside Node, so it runs
+without `hooks.ts` and before `pnpm install`. ci.yml's `verify` job runs it in the step "Published
+days keep their sources", right after the content review guard: the base is the pull request's base,
+or on a push to main the push's previous head; the step copies the base commit's own script into the
+runner's temporary folder as published.mts and runs that, so a branch that edits the script never
+judges itself, and runs the branch's copy only when the base has none. `published.test.ts` drives the
+comparison, the script on a scratch repository, and the step under bash.
