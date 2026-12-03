@@ -23,20 +23,29 @@ const PINS = [
   'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
 ];
-// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. With 120 s or
-// less left in the UTC day it waits past midnight first; otherwise the cache restores between the pin and Bitstamp's
-// step (under 1 s each in the private run 47132176408, 2026-12-03) have more than 2 minutes, so that step does not
-// start after midnight on the day before.
+// The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. No daily step
+// starts between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or
+// less left in the UTC day, or less than 630 s past midnight, it waits until 00:10:30 UTC, CoinGecko's documented
+// bound for a final close (ADR-0036, Reading of 2026-11-08), since neither exchange documents one. Otherwise the
+// cache restores between the pin and Bitstamp's step (under 1 s each in the private run 47132176408, 2026-12-03)
+// have more than 2 minutes, so that step does not start after midnight on the day before.
 const PIN = [
   '      - name: Pin the UTC day both daily steps read',
   '        run: |',
   '          now=$(date -u +%s)',
-  '          left=$(( 86400 - now % 86400 ))',
-  '          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi',
+  '          past=$(( now % 86400 ))',
+  '          left=$(( 86400 - past ))',
+  '          if [ "$left" -le 120 ]; then sleep "$(( left + 630 ))"; elif [ "$past" -lt 630 ]; then sleep "$(( 630 - past ))"; fi',
   '          echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"\n',
 ].join('\n');
-// The longest the pin step waits, in minutes: 121 s rounded up.
-const PIN_WAIT_MINUTES = 2;
+// The longest the pin step waits, read from the PIN's own numbers: the seconds left in the day at which it starts
+// to wait, plus the margin after midnight it waits until, so a change to either moves the jobs' budgets.
+const [PIN_LEFT, PIN_MARGIN] = (/-le (\d+) \]; then sleep "\$\(\( left \+ (\d+) \)\)"/.exec(PIN) ?? [])
+  .slice(1)
+  .map(Number);
+const PIN_WAIT_SECONDS = (PIN_LEFT ?? Number.NaN) + (PIN_MARGIN ?? Number.NaN);
+// In minutes, rounded up: 750 s is 13 minutes.
+const PIN_WAIT_MINUTES = Math.ceil(PIN_WAIT_SECONDS / 60);
 // Every host the exchanges' readers name (sources/*.ts), which the dry run makes unreachable.
 const HOSTS = readdirSync(new URL('./sources', import.meta.url))
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
@@ -182,12 +191,28 @@ describe('the pin step', { timeout: 30_000 }, () => {
     }
   }
 
-  it('waits past midnight with 120 s or less left in the UTC day, then pins the new day', () => {
-    expect(pin('2026-11-27T23:58:30Z')).toEqual({ slept: '91\n', written: 'DAY=2026-11-28\n' });
+  it('waits until 00:10:30 UTC with 120 s or less left in the UTC day, then pins the new day', () => {
+    expect(pin('2026-11-27T23:58:30Z')).toEqual({ slept: '720\n', written: 'DAY=2026-11-28\n' });
+    expect(pin('2026-11-27T23:58:00Z')).toEqual({ slept: '750\n', written: 'DAY=2026-11-28\n' });
   });
 
   it('pins the running day at once with more than 120 s left', () => {
     expect(pin('2026-11-27T23:57:59Z')).toEqual({ slept: '', written: 'DAY=2026-11-27\n' });
+  });
+
+  it('waits until 00:10:30 UTC in the first 630 s after midnight, then pins that day', () => {
+    expect(pin('2026-11-28T00:00:00Z')).toEqual({ slept: '630\n', written: 'DAY=2026-11-28\n' });
+    expect(pin('2026-11-28T00:00:02Z')).toEqual({ slept: '628\n', written: 'DAY=2026-11-28\n' });
+    expect(pin('2026-11-28T00:10:29Z')).toEqual({ slept: '1\n', written: 'DAY=2026-11-28\n' });
+  });
+
+  it('pins the day at once from 00:10:30 UTC on', () => {
+    expect(pin('2026-11-28T00:10:30Z')).toEqual({ slept: '', written: 'DAY=2026-11-28\n' });
+  });
+
+  it('waits at most the seconds its budget counts, which the jobs’ timeouts hold', () => {
+    expect([PIN_LEFT, PIN_MARGIN, PIN_WAIT_SECONDS, PIN_WAIT_MINUTES]).toEqual([120, 630, 750, 13]);
+    expect(PIN).toContain('elif [ "$past" -lt 630 ]; then sleep "$(( 630 - past ))"; fi');
   });
 });
 
