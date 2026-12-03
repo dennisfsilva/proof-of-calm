@@ -170,7 +170,9 @@ the server cannot.
   a string shaped like a Supabase secret key, a CoinGecko, Resend or AWS key, a GitHub token or a
   private key.
 - Rotation: the CoinGecko key and the Supabase secret key (`sb_secret_…`) yearly or on suspicion;
-  the rotation checklist goes here and is not written yet.
+  the rotation checklist goes here and is not written yet. The private repository's
+  `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet;
+  its scope, the one step that will read it, and its renewal: ADR-0059, Decision 1.
 - No secrets in logs; no request bodies in logs.
 
 ## 9. Dependencies and supply chain
