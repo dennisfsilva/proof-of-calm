@@ -1439,6 +1439,15 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   for its citation, not only the place the finding names. The first fix of #724 changed the
   README's citation to #672's D5 and C4 and left the script's header comment citing D7 with no
   exception, which took a second fix round (#723; 2026-12-03).
+- A fact about a past run of a workflow is checked against that run's own steps, not against the
+  workflow as it stands now, since the private job's copy changes with each merge. On #728 the
+  session's own replacement text said run 46987891680 passed the pin step within 36 s of its start.
+  That run used the copy from before #725 and had no pin step. Round 4 confirmed the error
+  (#726; 2026-12-03).
+- A docs fix round keeps a claim to what its evidence shows directly. In #728's rounds 2 to 4, each
+  round confirmed a finding in a sentence the round before had added to explain a figure: "later
+  each day", "can reach the pin step", "within 36 s". Round 5 found none once the bullet kept only
+  the five runs' start times (#726; 2026-12-03).
 
 ## Known gaps
 
