@@ -682,10 +682,11 @@ rates", both only when a converted value fills; a EUR plan shows neither.
 
 ### Reading of 2026-12-03: each exchange is read at most once a day, and never from a branch (#672)
 
-The Reading of 2026-11-23 allows Bitstamp's previous-day candle once a day per pair, and the daily
-job was meant to read Kraken once a day too. Counsel found (#672) that the pipeline read both
-exchanges more often than that. The record, counted on 2026-12-03 from read-only run lists
-(`gh run list`) and, for the pairs, from each run's own count lines; no value is recorded here:
+The Reading of 2026-11-23 says the pipeline reads Bitstamp's previous-day candle once a day per pair,
+as the letter described, and the daily job was meant to read Kraken once a day too. Counsel found
+(#672) that the pipeline read both exchanges more often than that. The record, counted on
+2026-12-03 from read-only run lists (`gh run list`) and, for the pairs, from each run's own count
+lines; no value is recorded here:
 
 - The private job, 2026-11-27: after the dispatch of 04:52 UTC (run 45942441377), three more
   dispatches read the same day again, runs 45946200069, 45951127772 and 45958129249, each 50 Bitstamp
@@ -694,22 +695,34 @@ exchanges more often than that. The record, counted on 2026-12-03 from read-only
   121 Bitstamp pairs and all 194 Kraken pairs again after the dispatch of 14:52 UTC that day (run
   46672478987) had read them, by both runs' count lines.
 - The public dry run, `.github/workflows/data-dry.yml`: 76 runs from 2026-11-27 to 2026-12-02 (41 on
-  2026-11-27, 9 on 2026-11-30, 22 on 2026-12-01, 4 on 2026-12-02), across 25 branches, each reading
-  every pair from the exchanges' public endpoints. A sample of their count lines: run 46558928572 of
-  2026-12-01 read 134 Bitstamp and 194 Kraken pairs, and run 46793953470 of 2026-12-02 read 121 and
-  194.
+  2026-11-27, 9 on 2026-11-30, 22 on 2026-12-01, 4 on 2026-12-02), across 25 branches. 75 of them
+  read every pair from the exchanges' public endpoints. The other, run 46571817049 of 2026-12-01
+  (03:53 UTC, fix/data-no-trade-days), was cancelled partway: its log holds both Bitstamp count lines,
+  58 EUR and 63 USD pairs, and no Kraken count line, so it read an unknown part of Kraken's pairs.
+  A sample of the count lines: run 46558928572 of 2026-12-01 read 134 Bitstamp and 194 Kraken pairs,
+  and run 46793953470 of 2026-12-02 read 121 and 194.
 
 Decided:
 
-- From the pull request that adds this Reading on, no public run reads an exchange. The dry run
-  makes the exchanges' hosts unreachable in its first step and runs the daily steps on a store seeded
-  with a synthetic close of yesterday, which the day guard turns away (`tools/data/daily.md`, The dry
-  run).
+- From the pull request that adds this Reading on, no run of the dry run it ships reads an exchange.
+  The dry run makes the exchanges' hosts unreachable in its first step and runs the daily steps on a
+  store seeded with a synthetic close of yesterday, which the day guard turns away
+  (`tools/data/daily.md`, The dry run). A push that touches `tools/data/**` to a branch cut before
+  that pull request merged, or a dispatch of the dry run on such a branch, runs that branch's old
+  copy of the workflow, which reads every pair. So a remote branch cut before this pull request
+  merged is rebased on main before any push, and the dry run is never dispatched on it; on
+  2026-12-03 these were feat/bitstamp-description-match, feat/legal-drafts, feat/legal-drafts-rebased,
+  feat/simulator-inputs, fix/kraken-lesson-figures and fix/price-coin-identity, besides this
+  session's own branches.
 - The private job reads each exchange at most once a UTC day: the day guard reads an exchange only
   while the store holds no close of yesterday for it or for an exchange that runs after it, and while
-  its mark of the day, saved in the private repository's Actions cache at its first answer, is absent,
-  so a failed commit or push leaves the day read (`tools/data/daily.md`, The day guard). Kraken's job
-  sends one request per pair, paced one a second.
+  its mark of the day, saved in the private repository's Actions cache at its first delivered answer,
+  is absent, so a failed commit or push leaves the day read (`tools/data/daily.md`, The day guard).
+  A delivered answer marks the day: a read pair, or a 200 answer the reader refuses as `malformed`,
+  whose body may hold the closes. An HTTP error status, a rate limit, an error body (Kraken's `error`
+  array, Bitstamp's error object), a timeout or a network failure carries no candle and leaves the
+  day open, so a later run that day may read the exchange again (counsel's ruling on C2, #672).
+  Kraken's job sends one request per pair, paced one a second, from one address per run.
 - Whether to tell Bitstamp about the second reads is the owner's decision (counsel's finding 3).
 
 ## Disagreement
