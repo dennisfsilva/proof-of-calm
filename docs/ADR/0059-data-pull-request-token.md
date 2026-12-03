@@ -145,3 +145,10 @@ Deviation of 2026-12-01), and M2's "refreshed by the scheduled job" waits for th
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-03
+
+- **2026-12-03.** Decision 2's "delivers no candle and writes no mark, so a later run that day may
+  read again" was never what the job did: such a failure leaves the day open only while no pair of
+  that exchange has delivered an answer that day, since the day is the exchange's, not the pair's.
+  ADR-0036's Reading of 2026-12-03 owns the rule (#723).

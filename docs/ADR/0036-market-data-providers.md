@@ -723,9 +723,9 @@ Decided:
   array, Bitstamp's error object), a timeout or a network failure carries no candle. The day is the
   exchange's, not the pair's: while no pair of that exchange has delivered an answer that day, such a
   failure leaves the day open, so a later run that day may read the exchange again; once one pair has
-  delivered, the day is read for every pair of that exchange. A Bitstamp pair that failed after it
-  has no Bitstamp close for that day, and the day's reference close is Kraken's alone where Kraken has
-  one; a Kraken pair that failed is read again by the next day's window (counsel's ruling on C2, #672;
+  delivered, the day is read for every pair of that exchange. Once one pair has delivered, a Bitstamp
+  pair that failed that day has no Bitstamp close for it, and the day's reference close is Kraken's
+  alone where Kraken has one; a Kraken pair that failed is read again by the next day's window (counsel's ruling on C2, #672;
   decided in #723, since marks per pair would help only a same-day dispatch).
   Kraken's job sends one request per pair, paced one a second, from one address per run.
 - Whether to tell Bitstamp about the second reads is the owner's decision (counsel's finding 3).
