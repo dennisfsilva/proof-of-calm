@@ -2,7 +2,7 @@
 // all of the closed set. The exchanges are a fake fetch with synthetic closes; the entry's refusals run as
 // the job runs, one node start each, before any request.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,8 @@ const CLOSED = [
   /^(kraken|bitstamp) (EUR|USD): \d+ pairs, \d+ added, \d+ revised, \d+ failed, \d+ quiet( \(dry: nothing written\))?$/,
   /^(kraken|bitstamp|coinbase): off$/,
   /^kraken: stopped after 3 unreachable$/,
+  /^(kraken|bitstamp): \d{4}-\d{2}-\d{2} already read$/,
+  /^(kraken|bitstamp): mark not written$/,
   /^refused: (kraken|bitstamp) [A-Za-z0-9]{1,24} (rate limited|unreachable|http \d{3}|error|malformed|out of window|unexpected error)$/,
   /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-(EUR|USD)\.csv (is malformed|rows are malformed|cannot be (read|written) \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
@@ -187,15 +189,13 @@ describe('runDaily', { timeout: 45_000 }, () => {
     expect(timeouts()).toBe(requests.length);
   });
 
-  it('adds nothing on a second run, and counts a revised close without writing it', async () => {
-    await run(exchanges().io);
+  it('counts a revised close of a stored day without writing it, and adds the new day', async () => {
+    // A run of the day before stored Kraken's days up to two days ago; today's run reads them again.
+    await run(exchanges().io, { today: YESTERDAY, exchanges: ['kraken'] });
     const before = readFileSync(file('kraken', 'ETH-USD'), 'utf8');
-    const again = await run(exchanges().io);
-    expect(again.out[2]).toBe(summary('kraken', 'EUR', 0));
-    const revised = await run(exchanges({ close: '2.5' }).io);
-    expect(revised.out[2]).toBe(summary('kraken', 'EUR', 0, 3 * count('kraken', 'EUR')));
-    expect(revised.out[0]).toBe(summary('bitstamp', 'EUR', 0, count('bitstamp', 'EUR')));
-    expect(readFileSync(file('kraken', 'ETH-USD'), 'utf8')).toBe(before);
+    const revised = await run(exchanges({ close: '2.5' }).io, { exchanges: ['kraken'] });
+    expect(revised.out[0]).toBe(summary('kraken', 'EUR', count('kraken', 'EUR'), 2 * count('kraken', 'EUR')));
+    expect(readFileSync(file('kraken', 'ETH-USD'), 'utf8')).toBe(`${before}${YESTERDAY},2.5\n`);
   });
 
   it('reads only the exchanges named, Bitstamp alone reading no Kraken pair', async () => {
@@ -447,6 +447,110 @@ describe('runDaily', { timeout: 45_000 }, () => {
   });
 });
 
+// The day guard and the marks (daily.md, Where it runs): each exchange is read at most once a UTC day per pair.
+describe('the day guard', { timeout: 45_000 }, () => {
+  const seed = (exchange: Exchange, date: CalendarDate) => {
+    mkdirSync(join(store, 'closes', exchange), { recursive: true });
+    writeFileSync(file(exchange, 'BTC-EUR'), `date,close\n${date},1\n`);
+  };
+  const guarded = (exchange: Exchange) => `${exchange}: ${YESTERDAY} already read`;
+  let marks: string;
+  beforeEach(() => {
+    marks = mkdtempSync(join(tmpdir(), 'daily-marks-'));
+  });
+  afterEach(() => rmSync(marks, { recursive: true, force: true }));
+
+  it('sends no request on a second run of the day, printing the guard line for each exchange', async () => {
+    await run(exchanges().io);
+    const { io, requests } = exchanges({ start: `${TODAY}T09:00:00Z` });
+    const { clean, out, err } = await run(io);
+    expect(requests).toEqual([]);
+    expect(out).toEqual([guarded('bitstamp'), guarded('kraken'), 'coinbase: off']);
+    expect(err).toEqual([]);
+    expect(clean).toBe(true);
+  });
+
+  it('skips Bitstamp once Kraken, whose step runs after it, holds yesterday, and Kraken only by its own', async () => {
+    seed('kraken', YESTERDAY);
+    const first = exchanges();
+    expect((await run(first.io, { exchanges: ['bitstamp'] })).out).toEqual([guarded('bitstamp')]);
+    expect(first.requests).toEqual([]);
+    rmSync(join(store, 'closes'), { recursive: true });
+    seed('bitstamp', YESTERDAY);
+    const second = exchanges();
+    const { out } = await run(second.io, { exchanges: ['kraken'] });
+    expect(out[0]).toBe(summary('kraken', 'EUR', 3 * count('kraken', 'EUR')));
+    expect(second.requests).toHaveLength(count('kraken', 'EUR') + count('kraken', 'USD'));
+  });
+
+  // A malformed file holds no day the guard can see; its own pair is refused unread, the others are read.
+  it.each([
+    ['an empty store', () => undefined, 0],
+    ['a store whose newest close is two days old', () => seed('kraken', addDays(TODAY, -2)), 0],
+    ['a store with a malformed file', () => seed('kraken', 'yesterday' as CalendarDate), 1],
+  ])('reads %s', async (_, prepare, unread) => {
+    prepare();
+    const { io, requests } = exchanges();
+    const { out } = await run(io);
+    expect(out[0]).toBe(summary('bitstamp', 'EUR', count('bitstamp', 'EUR')));
+    const pairs = (['bitstamp', 'kraken'] as const).map((name) => count(name, 'EUR') + count(name, 'USD'));
+    expect(requests).toHaveLength((pairs[0] ?? 0) + (pairs[1] ?? 0) - unread);
+  });
+
+  it('holds both windows to the pinned --today when the steps cross midnight', async () => {
+    const before = exchanges({ start: `${TODAY}T23:59:30Z` });
+    await run(before.io, { exchanges: ['bitstamp'] });
+    for (const { url } of before.requests) expect(url.searchParams.get('start')).toBe(String(dayStart(YESTERDAY)));
+    // Kraken's step starts after midnight with the same --today: its window still ends the pinned day's yesterday.
+    const after = exchanges({ start: `${addDays(TODAY, 1)}T00:03:00Z` });
+    const { out } = await run(after.io, { exchanges: ['kraken'] });
+    expect(out[0]).toBe(summary('kraken', 'EUR', 2 * count('kraken', 'EUR')));
+    const days = [-2, -1].map((offset) => `${addDays(TODAY, offset)},1.5\n`);
+    expect(readFileSync(file('kraken', 'BTC-EUR'), 'utf8')).toBe(`date,close\n${days.join('')}`);
+  });
+
+  it('marks an exchange read once it answered, so a rerun on a store the push never reached sends nothing', async () => {
+    const first = await run(exchanges().io, { marks });
+    expect(first.clean).toBe(true);
+    expect(readdirSync(marks).sort()).toEqual([`bitstamp-${YESTERDAY}`, `kraken-${YESTERDAY}`]);
+    // The rerun checks out the store as it was: the first run's closes never reached it.
+    rmSync(join(store, 'closes'), { recursive: true });
+    const { io, requests } = exchanges();
+    const { out } = await run(io, { marks });
+    expect(requests).toEqual([]);
+    expect(out).toEqual([guarded('bitstamp'), guarded('kraken'), 'coinbase: off']);
+  });
+
+  it('marks nothing for an exchange that never answered, so the next run reads it', async () => {
+    const pairs = count('bitstamp', 'EUR') + count('bitstamp', 'USD');
+    await run(exchanges({ bitstampDown: pairs }).io, { exchanges: ['bitstamp'], marks });
+    expect(readdirSync(marks)).toEqual([]);
+    const { io, requests } = exchanges();
+    await run(io, { exchanges: ['bitstamp'], marks });
+    expect(requests).toHaveLength(pairs);
+  });
+
+  it('reads every pair when the mark cannot be written, and fails the run with one line', async () => {
+    const blocked = join(marks, 'file');
+    writeFileSync(blocked, '');
+    const { io, requests } = exchanges();
+    const { clean, err } = await run(io, { exchanges: ['bitstamp'], marks: join(blocked, 'marks') });
+    expect(err).toEqual(['bitstamp: mark not written']);
+    expect(requests).toHaveLength(count('bitstamp', 'EUR') + count('bitstamp', 'USD'));
+    expect(clean).toBe(false);
+  });
+
+  it('sends Kraken one request per pair of pairs.json, one a second: its window never pages', async () => {
+    const { io, requests } = exchanges();
+    await run(io, { exchanges: ['kraken'] });
+    const listed = Object.values(PAIRS).flatMap((venues) => Object.values(venues.kraken ?? {}));
+    expect(requests).toHaveLength(listed.length);
+    expect(new Set(requests.map(({ url }) => url.searchParams.get('pair'))).size).toBe(listed.length);
+    for (const [index, { at }] of requests.entries())
+      if (index > 0) expect(at - (requests[index - 1]?.at ?? 0)).toBe(1000);
+  });
+});
+
 describe('line', () => {
   it('passes the store’s closed refusals and replaces anything else with one fixed line', () => {
     expect(line(new Error('refused: closes/bitstamp/BTC-USD.csv cannot be written (ENOSPC)'))).toBe(
@@ -482,6 +586,11 @@ describe('parseOptions', () => {
       'kraken',
       'coinbase',
     ]);
+  });
+
+  it('takes the marks folder from --marks, and keeps none without it', () => {
+    expect(parseOptions(['--store', '.', '--marks', '../marks'], now).marks).toBe('../marks');
+    expect(parseOptions(['--store', '.'], now)).not.toHaveProperty('marks');
   });
 
   it.each([
