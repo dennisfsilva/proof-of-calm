@@ -19,7 +19,9 @@
 # 2026-12-03) reads an exchange at most once that day: not while the store holds a close of yesterday for
 # it or for an exchange whose step runs after it, and not while its mark of the day is in the cache. A
 # mark is an empty file named by exchange and date, written by the daily job at the exchange's first
-# answer and saved right after its step, so a commit or push that fails later leaves the day read. The
+# delivered answer (a read pair, or a 200 answer refused as malformed; an HTTP error, a rate limit, an
+# error body, a timeout or a network failure leaves the day open) and saved right after its step, so a
+# commit or push that fails later leaves the day read. The
 # marks are the only cache; no artifact.
 name: Closes store
 
