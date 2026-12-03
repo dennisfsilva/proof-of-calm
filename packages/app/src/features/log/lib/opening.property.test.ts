@@ -112,13 +112,13 @@ describe.each(locales)('a form opened dated the buy day in $name (DOMAIN §3.4, 
         [dated, undated] = [reopen(dated, fresh, buyDay), reopen(undated, fresh, null)];
         // Both show the same text in every field. Left while the date is cleared or partly typed, the undated form
         // shows the live price of then as its own opening's, and the dated one, whose baseline shows none, no filled
-        // price until a full date fills it; neither shows the price it was left with. A field derived from nothing may
-        // carry its marker on one side only (the baselines differ since #712), so from here the undated form goes on
-        // from the dated one's state.
+        // price until a full date fills it, nor the amount or units derived from one; neither shows the price it was
+        // left with. A field derived from nothing may carry its marker on one side only (the baselines differ since
+        // #712), so from here the undated form goes on from the dated one's state.
         const texts = (state: FormState, filled: boolean) =>
           state.rows.map((row, at) =>
             filled && row.price === fresh.rows[at]?.price && row.derived !== 'price'
-              ? [row.amount, row.derived === 'units' ? '' : row.units, '']
+              ? [row.derived === 'amount' ? '' : row.amount, row.derived === 'units' ? '' : row.units, '']
               : [row.amount, row.units, row.price],
           );
         const left = `after ${JSON.stringify(each)}`;
