@@ -680,6 +680,38 @@ lines: a line under the close line states the conversion and the carry, as the E
 Reading of 2026-12-02 on the ECB rates files quotes them), and the credit adds "; FX: ECB reference
 rates", both only when a converted value fills; a EUR plan shows neither.
 
+### Reading of 2026-12-03: each exchange is read at most once a day, and never from a branch (#672)
+
+The Reading of 2026-11-23 allows Bitstamp's previous-day candle once a day per pair, and the daily
+job was meant to read Kraken once a day too. Counsel found (#672) that the pipeline read both
+exchanges more often than that. The record, counted on 2026-12-03 from read-only run lists
+(`gh run list`) and, for the pairs, from each run's own count lines; no value is recorded here:
+
+- The private job, 2026-11-27: after the dispatch of 04:52 UTC (run 45942441377), three more
+  dispatches read the same day again, runs 45946200069, 45951127772 and 45958129249, each 50 Bitstamp
+  pairs and 52 Kraken pairs by its count lines.
+- The private job, 2026-12-01: the scheduled run 46702750481, which started at 17:24 UTC, read all
+  121 Bitstamp pairs and all 194 Kraken pairs again after the dispatch of 14:52 UTC that day (run
+  46672478987) had read them, by both runs' count lines.
+- The public dry run, `.github/workflows/data-dry.yml`: 76 runs from 2026-11-27 to 2026-12-02 (41 on
+  2026-11-27, 9 on 2026-11-30, 22 on 2026-12-01, 4 on 2026-12-02), across 25 branches, each reading
+  every pair from the exchanges' public endpoints. A sample of their count lines: run 46558928572 of
+  2026-12-01 read 134 Bitstamp and 194 Kraken pairs, and run 46793953470 of 2026-12-02 read 121 and
+  194.
+
+Decided:
+
+- From the pull request that adds this Reading on, no public run reads an exchange. The dry run
+  makes the exchanges' hosts unreachable in its first step and runs the daily steps on a store seeded
+  with a synthetic close of yesterday, which the day guard turns away (`tools/data/daily.md`, The dry
+  run).
+- The private job reads each exchange at most once a UTC day: the day guard reads an exchange only
+  while the store holds no close of yesterday for it or for an exchange that runs after it, and while
+  its mark of the day, saved in the private repository's Actions cache at its first answer, is absent,
+  so a failed commit or push leaves the day read (`tools/data/daily.md`, The day guard). Kraken's job
+  sends one request per pair, paced one a second.
+- Whether to tell Bitstamp about the second reads is the owner's decision (counsel's finding 3).
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
