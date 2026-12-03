@@ -28,7 +28,8 @@ yesterday, or the day before yesterday in the first 8 minutes after 00:00 UTC (W
 
 ## Where it runs
 
-Every day at 01:17 UTC, and by a dispatch that takes no inputs, in the private repository
+Every day on a schedule at 01:17 UTC, which GitHub can start hours late (ADR-0036, the Reading of
+2026-12-03 on the pin's margin), and by a dispatch that takes no inputs, in the private repository
 dennisfsilva/proof-of-calm-closes. Its workflow is a byte-for-byte copy of
 `tools/data/closes-store.yml`. The job checks out its own repository into `store/` and this
 repository's `main` into `app/` with no credential kept, fails at its first step while the two
@@ -70,10 +71,12 @@ reruns or dispatches the job that UTC day: a run whose Bitstamp mark was not sav
 Bitstamp's delivered pairs again. A session dispatches the job only before 23:30 UTC, while no run
 of it is in progress or queued, and only once both of that UTC day's marks,
 `closes-read-bitstamp-<day>` and `closes-read-kraken-<day>`, are in the private repository's Actions
-cache: a run that pins that day reads no exchange. A dispatch closer to midnight, or one queued behind
-another run (concurrency group `closes-store`), can pin the next day, since the pin step runs after
-the checkouts, the setup and the install and, with 120 seconds or less left in the UTC day, sleeps
-until 00:10:30 UTC; that day's marks do not exist yet, so the run can read both exchanges.
+cache: a run that pins that day reads no exchange. A dispatch closer to midnight can pin the next
+day, and so can a run queued behind another (concurrency group `closes-store`) or a scheduled run
+that GitHub starts late (ADR-0036, the Reading of 2026-12-03 on the pin's margin): the pin step runs
+after the checkouts, the setup and the install, and with 120 seconds or less left in the UTC day, or
+less than 630 seconds past midnight, it sleeps until 00:10:30 UTC and then pins the day (The day
+guard). That day's marks do not exist yet, so the run can read both exchanges.
 
 A push to the private repository
 after the job's checkout (a backfill, `backfill.md`, or the copy of a changed workflow) makes the job's
@@ -118,8 +121,8 @@ reading. In the private workflow the step pinned before Bitstamp's gives both da
 `--today`, so a run that crosses midnight keeps one day. With 120 seconds or less left in the UTC day,
 or less than 630 seconds past midnight, that step first sleeps until 00:10:30 UTC, at most 750
 seconds, and then pins the day, so it pins no day between 23:58:00 and 00:10:30 UTC. A run that pins
-the new day reads the day that closed at midnight only from 00:10:30 UTC on: neither exchange
-documents when its daily candle is final, and an answer of Bitstamp's that holds no candle of that day
+the new day reads the day that closed at midnight only from 00:10:30 UTC on: neither exchange's API
+reference, nor the support pages searched on 2026-12-03, states when a daily candle is final, and an answer of Bitstamp's that holds no candle of that day
 marks the day all the same, so Bitstamp's close of it would never be read (ADR-0036, the Reading of
 2026-12-03 on the pin's margin). A run that pins the running day has more than 2 minutes for the two
 cache restores between that step and Bitstamp's (under a second each in the private run 47132176408
