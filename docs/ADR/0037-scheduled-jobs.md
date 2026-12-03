@@ -63,9 +63,10 @@ None.
   store's merge counts a changed close as revised without storing it; Bitstamp's past candles are
   never read again (ADR-0036's Reading of 2026-11-23); the ECB's whole file is read on each run,
   and a changed committed rate stops `tools/data/ecb.ts`; `tools/data/dataset.ts` counts the
-  published closes a refresh would change. Every line is a count. The refresh reaches `main` by a
-  pull request that the private job opens with the owner's token, and it merges by itself only
-  when no published close changes. A revised close goes out labelled `needs-owner`, which the
-  owner merges after a session's review; a change between one and two sources on a published day
-  never reaches `main`. Every refresh before the token exists is by hand (the entry above, D7).
-  The secrets in the Consequences gain `DATA_PR_TOKEN`, held in the private repository.
+  published closes a refresh would change. Every line is a count. Once the owner creates the
+  token, the refresh is to reach `main` by a pull request that the private job opens with it,
+  merging by itself only when no published close changes; a revised close is to go out labelled
+  `needs-owner`, which the owner merges after a session's review; a change between one and two
+  sources on a published day never reaches `main`. Every refresh before the token exists is by
+  hand (the entry above, D7). The secrets in the Consequences are to gain `DATA_PR_TOKEN`, held in
+  the private repository once it exists.
