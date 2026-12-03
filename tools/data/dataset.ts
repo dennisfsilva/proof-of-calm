@@ -1,12 +1,12 @@
 // The dataset writer (README.md, Dataset): `node --import ./tools/data/hooks.ts tools/data/dataset.ts
-// --store <dir> [--out <dir>] [--dry] [--sources-change]` computes each coin's reference days from the
+// --store <dir> [--out <dir>] [--dry] [--drop-days]` computes each coin's reference days from the
 // store's EUR files with `coinDays` and writes `<COIN>-EUR.json` per coin with a day, then `index.json`,
 // into packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
-// while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). It
-// refuses a run in which a day already in `--out` changes its sources or vanishes, unless
-// `--sources-change` is passed, so a published date never switches between two numbers by accident. Every
-// line it prints is one of the closed set below: counts, never a close (ADR-0036, Reading of
-// 2026-11-27). The pipeline's modules load after the handlers, by import(), as report.ts's do.
+// while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). A day
+// already in `--out` keeps its sources on every path, its committed row kept and counted; the run is
+// refused when such a day would vanish, unless `--drop-days` is passed. Every line it prints is one of the
+// closed set below: counts, never a close (ADR-0036, Reading of 2026-11-27). The pipeline's modules load
+// after the handlers, by import(), as report.ts's do.
 
 import { statSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -86,52 +86,83 @@ type Run = {
   readonly pairs: Pairs;
   readonly krakenOnly: boolean;
   readonly dry: boolean;
-  /** Lets committed days change their sources (`--sources-change`); off unless passed. */
-  readonly sourcesChange?: boolean;
+  /** Lets committed days vanish (`--drop-days`); off unless passed. No flag changes a day's sources. */
+  readonly dropDays?: boolean;
 };
 
-const sourcesOf = (day: Dataset['days'][number]): string => `${day.sources}:${day.only ?? ''}`;
+type Day = Dataset['days'][number];
+
+const sourcesOf = (day: Day): string => `${day.sources}:${day.only ?? ''}`;
+
+/** What the new datasets do to the committed days in `out`: counts, and the datasets to write. */
+type Changes = {
+  /** Committed days whose sources or `only` would change: each keeps its committed row. */
+  readonly sources: number;
+  /** Committed days whose close changes as a decimal while their sources and `only` stay. */
+  readonly revised: number;
+  /** Committed days the new datasets no longer hold, a removed coin file's included. */
+  readonly vanished: number;
+  readonly datasets: readonly Dataset[];
+};
 
 /**
- * The committed days in `out` whose sources or `only` the new datasets change or drop: a count, never a
- * date or a close. A changed close with the same sources is an exchange's revision and counts nothing;
- * a missing folder holds nothing committed. A coin file that is not a dataset is refused by name.
+ * Compares the committed days in `out` with the new datasets, counts, never a date or a close. A day
+ * whose sources or `only` would change keeps its committed row, so a published date never moves between
+ * one and two sources (C4: Kraken's close beside the two-source mean would reveal Bitstamp's); a close
+ * equal as a decimal keeps its committed text; a changed one is a revision and is written. A missing
+ * folder holds nothing committed. A coin file that is not a dataset is refused by name.
  */
-async function changedDays(out: string, datasets: readonly Dataset[]): Promise<number> {
+async function committedChanges(out: string, datasets: readonly Dataset[]): Promise<Changes> {
   const { DatasetSchema } = await import('@proofofcalm/data');
+  const { compare } = await import('@proofofcalm/core');
   const names = await readdir(out).catch((error: unknown) => {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw error;
   });
-  const fresh = new Map<string, Map<string, string>>(
-    datasets.map(({ coin, days }) => [coin, new Map(days.map((day) => [day.date, sourcesOf(day)]))]),
-  );
-  let changed = 0;
+  const committed = new Map<string, Map<string, Day>>();
   for (const name of names) {
     const coin = COIN_FILE.exec(name)?.[1];
     if (coin === undefined) continue;
-    let committed: Dataset;
     try {
-      committed = DatasetSchema.parse(JSON.parse(await readFile(join(out, name), 'utf8')));
+      const { days } = DatasetSchema.parse(JSON.parse(await readFile(join(out, name), 'utf8')));
+      committed.set(coin, new Map(days.map((day) => [day.date, day])));
     } catch {
       throw new Refusal(`committed ${name} is malformed`);
     }
-    const days = fresh.get(coin);
-    changed += committed.days.filter((day) => days?.get(day.date) !== sourcesOf(day)).length;
   }
-  return changed;
+  let sources = 0;
+  let revised = 0;
+  const merged = datasets.map(({ coin, currency, days }) => {
+    const before = committed.get(coin);
+    const after = days.map((day) => {
+      const kept = before?.get(day.date);
+      before?.delete(day.date);
+      if (kept === undefined) return day;
+      if (sourcesOf(kept) !== sourcesOf(day)) {
+        sources += 1;
+        return kept;
+      }
+      if (compare(kept.close, day.close) === 0) return kept;
+      revised += 1;
+      return day;
+    });
+    return { coin, currency, days: after };
+  });
+  const vanished = [...committed.values()].reduce((sum, days) => sum + days.size, 0);
+  return { sources, revised, vanished, datasets: merged };
 }
 
 /**
- * Computes every coin's days, then, unless dry, writes the coin files, removes those of coins without a
- * day and writes the index; prints the totals. False, before any write, when a store file or a committed
- * coin file is refused or, without `sourcesChange`, a committed day would change its sources or vanish.
+ * Computes every coin's days, keeps each committed day's sources, then, unless dry, writes the coin
+ * files, removes those of coins without a day and writes the index; prints the totals. False, before any
+ * write, when a store file or a committed coin file is refused or, without `dropDays`, a committed day
+ * would vanish.
  */
 export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { readStore } = await import('./store.ts');
   const { coinDays } = await import('./reference.ts');
-  const datasets: Dataset[] = [];
+  const computed: Dataset[] = [];
   for (const [coin, venues] of Object.entries(run.pairs).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const rows: Partial<Record<Exchange, StoreRow[]>> = {};
     for (const exchange of EXCHANGES) {
@@ -144,20 +175,23 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
       }
     }
     const days = coinDays(rows, { krakenOnly: run.krakenOnly });
-    if (days.length > 0) datasets.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
+    if (days.length > 0) computed.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
   }
-  const index: DatasetIndex = DatasetIndexSchema.parse({
-    currency: 'EUR',
-    coins: datasets.map(({ coin, days }) => ({ coin, first: days[0]?.date, last: days.at(-1)?.date })),
-  });
-  // A malformed committed file is refused whatever the flag; the flag skips only the comparison.
+  // A malformed committed file is refused whatever the flag; the flag lets only vanished days through.
+  let changes: Changes;
   try {
-    const changed = await changedDays(run.out, datasets);
-    if (changed > 0 && run.sourcesChange !== true) throw new Refusal(`${changed} committed days change their sources`);
+    changes = await committedChanges(run.out, computed);
+    if (changes.vanished > 0 && run.dropDays !== true)
+      throw new Refusal(`${changes.vanished} committed days would vanish`);
   } catch (error) {
     print.err(line(error));
     return false;
   }
+  const { datasets } = changes;
+  const index: DatasetIndex = DatasetIndexSchema.parse({
+    currency: 'EUR',
+    coins: datasets.map(({ coin, days }) => ({ coin, first: days[0]?.date, last: days.at(-1)?.date })),
+  });
   if (!run.dry) {
     await mkdir(run.out, { recursive: true });
     for (const dataset of datasets) {
@@ -177,12 +211,13 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const count = (keep: (day: (typeof days)[number]) => boolean) => days.filter(keep).length;
   print.out(
     `dataset: ${datasets.length} coins, ${days.length} days, ${count((day) => day.sources === 2)} two-source, ` +
-      `${count((day) => day.only === 'kraken')} kraken only${run.dry ? ' (dry: nothing written)' : ''}`,
+      `${count((day) => day.only === 'kraken')} kraken only, ${changes.revised} revised, ` +
+      `${changes.sources} sources kept${run.dry ? ' (dry: nothing written)' : ''}`,
   );
   return true;
 }
 
-function options(args: string[]): { store: string; out: string; dry: boolean; sourcesChange: boolean } {
+function options(args: string[]): { store: string; out: string; dry: boolean; dropDays: boolean } {
   try {
     const { values } = parseArgs({
       args,
@@ -190,7 +225,7 @@ function options(args: string[]): { store: string; out: string; dry: boolean; so
         store: { type: 'string' },
         out: { type: 'string' },
         dry: { type: 'boolean' },
-        'sources-change': { type: 'boolean' },
+        'drop-days': { type: 'boolean' },
       },
       strict: true,
       allowPositionals: false,
@@ -200,7 +235,7 @@ function options(args: string[]): { store: string; out: string; dry: boolean; so
         store: values.store,
         out: values.out ?? join(REPOSITORY, 'packages', 'data', 'prices'),
         dry: values.dry === true,
-        sourcesChange: values['sources-change'] === true,
+        dropDays: values['drop-days'] === true,
       };
     }
   } catch {
@@ -217,7 +252,7 @@ type Flags = { readonly repository: boolean; readonly krakenOnly: boolean };
  */
 export async function main(args: string[], print: Print, flags?: Flags): Promise<number> {
   try {
-    const { store, out, dry, sourcesChange } = options(args);
+    const { store, out, dry, dropDays } = options(args);
     try {
       refuseInsideRepository(store);
     } catch {
@@ -228,7 +263,7 @@ export async function main(args: string[], print: Print, flags?: Flags): Promise
     const refused = outRefusal(out, { repository: publish.repository, dry });
     if (refused !== undefined) throw new Refusal(refused);
     const { PAIRS } = await import('./pairs.ts');
-    const run = { store, out, pairs: PAIRS, krakenOnly: publish.krakenOnly, dry, sourcesChange };
+    const run = { store, out, pairs: PAIRS, krakenOnly: publish.krakenOnly, dry, dropDays };
     return (await runDataset(run, print)) ? 0 : 1;
   } catch (error) {
     print.err(line(error));
