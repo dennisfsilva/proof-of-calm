@@ -26,7 +26,7 @@ permissions: {}
 jobs:
   dry:
     runs-on: ubuntu-24.04
-    timeout-minutes: 27
+    timeout-minutes: 38
     permissions:
       contents: read
     steps:
@@ -48,8 +48,9 @@ jobs:
       - name: Pin the UTC day both daily steps read
         run: |
           now=$(date -u +%s)
-          left=$(( 86400 - now % 86400 ))
-          if [ "$left" -le 120 ]; then sleep "$(( left + 1 ))"; fi
+          past=$(( now % 86400 ))
+          left=$(( 86400 - past ))
+          if [ "$left" -le 120 ]; then sleep "$(( left + 630 ))"; elif [ "$past" -lt 630 ]; then sleep "$(( 630 - past ))"; fi
           echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
       - name: Seed a temporary store with a synthetic close of the pinned day's yesterday
         run: |
