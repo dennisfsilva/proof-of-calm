@@ -127,6 +127,7 @@ const REFUSED_BTC = "published refused: BTC-EUR.json re-enters 1 dates with othe
 const ONE_COMMIT = (count: number) =>
   `published refused: ${count} commits change the prices folder; a pull request changes it in one commit`;
 const ONE_CHANGES = 'published: 1 commit changes the prices folder';
+const NO_CHANGES = 'published: 0 commits change the prices folder';
 
 describe('comparePublished on a re-entry', () => {
   it('refuses a re-entered date whose sources or only differ from the history', () => {
@@ -275,7 +276,7 @@ describe('published.ts', { timeout: 15_000 }, () => {
     put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC, day('2024-01-04', '43000')]));
     expect(run(repo, '--base', base, '--dir', PRICES)).toEqual({
       status: 0,
-      out: ['published: 2 coins, 5 days kept, 0 revised, 1 added'],
+      out: [NO_CHANGES, 'published: 2 coins, 5 days kept, 0 revised, 1 added'],
     });
   });
 
@@ -302,7 +303,7 @@ describe('published.ts', { timeout: 15_000 }, () => {
 });
 
 // One repository for the describe: the folder committed, then committed emptied; each case re-adds it in the
-// working tree. The emptying commit is in the file's log with no version, so every case also skips a missing one.
+// working tree. The emptying commit is in the file's log with the all-zero id, which every case skips as no version.
 describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
   let home: string;
   let repo: string;
@@ -331,7 +332,7 @@ describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
     put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', [...BTC, day('2024-01-04', '43000')]));
     expect(run(repo, '--base', emptied)).toEqual({
       status: 0,
-      out: ['published: no published day at the base, 3 dates checked against the history'],
+      out: [NO_CHANGES, 'published: no published day at the base, 3 dates checked against the history'],
     });
   });
 
@@ -404,7 +405,7 @@ describe('published.ts across pull requests', { timeout: 15_000 }, () => {
     put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC));
     expect(run(repo, '--base', 'HEAD')).toEqual({
       status: 0,
-      out: ['published: 1 coins, 2 days kept, 0 revised, 1 added, 1 checked against the history'],
+      out: [NO_CHANGES, 'published: 1 coins, 2 days kept, 0 revised, 1 added, 1 checked against the history'],
     });
   });
 
@@ -440,7 +441,7 @@ describe('published.ts across pull requests', { timeout: 15_000 }, () => {
     expect(versionsOf(repo)).toEqual([]);
     expect(run(repo, '--base', 'HEAD')).toEqual({
       status: 0,
-      out: ['published: 2 coins, 5 days kept, 0 revised, 1 added'],
+      out: [NO_CHANGES, 'published: 2 coins, 5 days kept, 0 revised, 1 added'],
     });
   });
 });
