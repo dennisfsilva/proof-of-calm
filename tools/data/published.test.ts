@@ -37,8 +37,12 @@ const folder = (entries: Record<string, Day[]>) =>
     ['EUR-USD.json', '{"base":"EUR","currency":"USD","days":[{"date":"2024-01-01","rate":"1.1"}]}\n'],
   ]);
 
-const BTC = [day('2024-01-01', '40000', 'kraken'), day('2024-01-02', '41000'), day('2024-01-03', '42000')];
-const ETH = [day('2024-01-02', '2000'), day('2024-01-03', '2100', 'kraken')];
+const BTC: [Day, Day, Day] = [
+  day('2024-01-01', '40000', 'kraken'),
+  day('2024-01-02', '41000'),
+  day('2024-01-03', '42000'),
+];
+const ETH: [Day, Day] = [day('2024-01-02', '2000'), day('2024-01-03', '2100', 'kraken')];
 const BASE = folder({ BTC, ETH });
 const verdict = (head: Map<string, string>, base = BASE) => publishedLines(comparePublished(base, head));
 
@@ -195,9 +199,9 @@ describe("ci.yml's step", { timeout: 15_000 }, () => {
 
   it('takes the base SHA through env and runs the base’s copy of the script', () => {
     expect(stepText).toContain(
-      '        env:\n          BASE_SHA: ${{ github.event_name == \'pull_request\' && github.event.pull_request.base.sha || github.event.before }}\n',
+      `        env:\n          BASE_SHA: $\{{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}\n`,
     );
-    expect(runText).not.toContain('${{');
+    expect(runText).not.toContain(`$\{{`);
     expect(runText).toContain('git cat-file blob "$BASE_SHA:$script" > "$check"');
     expect(runText).toContain('check="$RUNNER_TEMP/published.mts"');
   });
@@ -206,7 +210,9 @@ describe("ci.yml's step", { timeout: 15_000 }, () => {
   const bash =
     process.platform === 'win32'
       ? join(
-          dirname(dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim()))),
+          dirname(
+            dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim())),
+          ),
           'bin',
           'bash.exe',
         )
