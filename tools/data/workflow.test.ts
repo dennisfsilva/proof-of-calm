@@ -17,15 +17,20 @@ const dry = read('../../.github/workflows/data-dry.yml');
 // The upload of the prices folder, which only closes-store.yml makes: the pin of the vendor's release page
 // for v7.0.2, the one ci.yml uses.
 const UPLOAD = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2';
+// Its download in the publish job: the pin of the vendor's release page for v8.0.2, the one ci.yml uses. With no
+// github-token input it reads the artefacts of its own run only (its action.yml), so the job needs no permission.
+const DOWNLOAD = 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2';
+const CHECKOUT = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1';
 // The SHAs the repository's other workflows pin (ci.yml, daily-rebuild.yml), and the cache's halves, which
 // only closes-store.yml uses for the day's marks (actions/cache v6.1.0, its restore and save READMEs).
 const PINS = [
-  'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
+  CHECKOUT,
   'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0',
   'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0',
   'actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   'actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0',
   UPLOAD,
+  DOWNLOAD,
 ];
 // The step that pins the UTC day, the same in both files, and the daily steps' flag that reads it. It pins no day
 // between 23:58:00 and 00:10:30 UTC (ADR-0036, Reading of 2026-12-03 on the pin's margin): with 120 s or less
@@ -55,6 +60,10 @@ const PIN_WAIT_MINUTES = Math.ceil(PIN_WAIT_SECONDS / 60);
 // The step that writes the dataset and the rates: the same script in both files, their folders in its env.
 const REFRESH = 'Write the dataset and the rates';
 const REFRESH_MINUTES = 3;
+// closes-store.yml's two jobs, and the publish job's one step that reads the owner's token.
+const APPEND = store.slice(0, store.indexOf('\n  publish:\n') + 1);
+const PUBLISH = store.slice(store.indexOf('\n  publish:\n') + 1);
+const PROPOSE = 'Propose the data pull request';
 /** The `run: |` block of a step, its script lines only. */
 const script = (lines: string) => /^ {8}run: \|\n((?: {10}.*\n?)+)/m.exec(lines)?.[1] ?? '';
 // The published file names, the only entries the artefact may hold (C5).
@@ -109,10 +118,11 @@ describe.each([
 
   it('grants nothing at the top and keeps no cache but the day’s marks, within a timeout', () => {
     expect(text).toMatch(/^permissions: \{\}$/m);
-    expect(text.match(/permissions:/g)).toHaveLength(2);
+    // The top's, the job's, and in closes-store.yml the publish job's empty block.
+    expect(text.match(/permissions:/g)).toHaveLength(name === 'closes-store.yml' ? 3 : 2);
     expect(text).not.toMatch(/^ +cache:/m);
     // The marks are the only cache: empty files named by exchange and date, under keys named by the pinned day.
-    for (const path of text.match(/^ {10}path: (?!store$|app$|app\/packages\/data\/prices$).*$/gm) ?? [])
+    for (const path of text.match(/^ {10}path: (?!store$|app$|app\/packages\/data\/prices$|prices$).*$/gm) ?? [])
       expect(path).toBe('          path: marks');
     for (const key of text.match(/^ {10}key: .*$/gm) ?? [])
       expect(key).toMatch(/^ {10}key: closes-read-(bitstamp|kraken)-\$\{\{ env\.DAY \}\}$/);
@@ -182,7 +192,7 @@ describe.each([
       `          strays=$(find "$PRICES" -mindepth 1 -regextype posix-extended ! \\( -type f -regex ${NAMES} \\) | wc -l)\n`,
     );
     expect(refresh.indexOf('strays=')).toBeLessThan(refresh.indexOf('refreshed=true'));
-    expect(text).not.toContain('secrets.');
+    expect(step(text, REFRESH)).not.toContain('secrets.');
   });
 
   it('runs Kraken’s step after Bitstamp’s failed or timed out, unless cancelled or the install failed', () => {
@@ -292,16 +302,19 @@ describe('closes-store.yml', () => {
     expect(store).toMatch(/^concurrency:\n {2}group: closes-store\n {2}cancel-in-progress: false$/m);
   });
 
-  it('writes the store with its own token only', () => {
+  it('writes the store with its own token only, and gives the owner’s token to one publish step', () => {
     expect(store).toMatch(/^ {4}permissions:\n {6}contents: write\n {4}steps:$/m);
-    expect(store).not.toContain('secrets.');
+    expect(store.match(/secrets\./g)).toHaveLength(1);
+    expect(step(PUBLISH, PROPOSE)).toContain(`          GH_TOKEN: $\{{ secrets.DATA_PR_TOKEN }}\n`);
   });
 
   it('checks out this repository’s main only, keeping no credential, and fails while the copy differs', () => {
     expect(store).toContain(
       '        with:\n          repository: dennisfsilva/proof-of-calm\n          ref: main\n          path: app\n          persist-credentials: false\n',
     );
-    expect(store.match(/ref:/g)).toHaveLength(1);
+    // The second is the publish job's, at the commit the refresh read.
+    expect(store.match(/ref:/g)).toHaveLength(2);
+    expect(PUBLISH).toContain(`          ref: $\{{ needs.append.outputs.sha }}\n`);
     expect(store).toMatch(
       /^ {8}run: cmp store\/\.github\/workflows\/closes-store\.yml app\/tools\/data\/closes-store\.yml$/m,
     );
@@ -411,8 +424,92 @@ describe('closes-store.yml', () => {
         '          if-no-files-found: error\n',
       ].join('\n'),
     );
-    // The last step: nothing after it can add a file to the folder.
-    expect(store.trimEnd().endsWith(upload.trimEnd())).toBe(true);
+    // The append job's last step: nothing after it can add a file to the folder.
+    expect(APPEND.trimEnd().endsWith(upload.trimEnd())).toBe(true);
+  });
+
+  it('publishes from a second job with no permissions, after a refresh that wrote the dataset and the rates', () => {
+    expect(store.indexOf('\n  append:\n')).toBeLessThan(store.indexOf('\n  publish:\n'));
+    // The ECB condition is the only guard: an artefact whose rates were not all rewritten is never published.
+    expect(PUBLISH).toMatch(
+      new RegExp(
+        `^${[
+          '  publish:',
+          '    needs: append',
+          String.raw`    if: \$\{\{ !cancelled\(\) && needs\.append\.outputs\.refreshed == 'true' && needs\.append\.outputs\.ecb == 'true' \}\}`,
+          '    runs-on: ubuntu-24.04',
+          '    timeout-minutes: 5',
+          String.raw`    permissions: \{\}`,
+          '    steps:',
+          `      - uses: ${DOWNLOAD.replaceAll(/[.#]/g, '\\$&')}`,
+          '        with:',
+          '          name: prices',
+          '          path: prices',
+          '      - name: Refuse an entry outside the published names',
+        ].join('\n')}\n`,
+      ),
+    );
+    // No repository code, no install and no toolchain on the runner that holds the token.
+    expect(PUBLISH).not.toMatch(/\bpnpm\b|\bnode\b|setup-node|tools\//);
+  });
+
+  it('refuses a stray entry in the artefact with the refresh step’s own expression', () => {
+    const expression = (text: string, folder: string) =>
+      /find (\S+) (-mindepth 1 -regextype posix-extended ! \\\( -type f -regex .* \\\)) \| wc -l/
+        .exec(text)
+        ?.slice(1)
+        .map((part) => part.replace(folder, 'FOLDER'));
+    const strays = step(PUBLISH, 'Refuse an entry outside the published names');
+    expect(expression(strays, 'prices')).toEqual(expression(script(step(store, REFRESH)), '"$PRICES"'));
+    expect(strays).toContain('echo "publish refused: $strays entries outside the published names"; exit 1;');
+    expect(strays).not.toContain('secrets.');
+    expect(PUBLISH.indexOf(strays)).toBeLessThan(PUBLISH.indexOf(`uses: ${CHECKOUT}`));
+  });
+
+  it('checks out this repository at the commit the refresh read, keeping no credential', () => {
+    expect(PUBLISH).toContain(
+      [
+        `      - uses: ${CHECKOUT}`,
+        '        with:',
+        '          repository: dennisfsilva/proof-of-calm',
+        `          ref: $\{{ needs.append.outputs.sha }}`,
+        '          path: app',
+        '          persist-credentials: false',
+        `      - name: ${PROPOSE}\n`,
+      ].join('\n'),
+    );
+  });
+
+  it('gives the token to the propose step alone, through its env, with every input passed the same way', () => {
+    const propose = step(PUBLISH, PROPOSE);
+    expect(propose).toMatch(
+      new RegExp(
+        `^${[
+          '        env:',
+          String.raw`          GH_TOKEN: \$\{\{ secrets\.DATA_PR_TOKEN \}\}`,
+          '          REPO: dennisfsilva/proof-of-calm',
+          String.raw`          REMOTE: https://github\.com/dennisfsilva/proof-of-calm\.git`,
+          ...['sha', 'revised', 'dataset-line', 'ecb-line'].map(
+            (output) =>
+              `          ${output.toUpperCase().replace('-', '_')}: \\$\\{\\{ needs\\.append\\.outputs\\.${output} \\}\\}`,
+          ),
+          String.raw`          RUN_ID: \$\{\{ github\.run_id \}\}`,
+          String.raw`        run: \|`,
+        ].join('\n')}\n`,
+      ),
+    );
+    const run = script(propose);
+    expect(run).not.toContain('$' + '{{');
+    expect(run.split('\n')[0]).toBe('          set -euo pipefail');
+    expect(run).not.toMatch(/set -[a-z]*x/);
+    // Hooks off for every git call, all of which go through one function; the token only in the emptiness test.
+    expect(run.match(/\bgit\b.*/g)).toEqual([
+      `git -C app -c core.hooksPath=/dev/null -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }`,
+    ]);
+    expect(run.match(/GH_TOKEN.*/g)).toEqual([
+      'GH_TOKEN:-}" ]; then echo "::notice::publish: no token, $changed files changed"; exit 0; fi',
+    ]);
+    expect(PUBLISH.trimEnd().endsWith(propose.trimEnd())).toBe(true);
   });
 
   it('gives Bitstamp’s midnight allowance Bitstamp’s step timeout, the longest that step can still read', () => {
