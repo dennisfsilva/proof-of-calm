@@ -38,6 +38,9 @@ const AUTHOR = 'dennisfsilva <72114542+dennisfsilva@users.noreply.github.com>';
 const DATASET = 'dataset: 2 coins, 3 days, 1 two-source, 1 kraken only, 0 revised, 0 sources kept';
 const ECB = 'ecb: 3 currencies, 20 days, 2026-11-01..2026-12-02';
 const SENTENCE = "The files' terms are in packages/data/DATA-LICENSE.md.";
+// The commit's subject and the pull request's title for newDay's artefact; its dates are always 10 characters.
+const SUBJECT = "chore(data): update the reference closes through 2026-12-03 and the ECB's rates through 2026-12-02";
+const FENCE = '```';
 // The stub: every call's argv into argv.log, and into calls.log after the remote's data/closes at that moment.
 const GH = [
   '#!/bin/bash',
@@ -204,19 +207,21 @@ describe('the propose step', { timeout: 90_000 }, () => {
     expect(run.stdout).toBe('publish: #41 opened\npublish: auto-merge armed on #41\n');
     expect(run.status).toBe(0);
     const pushed = head(bare);
-    const subject = "chore(data): add the reference closes through 2026-12-03 and the ECB's rates through 2026-12-02";
     expect(git(bare, 'log', '-1', '--format=%an <%ae>|%cn <%ce>|%s|%P', pushed)).toBe(
-      `${AUTHOR}|${AUTHOR}|${subject}|${sha}`,
+      `${AUTHOR}|${AUTHOR}|${SUBJECT}|${sha}`,
     );
-    expect(checkSubject(subject)).toBeNull();
+    // The commit lint's header rule, and its 100 characters with the longest dates.
+    expect(checkSubject(SUBJECT)).toBeNull();
+    expect(SUBJECT.length).toBeLessThanOrEqual(100);
     expect(git(bare, 'show', `${pushed}:${FOLDER}/ETH-EUR.json`)).toBe('{"closes":3}');
     expect(run.argv.split('\n').filter(Boolean)).toEqual([
       'pr list --repo dennisfsilva/proof-of-calm --head data/closes --state open --json number,isCrossRepository,labels --jq .[] | [.number, .isCrossRepository, ([.labels[].name] | join(","))] | @tsv',
-      `pr create --repo dennisfsilva/proof-of-calm --head data/closes --base main --label bot --title ${subject} --body-file ${stub}/publish-body.md`,
+      `pr create --repo dennisfsilva/proof-of-calm --head data/closes --base main --label bot --title ${SUBJECT} --body-file ${stub}/publish-body.md`,
       `pr merge 41 --repo dennisfsilva/proof-of-calm --auto --rebase --match-head-commit ${pushed}`,
     ]);
+    // The two tool lines in one fenced block, so they read as the tool's output.
     expect(readFileSync(join(scratch, 'body.md'), 'utf8')).toBe(
-      `${DATASET}\n\n${ECB}\n\nPrivate run: 47200000001\n\n${SENTENCE}\n`,
+      `${FENCE}\n${DATASET}\n${ECB}\n${FENCE}\n\nPrivate run: 47200000001\n\n${SENTENCE}\n`,
     );
   });
 
@@ -225,7 +230,9 @@ describe('the propose step', { timeout: 90_000 }, () => {
     newDay(ws);
     const run = publish(ws, { REMOTE: url, SHA: sha, DATASET_LINE: 'dataset: BTC 91000.5' });
     expect(run.status).toBe(0);
-    expect(readFileSync(join(scratch, 'body.md'), 'utf8')).toBe(`${ECB}\n\nPrivate run: 47200000001\n\n${SENTENCE}\n`);
+    expect(readFileSync(join(scratch, 'body.md'), 'utf8')).toBe(
+      `${FENCE}\n${ECB}\n${FENCE}\n\nPrivate run: 47200000001\n\n${SENTENCE}\n`,
+    );
   });
 
   it('updates the open pull request, disarming its auto-merge before the push, and opens no second one', () => {
@@ -239,10 +246,12 @@ describe('the propose step', { timeout: 90_000 }, () => {
     const pushed = head(bare);
     expect(git(bare, 'rev-parse', `${pushed}^`)).toBe(sha);
     expect(run.argv).not.toContain('pr create');
-    // The remote's data/closes at each call: disarmed and checked on the old head, armed on the pushed one.
-    expect(run.calls.slice(1, 4)).toEqual([
+    // The remote's data/closes at each call: disarmed and checked on the old head; retitled after the push, so the
+    // title names the new dates, and armed on the pushed head.
+    expect(run.calls.slice(1, 5)).toEqual([
       `${old} pr merge 12 --repo dennisfsilva/proof-of-calm --disable-auto`,
       `${old} pr view 12 --repo dennisfsilva/proof-of-calm --json autoMergeRequest --jq .autoMergeRequest != null`,
+      `${pushed} pr edit 12 --repo dennisfsilva/proof-of-calm --title ${SUBJECT}`,
       `${pushed} pr merge 12 --repo dennisfsilva/proof-of-calm --auto --rebase --match-head-commit ${pushed}`,
     ]);
   });
@@ -301,6 +310,7 @@ describe('the propose step', { timeout: 90_000 }, () => {
     writeFileSync(join(scratch, 'prs.tsv'), '12\tfalse\tbot,needs-owner\n');
     const labelled = publish(ws, { REMOTE: url, SHA: sha });
     expect(labelled.stdout).toBe('publish: #12 updated\npublish: #12 waits for the owner, 0 revised\n');
+    expect(labelled.argv).toContain(`pr edit 12 --repo dennisfsilva/proof-of-calm --title ${SUBJECT}\n`);
     expect(labelled.argv).toContain('pr edit 12 --repo dennisfsilva/proof-of-calm --add-label needs-owner\n');
     expect(labelled.argv).not.toContain('--auto ');
   });
@@ -312,7 +322,7 @@ describe('the propose step', { timeout: 90_000 }, () => {
     const run = publish(ws, { REMOTE: url, SHA: sha });
     expect([run.status, run.stdout]).toEqual([
       0,
-      'publish: #41 opened\n::notice::publish: auto-merge refused on #41\n',
+      'publish: #41 opened\n::notice::publish: auto-merge refused on #41; it waits for the owner\n',
     ]);
   });
 
