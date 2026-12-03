@@ -93,13 +93,13 @@ None.
 
 ## Deviations
 
-- 2026-12-03 (ADR-0059): after its commit, the job writes the dataset and the ECB's rates, and a
-  second job is to propose them to this repository's `main` as a pull request, using a fine-grained
+- 2026-12-03 (ADR-0059): after its commit, the job is to write the dataset and the ECB's rates, and
+  a second job is to propose them to this repository's `main` as a pull request, using a fine-grained
   token the owner will create (Contents and Pull requests write on this repository only). The
   token is to be the private repository's secret `DATA_PR_TOKEN`, read by one step of a job that
   runs no code of this repository. Decision 3's "nothing for the owner to create" no longer holds
-  for that token, and the owner's list gains it. Until the token exists, that job ends with a
-  notice and a session refreshes the dataset by hand. Decision 1's cost: about 6 minutes a run
+  for that token, and the owner's list gains it. Until the token exists, that job is to end with
+  a notice, and a session refreshes the dataset by hand. Decision 1's cost: about 6 minutes a run
   since 2026-12-01, about 8 with the refresh, about USD 1.44 a month.
 - 2026-12-03 (ADR-0036's Reading of 2026-12-03): the first Consequence's fetch of the public
   endpoints no longer holds. The dry run makes the exchanges' hosts unreachable and runs the
