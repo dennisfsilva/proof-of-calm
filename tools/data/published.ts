@@ -1,8 +1,9 @@
 // The published-days check. The rule, its source and its one exception are described in README.md, The
 // published-days check; this file only compares each coin file of packages/data/prices at the base commit
-// with the head, the working tree, and each date of a head coin file the base lacks with the newest version of
-// that file in the folder's git history that holds the date (a re-entry after a full exit). The coin files are the list of coins: index.json is not read, since a
-// hand edit can move it to match a cut file, and EUR-*.json (the ECB's rates) is out of scope.
+// with the head, the working tree, and each date a head coin file adds with every version of that file in the
+// folder's git history that `readHistory` reads and that holds the date (a re-entry after an exit). The coin
+// files are the list of coins: index.json is not read, since a hand edit can move it to match a cut file, and
+// EUR-*.json (the ECB's rates) is out of scope.
 // Dependency-free Node with erasable TypeScript only: ci.yml's verify job runs the base commit's copy as a
 // temporary .mts file before pnpm. It prints counts only, never a close or a date.
 import { spawnSync } from 'node:child_process';
@@ -26,9 +27,9 @@ export type Comparison = {
   added: number;
   /** Per base coin file with a day missing or changed at the head, in file-name order. */
   losses: Loss[];
-  /** The dates of coin files the base lacks that a version in the folder's history holds, each compared. */
+  /** The dates the head's coin files add that at least one version in the folder's history holds. */
   checked: number;
-  /** Per coin file the base lacks with a date whose sources or only differ from the history, in file-name order. */
+  /** Per coin file with an added date whose sources or only differ in a version that holds it, by file name. */
   reentries: { file: string; changed: number }[];
 };
 
@@ -59,16 +60,20 @@ function headDaysOf(text: string | undefined): Map<string, Day> {
   }
 }
 
+/** Per coin file, the versions of it the folder's history holds (`readHistory`). */
+type History = ReadonlyMap<string, readonly string[]>;
+
 /**
- * Compares the prices folder's files at the base with the head, each a map from file name to its text. The
- * history holds, per head coin file the base lacks, its versions reachable from the base, newest first: each
- * of the file's dates is compared with the newest version that holds it (a re-entry after a full exit).
+ * Compares the prices folder's files at the base with the head, each a map from file name to its text. Each
+ * date a head coin file adds (absent from the base's version of that file, or any date of a file the base
+ * lacks) is compared with every version of the file in the history that holds it: a re-entry after an exit.
+ * The history is a map, or a function called once with the files that add a date, only when one does.
  * Throws when a base coin file or a version cannot be read as days.
  */
 export function comparePublished(
   base: ReadonlyMap<string, string>,
   head: ReadonlyMap<string, string>,
-  history: ReadonlyMap<string, readonly string[]> = new Map(),
+  history: History | ((files: readonly string[]) => History) = new Map(),
 ): Comparison {
   const result: Comparison = {
     published: 0,
@@ -83,19 +88,24 @@ export function comparePublished(
   };
   const baseFiles = [...base.keys()].filter((name) => COIN_FILE.test(name)).sort();
   const baseDays = new Map(baseFiles.map((name) => [name, daysOf(base.get(name) ?? '')] as const));
+  const adding = new Map<string, [string, Day][]>();
   for (const name of [...head.keys()].filter((file) => COIN_FILE.test(file)).sort()) {
     result.coins += 1;
-    const days = headDaysOf(head.get(name));
     const before = baseDays.get(name);
-    for (const date of days.keys()) if (!before?.has(date)) result.added += 1;
-    if (before !== undefined) continue;
-    const versions = (history.get(name) ?? []).map(daysOf);
+    const added = [...headDaysOf(head.get(name))].filter(([date]) => !before?.has(date));
+    result.added += added.length;
+    if (added.length > 0) adding.set(name, added);
+  }
+  const read: History =
+    typeof history !== 'function' ? history : adding.size > 0 ? history([...adding.keys()]) : new Map();
+  for (const [name, added] of adding) {
+    const versions = (read.get(name) ?? []).map(daysOf);
     const reentry = { file: name, changed: 0 };
-    for (const [date, now] of days) {
-      const old = versions.find((version) => version.has(date))?.get(date);
-      if (old === undefined) continue;
+    for (const [date, now] of added) {
+      const olds = versions.flatMap((version) => version.get(date) ?? []);
+      if (olds.length === 0) continue;
       result.checked += 1;
-      if (sourcesDiffer(now, old)) reentry.changed += 1;
+      if (olds.some((old) => sourcesDiffer(now, old))) reentry.changed += 1;
     }
     if (reentry.changed > 0) result.reentries.push(reentry);
   }
@@ -144,29 +154,33 @@ export function publishedLines(comparison: Comparison): { lines: string[]; refus
   };
 }
 
-const git = (args: string[], input?: string) => {
-  const run = spawnSync('git', args, { input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'ignore'] });
+/** Where git runs: this process's folder and environment unless given (a test's scratch repository). */
+type At = { cwd?: string; env?: NodeJS.ProcessEnv };
+
+const git = (args: string[], at: At = {}, input?: string) => {
+  const run = spawnSync('git', args, { ...at, input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'ignore'] });
   if (run.status !== 0) throw new Error(`git ${args[0]} failed`);
   return run.stdout;
 };
 
 /**
- * One `git cat-file --batch` for every `<commit>:<path>`: `<oid> blob <size>\n<content>\n` each, or
- * `<commit>:<path> missing\n` where the commit has no such path (undefined here). Throws on any other answer.
+ * One `git cat-file --batch` for every object name (`<commit>:<path>` or a blob's id): `<oid> blob
+ * <size>\n<content>\n` each, or `<name> missing\n` where there is no such object (undefined here). Throws on
+ * any other answer.
  */
-function readBlobs(specs: readonly string[]): (string | undefined)[] {
+function readBlobs(specs: readonly string[], at: At = {}): (string | undefined)[] {
   if (specs.length === 0) return [];
-  const out = git(['cat-file', '--batch'], specs.map((spec) => `${spec}\n`).join(''));
-  let at = 0;
+  const out = git(['cat-file', '--batch'], at, specs.map((spec) => `${spec}\n`).join(''));
+  let offset = 0;
   return specs.map((spec) => {
-    const end = out.indexOf(10, at);
-    const header = end < 0 ? '' : out.toString('utf8', at, end);
-    at = end + 1;
+    const end = out.indexOf(10, offset);
+    const header = end < 0 ? '' : out.toString('utf8', offset, end);
+    offset = end + 1;
     if (header === `${spec} missing`) return undefined;
     const size = Number(/^[0-9a-f]+ blob (\d+)$/.exec(header)?.[1] ?? Number.NaN);
     if (!Number.isInteger(size)) throw new Error('git cat-file answered no blob');
-    const text = out.toString('utf8', at, at + size);
-    at += size + 1;
+    const text = out.toString('utf8', offset, offset + size);
+    offset += size + 1;
     return text;
   });
 }
@@ -192,39 +206,60 @@ function readBase(commit: string, dir: string): Map<string, string> {
   );
 }
 
+/** The script whose oldest adding commit is the check's start (README.md, The published-days check). */
+const CHECK = 'tools/data/published.ts';
+/** A `git log --raw --no-abbrev` line: the blob before and after a change, its status and its path. */
+const RAW = /^:\d+ \d+ ([0-9a-f]+) ([0-9a-f]+) [A-Z]\d*\t(.+)$/;
+
 /**
- * Every version of each `<dir>/<file>` reachable from the base commit, newest first, skipping the commits that
- * delete it: one `git log` and one `git cat-file --batch`. Throws in a shallow repository, whose history ends
- * early, and on a version it cannot read as days.
+ * The versions of each `<dir>/<file>` a date the head adds is compared with (README.md, The published-days
+ * check): every version at the check's start, the oldest commit reachable from the base that adds
+ * tools/data/published.ts, or before it (every version reachable from the base when no commit adds it), and
+ * since that start only the version just before each commit that deletes the file. Each distinct blob is read
+ * once, in one `git cat-file --batch`; a missing one is skipped. Throws in a shallow repository, whose history
+ * ends early, and on a version it cannot read as days.
  */
-function readHistory(commit: string, dir: string, files: readonly string[]): Map<string, string[]> {
-  if (git(['rev-parse', '--is-shallow-repository']).toString().trim() !== 'false') throw new Error('shallow');
-  const paths = files.map((file) => `${dir}/${file}`);
-  const log = git([
-    'log',
-    '--full-history',
-    '--no-renames',
-    '--format=commit %H',
-    '--name-only',
-    commit,
-    '--',
-    ...paths,
-  ]);
-  const versions: { file: string; spec: string }[] = [];
-  let at = '';
-  for (const line of log.toString().split('\n')) {
-    if (line.startsWith('commit ')) at = line.slice('commit '.length);
-    else if (paths.includes(line)) versions.push({ file: line.slice(dir.length + 1), spec: `${at}:${line}` });
-  }
-  const texts = readBlobs(versions.map(({ spec }) => spec));
-  const history = new Map(files.map((file) => [file, [] as string[]]));
-  versions.forEach(({ file }, i) => {
-    const text = texts[i];
-    if (text === undefined) return;
-    daysOf(text);
-    history.get(file)?.push(text);
-  });
-  return history;
+export function readHistory(commit: string, dir: string, files: readonly string[], at: At = {}): Map<string, string[]> {
+  if (git(['rev-parse', '--is-shallow-repository'], at).toString().trim() !== 'false') throw new Error('shallow');
+  const start = git(['log', '--diff-filter=A', '--format=%H', commit, '--', CHECK], at).toString().trim();
+  const since = start.split('\n').at(-1) ?? '';
+  const changes = (...range: string[]) =>
+    git(
+      [
+        'log',
+        '-m',
+        '--root',
+        '--raw',
+        '--no-abbrev',
+        '--no-renames',
+        '--full-history',
+        '--format=',
+        ...range,
+        '--',
+      ].concat(files.map((file) => `${dir}/${file}`)),
+      at,
+    )
+      .toString()
+      .split('\n')
+      .flatMap((line) => {
+        const [, before = '', after = '', path = ''] = RAW.exec(line) ?? [];
+        return path === '' ? [] : [{ before, after, file: path.slice(dir.length + 1) }];
+      });
+  const blobs = new Map(files.map((file) => [file, new Set<string>()]));
+  const keep = (file: string, oid: string) => {
+    if (!/^0+$/.test(oid)) blobs.get(file)?.add(oid);
+  };
+  for (const { after, file } of changes(since || commit)) keep(file, after);
+  if (since) for (const { before, file } of changes('--diff-filter=D', commit, `^${since}`)) keep(file, before);
+  const oids = [...new Set([...blobs.values()].flatMap((set) => [...set]))];
+  const texts = new Map(readBlobs(oids, at).map((text, i) => [oids[i], text] as const));
+  return new Map(
+    [...blobs].map(([file, set]) => {
+      const versions = [...set].flatMap((oid) => texts.get(oid) ?? []);
+      for (const text of versions) daysOf(text);
+      return [file, versions] as const;
+    }),
+  );
 }
 
 /**
@@ -275,14 +310,14 @@ if (isMain) {
   } catch {
     refuse('the base cannot be read');
   }
-  // Only a head that adds a coin file the base lacks reads the history: a re-entry, or a new coin.
-  const added = [...head.keys()].filter((name) => COIN_FILE.test(name) && !base.has(name));
-  let history = new Map<string, string[]>();
-  try {
-    if (added.length > 0) history = readHistory(commit, args.dir, added);
-  } catch {
-    refuse('the history cannot be read');
-  }
+  // Only a head that adds a date to a coin file reads the history, once, for the files that add one.
+  const history = (files: readonly string[]) => {
+    try {
+      return readHistory(commit, args.dir, files);
+    } catch {
+      return refuse('the history cannot be read');
+    }
+  };
   let comparison: Comparison;
   try {
     comparison = comparePublished(base, head, history);
