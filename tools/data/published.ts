@@ -1,10 +1,7 @@
-// The published-days check (README.md, The published-days check): every day a coin file of
-// packages/data/prices holds at the base commit is still there at the head, the working tree, with the
-// same `sources` and `only`, whoever wrote the files (#672, D7 and counsel's C4). dataset.ts reads only the
-// folder, so a hand cut of a coin file, with index.json moved to match or the coin dropped from it, would
-// pass it and packages/data's tests; only a comparison with the base holds it. A changed close with the same
-// sources is a revised close and passes. The coin files are the list of coins: index.json is not read, since
-// a hand edit can move it to match a cut file, and EUR-*.json (the ECB's rates) is out of scope.
+// The published-days check. The rule, its source and its one exception are described in README.md, The
+// published-days check; this file only compares each coin file of packages/data/prices at the base commit
+// with the head, the working tree. The coin files are the list of coins: index.json is not read, since a
+// hand edit can move it to match a cut file, and EUR-*.json (the ECB's rates) is out of scope.
 // Dependency-free Node with erasable TypeScript only: ci.yml's verify job runs the base commit's copy as a
 // temporary .mts file before pnpm. It prints counts only, never a close or a date.
 import { spawnSync } from 'node:child_process';
