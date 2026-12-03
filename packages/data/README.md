@@ -112,8 +112,8 @@ Decided on 2026-12-01 (#579):
   hand (ADR-0036, Reading of 2026-12-03 on a published day's sources). The published-days check in
   `ci.yml`'s verify job fails any pull request that breaks this. Published days that hold a source
   taken out leave `main` only through the full exit, one pull request that turns the flag off and
-  empties the folder, and a re-entry never publishes a date that the folder's git history holds with
-  other sources (`tools/data/README.md`, The published-days check). A refresh that revises a published close goes
+  empties the folder, and the check refuses a re-entered date that any version of the history it reads
+  holds with other sources (`tools/data/README.md`, The published-days check). A refresh that revises a published close goes
   out only in a pull request labelled `needs-owner` (amended on 2026-12-03: ADR-0036, Reading of
   2026-12-03 on a published day's sources, #672; ADR-0059, Decision, step 7): a session's hand refresh
   that revises a close labels its pull request `needs-owner` itself. The pull request also runs

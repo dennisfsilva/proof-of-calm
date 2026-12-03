@@ -181,9 +181,8 @@ An exit that takes a source out (ADR-0036, Reading of 2026-12-03 on a published 
 `PUBLISH.repository` off before any published day is removed, and while it is on no pull request
 removes a published day, a coin file or `index.json` by hand. The published-days check in `ci.yml`'s
 verify job fails any pull request that breaks this rule. Published days that hold a source taken out
-leave `main` only through the full exit, and a re-entry never publishes a date that the folder's git
-history holds with other sources; the published-days check compares every re-entered date with each
-version of that history it reads (The published-days check).
+leave `main` only through the full exit, and the published-days check refuses a re-entered date that
+any version of the history it reads holds with other sources (The published-days check).
 
 `--out` defaults to the package's prices folder, where it writes only while `PUBLISH.repository` is
 true; a dry run may name it whatever the flag. Any other folder inside this repository is refused, and
@@ -215,7 +214,9 @@ It exits 0 after its line and 1 on a refusal.
 root, after each run of `dataset.ts`:
 `node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. The store's daily job
 runs both writers after its commit (`daily.md`, Where it runs). A session runs them by hand only for a
-revision, or while the owner's token `DATA_PR_TOKEN` does not exist. It reads one file,
+revision, or while the owner's token `DATA_PR_TOKEN` does not exist, and commits the dataset's files
+and the rates in one commit: the published-days check refuses a pull request in which more than one
+commit changes the folder (The published-days check). It reads one file,
 `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, the whole history (about 8 MB on
 2026-12-02), with a 30-second timeout, a 16 MiB cap and no redirect, and accepts only a 200 answer. It
 writes `EUR-USD.json`, `EUR-GBP.json` and `EUR-CHF.json` in the shape `FxFileSchema` checks, in
@@ -263,45 +264,64 @@ and `only` is a revised close and passes; new days and new coins pass. The coin 
 coins: `index.json` is not read, since a hand edit can move it to match a cut file. The ECB's rates
 (`EUR-*.json`) are out of its scope; `ecb.ts` compares them (ECB). A folder that holds no file at the
 head passes: the full exit, one pull request that turns `PUBLISH.repository` off and empties the
-folder, which `packages/data`'s tests allow only with that flag off, and the only way published days
+folder in one commit (the flag may change in a commit of its own), which `packages/data`'s tests allow
+only with that flag off, and the only way published days
 that hold a source taken out leave `main` (ADR-0036, Reading of 2026-12-03 on a published day's
 sources). A partial
 exit, `PUBLISH.krakenOnly` turned off or the closes recomputed without Kraken's as ADR-0036's Reading
 of 2026-11-27 on Kraken's collection, storage and derived metrics plans if Kraken withdraws its yes,
-is refused as lost days, so it too goes through the full exit. A re-entry never publishes a date that
-the folder's git history holds with other sources. Each date a coin file at the head adds, one the
-base's version of that file lacks or any date of a file the base lacks (a re-entry after a full exit,
-one spread over several pull requests, or a new coin), is compared with every version of that file
-the check reads that holds the date, and a date that any of them holds with other `sources` or `only`
-is refused: two versions that differ already let one source's close be derived from the other's and
-the mean. A date that no version holds is added. The check reads two kinds of version. Before its
-start, the oldest commit reachable from the base that adds `tools/data/published.ts`, a published day
+is refused as lost days, so it too goes through the full exit. The check refuses a re-entered date
+that any version of the history it reads holds with other sources: each date a coin file at the head
+adds, one the base's version of that file lacks or any date of a file the base lacks (a re-entry after
+a full exit, one spread over several pull requests, or a new coin), is compared with every version of
+that file the check reads that holds the date, and a date that any of them holds with other `sources`
+or `only` is refused, since two versions that differ already let one source's close be derived from
+the other's and the mean. A date that no version holds is added. The check reads two kinds of
+version. Before its start, the oldest commit reachable from the base that adds `tools/data/published.ts`, a published day
 could change its sources or leave the folder unchecked, so every version of the file at that commit
 or before it is read (every version reachable from the base when no commit adds the script). Since
 that start it reads only the version just before each commit that deletes the file: the check
 refuses, on every pull request and push, a published day that is lost or changes its `sources` or
 `only` while its file exists, and lets a file go only with the whole folder, so that last version
 holds every date the file's era published, with the sources each version of that era gave it. This
-rests on the check comparing a pull request's base with its head only: a pull request whose own
-commits change a published day and then restore it passes, and its middle commit stays in `main`'s
-history, where the check does not read it. The check reads the history only when a coin file at the
-head adds a date, once for all such files, with one `git log` for its start, one for the versions
-before it, one for the deletions since and one `git cat-file` that reads each distinct version once
-and skips a missing one, so the read grows with the exits, not with the commits. It refuses a
-shallow repository, whose history ends early, and a version it cannot read as days; `ci.yml`'s
-verify job checks out the whole history.
+holds when every commit since the start that changes the folder was itself compared with its parent,
+which the one-commit rule below makes true: no commit after the start, 30663446a (2026-12-03, 16:45
+UTC), changed the folder before that rule, the last one before it being 164bf2498 (15:07 UTC the same
+day). The check reads the history only when a coin file at the head adds a date, once for all such
+files, with one `git log` for its start, one for the versions before it, one for the deletions since
+and one `git cat-file` that reads each distinct version once, so the read grows with the exits, not
+with the commits. It refuses a shallow repository, whose history ends early, a version that `git log`
+lists and the clone's object store lacks, and a version it cannot read as days; `ci.yml`'s verify job
+checks out the whole history.
+
+The check compares a pull request's base with its head, and merges here are rebases, so each commit
+of a pull request reaches `main` on its own: a pull request whose commits change a published day and
+then restore it, or change it and then empty the folder, would land its middle commit unchecked. So
+before it compares the files the check counts the commits the head adds that change the folder, and
+refuses more than one. The commits are those from the merge base of the base and the head to the
+head; one counts when its tree under the folder (the coin files, the rates and `index.json`) differs
+from its first parent's, a merge commit included, so an update merge of `main` that brings the
+folder's changes counts, and a rebase is the remedy. The head is `HEAD`, or `HEAD`'s second parent
+when `HEAD` is a merge commit whose first parent is the base or descends from it: on a pull request
+`actions/checkout` checks out such a merge of the base and the pull request's head, and on a push to
+`main` the base is the push's previous head. The daily job's data pull request is one commit, and a
+hand refresh writes the dataset and the ECB's rates in one commit (ECB); the full exit may change the
+flag in a commit of its own, as long as one commit empties the folder. A shallow repository is
+refused here too, since its history ends early.
 
 The check's lines, counts only, never a close or a date:
 
-- `published: <c> coins, <k> days kept, <r> revised, <a> added`, followed by `, <h> checked against
+- `published: <n> commits change the prices folder` (`1 commit changes` for one), then
+  `published: <c> coins, <k> days kept, <r> revised, <a> added`, followed by `, <h> checked against
   the history` when a version the check reads holds an added date, `published: no published day at the base`,
   followed by `, <h> dates checked against the history` in the same case, or `published: the folder
   is empty at the head`, on stdout;
 - on refusal, on stderr: `published refused: <COIN>-EUR.json loses <n> published days`, `published
   refused: <COIN>-EUR.json changes the sources of <n> published days` (one line per file and kind),
   `published refused: <COIN>-EUR.json re-enters <n> dates with other sources than the folder's
-  history` (one line per file), `published refused: usage`, `published refused: the base cannot be
-  read` or `published refused: the history cannot be read`.
+  history` (one line per file), `published refused: <n> commits change the prices folder; a pull
+  request changes it in one commit`, `published refused: usage`, `published refused: the base cannot
+  be read` or `published refused: the history cannot be read`.
 
 It exits 0 after a line on stdout and 1 on a refusal. It imports nothing outside Node, so it runs
 without `hooks.ts` and before `pnpm install`. ci.yml's `verify` job runs it in the step "Published

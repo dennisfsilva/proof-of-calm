@@ -10,7 +10,8 @@
 # listing as a report); and the published-days check (`node tools/data/published.ts`, the base's copy, before pnpm): a day
 # published in packages/data/prices at the base keeps its sources at the head, unless the folder is emptied (the exit with
 # the publish switch off; tools/data/README.md), and a date a coin file adds keeps the sources every version of that file
-# the check reads from the folder's git history gives it (a re-entry; verify's full-history checkout reaches it). stories: every story at
+# the check reads from the folder's git history gives it (a re-entry; verify's full-history checkout reaches it), and
+# at most one commit of the pull request, or of the push, changes the folder. stories: every story at
 # two widths in both themes with axe, in three runs in sequence (packages/ui, then packages/app's story
 # files in two halves, Vitest's --shard=1/2 and --shard=2/2), keeping each app half's browser log and
 # a memory trace, printed in one line and uploaded as stories-browser-log-<attempt> when the job fails. export-build: the Vite export of apps/mobile, its export check and its smoke test in the
@@ -176,7 +177,9 @@ jobs:
       # packages/data/prices holds at the base is still there, with the same sources and only, whoever wrote
       # the files, unless the folder is emptied (the exit with the publish switch off), and each date a coin file
       # adds keeps the sources of every version of that file the check reads from the folder's git history
-      # (a re-entry; it reads that history from this checkout's fetch-depth 0 and refuses a shallow one). The
+      # (a re-entry; it reads that history from this checkout's fetch-depth 0 and refuses a shallow one), and
+      # at most one commit that the head adds changes the folder: on a pull request the head is the second
+      # parent of the merge ref this checkout holds, so no flag is passed for it. The
       # base is the pull request's base, or on a push the push's before (all zeros: a new branch, nothing to compare). As the
       # guard above, the base's copy of the script runs, before pnpm or any PR code; the branch's copy runs
       # only on the pull request, and the push, that adds it.
