@@ -225,7 +225,12 @@ external links and the Risk link in the mobile export (M3).
   same-day marks, and the public dry run reads no exchange (#719, ADR-0036's Reading of that day).
   The refresh by a data pull request under the owner's token is decided (#718, ADR-0059), so
   "refreshed by the scheduled job" waits for that token; until then the dataset is refreshed by
-  hand, through 2 Dec 2026 so far (#720).
+  hand, through 2 Dec 2026 so far (#720). Also on 2026-12-03, a required step of CI's `verify` job
+  keeps every published day of `packages/data/prices` with its sources (#724,
+  `tools/data/README.md`, The published-days check). The day guard's gaps closed: the commit step
+  runs after a cancel, the pinned day waits past midnight when 2 minutes or less are left, the read
+  day is the exchange's, not the pair's, and a session dispatches the private job only under
+  `tools/data/daily.md`'s rule (#725, ADR-0036's Reading of 2026-12-03).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
