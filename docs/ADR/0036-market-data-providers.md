@@ -788,6 +788,23 @@ Rejected:
   the first delivered answer (Decision 2), and the next run that day would read Bitstamp a second
   time.
 
+### Reading of 2026-12-03: a published day keeps its sources (#672)
+
+- A two-source day publishes the exact mean of Kraken's and Bitstamp's closes, so either exchange's
+  close published beside it for the same date reveals the other's (counsel's C4, #672's D5). A
+  published day therefore never moves between one and two sources: `tools/data/dataset.ts` keeps its
+  committed row on every path and counts it as a source kept, and no flag publishes such a change
+  (`--sources-change` is gone; `tools/data/README.md`, Dataset).
+- The exits above that recompute the reference closes without a source (Bitstamp's agreement not
+  signed before a paid tier, Kraken's approval withdrawn) apply to the days not yet published. A
+  published day that holds the close of the source taken out is kept or removed: only a pull request
+  that cites a Reading deciding the removal passes `--drop-days`, and a removed date is never
+  published again with other sources, since git history keeps its old row.
+- On 2026-12-02 the dataset held 229 two-source days, and each day Bitstamp is read adds more.
+  Whether new days keep taking Bitstamp's close into the mean, or the dataset leaves it out of the days
+  not yet published before a paid tier (no switch does that today; `PUBLISH.krakenOnly` only lets a
+  day with Kraken's close alone be published), is the owner's decision (#23, Needs the owner).
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.

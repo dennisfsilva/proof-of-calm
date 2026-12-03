@@ -166,7 +166,10 @@ never moves between one and two sources, and no flag changes that (a run that pa
 as decimals (1.5 equals 1.50), is an exchange's revised close: it is written and counted; an equal one
 keeps its committed text. New dates are written. A committed day that is no longer there (a removed
 coin file's days included) stops the run with one line counting them, and nothing is written, unless
-`--drop-days` is passed. A committed coin file that `DatasetSchema` refuses stops the run with or
+`--drop-days` is passed, which only a pull request citing the ADR-0036 Reading that decides the
+removal does; a removed date is never published again with other sources, since git history keeps its
+old row (ADR-0036, Reading of 2026-12-03 on a published day's sources). A committed coin file that
+`DatasetSchema` refuses stops the run with or
 without the flag, so a person fixes or deletes such a file in a pull request and the writer never
 overwrites or removes it.
 

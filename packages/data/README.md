@@ -103,10 +103,14 @@ Decided on 2026-12-01 (#579):
 - D7: until the scheduled refresh exists (a later session; it needs an owner credential), a session
   refreshes the dataset by hand: it runs `dataset.ts` against the private store, with no `--out`, and
   opens a pull request with the changed files (ADR-0037, Deviations of 2026-12-01). A published date
-  keeps its sources: the writer refuses a refresh in which a committed day changes its `sources` or
-  `only` or vanishes, so git history never holds two kinds of number for one date by accident. Only a
-  pull request that cites an ADR-0036 Reading deciding that change passes `--sources-change`
-  (`tools/data/README.md`, Dataset). The pull request also runs
+  keeps its sources: the writer keeps a committed day's row when its `sources` or `only` would change
+  and counts it as a source kept, and no flag publishes such a change; it refuses a refresh in which a
+  committed day vanishes, so git history never holds two kinds of number for one date. Only a pull
+  request that cites an ADR-0036 Reading deciding a removal passes `--drop-days`, and a date it
+  removes is never published again with other sources; a refresh that revises a published close goes
+  out only in a pull request labelled `needs-owner` (amended on 2026-12-03: ADR-0036, Reading of
+  2026-12-03 on a published day's sources, #672; `tools/data/README.md`, Dataset). The pull request
+  also runs
   `docs/research/scripts/analysis/red_day_templates.py` from the repository root and quotes each
   template's episodes a year: one above 8 reopens the question of a minimum gap between Red day
   banners (`docs/research/red-day-frequency.md`; added on 2026-12-02, #671).
