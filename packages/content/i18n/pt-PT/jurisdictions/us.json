@@ -11,7 +11,7 @@
     "classification": "Propriedade, não moeda, no fisco federal. Venda, troca ou pagamento com unidades detidas como ativo de capital dá mais-valia ou menos-valia. Recompensas, mineração, staking e serviços prestados: rendimento ordinário (IRS, Digital assets).",
     "taxableEvents": [
       {
-        "note": "Mais-valia ou menos-valia: o montante recebido menos a base ajustada, sendo a base o que se pagou em dólares americanos, com as comissões incluídas (IRS FAQ Q7 e Q8)."
+        "note": "Mais-valia ou menos-valia: o montante recebido menos a base ajustada, sendo a base o que se pagou em dólares dos EUA, com as comissões incluídas (IRS FAQ Q7 e Q8)."
       },
       {
         "note": "Uma troca de unidades detidas como ativo de capital por outro ativo digital gera mais-valia ou menos-valia nas unidades entregues. As unidades recebidas têm como base o seu justo valor de mercado na troca (IRS FAQ Q16 e Q18)."
@@ -51,7 +51,7 @@
     ],
     "allowances": [
       "Sem franquia própria para ativos digitais: cada transação tributável é declarada, seja qual for o montante e chegue ou não um extrato (IRS FAQ Q42).",
-      "As comissões e outros custos de aquisição pagos em dólares americanos fazem parte da base (IRS FAQ Q8).",
+      "As comissões e outros custos de aquisição pagos em dólares dos EUA fazem parte da base (IRS FAQ Q8).",
       "Uma menos-valia líquida reduz outros rendimentos até USD\u00a03,000 por ano, USD\u00a01,500 para casados em declaração separada (Topic\u00a0409)."
     ],
     "holdingRuleText": "Após mais de um ano de detenção, a mais-valia ou menos-valia é de longo prazo e aplicam-se as taxas mais baixas. Com um ano ou menos, é de curto prazo e tributada como rendimento ordinário. O período de detenção começa no dia após a aquisição e acaba no dia da venda ou troca (IRS FAQ Q6). Uma unidade comprada a 15\u00a0de\u00a0março\u00a0de\u00a02026 é de longo prazo se vendida a partir de 16\u00a0de\u00a0março\u00a0de\u00a02027.",
