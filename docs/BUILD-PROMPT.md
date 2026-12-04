@@ -27,6 +27,9 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 
 - Adding or updating visual baselines: their own PR, labelled `needs-owner`, never merged by a
   session. Deleting a baseline that no longer matches goes in the PR that changes the screen.
+  During the unattended M2 run the owner's delegation of 2026-11-18 also covers baselines an agent
+  compared, in their own PR or in the PR that changes the screen (#364, #372, #386); the rule above
+  returns when the run ends (recorded at the stage audit, #22).
 - Repository visibility, spending money, creating accounts or third-party resources, making anything
   public, anything under the owner's legal identity. Draft such items and continue with the rest.
 

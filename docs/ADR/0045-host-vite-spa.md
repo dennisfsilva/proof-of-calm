@@ -1750,3 +1750,11 @@ D8) once `PUBLISH.display` is on.
   exemptions, so a GB request for a file answers 451 like any other path the route covers
   (`docs/SECURITY.md` §4). `tools/serve/vercel-local.ts` applies the same rule from the same file; it
   sends `application/json` without a charset and no ETag, which no spec reads.
+
+## Corrections recorded on 2026-12-04
+
+- **The `trustPolicyExclude` item is answered, not open** (the stage audit, #22). The bullets of
+  2026-10-19 and 2026-10-26 above keep it open; the owner answered no on 2026-10-30 (the archive's
+  issue 98, closed on the owner's word on 2026-11-06), so the Runtime Cache store of §2 is not built
+  and `apps/web/lib/server/shared-cache.ts` keeps the memory store per instance. §2's seam stays for a
+  later decision, which only a new answer from the owner reopens.

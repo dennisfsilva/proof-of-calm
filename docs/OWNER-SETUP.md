@@ -73,6 +73,11 @@ read 2026-10-30), so the project settings need no change);
 `main` goes to production and every other branch to a preview. Hobby is fine before launch; Pro is
 required from launch because Hobby forbids commercial use (ADR-0005).
 
+- Not set yet, with Pro: the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs
+  (its rows own the routes and the numbers), over `/api/prices`, `/api/history/:coin` and
+  `/api/csp-report`; until it exists nothing answers 429 at the edge, and the
+  release's load-script check (`docs/RELEASE.md`) waits for it.
+
 - **Done on 2026-11-08 by the owner: the project builds from the public repository** (Project →
   Settings → Git, dennisfsilva/proof-of-calm; ADR-0051). Vercel links a project to a repository's
   GitHub id, not its name, so the rename had left it on dennisfsilva/proof-of-calm-archive.
