@@ -19,6 +19,7 @@ import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 import { I18nProvider } from '../../../lib/i18n';
 import { ServicesProvider } from '../../../lib/services';
 import { createTestServices } from '../../../lib/services/testing';
+import closesMessages from '../../../messages/en/closes.json';
 import learn from '../../../messages/en/learn.json';
 import { headingId } from '../lib/body-elements';
 import { buyDayFor, defaultWindow } from '../lib/simulator-dates';
@@ -108,20 +109,30 @@ function runWithout(missing: Readonly<Partial<Record<CoinId, readonly string[]>>
   };
 }
 
-async function mount(result: ReturnType<typeof run>, feePercent = '0', credit: ClosesCredit = 'mean') {
+/** A run's currency, whether its closes were converted from euros, and the coins with a day from US dollars. */
+type Conversion = { currency: 'EUR' | 'USD'; converted: boolean; usdCoins: readonly CoinId[] };
+const EURO: Conversion = { currency: 'EUR', converted: false, usdCoins: [] };
+
+async function mount(
+  result: ReturnType<typeof run>,
+  feePercent = '0',
+  credit: ClosesCredit = 'mean',
+  { currency, converted, usdCoins }: Conversion = EURO,
+) {
   const services = createTestServices();
   await services.start();
   const view = render(
     <ServicesProvider services={services}>
-      <I18nProvider messages={{ learn }}>
+      <I18nProvider messages={{ learn, closes: closesMessages }}>
         <SimulationView
           simulation={result.simulation}
           sensitivity={result.sensitivity}
-          currency="EUR"
+          currency={currency}
           closesFrom={result.first}
           feePercent={feePercent as Percent}
           credit={credit}
-          converted={false}
+          converted={converted}
+          usdCoins={usdCoins}
         />
       </I18nProvider>
     </ServicesProvider>,
@@ -155,6 +166,32 @@ describe('the simulation view', () => {
     await mount(run(FLAT), '0', credit as ClosesCredit);
     expect(screen.getAllByText(line, { selector: 'p' })).toHaveLength(1);
     expect(screen.queryByText(/ECB/)).toBeNull();
+  });
+
+  // Kraken's US dollar close converted to euros at the ECB's rate (`from: 'USD'`): the ECB is credited in every
+  // currency, and its own line follows the credit, before the line on a conversion out of euros.
+  const DCR = 'DCR' as CoinId;
+  const USD_LINE =
+    "Decred: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.";
+  const FROM_EUROS =
+    "Converted from euros at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.";
+
+  it('a euro run over a converted day shows the FX part and the conversion line', async () => {
+    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'EUR', converted: false, usdCoins: [DCR] });
+    expect(screen.getByText(`${CREDIT.kraken}; FX: ECB reference rates`, { selector: 'p' })).toBeTruthy();
+    expect(screen.getByText(USD_LINE, { selector: 'p' })).toBeTruthy();
+    expect(screen.queryByText(FROM_EUROS)).toBeNull();
+    const text = container.textContent ?? '';
+    expect(text.indexOf('FX: ECB reference rates')).toBeLessThan(text.indexOf(USD_LINE));
+  });
+
+  it('a dollar run shows the line, then the converted-from-euros line', async () => {
+    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'USD', converted: true, usdCoins: [DCR] });
+    expect(screen.getByText(`${CREDIT.kraken}; FX: ECB reference rates`, { selector: 'p' })).toBeTruthy();
+    const text = container.textContent ?? '';
+    const order = [CREDIT.kraken, USD_LINE, FROM_EUROS].map((part) => text.indexOf(part));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it('reads 1.00× at a constant price', async () => {

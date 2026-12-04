@@ -18,25 +18,26 @@ import { SimulationView, type SimulationViewProps } from './simulation-view';
 
 // The simulator's result over synthetic closes, not closes of any exchange (ADR-0036, Reading of 2026-11-27), run
 // through the core's simulate with V2's default dates: three years with a fall that recovered, the same years over
-// Kraken's closes alone, the same years in dollars as a USD plan's converted closes, and five weeks, where 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
+// Kraken's closes alone, the same years in dollars as a USD plan's converted closes, Decred's closes converted from US dollars in a euro and a USD plan, and five weeks, where 11 of the start-date table's 12 rows have no closes. The test projects of vitest.config.ts render each at 360 and
 // 1280 px, light and dark, with axe.
 
 const BTC = 'BTC' as CoinId;
+const DCR = 'DCR' as CoinId;
 
 /** Daily closes from `first` for `count` days, the close given by `close(index)`. */
 const closes = (first: string, count: number, close: (index: number) => string): PriceHistory =>
   Array.from({ length: count }, (_, index) => [addDays(first as CalendarDate, index), close(index) as Price] as const);
 
-function props(history: PriceHistory, currency: CurrencyCode = 'EUR'): SimulationViewProps {
+function props(history: PriceHistory, currency: CurrencyCode = 'EUR', coin: CoinId = BTC): SimulationViewProps {
   const window = defaultWindow([{ first: history[0]?.[0] as CalendarDate, last: history.at(-1)?.[0] as CalendarDate }]);
   if (window === null) throw new Error('no window');
   const input: SimulationInput = {
-    split: { [BTC]: '100' as Percent },
+    split: { [coin]: '100' as Percent },
     monthlyAmount: '100' as Money,
     startDate: window.start,
     endDate: window.end,
     buyDay: buyDayFor(window.start),
-    histories: { currency, coins: { [BTC]: history } },
+    histories: { currency, coins: { [coin]: history } },
   };
   const simulation = simulate(input);
   if (!simulation.ok) throw new Error(simulation.error.code);
@@ -48,6 +49,7 @@ function props(history: PriceHistory, currency: CurrencyCode = 'EUR'): Simulatio
     feePercent: '0' as Percent,
     credit: 'mean',
     converted: currency !== 'EUR',
+    usdCoins: [],
   };
 }
 
@@ -115,6 +117,31 @@ export const ConvertedUsd: Story = {
         "Converted from euros at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.",
       ),
     ).toBeVisible();
+  },
+};
+
+/** The ECB's conversion of Kraken's US dollar closes, named after the credit. */
+const DCR_LINE =
+  "Decred: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.";
+
+/** A euro run on Decred, whose closes are Kraken's in US dollars converted to euros: the FX part and the coin's line. */
+export const ConvertedDcr: Story = {
+  args: { ...props(WAVE, 'EUR', DCR), credit: 'kraken', usdCoins: [DCR] },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText("Reference closes: Kraken's own daily closes, from Kraken public data; FX: ECB reference rates"),
+    ).toBeVisible();
+    await expect(canvas.getByText(DCR_LINE)).toBeVisible();
+    await expect(canvas.queryByText(/^Converted from euros/)).toBeNull();
+  },
+};
+
+/** The same run in a USD plan: the coin's line, then the line on the conversion out of euros. */
+export const ConvertedDcrUsd: Story = {
+  args: { ...props(WAVE, 'USD', DCR), credit: 'kraken', usdCoins: [DCR] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(DCR_LINE)).toBeVisible();
+    await expect(canvas.getByText(/^Converted from euros/)).toBeVisible();
   },
 };
 

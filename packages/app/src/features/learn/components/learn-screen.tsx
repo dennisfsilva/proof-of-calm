@@ -18,7 +18,7 @@ const INDEX = '~/learn';
 // route table's empty fallback until it arrives (ADR-0045 §9). Its words are in the learn namespace already loaded,
 // and the form's coin editor, amount and buy day reuse the plan namespace's, loaded with the chunk.
 const SimulatorScreen = lazy(() =>
-  Promise.all([import('./simulator-screen'), loadNamespace('plan')]).then(([m]) => ({ default: m.SimulatorScreen })),
+  Promise.all([import('./simulator-screen'), loadNamespace('plan'), loadNamespace('closes')]).then(([m]) => ({ default: m.SimulatorScreen })),
 );
 
 const fallLink = (chunks: ReactNode) => (
