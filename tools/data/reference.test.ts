@@ -1,9 +1,21 @@
 // Synthetic closes only: no exchange's close enters this repository (ADR-0036, Reading of 2026-11-27).
-import { type CalendarDate, compare, decimal, type Price, plus, product } from '@proofofcalm/core';
+import {
+  type CalendarDate,
+  compare,
+  decimal,
+  decimalPlaces,
+  type FxRates,
+  type Price,
+  plus,
+  product,
+  RATE_CARRY_DAYS,
+  type Ratio,
+  round,
+} from '@proofofcalm/core';
 import { type Exchange, ReferenceDaySchema, type StoreRow } from '@proofofcalm/data';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { coinDays, referenceDay } from './reference.ts';
+import { coinDays, convertedDays, referenceDay } from './reference.ts';
 
 const DAY = '2020-01-02' as CalendarDate;
 const price = (value: string) => decimal<Price>(value);
@@ -77,6 +89,76 @@ describe('referenceDay', () => {
         expect(compare(mean, high)).toBeLessThanOrEqual(0);
       }),
       { numRuns: 200 },
+    );
+  });
+});
+
+describe('convertedDays', () => {
+  const rates = (...days: [string, string][]): FxRates =>
+    days.map(([date, rate]) => ({ date: date as CalendarDate, rate: decimal<Ratio>(rate) }));
+  const usd = (date: string, close: string) => ({ date, close, sources: 1, only: 'kraken', from: 'USD' });
+
+  it('divides each USD close by its day’s rate, half-even once at 10 figures and never fewer than 10 decimals', () => {
+    const fx = rates(['2020-01-02', '3'], ['2020-01-03', '1.1']);
+    expect(convertedDays(rows(['2020-01-02', '2']), fx)).toEqual([usd('2020-01-02', '0.6666666667')]);
+    expect(convertedDays(rows(['2020-01-03', '73519.8642'], ['2020-01-03', '0.00012345']), fx)).toEqual([
+      usd('2020-01-03', '66836.2401818182'),
+      usd('2020-01-03', '0.0001122272727'),
+    ]);
+    // A tie goes to the even digit.
+    const tie = rows(['2020-01-03', '2.0000000001'], ['2020-01-03', '2.0000000003']);
+    expect(convertedDays(tie, rates(['2020-01-03', '2'])).map((day) => day.close)).toEqual(['1', '1.0000000002']);
+    for (const day of convertedDays(rows(['2020-01-02', '2']), fx)) {
+      expect(ReferenceDaySchema.safeParse(day).success).toBe(true);
+    }
+  });
+
+  it('a weekend takes Friday’s rate', () => {
+    // 2020-01-03 is a Friday; the ECB publishes no rate on Saturday or Sunday.
+    const fx = rates(['2020-01-02', '1.1'], ['2020-01-03', '1.2'], ['2020-01-06', '1.25']);
+    expect(convertedDays(rows(['2020-01-04', '2.4'], ['2020-01-05', '3.6'], ['2020-01-06', '2.5']), fx)).toEqual([
+      usd('2020-01-04', '2'),
+      usd('2020-01-05', '3'),
+      usd('2020-01-06', '2'),
+    ]);
+  });
+
+  it('no day after the last rate day or past RATE_CARRY_DAYS', () => {
+    const fx = rates(['2020-01-01', '2'], ['2020-01-10', '4']);
+    const late = `2020-01-0${1 + RATE_CARRY_DAYS + 1}`;
+    const dates = convertedDays(
+      rows(['2020-01-01', '2'], ['2020-01-05', '2'], [late, '2'], ['2020-01-10', '2'], ['2020-01-11', '2']),
+      fx,
+    ).map((day) => day.date);
+    expect(dates).toEqual(['2020-01-01', '2020-01-05', '2020-01-10']);
+    expect(convertedDays(rows(['2019-12-31', '2']), fx)).toEqual([]);
+  });
+
+  it('writes no day without rates', () => {
+    expect(convertedDays(rows(['2020-01-01', '2']), null)).toEqual([]);
+    expect(convertedDays(rows(['2020-01-01', '2']), [])).toEqual([]);
+  });
+
+  // A close of 1 to 9 significant figures, with up to 12 places, and a rate of up to 7 figures and 6 places.
+  const figures = (max: bigint, places: number) =>
+    fc.tuple(fc.bigInt({ min: 1n, max }), fc.integer({ min: 0, max: places })).map(([digits, scale]) => {
+      const text = digits.toString().padStart(scale + 1, '0');
+      return scale === 0 ? text : `${text.slice(0, -scale)}.${text.slice(-scale)}`;
+    });
+
+  // About 40 ms for 300 runs here; CI's coverage run, 6 times slower at its worst seed, stays far under 5 s.
+  it('a converted close of 1 to 9 figures times its rate gives the USD close back at its own decimals', () => {
+    fc.assert(
+      fc.property(figures(999_999_999n, 12), figures(9_999_999n, 6), (close, rate) => {
+        const [day] = convertedDays(rows(['2020-01-01', close]), rates(['2020-01-01', rate]));
+        const back = round(
+          product<Price>(day?.close as Price, decimal<Ratio>(rate)),
+          decimalPlaces(close),
+          'half-even',
+        );
+        expect(compare(back, price(close))).toBe(0);
+      }),
+      { numRuns: 300 },
     );
   });
 });
