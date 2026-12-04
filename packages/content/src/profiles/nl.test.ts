@@ -31,8 +31,8 @@ describe('the suggestion for the Netherlands (docs/JURISDICTIONS.md §3)', () =>
   it.each([
     [['nl-NL'], 'Europe/Amsterdam', 'NL high'],
     [['en-GB'], 'Europe/Amsterdam', 'NL medium'],
-    [['nl-BE'], 'Europe/Amsterdam', 'NL medium'],
-    [['nl-BE'], 'Europe/Brussels', 'none'],
+    [['nl-BE'], 'Europe/Amsterdam', 'NL low*'],
+    [['nl-BE'], 'Europe/Brussels', 'BE high'],
     [['nl'], null, 'none'],
   ])('%j in %s suggests %s', (languages, timeZone, expected) => {
     expect(suggest(languages, timeZone)).toBe(expected);

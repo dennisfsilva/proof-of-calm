@@ -141,8 +141,8 @@ describe('countryArgs', () => {
   });
 
   it("gives a code with no profile the general profile's forms, as its plan runs on", () => {
-    expect(countryArgs(t, 'BE')).toEqual(countryArgs(t, GENERIC_COUNTRY));
-    expect(countryArgs(t, 'BE').countryFor).toBe('for the general profile');
-    expect(countryArgs(translator(own('pt-PT')), 'BE').countryIn).toBe('no perfil geral');
+    expect(countryArgs(t, 'AT')).toEqual(countryArgs(t, GENERIC_COUNTRY));
+    expect(countryArgs(t, 'AT').countryFor).toBe('for the general profile');
+    expect(countryArgs(translator(own('pt-PT')), 'AT').countryIn).toBe('no perfil geral');
   });
 });

@@ -125,7 +125,7 @@ const FIXTURE_RULES = {
 
 describe('loadProfile and loadProfiles', () => {
   it('load each profile as its file holds it, valid against the schema', async () => {
-    expect(profiles.map((loaded) => loaded.code)).toEqual(['DE', 'ES', 'FR', 'GB', 'IE', 'IT', 'NL', 'PT', 'US', 'XX']);
+    expect(profiles.map((loaded) => loaded.code)).toEqual(['BE', 'DE', 'ES', 'FR', 'GB', 'IE', 'IT', 'NL', 'PT', 'US', 'XX']);
     for (const code of COUNTRY_CODES) {
       const loaded = await loadProfile(code);
       expect(loaded).toEqual(fileOf(code));
@@ -461,8 +461,8 @@ describe('suggestCountry with the profiles of M1 (docs/JURISDICTIONS.md §3)', (
     [['de-DE'], 'Europe/Paris', 'FR low*'],
     [['nl-NL'], 'Europe/Amsterdam', 'NL high'],
     [['en-GB'], 'Europe/Amsterdam', 'NL medium'],
-    [['nl-BE'], 'Europe/Amsterdam', 'NL medium'],
-    [['nl-BE'], 'Europe/Brussels', 'none'],
+    [['nl-BE'], 'Europe/Amsterdam', 'NL low*'],
+    [['nl-BE'], 'Europe/Brussels', 'BE high'],
     [['nl'], null, 'none'],
     [['pt-BR'], 'America/Sao_Paulo', 'none'],
     [['de-AT'], 'Europe/Vienna', 'none'],

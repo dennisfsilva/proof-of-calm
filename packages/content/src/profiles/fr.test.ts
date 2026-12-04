@@ -34,8 +34,8 @@ describe('suggestCountry with France (docs/JURISDICTIONS.md §3)', () => {
     [['fr-FR'], 'Indian/Reunion', 'FR high'],
     [['fr-CH'], 'Europe/Paris', 'FR medium'],
     [['en-US'], 'Europe/Paris', 'FR medium'],
-    // Belgium has no profile: a region the profiles do not know is no evidence of another country.
-    [['fr-BE'], 'Europe/Paris', 'FR medium'],
+    // Belgium has a profile: its region points elsewhere, so the timezone country is named low (step 4).
+    [['fr-BE'], 'Europe/Paris', 'FR low*'],
     [['de-DE'], 'Europe/Paris', 'FR low*'],
     [['fr-CH'], 'Europe/Zurich', 'none'],
     [['fr-FR'], 'Europe/Monaco', 'none*'],
