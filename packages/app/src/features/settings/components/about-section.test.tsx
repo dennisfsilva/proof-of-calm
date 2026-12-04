@@ -22,6 +22,6 @@ describe('AboutSection', () => {
     for (const link of links) expect(link.className.split(' ')).toContain('whitespace-nowrap');
     const line = links[0]?.parentElement;
     const separators = [...(line?.childNodes ?? [])].filter((node) => node.nodeType === Node.TEXT_NODE);
-    expect(separators.map((node) => node.textContent)).toEqual(Array(3).fill(' · '));
+    expect(separators.map((node) => node.textContent)).toEqual(Array(3).fill('\u00a0· '));
   });
 });
