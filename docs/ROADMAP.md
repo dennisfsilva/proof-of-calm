@@ -250,7 +250,13 @@ external links and the Risk link in the mobile export (M3).
   lets a later re-entry with the changed sources pass, because the published-days check compares a
   pull request's base with its head and merges here are rebases; and a history object missing from
   the clone is skipped, so the check fails open. Until the owner's token exists, the hand refresh
-  stays.
+  stays. On 2026-12-04 session 20y built the re-entry check (#735, `tools/data/README.md`, The
+  published-days check; ADR-0036's Reading of 2026-12-03 on a published day's sources): the check
+  compares each date a coin file adds with every version of the folder's history before its start
+  (30663446a) and each file's last version before a deletion since, refuses a pull request or push
+  in which more than one commit changes the folder, merges included, and refuses a history object
+  the clone lacks and a shallow clone; a hand refresh commits the dataset and the ECB's rates in one
+  commit. Next: 20r (#696), then M2's stage audit, session 28 (#22).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
