@@ -79,13 +79,13 @@
     ],
     "allowances": [
       "In the 10% regime only, the first EUR\u00a010\u00a0000 of gains made in 2026 is exempt per taxpayer. Its base amount is EUR\u00a04855, indexed each year. You claim it in your return.",
-      "The part of the first EUR\u00a01000 of the exemption that you do not use in a year carries forward. Carried amounts add at most EUR\u00a05000 in a year, oldest first, so the exemption reaches at most EUR\u00a015\u00a0000.",
+      "From income year 2027, subject to a royal decree, the unused part of the first EUR\u00a01000 of a year's exemption carries forward. Carried amounts add at most EUR\u00a05000 in a year, oldest first, so the exemption reaches at most EUR\u00a015\u00a0000.",
       "A lot bought before 1\u00a0January\u00a02026 counts from its value on 31\u00a0December\u00a02025. For sales until 31\u00a0December\u00a02030 you can ask to use its higher, proven acquisition value instead.",
       "Fees for buying or selling are not deducted from the gain."
     ],
     "holdingRuleText": "No holding-period rule: a sale, a swap or a payment with crypto is taxable whatever the holding period. Whether gains fall in normal management (10%) or count as speculative (33%) depends on the facts. For crypto, the explanatory memorandum names the share of your movable assets held in crypto, borrowing, automated trading software and the number of transactions.",
     "lotRuleText": "First in, first out: each sale takes the oldest lots first. Without proof of a lot's acquisition value, the whole sale price is taxed.",
-    "losses": "A loss, with its acquisition value proven, reduces the same year's gains in the same category of financial assets, crypto and shares alike. It does not carry forward to later years.",
+    "losses": "In the 10% regime, a loss, with its acquisition value proven, reduces the same year's gains in the same category of financial assets, crypto and shares in that category alike. It does not carry forward to later years.",
     "reporting": [
       "No tax is withheld at source on crypto: you declare the gains in your annual return, also when no Belgian intermediary is involved.",
       "Crypto platforms collect data on EU residents' transactions from 1\u00a0January\u00a02026 (DAC8). The first exchange of that data between EU countries takes place by 30\u00a0September\u00a02027."
@@ -105,7 +105,7 @@
       "title": "Law of 6\u00a0April\u00a02026, art.\u00a033: the exemption's first carry-forward",
       "status": "enacted",
       "effectiveFrom": "2027-01-01",
-      "summary": "From income year 2027, the unused part of the first EUR\u00a01000 of 2026's exemption carries forward, and the exemption becomes the base amount of EUR\u00a04855 indexed for that year.",
+      "summary": "From income year 2027, the unused part of the first EUR\u00a01000 of 2026's exemption carries forward, and the exemption becomes the base amount of EUR\u00a04855 indexed for that year. This step waits on a royal decree, not checked on 4\u00a0December\u00a02026.",
       "source": {
         "title": "Loi du 6\u00a0avril\u00a02026 introduisant un impôt sur les plus-values sur les actifs financiers, article\u00a033",
         "url": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=fr&la=F&cn=2026040609&table_name=loi",
@@ -119,7 +119,7 @@
       "title": "Actions for annulment of the law of 6\u00a0April\u00a02026 at the Constitutional Court",
       "status": "proposed",
       "effectiveFrom": null,
-      "summary": "Case 8663, with 16 cases joined to it, and cases 8790 and 8795 ask the Constitutional Court to annul the law in whole or in part. No hearing or ruling date was shown on 4\u00a0December\u00a02026.",
+      "summary": "Case 8663, with 16 cases joined to it, and cases 8790 and 8795 ask the Constitutional Court to annul provisions of the law. No hearing or ruling date was shown on 4\u00a0December\u00a02026.",
       "source": {
         "title": "Affaires pendantes",
         "url": "https://fr.const-court.be/judgments/pending-cases",
