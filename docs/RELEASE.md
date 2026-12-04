@@ -71,9 +71,9 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       app again; the launch is that line.
 - [ ] Error monitoring receiving events from the preview with PII scrubbing verified (send a test event
       containing an email and an amount; confirm they are redacted).
-- [ ] Rate limits on `/api/prices` and `/api/history/:coin` tested with a load script (429 at the edge).
-      The script is written with the WAF rule (`docs/OWNER-SETUP.md`, Vercel), since it can prove a
-      429 only once the rule exists.
+- [ ] Rate limits on `/api/prices`, `/api/history/:coin` and `/api/csp-report` tested with a load
+      script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
+      Vercel), since it can prove a 429 only once the rule exists.
 - [ ] Domain: HTTPS with HSTS, `www` redirect, apex serving the app, DNS CAA record.
 - [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] The coin request address: `COIN_REQUEST_ADDRESS` in `packages/app/src/lib/contact.ts` set to an
