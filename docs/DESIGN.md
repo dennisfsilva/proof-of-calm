@@ -467,9 +467,9 @@ Settings ends with About, below its four tabs and outside them, so it shows on e
 20 px and two `ink-2` lines, the site line with its Risk link and the legal row, the legal pages joined
 by middle dots (`docs/CONTENT-STYLE.md` §3), plain links in the text so their target size follows it.
 Onboarding's country step ends with the same `ink-2` legal row, the Risk page first, with About's link
-style and no heading. In both legal rows each item is one inline-block box, its link and the dot a
-no-break space glues after it, and a plain space joins the items, so a row wraps between whole items
-only (an item wider than the line wraps inside its own box) and no line starts with a dot.
+style and no heading. In both legal rows each item is one inline-block box: its link, then a no-break
+space and the dot before the next item. A plain space joins the items, so a row wraps between whole
+items only (an item wider than the line wraps inside its own box) and no line starts with a dot.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice

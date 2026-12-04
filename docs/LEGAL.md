@@ -179,8 +179,9 @@ The site line: "Data and tools, not advice. Crypto-assets can lose all their val
 the Risk page, on every site page (the landing page, the legal pages and the public Learn pages under
 `/en/`) and in Settings → About. The app shell has no footer, so the line is not in the app's
 screens: the app's own `/learn` index still has no line (ADR-0047). Onboarding's first screen, the
-country step, links the Risk page and the four pages About links, in one row under the step (its look: `docs/DESIGN.md`) and with
-no site line, so a person reaches them before a plan exists; the later steps carry the Risk link of
+country step, links the Risk page and the four pages About links, in one row under the step (its
+look: `docs/DESIGN.md` §8, the legal rows) and with no site line, so a person reaches them before a
+plan exists; the later steps carry the Risk link of
 their own disclosures only (the words: `docs/CONTENT-STYLE.md` §3, Country step).
 
 Retention: account and plan for the life of the account plus 30 days after deletion (undo), inactive
