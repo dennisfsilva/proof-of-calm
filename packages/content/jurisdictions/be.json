@@ -3,7 +3,7 @@
   "code": "BE",
   "name": "Belgium",
   "currency": "EUR",
-  "locales": ["nl-BE", "fr-BE", "de-BE"],
+  "locales": ["nl-BE", "fr-BE"],
   "numberFormatLocale": "nl-BE",
   "dateFormatLocale": "nl-BE",
   "timezones": ["Europe/Brussels"],

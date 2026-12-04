@@ -12,7 +12,7 @@ const rules = CountryRulesSchema.parse(countryRules(profile));
 
 describe("Belgium's profile (docs/JURISDICTIONS.md §7.2)", () => {
   it('loads with the identity fields of the design note', () => {
-    expect([profile.code, profile.locales]).toEqual(['BE', ['nl-BE', 'fr-BE', 'de-BE']]);
+    expect([profile.code, profile.locales]).toEqual(['BE', ['nl-BE', 'fr-BE']]);
     expect([profile.numberFormatLocale, profile.timezones]).toEqual(['nl-BE', ['Europe/Brussels']]);
     expect(profile.taxYear).toEqual({ start: '01-01', end: '12-31' });
   });
@@ -38,7 +38,8 @@ describe('suggestCountry with Belgium (docs/JURISDICTIONS.md §3)', () => {
   it.each([
     [['nl-BE'], 'Europe/Brussels', 'BE high'],
     [['fr-BE'], 'Europe/Brussels', 'BE high'],
-    [['de-BE'], 'Europe/Brussels', 'BE high'],
+    // Step 6: the profile lists no German-language locale, so its percentages read 10% in German too.
+    [['de-BE'], 'Europe/Brussels', 'BE medium'],
     [['en-US'], 'Europe/Brussels', 'BE medium'],
     [['de-DE'], 'Europe/Brussels', 'BE low*'],
     [['fr-BE'], 'Europe/Paris', 'FR low*'],
