@@ -75,10 +75,16 @@ export async function loadFileCloses(
 
 /**
  * A coin's reference close of one day in the plan's currency, whether it is Kraken's alone (`only`) and whether it was
- * converted from euros at the ECB's rate, for the credit; `close` is null when a plan outside the euro has no rate
- * within RATE_CARRY_DAYS of that day.
+ * converted from euros at the ECB's rate, for the credit, and whether the euro close is itself Kraken's US dollar close
+ * converted at the ECB's rate (`fromUsd`); `close` is null when a plan outside the euro has no rate within
+ * RATE_CARRY_DAYS of that day.
  */
-export type DayClose = { readonly close: Price | null; readonly krakenOnly: boolean; readonly converted: boolean };
+export type DayClose = {
+  readonly close: Price | null;
+  readonly krakenOnly: boolean;
+  readonly converted: boolean;
+  readonly fromUsd: boolean;
+};
 /** The close dated exactly `date`, else null: no neighbouring close stands in (packages/data/DATA-LICENSE.md). */
 export type DayCloses = (coin: CoinId, date: CalendarDate) => DayClose | null;
 /** The publish switch's two flags the fill needs, and the fetch; the tests pass their own. */
@@ -117,8 +123,10 @@ export async function loadDayCloses(
   const days = new Map<string, DayClose>();
   for (const { coin, days: each } of datasets) {
     const closes = new Map(histories.coins[coin]);
-    for (const { date, only } of each)
-      days.set(`${coin} ${date}`, { close: closes.get(date) ?? null, krakenOnly: only === 'kraken', converted });
+    for (const { date, only, from } of each) {
+      const close = closes.get(date) ?? null;
+      days.set(`${coin} ${date}`, { close, krakenOnly: only === 'kraken', converted, fromUsd: from !== undefined });
+    }
   }
   return (coin, date) => days.get(`${coin} ${date}`) ?? null;
 }
@@ -147,3 +155,12 @@ export function creditOn(
   if (kraken === 0) return 'mean';
   return other === 0 ? 'kraken' : 'mixed';
 }
+
+/** The coins, in the files' order, of which a value uses a day converted from Kraken's US dollar close (`from`). */
+export const usdCoinsOn = (
+  datasets: readonly Dataset[],
+  used: ReadonlyMap<CoinId, ReadonlySet<CalendarDate>>,
+): CoinId[] =>
+  datasets
+    .filter(({ coin, days }) => days.some((day) => day.from !== undefined && used.get(coin)?.has(day.date) === true))
+    .map(({ coin }) => coin);

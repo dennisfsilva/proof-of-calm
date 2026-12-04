@@ -11,6 +11,7 @@ import {
   loadReferenceCloses,
   ratesPath,
   toPriceHistory,
+  usdCoinsOf,
 } from './reference-closes';
 
 // The simulator's price history (docs/EDUCATION.md §7 and §8, packages/data/README.md): one dataset file per coin
@@ -314,5 +315,26 @@ describe('creditOf', () => {
       day('2026-01-04'),
     );
     expect(creditOf([inside], from, to)).toBe('kraken');
+  });
+});
+
+describe('usdCoinsOf', () => {
+  const day = (date: string, from?: 'USD') =>
+    from === undefined
+      ? { date, close: '1', sources: 2 as const }
+      : { date, close: '1', sources: 1 as const, only: 'kraken' as const, from };
+  const file = (coin: string, ...days: ReturnType<typeof day>[]) => ({ coin, currency: 'EUR', days }) as Dataset;
+  const [from, to] = ['2026-01-02', '2026-01-03'] as [CalendarDate, CalendarDate];
+
+  it('names the coins with a converted day between from and to, in order', () => {
+    const datasets = [
+      file('SOL', day('2026-01-02'), day('2026-01-03', 'USD')),
+      file('BTC', day('2026-01-02'), day('2026-01-03')),
+      file('DCR', day('2026-01-02', 'USD'), day('2026-01-03', 'USD')),
+      file('OKB', day('2026-01-01', 'USD'), day('2026-01-04', 'USD')),
+    ];
+    expect(usdCoinsOf(datasets, from, to)).toEqual(['SOL', 'DCR']);
+    expect(usdCoinsOf(datasets, '2026-01-04' as CalendarDate, '2026-01-04' as CalendarDate)).toEqual(['OKB']);
+    expect(usdCoinsOf([datasets[1] as Dataset], from, to)).toEqual([]);
   });
 });

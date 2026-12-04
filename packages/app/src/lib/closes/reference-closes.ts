@@ -137,3 +137,14 @@ export function creditOf(datasets: readonly Dataset[], from: CalendarDate, to: C
   if (kraken === 0) return 'mean';
   return other === 0 ? 'kraken' : 'mixed';
 }
+
+/**
+ * The coins, in the files' order, with a day from `from` to `to`, each end included, that is Kraken's US dollar close
+ * converted to euros at the ECB's rate (`from: 'USD'`, packages/data/README.md), for the line that says so.
+ */
+export const usdCoinsOf = (datasets: readonly Dataset[], from: CalendarDate, to: CalendarDate): CoinId[] =>
+  datasets
+    .filter(({ days }) =>
+      days.some((day) => day.from !== undefined && compareDates(day.date, from) >= 0 && compareDates(day.date, to) <= 0),
+    )
+    .map(({ coin }) => coin);
