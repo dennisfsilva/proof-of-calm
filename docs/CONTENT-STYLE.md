@@ -994,12 +994,13 @@ unsubscribe header; nothing is ever sent that was not asked for.
    answer that is applied passes the banned-words lint, brand's read and, for a legal or risk text,
    counsel's read. A changed term is recorded in §9 for pt-PT and in German's own section, which
    the first German change adds, and the word it replaces joins the `RETIRED` list of both one-word
-   tests (`packages/content/src/one-word.test.ts`, `packages/app/src/lib/i18n/one-word.test.ts`). German's strings so far (`docs/ROADMAP.md`, M2's German item) stay
-   hidden until the native reader's read.
+   tests (`packages/content/src/one-word.test.ts`, `packages/app/src/lib/i18n/one-word.test.ts`).
+   German's strings so far (`docs/ROADMAP.md`, M2's German item) stay hidden until the native
+   reader's read.
 10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
-    stand as built, and their sign-off is decided on the owner's delegation of 2026-11-18 (recorded
-    on 2026-11-23 and 2026-12-04, not the owner's own review); the native reader reads them with
-    the rest of pt-PT (#414). German's names stay hidden with its strings (item 9).
+    stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's
+    own review). Before launch the owner signs them off after the native reader's read (#414);
+    German's names stay hidden with its strings (item 9).
 11. The balance step, for every new or moved disclosure (ADR-0047): what decision does this line
     protect; is a warning already on this path (then it is a repeat and goes); one competitor
     comparison from `docs/BENCHMARK.md` §1 (who does this best, in how many words); the screen is
