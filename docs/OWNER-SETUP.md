@@ -97,8 +97,9 @@ required from launch because Hobby forbids commercial use (ADR-0005).
   `turbo.json` would have silenced it by turning the experimental tool on, for no gain, so that was
   not done.
 - Not set yet: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for the shared "last good"
-  price store (Upstash Redis in `eu-central-1`); until then each function instance keeps its own
-  copy. Add them before launch, and check the names if a marketplace integration creates them.
+  price store (Upstash Redis in `eu-central-1`), which also holds the CSP report counts
+  (`docs/SECURITY.md` §3); until then each function instance keeps its own copy and its own capped
+  counts, lost on a cold start. Add them before launch, and check the names if a marketplace integration creates them.
   `.env.example` lists the full shape.
 - Not set yet: the deploy hook for the daily production rebuild (`docs/RELEASE.md`). The owner
   creates it in Vercel for `main` and stores its URL as the repository secret
