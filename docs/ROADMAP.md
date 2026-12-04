@@ -318,10 +318,11 @@ external links and the Risk link in the mobile export (M3).
 - Launch scope (ADR-0041, `docs/GROWTH.md` §3.3): pt-PT and de locales complete, reviewed by native
   readers (`docs/CONTENT-STYLE.md` §8); pt-PT's machinery shipped on 2026-11-15 (#258: per-locale
   message files and the boot in a stored language; #259: the translated content overlays' checks),
-  with its translations, the language picker and the native read to follow, and the planner measured
-  about 23,000 words per language, so German takes about four build sessions before its native read
-  and pt-PT about five build sessions before its native read (a revision of #19's D12, decided
-  2026-11-15 in #261). On 2026-11-16 the Portuguese ban rows, the imperative rule and the pt-PT voice
+  with its translations, the language picker and the native read to follow; the planner measured
+  about 23,000 words per language and planned German at about four build sessions and pt-PT at
+  about five before their native reads (a revision of #19's D12, decided 2026-11-15 in #261). Both
+  were built, pt-PT by 2026-11-18 and German by 2026-11-25, and each waits for its native read
+  (below). On 2026-11-16 the Portuguese ban rows, the imperative rule and the pt-PT voice
   and nouns (#265, `docs/CONTENT-STYLE.md` §2 and §9) and the checked `{date:<field>}` template
   placeholders (#264) followed. Then the ban lint read placeholders as one word and as asset names
   (#274), plans v4 recorded the acknowledgement's language (#275, `docs/DOMAIN.md` §2.1), tables
@@ -410,7 +411,7 @@ external links and the Risk link in the mobile export (M3).
   profile source's title language (#346), the figures validator's PR 1 with its closed sentence
   shapes (#347) and one percent token for the check and the template step (#348). PR 2, the module
   rules (feat/module-figures at b76874a9), used both review rounds, each confirming new forms of one
-  kind, and moves with R7 (the module facts rule, cut from it) and the rest of #343's cut list to
+  kind, and moves with the module facts rule (`figure-fact`, cut from it) and the rest of #343's cut list to
   #349, which comes before #271. On 2026-11-17, #349 merged the Learn index in the person's
   language (#352), the review-content skill's figure clause (#353) and the module rules on two closed
   shapes, taken from an unanchored design check (#354). Risk honestly in pt-PT on pt-PT's own
@@ -487,7 +488,7 @@ external links and the Risk link in the mobile export (M3).
   in a module body, move to #397. The Today-only e2e specs move to #395. All three come after M2.
   With #340, #343, #349, #355, #358, #361, #368, #370, #377, #381, #387, #388 and #393, pt-PT
   takes 22 build sessions more than #269 planned before German starts. A render-and-axe-only story run,
-  opened by the stage audit, shipped in session 28b (#742): pt-PT and German at both widths in the
+  opened by the stage audit, shipped on 2026-12-04 (#752): pt-PT and German at both widths in the
   light theme, plays skipped; the plays in those languages come after M2 (#753). On 2026-11-18, #271 ran D11's
   unanchored design check and merged six changes: the site's messages in pt-PT without routes
   (#401), the remaining `lang` marks (#402), the language picker listed on protected previews and
@@ -629,6 +630,8 @@ entry's source: `docs/DOMAIN.md` §2.2), so no export tells an estimated cost by
 
 ## M3 — Accounts, sync, reminders, store apps
 
+M2's carry-overs, which M3's planner reads first: #755 (from M2's stage audit).
+
 **Done when**
 
 - At its start: Supabase Pro (eu-central-1) in place, because the free tier pauses after a week idle
@@ -680,8 +683,8 @@ entry's source: `docs/DOMAIN.md` §2.2), so no export tells an estimated cost by
 
 ## M4 — CSV import
 
-Exports from the exchanges not covered in M2 (Coinbase, Bitvavo and a history-only Binance reader
-are the first candidates) mapped to entries with a preview, de-duplication by exchange id, fee
+Exports from the exchanges not covered in M2 (Bitpanda's reader next, as ADR-0056's Decision orders
+it; then Coinbase, Bitvavo and a history-only Binance reader as candidates) mapped to entries with a preview, de-duplication by exchange id, fee
 handling, and synthetic fixtures (ADR-0056). Conversions between coins join the import here, and so
 do rewards (staking and earn), coin deposits as entries and coin withdrawals as moves (ADR-0056,
 Corrections, 2026-11-13). Proven
@@ -730,7 +733,7 @@ end-to-end tests against the provider's sandbox and a manual checklist.
   TalkBack, in addition to automated checks).
 - Growth: public pages before launch, launch moments and the rules for marketing (`docs/GROWTH.md`);
   every piece of marketing passes the copy review in `docs/CONTENT-STYLE.md` §8.
-- The figures validator's remaining rules, after M2's stage audit (decided 2026-11-17, #349): R7, the
-  module facts rule, whose closed list of date and money shapes starts from designer A's with
+- The figures validator's remaining rules, after M2's stage audit (decided 2026-11-17, #349): the
+  module facts rule (`figure-fact`; not CONTENT-STYLE §4's R7, the count join), whose closed list of date and money shapes starts from designer A's with
   designer B's refusals (the judge's comment on #349); the template pins' removal, with D13's
   mutation table; `number-group`'s open shapes; a module's joins and blocks checked like a profile's.

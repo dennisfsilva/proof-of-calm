@@ -316,10 +316,10 @@ them. A figure meets `%` only through the joiners the app formats (`MODULE_PERCE
 fails closed until its language has shapes. `pnpm validate:content` takes the root it reads as an argument, and a test
 runs it on a copy with a chart row changed. The PR removes no pin.
 
-R7 (`figure-fact`: the module's other figures, and the idea's and the caveat's, against its listed facts) moves after
-M2. Its trigger was open. A date written "17 June 2025" or "June 17, 2025" passed it, and so did money written "USD 9
+`figure-fact` (the module's other figures, and the idea's and the caveat's, against its listed facts; first named R7,
+the name CONTENT-STYLE §4's count join now holds) moves after M2. Its trigger was open. A date written "17 June 2025" or "June 17, 2025" passed it, and so did money written "USD 9
 billion". A bound word other than "more than" and "less than", a fact's figure under the wrong coin or window, and a
-count, a year or a figure in words passed it too. R7's PR names the date and money forms a module may hold and refuses
+count, a year or a figure in words passed it too. `figure-fact`'s PR names the date and money forms a module may hold and refuses
 the rest; until then the copy review (`docs/LEGAL.md` §6) reads those figures.
 
 Holes accepted with it:
@@ -336,7 +336,7 @@ Holes accepted with it:
    sentences, so an English word inside a pt-PT translation counts.
 5. A true, weaker statement passes: a lower `N`, or a second bound over rows another bound counts.
 6. A chart figure moved under the next heading leaves the section. Its rows get `figure-unstated`, and no rule reads
-   the moved sentence until R7; the copy review (`docs/LEGAL.md` §6 Q6) does.
+   the moved sentence until `figure-fact`; the copy review (`docs/LEGAL.md` §6 Q6) does.
 7. A translated chart section other than pt-PT's fails closed until its language's shapes land. pt-PT's B and E
    (CONTENT-STYLE §9) landed with the pt-PT Risk honestly on 2026-11-17.
 8. A chart other than `drawdowns-bar` has no rows, so any figure in its section fails.
@@ -345,7 +345,7 @@ Holes accepted with it:
 10. A mark or hidden character refuses its whole figure paragraph, and a refused sentence's coins also get
     `figure-unstated`.
 11. The rows are whole (`drawdown-fall-not-whole`), so the rule compares exactly. A decimal row fails both checks.
-12. In the Cycles list a figure moved to another line passes: no rule reads that list until R7's PR, and the cycles
+12. In the Cycles list a figure moved to another line passes: no rule reads that list until `figure-fact`'s PR, and the cycles
     test holds only the 2017 line.
 
 pt-PT's shapes, 2026-11-17 (D4 and D5, `packages/content/src/module-figures.ts`); its trigger, English's lists beside
