@@ -12,12 +12,13 @@ import { markLanguage } from './language.ts';
 /** The generic profile for every country without a reviewed rule set; never suggested (docs/JURISDICTIONS.md §2). */
 export const GENERIC_COUNTRY = 'XX';
 
-export const COUNTRY_CODES = ['DE', 'ES', 'FR', 'GB', 'IE', 'IT', 'NL', 'PT', 'US', 'XX'] as const;
+export const COUNTRY_CODES = ['BE', 'DE', 'ES', 'FR', 'GB', 'IE', 'IT', 'NL', 'PT', 'US', 'XX'] as const;
 export type ProfileCode = (typeof COUNTRY_CODES)[number];
 
 // One dynamic import per file, so that a bundler splits them. Only bundlers and Vitest run these (the
 // validation CLI reads the files from disk), so they need no `with { type: 'json' }` attribute.
 const FILES: Readonly<Record<ProfileCode, () => Promise<{ readonly default: unknown }>>> = {
+  BE: () => import('../../jurisdictions/be.json'),
   DE: () => import('../../jurisdictions/de.json'),
   ES: () => import('../../jurisdictions/es.json'),
   FR: () => import('../../jurisdictions/fr.json'),

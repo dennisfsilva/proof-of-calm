@@ -854,7 +854,7 @@ describe('the real profiles and their overlays', () => {
     const overlays = readdirSync(new URL('i18n/', root), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(new URL(`i18n/${entry.name}/jurisdictions/`, root)))
       .flatMap(({ name: language }) => jsonIn(`i18n/${language}/jurisdictions/`).map((name) => ({ language, name })));
-    expect(english).toHaveLength(10);
+    expect(english).toHaveLength(11);
     expect(overlays.length).toBeGreaterThan(0);
     const problems = [
       ...english.flatMap((file) => joinProblems(file, profileTexts(load(file)))),

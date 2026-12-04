@@ -1,6 +1,7 @@
 // A country profile's locale tags, the joiner and decimal of its literal percentages and its money figures' grouping
 // (docs/CONTENT-STYLE.md §4), for validate.ts. Pure; relative imports name their .ts files, so that Node runs the CLI
 // without a build step.
+import { CONTENT_LANGUAGES } from './i18n/overlay.ts';
 import { joinProblems, titleJoinProblems, URL_IN_TEXT } from './join-validate.ts';
 import { numberLocaleFor } from './loaders/locales.ts';
 import { printedGap, printedText } from './percent-gap.ts';
@@ -52,11 +53,17 @@ const SIGN = String.raw`(\s*)%(?![\dA-Fa-f]{2})`;
 const PERCENT = new RegExp(`${FIGURE}${SIGN}`, 'g');
 const PERCENT_RANGE = new RegExp(`${FIGURE}(?:${RANGE_JOINER}${FIGURE})?${SIGN}`, 'g');
 
+// The base languages of the UI languages, compared as `spokenLocale` compares them: the part before the first '-'.
+const baseLanguage = (tag: string) => tag.split('-')[0] ?? '';
+const UI_BASES: ReadonlySet<string> = new Set(CONTENT_LANGUAGES.map(baseLanguage));
+const formatsNumbers = (locale: string) => UI_BASES.has(baseLanguage(locale));
+
 /**
  * Each literal percentage in a profile's prose takes its number locale's joiner, so the sign never wraps away from
  * its number. The app formats numbers with `numberFormatLocale`, or with a `locales` entry whose language is a UI
- * language (packages/app/src/lib/i18n/locale.ts, `localesFor`); a locale of no UI language, such as eu-ES, which
- * writes the sign first (`% 30`), never formats one. Every locale of the profile is still held to the one joiner.
+ * language (`CONTENT_LANGUAGES`, which packages/app/src/lib/i18n/locale.ts's `UI_LANGUAGES` equals; `localesFor`
+ * through `numberLocaleFor`). Only those locales are held to the one joiner: a locale of any other language never
+ * formats a number, such as Belgium's fr-BE, which spaces the sign, or eu-ES, which writes it first (`% 30`).
  */
 function percentProblems(path: string, profile: CountryProfile, texts: readonly [string, string][]): Problem[] {
   const { locales, numberFormatLocale } = profile;
@@ -65,7 +72,7 @@ function percentProblems(path: string, profile: CountryProfile, texts: readonly 
   const joiner = percentJoiner(numberFormatLocale);
   const expected = codePoints(joiner);
   const problems = locales
-    .filter((locale) => wellFormed(locale) && percentJoiner(locale) !== joiner)
+    .filter((locale) => wellFormed(locale) && formatsNumbers(locale) && percentJoiner(locale) !== joiner)
     .map((locale) => {
       const detail = `locales: ${locale} writes ${codePoints(percentJoiner(locale))}, numberFormatLocale ${numberFormatLocale} writes ${expected}`;
       return { path, code: 'percent-joiner', detail };

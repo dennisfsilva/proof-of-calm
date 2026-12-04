@@ -29,7 +29,7 @@ describe('the content files (docs/CONTENT-OPS.md §1)', () => {
   ];
 
   it('all pass the content gate', () => {
-    expect(paths).toHaveLength(17);
+    expect(paths).toHaveLength(18);
     expect(validateContent(paths.map(read), { today: '2026-11-30', allow })).toEqual([]);
   });
 

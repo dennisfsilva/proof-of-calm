@@ -20,7 +20,7 @@ for (const path of ['/', ...legalPages]) {
 // The public pages (ADR-0045, Deviations of 2026-11-15): the Learn index and modules, the country list, one
 // page per listed country and the holding-date page; static, no script but the tool's, kept out of search by the header and
 // the meta until PUBLIC_INDEXABLE turns true, inside the site layout with the same line.
-const COUNTRIES = ['de', 'es', 'fr', 'gb', 'ie', 'it', 'nl', 'pt', 'us'];
+const COUNTRIES = ['be', 'de', 'es', 'fr', 'gb', 'ie', 'it', 'nl', 'pt', 'us'];
 const countryPages = COUNTRIES.map((code) => `/en/countries/${code}`);
 const publicPages = [
   '/en/learn',

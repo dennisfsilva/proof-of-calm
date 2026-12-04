@@ -279,7 +279,7 @@ change but never as the sole evidence for one.
 | ES | `sede.agenciatributaria.gob.es`, `agenciatributaria.gob.es`, `boe.es`, `hacienda.gob.es`, `lamoncloa.gob.es`, `congreso.es` |
 | FR | `impots.gouv.fr`, `bofip.impots.gouv.fr`, `legifrance.gouv.fr`, `assemblee-nationale.fr`, `senat.fr`, `economie.gouv.fr` |
 | IT | `agenziaentrate.gov.it`, `fiscooggi.it`, `gazzettaufficiale.it`, `mef.gov.it`, `normattiva.it` |
-| BE | `finances.belgium.be`, `financien.belgium.be`, `ejustice.just.fgov.be`, `ruling.be`, `news.belgium.be`, `lachambre.be`, `dekamer.be` |
+| BE | `finances.belgium.be`, `financien.belgium.be`, `ejustice.just.fgov.be`, `ruling.be`, `news.belgium.be`, `lachambre.be`, `dekamer.be`, `const-court.be` |
 | IE | `revenue.ie`, `gov.ie`, `assets.gov.ie`, `oireachtas.ie`, `irishstatutebook.ie` |
 | GB | `gov.uk`, `legislation.gov.uk`, `assets.publishing.service.gov.uk`, `fca.org.uk` |
 | US | `irs.gov`, `congress.gov`, `federalregister.gov`, `treasury.gov`, `taxfoundation.org` (state rates only) |

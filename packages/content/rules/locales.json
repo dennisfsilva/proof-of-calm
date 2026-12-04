@@ -1,4 +1,9 @@
 {
+  "BE": {
+    "locales": ["nl-BE", "fr-BE"],
+    "numberFormatLocale": "nl-BE",
+    "dateFormatLocale": "nl-BE"
+  },
   "DE": {
     "locales": ["de-DE"],
     "numberFormatLocale": "de-DE",

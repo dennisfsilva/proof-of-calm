@@ -25,7 +25,7 @@ describe('countryLocales', () => {
 
   it("a code with no profile gets XX's", () => {
     const generic = countryLocales(GENERIC_COUNTRY);
-    for (const code of ['ZZ', 'BE', 'pt', 'toString']) expect(countryLocales(code)).toEqual(generic);
+    for (const code of ['ZZ', 'AT', 'pt', 'toString']) expect(countryLocales(code)).toEqual(generic);
   });
 });
 

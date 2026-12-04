@@ -42,8 +42,8 @@ const words = (list: readonly string[]) => list.map(capitalisable).join('|');
  * The case endings each German name takes before the letter boundary, so a writer who drops the article still meets
  * the check with the inflected name (`in Niederlanden`, `im Niederlanden`; right: `in den Niederlanden`): the dative
  * plural `-n` of Niederlande, the genitive `-s` or `-es` of Königreich, none for the abbreviation USA. A name the
- * forms files add fails the first test until it has its row here. pt-PT has no such table: its names (Alemanha, Reino
- * Unido, Irlanda, Países Baixos, Estados Unidos) take no case ending, so they end at the boundary as written.
+ * forms files add fails the first test until it has its row here. pt-PT has no such table: its names (Bélgica, Alemanha,
+ * Reino Unido, Irlanda, Países Baixos, Estados Unidos) take no case ending, so they end at the boundary as written.
  */
 const ENDINGS: Readonly<Record<string, string>> = {
   'Vereinigtes Königreich': '(?:e?s)?',
@@ -118,6 +118,7 @@ const forms = (locale: Locale): Forms =>
 describe('the country names in prose', () => {
   it('take the article from the forms files', () => {
     expect(articleNames(forms('pt-PT'))).toEqual([
+      'Bélgica',
       'Alemanha',
       'Reino Unido',
       'Irlanda',

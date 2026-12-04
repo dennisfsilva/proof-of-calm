@@ -1,0 +1,30 @@
+{
+  "code": "BE",
+  "name": "Belgium",
+  "currency": "EUR",
+  "locales": ["nl-BE", "fr-BE"],
+  "numberFormatLocale": "nl-BE",
+  "dateFormatLocale": "nl-BE",
+  "timezones": ["Europe/Brussels"],
+  "taxYear": {
+    "start": "01-01",
+    "end": "12-31"
+  },
+  "computationModel": {
+    "kind": "per-lot"
+  },
+  "holdingRule": {
+    "kind": "none"
+  },
+  "holdingRuleOverrides": [],
+  "holdingRuleConditions": [],
+  "lotRule": "fifo",
+  "lotScope": "global",
+  "status": {
+    "version": 1,
+    "changedOn": "2026-01-01",
+    "changeNotice": null,
+    "lastReviewed": "2026-12-04",
+    "nextReviewDue": "2027-01-01"
+  }
+}

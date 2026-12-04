@@ -642,8 +642,8 @@ range with `to` writes the sign on each figure: `2,5% to 13,3%`. A figure that i
 keeps its point, as a law citation does (`art. 33.1`, `Quadro 9.4`). Write it apart from a
 percentage beside it, with a word or a spaced dash between them (`art. 33.1 sets 28%`,
 `art. 33.1 – 28%`), never joined by a hyphen or by `to` (`art. 33.1-28%` and `art. 33.1 to 28%`
-read as a range). On the pages of Germany, Spain, France, Italy, the Netherlands, and Portugal, a
-profile's figure of 10 000 or more groups its digits in threes with a no-break space (U+00A0,
+read as a range). On the pages of Belgium, Germany, Spain, France, Italy, the Netherlands, and
+Portugal, a profile's figure of 10 000 or more groups its digits in threes with a no-break space (U+00A0,
 `\u00a0` in JSON): `EUR 59 357`. A smaller one takes none: `EUR 1000`. Both hold in English
 and in each translation. A decimal in a profile's text there takes the comma, and a point in
 it is only a citation's. An identifier keeps its digits plain (`PIV 28969`).
@@ -1280,7 +1280,7 @@ needs (decided 2026-11-23 under the unattended M2 rule, for the owner to confirm
   or the plan.
 - **People and places.** Name the function (`Fragen für die Steuerberatung`) or write the ESAs' pair
   (`Verbraucherinnen und Verbraucher`), never `*`, `:` or an inner capital I; a quoted law keeps its
-  wording (`Anleger`). The names: Deutschland, Spanien, Frankreich, Vereinigtes Königreich (not
+  wording (`Anleger`). The names: Belgien, Deutschland, Spanien, Frankreich, Vereinigtes Königreich (not
   `Großbritannien`, which leaves out Northern Ireland), Irland, Italien, Niederlande, Portugal, USA;
   `Anderes Land` is the picker's label and `das allgemeine Profil` the general profile in a sentence.
   A country in a sentence takes its form from `packages/app/src/lib/countries/messages/de.json`, each

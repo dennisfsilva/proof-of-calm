@@ -1,5 +1,6 @@
 {
   "learn.countries.countryHeadTitle": {
+    "BE": "Crypto tax in Belgium",
     "DE": "Crypto tax in Germany",
     "ES": "Crypto tax in Spain",
     "FR": "Crypto tax in France",
@@ -11,6 +12,7 @@
     "US": "Crypto tax in the United States"
   },
   "learn.card.sourceList": {
+    "BE": "Sources for Belgium",
     "DE": "Sources for Germany",
     "ES": "Sources for Spain",
     "FR": "Sources for France",
@@ -22,6 +24,7 @@
     "US": "Sources for the United States"
   },
   "onboarding.country.suggested": {
+    "BE": "This device suggests Belgium.",
     "DE": "This device suggests Germany.",
     "ES": "This device suggests Spain.",
     "FR": "This device suggests France.",
@@ -33,6 +36,7 @@
     "US": "This device suggests the United States."
   },
   "onboarding.country.confirm": {
+    "BE": "Continue with Belgium",
     "DE": "Continue with Germany",
     "ES": "Continue with Spain",
     "FR": "Continue with France",
@@ -45,6 +49,7 @@
     "XX": "Continue with the general profile"
   },
   "onboarding.summary.holdingRuleValue": {
+    "BE": "The rule for Belgium. 1 year, then tax-free.",
     "DE": "The rule for Germany. 1 year, then tax-free.",
     "ES": "The rule for Spain. 1 year, then tax-free.",
     "FR": "The rule for France. 1 year, then tax-free.",
@@ -57,6 +62,7 @@
     "XX": "The general profile's rule. Proof of Calm applies no holding exemption for your country: treat every sale as a possibly taxable event."
   },
   "plan.review.rules.country": {
+    "BE": "Your plan's country: Belgium.",
     "DE": "Your plan's country: Germany.",
     "ES": "Your plan's country: Spain.",
     "FR": "Your plan's country: France.",
@@ -68,6 +74,7 @@
     "US": "Your plan's country: United States."
   },
   "plan.review.rules.changed": {
+    "BE": "16 Oct 2026: the rules for Belgium changed.",
     "DE": "16 Oct 2026: the rules for Germany changed.",
     "ES": "16 Oct 2026: the rules for Spain changed.",
     "FR": "16 Oct 2026: the rules for France changed.",
@@ -80,6 +87,7 @@
     "XX": "16 Oct 2026: the general profile changed."
   },
   "plan.review.rules.link": {
+    "BE": "See the card for Belgium",
     "DE": "See the card for Germany",
     "ES": "See the card for Spain",
     "FR": "See the card for France",
@@ -92,6 +100,7 @@
     "XX": "See the countries"
   },
   "plan.earlyWindow.notice": {
+    "BE": "The sell window opens on 1 Sept 2029. Your last buy is tax-free from 5 Mar 2030 under the rule for Belgium. You can also cancel this change and choose a later opening date on Hold & sell.",
     "DE": "The sell window opens on 1 Sept 2029. Your last buy is tax-free from 5 Mar 2030 under the rule for Germany. You can also cancel this change and choose a later opening date on Hold & sell.",
     "ES": "The sell window opens on 1 Sept 2029. Your last buy is tax-free from 5 Mar 2030 under the rule for Spain. You can also cancel this change and choose a later opening date on Hold & sell.",
     "FR": "The sell window opens on 1 Sept 2029. Your last buy is tax-free from 5 Mar 2030 under the rule for France. You can also cancel this change and choose a later opening date on Hold & sell.",
@@ -104,6 +113,7 @@
     "XX": "The sell window opens on 1 Sept 2029. Your last buy is tax-free from 5 Mar 2030 under the general profile's rule. You can also cancel this change and choose a later opening date on Hold & sell."
   },
   "plan.holdingRule.country": {
+    "BE": "The rule for Belgium",
     "DE": "The rule for Germany",
     "ES": "The rule for Spain",
     "FR": "The rule for France",
@@ -116,6 +126,7 @@
     "XX": "The general profile's rule"
   },
   "settings.country.summary": {
+    "BE": "Changing to Belgium:",
     "DE": "Changing to Germany:",
     "ES": "Changing to Spain:",
     "FR": "Changing to France:",
@@ -128,6 +139,7 @@
     "XX": "Changing country:"
   },
   "settings.country.row.country": {
+    "PT-BE": "Country now: Portugal. After the change: Belgium.",
     "PT-DE": "Country now: Portugal. After the change: Germany.",
     "PT-ES": "Country now: Portugal. After the change: Spain.",
     "PT-FR": "Country now: Portugal. After the change: France.",
@@ -140,6 +152,7 @@
     "XX-PT": "Country now: Other country. After the change: Portugal."
   },
   "settings.country.row.ruleNow": {
+    "BE": "Holding rule now: the rule for Belgium. 1 year, then tax-free.",
     "DE": "Holding rule now: the rule for Germany. 1 year, then tax-free.",
     "ES": "Holding rule now: the rule for Spain. 1 year, then tax-free.",
     "FR": "Holding rule now: the rule for France. 1 year, then tax-free.",
@@ -152,6 +165,7 @@
     "XX": "Holding rule now: the general profile's rule. Proof of Calm applies no holding exemption for your country: treat every sale as a possibly taxable event."
   },
   "settings.country.row.ruleAfter": {
+    "BE": "After the change: the rule for Belgium. 1 year, then tax-free.",
     "DE": "After the change: the rule for Germany. 1 year, then tax-free.",
     "ES": "After the change: the rule for Spain. 1 year, then tax-free.",
     "FR": "After the change: the rule for France. 1 year, then tax-free.",
@@ -164,6 +178,7 @@
     "XX": "After the change: the general profile's rule. Proof of Calm applies no holding exemption for your country: treat every sale as a possibly taxable event."
   },
   "settings.country.ruleName": {
+    "BE": "the rule for Belgium",
     "DE": "the rule for Germany",
     "ES": "the rule for Spain",
     "FR": "the rule for France",
@@ -176,6 +191,7 @@
     "XX": "the general profile's rule"
   },
   "settings.country.confirmRule": {
+    "PT-BE": "Replace the rule for Portugal with the rule for Belgium",
     "PT-DE": "Replace the rule for Portugal with the rule for Germany",
     "PT-ES": "Replace the rule for Portugal with the rule for Spain",
     "PT-FR": "Replace the rule for Portugal with the rule for France",
@@ -188,6 +204,7 @@
     "XX-PT": "Replace the general profile's rule with the rule for Portugal"
   },
   "settings.country.confirm": {
+    "BE": "Change country to Belgium",
     "DE": "Change country to Germany",
     "ES": "Change country to Spain",
     "FR": "Change country to France",
@@ -200,6 +217,7 @@
     "XX": "Use the general profile"
   },
   "settings.country.changed": {
+    "BE": "Country changed to Belgium.",
     "DE": "Country changed to Germany.",
     "ES": "Country changed to Spain.",
     "FR": "Country changed to France.",
@@ -212,6 +230,7 @@
     "XX": "Country changed. The general profile now applies."
   },
   "settings.country.alreadyChanged": {
+    "BE": "Your plan was changed to Belgium in another browser tab.",
     "DE": "Your plan was changed to Germany in another browser tab.",
     "ES": "Your plan was changed to Spain in another browser tab.",
     "FR": "Your plan was changed to France in another browser tab.",
@@ -224,6 +243,7 @@
     "XX": "Your plan's country was changed in another browser tab. The general profile now applies."
   },
   "settings.data.taxYear.file.title": {
+    "BE": "Proof of Calm tax-year file · Belgium · 2026-01-01 to 2026-12-31",
     "DE": "Proof of Calm tax-year file · Germany · 2026-01-01 to 2026-12-31",
     "ES": "Proof of Calm tax-year file · Spain · 2026-01-01 to 2026-12-31",
     "FR": "Proof of Calm tax-year file · France · 2026-01-01 to 2026-12-31",
@@ -236,6 +256,7 @@
     "XX": "Proof of Calm tax-year file · Other country · 2026-01-01 to 2026-12-31"
   },
   "settings.data.taxYear.file.reviewed": {
+    "BE": "Rules for Belgium reviewed on 2026-10-01 · general information, not advice",
     "DE": "Rules for Germany reviewed on 2026-10-01 · general information, not advice",
     "ES": "Rules for Spain reviewed on 2026-10-01 · general information, not advice",
     "FR": "Rules for France reviewed on 2026-10-01 · general information, not advice",
@@ -247,6 +268,7 @@
     "US": "Rules for the United States reviewed on 2026-10-01 · general information, not advice"
   },
   "settings.data.taxYear.file.reviewedSources": {
+    "BE": "Rules for Belgium reviewed on 2026-10-01 · general information, not advice · Sources: https://example.org",
     "DE": "Rules for Germany reviewed on 2026-10-01 · general information, not advice · Sources: https://example.org",
     "ES": "Rules for Spain reviewed on 2026-10-01 · general information, not advice · Sources: https://example.org",
     "FR": "Rules for France reviewed on 2026-10-01 · general information, not advice · Sources: https://example.org",
@@ -258,6 +280,7 @@
     "US": "Rules for the United States reviewed on 2026-10-01 · general information, not advice · Sources: https://example.org"
   },
   "settings.data.taxYear.file.underReview": {
+    "BE": "Rules for Belgium not reviewed since 2025-10-01 · general information, not advice",
     "DE": "Rules for Germany not reviewed since 2025-10-01 · general information, not advice",
     "ES": "Rules for Spain not reviewed since 2025-10-01 · general information, not advice",
     "FR": "Rules for France not reviewed since 2025-10-01 · general information, not advice",
@@ -269,6 +292,7 @@
     "US": "Rules for the United States not reviewed since 2025-10-01 · general information, not advice"
   },
   "settings.data.taxYear.file.holding": {
+    "BE": "eligible_from: the first day past the holding rule for Belgium (1 year). past_holding_rule: whether that day had come by the sale, or by 2026-10-20 for units still held. Computed from your dates, not tax advice.",
     "DE": "eligible_from: the first day past the holding rule for Germany (1 year). past_holding_rule: whether that day had come by the sale, or by 2026-10-20 for units still held. Computed from your dates, not tax advice.",
     "ES": "eligible_from: the first day past the holding rule for Spain (1 year). past_holding_rule: whether that day had come by the sale, or by 2026-10-20 for units still held. Computed from your dates, not tax advice.",
     "FR": "eligible_from: the first day past the holding rule for France (1 year). past_holding_rule: whether that day had come by the sale, or by 2026-10-20 for units still held. Computed from your dates, not tax advice.",
@@ -280,6 +304,7 @@
     "US": "eligible_from: the first day past the holding rule for the United States (1 year). past_holding_rule: whether that day had come by the sale, or by 2026-10-20 for units still held. Computed from your dates, not tax advice."
   },
   "settings.data.taxYear.file.holdingRaw": {
+    "BE": "eligible_from: the first day past the holding rule for Belgium (1 year). Computed from your dates, not tax advice.",
     "DE": "eligible_from: the first day past the holding rule for Germany (1 year). Computed from your dates, not tax advice.",
     "ES": "eligible_from: the first day past the holding rule for Spain (1 year). Computed from your dates, not tax advice.",
     "FR": "eligible_from: the first day past the holding rule for France (1 year). Computed from your dates, not tax advice.",
@@ -291,6 +316,7 @@
     "US": "eligible_from: the first day past the holding rule for the United States (1 year). Computed from your dates, not tax advice."
   },
   "settings.data.taxYear.file.planRule": {
+    "BE": "Your plan uses its own holding rule. This file uses the rule for Belgium.",
     "DE": "Your plan uses its own holding rule. This file uses the rule for Germany.",
     "ES": "Your plan uses its own holding rule. This file uses the rule for Spain.",
     "FR": "Your plan uses its own holding rule. This file uses the rule for France.",
@@ -302,6 +328,7 @@
     "US": "Your plan uses its own holding rule. This file uses the rule for the United States."
   },
   "today.ruleChange.generic": {
+    "BE": "16 Oct 2026: the rules for your plan's country (Belgium) changed. Review your plan.",
     "DE": "16 Oct 2026: the rules for your plan's country (Germany) changed. Review your plan.",
     "ES": "16 Oct 2026: the rules for your plan's country (Spain) changed. Review your plan.",
     "FR": "16 Oct 2026: the rules for your plan's country (France) changed. Review your plan.",

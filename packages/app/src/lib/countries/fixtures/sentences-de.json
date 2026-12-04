@@ -1,5 +1,6 @@
 {
   "learn.card.sourceList": {
+    "BE": "Quellen für Belgien",
     "DE": "Quellen für Deutschland",
     "ES": "Quellen für Spanien",
     "FR": "Quellen für Frankreich",
@@ -11,6 +12,7 @@
     "US": "Quellen für die USA"
   },
   "learn.countries.countryHeadTitle": {
+    "BE": "Krypto-Steuern in Belgien",
     "DE": "Krypto-Steuern in Deutschland",
     "ES": "Krypto-Steuern in Spanien",
     "FR": "Krypto-Steuern in Frankreich",
@@ -22,6 +24,7 @@
     "US": "Krypto-Steuern in den USA"
   },
   "onboarding.country.confirm": {
+    "BE": "Weiter mit Belgien",
     "DE": "Weiter mit Deutschland",
     "ES": "Weiter mit Spanien",
     "FR": "Weiter mit Frankreich",
@@ -34,6 +37,7 @@
     "XX": "Weiter mit dem allgemeinen Profil"
   },
   "onboarding.country.suggested": {
+    "BE": "Dieses Gerät schlägt Belgien vor.",
     "DE": "Dieses Gerät schlägt Deutschland vor.",
     "ES": "Dieses Gerät schlägt Spanien vor.",
     "FR": "Dieses Gerät schlägt Frankreich vor.",
@@ -45,6 +49,7 @@
     "US": "Dieses Gerät schlägt die USA vor."
   },
   "onboarding.summary.holdingRuleValue": {
+    "BE": "Die Regel für Belgien. 1 year, then tax-free.",
     "DE": "Die Regel für Deutschland. 1 year, then tax-free.",
     "ES": "Die Regel für Spanien. 1 year, then tax-free.",
     "FR": "Die Regel für Frankreich. 1 year, then tax-free.",
@@ -57,6 +62,7 @@
     "XX": "Die Regel des allgemeinen Profils. Proof of Calm wendet für Ihr Land keine Steuerfreiheit nach einer Haltefrist an: Jeder Verkauf kann steuerpflichtig sein."
   },
   "today.ruleChange.generic": {
+    "BE": "16 Oct 2026: Die Regeln für Belgien haben sich geändert. Prüfen Sie den Plan.",
     "DE": "16 Oct 2026: Die Regeln für Deutschland haben sich geändert. Prüfen Sie den Plan.",
     "ES": "16 Oct 2026: Die Regeln für Spanien haben sich geändert. Prüfen Sie den Plan.",
     "FR": "16 Oct 2026: Die Regeln für Frankreich haben sich geändert. Prüfen Sie den Plan.",
@@ -69,6 +75,7 @@
     "XX": "16 Oct 2026: Das allgemeine Profil hat sich geändert. Prüfen Sie den Plan."
   },
   "plan.review.rules.country": {
+    "BE": "Land des Plans: Belgien.",
     "DE": "Land des Plans: Deutschland.",
     "ES": "Land des Plans: Spanien.",
     "FR": "Land des Plans: Frankreich.",
@@ -80,6 +87,7 @@
     "US": "Land des Plans: USA."
   },
   "plan.review.rules.changed": {
+    "BE": "16 Oct 2026: Die Regeln für Belgien haben sich geändert.",
     "DE": "16 Oct 2026: Die Regeln für Deutschland haben sich geändert.",
     "ES": "16 Oct 2026: Die Regeln für Spanien haben sich geändert.",
     "FR": "16 Oct 2026: Die Regeln für Frankreich haben sich geändert.",
@@ -92,6 +100,7 @@
     "XX": "16 Oct 2026: Das allgemeine Profil hat sich geändert."
   },
   "plan.review.rules.link": {
+    "BE": "Länderprofil für Belgien ansehen",
     "DE": "Länderprofil für Deutschland ansehen",
     "ES": "Länderprofil für Spanien ansehen",
     "FR": "Länderprofil für Frankreich ansehen",
@@ -104,6 +113,7 @@
     "XX": "Länderprofile ansehen"
   },
   "plan.earlyWindow.notice": {
+    "BE": "Das Verkaufsfenster öffnet am 1 Sept 2029. Für Ihren letzten Kauf ist der 5 Mar 2030 der erste steuerfreie Tag gemäß der Haltefrist für Belgien. Sie können auch diese Änderung abbrechen und unter „Frist\u00a0& Verkauf“ ein späteres Öffnungsdatum wählen.",
     "DE": "Das Verkaufsfenster öffnet am 1 Sept 2029. Für Ihren letzten Kauf ist der 5 Mar 2030 der erste steuerfreie Tag gemäß der Haltefrist für Deutschland. Sie können auch diese Änderung abbrechen und unter „Frist\u00a0& Verkauf“ ein späteres Öffnungsdatum wählen.",
     "ES": "Das Verkaufsfenster öffnet am 1 Sept 2029. Für Ihren letzten Kauf ist der 5 Mar 2030 der erste steuerfreie Tag gemäß der Haltefrist für Spanien. Sie können auch diese Änderung abbrechen und unter „Frist\u00a0& Verkauf“ ein späteres Öffnungsdatum wählen.",
     "FR": "Das Verkaufsfenster öffnet am 1 Sept 2029. Für Ihren letzten Kauf ist der 5 Mar 2030 der erste steuerfreie Tag gemäß der Haltefrist für Frankreich. Sie können auch diese Änderung abbrechen und unter „Frist\u00a0& Verkauf“ ein späteres Öffnungsdatum wählen.",
@@ -116,6 +126,7 @@
     "XX": "Das Verkaufsfenster öffnet am 1 Sept 2029. Für Ihren letzten Kauf ist der 5 Mar 2030 der erste steuerfreie Tag gemäß der Haltefrist des allgemeinen Profils. Sie können auch diese Änderung abbrechen und unter „Frist\u00a0& Verkauf“ ein späteres Öffnungsdatum wählen."
   },
   "plan.holdingRule.country": {
+    "BE": "Die Regel für Belgien",
     "DE": "Die Regel für Deutschland",
     "ES": "Die Regel für Spanien",
     "FR": "Die Regel für Frankreich",
@@ -128,6 +139,7 @@
     "XX": "Die Regel des allgemeinen Profils"
   },
   "settings.country.summary": {
+    "BE": "Umstellung auf Belgien:",
     "DE": "Umstellung auf Deutschland:",
     "ES": "Umstellung auf Spanien:",
     "FR": "Umstellung auf Frankreich:",
@@ -140,6 +152,7 @@
     "XX": "Umstellung des Landes:"
   },
   "settings.country.row.country": {
+    "PT-BE": "Land jetzt: Portugal. Nach der Änderung: Belgien.",
     "PT-DE": "Land jetzt: Portugal. Nach der Änderung: Deutschland.",
     "PT-ES": "Land jetzt: Portugal. Nach der Änderung: Spanien.",
     "PT-FR": "Land jetzt: Portugal. Nach der Änderung: Frankreich.",
@@ -152,6 +165,7 @@
     "XX-PT": "Land jetzt: Anderes Land. Nach der Änderung: Portugal."
   },
   "settings.country.row.ruleNow": {
+    "BE": "Jetzt gilt die Regel für Belgien. 1 year, then tax-free.",
     "DE": "Jetzt gilt die Regel für Deutschland. 1 year, then tax-free.",
     "ES": "Jetzt gilt die Regel für Spanien. 1 year, then tax-free.",
     "FR": "Jetzt gilt die Regel für Frankreich. 1 year, then tax-free.",
@@ -164,6 +178,7 @@
     "XX": "Jetzt gilt die Regel des allgemeinen Profils. Proof of Calm wendet für Ihr Land keine Steuerfreiheit nach einer Haltefrist an: Jeder Verkauf kann steuerpflichtig sein."
   },
   "settings.country.row.ruleAfter": {
+    "BE": "Nach der Änderung gilt die Regel für Belgien. 1 year, then tax-free.",
     "DE": "Nach der Änderung gilt die Regel für Deutschland. 1 year, then tax-free.",
     "ES": "Nach der Änderung gilt die Regel für Spanien. 1 year, then tax-free.",
     "FR": "Nach der Änderung gilt die Regel für Frankreich. 1 year, then tax-free.",
@@ -176,6 +191,7 @@
     "XX": "Nach der Änderung gilt die Regel des allgemeinen Profils. Proof of Calm wendet für Ihr Land keine Steuerfreiheit nach einer Haltefrist an: Jeder Verkauf kann steuerpflichtig sein."
   },
   "settings.country.ruleName": {
+    "BE": "die Regel für Belgien",
     "DE": "die Regel für Deutschland",
     "ES": "die Regel für Spanien",
     "FR": "die Regel für Frankreich",
@@ -188,6 +204,7 @@
     "XX": "die Regel des allgemeinen Profils"
   },
   "settings.country.confirmRule": {
+    "PT-BE": "Regel ersetzen: die Regel für Portugal durch die Regel für Belgien",
     "PT-DE": "Regel ersetzen: die Regel für Portugal durch die Regel für Deutschland",
     "PT-ES": "Regel ersetzen: die Regel für Portugal durch die Regel für Spanien",
     "PT-FR": "Regel ersetzen: die Regel für Portugal durch die Regel für Frankreich",
@@ -200,6 +217,7 @@
     "XX-PT": "Regel ersetzen: die Regel des allgemeinen Profils durch die Regel für Portugal"
   },
   "settings.country.confirm": {
+    "BE": "Land auf Belgien umstellen",
     "DE": "Land auf Deutschland umstellen",
     "ES": "Land auf Spanien umstellen",
     "FR": "Land auf Frankreich umstellen",
@@ -212,6 +230,7 @@
     "XX": "Das allgemeine Profil verwenden"
   },
   "settings.country.changed": {
+    "BE": "Land auf Belgien umgestellt.",
     "DE": "Land auf Deutschland umgestellt.",
     "ES": "Land auf Spanien umgestellt.",
     "FR": "Land auf Frankreich umgestellt.",
@@ -224,6 +243,7 @@
     "XX": "Land umgestellt. Jetzt gilt das allgemeine Profil."
   },
   "settings.country.alreadyChanged": {
+    "BE": "Der Plan wurde in einem anderen Browser-Tab auf Belgien umgestellt.",
     "DE": "Der Plan wurde in einem anderen Browser-Tab auf Deutschland umgestellt.",
     "ES": "Der Plan wurde in einem anderen Browser-Tab auf Spanien umgestellt.",
     "FR": "Der Plan wurde in einem anderen Browser-Tab auf Frankreich umgestellt.",
@@ -236,6 +256,7 @@
     "XX": "Das Land des Plans wurde in einem anderen Browser-Tab umgestellt. Jetzt gilt das allgemeine Profil."
   },
   "settings.data.taxYear.file.title": {
+    "BE": "Proof of Calm: Datei für das Steuerjahr · Belgien · 2026-01-01 bis 2026-12-31",
     "DE": "Proof of Calm: Datei für das Steuerjahr · Deutschland · 2026-01-01 bis 2026-12-31",
     "ES": "Proof of Calm: Datei für das Steuerjahr · Spanien · 2026-01-01 bis 2026-12-31",
     "FR": "Proof of Calm: Datei für das Steuerjahr · Frankreich · 2026-01-01 bis 2026-12-31",
@@ -248,6 +269,7 @@
     "XX": "Proof of Calm: Datei für das Steuerjahr · Anderes Land · 2026-01-01 bis 2026-12-31"
   },
   "settings.data.taxYear.file.reviewed": {
+    "BE": "Regeln für Belgien, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung",
     "DE": "Regeln für Deutschland, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung",
     "ES": "Regeln für Spanien, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung",
     "FR": "Regeln für Frankreich, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung",
@@ -259,6 +281,7 @@
     "US": "Regeln für die USA, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung"
   },
   "settings.data.taxYear.file.reviewedSources": {
+    "BE": "Regeln für Belgien, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung · Quellen: https://example.org",
     "DE": "Regeln für Deutschland, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung · Quellen: https://example.org",
     "ES": "Regeln für Spanien, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung · Quellen: https://example.org",
     "FR": "Regeln für Frankreich, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung · Quellen: https://example.org",
@@ -270,6 +293,7 @@
     "US": "Regeln für die USA, Stand: 2026-10-01 · allgemeine Informationen, keine Beratung · Quellen: https://example.org"
   },
   "settings.data.taxYear.file.underReview": {
+    "BE": "Regeln für Belgien seit 2025-10-01 nicht überprüft · allgemeine Informationen, keine Beratung",
     "DE": "Regeln für Deutschland seit 2025-10-01 nicht überprüft · allgemeine Informationen, keine Beratung",
     "ES": "Regeln für Spanien seit 2025-10-01 nicht überprüft · allgemeine Informationen, keine Beratung",
     "FR": "Regeln für Frankreich seit 2025-10-01 nicht überprüft · allgemeine Informationen, keine Beratung",
@@ -281,6 +305,7 @@
     "US": "Regeln für die USA seit 2025-10-01 nicht überprüft · allgemeine Informationen, keine Beratung"
   },
   "settings.data.taxYear.file.holding": {
+    "BE": "eligible_from: der erste Tag nach der Haltefrist für Belgien (1 Jahr). past_holding_rule: ob dieser Tag bis zum Verkauf erreicht war, bei Einheiten im Bestand bis zum 2026-10-20. Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "DE": "eligible_from: der erste Tag nach der Haltefrist für Deutschland (1 Jahr). past_holding_rule: ob dieser Tag bis zum Verkauf erreicht war, bei Einheiten im Bestand bis zum 2026-10-20. Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "ES": "eligible_from: der erste Tag nach der Haltefrist für Spanien (1 Jahr). past_holding_rule: ob dieser Tag bis zum Verkauf erreicht war, bei Einheiten im Bestand bis zum 2026-10-20. Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "FR": "eligible_from: der erste Tag nach der Haltefrist für Frankreich (1 Jahr). past_holding_rule: ob dieser Tag bis zum Verkauf erreicht war, bei Einheiten im Bestand bis zum 2026-10-20. Aus Ihren Einträgen berechnet, keine Steuerberatung.",
@@ -292,6 +317,7 @@
     "US": "eligible_from: der erste Tag nach der Haltefrist für die USA (1 Jahr). past_holding_rule: ob dieser Tag bis zum Verkauf erreicht war, bei Einheiten im Bestand bis zum 2026-10-20. Aus Ihren Einträgen berechnet, keine Steuerberatung."
   },
   "settings.data.taxYear.file.holdingRaw": {
+    "BE": "eligible_from: der erste Tag nach der Haltefrist für Belgien (1 Jahr). Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "DE": "eligible_from: der erste Tag nach der Haltefrist für Deutschland (1 Jahr). Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "ES": "eligible_from: der erste Tag nach der Haltefrist für Spanien (1 Jahr). Aus Ihren Einträgen berechnet, keine Steuerberatung.",
     "FR": "eligible_from: der erste Tag nach der Haltefrist für Frankreich (1 Jahr). Aus Ihren Einträgen berechnet, keine Steuerberatung.",
@@ -303,6 +329,7 @@
     "US": "eligible_from: der erste Tag nach der Haltefrist für die USA (1 Jahr). Aus Ihren Einträgen berechnet, keine Steuerberatung."
   },
   "settings.data.taxYear.file.planRule": {
+    "BE": "Ihr Plan hat eine eigene Regel. Diese Datei verwendet die Haltefrist für Belgien.",
     "DE": "Ihr Plan hat eine eigene Regel. Diese Datei verwendet die Haltefrist für Deutschland.",
     "ES": "Ihr Plan hat eine eigene Regel. Diese Datei verwendet die Haltefrist für Spanien.",
     "FR": "Ihr Plan hat eine eigene Regel. Diese Datei verwendet die Haltefrist für Frankreich.",

@@ -9,7 +9,7 @@ export type CountryLocales = Pick<CountryRules, 'locales' | 'numberFormatLocale'
 
 const LOCALES: Readonly<Record<string, CountryLocales>> = file;
 
-/** The profile's locale whose language is `language`'s (Belgium's de-BE in German), if it has one (ADR-0023). */
+/** The profile's locale whose language is `language`'s (Germany's de-DE in German), if it has one (ADR-0023). */
 export function spokenLocale(language: string, profile: Pick<CountryLocales, 'locales'>): string | undefined {
   const base = language.split('-')[0];
   return profile.locales.find((tag) => tag.split('-')[0] === base);
