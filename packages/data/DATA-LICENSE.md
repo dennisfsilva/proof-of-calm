@@ -77,7 +77,8 @@ repository grants no licence for them; the ECB's own terms apply.
 ## No warranty and no advice
 
 The values are given as they are, with no warranty of any kind: they can be wrong, late, or missing.
-They are not advice to buy, sell, or hold anything, and they are not a record for any tax return.
+They are not advice to buy, sell, or hold anything. They are estimates, not prices traded at; check
+them before any tax or financial use.
 Past performance is not a reliable indicator of future results.
 
 ## Reuse
