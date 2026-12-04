@@ -40,7 +40,7 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 | Abuse of auth and sync routes | OTP request floods, sync write floods | Supabase's own limits plus an Upstash fixed window of 5 OTP requests per email per hour (fail closed) and 60 sync calls per user per minute (fail open with a 500 ms timeout); payload caps (1 MB, 500 rows). | integration |
 | Abuse of `/api/sync` | flooding writes, huge payloads | Auth required; per-user rate limit; payload size cap (plan 64 kB, entry 4 kB, batch 500); schema validation; quotas (one plan in v1). | integration |
 | Supply-chain compromise | a malicious patch release of a dependency | Exact pins, single-version catalog, minimum release age before adoption, install scripts only for the `allowBuilds` list (`strictDepBuilds`), Renovate with the full gate once its app is installed (§9), Dependabot security alerts, lockfile review, OSV scanning in CI, CodeQL if the repository is public. | CI |
-| Secrets leakage | the Supabase secret key in a client bundle | `server-only` import guard, environment variable naming (`VITE_` only for public values), a CI grep that fails on known secret shapes in `apps/web/dist`, Vercel env scopes. | CI check |
+| Secrets leakage | the Supabase secret key in a client bundle | `server-only` import guard, environment variable naming (`VITE_` only for public values), a CI grep that fails on known secret shapes in `apps/web/dist` (the values only where they are set, §8), Vercel env scopes. | CI check |
 | Backup leakage | a dump in object storage read by a third party | Dumps encrypted with a key stored outside the storage provider; EU bucket; retention 35 days; access logged. | restore drill |
 | Lost or shared device | the phone with the installed PWA | No secret in `localStorage` other than the Supabase session (ADR-0032); the plan is local by design (the threat is to the device owner's own data); "sign out everywhere"; optional device passcode is the OS's job. | manual |
 | Malicious import file | crafted JSON/CSV, or a ZIP built to inflate past memory or point past its end | Parsed by zod with size caps; no `eval`; CSV parsed by a strict parser; numbers parsed as decimals from a validated grammar; a chosen ZIP goes through the bounds-checked reader `docs/ARCHITECTURE.md` describes (`packages/app/src/lib/adapters`, the ZIP reader); import previews before writing. | unit tests with hostile fixtures |
@@ -165,10 +165,14 @@ the server cannot.
   lists every variable with a comment. Vercel: project environment variables scoped per environment;
   Supabase: dashboard; GitHub Actions: repository secrets.
 - Only `VITE_*` reaches the browser, and the hosts' build defines the two it uses
-  (`packages/config/vite`'s host table); a CI step (`tools/scan/secrets.ts`, after the web build)
-  fails when the client build holds the value of any server-side variable named in `.env.example`, or
-  a string shaped like a Supabase secret key, a CoinGecko, Resend or AWS key, a GitHub token or a
-  private key.
+  (`packages/config/vite`'s host table); the bundle scan (`tools/scan/secrets.ts`, after the web
+  build) fails when the client build holds a string shaped like a Supabase secret key, a CoinGecko,
+  Resend or AWS key, a GitHub token, a private key or an Upstash REST URL (Upstash documents no shape
+  for its REST token), or the value of a server-side variable named in `.env.example` that is set.
+  It reads the values from the environment and from `apps/web/.env.local` when that file exists, and
+  names a variable, never its value. CI sets none of them, so its step proves the shapes only; a
+  local scan after a local build compares the values too. Vercel's build, the only one with the
+  production values, runs no scan: running the scan inside it is a launch item (planned: M3).
 - Rotation: the CoinGecko key and the Supabase secret key (`sb_secret_…`) yearly or on suspicion;
   the rotation checklist goes here and is not written yet. The private repository's
   `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet.
