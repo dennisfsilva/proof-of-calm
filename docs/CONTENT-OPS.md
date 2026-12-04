@@ -362,7 +362,11 @@ the archive's next quarterly file is published. The private store is never cited
    `lastReviewed` (in a facts file, every fact entry's) to today only after a whole-file review: its `reviewed` row shows every source
    read (`read` equals `of`; the finish refuses a changed file with no row), you opened each
    secondary source of step 1 and you checked every change in the file; otherwise leave it
-   unchanged (a partial review moves nothing). An `accessed` later than an unchanged `lastReviewed`
+   unchanged (a partial review moves nothing). With it you move the file's `nextReviewDue`, which
+   the agent never sets (its finish refuses a change, `tools/content-review/rows.ts`): the Taxes
+   module's (`packages/content/learn/taxes-where-you-live.mdx`) to the next date of the full review
+   in §2 (`docs/EDUCATION.md` §4), since its page says the review is overdue from the day after that
+   date; a partial review leaves it as it was. An `accessed` later than an unchanged `lastReviewed`
    then fails the flip: `accessed-after-review` in `pnpm validate:content` on a template's or the
    cycles file's `drawdowns` row, `packages/content/src/facts.test.ts` on a fact. So after a
    partial review the agent leaves those `accessed` dates as they were and gives the read day in
