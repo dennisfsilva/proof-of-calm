@@ -246,7 +246,7 @@ outside its closed set` and `refresh refused: <n> entries outside the published 
 The private workflow's second job, `publish` (ADR-0059, Decisions 4 to 8), runs after the first one
 unless the run was cancelled, and only when the refresh set `refreshed` and `ecb` to `true`. The ECB
 condition is the only guard against a half-written folder: `tools/data/ecb.ts` writes its three rate
-files one after another, and the published-days check reads neither the rate files nor `index.json`.
+files one after another, and the published-days check compares no rate or `index.json` content.
 The job runs on a fresh runner with `permissions: {}` and a 5-minute timeout. It downloads the
 `prices` artifact, refuses by the refresh step's count any entry other than a regular file with a
 published name, and checks out this repository at the `main` commit the refresh read, keeping no
