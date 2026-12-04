@@ -326,7 +326,7 @@ platform without one.
   `/portfolio` (main 11e29df42, medians of seven), `packages/app/src/lib/adapters/idb/rows.ts`'s own
   code took 1.58 and 1.08 ms and, with what it calls, 20.5 and 16.1 ms, almost all of it zod's and
   core's first parse on a cold load (V8 compiling them), so it stays while zod validates every field
-  (ADR-0019). Left for the next round, each profiled first (#528 comment 7177276862): core's
+  (ADR-0019). Carried into M3, each profiled first (#755): core's
   `planIssues`, the load's long task split in `idb-store.ts`, the second plan read during the load,
   and Today's unpriced `portfolio()` (8.0 to 9.7 ms at 4×, #526).
 - The Log at the cap (decided 2026-11-25). The rule: Chromium's CPU throttle at 6× stands in for a
@@ -431,8 +431,10 @@ platform without one.
   CLS up to 0.209 before it did), an outage leaves only that miss, and a production failure whose only
   misses trace to an upstream 5xx of `/api/history/*` or `/api/prices` is re-run once the endpoint
   answers 200; the re-run's result stands. Serving the last good copy during an outage would belong
-  to a cache shared across instances, which is not built: the owner answered no on @vercel/functions
-  on 2026-10-30 (ADR-0045, corrections of 2026-12-04).
+  to a cache shared across instances, which is not built: the handler falls back to one memory store
+  per instance (`apps/web/lib/server/shared-cache.ts`), since the owner answered no on @vercel/functions
+  on 2026-10-30 (ADR-0045, corrections of 2026-12-04), and whether to use a runtime cache is M3's
+  decision (#755).
 
 ## 5. Accessibility baseline
 

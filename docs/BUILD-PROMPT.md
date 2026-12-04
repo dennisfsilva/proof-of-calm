@@ -1486,6 +1486,10 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   day's marks cached reads no exchange, writes the folder from `main`'s code and keeps it as the
   run's artefact `prices`, which the session compares with the branch by blob hash (#739: 105 of
   105 files; #696; 2026-12-04).
+- A research brief that asks for real rows of a public file says: read the shape in place, save no
+  file that holds personal data, and leave names and account numbers out of the report; a source
+  like that is cited without its URL. On 2026-11-13 an agent saved six real exchange exports from
+  public repositories, with their owners' names and IBANs, and they were deleted the same evening.
 
 ## Known gaps
 
