@@ -153,7 +153,43 @@ describe.each([
     expect(minutes(text, 4)).toBe(BUDGET[name]);
   });
 
-  it('writes the dataset, then the rates, prints only their closed lines and refuses an unpublished name', () => {
+  it('writes the dataset, then the rates, then the dataset again, checking both lines', () => {
+    const refresh = script(step(text, REFRESH));
+    const call =
+      'dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")';
+    const check = `if ! [[ $dataset =~ $pattern ]]; then echo "refresh refused: the dataset's line is outside its closed set"; exit 1; fi`;
+    const rates = 'if rates=$(node --import ./tools/data/hooks.ts tools/data/ecb.ts --out "$PRICES"); then';
+    // The second run is inside the ECB's branch: it runs only when ecb.ts wrote the rates.
+    const lines = [
+      `          ${call}`,
+      `          ${check}`,
+      '          echo "$dataset"',
+      `          revised=$\{BASH_REMATCH[1]}`,
+      '          ecb=false',
+      `          ${rates}`,
+      "            rates_pattern='",
+      '            if ! [[ $rates =~ $rates_pattern ]]; then',
+      '            echo "$rates"',
+      '            echo "ecb-line=$rates" >> "$GITHUB_OUTPUT"',
+      '            ecb=true',
+      `            ${call}`,
+      `            ${check}`,
+      '            echo "$dataset"',
+      '            revised=$((revised + BASH_REMATCH[1]))',
+      '          fi',
+      '          echo "revised=$revised" >> "$GITHUB_OUTPUT"',
+      '          echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"',
+      '          echo "ecb=$ecb" >> "$GITHUB_OUTPUT"',
+    ];
+    const at = lines.map((start) => refresh.split('\n').findIndex((row) => row.startsWith(start)));
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at.at(-1)).toBe((at[0] ?? Number.NaN) + lines.length - 1);
+    expect(refresh.split(call).length).toBe(3);
+    expect(refresh.split('tools/data/ecb.ts').length).toBe(2);
+  });
+
+  it('prints only the closed lines of the dataset and the rates, and refuses an unpublished name', () => {
     const refresh = script(step(text, REFRESH));
     expect(refresh).toContain(
       '          dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")\n',
@@ -169,24 +205,26 @@ describe.each([
       "          pattern='^dataset: [0-9]+ coins, [0-9]+ days, [0-9]+ two-source, [0-9]+ kraken only, ([0-9]+) revised, [0-9]+ sources kept$'",
     );
     expect(refresh).toContain(
-      String.raw`            pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'`,
+      String.raw`            rates_pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'`,
     );
     // What the step prints or keeps: the two closed lines, its own refusals and the outputs, nothing else.
     expect(refresh.match(/echo [^;\n]*/g)).toEqual([
       'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"',
       `echo "refresh refused: the dataset's line is outside its closed set"`,
       'echo "$dataset"',
-      `echo "revised=$\{BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"`,
-      'echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"',
       `echo "refresh refused: the ECB's line is outside its closed set"`,
       'echo "$rates"',
       'echo "ecb-line=$rates" >> "$GITHUB_OUTPUT"',
+      `echo "refresh refused: the dataset's line is outside its closed set"`,
+      'echo "$dataset"',
+      'echo "revised=$revised" >> "$GITHUB_OUTPUT"',
+      'echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"',
       'echo "ecb=$ecb" >> "$GITHUB_OUTPUT"',
       'echo "refresh refused: $strays entries outside the published names"',
       'echo "refreshed=true" >> "$GITHUB_OUTPUT"',
     ]);
     expect(refresh.indexOf('[[ $dataset =~ $pattern ]]')).toBeLessThan(refresh.indexOf('echo "$dataset"'));
-    expect(refresh.indexOf('[[ $rates =~ $pattern ]]')).toBeLessThan(refresh.indexOf('echo "$rates"'));
+    expect(refresh.indexOf('[[ $rates =~ $rates_pattern ]]')).toBeLessThan(refresh.indexOf('echo "$rates"'));
     // Only regular files with a published name; anything else stops the step before refreshed is set.
     expect(refresh).toContain(
       `          strays=$(find "$PRICES" -mindepth 1 -regextype posix-extended ! \\( -type f -regex ${NAMES} \\) | wc -l)\n`,
@@ -210,20 +248,82 @@ it('calls the same exchanges in the template and the dry run, so a branch’s dr
 
 // The pin step's script run by bash, as the runner runs it (commit-step.test.ts finds the same bash), with `date`
 // and `sleep` stubbed on PATH: `date` reads a clock file, `sleep` records its seconds and moves that clock on.
+// The runner's bash: Git for Windows' on Windows.
+const bash = () =>
+  process.platform === 'win32'
+    ? join(
+        dirname(dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim()))),
+        'bin',
+        'bash.exe',
+      )
+    : 'bash';
+
+// The refresh step's script run with bash, node and git replaced: each dataset call counts its own call
+// number as revised, so the outputs show which runs were summed and which line was kept.
+describe('the refresh step', { timeout: 30_000 }, () => {
+  const NODE = [
+    '#!/bin/bash',
+    'n=$(( $(cat calls 2>/dev/null || echo 0) + 1 )); echo "$n" > calls',
+    'case "$*" in',
+    '  *dataset.ts*) echo "dataset: 1 coins, 2 days, 0 two-source, 2 kraken only, $n revised, 0 sources kept" ;;',
+    '  *ecb.ts*) if [ "$ECB" = ok ]; then echo "ecb: 3 currencies, 9 days, 2020-01-01..2020-01-09"; else exit 1; fi ;;',
+    '  *) exit 2 ;;',
+    'esac\n',
+  ].join('\n');
+
+  function refresh(ecb: 'ok' | 'fails') {
+    const dir = mkdtempSync(join(tmpdir(), 'closes-refresh-'));
+    try {
+      mkdirSync(join(dir, 'bin'));
+      writeFileSync(join(dir, 'bin', 'node'), NODE, { mode: 0o755 });
+      writeFileSync(join(dir, 'bin', 'git'), '#!/bin/bash\necho 0123456789abcdef\n', { mode: 0o755 });
+      const run = script(step(store, REFRESH)).replaceAll(/^ {10}/gm, '');
+      const env = { ...process.env, GITHUB_OUTPUT: 'output', STORE: 'store', PRICES: 'prices', ECB: ecb };
+      const result = spawnSync(
+        bash(),
+        ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `PATH="$PWD/bin:$PATH"\n${run}`],
+        { cwd: dir, env, encoding: 'utf8' },
+      );
+      const outputs = readFileSync(join(dir, 'output'), 'utf8').split('\n').filter(Boolean);
+      return { status: result.status, stdout: result.stdout, outputs, calls: readFileSync(join(dir, 'calls'), 'utf8') };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('sums the revised closes of both runs and keeps the second run’s line', () => {
+    const second = 'dataset: 1 coins, 2 days, 0 two-source, 2 kraken only, 3 revised, 0 sources kept';
+    const { status, stdout, outputs, calls } = refresh('ok');
+    expect(status).toBe(0);
+    expect(calls.trim()).toBe('3');
+    expect(stdout.split('\n')).toEqual([
+      'dataset: 1 coins, 2 days, 0 two-source, 2 kraken only, 1 revised, 0 sources kept',
+      'ecb: 3 currencies, 9 days, 2020-01-01..2020-01-09',
+      second,
+      '',
+    ]);
+    expect(outputs).toEqual([
+      'sha=0123456789abcdef',
+      'ecb-line=ecb: 3 currencies, 9 days, 2020-01-01..2020-01-09',
+      'revised=4',
+      `dataset-line=${second}`,
+      'ecb=true',
+    ]);
+  });
+
+  it('runs the writer once when ecb.ts fails, keeps its line and fails the step', () => {
+    const first = 'dataset: 1 coins, 2 days, 0 two-source, 2 kraken only, 1 revised, 0 sources kept';
+    const { status, outputs, calls } = refresh('fails');
+    expect(status).toBe(1);
+    expect(calls.trim()).toBe('2');
+    expect(outputs).toEqual(['sha=0123456789abcdef', 'revised=1', `dataset-line=${first}`, 'ecb=false']);
+  });
+});
+
 describe('the pin step', { timeout: 30_000 }, () => {
   const script = (
     / {8}run: \|\n((?: {10}.*\n)+)/.exec(step(store, 'Pin the UTC day both daily steps read'))?.[1] ?? ''
   ).replaceAll(/^ {10}/gm, '');
-  const bash =
-    process.platform === 'win32'
-      ? join(
-          dirname(
-            dirname(dirname(execFileSync('git', ['--exec-path'], { env: GIT_FREE_ENV, encoding: 'utf8' }).trim())),
-          ),
-          'bin',
-          'bash.exe',
-        )
-      : 'bash';
   const DATE = [
     '#!/bin/bash',
     't=$(cat "$CLOCK")',
@@ -254,7 +354,7 @@ describe('the pin step', { timeout: 30_000 }, () => {
         AFTER: new Date(midnight).toISOString().slice(0, 10),
       };
       const result = spawnSync(
-        bash,
+        bash(),
         ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `PATH="$PWD/bin:$PATH"\n${script}`],
         {
           cwd: dir,
