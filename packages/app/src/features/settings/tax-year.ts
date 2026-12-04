@@ -48,9 +48,10 @@ import { createTranslator } from 'use-intl/core';
 import { BRAND } from '../../lib/brand';
 import type { LoadFileCloses } from '../../lib/closes/file-closes';
 import { type CountriesTranslator, type CountryArgs, countryArgs } from '../../lib/countries';
+import { createFormatters } from '../../lib/format';
 import { NAMESPACE_LOADERS, type UiLanguage } from '../../lib/i18n';
 import type { Services } from '../../lib/services';
-import type { FileWords, ValueLines } from './tax-year-values';
+import type { FileWords, UsdLine, ValueLines } from './tax-year-values';
 
 /** The languages whose settings messages write the header's own words; every other screen gets English's (D10). */
 export const HEADER_LANGUAGES: readonly UiLanguage[] = ['en', 'pt-PT', 'de'];
@@ -77,6 +78,17 @@ async function headerForms(services: Services, words: TaxYearWords): Promise<Cou
   if (words.language === services.language) return words.countries;
   const { default: countries } = await NAMESPACE_LOADERS.en.countries();
   return createTranslator({ locale: 'en', messages: { countries }, namespace: 'countries' });
+}
+
+/**
+ * The line on closes converted from Kraken's US dollar closes, in the header's language, the coins by ticker: a file
+ * spans many days, so its closes are plural whatever the coins' count.
+ */
+async function headerUsdLine(words: TaxYearWords): Promise<UsdLine> {
+  const { default: closes } = await NAMESPACE_LOADERS[words.language].closes();
+  const t = createTranslator({ locale: words.language, messages: { closes }, namespace: 'closes' });
+  const { list } = createFormatters(words.language, words.language);
+  return (coins) => t('usdLine', { coins: list(coins), count: Number.POSITIVE_INFINITY, span: 'each' });
 }
 
 /** What the rows tell the header: the per-lot file's flags, or the raw listing's (no matching, no venue groups). */
@@ -312,17 +324,18 @@ export async function downloadTaxYear(
   const closes = valued ? await loadCloses(logCoins(plan, entries), plan.payCurrency) : null;
   const histories: PriceHistories = closes?.histories ?? { currency: plan.payCurrency, coins: {} };
   const lines = closes && (await import('./tax-year-values'));
+  const usdLine = closes && (await headerUsdLine(words));
   let content: string;
   switch (model.kind) {
     case 'portfolio-wide': {
       const file = taxYearCessions(plan, entries, rules, span, histories, today);
-      const valued = closes && lines ? lines.cessionValueLines(file, closes, t) : null;
+      const valued = closes && lines && usdLine ? lines.cessionValueLines(file, closes, t, usdLine) : null;
       content = taxYearCessionsCsv(file, cessionsHeader(input, file, t, valued));
       break;
     }
     case 'wealth-snapshot': {
       const file = taxYearSnapshot(plan, entries, rules, span, histories, today);
-      const valued = closes && lines ? lines.snapshotValueLines(file, closes, t) : null;
+      const valued = closes && lines && usdLine ? lines.snapshotValueLines(file, closes, t, usdLine) : null;
       content = taxYearSnapshotCsv(file, snapshotHeader(input, file, t, valued));
       break;
     }
