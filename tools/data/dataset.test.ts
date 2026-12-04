@@ -243,16 +243,71 @@ describe('runDataset on a coin Kraken lists in US dollars only', () => {
     }
   });
 
-  it('keeps a committed from day as published', async () => {
+  const withEur = PairsSchema.parse({ ...usdPairs, DCR: { kraken: { EUR: 'DCREUR', USD: 'DCRUSD' } } });
+  const converted = [
+    { date: '2020-01-02', close: '36759.6', sources: 1, only: 'kraken', from: 'USD' },
+    { date: '2020-01-03', close: '69136', sources: 1, only: 'kraken', from: 'USD' },
+  ];
+
+  it('keeps converting a coin Kraken lists in euros later before its first EUR close, refusing nothing', async () => {
+    // The refuter's case: BTC in euros, DCR in US dollars, then DCR's EUR closes from its listing day.
+    const repro = PairsSchema.parse({ BTC: { kraken: { EUR: 'XBTEUR' } }, DCR: { kraken: { USD: 'DCRUSD' } } });
+    const listedLater = PairsSchema.parse({
+      BTC: { kraken: { EUR: 'XBTEUR' } },
+      DCR: { kraken: { EUR: 'DCREUR', USD: 'DCRUSD' } },
+    });
+    await writeStore(store, 'kraken', 'BTC-EUR', rows(['2020-01-02', '73519.1']));
+    await writeStore(store, 'kraken', 'DCR-USD', rows(['2020-01-02', '73519.2'], ['2020-01-03', '86420']));
+    writeFileSync(join(out, 'EUR-USD.json'), RATES.replace(']}', ',{"date":"2020-01-06","rate":"1.6"}]}'));
+    expect(await run({ pairs: repro })).toBe(true);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual(converted);
+    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-06', '73519.6']));
+    printed = [];
+    expect(await run({ pairs: listedLater })).toBe(true);
+    expect(printed).toEqual(['dataset: 2 coins, 4 days, 0 two-source, 4 kraken only, 0 revised, 0 sources kept']);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual([
+      ...converted,
+      { date: '2020-01-06', close: '73519.6', sources: 1, only: 'kraken' },
+    ]);
+  });
+
+  it('keeps a committed from day as published once Kraken lists the coin in euros after it', async () => {
     expect(await run()).toBe(true);
-    const before = snapshot();
-    // Kraken lists DCR in euros later: its EUR closes of the published dates do not replace them.
-    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-02', '73519.5'], ['2020-01-03', '73519.6']));
-    const withEur = PairsSchema.parse({ ...usdPairs, DCR: { kraken: { EUR: 'DCREUR', USD: 'DCRUSD' } } });
+    const lit = readFileSync(join(out, 'LIT-EUR.json'), 'utf8');
+    // DCR's EUR closes start on its listing day, after the published dates, as Kraken's do.
+    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-05', '73519.5']));
     printed = [];
     expect(await run({ pairs: withEur })).toBe(true);
-    expect(printed).toEqual(['dataset: 2 coins, 3 days, 0 two-source, 3 kraken only, 0 revised, 2 sources kept']);
-    expect(snapshot()).toEqual(before);
+    expect(printed).toEqual(['dataset: 2 coins, 4 days, 0 two-source, 4 kraken only, 0 revised, 0 sources kept']);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual([
+      ...converted,
+      { date: '2020-01-05', close: '73519.5', sources: 1, only: 'kraken' },
+    ]);
+    expect(readFileSync(join(out, 'LIT-EUR.json'), 'utf8')).toBe(lit);
+  });
+
+  it('keeps a published from day that a later EUR close of its date overlaps, counted as a source kept', async () => {
+    expect(await run()).toBe(true);
+    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-03', '73519.6'], ['2020-01-05', '73519.5']));
+    printed = [];
+    expect(await run({ pairs: withEur })).toBe(true);
+    expect(printed).toEqual(['dataset: 2 coins, 4 days, 0 two-source, 4 kraken only, 0 revised, 1 sources kept']);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual([
+      ...converted,
+      { date: '2020-01-05', close: '73519.5', sources: 1, only: 'kraken' },
+    ]);
+  });
+
+  it('gives a coin with both Kraken pairs and no committed from day no converted day', async () => {
+    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-03', '73519.6']));
+    const eurOnly = [{ date: '2020-01-03', close: '73519.6', sources: 1, only: 'kraken' }];
+    expect(await run({ pairs: withEur })).toBe(true);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual(eurOnly);
+    // Its committed file holds no from day, so the next run reads its EUR closes alone again.
+    printed = [];
+    expect(await run({ pairs: withEur })).toBe(true);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual(eurOnly);
+    expect(printed).toEqual(['dataset: 2 coins, 2 days, 0 two-source, 2 kraken only, 0 revised, 0 sources kept']);
   });
 
   it('stops on a malformed USD store file with the store’s refusal', async () => {
