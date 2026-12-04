@@ -249,7 +249,7 @@ steps and the table disagreed):
    (`de-DE` in Madrid, `nl-BE` in Amsterdam) → the timezone country, `low`, `languageDiffers`. English
    is a lingua franca and never points elsewhere. A region points elsewhere only when it names a profile
    the shell passes to `suggestCountry` (`codes.has(first.region)`), not one the table knows. `nl-BE` in
-   Amsterdam reads `NL medium` until Belgium ships a profile and `NL low` after. The same reading sets
+   Amsterdam reads `NL low`, since Belgium has a profile. The same reading sets
    `languageDiffers` for every outcome: the first readable tag is not English, has a region, and that
    region is a passed profile other than the named country (any profile when nothing is named), so
    `pt-PT` first in Berlin reads `DE high` with the line when `de-DE` follows, and `pt-PT` in `UTC` names
@@ -284,9 +284,9 @@ Ambiguity table (kept in the profiles' test fixtures):
 | `pt-BR`, `Europe/Lisbon` | PT | medium (Brazilian residents in Portugal are common) |
 | `de-AT`, `de-CH`, `de-LU`, `Europe/Berlin` | DE | medium (the timezone wins) |
 | `fr-CH`, `fr-LU`, `fr-CA`, `Europe/Paris` | FR | medium |
-| `fr-BE`, `Europe/Paris` | FR | low once Belgium ships a profile, medium until then (step 4; as `nl-BE` in Amsterdam; the first draft listed it with the row above) |
+| `fr-BE`, `Europe/Paris` | FR | low (step 4, since Belgium has a profile; as `nl-BE` in Amsterdam; the first draft listed it with the row above) |
 | `es-MX`, `es-AR`, `es-419`, `Europe/Madrid` or `Atlantic/Canary` | ES | medium |
-| `nl-BE`, `Europe/Amsterdam` | NL | low once Belgium ships a profile, medium until then (step 4) |
+| `nl-BE`, `Europe/Amsterdam` | NL | low (step 4, since Belgium has a profile) |
 | `en-*`, `Europe/Lisbon` | PT | low (expats; the full list stays visible) |
 | `en-*`, `Europe/Berlin`, `Europe/Amsterdam`, `Europe/Madrid`, `Europe/Paris` | the timezone country | medium |
 | language and timezone disagree (`de-DE` + `Europe/Madrid`) | the timezone country | low, with the line "Residence, not language, decides tax." |

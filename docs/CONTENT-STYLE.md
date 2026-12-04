@@ -1280,7 +1280,7 @@ needs (decided 2026-11-23 under the unattended M2 rule, for the owner to confirm
   or the plan.
 - **People and places.** Name the function (`Fragen für die Steuerberatung`) or write the ESAs' pair
   (`Verbraucherinnen und Verbraucher`), never `*`, `:` or an inner capital I; a quoted law keeps its
-  wording (`Anleger`). The names: Deutschland, Spanien, Frankreich, Vereinigtes Königreich (not
+  wording (`Anleger`). The names: Belgien, Deutschland, Spanien, Frankreich, Vereinigtes Königreich (not
   `Großbritannien`, which leaves out Northern Ireland), Irland, Italien, Niederlande, Portugal, USA;
   `Anderes Land` is the picker's label and `das allgemeine Profil` the general profile in a sentence.
   A country in a sentence takes its form from `packages/app/src/lib/countries/messages/de.json`, each

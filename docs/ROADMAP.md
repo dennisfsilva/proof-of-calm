@@ -164,7 +164,7 @@ external links and the Risk link in the mobile export (M3).
   users, built on 2026-11-08 (#40); holding-rule conditions shown beside the first date on the Log and the Plan (Portugal's
   counterparty rule), built on 2026-11-02 (#312); the dated
   rule-change notice, built on 2026-11-03 (#320); the "under review" state when `nextReviewDue` is more
-  than 12 months past, on every jurisdiction card (the earliest trigger is on 2028-01-02, shared by DE, FR, IT, NL and US), built
+  than 12 months past, on every jurisdiction card (the earliest trigger is on 2028-01-02, shared by BE, DE, FR, IT, NL and US), built
   on 2026-11-03 (#318); a per-rule source key in
   the jurisdiction schema, so each rule's "Sources" link no longer takes the profile's first source;
   UK handling per ADR-0029.
