@@ -1,6 +1,6 @@
 // Which locales format what (ADR-0023): numbers follow the country (its profile's locale in the UI
-// language where it has one, so Belgium formats as nl-BE or fr-BE); dates in copy, month and weekday
-// names follow the UI language. English copy is British (docs/CONTENT-STYLE.md), so English is en-GB.
+// language where it has one, else its numberFormatLocale, so Belgium, whose nl-BE and fr-BE are in no UI
+// language, formats as nl-BE in every one); dates in copy, month and weekday names follow the UI language. English copy is British (docs/CONTENT-STYLE.md), so English is en-GB.
 // A plan's country gives its profile's locales even when its rules did not load (`countryLocales`, ADR-0049).
 import { type CountryLocales, numberLocaleFor, spokenLocale } from '@proofofcalm/content';
 
