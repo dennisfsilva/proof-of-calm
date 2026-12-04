@@ -256,7 +256,14 @@ external links and the Risk link in the mobile export (M3).
   and with each file's last version before a deletion since. It refuses a pull request or push in
   which more than one commit changes the folder, merges included, so a hand refresh commits the
   dataset and the ECB's rates in one commit. It also refuses a shallow clone and a history object
-  the clone lacks. Next: 20r (#696), then M2's stage audit, session 28 (#22).
+  the clone lacks. On 2026-12-04 session 20r gave the eight coins Kraken lists in US dollars only
+  (DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE) a series: Kraken's US dollar close converted
+  at the ECB's rate, marked `from: "USD"` (ADR-0036's and ADR-0052's Readings of 2026-12-04). The
+  readers, the `closes.usdLine` and the credit's FX part on converted days in every currency (#737),
+  the conversion in the writer and the refresh order dataset, rates, dataset (#738,
+  `tools/data/README.md`, Dataset), and the data (#739): 101 coins through 3 Dec 2026, 1,588 of
+  their days converted, so every catalogue coin now has reference closes.
+  Next: M2's stage audit, session 28 (#22).
 - Attribution text under every price and chart per ADR-0036, shipped with the simulator. The CoinGecko
   credit beside the price the Log form filled in (#602) and the reference closes' credit line on the
   simulator screen (#603) built on 2026-11-27 (`docs/CONTENT-STYLE.md` §3). The simulator's credit
