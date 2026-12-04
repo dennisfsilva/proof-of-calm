@@ -5,12 +5,13 @@ import { useTranslations } from 'use-intl';
 // the installed app reaches each of them. Plain anchors to the site pages, as every Risk link in the app: they
 // are not app routes, so the navigation adapter would hash-prefix them on the static-export host. The links sit
 // inline in a sentence-like line, as on the site pages, so their target size follows the text (WCAG 2.5.8). In the
-// legal row, as on onboarding's first screen, a label never breaks (split, it reads as two links), and a no-break
-// space glues each dot to the label before it, so the row wraps only after a dot and no line starts with one.
+// legal row, as on onboarding's first screen, each item is one inline-block box, its link and the dot a no-break
+// space glues after it, and a plain space joins the items: an item that does not fit moves to the next line whole
+// (split, a label reads as two links), only an item wider than the line wraps inside its own box, and no line
+// starts with a dot.
 
 const LINK = 'text-ink underline underline-offset-4 hover:text-ink-2';
-const ROW_LINK = `whitespace-nowrap ${LINK}`;
-const SEPARATOR = '\u00a0· ';
+const SEPARATOR = '\u00a0·';
 const PAGES = [
   ['terms', '/terms'],
   ['privacy', '/privacy'],
@@ -36,10 +37,13 @@ export function AboutSection() {
         <p>
           {PAGES.map(([key, path], index) => (
             <Fragment key={key}>
-              {index > 0 ? SEPARATOR : null}
-              <a href={path} className={ROW_LINK}>
-                {t(key)}
-              </a>
+              {index > 0 ? ' ' : null}
+              <span className="inline-block">
+                <a href={path} className={LINK}>
+                  {t(key)}
+                </a>
+                {index < PAGES.length - 1 ? SEPARATOR : null}
+              </span>
             </Fragment>
           ))}
         </p>
