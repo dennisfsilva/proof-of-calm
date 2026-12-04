@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { learnPlugins, MODULE_BODY_ELEMENTS } from '@proofofcalm/config/vite';
+import { learnPlugins, MODULE_BODY_ELEMENTS, renderOnly } from '@proofofcalm/config/vite';
 import { parseModule } from '@proofofcalm/content/modules';
 import { TESTED_VIEWPORTS } from '@proofofcalm/ui/storybook';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
@@ -38,31 +38,47 @@ if (browserLogDir) {
 const providerOptions = browserLogDir ? { launchOptions: { args: ['--enable-logging=stderr', '--v=0'] } } : undefined;
 
 // Every story runs as a browser test with axe in each combination of the phone and desktop widths
-// and the light and dark themes (docs/ENGINEERING.md §2), as in packages/ui. The Storybook
-// configuration directory is read relative to the working directory, which turbo and `pnpm --filter`
-// set to this package.
-const storyProjects = TESTED_VIEWPORTS.flatMap((viewport) =>
-  (['light', 'dark'] as const).map((theme) => ({
-    extends: true,
-    optimizeDeps: { include: PREBUNDLED },
-    plugins: [
-      storybookTest({
-        configDir: '.storybook',
-        // Its default stubs every `.mdx` import with an empty module, which the Learn pipeline would refuse.
-        disableAddonDocs: false,
-        initialGlobals: { theme, viewport: { value: viewport, isRotated: false } },
-      }),
-    ],
-    test: {
-      name: `storybook:${viewport}:${theme}`,
-      browser: {
-        enabled: true,
-        provider: playwright(providerOptions),
-        headless: true,
-        instances: [{ browser: 'chromium' as const }],
-      },
+// and the light and dark themes (docs/ENGINEERING.md §2), as in packages/ui; and in pt-PT and German
+// at both widths in the light theme only (the theme changes colours alone, and the English projects
+// cover both), render and axe with every play function skipped by renderOnly, since the plays still
+// find elements by English names. The Storybook configuration directory is read relative to the
+// working directory, which turbo and `pnpm --filter` set to this package. Each project gets its own
+// instances array: a shared one fails at startup ("project name … already defined").
+const storyProject = (name: string, initialGlobals: Record<string, unknown>, playsSkipped = false) => ({
+  extends: true,
+  optimizeDeps: { include: PREBUNDLED },
+  plugins: [
+    ...(playsSkipped ? [renderOnly()] : []),
+    storybookTest({
+      configDir: '.storybook',
+      // Its default stubs every `.mdx` import with an empty module, which the Learn pipeline would refuse.
+      disableAddonDocs: false,
+      initialGlobals,
+    }),
+  ],
+  test: {
+    name,
+    browser: {
+      enabled: true,
+      provider: playwright(providerOptions),
+      headless: true,
+      instances: [{ browser: 'chromium' as const }],
     },
-  })),
+  },
+});
+const storyProjects = TESTED_VIEWPORTS.flatMap((viewport) =>
+  (['light', 'dark'] as const).map((theme) =>
+    storyProject(`storybook:${viewport}:${theme}`, { theme, viewport: { value: viewport, isRotated: false } }),
+  ),
+);
+const languageProjects = (['pt-PT', 'de'] as const).flatMap((language) =>
+  TESTED_VIEWPORTS.map((viewport) =>
+    storyProject(
+      `storybook:${language}:${viewport}:light`,
+      { theme: 'light', language, viewport: { value: viewport, isRotated: false } },
+      true,
+    ),
+  ),
 );
 
 export default defineConfig({
@@ -93,6 +109,7 @@ export default defineConfig({
         },
       },
       ...storyProjects,
+      ...languageProjects,
     ],
   },
 });
