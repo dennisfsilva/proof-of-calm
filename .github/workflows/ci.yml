@@ -12,8 +12,9 @@
 # the publish switch off; tools/data/README.md), and a date a coin file adds keeps the sources every version of that file
 # the check reads from the folder's git history gives it (a re-entry; verify's full-history checkout reaches it), and
 # at most one commit of the pull request, or of the push, changes the folder. stories: every story at
-# two widths in both themes with axe, in three runs in sequence (packages/ui, then packages/app's story
-# files in two halves, Vitest's --shard=1/2 and --shard=2/2), keeping each app half's browser log and
+# two widths in both themes with axe, and packages/app's in pt-PT and German at both widths in light,
+# render and axe only, in five runs in sequence (packages/ui, then packages/app's story files in four
+# quarters, Vitest's --shard=1/4 to --shard=4/4), keeping each app quarter's browser log and
 # a memory trace, printed in one line and uploaded as stories-browser-log-<attempt> when the job fails. export-build: the Vite export of apps/mobile, its export check and its smoke test in the
 # pinned container. e2e-visual: in the pinned container, e2e-build makes the web build once, with the
 # bundle secret scan and Today's application code (`node tools/size/today.ts`; weaker since Today's
@@ -269,18 +270,19 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Three runs in sequence, never side by side (docs/BUILD-PROMPT.md, the lost page): packages/ui's
-      # stories, then packages/app's in two halves, Vitest's --shard=1/2 and --shard=2/2, which split
-      # the story files (each file in each width and theme) between them, so every file runs once.
+      # Five runs in sequence, never side by side (docs/BUILD-PROMPT.md, the lost page): packages/ui's
+      # stories, then packages/app's in four quarters, Vitest's --shard=1/4 to --shard=4/4, which split
+      # the story files (each file in each project: both widths in light and dark, and both widths in
+      # pt-PT and German in light, render and axe only) between them, so every file runs once.
       # Each run is turbo's storybook:test task, its transit dependency kept (turbo.json); the filter
       # names one package, so the arguments after `--` reach packages/app's vitest alone.
       # The browser's own log and a memory trace, to show what closes packages/app's page when the job
       # loses it: STORIES_BROWSER_LOG makes packages/app's story projects write Chromium's log to
-      # browser-app.log (packages/app/vitest.config.ts), so each half gets its own folder, app-1 and
-      # app-2, and a sampler writes the container's cgroup memory, its OOM kills and the five largest
+      # browser-app.log (packages/app/vitest.config.ts), so each quarter gets its own folder, app-1 to
+      # app-4, and a sampler writes the container's cgroup memory, its OOM kills and the five largest
       # processes every 5 s to memory.log. The folder is in the workspace: in a container job,
       # runner.temp and github.workspace name host paths.
-      - name: Every story at 360 and 1280 px, light and dark, with axe (docs/ENGINEERING.md §2)
+      - name: Every story at 360 and 1280 px, light and dark, with axe, and in pt-PT and German at both widths in light, render and axe only (docs/ENGINEERING.md §2)
         run: |
           log="$PWD/stories-log"
           mkdir -p "$log"
@@ -294,15 +296,15 @@ jobs:
           sampler=$!
           trap 'kill "$sampler" 2> /dev/null || true' EXIT
           pnpm exec turbo run storybook:test --filter=@proofofcalm/ui
-          for n in 1 2; do
-            echo "packages/app's stories, half $n of 2"
-            STORIES_BROWSER_LOG="$log/app-$n" pnpm exec turbo run storybook:test --filter=@proofofcalm/app -- "--shard=$n/2"
+          for n in 1 2 3 4; do
+            echo "packages/app's stories, quarter $n of 4"
+            STORIES_BROWSER_LOG="$log/app-$n" pnpm exec turbo run storybook:test --filter=@proofofcalm/app -- "--shard=$n/4"
           done
       - name: The browser logs and the memory trace in one line
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        # The logs are read through the folder's subfolders (app-1/browser-app.log, app-2/browser-app.log);
+        # The logs are read through the folder's subfolders (app-1/browser-app.log to app-4/browser-app.log);
         # the workspace path holds no spaces, so find's list is split on whitespace.
         run: |
           dir="$PWD/stories-log"
