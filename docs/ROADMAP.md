@@ -683,9 +683,10 @@ M2's carry-overs, which M3's planner reads first: #755 (from M2's stage audit).
 
 ## M4 — CSV import
 
-Exports from the exchanges not covered in M2 (Bitpanda's reader next, as ADR-0056's Decision orders
-it; then Coinbase, Bitvavo and a history-only Binance reader as candidates) mapped to entries with a preview, de-duplication by exchange id, fee
-handling, and synthetic fixtures (ADR-0056). Conversions between coins join the import here, and so
+Exports from the exchanges not covered in M2 (Bitpanda's reader next, then Coinbase, Bitvavo and a
+history-only Binance reader as candidates; this list owns the order, as ADR-0056's Corrections of
+2026-11-23 say) mapped to entries with a preview, de-duplication by exchange id, fee handling, and
+synthetic fixtures (ADR-0056). Conversions between coins join the import here, and so
 do rewards (staking and earn), coin deposits as entries and coin withdrawals as moves (ADR-0056,
 Corrections, 2026-11-13). Proven
 by unit tests per parser and a Playwright flow per exchange.
