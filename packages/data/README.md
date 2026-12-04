@@ -81,10 +81,11 @@ Private in fact: never this repository, its Actions logs, artifacts or caches, n
 period, the credit line, no warranty and no advice, and that no licence for reuse is granted yet.
 
 Published since 2026-12-01 (ADR-0036, Reading of 2026-12-01): `prices/<COIN>-EUR.json` per coin with
-at least one day, `{ coin, currency: 'EUR', days }` with each day `{ date, close, sources }` and `only`
-on a one-source day, and `prices/index.json` with each coin's first and last day. Each coin's series
-starts on its first day with Kraken's close; a day with two closes holds their exact mean, a day with
-Kraken's alone holds Kraken's close credited to Kraken, and a day with Bitstamp's alone has no entry.
+at least one day, `{ coin, currency: 'EUR', days }` with each day `{ date, close, sources }`, `only`
+on a one-source day and `from: "USD"` on a day that is Kraken's US dollar close converted to euros at
+the ECB's rate, allowed only beside `only: "kraken"` (`src/schema.ts`), and `prices/index.json` with
+each coin's first and last day. Each coin's series starts on its first day with Kraken's close; a day
+with two closes holds their exact mean, a day with Kraken's alone holds Kraken's close credited to Kraken, and a day with Bitstamp's alone has no entry.
 Beside them since 2026-12-02 (ADR-0036, Reading of 2026-12-02): the ECB's euro reference rates,
 `prices/EUR-USD.json`, `prices/EUR-GBP.json` and `prices/EUR-CHF.json`, `{ base: 'EUR', currency,
 days }` with each day `{ date, rate }`, the units of the currency per euro as the ECB wrote them, from
@@ -92,11 +93,11 @@ the last rate day on or before the earliest first day in the index; no day on we
 closing days. Never raw exchange files. `tools/data/dataset.ts` writes the closes from the private
 store (`tools/data/README.md`, Dataset) and `tools/data/ecb.ts` the rates from the ECB's file (its
 ECB section), and `src/prices.test.ts` checks the folder as committed: every file against the schemas
-and the index, each rates file present, and no one-source day but Kraken's (empty whenever
-`repository` is `false`). It also fails when a rates file ends more than `RATE_CARRY_DAYS`
-(`packages/core/src/market/convert.ts`) before the latest close in the index, since the converted
-history drops every close past that reach, so a refresh of the closes runs `tools/data/ecb.ts` in
-the same pull request.
+and the index, each rates file present, no one-source day but Kraken's, and no converted day dated
+after `prices/EUR-USD.json`'s last day (empty whenever `repository` is `false`). It also fails when a
+rates file ends more than `RATE_CARRY_DAYS` (`packages/core/src/market/convert.ts`) before the latest
+close in the index, since the converted history drops every close past that reach, so a refresh of
+the closes runs `tools/data/ecb.ts` in the same pull request.
 
 Decided on 2026-12-01 (#579):
 
