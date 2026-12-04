@@ -187,8 +187,18 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
     const closes = await loadDayCloses(PLAN, [BTC, ETH], 'EUR', { publish: on, fetcher });
     if (typeof closes === 'string') throw new Error(closes);
-    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false, converted: false, fromUsd: false });
-    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true, converted: false, fromUsd: false });
+    expect(closes(BTC, day('2026-01-06'))).toEqual({
+      close: '110',
+      krakenOnly: false,
+      converted: false,
+      fromUsd: false,
+    });
+    expect(closes(BTC, day('2026-01-07'))).toEqual({
+      close: '120',
+      krakenOnly: true,
+      converted: false,
+      fromUsd: false,
+    });
     // No neighbouring close stands in, and a coin whose file is not published (404) has none.
     expect(closes(BTC, day('2026-01-05'))).toBeNull();
     expect(closes(ETH, day('2026-01-02'))).toBeNull();
@@ -290,7 +300,12 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
       expect(closes(BTC, day('2026-09-20'))?.converted).toBe(true);
       expect(Number(closes(BTC, day('2026-09-22'))?.close)).toBe(90000);
       // A close with no rate in reach has no converted value, unlike a day with no close at all.
-      expect(closes(BTC, day('2026-09-23'))).toEqual({ close: null, krakenOnly: false, converted: true, fromUsd: false });
+      expect(closes(BTC, day('2026-09-23'))).toEqual({
+        close: null,
+        krakenOnly: false,
+        converted: true,
+        fromUsd: false,
+      });
       expect(closes(BTC, day('2026-09-21'))).toBeNull();
       expect(asked.toSorted()).toEqual([closesPath(BTC), ratesPath('USD')]);
     });

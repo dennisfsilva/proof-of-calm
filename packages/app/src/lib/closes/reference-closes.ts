@@ -145,6 +145,8 @@ export function creditOf(datasets: readonly Dataset[], from: CalendarDate, to: C
 export const usdCoinsOf = (datasets: readonly Dataset[], from: CalendarDate, to: CalendarDate): CoinId[] =>
   datasets
     .filter(({ days }) =>
-      days.some((day) => day.from !== undefined && compareDates(day.date, from) >= 0 && compareDates(day.date, to) <= 0),
+      days.some(
+        (day) => day.from !== undefined && compareDates(day.date, from) >= 0 && compareDates(day.date, to) <= 0,
+      ),
     )
     .map(({ coin }) => coin);
