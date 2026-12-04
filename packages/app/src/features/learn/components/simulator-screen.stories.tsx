@@ -41,7 +41,7 @@ const files =
   async (coin) =>
     (coin === 'ETH' ? eth : undefined) ?? { ok: true, value: dataset(coin) };
 
-const FAILED = 'The price history could not be loaded. Check your connection, then reload the page.';
+const FAILED = 'The price history could not be loaded. Open this page again to retry.';
 const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const RUN = { name: 'Run the simulation' };
 

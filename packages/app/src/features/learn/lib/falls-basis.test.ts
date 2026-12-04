@@ -45,7 +45,7 @@ describe('fallsSources', () => {
     expect(LANGUAGES.map((language) => fallsOf(language, INTRADAY))).toEqual([
       "Earlier falls of Ethereum, computed by Proof of Calm from each source's intraday highs and lows in US dollars:",
       'Frühere Rückgänge von Ethereum, von Proof of Calm aus den Tageshochs und Tagestiefs jeder Quelle in US-Dollar berechnet:',
-      'Quedas anteriores de Ethereum, calculadas pela Proof of Calm a partir dos máximos e mínimos intradiários de cada fonte, em dólares americanos:',
+      'Quedas anteriores de Ethereum, calculadas pela Proof of Calm a partir dos máximos e mínimos intradiários de cada fonte, em dólares dos EUA:',
     ]);
   });
 
@@ -53,7 +53,7 @@ describe('fallsSources', () => {
     expect(LANGUAGES.map((language) => fallsOf(language, MIXED))).toEqual([
       'Earlier falls of Ethereum, computed by Proof of Calm from Bitstamp intraday highs and lows, and Kraken daily closes, in US dollars:',
       'Frühere Rückgänge von Ethereum, von Proof of Calm aus den Tageshochs und Tagestiefs von Bitstamp sowie den Tagesschlusskursen von Kraken in US-Dollar berechnet:',
-      'Quedas anteriores de Ethereum, calculadas pela Proof of Calm a partir dos máximos e mínimos intradiários de Bitstamp e dos fechos diários de Kraken, em dólares americanos:',
+      'Quedas anteriores de Ethereum, calculadas pela Proof of Calm a partir dos máximos e mínimos intradiários de Bitstamp e dos fechos diários de Kraken, em dólares dos EUA:',
     ]);
   });
 });

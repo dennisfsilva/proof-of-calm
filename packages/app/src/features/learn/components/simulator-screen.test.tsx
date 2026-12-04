@@ -165,7 +165,7 @@ async function choose(shares: Readonly<Record<string, string>>, amount = '100', 
 }
 
 /** The failure line names its fix, in the shell's words (docs/CONTENT-STYLE.md §1 rule 8). */
-const FAILED = 'The price history could not be loaded. Check your connection, then reload the page.';
+const FAILED = 'The price history could not be loaded. Open this page again to retry.';
 const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const KRAKEN = "Reference closes: Kraken's own daily closes, from Kraken public data";
 const MIXED =
