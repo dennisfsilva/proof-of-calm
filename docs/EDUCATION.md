@@ -233,7 +233,10 @@ with the clause on Kraken's own close where it is the only one when some are (`p
 `docs/CONTENT-STYLE.md`, Prices attribution). On converted values only, in USD, GBP or CHF, the credit ends in
 `; FX: ECB reference rates` and one line at text-14 under it (`learn.simulator.fxLine`) says the values were
 converted from euros at the ECB's rate of each day, a weekend or holiday at the last rate before it; a EUR run
-carries neither. Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
+carries neither. In every currency, a run over a day the dataset marks `from: "USD"` (Kraken's US dollar close converted
+at the ECB's rate, `docs/DOMAIN.md` §3.11; `usdCoinsOf` over the credit's days) also ends the credit in the FX part,
+and one line at text-14 after the credit and before the line above names those coins (`closes.usdLine`, each day's
+rate). Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
@@ -287,7 +290,8 @@ beside inputs it was not run on.
 - Inputs: `split`, `monthlyAmount`, `startDate`, `endDate`, `buyDay`, `feePercent` (default 0),
   `history` per coin from `packages/data` (the Proof of Calm reference close in EUR, converted to USD,
   GBP and CHF with ECB reference rates by `convertCloses`, conversion stated in the UI: the credit's FX part
-  and the line under it, on converted values only; ADR-0036). The run's currency is the plan's pay currency,
+  and the line under it, on converted values only; a day marked `from: "USD"` adds the FX part and its own line in
+  any currency; ADR-0036). The run's currency is the plan's pay currency,
   EUR without a plan, and there is no picker (§7, Screen). Available from each
   coin's first day in the dataset, said so on the page with its date (ADR-0052): its first day with
   Kraken's close, since Kraken allows the days where its close is the only one (ADR-0036's Reading of
