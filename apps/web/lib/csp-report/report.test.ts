@@ -82,6 +82,24 @@ describe('the CSP report endpoint (docs/SECURITY.md §4, ADR-0028)', () => {
     expect(counts.other).toBe(60 * 20 - (MAX_FIELDS - 1));
   });
 
+  it('bounds every field a day keeps, an over-long scheme or directive counting as other or unknown', async () => {
+    const store = memoryStore();
+    const deps = { store, today };
+    for (let request = 0; request < MAX_FIELDS; request += 1) {
+      const body = legacy({
+        'effective-directive': request % 2 === 0 ? 'script-src' : 'd'.repeat(41),
+        'blocked-uri': `x${request}${'a'.repeat(16_200)}:y`,
+      });
+      expect((await handleCspReport(post('application/csp-report', body), deps)).status).toBe(204);
+    }
+    const counts = await store.counts('csp:2026-10-17');
+    expect(counts).toEqual({ 'script-src other': MAX_FIELDS / 2, 'unknown other': MAX_FIELDS / 2 });
+    // The longest field: a 40-character directive, a space and a 253-character source.
+    const longest = 40 + 1 + 253;
+    const total = Object.keys(counts).reduce((sum, field) => sum + field.length, 0);
+    expect(total).toBeLessThanOrEqual(MAX_FIELDS * longest);
+  });
+
   it('answers 204 when the counter cannot be written', async () => {
     const store = { ...memoryStore(), increment: vi.fn(async () => Promise.reject(new Error('down'))) };
     const body = legacy({ 'effective-directive': 'style-src', 'blocked-uri': 'inline' });
@@ -107,13 +125,15 @@ describe('what a violation keeps', () => {
     expect(blockedSource('not a url')).toBe('other');
   });
 
-  it('counts an origin longer than a DNS name (253 characters) as other', () => {
+  it('counts an origin or a scheme longer than a DNS name (253 characters) as other', () => {
     const long = `https://${'a'.repeat(280)}.example`;
     expect(long.length).toBeGreaterThanOrEqual(296);
     expect(blockedSource(`${long}/x.js`)).toBe('other');
     const limit = `https://${'b'.repeat(245 - '.example'.length)}.example`;
     expect(limit.length).toBe(253);
     expect(blockedSource(`${limit}/x.js`)).toBe(limit);
+    expect(blockedSource(`x${'a'.repeat(16_200)}:y`)).toBe('other');
+    expect(blockedSource(`x${'a'.repeat(252)}:y`)).toBe(`x${'a'.repeat(252)}`);
   });
 
   it('reads nothing from bodies of the wrong shape, and at most 20 violations from a batch', () => {
