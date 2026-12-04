@@ -1,6 +1,7 @@
 import { failOnClassConflicts, globalTypes, VIEWPORTS, withGlobals } from '@proofofcalm/ui/storybook';
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { type ReactNode, useEffect, useState } from 'react';
+import { configure } from 'storybook/test';
 import { EMPTY_SNAPSHOT } from '../src/lib/adapters';
 import { I18nProvider, isUiLanguage, type Messages, messageRegistry, messages, type UiLanguage } from '../src/lib/i18n';
 import { NavigationProvider } from '../src/lib/navigation';
@@ -84,6 +85,13 @@ const withMessages: Decorator = (Story, { globals }) => {
     </I18nProvider>
   );
 };
+
+// Every play's findBy and waitFor waits up to 5 s, not testing-library's 1 s: a lazy chart, a country's
+// rules and closes or an export's download take longer than 1 s when all eight browser projects run at
+// once on one machine (the full local gate), while CI's quarters passed at 1 s. 5 s is a third of
+// Vitest's 15 s browser test timeout, so an element that never comes still fails as a wait, with its
+// query in the message, before the test itself times out.
+configure({ asyncUtilTimeout: 5000 });
 
 await preloadLazyModules([
   () => import('../src/features/learn').then((learn) => learn.loadLearnScreen()),
