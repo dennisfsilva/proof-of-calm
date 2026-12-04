@@ -27,7 +27,9 @@ function retiredIn(language: string): string[] {
   const own = Object.entries(files).filter(([path]) => path.endsWith(`/${language}.json`));
   return own.flatMap(([path, tree]) => {
     const text = JSON.stringify(tree);
-    return (RETIRED[language] ?? []).filter(([term]) => text.includes(term)).map(([term, row]) => `${path}: ${term} (${row})`);
+    return (RETIRED[language] ?? [])
+      .filter(([term]) => text.includes(term))
+      .map(([term, row]) => `${path}: ${term} (${row})`);
   });
 }
 
