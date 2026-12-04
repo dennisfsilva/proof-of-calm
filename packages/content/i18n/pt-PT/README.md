@@ -2,6 +2,8 @@
 
 The European Portuguese translations of the content, sparse, in `jurisdictions/`, `templates/` and `learn/` under the English file's name (ADR-0057; a module's, ADR-0048): the four templates, the profiles of Portugal, the United Kingdom, Ireland, the United States, France, Italy, the Netherlands, Germany, Spain and the generic country (`jurisdictions/pt.json`, `jurisdictions/gb.json`, `jurisdictions/ie.json`, `jurisdictions/us.json`, `jurisdictions/fr.json`, `jurisdictions/it.json`, `jurisdictions/nl.json`, `jurisdictions/de.json`, `jurisdictions/es.json`, `jurisdictions/xx.json`) and the Learn modules Start here, Noise, When the market drops, Cycles, Taxes where you live, Risk honestly and Simulator (`learn/start-here.mdx`, `learn/noise.mdx`, `learn/when-the-market-drops.mdx`, `learn/cycles.mdx`, `learn/taxes-where-you-live.mdx`, `learn/risk-honestly.mdx`, `learn/simulator.mdx`) so far.
 
+A European Portuguese profile is whole: it holds a European Portuguese text at every path of its English file that a translation can hold (`packages/content/src/i18n/profile-overlays-whole.test.ts`), since the app marks the whole profile European Portuguese. Every English Learn module has its European Portuguese file (`packages/content/src/i18n/module-translations.test.ts`).
+
 For translators: write every number as a numeral, as the English does, and keep a quoted law title or statutory term in its own language, word for word (in a pending change's title or summary, translate the words around the quotation).
 
 In a template's texts, write each percentage as the English does, `40 %` with an ordinary space, in the same order: the app writes it in the plan's format (`overlay-percent-mismatch` otherwise).
