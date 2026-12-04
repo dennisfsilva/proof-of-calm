@@ -1,6 +1,8 @@
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scanDirectory, scanText, serverVariableNames } from './secrets.ts';
 
@@ -41,6 +43,12 @@ describe('scanText', () => {
     expect(scanText('a.js', text, [])).toEqual([{ file: 'a.js', what }]);
   });
 
+  it('finds an Upstash REST URL by its host', () => {
+    expect(scanText('a.js', 'const u="https://eu1-calm-fox-12345.upstash.io"', [])).toEqual([
+      { file: 'a.js', what: 'an Upstash REST URL' },
+    ]);
+  });
+
   it('leaves ordinary minified code alone', () => {
     const code = 'function re_render(e){return e.CG?e:null}const sb_session=1;var AKIA=2;';
     expect(scanText('a.js', code, [])).toEqual([]);
@@ -63,5 +71,38 @@ describe('scanDirectory', () => {
     expect(result.findings).toEqual([
       { file: join('chunks', 'leak.js'), what: 'the value of UPSTASH_REDIS_REST_TOKEN' },
     ]);
+  });
+});
+
+describe('the command line', () => {
+  const script = fileURLToPath(new URL('./secrets.ts', import.meta.url));
+  // No server-side variable set, as in CI; Windows needs SystemRoot to start a process.
+  const bareEnv = { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '' };
+  let root = '';
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  function repoWith(localEnv: string | undefined): string {
+    root = mkdtempSync(join(tmpdir(), 'bundle-scan-cli-'));
+    writeFileSync(join(root, '.env.example'), 'VITE_SITE_URL=\nUPSTASH_REDIS_REST_TOKEN=\n');
+    mkdirSync(join(root, 'apps', 'web'), { recursive: true });
+    if (localEnv !== undefined) writeFileSync(join(root, 'apps', 'web', '.env.local'), localEnv);
+    mkdirSync(join(root, 'dist'));
+    writeFileSync(join(root, 'dist', 'leak.js'), 'const t="opaque-token-value-98765";');
+    return root;
+  }
+
+  it('compares the values of apps/web/.env.local and names the variable, never the value', () => {
+    const cwd = repoWith('UPSTASH_REDIS_REST_TOKEN=opaque-token-value-98765\n');
+    const result = spawnSync(process.execPath, [script, 'dist'], { cwd, encoding: 'utf8', env: bareEnv });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('dist/leak.js: the value of UPSTASH_REDIS_REST_TOKEN');
+    expect(result.stderr + result.stdout).not.toContain('opaque-token');
+  });
+
+  it('passes without .env.local, and says how many values it compared', () => {
+    const cwd = repoWith(undefined);
+    const result = spawnSync(process.execPath, [script, 'dist'], { cwd, encoding: 'utf8', env: bareEnv });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('0 of 1 server-side values set');
   });
 });
