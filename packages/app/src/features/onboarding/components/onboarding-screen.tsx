@@ -45,6 +45,7 @@ import { cardOf, earlyOf } from './country-card';
 import { CountryStep } from './country-step';
 import { DatesStep } from './dates-step';
 import { paidIn } from './kept-question';
+import { LegalLinks } from './legal-links';
 import { NumbersStep } from './numbers-step';
 import { ReminderStep } from './reminder-step';
 import { SummaryStep } from './summary-step';
@@ -339,12 +340,15 @@ export function OnboardingScreen({ device }: OnboardingScreenProps) {
           </Link>
         </>
       ) : profiles === null ? null : step === 'country' ? (
-        <CountryStep
-          choices={countryChoices(profiles, suggestion)}
-          suggestion={suggestion}
-          value={draft.country}
-          onChoose={(country) => choose({ country }, 'template')}
-        />
+        <>
+          <CountryStep
+            choices={countryChoices(profiles, suggestion)}
+            suggestion={suggestion}
+            value={draft.country}
+            onChoose={(country) => choose({ country }, 'template')}
+          />
+          <LegalLinks />
+        </>
       ) : step === 'coins' ? (
         <CoinsStep
           value={draft.coins}

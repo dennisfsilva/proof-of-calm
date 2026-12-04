@@ -90,6 +90,13 @@
   "disclosure": {
     "riskLink": "Risikohinweise"
   },
+  "legal": {
+    "label": "Rechtliche Informationen",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzhinweise",
+    "cookies": "Cookie-Erklärung",
+    "contact": "Kontakt"
+  },
   "reask": {
     "title": "Der Risikotext hat sich geändert",
     "continue": "Akzeptieren und „Heute“ öffnen"

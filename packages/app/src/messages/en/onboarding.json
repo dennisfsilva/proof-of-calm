@@ -91,6 +91,13 @@
     "text": "{product} is software for a plan you design: no orders, no financial or tax advice. You can lose all of it: Bitcoin has fallen more than 75 % from a high four times since 2011; Ethereum fell 94 % in 2018. Use only money you will not need for years.",
     "riskLink": "Risk disclosure"
   },
+  "legal": {
+    "label": "Legal information",
+    "terms": "Terms of use",
+    "privacy": "Privacy notice",
+    "cookies": "Cookie-free statement",
+    "contact": "Contact"
+  },
   "reask": {
     "title": "The risk text has changed",
     "continue": "Accept and open Today"
