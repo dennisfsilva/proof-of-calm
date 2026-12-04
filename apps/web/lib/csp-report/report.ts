@@ -13,13 +13,13 @@ const COUNT_TTL_SECONDS = 730 * 86_400;
 /**
  * Distinct `<directive> <source>` fields a day keeps (docs/SECURITY.md §2): a day of real reports
  * holds a handful (an extension, an injected script), so 500 is room for a bad day; a field is at most
- * about 300 characters, so a day key stays near 150 KB, and a new field past the cap counts under
- * `other`.
+ * 294 characters (a directive of at most 40, a space, a source of at most 253), so a day key's names
+ * stay under 150 KB, and a new field past the cap counts under `other`.
  */
 export const MAX_FIELDS = 500;
 const FIELD_CAP: FieldCap = { maxFields: MAX_FIELDS, overflow: 'other' };
-/** A DNS name's limit (RFC 1035); a longer origin is not one a browser loaded. */
-const MAX_ORIGIN_LENGTH = 253;
+/** A DNS name's limit (RFC 1035); a longer origin or scheme is not one a browser loaded. */
+const MAX_SOURCE_LENGTH = 253;
 
 const CONTENT_TYPES = new Set(['application/csp-report', 'application/reports+json']);
 
@@ -56,8 +56,8 @@ export function blockedSource(value: string | undefined): string {
   if (/^(data|blob|filesystem):/i.test(uri)) return uri.split(':')[0]?.toLowerCase() ?? 'other';
   try {
     const url = new URL(uri);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return url.protocol.replace(/:$/, '');
-    return url.origin.length > MAX_ORIGIN_LENGTH ? 'other' : url.origin;
+    const source = url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : url.protocol.replace(/:$/, '');
+    return source.length > MAX_SOURCE_LENGTH ? 'other' : source;
   } catch {
     return 'other';
   }
