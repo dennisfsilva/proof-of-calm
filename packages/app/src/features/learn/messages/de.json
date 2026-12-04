@@ -61,8 +61,8 @@
   },
   "simulator": {
     "title": "Simulator",
-    "unpublished": "Die Kurshistorie, mit der der Simulator rechnet, ist noch nicht veröffentlicht.",
-    "failed": "Die Kurshistorie konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite dann neu.",
+    "unpublished": "Der Kursverlauf, mit dem der Simulator rechnet, ist noch nicht veröffentlicht.",
+    "failed": "Der Kursverlauf konnte nicht geladen werden. Öffnen Sie diese Seite erneut, um es noch einmal zu versuchen.",
     "dataFrom": "Daten ab {date}, dem ersten Tag mit Krakens Tagesschlusskurs.",
     "credit": "{sources, select, kraken {Referenzschlusskurse: Krakens eigene Tagesschlusskurse, aus öffentlichen Daten von Kraken} mixed {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp, oder Krakens eigener Tagesschlusskurs, wo er der einzige ist} other {Referenzschlusskurse, abgeleitet aus öffentlichen Daten von Kraken und Bitstamp}}{fx, select, ecb {; Wechselkurse: Referenzkurse der EZB} other {}}",
     "fxLine": "Mit dem Referenzkurs der EZB vom jeweiligen Tag aus Euro umgerechnet; an Wochenenden und Feiertagen gilt der letzte Referenzkurs davor.",
@@ -98,10 +98,10 @@
       "legend": {
         "value": "Simulierter Wert",
         "invested": "Investiert",
-        "underwater": "Unter einem früheren Höchststand"
+        "underwater": "Unter einem früheren Hoch"
       },
       "label": "Simulierter Wert und investierter Betrag, {start} bis {end}: Wert von {from} auf {to}",
-      "description": "{fell, select, yes {Der tiefste Rückgang unter einen früheren Höchststand betrug {depth}, von {peak} bis {trough}.} other {Der Wert fiel nicht unter einen früheren Höchststand.}}",
+      "description": "{fell, select, yes {Der tiefste Rückgang unter ein früheres Hoch betrug {depth}, von {peak} bis {trough}.} other {Der Wert fiel nicht unter ein früheres Hoch.}}",
       "table": {
         "summary": "Die Werte als Tabelle anzeigen",
         "month": "Monat",
@@ -110,11 +110,11 @@
       },
       "closes": "Simuliert vom {start} bis {end}.",
       "drawdown": "Maximaler Rückgang",
-      "drawdownDates": "{recovered, select, yes {Vom Höchststand am {peak} zum Tiefststand am {trough}, wieder auf diesem Höchststand am {recovery}.} other {Vom Höchststand am {peak} zum Tiefststand am {trough}, bis {end} nicht wieder auf diesem Höchststand.}}",
-      "noFall": "Der Wert fiel nicht unter einen früheren Höchststand.",
-      "underwater": "Längste Zeit unter einem Höchststand",
+      "drawdownDates": "{recovered, select, yes {Vom Hoch am {peak} zum Tief am {trough}, wieder auf diesem Hoch am {recovery}.} other {Vom Hoch am {peak} zum Tief am {trough}, bis {end} nicht wieder auf diesem Hoch.}}",
+      "noFall": "Der Wert fiel nicht unter ein früheres Hoch.",
+      "underwater": "Längste Zeit unter einem früheren Hoch",
       "days": "{count, plural, one {{figure} Tag} other {{figure} Tage}}",
-      "underwaterDates": "{recovered, select, yes {{from} bis {to}.} other {{from} bis {to}, bis dahin nicht wieder auf dem Höchststand.}}",
+      "underwaterDates": "{recovered, select, yes {{from} bis {to}.} other {{from} bis {to}, bis dahin nicht wieder auf dem Hoch.}}",
       "monthsInLoss": "Monate im Verlust",
       "monthsOf": "{figure} von {months}",
       "gaps": "Kauftage ohne Tagesschlusskurs",

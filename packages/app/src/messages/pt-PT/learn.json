@@ -27,7 +27,7 @@
     "title": "Regras de detenção por país",
     "line": "A regra de detenção de cada país com todas as condições, as fontes e a data da última revisão.",
     "tool": {
-      "app": "O Registo da Proof of Calm mostra o dia em que cada compra cumpre o período de detenção do plano, quando existe um.",
+      "app": "O Registo da Proof of Calm mostra, para cada compra, o primeiro dia depois do período da regra de detenção do plano, quando existe um.",
       "country": "País",
       "noCountry": "Escolha um país.",
       "bought": "Data da compra",
@@ -50,7 +50,7 @@
     "missing": "{coin} não está nestes valores: a {product} não tem histórico de preços desta moeda.",
     "data": "Fechos diários em {currency}, {first} a {last} · Dados de preços da CoinGecko",
     "failed": "Não foi possível carregar o histórico de preços, por isso os valores de hoje não são mostrados. Volte a abrir esta página para tentar de novo.",
-    "fallsOf": "Quedas anteriores de {coin}, calculadas pela {product} a partir {basis, select, intraday {dos máximos e mínimos intradiários de cada fonte} close {dos fechos diários de cada fonte} other {dos máximos e mínimos intradiários de {intraday} e dos fechos diários de {closes}}}, em dólares americanos:",
+    "fallsOf": "Quedas anteriores de {coin}, calculadas pela {product} a partir {basis, select, intraday {dos máximos e mínimos intradiários de cada fonte} close {dos fechos diários de cada fonte} other {dos máximos e mínimos intradiários de {intraday} e dos fechos diários de {closes}}}, em dólares dos EUA:",
     "fall": "{fall} de {high} a {low} · {publisher}",
     "noFalls": "A {product} não tem nenhuma queda anterior datada de {coin}.",
     "fallsFailed": "Não foi possível carregar as quedas anteriores. Volte a abrir esta página para tentar de novo.",
@@ -62,7 +62,7 @@
   "simulator": {
     "title": "Simulador",
     "unpublished": "O histórico de preços em que o simulador se baseia ainda não está publicado.",
-    "failed": "Não foi possível carregar o histórico de preços. Verifique a ligação e depois recarregue a página.",
+    "failed": "Não foi possível carregar o histórico de preços. Volte a abrir esta página para tentar de novo.",
     "dataFrom": "Dados desde {date}, o primeiro dia com o fecho da Kraken.",
     "credit": "{sources, select, kraken {Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken} mixed {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único} other {Fechos de referência derivados de dados públicos da Kraken e da Bitstamp}}{fx, select, ecb {; câmbio: taxas de referência do BCE} other {}}",
     "fxLine": "Valores convertidos de euros à taxa de câmbio de referência do BCE de cada dia; num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele.",
@@ -112,7 +112,7 @@
       "drawdown": "Queda máxima",
       "drawdownDates": "{recovered, select, yes {Do máximo de {peak} ao mínimo de {trough}, de volta a esse máximo em {recovery}.} other {Do máximo de {peak} ao mínimo de {trough}, ainda abaixo desse máximo em {end}.}}",
       "noFall": "O valor não caiu abaixo de um máximo anterior.",
-      "underwater": "Período mais longo abaixo de um máximo",
+      "underwater": "Período mais longo abaixo de um máximo anterior",
       "days": "{count, plural, one {{figure} dia} other {{figure} dias}}",
       "underwaterDates": "{recovered, select, yes {De {from} a {to}.} other {De {from} a {to}, ainda abaixo do máximo nessa data.}}",
       "monthsInLoss": "Meses com perda",
@@ -171,7 +171,7 @@
   },
   "chart": {
     "label": "Quedas de cada máximo até ao mínimo mais baixo que se lhe seguiu, de {coins}, {first} a {last}",
-    "description": "Uma barra por moeda e ciclo, com o comprimento da queda do máximo ao mínimo, em dólares americanos.",
+    "description": "Uma barra por moeda e ciclo, com o comprimento da queda do máximo ao mínimo, em dólares dos EUA.",
     "bar": "{coin} {year}",
     "summary": "Mostrar as quedas numa tabela",
     "columns": {
@@ -181,7 +181,7 @@
       "fall": "Queda",
       "source": "Fonte"
     },
-    "source": "{basis, select, intraday {Máximos e mínimos intradiários de {intraday}} close {Fechos diários de {closes}} other {Máximos e mínimos intradiários de {intraday} e os fechos diários de {closes}}}, em dólares americanos, {first} a {last}; as quedas são um cálculo próprio da {product}.",
+    "source": "{basis, select, intraday {Máximos e mínimos intradiários de {intraday}} close {Fechos diários de {closes}} other {Máximos e mínimos intradiários de {intraday} e os fechos diários de {closes}}}, em dólares dos EUA, {first} a {last}; as quedas são um cálculo próprio da {product}.",
     "failed": "Não foi possível carregar as quedas anteriores. Volte a abrir esta página para tentar de novo."
   }
 }
