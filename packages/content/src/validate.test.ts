@@ -366,6 +366,15 @@ describe('validateContent: the percent sign keeps its number locale’s spacing 
     expect(codes([file(pt, profile({ locales: ['pt-PT', 'en-GB'] }))])).toEqual([]);
   });
 
+  // Only a locale of a UI language ever formats a number (`numberLocaleFor`), so only it is held to the joiner.
+  it('holds only the locales of a UI language to the number locale’s joiner', () => {
+    const belgium = (locales: string[]) => file(pt, profile({ locales, numberFormatLocale: 'nl-BE' }));
+    expect(codes([belgium(['nl-BE', 'fr-BE'])])).toEqual([]);
+    expect(codes([belgium(['nl-BE', 'de-BE'])])).toEqual([
+      'percent-joiner: locales: de-BE writes U+00A0, numberFormatLocale nl-BE writes none',
+    ]);
+  });
+
   it('reports a malformed locale tag for its file, and goes on with the other checks and files', () => {
     const other = file(pt, profile({ name: 'Country, with a spaced 5 %' }));
     const run = (overrides: Record<string, unknown>) => () => codes([file(pt, profile(overrides)), other]);
