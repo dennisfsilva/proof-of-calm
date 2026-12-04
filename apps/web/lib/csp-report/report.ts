@@ -2,7 +2,7 @@
 // and from the Reporting API (application/reports+json). Only the directive and the blocked origin or
 // keyword are kept, counted per UTC day; no page, path, query, user agent or address is stored.
 import * as z from 'zod/mini';
-import type { KeyValueStore } from '../server/store';
+import type { FieldCap, KeyValueStore } from '../server/store';
 
 /** A report is a few hundred bytes; anything larger is not one. */
 export const MAX_REPORT_BYTES = 16_384;
@@ -17,7 +17,7 @@ const COUNT_TTL_SECONDS = 730 * 86_400;
  * `other`.
  */
 export const MAX_FIELDS = 500;
-const FIELD_CAP = { maxFields: MAX_FIELDS, overflow: 'other' } as const;
+const FIELD_CAP: FieldCap = { maxFields: MAX_FIELDS, overflow: 'other' };
 /** A DNS name's limit (RFC 1035); a longer origin is not one a browser loaded. */
 const MAX_ORIGIN_LENGTH = 253;
 
