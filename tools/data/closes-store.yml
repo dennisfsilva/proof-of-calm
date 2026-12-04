@@ -29,9 +29,12 @@
 # delivered, since the day is the exchange's, not the pair's) and saved right after its step, so a
 # commit or push that fails later leaves the day read. The
 # marks are the only cache. After a commit step that passed, the refresh step writes the dataset
-# (dataset.ts, from the store) and then the ECB's rates (ecb.ts) into main's packages/data/prices, with no
-# secret, prints only their closed lines, refuses any entry there but a regular file with a published
-# name, and sets the job's outputs (refreshed, revised, ecb, both lines and the main commit it read); a
+# (dataset.ts, from the store), then the ECB's rates (ecb.ts), then, once they are written, the dataset
+# again, so a coin Kraken lists in US dollars only takes the day's new rate (ADR-0036, Reading of
+# 2026-12-04), into main's packages/data/prices, with no secret, prints only their closed lines, checks
+# both dataset lines, refuses any entry there but a regular file with a published name, and sets the
+# job's outputs (refreshed, revised summed over both runs, ecb, the ECB's line, the second dataset line
+# and the main commit it read); a
 # changed folder is the one artifact, prices, kept one day. A failed ECB read fails the step after the
 # outputs are set, and the dataset still goes up.
 # The publish job (daily.md, The data pull request; ADR-0059) runs only when the refresh found the folder
@@ -186,20 +189,25 @@ jobs:
           digest() { find "$PRICES" -type f -exec sha256sum {} + | sort | sha256sum; }
           before=$(digest)
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")
           pattern='^dataset: [0-9]+ coins, [0-9]+ days, [0-9]+ two-source, [0-9]+ kraken only, ([0-9]+) revised, [0-9]+ sources kept$'
+          dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")
           if ! [[ $dataset =~ $pattern ]]; then echo "refresh refused: the dataset's line is outside its closed set"; exit 1; fi
           echo "$dataset"
-          echo "revised=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"
+          revised=${BASH_REMATCH[1]}
           ecb=false
           if rates=$(node --import ./tools/data/hooks.ts tools/data/ecb.ts --out "$PRICES"); then
-            pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-            if ! [[ $rates =~ $pattern ]]; then echo "refresh refused: the ECB's line is outside its closed set"; exit 1; fi
+            rates_pattern='^ecb: 3 currencies, [0-9]+ days, [0-9]{4}-[0-9]{2}-[0-9]{2}\.\.[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            if ! [[ $rates =~ $rates_pattern ]]; then echo "refresh refused: the ECB's line is outside its closed set"; exit 1; fi
             echo "$rates"
             echo "ecb-line=$rates" >> "$GITHUB_OUTPUT"
             ecb=true
+            dataset=$(node --import ./tools/data/hooks.ts tools/data/dataset.ts --store "$STORE" --out "$PRICES")
+            if ! [[ $dataset =~ $pattern ]]; then echo "refresh refused: the dataset's line is outside its closed set"; exit 1; fi
+            echo "$dataset"
+            revised=$((revised + BASH_REMATCH[1]))
           fi
+          echo "revised=$revised" >> "$GITHUB_OUTPUT"
+          echo "dataset-line=$dataset" >> "$GITHUB_OUTPUT"
           echo "ecb=$ecb" >> "$GITHUB_OUTPUT"
           strays=$(find "$PRICES" -mindepth 1 -regextype posix-extended ! \( -type f -regex '.*/([A-Z0-9]{1,12}-EUR|EUR-(USD|GBP|CHF)|index)\.json' \) | wc -l)
           if [ "$strays" != 0 ]; then echo "refresh refused: $strays entries outside the published names"; exit 1; fi
