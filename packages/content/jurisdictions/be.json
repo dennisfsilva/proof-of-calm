@@ -15,7 +15,7 @@
   "holdingRuleConditions": [],
   "lotRule": "fifo",
   "lotScope": "global",
-  "lotRuleNote": "First in, first out by law (art.\u00a0102 CIR\u00a092). A lot bought before 1\u00a0January\u00a02026 counts from its value on 31\u00a0December\u00a02025, or, for sales until 31\u00a0December\u00a02030, from its proven higher cost at the average per asset.",
+  "lotRuleNote": "First in, first out by law (art.\u00a0102 CIR\u00a092). A lot bought before 1\u00a0January\u00a02026 counts from its value on 31\u00a0December\u00a02025. For sales until 31\u00a0December\u00a02030 you can ask to use its higher, proven acquisition value, averaged per asset.",
   "card": {
     "classification": "Gains on financial assets, crypto-assets included, in the normal management of private assets (art.\u00a090 CIR\u00a092, law of 6\u00a0April\u00a02026). Speculative gains keep the existing regime (art.\u00a090, 1\u00b0); professional gains are professional income.",
     "taxableEvents": [
@@ -78,12 +78,12 @@
       }
     ],
     "allowances": [
-      "In the 10% regime only, the first EUR\u00a010\u00a0000 of gains made in 2026 is exempt per taxpayer. Its base amount is EUR\u00a04855, indexed each year. You claim it in your return.",
+      "In the 10% regime only, the first EUR\u00a010\u00a0000 of gains made in 2026 is exempt per taxpayer. The law sets it as EUR\u00a04855, indexed each year. You claim it in your return.",
       "From income year 2027, subject to a royal decree, the unused part of the first EUR\u00a01000 of a year's exemption carries forward. Carried amounts add at most EUR\u00a05000 in a year, oldest first, so the exemption reaches at most EUR\u00a015\u00a0000.",
       "A lot bought before 1\u00a0January\u00a02026 counts from its value on 31\u00a0December\u00a02025. For sales until 31\u00a0December\u00a02030 you can ask to use its higher, proven acquisition value instead.",
       "Fees for buying or selling are not deducted from the gain."
     ],
-    "holdingRuleText": "No holding-period rule: a sale, a swap or a payment with crypto is taxable whatever the holding period. Whether gains fall in normal management (10%) or count as speculative (33%) depends on the facts. For crypto, the explanatory memorandum names the share of your movable assets held in crypto, borrowing, automated trading software and the number of transactions.",
+    "holdingRuleText": "No holding-period rule: a sale, a swap or a payment with crypto is taxable whatever the holding period. Whether gains fall in normal management (10%) or count as speculative (33%) depends on the facts. For crypto, the explanatory memorandum names four factors: the share of your movable assets held in crypto, borrowing, automated trading software, and the number of transactions.",
     "lotRuleText": "First in, first out: each sale takes the oldest lots first. Without proof of a lot's acquisition value, the whole sale price is taxed.",
     "losses": "In the 10% regime, a loss, with its acquisition value proven, reduces the same year's gains in the same category of financial assets, crypto and shares in that category alike. It does not carry forward to later years.",
     "reporting": [
@@ -91,14 +91,14 @@
       "Crypto platforms collect data on EU residents' transactions from 1\u00a0January\u00a02026 (DAC8). The first exchange of that data between EU countries takes place by 30\u00a0September\u00a02027."
     ],
     "caveats": [
-      "Whether your gains count as normal management, speculative or professional.",
+      "Whether your gains count as normal management, speculative, or professional.",
       "The value on 31\u00a0December\u00a02025 and proof of your acquisition values.",
       "Staking rewards.",
       "The return's boxes for these gains and the declaration of accounts abroad.",
       "Moving abroad, which counts as a disposal.",
       "The actions against the law at the Constitutional Court."
     ],
-    "summary60": "Belgium taxes gains on crypto and other financial assets at 10% from 1\u00a0January\u00a02026. Holdings bought earlier count from their value on 31\u00a0December\u00a02025. The first EUR\u00a010\u00a0000 of gains at 10% is exempt in 2026. Swaps and spending count as sales. No holding-period exemption. Lots are matched first in, first out. Speculative gains are taxed at 33%."
+    "summary60": "Belgium taxes gains on financial assets, crypto included, at 10% from 1\u00a0January\u00a02026. A purchase before then counts from its value on 31\u00a0December\u00a02025. The first EUR\u00a010\u00a0000 of gains taxed at 10% is exempt in 2026. Swaps and spending count as sales. No holding-period exemption. Sales take the oldest purchases first. Speculative gains are taxed at 33%."
   },
   "pendingChanges": [
     {
