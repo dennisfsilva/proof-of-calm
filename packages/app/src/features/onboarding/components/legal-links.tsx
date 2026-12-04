@@ -5,10 +5,8 @@ import { useTranslations } from 'use-intl';
 // pages Settings → About links, with About's labels, paths, order and look, so they are reached before a plan
 // exists. Navigation, not a disclosure: no sentence, so it counts toward no budget of docs/LEGAL.md §4. Plain
 // anchors to the site pages, as every Risk link in the app; inline in one line, so their target size follows
-// the text (WCAG 2.5.8). The messages are onboarding's: Settings' namespace is not loaded on this route. Each item
-// is one inline-block box, its link and the dot a no-break space glues after it, and a plain space joins the items:
-// an item that does not fit moves to the next line whole (split, a label reads as two links), only an item wider
-// than the line wraps inside its own box, and no line starts with a dot.
+// the text (WCAG 2.5.8). The messages are onboarding's: Settings' namespace is not loaded on this route. How the
+// row wraps between whole items: docs/DESIGN.md §8, the legal rows (split, a label reads as two links).
 
 const LINK = 'text-ink underline underline-offset-4 hover:text-ink-2';
 const SEPARATOR = '\u00a0·';
