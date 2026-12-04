@@ -1,6 +1,7 @@
 import type { CoinId, CurrencyCode } from '@proofofcalm/core';
 import { useEffect, useRef, useState } from 'react';
 import type { DayCloses } from '../../../lib/closes/file-closes';
+import { loadNamespace } from '../../../lib/i18n';
 import type { Holding } from '../../../lib/services/catalogue';
 import { type CloseOn, follows } from '../lib/dated';
 import type { FormState } from '../lib/form';
@@ -15,9 +16,12 @@ export type DateCloses = { readonly closes: DayCloses | null; readonly status: D
 
 // Loaded on demand, as the tax-year file loads them: a static import would put the closes reader, which the simulator
 // shares, in a chunk of its own whose name Today's entry then lists (docs/ENGINEERING.md §4). The catalogue's filter
-// runs there too: imported here, the catalogue would leave its chunk for one more name in that list.
-const loadFromSite: LoadDayCloses = async (plan, coins, currency) =>
-  (await import('../../../lib/closes/file-closes')).loadDayCloses(plan, coins, currency);
+// runs there too: imported here, the catalogue would leave its chunk for one more name in that list. The closes'
+// namespace, with the line on a close converted from US dollars, loads with it, so the line is there with the fill.
+const loadFromSite: LoadDayCloses = async (plan, coins, currency) => {
+  const [closes] = await Promise.all([import('../../../lib/closes/file-closes'), loadNamespace('closes')]);
+  return closes.loadDayCloses(plan, coins, currency);
+};
 
 /** The closes as the price fill reads them (`withDate`): the close alone, without its source. */
 export const pricesOf = (closes: DayCloses | null): CloseOn | undefined =>

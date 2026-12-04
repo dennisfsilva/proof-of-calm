@@ -5,7 +5,8 @@ import type { ClosesCredit } from '../../../lib/closes/reference-closes';
 /**
  * The credit for the closes the form filled in (packages/data/DATA-LICENSE.md, Credit): one line, chosen by the
  * coin-days filled, as `creditOn` chooses a file's: Kraken's when every one is Kraken's close alone, mixed when some
- * are, the mean when none are; none when no price is a close. A close converted at the ECB's rate adds its FX part.
+ * are, the mean when none are; none when no price is a close. A close converted at the ECB's rate, out of euros or from
+ * Kraken's US dollar close, adds its FX part.
  */
 function closesCredit(days: readonly DayClose[]): ClosesCredit | null {
   if (days.length === 0) return null;
@@ -46,7 +47,7 @@ export function CloseLines({ earlier, lines, days, waiting }: CloseLinesProps) {
       ))}
       {sources !== null && (
         <p className="text-14 text-ink-2">
-          {t('log.form.closeCredit', { sources, fx: days.some((day) => day.converted) ? 'ecb' : 'none' })}
+          {t('log.form.closeCredit', { sources, fx: days.some((day) => day.converted || day.fromUsd) ? 'ecb' : 'none' })}
         </p>
       )}
     </>

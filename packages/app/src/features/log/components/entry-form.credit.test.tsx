@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { DEFAULT_PREFS, type Entry } from '@proofofcalm/core';
+import { DEFAULT_PREFS, type Entry, type Price } from '@proofofcalm/core';
 import { anEntry, aPlan, date, money, units } from '@proofofcalm/core/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,9 +8,11 @@ import { I18nProvider } from '../../../lib/i18n';
 import type { PricesState } from '../../../lib/ports';
 import { ServicesProvider } from '../../../lib/services';
 import { createTestServices, TEST_PRICES } from '../../../lib/services/testing';
+import closes from '../../../messages/en/closes.json';
 import errors from '../../../messages/en/errors.json';
 import log from '../../../messages/en/log.json';
 import { EntryForm, type EntryFormProps } from './entry-form';
+import type { LoadDayCloses } from './use-date-closes';
 
 // The CoinGecko credit beside the price the form filled in (ADR-0050, docs/CONTENT-STYLE.md §3 "Prices attribution"):
 // shown while the field shows the snapshot's price, gone once the person types one of their own. The clock reads
@@ -26,7 +28,7 @@ async function renderForm(props: Partial<EntryFormProps> = {}, prices: PricesSta
   });
   render(
     <ServicesProvider services={services}>
-      <I18nProvider messages={{ errors, log }}>
+      <I18nProvider messages={{ closes, errors, log }}>
         <EntryForm kind="extra" editing={[]} onDone={vi.fn()} {...props} />
       </I18nProvider>
     </ServicesProvider>,
@@ -74,6 +76,27 @@ describe('EntryForm, the CoinGecko credit', () => {
     await renderForm({}, { ...TEST_PRICES, source: 'manual' });
     expect(price().value).toBe('60 000,12');
     expect(credit()).toBeNull();
+  });
+
+  // A close that is Kraken's US dollar close converted to euros at the ECB's rate (`from: 'USD'`): the credit names the
+  // ECB's rates, and the line under the fill names the coin and that day's rate.
+  it('a fill from a converted close shows the FX part and the line of that day', async () => {
+    const converted: LoadDayCloses = async () => (coin, day) =>
+      coin === 'BTC' && day === '2026-10-18'
+        ? { close: '58000' as Price, krakenOnly: true, converted: false, fromUsd: true }
+        : null;
+    await renderForm({ loadCloses: converted });
+    type('Date', '2026-10-18');
+    expect(
+      await screen.findByText(
+        "Reference closes: Kraken's own daily closes, from Kraken public data; FX: ECB reference rates",
+      ),
+    ).toBeTruthy();
+    const line = screen.getByText(
+      "BTC: Kraken's close in US dollars, converted to euros at the ECB's reference rate of that day. A weekend or holiday uses the last rate before it.",
+    );
+    expect(line.className.split(' ')).toContain('text-13');
+    expect(screen.queryByText(/^Converted from euros/)).toBeNull();
   });
 
   it("shows no credit on an edit, whose price is the entry's own", async () => {
