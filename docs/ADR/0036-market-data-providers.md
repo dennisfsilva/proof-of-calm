@@ -821,6 +821,37 @@ Rejected:
   tier, is the owner's decision (#23, Needs the owner). No switch does the second today:
   `PUBLISH.krakenOnly` only lets a day with Kraken's close alone be published.
 
+### Reading of 2026-12-04: the coins Kraken lists in US dollars only (#696)
+
+- Eight coins of the catalogue have a Kraken pair in US dollars and none in euros: DCR, FF, LIT,
+  NEXO, OKB, PEARL, PIEVERSE and STABLE (`packages/data/pairs.json`). `tools/data/dataset.ts` reads
+  only `closes/kraken/<COIN>-USD.csv` for such a coin and writes each day as Kraken's US dollar close
+  divided by the ECB's EUR-USD reference rate of that day, or on a weekend or TARGET closing day the
+  last rate before it, at most 4 days, rounded half-even once to 10 significant figures and never
+  fewer than 10 decimals (`convertedDays` in `tools/data/reference.ts`). The entry says
+  `"sources": 1`, `"only": "kraken"` and `"from": "USD"`.
+- The write rule: a day is written only once `EUR-USD.json` in the output folder holds a rate dated on
+  or after it, so a day never takes a carried rate that a later ECB publication would replace. A day
+  is never written twice with different values: it keeps its first close and sources, as the Reading
+  of 2026-12-03 above keeps every published day's, and the published-days check compares `from` as a
+  source.
+- The order: a refresh writes the dataset, then the ECB's rates, then the dataset again when the rates
+  were written, so the day the rates reach is written in the same refresh. The daily job's refresh
+  step and its dry run check both dataset lines and sum their revised closes; the hand refresh runs
+  the same order (`tools/data/README.md`, Dataset and ECB).
+- Coverage: such a day is Kraken's own close in another unit, so question 4's yes above covers it as
+  a day where Kraken's is the only close. The rounding keeps it so: the converted close times the
+  rate it used gives Kraken's own close back at its own decimals, a property of a 10-figure quotient
+  for closes of up to 9 figures, tested in `tools/data/reference.test.ts`; on the store of
+  2026-12-04, 1,580 of 1,580 real days came back exactly (counts only, no close printed).
+- The credit: a `from: "USD"` day is credited as Kraken's alone, with the FX part, "; FX: ECB
+  reference rates", added in euros too, since its value is already converted
+  (`packages/data/DATA-LICENSE.md`, Credit).
+- LIT: Bitstamp lists LIT in euros and US dollars, and the store holds Bitstamp's LIT closes from the
+  pipeline's first Bitstamp day, 2026-11-26. None of them enters a LIT day: every LIT day, those from
+  2026-11-26 on included, is Kraken's converted close alone, so no published mean mixes a converted
+  close with an exchange's own.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.

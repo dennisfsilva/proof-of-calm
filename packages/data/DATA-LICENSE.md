@@ -9,8 +9,9 @@ which then opens them too. ADR-0036 records each change to a published close.
 
 Each value is a daily reference close of one coin in euros (EUR), computed by Proof of Calm from
 exchanges' public data. A close from two sources is no exchange's data; a close from Kraken alone is
-Kraken's own close (below); neither is a price anyone can trade at. Each date is a day in UTC, from
-00:00 to 24:00.
+Kraken's own close (below), and for a coin Kraken lists in US dollars only it is Kraken's US dollar
+close converted to euros at the ECB's reference rate (below); none is a price anyone can trade at. Each
+date is a day in UTC, from 00:00 to 24:00.
 
 ## How they are made
 
@@ -20,13 +21,20 @@ Kraken's own close (below); neither is a price anyone can trade at. Each date is
   `"only": "kraken"`: that value is Kraken's own close, and Proof of Calm credits it to Kraken where
   it shows it. ADR-0036's Reading of 2026-11-30 records Kraken's answer of 27 Nov 2026 on such
   days.
+- A coin Kraken lists in US dollars only takes Kraken's US dollar close divided by the ECB's
+  reference rate of that day, or on a weekend or TARGET closing day the last rate before it, at most
+  4 days, rounded half-even once to 10 significant figures and never fewer than 10 decimals. Its
+  entry also says `"from": "USD"`. A day is written only once the rates file holds a rate dated on or
+  after it. Such a day is still credited as Kraken's alone, with the FX part of the line below added in euros
+  too; Bitstamp's closes of the coin are not used (ADR-0036, Reading of 2026-12-04).
 - A day with no close, or with Bitstamp's close alone, has no entry. A missing day is never filled.
 - An exchange that recorded no trades on a day has no close for that day.
 
 ## Sources and periods
 
-- Kraken: its daily EUR closes, from each coin's first day with a EUR close on Kraken; index.json
-  gives each coin's first and last day.
+- Kraken: its daily EUR closes, from each coin's first day with a EUR close on Kraken, and for
+  a coin it lists in US dollars only its daily USD closes, from the coin's first day with a USD close
+  on Kraken that a rate covers; index.json gives each coin's first and last day.
 - Bitstamp: its public API, from its close of 26 Nov 2026, which the pipeline's first run read on
   27 Nov 2026; no older Bitstamp close is used.
 
@@ -43,10 +51,9 @@ Proof of Calm shows these values with one line, chosen by the days the chart or 
   > the only one
 
 A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
-line, on converted values only, as the simulator's in a plan's USD, GBP or CHF. The closes files hold
-no such value: they are in euros, so a line over euros alone, such as the simulator's for a euro plan or
-none, leaves that part out. The French and Dutch tax-year files choose the line by the days their values use
-and write that part as " · FX: ECB reference rates", since no header cell of theirs holds a `;`, then a
+line, on converted values only, as the simulator's in a plan's USD, GBP or CHF, and on a day whose
+entry says `"from": "USD"` in euros too, since its value is already converted. The French and Dutch
+tax-year files choose the line by the days their values use and write that part as " · FX: ECB reference rates", since no header cell of theirs holds a `;`, then a
 line of their own saying that the reference closes and the values from them are converted from euros
 (`docs/DOMAIN.md` §3.13).
 
@@ -54,7 +61,10 @@ line of their own saying that the reference closes and the values from them are 
 
 EUR-USD.json, EUR-GBP.json and EUR-CHF.json hold the euro foreign exchange reference rates of the
 European Central Bank as the ECB publishes them: the values are unchanged, and the files reformat the
-ECB's XML as JSON and keep three currencies from 2013-09-10. Source: European Central Bank. This
+ECB's XML as JSON and keep three currencies from 2013-09-10. Source: European Central Bank. The
+closes of a coin Kraken lists in US dollars only use the EUR-USD rates in modified form: Kraken's US
+dollar close divided by the rate and the quotient rounded (How they are made); the rates files
+themselves hold the ECB's values unchanged. This
 repository grants no licence for them; the ECB's own terms apply.
 
 ## No warranty and no advice
