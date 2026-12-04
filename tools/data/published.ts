@@ -34,8 +34,9 @@ export type Comparison = {
   reentries: { file: string; changed: number }[];
 };
 
-type Day = { close: unknown; sources: unknown; only: unknown };
-const sourcesDiffer = (now: Day, old: Day) => now.sources !== old.sources || now.only !== old.only;
+type Day = { close: unknown; sources: unknown; only: unknown; from: unknown };
+const sourcesDiffer = (now: Day, old: Day) =>
+  now.sources !== old.sources || now.only !== old.only || now.from !== old.from;
 
 /** A coin file's days by date; throws on a file that is not an object with a list of dated days. */
 function daysOf(text: string): Map<string, Day> {
@@ -44,9 +45,9 @@ function daysOf(text: string): Map<string, Day> {
   if (!Array.isArray(list)) throw new Error('no list of days');
   const days = new Map<string, Day>();
   for (const entry of list as unknown[]) {
-    const { date, close, sources, only } = (entry ?? {}) as Record<string, unknown>;
+    const { date, close, sources, only, from } = (entry ?? {}) as Record<string, unknown>;
     if (typeof date !== 'string') throw new Error('a day without a date');
-    if (!days.has(date)) days.set(date, { close, sources, only: only ?? null });
+    if (!days.has(date)) days.set(date, { close, sources, only: only ?? null, from: from ?? null });
   }
   return days;
 }

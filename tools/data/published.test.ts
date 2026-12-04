@@ -14,7 +14,7 @@ import { comparePublished, publishedLines, readHistory } from './published.ts';
 useGitDecoy();
 const SCRIPT = fileURLToPath(new URL('./published.ts', import.meta.url));
 
-type Day = { date: string; close: string; sources: 1 | 2 | 3; only?: string };
+type Day = { date: string; close: string; sources: 1 | 2 | 3; only?: string; from?: string };
 const day = (date: string, close: string, only?: string): Day =>
   only === undefined ? { date, close, sources: 2 } : { date, close, sources: 1, only };
 const coin = (name: string, days: Day[]) =>
@@ -144,6 +144,26 @@ describe('comparePublished on a re-entry', () => {
       lines: [REFUSED_BTC],
       refused: true,
     });
+  });
+
+  it('refuses a re-entered date whose from differs', () => {
+    const converted = { ...BTC[0], from: 'USD' };
+    for (const [was, now] of [
+      [converted, BTC[0]],
+      [BTC[0], converted],
+    ] as const) {
+      const head = folder({ BTC: [now, ...BTC.slice(1)] });
+      expect(verdict(head, NONE, history({ BTC: [[was, ...BTC.slice(1)]] }))).toEqual({
+        lines: [REFUSED_BTC],
+        refused: true,
+      });
+      // A published day whose from changes changes its sources.
+      expect(comparePublished(folder({ BTC: [was, ...BTC.slice(1)] }), head).losses).toEqual([
+        { file: 'BTC-EUR.json', lost: 0, changed: 1 },
+      ]);
+    }
+    const same = folder({ BTC: [converted, ...BTC.slice(1)] });
+    expect(verdict(same, NONE, history({ BTC: [[converted, ...BTC.slice(1)]] })).refused).toBe(false);
   });
 
   it('passes a re-entry with the old values, counted as checked, and a date the history lacks as added', () => {
