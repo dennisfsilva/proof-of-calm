@@ -973,9 +973,9 @@ unsubscribe header; nothing is ever sent that was not asked for.
 
 1. Run the banned-words lint; zero findings, allow-list entries justified.
 2. Read every new string aloud once; cut filler; one idea per sentence.
-3. Every number has a unit and a date; every date has a year. A law citation stands apart from a
-   percentage beside it (§4): `pnpm validate:content` passes `art. 33.1 to 28%`, which reads as a
-   range, so this read catches it.
+3. Every number has a unit and a date; every date has a year. `pnpm validate:content` passes a law
+   citation joined to a percentage (`art. 33.1 to 28%`, refused by §4), so read every citation
+   beside a percentage.
 4. Buttons are verbs; errors name the fix; nothing says "we" in an error.
 5. No sentence tells anyone what, when or where to buy, hold or sell; templates and reminders are
    mechanical. Read by hand what the lint passes (§2), such as a sentence with `{sold}`, `{fee}`,
@@ -992,10 +992,9 @@ unsubscribe header; nothing is ever sent that was not asked for.
    in the country of the variant. The reader gets one capture of every screen and the list of named
    questions (#414 for pt-PT), with a page that states the register and what is fixed (§9). Every
    answer that is applied passes the banned-words lint, brand's read and, for a legal or risk text,
-   counsel's read. A changed term is recorded in §9 for pt-PT and in German's own section, which
-   the first German change adds, and the word it replaces joins the `RETIRED` list of both one-word
-   tests (`packages/content/src/one-word.test.ts`, `packages/app/src/lib/i18n/one-word.test.ts`).
-   German's strings so far (`docs/ROADMAP.md`, M2's German item) stay hidden until the native
+   counsel's read. A changed term is recorded in §9 for pt-PT and in §10 for German. The word it
+   replaces joins the `RETIRED` list of both one-word tests (`packages/content/src/one-word.test.ts`,
+   `packages/app/src/lib/i18n/one-word.test.ts`). German's strings so far (`docs/ROADMAP.md`, M2's German item) stay hidden until the native
    reader's read.
 10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
     stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's

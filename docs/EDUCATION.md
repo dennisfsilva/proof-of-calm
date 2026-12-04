@@ -135,8 +135,8 @@ buy day); what the app shows instead: one line on Today, once per fall, from pri
 the fall page.
 **Chart**: none.
 **Caveat**: "Leaving out noise is not leaving out risk; a fall can go deeper than any before it." (Risk
-honestly shipped in M2 (`packages/content/learn/risk-honestly.mdx`), and the caveat still points to no
-module; whether it points there is M3's decision, #755.)
+honestly shipped in M2, `packages/content/learn/risk-honestly.mdx`; the caveat points to no module until
+M3 decides, #755.)
 **Facts needed**: §9 l.
 
 ## 6. When the market drops
