@@ -21,6 +21,7 @@ export type LazyNamespace = Exclude<Namespace, StaticNamespace>;
 export type NamespaceLoaders = { [N in LazyNamespace]: () => Promise<{ default: Messages[N] }> };
 
 const ENGLISH: NamespaceLoaders = {
+  closes: () => import('../../messages/en/closes.json'),
   countries: () => import('../../messages/en/countries.json'),
   learn: () => import('../../messages/en/learn.json'),
   log: () => import('../../messages/en/log.json'),
@@ -31,6 +32,7 @@ const ENGLISH: NamespaceLoaders = {
 };
 
 const PORTUGUESE: NamespaceLoaders = {
+  closes: () => import('../../messages/pt-PT/closes.json'),
   countries: () => import('../../messages/pt-PT/countries.json'),
   learn: () => import('../../messages/pt-PT/learn.json'),
   log: () => import('../../messages/pt-PT/log.json'),
@@ -41,6 +43,7 @@ const PORTUGUESE: NamespaceLoaders = {
 };
 
 const GERMAN: NamespaceLoaders = {
+  closes: () => import('../../messages/de/closes.json'),
   countries: () => import('../../messages/de/countries.json'),
   learn: () => import('../../messages/de/learn.json'),
   log: () => import('../../messages/de/log.json'),

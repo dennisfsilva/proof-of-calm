@@ -1,5 +1,7 @@
+import { COINS } from '@proofofcalm/content';
 import {
   type CalendarDate,
+  type CoinId,
   type CurrencyCode,
   decimal,
   decimalPlaces,
@@ -44,6 +46,11 @@ export type SimulationViewProps = {
   readonly credit: ClosesCredit;
   /** The closes were converted from euros with the ECB's rates: the credit names them and a line says how. */
   readonly converted: boolean;
+  /**
+   * The coins with a day in the run that is Kraken's US dollar close converted to euros at the ECB's rate: the credit
+   * names the ECB's rates and a line names the coins, before the line on a conversion out of euros.
+   */
+  readonly usdCoins: readonly CoinId[];
 };
 
 function Figure({
@@ -72,7 +79,9 @@ export function SimulationView({
   feePercent,
   credit,
   converted,
+  usdCoins,
 }: SimulationViewProps) {
+  const closesT = useTranslations('closes');
   const t = useTranslations('learn');
   const f = useFormatters();
   const geometry = useMemo(() => simulatorGeometry(simulation.series, SIMULATION_VIEW_BOX), [simulation.series]);
@@ -136,8 +145,18 @@ export function SimulationView({
           </a>
         </p>
         <p className="text-14 text-ink-2">
-          {t('simulator.credit', { sources: credit, fx: converted ? 'ecb' : 'none' })}
+          {t('simulator.credit', { sources: credit, fx: converted || usdCoins.length > 0 ? 'ecb' : 'none' })}
         </p>
+        {usdCoins.length > 0 && (
+          <p className="text-14 text-ink-2">
+            {closesT('usdLine', {
+              coins: f.list(usdCoins.map((coin) => COINS.find((listed) => listed.id === coin)?.name ?? coin)),
+              // A run spans many days, so each coin has many such closes: the plural, whatever the coins' count.
+              count: Number.POSITIVE_INFINITY,
+              span: 'each',
+            })}
+          </p>
+        )}
         {converted && <p className="text-14 text-ink-2">{t('simulator.fxLine')}</p>}
       </div>
       <dl className="grid grid-cols-1 gap-stack-sm sm:grid-cols-2">

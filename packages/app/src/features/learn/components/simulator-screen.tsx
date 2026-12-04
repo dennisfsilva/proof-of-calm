@@ -25,6 +25,7 @@ import {
   loadRates,
   loadReferenceCloses,
   toPriceHistory,
+  usdCoinsOf,
 } from '../../../lib/closes/reference-closes';
 import { useFormatters, usePlatform, useSnapshot } from '../../../lib/services';
 import { type ClosesRange, defaultWindow } from '../lib/simulator-dates';
@@ -51,6 +52,8 @@ type Shown = {
   readonly feePercent: Percent;
   readonly closesFrom: CalendarDate;
   readonly credit: ClosesCredit;
+  /** The funded coins with a day in that span converted from Kraken's US dollar close. */
+  readonly usdCoins: readonly CoinId[];
 };
 
 export type SimulatorScreenProps = {
@@ -219,6 +222,7 @@ function Simulator({
       feePercent: input.feePercent ?? ('0' as Percent),
       closesFrom: window?.first ?? input.startDate,
       credit: creditOf(bought, from, input.endDate),
+      usdCoins: usdCoinsOf(bought, from, input.endDate),
     });
     setRuns((count) => count + 1);
   };
@@ -262,6 +266,7 @@ function Simulator({
               closesFrom={shown.closesFrom}
               feePercent={shown.feePercent}
               credit={shown.credit}
+              usdCoins={shown.usdCoins}
             />
             {filled && <p className="text-16">{t('result.portfolio')}</p>}
           </section>
