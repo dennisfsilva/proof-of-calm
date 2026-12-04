@@ -28,3 +28,4 @@ export {
   precompileMessagesPlugin,
 } from './precompile-messages-plugin.ts';
 export { type PricesPluginOptions, pricesPlugin } from './prices-plugin.ts';
+export { renderOnly, withoutPlay } from './render-only.ts';
