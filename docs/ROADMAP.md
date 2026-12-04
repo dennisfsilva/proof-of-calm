@@ -590,8 +590,9 @@ external links and the Risk link in the mobile export (M3).
 
 **Proven by**
 
-- Playwright: each module opens from its "Why?" link and from Learn on all projects; Red day banner
-  and page with a fixture price history that triggers each threshold; simulator with fixture data;
+- Playwright: each module opens from Learn, and from its "Why?" link where `docs/EDUCATION.md`'s
+  table places one (every module but Noise), on all projects; Red day banner and page with a
+  fixture price history that triggers each threshold; simulator with fixture data;
   tax-year export produces the expected CSV for fixtures in PT (calendar year), GB (6 April), FR (the
   cessions) and NL (the snapshot);
   country library pages; UK path per ADR-0029.
