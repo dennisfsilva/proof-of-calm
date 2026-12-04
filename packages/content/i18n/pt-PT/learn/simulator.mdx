@@ -6,15 +6,15 @@ caveat: Os preços passados são factos; uma simulação feita com eles não é 
 ---
 
 O simulador reproduz um plano mensal sobre preços passados. No simulador, escolhe as moedas e os respetivos pesos, um
-montante mensal em euros, um dia de compra, um início e um fim. O simulador faz uma compra na data de início e
-depois no dia de compra de cada mês, ao fecho desse dia.
+montante mensal na moeda de pagamento do seu plano, um dia de compra, um início e um fim. O simulador faz uma compra na
+data de início e depois no dia de compra de cada mês, ao fecho desse dia.
 
 ## Os preços que o simulador usa
 
-Cada preço é um fecho de referência diário em euros, calculado pela Proof of Calm a partir dos dados públicos da
-Kraken, e dos da Bitstamp quando as duas têm um fecho. Num dia com os dois fechos, usa-se a média exata deles. Num
-dia só com o fecho da Kraken, usa-se o fecho da própria Kraken, e a indicação da fonte sob o gráfico refere-o. Nenhum
-deles é o preço a que uma compra real sua teria sido feita.
+Cada preço é um fecho de referência diário em euros, a partir dos dados públicos da Kraken e dos da Bitstamp, ou o
+fecho da Kraken em dólares dos EUA, convertido à taxa de câmbio de referência do BCE. Num dia com os dois fechos,
+usa-se a média exata deles. Num dia só com o fecho da Kraken, usa-se o fecho da própria Kraken, e a indicação da fonte
+sob o gráfico refere-o. Nenhum deles é o preço a que uma compra real teria sido feita.
 
 Os fechos de cada moeda começam no primeiro dia com o fecho da Kraken. O campo «Início» indica o dia a partir do qual
 todas as moedas a que dá um peso têm fechos. Num dia de compra sem fecho, a compra é feita ao fecho seguinte, e o
@@ -41,5 +41,5 @@ cada compra; a derrapagem e o spread de uma plataforma não entram. Cada compra 
 O seu próprio comportamento também não está incluído. A simulação faz uma compra em todos os meses do período e nunca
 vende, nunca faz uma pausa nem altera o montante depois de uma queda. Uma pessoa pode fazer qualquer uma dessas coisas.
 
-O resultado abrange apenas as moedas e os dias do conjunto de dados, em euros. Uma moeda ainda sem fechos não pode
-fazer parte de uma simulação.
+O resultado abrange apenas as moedas e os dias do conjunto de dados, na moeda de pagamento do seu plano, convertido à
+taxa de câmbio de referência do BCE, ou, sem plano, em euros. Uma moeda ainda sem fechos não pode fazer parte de uma simulação.

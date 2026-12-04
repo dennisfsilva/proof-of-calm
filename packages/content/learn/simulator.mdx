@@ -11,15 +11,15 @@ reviewedBy: owner
 ---
 
 The simulator replays a monthly plan over past prices. You choose the coins and their shares, a
-monthly amount in euros, a buy day, a start, and an end. It buys on the start date, then on the buy
-day of each month, at that day's close.
+monthly amount in your plan's currency, a buy day, a start, and an end. It buys on the start date,
+then on the buy day of each month, at that day's close.
 
 ## The prices it uses
 
-Each price is a daily reference close in euros, computed by Proof of Calm from Kraken's public
-data, and Bitstamp's where both have a close. A day with both closes takes their exact mean. A day
+Each price is a daily reference close in euros from Kraken's public data and Bitstamp's, or Kraken's
+US dollar close converted at the ECB's rate. A day with both closes takes their exact mean. A day
 with Kraken's close alone takes Kraken's own close, and the credit line under the chart says so.
-Neither is the price a real buy of yours would have filled at.
+None is the price a real buy would have filled at.
 
 Each coin's closes begin on its first day with Kraken's close. The start field names the day from
 which every coin you give a share has closes. A buy day with no close fills at the next close, and
@@ -45,5 +45,5 @@ from each buy; slippage and an exchange's spread are not. Each buy fills at the 
 Your own behaviour is not in it either. The simulation buys every month of the span and never
 sells, pauses, or changes the amount after a fall. A person can do any of those.
 
-The result covers only the coins and days in the dataset, in euros. A coin with no closes yet
-cannot be part of a run.
+The result covers only the dataset's coins and days, in your plan's currency converted at the ECB's
+rate, or in euros without a plan. A coin with no closes yet cannot be in a run.
