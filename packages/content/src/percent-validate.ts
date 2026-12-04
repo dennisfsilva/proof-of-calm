@@ -54,8 +54,9 @@ const PERCENT = new RegExp(`${FIGURE}${SIGN}`, 'g');
 const PERCENT_RANGE = new RegExp(`${FIGURE}(?:${RANGE_JOINER}${FIGURE})?${SIGN}`, 'g');
 
 // The base languages of the UI languages, compared as `spokenLocale` compares them: the part before the first '-'.
-const UI_BASES: ReadonlySet<string> = new Set(CONTENT_LANGUAGES.map((language) => language.split('-')[0]));
-const formatsNumbers = (locale: string) => UI_BASES.has(locale.split('-')[0] ?? '');
+const baseLanguage = (tag: string) => tag.split('-')[0] ?? '';
+const UI_BASES: ReadonlySet<string> = new Set(CONTENT_LANGUAGES.map(baseLanguage));
+const formatsNumbers = (locale: string) => UI_BASES.has(baseLanguage(locale));
 
 /**
  * Each literal percentage in a profile's prose takes its number locale's joiner, so the sign never wraps away from
