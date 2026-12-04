@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 // are in the plan's pay currency, EUR without a plan, converted at the ECB's rate (the screen's `simulator.fxLine`),
 // and some coins' closes are Kraken's US dollar closes converted at the ECB's rate (`closes.usdLine`,
 // packages/data/DATA-LICENSE.md). Each language names all three, each rate with its day as the screen's lines do
-// (docs/CONTENT-STYLE.md §1 rule 1, the closes.usdLine rows of §9 and §10), and no longer says the amount or the
+// (docs/CONTENT-STYLE.md §1 rule 1, the closes.usdLine rows of §9 and §10), and at both rates the carry the screen's
+// `simulator.fxLine` states: a weekend or holiday uses the last rate before it. It no longer says the amount or the
 // result is in euros, nor keeps a wording brand replaced (the bare "None", the German third source after "aus").
 
 const FILES = [
@@ -15,8 +16,8 @@ const FILES = [
     names: [
       "plan's currency",
       'US dollar close',
-      "converted at the ECB's reference rate of that day",
-      "converted at the ECB's reference rate of each day",
+      "converted at the ECB's reference rate of that day; a weekend or holiday uses the last rate before it.",
+      "converted at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.",
     ],
     never: ['monthly amount in euros', 'in the dataset, in euros', 'None is the price'],
   },
@@ -25,8 +26,8 @@ const FILES = [
     path: '../i18n/de/learn/simulator.mdx',
     names: [
       'Zahlungswährung Ihres Plans',
-      'in US-Dollar mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet',
-      'mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet, oder ohne Plan',
+      'in US-Dollar mit dem Referenzkurs der EZB von diesem Tag umgerechnet; an einem Wochenende oder Feiertag gilt der letzte Referenzkurs davor.',
+      'mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet; an Wochenenden und Feiertagen gilt der letzte Referenzkurs davor.',
     ],
     never: ['Monatsbetrag in Euro', 'im Datensatz, in Euro', 'und denen von Bitstamp'],
   },
@@ -36,8 +37,8 @@ const FILES = [
     names: [
       'moeda de pagamento do seu plano',
       'em dólares dos EUA',
-      'convertido em euros à taxa de câmbio de referência do BCE desse dia',
-      'convertido à taxa de câmbio de referência do BCE de cada dia',
+      'convertido em euros à taxa de câmbio de referência do BCE desse dia; num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele.',
+      'convertido à taxa de câmbio de referência do BCE de cada dia; num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele.',
     ],
     never: ['montante mensal em euros', 'conjunto de dados, em euros'],
   },
@@ -53,7 +54,7 @@ const bodyOf = (path: string) =>
 
 describe('the simulator module against its screen', () => {
   it.each(FILES)(
-    'names the plan’s currency, the US dollar closes and the ECB’s rate of each day in $language',
+    'names the plan’s currency, the US dollar closes and the ECB’s rate of each day with its weekend carry in $language',
     ({ path, names }) => {
       const body = bodyOf(path);
       for (const name of names) expect(body).toContain(name);
