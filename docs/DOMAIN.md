@@ -474,7 +474,8 @@ nothing is labelled. `ruleFor(date, rule, overrides)` picks the latest `holdingR
 holding rule; `lotEligibleFrom` and `holdingStatus` date a purchase with
 `eligibleFrom(date, ruleFor(…))`. Overrides exist for enacted changes that depend on the acquisition
 date (Germany's draft reform would be one). The early-window check (a sell window that opens before
-the last buy passes the rule, §2.1) does not apply overrides yet (planned: M2); every profile has none.
+the last buy passes the rule, §2.1) does not apply overrides; it is built when the first profile holds
+`holdingRuleOverrides` (`docs/ROADMAP.md` M2, deferred, not cut), and every profile has none.
 The profile's `holdingRuleConditions` are shown beside the first holding-status date on the surfaces
 `docs/LEGAL.md` §4 names, as plain sentences the app cannot verify (Portugal's EU/EEA counterparty
 rule), only while the plan keeps the profile's rule: the first in full, the rest behind one control
