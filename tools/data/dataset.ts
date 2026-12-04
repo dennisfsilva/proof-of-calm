@@ -1,6 +1,8 @@
 // The dataset writer (README.md, Dataset): `node --import ./tools/data/hooks.ts tools/data/dataset.ts
 // --store <dir> [--out <dir>] [--dry]` computes each coin's reference days from the store's EUR files
-// with `coinDays` and writes `<COIN>-EUR.json` per coin with a day, then `index.json`, into
+// with `coinDays`, or, for a coin Kraken lists in US dollars only, from Kraken's USD file and the
+// `EUR-USD.json` rates in `--out` with `convertedDays` (none while that file is absent, refused when it
+// is malformed), and writes `<COIN>-EUR.json` per coin with a day, then `index.json`, into
 // packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
 // while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). A day
 // already in `--out` keeps its sources and `only`, its committed row kept and counted. Before any write,
@@ -17,6 +19,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import type { FxRates } from '@proofofcalm/core';
 import type { Dataset, DatasetIndex, Exchange, StoreRow } from '@proofofcalm/data';
 import { refuseInsideRepository } from './guard.ts';
 import type { Pairs } from './pairs.ts';
@@ -30,7 +33,10 @@ const EXCHANGES = ['kraken', 'bitstamp'] as const satisfies readonly Exchange[];
 
 // The store's own refusals of a read (store.ts), already closed: a store-relative file and an error code.
 const STORE_REFUSAL =
-  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/;
+  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-(EUR|USD)\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/;
+
+// The ECB's EUR-USD rates beside the dataset (ecb.ts), which a coin Kraken lists in US dollars only needs.
+const RATES_FILE = 'EUR-USD.json';
 
 // A dataset file's name; any other file in the output folder is left as it is.
 const COIN_FILE = /^([A-Z0-9]{1,12})-EUR\.json$/;
@@ -94,7 +100,26 @@ type Run = {
 
 type Day = Dataset['days'][number];
 
-const sourcesOf = (day: Day): string => `${day.sources}:${day.only ?? ''}`;
+const sourcesOf = (day: Day): string => `${day.sources}:${day.only ?? ''}:${day.from ?? ''}`;
+
+const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
+
+/** The EUR-USD rates in `out`; null when the file is absent (a first or dry run), refused when malformed. */
+async function usdRates(out: string): Promise<FxRates | null> {
+  const { FxFileSchema } = await import('@proofofcalm/data');
+  const text = await readFile(join(out, RATES_FILE), 'utf8').catch((error: unknown) => {
+    if (absent(error)) return undefined;
+    throw error;
+  });
+  if (text === undefined) return null;
+  try {
+    const file = FxFileSchema.parse(JSON.parse(text));
+    if (file.currency === 'USD') return file.days;
+  } catch {
+    // Refused below.
+  }
+  throw new Refusal(`${RATES_FILE} is malformed`);
+}
 
 /** What the new datasets do to the committed days in `out`: counts, and the datasets to write. */
 type Changes = {
@@ -121,7 +146,6 @@ type Changes = {
 async function committedChanges(out: string, datasets: readonly Dataset[]): Promise<Changes> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { compare } = await import('@proofofcalm/core');
-  const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
   const names = await readdir(out).catch((error: unknown): string[] => {
     if (absent(error)) return [];
     throw error;
@@ -190,20 +214,31 @@ async function committedChanges(out: string, datasets: readonly Dataset[]): Prom
 export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { readStore } = await import('./store.ts');
-  const { coinDays } = await import('./reference.ts');
+  const { coinDays, convertedDays } = await import('./reference.ts');
   const computed: Dataset[] = [];
+  let rates: FxRates | null;
+  try {
+    rates = await usdRates(run.out);
+  } catch (error) {
+    print.err(line(error));
+    return false;
+  }
   for (const [coin, venues] of Object.entries(run.pairs).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    // A coin Kraken lists in US dollars only takes Kraken's USD closes alone, converted (ADR-0036,
+    // Reading of 2026-12-04); every other coin takes each exchange's EUR closes.
+    const usd = venues.kraken?.EUR === undefined && venues.kraken?.USD !== undefined;
+    const read = usd ? (['kraken'] as const) : EXCHANGES.filter((exchange) => venues[exchange]?.EUR !== undefined);
     const rows: Partial<Record<Exchange, StoreRow[]>> = {};
-    for (const exchange of EXCHANGES) {
-      if (venues[exchange]?.EUR === undefined) continue;
+    for (const exchange of read) {
       try {
-        rows[exchange] = await readStore(run.store, exchange, `${coin}-EUR`);
+        rows[exchange] = await readStore(run.store, exchange, `${coin}-${usd ? 'USD' : 'EUR'}`);
       } catch (error) {
         print.err(line(error));
         return false;
       }
     }
-    const days = coinDays(rows, { krakenOnly: run.krakenOnly });
+    const { krakenOnly } = run;
+    const days = usd ? (krakenOnly ? convertedDays(rows.kraken ?? [], rates) : []) : coinDays(rows, { krakenOnly });
     if (days.length > 0) computed.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
   }
   // No path lets a committed day go: a published date never comes back with other sources (C4).

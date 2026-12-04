@@ -153,7 +153,7 @@ describe('convertedDays', () => {
         const [day] = convertedDays(rows(['2020-01-01', close]), rates(['2020-01-01', rate]));
         const back = round(
           product<Price>(day?.close as Price, decimal<Ratio>(rate)),
-          decimalPlaces(close),
+          decimalPlaces(price(close)),
           'half-even',
         );
         expect(compare(back, price(close))).toBe(0);

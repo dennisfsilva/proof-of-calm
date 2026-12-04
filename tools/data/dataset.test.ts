@@ -64,7 +64,8 @@ const CLOSED = [
   /^dataset refused: \d+ committed coin files differ from index\.json$/,
   /^dataset refused: committed coin files without index\.json$/,
   /^dataset refused: committed ([A-Z0-9]{1,12}-EUR|index)\.json is malformed$/,
-  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-EUR\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
+  /^dataset refused: EUR-USD\.json is malformed$/,
+  /^refused: closes\/(kraken|bitstamp)\/[A-Z0-9]{1,12}-(EUR|USD)\.csv (is malformed|cannot be read \([A-Z][A-Z0-9_]{0,31}\))$/,
 ];
 const closed = (lines: readonly string[]) => lines.every((text) => CLOSED.some((pattern) => pattern.test(text)));
 
@@ -160,6 +161,106 @@ describe('runDataset', () => {
     expect(await runDataset({ store, out, pairs, krakenOnly: true, dry: false }, print)).toBe(false);
     expect(printed).toEqual(['refused: closes/kraken/SOL-EUR.csv is malformed']);
     expect(existsSync(out)).toBe(false);
+  });
+});
+
+// DCR and LIT have no Kraken EUR pair; LIT also has Bitstamp's EUR closes, which stay out (ADR-0036,
+// Reading of 2026-12-04). The rates run to 2020-01-03, so DCR's 2020-01-04 waits for the next rates file.
+describe('runDataset on a coin Kraken lists in US dollars only', () => {
+  let temp: string;
+  let store: string;
+  let out: string;
+  let printed: string[];
+  const print = { out: (text: string) => printed.push(text), err: (text: string) => printed.push(text) };
+  const usdPairs = PairsSchema.parse({
+    DCR: { kraken: { USD: 'DCRUSD' } },
+    LIT: { kraken: { USD: 'LIGHTERUSD' }, bitstamp: { EUR: 'liteur', USD: 'litusd' } },
+  });
+  const RATES =
+    '{"base":"EUR","currency":"USD","days":[{"date":"2020-01-02","rate":"2"},{"date":"2020-01-03","rate":"1.25"}]}\n';
+  const run = (extra: { pairs?: typeof usdPairs; krakenOnly?: boolean; dry?: boolean } = {}) =>
+    runDataset(
+      { store, out, pairs: extra.pairs ?? usdPairs, krakenOnly: extra.krakenOnly ?? true, dry: extra.dry ?? false },
+      print,
+    );
+  const snapshot = () => listed(out).map((name) => `${name}\n${readFileSync(join(out, name), 'utf8')}`);
+  beforeEach(async () => {
+    temp = mkdtempSync(join(tmpdir(), 'dataset-usd-'));
+    store = join(temp, 'store');
+    out = join(temp, 'out');
+    printed = [];
+    await writeStore(
+      store,
+      'kraken',
+      'DCR-USD',
+      rows(['2020-01-02', '73519.2'], ['2020-01-03', '86420'], ['2020-01-04', '73519']),
+    );
+    await writeStore(store, 'kraken', 'LIT-USD', rows(['2020-01-03', '86420.5']));
+    await writeStore(store, 'bitstamp', 'LIT-EUR', rows(['2020-01-02', '86420.1'], ['2020-01-03', '73519.9']));
+    await writeStore(store, 'bitstamp', 'LIT-USD', rows(['2020-01-02', '86420.2']));
+    mkdirSync(out);
+    writeFileSync(join(out, 'EUR-USD.json'), RATES);
+  });
+  afterEach(() => rmSync(temp, { recursive: true, force: true }));
+
+  it('writes a coin without a Kraken EUR pair from Kraken’s USD closes with from USD, and leaves LIT’s Bitstamp rows out', async () => {
+    expect(await run()).toBe(true);
+    expect(parseFile(out, 'DCR-EUR.json').days).toEqual([
+      { date: '2020-01-02', close: '36759.6', sources: 1, only: 'kraken', from: 'USD' },
+      { date: '2020-01-03', close: '69136', sources: 1, only: 'kraken', from: 'USD' },
+    ]);
+    expect(parseFile(out, 'LIT-EUR.json').days).toEqual([
+      { date: '2020-01-03', close: '69136.4', sources: 1, only: 'kraken', from: 'USD' },
+    ]);
+    expect(readFileSync(join(out, 'EUR-USD.json'), 'utf8')).toBe(RATES);
+    expect(printed).toEqual(['dataset: 2 coins, 3 days, 0 two-source, 3 kraken only, 0 revised, 0 sources kept']);
+    expect(closed(printed)).toBe(true);
+    // A converted day is a Kraken-only day: none while krakenOnly is off.
+    rmSync(join(out, 'DCR-EUR.json'));
+    rmSync(join(out, 'LIT-EUR.json'));
+    rmSync(join(out, 'index.json'));
+    printed = [];
+    expect(await run({ krakenOnly: false })).toBe(true);
+    expect(printed).toEqual(['dataset: 0 coins, 0 days, 0 two-source, 0 kraken only, 0 revised, 0 sources kept']);
+  });
+
+  it('writes no converted day without a rates file and refuses a malformed one', async () => {
+    rmSync(join(out, 'EUR-USD.json'));
+    expect(await run()).toBe(true);
+    expect(listed(out)).toEqual(['index.json']);
+    expect(printed).toEqual(['dataset: 0 coins, 0 days, 0 two-source, 0 kraken only, 0 revised, 0 sources kept']);
+    const zero = '{"base":"EUR","currency":"USD","days":[{"date":"2020-01-02","rate":"0"}]}\n';
+    for (const text of [zero, RATES.replace('USD', 'GBP'), '{', '[]']) {
+      writeFileSync(join(out, 'EUR-USD.json'), text);
+      const before = snapshot();
+      for (const dry of [true, false]) {
+        printed = [];
+        expect(await run({ dry })).toBe(false);
+        expect(printed).toEqual(['dataset refused: EUR-USD.json is malformed']);
+        expect(closed(printed)).toBe(true);
+        expect(snapshot()).toEqual(before);
+      }
+    }
+  });
+
+  it('keeps a committed from day as published', async () => {
+    expect(await run()).toBe(true);
+    const before = snapshot();
+    // Kraken lists DCR in euros later: its EUR closes of the published dates do not replace them.
+    await writeStore(store, 'kraken', 'DCR-EUR', rows(['2020-01-02', '73519.5'], ['2020-01-03', '73519.6']));
+    const withEur = PairsSchema.parse({ ...usdPairs, DCR: { kraken: { EUR: 'DCREUR', USD: 'DCRUSD' } } });
+    printed = [];
+    expect(await run({ pairs: withEur })).toBe(true);
+    expect(printed).toEqual(['dataset: 2 coins, 3 days, 0 two-source, 3 kraken only, 0 revised, 2 sources kept']);
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('stops on a malformed USD store file with the store’s refusal', async () => {
+    writeFileSync(join(store, 'closes', 'kraken', 'DCR-USD.csv'), 'date,close\n2020-01-01,73519.86420,1\n');
+    expect(await run()).toBe(false);
+    expect(printed).toEqual(['refused: closes/kraken/DCR-USD.csv is malformed']);
+    expect(closed(printed)).toBe(true);
+    expect(listed(out)).toEqual(['EUR-USD.json']);
   });
 });
 
