@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { addDays, type CalendarDate, type CoinId, type CurrencyCode, type Result } from '@proofofcalm/core';
+import { addDays, type CalendarDate, type CoinId, type CurrencyCode, type Plan, type Result } from '@proofofcalm/core';
 import type { Dataset, DatasetIndex, FxCurrency, FxFile } from '@proofofcalm/data';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import { NavigationProvider } from '../../../lib/navigation';
 import { ServicesProvider } from '../../../lib/services';
 import { fixtureSnapshot } from '../../../lib/services/fixtures';
 import { createTestServices, recordingPlatform } from '../../../lib/services/testing';
+import closesMessages from '../../../messages/en/closes.json';
 import errors from '../../../messages/en/errors.json';
 import learn from '../../../messages/en/learn.json';
 import plan from '../../../messages/en/plan.json';
@@ -106,11 +107,18 @@ async function mount(
     /** The plan's pay currency; a plan is set up whenever one is given. */
     readonly currency?: CurrencyCode;
     readonly rates?: (currency: FxCurrency) => Promise<Rates>;
+    /** The plan's own name for BTC, which its row in `Coins & split` takes on a fill. */
+    readonly bitcoin?: string;
   } = {},
 ) {
   const platform = recordingPlatform();
-  const fixture = fixtureSnapshot();
-  const { currency } = options;
+  const plain = fixtureSnapshot();
+  const { currency, bitcoin } = options;
+  const renamed = (plan: Plan): Plan => ({
+    ...plan,
+    coins: plan.coins.map((coin) => (coin.id === 'BTC' && bitcoin ? { ...coin, name: bitcoin } : coin)),
+  });
+  const fixture = { ...plain, plan: plain.plan && renamed(plain.plan) };
   const snapshot =
     currency === undefined ? fixture : { ...fixture, plan: fixture.plan && { ...fixture.plan, payCurrency: currency } };
   const planStore = memoryPlanStore(options.withPlan || currency !== undefined ? snapshot : undefined);
@@ -123,7 +131,7 @@ async function mount(
   render(
     <NavigationProvider location="memory" initialPath="/learn/simulator">
       <ServicesProvider services={services}>
-        <I18nProvider messages={{ learn, shell, plan, errors }}>
+        <I18nProvider messages={{ learn, shell, plan, errors, closes: closesMessages }}>
           <SimulatorScreen load={load} loadIndex={loadIndex} loadRates={loadRates} />
         </I18nProvider>
       </ServicesProvider>
@@ -374,6 +382,22 @@ describe('the simulator screen', () => {
     type(box('Solana share (%)'), '0');
     type(box('Bitcoin share (%)'), '100');
     expect([dates('Start'), dates('End'), buyDay()]).toEqual(['2026-03-02', '2026-04-30', '2']);
+  });
+
+  // Kraken's US dollar close converted at the ECB's rate (`from: 'USD'`): the line names each coin as its row in
+  // `Coins & split` does, the plan's own name after a fill, as the fill line names it on the same screen.
+  it("names a converted day's coin by the plan's own name for it after a fill", async () => {
+    const usd = dataset('BTC', 60, {});
+    const converted = { ...usd, days: usd.days.map((day) => ({ ...day, from: 'USD' })) } as Dataset;
+    await mount(files({ BTC: { ok: true, value: converted } }), { withPlan: true, bitcoin: 'Bitcoin (cold wallet)' });
+    await screen.findByRole('button', { name: 'Run the simulation' });
+    await act(async () => press('Fill in from your plan'));
+    await act(async () => run());
+    expect(
+      screen.getByText(
+        "Bitcoin (cold wallet): Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.",
+      ),
+    ).toBeTruthy();
   });
 
   it('after a fill, the Portfolio line stands under the result, goes with it on an edit, and nothing is written', async () => {

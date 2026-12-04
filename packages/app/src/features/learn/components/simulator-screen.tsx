@@ -52,8 +52,8 @@ type Shown = {
   readonly feePercent: Percent;
   readonly closesFrom: CalendarDate;
   readonly credit: ClosesCredit;
-  /** The funded coins with a day in that span converted from Kraken's US dollar close. */
-  readonly usdCoins: readonly CoinId[];
+  /** The funded coins with a day in that span converted from Kraken's US dollar close, as their rows name them. */
+  readonly usdNames: readonly string[];
 };
 
 export type SimulatorScreenProps = {
@@ -194,7 +194,7 @@ function Simulator({
     setFunded(bought);
     for (const id of ids) ask(id);
   };
-  const onRun = (input: SimulatorInputs) => {
+  const onRun = (input: SimulatorInputs, names: ReadonlyMap<CoinId, string>) => {
     const coins = Object.fromEntries(
       chosen.flatMap((coin) => {
         const history = histories.get(coin);
@@ -222,7 +222,7 @@ function Simulator({
       feePercent: input.feePercent ?? ('0' as Percent),
       closesFrom: window?.first ?? input.startDate,
       credit: creditOf(bought, from, input.endDate),
-      usdCoins: usdCoinsOf(bought, from, input.endDate),
+      usdNames: usdCoinsOf(bought, from, input.endDate).map((coin) => names.get(coin) ?? coin),
     });
     setRuns((count) => count + 1);
   };
@@ -266,7 +266,7 @@ function Simulator({
               closesFrom={shown.closesFrom}
               feePercent={shown.feePercent}
               credit={shown.credit}
-              usdCoins={shown.usdCoins}
+              usdNames={shown.usdNames}
             />
             {filled && <p className="text-16">{t('result.portfolio')}</p>}
           </section>

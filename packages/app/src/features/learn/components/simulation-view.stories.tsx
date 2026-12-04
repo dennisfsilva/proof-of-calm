@@ -49,7 +49,7 @@ function props(history: PriceHistory, currency: CurrencyCode = 'EUR', coin: Coin
     feePercent: '0' as Percent,
     credit: 'mean',
     converted: currency !== 'EUR',
-    usdCoins: [],
+    usdNames: [],
   };
 }
 
@@ -120,13 +120,13 @@ export const ConvertedUsd: Story = {
   },
 };
 
-/** The ECB's conversion of Kraken's US dollar closes, named after the credit. */
-const DCR_LINE =
-  "Decred: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.";
+/** The ECB's conversion of Kraken's US dollar closes, named after the credit, the coin as its row names it. */
+const DCR_FIRST = "Decred: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day.";
+const DCR_LINE = `${DCR_FIRST} A weekend or holiday uses the last rate before it.`;
 
 /** A euro run on Decred, whose closes are Kraken's in US dollars converted to euros: the FX part and the coin's line. */
 export const ConvertedDcr: Story = {
-  args: { ...props(WAVE, 'EUR', DCR), credit: 'kraken', usdCoins: [DCR] },
+  args: { ...props(WAVE, 'EUR', DCR), credit: 'kraken', usdNames: ['Decred'] },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByText("Reference closes: Kraken's own daily closes, from Kraken public data; FX: ECB reference rates"),
@@ -136,11 +136,12 @@ export const ConvertedDcr: Story = {
   },
 };
 
-/** The same run in a USD plan: the coin's line, then the line on the conversion out of euros. */
+/** The same run in a USD plan: the coin's first sentence, then the conversion out of euros, which has the weekend. */
 export const ConvertedDcrUsd: Story = {
-  args: { ...props(WAVE, 'USD', DCR), credit: 'kraken', usdCoins: [DCR] },
+  args: { ...props(WAVE, 'USD', DCR), credit: 'kraken', usdNames: ['Decred'] },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(DCR_LINE)).toBeVisible();
+    await expect(canvas.getByText(DCR_FIRST)).toBeVisible();
+    await expect(canvas.queryByText(/A weekend or holiday/u)).toBeNull();
     await expect(canvas.getByText(/^Converted from euros/)).toBeVisible();
   },
 };

@@ -1,3 +1,3 @@
 {
-  "usdLine": "{coins}: {count, plural, one {fecho da Kraken em dólares americanos, convertido} other {fechos da Kraken em dólares americanos, convertidos}} em euros à taxa de câmbio de referência do BCE {span, select, day {desse dia} other {de cada dia}}. Num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele."
+  "usdLine": "{coins}: {count, plural, one {fecho da Kraken em dólares americanos, convertido} other {fechos da Kraken em dólares americanos, convertidos}} em euros à taxa de câmbio de referência do BCE {span, select, day {desse dia} other {de cada dia}}.{next, select, fromEuros {} other { Num fim de semana ou feriado, aplica-se a última taxa de câmbio publicada antes dele.}}"
 }

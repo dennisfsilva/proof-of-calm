@@ -16,8 +16,13 @@ const t = createTranslator({ locale: 'en', messages: { settings: english }, name
 const closesWords = createTranslator({ locale: 'en', messages: { closes: closesEnglish }, namespace: 'closes' });
 const list = new Intl.ListFormat('en-US', { type: 'conjunction' });
 /** The line on closes converted from Kraken's US dollar closes, as tax-year.ts words it. */
-const usdLine: UsdLine = (coins) =>
-  closesWords('usdLine', { coins: list.format(coins), count: Number.POSITIVE_INFINITY, span: 'each' });
+const usdLine: UsdLine = (coins, fromEuros) =>
+  closesWords('usdLine', {
+    coins: list.format(coins),
+    count: Number.POSITIVE_INFINITY,
+    span: 'each',
+    next: fromEuros ? 'fromEuros' : 'none',
+  });
 
 const dataset = (coin: string, days: Dataset['days']): Dataset => ({ coin, currency: 'EUR', days }) as Dataset;
 const BTC = dataset('BTC', [
@@ -90,9 +95,10 @@ describe('cessionValueLines', () => {
     ]);
     const usd = closes({ datasets: [BTC, DCR], converted: true, histories: { currency: 'USD', coins: {} } });
     const [, credit, line, fx] = cessionValueLines(used, usd, t, usdLine).values;
+    // The conversion line after it says how a weekend reads, so the coins' line leaves its second sentence out.
     expect([credit, line, fx?.startsWith('Reference closes and the values from them are in USD')]).toEqual([
       KRAKEN_FX,
-      LINE,
+      LINE.slice(0, LINE.indexOf(' A weekend')),
       true,
     ]);
     const unused = cessions([{ date: '2026-03-10', holdings: [{ coin: 'ETH', source: 'close' }] }], []);

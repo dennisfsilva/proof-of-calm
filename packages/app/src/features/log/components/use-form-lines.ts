@@ -119,10 +119,20 @@ export function useFormLines(input: FormLinesInput): FormLines {
   const closeDays = filled.flatMap((coin) => closes?.(coin, date) ?? []);
   // The coins whose close is Kraken's US dollar close converted at that day's ECB rate, named under the fill.
   const usd = filled.filter((coin) => closes?.(coin, date)?.fromUsd === true);
+  const fx = closeDays.some((each) => each.converted);
   const closeLines = [
     ...(filled.length > 0 ? [t('log.form.closeFill', fill)] : []),
-    ...(usd.length > 0 ? [t('closes.usdLine', { coins: format.list(usd), count: usd.length, span: 'day' })] : []),
-    ...(closeDays.some((each) => each.converted) ? [t('log.form.closeFx')] : []),
+    ...(usd.length > 0
+      ? [
+          t('closes.usdLine', {
+            coins: format.list(usd),
+            count: usd.length,
+            span: 'day',
+            next: fx ? 'fromEuros' : 'none',
+          }),
+        ]
+      : []),
+    ...(fx ? [t('log.form.closeFx')] : []),
     ...(none.length > 0
       ? [t('log.form.closeNone', { ...day, count: none.length, coins: format.list(none.map((row) => row.coin)) })]
       : []),

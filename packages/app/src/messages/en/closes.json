@@ -1,3 +1,3 @@
 {
-  "usdLine": "{coins}: Kraken's {count, plural, one {close} other {closes}} in US dollars, converted to euros at the ECB's reference rate of {span, select, day {that day} other {each day}}. A weekend or holiday uses the last rate before it."
+  "usdLine": "{coins}: Kraken's {count, plural, one {close} other {closes}} in US dollars, converted to euros at the ECB's reference rate of {span, select, day {that day} other {each day}}.{next, select, fromEuros {} other { A weekend or holiday uses the last rate before it.}}"
 }
