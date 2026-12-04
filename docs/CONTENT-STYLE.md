@@ -778,8 +778,10 @@ names. Spanish's names are `Ley`, `Real Decreto`, `Orden` and `art.`, its months
 (`22 dicembre 1986`). None of the three lists adds a unit: like every text of a language with lists
 (above), their titles are read with every language's units. An `nl` title is read for the
 code and form joins only, since its titles hold no name, date or unit. A title in any other
-language (`de`) stays unchecked for joins until it has its lists (#381, decided 2026-11-18), though
-U+2011 is refused in every title. A source title's words stay as published, so the ban list and
+language stays unchecked for joins (#381, decided 2026-11-18), though U+2011 is refused in every
+title. German has its join lists (`packages/content/src/join-validate.ts`, ADR-0057's D2), but
+`TITLE_LANGUAGES` there holds no `de`, so a German source title is not checked yet; adding it is
+M3's (#755). A source title's words stay as published, so the ban list and
 `number-unit-hyphen` stay off it, and a translation cannot change it (#368, decided 2026-11-18).
 The joins check reads the whole title, its hyphen rules included (`range-join` asks for U+2060
 after an en dash or a hyphen-minus between two figures, and after a hyphen-minus in a law number or
