@@ -100,7 +100,7 @@ since sessions are renumbered when one is inserted.
 | Data | every schema of the price history and the publish switch; 100 % statements and branches | `packages/data/src/**/*.test.ts` |
 | Content | every data file validates; front matter complete; banned words absent | `packages/content/src/**/*.test.ts` |
 | Component | every stateful component: form, coin editor, range selector, toast with undo, onboarding steps | `features/**/*.test.tsx`; `packages/ui/src/components/*.test.tsx` (jsdom per file) |
-| Storybook | every component at 360 px and 1280 px, light and dark; axe; a story per component is asserted by a test | `*.stories.tsx` + test runner |
+| Storybook | every component at 360 px and 1280 px, light and dark; axe; a story per component is asserted by a test. packages/app's stories also render in pt-PT and German at both widths with axe, plays skipped (`renderOnly`, `packages/config/vite/render-only.ts`), in light only, since the theme changes colours alone and the English projects cover both themes; plays in pt-PT and German come after M2 | `*.stories.tsx` + test runner |
 | End to end | every user flow on every viewport project | `apps/web/e2e/` |
 | Visual | one screenshot per screen per project in light and dark, compared on change; a human reviews the diffs | Playwright `toHaveScreenshot` in a fixed Linux container |
 | Accessibility | axe on every page in e2e; manual passes before launch and yearly | e2e + checklist |
