@@ -71,7 +71,7 @@ describe('fallsSpan', () => {
       /^Tageshochs und Tagestiefs von Bitstamp sowie Tagesschlusskurse von Kraken in US-Dollar, /,
     );
     expect(pt('source', span('pt-PT'))).toMatch(
-      /^Máximos e mínimos intradiários de Bitstamp e os fechos diários de Kraken, em dólares americanos, /,
+      /^Máximos e mínimos intradiários de Bitstamp e os fechos diários de Kraken, em dólares dos EUA, /,
     );
   });
 });
