@@ -10,6 +10,16 @@ export const MAX_REPORT_BYTES = 16_384;
 const MAX_VIOLATIONS = 20;
 /** Daily aggregates are kept 24 months (docs/SECURITY.md §3). */
 const COUNT_TTL_SECONDS = 730 * 86_400;
+/**
+ * Distinct `<directive> <source>` fields a day keeps (docs/SECURITY.md §2): a day of real reports
+ * holds a handful (an extension, an injected script), so 500 is room for a bad day; a field is at most
+ * about 300 characters, so a day key stays near 150 KB, and a new field past the cap counts under
+ * `other`.
+ */
+export const MAX_FIELDS = 500;
+const FIELD_CAP = { maxFields: MAX_FIELDS, overflow: 'other' } as const;
+/** A DNS name's limit (RFC 1035); a longer origin is not one a browser loaded. */
+const MAX_ORIGIN_LENGTH = 253;
 
 const CONTENT_TYPES = new Set(['application/csp-report', 'application/reports+json']);
 
@@ -46,7 +56,8 @@ export function blockedSource(value: string | undefined): string {
   if (/^(data|blob|filesystem):/i.test(uri)) return uri.split(':')[0]?.toLowerCase() ?? 'other';
   try {
     const url = new URL(uri);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin : url.protocol.replace(/:$/, '');
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return url.protocol.replace(/:$/, '');
+    return url.origin.length > MAX_ORIGIN_LENGTH ? 'other' : url.origin;
   } catch {
     return 'other';
   }
@@ -99,7 +110,7 @@ export async function handleCspReport(request: Request, deps: CspReportDeps): Pr
   const key = `csp:${deps.today()}`;
   for (const violation of readViolations(contentType, body)) {
     try {
-      await deps.store.increment(key, `${violation.directive} ${violation.blocked}`, COUNT_TTL_SECONDS);
+      await deps.store.increment(key, `${violation.directive} ${violation.blocked}`, COUNT_TTL_SECONDS, FIELD_CAP);
     } catch {
       // A counter that cannot be written is a lost count, never a failed report.
     }

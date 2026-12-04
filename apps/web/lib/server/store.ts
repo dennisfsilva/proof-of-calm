@@ -8,10 +8,16 @@ export interface KeyValueStore {
   get(key: string): Promise<string | null>;
   /** Stores `value` at `key`; with `ttlSeconds`, the value expires that long after this write. */
   set(key: string, value: string, ttlSeconds?: number): Promise<void>;
-  /** Adds one to `field` of the hash at `key`, which expires `ttlSeconds` after its last increment. */
-  increment(key: string, field: string, ttlSeconds: number): Promise<void>;
+  /**
+   * Adds one to `field` of the hash at `key`, which expires `ttlSeconds` after its last increment; once
+   * the hash holds `cap.maxFields` fields, a field it does not hold counts under `cap.overflow` instead.
+   */
+  increment(key: string, field: string, ttlSeconds: number, cap: FieldCap): Promise<void>;
   counts(key: string): Promise<Record<string, number>>;
 }
+
+/** Bounds a counting hash whose field names come from outside: at most `maxFields` + 1 fields. */
+export type FieldCap = { readonly maxFields: number; readonly overflow: string };
 
 /** What the prices handler shares across the function's instances (ADR-0045 §2): a value with a time to live. */
 export type SharedCache = Pick<KeyValueStore, 'get' | 'set'>;
@@ -19,7 +25,13 @@ export type SharedCache = Pick<KeyValueStore, 'get' | 'set'>;
 /** `now` is injectable for tests; it decides when a value's time to live has passed. */
 export function memoryStore(now: () => number = Date.now): KeyValueStore {
   const values = new Map<string, { readonly value: string; readonly expiresAt: number }>();
-  const hashes = new Map<string, Map<string, number>>();
+  const hashes = new Map<string, { readonly fields: Map<string, number>; expiresAt: number }>();
+  const liveHash = (key: string) => {
+    const stored = hashes.get(key);
+    if (stored === undefined || now() < stored.expiresAt) return stored;
+    hashes.delete(key);
+    return undefined;
+  };
   return {
     get: async (key) => {
       const stored = values.get(key);
@@ -34,16 +46,18 @@ export function memoryStore(now: () => number = Date.now): KeyValueStore {
         expiresAt: ttlSeconds === undefined ? Number.POSITIVE_INFINITY : now() + ttlSeconds * 1000,
       });
     },
-    increment: async (key, field) => {
-      const hash = hashes.get(key) ?? new Map<string, number>();
-      hash.set(field, (hash.get(field) ?? 0) + 1);
+    increment: async (key, field, ttlSeconds, cap) => {
+      const hash = liveHash(key) ?? { fields: new Map<string, number>(), expiresAt: 0 };
+      const counted = hash.fields.has(field) || hash.fields.size < cap.maxFields ? field : cap.overflow;
+      hash.fields.set(counted, (hash.fields.get(counted) ?? 0) + 1);
+      hash.expiresAt = now() + ttlSeconds * 1000;
       hashes.set(key, hash);
     },
-    counts: async (key) => Object.fromEntries(hashes.get(key) ?? []),
+    counts: async (key) => Object.fromEntries(liveHash(key)?.fields ?? []),
   };
 }
 
-type RedisCommands = Pick<Redis, 'get' | 'set' | 'hincrby' | 'expire' | 'hgetall'>;
+type RedisCommands = Pick<Redis, 'get' | 'set' | 'hincrby' | 'expire' | 'hgetall' | 'hlen' | 'hexists'>;
 
 export function upstashStore(redis: RedisCommands): KeyValueStore {
   return {
@@ -54,9 +68,17 @@ export function upstashStore(redis: RedisCommands): KeyValueStore {
     set: async (key, value, ttlSeconds) => {
       await (ttlSeconds === undefined ? redis.set(key, value) : redis.set(key, value, { ex: ttlSeconds }));
     },
-    increment: async (key, field, ttlSeconds) => {
-      await redis.hincrby(key, field, 1);
-      await redis.expire(key, ttlSeconds);
+    // At most three commands, the hash never read whole: HLEN, then below the cap HINCRBY and EXPIRE;
+    // at the cap HEXISTS and HINCRBY of the field or the overflow, with no EXPIRE, since the increments
+    // that filled the hash set it. Concurrent increments can pass the cap by the requests in flight.
+    increment: async (key, field, ttlSeconds, cap) => {
+      if ((await redis.hlen(key)) < cap.maxFields) {
+        await redis.hincrby(key, field, 1);
+        await redis.expire(key, ttlSeconds);
+        return;
+      }
+      const known = (await redis.hexists(key, field)) === 1;
+      await redis.hincrby(key, known ? field : cap.overflow, 1);
     },
     counts: async (key) => {
       const hash = (await redis.hgetall<Record<string, unknown>>(key)) ?? {};
