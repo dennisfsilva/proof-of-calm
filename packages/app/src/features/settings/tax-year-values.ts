@@ -1,8 +1,9 @@
 // The header lines of the French and Dutch tax-year files once their value cells fill from the reference closes
 // (docs/DOMAIN.md §3.13): what each value is and the close's date, the credit of the coin-days the values use
-// (packages/data/DATA-LICENSE.md, Credit), the conversion when the plan pays outside the euro, and after the format
-// line, why some cells are empty: not every close or rate could be read, or no close of a coin's date was available
-// (never published, not read, or with no rate to convert it).
+// (packages/data/DATA-LICENSE.md, Credit), the coins whose closes are Kraken's US dollar closes converted to euros, the
+// conversion when the plan pays outside the euro, and after the format line, why some cells are empty: not every
+// close or rate could be read, or no close of a coin's date was available (never published, not read, or with no
+// rate to convert it).
 import {
   type CalendarDate,
   type CoinId,
@@ -12,10 +13,16 @@ import {
   type TaxYearSnapshot,
 } from '@proofofcalm/core';
 import type { useTranslations } from 'use-intl';
-import { creditOn, type FileCloses } from '../../lib/closes/file-closes';
+import { creditOn, type FileCloses, usdCoinsOn } from '../../lib/closes/file-closes';
 
 /** The header's words, `settings.data.taxYear.file`. */
 export type FileWords = ReturnType<typeof useTranslations<'settings.data.taxYear.file'>>;
+
+/**
+ * The line naming the coins, by ticker, whose used closes are Kraken's US dollar closes converted to euros at the
+ * ECB's rate (`closes.usdLine`, `from: 'USD'` in the dataset).
+ */
+export type UsdLine = (coins: readonly CoinId[]) => string;
 
 /**
  * The lines a file's values add: `values` take the place of the line that said the cells stay empty, `notes` follow
@@ -38,9 +45,11 @@ function lines(
   missing: CoinDays,
   order: readonly CoinId[],
   t: FileWords,
+  usdLine: UsdLine,
 ): ValueLines {
   const credit = creditOn(closes.datasets, used);
-  const fx = closes.converted ? 'ecb' : 'none';
+  const usd = usdCoinsOn(closes.datasets, used);
+  const fx = closes.converted || usd.length > 0 ? 'ecb' : 'none';
   const { currency } = closes.histories;
   // A plan outside the euro reads the rates too, and failed rates drop every close, so its line names them.
   const converted = currency === 'EUR' ? 'no' : 'yes';
@@ -49,6 +58,7 @@ function lines(
     values: [
       value,
       ...(credit === null ? [] : [t('credit', { sources: credit, fx })]),
+      ...(usd.length > 0 ? [usdLine(usd)] : []),
       ...(credit !== null && closes.converted ? [t('fxLine', { currency })] : []),
     ],
     notes: [
@@ -59,7 +69,12 @@ function lines(
 }
 
 /** France: each other coin's holding valued at the close dated the sale day, or left empty without one. */
-export function cessionValueLines(file: TaxYearCessions, closes: FileCloses, t: FileWords): ValueLines {
+export function cessionValueLines(
+  file: TaxYearCessions,
+  closes: FileCloses,
+  t: FileWords,
+  usdLine: UsdLine,
+): ValueLines {
   const used: CoinDays = new Map();
   const missing: CoinDays = new Map();
   for (const sale of file.cessions) {
@@ -68,11 +83,16 @@ export function cessionValueLines(file: TaxYearCessions, closes: FileCloses, t: 
       if (holding.source === null) add(missing, holding.coin, sale.date);
     }
   }
-  return lines(t('cessionValues'), closes, used, missing, file.missing, t);
+  return lines(t('cessionValues'), closes, used, missing, file.missing, t, usdLine);
 }
 
 /** The Netherlands: the units at the eve's close and, once the year has ended, at the close of its last day. */
-export function snapshotValueLines(file: TaxYearSnapshot, closes: FileCloses, t: FileWords): ValueLines {
+export function snapshotValueLines(
+  file: TaxYearSnapshot,
+  closes: FileCloses,
+  t: FileWords,
+  usdLine: UsdLine,
+): ValueLines {
   const used: CoinDays = new Map();
   const missing: CoinDays = new Map();
   const values = [file.opening, file.closing].filter((each): each is SnapshotValue => each !== null);
@@ -90,5 +110,6 @@ export function snapshotValueLines(file: TaxYearSnapshot, closes: FileCloses, t:
     missing,
     file.rows.map((row) => row.coin),
     t,
+    usdLine,
   );
 }

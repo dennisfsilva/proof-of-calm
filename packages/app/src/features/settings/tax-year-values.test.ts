@@ -3,14 +3,21 @@ import type { Dataset } from '@proofofcalm/data';
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 import type { FileCloses } from '../../lib/closes/file-closes';
+import closesEnglish from '../../messages/en/closes.json';
 import english from '../../messages/en/settings.json';
-import { cessionValueLines, snapshotValueLines } from './tax-year-values';
+import { cessionValueLines, snapshotValueLines, type UsdLine } from './tax-year-values';
 
 // The header lines the French and Dutch files' values add (docs/DOMAIN.md §3.13): the credit of the coin-days the
 // values use, the conversion line, and the notes on empty cells, over hand-made files. Synthetic figures only: round
 // invented closes, no exchange's close (ADR-0036, Reading of 2026-11-27).
 
 const t = createTranslator({ locale: 'en', messages: { settings: english }, namespace: 'settings.data.taxYear.file' });
+
+const closesWords = createTranslator({ locale: 'en', messages: { closes: closesEnglish }, namespace: 'closes' });
+const list = new Intl.ListFormat('en-US', { type: 'conjunction' });
+/** The line on closes converted from Kraken's US dollar closes, as tax-year.ts words it. */
+const usdLine: UsdLine = (coins) =>
+  closesWords('usdLine', { coins: list.format(coins), count: Number.POSITIVE_INFINITY, span: 'each' });
 
 const dataset = (coin: string, days: Dataset['days']): Dataset => ({ coin, currency: 'EUR', days }) as Dataset;
 const BTC = dataset('BTC', [
@@ -49,7 +56,7 @@ describe('cessionValueLines', () => {
       ],
       [],
     );
-    expect(cessionValueLines(file, closes(), t)).toEqual({
+    expect(cessionValueLines(file, closes(), t, usdLine)).toEqual({
       values: [t('cessionValues'), 'Reference closes derived from Kraken and Bitstamp public data'],
       notes: [],
     });
@@ -58,16 +65,46 @@ describe('cessionValueLines', () => {
   it('adds the FX part and the conversion line after the credit when the closes were converted', () => {
     const file = cessions([{ date: '2026-03-10', holdings: [{ coin: 'BTC', source: 'close' }] }], []);
     const usd = closes({ converted: true, histories: { currency: 'USD', coins: {} } });
-    expect(cessionValueLines(file, usd, t).values).toEqual([
+    expect(cessionValueLines(file, usd, t, usdLine).values).toEqual([
       t('cessionValues'),
       "Reference closes: Kraken's own daily closes, from Kraken public data · FX: ECB reference rates",
       "Reference closes and the values from them are in USD, converted from euros. Each close is converted at the ECB's reference rate of its date, or on a weekend or holiday at the last rate before it.",
     ]);
   });
 
+  // Kraken's US dollar close converted to euros at the ECB's rate (`from: 'USD'`): its FX part and its own line, which
+  // follows the credit and comes before the line on a conversion out of euros.
+  it('a file using a converted day adds the FX part and the line; an unused one adds neither', () => {
+    const DCR = dataset('DCR', [
+      { date: '2026-03-10', close: '20', sources: 1, only: 'kraken', from: 'USD' },
+      { date: '2026-03-11', close: '21', sources: 1, only: 'kraken', from: 'USD' },
+    ] as Dataset['days']);
+    const LINE =
+      "DCR: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.";
+    const KRAKEN_FX = "Reference closes: Kraken's own daily closes, from Kraken public data · FX: ECB reference rates";
+    const used = cessions([{ date: '2026-03-10', holdings: [{ coin: 'DCR', source: 'close' }] }], []);
+    expect(cessionValueLines(used, closes({ datasets: [BTC, DCR] }), t, usdLine).values).toEqual([
+      t('cessionValues'),
+      KRAKEN_FX,
+      LINE,
+    ]);
+    const usd = closes({ datasets: [BTC, DCR], converted: true, histories: { currency: 'USD', coins: {} } });
+    const [, credit, line, fx] = cessionValueLines(used, usd, t, usdLine).values;
+    expect([credit, line, fx?.startsWith('Reference closes and the values from them are in USD')]).toEqual([
+      KRAKEN_FX,
+      LINE,
+      true,
+    ]);
+    const unused = cessions([{ date: '2026-03-10', holdings: [{ coin: 'ETH', source: 'close' }] }], []);
+    expect(cessionValueLines(unused, closes({ datasets: [ETH, DCR] }), t, usdLine).values).toEqual([
+      t('cessionValues'),
+      'Reference closes derived from Kraken and Bitstamp public data',
+    ]);
+  });
+
   it('writes no credit and no conversion line when no value uses a close', () => {
     const file = cessions([{ date: '2026-03-10', holdings: [{ coin: 'ETH', source: 'sale' }] }], []);
-    expect(cessionValueLines(file, closes({ converted: true }), t).values).toEqual([t('cessionValues')]);
+    expect(cessionValueLines(file, closes({ converted: true }), t, usdLine).values).toEqual([t('cessionValues')]);
   });
 
   it('notes unavailable closes first, then each coin without a close in the order given, its dates sorted', () => {
@@ -84,7 +121,7 @@ describe('cessionValueLines', () => {
       ],
       ['ETH', 'SOL'],
     );
-    expect(cessionValueLines(file, closes({ unavailable: true }), t).notes).toEqual([
+    expect(cessionValueLines(file, closes({ unavailable: true }), t, usdLine).notes).toEqual([
       UNAVAILABLE,
       'Empty value cells for ETH: no reference close dated 2026-05-02 was available when this file was saved.',
       'Empty value cells for SOL: no reference close dated 2026-04-01, 2026-05-02 was available when this file was saved.',
@@ -104,7 +141,7 @@ describe('cessionValueLines', () => {
       ],
       ['ETH'],
     );
-    expect(cessionValueLines(file, closes({ unavailable: true, datasets: [BTC] }), t)).toEqual({
+    expect(cessionValueLines(file, closes({ unavailable: true, datasets: [BTC] }), t, usdLine)).toEqual({
       values: [t('cessionValues'), "Reference closes: Kraken's own daily closes, from Kraken public data"],
       notes: [
         UNAVAILABLE,
@@ -116,7 +153,7 @@ describe('cessionValueLines', () => {
   it('names the ECB rates in a converted plan whose rates could not be read, and no credit or conversion line', () => {
     const file = cessions([{ date: '2026-03-10', holdings: [{ coin: 'BTC', source: null }] }], ['BTC']);
     const failedRates = closes({ histories: { currency: 'USD', coins: {} }, datasets: [], unavailable: true });
-    expect(cessionValueLines(file, failedRates, t)).toEqual({
+    expect(cessionValueLines(file, failedRates, t, usdLine)).toEqual({
       values: [t('cessionValues')],
       notes: [
         'Not every reference close or ECB rate could be read when this file was saved, so the value cells that need one are empty. Save the file again to fill them.',
@@ -154,7 +191,7 @@ describe('snapshotValueLines', () => {
 
   it("names the eve's close, says the year end's cells stay empty, and credits the eve alone while the year runs", () => {
     const file = snapshot(null, value('2025-12-31', [{ coin: 'BTC', units: '1', value: '100' }]));
-    expect(snapshotValueLines(file, closes(), t)).toEqual({
+    expect(snapshotValueLines(file, closes(), t, usdLine)).toEqual({
       values: [
         `${EVE} value_on_12-31 and its total stay empty until the year has ended. ${COMMON}`,
         'Reference closes derived from Kraken and Bitstamp public data',
@@ -165,7 +202,7 @@ describe('snapshotValueLines', () => {
 
   it("names the year end's reference close once the year has ended", () => {
     const file = snapshot(value('2026-12-31', [{ coin: 'BTC', units: '1', value: '300' }]));
-    expect(snapshotValueLines(file, closes(), t).values[0]).toBe(
+    expect(snapshotValueLines(file, closes(), t, usdLine).values[0]).toBe(
       `${EVE} value_on_12-31 values units_on_12-31 at the reference close dated 2026-12-31. ${COMMON}`,
     );
   });
@@ -181,7 +218,7 @@ describe('snapshotValueLines', () => {
         { coin: 'ETH', units: '2', value: null },
       ]),
     );
-    expect(snapshotValueLines(file, closes(), t)).toEqual({
+    expect(snapshotValueLines(file, closes(), t, usdLine)).toEqual({
       values: [
         `${EVE} value_on_12-31 values units_on_12-31 at the reference close dated 2026-12-31. ${COMMON}`,
         "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
@@ -194,6 +231,6 @@ describe('snapshotValueLines', () => {
 
   it('never credits a coin held at 0 units', () => {
     const file = snapshot(value('2026-12-31', [{ coin: 'BTC', units: '0', value: '0' }]));
-    expect(snapshotValueLines(file, closes(), t).values).toHaveLength(1);
+    expect(snapshotValueLines(file, closes(), t, usdLine).values).toHaveLength(1);
   });
 });
