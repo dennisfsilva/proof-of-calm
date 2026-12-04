@@ -134,8 +134,9 @@ M2's stage audit (`docs/ROADMAP.md`, Parallel tracks): `packages/content/src/fac
 each fact's value to its `docs/EDUCATION.md` §9 row, `packages/content/src/cycles.test.ts` holds
 the falls of facts a and b in its `FALLS` literal, and `packages/content/src/loaders/templates.test.ts`
 holds each template's falls and the Cycle plan's fields but `lastReviewed`. A review that changes a
-fact's value or a fall passes through its `unlogged` or `unloggedFalls` entry
-(`docs/CONTENT-OPS.md` §8 steps 4 and 5); the template pins go only with D13's mutation table
+fact's value, or a fall no template carries, passes through its `unlogged` or `unloggedFalls` entry
+(`docs/CONTENT-OPS.md` §8 steps 4 and 5). A fall a template carries (the 2021 falls of BTC, ETH, SOL
+and LINK) also fails `templates.test.ts`, whose pins go only with D13's mutation table
 (`docs/research/review-safe-figures.md`, Amendment 7).
 
 The screenshots are the one exception: a review that changes what a screen shows fails its visual
