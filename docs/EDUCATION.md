@@ -214,8 +214,8 @@ as the closes' failed state with Reload, with no copy of their own. Every coin's
 before the first rate, or past the rates' carry, is a day without a close. It reads the dataset files through `packages/app/src/lib/closes/reference-closes.ts`, BTC's first, and
 shows one state, worded in `learn.simulator`: the result area busy while BTC's file loads; a 404, or a dataset with
 no day yet, says the price history is not published yet and shows no form; a network failure, an error status, or
-a file that is not that coin's dataset says it could not be loaded, names the fix (check the connection, then
-reload) and offers Reload, the line and the button at the gap of the app's other failure states; otherwise the
+a file that is not that coin's dataset says it could not be loaded, names the fix (open the page again to
+retry) and offers Reload, the line and the button at the gap of the app's other failure states; otherwise the
 form. Each coin the person adds is asked for once: while its file loads its closes are unknown, a 404 or an empty
 dataset marks its row as a coin with no closes yet (the run refuses it and focuses its share), and its network
 failure, error status or invalid file shows the failed state with Reload in place of the form. The window is the
