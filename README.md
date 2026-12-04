@@ -12,4 +12,4 @@ purchase. Custody-free, minimal account, usable without one. No news, no sentime
 - The history before 2026-11-08, with its issues and pull requests: the private
   dennisfsilva/proof-of-calm-archive (ADR-0051)
 
-Status (2026-11-08): M2 in progress. Tracker: #23. Next: /crew:next-checkpoint
+Status (2026-12-04): M2 done. Tracker: #23. Next: /crew:next-checkpoint start M3
