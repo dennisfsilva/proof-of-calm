@@ -3,7 +3,7 @@ import { type CalendarDate, type CoinId, RATE_CARRY_DAYS } from '@proofofcalm/co
 import type { Dataset } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
 import { listedForPlan } from '../services/catalogue';
-import { creditOn, loadDayCloses, loadFileCloses } from './file-closes';
+import { creditOn, loadDayCloses, loadFileCloses, usdCoinsOn } from './file-closes';
 import { closesPath, ratesPath } from './reference-closes';
 
 // The closes the French and Dutch tax-year files value holdings at (docs/DOMAIN.md §3.13): the log's coins read from
@@ -25,6 +25,9 @@ const BTC_FILE = {
   ],
 };
 const ETH_FILE = { coin: 'ETH', currency: 'EUR', days: [{ date: '2026-01-02', close: '10', sources: 2 }] };
+// A coin Kraken lists in US dollars only: its day is Kraken's close converted to euros at the ECB's rate.
+const DCR = 'DCR' as CoinId;
+const CONVERTED_DAY = (date: string) => ({ date, close: '20', sources: 1, only: 'kraken', from: 'USD' });
 // One rate on Friday 2 January: the close of Tuesday 6 January is RATE_CARRY_DAYS later, Wednesday's one more.
 const USD_FILE = { base: 'EUR', currency: 'USD', days: [{ date: '2026-01-02', rate: '2' }] };
 
@@ -160,6 +163,14 @@ describe('creditOn', () => {
     expect(creditOn(datasets, used())).toBeNull();
     expect(creditOn(datasets, used([SOL, '2026-01-02'], [ETH, '2026-01-07']))).toBeNull();
   });
+
+  it('names the coins whose used days include one converted from US dollars, in the files’ order', () => {
+    const dcr = { coin: 'DCR', currency: 'EUR', days: [CONVERTED_DAY('2026-01-02'), CONVERTED_DAY('2026-01-07')] };
+    const files = [dcr, BTC_FILE, ETH_FILE] as Dataset[];
+    expect(usdCoinsOn(files, used([DCR, '2026-01-07'], [BTC, '2026-01-07']))).toEqual([DCR]);
+    expect(usdCoinsOn(files, used([DCR, '2026-01-06'], [BTC, '2026-01-07']))).toEqual([]);
+    expect(usdCoinsOn(files, used())).toEqual([]);
+  });
 });
 
 describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
@@ -176,12 +187,25 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
     const { asked, fetcher } = serving({ [closesPath(BTC)]: () => json(BTC_FILE) });
     const closes = await loadDayCloses(PLAN, [BTC, ETH], 'EUR', { publish: on, fetcher });
     if (typeof closes === 'string') throw new Error(closes);
-    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false, converted: false });
-    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true, converted: false });
+    expect(closes(BTC, day('2026-01-06'))).toEqual({ close: '110', krakenOnly: false, converted: false, fromUsd: false });
+    expect(closes(BTC, day('2026-01-07'))).toEqual({ close: '120', krakenOnly: true, converted: false, fromUsd: false });
     // No neighbouring close stands in, and a coin whose file is not published (404) has none.
     expect(closes(BTC, day('2026-01-05'))).toBeNull();
     expect(closes(ETH, day('2026-01-02'))).toBeNull();
     expect(asked).toEqual([closesPath(BTC), closesPath(ETH)]);
+  });
+
+  it('marks a converted day fromUsd in a euro and a dollar plan', async () => {
+    const dcrPlan = { coins: [{ id: DCR, geckoId: 'decred' }] };
+    const dcr = { coin: 'DCR', currency: 'EUR', days: [CONVERTED_DAY('2026-01-02')] };
+    const { fetcher } = serving({ [closesPath(DCR)]: () => json(dcr), [ratesPath('USD')]: () => json(USD_FILE) });
+    const euro = await loadDayCloses(dcrPlan, [DCR], 'EUR', { publish: on, fetcher });
+    if (typeof euro === 'string') throw new Error(euro);
+    expect(euro(DCR, day('2026-01-02'))).toEqual({ close: '20', krakenOnly: true, converted: false, fromUsd: true });
+    const dollar = await loadDayCloses(dcrPlan, [DCR], 'USD', { publish: on, fetcher });
+    if (typeof dollar === 'string') throw new Error(dollar);
+    expect(dollar(DCR, day('2026-01-02'))).toMatchObject({ krakenOnly: true, converted: true, fromUsd: true });
+    expect(Number(dollar(DCR, day('2026-01-02'))?.close)).toBe(40);
   });
 
   it('sends nothing while a publish flag is off or for no coin', async () => {
@@ -266,7 +290,7 @@ describe('loadDayCloses (docs/DOMAIN.md §6, Fill a form row)', () => {
       expect(closes(BTC, day('2026-09-20'))?.converted).toBe(true);
       expect(Number(closes(BTC, day('2026-09-22'))?.close)).toBe(90000);
       // A close with no rate in reach has no converted value, unlike a day with no close at all.
-      expect(closes(BTC, day('2026-09-23'))).toEqual({ close: null, krakenOnly: false, converted: true });
+      expect(closes(BTC, day('2026-09-23'))).toEqual({ close: null, krakenOnly: false, converted: true, fromUsd: false });
       expect(closes(BTC, day('2026-09-21'))).toBeNull();
       expect(asked.toSorted()).toEqual([closesPath(BTC), ratesPath('USD')]);
     });
