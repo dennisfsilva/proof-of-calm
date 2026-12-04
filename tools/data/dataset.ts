@@ -19,7 +19,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import type { FxRates } from '@proofofcalm/core';
+import type { CalendarDate, FxRates } from '@proofofcalm/core';
 import type { Dataset, DatasetIndex, Exchange, StoreRow } from '@proofofcalm/data';
 import { refuseInsideRepository } from './guard.ts';
 import type { Pairs } from './pairs.ts';
@@ -121,6 +121,21 @@ async function usdRates(out: string): Promise<FxRates | null> {
   throw new Refusal(`${RATES_FILE} is malformed`);
 }
 
+/**
+ * Whether the committed file of `coin` in `out` holds a day converted from US dollars. An absent or
+ * malformed file holds none here; `committedChanges` refuses a malformed one before any write.
+ */
+async function committedFromUsd(out: string, coin: string): Promise<boolean> {
+  const { DatasetSchema } = await import('@proofofcalm/data');
+  const text = await readFile(join(out, `${coin}-EUR.json`), 'utf8').catch(() => undefined);
+  if (text === undefined) return false;
+  try {
+    return DatasetSchema.parse(JSON.parse(text)).days.some((day) => day.from === 'USD');
+  } catch {
+    return false;
+  }
+}
+
 /** What the new datasets do to the committed days in `out`: counts, and the datasets to write. */
 type Changes = {
   /** Committed days whose sources or `only` would change: each keeps its committed row. */
@@ -215,6 +230,7 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
   const { DatasetIndexSchema, DatasetSchema } = await import('@proofofcalm/data');
   const { readStore } = await import('./store.ts');
   const { coinDays, convertedDays } = await import('./reference.ts');
+  const { compareDates } = await import('@proofofcalm/core');
   const computed: Dataset[] = [];
   let rates: FxRates | null;
   try {
@@ -224,21 +240,27 @@ export async function runDataset(run: Run, print: Print): Promise<boolean> {
     return false;
   }
   for (const [coin, venues] of Object.entries(run.pairs).sort(([a], [b]) => (a < b ? -1 : 1))) {
-    // A coin Kraken lists in US dollars only takes Kraken's USD closes alone, converted (ADR-0036,
-    // Reading of 2026-12-04); every other coin takes each exchange's EUR closes.
-    const usd = venues.kraken?.EUR === undefined && venues.kraken?.USD !== undefined;
-    const read = usd ? (['kraken'] as const) : EXCHANGES.filter((exchange) => venues[exchange]?.EUR !== undefined);
-    const rows: Partial<Record<Exchange, StoreRow[]>> = {};
-    for (const exchange of read) {
-      try {
-        rows[exchange] = await readStore(run.store, exchange, `${coin}-${usd ? 'USD' : 'EUR'}`);
-      } catch (error) {
-        print.err(line(error));
-        return false;
+    // A coin Kraken lists in US dollars only takes Kraken's USD closes alone, converted; one Kraken lists
+    // in euros later, whose committed file holds a converted day, takes them before its first Kraken EUR
+    // close (ADR-0036, Reading of 2026-12-04); every coin with a EUR pair takes each exchange's EUR closes.
+    const usdOnly = venues.kraken?.EUR === undefined && venues.kraken?.USD !== undefined;
+    const converting = usdOnly || (venues.kraken?.USD !== undefined && (await committedFromUsd(run.out, coin)));
+    const eur: Partial<Record<Exchange, StoreRow[]>> = {};
+    let usd: StoreRow[] = [];
+    try {
+      for (const exchange of usdOnly ? [] : EXCHANGES.filter((venue) => venues[venue]?.EUR !== undefined)) {
+        eur[exchange] = await readStore(run.store, exchange, `${coin}-EUR`);
       }
+      if (converting) usd = await readStore(run.store, 'kraken', `${coin}-USD`);
+    } catch (error) {
+      print.err(line(error));
+      return false;
     }
     const { krakenOnly } = run;
-    const days = usd ? (krakenOnly ? convertedDays(rows.kraken ?? [], rates) : []) : coinDays(rows, { krakenOnly });
+    const listed = eur.kraken?.[0]?.date;
+    const before = (day: { readonly date: CalendarDate }) => listed === undefined || compareDates(day.date, listed) < 0;
+    const converted = krakenOnly ? convertedDays(usd, rates).filter(before) : [];
+    const days = [...converted, ...coinDays(eur, { krakenOnly })];
     if (days.length > 0) computed.push(DatasetSchema.parse({ coin, currency: 'EUR', days }));
   }
   // No path lets a committed day go: a published date never comes back with other sources (C4).
