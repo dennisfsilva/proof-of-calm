@@ -129,6 +129,15 @@ reads it is tested on a literal fixture. The rest lives elsewhere:
 - the country facts: the `docs/JURISDICTIONS.md` §7 rows, which the review agent compares and the
   owner reads.
 
+Three tests still pin figures a review sets, until the figures validator's remaining rules after
+M2's stage audit (`docs/ROADMAP.md`, Parallel tracks): `packages/content/src/facts.test.ts` ties
+each fact's value to its `docs/EDUCATION.md` §9 row, `packages/content/src/cycles.test.ts` holds
+the falls of facts a and b in its `FALLS` literal, and `packages/content/src/loaders/templates.test.ts`
+holds each template's falls and the Cycle plan's fields but `lastReviewed`. A review that changes a
+fact's value or a fall passes through its `unlogged` or `unloggedFalls` entry
+(`docs/CONTENT-OPS.md` §8 steps 4 and 5); the template pins go only with D13's mutation table
+(`docs/research/review-safe-figures.md`, Amendment 7).
+
 The screenshots are the one exception: a review that changes what a screen shows fails its visual
 baselines. Deleting a baseline that no longer matches goes in the review's PR; adding or updating
 one waits for the owner's review (`CLAUDE.md`, Visual snapshots).
@@ -414,14 +423,16 @@ platform without one.
   of them under it: Delete entry, the Undo and Save by their longest task, and Edit entry in one
   repeat of six. Decided at the stage audit (2026-12-04, #22's carry-over D8): M2 ships the inputs
   measured over the rule, with the figures of main 1e2485f84 above (Edit entry, opening Go to year,
-  Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M3.
+  Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M3
+  (#755).
 - An upstream outage may fail the production check. It measures what production serves: a 502 that
   reaches the browser is a fault people see, and `errors-in-console` names it. Since Portfolio's
   layout holds on that path (`lighthouse-vercel` run 40917845879 on a20d28d9, 2026-10-29, measured
   CLS up to 0.209 before it did), an outage leaves only that miss, and a production failure whose only
   misses trace to an upstream 5xx of `/api/history/*` or `/api/prices` is re-run once the endpoint
-  answers 200; the re-run's result stands. Serving the last good copy during an outage belongs to the
-  server-side cache, which waits on the owner's answer on @vercel/functions (tracker #33).
+  answers 200; the re-run's result stands. Serving the last good copy during an outage would belong
+  to a cache shared across instances, which is not built: the owner answered no on @vercel/functions
+  on 2026-10-30 (ADR-0045, corrections of 2026-12-04).
 
 ## 5. Accessibility baseline
 
