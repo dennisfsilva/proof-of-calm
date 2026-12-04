@@ -990,9 +990,10 @@ unsubscribe header; nothing is ever sent that was not asked for.
    counsel's read. A changed term is recorded in §9 for pt-PT and in German's own section, which
    the first German change adds. German's strings so far (`docs/ROADMAP.md`, M2's German item) stay
    hidden until the native reader's read.
-10. Template names signed off by the owner. The pt-PT names stand as built, signed off on the
-    owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's own review), and the
-    native reader reads them (#414).
+10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
+    stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's
+    own review). Before launch the owner signs them off after the native reader's read (#414);
+    German's names stay hidden with its strings (item 9).
 11. The balance step, for every new or moved disclosure (ADR-0047): what decision does this line
     protect; is a warning already on this path (then it is a repeat and goes); one competitor
     comparison from `docs/BENCHMARK.md` §1 (who does this best, in how many words); the screen is
