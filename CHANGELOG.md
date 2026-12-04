@@ -6,7 +6,7 @@ version and its date (`docs/RELEASE.md`).
 
 ## Unreleased
 
-There has been no release yet. This section lists what the app and its published data are on 3 Dec
+There has been no release yet. This section lists what the app and its published data are on 4 Dec
 2026, before its first release.
 
 ### The plan and the monthly loop
@@ -160,7 +160,9 @@ There has been no release yet. This section lists what the app and its published
   in this repository: one file for each of 93 coins, up to 2 Dec 2026. 229 days are the mean of
   Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
   The files may be read but not reused yet. The repository's checks refuse a change that removes
-  a published day or changes its sources, unless the whole dataset is withdrawn. From 3 Dec 2026, a
+  a published day or changes its sources, unless the whole dataset is withdrawn. From 4 Dec 2026,
+  they also refuse a day that comes back after a withdrawal with other sources than the files once
+  gave it, and a change to the files spread over more than one commit. From 3 Dec 2026, a
   scheduled private job writes these files and the rates again after the day's closes. They still
   reach this repository by hand. That job can also propose the changed files as a pull request to
   this repository under the owner's token, but only when the refresh changed them and the ECB's

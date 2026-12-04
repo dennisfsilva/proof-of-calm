@@ -1459,6 +1459,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   that check compares a pull request's base with its head, and merges here are rebases. So a
   two-commit exit, a source change and then the emptying, passed (round 2, confirmed; carried to
   20y, #733; 2026-12-03).
+- A check whose base's copy runs on the pull request that changes it takes no new flag from that
+  pull request's workflow, since main's copy refuses an unknown flag (`published refused: usage`).
+  20y's one-commit rule needed the pull request's head, so the check derives it: on a pull request
+  the head is the second parent of the merge ref the checkout holds. Derive such an input, or pass
+  it where the old copy ignores it (#735; 2026-12-04).
 
 ## Known gaps
 
