@@ -164,7 +164,7 @@ external links and the Risk link in the mobile export (M3).
   users, built on 2026-11-08 (#40); holding-rule conditions shown beside the first date on the Log and the Plan (Portugal's
   counterparty rule), built on 2026-11-02 (#312); the dated
   rule-change notice, built on 2026-11-03 (#320); the "under review" state when `nextReviewDue` is more
-  than 12 months past, on every jurisdiction card (the earliest trigger is DE's, on 2028-01-02), built
+  than 12 months past, on every jurisdiction card (the earliest trigger is on 2028-01-02, shared by DE, FR, IT, NL and US), built
   on 2026-11-03 (#318); a per-rule source key in
   the jurisdiction schema, so each rule's "Sources" link no longer takes the profile's first source;
   UK handling per ADR-0029.
@@ -487,7 +487,7 @@ external links and the Risk link in the mobile export (M3).
   in a module body, move to #397. The Today-only e2e specs move to #395. All three come after M2.
   With #340, #343, #349, #355, #358, #361, #368, #370, #377, #381, #387, #388 and #393, pt-PT
   takes 22 build sessions more than #269 planned before German starts. A render-and-axe-only pt-PT
-  story run waits for #271, once every namespace is translated. On 2026-11-18, #271 ran D11's
+  story run, once every namespace is translated, is session 28b (#742), opened by the stage audit. On 2026-11-18, #271 ran D11's
   unanchored design check and merged six changes: the site's messages in pt-PT without routes
   (#401), the remaining `lang` marks (#402), the language picker listed on protected previews and
   hidden in production (#403), the country step that preselects only agreeing signals (#404), the
@@ -561,8 +561,9 @@ external links and the Risk link in the mobile export (M3).
   prototype import) with `saleWarning`'s per-lot effect, built when the first profile holds
   `holdingRuleOverrides`; none does in M2 (DE's change is a proposal, `docs/JURISDICTIONS.md` §7.7),
   and until then `pnpm validate:content` refuses a profile that holds one.
-- Three items no build can reach yet, each built when it becomes reachable (Germany's card under
-  review on 2 Jan 2028, or the first profile at a rule version above 1), added on 2026-11-25:
+- Three items no build can reach yet, each built when it becomes reachable (the first cards under
+  review on 2 Jan 2028, or the first profile whose holding rule changes: a plan stores the holding
+  rule beside the rule version, and Portugal's version 2 changed rates only), added on 2026-11-25:
   `Tax-free from` on the Log's and Plan's rows while the card is under review (`docs/JURISDICTIONS.md`
   §1 speaks of the card); the dates computed under a rule the card shows as not reviewed, decided as
   one set (`Tax-free from`, `Last buy tax-free`, `Sellable now`, the sale's holding warning, the

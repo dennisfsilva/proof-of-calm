@@ -108,6 +108,11 @@ since sessions are renumbered when one is inserted.
 | Build | web build, static-export build for the wrapper | CI |
 | Tooling | every repository script and every plugin of the hosts' Vite factory, case by case; the server guard against a real `vite build` of a fixture | `tools/**/*.test.ts`, `packages/config/vite/*.test.ts` (Node environment) |
 
+**Axe during a transition.** An axe finding taken while a popup's opening fade still runs is not a
+defect: a story that leaves a popup open for the axe pass waits until the transition has ended, as
+the Select story `Open list` does (`packages/ui/src/components/select.stories.tsx`; decided at the
+stage audit, 2026-12-04, #22). A report to Base UI upstream would be public, so it is the owner's.
+
 **Tests and content reviews.** A test that reads the content data asserts only what no content
 review can change: the fields no source states (each profile's `code`, `locales`, `timezones`,
 `numberFormatLocale`, `dateFormatLocale` and `englishConfidence`, and the generic profile's rules),
@@ -119,7 +124,8 @@ reads it is tested on a literal fixture. The rest lives elsewhere:
 - a rule that holds for every file: the validator;
 - "a rule's source is not `secondary`": one test over the live profiles
   (`packages/content/src/profiles/invariants.test.ts`), with Germany's two rules excepted until the
-  owner settles them;
+  full review due 2027-01-01 repoints their sources (the change is prepared in
+  `docs/JURISDICTIONS.md` §7), when the exceptions go and the rule moves into the validator;
 - the country facts: the `docs/JURISDICTIONS.md` §7 rows, which the review agent compares and the
   owner reads.
 
@@ -406,7 +412,9 @@ platform without one.
   486 ms), and after a reload with Show all stored a longest task to the heading of 267 to 358 ms.
   Over the rule still, which the stage audit decides (#22), since no cut under 300 lines brings any
   of them under it: Delete entry, the Undo and Save by their longest task, and Edit entry in one
-  repeat of six.
+  repeat of six. Decided at the stage audit (2026-12-04, #22's carry-over D8): M2 ships the inputs
+  measured over the rule, with the figures of main 1e2485f84 above (Edit entry, opening Go to year,
+  Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M3.
 - An upstream outage may fail the production check. It measures what production serves: a 502 that
   reaches the browser is a fault people see, and `errors-in-console` names it. Since Portfolio's
   layout holds on that path (`lighthouse-vercel` run 40917845879 on a20d28d9, 2026-10-29, measured
