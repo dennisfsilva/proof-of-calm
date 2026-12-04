@@ -488,7 +488,7 @@ external links and the Risk link in the mobile export (M3).
   With #340, #343, #349, #355, #358, #361, #368, #370, #377, #381, #387, #388 and #393, pt-PT
   takes 22 build sessions more than #269 planned before German starts. A render-and-axe-only story run,
   opened by the stage audit, shipped in session 28b (#742): pt-PT and German at both widths in the
-  light theme, plays skipped. On 2026-11-18, #271 ran D11's
+  light theme, plays skipped; the plays in those languages come after M2 (#753). On 2026-11-18, #271 ran D11's
   unanchored design check and merged six changes: the site's messages in pt-PT without routes
   (#401), the remaining `lang` marks (#402), the language picker listed on protected previews and
   hidden in production (#403), the country step that preselects only agreeing signals (#404), the
