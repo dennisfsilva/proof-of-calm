@@ -203,3 +203,14 @@ a join past 20 coins refuses the import. Replace and the import with no plan are
 plan page reader reads a coin its file gives no id by the page's own catalogue first (`docs/DOMAIN.md`
 §7). This also keeps a coin off the list safe from a later list entry under the
 same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md` §3.11 and §3.13.
+
+### Reading of 2026-12-04: the USD-only coins take an ECB conversion
+
+- The choice the Reading of 2026-11-30 left to the data session is made: a USD-only coin's EUR series
+  is Kraken's US dollar close converted at the ECB's EUR-USD reference rate, published as Kraken's
+  own close with `"from": "USD"` (ADR-0036's Reading of 2026-12-04, `packages/data/DATA-LICENSE.md`).
+  The eight coins are DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE; LIT takes none of
+  Bitstamp's closes.
+- The simulator's line "No reference closes for {coin} yet" still keeps "yet": a USD-only coin shows
+  it until the first refresh after this Reading writes its days, and every catalogue coin still has a
+  pair the daily job reads.
