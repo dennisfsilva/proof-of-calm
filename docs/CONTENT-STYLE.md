@@ -971,12 +971,15 @@ unsubscribe header; nothing is ever sent that was not asked for.
 
 1. Run the banned-words lint; zero findings, allow-list entries justified.
 2. Read every new string aloud once; cut filler; one idea per sentence.
-3. Every number has a unit and a date; every date has a year.
+3. Every number has a unit and a date; every date has a year. A law citation stands apart from a
+   percentage beside it (§4): `pnpm validate:content` passes `art. 33.1 to 28%`, which reads as a
+   range, so this read catches it.
 4. Buttons are verbs; errors name the fix; nothing says "we" in an error.
 5. No sentence tells anyone what, when or where to buy, hold or sell; templates and reminders are
    mechanical. Read by hand what the lint passes (§2), such as a sentence with `{sold}`, `{fee}`,
-   `{log}` or `{file}` filled with units, a sentence whose verb opens an ICU branch, and, in English
-   and German, a sentence whose verb does not open it.
+   `{log}` or `{file}` filled with units, an ICU branch whose verb follows a figure or a date (the
+   lint refuses a listed verb only where it opens the branch), and, in English and German, a
+   sentence whose verb does not open it.
 6. No exclamation marks, emoji, interjections, "please", "easy", "just".
 7. Risk warnings are where `docs/LEGAL.md` §4 puts them and read as sentences, not as footers.
 8. History is dated and windowed; forecasts are absent; "past performance" line present where
@@ -988,12 +991,13 @@ unsubscribe header; nothing is ever sent that was not asked for.
    questions (#414 for pt-PT), with a page that states the register and what is fixed (§9). Every
    answer that is applied passes the banned-words lint, brand's read and, for a legal or risk text,
    counsel's read. A changed term is recorded in §9 for pt-PT and in German's own section, which
-   the first German change adds. German's strings so far (`docs/ROADMAP.md`, M2's German item) stay
+   the first German change adds, and the word it replaces joins the `RETIRED` list of both one-word
+   tests (`packages/content/src/one-word.test.ts`, `packages/app/src/lib/i18n/one-word.test.ts`). German's strings so far (`docs/ROADMAP.md`, M2's German item) stay
    hidden until the native reader's read.
 10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
-    stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's
-    own review). Before launch the owner signs them off after the native reader's read (#414);
-    German's names stay hidden with its strings (item 9).
+    stand as built, and their sign-off is decided on the owner's delegation of 2026-11-18 (recorded
+    on 2026-11-23 and 2026-12-04, not the owner's own review); the native reader reads them with
+    the rest of pt-PT (#414). German's names stay hidden with its strings (item 9).
 11. The balance step, for every new or moved disclosure (ADR-0047): what decision does this line
     protect; is a warning already on this path (then it is a repeat and goes); one competitor
     comparison from `docs/BENCHMARK.md` §1 (who does this best, in how many words); the screen is
