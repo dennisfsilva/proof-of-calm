@@ -4,25 +4,41 @@ import { describe, expect, it } from 'vitest';
 // The Learn module `simulator` describes the screen it links to (docs/CONTENT-STYLE.md §5): the run's amount and result
 // are in the plan's pay currency, EUR without a plan, converted at the ECB's rate (the screen's `simulator.fxLine`),
 // and some coins' closes are Kraken's US dollar closes converted at the ECB's rate (`closes.usdLine`,
-// packages/data/DATA-LICENSE.md). Each language names all three and no longer says the amount or the result is in euros.
+// packages/data/DATA-LICENSE.md). Each language names all three, each rate with its day as the screen's lines do
+// (docs/CONTENT-STYLE.md §1 rule 1, the closes.usdLine rows of §9 and §10), and no longer says the amount or the
+// result is in euros, nor keeps a wording brand replaced (the bare "None", the German third source after "aus").
 
 const FILES = [
   {
     language: 'en',
     path: '../learn/simulator.mdx',
-    names: ["plan's currency", 'US dollar close', "ECB's rate"],
-    never: ['monthly amount in euros', 'in the dataset, in euros'],
+    names: [
+      "plan's currency",
+      'US dollar close',
+      "converted at the ECB's reference rate of that day",
+      "converted at the ECB's reference rate of each day",
+    ],
+    never: ['monthly amount in euros', 'in the dataset, in euros', 'None is the price'],
   },
   {
     language: 'de',
     path: '../i18n/de/learn/simulator.mdx',
-    names: ['Zahlungswährung Ihres Plans', 'in US-Dollar', 'Referenzkurs der EZB'],
-    never: ['Monatsbetrag in Euro', 'im Datensatz, in Euro'],
+    names: [
+      'Zahlungswährung Ihres Plans',
+      'in US-Dollar mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet',
+      'mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet, oder ohne Plan',
+    ],
+    never: ['Monatsbetrag in Euro', 'im Datensatz, in Euro', 'und denen von Bitstamp'],
   },
   {
     language: 'pt-PT',
     path: '../i18n/pt-PT/learn/simulator.mdx',
-    names: ['moeda de pagamento do seu plano', 'em dólares dos EUA', 'referência do BCE'],
+    names: [
+      'moeda de pagamento do seu plano',
+      'em dólares dos EUA',
+      'convertido em euros à taxa de câmbio de referência do BCE desse dia',
+      'convertido à taxa de câmbio de referência do BCE de cada dia',
+    ],
     never: ['montante mensal em euros', 'conjunto de dados, em euros'],
   },
 ] as const;
@@ -37,14 +53,14 @@ const bodyOf = (path: string) =>
 
 describe('the simulator module against its screen', () => {
   it.each(FILES)(
-    'names the plan’s currency, the US dollar closes and the ECB’s rate in $language',
+    'names the plan’s currency, the US dollar closes and the ECB’s rate of each day in $language',
     ({ path, names }) => {
       const body = bodyOf(path);
       for (const name of names) expect(body).toContain(name);
     },
   );
 
-  it.each(FILES)('no longer says the amount or the result is in euros in $language', ({ path, never }) => {
+  it.each(FILES)('drops the euro amount and the replaced wordings in $language', ({ path, never }) => {
     const body = bodyOf(path);
     for (const phrase of never) expect(body).not.toContain(phrase);
   });
