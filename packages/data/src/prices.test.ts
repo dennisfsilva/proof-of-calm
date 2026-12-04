@@ -35,6 +35,11 @@ function problems(dir: string): string[] {
   }
   const [lastClose, ...lasts] = index.data.coins.map((entry) => entry.last);
   const latest = lastClose === undefined ? undefined : maxDate(lastClose, ...lasts);
+  // A converted day is written only once EUR-USD.json holds a rate dated on or after it.
+  const usd = names.includes('EUR-USD.json')
+    ? FxFileSchema.safeParse(JSON.parse(readFileSync(join(dir, 'EUR-USD.json'), 'utf8')))
+    : undefined;
+  const usdLast = usd?.success === true ? usd.data.days.at(-1)?.date : undefined;
   const coins: { coin: string; first: string; last: string }[] = [];
   for (const name of names.filter((entry) => entry !== 'index.json')) {
     const currency = FxCurrencySchema.safeParse(/^EUR-([A-Z]{3})\.json$/.exec(name)?.[1]);
@@ -61,6 +66,8 @@ function problems(dir: string): string[] {
     if (dataset.data.coin !== coin) found.push(`${name}: names another coin`);
     if (days.some((day) => day.sources === 1 && day.only !== 'kraken'))
       found.push(`${name}: a one-source day not Kraken's`);
+    if (days.some((day) => day.from !== undefined && (usdLast === undefined || day.date > usdLast)))
+      found.push(`${name}: a converted day after EUR-USD.json's last day`);
     const [first, last] = [days[0]?.date, days.at(-1)?.date];
     if (first === undefined || last === undefined) found.push(`${name}: no day`);
     else coins.push({ coin: dataset.data.coin, first, last });
@@ -109,6 +116,22 @@ describe('the folder check', () => {
       write('BTC-EUR.json', { ...btc, days: [btc.days[0], { ...btc.days[1], only }] });
       expect(problems(dir)).toEqual(["BTC-EUR.json: a one-source day not Kraken's"]);
     }
+  });
+
+  it("finds a converted day dated after EUR-USD.json's last day", () => {
+    const converted = (date: string) => ({ date, close: '2', sources: 1, only: 'kraken', from: 'USD' });
+    write('ZEC-EUR.json', { coin: 'ZEC', currency: 'EUR', days: [converted('2020-01-01')] });
+    write('index.json', {
+      ...index,
+      coins: [...index.coins, { coin: 'ZEC', first: '2020-01-01', last: '2020-01-01' }],
+    });
+    expect(problems(dir)).toEqual([]);
+    write('ZEC-EUR.json', { coin: 'ZEC', currency: 'EUR', days: [converted('2020-01-01'), converted('2020-01-02')] });
+    write('index.json', {
+      ...index,
+      coins: [...index.coins, { coin: 'ZEC', first: '2020-01-01', last: '2020-01-02' }],
+    });
+    expect(problems(dir)).toEqual(["ZEC-EUR.json: a converted day after EUR-USD.json's last day"]);
   });
 
   it('finds a file named for another coin, a stray file and an index that does not list the files', () => {

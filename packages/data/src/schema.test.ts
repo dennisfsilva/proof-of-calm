@@ -91,6 +91,15 @@ describe('a reference day', () => {
     expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'binance' }).success).toBe(false);
   });
 
+  it('accepts from USD beside only kraken, refuses it on a two-source day or beside another exchange', () => {
+    const day = row('2020-01-01', '10');
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'kraken', from: 'USD' }).success).toBe(true);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 2, from: 'USD' }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'bitstamp', from: 'USD' }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'coinbase', from: 'USD' }).success).toBe(false);
+    expect(ReferenceDaySchema.safeParse({ ...day, sources: 1, only: 'kraken', from: 'GBP' }).success).toBe(false);
+  });
+
   it('refuses a numeric close, and anything that is not an object, without throwing', () => {
     expect(ReferenceDaySchema.safeParse({ date: '2020-01-01', close: 10, sources: 2 }).success).toBe(false);
     for (const input of [null, '2020-01-01', 10]) expect(ReferenceDaySchema.safeParse(input).success).toBe(false);
