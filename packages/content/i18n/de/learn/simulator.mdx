@@ -11,10 +11,10 @@ Startdatum, jeder weitere am Kauftag jedes Monats, zum Tagesschlusskurs dieses T
 
 ## Die Kurse, mit denen er rechnet
 
-Jeder Kurs ist ein täglicher Referenzschlusskurs in Euro aus öffentlichen Daten von Kraken und denen von Bitstamp
-oder Krakens Tagesschlusskurs in US-Dollar, mit dem Referenzkurs der EZB umgerechnet. An einem Tag mit beiden
-Tagesschlusskursen gilt deren exakter Mittelwert. An einem Tag nur mit Krakens Tagesschlusskurs gilt Krakens eigener
-Tagesschlusskurs, und die Quellenzeile unter dem Diagramm nennt das. Keiner davon ist der Preis, den ein echter Kauf
+Jeder Kurs ist ein täglicher Referenzschlusskurs in Euro, aus öffentlichen Daten von Kraken und Bitstamp berechnet
+oder aus Krakens Tagesschlusskurs in US-Dollar mit dem Referenzkurs der EZB vom jeweiligen Tag umgerechnet. An einem
+Tag mit beiden Tagesschlusskursen gilt deren exakter Mittelwert. An einem Tag nur mit Krakens Tagesschlusskurs gilt
+dieser Tagesschlusskurs, und die Quellenzeile unter dem Diagramm nennt das. Keiner davon ist der Preis, den ein echter Kauf
 bezahlt hätte.
 
 Die Tagesschlusskurse jedes Coins beginnen an seinem ersten Tag mit einem Tagesschlusskurs von Kraken. Das Feld
@@ -38,11 +38,10 @@ der Daten.
 
 Steuern sind im Ergebnis nicht enthalten. Gebühren sind nur enthalten, wenn Sie eine festlegen, und zwar als
 fester Prozentsatz, der von jedem Kauf abgezogen wird. Slippage und der Spread einer Börse sind nicht enthalten.
-Jeder Kauf wird zum Referenzschlusskurs des Tages abgerechnet.
 
 Auch Ihr eigenes Verhalten ist nicht enthalten. Die Simulation kauft in jedem Monat des Zeitraums und verkauft nie,
 pausiert nie und ändert nach einem Rückgang nie den Betrag. Ein Mensch kann jedes davon tun.
 
 Das Ergebnis umfasst nur die Coins und Tage im Datensatz, in der Zahlungswährung Ihres Plans, mit dem Referenzkurs
-der EZB umgerechnet, oder ohne Plan in Euro. Ein Coin, für den es noch keine Tagesschlusskurse gibt, kann nicht Teil
+der EZB vom jeweiligen Tag umgerechnet, oder ohne Plan in Euro. Ein Coin, für den es noch keine Tagesschlusskurse gibt, kann nicht Teil
 einer Simulation sein.

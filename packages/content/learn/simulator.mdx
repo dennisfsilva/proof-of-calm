@@ -17,9 +17,9 @@ then on the buy day of each month, at that day's close.
 ## The prices it uses
 
 Each price is a daily reference close in euros from Kraken's public data and Bitstamp's, or Kraken's
-US dollar close converted at the ECB's rate. A day with both closes takes their exact mean. A day
-with Kraken's close alone takes Kraken's own close, and the credit line under the chart says so.
-None is the price a real buy would have filled at.
+US dollar close converted at the ECB's reference rate of that day. A day with both closes takes their
+exact mean. A day with Kraken's close alone takes that close, and the credit line under the chart
+says so. None of them is the price a real buy would have filled at.
 
 Each coin's closes begin on its first day with Kraken's close. The start field names the day from
 which every coin you give a share has closes. A buy day with no close fills at the next close, and
@@ -40,10 +40,10 @@ A simulation of past prices is not a forecast. Prices can fall further, or for l
 any window in the data.
 
 Taxes are not in the result. Fees are in it only when you set one, as a flat percentage taken
-from each buy; slippage and an exchange's spread are not. Each buy fills at the day's reference close.
+from each buy; slippage and an exchange's spread are not.
 
 Your own behaviour is not in it either. The simulation buys every month of the span and never
 sells, pauses, or changes the amount after a fall. A person can do any of those.
 
 The result covers only the dataset's coins and days, in your plan's currency converted at the ECB's
-rate, or in euros without a plan. A coin with no closes yet cannot be in a run.
+reference rate of each day, or in euros without a plan. A coin with no closes yet cannot be in a run.
