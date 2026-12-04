@@ -28,7 +28,9 @@ const filesOf = (language: string) =>
 function retiredIn(language: string): string[] {
   return filesOf(language).flatMap((name) => {
     const text = readFileSync(new URL(`${language}/${name.replaceAll('\\', '/')}`, I18N), 'utf8');
-    return (RETIRED[language] ?? []).filter(([term]) => text.includes(term)).map(([term, row]) => `${name}: ${term} (${row})`);
+    return (RETIRED[language] ?? [])
+      .filter(([term]) => text.includes(term))
+      .map(([term, row]) => `${name}: ${term} (${row})`);
   });
 }
 

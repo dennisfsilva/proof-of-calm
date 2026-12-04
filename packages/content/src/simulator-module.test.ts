@@ -36,10 +36,13 @@ const bodyOf = (path: string) =>
     .replaceAll(/\s+/gu, ' ');
 
 describe('the simulator module against its screen', () => {
-  it.each(FILES)('names the plan’s currency, the US dollar closes and the ECB’s rate in $language', ({ path, names }) => {
-    const body = bodyOf(path);
-    for (const name of names) expect(body).toContain(name);
-  });
+  it.each(FILES)(
+    'names the plan’s currency, the US dollar closes and the ECB’s rate in $language',
+    ({ path, names }) => {
+      const body = bodyOf(path);
+      for (const name of names) expect(body).toContain(name);
+    },
+  );
 
   it.each(FILES)('no longer says the amount or the result is in euros in $language', ({ path, never }) => {
     const body = bodyOf(path);
