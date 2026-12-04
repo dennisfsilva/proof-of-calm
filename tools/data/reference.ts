@@ -1,7 +1,18 @@
 // The reference close of a coin's day from the private store's EUR closes (packages/data/README.md,
 // Collected and computed): one close is taken as it is and credited to its exchange, two give their
 // exact mean, three their middle close. Exact decimals throughout (ADR-0017): nothing is rounded.
-import { type CalendarDate, compare, compareDates, decimalPlaces, type Price, plus, quotient } from '@proofofcalm/core';
+import {
+  type CalendarDate,
+  compare,
+  compareDates,
+  decimalPlaces,
+  type FxRates,
+  type Price,
+  plus,
+  quotient,
+  quotientSignificant,
+  rateOn,
+} from '@proofofcalm/core';
 import type { Exchange, ReferenceDay, StoreRow } from '@proofofcalm/data';
 
 const TWO = '2' as Price;
@@ -39,4 +50,23 @@ export function coinDays(
     .sort(([a], [b]) => compareDates(a, b))
     .flatMap(([date, closes]) => referenceDay(date, closes) ?? [])
     .filter((day) => day.only === undefined || (day.only === 'kraken' && flags.krakenOnly));
+}
+
+/**
+ * The days of a coin Kraken lists in US dollars only, from Kraken's USD rows and the ECB's EUR-USD rates
+ * (ADR-0036, Reading of 2026-12-04): each close divided by the rate of its day, or the last before it
+ * within RATE_CARRY_DAYS, rounded half-even once at 10 significant figures and never fewer than 10
+ * decimals, so the close times its rate gives Kraken's own close back at its decimals. A day after the
+ * last rate's date waits for the next rates file, since a later rate dated that day would revise it; a
+ * day with no rate in reach stays a gap. Without rates, no day.
+ */
+export function convertedDays(rows: readonly StoreRow[], rates: FxRates | null): ReferenceDay[] {
+  const last = rates?.at(-1)?.date;
+  if (rates === null || last === undefined) return [];
+  return rows.flatMap(({ date, close }) => {
+    const rate = compareDates(date, last) > 0 ? null : rateOn(rates, date);
+    if (rate === null) return [];
+    const converted = quotientSignificant<Price>(close, rate, 10, 10, 'half-even');
+    return [{ date, close: converted, sources: 1, only: 'kraken', from: 'USD' } as const];
+  });
 }
