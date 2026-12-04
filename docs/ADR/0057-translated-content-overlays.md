@@ -336,3 +336,11 @@ generated rules files of each language.
   holds only offline before the chunk was fetched, and German and pt-PT stay out of production's
   picker until their native reads. Carrying the rules' language into the notice and the select's
   options is a carry-over of the next German session.
+- **2026-12-04.** D1 of the entry of 2026-11-25 holds for every overlay language, pt-PT with German:
+  a profile overlay holds a text in its language at every translatable path its English file holds,
+  for each code `PROFILE_OVERLAYS` registers in that language
+  (`packages/content/src/i18n/profile-overlays-whole.test.ts`, which takes over the German case). Its
+  first run found pt-PT's Portugal file without `name` and `card.rates.0.value`; both now hold the
+  German file's text, `Portugal` and `28%` (#742). A Learn module joins the same rule: each English
+  module under `packages/content/learn/` has its file in every overlay language, and no translation
+  lacks its English module (`packages/content/src/i18n/module-translations.test.ts`).
