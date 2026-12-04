@@ -88,7 +88,13 @@ async function headerUsdLine(words: TaxYearWords): Promise<UsdLine> {
   const { default: closes } = await NAMESPACE_LOADERS[words.language].closes();
   const t = createTranslator({ locale: words.language, messages: { closes }, namespace: 'closes' });
   const { list } = createFormatters(words.language, words.language);
-  return (coins) => t('usdLine', { coins: list(coins), count: Number.POSITIVE_INFINITY, span: 'each' });
+  return (coins, fromEuros) =>
+    t('usdLine', {
+      coins: list(coins),
+      count: Number.POSITIVE_INFINITY,
+      span: 'each',
+      next: fromEuros ? 'fromEuros' : 'none',
+    });
 }
 
 /** What the rows tell the header: the per-lot file's flags, or the raw listing's (no matching, no venue groups). */

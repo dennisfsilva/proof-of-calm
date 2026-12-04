@@ -20,9 +20,10 @@ export type FileWords = ReturnType<typeof useTranslations<'settings.data.taxYear
 
 /**
  * The line naming the coins, by ticker, whose used closes are Kraken's US dollar closes converted to euros at the
- * ECB's rate (`closes.usdLine`, `from: 'USD'` in the dataset).
+ * ECB's rate (`closes.usdLine`, `from: 'USD'` in the dataset); `fromEuros` when the line on a conversion out of euros
+ * follows it, which says how a weekend reads, so this line leaves its own sentence on that out.
  */
-export type UsdLine = (coins: readonly CoinId[]) => string;
+export type UsdLine = (coins: readonly CoinId[], fromEuros: boolean) => string;
 
 /**
  * The lines a file's values add: `values` take the place of the line that said the cells stay empty, `notes` follow
@@ -53,13 +54,14 @@ function lines(
   const { currency } = closes.histories;
   // A plan outside the euro reads the rates too, and failed rates drop every close, so its line names them.
   const converted = currency === 'EUR' ? 'no' : 'yes';
+  const fxLine = credit !== null && closes.converted;
   const coins = order.filter((coin, index) => missing.has(coin) && order.indexOf(coin) === index);
   return {
     values: [
       value,
       ...(credit === null ? [] : [t('credit', { sources: credit, fx })]),
-      ...(usd.length > 0 ? [usdLine(usd)] : []),
-      ...(credit !== null && closes.converted ? [t('fxLine', { currency })] : []),
+      ...(usd.length > 0 ? [usdLine(usd, fxLine)] : []),
+      ...(fxLine ? [t('fxLine', { currency })] : []),
     ],
     notes: [
       ...(closes.unavailable ? [t('closesUnavailable', { converted })] : []),

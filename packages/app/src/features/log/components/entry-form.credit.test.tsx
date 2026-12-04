@@ -99,6 +99,24 @@ describe('EntryForm, the CoinGecko credit', () => {
     expect(screen.queryByText(/^Converted from euros/)).toBeNull();
   });
 
+  // Converted on out of euros too, the close has the converted-from-euros line under that line, which says how a
+  // weekend reads: the line before it leaves its second sentence out.
+  it('a converted close converted on out of euros shows the line without its weekend sentence', async () => {
+    const converted: LoadDayCloses = async () => (coin, day) =>
+      coin === 'BTC' && day === '2026-10-18'
+        ? { close: '58000' as Price, krakenOnly: true, converted: true, fromUsd: true }
+        : null;
+    await renderForm({ loadCloses: converted });
+    type('Date', '2026-10-18');
+    expect(
+      await screen.findByText(
+        "BTC: Kraken's close in US dollars, converted to euros at the ECB's reference rate of that day.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/^Converted from euros/)).toBeTruthy();
+    expect(screen.queryByText(/A weekend or holiday/u)).toBeNull();
+  });
+
   it("shows no credit on an edit, whose price is the entry's own", async () => {
     const entry: Entry = anEntry({ date: date('2026-10-01'), amount: money('120'), units: units('0.002') });
     await renderForm({ editing: [entry] });

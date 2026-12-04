@@ -53,7 +53,8 @@ export type SimulatorFormProps = {
    * coins' closes and takes the window over the funded ones, as readForm bounds the dates.
    */
   readonly onCoins: (chosen: CoinId[], funded: CoinId[]) => void;
-  readonly onRun: (input: SimulatorInputs) => void;
+  /** The run's inputs, and each coin's name as its row in `Coins & split` names it, the plan's own after a fill. */
+  readonly onRun: (input: SimulatorInputs, names: ReadonlyMap<CoinId, string>) => void;
   readonly onEdit: () => void;
   /** Called on each fill from the plan, so the screen can say the result is no replay of it. */
   readonly onFill?: () => void;
@@ -198,7 +199,7 @@ export function SimulatorForm({
       return;
     }
     ran.current = derived;
-    onRun(result.value);
+    onRun(result.value, new Map(draft.split.coins.map((coin) => [coin.id, coin.name])));
   };
 
   const nameOf = (coin: CoinId | undefined) => COINS.find((entry) => entry.id === coin)?.name ?? String(coin);

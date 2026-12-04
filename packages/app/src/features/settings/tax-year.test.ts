@@ -1,5 +1,6 @@
 import { COUNTRY_CODES, countryRules, loadProfile, loadProfiles } from '@proofofcalm/content';
 import { type CalendarDate, type CountryCode, type Entry, type Plan, taxYearEndingIn } from '@proofofcalm/core';
+import type { Dataset } from '@proofofcalm/data';
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it, vi } from 'vitest';
 import { headerTexts } from '../../../../content/src/header-validate.ts';
@@ -343,6 +344,27 @@ describe('the tax-year files with reference closes', () => {
     // BTC's 60000 euros at the rate of Friday 2026-09-18, 1.5, carried to the Sunday sale: 0.02215 x 90000.
     expect(content).toContain('\nholding,1,2026-09-20,BTC,0.02215,no,,,,90000,close,1993.50,');
     expect(lines.filter((line) => line.includes(';'))).toEqual([]);
+  });
+
+  // BTC's days marked as Kraken's US dollar closes converted at the ECB's rate (`from: 'USD'`, synthetic): in a USD
+  // plan the fxLine follows the coins' line and says how a weekend reads, so that line leaves its second sentence out.
+  it.each([
+    ['a USD plan leaves the weekend sentence to the fxLine', 'USD', ''],
+    ['a EUR plan keeps it', 'EUR', ' A weekend or holiday uses the last rate before it.'],
+  ] as const)('a file over converted days: %s', async (_, currency, weekend) => {
+    const fromUsd = vi.fn<LoadFileCloses>(async (coins, asked) => {
+      const read = await loadFileCloses(coins, asked, closesFetcher());
+      const usd = (day: Dataset['days'][number]) => ({ ...day, sources: 1, only: 'kraken', from: 'USD' }) as typeof day;
+      const datasets = read.datasets.map((each) =>
+        each.coin === 'BTC' ? { ...each, days: each.days.map(usd) } : each,
+      );
+      return { ...read, datasets };
+    });
+    const plan = { payCurrency: currency, displayCurrency: currency } as const;
+    const { content } = await saved('FR', { csv: true, loadCloses: fromUsd }, { entries: [LATER_SALE], plan });
+    expect(headerLines(content)).toContain(
+      `BTC: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day.${weekend}`,
+    );
   });
 
   it("one coin's file offline still saves: the other's cells fill and the line says not every close was read", async () => {

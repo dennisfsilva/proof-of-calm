@@ -181,19 +181,25 @@ describe('SimulatorForm', () => {
     expect(screen.queryByText(/euros/u)).toBeNull();
   });
 
-  it('runs only on its button, with the inputs read from the fields', () => {
+  it("runs only on its button, with the inputs read from the fields and each coin's name in its row", () => {
     const { props } = mount();
     fill();
     expect(props.onRun).not.toHaveBeenCalled();
     run();
-    expect(props.onRun).toHaveBeenCalledWith({
-      split: { BTC: '70', ETH: '30' },
-      monthlyAmount: '100',
-      startDate: WINDOW.start,
-      endDate: WINDOW.end,
-      buyDay: 5,
-      feePercent: '0',
-    });
+    expect(props.onRun).toHaveBeenCalledWith(
+      {
+        split: { BTC: '70', ETH: '30' },
+        monthlyAmount: '100',
+        startDate: WINDOW.start,
+        endDate: WINDOW.end,
+        buyDay: 5,
+        feePercent: '0',
+      },
+      new Map([
+        ['BTC', 'Bitcoin'],
+        ['ETH', 'Ethereum'],
+      ]),
+    );
   });
 
   it('calls onEdit on the first change after a run, and not before one', () => {
@@ -206,7 +212,7 @@ describe('SimulatorForm', () => {
     type(box('Fee (%)'), '0.6');
     expect(props.onEdit).toHaveBeenCalledTimes(1);
     run();
-    expect(props.onRun).toHaveBeenLastCalledWith(expect.objectContaining({ feePercent: '0.6' }));
+    expect(props.onRun).toHaveBeenLastCalledWith(expect.objectContaining({ feePercent: '0.6' }), expect.any(Map));
   });
 
   it('calls onEdit once when a new window moves the dates under a result, and not for the same dates', () => {

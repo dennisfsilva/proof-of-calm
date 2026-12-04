@@ -1,7 +1,5 @@
-import { COINS } from '@proofofcalm/content';
 import {
   type CalendarDate,
-  type CoinId,
   type CurrencyCode,
   decimal,
   decimalPlaces,
@@ -47,10 +45,11 @@ export type SimulationViewProps = {
   /** The closes were converted from euros with the ECB's rates: the credit names them and a line says how. */
   readonly converted: boolean;
   /**
-   * The coins with a day in the run that is Kraken's US dollar close converted to euros at the ECB's rate: the credit
-   * names the ECB's rates and a line names the coins, before the line on a conversion out of euros.
+   * The coins with a day in the run that is Kraken's US dollar close converted to euros at the ECB's rate, each by the
+   * name its row in `Coins & split` gives it, as the fill line names it: the credit names the ECB's rates and a line
+   * names the coins, before the line on a conversion out of euros, which says how a weekend reads for both.
    */
-  readonly usdCoins: readonly CoinId[];
+  readonly usdNames: readonly string[];
 };
 
 function Figure({
@@ -79,7 +78,7 @@ export function SimulationView({
   feePercent,
   credit,
   converted,
-  usdCoins,
+  usdNames,
 }: SimulationViewProps) {
   const closesT = useTranslations('closes');
   const t = useTranslations('learn');
@@ -145,15 +144,16 @@ export function SimulationView({
           </a>
         </p>
         <p className="text-14 text-ink-2">
-          {t('simulator.credit', { sources: credit, fx: converted || usdCoins.length > 0 ? 'ecb' : 'none' })}
+          {t('simulator.credit', { sources: credit, fx: converted || usdNames.length > 0 ? 'ecb' : 'none' })}
         </p>
-        {usdCoins.length > 0 && (
+        {usdNames.length > 0 && (
           <p className="text-14 text-ink-2">
             {closesT('usdLine', {
-              coins: f.list(usdCoins.map((coin) => COINS.find((listed) => listed.id === coin)?.name ?? coin)),
+              coins: f.list(usdNames),
               // A run spans many days, so each coin has many such closes: the plural, whatever the coins' count.
               count: Number.POSITIVE_INFINITY,
               span: 'each',
+              next: converted ? 'fromEuros' : 'none',
             })}
           </p>
         )}

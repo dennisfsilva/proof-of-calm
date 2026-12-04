@@ -110,14 +110,14 @@ function runWithout(missing: Readonly<Partial<Record<CoinId, readonly string[]>>
 }
 
 /** A run's currency, whether its closes were converted from euros, and the coins with a day from US dollars. */
-type Conversion = { currency: 'EUR' | 'USD'; converted: boolean; usdCoins: readonly CoinId[] };
-const EURO: Conversion = { currency: 'EUR', converted: false, usdCoins: [] };
+type Conversion = { currency: 'EUR' | 'USD'; converted: boolean; usdNames: readonly string[] };
+const EURO: Conversion = { currency: 'EUR', converted: false, usdNames: [] };
 
 async function mount(
   result: ReturnType<typeof run>,
   feePercent = '0',
   credit: ClosesCredit = 'mean',
-  { currency, converted, usdCoins }: Conversion = EURO,
+  { currency, converted, usdNames }: Conversion = EURO,
 ) {
   const services = createTestServices();
   await services.start();
@@ -132,7 +132,7 @@ async function mount(
           feePercent={feePercent as Percent}
           credit={credit}
           converted={converted}
-          usdCoins={usdCoins}
+          usdNames={usdNames}
         />
       </I18nProvider>
     </ServicesProvider>,
@@ -170,14 +170,16 @@ describe('the simulation view', () => {
 
   // Kraken's US dollar close converted to euros at the ECB's rate (`from: 'USD'`): the ECB is credited in every
   // currency, and its own line follows the credit, before the line on a conversion out of euros.
-  const DCR = 'DCR' as CoinId;
-  const USD_LINE =
-    "Decred: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.";
+  const DECRED = 'Decred (cold wallet)';
+  // The coin by the name the run's row gave it, as the fill line names it on the same screen (CONTENT-STYLE §3).
+  const USD_FIRST = `${DECRED}: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day.`;
+  const WEEKEND = 'A weekend or holiday uses the last rate before it.';
+  const USD_LINE = `${USD_FIRST} ${WEEKEND}`;
   const FROM_EUROS =
     "Converted from euros at the ECB's reference rate of each day; a weekend or holiday uses the last rate before it.";
 
   it('a euro run over a converted day shows the FX part and the conversion line', async () => {
-    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'EUR', converted: false, usdCoins: [DCR] });
+    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'EUR', converted: false, usdNames: [DECRED] });
     expect(screen.getByText(`${CREDIT.kraken}; FX: ECB reference rates`, { selector: 'p' })).toBeTruthy();
     expect(screen.getByText(USD_LINE, { selector: 'p' })).toBeTruthy();
     expect(screen.queryByText(FROM_EUROS)).toBeNull();
@@ -185,11 +187,14 @@ describe('the simulation view', () => {
     expect(text.indexOf('FX: ECB reference rates')).toBeLessThan(text.indexOf(USD_LINE));
   });
 
-  it('a dollar run shows the line, then the converted-from-euros line', async () => {
-    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'USD', converted: true, usdCoins: [DCR] });
+  // The converted-from-euros line says how a weekend reads, so the line before it leaves its second sentence out.
+  it('a dollar run shows the line without its weekend sentence, then the converted-from-euros line', async () => {
+    const container = await mount(run(FLAT), '0', 'kraken', { currency: 'USD', converted: true, usdNames: [DECRED] });
     expect(screen.getByText(`${CREDIT.kraken}; FX: ECB reference rates`, { selector: 'p' })).toBeTruthy();
+    expect(screen.getByText(USD_FIRST, { selector: 'p' })).toBeTruthy();
+    expect(screen.queryByText(/A weekend or holiday/u, { selector: 'p' })).toBeNull();
     const text = container.textContent ?? '';
-    const order = [CREDIT.kraken, USD_LINE, FROM_EUROS].map((part) => text.indexOf(part));
+    const order = [CREDIT.kraken, USD_FIRST, FROM_EUROS].map((part) => text.indexOf(part));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
