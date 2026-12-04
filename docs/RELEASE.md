@@ -74,6 +74,12 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 - [ ] Rate limits on `/api/prices`, `/api/history/:coin` and `/api/csp-report` tested with a load
       script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
       Vercel), since it can prove a 429 only once the rule exists.
+- [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
+      the only build with the production values, so it compares them as well as the shapes
+      (`docs/SECURITY.md` §8).
+- [ ] The Risk page's seven official links (`apps/web/src/site/risk-links.ts`) read again: each
+      still opens and says what its label says; then their `READ` day there (2026-11-15 now), which
+      the page shows as "Link checked", set to the day of that reading. Nothing else ages it.
 - [ ] Domain: HTTPS with HSTS, `www` redirect, apex serving the app, DNS CAA record.
 - [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] The coin request address: `COIN_REQUEST_ADDRESS` in `packages/app/src/lib/contact.ts` set to an

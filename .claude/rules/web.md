@@ -6,7 +6,7 @@ security: true
 proof: a dispatch run of the branch's workflow, with the run id
 docs:
   - path: docs/SECURITY.md
-    sections: §4 (headers and CSP); §8 (secrets) when an env var is touched
+    sections: §4 (headers and CSP); §2 (the API routes' abuse rows) when a handler or the store changes; §8 (secrets) when an env var is touched
   - path: docs/ARCHITECTURE.md
     sections: "The API, the hosts and the store wrapper"
   - path: docs/ENGINEERING.md
@@ -40,8 +40,9 @@ Rules and the tool that checks each:
   `docs/SECURITY.md` §4 leave out (the legal pages, `security.txt`, the API, the static files), and
   `e2e/uk-block.spec.ts` has the request tests.
 - Secrets only in `apps/web/.env.local` and Vercel, read behind `server-only` in `server/` and
-  `lib/server`; the bundle secret scan runs after every build (`node tools/scan/secrets.ts
-  apps/web/dist`); `security.txt` is checked by `node tools/security-txt/check.ts`.
+  `lib/server`; the bundle secret scan (`node tools/scan/secrets.ts apps/web/dist`) runs after CI's
+  web build and by hand after a local one, and Vercel's build runs none (`docs/SECURITY.md` §8);
+  `security.txt` is checked by `node tools/security-txt/check.ts`.
 - Budgets: `apps/web/lighthouserc.json` holds the thresholds and the script budget on Today, run
   over `tools/serve/vercel-local.ts`; `lighthouse-vercel` measures production's deployment by itself
   and a preview at its branch URL only by dispatch.

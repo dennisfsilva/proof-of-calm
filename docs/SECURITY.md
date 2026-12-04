@@ -58,7 +58,8 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 | Email | Supabase Auth | personal | the life of the account plus 30 days after deletion (undo, `docs/LEGAL.md` §5) |
 | Reminder metadata (buy day, timezone, next due) | `reminder_prefs` | personal | until opt-out or, with the account, 30 days after its deletion (undo, `docs/LEGAL.md` §5) |
 | Error events | Sentry EU, PII scrubbed | technical | 30 days |
-| Server-side counters | our database, daily aggregates, no identifiers | technical | 24 months |
+| Server-side counters (ADR-0028's `events_daily`, not built) | our database, daily aggregates, no identifiers | technical | 24 months |
+| CSP report counts (`csp:<UTC day>`), the only server-side counters today | one hash a day, a count per directive and blocked origin, keyword or scheme, no identifiers; the optional Upstash Redis store (eu-central-1), else the instance's memory, which empties on a cold start | technical | 24 months after the day's last increment (§2's `/api/csp-report` row) |
 | Price cache | the shared cache: the instance's memory until the Runtime Cache store lands; the CDN | public | minutes |
 | Last good price copy (`prices:last`) | the instance's memory, and the optional Upstash Redis store (eu-central-1) | public | served while the upstream fails for less than 24 hours after its fetch, then 503; the Redis key expires 24 hours after it was written (CoinGecko's terms, ADR-0036) |
 | Daily closes (server, `history:<coin>:<currency>`) | the shared cache: the instance's memory until the Runtime Cache store lands; the CDN | public | served while less than 24 hours after its fetch, then fetched again; the CDN keeps an answer only for what is left of those 24 hours; no last good copy, an upstream failure is a 502 (CoinGecko's terms, ADR-0036) |
@@ -119,7 +120,7 @@ no CSP); no third-party origins
 in `script-src` ever: the Vercel Analytics script, Sentry's loader script, BotID and Turnstile widgets
 are therefore not used; Sentry, from M3, is a bundled first-party SDK tunnelled through our own function (§11, ADR-0045 §13).
 No `dangerouslySetInnerHTML` anywhere; no sanitiser runs, because Learn modules compile to React at build (§2's XSS row).
-Violations go to `/api/csp-report` (the directive and the blocked origin or keyword only, never a path or a query, counted per UTC day in the optional store for 24 months, within the bounds of §2's `/api/csp-report` row). The e2e suite
+Violations go to `/api/csp-report` (the directive and the blocked origin, keyword or scheme only, never a path or a query, counted per UTC day for 24 months (§3), within the bounds of §2's `/api/csp-report` row). The e2e suite
 asserts zero CSP violations on every page; the release checklist runs the CSP Evaluator.
 `/.well-known/security.txt` (RFC 9116) with `Contact`, `Expires` (≤ 12 months), `Preferred-Languages:
 en, pt, de`, `Policy` linking the disclosure policy on the Contact page.
