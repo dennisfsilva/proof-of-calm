@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "code": "BE",
+  "name": "Belgium",
+  "currency": "EUR",
+  "locales": ["nl-BE", "fr-BE", "de-BE"],
+  "numberFormatLocale": "nl-BE",
+  "dateFormatLocale": "nl-BE",
+  "timezones": ["Europe/Brussels"],
+  "taxYear": { "start": "01-01", "end": "12-31" },
+  "filingNote": "Calendar income year, declared in the annual return of the following year: income 2026 in the return of 2027 (assessment year 2027).",
+  "computationModel": { "kind": "per-lot" },
+  "holdingRule": { "kind": "none" },
+  "holdingRuleOverrides": [],
+  "holdingRuleConditions": [],
+  "lotRule": "fifo",
+  "lotScope": "global",
+  "lotRuleNote": "First in, first out by law (art. 102 CIR 92). A lot bought before 1 January 2026 counts from its value on 31 December 2025, or, for sales until 31 December 2030, from its proven higher cost at the average per asset.",
+  "card": {
+    "classification": "Gains on financial assets, crypto-assets included, made in the normal management of private assets (art. 90 CIR 92, law of 6 April 2026). Speculative gains are miscellaneous income, and gains in a professional activity professional income.",
+    "taxableEvents": [
+      {
+        "event": "sale-to-fiat",
+        "taxable": "yes",
+        "note": "Any sale for a currency is a disposal for consideration, whatever the holding period. An amount in a foreign currency is converted to euros at the rate of the day of purchase and of the day of sale."
+      },
+      {
+        "event": "crypto-to-crypto",
+        "taxable": "yes",
+        "note": "Converting one crypto-asset into another is a disposal for consideration."
+      },
+      {
+        "event": "crypto-to-stablecoin",
+        "taxable": "yes",
+        "note": "A swap into a stablecoin is a conversion into another crypto-asset, e-money tokens included, so it is a disposal too."
+      },
+      {
+        "event": "spending",
+        "taxable": "yes",
+        "note": "Paying for goods or services with crypto realises a gain."
+      },
+      {
+        "event": "own-wallet-transfer",
+        "taxable": "no",
+        "note": "A transfer between wallets of the same taxpayer is not a realisation."
+      },
+      {
+        "event": "gift-or-inheritance",
+        "taxable": "no",
+        "note": "A gift or an inheritance realises no gain. The recipient takes over the giver's acquisition value."
+      },
+      {
+        "event": "staking-or-airdrop",
+        "taxable": "depends",
+        "note": "An airdropped crypto-asset takes its value when it is allocated as its acquisition value. The explanatory memorandum does not address staking rewards (medium confidence)."
+      }
+    ],
+    "rates": [
+      {
+        "label": "Tax on gains on financial assets",
+        "value": "10%",
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "note": "Normal management of private assets. No communal surcharge is added, and no tax is withheld at source on crypto."
+      },
+      {
+        "label": "Speculative gains",
+        "value": "33%",
+        "validFrom": "2026-01-01",
+        "validTo": null,
+        "note": "Gains outside the normal management of private assets, or from a speculative act. No exemption applies."
+      },
+      {
+        "label": "Gains within a professional activity",
+        "value": "as professional income",
+        "validFrom": "2026-01-01",
+        "validTo": null
+      }
+    ],
+    "allowances": [
+      "In the 10% regime only, the first EUR 10 000 of gains made in 2026 is exempt per taxpayer (base amount EUR 4855, indexed each year). You claim it in your return.",
+      "The part of the first EUR 1000 of the exemption that you do not use in a year carries forward. Carried amounts add at most EUR 5000 in a year, oldest first, so the exemption reaches at most EUR 15 000.",
+      "A lot bought before 1 January 2026 counts from its value on 31 December 2025. For sales until 31 December 2030 you can ask to use its higher, proven acquisition value instead.",
+      "Fees for buying or selling are not deducted from the gain."
+    ],
+    "holdingRuleText": "No holding-period rule: a sale, a swap or a payment with crypto is taxable whatever the holding period. Whether gains fall in normal management (10%) or count as speculative (33%) depends on the facts. For crypto, the explanatory memorandum names the share of your movable assets held in crypto, borrowing, automated trading software and the number of transactions.",
+    "lotRuleText": "First in, first out: each sale takes the oldest lots first. Without proof of a lot's acquisition value, the whole sale price is taxed.",
+    "losses": "A loss, with its acquisition value proven, reduces the same year's gains on financial assets in the 10% regime, crypto and shares alike. It does not carry forward to later years.",
+    "reporting": [
+      "No tax is withheld at source on crypto: you declare the gains in your annual return, also when no Belgian intermediary is involved.",
+      "Crypto platforms collect data on EU residents' transactions from 1 January 2026 (DAC8). The first exchange of that data between EU countries takes place by 30 September 2027."
+    ],
+    "caveats": [
+      "Whether your gains count as normal management, speculative or professional.",
+      "The value on 31 December 2025 and proof of your acquisition values.",
+      "Staking rewards.",
+      "The return's boxes for these gains and the declaration of accounts abroad.",
+      "Moving abroad, which counts as a disposal.",
+      "The actions against the law at the Constitutional Court."
+    ],
+    "summary60": "Belgium taxes gains on crypto and other financial assets at 10% from 1 January 2026. Holdings bought earlier count from their value on 31 December 2025. The first EUR 10 000 of gains in 2026 is exempt. Swaps and spending count as sales. No holding-period exemption. Lots are matched first in, first out. Speculative gains are taxed at 33%."
+  },
+  "pendingChanges": [
+    {
+      "title": "Law of 6 April 2026, art. 33: the exemption's first carry-forward",
+      "status": "enacted",
+      "effectiveFrom": "2027-01-01",
+      "summary": "From income year 2027, the unused part of the first EUR 1000 of 2026's exemption carries forward, and the exemption becomes the base amount of EUR 4855 indexed for that year.",
+      "source": {
+        "title": "Loi du 6 avril 2026 introduisant un impôt sur les plus-values sur les actifs financiers, article 33",
+        "url": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=fr&la=F&cn=2026040609&table_name=loi",
+        "publisher": "Moniteur belge",
+        "kind": "law",
+        "published": "2026-04-21",
+        "accessed": "2026-12-04"
+      }
+    },
+    {
+      "title": "Actions for annulment of the law of 6 April 2026 at the Constitutional Court",
+      "status": "proposed",
+      "effectiveFrom": null,
+      "summary": "Case 8663, with 16 cases joined to it, and cases 8790 and 8795 ask the Constitutional Court to annul the law in whole or in part. No hearing or ruling date was shown on 4 December 2026.",
+      "source": {
+        "title": "Affaires pendantes",
+        "url": "https://fr.const-court.be/judgments/pending-cases",
+        "publisher": "Cour constitutionnelle",
+        "kind": "court",
+        "published": null,
+        "accessed": "2026-12-04"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "key": "be-loi-2026-04-06",
+      "title": "Loi du 6 avril 2026 introduisant un impôt sur les plus-values sur les actifs financiers",
+      "lang": "fr",
+      "url": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=fr&la=F&cn=2026040609&table_name=loi",
+      "publisher": "Moniteur belge",
+      "kind": "law",
+      "published": "2026-04-21",
+      "accessed": "2026-12-04"
+    },
+    {
+      "key": "be-chambre-doc-56-1244",
+      "title": "DOC 56 1244/001: Projet de loi introduisant un impôt sur les plus-values sur les actifs financiers",
+      "lang": "fr",
+      "url": "https://www.lachambre.be/FLWB/PDF/56/1244/56K1244001.pdf",
+      "publisher": "Chambre des représentants de Belgique",
+      "kind": "law",
+      "published": "2025-12-17",
+      "accessed": "2026-12-04"
+    },
+    {
+      "key": "eu-commission-dac8",
+      "title": "DAC8",
+      "lang": "en",
+      "url": "https://taxation-customs.ec.europa.eu/taxation/tax-transparency-cooperation/administrative-co-operation-and-mutual-assistance/directive-administrative-cooperation-dac/dac8_en",
+      "publisher": "European Commission",
+      "kind": "authority",
+      "published": null,
+      "accessed": "2026-12-04"
+    }
+  ],
+  "ruleSources": {
+    "holdingRule": "be-chambre-doc-56-1244",
+    "lotRule": "be-loi-2026-04-06",
+    "rates": "be-chambre-doc-56-1244",
+    "losses": "be-chambre-doc-56-1244",
+    "reporting": "be-chambre-doc-56-1244"
+  },
+  "status": {
+    "confidence": "medium",
+    "version": 1,
+    "changedOn": "2026-01-01",
+    "changeNotice": null,
+    "lastReviewed": "2026-12-04",
+    "nextReviewDue": "2027-01-01",
+    "reviewedBy": "owner"
+  }
+}

@@ -11,6 +11,7 @@ import { markLanguage } from './language.ts';
 // reads the profiles from disk), so they need no `with { type: 'json' }` attribute. The record's keys are the
 // profile codes, so a profile without a rules import fails the typecheck.
 const RULES: Readonly<Record<ProfileCode, () => Promise<{ readonly default: unknown }>>> = {
+  BE: () => import('../../rules/be.json'),
   DE: () => import('../../rules/de.json'),
   ES: () => import('../../rules/es.json'),
   FR: () => import('../../rules/fr.json'),
@@ -27,6 +28,7 @@ const RULES: Readonly<Record<ProfileCode, () => Promise<{ readonly default: unkn
 // folder under packages/content/i18n; a language without one takes the English files.
 const TRANSLATED: Readonly<Partial<Record<OverlayLanguage, typeof RULES>>> = {
   'pt-PT': {
+    BE: () => import('../../rules/pt-PT/be.json'),
     DE: () => import('../../rules/pt-PT/de.json'),
     ES: () => import('../../rules/pt-PT/es.json'),
     FR: () => import('../../rules/pt-PT/fr.json'),
@@ -39,6 +41,7 @@ const TRANSLATED: Readonly<Partial<Record<OverlayLanguage, typeof RULES>>> = {
     XX: () => import('../../rules/pt-PT/xx.json'),
   },
   de: {
+    BE: () => import('../../rules/de/be.json'),
     DE: () => import('../../rules/de/de.json'),
     ES: () => import('../../rules/de/es.json'),
     FR: () => import('../../rules/de/fr.json'),
