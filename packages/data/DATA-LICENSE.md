@@ -51,11 +51,14 @@ Proof of Calm shows these values with one line, chosen by the days the chart or 
   > the only one
 
 A value converted from euros with the ECB's reference rates adds "; FX: ECB reference rates" to the
-line, on converted values only, as the simulator's in a plan's USD, GBP or CHF, and on a day whose
-entry says `"from": "USD"` in euros too, since its value is already converted. The French and Dutch
+line, on converted values only, as the simulator's in a plan's USD, GBP or CHF; a day whose entry
+says `"from": "USD"`, converted from US dollars, adds it in euros too, since its value is already
+converted, and a line naming the coins whose closes are Kraken's US dollar closes converted at the
+ECB's rate of that day or each day, a weekend or holiday at the last rate before it. The French and Dutch
 tax-year files choose the line by the days their values use and write that part as " · FX: ECB reference rates", since no header cell of theirs holds a `;`, then a
 line of their own saying that the reference closes and the values from them are converted from euros
-(`docs/DOMAIN.md` §3.13).
+(`docs/DOMAIN.md` §3.13) and, where a day says `"from": "USD"`, the line naming the coins converted
+from Kraken's US dollar closes.
 
 ## The ECB rates files
 
@@ -63,7 +66,8 @@ EUR-USD.json, EUR-GBP.json and EUR-CHF.json hold the euro foreign exchange refer
 European Central Bank as the ECB publishes them: the values are unchanged, and the files reformat the
 ECB's XML as JSON and keep three currencies from 2013-09-10. Source: European Central Bank. The
 closes of a coin Kraken lists in US dollars only use the EUR-USD rates in modified form: Kraken's US
-dollar close divided by the rate and the quotient rounded (How they are made); the rates files
+dollar close divided by the rate of that day, or on a weekend or TARGET closing day the last rate
+before it, at most 4 days, and the quotient rounded (How they are made); the rates files
 themselves hold the ECB's values unchanged. This
 repository grants no licence for them; the ECB's own terms apply.
 

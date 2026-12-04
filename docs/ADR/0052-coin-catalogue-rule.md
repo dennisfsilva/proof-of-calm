@@ -208,7 +208,7 @@ same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md
 
 - The choice the Reading of 2026-11-30 left to the data session is made: a USD-only coin's EUR series
   is Kraken's US dollar close converted at the ECB's EUR-USD reference rate, published as Kraken's
-  own close with `"from": "USD"` (ADR-0036's Reading of 2026-12-04, `packages/data/DATA-LICENSE.md`).
+  close alone, converted from US dollars, with `"from": "USD"` (ADR-0036's Reading of 2026-12-04, `packages/data/DATA-LICENSE.md`).
   The eight coins are DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and STABLE; LIT takes none of
   Bitstamp's closes.
 - The simulator's line "No reference closes for {coin} yet" still keeps "yet": a USD-only coin shows
