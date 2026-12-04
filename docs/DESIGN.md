@@ -466,6 +466,8 @@ shown on this visit or an earlier one, the annual review waits (`reviewAsked`, `
 Settings ends with About, below its four tabs and outside them, so it shows on every tab: a heading at
 20 px and two `ink-2` lines, the site line with its Risk link and the legal pages in one line joined by
 middle dots (`docs/CONTENT-STYLE.md` §3), plain links inline in the text as on the site pages' footer.
+Onboarding's country step ends with the same `ink-2` line of legal links, the Risk page first, with
+About's link style and no heading.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice

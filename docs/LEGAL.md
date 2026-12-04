@@ -82,7 +82,8 @@ within the onboarding path's 120-word budget. Every other disclosure is at most 
 Budgets: at most 120 words of legal and educational copy from the first
 screen to the first logged purchase, the data lines below excluded, at most 30 on Today. Words are
 split at spaces, except that a figure with its unit is one word ("75 %") and `{product}`, shown as "Proof
-of Calm", is three; the link `Risk disclosure` is left out. By this count the English plan-creation text is
+of Calm", is three; the link `Risk disclosure` is left out, and so are the legal pages' links on the
+first screen (§5), labels with no sentence. By this count the English plan-creation text is
 50 words. A template's
 `oneLine` describes the plan and stays outside the 120 words, except a sentence that states a risk,
 as the Cycle plan's second does; it counts toward the 120 words and belongs to the Template row's
@@ -177,7 +178,10 @@ adapted: FCA COBS 4.12A.11R's fixed-top warning, a UK promotion rule (ADR-0029).
 The site line: "Data and tools, not advice. Crypto-assets can lose all their value." with a link to
 the Risk page, on every site page (the landing page, the legal pages and the public Learn pages under
 `/en/`) and in Settings → About. The app shell has no footer, so the line is not in the app's
-screens: the app's own `/learn` index still has no line (ADR-0047).
+screens: the app's own `/learn` index still has no line (ADR-0047). Onboarding's first screen, the
+country step, links the Risk page and the four pages About links, in one line under the step and with
+no site line, so a person reaches them before a plan exists; the later steps carry the Risk link of
+their own disclosures only (the words: `docs/CONTENT-STYLE.md` §3, Country step).
 
 Retention: account and plan for the life of the account plus 30 days after deletion (undo), inactive
 accounts warned at 24 months and deleted at 27; auth and security logs 90 days; error events 30 days;
