@@ -164,7 +164,12 @@ It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's
 `coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`; for a coin Kraken lists in US
 dollars only it reads `closes/kraken/<COIN>-USD.csv` alone and, while that flag is on, computes
 `convertedDays` (Reference) with the rates of `EUR-USD.json` in `--out` (none while that file is
-missing). It writes one `<COIN>-EUR.json` per
+missing). A coin Kraken lists in euros later, with a Kraken EUR and a Kraken USD pair, whose committed
+`<COIN>-EUR.json` holds a day with `from: "USD"`, keeps converting its USD closes for the dates
+before its first Kraken EUR close and takes its EUR closes from that date on, so its published
+converted days never vanish; a committed converted day that a EUR close of its date now overlaps keeps
+its committed row as a source kept (below). A coin with both pairs and no committed `from` day reads
+its EUR files alone, so no coin listed in euros gains a converted day. It writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
 and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
 It leaves every other file in `--out` as it is and removes none. `--dry` computes
