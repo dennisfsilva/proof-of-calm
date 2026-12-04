@@ -52,7 +52,9 @@ show the module translated; those languages are hidden locales until their nativ
 ## Collected and computed
 
 - Each exchange's daily closes are collected in EUR and in USD where it lists the pair; the reference
-  close is computed in EUR only, and USD is converted from it at the ECB rate.
+  close is computed in EUR only, and USD is converted from it at the ECB rate. A coin Kraken lists in
+  US dollars only is the one case that runs the other way: its EUR close is Kraken's US dollar close
+  converted at the ECB's rate (ADR-0036, Reading of 2026-12-04; `tools/data/README.md`, Reference).
 - A reference day takes the closes the pipeline has for that day: on a day with Kraken's and
   Bitstamp's, the mean of the two, never one of them, and it records how many sources it used
   (`sources`). The schema also allows three sources, for the day Coinbase consents in writing
@@ -97,7 +99,14 @@ and the index, each rates file present, no one-source day but Kraken's, and no c
 after `prices/EUR-USD.json`'s last day (empty whenever `repository` is `false`). It also fails when a
 rates file ends more than `RATE_CARRY_DAYS` (`packages/core/src/market/convert.ts`) before the latest
 close in the index, since the converted history drops every close past that reach, so a refresh of
-the closes runs `tools/data/ecb.ts` in the same pull request.
+the closes runs `tools/data/ecb.ts` in the same pull request, and then `dataset.ts` again, so the
+converted days the new rates reach are written too: dataset, then rates, then dataset (ADR-0036,
+Reading of 2026-12-04).
+
+A new field in a published file: after launch, a field the deployed readers' strict schema does not
+know is written only 7 days after readers that accept it reach production, so an installed app that
+has not updated yet does not read the file as invalid. Before launch it ships with its readers, as
+`from` did (decided on 2026-12-04, #696).
 
 Decided on 2026-12-01 (#579):
 

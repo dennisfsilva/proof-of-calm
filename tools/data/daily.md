@@ -46,13 +46,15 @@ every one of its pairs failed), gets no commit and does not stop the other excha
 
 After a commit step that passed (and the install with it), the step `Write the dataset and the rates`
 runs, with no secret and a 3-minute timeout, in `app/`: `dataset.ts --store ../store --out
-packages/data/prices`, then `ecb.ts --out packages/data/prices` (`README.md`, Dataset and ECB), on
-the `main` commit the job checked out. It prints only each writer's line after matching it against its
-closed pattern, and fails without printing a line outside it. It then refuses, by a count, any entry
+packages/data/prices`, then `ecb.ts --out packages/data/prices`, then, once the rates are written,
+`dataset.ts` again, so a coin Kraken lists in US dollars only takes the day's new rate (`README.md`,
+Dataset and ECB; ADR-0036, Reading of 2026-12-04), on the `main` commit the job checked out. It
+prints only each writer's line after matching it against its closed pattern, both dataset lines
+included, and fails without printing a line outside it. It then refuses, by a count, any entry
 in the folder other than a regular file named `<COIN>-EUR.json`, `EUR-USD.json`, `EUR-GBP.json`,
 `EUR-CHF.json` or `index.json`. It sets the job's outputs: `refreshed` (`true` when a file there
-changed), `revised` (from the dataset's line), `ecb` (`true` when the rates were written),
-`dataset-line`, `ecb-line` and `sha`, the `main` commit it read. When the folder changed, the next step,
+changed), `revised` (the sum of both dataset lines' counts), `ecb` (`true` when the rates were written),
+`dataset-line` (the second dataset line, or the first when the rates were not written), `ecb-line` and `sha`, the `main` commit it read. When the folder changed, the next step,
 with a 2-minute timeout (97 files, 11 MB on 2026-12-03), uploads it as the run's one artifact,
 `prices`, kept 1 day: the published files only, nothing else
 from the store. A failed ECB read fails the step after its outputs are set, and the dataset still goes
@@ -299,8 +301,8 @@ private job's 5 for the setup and 13 for the pin step's wait. It passes no `--ma
 steps, since it writes no cache. The guard turns both exchanges away, so its log holds
 `bitstamp: <yesterday> already read`, `kraken: <yesterday> already read` and `coinbase: off` from the
 job. After the ECB's dry read it runs the refresh step's script unchanged on the seeded store, its
-output folder under the runner's temporary folder: it writes the synthetic dataset and reads the
-ECB, prints the two closed lines, checks the published names, uploads nothing and sets no job output
+output folder under the runner's temporary folder: it writes the synthetic dataset, reads the ECB
+and writes the dataset again, prints the three closed lines (two dataset lines and the ECB's), checks the published names, uploads nothing and sets no job output
 (`workflow.test.ts` holds the two files to the same calls and the same refresh script, and the dry run
 to its seed and its blocked hosts). A workflow that is not on `main` cannot be dispatched, so a branch proves itself by
 its push run, named by its run id in the pull request. A branch cut before ADR-0036's Reading of
