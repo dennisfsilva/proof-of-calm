@@ -166,6 +166,11 @@ async function choose(shares: Readonly<Record<string, string>>, amount = '100', 
 
 /** The failure line names its fix, in the shell's words (docs/CONTENT-STYLE.md §1 rule 8). */
 const FAILED = 'The price history could not be loaded. Open this page again to retry.';
+/** The unpublished line as seen: while busy, the area holds its place with the same words, unseen and aria-hidden. */
+const unpublishedLine = () =>
+  screen.findByText('The price history the simulator runs on is not published yet.', {
+    ignore: 'script, style, [aria-hidden="true"]',
+  });
 const CREDIT = 'Reference closes derived from Kraken and Bitstamp public data';
 const KRAKEN = "Reference closes: Kraken's own daily closes, from Kraken public data";
 const MIXED =
@@ -227,8 +232,12 @@ describe('the simulator screen', () => {
   });
 
   it('with nothing published: says so, offers no reload, no form and no credit', async () => {
-    await mount(async () => ({ ok: false, error: { kind: 'unpublished' } }));
-    expect(await screen.findByText('The price history the simulator runs on is not published yet.')).toBeTruthy();
+    // The 404 answers 20 ms after the mount, while the busy area still holds the line's place unseen.
+    await mount(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return { ok: false, error: { kind: 'unpublished' } };
+    });
+    expect(await unpublishedLine()).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Run the simulation' })).toBeNull();
     expect(screen.queryByText(/^Reference closes derived/)).toBeNull();
@@ -450,8 +459,13 @@ describe('the simulator screen in the plan’s currency', () => {
   });
 
   it('a 404 on the rates shows the unpublished state, as the closes’ own 404 does', async () => {
-    await mount(files(), { currency: 'USD', rates: async () => ({ ok: false, error: { kind: 'unpublished' } }) });
-    expect(await screen.findByText('The price history the simulator runs on is not published yet.')).toBeTruthy();
+    // The 404 answers 20 ms after the closes, while the busy area still holds the line's place unseen.
+    const rates = async (): Promise<Rates> => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return { ok: false, error: { kind: 'unpublished' } };
+    };
+    await mount(files(), { currency: 'USD', rates });
+    expect(await unpublishedLine()).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Run the simulation' })).toBeNull();
     expect(area().getAttribute('aria-busy')).toBe('false');
   });
