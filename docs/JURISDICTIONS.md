@@ -164,9 +164,9 @@ allow-list (`sources.allow.json`, with the `EU` domains for every country), or e
 secondary; the file name is not the lower-case code; `summary60` exceeds 60 words; any banned word
 appears in what users read (`docs/CONTENT-STYLE.md`); two sources share a key (`source-key-duplicate`);
 a `ruleSources` key names no source (`source-key-unknown`); `holdingRuleOverrides` is not empty
-(`overrides-unapplied`); a literal percentage in the profile's text, or a `locales` entry, does not use
-the joiner of `numberFormatLocale` between number and sign (`percent-joiner`, `docs/CONTENT-STYLE.md`
-§4); a profile text the app shows joins a numeral to its unit with an ordinary hyphen
+(`overrides-unapplied`); a literal percentage in the profile's text, or a `locales` entry whose language
+is a UI language (the only locales the app formats numbers in), does not use the joiner of
+`numberFormatLocale` between number and sign (`percent-joiner`, `docs/CONTENT-STYLE.md` §4); a profile text the app shows joins a numeral to its unit with an ordinary hyphen
 (`number-unit-hyphen`, `docs/CONTENT-STYLE.md` §4); the name, the lot-rule note, a holding-rule condition
 or the URL of the lot or holding rule's source holds a `;`
 (`header-semicolon`, `docs/DOMAIN.md` §3.13); a locale tag is malformed, which is reported rather than thrown (`locale-tag`). The gate is `pnpm validate:content`
@@ -268,6 +268,7 @@ Ambiguity table (kept in the profiles' test fixtures):
 | `pt-BR`, `America/Sao_Paulo` | none (XX offered first in the list) | — |
 | `nl-BE`, `Europe/Brussels` | BE | high |
 | `fr-BE`, `Europe/Brussels` | BE | high |
+| `de-BE`, `Europe/Brussels` | BE | medium (step 6: the profile lists no German-language locale, so Belgium's percentages read `10%` in every UI language) |
 | `fr-CH`, `de-CH`, `Europe/Zurich` | none (CH not a profile) | — |
 | `de-AT`, `Europe/Vienna` | none | — |
 | `en-GB`, `Europe/Dublin` | IE | medium |
