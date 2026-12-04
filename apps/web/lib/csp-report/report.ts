@@ -1,6 +1,7 @@
 // CSP violation reports (docs/SECURITY.md §4, ADR-0028): from `report-uri` (application/csp-report)
-// and from the Reporting API (application/reports+json). Only the directive and the blocked origin or
-// keyword are kept, counted per UTC day; no page, path, query, user agent or address is stored.
+// and from the Reporting API (application/reports+json). Only the directive and the blocked origin,
+// keyword or scheme are kept, counted per UTC day; no page, path, query, user agent or address is
+// stored.
 import * as z from 'zod/mini';
 import type { FieldCap, KeyValueStore } from '../server/store';
 
