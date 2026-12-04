@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { loadProfile, TEMPLATES, templateById } from '@proofofcalm/content';
 import { type CalendarDate, EntityIdSchema, type Plan } from '@proofofcalm/core';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from 'storybook/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_SNAPSHOT, memoryPlanStore } from '../../../lib/adapters';
@@ -148,6 +148,25 @@ describe('OnboardingScreen', () => {
     expect(await screen.findByText('This device suggests Portugal.')).toBeDefined();
     await click('Continue with Portugal');
     expect(screen.getByRole('heading', { level: 2, name: 'Choose a starting point' })).toBeDefined();
+  });
+
+  it('links the Risk page and the legal pages on the first screen, as About does, and on no later step', async () => {
+    await mount();
+    await screen.findByText('This device suggests Portugal.');
+    const legal = screen.getByRole('navigation', { name: 'Legal information' });
+    const links = within(legal)
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+    expect(links).toEqual([
+      ['Risk disclosure', '/risk'],
+      ['Terms of use', '/terms'],
+      ['Privacy notice', '/privacy'],
+      ['Cookie-free statement', '/cookies'],
+      ['Contact', '/contact'],
+    ]);
+    expect(screen.getAllByRole('link', { name: 'Risk disclosure' })).toHaveLength(1);
+    await click('Continue with Portugal');
+    expect(screen.queryByRole('navigation', { name: 'Legal information' })).toBeNull();
   });
 
   it('names a low suggestion first in the list and continues once it is chosen', async () => {
