@@ -94,6 +94,11 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     other name under the path, a traversal included, is a 404. While it is off, the build writes no `data/`
     and the dev server answers 404 there too, so dev shows what the build serves (ADR-0045, Deviations of
     2026-12-01).
+  - `renderOnly()`: not a host plugin; packages/app's pt-PT and German story projects put it first.
+    In the `pre` phase it resolves `@storybook/addon-vitest/internal/test-utils` to a virtual module
+    that re-exports it and wraps `testStory` with `withoutPlay`, so each story renders and runs axe
+    with its play function and its meta's skipped (`docs/ENGINEERING.md` §2). Its test fails by name
+    when a Storybook upgrade moves that module or drops `testStory`.
   - `chunkGroups()` (`packages/config/vite/chunk-groups.ts`): not a plugin; the code-splitting
     options, one group that keeps the modules Today's entry imports statically in its chunk, entering
     another feature's modules only for the names Today imports (`docs/ENGINEERING.md` §4).

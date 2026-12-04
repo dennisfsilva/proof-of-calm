@@ -440,8 +440,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   since strict is off. #276's and #278's green runs predated #277's spec (the integration read,
   2026-11-16).
 - A story project in a second language needs plays that find elements without English names.
-  #276's planned pt-PT story project failed 81 of 243 stories, and a render-and-axe-only run waits
-  for #271 (2026-11-16).
+  #276's planned pt-PT story project failed 81 of 243 stories, and a render-and-axe-only run waited
+  for #271 (2026-11-16). That run exists since session 28b (#742): pt-PT and German at both widths
+  in light, plays skipped by `renderOnly` (`packages/config/vite/render-only.ts`); its one finding
+  was learn's why-link story, whose English name missed the translated "Why?"
+  (`label-content-name-mismatch`; 2026-12-04).
 - A table's tab stop is derived again when anything inside it changes size. #277's first round
   dropped Table's observer and lost the stop when a nested `<details>` opened (2026-11-16).
 - A probe that measures its box inside an auto-layout table cell measures its content. #277's nested
@@ -1266,7 +1269,7 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   its summary step prints one line (each log's size, the memory samples, `oom_kill` before and
   after, the lines matching an exit, a crash or a navigation), and a failed attempt uploads the
   folder as the artefact `stories-browser-log-<attempt>`: `browser-app.log` in the folders app-1
-  and app-2, one per half of packages/app's run (each launch of its four story browsers
+  to app-4, one per quarter of packages/app's run (each launch of its story browsers
   with its pid, their stderr and how each process exited, from Playwright's `pw:browser` channel;
   `STORIES_BROWSER_LOG` in `packages/app/vitest.config.ts`), and `memory.log` (the container's
   memory, its OOM kills and the five largest processes every 5 s). The third record changed the run
@@ -1277,6 +1280,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   stories alone, then packages/app's in two halves of 132 files each, one after the other (Vitest's
   `--shard=1/2` and `--shard=2/2`, which split the files, not the tests; the header of
   `.github/workflows/ci.yml`), so no run nears the earliest loss and the two packages never overlap.
+  The halves became quarters of 132 files each (`--shard=1/4` to `--shard=4/4`, log folders app-1
+  to app-4) when the pt-PT and German projects joined (#742; 2026-12-04).
 - Builders run in a Workflow hit their 120-turn cap without their JSON report twice in one session
   (wave 2's two builders), though their briefs said to stop at turn 80: give a single branch to an
   Agent-tool builder instead, which one SendMessage resumes and which then reports (#578;
