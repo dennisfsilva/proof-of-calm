@@ -34,6 +34,7 @@ const unchanged = (name: string) => ({
 const row = (...forms: string[]) => Object.fromEntries(COUNTRY_FORMS.map((form, index) => [form, forms[index]]));
 /** D3's verdict §4, German, in COUNTRY_CODES order. */
 const GERMAN = {
+  BE: unchanged('Belgien'),
   DE: unchanged('Deutschland'),
   ES: unchanged('Spanien'),
   FR: unchanged('Frankreich'),
@@ -88,7 +89,9 @@ describe('the country forms', () => {
     const forms = own(locale);
     for (const code of COUNTRY_CODES) {
       const name = forms[code]?.name ?? '';
-      expect(name, code).toBe((await loadProfile(code, locale))?.name);
+      // A profile with no overlay in the language yet (pt-PT's BE) takes its label from this file alone, as in de.
+      if (locale === 'en' || PROFILE_OVERLAYS[locale][code] !== undefined)
+        expect(name, code).toBe((await loadProfile(code, locale))?.name);
       const end = code === GENERIC_COUNTRY ? GENERAL[locale] : name;
       for (const form of COUNTRY_FORMS.slice(1))
         expect(forms[code]?.[form], `${code}.${form}`).toMatch(new RegExp(`${end}$`, 'u'));

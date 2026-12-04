@@ -10,6 +10,7 @@ of it. Specifications: `docs/JURISDICTIONS.md`, `docs/EDUCATION.md`, `docs/CONTE
 | Path | What | Written from |
 |---|---|---|
 | `jurisdictions/pt.json`, `de.json` | country profiles (M1) | `docs/JURISDICTIONS.md` §7.6, §7.7 and the research file |
+| `jurisdictions/be.json` | country profile (M2) | `docs/JURISDICTIONS.md` §7.2 and the research file |
 | `jurisdictions/es.json` | country profile (M2) | `docs/JURISDICTIONS.md` §7.9 and the research file |
 | `jurisdictions/fr.json` | country profile (M2) | `docs/JURISDICTIONS.md` §7.10 and the research file |
 | `jurisdictions/gb.json` | country profile (M2) | `docs/JURISDICTIONS.md` §7.4 and the research file |

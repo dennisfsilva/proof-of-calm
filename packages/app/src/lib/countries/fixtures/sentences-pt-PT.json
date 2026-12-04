@@ -1,5 +1,6 @@
 {
   "learn.countries.countryHeadTitle": {
+    "BE": "Tributação dos criptoativos na Bélgica",
     "DE": "Tributação dos criptoativos na Alemanha",
     "ES": "Tributação dos criptoativos em Espanha",
     "FR": "Tributação dos criptoativos em França",
@@ -11,6 +12,7 @@
     "US": "Tributação dos criptoativos nos Estados Unidos"
   },
   "learn.card.sourceList": {
+    "BE": "Fontes da Bélgica",
     "DE": "Fontes da Alemanha",
     "ES": "Fontes de Espanha",
     "FR": "Fontes de França",
@@ -22,6 +24,7 @@
     "US": "Fontes dos Estados Unidos"
   },
   "onboarding.country.suggested": {
+    "BE": "Este dispositivo sugere a Bélgica.",
     "DE": "Este dispositivo sugere a Alemanha.",
     "ES": "Este dispositivo sugere a Espanha.",
     "FR": "Este dispositivo sugere a França.",
@@ -33,6 +36,7 @@
     "US": "Este dispositivo sugere os Estados Unidos."
   },
   "onboarding.country.confirm": {
+    "BE": "Continuar com a Bélgica",
     "DE": "Continuar com a Alemanha",
     "ES": "Continuar com Espanha",
     "FR": "Continuar com França",
@@ -45,6 +49,7 @@
     "XX": "Continuar com o perfil geral"
   },
   "onboarding.summary.holdingRuleValue": {
+    "BE": "A regra da Bélgica. 1 year, then tax-free.",
     "DE": "A regra da Alemanha. 1 year, then tax-free.",
     "ES": "A regra de Espanha. 1 year, then tax-free.",
     "FR": "A regra de França. 1 year, then tax-free.",
@@ -57,6 +62,7 @@
     "XX": "A regra do perfil geral. A Proof of Calm não aplica nenhuma exclusão por período de detenção para o seu país: cada venda pode ser um facto tributável."
   },
   "plan.review.rules.country": {
+    "BE": "País do plano: Bélgica.",
     "DE": "País do plano: Alemanha.",
     "ES": "País do plano: Espanha.",
     "FR": "País do plano: França.",
@@ -68,6 +74,7 @@
     "US": "País do plano: Estados Unidos."
   },
   "plan.review.rules.changed": {
+    "BE": "16 Oct 2026: as regras da Bélgica mudaram.",
     "DE": "16 Oct 2026: as regras da Alemanha mudaram.",
     "ES": "16 Oct 2026: as regras de Espanha mudaram.",
     "FR": "16 Oct 2026: as regras de França mudaram.",
@@ -80,6 +87,7 @@
     "XX": "16 Oct 2026: o perfil geral mudou."
   },
   "plan.review.rules.link": {
+    "BE": "Ver a ficha da Bélgica",
     "DE": "Ver a ficha da Alemanha",
     "ES": "Ver a ficha de Espanha",
     "FR": "Ver a ficha de França",
@@ -92,6 +100,7 @@
     "XX": "Ver os países"
   },
   "plan.earlyWindow.notice": {
+    "BE": "A janela de venda abre a 1 Sept 2029. A mais-valia da última compra não é tributada a partir de 5 Mar 2030, segundo a regra da Bélgica. Também pode cancelar esta alteração e escolher uma data de abertura posterior em «Regra e venda».",
     "DE": "A janela de venda abre a 1 Sept 2029. A mais-valia da última compra não é tributada a partir de 5 Mar 2030, segundo a regra da Alemanha. Também pode cancelar esta alteração e escolher uma data de abertura posterior em «Regra e venda».",
     "ES": "A janela de venda abre a 1 Sept 2029. A mais-valia da última compra não é tributada a partir de 5 Mar 2030, segundo a regra de Espanha. Também pode cancelar esta alteração e escolher uma data de abertura posterior em «Regra e venda».",
     "FR": "A janela de venda abre a 1 Sept 2029. A mais-valia da última compra não é tributada a partir de 5 Mar 2030, segundo a regra de França. Também pode cancelar esta alteração e escolher uma data de abertura posterior em «Regra e venda».",
@@ -104,6 +113,7 @@
     "XX": "A janela de venda abre a 1 Sept 2029. A mais-valia da última compra não é tributada a partir de 5 Mar 2030, segundo a regra do perfil geral. Também pode cancelar esta alteração e escolher uma data de abertura posterior em «Regra e venda»."
   },
   "plan.holdingRule.country": {
+    "BE": "A regra da Bélgica",
     "DE": "A regra da Alemanha",
     "ES": "A regra de Espanha",
     "FR": "A regra de França",
@@ -116,6 +126,7 @@
     "XX": "A regra do perfil geral"
   },
   "settings.country.summary": {
+    "BE": "Ao mudar para a Bélgica:",
     "DE": "Ao mudar para a Alemanha:",
     "ES": "Ao mudar para Espanha:",
     "FR": "Ao mudar para França:",
@@ -128,6 +139,7 @@
     "XX": "Ao mudar de país:"
   },
   "settings.country.row.country": {
+    "PT-BE": "País atual: Portugal. Depois da alteração: Bélgica.",
     "PT-DE": "País atual: Portugal. Depois da alteração: Alemanha.",
     "PT-ES": "País atual: Portugal. Depois da alteração: Espanha.",
     "PT-FR": "País atual: Portugal. Depois da alteração: França.",
@@ -140,6 +152,7 @@
     "XX-PT": "País atual: Outro país. Depois da alteração: Portugal."
   },
   "settings.country.row.ruleNow": {
+    "BE": "Regra de detenção atual: a regra da Bélgica. 1 year, then tax-free.",
     "DE": "Regra de detenção atual: a regra da Alemanha. 1 year, then tax-free.",
     "ES": "Regra de detenção atual: a regra de Espanha. 1 year, then tax-free.",
     "FR": "Regra de detenção atual: a regra de França. 1 year, then tax-free.",
@@ -152,6 +165,7 @@
     "XX": "Regra de detenção atual: a regra do perfil geral. A Proof of Calm não aplica nenhuma exclusão por período de detenção para o seu país: cada venda pode ser um facto tributável."
   },
   "settings.country.row.ruleAfter": {
+    "BE": "Depois da alteração: a regra da Bélgica. 1 year, then tax-free.",
     "DE": "Depois da alteração: a regra da Alemanha. 1 year, then tax-free.",
     "ES": "Depois da alteração: a regra de Espanha. 1 year, then tax-free.",
     "FR": "Depois da alteração: a regra de França. 1 year, then tax-free.",
@@ -164,6 +178,7 @@
     "XX": "Depois da alteração: a regra do perfil geral. A Proof of Calm não aplica nenhuma exclusão por período de detenção para o seu país: cada venda pode ser um facto tributável."
   },
   "settings.country.ruleName": {
+    "BE": "regra da Bélgica",
     "DE": "regra da Alemanha",
     "ES": "regra de Espanha",
     "FR": "regra de França",
@@ -176,6 +191,7 @@
     "XX": "regra do perfil geral"
   },
   "settings.country.confirmRule": {
+    "PT-BE": "Substituir a regra de Portugal pela regra da Bélgica",
     "PT-DE": "Substituir a regra de Portugal pela regra da Alemanha",
     "PT-ES": "Substituir a regra de Portugal pela regra de Espanha",
     "PT-FR": "Substituir a regra de Portugal pela regra de França",
@@ -188,6 +204,7 @@
     "XX-PT": "Substituir a regra do perfil geral pela regra de Portugal"
   },
   "settings.country.confirm": {
+    "BE": "Mudar o país para a Bélgica",
     "DE": "Mudar o país para a Alemanha",
     "ES": "Mudar o país para Espanha",
     "FR": "Mudar o país para França",
@@ -200,6 +217,7 @@
     "XX": "Usar o perfil geral"
   },
   "settings.country.changed": {
+    "BE": "País alterado para a Bélgica.",
     "DE": "País alterado para a Alemanha.",
     "ES": "País alterado para Espanha.",
     "FR": "País alterado para França.",
@@ -212,6 +230,7 @@
     "XX": "País alterado. Aplica-se agora o perfil geral."
   },
   "settings.country.alreadyChanged": {
+    "BE": "O país do plano foi alterado para a Bélgica noutro separador do navegador.",
     "DE": "O país do plano foi alterado para a Alemanha noutro separador do navegador.",
     "ES": "O país do plano foi alterado para Espanha noutro separador do navegador.",
     "FR": "O país do plano foi alterado para França noutro separador do navegador.",
@@ -224,6 +243,7 @@
     "XX": "O país do plano foi alterado noutro separador do navegador. Aplica-se agora o perfil geral."
   },
   "settings.data.taxYear.file.title": {
+    "BE": "Ficheiro do ano fiscal da Proof of Calm · Bélgica · 2026-01-01 a 2026-12-31",
     "DE": "Ficheiro do ano fiscal da Proof of Calm · Alemanha · 2026-01-01 a 2026-12-31",
     "ES": "Ficheiro do ano fiscal da Proof of Calm · Espanha · 2026-01-01 a 2026-12-31",
     "FR": "Ficheiro do ano fiscal da Proof of Calm · França · 2026-01-01 a 2026-12-31",
@@ -236,6 +256,7 @@
     "XX": "Ficheiro do ano fiscal da Proof of Calm · Outro país · 2026-01-01 a 2026-12-31"
   },
   "settings.data.taxYear.file.reviewed": {
+    "BE": "Regras da Bélgica revistas a 2026-10-01 · informação geral, não constitui aconselhamento",
     "DE": "Regras da Alemanha revistas a 2026-10-01 · informação geral, não constitui aconselhamento",
     "ES": "Regras de Espanha revistas a 2026-10-01 · informação geral, não constitui aconselhamento",
     "FR": "Regras de França revistas a 2026-10-01 · informação geral, não constitui aconselhamento",
@@ -247,6 +268,7 @@
     "US": "Regras dos Estados Unidos revistas a 2026-10-01 · informação geral, não constitui aconselhamento"
   },
   "settings.data.taxYear.file.reviewedSources": {
+    "BE": "Regras da Bélgica revistas a 2026-10-01 · informação geral, não constitui aconselhamento · Fontes: https://example.org",
     "DE": "Regras da Alemanha revistas a 2026-10-01 · informação geral, não constitui aconselhamento · Fontes: https://example.org",
     "ES": "Regras de Espanha revistas a 2026-10-01 · informação geral, não constitui aconselhamento · Fontes: https://example.org",
     "FR": "Regras de França revistas a 2026-10-01 · informação geral, não constitui aconselhamento · Fontes: https://example.org",
@@ -258,6 +280,7 @@
     "US": "Regras dos Estados Unidos revistas a 2026-10-01 · informação geral, não constitui aconselhamento · Fontes: https://example.org"
   },
   "settings.data.taxYear.file.underReview": {
+    "BE": "Regras da Bélgica sem revisão desde 2025-10-01 · informação geral, não constitui aconselhamento",
     "DE": "Regras da Alemanha sem revisão desde 2025-10-01 · informação geral, não constitui aconselhamento",
     "ES": "Regras de Espanha sem revisão desde 2025-10-01 · informação geral, não constitui aconselhamento",
     "FR": "Regras de França sem revisão desde 2025-10-01 · informação geral, não constitui aconselhamento",
@@ -269,6 +292,7 @@
     "US": "Regras dos Estados Unidos sem revisão desde 2025-10-01 · informação geral, não constitui aconselhamento"
   },
   "settings.data.taxYear.file.holding": {
+    "BE": "eligible_from: o primeiro dia depois do período da regra de detenção da Bélgica (1 ano). past_holding_rule: se esse dia já tinha chegado na data da venda, ou a 2026-10-20 para as unidades ainda detidas. Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "DE": "eligible_from: o primeiro dia depois do período da regra de detenção da Alemanha (1 ano). past_holding_rule: se esse dia já tinha chegado na data da venda, ou a 2026-10-20 para as unidades ainda detidas. Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "ES": "eligible_from: o primeiro dia depois do período da regra de detenção de Espanha (1 ano). past_holding_rule: se esse dia já tinha chegado na data da venda, ou a 2026-10-20 para as unidades ainda detidas. Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "FR": "eligible_from: o primeiro dia depois do período da regra de detenção de França (1 ano). past_holding_rule: se esse dia já tinha chegado na data da venda, ou a 2026-10-20 para as unidades ainda detidas. Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
@@ -280,6 +304,7 @@
     "US": "eligible_from: o primeiro dia depois do período da regra de detenção dos Estados Unidos (1 ano). past_holding_rule: se esse dia já tinha chegado na data da venda, ou a 2026-10-20 para as unidades ainda detidas. Calculado a partir das suas datas, não constitui aconselhamento fiscal."
   },
   "settings.data.taxYear.file.holdingRaw": {
+    "BE": "eligible_from: o primeiro dia depois do período da regra de detenção da Bélgica (1 ano). Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "DE": "eligible_from: o primeiro dia depois do período da regra de detenção da Alemanha (1 ano). Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "ES": "eligible_from: o primeiro dia depois do período da regra de detenção de Espanha (1 ano). Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
     "FR": "eligible_from: o primeiro dia depois do período da regra de detenção de França (1 ano). Calculado a partir das suas datas, não constitui aconselhamento fiscal.",
@@ -291,6 +316,7 @@
     "US": "eligible_from: o primeiro dia depois do período da regra de detenção dos Estados Unidos (1 ano). Calculado a partir das suas datas, não constitui aconselhamento fiscal."
   },
   "settings.data.taxYear.file.planRule": {
+    "BE": "O plano usa uma regra de detenção definida por si. Este ficheiro usa a regra da Bélgica.",
     "DE": "O plano usa uma regra de detenção definida por si. Este ficheiro usa a regra da Alemanha.",
     "ES": "O plano usa uma regra de detenção definida por si. Este ficheiro usa a regra de Espanha.",
     "FR": "O plano usa uma regra de detenção definida por si. Este ficheiro usa a regra de França.",
@@ -302,6 +328,7 @@
     "US": "O plano usa uma regra de detenção definida por si. Este ficheiro usa a regra dos Estados Unidos."
   },
   "today.ruleChange.generic": {
+    "BE": "16 Oct 2026: as regras do país do plano (Bélgica) mudaram. Reveja o plano.",
     "DE": "16 Oct 2026: as regras do país do plano (Alemanha) mudaram. Reveja o plano.",
     "ES": "16 Oct 2026: as regras do país do plano (Espanha) mudaram. Reveja o plano.",
     "FR": "16 Oct 2026: as regras do país do plano (França) mudaram. Reveja o plano.",

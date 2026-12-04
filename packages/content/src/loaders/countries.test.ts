@@ -476,6 +476,7 @@ describe('suggestCountry with the profiles of M1 (docs/JURISDICTIONS.md §3)', (
 
   it('never suggests the generic profile, which is why the suggestion does not read it', () => {
     expect(suggestionProfiles(profiles).map((read) => read.code)).toEqual([
+      'BE',
       'DE',
       'ES',
       'FR',
