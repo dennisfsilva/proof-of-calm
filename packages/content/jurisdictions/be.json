@@ -17,12 +17,12 @@
   "lotScope": "global",
   "lotRuleNote": "First in, first out by law (art.\u00a0102 CIR\u00a092). A lot bought before 1\u00a0January\u00a02026 counts from its value on 31\u00a0December\u00a02025, or, for sales until 31\u00a0December\u00a02030, from its proven higher cost at the average per asset.",
   "card": {
-    "classification": "Gains on financial assets, crypto-assets included, made in the normal management of private assets (art.\u00a090 CIR\u00a092, law of 6\u00a0April\u00a02026). Speculative gains are miscellaneous income, and gains in a professional activity professional income.",
+    "classification": "Gains on financial assets, crypto-assets included, in the normal management of private assets (art.\u00a090 CIR\u00a092, law of 6\u00a0April\u00a02026). Speculative gains keep the existing regime (art.\u00a090, 1\u00b0); professional gains are professional income.",
     "taxableEvents": [
       {
         "event": "sale-to-fiat",
         "taxable": "yes",
-        "note": "Any sale for a currency is a disposal for consideration, whatever the holding period. An amount in a foreign currency is converted to euros at the rate of the day of purchase and of the day of sale."
+        "note": "Any sale for a currency is a disposal for consideration, whatever the holding period. An amount in a foreign currency is converted to euros at the rate at the time of purchase and at the time of sale."
       },
       {
         "event": "crypto-to-crypto",
@@ -52,7 +52,7 @@
       {
         "event": "staking-or-airdrop",
         "taxable": "depends",
-        "note": "An airdropped crypto-asset takes its value when it is allocated as its acquisition value. The explanatory memorandum does not address staking rewards (medium confidence)."
+        "note": "An airdropped crypto-asset's acquisition value is its value when it is allocated to you. The explanatory memorandum does not address staking rewards (medium confidence)."
       }
     ],
     "rates": [
@@ -85,7 +85,7 @@
     ],
     "holdingRuleText": "No holding-period rule: a sale, a swap or a payment with crypto is taxable whatever the holding period. Whether gains fall in normal management (10%) or count as speculative (33%) depends on the facts. For crypto, the explanatory memorandum names the share of your movable assets held in crypto, borrowing, automated trading software and the number of transactions.",
     "lotRuleText": "First in, first out: each sale takes the oldest lots first. Without proof of a lot's acquisition value, the whole sale price is taxed.",
-    "losses": "A loss, with its acquisition value proven, reduces the same year's gains on financial assets in the 10% regime, crypto and shares alike. It does not carry forward to later years.",
+    "losses": "A loss, with its acquisition value proven, reduces the same year's gains in the same category of financial assets, crypto and shares alike. It does not carry forward to later years.",
     "reporting": [
       "No tax is withheld at source on crypto: you declare the gains in your annual return, also when no Belgian intermediary is involved.",
       "Crypto platforms collect data on EU residents' transactions from 1\u00a0January\u00a02026 (DAC8). The first exchange of that data between EU countries takes place by 30\u00a0September\u00a02027."
@@ -166,7 +166,7 @@
     "holdingRule": "be-chambre-doc-56-1244",
     "lotRule": "be-loi-2026-04-06",
     "rates": "be-chambre-doc-56-1244",
-    "losses": "be-chambre-doc-56-1244",
+    "losses": "be-loi-2026-04-06",
     "reporting": "be-chambre-doc-56-1244"
   },
   "status": {
