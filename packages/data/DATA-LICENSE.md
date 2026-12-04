@@ -9,7 +9,7 @@ which then opens them too. ADR-0036 records each change to a published close.
 
 Each value is a daily reference close of one coin in euros (EUR), computed by Proof of Calm from
 exchanges' public data. A close from two sources is no exchange's data; a close from Kraken alone is
-Kraken's own close (below), and for a coin Kraken lists in US dollars only it is Kraken's US dollar
+Kraken's own close (below), and on a day whose entry says `"from": "USD"` it is Kraken's US dollar
 close converted to euros at the ECB's reference rate (below); none is a price anyone can trade at. Each
 date is a day in UTC, from 00:00 to 24:00.
 
@@ -26,7 +26,9 @@ date is a day in UTC, from 00:00 to 24:00.
   4 days, rounded half-even once to 10 significant figures and never fewer than 10 decimals. Its
   entry also says `"from": "USD"`. A day is written only once the rates file holds a rate dated on or
   after it. Such a day is still credited as Kraken's alone, with the FX part of the line below added in euros
-  too; Bitstamp's closes of the coin are not used (ADR-0036, Reading of 2026-12-04).
+  too; Bitstamp's closes of the coin are not used on such a day (ADR-0036, Reading of 2026-12-04).
+  If Kraken lists such a coin in euros later, its days before its first Kraken EUR close stay
+  converted, and its days from that close on are made as the bullets above say.
 - A day with no close, or with Bitstamp's close alone, has no entry. A missing day is never filled.
 - An exchange that recorded no trades on a day has no close for that day.
 
@@ -34,7 +36,8 @@ date is a day in UTC, from 00:00 to 24:00.
 
 - Kraken: its daily EUR closes, from each coin's first day with a EUR close on Kraken, and for
   a coin it lists in US dollars only its daily USD closes, from the coin's first day with a USD close
-  on Kraken that a rate covers; index.json gives each coin's first and last day.
+  on Kraken that a rate covers, until its first EUR close on Kraken if Kraken lists it in euros
+  later; index.json gives each coin's first and last day.
 - Bitstamp: its public API, from its close of 26 Nov 2026, which the pipeline's first run read on
   27 Nov 2026; no older Bitstamp close is used.
 
@@ -65,7 +68,7 @@ from Kraken's US dollar closes.
 EUR-USD.json, EUR-GBP.json and EUR-CHF.json hold the euro foreign exchange reference rates of the
 European Central Bank as the ECB publishes them: the values are unchanged, and the files reformat the
 ECB's XML as JSON and keep three currencies from 2013-09-10. Source: European Central Bank. The
-closes of a coin Kraken lists in US dollars only use the EUR-USD rates in modified form: Kraken's US
+closes of the days whose entry says `"from": "USD"` use the EUR-USD rates in modified form: Kraken's US
 dollar close divided by the rate of that day, or on a weekend or TARGET closing day the last rate
 before it, at most 4 days, and the quotient rounded (How they are made); the rates files
 themselves hold the ECB's values unchanged. This
