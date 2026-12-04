@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 // Onboarding's first screen links the legal pages (docs/RELEASE.md, docs/LEGAL.md §5): the Risk page, then the
 // pages Settings → About links, with About's labels, paths, order and look, so they are reached before a plan
 // exists. Navigation, not a disclosure: no sentence, so it counts toward no budget of docs/LEGAL.md §4. Plain
-// anchors to the site pages, as every Risk link in the app; inline in one line, so their target size follows
+// anchors to the site pages, as every Risk link in the app; inline in one row, so their target size follows
 // the text (WCAG 2.5.8). The messages are onboarding's: Settings' namespace is not loaded on this route. How the
 // row wraps between whole items: docs/DESIGN.md §8, the legal rows (split, a label reads as two links).
 
