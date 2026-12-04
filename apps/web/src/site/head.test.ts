@@ -121,6 +121,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     ]);
     // Every profile but the generic one (docs/JURISDICTIONS.md §2).
     expect(data.countries.entries.map((entry) => entry.code).sort()).toEqual([
+      'BE',
       'DE',
       'ES',
       'FR',

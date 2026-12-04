@@ -126,6 +126,7 @@ describe('CountrySection', () => {
     await user.click(await countrySelect());
     const options = await screen.findAllByRole('option');
     expect(options.map((option) => option.textContent)).toEqual([
+      'Belgium',
       'France',
       'Germany',
       'Ireland',

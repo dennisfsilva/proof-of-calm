@@ -125,7 +125,19 @@ const FIXTURE_RULES = {
 
 describe('loadProfile and loadProfiles', () => {
   it('load each profile as its file holds it, valid against the schema', async () => {
-    expect(profiles.map((loaded) => loaded.code)).toEqual(['BE', 'DE', 'ES', 'FR', 'GB', 'IE', 'IT', 'NL', 'PT', 'US', 'XX']);
+    expect(profiles.map((loaded) => loaded.code)).toEqual([
+      'BE',
+      'DE',
+      'ES',
+      'FR',
+      'GB',
+      'IE',
+      'IT',
+      'NL',
+      'PT',
+      'US',
+      'XX',
+    ]);
     for (const code of COUNTRY_CODES) {
       const loaded = await loadProfile(code);
       expect(loaded).toEqual(fileOf(code));
