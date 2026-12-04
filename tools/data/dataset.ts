@@ -2,8 +2,9 @@
 // --store <dir> [--out <dir>] [--dry]` computes each coin's reference days from the store's EUR files
 // with `coinDays`, or, for a coin Kraken lists in US dollars only, from Kraken's USD file and the
 // `EUR-USD.json` rates in `--out` with `convertedDays` (none while that file is absent, refused when it
-// is malformed), and writes `<COIN>-EUR.json` per coin with a day, then `index.json`, into
-// packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
+// is malformed), as it does for the dates before the first Kraken EUR close of a coin Kraken lists in
+// euros later whose committed file holds such a day, and writes `<COIN>-EUR.json` per coin with a
+// day, then `index.json`, into packages/data/prices or a folder outside this repository. It writes into packages/data/prices only
 // while `PUBLISH.repository` is on, and never into another folder of the repository (guard.ts). A day
 // already in `--out` keeps its sources and `only`, its committed row kept and counted. Before any write,
 // dry or real, the run is refused when a coin that the committed `index.json` lists has no file, when a
