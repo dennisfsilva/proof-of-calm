@@ -62,7 +62,8 @@ them (ADR-0052, Reading of 2026-12-01):
 On 2026-12-02 Bitstamp's LIT is Lighter: `https://www.bitstamp.net/api/v2/currencies/` names LIT
 Lighter on the ethereum network, and `https://www.bitstamp.net/api/v2/trading-pairs-info/` describes
 `liteur` as Lighter / Euro and `litusd` as Lighter / U.S. dollar. The dataset still leaves out
-Bitstamp-only days (#579, A2).
+Bitstamp-only days (#579, A2), and it takes none of Bitstamp's LIT closes: a coin Kraken lists in US
+dollars only reads Kraken's USD pair alone (Reference; ADR-0036, Reading of 2026-12-04).
 
 Coinbase stays off until it consents in writing (ADR-0036, the Reading of Coinbase's terms): no
 agent reads its endpoints, `pairs.json` has no Coinbase entry, and its reader stays `null`.
@@ -125,6 +126,14 @@ Kraken's and `krakenOnly` is true (ADR-0036, Reading of 2026-11-30); a day where
 close is always dropped, since Bitstamp was never asked about such days (its Reading of 2026-11-23).
 A date no exchange has is a gap, never filled.
 
+A coin Kraken lists in US dollars only (`pairs.json`: a Kraken USD pair and no Kraken EUR pair) takes
+`convertedDays(rows, rates)` over Kraken's USD rows instead: each close divided by `rateOn(rates,
+date)` (`packages/core/src/market/convert.ts`, the ECB's rate of the day or the last before it, at most
+`RATE_CARRY_DAYS`), rounded half-even once to 10 significant figures and never fewer than 10
+decimals, so the converted close times its rate gives Kraken's close back at its own decimals. Each
+day says `sources: 1`, `only: "kraken"` and `from: "USD"`. No day dated after the rates' last day is
+written, nor one no rate reaches; with no rates it gives none (ADR-0036, Reading of 2026-12-04).
+
 `report.ts` says what the store holds, by hand and outside CI, from the repository root:
 `node --import ./tools/data/hooks.ts tools/data/report.ts --store <dir>`. `guard.ts` refuses a store
 inside this repository. It reads the EUR file of each pair in `pairs.json`, coin by coin, and no USD
@@ -149,20 +158,24 @@ It exits 0 after the totals line and 1 on a refusal.
 `dataset.ts` writes the public dataset from the store, from the repository root:
 `node --import ./tools/data/hooks.ts tools/data/dataset.ts --store <dir> [--out <dir>] [--dry]`. The
 store's daily job runs it after its commit (`daily.md`, Where it runs); a session runs it by hand as
-ECB says.
+ECB says. Both run it, then `ecb.ts`, then it again once the rates are written, so the converted days
+the day's new rate reaches are written in the same refresh.
 It reads the EUR files of `pairs.json` as `report.ts` does, computes each coin's days with
-`coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`, and writes one `<COIN>-EUR.json` per
+`coinDays(rows, { krakenOnly })`, the flag `PUBLISH.krakenOnly`; for a coin Kraken lists in US
+dollars only it reads `closes/kraken/<COIN>-USD.csv` alone and, while that flag is on, computes
+`convertedDays` (Reference) with the rates of `EUR-USD.json` in `--out` (none while that file is
+missing). It writes one `<COIN>-EUR.json` per
 coin with at least one day, in the shape `DatasetSchema` checks, one day per line with LF line endings
 and a final newline, then `index.json`, each coin with its first and last day (`DatasetIndexSchema`).
 It leaves every other file in `--out` as it is and removes none. `--dry` computes
 and prints, and writes nothing. The files' terms: `packages/data/DATA-LICENSE.md`.
 
 Before any write, and on a dry run too, it reads each `<COIN>-EUR.json` already in `--out` (a missing
-folder holds nothing) and compares every committed day with the new days. A day whose `sources` or
-`only` would change keeps its committed row on every path, dry or not, and is counted as a source
+folder holds nothing) and compares every committed day with the new days. A day whose `sources`,
+`only` or `from` would change keeps its committed row on every path, dry or not, and is counted as a source
 kept: Kraken's close beside a published two-source mean would reveal Bitstamp's, so a published date
 never moves between one and two sources, and no flag changes that (a run that passes the former
-`--sources-change` is refused as usage). A changed close with the same `sources` and `only`, compared
+`--sources-change` is refused as usage). A changed close with the same `sources`, `only` and `from`, compared
 as decimals (1.5 equals 1.50), is an exchange's revised close: it is written and counted; an equal one
 keeps its committed text. New dates are written. A committed day that is no longer there (a removed
 coin file's days included) stops the run with one line counting them, and nothing is written; no flag
@@ -203,7 +216,9 @@ a folder outside it is allowed whatever the flags, so a session can try the writ
   differs from the committed index, or that it does not list), `dataset refused: committed
   <COIN>-EUR.json is malformed` (a file in
   `--out` that `DatasetSchema` refuses), `dataset refused: committed index.json is malformed` (one
-  that `DatasetIndexSchema` refuses) or `dataset refused: unexpected error`, or the store's own
+  that `DatasetIndexSchema` refuses), `dataset refused: EUR-USD.json is malformed` (a rates file in
+  `--out` that `FxFileSchema` refuses or that is not in US dollars) or `dataset refused: unexpected
+  error`, or the store's own
   refusal of a file it cannot read (The store), which stops the run before any write.
 
 It exits 0 after its line and 1 on a refusal.
@@ -211,9 +226,11 @@ It exits 0 after its line and 1 on a refusal.
 ## ECB
 
 `ecb.ts` writes the ECB's euro foreign exchange reference rates beside the closes, from the repository
-root, after each run of `dataset.ts`:
+root, after a run of `dataset.ts` and before the next:
 `node --import ./tools/data/hooks.ts tools/data/ecb.ts [--out <dir>] [--dry]`. The store's daily job
-runs both writers after its commit (`daily.md`, Where it runs). A session runs them by hand only for a
+runs `dataset.ts`, `ecb.ts` and, once the rates are written, `dataset.ts` again after its commit
+(`daily.md`, Where it runs), so a coin Kraken lists in US dollars only takes the new rate the same
+day (Reference). A session runs them in that order and by hand only for a
 revision, or while the owner's token `DATA_PR_TOKEN` does not exist, and commits the dataset's files
 and the rates in one commit: the published-days check refuses a pull request in which more than one
 commit changes the folder (The published-days check). It reads one file,
@@ -260,7 +277,10 @@ a coin file cut to its later days with `index.json` edited to match, and a coin 
 `node tools/data/published.ts --base <commit> [--dir packages/data/prices]`, from the repository
 root, compares each `<COIN>-EUR.json` at the base commit with the working tree. A base day that is
 missing, or whose `sources` or `only` differ, is refused; a changed close with the same `sources`
-and `only` is a revised close and passes; new days and new coins pass. The coin files are the list of
+and `only` is a revised close and passes; new days and new coins pass. `from` counts with them: a
+day whose `from` differs, at the base or in any version of the history below, is refused and counted
+as changed sources, since it would turn a converted close into an exchange's own or back (ADR-0036,
+Reading of 2026-12-04). The coin files are the list of
 coins: `index.json` is not read, since a hand edit can move it to match a cut file. The ECB's rates
 (`EUR-*.json`) are out of its scope; `ecb.ts` compares them (ECB). A folder that holds no file at the
 head passes: the full exit, one pull request that turns `PUBLISH.repository` off and empties the
