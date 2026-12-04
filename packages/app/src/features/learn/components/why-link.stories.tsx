@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { useTranslations } from 'use-intl';
 import { WhyLink } from './why-link';
 
-// The link inside a sentence, and on a line of its own at the 44 px target.
+// The link inside a sentence, and on a line of its own at the 44 px target. Its name is Today's hold-phase
+// link in the active language, so the visible "Why?" starts it in pt-PT and German too (WCAG 2.5.3); the English
+// plays find it by NAME.
 
 const NAME = 'Why? The hold phase';
 const IDEA = "The fixture's one idea, for the tests and the stories.";
@@ -11,6 +14,10 @@ const meta = {
   title: 'Features/Learn/WhyLink',
   component: WhyLink,
   args: { module: 'start-here', section: 'a-section', name: NAME },
+  render: function Render(args) {
+    const t = useTranslations('today');
+    return <WhyLink {...args} name={t('why.hold')} />;
+  },
   decorators: [
     (Story) => (
       <p className="p-gutter text-16 text-ink-2">
