@@ -1,4 +1,5 @@
 {
+  "name": "Portugal",
   "filingNote": "Ano fiscal igual ao ano civil. A declaração (Modelo\u00a03) é entregue de 1\u00a0de\u00a0abril a 30\u00a0de\u00a0junho do ano seguinte.",
   "holdingRuleConditions": [
     "A exclusão de tributação das mais-valias só se aplica quando a contraparte tem residência fiscal na UE, no EEE ou numa jurisdição com convenção para evitar a dupla tributação (caso contrário, declara-se no Anexo\u00a0G, Quadro\u00a018B).",
@@ -33,6 +34,7 @@
     "rates": [
       {
         "label": "Taxa especial sobre as mais-valias de criptoativos",
+        "value": "28%",
         "note": "Sobre o saldo positivo das mais-valias de criptoativos da categoria G (art.\u00a072.º n.º\u00a01 al. c) do CIRS). A taxa de 35% dos paraísos fiscais não abrange os criptoativos: aí perdem-se a exclusão e o diferimento da troca."
       },
       {
