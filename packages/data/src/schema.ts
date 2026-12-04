@@ -52,7 +52,8 @@ export const StoreRowsSchema = z.array(StoreRowSchema).check(z.refine(ascending,
 /**
  * A reference close (README.md, Collected and computed): how many exchanges gave the day a close, and
  * on a day with one, which exchange (`only`), so that close is credited to it; `only` is there exactly
- * when `sources` is 1.
+ * when `sources` is 1. `from` marks Kraken's US dollar close converted to euros at the ECB's rate, for
+ * a coin Kraken lists in US dollars only; it is there only beside `only: 'kraken'`.
  */
 export const ReferenceDaySchema = z
   .strictObject({
@@ -60,8 +61,10 @@ export const ReferenceDaySchema = z
     close: CloseSchema,
     sources: z.literal([1, 2, 3]),
     only: z.optional(ExchangeSchema),
+    from: z.optional(z.literal('USD')),
   })
-  .check(z.refine((day) => (day.only !== undefined) === (day.sources === 1), 'Expected only on a one-source day'));
+  .check(z.refine((day) => (day.only !== undefined) === (day.sources === 1), 'Expected only on a one-source day'))
+  .check(z.refine((day) => day.from === undefined || day.only === 'kraken', 'Expected from beside only kraken'));
 export type ReferenceDay = z.infer<typeof ReferenceDaySchema>;
 
 /** The dataset file `prices/<COIN>-EUR.json`. */
