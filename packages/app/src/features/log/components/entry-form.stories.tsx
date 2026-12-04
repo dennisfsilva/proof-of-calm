@@ -52,7 +52,9 @@ export const NewBuy: Story = {
 
 // Synthetic closes, not any exchange's (ADR-0036, Reading of 2026-11-27): BTC's alone on 18 Oct 2026.
 const btcClose: LoadDayCloses = async () => (coin, day) =>
-  coin === 'BTC' && day === '2026-10-18' ? { close: '58000' as Price, krakenOnly: false, converted: false } : null;
+  coin === 'BTC' && day === '2026-10-18'
+    ? { close: '58000' as Price, krakenOnly: false, converted: false, fromUsd: false }
+    : null;
 
 /** An earlier date fills BTC's price from that day's reference close, names ETH as without one, and credits it. */
 export const EarlierDateFromCloses: Story = {

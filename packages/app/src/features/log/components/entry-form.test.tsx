@@ -225,7 +225,9 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     it('opened dated an earlier day: fills that close, back to today the live price, and follows each later date', async () => {
       const closes: LoadDayCloses = async () => (coin, day) => {
         const btc = ({ '2026-10-05': '58000', '2026-10-12': '59000' } as Record<string, string>)[day];
-        return coin === 'BTC' && btc !== undefined ? { close: price(btc), krakenOnly: false, converted: false, fromUsd: false } : null;
+        return coin === 'BTC' && btc !== undefined
+          ? { close: price(btc), krakenOnly: false, converted: false, fromUsd: false }
+          : null;
       };
       const drafts = createTestServices().drafts;
       const services = servicesWith([older, october], { drafts });
@@ -260,7 +262,9 @@ describe('EntryForm', { timeout: 15_000 }, () => {
     // form kept it after the live price moved, and the buy day's close never filled again (DOMAIN §6, Fill a form row).
     it('opened dated, back to today and left: reopened after the live price moved, shows it and the buy day its close', async () => {
       const closes: LoadDayCloses = async () => (coin, day) =>
-        coin === 'BTC' && day === '2026-10-05' ? { close: price('50000'), krakenOnly: false, converted: false, fromUsd: false } : null;
+        coin === 'BTC' && day === '2026-10-05'
+          ? { close: price('50000'), krakenOnly: false, converted: false, fromUsd: false }
+          : null;
       const dated = { kind: 'dca', slot: month('2026-10'), date: date('2026-10-05'), loadCloses: closes } as const;
       const drafts = createTestServices().drafts;
       const first = servicesWith([], { drafts });

@@ -47,7 +47,10 @@ export function CloseLines({ earlier, lines, days, waiting }: CloseLinesProps) {
       ))}
       {sources !== null && (
         <p className="text-14 text-ink-2">
-          {t('log.form.closeCredit', { sources, fx: days.some((day) => day.converted || day.fromUsd) ? 'ecb' : 'none' })}
+          {t('log.form.closeCredit', {
+            sources,
+            fx: days.some((day) => day.converted || day.fromUsd) ? 'ecb' : 'none',
+          })}
         </p>
       )}
     </>
