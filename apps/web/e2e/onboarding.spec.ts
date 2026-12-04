@@ -48,6 +48,14 @@ async function toReminder(page: Page, why = '') {
 test('English in Lisbon names Portugal first in the list, and Continue appears once it is chosen', async ({ page }) => {
   await openOnboarding(page);
   await expect(page.getByText('This device suggests Portugal.')).toBeVisible();
+  const legal = page.getByRole('navigation', { name: 'Legal information' });
+  await expect(legal.getByRole('link')).toHaveText([
+    'Risk disclosure',
+    'Terms of use',
+    'Privacy notice',
+    'Cookie-free statement',
+    'Contact',
+  ]);
   const select = page.getByRole('combobox', { name: 'Country' });
   await expect(select).toHaveText(/Choose a country/);
   await expect(page.getByRole('button', { name: /^Continue with/ })).toHaveCount(0);
