@@ -30,6 +30,7 @@ There has been no release yet. This section lists what the app and its published
   as not your purchase price. On a plan in US dollars, pounds, or Swiss francs, it converts the
   close from euros at the ECB's reference rate of that day. A weekend or holiday uses the last
   rate before it.
+  A close converted from Kraken's US dollar close says so in a line of its own, in any currency.
 - Coins you move between an exchange and a wallet keep each purchase's date and cost.
 - Add the monthly buy day to your calendar with a calendar file.
 
@@ -58,9 +59,9 @@ There has been no release yet. This section lists what the app and its published
   country's holding rule where there is one. The file says it is not a tax computation.
 - The French and Dutch tax-year files fill their value cells from the published daily reference
   closes. For a plan in USD, GBP, or CHF, they convert the closes from euros at the ECB's rates.
-  The file's header credits the closes and says the values are estimates. Under the export,
-  Settings names any coin in your log with no reference closes, and says that every other coin
-  has them to at least the date it shows.
+  The file's header credits the closes, says the values are estimates and names the coins whose
+  closes were converted from US dollars. Under the export, Settings names any coin in your log
+  with no reference closes, and says that every other coin has them to at least the date it shows.
 - Portugal's rules show their counts as numerals, such as 5 years and 6 brackets.
 - In the rules' text, a law's number such as 24‑D/2022 never breaks at its hyphen. A source's
   title writes the number as the source does.
@@ -82,7 +83,9 @@ There has been no release yet. This section lists what the app and its published
   the buy day and the monthly amount can come from your plan. It runs in your plan's currency, or
   in euros without a plan. In USD, GBP, or CHF the closes are converted from euros at the European
   Central Bank (ECB) reference rate of each day, or the last one published before that day. Its
-  credit then ends in `FX: ECB reference rates`, with one line under it on the conversion. It
+  credit then ends in `FX: ECB reference rates`, with one line under it on the conversion. In any
+  currency, a run over a coin's converted US dollar closes ends its credit the same way, with one
+  line naming those coins. It
   shows the value against the money invested, the maximum drawdown, the longest time below an
   earlier high, the months in loss and the same plan from 12 start dates. Its `Why?` opens the
   Simulator module, which says what the result leaves out.
@@ -157,9 +160,11 @@ There has been no release yet. This section lists what the app and its published
 ### Data
 
 - The daily reference closes in euros, from Kraken and Bitstamp public data, are published
-  in this repository: one file for each of 93 coins, up to 2 Dec 2026. 229 days are the mean of
+  in this repository: one file for each of 101 coins, up to 3 Dec 2026. 285 days are the mean of
   Kraken's and Bitstamp's closes; every other day is Kraken's own close and is marked as Kraken's.
-  The files may be read but not reused yet.
+  For the eight coins Kraken lists only in US dollars (DCR, FF, LIT, NEXO, OKB, PEARL, PIEVERSE and
+  STABLE), each day is Kraken's US dollar close converted to euros at the ECB's reference rate, and
+  is marked as converted: 1,588 days. The files may be read but not reused yet.
 - Beside them, the European Central Bank's euro reference rates for USD, GBP and CHF, as the ECB
   publishes them, from 10 Sep 2013 to 3 Dec 2026: the rates the simulator converts with. The
   ECB's own terms apply to them.

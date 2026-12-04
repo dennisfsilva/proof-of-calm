@@ -280,7 +280,7 @@ and a coin's own file, once loaded, decides its closes over the index; the fill 
 has answered and by its absence from the index before then. A chosen coin with no closes carries the
 `history-missing` line on its row. Nothing runs until "Run the simulation": a refused run shows each error by its
 field and moves the focus to the first one (a coin's row for its share or its missing closes), and the errors then
-follow what is typed; when every funded coin lacks closes (Decred alone at 100 %, say), the dates have no window to
+follow what is typed; when every funded coin lacks closes (Litentry alone at 100 %, say), the dates have no window to
 follow, and the run shows each coin's own line with no date error, since there is no date the person could choose.
 A change after a run ends the result shown, a date or buy day the window moves included, so a result never stands
 beside inputs it was not run on.

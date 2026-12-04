@@ -1464,6 +1464,20 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   20y's one-commit rule needed the pull request's head, so the check derives it: on a pull request
   the head is the second parent of the merge ref the checkout holds. Derive such an input, or pass
   it where the old copy ignores it (#735; 2026-12-04).
+- A writer test that keeps published days through a change of source dates the new source's rows
+  as a real listing would, after the published days. 20r's first test of a coin Kraken lists in
+  euros later passed only because its euro rows covered exactly the published dates; with a listing
+  day after them, the writer refused the run for every coin (#738, round 1, confirmed; #696;
+  2026-12-04).
+- Terms that describe a derived value key it to the marker on the day, not to the kind of coin,
+  when a rule can change a coin's kind later. DATA-LICENSE.md's "a coin Kraken lists in US dollars
+  only" left out the converted days such a coin keeps once Kraken lists it in euros, and counsel's
+  first wording would also have called that coin's euro days converted (#738, rounds 2 and 3; #696;
+  2026-12-04).
+- A hand refresh is checked against the private job's own folder: a dispatch with both of the
+  day's marks cached reads no exchange, writes the folder from `main`'s code and keeps it as the
+  run's artefact `prices`, which the session compares with the branch by blob hash (#739: 105 of
+  105 files; #696; 2026-12-04).
 
 ## Known gaps
 
