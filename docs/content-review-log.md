@@ -81,10 +81,52 @@ Bitstamp facts whose source URLs #332 changed, which all keep `accessed` 2026-11
 
 The modules' `Last reviewed` dates stay as they were (`docs/CONTENT-OPS.md` §1).
 
+## 2026-11-18: #365, Risk honestly in pt-PT, the delegated read
+
+The owner delegated this read and the merge to the session, for the unattended M2 run (#23, answer 2;
+ADR-0015 Deviations, 2026-11-17 and 2026-11-18). The translation's chart section is closed: each
+sentence there is shape B or E of `docs/CONTENT-STYLE.md` §9, or one of three listed sentences. The
+PR's body names the readers of a listed sentence's meaning, the fact check, counsel and brand, and
+records no finding of theirs. Its review found one hole in the closed check, an ordered list item's
+shown number that the number tie did not read, fixed before the merge. No English module or fact
+changed.
+
+## 2026-11-17: #326 and #331, the first five pt-PT modules, the delegated read
+
+The owner delegated these reads and merges to the sessions, for the unattended M2 run (#23, answer 2;
+ADR-0015 Deviations, 2026-11-17 and 2026-11-18). A fact check read every sentence and figure of each
+translation against its English module and each fact's source, before counsel and brand. Start here
+came back unchanged since its earlier pass. For #326, Noise and When the market drops: all 64 figures
+equal English and the facts file; `l.fear-greed` and `r.app-user-losses` were re-read at their sources
+and hold; `q.red-day-frequency` and `o.dca-windows` equal their facts, and their computation was not
+repeated. For #331, Cycles and Taxes where you live: the eight Bitstamp candles of `a.btc-drawdowns`,
+the four halving blocks of `g.halvings` (Blockstream's API), facts h and i recomputed, and the laws of
+`k.pt-2023`, `k.de-2024`, `k.it-2026`, `k.be-2026` and `k.gb-2024`: every figure, date and h2 matches.
+
+| Kind | What was wrong | What it became |
+|---|---|---|
+| A verb without its subject | When the market drops: "os preços que lê" (English: the prices the app reads) | The subject written (#326) |
+| A translation that changes the claim | «qualquer venda acontece fora dela» read as a sale outside the window; «dá a data das compras» read as changing the purchase date | Reworded to English's claim, with five other wordings the check found (#331) |
+
+Two points went to the review of the English facts: the 2011 Mt. Gox high of `a.btc-drawdowns` had no
+source URL, and `k.it-2026` left out the 26 % kept for euro-denominated e-money tokens (both settled
+on 2026-11-23, above).
+
+## 2026-11-17: #332 and #342, the facts' source windows
+
+The sessions changed these sources and merged them on the owner's delegation (#23, answer 2; ADR-0015
+Deviations, 2026-11-17). Each new URL was fetched on 2026-11-17 and its figures checked; the values,
+`reviewedBy`, `accessed` and `lastReviewed` stay as they were (`docs/CONTENT-OPS.md` §8 step 4).
+
+| Kind | What was wrong | What it became |
+|---|---|---|
+| A source URL that does not answer | Eight Bitstamp OHLC URLs had no `limit` and answered HTTP 400 | Each carries `limit` and `start` for its own window; a candle per fact matches its figure (#332) |
+| A source URL that cannot show the figure's date | Three Coinbase ETH-USD URLs had no window and answered only the latest candles | Each names one 299-day window that holds its dated figures (#342) |
+
 ## 2026-11-15: When the market drops and the BIS fact, the delegated read
 
 The owner delegated this read and the merge to the session, for the unattended M2 run (#23, answer 2;
-ADR-0015 Deviations). `reviewedBy: owner` on fact `r.app-user-losses` records that delegation; no
+ADR-0015 Deviations, 2026-11-15). `reviewedBy: owner` on fact `r.app-user-losses` records that delegation; no
 person opened the sources. An agent opened each source on 2026-11-15 (WET = UTC): at 10:30 the BIS
 WP 1049 page, at 10:31 the PDF it links, at 10:33 the Bitstamp BTC/USD daily candles, fact q's own
 source (1,964 candles, 2021-07-01 to 2026-11-15, no gaps), recomputed with the method of

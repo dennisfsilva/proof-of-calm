@@ -101,6 +101,24 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   module's product sentences against the code (#24's comment 6839452863), so on the module and its five
   facts `reviewedBy: owner` records the 2026-11-12 delegation, not a person's read. What it found:
   `docs/content-review-log.md`. The rule stands for every other content PR.
+- 2026-11-15: on the owner's delegation of 2026-11-12 (#23, answer 2), applied to an existing module's
+  changed figures, a session made the read and the merge of #239: fact `r.app-user-losses` and the changed
+  figures of four public Learn modules. An agent opened each changed figure's source and recomputed fact q,
+  so on fact r `reviewedBy: owner` records the delegation, not a person's read; the modules'
+  `lastReviewed` dates stay. What it found: `docs/content-review-log.md`.
+- 2026-11-17: on the same delegation, sessions changed the sources of facts the owner had reviewed and
+  merged them: #332 gave eight Bitstamp OHLC URLs the `limit` and `start` of their own window, and #342
+  gave three Coinbase ETH-USD URLs a 299-day window that holds their dated figures. Each new URL was
+  fetched and the figures checked against it; the values, `reviewedBy`, `accessed` and `lastReviewed`
+  stay as they were, since only the owner moves `lastReviewed` (`docs/CONTENT-OPS.md` §8 step 4), and the
+  facts went on the owner's next review. What it found: `docs/content-review-log.md`.
+- 2026-11-17 and 2026-11-18: on the same delegation, sessions made the read and the merge of the pt-PT
+  Learn modules: Start here, Noise and When the market drops (#326), Cycles and Taxes where you live
+  (#331), and Risk honestly (#365). A fact check read each translation against its English module (for
+  #326 and #331 against the facts' sources too) before counsel and brand, so no person read them; no
+  English module or fact changed, and pt-PT stays hidden until a native reader reads it
+  (`docs/CONTENT-STYLE.md` §8). What it found: `docs/content-review-log.md`. The rule stands for every
+  other content PR.
 - 2026-11-23: on the owner's delegation of 2026-11-18 (the tracker's Needs-you items, with leave for the
   deciding session to merge its content fixes), a session made the read and the merge of this pull request's
   facts: `k.it-2026`, `b.alt-drawdowns`, `o.dca-windows-eth` and `p.simulator-examples-eth`. An agent opened
