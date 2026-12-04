@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 const { memoryStore } = await import('../server/store');
-const { blockedSource, directiveName, handleCspReport, MAX_REPORT_BYTES, readViolations } = await import('./report');
+const { blockedSource, directiveName, handleCspReport, MAX_FIELDS, MAX_REPORT_BYTES, readViolations } = await import(
+  './report'
+);
 
 const today = () => '2026-10-17';
 const post = (contentType: string, body: string, headers: Record<string, string> = {}) =>
@@ -59,6 +61,27 @@ describe('the CSP report endpoint (docs/SECURITY.md §4, ADR-0028)', () => {
     expect(await store.counts('csp:2026-10-17')).toEqual({});
   });
 
+  it('caps the distinct fields of a day at MAX_FIELDS and counts the rest under other', async () => {
+    const store = memoryStore();
+    const deps = { store, today };
+    const known = [
+      { type: 'csp-violation', body: { effectiveDirective: 'img-src', blockedURL: 'https://known.example/a' } },
+    ];
+    await handleCspReport(post('application/reports+json', JSON.stringify(known)), deps);
+    for (let request = 0; request < 60; request += 1) {
+      const batch = Array.from({ length: 20 }, (_, index) => ({
+        type: 'csp-violation',
+        body: { effectiveDirective: 'img-src', blockedURL: `https://o${request}-${index}.example/x.js` },
+      }));
+      expect((await handleCspReport(post('application/reports+json', JSON.stringify(batch)), deps)).status).toBe(204);
+    }
+    await handleCspReport(post('application/reports+json', JSON.stringify(known)), deps);
+    const counts = await store.counts('csp:2026-10-17');
+    expect(Object.keys(counts).length).toBeLessThanOrEqual(MAX_FIELDS + 1);
+    expect(counts['img-src https://known.example']).toBe(2);
+    expect(counts.other).toBe(60 * 20 - (MAX_FIELDS - 1));
+  });
+
   it('answers 204 when the counter cannot be written', async () => {
     const store = { ...memoryStore(), increment: vi.fn(async () => Promise.reject(new Error('down'))) };
     const body = legacy({ 'effective-directive': 'style-src', 'blocked-uri': 'inline' });
@@ -82,6 +105,15 @@ describe('what a violation keeps', () => {
     expect(blockedSource('blob:https://x/123')).toBe('blob');
     expect(blockedSource('chrome-extension://abc/x.js')).toBe('chrome-extension');
     expect(blockedSource('not a url')).toBe('other');
+  });
+
+  it('counts an origin longer than a DNS name (253 characters) as other', () => {
+    const long = `https://${'a'.repeat(280)}.example`;
+    expect(long.length).toBeGreaterThanOrEqual(296);
+    expect(blockedSource(`${long}/x.js`)).toBe('other');
+    const limit = `https://${'b'.repeat(245 - '.example'.length)}.example`;
+    expect(limit.length).toBe(253);
+    expect(blockedSource(`${limit}/x.js`)).toBe(limit);
   });
 
   it('reads nothing from bodies of the wrong shape, and at most 20 violations from a batch', () => {
