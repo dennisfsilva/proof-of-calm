@@ -234,9 +234,9 @@ with the clause on Kraken's own close where it is the only one when some are (`p
 `; FX: ECB reference rates` and one line at text-14 under it (`learn.simulator.fxLine`) says the values were
 converted from euros at the ECB's rate of each day, a weekend or holiday at the last rate before it; a EUR run
 carries neither. In every currency, a run over a day the dataset marks `from: "USD"` (Kraken's US dollar close converted
-at the ECB's rate, `docs/DOMAIN.md` §3.11; `usdCoinsOf` over the credit's days) also ends the credit in the FX part,
-and one line at text-14 after the credit and before the line above names those coins (`closes.usdLine`, each day's
-rate). Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
+at the ECB's rate, `docs/DOMAIN.md` §3.11; `usdCoinsOf` over the credit's days) also ends the credit in the FX part.
+One line at text-14 after the credit and before `learn.simulator.fxLine` names those coins as their rows in Coins &
+split do (`closes.usdLine`, each day's rate). Its weekend sentence is left out when `learn.simulator.fxLine` follows. Decided in #668 (K1; ADR-0036, the Reading of 2026-12-01 on the simulator's credit). After a fill from the plan, "Your own purchases and their value are on
 Portfolio." stands under the result. Decided in #608: BTC is loaded first, its 404 or empty dataset shows not
 published yet with no form and its offline or invalid file the failed state; the split opens empty; an explicit
 Run button; and any change after a run removes the result and the Portfolio line.
