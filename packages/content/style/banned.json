@@ -42,7 +42,7 @@
       "well done",
       "great (job|work)",
       "nice work",
-      "keep it up(?![- ‑]?to\\b)",
+      "keep it up(?![ \\t\\u00a0\\u202f\\-\\u2011]to[ \\t\\u00a0\\u202f\\-\\u2011]date(?![\\p{L}\\p{N}]))",
       "(?<![\\p{L}\\p{N}][ \\t\\u00a0\\u202f]*)you did it(?![ \\t\\u00a0\\u202f]*[\\p{L}\\p{N}])",
       "streaks?",
       "badges?",
