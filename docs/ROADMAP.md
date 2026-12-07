@@ -696,7 +696,7 @@ again.
    the page shows at its decision points (the first view of past values on the chart, the record
    file), or that the door line replaces them. CONTENT-STYLE §8 names the owner as the reader of the
    Portuguese.
-2. The legal reads are answered under ADR-0062 in `docs/research/legal-reads-2026-12.md` (planned: M3):
+2. The legal reads are answered under ADR-0062 in `docs/research/legal-reads-2026-12.md`:
    what a free tool that keeps a record on the device and in a file owes for lost data under Directive
    (EU) 2024/2853 and Portugal's law; whether a counted price offer for a product not yet built is
    lawful under Directive 2005/29/EC and Portugal's Decreto-Lei 57/2008; whether the page's
