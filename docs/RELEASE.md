@@ -31,7 +31,7 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       under `Unreleased` in `CHANGELOG.md`, in plain words (`docs/CONTENT-STYLE.md` §1 and §2), and
       the release PR gives that section its version and date (decided 2026-11-15).
 
-## Additional before the public launch (after M2)
+## Additional before the public launch (M4's last session)
 
 - [ ] Legal pages live and linked from the site's footer, onboarding and Settings → About: Terms,
       Privacy, Risk disclosure, Cookie-free statement, Contact/Impressum (`docs/LEGAL.md` §5).
@@ -111,10 +111,11 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 - [x] Repository visibility decided (`docs/LEGAL.md` §9): public since 2026-11-08, from a fresh
       history with no personal email address (ADR-0051). A licence is still the owner's choice.
 
-## Additional before M3 (accounts)
+## Additional before accounts (an M5 candidate)
 
 The first two moved here from the launch list on 2026-11-15, following `docs/ROADMAP.md`'s cuts
-from M2 of 2026-10-30: there is no server data before M3, and M3 picks the mail provider (ADR-0026).
+from M2 of 2026-10-30: there is no server data before accounts, and the milestone that sends the first email picks the
+mail provider (ADR-0026); since 2026-12-07 both are M5 candidates.
 
 - [ ] Backups configured; a restore drill performed and logged in `docs/SECURITY.md`.
 - [ ] Email domain authenticated (SPF, DKIM, DMARC) as soon as the provider is picked, so the domain

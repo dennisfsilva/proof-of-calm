@@ -95,7 +95,7 @@ since sessions are renumbered when one is inserted.
 | Layer | What must have a test | Where |
 |---|---|---|
 | Core unit | every exported function, every error code; 100 % statements and branches | `packages/core/src/**/*.test.ts` |
-| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, sync convergence (M3) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
+| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, sync convergence (M5, if chosen) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
 | Core golden | the prototype's outputs on the same data | `packages/core/test/golden/` |
 | Data | every schema of the price history and the publish switch; 100 % statements and branches | `packages/data/src/**/*.test.ts` |
 | Content | every data file validates; front matter complete; banned words absent | `packages/content/src/**/*.test.ts` |
@@ -327,7 +327,7 @@ platform without one.
   `/portfolio` (main 11e29df42, medians of seven), `packages/app/src/lib/adapters/idb/rows.ts`'s own
   code took 1.58 and 1.08 ms and, with what it calls, 20.5 and 16.1 ms, almost all of it zod's and
   core's first parse on a cold load (V8 compiling them), so it stays while zod validates every field
-  (ADR-0019). Carried into M3, each profiled first (#755): core's
+  (ADR-0019). Carried into M4, each profiled first (#755): core's
   `planIssues`, the load's long task split in `idb-store.ts`, the second plan read during the load,
   and Today's unpriced `portfolio()` (8.0 to 9.7 ms at 4×, #526).
 - The Log at the cap (decided 2026-11-25). The rule: Chromium's CPU throttle at 6× stands in for a
@@ -424,7 +424,7 @@ platform without one.
   of them under it: Delete entry, the Undo and Save by their longest task, and Edit entry in one
   repeat of six. Decided at the stage audit (2026-12-04, #22's carry-over D8): M2 ships the inputs
   measured over the rule, with the figures of main 1e2485f84 above (Edit entry, opening Go to year,
-  Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M3
+  Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M4
   (#755).
 - An upstream outage may fail the production check. It measures what production serves: a 502 that
   reaches the browser is a fault people see, and `errors-in-console` names it. Since Portfolio's
@@ -434,7 +434,7 @@ platform without one.
   answers 200; the re-run's result stands. Serving the last good copy during an outage would belong
   to a cache shared across instances, which is not built: the handler falls back to one memory store
   per instance (`apps/web/lib/server/shared-cache.ts`), since the owner answered no on @vercel/functions
-  on 2026-10-30 (ADR-0045, corrections of 2026-12-04), and whether to use a runtime cache is M3's
+  on 2026-10-30 (ADR-0045, corrections of 2026-12-04), and whether to use a runtime cache is M4's
   decision (#755).
 
 ## 5. Accessibility baseline

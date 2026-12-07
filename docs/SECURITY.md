@@ -97,7 +97,7 @@ Content-Security-Policy:
   style-src 'self' 'sha256-<the UK page's style>';   # a hash per inline style; never 'unsafe-inline' in script-src
   img-src 'self' data: blob:;
   font-src 'self';
-  connect-src 'self';                          # M3 adds https:// and wss://<project-ref>.supabase.co; everything else is same-origin
+  connect-src 'self';                          # sync (M5, if chosen) adds https:// and wss://<project-ref>.supabase.co; everything else is same-origin
   worker-src 'self' blob:;
   manifest-src 'self';
   frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none';
@@ -118,7 +118,7 @@ No `unsafe-eval` and no `unsafe-inline` anywhere: the policy is the static one i
 which the e2e suite runs against through `tools/serve/vercel-local.ts` (`vite`'s dev server sends
 no CSP); no third-party origins
 in `script-src` ever: the Vercel Analytics script, Sentry's loader script, BotID and Turnstile widgets
-are therefore not used; Sentry, from M3, is a bundled first-party SDK tunnelled through our own function (§11, ADR-0045 §13).
+are therefore not used; Sentry, from M4's launch, is a bundled first-party SDK tunnelled through our own function (§11, ADR-0045 §13).
 No `dangerouslySetInnerHTML` anywhere; no sanitiser runs, because Learn modules compile to React at build (§2's XSS row).
 Violations go to `/api/csp-report` (the directive and the blocked origin, keyword or scheme only, never a path or a query, counted per UTC day for 24 months (§3), within the bounds of §2's `/api/csp-report` row). The e2e suite
 asserts zero CSP violations on every page; the release checklist runs the CSP Evaluator.
@@ -141,7 +141,7 @@ data is pushed as the first sync.
 
 ## 6. Row-level security and its tests
 
-Tables (M3): `plans`, `entries`, `devices`, `reminder_prefs`, `reminder_sends`, `user_keys`
+Tables (M5, if sync is chosen): `plans`, `entries`, `devices`, `reminder_prefs`, `reminder_sends`, `user_keys`
 (reserved), `events_daily`. Every user table: `user_id uuid not null default auth.uid() references
 auth.users on delete cascade`, RLS enabled, four policies `to authenticated` with `user_id =
 auth.uid()` and `with check` on writes, no grant to `anon`, indexes on `(user_id, seq)`; functions
@@ -149,7 +149,7 @@ auth.uid()` and `with check` on writes, no grant to `anon`, indexes on `(user_id
 with pgTAP through `supabase test db` and with Vitest against the local stack on every migration:
 for each table and operation, user A cannot read, update or delete user B's rows, cannot insert with
 B's `user_id`, anon sees nothing; the secret key is never used from `apps/web` except the cron
-route. Migrations live in `supabase/migrations` (planned: M3) and are applied in CI to a fresh
+route. Migrations live in `supabase/migrations` (planned: M5) and are applied in CI to a fresh
 database before the tests; `supabase db push` deploys them.
 
 ## 7. Sync protocol security (ADR-0021)
@@ -174,7 +174,7 @@ the server cannot.
   It reads the values from the environment and from `apps/web/.env.local` when that file exists, and
   names a variable, never its value. CI sets none of them, so its step proves the shapes only; a
   local scan after a local build compares the values too. Vercel's build, the only one with the
-  production values, runs no scan: running the scan inside it is a launch item (planned: M3).
+  production values, runs no scan: running the scan inside it is a launch item (planned: M4).
 - Rotation: the CoinGecko key and the Supabase secret key (`sb_secret_…`) yearly or on suspicion;
   the rotation checklist goes here and is not written yet. The private repository's
   `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet.
@@ -231,7 +231,7 @@ from an allow-listed host and wrote into the gitignored .content-review/pdf fold
 Sentry (EU region) collecting no user info, bodies, query strings, headers or cookies, with
 `beforeSend` and `beforeBreadcrumb` scrubbing of emails, amounts, coin lists and sign-in codes,
 Session Replay disabled (ADR-0027), tunnelled same-origin through our own function (the SDK for the
-Vite host is chosen at M3, ADR-0045 §13); Vercel and Supabase spending alerts; uptime check on `/`
+Vite host is chosen at M4's launch, ADR-0045 §13); Vercel and Supabase spending alerts; uptime check on `/`
 and `/api/prices`.
 
 Incident response for a solo builder: (1) stop the bleeding (rotate keys, disable the route, roll

@@ -71,7 +71,9 @@ dashboard's Framework Preset, Build Command and Output Directory
 ([Vercel's vercel.json reference](https://vercel.com/docs/project-configuration/vercel-json),
 read 2026-10-30), so the project settings need no change);
 `main` goes to production and every other branch to a preview. Hobby is fine before launch; Pro is
-required from launch because Hobby forbids commercial use (ADR-0005).
+required from launch because Hobby forbids commercial use (ADR-0005). The owner decided on 2026-12-07
+that M3's page is shared on Hobby and Pro comes at M4's launch (ADR-0061, which records the
+disagreement).
 
 - Not set yet, with Pro: the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs
   (its rows own the routes and the numbers), over `/api/prices`, `/api/history/:coin` and
@@ -99,7 +101,9 @@ required from launch because Hobby forbids commercial use (ADR-0005).
 - Not set yet: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for the shared "last good"
   price store (Upstash Redis in `eu-central-1`), which also holds the CSP report counts
   (`docs/SECURITY.md` §3); until then each function instance keeps its own copy and its own capped
-  counts, lost on a cold start. Add them before launch, and check the names if a marketplace integration creates them.
+  counts, lost on a cold start. Add them before M3's counted doors go live, so gate 1's counts survive a
+  cold start (the owner's answer of 2026-12-07, ADR-0061), and check the names if a marketplace
+  integration creates them.
   `.env.example` lists the full shape.
 - Not set yet: the deploy hook for the daily production rebuild (`docs/RELEASE.md`). The owner
   creates it in Vercel for `main` and stores its URL as the repository secret
@@ -148,9 +152,9 @@ reach `.app` addresses over HTTPS only (the ending is on the HSTS preload list),
 page Spaceship served before did not offer; Vercel issues the certificates. Spaceship's form refuses
 a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not delivered.
 
-- The mail records went in at M0 so the domain ages before the first email in M3 (`docs/ROADMAP.md`
+- The mail records went in at M0 so the domain ages before the first email, an M5 candidate since 2026-12-07 (`docs/ROADMAP.md`
   M0). The apex sends no mail, so it says so; the sending subdomain `mail.proofofcalm.com` gets its
-  own SPF, DKIM and a `p=none` DMARC record from the mail provider at launch, before M3 (ADR-0026,
+  own SPF, DKIM and a `p=none` DMARC record from the mail provider before the first email (ADR-0026,
   `docs/RELEASE.md`). Add `rua=mailto:<address>` to the DMARC record once a mailbox exists for
   aggregate reports.
 - `security@proofofcalm.com` is already published: it is the `Contact` of the live `security.txt`,
@@ -194,4 +198,4 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   repository, and a session then turns on auto-merge on this repository. Until then the private
   job's publish step ends with its notice and the count of changed files, and a session refreshes the
   dataset by hand (`tools/data/daily.md`, The data pull request).
-- The email provider's final pick at M3 (ADR-0026); the `Mailer` port makes it a one-file change.
+- The email provider's final pick in M5, if its email reminder is chosen (ADR-0026); the `Mailer` port makes it a one-file change.
