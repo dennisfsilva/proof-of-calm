@@ -16,7 +16,8 @@ ADR-0001 to ADR-0015 record decisions the owner took before the planning session
 ADR-0016 onward record decisions made in that session after research (`docs/research/`).
 ADR-0039 onward record decisions the owner took on 2026-10-17 in the growth session.
 ADR-0042 onward record decisions the build session took while implementing the specification.
-ADR-0060 records the owner's decision of 2026-12-07 on the direction review.
+ADR-0060 records the owner's decision of 2026-12-07 on the direction review; ADR-0061 and ADR-0062 record the
+re-plan that followed it the same day, with the owner's answers.
 
 The "Applies to" column names the paths or packages a change must read the ADR for; the rules files
 in `.claude/rules/` list them per path.
@@ -68,7 +69,7 @@ in `.claude/rules/` list them per path.
 | 0043 | Class names are joined, not merged | Accepted; its plan-B trigger met, decided by 0045 | `packages/ui`; class names in `packages/app` |
 | 0044 | No promise that data stays in the EU | Accepted | every piece of copy; `docs/LEGAL.md`; the site pages |
 | 0045 | The hosts move to a Vite single-page app with wouter (ADR-0005's plan B) | Accepted | `apps/web`, `apps/mobile`; `packages/app/src/lib/navigation` and `packages/app/src/lib/pwa`; `packages/ui` (the toast); `packages/app/src/features/shell` (the update prompt) |
-| 0046 | Development process v2: the crew plugin, path-scoped rules, review tiers, deterministic sensors | Accepted | `.claude/`; `docs/`; `tools/lint`; `.github/`; the pull request and session issue shapes |
+| 0046 | Development process v2: the crew plugin, path-scoped rules, review tiers, deterministic sensors | Accepted; amended by 0061 (a stop at twice a topic's estimated sessions) | `.claude/`; `docs/`; `tools/lint`; `.github/`; the pull request and session issue shapes |
 | 0047 | Disclosures at decision points | Accepted; superseded in part by 0060 (the acknowledged text, the placements) | `docs/LEGAL.md` §4–§6, `docs/CONTENT-STYLE.md` §8, `docs/BENCHMARK.md`; every disclosure in `packages/content` and the message files |
 | 0048 | Learn modules are MDX compiled at build, with flat front matter | Accepted | `packages/content` (the modules, the front matter parser); `packages/config/vite`; `packages/app` features: learn; the site pages |
 | 0049 | Today boots on a generated rules file, not the country profile | Accepted | `packages/content` (`rules/`, `scripts/rules.ts`, the loaders); `packages/app/src/lib/services` (`browser.ts`, `use-profile.ts`, `hooks.ts`); `tools/size/today.ts` |
@@ -82,7 +83,9 @@ in `.claude/rules/` list them per path.
 | 0057 | Translated content overlays: sparse prose over the English files, English the source of every number | Accepted | `packages/content` (the overlays under `i18n/` and their validation; `rules/<language>/` and the profile, rules and template-text loaders in a language; the facts overlay and its loader are cut, Corrections of 2026-11-16) |
 | 0058 | The job that writes the private closes store runs in a private repository | Accepted; Decision 3 superseded in part by 0059 (the owner's token for the data pull request) | `.github/workflows` (the data dry run, M2); `tools` (the closes-store workflow and the pipeline's output lines, M2); the private repository's copy of the workflow |
 | 0059 | The private job proposes the dataset to `main` by a pull request, with one fine-grained token of the owner's | Accepted | `tools` (the closes-store workflow's refresh and `publish` jobs, the pipeline's `revised` count, M2); `packages/data` (the data pull request and its merge); the private repository's secret `DATA_PR_TOKEN` |
-| 0060 | The record first, the plan optional, and a public tool before any rebuild | Accepted | the product's scope; `docs/ROADMAP.md` from M3 on; the site pages; `packages/app` features; every piece of copy |
+| 0060 | The record first, the plan optional, and a public tool before any rebuild | Accepted; amended by 0061 (two more counted doors) and 0062 (legal questions answered by research, no hired lawyer or attorney) | the product's scope; `docs/ROADMAP.md` from M3 on; the site pages; `packages/app` features; every piece of copy |
+| 0061 | The re-plan from M3 on: two more counted doors, the test's hosting, German set aside, and a stop at twice the planned sessions | Accepted | `docs/ROADMAP.md` from M3 on; `docs/BUILD-PROMPT.md`; the site pages (the counted doors); every German file |
+| 0062 | Legal and trade-mark questions are answered by research on primary sources, not by a hired lawyer or attorney | Accepted | `docs/LEGAL.md`, `docs/BENCHMARK.md`; the legal and trade-mark research files; `.claude/rules/legal.md` |
 
 Template:
 
