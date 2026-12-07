@@ -39,9 +39,10 @@ record, a month written down, a purchase leaving its holding period, a bad week,
 the year's end), the product says what happened and what it means, with its numbers and dates, and
 stops there (`docs/research/direction-review-2026-12.md` §3.8 and §5). It never praises: no
 congratulation, no "well done", and a holding date is a fact with both its sides, never a reward
-(§2's praise row). It never hedges twice: one caveat on a claim, where the claim needs it. It is not
-cheerful, urgent, clever or reassuring. It never tells anyone what, when or where to buy, hold or
-sell.
+(§2's praise row). It never hedges twice: one caveat on a claim, where the claim needs it; a line
+`docs/LEGAL.md` §4 owns (the door line, the computed-from line) is never counted as a hedge. It is
+not cheerful, urgent, clever or reassuring. It never tells anyone what, when or where to buy, hold
+or sell.
 
 ## 2. Advice-shaped language: the ban list
 
@@ -986,7 +987,8 @@ unsubscribe header; nothing is ever sent that was not asked for.
    beside a percentage.
 4. Buttons are verbs; errors name the fix; nothing says "we" in an error.
 5. No sentence tells anyone what, when or where to buy, hold or sell; no sentence hedges twice (one
-   caveat on a claim; the lint has no row for it, so read it by hand); templates and reminders are
+   caveat on a claim; the lint has no row for it, so read it by hand; a line `docs/LEGAL.md` §4 owns,
+   the door line or the computed-from line, is never counted as a hedge); templates and reminders are
    mechanical. Read by hand what the lint passes (§2), such as a sentence with `{sold}`, `{fee}`,
    `{log}` or `{file}` filled with units, an ICU branch whose verb follows a figure or a date (the
    lint refuses a listed verb only where it opens the branch), and, in English and German, a
