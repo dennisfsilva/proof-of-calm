@@ -488,7 +488,7 @@ copy above, after counsel's question on #443 (not the owner's own review; a lawy
   2026-11-24).
 
 Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
-`docs/research/legal-reads-2026-12.md` (planned: M3), with the default the product follows until then
+`docs/research/legal-reads-2026-12.md`, with the default the product follows until then
 (no source is quoted for any of them here; the research each rests on is quoted below):
 
 - §6 Q4's carve-out widened for the public record page: its file reader, the Bitpanda door, the
