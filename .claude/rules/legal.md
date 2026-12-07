@@ -31,7 +31,8 @@ Rules and the tool that checks each:
   is removed with its claim (the verification table).
 - What a read cannot settle goes to `docs/LEGAL.md` §9 with the cautious default the product follows
   until a later read settles it (reviewed).
-- A research file is dated and never edited; a later read is a new file (`docs/README.md`).
+- A research file is dated and never edited; a later read is a new file (`docs/README.md`; no tool:
+  reviewed).
 - Research is not advice: nothing in these files is shown to a person as advice (counsel).
 - Copy rules stay where they are: `docs/LEGAL.md` §6 owns the copy review's legal half, and counsel
   reads every change here (`roles.copy` in `.claude/crew.json`).

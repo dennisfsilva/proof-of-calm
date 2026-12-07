@@ -18,7 +18,7 @@ docs:
   - path: docs/ADR/0045-host-vite-spa.md
     sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
   - path: docs/LEGAL.md
-    sections: §3 to §5
+    sections: §3 to §6 (§6 is the checklist the page's copy answers)
   - path: docs/CONTENT-STYLE.md
     sections: §1, §2 and §8
   - path: docs/DOMAIN.md

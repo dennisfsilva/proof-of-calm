@@ -670,7 +670,9 @@ that count interest with no identifier; and the copy and legal rules the page is
 schema change, no new navigation in the app, no new exchange reader, and no change to the app's own
 strings, which change once, in M4.
 
-Estimate: 10 to 12 sessions on existing code, the fixes of the four weeks not counted. M3 stops and
+Estimate: 12 sessions on existing code, by the session lines below, the fixes of the four weeks not
+counted. The notes and ADR-0060 said 8 to 11: the legal reads that ADR-0062 puts in place of a lawyer
+add one, and the page's three parts and the stage audit are counted as sessions here. M3 stops and
 reports at 20 sessions, and a topic that reaches twice its line's number stops and reports
 (ADR-0061). M2's carry-overs (#755) concern the app's screens and wait for M4's planner, except two:
 the site footer's plain ` · ` join (`apps/web/src/site/layout.tsx`), which the page's foot takes in
@@ -686,15 +688,25 @@ again.
    never tell anyone to buy, hold or sell. The legal weight is one line at the door, a plain Risk
    page, and one "computed from your dates under this rule, reviewed on this date" line where a date or
    a document is produced, with no acknowledgement. Kept: no questionnaire that selects anything, no
-   ranking, no claim of regulatory status.
+   ranking, no claim of regulatory status. The same branch settles what the page meets in
+   `docs/LEGAL.md` §3, §4 and §6: Q4's carve-out for venue names widened to the page's file reader
+   (Kraken, Trade Republic) and to the doors that name a venue (Bitpanda, and the "my exchange is"
+   list: alphabetical, unlinked, with no logo, status word or reason); the projection door as a
+   counted interest that shows no projection (§3.6) until its own record; and which of §4's lines
+   the page shows at its decision points (the first view of past values on the chart, the record
+   file), or that the door line replaces them. CONTENT-STYLE §8 names the owner as the reader of the
+   Portuguese.
 2. The legal reads are answered under ADR-0062 in `docs/research/legal-reads-2026-12.md` (planned: M3):
    what a free tool that keeps a record on the device and in a file owes for lost data under Directive
    (EU) 2024/2853 and Portugal's law; whether a counted price offer for a product not yet built is
    lawful under Directive 2005/29/EC and Portugal's Decreto-Lei 57/2008; whether the page's
    holding-date lines for Portugal are information and touch no reserved act, the lawyers' acts
-   included; and what the opt-in ping needs under the ePrivacy Directive's Article 5(3) and Portugal's
-   Lei 41/2004. Each question the texts leave open is in `docs/LEGAL.md` §9 with the cautious default
-   the page follows.
+   included; what the opt-in ping needs under the ePrivacy Directive's Article 5(3) and Portugal's
+   Lei 41/2004; whether a public page may name venues outside the app's import (`docs/LEGAL.md` §6
+   Q4's carve-out, read here instead of before charging, since the page names them before the first
+   share); whether the tax-figures door and its page stay clear of saying that Proof of Calm computes
+   a tax result (§6 Q14); and whether the price offer must show its price with VAT. Each question the
+   texts leave open is in `docs/LEGAL.md` §9 with the cautious default the page follows.
 3. The spike's record, `docs/research/keep-spike.md` (planned: M3), says whether a record file the
    page writes, in today's backup format with a plan that has ended, restores sanely in today's app
    (each screen read; `extra`, `sell` and `held` entries; estimated lines marked; more than 20 coins;
@@ -711,8 +723,9 @@ again.
    paid, the date) and sees a dated line: the units worked out from that day's reference close and
    marked as an estimate, the time held and, for Portugal, the day the purchase leaves its holding
    period with its one meaning sentence and a row of country choices; above the lines, the put-in step
-   chart with a worth line and the gap in words. No coin is ever suggested. A German visitor sees time
-   held and no dates, and so does another country until its meaning sentence is reviewed.
+   chart with a worth line and the gap in words. No coin is ever suggested, and the first purchase is
+   confirmed as written down ("Written down: 1 purchase"), never as an achievement. A German visitor
+   sees time held and no dates, and so does another country until its meaning sentence is reviewed.
 6. Nothing leaves the device but the request for a coin's price file, and nothing is stored but the
    tab's own copy in sessionStorage: a reloaded tab keeps the record, a closed one loses it, and every
    outside link opens a new tab.
@@ -758,24 +771,26 @@ again.
   `apps/web/scripts/bundle-islands.test.ts` holds that the island carries no `react`.
 - 9: counsel's and brand's reads on every copy branch, the perimeter clear; the banned-words lint.
 - 10: the page's specs in `en` and `pt-PT`, a `de` browser's case, and
-  `apps/web/e2e/uk-block.spec.ts` covering the page's addresses.
+  `apps/web/e2e/uk-block.spec.ts` covering the page's addresses, the six door pages and the price page.
 - 11: request tests of each door and of the price page: the count rises by one, and the response sets
   no cookie and carries no script; the store's test of one count per UTC day with capped fields.
 - 12: the landing's spec, and `apps/web/lib/vercel-config.test.ts` still pinning `noindex`.
-- 13: `pnpm --filter @proofofcalm/web lighthouse` with the page's URL at error on performance 0.95,
-  accessibility 1, console errors and its script budget; `apps/web/e2e/csp.spec.ts`.
+- 13: `pnpm --filter @proofofcalm/web lighthouse` with the page's URL at the public pages'
+  thresholds in `apps/web/lighthouserc.json` and its own script budget; `apps/web/e2e/csp.spec.ts`.
 
 **Not in M3**: holdings without a plan in the app; the goal; the plan mode and its monthly backfill;
 editing a line beyond its units; typed sales and moves; an unknown cost; the generic CSV; any
 connection; the German page; payments; indexing; the app's own copy and navigation; the ping's build;
 a new exchange reader.
 
-**Gates outside the code** (the owner's; the sessions proceed without them up to the first share)
+**Gates outside the code** (the owner's; the sessions proceed without them up to session 6's merge and
+the first share)
 
+- Before session 6's doors merge: the Upstash Redis database (free tier, eu-central-1) with its two
+  variables in Vercel's production environment, so the counts survive a cold start (the owner's
+  answer of 2026-12-07, ADR-0061 decision 2).
 - Before the first share: the legal pages (#255) merged with the owner's identity fields; the trust
-  block's name and its line on how the product earns, in the owner's words; the Upstash Redis
-  database (free tier, eu-central-1) with its two variables in Vercel's production environment, so the
-  counts survive a cold start (the owner's answer of 2026-12-07); the data token (ADR-0059), or the
+  block's name and its line on how the product earns, in the owner's words; the data token (ADR-0059), or the
   sessions keep refreshing the closes by hand, so a purchase from the last days finds its close; the
   owner's read of the page's Portuguese; the page's visual baselines, rendered by `snapshots.yml` and
   merged by the owner; the landing's PR, which makes the tool the home page, merged by the owner.
@@ -796,10 +811,12 @@ a new exchange reader.
 1. The rules of the copy · Done when 1, from the direction review's evidence (§3.3, §3.8, §5) and the
    blueprint's placement table; no message file changes · legal and content (tier 2): a rewritten ban
    that fails an existing string, the content roles reading their own briefs · Proven by 1 · 1
-2. The legal reads · Done when 2, under ADR-0062's method; nothing built · legal (tier 2): a source
-   that cannot be fetched stays not established, never inferred · Proven by 2 · 1
+2. The legal reads · Done when 2, under ADR-0062's method, correcting session 1's rules where a read
+   finds otherwise; nothing built · legal (tier 2): a source that cannot be fetched stays not
+   established, never inferred · Proven by 2 · 1
 3. The spike · Done when 3: a branch that is not merged, a preview for the owner's iPhone, the record
-   merged as research · the backup format read, not changed; the owner's phone · Proven by 3 · 1
+   merged as research · docs (tier 0) for the record; the backup format read, not changed; the
+   owner's phone · Proven by 3 · 1
 4. The measurement record · Done when 4: the record and its design (the door pages, the price files,
    the keep route, the store, the weekly report, the ping) · privacy and web (tier 2) · Proven by 4 · 1
 5a. The page: typed purchases · the island `apps/web/src/site/islands/record.ts` (planned: M3) with its
@@ -807,17 +824,19 @@ a new exchange reader.
     field, the lines with time held and Portugal's dates and sentence, the country choices, the chart
     and the gap, sessionStorage; a dated ADR-0045 Deviations entry for a public page that reads the
     device's clock, which reverses decision 4 of `docs/research/holding-date-tool.md` · the page's
-    rules (tier 2, security), the core reused and unchanged · Done when 5, 6, 13 · 2
+    rules (tier 2, security), the core reused and unchanged · Proven by 5 to 8, 13 · 2
 5b. The page: files · Kraken's and Trade Republic's readers loaded on "Read a file", the left-out
     list, the other assets' count and its door link · untrusted input parsed in the browser, the
-    readers' size · Done when 7 · 1
+    readers' size · Proven by 5 to 8 · 1
 5c. The page: Keep, trust and Portuguese · the record file and its read into the app, the install
     steps and what the spike decided, the Keep bar's states, the trust block, the door line, the foot,
     the Portuguese messages and the first route under `/pt/`, a German browser's case · stored data
-    (the core's export, tier 2), copy (counsel, brand), routes and the UK block (web, tier 2) · Done
-    when 8 to 10 · 2
-6. The counted doors and the price page · Done when 11, as the measurement record decided · web
-   (tier 2: a function path and the store), counsel on every label · Proven by 11 · 1
+    (the core's export, tier 2), copy (counsel, brand), routes and the UK block (web, tier 2) · Proven
+    by 5 to 10 · 2
+6. The counted doors and the price page · Done when 11, as the measurement record decided; the PR
+   waits, labelled `needs-owner`, until the owner confirms the Upstash variables are set in
+   production (ADR-0061 decision 2) · web (tier 2: a function path and the store), counsel on every
+   label, Q14 on the tax-figures door · Proven by 11 · 1
 7. The landing · Done when 12: `/` becomes the tool with its headline, still `noindex`, in a PR
    labelled `needs-owner`; then the check before the first share: the evaluator on every proven-by
    item on the seven projects, light and dark, and `pnpm gate` on main; the gate issue opened · making
@@ -869,7 +888,8 @@ page.
 
 Estimate: 45 to 70 sessions at M2's process weight; a topic that reaches twice its line's number stops
 and reports (ADR-0061). M4's planner reads #755 first: an item whose screen the rework removes is
-closed with that reason, and the rest joins the session that touches its screen.
+closed with that reason, and the rest joins the session that touches its screen. The old M4's import
+choices (`docs/DOMAIN.md` §3.13) are decided in session 10.
 
 **Done when**
 
@@ -891,19 +911,27 @@ closed with that reason, and the rest joins the session that touches its screen.
    record file, the country, the plan switch, Risk, How this works, About). Learn leaves the
    navigation, its modules shown as explanations in context and as public pages. Templates, the
    required end date and the acknowledged plan-creation text leave the first run, and the
-   acknowledgement is no longer asked (the stored field stays).
+   acknowledgement is no longer asked (the stored field stays). Home shows the holding dates as a
+   count ("9 purchases past · 12 inside"), never a countdown; holding dates go into the calendar file
+   only when the person asks; every public page the app opens has a way back.
 6. The fast path (coin, paid, date; units estimated and marked; "I do not know what I paid") with its
    checks (a future date, an amount over ten times the person's usual, a twin); today's import
    without the plan gate; the sale preview by the country's order; the record by holding date with
-   the by-place table; the record-file line; worth from the published reference closes.
+   the by-place table; the record-file line; worth from the published reference closes. The review's
+   constraints hold: Germany shows no holding dates and its sale preview asserts no order through M4,
+   since the StBerG question waits while German is set aside (ADR-0061, ADR-0062); France and the
+   Netherlands show units only where a sale is attributed; a country with no holding period shows no
+   date row; a monthly backfill, if the plan offers one, is a preview the person confirms, or the
+   file, and nothing unconfirmed is written.
 7. The words at the moments, in the rewritten voice: the first record ("Written down: 1 purchase"),
    a month logged ("21 months logged", never a denominator), a purchase leaving its holding period,
    the standing gap sentence under Worth in a falling market with no banner and no trigger, a late
    month, an import finished, the year's end, keeping the record safe.
 8. The opt-in anonymous monthly ping as the measurement record designs it, off until the person
    switches it on; the Privacy text says so.
-9. The 518 visual baselines are rendered again once, here, and reviewed by the owner; none changed
-   in M3, and none again after.
+9. The app's visual baselines (518 on 2026-12-07) are rendered again once, here, and reviewed by the
+   owner; M3 changes none of the app's screens (a legal page's baselines change with its own text),
+   and none change again after.
 10. A quiet launch in English and Portuguese: the reworked app in pt-PT, read by the owner; German
     still hidden (ADR-0061); `docs/RELEASE.md`'s launch list met, Vercel Pro included; one Show HN.
 
@@ -916,8 +944,11 @@ closed with that reason, and the rest joins the session that touches its screen.
 - 4: forward and rollback read tests for every version touched; a migration test from the previous
   release's database fixture; a backup v6 file, M3's record file among them, read by the v7 reader;
   the core's property tests and golden fixtures, which change only with `tools/golden/states.ts`.
-- 5 to 7: Playwright flows on the seven projects for each route and state; the evaluator on the two
-  projects of `.claude/crew.json`, light and dark; counsel and brand on every copy branch.
+- 5 to 7: Playwright flows on the seven projects for each route and state, the review's constraints
+  among them on the states that carry them (a German, a French, a Dutch and an Italian record, a
+  falling-market fixture, the backfill preview, the calendar file); core tests for Germany's sale
+  preview; the evaluator on the two projects of `.claude/crew.json`, light and dark; counsel and
+  brand on every copy branch.
 - 8: request tests (nothing sent while off; the payload exactly the install month and the months
   opened) and the Privacy text read by counsel.
 - 9: the owner's merge of the baselines PR.
@@ -982,7 +1013,8 @@ Candidates, each built only if the counts put it first:
 - Whichever door outranked the next file reader: a Bitcoin address read from the device; a Bitpanda
   read-only key kept on the device (ADR-0039 as ADR-0060 amended it); the exchange that "my exchange
   is" ranked first; the other assets of a Trade Republic file; a projection on the person's own
-  assumptions, after its own record (ADR-0061).
+  assumptions, after its own record (ADR-0061). Building the address or the key reopens ADR-0039 and
+  `docs/LEGAL.md` §5's fixed sentence on what Proof of Calm never asks for, before any copy.
 
 **Fixed now**: no payment code before the legal entity, a payment provider's written approval
 (ADR-0038), the paid terms and the pre-contract information from ADR-0062's reads (`docs/LEGAL.md`
