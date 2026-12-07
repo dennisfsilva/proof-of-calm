@@ -162,14 +162,27 @@ The public record page (ADR-0060 items 2 and 7; built in M3, its script
 `apps/web/src/site/islands/record.ts` (planned: M3)). Its legal weight is two lines and the Risk page;
 this section owns their English, and counsel and brand settle the final words:
 
-- The door line, under the page's headline, once: "Crypto can lose most of its value. Proof of Calm
-  keeps your records; it does not advise and it never places orders." It links the Risk page and is
-  the page's one disclosure. The app takes it on the empty Home and in About when M4 reworks the app.
-- The computed-from line, `Computed from your dates under {rule}, reviewed on {date}`: `{rule}` the
-  profile's holding rule as the source `ruleSources.holdingRule` names cites it, `{date}` its
-  `status.lastReviewed` (`docs/JURISDICTIONS.md` §2). Once on each screen where a date or a document
-  is produced (on the page, the record's head and an opened purchase), never on a collapsed line. On
-  the page it replaces "Computed from your dates, not tax advice", which the app keeps until M4.
+- The door line, under the page's headline, once: "Crypto can lose all its value. Proof of Calm
+  writes down your purchases on this device; it gives no financial or tax advice and places no
+  orders." "All", because the site line (§5), the plan-creation text, the ESAs' warning of
+  2022-03-17 and MiCA art. 6(5) (below) say all; "writes down", because the page keeps nothing past
+  the tab (`docs/ROADMAP.md` M3, Done when 6). It links the Risk page and is the page's one
+  disclosure. The app takes it on the empty Home and in About when M4 reworks the app.
+- The computed-from line, `Computed from your dates under {rule}; rule reviewed on {date}.`:
+  `{rule}` the rule in words with its short citation, `{date}` the profile's `status.lastReviewed`
+  (`docs/JURISDICTIONS.md` §2) as the date lines write a date. For Portugal: "Computed from your
+  dates under Portugal's 365-day rule (art. 10 n.º 22 CIRS); rule reviewed on 5 Nov 2026.", the
+  citation as the profile's `holdingRuleText` writes it, with `docs/CONTENT-STYLE.md` §4's no-break
+  joins. The profile holds no short name for its rule yet; the page's build decides where `{rule}`
+  comes from. Once on the page, beside the record's lines where the dates show, never on a
+  collapsed line, in place of the jurisdiction date line (`Reviewed on … · general information, not
+  advice`, the date lines above), so "reviewed on" and "not advice" are not said twice on one
+  screen; an opened purchase does not repeat it (§6 Q7). The profile's conditions stay beside the
+  holding-status date, the first in full and the rest behind one control, and the rule's Sources
+  follow the line once its source is known (`docs/JURISDICTIONS.md` §1). A country whose profile is
+  under review shows the under-review date line instead, its conditions beside it and no Sources,
+  and no computed-from line. On the page it replaces "Computed from your dates, not tax advice",
+  which the app keeps until M4.
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
