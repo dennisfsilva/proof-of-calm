@@ -1,0 +1,63 @@
+---
+paths:
+  - "**/apps/web/src/site/islands/**"
+  - "**/apps/web/src/site/record*"
+  - "**/packages/app/src/features/record/site/**"
+tier: 2
+security: true
+proof: the page's e2e specs on desktop and iphone (no request carries an input, a reload keeps the record, the record file restores in the app) and its Lighthouse script budget, with the run id
+docs:
+  - path: docs/ADR/0060-record-first-plan-optional.md
+  - path: docs/ADR/0061-replan-from-m3.md
+  - path: docs/ROADMAP.md
+    sections: M3 (the Done when items the branch serves)
+  - path: docs/research/direction-review-2026-12.md
+    sections: §3.3 (law) and §6 (the blueprint and its review's fixes)
+  - path: docs/research/holding-date-tool.md
+    sections: §5 (the island pattern's decisions)
+  - path: docs/ADR/0045-host-vite-spa.md
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
+  - path: docs/LEGAL.md
+    sections: §3 to §5
+  - path: docs/CONTENT-STYLE.md
+    sections: §1, §2 and §8
+  - path: docs/DOMAIN.md
+    sections: §3.13 (the backup format the record file uses)
+---
+
+# The public record page (M3)
+
+The stateless page where a person types purchases or reads an exchange file and sees the record on
+the device: its island `apps/web/src/site/islands/record.ts` (planned: M3), its prerendered markup in
+`apps/web/src/site/`, and its pure half in `packages/app/src/features/record/site/` (planned: M3). Tier
+2: it shows money and dates a person may act on and hands over the record file the app restores.
+Every other island in `apps/web/src/site/islands/` takes the same rules.
+
+Rules and the tool that checks each:
+
+- Nothing leaves the device but the request for a coin's price file: no amount, date or file row in
+  any request (the page's e2e request log). A new request is a change to the trust block's list and
+  to the measurement record in the same PR.
+- Storage: the tab's sessionStorage only, nothing before Keep, and every outside link opens a new tab
+  (the page's e2e: a reload keeps the record, a new tab does not).
+- No React in an island and no `features/` import outside the page's pure half
+  (`apps/web/scripts/bundle-islands.test.ts`).
+- Words live in the prerendered markup and its template rows, never in the island's code, so the
+  banned-words lint and the formatting layer hold (`pnpm validate:content`; the page's tests).
+- No native select: WebKit refuses one under the hashed CSP; chips and one search field
+  (`apps/web/e2e/csp.spec.ts` on the iphone project).
+- Dates come from the core's holding functions, never from the page's own arithmetic; a country shows
+  a date only with its reviewed meaning sentence, and Germany shows none (`docs/ROADMAP.md` M3).
+- The record file is today's backup format and restores in the app with the same purchases: a
+  forward read test in `packages/core` and the page's e2e.
+- The script stays under its budget in `apps/web/lighthouserc.json`; the exchange readers load on
+  "Read a file" (`pnpm --filter @proofofcalm/web lighthouse`).
+
+Empirical gate (named in the PR's Proof section): the page's e2e specs green on desktop and iphone in
+the branch's CI run, with its id, and the Lighthouse script budget for the page.
+
+Escape hatch: a CSP relaxation follows `web.md`'s; a change to what leaves the device follows the
+first rule above.
+
+Review: tier 2 (reviewer with the security checklist, then a refuter over every finding), plus
+counsel and brand on its words.
