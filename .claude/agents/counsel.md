@@ -27,9 +27,9 @@ Procedure:
    against `docs/LEGAL.md` §4, The public record page: one door line per page, and the Risk page
    linked from the door line and from the foot (ADR-0060 item 7, "easy to find"); the computed-from
    line once on the page, in the jurisdiction date line's place, never on a collapsed line and not
-   again in an opened purchase (a second one is a Q7 finding); for a country under review, the
-   under-review date line and no computed-from line; no acknowledgement, checkbox or repeated legal
-   line. Ask of every string on the page ADR-0060 item 6's legal half: does it tell anyone to buy,
+   again in an opened purchase (a second one is a Q7 finding); for a country under review, time held
+   but no day it leaves the holding period, only the under-review date line and no computed-from
+   line; no acknowledgement, checkbox or repeated legal line. Ask of every string on the page ADR-0060 item 6's legal half: does it tell anyone to buy,
    hold or sell, an asset named or not? What the lint already refuses: `docs/LEGAL.md` §6's lint
    paragraph. Check every venue name on the page against §6 Q4's widened carve-out and name
    which of its four places it uses, or the publisher carve-out, or the person's own file or entry;
