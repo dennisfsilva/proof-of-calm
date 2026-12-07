@@ -37,7 +37,21 @@
       "licen[sc]ed",
       "authori[sz]ed",
       "MiCA-compliant",
-      "approved by"
+      "approved by",
+      "congratulat\\p{L}*",
+      "well done",
+      "great (job|work)",
+      "nice work",
+      "keep it up",
+      "you did it",
+      "streaks?",
+      "badges?",
+      "level[- ‑]?up",
+      "crush\\p{L}*",
+      "win",
+      "don['’]?t worry",
+      "you['’]re on track",
+      "peace of mind"
     ],
     "de": [
       "empfehl\\p{L}*",
