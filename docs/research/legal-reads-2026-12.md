@@ -523,7 +523,7 @@ Portugal's transposing act words it, since none was found; whether DL 383/89 rea
 - Is a fault that loses the record a "defect"? For: the damage list names "destruction or
   corruption of data" (R1.q8). Against: a defect is a lack of "the safety that a person is entitled
   to expect" (R1.q10). Cautious default: as the item above; the file is offered at the moments the
-  record changes, so a back-up exists (R1.q9).
+  record changes, so the person can keep a current back-up (R1.q9).
 
 ### Consequence
 
@@ -846,9 +846,9 @@ worded yet, so this read takes the computed-from line and the holding-status dat
    whether that implies no carve-out for anyone else, or only confirms that general information is
    not advice, the text does not say.
 5. A further condition: the acts are acts proper to lawyers and solicitors only "no interesse de
-   terceiros e no âmbito de atividade profissional" (R3.q7). Whether a free page that the owner may
-   later charge for is a "professional activity" in this sense, the act does not define (inference:
-   no definition was found in arts. 1 to 17).
+   terceiros e no âmbito de atividade profissional" (R3.q7). The act does not define "professional
+   activity", so whether a free page that the owner may later charge for is one stays open
+   (inference: no definition was found in arts. 1 to 17).
 6. Promoting or advertising an act proper to lawyers, exclusive or not, by an unauthorised person is
    an administrative offence (R3.q13). A label or line that offered legal or tax consultation would
    fall under it (inference from the words); the door line says the page "gives no financial or tax
@@ -1409,7 +1409,8 @@ Question: "whether the price offer must show its price with VAT" (`docs/ROADMAP.
 4. The VAT due depends on the seller's status. A seller established in Portugal that does not export
    and whose turnover in Portugal stayed at or under EUR 15,000 in the previous calendar year is
    exempt (R7.q14), a seller that starts its activity counting the turnover it estimates for the
-   current calendar year (R7.q16), and its invoices say "IVA - regime de isenção" (R7.q15). Such a seller charges no
+   current calendar year (R7.q16; this step is inference (art. 52.º-A, to which n.º 5 refers, was
+   not read)), and its invoices say "IVA - regime de isenção" (R7.q15). Such a seller charges no
    VAT, so a price said to include VAT would state a tax that is not in it (inference). For an
    electronic service sold to a person in another member state, where the VAT is due was not read
    (Directive 2006/112/EC and the code's article 6.º, Not read). The rule read here is about the
@@ -1453,9 +1454,9 @@ on the place-of-supply rules (not read).
   CIVA exemption or the normal regime) decided" stays before charging. The price page does not wait
   for it, since the offer shows a final price in euros with no words about VAT (the cautious
   default); the offer's VAT words wait for it. The exemption's threshold, EUR 15,000 of turnover in
-  Portugal in the previous calendar year (R7.q14), or, for a seller that starts its activity as the
-  owner's ENI would, the turnover it estimates for the current calendar year (R7.q16), is the figure
-  that decision starts from.
+  Portugal in the previous calendar year (R7.q14), is the figure that decision starts from; for a
+  seller that starts its activity as the owner's ENI would, the turnover it estimates for the current
+  calendar year (R7.q16) is a figure that decision may start from (inference; art. 52.º-A not read).
 - The price page's three offers (R2's Consequence): each states its price as one final total in
   euros, taxes included if any are due (R7.q1, R7.q8), with no price before VAT.
 
@@ -1511,9 +1512,12 @@ added to part c by the orchestrator on 2026-12-07).
    a financial index or an investment service" (R8.q8), and MiCA does not apply to crypto-assets that
    qualify as financial instruments (R8.q9), so a crypto-asset within MiCA is none of the three
    (inference).
-5. An investment firm is a legal person, or, on the conditions the same point sets, an undertaking
-   that is not a legal person or a natural person (R8.q15), whose regular occupation or business is
-   providing investment services to third parties or performing investment activities (R8.q11). Investment
+5. On the Union definition an investment firm is a legal person whose regular occupation or business
+   is providing investment services to third parties or performing investment activities (R8.q11).
+   Including an undertaking that is not a legal person is an option each Member State may take
+   ("Member States may include"), and a natural person "may be considered" one only on conditions,
+   which the natural-person sentence sets for a natural person who holds third-party funds or
+   transferable securities (R8.q15); the Portuguese transposition is not read. Investment
    services and activities are those of Annex I Section A relating to the instruments of Section C
    (R8.q12), and Section A lists nine: reception and transmission of orders, execution of orders,
    dealing on own account, portfolio management, investment advice, underwriting and placing, and
@@ -1533,11 +1537,13 @@ added to part c by the orchestrator on 2026-12-07).
    dates: rests on R3 (R3.q9, R3.q10, R3.q12, R3.q13). The export line beside Keep as a matter of
    lost data: rests on R1 (R1.q9, R1.q11).
 
-**Answer.** Partly established. Established: MiCA Art. 6(5), Art. 7(1) and Art. 66(3), and
-Delegated Regulation 2017/565 Art. 44(4)(d), by their own words bind offerors, persons seeking
-admission to trading, crypto-asset service providers and investment firms (R8.q1 to R8.q8, R8.q10);
-none requires a past-performance sentence or a risk line of a page that is none of these. An
-investment firm is defined by the nine services of MiFID II's Annex I Section A on financial
+**Answer.** Partly established. Established: MiCA Art. 6(5), Art. 7(1) and Art. 66(3) by their own
+words bind offerors, persons seeking admission to trading and crypto-asset service providers (R8.q1
+to R8.q6), and Delegated Regulation 2017/565 Art. 44(4)(d) by its own words binds investment firms
+(Art. 44(1)'s "Investment firms shall ensure", R8.q7, and Art. 44(4)'s "investment firms shall
+ensure", R8.q8; R8.q10); whom its Art. 1 adds to the chapter that holds Art. 44 is not established
+(Reading 4); none requires a past-performance sentence or a risk line of a page that is none of
+these. An investment firm is defined by the nine services of MiFID II's Annex I Section A on financial
 instruments (R8.q11 to R8.q15); that the page performs none of them, and so that Proof of Calm is
 not an investment firm, is inference from the product's facts, on the Union definition only (the
 Portuguese transposition is not read). The consumer-law, reserved-act and lost-data sides, joined
@@ -1556,9 +1562,13 @@ misleading omissions (R2.q8), and the reserved-act and tax sides (R3.q9, R3.q12)
 R2, R3 and R1 joined: §9's second item's default, with R3's condition that the door line's "it gives
 no financial or tax advice" stands on the same page as the dates, before the first of them:
 the data line under the chart with no past-performance sentence, no export line, the door line once
-under the headline; while R2.q8 is open, the page is not shared unless the chart carries the app's
-past-performance sentence and Keep the app's export line (`docs/LEGAL.md` §4's rows for the first
-view of historic data and for an export), a condition a later read that settles R2.q8 lifts.
+under the headline; while R2.q8 is open, the page is not shared unless (a) the chart's data line
+carries the past-performance sentence of `docs/LEGAL.md` §4's row for the first view of historic
+data as its second sentence, in the same element and with no link of its own (the door line keeps
+the Risk link), and (b) a page form of §4's export row stands beside Keep, without the row's "not
+advice", which the door line says: "Proof of Calm writes this file from your own entries; check its
+figures before any tax or financial use."; neither line is a repeat under `docs/LEGAL.md` §6 Q7 or
+Q9 while this condition holds. A later read under ADR-0062 that settles R2.q8 lifts it.
 
 **Consequence.** `docs/LEGAL.md` §4, "The first view of past values on the chart: the data line
 "[Source] closes, [first date] to [last date]." stays under the figure ... with no past-performance
@@ -1641,7 +1651,8 @@ day it was checked.
 
 **Consequence.** `docs/LEGAL.md` §6 Q4, "and the "my exchange is" list, fixed, alphabetical, never
 free text, its members chosen by a stated rule that does not depend on Proof of Calm's preference
-(which rule is open in §9; the list is not built before the read)": kept; the rule stays open in
+(which rule is open in §9; the list is not built until its rule is recorded)": kept, its last clause
+reworded in this branch (F6) from the earlier "before the read"; the rule stays open in
 §9's third item with the register's terms quoted (C1.q1, C1.q2, C1.q7, C1.q8, C1.q12).
 
 **Waits.** The counted doors and the price page (the "my exchange is" list).
