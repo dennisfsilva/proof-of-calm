@@ -9,7 +9,10 @@ Delegated Regulation 2017/565). An assembler agent merged the parts the same day
 byte for byte by script from the parts' files; a second agent verifies each quoted source in the
 pull request's verification table. The fix round the same day corrected what the second agents read
 otherwise and added four quotes copied by script from their rows (R3.q17, R5.q16, R7.q16, R8.q15),
-each marked as such. The questions R1 to R7 are `docs/ROADMAP.md` M3, Done when 2;
+each marked as such, then aligned the answers and cautious defaults with the reviewers' findings
+(R2's invitation to purchase treated as the cautious side, R3's door-line placement, R5's names read
+alike against those read from a person's file, R8's condition and inference), changing no quote.
+The questions R1 to R7 are `docs/ROADMAP.md` M3, Done when 2;
 C1 and C2 are the carry-overs of the session "The legal reads"; R8 is `docs/LEGAL.md` §9's second
 item of 2026-12-07, added by the orchestrator. Every claim names the quote it rests on; a step that
 rests on no quote says "inference"; a question no quote settles is written as not established and
@@ -353,7 +356,7 @@ Every answer is partly established; the open half of each is in `docs/LEGAL.md` 
 | Id | Question | Answer | `docs/LEGAL.md` | The session that waits |
 | --- | --- | --- | --- | --- |
 | R1 | What a free tool that keeps a record on the device and in a file owes for lost data | Software is a product and free supply can be in scope (R1.q1 to R1.q3); destroyed data is compensable damage, with no automatic material loss where a back-up exists (R1.q8, R1.q9); no term may limit or exclude the liability (R1.q12, R1.q19). Open: whether the free page is supplied in the course of a commercial activity; whether a lost record is a defect | §4 and §5 kept; §9 | The page: Keep, trust and Portuguese; the Terms before the first share |
-| R2 | Whether a counted price offer for a product not yet built is lawful | It is an invitation to purchase even with no way to buy (R2.q3, R2.q13), lawful only if it says plainly that the app is not built and cannot be bought (R2.q6, R2.q7, R2.q10); three prices in turn are not bait and switch (R2.q11, inference). Open: whether "not built yet" may stand only on the page after the click | §3 item 6; §9 | The counted doors and the price page |
+| R2 | Whether a counted price offer for a product not yet built is lawful | It is treated as an invitation to purchase, the cautious side, since an offer needs no way to buy to be one (R2.q3, R2.q13); as one it is lawful only if it says plainly that the app is not built and cannot be bought (R2.q6, R2.q7, R2.q10); three prices in turn are not bait and switch (R2.q11, inference). Open: whether a not-built offer is an invitation to purchase at all (R7); whether "not built yet" may stand only on the page after the click | §3 item 6; §9 | The counted doors and the price page |
 | R3 | Whether the holding-date lines for Portugal are information and touch no reserved act | Lei 10/2024 governs and revoked Lei 49/2004 (R3.q1 to R3.q3); the lines perform no act exclusive to lawyers, solicitors or accountants (R3.q5, R3.q14). Open: whether a computed holding-status date is "consulta jurídica" (R3.q9) | §4 kept; §9 | The page: typed purchases |
 | R4 | What the opt-in ping needs under Art. 5(3) and Lei 41/2004 | The ping falls under both even when it identifies no one and needs prior consent after clear information, with the GDPR's qualities of consent (R4.q1, R4.q4, R4.q18 to R4.q22). Open: whether and how a consent must be demonstrable (R4.q20) | §9 | The measurement record; M4 |
 | R5 | Whether a public page may name venues outside the app's import | A venue's name shown alike to every reader, with no further indications, is no recommendation in ESMA's non-binding reading (R5.q3, R5.q4, R5.q13). Open: the other-assets door; what "further indications" covers | §3 item 4, §6 Q4; §9 | The page: files; the counted doors and the price page; the landing |
@@ -511,8 +514,8 @@ Portugal's transposing act words it, since none was found; whether DL 383/89 rea
 
 - Is the free record page supplied "in the course of a commercial activity"? For: free supply is in
   scope where it "has an economic or business character" (R1.q3), and the page carries a counted
-  price offer (ADR-0060 item 4). Against: the directive does not reach software "supplied outside
-  the course of a commercial activity" (R1.q4), and DL 383/89 frees a producer who did not make the
+  price offer (ADR-0060 item 4). Against: the directive does not reach free and open-source software
+  "developed or supplied outside the course of a commercial activity" (R1.q4), and DL 383/89 frees a producer who did not make the
   product "para venda ou qualquer outra forma de distribuição com um objectivo económico" (R1.q18).
   Cautious default: treat the page and the app as in scope from 9 December 2026; the Terms do not
   limit or exclude liability for a lost record (R1.q12, R1.q19), and the page presents the file as
@@ -679,14 +682,16 @@ whole app paid after 60 days at EUR 29 to 79 a year, and EUR 79 once.
 ### Answer
 
 Partly established. Established: the price offer is a commercial practice of a trader (R2.q1,
-R2.q2), and with a price and the pass's description it is an invitation to purchase even with no
-way to buy (R2.q3, R2.q13, R2.q19); clicking it is a transactional decision (R2.q15); a practice that
-deceives as to a product's existence is misleading (R2.q6, R2.q7, R2.q20, R2.q21); an invitation at a
-price that hides the trader's grounds for believing he cannot supply it is unfair in all
-circumstances (R2.q10, R2.q22). So a counted price offer is lawful only if it says plainly that the
-app is not built yet and cannot be bought; offering three prices of the same app in turn is not bait
-and switch (R2.q11, inference). Not established: whether the statement may stand only on the page
-after the click, or must stand on the offer itself.
+R2.q2); an offer with a price and the product's characteristics needs no way to buy to be an
+invitation to purchase (R2.q3, R2.q13, R2.q19); clicking it is a transactional decision (R2.q15); a
+practice that deceives as to a product's existence is misleading (R2.q6, R2.q7, R2.q20, R2.q21); an
+invitation at a price that hides the trader's grounds for believing he cannot supply it is unfair
+in all circumstances (R2.q10, R2.q22). The price offer is treated as an invitation to purchase, the
+cautious side; as one, a counted price offer is lawful only if it says plainly that the app is not
+built yet and cannot be bought; offering three prices of the same app in turn is not bait and
+switch (R2.q11, inference). Not established: whether an offer that says the app is not built and
+cannot be bought is an invitation to purchase at all (R7, Reading step 5); whether the statement
+may stand only on the page after the click, or must stand on the offer itself.
 
 ### Open for LEGAL §9
 
@@ -704,8 +709,8 @@ after the click, or must stand on the offer itself.
 - `docs/LEGAL.md` §3 item 6, "The page's door ... is a counted interest: a plain link to a page that
   says it is not built yet": kept, and the same reading reaches the price page, with one addition
   for it: the price offer itself says the app is not built yet (the cautious default above), because
-  it carries a price and so is an invitation to purchase (R2.q3) where the other doors are not
-  (R2.q14). It stands as a §9 item in `docs/LEGAL.md`, with the cautious default above.
+  it carries a price and so is treated as an invitation to purchase (R2.q3, R2.q13; whether it is one
+  stays open, R7) where the other doors are not (R2.q14). It stands as a §9 item in `docs/LEGAL.md`, with the cautious default above.
 - The three weekly offers of ADR-0060 item 4: kept; nothing read forbids showing different prices of
   the same app in different weeks when each states that the app is not built (inference from steps 5
   and 6). Each offer states its price with VAT: R7.
@@ -874,8 +879,10 @@ the Direção-Geral do Consumidor on the point was found (Not read).
 - Against: the same definition's "interpretação e aplicação de normas jurídicas" (R3.q9); the
   carve-out for "informações genéricas" names only public bodies (R3.q10); and the crime reaches any
   act of art. 4 n.º 4 done "sem estar habilitado" (R3.q12).
-- Cautious default: the lines stay as `docs/LEGAL.md` §4 words them only with the door line's "it
-  gives no financial or tax advice" on the same screen; the page applies the rule only to dates the
+- Cautious default: the lines stay as `docs/LEGAL.md` §4 words them, with the door line's "it gives
+  no financial or tax advice" once, under the headline, on the same page as the dates and before the
+  first of them (a same-screen rule would need, on a page that scrolls, the repeat `docs/LEGAL.md`
+  §6 Q7 forbids); the page applies the rule only to dates the
   person entered, states the rule with its citation, and never answers a question the person writes
   about their situation nor words a line as what the person owes, may claim or should do; nothing on
   the page or its doors promotes legal or tax consultation (R3.q13). The question stays open until a
@@ -1195,17 +1202,19 @@ other-assets door, which names a venue only for a person whose file it read.
 
 **Consequence.** `docs/LEGAL.md` §3 item 4, "A venue is named only within §6 Q4's carve-out ...
 that widening is not established until the M3 legal reads (§9)": the read supports the widening for
-the file reader, the Bitpanda door and the list (C1 for its rule) under R5.q3 with §6 Q4's
-conditions, and leaves the other-assets door open. §6 Q4, "On the public record page the same
-conditions, with "unlinked" read as "linked only to Proof of Calm's own page, never to the venue",
-widen it to four places, not established until the M3 legal reads (§9)": kept for three places;
-for the other-assets door the cautious default above. §9's first item of 2026-12-07 moves to
-settled for those three places and stays open for the other-assets door and "further
-indications".
+what every reader sees alike, the file reader's names beside "Read a file", the Bitpanda door and
+the list (C1 for its rule), under R5.q3 with §6 Q4's conditions; the venue the file reader names
+back from the person's own file rests on C2 (Reading 8), and the other-assets door stays open. §6
+Q4, "On the public record page the same conditions, with "unlinked" read as "linked only to Proof
+of Calm's own page, never to the venue", widen it to four places, not established until the M3
+legal reads (§9)": kept for the names every reader sees alike; for the other-assets door the
+cautious default above. §9's first item of 2026-12-07 moves to settled for those names and stays
+open for the other-assets door, "further indications" and the venue named back from the person's
+own file (C2).
 
 **Waits.** The page: files (the file reader that names Kraken and Trade Republic); the counted doors
 and the price page (the Bitpanda, other-assets and "my exchange is" doors); the landing (the first
-share, held by §9's default "the page is not shared before the read").
+share, which waits on §9's defaults, not on this read).
 
 ## R6
 
@@ -1535,7 +1544,8 @@ Portuguese transposition is not read). The consumer-law, reserved-act and lost-d
 from R2, R3 and R1 of this file: R2 quotes no rule that names a past-performance sentence, and
 whether its absence omits "material information that the average consumer needs" (R2.q8) is not
 established; R3 leaves the computed dates open (R3.q9), and its cautious default keeps the door
-line's "it gives no financial or tax advice" on the same screen as the dates; R1 reads no automatic
+line's "it gives no financial or tax advice" on the same page as the dates, before the first of
+them; R1 reads no automatic
 material loss where a back-up exists (R1.q9) and leaves open whether a lost record is a defect
 (R1.q10), and nothing in R1 requires an export line beside Keep (inference).
 
@@ -1544,13 +1554,17 @@ R8.q5, R8.q6, R8.q7; R8.q11 to R8.q15 for who is an investment firm), and `docs/
 practice requires a risk warning from a non-CASP". Against: Directive 2005/29/EC Art. 7(1) on
 misleading omissions (R2.q8), and the reserved-act and tax sides (R3.q9, R3.q12). Cautious default,
 R2, R3 and R1 joined: §9's second item's default, with R3's condition that the door line's "it gives
-no financial or tax advice" stands on the same screen as the dates:
+no financial or tax advice" stands on the same page as the dates, before the first of them:
 the data line under the chart with no past-performance sentence, no export line, the door line once
-under the headline, and the page not shared before the read.
+under the headline; while R2.q8 is open, the page is not shared unless the chart carries the app's
+past-performance sentence and Keep the app's export line (`docs/LEGAL.md` §4's rows for the first
+view of historic data and for an export), a condition a later read that settles R2.q8 lifts.
 
 **Consequence.** `docs/LEGAL.md` §4, "The first view of past values on the chart: the data line
 "[Source] closes, [first date] to [last date]." stays under the figure ... with no past-performance
-sentence": no MiCA or 2017/565 rule read requires the sentence of the page; the rule stands or falls
+sentence": no MiCA or 2017/565 rule read requires the sentence of a page that is none of the
+persons they bind, and the page is none of them (R8.q1 to R8.q8; R8.q11 to R8.q15, inference); the
+rule stands or falls
 with R2.q8's test, which no quote settles. §4, "The record file holds no text, as the JSON backup
 holds none": no source of R8 bears on it; R1's Consequence keeps it. §3 item 6, "On the public record page the door line carries the
 past-performance line's weight": kept on the MiCA and 2017/565 side. §9's second item of

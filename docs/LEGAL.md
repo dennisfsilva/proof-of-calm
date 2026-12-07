@@ -72,8 +72,9 @@ The product is called **Proof of Calm** (ADR-0040). Before anything public ships
    §9). The page's door "where this goes if I keep going, on my own assumptions" (ADR-0061 item 1) is
    a counted interest: a plain link to a page that says it is not built yet, with no projection, no
    figure and no field, until a projection has its own record under ADR-0011 and ADR-0013. The
-   same holds for the price offer, which carries a price and so is an invitation to purchase (R2.q3
-   of `docs/research/legal-reads-2026-12.md`): §4, The public record page, the price offer.
+   price offer, which carries a price, is treated as an invitation to purchase (R2.q3, R2.q13 of
+   `docs/research/legal-reads-2026-12.md`; open in §9) and follows §4, The public record page, the
+   price offer.
 7. Reminders are mechanical: "It is your buy day", never "a good time to buy".
 8. Education states facts and documented practices ("a rule some people follow"); each module
    carries its own caveat and links to no provider (ESMA's reverse-solicitation guidelines of
@@ -198,16 +199,20 @@ this section owns their English, and counsel and brand settle the final words:
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
   `docs/research/direction-review-2026-12.md` §3.3). No MiCA or Delegated Regulation 2017/565 rule
-  read binds the page to the sentence (R8.q1 to R8.q8); whether leaving it out omits material
-  information (R2.q8) is open in §9.
+  read binds to the sentence a page that offers no crypto-asset, seeks no admission to trading and
+  is no crypto-asset service provider or investment firm, and the page is none of these (R8.q1 to
+  R8.q8; R8.q11 to R8.q15, inference); whether leaving it out omits material information (R2.q8) is
+  open in §9.
 - The record file holds no text, as the JSON backup holds none (the export row above), and the page
   shows no export line beside Keep: the door line stands in its place (§9). Keep presents the file
-  as the person's back-up (R1.q9, §9).
+  as the person's backup, and the page offers the file at the moments the record changes, so a
+  backup exists (R1.q9, §9).
 - The price offer (ADR-0060 item 4; `docs/ROADMAP.md` M3, Done when 11) says "not built yet" beside
-  its price, in the same element, and the page behind it says that the app is not built, that
-  nothing can be bought and that the visit was counted (R2.q6, R2.q7, R2.q10; §9). Each offer shows
-  one final price in euros and no price before VAT, says neither "VAT included" nor "no VAT" while
-  §7 item 1 is open, and does not change by the buyer's country (R7.q1, R7.q8; §9).
+  its price, in the same element, and the page behind it says that Proof of Calm is not built yet,
+  that there is nothing to buy, and that Proof of Calm counted the visit (R2.q6, R2.q7, R2.q10; §9).
+  Each offer shows one final price in euros and no price before VAT, says neither "VAT included" nor
+  "no VAT" while §7 item 1 is open, and does not change by the buyer's country while nothing is sold
+  (R7.q1, R7.q8; §9).
 - No acknowledgement, checkbox or repeated line on the page. The app as built keeps the plan-creation
   text, its re-ask and the export line until M4 reworks it (ADR-0060 item 7).
 
@@ -332,16 +337,19 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    `Choose a file`, in the not-recognised alert and in the import's own lines, nowhere else, is not
    naming a provider (`docs/CONTENT-STYLE.md` §3 rows `Import a file`, `Import not recognised` and
    `Import an exchange's file`). On the public record page the same conditions, with "unlinked"
-   read as "linked only to Proof of Calm's own page, never to the venue", widen it to four places
-   (read on 2026-12-07: a venue's name shown alike to every reader "without further indications" is
-   no recommendation in ESMA's non-binding reading, R5.q3, R5.q4, R5.q13 of
-   `docs/research/legal-reads-2026-12.md`; the other-assets door open in §9): the page's file reader,
-   naming Kraken or Trade Republic beside "Read a file", in the list of rows left out and in the
-   read's own lines; the Bitpanda door (ADR-0060 item 4); the other-assets door, which speaks of the
-   person's file and names no venue while §9 holds it open; and the "my exchange is" list, fixed, alphabetical, never free text, its members chosen by
-   a stated rule that does not depend on Proof of Calm's preference (which rule is open in §9; the
-   list is not built before the read), each name a counted link to Proof of Calm's own
-   not-built-yet page and never to the exchange. Every place the page names a venue is one of these
+   read as "linked only to Proof of Calm's own page, never to the venue", widen it to four places:
+   the page's file reader, naming Kraken or Trade Republic beside "Read a file", in the list of rows
+   left out and in the read's own lines; the Bitpanda door (ADR-0060 item 4); the other-assets door,
+   which speaks of the person's file and names no venue while §9 holds it open; and the "my exchange
+   is" list, fixed, alphabetical, never free text, its members chosen by a stated rule that does not
+   depend on Proof of Calm's preference (which rule is open in §9; the list is not built until its
+   rule is recorded), each name a counted link to Proof of Calm's own not-built-yet page and never to
+   the exchange. Read on 2026-12-07: a venue's name shown alike to every reader "without further
+   indications" is no recommendation in ESMA's non-binding reading (R5.q3, R5.q4, R5.q13 of
+   `docs/research/legal-reads-2026-12.md`), which covers the names beside "Read a file", the Bitpanda
+   door and the list; the venue named back from the person's own file, in the list of rows left out
+   and in the read's own lines, rests on the own-data decision of 2026-11-13 (C2), and it and the
+   other-assets door are open in §9. Every place the page names a venue is one of these
    four, besides a figure's publisher named as its source under the carve-out above (the chart's
    data line credits Kraken or Bitstamp) and the venue a record line carries when the person's own
    file or entry names it, unlinked, with no logo, status word, comparison or reason to use it (the
@@ -509,8 +517,8 @@ copy above, after counsel's question on #443 (not the owner's own review; a lawy
 
 Open since 2026-12-07 and read on 2026-12-07 under ADR-0062 in
 `docs/research/legal-reads-2026-12.md`, whose quote ids the findings name: the first item is settled
-for three of its four places; what stays open keeps the default the product follows until a later
-read settles it:
+for the venue names every reader sees alike; what stays open keeps the default the product follows
+until a later read settles it:
 
 - §6 Q4's carve-out widened for the public record page: its file reader, the Bitpanda door, the
   other-assets door and the "my exchange is" list. For it: §3 item 4's reading of ESMA Q&A 2882, "a
@@ -520,19 +528,21 @@ read settles it:
   §2's reading of the same Q&A, "recommending a crypto-asset service or a CASP can be advice without
   naming a transaction", and the direction review §3.3, "a link chosen from a person's own data is the
   variant the ESMA text points at", which the other-assets door, shown only for a Trade Republic file,
-  comes nearest to. Read on 2026-12-07: settled for the file reader, the Bitpanda door and the list,
-  since a reference "equally accessible to all potential investors" and "without further
-  indications" is no recommendation in ESMA's reading (R5.q3, R5.q4), which is non-binding
-  (R5.q13). Open for the other-assets door: for naming the venue, the door names the file the
-  person's own data came from and none of ESMA's signs of promotion is present (R5.q10); against,
-  a door shown only for a Trade Republic file is not equally accessible to all (R5.q3), and ESMA
-  asks whether a recommendation rests on the person's circumstances (R5.q1). Open too: what
-  "further indications" covers, which no text read lists (R5.q2, R5.q3), and, for a record line's
-  venue read from the person's file, what "recommendation" covers (C2, R5.q1). Default: as §6 Q4
-  writes it, the four places and no other, the other-assets door naming no venue, nothing beside a
-  venue's name (no link to the venue, logo, status word, comparison, reason to use it or promotional
-  deal), the list not built before its rule is recorded (the last item below); the page is not
-  shared before the read (the item of 2026-11-23 above).
+  comes nearest to. Read on 2026-12-07: settled for what every reader sees alike, the venues named
+  beside "Read a file", the Bitpanda door and the list, since a reference "equally accessible to all
+  potential investors" and "without further indications" is no recommendation in ESMA's reading
+  (R5.q3, R5.q4), which is non-binding (R5.q13). The venue named back from a person's own file, in
+  the file reader's list of rows left out and in the read's own lines, rests on C2, the own-data
+  decision of 2026-11-13, not on R5.q3. Open for the other-assets door: for naming the venue, the
+  door names the file the person's own data came from and none of ESMA's signs of promotion is
+  present (R5.q10); against, a door shown only for a Trade Republic file is not equally accessible
+  to all (R5.q3), and ESMA asks whether a recommendation rests on the person's circumstances
+  (R5.q1). Open too: what "further indications" covers, which no text read lists (R5.q2, R5.q3),
+  and, for a venue named back from the person's file in the file reader's lines or on a record
+  line, what "recommendation" covers (C2, R5.q1). Default: as §6 Q4 writes it, the four places and
+  no other, the other-assets door naming no venue, nothing beside a venue's name (no link to the
+  venue, logo, status word, comparison, reason to use it or promotional deal), the list not built
+  until its rule is recorded (the last item below).
 - The door line in place of the past-performance sentence under the page's chart and of the export
   line beside Keep, and, beside the dates, in place of the date line's "general information, not
   advice" and the under-review line's, and of the "not tax advice" of the app's line "Computed from your dates, not tax advice"
@@ -548,10 +558,14 @@ read settles it:
   firms (R8.q1 to R8.q8, R8.q10), and Proof of Calm is not an investment firm on the Union
   definition (R8.q11 to R8.q15, inference). Open: whether the chart without the sentence, or Keep
   without the export line, omits "material information that the average consumer needs" (R2.q8),
-  and whether the dates are legal consultation (R3.q9, an item below). Default: the page is not
-  shared before the read; until then §4 writes it, the data line under the chart with no
-  past-performance sentence, no export line, Keep presenting the file as the person's back-up
-  (R1.q9), the door line once under the headline, under R3's condition below.
+  and whether the dates are legal consultation (R3.q9, an item below). Default: §4 writes the page,
+  the data line under the chart with no past-performance sentence, no export line, Keep presenting
+  the file as the person's backup and offering it at the moments the record changes (R1.q9), the
+  door line once under the headline, before the first date (R3's item below). While R2.q8 is open
+  the page is not shared unless the chart carries the past-performance sentence of §4's row for the
+  first view of historic data and the line of §4's export row stands beside Keep; a later read
+  under ADR-0062 that settles R2.q8 lifts that condition. R3.q9 keeps R3's own default (the item
+  below), which does not hold the share.
 - The rule that picks the "my exchange is" list's members (§6 Q4). The members follow a stated rule
   that does not depend on Proof of Calm's preference; the candidates are the providers in ESMA's
   public register of crypto-asset service providers (the register §3 item 4 links) and the venues
@@ -561,7 +575,8 @@ read settles it:
   ESMA Q&A 2882, "recommending a crypto-asset service or a CASP can be advice without naming a
   transaction". Read on 2026-12-07 (C1): ESMA's register is public, kept by ESMA, names each
   provider's host Member States and holds the venues whose files the page reads and Bitpanda (C1.q1,
-  C1.q2, C1.q7 to C1.q11); no text read gives the rule, a product decision bounded by R5.q3.
+  C1.q2, C1.q7 to C1.q11). No text read gives the rule; the rule is a product decision bounded by
+  R5.q3.
   Default: the list is not built until its rule is recorded; then each member is in ESMA's register
   on a stated day's file with no withdrawal date (C1.q12), and the list carries that day.
 
@@ -571,11 +586,12 @@ read settles it, with both sides and the default the product follows until then:
 - Lost data under Directive (EU) 2024/2853 (R1). Is the free page supplied in the course of a
   commercial activity, and is a fault that loses the record a defect? For: free supply is in scope
   where it "has an economic or business character" (R1.q3), and the damage list names "destruction
-  or corruption of data" (R1.q8). Against: the directive leaves out software "supplied outside the
-  course of a commercial activity" (R1.q4), and a defect is a lack of "the safety that a person is
-  entitled to expect" (R1.q10). Default: the page and the app are treated as in scope from
-  9 December 2026; the Terms do not limit or exclude liability for a lost record (R1.q12, R1.q19,
-  §5's Terms row); the page presents the file as the person's back-up (R1.q9).
+  or corruption of data" (R1.q8). Against: the directive leaves out free and open-source software
+  "developed or supplied outside the course of a commercial activity" (R1.q4), and a defect is a
+  lack of "the safety that a person is entitled to expect" (R1.q10). Default: the page and the app
+  are treated as in scope from 9 December 2026; the Terms do not limit or exclude liability for a
+  lost record (R1.q12, R1.q19, §5's Terms row); the page presents the file as the person's backup
+  and offers it at the moments the record changes, so a backup exists (R1.q9).
 - Where the price offer says "not built yet" (R2). For the offer itself: the click is a
   transactional decision (R2.q15), point 5 turns on what the invitation discloses (R2.q10, R2.q22),
   and the practice is judged on its "overall presentation" (R2.q6). For the page after the click:
@@ -584,15 +600,18 @@ read settles it, with both sides and the default the product follows until then:
   the price and again on the page behind it.
 - The holding-date lines for Portugal (R3). Is a computed holding-status date, with the line that
   names its rule, "consulta jurídica" (R3.q9)? For information: the definition speaks of
-  "aconselhamento jurídico" (R3.q9) given "no interesse de terceiros" (R3.q7). Against: the same
-  definition's "interpretação e aplicação de normas jurídicas" (R3.q9), and the carve-out for
-  "informações genéricas" names only public bodies (R3.q10). Default: the lines stand as §4 words
-  them only with the door line's "it gives no financial or tax advice" on the same screen; the page
+  "aconselhamento jurídico" (R3.q9), and the acts are proper to lawyers and solicitors only "no
+  interesse de terceiros e no âmbito de atividade profissional" (R3.q7), both conditions together;
+  whether a free page is a "professional activity" the act does not define (inference: no definition
+  in its arts. 1 to 17). Against: the same definition's "interpretação e aplicação de normas
+  jurídicas" (R3.q9), and the carve-out for "informações genéricas" names only public bodies
+  (R3.q10). Default: the lines stand as §4 words them with the door line once, under the headline,
+  on the same page as the dates and before the first of them (§4; no repeat, §6 Q7); the page
   applies the rule only to dates the person entered, never answers a question the person writes
   about their situation nor words a line as what the person owes, may claim or should do, and
   nothing on the page or its doors promotes legal or tax consultation (R3.q13).
 - The opt-in ping (R4). It falls under Art. 5(3) and Lei 41/2004 art. 5.º even when it identifies
-  no one and needs prior consent with the GDPR's qualities (R4.q1, R4.q4, R4.q18 to R4.q22). Open:
+  no one. It needs prior consent with the GDPR's qualities (R4.q1, R4.q4, R4.q18 to R4.q22). Open:
   must a consent be demonstrable, and how (R4.q20)? For no record: R4.q20 and R4.q19 speak of
   personal data. Against: Art. 5(3)'s consent is the GDPR's (R4.q3, R4.q18). Default for the
   measurement record and M4: the ping off and the switch not pre-set (R4.q22); a note beside it says
@@ -607,5 +626,5 @@ read settles it, with both sides and the default the product follows until then:
   the visit was counted (R6.q4).
 - VAT in the price offer (R7). Is a not-built offer an invitation to purchase or advertising that
   must show "the price inclusive of taxes" (R7.q1, R7.q8)? Against: an offer that says the app
-  cannot be bought may not enable a decision to purchase (R2.q13). What VAT the total holds waits on
-  §7 item 1 (none under the exemption, R7.q14, R7.q15). Default: §4's price offer.
+  cannot be bought may not enable a decision to purchase (R2.q13). §7 item 1 decides the VAT in the
+  total; under the exemption it holds none (R7.q14, R7.q15). Default: §4's price offer.
