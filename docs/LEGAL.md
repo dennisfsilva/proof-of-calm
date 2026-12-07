@@ -178,9 +178,10 @@ this section owns their English, and counsel and brand settle the final words:
   comes from. Once on the page, beside the record's lines where the dates show, never on a
   collapsed line, in place of the jurisdiction date line (`Reviewed on … · general information, not
   advice`, the date lines above), so "reviewed on" and "not advice" are not said twice on one
-  screen; an opened purchase does not repeat it (§6 Q7). The profile's conditions stay beside the
-  holding-status date, the first in full and the rest behind one control, and the rule's Sources
-  follow the line once its source is known (`docs/JURISDICTIONS.md` §1). A country whose profile is
+  screen; an opened purchase does not repeat it (§6 Q7). The order on the page: the profile's
+  conditions beside the first holding-status date, the first in full and the rest behind one
+  control, then the computed-from line, then the rule's Sources once its source is known
+  (`docs/JURISDICTIONS.md` §1). A country whose profile is
   under review shows the under-review date line instead, its conditions beside it and no Sources,
   and no computed-from line. On the page it replaces "Computed from your dates, not tax advice",
   which the app keeps until M4.
@@ -337,7 +338,9 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
 7. Does the change add a checkbox, banner, modal or email sentence that repeats a warning already
    shown on this path, or a line on the public record page that repeats a legal line already on
    the page (the door line; the computed-from line, once on the page, so a second one in an opened
-   purchase is a repeat; a jurisdiction date line beside it)?
+   purchase is a repeat; a jurisdiction date line beside it)? On that page, do the lines keep §4's
+   order: the profile's conditions beside the first holding-status date, then the computed-from
+   line, then the rule's Sources?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,

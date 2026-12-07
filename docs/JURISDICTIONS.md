@@ -23,7 +23,8 @@ in the card's date line; `docs/LEGAL.md` §4, ADR-0047). Decision record: ADR-00
   past `nextReviewDue` is under review: it keeps its title, shows neither its rule's words nor its
   Sources, and its date line takes the under-review form (`docs/LEGAL.md` §4 owns the words). On
   every surface `docs/LEGAL.md` §4 names the profile's conditions stay beside the holding-status
-  date, followed by that line.
+  date, followed by that line; on the public record page the computed-from line is that line's
+  form (`docs/LEGAL.md` §6 Q7).
 - A rule change is announced once, dated, and asks the user to review the plan; it never silently
   changes the plan.
 
