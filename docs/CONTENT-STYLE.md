@@ -993,7 +993,9 @@ unsubscribe header; nothing is ever sent that was not asked for.
    `{log}` or `{file}` filled with units, an ICU branch whose verb follows a figure or a date (the
    lint refuses a listed verb only where it opens the branch), and, in English and German, a
    sentence whose verb does not open it.
-6. No exclamation marks, emoji, interjections, "please", "easy", "just".
+6. No exclamation marks, emoji, interjections, "please", "easy", "just"; no praise or reassurance,
+   including the kinds the lint has no row for (§2's praise row lists the ones it refuses); each
+   moment of §1's list says what happened, with its number and date.
 7. Risk warnings are where `docs/LEGAL.md` §4 puts them and read as sentences, not as footers.
 8. History is dated and windowed; forecasts are absent; "past performance" line present where
    required.
