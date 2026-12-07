@@ -764,7 +764,8 @@ again.
   the counts.
 - 5 to 8: Playwright specs of the page on the seven projects (layout, axe, no horizontal scroll, touch
   targets) and on desktop and iphone for the flows: one purchase typed; a reload keeps the record and
-  a new tab does not; a request log in which no request carries an amount, a date or a file row; a
+  a new tab does not; the first purchase's "Written down: 1 purchase" line; a request log in which no
+  request carries an amount, a date or a file row; a
   Kraken and a Trade Republic fixture each giving the expected lines and left-out list; the record
   file saved from the page and imported by the app with the same purchases. A forward read test in
   `packages/core` holds the record file to the backup schema, the page's pure half has unit tests, and
@@ -946,7 +947,8 @@ choices (`docs/DOMAIN.md` §3.13) are decided in session 10.
   the core's property tests and golden fixtures, which change only with `tools/golden/states.ts`.
 - 5 to 7: Playwright flows on the seven projects for each route and state, the review's constraints
   among them on the states that carry them (a German, a French, a Dutch and an Italian record, a
-  falling-market fixture, the backfill preview, the calendar file); core tests for Germany's sale
+  falling-market fixture, the backfill preview, the calendar file, Home's holding-date count, a public
+  page opened from More and its way back); core tests for Germany's sale
   preview; the evaluator on the two projects of `.claude/crew.json`, light and dark; counsel and
   brand on every copy branch.
 - 8: request tests (nothing sent while off; the payload exactly the install month and the months

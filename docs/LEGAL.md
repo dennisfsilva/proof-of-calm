@@ -328,7 +328,7 @@ the rule); the others are findings the PR fixes.
 9. A legal read on primary sources under ADR-0062 (no lawyer is hired, the owner's decision of
    2026-12-07), with these questions: the consumer-dispute (RAL) information and the electronic
    complaints book for an app that charges nothing, and the outbox copy (§9 holds both answers as
-   settled without a lawyer); §6 Q4's carve-out that names Kraken and Trade Republic, read earlier, in
+   settled without a lawyer); §6 Q4's carve-out for the venues the public page names, read earlier, in
    M3's legal reads, since the public page names venues before its first share (`docs/ROADMAP.md`);
    the paid terms of item 4. `docs/BENCHMARK.md` §4's open StBerG § 2(2) question on the German holding-period line
    waits while German is set aside (ADR-0061).
@@ -384,8 +384,8 @@ signature; a lawyer has not read these answers):
   kept for a function the app does not offer does not meet the "explicitly requested" test of the
   Article 29 Working Party's Opinion 04/2012, and Lei 41/2004 art. 14 fines a breach.
 - No lawyer is hired (ADR-0062, the owner's decision of 2026-12-07). These questions get a legal read
-  on primary sources, part of §7's list before charging: the two above; §6 Q4's carve-out that names
-  Kraken and Trade Republic, read in M3, before the public page is shared; `docs/BENCHMARK.md` §4's open StBerG § 2(2) question on the German
+  on primary sources, part of §7's list before charging: the two above; §6 Q4's carve-out for the
+  venues the public page names, read in M3, before the page is shared; `docs/BENCHMARK.md` §4's open StBerG § 2(2) question on the German
   holding-period line, which waits while German is set aside (ADR-0061).
 - Support mail is kept 24 months after the last message; the owner deletes older threads once a
   year.
