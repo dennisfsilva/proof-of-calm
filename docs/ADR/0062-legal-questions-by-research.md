@@ -1,6 +1,6 @@
 # ADR-0062: Legal and trade-mark questions are answered by research on primary sources, not by a hired lawyer or attorney
 
-Status: Accepted · Date: 2026-12-07 · Deciders: owner (2026-12-07) · Amends ADR-0060 (its consequence that leaves spending on a lawyer and an IP attorney to the owner, and the lawyer's answer it names before a paid pack at the sale) and `docs/LEGAL.md` §7 item 9
+Status: Accepted · Date: 2026-12-07 · Deciders: owner (2026-12-07) · Amends ADR-0060 (its consequence that leaves spending on a lawyer and an IP attorney to the owner, the lawyer's answer it names before a paid pack at the sale, and item 10's lawyer's read before a German page, which becomes a research read) and `docs/LEGAL.md` §7 item 9
 
 ## Context
 
@@ -40,8 +40,9 @@ under this method:
    TTABVUE). A law firm's note or an article may point to a primary source; it never carries a
    conclusion.
 2. **Every claim quotes its passage**, with the URL and the day it was read. A claim without a quoted
-   passage is written as not established. The version in force on the day of the read is the one
-   quoted, and an amendment found is named.
+   passage is written as not established. A consolidated text (EUR-Lex, the Diário da República) is
+   quoted as consolidated, with its consolidation date, and an amendment found after that date is
+   named; a read cannot prove more than that.
 3. **A second agent verifies**: given only the file, it fetches every quoted source again and
    confirms or refutes each quote and the reading drawn from it. Its table goes into the session issue
    and the PR's Proof section. A quote it cannot find is removed with its claim.
