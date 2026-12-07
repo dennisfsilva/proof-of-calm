@@ -1,8 +1,10 @@
 # proof-of-calm
 
-Proof of Calm is a calm, noise-free crypto DCA planner and educator. Set up a plan once, log each monthly purchase in
-under a minute, see where you are in the plan and what the holding rules of your country mean for each
-purchase. Custody-free, minimal account, usable without one. No news, no sentiment, no alerts.
+Proof of Calm is a private record of what you put into crypto and how long you have held it: every
+purchase as a dated line with its time held and, where your country has a holding period, the day it
+leaves it, with a long view of money put in and units on top and a monthly plan as an option. Worked
+out on your device, usable without an account. No news, no sentiment, no alerts. The direction:
+ADR-0060; the app as built is still the M2 planner, and M3 builds a stateless public page first.
 
 - Working in this repository: `CLAUDE.md`
 - What is being built and in what order: `docs/ROADMAP.md`
@@ -12,4 +14,4 @@ purchase. Custody-free, minimal account, usable without one. No news, no sentime
 - The history before 2026-11-08, with its issues and pull requests: the private
   dennisfsilva/proof-of-calm-archive (ADR-0051)
 
-Status (2026-12-04): M2 done. Tracker: #23. Next: /crew:next-checkpoint start M3
+Status (2026-12-07): planned. Tracker: #23. Next: /crew:next-checkpoint start M3

@@ -1,11 +1,11 @@
 # proof-of-calm
 
-Proof of Calm: a calm, noise-free crypto DCA planner and educator (the name: ADR-0040). A person sets up a plan once, logs each monthly purchase in under a minute, sees where they are in the plan and what the holding rules of their country mean for each purchase. Custody-free, minimal account, usable without one. Not an exchange, wallet, signal service, tax tool or advice service.
+Proof of Calm: a private record of what a person put into crypto and how long they have held it (ADR-0060; the name: ADR-0040). Every purchase is a dated line with its time held and, where the country has a holding period, the day it leaves it; a long view of money put in and units sits on top, and a monthly plan is an optional mode. Worked out on the device, usable without an account. Not an exchange, wallet, signal service, tax tool or advice service. The app as built is still M2's planner: M3 builds a stateless public page first and M4 reworks the app once (`docs/ROADMAP.md`).
 
 ## Read first
 
 - The tracker issue named in the README status line; sessions run with `/crew:next-checkpoint` and `/crew:progress` shows where things stand.
-- `docs/BUILD-PROMPT.md`: what this repository adds to the process (tiers, empirical gates, owner-only items).
+- `docs/BUILD-PROMPT.md`: what this repository adds to the process (tiers, empirical gates, owner-only items, the rule for adding anything and the stop rule).
 - The rules file of the path you touch (`.claude/rules/`); it names the documents and ADR sections to read. The map of every document: `docs/README.md`.
 - The repository's limits (subjectMax, branchMax, prLines) are also in `.claude/crew.json` for the tools; this file owns their values.
 

@@ -969,7 +969,7 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
   changes the plan's skips, so the buy counts as `taken`. It also differs when the shorter export holds an entry the whole
   file lacks, or when the joins pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
-  comes in by importing the exchange file here, under the same id, and sync (M3) replaces two-device
+  comes in by importing the exchange file here, under the same id, and sync (an M5 candidate) replaces two-device
   merges. It adds and never deletes, so a
   deleted entry in the file is ignored (`added + skipped + deleted + taken`, plus the counts in `other` below, is the
   count of the file's live entries, the count Settings' file line names; a replace counts each of the file's entries as `added` and the other three as 0,
@@ -1288,7 +1288,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      that date and those totals": typing one purchase's figures left the others out (600 and 400 on
      10 Jun: 1,100 against 1,500). The
      purchases of that date always show: older than the latest five, they take the earliest ones' places
-     and the list ends with how many more. Choosing per purchase is planned (M4).
+     and the list ends with how many more. Choosing per purchase waits for M4's rework, which decides
+     whether it stays.
   4. The coins the person added (decided 2026-11-14, ADR-0056, Corrections): "Each live hand `held` entry of
      C guards C's purchase dates on or before its date that hold a purchase of at most its units, unless its
      cost is 0, and C's receipt dates on or before its date that hold a receipt of at most its units,
@@ -1358,7 +1359,7 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      nearest date whatever it holds (a €30 tap would count 2.60347 ETH). What stays out: a sale dated
      after the reach of purchases step 3 left out is stored as before
      (0 BTC in the Log where those purchases held more), and the starting line is its fix; a sale left out
-     is in no tax-year file until it is imported; choosing per purchase is planned (M4).
+     is in no tax-year file until it is imported; choosing per purchase waits for M4's rework.
   5. The monthly buys (decided 2026-11-14, ADR-0056, Corrections): "Every purchase date of C whose month
      is S, left by steps 2 to 4, is a monthly buy for S when C's share is above 0 and S is neither skipped
      nor paused, or when the Log holds a one-tap estimate of C for S, live or tombstoned. C's live estimates
@@ -1374,7 +1375,7 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      1.37 in its month, keeps the estimate (604.11 in all), and a later Kraken file of 200 for that month
      replaces it (201.37). The estimates are tombstoned only when the file adds a monthly buy of C for S, so
      an extra buy of a coin at 0 % or of a skipped or paused month without an estimate replaces none. A
-     per-month answer to an estimate kept (cut it to what was bought) is planned (M4). Each entry
+     per-month answer to an estimate kept (cut it to what was bought) waits for M4's rework. Each entry
      takes the import's venue, whatever venue the estimates carried. No stored entry other than an estimate
      decides a kind: a month done by another coin, another exchange or a hand entry turns no purchase into
      an extra buy, so the Log is the same whether an export comes whole or in parts, and whichever
@@ -1397,7 +1398,7 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      due dates and their skips and pauses are the plan's alone (`slotStatuses` over no entries); of the
      Log, only the one-tap estimates' dates move a date's month. The one tap is dated the tap day, so a late buy tapped
      within 3 days keeps its month. A tombstoned estimate keeps its date (`deleteEntries`), so a later
-     import dates the same purchases alike until sync purges the tombstone (M3). A purchase within the
+     import dates the same purchases alike until sync purges the tombstone (an M5 candidate). A purchase within the
      first month's reach before `firstBuy` is the first month's monthly buy, and Invested counts it
      (§3.10). A sale is a `sell` and a receipt `held` at amount `'0'` with no fee.
 

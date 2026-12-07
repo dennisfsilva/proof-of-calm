@@ -136,7 +136,7 @@ the fall page.
 **Chart**: none.
 **Caveat**: "Leaving out noise is not leaving out risk; a fall can go deeper than any before it." (Risk
 honestly shipped in M2, `packages/content/learn/risk-honestly.mdx`; the caveat points to no module until
-M3 decides, #755.)
+M4's rework of Learn decides, #755.)
 **Facts needed**: §9 l.
 
 ## 6. When the market drops
