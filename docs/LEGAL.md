@@ -122,7 +122,8 @@ once, on Today. Asked again, the text counts under the row's 40 to 50 words, not
 120.
 
 Lines that are data, not disclosures, and do not count as a repeat: the jurisdiction card's date line, in
-one of four forms (this section owns them): plain, `Reviewed on 16 Oct 2026 · general information, not
+one of four forms (this section owns them), except on the public record page (below), where the
+computed-from line stands in the date line's place and a date line beside it is a repeat (§6 Q7): plain, `Reviewed on 16 Oct 2026 · general information, not
 advice`, while the rule's source is unknown; with Sources, `Reviewed on 16 Oct 2026 · general information,
 not advice · Sources`; generic, `Reviewed on 17 Oct 2026: the general profile, not a rule for your country ·
 general information, not advice`, for the generic profile, with no Sources; under review, `Not reviewed since
