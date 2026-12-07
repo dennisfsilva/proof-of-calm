@@ -61,7 +61,7 @@ allow-list holds proper names of taxes such as "imposta di bollo" or "box 3":
 | inflation hedge, digital gold, store of value (as fact) | contested claims | attribute or omit |
 | cheap, undervalued, discount, free (as a lure) | advice, hype | plain statements with a number and a date |
 | outperform, beat the market, beat inflation, comparisons with savings accounts or pensions | advice-shaped | omit |
-| congratulations, streak, badge, level up, crush, win | gamification | omit (ADR-0013) |
+| congratulations, well done, great job, great work, nice work, keep it up, you did it, streak, badge, level up, crush, win, don't worry, you're on track, peace of mind | praise, gamification and reassurance (§1's register) | what happened, with its number and date: `That is a record: 1 purchase` (ADR-0013, ADR-0060 item 6) |
 | any second-person imperative about buying or holding | advice | the user's rule in their words: `your rule: €100 on the 1st` |
 | regulated, licensed, authorised, MiCA-compliant, approved by (any claim of status) | raises demand and false confidence (`docs/BENCHMARK.md` §3) | nothing; the Risk page's negative statement is the only one (`docs/LEGAL.md` §5) |
 
