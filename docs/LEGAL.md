@@ -493,7 +493,9 @@ Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
   before its rule is read (the last item below); the page is not shared
   before the read (the item of 2026-11-23 above).
 - The door line in place of the past-performance sentence under the page's chart and of the export
-  line beside Keep (§4, The public record page). For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
+  line beside Keep, and, beside the dates, in place of the date line's "general information, not
+  advice" and of the "not tax advice" of the app's line "Computed from your dates, not tax advice"
+  (§4, The public record page); the M3 legal reads settle all three together. For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
   BaFin's test or CMVM practice requires a risk warning from a non-CASP; the warnings are a liability
   and positioning choice", and the direction review §3.3, "no in-app risk warning, acknowledgement,
   'not advice' line or past-performance line is required of a product that executes nothing, holds
