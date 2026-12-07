@@ -6,6 +6,11 @@ research and the sources at the end, and accepted by the owner the same day. The
 recorded in ADR-0039 (automation limits), ADR-0040 (the name) and ADR-0041 (the position and launch
 plan); the ones still open are listed in §9.
 
+ADR-0060 (2026-12-07) supersedes this plan's position (§2.1 to §2.4), its release order (§3), its
+targets and its Plus tier (§6). Those sections are history until the roadmap's re-plan rewrites
+them. The channels (§4) and the rules for marketing (§2.8 and §5) stand, except that the first
+languages are Portuguese and English.
+
 ## 0. The plan on one page
 
 1. **Position.** A DCA planner, the category people search for, with a calm character carried by the

@@ -16,6 +16,7 @@ ADR-0001 to ADR-0015 record decisions the owner took before the planning session
 ADR-0016 onward record decisions made in that session after research (`docs/research/`).
 ADR-0039 onward record decisions the owner took on 2026-10-17 in the growth session.
 ADR-0042 onward record decisions the build session took while implementing the specification.
+ADR-0060 records the owner's decision of 2026-12-07 on the direction review.
 
 The "Applies to" column names the paths or packages a change must read the ADR for; the rules files
 in `.claude/rules/` list them per path.
@@ -24,14 +25,14 @@ in `.claude/rules/` list them per path.
 |---|---|---|---|
 | 0001 | Rewrite from scratch in a monorepo; the prototype's logic becomes `packages/core` | Accepted | the repository; `packages/core` |
 | 0002 | Web first as an installable PWA; store apps via Capacitor in M3; no React Native | Accepted; amended by 0041 (the store apps may ship before accounts) | `apps/web`, `apps/mobile` |
-| 0003 | The usage loop is reminder → one tap → done | Accepted | `packages/app` features: today, onboarding (the reminder step) |
+| 0003 | The usage loop is reminder → one tap → done | Accepted; superseded in part by 0060 (one mode of the product, not its one loop) | `packages/app` features: today, onboarding (the reminder step) |
 | 0004 | Account by default, local allowed | Accepted | `packages/app` features: onboarding, account (M3); `packages/app/src/lib/store` |
 | 0005 | Stack: Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, Supabase EU, Vercel, pnpm, Turborepo | Accepted; the runtime merging in `cn` superseded by 0043; superseded in part by 0045 (router and host: Vite with wouter, plan B; and the Base UI toast) | the repository; `pnpm-workspace.yaml` |
 | 0006 | Prices through a server-side cache; historical closes bundled as static data | Accepted | `apps/web/server`, `apps/web/lib`; `packages/data` |
 | 0007 | No exchange API connections in v1; CSV import in v1.1 | Accepted; amended by 0039, and by 0041 (CSV import for the launch exchanges in M2) and 0056 (Kraken, then Trade Republic; synthetic fixtures) | `packages/app/src/lib/adapters` (imports); `packages/core` import formats |
 | 0008 | EU-first, worldwide-ready; i18n wired from day one | Accepted; amended by 0041 (pt-PT and German at the launch, M2) | `packages/app/src/lib/i18n`, `packages/app/src/messages`; `packages/content` |
-| 0009 | Templates, not recommendations | Accepted | `packages/content/templates`; onboarding and Plan copy |
-| 0010 | Free core forever; Plus tier later through a merchant of record | Accepted; amended by 0039 | the product's scope; `packages/app` features: account, settings (M5) |
+| 0009 | Templates, not recommendations | Accepted; superseded in part by 0060 (templates leave the first run) | `packages/content/templates`; onboarding and Plan copy |
+| 0010 | Free core forever; Plus tier later through a merchant of record | Accepted; amended by 0039; superseded in part by 0060 (the Plus tier, the published promise) | the product's scope; `packages/app` features: account, settings (M5) |
 | 0011 | Honesty is a feature | Accepted; its placement list superseded by 0047 | every piece of copy; `docs/LEGAL.md`, `docs/CONTENT-STYLE.md` |
 | 0012 | Coin prices in the pay currency by default, USD as the toggle | Accepted | `packages/core` (prices, portfolio); `packages/app` features: settings, today |
 | 0013 | No news, no sentiment, no alerts; the Red day page instead | Accepted | the product's scope; `packages/app` features: today, learn |
@@ -60,15 +61,15 @@ in `.claude/rules/` list them per path.
 | 0036 | Market data providers and licensing | Accepted; Next's Data Cache superseded by 0045; the credit's link superseded by 0050; the four coins of the reference closes and the hand-picked allow-list superseded by 0052 | `apps/web/server` (prices); `packages/data`; `tools` (the data pipeline, M2) |
 | 0037 | Scheduled jobs | Accepted | `.github/workflows` (scheduled jobs); `apps/web/server` (the cron route, M3) |
 | 0038 | Payments: merchant of record (deferred to M5, constraints recorded) | Accepted; its CSV-import finding settled by 0039 (all CSV import in the free core) | `packages/app` features: account, settings (M5) |
-| 0039 | Automation limits: no orders, no exchange keys, no address watching; CSV import in the free core | Accepted; its "same buy day" read by 0056 as the same month's buy, of at least half the estimate | the product's scope; `packages/app/src/lib/adapters` (imports); `apps/web/server` |
+| 0039 | Automation limits: no orders, no exchange keys, no address watching; CSV import in the free core | Accepted; its "same buy day" read by 0056 as the same month's buy, of at least half the estimate; its condition for reopening connections amended by 0060 | the product's scope; `packages/app/src/lib/adapters` (imports); `apps/web/server` |
 | 0040 | The name is Proof of Calm | Accepted | `packages/app/src/lib/brand`; the site pages; `apps/web/lib/pwa` |
-| 0041 | Position and launch plan | Accepted | `docs/GROWTH.md`; the site pages |
+| 0041 | Position and launch plan | Accepted; superseded in part by 0060 (the position, the first people, the release order) | `docs/GROWTH.md`; the site pages |
 | 0042 | `todayIn` lives in the shell's Clock adapter | Accepted | `packages/app/src/lib/adapters` (clock); `packages/core` (dates) |
 | 0043 | Class names are joined, not merged | Accepted; its plan-B trigger met, decided by 0045 | `packages/ui`; class names in `packages/app` |
 | 0044 | No promise that data stays in the EU | Accepted | every piece of copy; `docs/LEGAL.md`; the site pages |
 | 0045 | The hosts move to a Vite single-page app with wouter (ADR-0005's plan B) | Accepted | `apps/web`, `apps/mobile`; `packages/app/src/lib/navigation` and `packages/app/src/lib/pwa`; `packages/ui` (the toast); `packages/app/src/features/shell` (the update prompt) |
 | 0046 | Development process v2: the crew plugin, path-scoped rules, review tiers, deterministic sensors | Accepted | `.claude/`; `docs/`; `tools/lint`; `.github/`; the pull request and session issue shapes |
-| 0047 | Disclosures at decision points | Accepted | `docs/LEGAL.md` §4–§6, `docs/CONTENT-STYLE.md` §8, `docs/BENCHMARK.md`; every disclosure in `packages/content` and the message files |
+| 0047 | Disclosures at decision points | Accepted; superseded in part by 0060 (the acknowledged text, the placements) | `docs/LEGAL.md` §4–§6, `docs/CONTENT-STYLE.md` §8, `docs/BENCHMARK.md`; every disclosure in `packages/content` and the message files |
 | 0048 | Learn modules are MDX compiled at build, with flat front matter | Accepted | `packages/content` (the modules, the front matter parser); `packages/config/vite`; `packages/app` features: learn; the site pages |
 | 0049 | Today boots on a generated rules file, not the country profile | Accepted | `packages/content` (`rules/`, `scripts/rules.ts`, the loaders); `packages/app/src/lib/services` (`browser.ts`, `use-profile.ts`, `hooks.ts`); `tools/size/today.ts` |
 | 0050 | The CoinGecko credit is unlinked, at 14 px or larger | Accepted | `packages/app` features: today (the prices line), portfolio (the source line and credit, a holdings row chart's credit) |
@@ -81,6 +82,7 @@ in `.claude/rules/` list them per path.
 | 0057 | Translated content overlays: sparse prose over the English files, English the source of every number | Accepted | `packages/content` (the overlays under `i18n/` and their validation; `rules/<language>/` and the profile, rules and template-text loaders in a language; the facts overlay and its loader are cut, Corrections of 2026-11-16) |
 | 0058 | The job that writes the private closes store runs in a private repository | Accepted; Decision 3 superseded in part by 0059 (the owner's token for the data pull request) | `.github/workflows` (the data dry run, M2); `tools` (the closes-store workflow and the pipeline's output lines, M2); the private repository's copy of the workflow |
 | 0059 | The private job proposes the dataset to `main` by a pull request, with one fine-grained token of the owner's | Accepted | `tools` (the closes-store workflow's refresh and `publish` jobs, the pipeline's `revised` count, M2); `packages/data` (the data pull request and its merge); the private repository's secret `DATA_PR_TOKEN` |
+| 0060 | The record first, the plan optional, and a public tool before any rebuild | Accepted | the product's scope; `docs/ROADMAP.md` from M3 on; the site pages; `packages/app` features; every piece of copy |
 
 Template:
 

@@ -1,6 +1,6 @@
 # ADR-0010: Free core forever; "Proof of Calm Plus" later, through a merchant of record
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0039 (CSV import moves to the free core)
+Status: Accepted; superseded in part by ADR-0060 (the Plus tier's contents and price, and "free core forever" as a published promise) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0039 (CSV import moves to the free core)
 
 ## Context
 
