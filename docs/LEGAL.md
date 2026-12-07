@@ -181,10 +181,13 @@ this section owns their English, and counsel and brand settle the final words:
   screen; an opened purchase does not repeat it (§6 Q7). The order on the page: the profile's
   conditions beside the first holding-status date, the first in full and the rest behind one
   control, then the computed-from line, then the rule's Sources once its source is known
-  (`docs/JURISDICTIONS.md` §1). A country whose profile is
-  under review shows the under-review date line instead, its conditions beside it and no Sources,
-  and no computed-from line. On the page it replaces "Computed from your dates, not tax advice",
-  which the app keeps until M4.
+  (`docs/JURISDICTIONS.md` §1). On the page it replaces "Computed from your dates, not tax advice",
+  which the app keeps until M4. For a country whose profile is under review the page shows each
+  purchase's time held but no day it leaves the holding period, and only the under-review date line,
+  as the public holding-date page shows only that line (the date lines above): §1 of
+  `docs/JURISDICTIONS.md` shows neither an under-review rule's words nor its Sources, and a date
+  computed from that rule is the rule applied, so no date is computed and there is no computed-from
+  line. The app's M2 lines for such a country stay as they are until M4.
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
@@ -340,7 +343,8 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    the page (the door line; the computed-from line, once on the page, so a second one in an opened
    purchase is a repeat; a jurisdiction date line beside it)? On that page, do the lines keep §4's
    order: the profile's conditions beside the first holding-status date, then the computed-from
-   line, then the rule's Sources?
+   line, then the rule's Sources, and for a country under review no such date and only the
+   under-review date line?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,
