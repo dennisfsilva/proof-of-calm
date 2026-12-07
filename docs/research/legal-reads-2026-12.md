@@ -362,7 +362,7 @@ Every answer is partly established; the open half of each is in `docs/LEGAL.md` 
 | R5 | Whether a public page may name venues outside the app's import | A venue's name shown alike to every reader, with no further indications, is no recommendation in ESMA's non-binding reading (R5.q3, R5.q4, R5.q13). Open: the other-assets door; what "further indications" covers | §3 item 4, §6 Q4; §9 | The page: files; the counted doors and the price page; the landing |
 | R6 | Whether the tax-figures door and its page stay clear of a tax result | The label and a page that says only that it is not built and that the visit was counted do not say that Proof of Calm computes a tax result (R6.q1, R6.q4, R6.q6 to R6.q8). Open: whether a reader takes the label as a computed result | §6 Q14; §9 | The counted doors and the price page |
 | R7 | Whether the price offer must show its price with VAT | An invitation to purchase and Portuguese advertising show the total price with taxes (R7.q1, R7.q3, R7.q8); under CIVA art. 53 the seller charges no VAT (R7.q14, R7.q15). Open: whether a not-built offer is either; what VAT the total holds | §7 item 1 kept; §9 | The counted doors and the price page |
-| R8 | The door line in place of the past-performance sentence, the export line and the dates' not-advice lines | MiCA's and Delegated Regulation 2017/565's rules bind offerors, crypto-asset service providers and investment firms (R8.q1 to R8.q8, R8.q10); Proof of Calm is not an investment firm on the Union definition (R8.q11 to R8.q15, inference). Open: R2.q8's misleading-omission test and R3.q9 | §9 | The page: typed purchases; the page: Keep, trust and Portuguese; the landing |
+| R8 | The door line in place of the past-performance sentence, the export line and the dates' not-advice lines | MiCA's rules bind offerors, persons seeking admission to trading and crypto-asset service providers (R8.q1 to R8.q6); Delegated Regulation 2017/565 by its own words binds investment firms (R8.q7, R8.q8, R8.q10), and whom its Art. 1 adds to that chapter is not established (R8 Reading 4); on the Union definition Proof of Calm is none of these (R8.q11 to R8.q15, inference). Open: R2.q8's misleading-omission test and R3.q9 | §9 | The page: typed purchases; the page: Keep, trust and Portuguese; the landing |
 | C1 | The rule that picks the "my exchange is" list's members | ESMA's register is public and holds the venues the page reads and Bitpanda (C1.q1, C1.q2, C1.q7 to C1.q11). Open: the rule itself, a product decision bounded by R5.q3 | §9 | The counted doors and the price page |
 | C2 | Whether a record line's venue read from a file rests on the 2026-11-13 own-data decision | It rests on it, named by the clause it covered, "showing back a venue the person logged", with its conditions in place; that the line is no recommendation is inference (R5.q1) | §6 Q4; §9 | The page: files |
 
@@ -1573,8 +1573,9 @@ Q9 while this condition holds. A later read under ADR-0062 that settles R2.q8 li
 **Consequence.** `docs/LEGAL.md` §4, "The first view of past values on the chart: the data line
 "[Source] closes, [first date] to [last date]." stays under the figure ... with no past-performance
 sentence": no MiCA or 2017/565 rule read requires the sentence of a page that is none of the
-persons they bind, and the page is none of them (R8.q1 to R8.q8; R8.q11 to R8.q15, inference); the
-rule stands or falls
+persons they bind, and on the Union definition the page is none of them (R8.q1 to R8.q8; R8.q11 to
+R8.q15, inference; whom 2017/565's Art. 1 adds to the chapter that holds Art. 44 is not established,
+Reading 4); the rule stands or falls
 with R2.q8's test, which no quote settles. §4, "The record file holds no text, as the JSON backup
 holds none": no source of R8 bears on it; R1's Consequence keeps it. §3 item 6, "On the public record page the door line carries the
 past-performance line's weight": kept on the MiCA and 2017/565 side. §9's second item of
