@@ -36,7 +36,8 @@ Procedure:
    - urgency: a time pressure the plan did not set ("now", "don't miss", a countdown);
    - cheer: congratulation, praise, streaks, badges, exclamation marks, emoji (ADR-0013, ADR-0060
      item 6), and a holding date written as a reward rather than a fact with both its sides;
-   - hedge: two hedges on one claim.
+   - hedge: two hedges on one claim (a line `docs/LEGAL.md` §4 owns, the door line or the
+     computed-from line, is never counted as a hedge).
 5. One competitor comparison per new disclosure: when the diff adds a warning, a disclaimer or a
    legal line, name one product from `docs/BENCHMARK.md` §1 that places the same disclosure, where
    it sits and how long it is, and say whether ours is shorter and better placed. Without the
