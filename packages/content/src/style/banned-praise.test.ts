@@ -65,7 +65,7 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     expect(rules('Level-up. Level‑up.')).toEqual(['advice: Level-up', 'advice: Level‑up']);
   });
 
-  // `you did it` is refused as its own clause: no word right before it and none right after it. `keep it up` is
+  // `you did it` is refused with no letter or digit before or after it across spaces alone. `keep it up` is
   // refused everywhere but before "to date" (docs/CONTENT-STYLE.md §2's praise row).
   it.each<[string, string]>([
     ['You did it.', 'You did it'],
