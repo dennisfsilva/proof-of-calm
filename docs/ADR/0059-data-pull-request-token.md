@@ -167,3 +167,9 @@ None.
   `add`, since a commit with a revised close adds nothing; on an update of the open data pull
   request the job also sets its title to the new subject, so the title's dates stay those of its
   head (`tools/data/daily.md`, The data pull request).
+
+## Corrections recorded on 2026-12-07
+
+- **2026-12-07.** Decision 1's "which the tracker #23 will record": #23 closed with M2. The tracker of
+  the milestone in progress records the token's expiry date, for M3 #776, whose "Needs the owner"
+  list holds the token (`docs/OWNER-SETUP.md` §6).
