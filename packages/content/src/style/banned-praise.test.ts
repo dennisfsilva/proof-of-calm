@@ -93,20 +93,23 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       'Keep this record',
       'Read a file',
       'This writes it down. It does not buy.',
-      // The six counted doors (docs/ROADMAP.md, M3's Done when 11).
+      // The counted doors (docs/ROADMAP.md, M3's Done when 11); the Bitpanda door's label is the door pages' question
+      // (#772).
       'A Bitcoin address read from this device',
       'The other assets a Trade Republic file holds',
       'My exchange is',
       'The year’s figures for my tax return',
       'Where this goes if I keep going, on my own assumptions',
-      // The door line's draft (docs/LEGAL.md §4 owns its final words), "This app" made a page's.
-      'Crypto can lose most of its value. This page keeps your record on this device; it does not advise and it never places orders.',
+      // The door line (docs/LEGAL.md §4 holds the same words).
+      'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
       // The moments of the blueprint (docs/research/direction-review-2026-12.md §6).
-      'That is a record: 1 purchase, 100,00 € put in on 5 Dec 2026. The units are an estimate until you type them. It exists in this tab only.',
-      'November is done: 7 of 12. Nothing to do until 5 December.',
+      'Written down: 1 purchase, 100,00 € put in on 5 Dec 2026. The units are an estimate until you type them. It exists in this tab only.',
       'November is done, the 19th month logged.',
+      'Nothing to do until 5 December.',
       'Wrote 100,00 € on 5 Nov: ≈ 0,00084 BTC, ≈ 0,0120 ETH. Undo',
-      'Your purchase of 2 Feb 2026 (0,0031 BTC, 250,00 €) left Portugal’s holding period on 2 Feb 2027. From that day Portugal excludes a sale of it from tax, gain or loss alike, under the conditions listed. Computed from your dates under art. 10 CIRS, reviewed on 5 Nov 2026.',
+      'Your purchase of 2 Feb 2026 (0,0031 BTC, 250,00 €) left Portugal’s holding period on 2 Feb 2027. From that day a gain on it is not taxed in Portugal and a loss on it is not deductible, under the conditions listed.',
+      // The computed-from line (docs/LEGAL.md §4), once per page beside the dated lines.
+      'Computed from your dates under Portugal’s 365-day rule (art. 10 n.º 22 CIRS); rule reviewed on 5 Nov 2026.',
       'It left the one-year period on 3 Feb 2027. From that day a gain on it is not taxed and a loss on it is not deductible. Nothing else changed.',
       'Prices have fallen. At the close of 19 Nov what you hold was worth 2 890 €; you have put in 3 300 €. Your units are unchanged: 0,0404 BTC and 0,298 ETH. Earlier falls',
       'November’s buy day was the 5th. Today is the 20th. Did you buy?',
@@ -114,15 +117,9 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       'Read on this device, sent nowhere: 47 rows from Kraken. Added 7 purchases and 1 sale, replaced 3 estimates, settled September to November. Left out 9 rows; the reasons are listed. Undo',
       '2026 in your record: 14 purchases, 1 400,00 € put in, 1 sale. 13 purchases left their holding period this year; 14 are inside it. At the year’s last close it was worth 3 240 €.',
       'This record is on this phone only, and the developer has no copy. Record file saved 12 Nov; 3 purchases since.',
-      'Safari deletes a site’s data after seven days without a visit unless the app is on the Home Screen.',
+      'Safari deletes a site’s data after 7 days without a visit unless the app is on the Home Screen.',
     ]) {
       expect(rules(copy), copy).toEqual([]);
     }
-  });
-
-  it('refuses the Bitpanda door’s label only for the filler row `key`, which no praise row touches', () => {
-    // "API key" and "private key" are on the allow-list; "read-only key" is not yet. The door's page settles it with
-    // an allow-list entry or other words before it merges.
-    expect(rules('A Bitpanda read-only key kept on this device')).toEqual(['filler: key']);
   });
 });
