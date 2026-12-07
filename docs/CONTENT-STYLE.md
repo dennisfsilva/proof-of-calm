@@ -33,15 +33,22 @@ banned list and the regulator phrasings: `docs/LEGAL.md` §4 and §6. Number typ
 10. **Write for the stressed reader and the skimmer.** Lead with the point; the fall page is for
     someone whose portfolio fell 30 % this week.
 
-Register: a careful friend who happens to be an accountant and a developer. We are precise, calm,
-and on the user's side; we are not cheerful, urgent, clever or reassuring. We never tell anyone what
-to buy, when to buy or where to buy.
+Register: plain, exact and dry (ADR-0060 item 6); a careful friend who happens to be an accountant
+and a developer, precise, calm and on the user's side. At the moments that used to be silent (a first
+record, a month written down, a purchase leaving its holding period, a bad week, a finished import,
+the year's end), the product says what happened and what it means, with its numbers and dates, and
+stops there (`docs/research/direction-review-2026-12.md` §3.8 and §5). It never praises: no
+congratulation, no "well done", and a holding date is a fact with both its sides, never a reward
+(§2's praise row). It never hedges twice: one caveat on a claim, where the claim needs it. It is not
+cheerful, urgent, clever or reassuring. It never tells anyone what, when or where to buy, hold or
+sell.
 
 ## 2. Advice-shaped language: the ban list
 
 Banned in UI strings, content, templates, emails and marketing. The table names the English words;
-the lint holds each language's own rows (the Portuguese rows below) and runs them together over every
-text, so a pattern refuses its word in any language: the Portuguese `garant` row refuses the German
+the lint holds each language's own rows (English in `advice.en`, where every word of the praise row
+stands, read against this table by `packages/content/src/style/banned-praise.test.ts`; the
+Portuguese and German rows below) and runs them together over every text, so a pattern refuses its word in any language: the Portuguese `garant` row refuses the German
 `Keine Garantie für Kursgewinne`, as the guarantee row bans in every language. A per-phrase
 allow-list holds proper names of taxes such as "imposta di bollo" or "box 3":
 
@@ -120,9 +127,10 @@ The Portuguese rows (decided 2026-11-15; the voice is §9):
   number, then `no`, `na`, `pelo`, `pela`, `por`, `junto do`, `perante o` or `com o` (or their
   plurals) and a regulator of the list's `regulators`, by its initials or its full name, or
   `regulador` (`Registada na CMVM`, `Inscrita junto do Banco de Portugal`); `alertas de preço` and
-  `sem alertas`. Portuguese adds rows the English list has no word for: praise (`muito bem`,
-  `bom trabalho`, `continue assim`), reassurance, which §1's register rules out (`não se preocupe`,
-  `fique descansado`, `paz de espírito`, `bom caminho`), and the pronoun `você` (§9). The filler
+  `sem alertas`. Portuguese holds the praise row's praise (`muito bem`, `bom trabalho`,
+  `continue assim`) and its reassurance, which §1's register rules out (`não se preocupe`,
+  `fique descansado`, `paz de espírito`, `bom caminho`), in its own words, and adds a row the
+  English list has no word for: the pronoun `você` (§9). The filler
   words: `jornada`, `poderoso`, `desbloquear`, `potenciar`, `alavancar`, `robusto`, `pontos-chave`
   and their kin, `por favor` and `lamentamos` (§1.6, §1.8).
 - Words with an everyday sense the copy needs stay off the list, as their English counterparts do:
@@ -977,7 +985,8 @@ unsubscribe header; nothing is ever sent that was not asked for.
    citation joined to a percentage (`art. 33.1 to 28%`, refused by §4), so read every citation
    beside a percentage.
 4. Buttons are verbs; errors name the fix; nothing says "we" in an error.
-5. No sentence tells anyone what, when or where to buy, hold or sell; templates and reminders are
+5. No sentence tells anyone what, when or where to buy, hold or sell; no sentence hedges twice (one
+   caveat on a claim; the lint has no row for it, so read it by hand); templates and reminders are
    mechanical. Read by hand what the lint passes (§2), such as a sentence with `{sold}`, `{fee}`,
    `{log}` or `{file}` filled with units, an ICU branch whose verb follows a figure or a date (the
    lint refuses a listed verb only where it opens the branch), and, in English and German, a
@@ -995,7 +1004,9 @@ unsubscribe header; nothing is ever sent that was not asked for.
    counsel's read. A changed term is recorded in §9 for pt-PT and in §10 for German. The word it
    replaces joins the `RETIRED` list of both one-word tests (`packages/content/src/one-word.test.ts`,
    `packages/app/src/lib/i18n/one-word.test.ts`). German's strings so far (`docs/ROADMAP.md`, M2's German item) stay hidden until the native
-   reader's read.
+   reader's read. The public record page's Portuguese is read by the owner before it is shared
+   (`docs/ROADMAP.md`, M3's Done when 1); the app's native read above (#414) stands unchanged until M4 reworks
+   the app.
 10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
     stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's
     own review). Before launch the owner signs them off after the native reader's read (#414);
