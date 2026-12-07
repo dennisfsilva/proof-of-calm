@@ -631,6 +631,9 @@ entry's source: `docs/DOMAIN.md` §2.2), so no export tells an estimated cost by
 
 ## M3 — Accounts, sync, reminders, store apps
 
+Frozen on 2026-12-07 by ADR-0060: M3, M4 and M5 as written below wait for the re-plan that follows
+the direction review, and M3 does not start from this text.
+
 M2's carry-overs, which M3's planner reads first: #755 (from M2's stage audit).
 
 **Done when**

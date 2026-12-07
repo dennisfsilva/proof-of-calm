@@ -1,6 +1,6 @@
 # ADR-0009: Templates, not recommendations
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0060 (templates leave the first run) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 

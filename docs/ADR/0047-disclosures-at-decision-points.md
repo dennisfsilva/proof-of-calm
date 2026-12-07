@@ -1,6 +1,6 @@
 # ADR-0047: Disclosures at decision points
 
-Status: Accepted · Date: 2026-10-19 · Deciders: the process session, on the owner's delegation
+Status: Accepted; superseded in part by ADR-0060 (the acknowledged plan-creation text and where the disclosures sit) · Date: 2026-10-19 · Deciders: the process session, on the owner's delegation
 
 Supersedes the placement list of ADR-0011 (the eight places of `docs/LEGAL.md` §4 as written on
 2026-10-16) and nothing else: ADR-0011's principle, honesty as part of the design, stands. The

@@ -1,6 +1,6 @@
 # ADR-0041: Position and launch plan
 
-Status: Accepted · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0002 (the store apps may ship before accounts), ADR-0007 (CSV import for the launch exchanges in M2, not M4) and ADR-0008 (Portuguese and German at the launch, not in M3)
+Status: Accepted; superseded in part by ADR-0060 (the position, the first people and the release order) · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0002 (the store apps may ship before accounts), ADR-0007 (CSV import for the launch exchanges in M2, not M4) and ADR-0008 (Portuguese and German at the launch, not in M3)
 
 ## Context
 

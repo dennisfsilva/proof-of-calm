@@ -1,0 +1,121 @@
+# ADR-0060: The record first, the plan optional, and a public tool before any rebuild
+
+Status: Accepted · Date: 2026-12-07 · Deciders: owner (2026-12-07), on the direction review of 2026-12-06 and 2026-12-07 · Supersedes in part ADR-0003 (the monthly tap as the product's one loop), ADR-0009 (templates in the first run), ADR-0010 (the Plus tier's contents and price, and "free core forever" as a published promise), ADR-0041 (the position, the first people and the release order) and ADR-0047 (the acknowledged plan-creation text and where the disclosures sit) · Amends ADR-0039 (the condition for reopening connections) · Leaves ADR-0013 as it stands
+
+## Context
+
+M2 ended on 2026-12-04 with no release, no landing page and no person outside the owner's machine
+having used the product. On 2026-12-06 the owner asked for an unbiased review of the whole direction
+before launch: whether a DCA planner with Learn can succeed and earn, whether the warnings are
+necessary, whether to add the wallet and exchange connections CoinMarketCap offers, how the product
+earns, the brand, the user experience, and the feeling the owner wants from it. The review's
+evidence is in `docs/research/direction-review-2026-12.md`. What decided this record:
+
+- No standalone DCA planner or tracker shows traction; a free app of the same shape has too few
+  ratings to display. The need holders voice is a dated record of their purchases across exchanges
+  without a spreadsheet.
+- As built, nothing can be recorded before a plan with an end date exists; the first value takes 10
+  taps, 2 typed fields and about 520 words; the holding date shows only inside an opened Log row.
+- No warning, acknowledgement or "not advice" line is legally required of a product that executes
+  nothing and recommends no provider (`docs/BENCHMARK.md` §2, re-tested and adversarially checked).
+- Exchange sign-in "without API key" is partner-only at Binance, Coinbase and Kraken, and Trade
+  Republic offers no interface. Of five breaches since 2022, three leaked lists of who holds what,
+  not keys.
+- EUR 3 a month for sync and reminders is the weakest paid offer in the category. With a free core
+  the comparable products earn up to about EUR 1,000 a month; the products that pay a salary charge
+  for the product itself or cover every savings plan.
+- In two simulated panels (350 people; hypotheses, not measurements) the record was the front door
+  holders chose, a connected tracker the one they rejected most, and plain wording was preferred to
+  warm 145 to 45.
+- Three red-team attacks showed that keeping a record needs the costly change to the data model, so
+  a stateless public tool is the smallest true test, and that the owner's own steps are the critical
+  path.
+
+The owner's aim, stated on 2026-12-07: EUR 100,000 a year, or at least a very well paid side
+project. The owner works in Portuguese and English, not German.
+
+## Options considered
+
+1. **The current plan, repaired**: a DCA planner and log with fewer warnings and a better first run.
+   Its own audience was the most loyal in the simulated test; five of seven holder segments never
+   opened it.
+2. **A connected portfolio tracker**: closed to an independent developer (partner sign-in), set
+   against the breach evidence, and the option holders rejected most.
+3. **The monthly ritual as the product**: the cheapest change, read by most as a game.
+4. **The record first**: every purchase as a dated line, a long view on top, the plan as an optional
+   mode, proof documents later; a stateless public tool before any rebuild.
+5. **A wider or deeper product at once**: a tracker for every savings plan, or a tax-result product.
+   Each has the better revenue evidence and needs a team, securities data or a lawyer's answer first.
+
+## Decision
+
+Option 4, with the parts of option 5 tested by counted doors before anything is built for them.
+
+1. **The product** is a private record of what a person put into crypto and how long they have held
+   it. Four layers: the record (every purchase as a dated line: coin, units, cost, place, time held,
+   and where the country has a holding period the day the purchase leaves it, stated as a fact with
+   both its sides); the long view (cumulative money put in and units, a goal the person sets in
+   money put in or units, worth as a second line, nothing shorter than a year by default); the plan
+   (an optional mode: a buy day and an amount, one question a month or none when an exchange file
+   settles it, no end date required, the dated sell window reduced to an optional exit note); proof
+   (per-purchase year documents, encrypted backup and sync; later, paid). The name stays.
+2. **Order of building.** First a stateless public page: type a purchase or read a Kraken or Trade
+   Republic file, see the record and the long view computed on the device, keep it as a record file.
+   No schema change, no new navigation, no new reader. Then, only after strangers have used it, the
+   app reworked around the record (the plan optional, three destinations: Home, Record, Plan while a
+   plan is on), built once together with the visual redesign from a prototype the owner approved.
+3. **The gate between them**, four weeks after the page is live; the thresholds are judgement, not
+   evidence: at least 150 records made by strangers, at least one in five reaching "keep", at least
+   25 opens of the price page, and three of five watched people finishing unaided. A miss changes
+   the headline once and runs four more weeks; a second miss leaves the page online and stops the
+   sessions.
+4. **Counted doors on the page** decide what is built next: a Bitcoin address read from the device;
+   a Bitpanda read-only key kept on the device; the other assets a Trade Republic file holds; "my
+   exchange is"; and a price button whose offer alternates by week between a EUR 29 yearly pass with
+   a free core, the whole app paid after 60 days at EUR 29 to 79 a year, and EUR 79 once.
+5. **Templates, the required end date and the acknowledged plan-creation text leave the first run.**
+   Learn leaves the navigation: its modules become explanations in context and public pages.
+6. **Voice**: plain, exact and dry. The product says what happened and what it means at the moments
+   that are silent today, and never praises, never hedges twice and never tells anyone to buy, hold
+   or sell.
+7. **Legal weight**: one line at the door, a plain Risk page that is easy to find, and one "computed
+   from your dates under this rule, reviewed on this date" line where a date or a document is
+   produced. The acknowledgement and its re-ask stop; the stored field stays. Kept: no questionnaire
+   that selects anything, no ranking, no claim of regulatory status, and the UK block (ADR-0029).
+8. **Ways in**: fast typing with units estimated from the day's close and marked as estimates; files
+   read on the device, a documented generic CSV, readers added by counted requests; coins already
+   owned. Never an exchange login, a key on a server or a server-side list of holdings. ADR-0039
+   stands, and its condition for reopening connections becomes the door counts of item 4.
+9. **Money**: "free forever" is not published for the product; the record and its export are always
+   free. The offer is chosen from the price button's counts. No affiliate links in the app.
+10. **People and languages**: long-term holders, scheduled and irregular buyers alike; Portuguese
+    and English first; a German page only after a lawyer's and a native reader's read.
+11. **Frozen until the gate or a later decision says otherwise**: accounts and sync (M3 as
+    `docs/ROADMAP.md` wrote it), store apps, new countries and languages, new Learn modules, more
+    exchange readers, the trade-mark filing.
+
+## Consequences
+
+- The roadmap from M3 on is re-planned by `/crew:roadmap`; until then M3 does not start.
+- The rule documents change with the first branch that changes the copy, as every document does
+  with the behaviour it describes: `docs/LEGAL.md` §3 to §5, `docs/CONTENT-STYLE.md` §1, §2 and §8,
+  `packages/content/style/banned.json`, and the briefs `.claude/agents/counsel.md` and
+  `.claude/agents/brand.md`, which today refuse what this record asks for.
+- `docs/GROWTH.md` keeps its channels and its rules for marketing; its position, release order,
+  targets and Plus tier are history until the re-plan rewrites them.
+- The costly change (the plan optional: a new stored shape, a new backup version, 77 readers of
+  country, currency, coins and rule) waits for the gate. The estimate for the public page is 8 to
+  11 sessions on existing code, with a stop at 20.
+- Measurement needs its own decision: ADR-0028 counts nothing in local-only mode, so the gate reads
+  what the server already sees without an identifier (loads of each door, requests for a coin's
+  price file), and an opt-in anonymous monthly ping waits for a new record.
+- Still the owner's alone: spending on a lawyer (the German tax-help wording first, then paid terms
+  and liability), on an IP attorney before any trade-mark filing and on a native German read;
+  applying to payment providers; the legal pages; five watched sessions with real people.
+- The honest range with a free core is a side income. The owner's aim needs one of the tested
+  changes to win: the product paid after a trial, other assets in the record, or a paid pack at the
+  sale, which needs the lawyer's answer first.
+
+## Disagreement
+
+None. The review's red team argued for testing a wider product alongside; item 4 does that.

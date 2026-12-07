@@ -1,6 +1,6 @@
 # ADR-0003: The usage loop is reminder → one tap → done
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0060 (the monthly tap is one mode of the product, not its one loop) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
