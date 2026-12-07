@@ -43,8 +43,16 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     ['badge', 'A badge for it. Badges.', ['advice: badge', 'advice: Badges']],
     ['level up', 'Level up. Levelup.', ['advice: Level up', 'advice: Levelup']],
     ['crush', 'Crushing it. Crush it.', ['advice: Crushing', 'advice: Crush']],
-    ['win', 'A win for you.', ['advice: win']],
-    ['don’t worry', 'Don’t worry.', ['advice: Don’t worry']],
+    [
+      'win',
+      'A win for you. A winning month. Bitcoin wins again.',
+      ['advice: win', 'advice: winning', 'advice: wins'],
+    ],
+    [
+      'don’t worry',
+      'Don’t worry. No need to worry. Nothing to worry about.',
+      ['advice: Don’t worry', 'advice: No need to worry', 'advice: Nothing to worry'],
+    ],
     ['you’re on track', 'You’re on track.', ['advice: You’re on track']],
     ['peace of mind', 'Peace of mind.', ['advice: Peace of mind']],
   ])('finds the %s row', (_row, text, expected) => {

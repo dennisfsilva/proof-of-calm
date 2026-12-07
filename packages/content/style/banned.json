@@ -48,8 +48,8 @@
       "badges?",
       "level[- ‑]?up",
       "crush\\p{L}*",
-      "win",
-      "don['’]?t worry",
+      "win(?:s|ning)?",
+      "(?:don['’]?t|no need to|nothing to) worry",
       "you['’]re on track",
       "peace of mind"
     ],
