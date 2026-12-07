@@ -40,7 +40,10 @@ lessons that match in the design note; a new lesson is added here, never to the 
 - A constraint on generated text is checked against every source of that text, the app's own messages
   and the profile's copied sentences alike (#33).
 - A requirement handed to a reviewer is quoted from the design note, never paraphrased
-  (dennisfsilva/proof-of-calm-archive#387).
+  (dennisfsilva/proof-of-calm-archive#387). The other way too: a brief that relays a reviewer's
+  judgment quotes what the reviewer proposed, not only the strings it cited. #777's fix brief read
+  brand's "the planned strings with their years" as "keep the years", where brand had asked to add
+  them, and that cost a review round (#778, 2026-12-07).
 - A native form element on a screen the CSP specs open fails WebKit's hashed CSP (#33: a native select
   recorded a style-src-attr violation): use the ui components there, or run that CSP spec on the iphone
   project before the PR.
@@ -1461,3 +1464,18 @@ lessons that match in the design note; a new lesson is added here, never to the 
   file that holds personal data, and leave names and account numbers out of the report; a source
   like that is cited without its URL. On 2026-11-13 an agent saved six real exchange exports from
   public repositories, with their owners' names and IBANs, and they were deleted the same evening.
+- A ban-list row's brief lists the praise forms the row must refuse and the plain sentences it must
+  pass in every position, each a test before the row: at a sentence's start and end, before a colon,
+  a comma, a dash or a paragraph break, and followed by "to". The style guide states the row's
+  contract beside it, what it refuses and where, so a review reads the row against the contract. In
+  #765 the rows failed a new position in each review round; in #777 the stated contract, "its own
+  clause, no letter or digit before or after it across spaces alone", closed the regress (#778,
+  2026-12-07).
+- A new case added to a page's rule is read against every reason the same section gives for the
+  rule's other cases before the builder starts. In #777 the record page's under-review case brought
+  back the "not advice" that the computed-from line had removed, and three reviewers found it at
+  once (#779, 2026-12-07).
+- A carve-out that leans on an earlier decision names the clause that decision covered. #779's
+  record-line venue cited the own-data decision of 2026-11-13, which covers a venue the person
+  logged, not a venue read from a file (ADR-0056's import clause); the question is carried to the
+  M3 legal reads (#766, 2026-12-07).
