@@ -60,8 +60,9 @@ The product is called **Proof of Calm** (ADR-0040). Before anything public ships
    2026-06-18: a bare reference equally accessible to all is not a recommendation; ADR-0047). A
    venue is named only within §6 Q4's carve-out: as a file's format, as the person's own data and,
    on the public record page, as a counted door; the M3 legal reads support that widening for the
-   page's file reader, the Bitpanda door and the list, and leave the other-assets door open (R5.q3,
-   R5.q4 of `docs/research/legal-reads-2026-12.md`; §9).
+   names beside "Read a file", the Bitpanda door and the list, and leave the venue named back from
+   the person's file and the other-assets door open (R5.q3, R5.q4 of
+   `docs/research/legal-reads-2026-12.md`; C2; §9).
 5. Second person only for the user's own plan ("the plan you set"), never for the market.
 6. Historic data is descriptive, dated and carries the past-performance line; no projections (a
    template card's drawdown band is a dated fall, not a return: it carries its dates, and the line
@@ -198,15 +199,18 @@ this section owns their English, and counsel and brand settle the final words:
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
-  `docs/research/direction-review-2026-12.md` §3.3). No MiCA or Delegated Regulation 2017/565 rule
-  read binds to the sentence a page that offers no crypto-asset, seeks no admission to trading and
-  is no crypto-asset service provider or investment firm, and the page is none of these (R8.q1 to
-  R8.q8; R8.q11 to R8.q15, inference); whether leaving it out omits material information (R2.q8) is
-  open in §9.
+  `docs/research/direction-review-2026-12.md` §3.3). The MiCA and Delegated Regulation 2017/565
+  rules read bind only offerors, applicants for admission to trading, crypto-asset service providers
+  and investment firms to the sentence, and on the Union definition the page is none of these
+  (R8.q1 to R8.q8; R8.q11 to R8.q15, inference; whom the Regulation's Art. 1 adds to the chapter
+  that holds Art. 44 is not established, R8 Reading 4); whether leaving it out omits material
+  information (R2.q8) is open in §9; until a read settles R2.q8, the shared page carries both lines
+  (§9).
 - The record file holds no text, as the JSON backup holds none (the export row above), and the page
-  shows no export line beside Keep: the door line stands in its place (§9). Keep presents the file
-  as the person's backup, and the page offers the file at the moments the record changes, so a
-  backup exists (R1.q9, §9).
+  shows no export line beside Keep: the door line stands in its place (§9); until a read settles
+  R2.q8, the shared page carries both lines (§9). Keep presents the file as the person's backup, and
+  the page offers the file at the moments the record changes, so the person can keep a current
+  backup (R1.q9, §9).
 - The price offer (ADR-0060 item 4; `docs/ROADMAP.md` M3, Done when 11) says "not built yet" beside
   its price, in the same element, and the page behind it says that Proof of Calm is not built yet,
   that there is nothing to buy, and that Proof of Calm counted the visit (R2.q6, R2.q7, R2.q10; §9).
@@ -347,11 +351,11 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    the exchange. Read on 2026-12-07: a venue's name shown alike to every reader "without further
    indications" is no recommendation in ESMA's non-binding reading (R5.q3, R5.q4, R5.q13 of
    `docs/research/legal-reads-2026-12.md`), which covers the names beside "Read a file", the Bitpanda
-   door and the list; the venue named back from the person's own file, in the list of rows left out
-   and in the read's own lines, rests on the own-data decision of 2026-11-13 (C2), and it and the
-   other-assets door are open in §9. Every place the page names a venue is one of these
-   four, besides a figure's publisher named as its source under the carve-out above (the chart's
-   data line credits Kraken or Bitstamp) and the venue a record line carries when the person's own
+   door and the list. The venue named back from the person's own file, in the list of rows left out
+   and in the read's own lines, rests on the own-data decision of 2026-11-13 (C2). Whether naming
+   that venue back is a recommendation, and the other-assets door, are open in §9. Every place the
+   page names a venue is one of the four places above, besides a figure's publisher named as its
+   source under the carve-out above (the chart's data line credits Kraken or Bitstamp) and the venue a record line carries when the person's own
    file or entry names it, unlinked, with no logo, status word, comparison or reason to use it (the
    own-data decision of 2026-11-13, which covered "showing back a venue the person logged"; C2 of
    the M3 legal reads; Kraken for a purchase read from a
@@ -364,7 +368,8 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    projection and no hindsight figure without its label? On the public record page the chart's data
    line carries no past-performance sentence, the door line carrying its weight (§4, The public
    record page; read on 2026-12-07 for MiCA and Delegated Regulation 2017/565, open for R2.q8 in
-   §9).
+   §9; until a read settles R2.q8, the shared page carries both lines (§9), and neither is a repeat
+   under Q7 or Q9 while that holds).
 7. Does the change add a checkbox, banner, modal or email sentence that repeats a warning already
    shown on this path, or a line on the public record page that repeats a legal line already on
    the page (the door line; the computed-from line, once on the page, so a second one in an opened
@@ -378,8 +383,9 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    checkout)? If yes, is there exactly one disclosure within §4's sentence limits, with a link, in
    the content style (§4); if no, is there none? On the public record page the decision points are
    the door, the chart's first view of past values and the record file; the door line is the page's
-   one disclosure, the chart carries only its data line and the record file no text (§4, The public
-   record page).
+   one disclosure, the chart carries only its data line (until a read settles R2.q8, the shared page
+   carries both lines (§9), and neither is a repeat under Q7 or Q9 while that holds) and the record
+   file no text (§4, The public record page).
 10. Does it store or read anything in the browser beyond what the user asked for, and is that named
     in the cookie-free statement (§5)?
 11. If money is involved: are the Consumer Rights Directive art. 6 items, the "order with obligation
@@ -562,10 +568,14 @@ until a later read settles it:
   the data line under the chart with no past-performance sentence, no export line, Keep presenting
   the file as the person's backup and offering it at the moments the record changes (R1.q9), the
   door line once under the headline, before the first date (R3's item below). While R2.q8 is open
-  the page is not shared unless the chart carries the past-performance sentence of §4's row for the
-  first view of historic data and the line of §4's export row stands beside Keep; a later read
-  under ADR-0062 that settles R2.q8 lifts that condition. R3.q9 keeps R3's own default (the item
-  below), which does not hold the share.
+  the page is not shared unless (a) the chart's data line carries the past-performance sentence of
+  §4's row for the first view of historic data as its second sentence, in the same element and with
+  no link of its own (the door line keeps the Risk link), and (b) a page form of §4's export row
+  stands beside Keep, without the row's "not advice", which the door line says: "Proof of Calm
+  writes this file from your own entries; check its figures before any tax or financial use.";
+  neither line is a repeat under §6 Q7 or Q9 while this condition holds. A later read under
+  ADR-0062 that settles R2.q8 lifts it. R3.q9 keeps R3's own default (the item below), which does
+  not hold the share.
 - The rule that picks the "my exchange is" list's members (§6 Q4). The members follow a stated rule
   that does not depend on Proof of Calm's preference; the candidates are the providers in ESMA's
   public register of crypto-asset service providers (the register §3 item 4 links) and the venues
@@ -591,7 +601,7 @@ read settles it, with both sides and the default the product follows until then:
   lack of "the safety that a person is entitled to expect" (R1.q10). Default: the page and the app
   are treated as in scope from 9 December 2026; the Terms do not limit or exclude liability for a
   lost record (R1.q12, R1.q19, §5's Terms row); the page presents the file as the person's backup
-  and offers it at the moments the record changes, so a backup exists (R1.q9).
+  and offers it at the moments the record changes, so the person can keep a current backup (R1.q9).
 - Where the price offer says "not built yet" (R2). For the offer itself: the click is a
   transactional decision (R2.q15), point 5 turns on what the invitation discloses (R2.q10, R2.q22),
   and the practice is judged on its "overall presentation" (R2.q6). For the page after the click:
@@ -601,10 +611,10 @@ read settles it, with both sides and the default the product follows until then:
 - The holding-date lines for Portugal (R3). Is a computed holding-status date, with the line that
   names its rule, "consulta jurídica" (R3.q9)? For information: the definition speaks of
   "aconselhamento jurídico" (R3.q9), and the acts are proper to lawyers and solicitors only "no
-  interesse de terceiros e no âmbito de atividade profissional" (R3.q7), both conditions together;
-  whether a free page is a "professional activity" the act does not define (inference: no definition
-  in its arts. 1 to 17). Against: the same definition's "interpretação e aplicação de normas
-  jurídicas" (R3.q9), and the carve-out for "informações genéricas" names only public bodies
+  interesse de terceiros e no âmbito de atividade profissional" (R3.q7), both conditions together.
+  The act does not define "professional activity", so whether a free page that the owner may later
+  charge for is one stays open (inference: no definition in its arts. 1 to 17). Against: the same
+  definition's "interpretação e aplicação de normas jurídicas" (R3.q9), and the carve-out for "informações genéricas" names only public bodies
   (R3.q10). Default: the lines stand as §4 words them with the door line once, under the headline,
   on the same page as the dates and before the first of them (§4; no repeat, §6 Q7); the page
   applies the rule only to dates the person entered, never answers a question the person writes
