@@ -167,7 +167,7 @@ landing page says so in one sentence. It loses a few sign-ups and keeps the wron
 |---|---|
 | Promise | A plan you keep, and a record of every purchase wherever the coins are |
 | Motto | "Discipline. Consistency. Averaging." Its initials spell DCA. Chosen by the owner on 2026-10-17 over "Don't chase. Accumulate.", whose "Accumulate." is a second-person imperative about buying that `docs/CONTENT-STYLE.md` §2 and `docs/LEGAL.md` §6 ban. It stays in English in every language, because the initials work only in English. It goes on the landing page, in bios and on the press page; at 35 characters it does not fit the 30-character store subtitle (§4.6) |
-| Character | "A careful friend who happens to be an accountant and a developer": precise, calm, on the user's side; never cheerful, urgent, clever or reassuring (`docs/CONTENT-STYLE.md` §1) |
+| Character | Plain, exact and dry: "a careful friend who happens to be an accountant and a developer" (the register, with what it never does: `docs/CONTENT-STYLE.md` §1) |
 | Signature page | "What this app leaves out": news, price notifications (one line on Today, once per fall, in their place), sentiment indexes, ads, affiliate links, streaks and badges, trading, exchange keys, a token; one sentence of reason for each |
 | Look | The ring is the plan and the accent dot is "now" (`docs/DESIGN.md` §1–2); warm paper, matte charcoal, no gradients or illustration. Marketing images show the mark, a product screen or one sentence, never a price chart |
 | Descriptor | "DCA planner" in English; the German and Portuguese descriptors chosen by native speakers against the search terms in §4.1 |
