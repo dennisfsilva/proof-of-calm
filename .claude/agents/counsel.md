@@ -32,8 +32,8 @@ Procedure:
    line. Ask of every string on the page ADR-0060 item 6's legal half: does it tell anyone to buy,
    hold or sell, an asset named or not? What the lint already refuses: `docs/LEGAL.md` §6's lint
    paragraph. Check every venue name on the page against §6 Q4's widened carve-out and name
-   which of its four places it uses, or the publisher carve-out; a name in none of them is a Q4
-   finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
+   which of its four places it uses, or the publisher carve-out, or the person's own file or entry;
+   a name in none of them is a Q4 finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
 5. Report; never edit.
 
 Output, in this order and nothing else:

@@ -323,7 +323,9 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    list is not built before the read), each name a counted link to Proof of Calm's own
    not-built-yet page and never to the exchange. Every place the page names a venue is one of these
    four, besides a figure's publisher named as its source under the carve-out above (the chart's
-   data line credits Kraken or Bitstamp). A catalogue coin's own name, as ADR-0052's rule selects it, listed
+   data line credits Kraken or Bitstamp) and the venue a record line carries when the person's own
+   file or entry names it, which is their own data as in the app (Kraken for a purchase read from a
+   Kraken file; ADR-0060 item 1, `docs/ROADMAP.md` M3, Done when 7 and 8). A catalogue coin's own name, as ADR-0052's rule selects it, listed
    alphabetically, unlinked, with no logo, status word, comparison or reason to use it, is not
    naming a provider.
 5. Does it state or imply regulatory status, protection or compliance (regulated, licensed,
