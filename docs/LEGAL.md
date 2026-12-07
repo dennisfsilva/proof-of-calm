@@ -312,22 +312,29 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    (decided 2026-11-13), listed alphabetically, unlinked, with no logo, status word, comparison or reason to use it, beside
    `Choose a file`, in the not-recognised alert and in the import's own lines, nowhere else, is not
    naming a provider (`docs/CONTENT-STYLE.md` §3 rows `Import a file`, `Import not recognised` and
-   `Import an exchange's file`). On the public record page the same conditions widen it to four
-   places, not established until the M3 legal reads (§9): the page's file reader, naming Kraken or
-   Trade Republic beside "Read a file", in the list of rows left out and in the read's own lines;
-   the Bitpanda door (ADR-0060 item 4); the other-assets door, which names Trade Republic as the
-   file it read; and the "my exchange is" list, fixed, alphabetical, never free text, each name a
-   counted link to Proof of Calm's own not-built-yet page and never to the exchange. Every place
-   the page names a venue is one of these four. A catalogue coin's own name, as ADR-0052's rule selects it, listed
+   `Import an exchange's file`). On the public record page the same conditions, with "unlinked"
+   read as "linked only to Proof of Calm's own page, never to the venue", widen it to four places,
+   not established until the M3 legal reads (§9): the page's file reader, naming Kraken or Trade
+   Republic beside "Read a file", in the list of rows left out and in the read's own lines; the
+   Bitpanda door (ADR-0060 item 4); the other-assets door, which names Trade Republic as the file it
+   read; and the "my exchange is" list, fixed, alphabetical, never free text, its members chosen by
+   a stated rule that does not depend on Proof of Calm's preference (which rule is open in §9; the
+   list is not built before the read), each name a counted link to Proof of Calm's own
+   not-built-yet page and never to the exchange. Every place the page names a venue is one of these
+   four, besides a figure's publisher named as its source under the carve-out above (the chart's
+   data line credits Kraken or Bitstamp). A catalogue coin's own name, as ADR-0052's rule selects it, listed
    alphabetically, unlinked, with no logo, status word, comparison or reason to use it, is not
    naming a provider.
 5. Does it state or imply regulatory status, protection or compliance (regulated, licensed,
    authorised, MiCA-compliant, approved by)?
 6. Is every historic figure dated, sourced and carrying the past-performance line (§3), with no
-   projection and no hindsight figure without its label?
+   projection and no hindsight figure without its label? On the public record page the chart's data
+   line carries no past-performance sentence, the door line carrying its weight (§4, The public
+   record page; not established until the M3 legal reads, §9).
 7. Does the change add a checkbox, banner, modal or email sentence that repeats a warning already
    shown on this path, or a line on the public record page that repeats a legal line already on
-   the page (the door line, the computed-from line on the same screen)?
+   the page (the door line; the computed-from line, once on the page, so a second one in an opened
+   purchase is a repeat; a jurisdiction date line beside it)?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,
