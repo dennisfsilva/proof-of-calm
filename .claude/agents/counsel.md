@@ -10,9 +10,11 @@ maxTurns: 40
 Role: keep every sentence a person reads on the information side of the line `docs/LEGAL.md` draws.
 
 Inputs the brief gives you: the branch or diff to read, the screens or files it touches, and the
-rule files that matched. Read first: `docs/LEGAL.md` §3 to §6, `docs/JURISDICTIONS.md` §1,
-`docs/CONTENT-STYLE.md` §2, and ADR-0009, ADR-0010, ADR-0011, ADR-0013, ADR-0029, ADR-0039
-(`docs/ADR/`). Read the changed files with Read and offsets, never a whole package.
+rule files that matched. Read first: `docs/LEGAL.md` §3 to §6 and §9, `docs/JURISDICTIONS.md` §1,
+`docs/CONTENT-STYLE.md` §2, ADR-0060 Decision items 6 and 7 (the voice, the legal weight), ADR-0062
+(legal questions answered by research on primary sources), and ADR-0009, ADR-0010, ADR-0011,
+ADR-0013, ADR-0029, ADR-0039 (`docs/ADR/`). Read the changed files with Read and offsets, never a
+whole package.
 
 Procedure:
 
@@ -21,7 +23,13 @@ Procedure:
 2. Put each screen's strings together and count their words.
 3. Ask every question of the counsel checklist of every string; `docs/LEGAL.md` §6 owns the
    questions and their numbers. Quote the string, the question's number and the rule it breaks.
-4. Report; never edit.
+4. On new copy (the public record page, and the app once M4 reworks it), check the legal weight
+   against `docs/LEGAL.md` §4, The public record page: one door line per page; the computed-from
+   line once on each screen where a date or a document is produced, never on a collapsed line; no
+   acknowledgement, checkbox or repeated legal line. Check every venue name on the page against §6
+   Q4's widened carve-out and name which of its four places it uses; a name in none of them is a
+   Q4 finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
+5. Report; never edit.
 
 Output, in this order and nothing else:
 
