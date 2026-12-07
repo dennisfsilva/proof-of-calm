@@ -546,7 +546,7 @@ read settles it:
   2026-12-07 (R8, joined with R2, R3 and R1): MiCA art. 6(5), 7(1) and 66(3) and Delegated
   Regulation 2017/565 art. 44(4)(d) bind offerors, crypto-asset service providers and investment
   firms (R8.q1 to R8.q8, R8.q10), and Proof of Calm is not an investment firm on the Union
-  definition (R8.q11 to R8.q14, inference). Open: whether the chart without the sentence, or Keep
+  definition (R8.q11 to R8.q15, inference). Open: whether the chart without the sentence, or Keep
   without the export line, omits "material information that the average consumer needs" (R2.q8),
   and whether the dates are legal consultation (R3.q9, an item below). Default: the page is not
   shared before the read; until then §4 writes it, the data line under the chart with no
@@ -579,8 +579,9 @@ read settles it, with both sides and the default the product follows until then:
 - Where the price offer says "not built yet" (R2). For the offer itself: the click is a
   transactional decision (R2.q15), point 5 turns on what the invitation discloses (R2.q10, R2.q22),
   and the practice is judged on its "overall presentation" (R2.q6). For the page after the click:
-  information is material only "if not already apparent from the context" (R2.q9, R2.q23). Default:
-  §4's price offer, the words beside the price and again on the page behind it.
+  information is material only "if not already apparent from the context" (R2.q9, R2.q23). The next
+  text to read: Directive 2005/29/EC Art. 7(2), not read. Default: §4's price offer, the words beside
+  the price and again on the page behind it.
 - The holding-date lines for Portugal (R3). Is a computed holding-status date, with the line that
   names its rule, "consulta jurídica" (R3.q9)? For information: the definition speaks of
   "aconselhamento jurídico" (R3.q9) given "no interesse de terceiros" (R3.q7). Against: the same
