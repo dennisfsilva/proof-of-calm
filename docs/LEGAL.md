@@ -50,19 +50,27 @@ The product is called **Proof of Calm** (ADR-0040). Before anything public ships
 
 1. The user chooses coins, amounts, cadence and rules. Templates pre-fill structure and defaults the
    user sees and edits; the risk label comes first.
-2. No questionnaire about income, goals, risk tolerance or age that selects or ranks templates.
+2. No questionnaire that selects anything (ADR-0060 item 7): no question about income, goals, risk
+   tolerance or age picks or ranks a template, a coin, an amount, a plan or a provider.
 3. No ranking, scoring or "top coins"; lists are alphabetical or by the user's choice.
 4. No exchange or provider recommendations, comparisons, links or affiliate codes, permanently
    (ESMA: introducing a provider can be advice; UK: no "arranging"). One exception: the Risk page
    carries one neutral link to ESMA's public register of crypto-asset service providers, labelled
    without a status word, so that a reader can check a provider before sending money (ESMA Q&A 2882,
-   2026-06-18: a bare reference equally accessible to all is not a recommendation; ADR-0047).
+   2026-06-18: a bare reference equally accessible to all is not a recommendation; ADR-0047). A
+   venue is named only within §6 Q4's carve-out: as a file's format, as the person's own data and,
+   on the public record page, as a counted door; that widening is not established until the M3
+   legal reads (§9).
 5. Second person only for the user's own plan ("the plan you set"), never for the market.
 6. Historic data is descriptive, dated and carries the past-performance line; no projections (a
    template card's drawdown band is a dated fall, not a return: it carries its dates, and the line
    comes with the path's first view of historic data, §4's Template row; the dated falls in the
    template explanations read the same way; a labelled assumption naming its source, Plan's timeline
-   label "Cycle high … assumes", is not a projection, `docs/CONTENT-STYLE.md` §6).
+   label "Cycle high … assumes", is not a projection, `docs/CONTENT-STYLE.md` §6). On the public
+   record page the door line carries the past-performance line's weight (§4, The public record page;
+   §9). The page's door "where this goes if I keep going, on my own assumptions" (ADR-0061 item 1) is
+   a counted interest: a plain link to a page that says it is not built yet, with no projection, no
+   figure and no field, until a projection has its own record under ADR-0011 and ADR-0013.
 7. Reminders are mechanical: "It is your buy day", never "a good time to buy".
 8. Education states facts and documented practices ("a rule some people follow"); each module
    carries its own caveat and links to no provider (ESMA's reverse-solicitation guidelines of
@@ -150,6 +158,27 @@ conversion line under them on a plan paid in USD, GBP or CHF, and their credit l
 form, an earlier date); the site line of §5 on site pages and in
 Settings → About.
 
+The public record page (ADR-0060 items 2 and 7; built in M3, its script
+`apps/web/src/site/islands/record.ts` (planned: M3)). Its legal weight is two lines and the Risk page;
+this section owns their English, and counsel and brand settle the final words:
+
+- The door line, under the page's headline, once: "Crypto can lose most of its value. Proof of Calm
+  keeps your records; it does not advise and it never places orders." It links the Risk page and is
+  the page's one disclosure. The app takes it on the empty Home and in About when M4 reworks the app.
+- The computed-from line, `Computed from your dates under {rule}, reviewed on {date}`: `{rule}` the
+  profile's holding rule as the source `ruleSources.holdingRule` names cites it, `{date}` its
+  `status.lastReviewed` (`docs/JURISDICTIONS.md` §2). Once on each screen where a date or a document
+  is produced (on the page, the record's head and an opened purchase), never on a collapsed line. On
+  the page it replaces "Computed from your dates, not tax advice", which the app keeps until M4.
+- The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
+  date]." stays under the figure (data and credit, as the row above has it), with no past-performance
+  sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
+  `docs/research/direction-review-2026-12.md` §3.3). Not established until the M3 legal reads (§9).
+- The record file holds no text, as the JSON backup holds none (the export row above), and the page
+  shows no export line beside Keep: the door line stands in its place (§9).
+- No acknowledgement, checkbox or repeated line on the page. The app as built keeps the plan-creation
+  text, its re-ask and the export line until M4 reworks it (ADR-0060 item 7).
+
 Removed on 2026-10-19, one reason each: the footer in the app (the app shell has no footer; the line
 moved to §5); the line at the top of each Learn module (a warning on every module is skipped, as
 repeated banners are, `docs/BENCHMARK.md` §3; the module's caveat box and dated figures stay,
@@ -185,6 +214,12 @@ country step, links the Risk page and the four pages About links, in one row und
 look: `docs/DESIGN.md` §8, the legal rows) and with no site line, so a person reaches them before a
 plan exists; the later steps carry the Risk link of
 their own disclosures only (the words: `docs/CONTENT-STYLE.md` §3, Country step).
+
+On the public record page (§4, The public record page) the door line stands in place of the site
+line: the page's foot carries the Risk link and the legal pages' links with no site line. The other
+site pages keep the site line until M4 reworks the app (ADR-0060 item 7). The Risk page stays as built
+(#250): plain, easy to find, linked from the door line and from the page's foot; a rewrite of its
+text waits for M4 unless the owner asks for one before the page is first shared.
 
 Retention: account and plan for the life of the account plus 30 days after deletion (undo), inactive
 accounts warned at 24 months and deleted at 27; auth and security logs 90 days; error events 30 days;
@@ -264,7 +299,13 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    (decided 2026-11-13), listed alphabetically, unlinked, with no logo, status word, comparison or reason to use it, beside
    `Choose a file`, in the not-recognised alert and in the import's own lines, nowhere else, is not
    naming a provider (`docs/CONTENT-STYLE.md` §3 rows `Import a file`, `Import not recognised` and
-   `Import an exchange's file`). A catalogue coin's own name, as ADR-0052's rule selects it, listed
+   `Import an exchange's file`). On the public record page the same conditions widen it to four
+   places, not established until the M3 legal reads (§9): the page's file reader, naming Kraken or
+   Trade Republic beside "Read a file", in the list of rows left out and in the read's own lines;
+   the Bitpanda door (ADR-0060 item 4); the other-assets door, which names Trade Republic as the
+   file it read; and the "my exchange is" list, fixed, alphabetical, never free text, each name a
+   counted link to Proof of Calm's own not-built-yet page and never to the exchange. Every place
+   the page names a venue is one of these four. A catalogue coin's own name, as ADR-0052's rule selects it, listed
    alphabetically, unlinked, with no logo, status word, comparison or reason to use it, is not
    naming a provider.
 5. Does it state or imply regulatory status, protection or compliance (regulated, licensed,
@@ -272,12 +313,16 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
 6. Is every historic figure dated, sourced and carrying the past-performance line (§3), with no
    projection and no hindsight figure without its label?
 7. Does the change add a checkbox, banner, modal or email sentence that repeats a warning already
-   shown on this path?
+   shown on this path, or a line on the public record page that repeats a legal line already on
+   the page (the door line, the computed-from line on the same screen)?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,
    checkout)? If yes, is there exactly one disclosure within §4's sentence limits, with a link, in
-   the content style (§4); if no, is there none?
+   the content style (§4); if no, is there none? On the public record page the decision points are
+   the door, the chart's first view of past values and the record file; the door line is the page's
+   one disclosure, the chart carries only its data line and the record file no text (§4, The public
+   record page).
 10. Does it store or read anything in the browser beyond what the user asked for, and is that named
     in the cookie-free statement (§5)?
 11. If money is involved: are the Consumer Rights Directive art. 6 items, the "order with obligation
@@ -409,4 +454,27 @@ copy above, after counsel's question on #443 (not the owner's own review; a lawy
   never sends them, and never reads the outbox copies or the id in `meta` (ADR-0019 Readings of
   2026-11-24).
 
-None is open.
+Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
+`docs/research/legal-reads-2026-12.md` (planned: M3), with the default the product follows until then
+(no source is quoted for either here; the research each rests on is quoted below):
+
+- §6 Q4's carve-out widened for the public record page: its file reader, the Bitpanda door, the
+  other-assets door and the "my exchange is" list. For it: §3 item 4's reading of ESMA Q&A 2882, "a
+  bare reference equally accessible to all is not a recommendation", and
+  `docs/research/direction-review-2026-12.md` §3.3, "A labelled list of providers identical for
+  everyone on a public page is probably outside the advice definition". Against it: `docs/BENCHMARK.md`
+  §2's reading of the same Q&A, "recommending a crypto-asset service or a CASP can be advice without
+  naming a transaction", and the direction review §3.3, "a link chosen from a person's own data is the
+  variant the ESMA text points at", which the other-assets door, shown only for a Trade Republic file,
+  comes nearest to. Default: as §6 Q4 writes it, the four places and no other; the page is not shared
+  before the read (the item of 2026-11-23 above).
+- The door line in place of the past-performance sentence under the page's chart and of the export
+  line beside Keep (§4, The public record page). For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
+  BaFin's test or CMVM practice requires a risk warning from a non-CASP; the warnings are a liability
+  and positioning choice", and the direction review §3.3, "no in-app risk warning, acknowledgement,
+  'not advice' line or past-performance line is required of a product that executes nothing, holds
+  nothing and recommends no provider". Against it: the direction review §5, "One legal line was
+  preferred to the long text 117 to 77, the long text winning with nervous and professional readers",
+  and its §7, which lists "A lawyer's answer on any legal point above" as not established. Default: as
+  §4 writes it, the data line under the chart with no past-performance sentence, no export line, the
+  door line once under the headline.
