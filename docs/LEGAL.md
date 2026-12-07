@@ -122,8 +122,7 @@ once, on Today. Asked again, the text counts under the row's 40 to 50 words, not
 120.
 
 Lines that are data, not disclosures, and do not count as a repeat: the jurisdiction card's date line, in
-one of four forms (this section owns them), except on the public record page (below), where the
-computed-from line stands in the date line's place and a date line beside it is a repeat (§6 Q7): plain, `Reviewed on 16 Oct 2026 · general information, not
+one of four forms (this section owns them): plain, `Reviewed on 16 Oct 2026 · general information, not
 advice`, while the rule's source is unknown; with Sources, `Reviewed on 16 Oct 2026 · general information,
 not advice · Sources`; generic, `Reviewed on 17 Oct 2026: the general profile, not a rule for your country ·
 general information, not advice`, for the generic profile, with no Sources; under review, `Not reviewed since
@@ -157,7 +156,9 @@ price filled in is the day's reference close and not the purchase price, the lin
 whose closes are Kraken's US dollar closes converted at the ECB's rate (`closes.usdLine`), the
 conversion line under them on a plan paid in USD, GBP or CHF, and their credit line (`docs/CONTENT-STYLE.md` §3, Entry
 form, an earlier date); the site line of §5 on site pages and in
-Settings → About.
+Settings → About. On the public record page (below) the computed-from line stands in the date line's place
+and a date line beside it is a repeat (§6 Q7); under review that page shows its own under-review form
+(below).
 
 The public record page (ADR-0060 items 2 and 7; built in M3, its script
 `apps/web/src/site/islands/record.ts` (planned: M3)). Its legal weight is two lines and the Risk page;
@@ -187,7 +188,9 @@ this section owns their English, and counsel and brand settle the final words:
   as the public holding-date page shows only that line (the date lines above): §1 of
   `docs/JURISDICTIONS.md` shows neither an under-review rule's words nor its Sources, and a date
   computed from that rule is the rule applied, so no date is computed and there is no computed-from
-  line. The app's M2 lines for such a country stay as they are until M4.
+  line. On the page the under-review line takes a page form without "general information, not advice", which
+  the door line says: `Not reviewed since 16 Oct 2026`. The app's M2 lines for such a country stay as
+  they are until M4.
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
@@ -344,7 +347,7 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    purchase is a repeat; a jurisdiction date line beside it)? On that page, do the lines keep §4's
    order: the profile's conditions beside the first holding-status date, then the computed-from
    line, then the rule's Sources, and for a country under review no such date and only the
-   under-review date line?
+   under-review date line, in its page form without "general information, not advice" (§4)?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,
@@ -501,8 +504,8 @@ Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
   before the read (the item of 2026-11-23 above).
 - The door line in place of the past-performance sentence under the page's chart and of the export
   line beside Keep, and, beside the dates, in place of the date line's "general information, not
-  advice" and of the "not tax advice" of the app's line "Computed from your dates, not tax advice"
-  (§4, The public record page); the M3 legal reads settle all three together. For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
+  advice" and the under-review line's, and of the "not tax advice" of the app's line "Computed from your dates, not tax advice"
+  (§4, The public record page); the M3 legal reads settle them together. For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
   BaFin's test or CMVM practice requires a risk warning from a non-CASP; the warnings are a liability
   and positioning choice", and the direction review §3.3, "no in-app risk warning, acknowledgement,
   'not advice' line or past-performance line is required of a product that executes nothing, holds
