@@ -7,7 +7,9 @@ consumer acts), part b R3, R4 and R6 (the lawyers' and accountants' acts, the eP
 the tax-figures door), part c R5, C1, C2 and R8 (MiCA, ESMA's texts and register, MiFID II and
 Delegated Regulation 2017/565). An assembler agent merged the parts the same day, copying every quote
 byte for byte by script from the parts' files; a second agent verifies each quoted source in the
-pull request's verification table. The questions R1 to R7 are `docs/ROADMAP.md` M3, Done when 2;
+pull request's verification table. The fix round the same day corrected what the second agents read
+otherwise and added four quotes copied by script from their rows (R3.q17, R5.q16, R7.q16, R8.q15),
+each marked as such. The questions R1 to R7 are `docs/ROADMAP.md` M3, Done when 2;
 C1 and C2 are the carry-overs of the session "The legal reads"; R8 is `docs/LEGAL.md` §9's second
 item of 2026-12-07, added by the orchestrator. Every claim names the quote it rests on; a step that
 rests on no quote says "inference"; a question no quote settles is written as not established and
@@ -25,7 +27,9 @@ the ELI form `https://eur-lex.europa.eu/eli/dir/2024/2853/oj/eng` both answered 
 empty body on 2026-12-07 (EUR-Lex's bot check), so each EU act was read from the Publications
 Office's repository behind EUR-Lex, `http://publications.europa.eu/resource/celex/<number>`, with
 `Accept: application/xhtml+xml` (curl `-L`), which serves the same Official Journal document
-(the orchestrator's fallback of 2026-12-07). Portuguese acts: diariodarepublica.pt renders by script
+(the orchestrator's fallback of 2026-12-07). The second agents' fetch the same day got HTTP 400
+from the CELEX form with that header alone and the XHTML once `Accept-Language: eng` stood beside
+it; the cellar addresses named below answered with `Accept` alone. Portuguese acts: diariodarepublica.pt renders by script
 and served no text to curl or WebFetch, so they were first read from the consolidated texts of the
 Procuradoria-Geral Regional de Lisboa (PGDL), "consolidated by the Procuradoria-Geral Regional de
 Lisboa, not the official journal", each with the version and last amendment the PGDL names (S3, S4,
@@ -99,7 +103,8 @@ runs of spaces collapsed to one space; " … " marks an omission within the same
   https://dre.pt/application/conteudo/550177), read 2026-12-07.
 - S14. Decreto-Lei n.º 131/2001, de 24 de abril, the official publication: Diário da República, I
   série-A, n.º 96, 24 April 2001, p. 2337. Its Article 1 rewords articles 8.º and 9.º of DL 383/89
-  and no other. https://files.diariodarepublica.pt/1s/2001/04/096a00/23372337.pdf (from
+  and no other; its Article 2 revokes art. 3.º n.º 2 and art. 8.º n.º 2 (the second agent's read of
+  2026-12-07; no quote here rests on either). https://files.diariodarepublica.pt/1s/2001/04/096a00/23372337.pdf (from
   https://dre.pt/application/conteudo/165044), read 2026-12-07.
 - S15. Decreto-Lei n.º 84/2021, de 18 de outubro, the official publication: Diário da República, 1.ª
   série, n.º 202, 18 October 2021, pp. 4 to 29.
@@ -113,7 +118,7 @@ runs of spaces collapsed to one space; " … " marks an omission within the same
   https://files.diariodarepublica.pt/1s/2015/09/18600/0843908441.pdf, read 2026-12-07.
 - S18. Decreto-Lei n.º 109-G/2021, de 10 de dezembro, the official publication: Diário da República,
   1.ª série, n.º 238, 1.º suplemento, 10 December 2021, pp. 21-(2) to 21-(52). Its Article 3 rewords
-  articles 1.º, 2.º, 4.º and 10.º of DL 138/90; it rewords articles 3.º, 7.º, 8.º, 9.º, 10.º, 14.º
+  articles 1.º, 2.º, 4.º and 10.º of DL 138/90; its Article 5 rewords articles 3.º, 7.º, 8.º, 9.º, 10.º, 14.º
   and 19.º of DL 57/2008, and in those it marks as unchanged ("[…]") every point quoted below from
   S16 and S17. https://files.diariodarepublica.pt/1s/2021/12/23801/0000200052.pdf, read 2026-12-07.
 - S19. Lei n.º 10/2023, de 3 de março, the official publication: Diário da República, 1.ª série, n.º
@@ -122,7 +127,9 @@ runs of spaces collapsed to one space; " … " marks an omission within the same
   https://files.diariodarepublica.pt/1s/2023/03/04500/0001100039.pdf (from
   https://dre.pt/application/conteudo/208124552), read 2026-12-07.
 - S20. Decreto-Lei n.º 162/99, de 13 de maio, the official publication, whose annex republishes DL
-  138/90: Diário da República, I série-A, n.º 111, 13 May 1999, pp. 2543 to 2548.
+  138/90: Diário da República, I série-A, n.º 111, 13 May 1999, pp. 2543 to 2548. Its article 1.º
+  holds the wording of DL 138/90 art. 6.º n.º 1 that R7.q8 quotes, "o preço total"; the annex's
+  republication of that paragraph reads "o preço expresso", without "total".
   https://files.diariodarepublica.pt/1s/1999/05/111a00/25432548.pdf, read 2026-12-07.
 - S21. Decreto-Lei n.º 9/2021, de 29 de janeiro, the official publication: Diário da República, 1.ª
   série, n.º 20, 29 January 2021, pp. 4 to 206. It rewords articles 11.º, 12.º and 13.º of DL 138/90
@@ -134,7 +141,8 @@ runs of spaces collapsed to one space; " … " marks an omission within the same
   https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx
   (curl, 2026-12-07; the page address was taken from the code's index,
   https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/codigo-do-iva-indice.aspx).
-- S23. Código do IVA, article 57.º, on the same portal.
+- S23. Código do IVA, article 57.º, on the same portal, a consolidated text that marks the article
+  "(Redação do Decreto-Lei n.º 35/2025, de 24 de março)".
   https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva57.aspx
   (curl, 2026-12-07).
 - S24. Lei n.º 10/2024, de 19 de janeiro, Regime Jurídico dos Atos de Advogados e Solicitadores, as
@@ -351,7 +359,7 @@ Every answer is partly established; the open half of each is in `docs/LEGAL.md` 
 | R5 | Whether a public page may name venues outside the app's import | A venue's name shown alike to every reader, with no further indications, is no recommendation in ESMA's non-binding reading (R5.q3, R5.q4, R5.q13). Open: the other-assets door; what "further indications" covers | §3 item 4, §6 Q4; §9 | The page: files; the counted doors and the price page; the landing |
 | R6 | Whether the tax-figures door and its page stay clear of a tax result | The label and a page that says only that it is not built and that the visit was counted do not say that Proof of Calm computes a tax result (R6.q1, R6.q4, R6.q6 to R6.q8). Open: whether a reader takes the label as a computed result | §6 Q14; §9 | The counted doors and the price page |
 | R7 | Whether the price offer must show its price with VAT | An invitation to purchase and Portuguese advertising show the total price with taxes (R7.q1, R7.q3, R7.q8); under CIVA art. 53 the seller charges no VAT (R7.q14, R7.q15). Open: whether a not-built offer is either; what VAT the total holds | §7 item 1 kept; §9 | The counted doors and the price page |
-| R8 | The door line in place of the past-performance sentence, the export line and the dates' not-advice lines | MiCA's and Delegated Regulation 2017/565's rules bind offerors, crypto-asset service providers and investment firms (R8.q1 to R8.q8, R8.q10); Proof of Calm is not an investment firm on the Union definition (R8.q11 to R8.q14, inference). Open: R2.q8's misleading-omission test and R3.q9 | §9 | The page: typed purchases; the page: Keep, trust and Portuguese; the landing |
+| R8 | The door line in place of the past-performance sentence, the export line and the dates' not-advice lines | MiCA's and Delegated Regulation 2017/565's rules bind offerors, crypto-asset service providers and investment firms (R8.q1 to R8.q8, R8.q10); Proof of Calm is not an investment firm on the Union definition (R8.q11 to R8.q15, inference). Open: R2.q8's misleading-omission test and R3.q9 | §9 | The page: typed purchases; the page: Keep, trust and Portuguese; the landing |
 | C1 | The rule that picks the "my exchange is" list's members | ESMA's register is public and holds the venues the page reads and Bitpanda (C1.q1, C1.q2, C1.q7 to C1.q11). Open: the rule itself, a product decision bounded by R5.q3 | §9 | The counted doors and the price page |
 | C2 | Whether a record line's venue read from a file rests on the 2026-11-13 own-data decision | It rests on it, named by the clause it covered, "showing back a venue the person logged", with its conditions in place; that the line is no recommendation is inference (R5.q1) | §6 Q4; §9 | The page: files |
 
@@ -477,12 +485,14 @@ Directive (EU) 2024/2853 and Portugal's law" (`docs/ROADMAP.md` M3, Done when 2;
    searches found none in the Diário da República (Not read).
 10. Today Portugal's law is DL 383/89. Its product is a movable thing (R1.q16), and the damage it
     compensates is death, personal injury and damage to another thing for private use (R1.q17); it
-    names no data. Whether a destroyed file is damage to a "coisa" under it is not read here
+    names no data. Its art. 9.º, in S14's wording, limits what it pays for damage to things; that
+    limit is not quoted here (not established). Whether a destroyed file is damage to a "coisa" under it is not read here
     (inference that it is open). The producer is not liable if it proves the product was not made
     for distribution with an economic purpose nor in its professional activity (R1.q18), and its
     liability cannot be excluded or limited by a term (R1.q19).
 11. DL 84/2021's conformity rules reach digital content supplied for a price (R1.q20) or for
-    personal data beyond what supplying the content needs (R1.q21). The page as planned takes no
+    personal data beyond what supplying the content needs (R1.q21; the quote's "..." leaves out the
+    paragraph's second exception, data the trader needs to meet its own legal requirements). The page as planned takes no
     price and keeps the record on the device (`docs/ROADMAP.md` M3), so the free page falls outside
     it until something is paid or personal data is taken for another purpose (inference from R1.q20
     and R1.q21 and the roadmap's description).
@@ -597,7 +607,7 @@ whole app paid after 60 days at EUR 29 to 79 a year, and EUR 79 once.
   comercial, industrial, artesanal ou profissional" (our rendering: a professional is any natural or
   legal person who, in the commercial practices this decree-law covers, acts within their
   commercial, industrial, craft or professional activity)
-- R2.q18, S8 art. 3.º(c) (official wording: S18, its article 4.º): "«Produto» qualquer bem ou serviço, incluindo bens imóveis, conteúdos e
+- R2.q18, S8 art. 3.º(c) (official wording: S18, its article 5.º): "«Produto» qualquer bem ou serviço, incluindo bens imóveis, conteúdos e
   serviços digitais, bem como direitos e obrigações;" (our rendering: a product is any good or
   service, including immovable property, digital content and services, and rights and obligations)
 - R2.q19, S8 art. 3.º(i) (official wording: S16; unchanged in S18): "«Convite a contratar» uma comunicação comercial que indica as
@@ -685,7 +695,7 @@ after the click, or must stand on the offer itself.
   and the practice is judged on its "overall presentation" (R2.q6). For the page after the click
   being enough: information is material only "if not already apparent from the context" (R2.q9,
   R2.q23), the click spends nothing and the page states the fact at once (`docs/ROADMAP.md` M3, Done
-  when 11). Cautious default: the offer carries "not built yet" next to its price, in the same
+  when 11). The next text to read is Directive 2005/29/EC Art. 7(2), not read here. Cautious default: the offer carries "not built yet" next to its price, in the same
   element, and the page behind it says again that the app is not built, that nothing can be bought
   and that the visit was counted.
 
@@ -730,10 +740,10 @@ worded yet, so this read takes the computed-from line and the holding-status dat
   e dos solicitadores." (our rendering: Without prejudice to this law, only law graduates registered
   with the Bar and solicitors registered with their order may perform the acts proper to lawyers and
   solicitors.)
-- R3.q5, Lei 10/2024, art. 4.º n.º 2 and n.º 3: "constitui ato próprio exclusivo dos advogados e dos
+- R3.q5, Lei 10/2024, art. 4.º n.º 2 and n.º 3: "… constitui ato próprio exclusivo dos advogados e dos
   solicitadores o exercício do mandato forense." and "São atos próprios exclusivos dos advogados: a)
   Os que resultem do exercício do direito dos cidadãos de se fazer acompanhar por advogado perante
-  qualquer autoridade; b) Aqueles em que o arguido deva ser assistido por defensor" (our rendering:
+  qualquer autoridade; b) Aqueles em que o arguido deva ser assistido por defensor …" (our rendering:
   court representation is exclusive to lawyers and solicitors; exclusive to lawyers are accompanying
   a citizen before an authority and defending an accused person.)
 - R3.q6, Lei 10/2024, art. 4.º n.º 4: "Os advogados e os solicitadores têm ainda competência para
@@ -778,7 +788,7 @@ worded yet, so this read takes the computed-from line and the holding-status dat
   (Revogada.) b) Assumir a responsabilidade pela regularidade técnica, na área contabilística,
   incluindo a assinatura das demonstrações financeiras e das declarações fiscais que tenham por base
   informação contabilística, das entidades, públicas ou privadas, que possuam ou que devam possuir
-  contabilidade organizada" (our rendering: Registration with the Order allows, exclusively, these
+  contabilidade organizada …" (our rendering: Registration with the Order allows, exclusively, these
   acts: a) revoked; b) taking responsibility for technical accounting regularity, including signing
   the financial statements and the tax returns based on accounting information, of entities, public
   or private, that keep or must keep organised accounts.) Item c) reads "(Revogada.)".
@@ -791,6 +801,14 @@ worded yet, so this read takes the computed-from line and the holding-status dat
   previstas na alínea k) do n.º 1 relativas a criptoativos detidos por um período igual ou superior a
   365 dias." (our rendering: Gains obtained and losses incurred from the operations of n.º 1 (k) on
   crypto-assets held for 365 days or more are excluded.)
+- R3.q17, Código do IRS, art. 10.º n.º 24 (formerly n.º 21, wording of Decreto-Lei n.º 97/2026, de 20
+  de maio), S26, read 2026-12-07 (passage from verifier v3's row; fetched again in the fix round's check): "O disposto nos n.os 19 e 20 não se aplica aos rendimentos auferidos por sujeitos passivos ou devidos por qualquer pessoa ou entidade quando uns ou outros não forem residentes para efeitos fiscais noutro Estado-Membro da União Europeia ou do Espaço Económico Europeu ou noutro Estado ou jurisdição com o qual esteja em vigor convenção para evitar a dupla tributação internacional, acordo bilateral ou multilateral que preveja a troca de informações para fins fiscais." (our rendering: what n.os 19 and 20
+  provide does not apply to income earned by taxable persons, or owed by any person or entity, when
+  either is not resident for tax purposes in another member state of the European Union or the
+  European Economic Area, or in another state or jurisdiction with which a convention to avoid
+  international double taxation, or a bilateral or multilateral agreement providing for the exchange
+  of information for tax purposes, is in force.) The portal still writes "n.os 19 e 20", the numbers
+  before Decreto-Lei n.º 97/2026 renumbered them; it marks n.º 22 "(anterior nº19)".
 
 ### Reading
 
@@ -809,7 +827,12 @@ worded yet, so this read takes the computed-from line and the holding-status dat
 4. Legal consultation is "aconselhamento jurídico" that consists in "interpretação e aplicação de
    normas jurídicas mediante solicitação de terceiro" (R3.q9). The computed-from line says the page
    computed the date "under" the rule (`docs/LEGAL.md` §4), and the holding-status date is the day a
-   purchase reaches 365 days held under CIRS art. 10 n.º 22 (R3.q16). For the reading that this is
+   purchase reaches 365 days held under CIRS art. 10 n.º 22 (R3.q16), an exclusion the same
+   article's n.º 24 withholds where the person earning the income, or the one owing it, is not
+   resident for tax purposes in another EU or EEA member state or in a state or jurisdiction with a
+   tax convention or an information-exchange agreement in force (R3.q17; the portal still names
+   n.os 19 and 20, the numbers before the renumbering). How the page's date for Portugal treats that
+   exception is `docs/JURISDICTIONS.md`'s question, not this read's. For the reading that this is
    application of a legal rule at a person's request: the definition's verbs, "interpretação e
    aplicação", and the person's own dates entered by the person (R3.q9; the match is inference). For
    the reading that it is information: the definition requires "aconselhamento", and the page states
@@ -936,7 +959,7 @@ once a month after the person switches it on, with that choice kept in the brows
 - R4.q13, WP29 Opinion 04/2012, section 5 (conclusion): "first party analytics cookies are not exempt
   from consent but pose limited privacy risks, provided reasonable safeguards are in place, including
   adequate information, the ability to opt-out easily and comprehensive anonymisation mechanisms."
-- R4.q14, WP29 Opinion 04/2012, section 3.3 (persistent login cookies): "The commonly seen method of
+- R4.q14, WP29 Opinion 04/2012, section 3.2 (authentication cookies): "The commonly seen method of
   using a checkbox and a simple information note such as “remember me (uses cookies)” next to the
   submit form would be an appropriate means of gaining consent therefore negating the need to apply an
   exemption in this case."
@@ -944,7 +967,7 @@ once a month after the person switches it on, with that choice kept in the brows
   short term) cookies storing such information are exempted under CRITERION B. The addition of
   additional information in a prominent location (e.g. “uses cookies” written next to the flag) would
   constitute sufficient information for valid consent to remember the user’s preference for a longer
-  duration"
+  duration …"
 - R4.q16, WP29 Opinion 04/2012, its front page: "It is an independent European advisory body on data
   protection and privacy."
 - R4.q17, Lei 16/2022, art. 3.º, opening words: "Os artigos 7.º e 10.º da Lei n.º 41/2004, de 18 de
@@ -1093,6 +1116,7 @@ share)" (`docs/ROADMAP.md` M3, Done when 2; `docs/LEGAL.md` §9, the first item 
 - **R5.q13** (S42, Art. 16b(2), first sentence): "Answers by the Authority to questions as referred to in paragraph 1 shall be non-binding."
 - **R5.q14** (S42, Art. 16b(1), first subparagraph, two parts): "Without prejudice to paragraph 5 of this Article, questions relating to the practical application or implementation of the provisions of legislative acts referred to in Article 1(2), … may be submitted by any natural or legal person, including competent authorities and Union institutions and bodies, to the Authority"
 - **R5.q15** (S42, Art. 1(2), opening words and the reference to MiCA): "The Authority shall act within the powers conferred by this Regulation and within the scope of … Regulation (EU) 2023/1114 of the European Parliament and of the Council"
+- **R5.q16** (S34, ESMA Answer, the two tests R5.q1 leaves out: the one its " … " covers and the one after its end; read 2026-12-07; passage from verifier v4's row; fetched again in the fix round's check): "Is the recommendation in relation to one or more transactions relating to crypto-assets OR the use of crypto-asset services?" and "Is the recommendation made to a person in his capacity as an investor or potential investor or as an agent for an investor or potential investor?"
 
 **Reading.**
 
@@ -1105,9 +1129,11 @@ share)" (`docs/ROADMAP.md` M3, Done when 2; `docs/LEGAL.md` §9, the first item 
 3. Advice is "personalised recommendations" to a client on transactions "or the use of
    crypto-asset services" (R5.q4). ESMA reads this as reaching the recommendation of a crypto-asset
    service, with or without a named provider and with no transaction named (R5.q2).
-4. ESMA's tests ask whether there is a recommendation, whether it is presented as suitable or based
-   on the person's circumstances, and whether it is issued otherwise than exclusively to the public
-   (R5.q1).
+4. Among ESMA's five tests, three ask whether there is a recommendation, whether it is presented as
+   suitable or based on the person's circumstances, and whether it is issued otherwise than
+   exclusively to the public (R5.q1); the other two ask whether it relates to transactions in
+   crypto-assets or to the use of crypto-asset services, and whether it is made to a person as an
+   investor or potential investor or as an agent for one (R5.q16).
 5. ESMA takes out of recommendation, and so out of advice, "solely a reference to a CASP (without
    further indications) equally accessible to all potential investors" (R5.q3). A venue's name that
    every reader of the page sees alike, with nothing added, is that case (R5.q3; matching the page's
@@ -1117,7 +1143,8 @@ share)" (`docs/ROADMAP.md` M3, Done when 2; `docs/LEGAL.md` §9, the first item 
    defined, "recommendation" is not). ESMA's guidelines on solicitation, written for third-country
    firms that solicit clients in the Union (R5.q12), name as signs of promotion directing the
    audience to the firm's website, giving the means of access to its services, promotional deals and
-   showing its logo (R5.q9, R5.q10), and keep purely educational material and own-initiative reviews
+   showing its logo (R5.q9, R5.q10; R5.q9 quotes the opening words of paragraph 17, which names
+   further signs), and keep purely educational material and own-initiative reviews
    outside solicitation (R5.q8, R5.q11). They are written for solicitation under Art. 61, not for
    advice under Art. 3(1)(24), so they point to what "further indications" may cover without
    defining it (inference).
@@ -1199,7 +1226,7 @@ product not yet built misleads is R2's (R2.q6, R2.q7).
 - R6.q5, ADR-0014, Decision: "The app never computes a tax bill in v1; it flags holding status per lot
   and offers a tax-year export aligned to the country's tax year."
 - R6.q6, `docs/LEGAL.md` §6 question 14: "Does any sentence, line, cell or figure compute a tax result
-  from the person's own figures, or say that Proof of Calm computes one"
+  from the person's own figures, or say that Proof of Calm computes one …"
 - R6.q7, the same: "A tax result is a taxable gain or loss; a cost a tax method sets (a fraction of
   total cost, a net cost, a pool's or an average cost under a lot rule); a test against an allowance
   or a money threshold; a tax rate applied to the person's figures; a deemed return; or tax due, saved
@@ -1311,7 +1338,7 @@ Question: "whether the price offer must show its price with VAT" (`docs/ROADMAP.
   repercutidos," (our rendering: the selling price and the unit price, whatever the medium that
   shows them, are the total price in Portugal's legal tender and must include every tax, charge and
   other cost passed on in it)
-- R7.q8, S10 annex, DL 138/90 art. 6.º(1) (official wording: S20, the annex): "A publicidade, sempre que mencione preços de bens ou
+- R7.q8, S10 annex, DL 138/90 art. 6.º(1) (official wording: S20, its article 1.º, which rewords article 6.º; S20's annex drops "total"): "A publicidade, sempre que mencione preços de bens ou
   serviços, deve respeitar as regras referidas no presente diploma e indicar de forma clara e
   perfeitamente visível o preço total expresso em moeda com curso legal em Portugal, incluindo taxas
   e impostos." (our rendering: advertising that mentions prices of goods or services must follow
@@ -1340,6 +1367,10 @@ Question: "whether the price offer must show its price with VAT" (`docs/ROADMAP.
   nacional superior a 15 000 €." (our rendering: taxable persons established or domiciled in Portugal
   who do not export or carry on related activities and whose yearly turnover in Portugal did not
   exceed EUR 15,000 in the previous calendar year are exempt from the tax)
+- R7.q16, S22 art. 53.º n.º 5, read 2026-12-07 (passage from verifier v2's row; fetched again in the fix round's check): "No caso de sujeitos passivos que iniciem a sua atividade, o volume de negócios referido na alínea a) do artigo 52.º-A a tomar em consideração é o estimado pelo sujeito passivo para o ano civil corrente." (our rendering: for taxable
+  persons that start their activity, the turnover referred to in article 52.º-A(a) that is taken
+  into account is the one the taxable person estimates for the current calendar year; article
+  52.º-A was not read)
 - R7.q15, S23 art. 57.º n.º 2: "As faturas emitidas pelos sujeitos passivos referidos no número
   anterior no exercício da sua atividade devem sempre conter a menção 'IVA - regime de isenção'."
   (our rendering: invoices issued by the taxable persons referred to in the previous paragraph in the
@@ -1352,7 +1383,8 @@ Question: "whether the price offer must show its price with VAT" (`docs/ROADMAP.
    is material information that must include taxes (R7.q1, R7.q3), and the guidance names VAT and
    asks for the total price (R7.q2). Missing it is a misleading omission (R2.q8).
 2. In Portugal, advertising that mentions prices of goods or services must show the total price with
-   taxes (R7.q8), and a selling price must include every tax passed on in it (R7.q7). Article 6.º is
+   taxes (R7.q8; "total" stands in S20's article 1.º and in S10, not in S20's annex, and every text
+   includes the taxes), and a selling price must include every tax passed on in it (R7.q7). Article 6.º is
    not among the articles the three later acts reword (R7.q9 to R7.q13: articles 1.º, 2.º, 4.º and
    10.º, then 11.º to 13.º, then 11.º), and the 1999 paragraph 5 of article 1.º stands unchanged as
    paragraph 6 (R7.q10); no act after the fourth amendment (R7.q12) was searched for (Not read).
@@ -1360,12 +1392,15 @@ Question: "whether the price offer must show its price with VAT" (`docs/ROADMAP.
    "publicidade" is not read here (the Código da Publicidade, Not read); the offer promotes the app,
    which is what advertising does (inference).
 3. Directive 98/6/EC's selling price includes VAT and all other taxes (R7.q5), for "products offered
-   by traders to consumers" (R7.q4); a service may be left out by a member state (R7.q6). Whether
+   by traders to consumers" (R7.q4); a member state may decide not to apply the price indication to
+   "products supplied in the course of the provision of a service" (R7.q6), that is, products handed
+   over while a service is provided, not services as such. Whether
    an app's yearly pass is a "product" under it is not settled by these texts (inference that it is
    open); R7.q1, R7.q3 and R7.q8 reach services and digital content anyway (R2.q18).
 4. The VAT due depends on the seller's status. A seller established in Portugal that does not export
    and whose turnover in Portugal stayed at or under EUR 15,000 in the previous calendar year is
-   exempt (R7.q14), and its invoices say "IVA - regime de isenção" (R7.q15). Such a seller charges no
+   exempt (R7.q14), a seller that starts its activity counting the turnover it estimates for the
+   current calendar year (R7.q16), and its invoices say "IVA - regime de isenção" (R7.q15). Such a seller charges no
    VAT, so a price said to include VAT would state a tax that is not in it (inference). For an
    electronic service sold to a person in another member state, where the VAT is due was not read
    (Directive 2006/112/EC and the code's article 6.º, Not read). The rule read here is about the
@@ -1409,7 +1444,9 @@ on the place-of-supply rules (not read).
   CIVA exemption or the normal regime) decided" stays before charging. The price page does not wait
   for it, since the offer shows a final price in euros with no words about VAT (the cautious
   default); the offer's VAT words wait for it. The exemption's threshold, EUR 15,000 of turnover in
-  Portugal in the previous calendar year (R7.q14), is the figure that decision starts from.
+  Portugal in the previous calendar year (R7.q14), or, for a seller that starts its activity as the
+  owner's ENI would, the turnover it estimates for the current calendar year (R7.q16), is the figure
+  that decision starts from.
 - The price page's three offers (R2's Consequence): each states its price as one final total in
   euros, taxes included if any are due (R7.q1, R7.q8), with no price before VAT.
 
@@ -1444,6 +1481,7 @@ added to part c by the orchestrator on 2026-12-07).
 - **R8.q12** (S41, MiFID II Art. 4(1), point (2)): "‘investment services and activities’ means any of the services and activities listed in Section A of Annex I relating to any of the instruments listed in Section C of Annex I."
 - **R8.q13** (S41, MiFID II Art. 4(1), point (4)): "‘investment advice’ means the provision of personal recommendations to a client, either upon its request or at the initiative of the investment firm, in respect of one or more transactions relating to financial instruments;"
 - **R8.q14** (S41, MiFID II Annex I, Section A, its heading and nine items, items (6) and (7) cut short): "Investment services and activities (1) Reception and transmission of orders in relation to one or more financial instruments; (2) Execution of orders on behalf of clients; (3) Dealing on own account; (4) Portfolio management; (5) Investment advice; (6) Underwriting of financial instruments … (7) Placing of financial instruments … (8) Operation of an MTF; (9) Operation of an OTF."
+- **R8.q15** (S41, MiFID II Art. 4(1), point (1), the point's continuation after R8.q11, two parts; read 2026-12-07; passage from verifier v4's row; fetched again in the fix round's check): "Member States may include in the definition of investment firms undertakings which are not legal persons, provided that: ..." and "However, where a natural person provides services involving the holding of third party funds or transferable securities, that person may be considered to be an investment firm ... only if ... that person complies with the following conditions"
 
 **Reading.**
 
@@ -1458,13 +1496,15 @@ added to part c by the orchestrator on 2026-12-07).
    listed services (R5, steps 1 and 2) is bound by none of R8.q1, R8.q5 and R8.q6 (inference from
    R8.q2 to R8.q6 and R5.q5 to R5.q7; the facts about the page are the product's, not a source's).
 4. The past-performance warning of Delegated Regulation 2017/565 binds investment firms in the
-   information they address or disseminate (R8.q7, R8.q8), under a Regulation on the operating
+   information they address or disseminate (R8.q7, R8.q8; whom the Regulation's Art. 1 adds to the
+   scope of the chapter that holds Art. 44 is not quoted here, not established), under a Regulation on the operating
    conditions for investment firms (R8.q10). It covers past performance "of a financial instrument,
    a financial index or an investment service" (R8.q8), and MiCA does not apply to crypto-assets that
    qualify as financial instruments (R8.q9), so a crypto-asset within MiCA is none of the three
    (inference).
-5. An investment firm is a legal person whose regular occupation or business is providing
-   investment services to third parties or performing investment activities (R8.q11). Investment
+5. An investment firm is a legal person, or, on the conditions the same point sets, an undertaking
+   that is not a legal person or a natural person (R8.q15), whose regular occupation or business is
+   providing investment services to third parties or performing investment activities (R8.q11). Investment
    services and activities are those of Annex I Section A relating to the instruments of Section C
    (R8.q12), and Section A lists nine: reception and transmission of orders, execution of orders,
    dealing on own account, portfolio management, investment advice, underwriting and placing, and
@@ -1473,7 +1513,7 @@ added to part c by the orchestrator on 2026-12-07).
 6. A page that records a person's own purchases, names venues alike to every reader and takes,
    passes or carries out no order performs none of the nine (inference: the facts about the page are
    the product's, not a source's). On the Union definition, then, Proof of Calm is not an investment
-   firm, and R8.q7's rule does not bind it (inference from R8.q7 and R8.q11 to R8.q14). The
+   firm, and R8.q7's rule does not bind it (inference from R8.q7 and R8.q11 to R8.q15). The
    Portuguese text that transposes the definition is not read (Not read).
 7. The door line's "Crypto can lose all its value" (`docs/LEGAL.md` §4, citing MiCA art. 6(5)) and
    R8.q1's "may lose its value in part or in full" say the same of the whole loss (inference).
@@ -1489,7 +1529,7 @@ Delegated Regulation 2017/565 Art. 44(4)(d), by their own words bind offerors, p
 admission to trading, crypto-asset service providers and investment firms (R8.q1 to R8.q8, R8.q10);
 none requires a past-performance sentence or a risk line of a page that is none of these. An
 investment firm is defined by the nine services of MiFID II's Annex I Section A on financial
-instruments (R8.q11 to R8.q14); that the page performs none of them, and so that Proof of Calm is
+instruments (R8.q11 to R8.q15); that the page performs none of them, and so that Proof of Calm is
 not an investment firm, is inference from the product's facts, on the Union definition only (the
 Portuguese transposition is not read). The consumer-law, reserved-act and lost-data sides, joined
 from R2, R3 and R1 of this file: R2 quotes no rule that names a past-performance sentence, and
@@ -1500,7 +1540,7 @@ material loss where a back-up exists (R1.q9) and leaves open whether a lost reco
 (R1.q10), and nothing in R1 requires an export line beside Keep (inference).
 
 **Open for LEGAL §9.** For the door line in those places: the four rules read bind others (R8.q1,
-R8.q5, R8.q6, R8.q7; R8.q11 to R8.q14 for who is an investment firm), and `docs/BENCHMARK.md` §2 concluded "nothing in MiCA, BaFin's test or CMVM
+R8.q5, R8.q6, R8.q7; R8.q11 to R8.q15 for who is an investment firm), and `docs/BENCHMARK.md` §2 concluded "nothing in MiCA, BaFin's test or CMVM
 practice requires a risk warning from a non-CASP". Against: Directive 2005/29/EC Art. 7(1) on
 misleading omissions (R2.q8), and the reserved-act and tax sides (R3.q9, R3.q12). Cautious default,
 R2, R3 and R1 joined: §9's second item's default, with R3's condition that the door line's "it gives
@@ -1561,7 +1601,8 @@ open since 2026-12-07; issue #766, carry-over C1).
 5. A rule drawn from the register, such as every record whose host Member States include the
    reader's country on a stated day's file, is set by the authorities' entries and not by Proof of
    Calm's choice (inference from C1.q1, C1.q2 and C1.q8). On 2026-12-07 such a rule gives 205
-   records for Portugal (S38, the script's count), so a short list needs a further rule, which no
+   records for Portugal (S38, the script's count by substring; one record separates its host codes
+   with " I " in place of the pipe, so a strict split on the pipe gives 204), so a short list needs a further rule, which no
    text read gives (inference).
 6. A rule tied to the files the page reads (Kraken, Trade Republic) follows Proof of Calm's own
    feature. No text read says whether a list picked that way is a reference "without further
@@ -1608,7 +1649,7 @@ under the app's own-data conditions, unlinked (decided 2026-11-13 ...".
    person bought; it puts no venue forward to anyone (inference: no text read defines
    "recommendation").
 3. With no recommendation, ESMA's further tests, "based on a consideration of the person’s
-   circumstances" among them, do not arise (R5.q1, read in its order; inference).
+   circumstances" among them, do not arise (R5.q1, R5.q16, read in their order; inference).
 4. The 2026-11-13 decision covered the app's clause "showing back a venue the person logged, which
    is their own data" (`docs/LEGAL.md` §6 Q4). The record line on the page is the same act on
    another surface: R5.q1, R5.q3 and R5.q4 draw no line between an app and a page (inference).
