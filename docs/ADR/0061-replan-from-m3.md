@@ -93,3 +93,9 @@ Deployment that is used for the purpose of financial gain of anyone involved in 
 production of the project", and read Proof of Calm as commercial even while free; the page also shows
 a price offer. The owner decided Hobby until M4's launch, and the plan follows. The terms were not
 read again for this record.
+
+## Corrections recorded on 2026-12-07
+
+- Decision 1 quotes ADR-0014 as "never computes a tax result"; ADR-0014's decision says "never
+  computes a tax bill in v1" (`docs/ADR/0014-country-adaptation.md`, Decision). Found by the M3 legal
+  reads' verification (#766, #781).
