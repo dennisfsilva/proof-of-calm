@@ -37,8 +37,8 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     ['well done', 'Well done.', ['advice: Well done']],
     ['great job', 'Great job. Great work.', ['advice: Great job', 'advice: Great work']],
     ['nice work', 'Nice work.', ['advice: Nice work']],
-    ['keep it up', 'Keep it up.', ['advice: Keep it up']],
-    ['you did it', 'You did it.', ['advice: You did it']],
+    ['keep it up', 'Keep it up. Keep it up!', ['advice: Keep it up', 'advice: Keep it up']],
+    ['you did it', 'You did it. You did it!', ['advice: You did it', 'advice: You did it']],
     ['streak', 'A 3-month streak. Two streaks.', ['advice: streak', 'advice: streaks']],
     ['badge', 'A badge for it. Badges.', ['advice: badge', 'advice: Badges']],
     ['level up', 'Level up. Levelup.', ['advice: Level up', 'advice: Levelup']],
@@ -59,6 +59,17 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     ]);
     expect(rules("You're on track. You’re on track.")).toEqual(["advice: You're on track", 'advice: You’re on track']);
     expect(rules('Level-up. Level‑up.')).toEqual(['advice: Level-up', 'advice: Level‑up']);
+  });
+
+  it('passes the plain sentences that hold the words of `keep it up` and `you did it`', () => {
+    for (const copy of [
+      'Save a record file now and then to keep it up to date.',
+      'Keep it up to date: save the file after each purchase.',
+      'You did it on 5 Nov.',
+      'Check the day you did it, then save.',
+    ]) {
+      expect(rules(copy), copy).toEqual([]);
+    }
   });
 
   it('refuses every English word of the style guide’s praise row, so the document and the lint cannot part', () => {
