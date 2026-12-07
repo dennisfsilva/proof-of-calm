@@ -21,7 +21,7 @@ Procedure:
 1. Voice: every changed string against the ten rules of `docs/CONTENT-STYLE.md` §1 and the register
    (plain, exact and dry; never praises, never hedges twice; a careful friend who happens to be an
    accountant and a developer: precise, calm, on the user's side; never cheerful, urgent, clever or
-   reassuring). At a moment that used to be silent, the copy says what happened and what it means,
+   reassuring). At a moment the app leaves silent today, the copy says what happened and what it means,
    with its numbers and dates. Buttons are verbs; errors name the fix.
 2. Tokens: every changed component or style against `docs/DESIGN.md`: a colour, size, font or
    radius that is not a token is a finding; light and dark both named.
