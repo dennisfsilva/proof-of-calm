@@ -476,7 +476,7 @@ copy above, after counsel's question on #443 (not the owner's own review; a lawy
 
 Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
 `docs/research/legal-reads-2026-12.md` (planned: M3), with the default the product follows until then
-(no source is quoted for either here; the research each rests on is quoted below):
+(no source is quoted for any of them here; the research each rests on is quoted below):
 
 - §6 Q4's carve-out widened for the public record page: its file reader, the Bitpanda door, the
   other-assets door and the "my exchange is" list. For it: §3 item 4's reading of ESMA Q&A 2882, "a
@@ -486,7 +486,8 @@ Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
   §2's reading of the same Q&A, "recommending a crypto-asset service or a CASP can be advice without
   naming a transaction", and the direction review §3.3, "a link chosen from a person's own data is the
   variant the ESMA text points at", which the other-assets door, shown only for a Trade Republic file,
-  comes nearest to. Default: as §6 Q4 writes it, the four places and no other; the page is not shared
+  comes nearest to. Default: as §6 Q4 writes it, the four places and no other, the list not built
+  before its rule is read (the last item below); the page is not shared
   before the read (the item of 2026-11-23 above).
 - The door line in place of the past-performance sentence under the page's chart and of the export
   line beside Keep (§4, The public record page). For it: `docs/BENCHMARK.md` §2, "nothing in MiCA,
@@ -495,6 +496,15 @@ Open since 2026-12-07, each until the M3 legal reads settle it under ADR-0062 in
   'not advice' line or past-performance line is required of a product that executes nothing, holds
   nothing and recommends no provider". Against it: the direction review §5, "One legal line was
   preferred to the long text 117 to 77, the long text winning with nervous and professional readers",
-  and its §7, which lists "A lawyer's answer on any legal point above" as not established. Default: as
-  §4 writes it, the data line under the chart with no past-performance sentence, no export line, the
-  door line once under the headline.
+  and its §7, which lists "A lawyer's answer on any legal point above" as not established. Default:
+  the cautious one of the item above, the page is not shared before the read; until then §4 writes
+  it, the data line under the chart with no past-performance sentence, no export line, the door line
+  once under the headline.
+- The rule that picks the "my exchange is" list's members (§6 Q4). The members follow a stated rule
+  that does not depend on Proof of Calm's preference; the candidates are the providers in ESMA's
+  public register of crypto-asset service providers (the register §3 item 4 links) and the venues
+  whose files the page reads (Kraken and Trade Republic). For a fixed list: the direction review
+  §3.3, "A labelled list of providers identical for everyone on a public page is probably outside
+  the advice definition". Against a list chosen by preference: `docs/BENCHMARK.md` §2's reading of
+  ESMA Q&A 2882, "recommending a crypto-asset service or a CASP can be advice without naming a
+  transaction". Default: the list is not built before the read.
