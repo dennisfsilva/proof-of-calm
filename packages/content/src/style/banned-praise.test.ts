@@ -65,12 +65,49 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     expect(rules('Level-up. Level‑up.')).toEqual(['advice: Level-up', 'advice: Level‑up']);
   });
 
+  // `you did it` is refused as its own clause: no word right before it and none right after it. `keep it up` is
+  // refused everywhere but before "to date" (docs/CONTENT-STYLE.md §2's praise row).
+  it.each<[string, string]>([
+    ['You did it.', 'You did it'],
+    ['You did it!', 'You did it'],
+    ['You did it: 12 months written down.', 'You did it'],
+    ['You did it, 12 months in a row.', 'You did it'],
+    ['You did it — a full year.', 'You did it'],
+    ['You did it – a full year.', 'You did it'],
+    ['You did it - a full year.', 'You did it'],
+    ['Twelve months written down. You did it', 'You did it'],
+    ['Twelve months written down. You did it\n\nThe next purchase is on 5 Jan.', 'You did it'],
+    ['Yes, you did it.', 'you did it'],
+    ['“You did it.”', 'You did it'],
+    ['Keep it up.', 'Keep it up'],
+    ['Keep it up!', 'Keep it up'],
+    ['Keep it up: 12 months.', 'Keep it up'],
+    ['Keep it up, 12 months in a row.', 'Keep it up'],
+    ['Keep it up — a full year.', 'Keep it up'],
+    ['Keep it up', 'Keep it up'],
+    ['Keep it up\n\nThe next purchase is on 5 Jan.', 'Keep it up'],
+    ['Keep it up to the end!', 'Keep it up'],
+    ['Keep it up to 5 December!', 'Keep it up'],
+    ['Keep it up for another year.', 'Keep it up'],
+  ])('refuses %j', (text, match) => {
+    expect(rules(text)).toEqual([`advice: ${match}`]);
+  });
+
   it('passes the plain sentences that hold the words of `keep it up` and `you did it`', () => {
     for (const copy of [
       'Save a record file now and then to keep it up to date.',
       'Keep it up to date: save the file after each purchase.',
       'You did it on 5 Nov.',
       'Check the day you did it, then save.',
+      'Write down the day you did it.',
+      'Change the date if you did it.',
+      'Note when you did it: the date and the amount.',
+      'Write down the day you did it — then save.',
+      'Write down the day you did it',
+      'keep it up to date',
+      'Keep it up to date.',
+      'Keep it up-to-date.',
+      'Keep it up‑to‑date.',
     ]) {
       expect(rules(copy), copy).toEqual([]);
     }
