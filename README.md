@@ -14,4 +14,4 @@ ADR-0060; the app as built is still the M2 planner, and M3 builds a stateless pu
 - The history before 2026-11-08, with its issues and pull requests: the private
   dennisfsilva/proof-of-calm-archive (ADR-0051)
 
-Status (2026-12-07): planned. Tracker: #23. Next: /crew:next-checkpoint start M3
+Status (2026-12-07): M3 in progress. Tracker: #776. Next: /crew:next-checkpoint
