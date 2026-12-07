@@ -160,7 +160,7 @@ whose closes are Kraken's US dollar closes converted at the ECB's rate (`closes.
 conversion line under them on a plan paid in USD, GBP or CHF, and their credit line (`docs/CONTENT-STYLE.md` §3, Entry
 form, an earlier date); the site line of §5 on site pages and in
 Settings → About. On the public record page (below) the computed-from line stands in the date line's place
-and a date line beside it is a repeat (§6 Q7); under review that page shows its own under-review form
+and a date line beside it is a repeat (§6 Q7). For a country under review the page shows its own under-review form
 (below).
 
 The public record page (ADR-0060 items 2 and 7; built in M3, its script
@@ -191,8 +191,8 @@ this section owns their English, and counsel and brand settle the final words:
   as the public holding-date page shows only that line (the date lines above): §1 of
   `docs/JURISDICTIONS.md` shows neither an under-review rule's words nor its Sources, and a date
   computed from that rule is the rule applied, so no date is computed and there is no computed-from
-  line. On the page the under-review line takes a page form without "general information, not advice", which
-  the door line says: `Not reviewed since 16 Oct 2026`. The app's M2 lines for such a country stay as
+  line. On the page the under-review line takes a page form without "general information, not advice", whose
+  "not advice" the door line says: `Not reviewed since 16 Oct 2026`. The app's M2 lines for such a country stay as
   they are until M4.
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
   date]." stays under the figure (data and credit, as the row above has it), with no past-performance
