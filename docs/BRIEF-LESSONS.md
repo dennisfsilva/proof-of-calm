@@ -1479,3 +1479,14 @@ lessons that match in the design note; a new lesson is added here, never to the 
   record-line venue cited the own-data decision of 2026-11-13, which covers a venue the person
   logged, not a venue read from a file (ADR-0056's import clause); the question is carried to the
   M3 legal reads (#766, 2026-12-07).
+- A legal read under ADR-0062 gives each research builder at most two questions. In #781 each of the
+  three parts, with three or four questions, ran past one builder's budget and needed a second, seven
+  builders for ten questions (#766, 2026-12-07).
+- A research builder checks each quote's label (the article, the paragraph, the act that worded it)
+  against its download, and its reading names the exceptions the same article sets, besides checking
+  the quote's words by script. The five verifiers of #781 found every quote, yet read nine otherwise:
+  four for a wrong label or source line, five for a reading that left out part of its article (#766,
+  2026-12-07).
+- A fix that rewords a LEGAL sentence searches the research file for the old words. In #781 the C1
+  Consequence still quoted, as kept, a §6 Q4 clause the first fix round had reworded: round 2's one
+  confirmed finding (#766, 2026-12-07).
