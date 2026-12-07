@@ -33,7 +33,7 @@ Procedure:
    hold or sell, an asset named or not? What the lint already refuses: `docs/LEGAL.md` §6's lint
    paragraph. Check every venue name on the page against §6 Q4's widened carve-out and name
    which of its four places it uses, or the publisher carve-out, or a record line's venue from the person's own file or entry (§6 Q4);
-   a name in none of them is a Q4 finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
+   a name in none of them is a Q4 finding (what the M3 legal reads settled of the widening and what stays open, with its default: `docs/LEGAL.md` §6 Q4 and §9).
 5. Report; never edit.
 
 Output, in this order and nothing else:

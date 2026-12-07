@@ -1007,7 +1007,7 @@ Candidates, each built only if the counts put it first:
   whole app paid after 60 days at EUR 29 to 79 a year, or EUR 79 once; the record and its export stay
   free.
 - Year documents a person can hand to an accountant; the year's figures for a tax return only after a
-  new record supersedes ADR-0014's "never computes a tax result" for that country, with ADR-0062's
+  new record supersedes ADR-0014's "never computes a tax bill in v1" for that country, with ADR-0062's
   read first.
 - Encrypted backup and sync (ADR-0021, ADR-0030; sign-in per ADR-0035), designed again for the
   record's model.
