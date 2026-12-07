@@ -24,11 +24,16 @@ Procedure:
 3. Ask every question of the counsel checklist of every string; `docs/LEGAL.md` §6 owns the
    questions and their numbers. Quote the string, the question's number and the rule it breaks.
 4. On new copy (the public record page, and the app once M4 reworks it), check the legal weight
-   against `docs/LEGAL.md` §4, The public record page: one door line per page; the computed-from
-   line once on each screen where a date or a document is produced, never on a collapsed line; no
-   acknowledgement, checkbox or repeated legal line. Check every venue name on the page against §6
-   Q4's widened carve-out and name which of its four places it uses; a name in none of them is a
-   Q4 finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
+   against `docs/LEGAL.md` §4, The public record page: one door line per page, and the Risk page
+   linked from the door line and from the foot (ADR-0060 item 7, "easy to find"); the computed-from
+   line once on the page, in the jurisdiction date line's place, never on a collapsed line and not
+   again in an opened purchase (a second one is a Q7 finding); for a country under review, the
+   under-review date line and no computed-from line; no acknowledgement, checkbox or repeated legal
+   line. Ask of every string on the page ADR-0060 item 6's legal half: does it tell anyone to buy,
+   hold or sell, an asset named or not (Q1 and the English lint catch only an imperative with a
+   named asset)? Check every venue name on the page against §6 Q4's widened carve-out and name
+   which of its four places it uses, or the publisher carve-out; a name in none of them is a Q4
+   finding (the widening stays open in `docs/LEGAL.md` §9 until the M3 legal reads).
 5. Report; never edit.
 
 Output, in this order and nothing else:
