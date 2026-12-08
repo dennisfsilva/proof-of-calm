@@ -1,20 +1,20 @@
 # The measurement record's legal reads, 2026-12-08
 
-Research for product design under ADR-0062: not advice, and no lawyer or attorney was hired, asked
-or read it. One research agent read the sources below on 2026-12-08 for the measurement record
-(`docs/ROADMAP.md` M3, Done when 4): L1, whether a count made at the server on a plain first-party
-request falls within Art. 5(3) of Directive 2002/58/EC and art. 5.º of Lei 41/2004; L2, what the
-internet address the host receives is in the owner's hands, the item the "Not covered" list of
-`docs/research/legal-reads-2026-12.md` cut to this record (its R4 quotes are named by id). A second
-agent verifies each quoted source. A step on no quote says "inference"; what no quote settles goes
-to `docs/LEGAL.md` §9 with a cautious default. Dated, never edited; a later read is a new file.
+Research for product design under ADR-0062: not advice; no lawyer or attorney was hired, asked or
+read it. One agent read the sources on 2026-12-08 for the measurement record (`docs/ROADMAP.md` M3,
+Done when 4): L1, whether a count made at the server on a plain first-party request falls within
+Art. 5(3) of Directive 2002/58/EC and art. 5.º of Lei 41/2004; L2, what the internet address the
+host receives is in the owner's hands, cut to this record by the "Not covered" list of
+`docs/research/legal-reads-2026-12.md`, whose R4 quote ids this file uses. A second agent verifies
+each source. A step on no quote says "inference"; what no quote settles goes to `docs/LEGAL.md` §9.
+Dated, never edited; a later read is a new file.
 
 What is counted (the session plan of 2026-12-08): per UTC day, with no identifier, the GET loads of
-six fixed door pages, a price page and a keep page the Keep button links to, and the requests for a
-coin's price file, a static file the page fetches anyway; one counter increment a day in Upstash
+six fixed door pages, a price page and a keep page the Keep button links to, and the page's first
+fetch of a coin's price file, a static file it fetches anyway; one counter increment a day in Upstash
 Redis (EU, Frankfurt), made at the server beside the answer. Nothing is stored on or read from the
-device for it, no script or cookie is added, the count never reads or stores an address or header
-nor stores anything typed, and the host receives the address. The opt-in monthly ping, built in
+device for it and no script or cookie is added; the count never reads or stores an address or a
+header, nor stores anything typed; the host receives the address. The opt-in monthly ping, built in
 M4, is one empty request a month.
 
 ## Sources
@@ -111,15 +111,15 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
 
 1. Storing on, or gaining access to, the device needs informed consent (L1.q1; art. 5.º: R4.q4),
    except for transmitting a communication and for what is strictly necessary for a service the
-   person explicitly requested (L1.q2, L1.q3). The terms are wide: any information, whoever stored it
-   (L1.q4), even when the person started the communication (L1.q5).
-2. The EDPB's access is "usually" steps that make the device send "the targeted information"
-   (L1.q6), script included (L1.q7); its pixels and links add to an ordinary request a communication
-   that "would otherwise not have occurred" (L1.q9) or an identifier "not relevant in terms of
-   resource identification" (L1.q10). Headers, and "the tracking of resource identifiers", can come
-   within when relied on "to collect information" (L1.q8), even if the receiver did not instruct the
-   sending (L1.q14); tracking by the address alone takes Art. 5(3)'s steps unless the address is
-   ensured not to originate from the device (L1.q11), whatever its use to carry the request (L1.q12).
+   person explicitly requested (L1.q2, L1.q3). The terms are wide: any information, whoever stored
+   it (L1.q4), even when the person started the communication (L1.q5).
+2. The EDPB's access is "usually" steps making the device send "the targeted information" (L1.q6),
+   script included (L1.q7); its pixels and links add to a request a communication that "would
+   otherwise not have occurred" (L1.q9) or an identifier "not relevant in terms of resource
+   identification" (L1.q10). Headers and "the tracking of resource identifiers" can come within if
+   relied on "to collect information" (L1.q8), whoever instructed the sending (L1.q14); so can the
+   address, unless ensured not to come from the device (L1.q11), whatever its use in transport
+   (L1.q12).
 3. The exceptions, which the EDPB does not analyse (L1.q13): answering the request is the
    transmission or the service asked for (L1.q2, L1.q3; inference); counting for the owner is
    neither, as first-party analytics were read on 2026-12-07 (R4.q12, R4.q13), so a count that is an
@@ -131,30 +131,24 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
    tab's storage on the device, outside while nothing read leaves it (R4.q7).
 5. The price file is fetched by the page's script (L1.q7's form) at a path derived from what the
    person typed, which leaves the device (R4.q7); the fetch is the service asked for (L1.q2;
-   inference). Counting that a fetch happened adds nothing; counting the coin would collect the
-   derivation, so the fetch is counted under one name; its path is read only to serve the file, as
-   any request's is (inference). Whether headers read only to decide whether to count (user agent,
-   `Sec-Purpose`, `Referer`) are "relying on those mechanisms" (L1.q8) no text read settles.
+   inference). Counting the coin would collect the derivation, so the fetch is counted under one
+   name, its path read only to serve the file, as any request's is (inference). Whether headers read
+   only to decide whether to count (user agent, `Sec-Purpose`, `Referer`) are "relying on those
+   mechanisms" (L1.q8) no text read settles.
 
 ### Answer
 
 Partly. Established: any information on any request is covered (L1.q1, L1.q4, L1.q5); answering
 falls in the exceptions, counting does not (L1.q2, L1.q3, R4.q12, R4.q13; inference); a script
-that instructs the device brings a request within (L1.q6, L1.q7); a header or other protocol
-mechanism relied on to collect information can bring it within (L1.q8, L1.q14), and an address
-can, unless it is ensured not to originate from the device (L1.q11). Not established: whether
-counting a request by its own path, reading nothing else, is an access (L1.q13); the EDPB's finding
-on pixels and links, which L1.q9 and L1.q10 only describe. Next to read: the Comissão Nacional de
-Proteção de Dados's (CNPD) guidance on audience measurement.
+that instructs the device brings a request within (L1.q6, L1.q7); a header relied on to collect
+information can (L1.q8, L1.q14), and an address can unless ensured not to originate from the
+device (L1.q11). Not established: whether counting a request by its own path alone is an access
+(L1.q13); the EDPB's finding on pixels and links, which L1.q9 and L1.q10 only describe. Next to
+read: the Comissão Nacional de Proteção de Dados's (CNPD) guidance on audience measurement.
 
 ### Open for LEGAL §9
 
-- For outside: most EDPB cases of access ("Usually", L1.q6) add to the request or instruct the
-  device, and the path identifies the resource (L1.q7, L1.q9, L1.q10). For within: any information,
-  whoever started the communication (L1.q4, L1.q5) or instructed the sending (L1.q14); relying on
-  what a request carries, "the tracking of resource identifiers" included, "can lead to" it (L1.q8).
-- Cautious default: `docs/LEGAL.md` §9's L1 item owns it; in short, the count reads the method, the
-  path and the UTC day, nothing else, and stops if a later read puts it within Art. 5(3).
+`docs/LEGAL.md` §9's L1 item owns both sides, from the readings above, and the cautious default.
 
 ### Consequence
 
@@ -232,18 +226,17 @@ ping personal data in the owner's hands, when the owner keeps no address, and wh
    registers is personal data for it where it has legal means to identify the person with the access
    provider's data (L2.q5), not where that is prohibited or practically impossible (L2.q4).
 2. The owner registers no address: the host receives it to answer, and the count and the owner's
-   code read none (the design). Judged at collection from the controller's view, the test L2.q7 sets
-   for Art. 15(1)(d) of Regulation 2018/1725, that points to "not personal data for the owner" (for
-   the GDPR, inference); against it, data the controller puts at the disposal of one who can
-   identify are personal "indirectly, for the controller" (L2.q6). Whether the owner puts the
-   address at the host's disposal, when the host receives it first, is open; the host's logs were
-   not read.
+   code read none (the design). Judged at collection from the controller's view, L2.q7's test for
+   Art. 15(1)(d) of Regulation 2018/1725, that points to "not personal data for the owner" (for the
+   GDPR, inference); against it, data the controller puts at the disposal of one who can identify
+   are personal "indirectly, for the controller" (L2.q6). Whether the owner does so with the host,
+   which receives the address first, is open; the host's logs were not read.
 3. If it is personal data, the owner is the controller and the host its processor (L2.q8;
-   inference), under a contract (L2.q9) not read in Vercel's terms; the basis is the legitimate
-   interest in serving what the person asked for and securing the site (L2.q10; the interest is
-   inference), minimised by a count that keeps no address (L2.q11; inference). The owner need not
-   acquire anything to identify anyone (L2.q12) and says it cannot (L2.q13). The ping is the same
-   case, and L2.q12 is a point for R4's "no record" side against R4.q20 (inference).
+   inference), under a contract (L2.q9) not read in Vercel's terms, on the legitimate interest in
+   serving and securing the site (L2.q10; inference), minimised by a count that keeps no address
+   (L2.q11; inference). The owner need not acquire anything to identify anyone (L2.q12) and, once
+   the host's logs show no address, says it cannot (L2.q13). The ping is the same case; L2.q12 is a
+   point for R4's "no record" side against R4.q20 (inference).
 
 ### Answer
 
@@ -256,23 +249,13 @@ GDPR, and whether an address that only passes through the host is personal data 
 
 ### Open for LEGAL §9
 
-- For "not": the owner registers no address and has no means to identify (L2.q4, L2.q5), judged as
-  L2.q7 does for Art. 15(1)(d) of Regulation 2018/1725 (for the GDPR, inference). For "personal
-  data": an online identifier (L2.q2) whose identifiability counts another person's means (L2.q3),
-  and data the controller puts at the disposal of one who can identify are personal for it
-  indirectly (L2.q6); whether the owner does so with the host is open.
-- Cautious default: `docs/LEGAL.md` §9's L2 item owns it; in short, the address is treated as
-  personal data the host processes for the owner (L2.q8), and the Privacy text says so.
+`docs/LEGAL.md` §9's L2 item owns both sides, from the readings above, and the cautious default.
 
 ### Consequence
 
-The Privacy text, rewritten in "The counted doors and the price page" (`docs/ROADMAP.md` M3), says:
-that the host, named, receives the internet address with every request, counted ones and the ping
-included; the purpose (serving and securing the site) and the legitimate interest as basis
-(L2.q14); the host as recipient and its retention (L2.q14, L2.q15); where the host processes it and
-any transfer outside the EU, after reading its terms; that the counts keep no address, header or
-identifier; and, once the owner has confirmed that the host's logs the owner can open show no
-address, that the owner cannot link a request to a person (L2.q13).
+The Privacy text, rewritten in "The counted doors and the price page" (`docs/ROADMAP.md` M3), says
+what §9's L2 item lists, with the ping among the requests the host receives, and, once the host's
+terms are read, any transfer outside the EU.
 
 ## Not established and not covered
 

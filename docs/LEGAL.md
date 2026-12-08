@@ -655,11 +655,10 @@ later read settles it, with both sides and the default the product follows until
   added to the device or the request for it, and the answer is the same counted or not; the page's
   first price-file fetch is told apart by a path only the page uses and counted under one fixed
   name, never by its coin (the path is read to serve the file, as any request's is); the door pages
-  and the price page say the visit was counted, the keep page says nothing of it, and the Privacy
-  text names every count, the keep page's included; while L1 is open the Cookie-free statement says
-  what the count reads, never that the law exempts it; the first share goes out with L1 open and the
-  CNPD's guidance not read, which is the owner's to weigh; the count stops if a later read puts it
-  within Art. 5(3).
+  and the price page say the visit was counted, and the Privacy text names every count, the keep
+  page's too; while L1 is open, the Cookie-free statement says what the count reads, never that the
+  law exempts it; the first share goes out with L1 open and the CNPD's guidance unread, the owner's
+  to weigh; the count stops if a later read puts it within Art. 5(3).
 - The internet address at the host (L2). Is the address the host receives with each request, the
   counted ones and the ping included, personal data in the owner's hands when the owner registers
   none? For not: identifying a person needs means that the owner lacks (L2.q4, L2.q5), judged from
@@ -672,7 +671,7 @@ later read settles it, with both sides and the default the product follows until
   site (L2.q10); the count and the owner's code never read or keep it (L2.q11); before the first
   share the owner confirms a processor contract with the host (L2.q9) and reads its retention and
   locations; the Privacy text names the host, the address, the purpose, the interest, the retention
-  and that the counts keep no address (L2.q14, L2.q15), where the host processes the address, from
-  its terms, and, only once the owner has confirmed that the host's logs the owner can open show no
-  address, that the owner cannot link a request to a person (L2.q13); it replaces "collects nothing"
-  with "keeps nothing of yours; the host receives your internet address to answer each request".
+  (L2.q14, L2.q15), the locations and that the counts keep no address, and, only once the owner has
+  confirmed that the host's logs the owner can open show no address, that the owner cannot link a
+  request to a person (L2.q13); it replaces "collects nothing" with "keeps nothing of yours; the
+  host receives your internet address to answer each request".
