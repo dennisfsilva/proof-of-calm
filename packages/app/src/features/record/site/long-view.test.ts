@@ -1,0 +1,186 @@
+import { addDays, type CalendarDate, type CoinId, compare, type Money, type PriceHistory } from '@proofofcalm/core';
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { chartGeometry, gap, putInSteps, worthSeries } from './long-view.ts';
+import type { Purchase } from './record.ts';
+
+// The record page's long view (docs/DOMAIN.md §3.11 and §3.14): the money put in as it grew, what the units bought were
+// worth on each day the reference closes hold, the gap between the two, and the chart's paths. A missing day is never
+// filled (packages/data/DATA-LICENSE.md).
+
+const day = (value: string) => value as CalendarDate;
+const money = (value: string) => value as Money;
+const BTC = 'BTC' as CoinId;
+const ETH = 'ETH' as CoinId;
+
+function purchase(coin: CoinId, paid: string, date: string, units: string | null): Purchase {
+  return {
+    id: `${coin}-${date}-${paid}`,
+    coin,
+    paid: money(paid),
+    date: day(date),
+    units: units as Purchase['units'],
+    estimated: true,
+    krakenOnly: false,
+    fromUsd: false,
+  };
+}
+
+const history = (...closes: [string, string][]) => closes as unknown as PriceHistory;
+
+const HISTORIES = new Map<CoinId, PriceHistory>([
+  [
+    BTC,
+    history(
+      ['2026-01-01', '100'],
+      ['2026-01-02', '110'],
+      ['2026-01-03', '90'],
+      ['2026-01-05', '120'],
+      ['2026-01-06', '130'],
+    ),
+  ],
+  [ETH, history(['2026-01-02', '10'], ['2026-01-03', '12'], ['2026-01-04', '11'], ['2026-01-05', '14'])],
+]);
+
+describe('putInSteps', () => {
+  it('adds each purchase to the total from its own day, one step a day, oldest first', () => {
+    const steps = putInSteps([
+      purchase(ETH, '20', '2026-01-03', '1.6'),
+      purchase(BTC, '50.25', '2026-01-01', '0.5'),
+      purchase(BTC, '10.10', '2026-01-03', null),
+    ]);
+    expect(steps).toEqual([
+      { date: '2026-01-01', putIn: '50.25' },
+      { date: '2026-01-03', putIn: '80.35' },
+    ]);
+  });
+
+  it('counts a purchase without units', () => {
+    expect(putInSteps([purchase(BTC, '30', '2026-12-08', null)])).toEqual([{ date: '2026-12-08', putIn: '30' }]);
+  });
+
+  it('never falls, and its dates rise', () => {
+    const purchases = fc.array(
+      fc.record({
+        amount: fc.integer({ min: 0, max: 10_000_000 }),
+        offset: fc.integer({ min: 0, max: 6000 }),
+      }),
+      { maxLength: 40 },
+    );
+    fc.assert(
+      fc.property(purchases, (drawn) => {
+        const steps = putInSteps(
+          drawn.map(({ amount, offset }) => purchase(BTC, String(amount), addDays(day('2010-01-01'), offset), '1')),
+        );
+        steps.slice(1).forEach((step, index) => {
+          const before = steps[index];
+          expect(before && before.date < step.date).toBe(true);
+          expect(before && compare(step.putIn, before.putIn) >= 0).toBe(true);
+        });
+      }),
+      { numRuns: 100 },
+    );
+  });
+});
+
+describe('worthSeries', () => {
+  it('values the units held each day at that day’s close, from the first purchase', () => {
+    const series = worthSeries(
+      [purchase(BTC, '50', '2026-01-02', '0.5'), purchase(ETH, '24', '2026-01-03', '2')],
+      HISTORIES,
+      day('2026-01-05'),
+    );
+    expect(series).toEqual([
+      { date: '2026-01-02', value: '55' },
+      { date: '2026-01-03', value: '69' },
+      // 2026-01-04 has no BTC close: the day is left out, never filled.
+      { date: '2026-01-05', value: '88' },
+    ]);
+  });
+
+  it('is zero before the first purchase: no day before it is drawn, and a coin counts from its own day', () => {
+    const series = worthSeries([purchase(ETH, '24', '2026-01-04', '2')], HISTORIES, day('2026-01-05'));
+    expect(series).toEqual([
+      { date: '2026-01-04', value: '22' },
+      { date: '2026-01-05', value: '28' },
+    ]);
+    // ETH has a close on 2026-01-02 and 2026-01-03, but nothing was held then.
+    expect(worthSeries([purchase(BTC, '1', '2026-01-03', '1')], HISTORIES, day('2026-01-02'))).toBeNull();
+  });
+
+  it('is null when a purchase has no units', () => {
+    expect(
+      worthSeries(
+        [purchase(BTC, '50', '2026-01-02', '0.5'), purchase(BTC, '20', '2026-01-04', null)],
+        HISTORIES,
+        day('2026-01-06'),
+      ),
+    ).toBeNull();
+  });
+
+  it('is null when a bought coin’s closes are not loaded, or nothing was bought', () => {
+    expect(worthSeries([purchase('SOL' as CoinId, '5', '2026-01-02', '1')], HISTORIES, day('2026-01-06'))).toBeNull();
+    expect(worthSeries([], HISTORIES, day('2026-01-06'))).toBeNull();
+  });
+
+  it('ends at the last close, never at a later day it is asked through', () => {
+    const series = worthSeries([purchase(BTC, '50', '2026-01-05', '0.5')], HISTORIES, day('2026-12-08'));
+    expect(series?.at(-1)).toEqual({ date: '2026-01-06', value: '65' });
+    // ETH's last close is 2026-01-05: the series ends there, not at BTC's 2026-01-06.
+    const both = worthSeries(
+      [purchase(BTC, '50', '2026-01-05', '0.5'), purchase(ETH, '14', '2026-01-05', '1')],
+      HISTORIES,
+      day('2026-12-08'),
+    );
+    expect(both).toEqual([{ date: '2026-01-05', value: '74' }]);
+  });
+});
+
+describe('gap', () => {
+  it('states how far worth is above or below the money put in, exactly', () => {
+    expect(gap(money('1000.10'), money('1234.567'))).toEqual({ kind: 'above', amount: '234.467' });
+    expect(gap(money('0.3'), money('0.1'))).toEqual({ kind: 'below', amount: '0.2' });
+    expect(gap(money('12.50'), money('12.5'))).toEqual({ kind: 'even', amount: '0' });
+  });
+});
+
+describe('chartGeometry', () => {
+  const VIEW = { width: 300, height: 120 };
+  const finite = (path: string) => (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+
+  it('draws both lines on one axis from zero, with finite coordinates', () => {
+    const purchases = [purchase(BTC, '50', '2026-01-02', '0.5'), purchase(ETH, '24', '2026-01-03', '2')];
+    const steps = putInSteps(purchases);
+    const geometry = chartGeometry(steps, worthSeries(purchases, HISTORIES, day('2026-01-06')), VIEW);
+
+    expect(geometry.putInPath).toMatch(/^M[\d. ]+(L[\d. ]+)+$/);
+    expect(geometry.worthPath).toMatch(/^M[\d. ]+(L[\d. ]+)+$/);
+    for (const value of [...finite(geometry.putInPath), ...finite(geometry.worthPath)]) {
+      expect(Number.isFinite(value)).toBe(true);
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(VIEW.width);
+    }
+    expect(geometry.yTicks[0]).toEqual({ value: '0', y: VIEW.height });
+    expect(geometry.yTicks.every((tick) => tick.y >= 0 && tick.y <= VIEW.height)).toBe(true);
+    expect(geometry.xTicks).toEqual([
+      { date: '2026-01-02', x: 0 },
+      { date: '2026-01-05', x: VIEW.width },
+    ]);
+  });
+
+  it('holds the put-in line level until the next purchase, then rises at its day', () => {
+    const steps = putInSteps([purchase(BTC, '50', '2026-01-01', null), purchase(BTC, '50', '2026-01-03', null)]);
+    const geometry = chartGeometry(steps, null, { width: 200, height: 100 });
+    const [x0, y0, x1, y1, x2, y2] = finite(geometry.putInPath);
+    expect([x0, x1, x2]).toEqual([0, 200, 200]);
+    expect(y1).toBe(y0);
+    expect(y2).toBeLessThan(y1 ?? 0);
+    expect(geometry.worthPath).toBe('');
+  });
+
+  it('draws a single purchase as a finite level line', () => {
+    const geometry = chartGeometry(putInSteps([purchase(BTC, '30', '2026-12-08', null)]), null, VIEW);
+    expect(finite(geometry.putInPath).every(Number.isFinite)).toBe(true);
+    expect(geometry.xTicks).toEqual([{ date: '2026-12-08', x: VIEW.width / 2 }]);
+  });
+});
