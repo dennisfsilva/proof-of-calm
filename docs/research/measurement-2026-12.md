@@ -135,7 +135,7 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
 | Spender | Commands a month, at most |
 |---|---|
 | The last-good prices copy of `apps/web/lib/prices/handler.ts`: a SET per upstream fetch, one per 600 s | 4,464 |
-| The same handler's `lastGood`: a GET of `prices:last` on every request that reaches a cold instance while the upstream fails. With a copy younger than 24 h it answers a stale 200 with `public, s-maxage=60`, which the CDN keeps 60 s per URL; with none, or when the GET fails, a 503 with `no-store`, which the CDN keeps not at all | unbounded: driven by traffic during an outage, through the empty store's 503s and the URLs the CDN holds no copy of, such as other query strings |
+| The same handler's `lastGood`: a GET of `prices:last` on every request that reaches a cold instance while the upstream fails. With a copy younger than 24 h it answers a stale 200 with `public, s-maxage=60`, which each CDN region treats as fresh for 60 s (V1); with none, or when the GET fails, a 503 with `no-store`, which the CDN keeps not at all | unbounded: driven by traffic during an outage, through the empty store's 503s and the URLs the CDN holds no copy of, such as other query strings |
 | CSP counts: three per violation, budgeted at 1,000 violations | 3,000 |
 | The counts' EXPIREs: eleven fields a day | 341 |
 | The weekly report (§7): about 70 reads a run, five runs | 350 |
@@ -284,6 +284,7 @@ A research agent of this session read every page on 2026-12-08 and quoted each r
 | V1 | It runs before the cache; without a matcher, on every request, static files included | https://vercel.com/docs/routing-middleware |
 | V1 | A rewrite's source should not be a file: the file takes precedence | https://vercel.com/docs/project-configuration/vercel-json |
 | V1 | `x-forwarded-for` and `x-real-ip` hold the client's address | https://vercel.com/docs/headers/request-headers |
+| V1 | `s-maxage` sets how long the CDN treats a cached response as fresh, not how long a region keeps it; the cache is segmented by region | https://vercel.com/docs/caching/cdn-cache (quoted by the review's verifier, #787) |
 | V2 | Hobby a month: 1,000,000 CDN requests, 10 GB Fast Origin Transfer, 4 CPU-hours, 360 GB-hours, 1,000,000 invocations | https://vercel.com/docs/plans/hobby |
 | V2 | Middleware is priced as fluid compute; an I/O wait bills memory, not CPU | https://vercel.com/docs/routing-middleware, https://vercel.com/docs/functions/usage-and-pricing |
 | V2 | Past the caps the deployment answers `503 DEPLOYMENT_PAUSED` and stays paused until acted on; Hobby cannot buy more usage | https://vercel.com/docs/functions/usage-and-pricing, https://vercel.com/pricing |
