@@ -20,7 +20,8 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-const EMPTY: PageRecord = { v: 1, country: 'other', purchases: [] };
+// No country is chosen at first, and Germany is not offered (docs/ROADMAP.md M3).
+const EMPTY: PageRecord = { v: 1, country: null, purchases: [] };
 
 const purchase: Purchase = {
   id: 'p1',
@@ -29,7 +30,11 @@ const purchase: Purchase = {
   date: '2026-03-01' as CalendarDate,
   units: '0.00123456' as Units,
   estimated: true,
+  krakenOnly: false,
+  fromUsd: false,
 };
+// A day with no reference close leaves the units blank, so the day's flags are false.
+const unpriced: Purchase = { ...purchase, id: 'p2', units: null };
 
 describe('the page record', () => {
   it('is empty when nothing is stored', () => {
@@ -44,6 +49,19 @@ describe('the page record', () => {
     expect(readRecord(storage)).toEqual({ v: 1, country: 'pt', purchases: [purchase] });
   });
 
+  it('reads back a purchase with no units and a record with no country', () => {
+    const storage = memoryStorage();
+    writeRecord(storage, addPurchase(EMPTY, unpriced));
+    expect(readRecord(storage)).toEqual({ v: 1, country: null, purchases: [unpriced] });
+  });
+
+  it('reads back the day’s flags of Kraken’s close alone and of a close converted from US dollars', () => {
+    const storage = memoryStorage();
+    const record = addPurchase(EMPTY, { ...purchase, krakenOnly: true, fromUsd: true });
+    writeRecord(storage, record);
+    expect(readRecord(storage)).toEqual(record);
+  });
+
   it('adds a purchase after the others, leaving the record it was given unchanged', () => {
     const first = addPurchase(EMPTY, purchase);
     const second = addPurchase(first, { ...purchase, id: 'p2' });
@@ -56,6 +74,10 @@ describe('the page record', () => {
     ['text that is not JSON', '{"v":1,'],
     ['another version', JSON.stringify({ v: 2, country: 'pt', purchases: [] })],
     ['an unknown country', JSON.stringify({ v: 1, country: 'fr', purchases: [] })],
+    ['Germany, which the page does not offer', JSON.stringify({ v: 1, country: 'de', purchases: [] })],
+    ['a purchase without its flags', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, krakenOnly: undefined }] })],
+    ['flags beside no units', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, krakenOnly: true }] })],
+    ['from US dollars beside another close', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, fromUsd: true }] })],
     ['an extra key', JSON.stringify({ v: 1, country: 'pt', purchases: [], plan: {} })],
     ['a purchase not marked estimated', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false }] })],
     ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],

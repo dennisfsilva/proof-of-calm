@@ -31,14 +31,14 @@ export type HoldingLine =
   | { readonly kind: 'dated'; readonly from: CalendarDate; readonly effect: HoldingEffect };
 
 /**
- * The holding line of a purchase on `bought`. Only Portugal states a date (docs/ROADMAP.md M3): Germany and every
- * other country give none, whatever rule is handed in. `rules` null is Portugal under review: no date at all.
+ * The holding line of a purchase on `bought`. Only Portugal states a date (docs/ROADMAP.md M3): another country, or none
+ * chosen (`null`), gives none, whatever rule is handed in. `rules` null is Portugal under review: no date at all.
  */
 export function holdingLine(bought: CalendarDate, country: PageCountry, rules: HoldingRules | null): HoldingLine {
   switch (country) {
     case 'pt':
       return rules === null ? { kind: 'under-review' } : holdingStatus(bought, rules.rule, rules.overrides);
-    case 'de':
+    case null:
     case 'other':
       return { kind: 'none' };
     default:
