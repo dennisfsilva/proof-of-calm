@@ -35,6 +35,12 @@ ADR-0063, the measurement record, supersedes this record in part
   day of fixed path counts; the Analytics port's event list, since nothing in the app emits an
   event and the server counts the paths ADR-0063 lists; Plausible behind an in-app opt-in toggle as
   the path for a later product question, by the opt-in anonymous monthly ping that M4 builds.
+- Superseded: the Context's reading that pure server-side counting from request logs, with no
+  script and no identifier kept, is consent-free in all four countries, and the Disagreement's "the
+  only setup that achieves it in all launch countries". Whether a count made at the server is a
+  gaining of access under Art. 5(3) is open under `docs/LEGAL.md` §9's L1 item (read on 2026-12-08,
+  `docs/research/legal-measurement-2026-12.md`), and the product follows that item's cautious
+  default.
 - Stays: no script, no identifier, no cookie and no consent banner; the CSP violation counts, whose
   store the path counts share; Sentry for errors. The cookie-free statement changes in the PR that
   builds the counts (ADR-0063's Consequences).
