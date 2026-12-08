@@ -658,8 +658,12 @@ later read settles it, with both sides and the default the product follows until
   fetch is told apart by a path only the page uses; on it the coin selects nothing and is never
   stored, the fetch counted under one fixed name; the measurement design's choice to send only a
   page load's first price file through that path goes beyond this default, since the path then
-  also says "first of this page load" (inference, against L1.q10); the door pages and the price
-  page say the visit was counted, and the Privacy text names every count, the keep page's too;
+  also says "first of this page load" (inference, against L1.q10); the owner weighs that choice
+  before the first share, with L1 open, and the PR that builds it asks the owner yes or no; on a
+  no, the page fetches every price file through that path, and the count reads files, not records,
+  so the records it reports err high by the coins per record and the Keep share errs low; the door
+  pages and the price page say the visit was counted, and the Privacy text names every count, the
+  keep page's too;
   while L1 is open, this default governs §5's Cookie-free statement row: the statement says what
   the count reads, never that the law exempts it, and the PR that builds the counts rewrites the
   row; the first share goes out with L1 open and the CNPD's guidance unread, the owner's to weigh;
