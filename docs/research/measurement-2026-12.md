@@ -105,7 +105,7 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   `^/data/p/[A-Z0-9]+-EUR\.json$` only; the coin selects nothing and is never stored. Choosing the
   path by the fetch's order goes beyond L1's cautious default (a path only the page uses): the path
   then also says "first of this page load", which is not the resource's identification, an
-  inference against L1.q10. The ADR written from this file adds it to `docs/LEGAL.md` §9's L1 item.
+  inference against L1.q10, which `docs/LEGAL.md` §9's L1 item names.
 - **A 304 counts:** a page load that needed a close. Error: high, by a reload of a restored record
   and by a guessed name under `/data/p/` that answers 404 (the middleware does not see the status);
   low, by lost counts. Source: L1's cautious default, V1.
