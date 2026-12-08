@@ -156,8 +156,9 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   from Vercel's function, so Upstash sees Vercel's address rather than a visitor's: an inference from
   this design; whether it logs a command's client address is not established (U2). Its audit logs
   keep the owner's address 7 days on free, with a logging sub-processor in Denmark (U2). The Privacy
-  text keeps to `docs/LEGAL.md` §5's one retention figure for the host and promises nothing about the
-  host's or Upstash's logs, which §10 leaves not established.
+  text says of the host and the address what `docs/LEGAL.md` §9's L2 item sets; its retention
+  sentence for the host waits for the owner's read of the host's retention and locations before the
+  first share. It promises nothing about Upstash's logs, which §10 leaves not established.
 
 ## 5. Variable names
 
@@ -312,4 +313,5 @@ Not established, and where it bears:
 - Whether the read-only token allows HGETALL (§7: HMGET otherwise).
 - Whether a custom prefix yields the UPSTASH names (§5: the store reads both pairs).
 - Whether Upstash logs a data command's client address, and where REST traffic to eu-central-1 is
-  processed; what the host's logs keep of a visitor's address (§4: the Privacy text promises none).
+  processed; what the host's logs keep of a visitor's address (§4: the Privacy text's retention
+  sentence for the host, `docs/LEGAL.md` §9's L2 item, waits for the owner's read).
