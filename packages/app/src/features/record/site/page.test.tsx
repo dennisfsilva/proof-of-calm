@@ -3,15 +3,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { countryRules, loadProfiles } from '@proofofcalm/content';
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
+import { within } from '@testing-library/dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type CountryCardModel, countryCardModel } from '../../../lib/services';
 import { type PageCoin, SiteRecordPage, type SiteRecordPageProps } from './index';
 import type { HoldingRules } from './rules';
 
-// The record page's markup (#769, feat/record-page-markup and its design check of 2026-12-08), rendered as the web
-// host's prerender renders it: no script, a form shown only with script and posting nowhere, and the templates the
-// page's script fills. Its legal lines are LEGAL §4's words and its credit lines DATA-LICENSE's.
+// The record page's markup, rendered as the web host's prerender renders it: no script, a form shown only with
+// script and posting nowhere, and the templates the page's script fills. Its legal lines are LEGAL §4's words and
+// its credit lines DATA-LICENSE's.
 
 const TODAY = '2026-12-08' as CalendarDate;
 /** More than twelve months past Portugal's `nextReviewDue`: its card is under review. */
@@ -59,6 +60,13 @@ const legalPortugal = () => {
   if (match?.[1] === undefined) throw new Error('LEGAL §4 has no sentence for Portugal');
   return match[1];
 };
+/** LEGAL §4's meaning sentence for Portugal. */
+const legalMeaning = () => {
+  const legal = readFileSync(resolve(ROOT, 'docs/LEGAL.md'), 'utf8').replace(/\s+/g, ' ');
+  const match = /meaning sentence for Portugal: "(Under Portugal's rule, [^"]+)"/.exec(legal);
+  if (match?.[1] === undefined) throw new Error('LEGAL §4 has no meaning sentence for Portugal');
+  return match[1];
+};
 /** DATA-LICENSE's three credit lines and its FX suffix, read from its Credit section. */
 const licence = () => {
   const text = readFileSync(resolve(ROOT, 'packages/data/DATA-LICENSE.md'), 'utf8');
@@ -91,6 +99,7 @@ describe('SiteRecordPage', () => {
   it('opens with the headline, then the door line with the Risk link', () => {
     const { doc } = render();
     const h1 = one(doc, 'h1');
+    expect(h1.textContent).toBe('A record of what you put into crypto and how long you have held it');
     const door = h1.nextElementSibling;
     expect(plain(door?.textContent)).toContain(
       'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
@@ -132,8 +141,19 @@ describe('SiteRecordPage', () => {
     expect(radios.map((radio) => radio.value)).toEqual(['pt', 'other']);
     for (const radio of radios) expect(radio.hasAttribute('checked')).toBe(false);
     expect(html).not.toMatch(/Germany|value="de"/);
-    expect(one(doc, 'fieldset legend').textContent).toContain('Portugal only');
+    expect(plain(one(doc, 'fieldset legend').textContent)).toBe('Holding-period dates are shown for Portugal only.');
     expect(radios[0]?.dataset.rule).toBeDefined();
+    for (const chip of all(doc, 'fieldset label > span')) {
+      expect(chip.classList.contains('rounded-md')).toBe(true);
+      expect(chip.classList.contains('rounded-full')).toBe(false);
+    }
+  });
+
+  it('under review, the legend says no holding-period dates are shown', () => {
+    const { doc } = render({ portugal: { rules, card: lateCard } });
+    expect(plain(one(doc, 'fieldset legend').textContent)).toBe(
+      "No holding-period dates are shown while Portugal's rule is under review.",
+    );
   });
 
   it('places Portugal’s block, hidden, between the chips and the list, in LEGAL §4’s order', () => {
@@ -145,6 +165,7 @@ describe('SiteRecordPage', () => {
     expect(block.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const [first, ...rest] = card.holdingRuleConditions;
     const parts = [...block.children].map((child) => `${child.tagName.toLowerCase()}:${plain(child.textContent)}`);
+    expect(parts[0]).toBe(`p:${legalMeaning()}`);
     expect(parts[1]).toBe(`p:${plain(first)}`);
     expect(parts[2]).toMatch(/^details:/);
     for (const condition of rest) expect(parts[2]).toContain(plain(condition));
@@ -162,6 +183,16 @@ describe('SiteRecordPage', () => {
     expect(plain(one(doc, '[data-portugal]').textContent)).toContain("under Portugal's 400-day rule");
   });
 
+  it('writes the meaning sentence as LEGAL §4 does, its days from the profile’s rule', () => {
+    const days = rules.rule.kind === 'days' ? rules.rule.days : Number.NaN;
+    const sentence = `Under Portugal's rule, gains and losses on crypto held ${days} days or more are excluded from tax, under the conditions below.`;
+    expect(sentence).toBe(legalMeaning());
+    expect(plain(one(render().doc, '[data-portugal]').firstElementChild?.textContent)).toBe(sentence);
+    const longer = { ...rules, rule: { ...rules.rule, days: 400 } } as HoldingRules;
+    const block = one(render({ portugal: { rules: longer, card } }).doc, '[data-portugal]');
+    expect(plain(block.firstElementChild?.textContent)).toContain('crypto held 400 days or more');
+  });
+
   it('under review shows only the undated-review line: no date, no meaning, no conditions, no computed-from line', () => {
     const { doc } = render({ portugal: { rules, card: lateCard } });
     const block = one(doc, '[data-portugal]');
@@ -176,18 +207,22 @@ describe('SiteRecordPage', () => {
     expect(row.firstElementChild?.tagName).toBe('LI');
     for (const selector of ['[data-coin]', 'time[data-bought]', '[data-paid]', '[data-holding] time'])
       expect(row.querySelector(selector), selector).not.toBeNull();
-    expect(templateText(row, 'template[data-units="estimate"]')).toBe("≈  (estimate from that day's close)");
+    expect(templateText(row, 'template[data-units="estimate"]')).toBe(" (estimated from the day's reference close)");
     expect(templateText(row, 'template[data-units="none"]')).toBe(' has no reference close on .');
     expect(templateText(row, 'template[data-held="one"]')).toBe(' day held');
     expect(templateText(row, 'template[data-held="other"]')).toBe(' days held');
     expect(plain(row.querySelector('[data-holding]')?.textContent)).toBe("Out of Portugal's holding period from ");
     const status = one(doc, '[role="status"]');
     expect(templateText(status, 'template[data-count="one"]')).toBe(
-      'Written down:  purchase. It exists in this tab only.',
+      'Written down:  purchase,  put in on ; the record is kept in this tab only.',
     );
     expect(templateText(status, 'template[data-count="other"]')).toBe(
-      'Written down:  purchases. It exists in this tab only.',
+      'Written down:  purchases,  put in from  to ; the record is kept in this tab only.',
     );
+    const slots = (selector: string) =>
+      all((one(status, selector) as HTMLTemplateElement).content, '[data-slot]').map((slot) => slot.dataset.slot);
+    expect(slots('template[data-count="one"]')).toEqual(['count', 'paid', 'date']);
+    expect(slots('template[data-count="other"]')).toEqual(['count', 'paid', 'first', 'last']);
   });
 
   it('carries DATA-LICENSE’s credit lines as templates under the list, hidden while no line has units', () => {
@@ -204,10 +239,18 @@ describe('SiteRecordPage', () => {
 
   it('has a hidden hint beside Write down for a price file that could not be read', () => {
     const { doc } = render();
-    const submit = one(doc, 'button[type="submit"]');
-    const hint = one(doc, `#${submit.getAttribute('aria-describedby')}`);
+    const hint = one(doc, '#record-file-failed');
     expect(hint.hidden).toBe(true);
+    expect(hint.previousElementSibling?.matches('button[type="submit"]')).toBe(true);
     expect(hint.textContent).not.toBe('');
+  });
+
+  it('gives Write down no description until the page’s script shows the hint', () => {
+    document.body.innerHTML = render().html;
+    const page = within(document.body);
+    expect(page.getAllByRole('button', { name: 'Write down' })).toHaveLength(1);
+    expect(page.queryByRole('button', { name: 'Write down', description: '' })).not.toBeNull();
+    document.body.innerHTML = '';
   });
 
   it('cites no law with a plain hyphen that could break it', () => {
