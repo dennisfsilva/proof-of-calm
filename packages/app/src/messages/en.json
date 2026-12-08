@@ -966,7 +966,7 @@
       "submit": "Write down",
       "fileFailed": "The coin's reference closes could not be read. Check the connection, then try again.",
       "country": "Holding-period dates are shown for Portugal only.",
-      "countryUnderReview": "No holding-period dates are shown while Portugal's rule is under review.",
+      "countryUnderReview": "No holding-period dates are shown while Proof of Calm's reading of Portugal's rule awaits review.",
       "portugal": "Portugal",
       "other": "Another country",
       "status": {

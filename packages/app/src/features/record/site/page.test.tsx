@@ -152,7 +152,7 @@ describe('SiteRecordPage', () => {
   it('under review, the legend says no holding-period dates are shown', () => {
     const { doc } = render({ portugal: { rules, card: lateCard } });
     expect(plain(one(doc, 'fieldset legend').textContent)).toBe(
-      "No holding-period dates are shown while Portugal's rule is under review.",
+      "No holding-period dates are shown while Proof of Calm's reading of Portugal's rule awaits review.",
     );
   });
 
