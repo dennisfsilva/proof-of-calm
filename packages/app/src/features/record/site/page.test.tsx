@@ -144,7 +144,7 @@ describe('SiteRecordPage', () => {
     expect(one(doc, 'fieldset').compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(block.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const [first, ...rest] = card.holdingRuleConditions;
-    const parts = [...block.children].map((child) => child.tagName.toLowerCase() + ':' + plain(child.textContent));
+    const parts = [...block.children].map((child) => `${child.tagName.toLowerCase()}:${plain(child.textContent)}`);
     expect(parts[1]).toBe(`p:${plain(first)}`);
     expect(parts[2]).toMatch(/^details:/);
     for (const condition of rest) expect(parts[2]).toContain(plain(condition));

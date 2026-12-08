@@ -9,7 +9,7 @@ import record from '../../../messages/en/record.json';
 import { dateBounds, type PageCoin } from './coins';
 import { encodePageRule, type HoldingRules } from './rules';
 
-// The public record page's markup (#769, feat/record-page-markup), prerendered with no script: the form is hidden
+// The public record page's markup, prerendered with no script: the form is hidden
 // where script is off and posts nowhere (`method="dialog"`), so a page whose script fails never puts an input in a
 // query. Every word is in the markup or in a `<template>` the page's script clones and fills (.claude/rules/
 // record-page.md), so the banned-words lint reads it all; dates go through the one formatting layer.
@@ -35,7 +35,7 @@ const LINK = 'inline-flex min-h-target items-center text-16 text-ink underline u
 const slot = (name: string) => () => <span data-slot={name} className="nums" />;
 
 /** One country chip: a radio only a screen reader sees, and its label drawn as a chip. */
-function Chip({ value, label, rule }: { value: string; label: string; rule?: string }) {
+function Chip({ value, label, rule }: { value: string; label: string; rule?: string | undefined }) {
   return (
     <label className="flex">
       <input type="radio" name="country" value={value} data-rule={rule} className="peer sr-only" />
@@ -75,9 +75,7 @@ function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel
           </ul>
         </details>
       )}
-      <p className={NOTE}>
-        {t('computedFrom', { rule: t('rulePortugal', { days }), date: date(card.lastReviewed) })}
-      </p>
+      <p className={NOTE}>{t('computedFrom', { rule: t('rulePortugal', { days }), date: date(card.lastReviewed) })}</p>
       {source !== null && (
         <a href={source} target="_blank" rel="noopener noreferrer" aria-label={t('sourcesName')} className={LINK}>
           {t('sources')}
@@ -139,12 +137,13 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             aria-autocomplete="list"
             aria-controls="record-coins"
             aria-expanded="false"
-            aria-activedescendant=""
             aria-describedby="record-no-coin"
           />
-          <ul hidden id="record-coins" role="listbox" aria-label={t('coins')} className="flex flex-col">
+          {/* The field keeps the focus and the script sets its aria-activedescendant, so no option is focusable. */}
+          <div hidden id="record-coins" role="listbox" aria-label={t('coins')} className="flex flex-col">
             {coins.map((coin) => (
-              <li
+              // biome-ignore lint/a11y/useFocusableInteractive: an option of a combobox is reached through aria-activedescendant
+              <div
                 key={coin.id}
                 id={`record-coin-${coin.id}`}
                 role="option"
@@ -154,10 +153,10 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
                 data-last={coin.last}
                 className="flex min-h-target cursor-pointer items-center px-3 text-16"
               >
-                {coin.name} ({coin.id})
-              </li>
+                {t('option', { name: coin.name, id: coin.id })}
+              </div>
             ))}
-          </ul>
+          </div>
           <p hidden id="record-no-coin" className={HINT}>
             {t('noCoin')}
           </p>
