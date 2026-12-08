@@ -42,7 +42,10 @@ Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's dele
    design's table.
 2. **Where it counts** (the design §1): Vercel's Routing Middleware, before the CDN cache, with a
    matcher that lists exactly the counted paths. The count runs after the request passes through
-   unchanged and fails open. It reads the method, the path and the UTC day only, under
+   unchanged and fails open. The one change the middleware makes to an answer is the price page's
+   rewrite to the week's offer page, chosen by the date alone, never by the request; the offer pages
+   are linked from nowhere and count nothing on their own paths (the design §1). It reads the method,
+   the path and the UTC day only, under
    `docs/LEGAL.md` §9's L1 default: no address, header, cookie or query string. A HEAD counts nothing.
 3. **How it is stored** (the design §4, §5): one Redis hash per UTC day, `count:<UTC day>`, with the
    eleven fixed fields the design's §4 lists, incremented by HINCRBY and kept 24 months, as the CSP
