@@ -1,0 +1,79 @@
+import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
+import { type Dataset, DatasetSchema } from '@proofofcalm/data';
+import { describe, expect, it } from 'vitest';
+import { closeFor, pageCredit } from './closes.ts';
+import type { Purchase } from './record.ts';
+
+// The day's own reference close for a purchase, never a neighbour's (packages/data/DATA-LICENSE.md: a missing day is
+// never filled), and the credit line the record's purchases call for (its Credit section, as `creditOn` chooses one).
+
+const day = (value: string) => value as CalendarDate;
+
+// Copied from packages/data/prices/BTC-EUR.json as of 2026-12-08: 2018-01-12 has no entry, and the file ends on
+// 2026-12-03. The last entry is a two-exchange day.
+const BTC: Dataset = DatasetSchema.parse({
+  coin: 'BTC',
+  currency: 'EUR',
+  days: [
+    { date: '2018-01-11', close: '11420', sources: 1, only: 'kraken' },
+    { date: '2018-01-13', close: '11764.8', sources: 1, only: 'kraken' },
+    { date: '2025-03-01', close: '83020.3', sources: 1, only: 'kraken' },
+    { date: '2026-12-03', close: '48805.215', sources: 2 },
+  ],
+});
+// Copied from packages/data/prices/DCR-EUR.json as of 2026-12-08: Kraken's US dollar close converted at the ECB's rate.
+const DCR: Dataset = DatasetSchema.parse({
+  coin: 'DCR',
+  currency: 'EUR',
+  days: [{ date: '2026-05-22', close: '14.397585166', sources: 1, only: 'kraken', from: 'USD' }],
+});
+
+describe('closeFor', () => {
+  it('reads the day’s own entry', () => {
+    expect(closeFor(BTC, day('2025-03-01'))).toEqual({ close: '83020.3', krakenOnly: true, fromUsd: false });
+    expect(closeFor(BTC, day('2026-12-03'))).toEqual({ close: '48805.215', krakenOnly: false, fromUsd: false });
+    expect(closeFor(DCR, day('2026-05-22'))).toEqual({ close: '14.397585166', krakenOnly: true, fromUsd: true });
+  });
+
+  it('gives null on a missing day, never the close before or after it', () => {
+    expect(closeFor(BTC, day('2018-01-12'))).toBeNull();
+  });
+
+  it('gives null after the file’s last day and before its first', () => {
+    expect(closeFor(BTC, day('2026-12-04'))).toBeNull();
+    expect(closeFor(BTC, day('2013-01-01'))).toBeNull();
+  });
+});
+
+const bought = (units: string | null, krakenOnly = false, fromUsd = false): Purchase => ({
+  id: 'p',
+  coin: 'BTC' as CoinId,
+  paid: '100' as Money,
+  date: day('2025-03-01'),
+  units: units as Units | null,
+  estimated: true,
+  krakenOnly,
+  fromUsd,
+});
+
+describe('pageCredit', () => {
+  it('gives null when no purchase has units', () => {
+    expect(pageCredit([])).toBeNull();
+    expect(pageCredit([bought(null), bought(null)])).toBeNull();
+  });
+
+  it('credits the mean when no close is Kraken’s alone, and a purchase without units never counts', () => {
+    expect(pageCredit([bought('0.001'), bought(null)])).toEqual({ kind: 'mean', fx: false });
+  });
+
+  it('credits Kraken when every close is Kraken’s alone, and mixed when some are', () => {
+    expect(pageCredit([bought('0.001', true), bought(null)])).toEqual({ kind: 'kraken', fx: false });
+    expect(pageCredit([bought('0.001', true), bought('0.002')])).toEqual({ kind: 'mixed', fx: false });
+  });
+
+  it('adds the FX part when a close is converted from US dollars', () => {
+    expect(pageCredit([bought('2', true, true)])).toEqual({ kind: 'kraken', fx: true });
+    expect(pageCredit([bought('2', true, true), bought('0.001', true)])).toEqual({ kind: 'kraken', fx: true });
+    expect(pageCredit([bought('2', true, true), bought('0.001')])).toEqual({ kind: 'mixed', fx: true });
+  });
+});
