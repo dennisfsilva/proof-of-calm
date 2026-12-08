@@ -645,7 +645,7 @@ later read settles it, with both sides and the default the product follows until
 - The counts made at the server (L1). Is counting a plain request by its own path a gaining of
   access under Art. 5(3) and Lei 41/2004 art. 5.º? If it is, it needs prior consent, since counting
   is neither the transmission nor the service asked for (R4.q12, R4.q13; inference). For outside
-  Art. 5(3): in the EDPB's Guidelines 2/2023, access "usually" entails the entity proactively
+  Art. 5(3): in the EDPB's Guidelines 2/2023, access "[u]sually" entails the entity proactively
   sending specific instructions to the device (L1.q6), and the count sends none
   (inference). For within Art. 5(3): it covers any information, whoever started the communication
   (L1.q4, L1.q5) or instructed the sending (L1.q14), and relying on a request's headers or like
