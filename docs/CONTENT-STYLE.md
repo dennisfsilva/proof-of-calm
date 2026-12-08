@@ -34,10 +34,10 @@ banned list and the regulator phrasings: `docs/LEGAL.md` §4 and §6. Number typ
     someone whose portfolio fell 30 % this week.
 
 Register: plain, exact and dry (ADR-0060 item 6); a careful friend who happens to be an accountant
-and a developer, precise, calm and on the user's side. At the moments the app leaves silent today (a first
-record, a month written down, a purchase leaving its holding period where `docs/LEGAL.md` §4 shows
-a holding-period day, a bad week, a finished import, the year's end), the product says what
-happened and what it means, with its numbers and dates, and stops there
+and a developer, precise, calm and on the user's side. At the moments the app leaves silent
+today (a first record, a month written down, a purchase leaving its holding period where
+`docs/LEGAL.md` §4 shows a holding-status date, a bad week, a finished import, the year's end),
+the product says what happened and what it means, with its numbers and dates, and stops there
 (`docs/research/direction-review-2026-12.md` §3.8 and §5). It never praises: no congratulation, no
 "well done", and a holding date is a fact with both its sides, never a reward (§2's praise row). It
 never hedges twice: one caveat on a claim, where the claim needs it; any line `docs/LEGAL.md` §4
