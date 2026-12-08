@@ -43,7 +43,11 @@ describe('holdingLine', () => {
       overrides: [{ acquiredFrom: day('2027-01-01'), rule: { kind: 'none' }, note: 'An enacted change.' }],
     };
     expect(holdingLine(day('2027-02-01'), 'pt', rules)).toEqual({ kind: 'none' });
-    expect(holdingLine(day('2026-12-31'), 'pt', rules)).toEqual({ kind: 'dated', from: '2027-12-31', effect: 'exempt' });
+    expect(holdingLine(day('2026-12-31'), 'pt', rules)).toEqual({
+      kind: 'dated',
+      from: '2027-12-31',
+      effect: 'exempt',
+    });
   });
 });
 
@@ -84,7 +88,8 @@ describe('estimateUnits', () => {
 
   it('never buys more than was paid', () => {
     // Cheap per run (two big.js operations); 200 runs stay far under a third of the timeout, CI's 6× included.
-    const cents = (max: bigint) => fc.bigInt({ min: 1n, max }).map((n) => `${n / 100n}.${`${n % 100n}`.padStart(2, '0')}`);
+    const cents = (max: bigint) =>
+      fc.bigInt({ min: 1n, max }).map((n) => `${n / 100n}.${`${n % 100n}`.padStart(2, '0')}`);
     fc.assert(
       fc.property(cents(10n ** 9n), cents(10n ** 10n), fc.integer({ min: 0, max: 18 }), (paid, close, decimals) => {
         const units = estimateUnits(decimal<Money>(paid), decimal<Price>(close), decimals);
