@@ -210,17 +210,23 @@ the four weeks from the first share, whose date the owner writes in the gate iss
   on. The browser's own headers and the internet address reach the host with it, as with any
   request (L2's Consequence), so the switch's note never says nothing else is sent. No crawler,
   prefetch or cache sends or answers a PUT, and no form sends one. PUT is not CORS-safelisted, so a
-  browser on another site sends a preflight first; the route answers it with the API's `preflight`
+  cross-origin caller sends a preflight first; the route answers it with the API's `preflight`
   (`apps/web/lib/http/cors.ts`): 204 for the allow-listed origins, the product's and the Capacitor
-  wrapper's, 403 otherwise, so no third-party page can make a browser send the ping. The app sends
-  it same-origin, without a preflight. The preflight reads `Origin` to answer CORS, as every API
-  route does, and counts nothing; the PUT's handler reads the method and the path only, counts INCR
-  on `ping:<YYYY-MM>` with EXPIRE when INCR returns 1 (24 months), and answers 204 with `no-store`.
+  wrapper's, 403 otherwise, so no third-party page can make a browser send the ping.
+- **CORS on the PUT.** The web app's ping is same-origin, without a preflight; the wrapper's is
+  cross-origin, so preflighted, and a PUT answer without `Access-Control-Allow-Origin` is a network
+  error to it (Fetch, the CORS check) although the count landed. So the PUT's handler answers CORS
+  as every API route does, with `corsHeaders(origin)` as `apps/web/lib/prices/handler.ts` and
+  `apps/web/lib/history/handler.ts` do, reading `Origin` for that answer only. The count reads the
+  method and the path only: INCR on `ping:<YYYY-MM>`, EXPIRE when INCR returns 1 (24 months); the
+  answer is 204 with `no-store`. Against L1's default: the ping leaves only after the person
+  switched it on (R4), and `Origin` shapes the response, never the count, and is never stored.
   `/api/ping` joins the API rewrite in `apps/web/lib/vercel-config.ts`. A script can still send it
   (§9). One command a month per active device, plus one EXPIRE, against §4's quota.
 - **What the device keeps:** "on" and the last month sent, nothing else; nothing derived from the
   record leaves the device (R4.q7). The month is stored before the send and nothing is retried.
-  Error: low by a failed send; high by a second device, a storage cleared mid-month or a script (§9).
+  Error: low by a send that never reached the host; none by one counted but failed in the browser
+  (nothing is retried); high by a second device, a storage cleared mid-month or a script (§9).
 - **The switch** in Settings: off by default, not pre-set (R4.q22); a note says what is sent, how
   often, to whom and why, and that switching off at any time stops it (R4.q1, R4.q21); switching off
   is one action at the same place and removes both stored values. No words here.
