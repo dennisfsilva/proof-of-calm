@@ -34,7 +34,8 @@ ADR-0063, the measurement record, supersedes this record in part
 - Superseded: the table `events_daily (day, event, count)` and its five events, by one hash per UTC
   day of fixed path counts; the Analytics port's event list, since nothing in the app emits an
   event and the server counts the paths ADR-0063 lists; Plausible behind an in-app opt-in toggle as
-  the path for a later product question, by the opt-in anonymous monthly ping that M4 builds.
+  the path for a later product question, by the opt-in monthly ping, sent with no identifier, that
+  M4 builds.
 - Superseded: the Context's reading that pure server-side counting from request logs, with no
   script and no identifier kept, is consent-free in all four countries, and the Disagreement's "the
   only setup that achieves it in all launch countries". Whether a count made at the server is a
