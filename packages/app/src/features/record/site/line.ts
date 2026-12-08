@@ -4,6 +4,7 @@ import {
   daysBetween,
   type HoldingEffect,
   holdingStatus,
+  isZero,
   type Money,
   type Price,
   type Units,
@@ -15,9 +16,13 @@ import type { HoldingRules } from './rules';
 // One purchase's line on the record page. Every figure comes from the core: the units from `unitsFor`, the days from
 // `daysBetween`, the date from `holdingStatus` (docs/DOMAIN.md §3.7 and §8), never the page's own arithmetic.
 
-/** The units `paid` bought at the day's reference close, cut toward zero at the coin's decimals: an estimate. */
-export function estimateUnits(paid: Money, close: Price, decimals: number): Units {
-  return unitsFor(paid, close, decimals);
+/**
+ * The units `paid` bought at the day's reference close, cut toward zero at the coin's decimals: an estimate. Null when
+ * that cuts to 0, so a purchase never reads as having bought nothing.
+ */
+export function estimateUnits(paid: Money, close: Price, decimals: number): Units | null {
+  const units = unitsFor(paid, close, decimals);
+  return isZero(units) ? null : units;
 }
 
 /** Whole calendar days from the purchase to `today`, 0 on the purchase's own day. */
