@@ -682,6 +682,9 @@ later read settles it, with both sides and the default the product follows until
   locations; the Privacy text names the host, the address, the purpose, the interest, the retention
   (L2.q14, L2.q15), the locations and that the counts keep no address, and, only once the owner has
   confirmed that the host's logs the owner can open show no address, that the owner cannot link a
-  request to a person (L2.q13); it replaces "collects nothing" with "keeps nothing of yours; the
-  host receives your internet address with each request, to answer it and to secure the site, and
-  keeps it in its logs as the Privacy text's retention line says".
+  request to a person (L2.q13); it replaces "collects nothing" with "The counts and Proof of Calm's
+  own code keep no internet address. The host receives your internet address with each request, to
+  answer it and to secure the site."; its retention sentence for the host is written from the
+  owner's read of the host's retention and locations before the first share, not from §5's
+  runtime-log figure, which is not the host's whole retention
+  (`docs/research/legal-pages-questions.md`, the runtime logs).
