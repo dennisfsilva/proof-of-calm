@@ -1,0 +1,69 @@
+import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
+import { describe, expect, it } from 'vitest';
+import { addPurchase, type PageRecord, type Purchase, RECORD_KEY, readRecord, writeRecord } from './record.ts';
+
+// The record page's record (the tab's copy only, never the backup format): what the island keeps in the tab's
+// sessionStorage between reloads, read back through the schema so a stale or foreign value never reaches a render.
+
+/** The tab's storage, as the three methods the record uses, over a Map. */
+function memoryStorage(initial: Record<string, string> = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    values,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+  };
+}
+
+const EMPTY: PageRecord = { v: 1, country: 'other', purchases: [] };
+
+const purchase: Purchase = {
+  id: 'p1',
+  coin: 'BTC' as CoinId,
+  paid: '100' as Money,
+  date: '2026-03-01' as CalendarDate,
+  units: '0.00123456' as Units,
+  estimated: true,
+};
+
+describe('the page record', () => {
+  it('is empty when nothing is stored', () => {
+    expect(readRecord(memoryStorage())).toEqual(EMPTY);
+  });
+
+  it('reads back what it wrote, under its one key', () => {
+    const storage = memoryStorage();
+    const record = addPurchase({ v: 1, country: 'pt', purchases: [] }, purchase);
+    writeRecord(storage, record);
+    expect([...storage.values.keys()]).toEqual([RECORD_KEY]);
+    expect(readRecord(storage)).toEqual({ v: 1, country: 'pt', purchases: [purchase] });
+  });
+
+  it('adds a purchase after the others, leaving the record it was given unchanged', () => {
+    const first = addPurchase(EMPTY, purchase);
+    const second = addPurchase(first, { ...purchase, id: 'p2' });
+    expect(second.purchases.map((each) => each.id)).toEqual(['p1', 'p2']);
+    expect(first.purchases).toHaveLength(1);
+    expect(EMPTY.purchases).toHaveLength(0);
+  });
+
+  it.each([
+    ['text that is not JSON', '{"v":1,'],
+    ['another version', JSON.stringify({ v: 2, country: 'pt', purchases: [] })],
+    ['an unknown country', JSON.stringify({ v: 1, country: 'fr', purchases: [] })],
+    ['an extra key', JSON.stringify({ v: 1, country: 'pt', purchases: [], plan: {} })],
+    ['a purchase not marked estimated', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false }] })],
+    ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
+    ['a date that does not exist', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, date: '2025-02-29' }] })],
+  ])('removes %s and gives the empty record', (_, stored) => {
+    const storage = memoryStorage({ [RECORD_KEY]: stored, other: 'kept' });
+    expect(readRecord(storage)).toEqual(EMPTY);
+    expect(storage.values.has(RECORD_KEY)).toBe(false);
+    expect(storage.values.get('other')).toBe('kept');
+  });
+});
