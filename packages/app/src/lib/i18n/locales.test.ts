@@ -4,6 +4,7 @@ import { RISK_WORDING_LANGUAGES } from '../brand';
 import { COUNTRY_FORMS, COUNTRY_SLOTS } from '../countries/forms';
 import { PREVIEW_LANGUAGES, VISIBLE_LANGUAGES } from './language';
 import type { UiLanguage } from './locale';
+import { SITE_NAMESPACES } from './namespaces';
 
 // The translations beside English (ADR-0045 §8, the entry of 2026-11-15): `<folder>/messages/<locale>.json`,
 // completed from English by the merge. A translated key exists in English with the same ICU arguments,
@@ -215,8 +216,13 @@ describe('the German files', () => {
 // A preview deployment's picker offers PREVIEW_LANGUAGES to the native reader (ADR-0023, Deviations of 2026-11-18),
 // and a device in one of them opens in it, so every screen is whole in each: a key the merge completed from English
 // would show English inside it. The onboarding disclosure stays owed while counsel has not approved its text.
+// A site page's namespace is no screen of the app, so the picker never opens it: its page is English until its own
+// translated path exists.
 describe('the preview languages', () => {
-  const folders = [...byFolder.values()].filter(({ locale }) => locale === 'en').map(({ folder }) => folder);
+  const site: readonly string[] = SITE_NAMESPACES;
+  const folders = [...byFolder.values()]
+    .filter(({ locale, folder }) => locale === 'en' && !site.includes(folder))
+    .map(({ folder }) => folder);
   const previewed = PREVIEW_LANGUAGES.filter((language) => language !== 'en');
 
   it.each(previewed.flatMap((language) => folders.map((folder) => [folder, language] as const)))(

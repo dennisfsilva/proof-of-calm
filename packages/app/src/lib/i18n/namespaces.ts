@@ -13,10 +13,12 @@ import type { Messages } from './messages';
 // fails when a namespace has neither.
 
 export const STATIC_NAMESPACES = ['errors', 'shell', 'today'] as const;
+/** The namespaces only a prerendered site page reads, imported whole by its component; no app screen loads them. */
+export const SITE_NAMESPACES = ['record'] as const;
 
 export type Namespace = keyof Messages;
 export type StaticNamespace = (typeof STATIC_NAMESPACES)[number];
-export type LazyNamespace = Exclude<Namespace, StaticNamespace>;
+export type LazyNamespace = Exclude<Namespace, StaticNamespace | (typeof SITE_NAMESPACES)[number]>;
 
 export type NamespaceLoaders = { [N in LazyNamespace]: () => Promise<{ default: Messages[N] }> };
 
