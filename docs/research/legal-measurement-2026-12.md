@@ -113,7 +113,7 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
    except for transmitting a communication and for what is strictly necessary for a service the
    person explicitly requested (L1.q2, L1.q3). The terms are wide: any information, whoever stored
    it (L1.q4), even when the person started the communication (L1.q5).
-2. The EDPB's access is "usually" steps making the device send "the targeted information" (L1.q6),
+2. The EDPB's access is "[u]sually" steps making the device send "the targeted information" (L1.q6),
    script included (L1.q7); its pixels and links add to a request a communication that "would
    otherwise not have occurred" (L1.q9) or an identifier "not relevant in terms of resource
    identification" (L1.q10). Headers and "the tracking of resource identifiers" can come within if
