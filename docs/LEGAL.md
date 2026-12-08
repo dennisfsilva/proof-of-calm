@@ -379,9 +379,10 @@ exports (their headers, columns and cells) (the role: `.claude/agents/counsel.md
    shown on this path, or a line on the public record page that repeats a legal line already on
    the page (the door line; the computed-from line, once on the page, so a second one in an opened
    purchase is a repeat; a jurisdiction date line beside it)? On that page, do the lines keep §4's
-   order: the profile's conditions beside the first holding-status date, then the computed-from
-   line, then the rule's Sources, and for a country under review no such date and only the
-   under-review date line, in its page form without "general information, not advice" (§4)?
+   order: the meaning sentence, then the profile's conditions beside the first holding-status date,
+   then the computed-from line, then the rule's Sources, and for a country under review no such
+   date and only the under-review date line, in its page form without "general information, not
+   advice" (§4)?
 8. Does the copy pass the banned-words lint in all three languages, and is the screen within the
    word budgets of §4?
 9. Is this a decision point (plan creation, a template, the first historic view, an export,
