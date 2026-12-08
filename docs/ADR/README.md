@@ -17,7 +17,8 @@ ADR-0016 onward record decisions made in that session after research (`docs/rese
 ADR-0039 onward record decisions the owner took on 2026-10-17 in the growth session.
 ADR-0042 onward record decisions the build session took while implementing the specification.
 ADR-0060 records the owner's decision of 2026-12-07 on the direction review; ADR-0061 and ADR-0062 record the
-re-plan that followed it the same day, with the owner's answers.
+re-plan that followed it the same day, with the owner's answers. ADR-0063 records the measurement
+record of 2026-12-08, decided on the owner's delegation for the unattended M3 run.
 
 The "Applies to" column names the paths or packages a change must read the ADR for; the rules files
 in `.claude/rules/` list them per path.
@@ -51,7 +52,7 @@ in `.claude/rules/` list them per path.
 | 0025 | Linting, formatting and the dependency rule | Accepted; the Next.js ESLint and knip plugins superseded by 0045 | `biome.json`, `eslint.config.mjs`, `knip.jsonc`, `packages/config`, `pnpm-workspace.yaml` |
 | 0026 | Email provider | Accepted; its reason restated by 0044 (no promise that data stays in the EU) | `packages/app/src/lib/ports` (Mailer); `apps/web` server functions (M3) |
 | 0027 | Error monitoring | Accepted; the Next.js SDK superseded by 0045 | `apps/web`; `packages/app/src/lib/errors` |
-| 0028 | Analytics | Accepted; counting in route handlers and server actions superseded by 0045 (functions in `server/`) | `apps/web` (server-side counting); `packages/app/src/lib/ports` (Analytics) |
+| 0028 | Analytics | Accepted; counting in route handlers and server actions superseded by 0045 (functions in `server/`); superseded in part by 0063 (`events_daily` and its five events, the Analytics port's event list, Plausible behind a toggle) | `apps/web` (server-side counting); `packages/app/src/lib/ports` (Analytics) |
 | 0029 | UK visitors | Accepted; the proxy as the mechanism superseded by 0045 | `apps/web` (the UK block, the site pages), `apps/web/e2e` |
 | 0030 | Client-side encryption of synced plans: v2, schema ready in v1 | Accepted | `packages/core` schemas; the database schema (M3) |
 | 0031 | Jurisdiction content model | Accepted | `packages/content/jurisdictions`, `packages/content/src` |
@@ -86,6 +87,7 @@ in `.claude/rules/` list them per path.
 | 0060 | The record first, the plan optional, and a public tool before any rebuild | Accepted; amended by 0061 (two more counted doors) and 0062 (legal questions answered by research, no hired lawyer or attorney) | the product's scope; `docs/ROADMAP.md` from M3 on; the site pages; `packages/app` features; every piece of copy |
 | 0061 | The re-plan from M3 on: two more counted doors, the test's hosting, German set aside, and a stop at twice the planned sessions | Accepted | `docs/ROADMAP.md` from M3 on; `docs/BUILD-PROMPT.md`; the site pages (the counted doors); every German file |
 | 0062 | Legal and trade-mark questions are answered by research on primary sources, not by a hired lawyer or attorney | Accepted | `docs/LEGAL.md`, `docs/BENCHMARK.md`; the legal and trade-mark research files; `.claude/rules/legal.md` |
+| 0063 | The measurement record: path counts at the server per UTC day, and an opt-in monthly ping | Accepted | `apps/web` (the counted paths, the counts' store; the ping's route, M4); the site pages (the doors, the price page, the keep page); `docs/LEGAL.md` (the Privacy text, the cookie-free statement); `packages/app` features: settings (the ping's switch, M4) |
 
 Template:
 
