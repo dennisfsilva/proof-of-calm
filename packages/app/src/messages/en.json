@@ -952,7 +952,7 @@
   },
   "record": {
     "page": {
-      "title": "A record of what you put into crypto",
+      "title": "A record of what you put into crypto and how long you have held it",
       "door": "Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.",
       "risk": "Risk disclosure",
       "coin": "Coin",
@@ -966,20 +966,21 @@
       "submit": "Write down",
       "fileFailed": "The coin's reference closes could not be read. Check the connection, then try again.",
       "country": "Holding-period dates are shown for Portugal only.",
+      "countryUnderReview": "No holding-period dates are shown while Portugal's rule is under review.",
       "portugal": "Portugal",
       "other": "Another country",
       "status": {
-        "one": "Written down: <count></count> purchase. It exists in this tab only.",
-        "other": "Written down: <count></count> purchases. It exists in this tab only."
+        "one": "Written down: <count></count> purchase, <paid></paid> put in on <date></date>; the record is kept in this tab only.",
+        "other": "Written down: <count></count> purchases, <paid></paid> put in from <first></first> to <last></last>; the record is kept in this tab only."
       },
       "line": {
-        "estimate": "≈ <units></units> (estimate from that day's close)",
+        "estimate": "<units></units> (estimated from the day's reference close)",
         "closeNone": "<coin></coin> has no reference close on <date></date>.",
         "heldOne": "<count></count> day held",
         "heldOther": "<count></count> days held",
         "holding": "Out of Portugal's holding period from <date></date>"
       },
-      "meaning": "Under Portugal's rule, a gain on units sold from the day a line gives is excluded from tax, under the conditions below; before that day, it is not.",
+      "meaning": "Under Portugal's rule, gains and losses on crypto held {days} days or more are excluded from tax, under the conditions below.",
       "more": "Show {count} more {count, plural, one {condition} other {conditions}}",
       "computedFrom": "Computed from your dates under {rule}; rule reviewed on {date}.",
       "rulePortugal": "Portugal's {days}‑day rule (art. 10 n.º 22 CIRS)",

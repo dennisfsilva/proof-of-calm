@@ -30,7 +30,7 @@ const HINT = 'text-16';
 const NOTE = 'text-13 text-ink-2';
 const LABEL = 'font-semibold text-16';
 const CHIP =
-  'inline-flex min-h-target cursor-pointer items-center rounded-full border border-line-2 px-4 text-16 text-ink peer-checked:border-ink peer-checked:bg-surface-2 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2';
+  'inline-flex min-h-target cursor-pointer items-center rounded-md border border-line-2 px-4 text-16 text-ink peer-checked:border-ink peer-checked:bg-surface-2 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2';
 const LINK = 'inline-flex min-h-target items-center text-16 text-ink underline underline-offset-4 hover:text-ink-2';
 const slot = (name: string) => () => <span data-slot={name} className="nums" />;
 
@@ -61,7 +61,7 @@ function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel
   const source = card.ruleSources.holdingRule;
   return (
     <section hidden data-portugal="" className="flex flex-col gap-stack-xs">
-      <p className="text-16">{t('meaning')}</p>
+      <p className="text-16">{t('meaning', { days })}</p>
       {first !== undefined && <p className={NOTE}>{first}</p>}
       {rest.length > 0 && (
         <details className="flex flex-col gap-stack-xs">
@@ -187,14 +187,15 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             {t.rich('dateRange', { min: date(min), max: () => <span data-max="">{date(max)}</span> })}
           </p>
         </div>
-        <button type="submit" aria-describedby="record-file-failed" className={`${buttonVariants()} self-start`}>
+        {/* No aria-describedby here: a hidden node named by it is still read, so the page's script sets it while the hint shows. */}
+        <button type="submit" className={`${buttonVariants()} self-start`}>
           {t('submit')}
         </button>
         <p hidden id="record-file-failed" className={HINT}>
           {t('fileFailed')}
         </p>
         <fieldset className="flex flex-col gap-stack-xs">
-          <legend className={LABEL}>{t('country')}</legend>
+          <legend className={LABEL}>{t(portugal?.card.underReview === true ? 'countryUnderReview' : 'country')}</legend>
           <div className="flex flex-wrap gap-target-gap">
             {portugal !== null && <Chip value="pt" label={t('portugal')} rule={rule} />}
             <Chip value="other" label={t('other')} />
@@ -202,8 +203,12 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
         </fieldset>
         {portugal !== null && <Portugal rules={portugal.rules} card={portugal.card} />}
         <div role="status" aria-live="polite" className="text-16">
-          <template data-count="one">{t.rich('status.one', { count: slot('count') })}</template>
-          <template data-count="other">{t.rich('status.other', { count: slot('count') })}</template>
+          <template data-count="one">
+            {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
+          </template>
+          <template data-count="other">
+            {t.rich('status.other', { count: slot('count'), paid: slot('paid'), first: slot('first'), last: slot('last') })}
+          </template>
         </div>
         <ol className="flex flex-col" />
         <LineTemplate />
