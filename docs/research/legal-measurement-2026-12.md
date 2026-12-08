@@ -83,7 +83,8 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
   entity explicitly instructs the terminal equipment to send the information."
 - L1.q8, S2, paragraph 43: "In the same manner, the application protocol can include several
   mechanisms to provide context data (such as HTTP header including [...] user agent) [...]. Once
-  again, relying on those mechanisms to collect information [...] can lead to the application of
+  again, relying on those mechanisms to collect information (for example in the context of
+  fingerprinting [...] or the tracking of resource identifiers) can lead to the application of
   Article 5(3) ePD."
 - L1.q9, S2, paragraph 47 (tracking pixels): "This pixel usually fulfils no purpose related to the
   requested content itself; its sole purpose is to automatically establish a communication by the
@@ -102,6 +103,8 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
   exemptions to the obligation to collect consent provided by Article 5(3) ePD, it is important to
   once again recall that the applicability of this article does not systematically mean that consent
   needs to be collected."
+- L1.q14, S2, paragraph 42: "[...] the fact that the receiving entity might not be the entity
+  instructing the sending of information does not preclude the application of Article 5(3) ePD."
 
 ### Reading
 
@@ -109,20 +112,22 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
    except for transmitting a communication and for what is strictly necessary for a service the
    person explicitly requested (L1.q2, L1.q3). The terms are wide: any information, whoever stored it
    (L1.q4), even when the person started the communication (L1.q5).
-2. The EDPB's access is steps that make the device send "the targeted information" (L1.q6), script
-   included (L1.q7); its pixels and links add to an ordinary request a communication that "would
-   otherwise not have occurred" (L1.q9) or an identifier "not relevant in terms of resource
-   identification" (L1.q10). Headers such as the user agent come within when relied on "to collect
-   information" (L1.q8); tracking by the address alone takes Art. 5(3)'s steps (L1.q11), whatever the
-   address's use to carry the request (L1.q12).
+2. The EDPB's access is "usually" steps that make the device send "the targeted information"
+   (L1.q6), script included (L1.q7); its pixels and links add to an ordinary request a communication
+   that "would otherwise not have occurred" (L1.q9) or an identifier "not relevant in terms of
+   resource identification" (L1.q10). Headers, and "the tracking of resource identifiers", can come
+   within when relied on "to collect information" (L1.q8), even if the receiver did not instruct the
+   sending (L1.q14); tracking by the address alone takes Art. 5(3)'s steps unless the address is
+   ensured not to originate from the device (L1.q11), whatever its use to carry the request (L1.q12).
 3. The exceptions, which the EDPB does not analyse (L1.q13): answering the request is the
    transmission or the service asked for (L1.q2, L1.q3; inference); counting for the owner is
    neither, as first-party analytics were read on 2026-12-07 (R4.q12, R4.q13), so a count that is an
    access needs consent (inference).
 4. The door, price and keep pages are navigations to fixed addresses with nothing appended; the
    request occurs without the count (L1.q9), the path counted is the resource's own identification
-   (L1.q10), and the owner instructs the device to send nothing (L1.q6; inference). The keep page's
-   island reads the tab's storage on the device, outside while nothing read leaves it (R4.q7).
+   (L1.q10), and the owner instructs the device to send nothing (L1.q6; inference); against that,
+   the EDPB names "the tracking of resource identifiers" (L1.q8). The keep page's island reads the
+   tab's storage on the device, outside while nothing read leaves it (R4.q7).
 5. The price file is fetched by the page's script (L1.q7's form) at a path derived from what the
    person typed, which leaves the device (R4.q7); the fetch is the service asked for (L1.q2;
    inference). Counting that a fetch happened adds nothing; counting the coin would collect the
@@ -132,17 +137,20 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
 ### Answer
 
 Partly. Established: any information on any request is covered (L1.q1, L1.q4, L1.q5); answering
-falls in the exceptions, counting does not (L1.q2, L1.q3, R4.q12, R4.q13; inference); a script,
-pixel, appended identifier, header or address relied on to collect information brings a request
-within (L1.q6 to L1.q11). Not established: whether counting a request by its own path, reading
-nothing else, is an access (L1.q13). Next to read: the Comissão Nacional de Proteção de Dados's
-(CNPD) guidance on audience measurement.
+falls in the exceptions, counting does not (L1.q2, L1.q3, R4.q12, R4.q13; inference); a script
+that instructs the device brings a request within (L1.q6, L1.q7); a header or other protocol
+mechanism relied on to collect information can bring it within (L1.q8, L1.q14), and an address
+can, unless it is ensured not to originate from the device (L1.q11). Not established: whether
+counting a request by its own path, reading nothing else, is an access (L1.q13); the EDPB's finding
+on pixels and links, which L1.q9 and L1.q10 only describe. Next to read: the Comissão Nacional de
+Proteção de Dados's (CNPD) guidance on audience measurement.
 
 ### Open for LEGAL §9
 
-- For outside: each EDPB case of access adds to the request or instructs the device, and the path
-  identifies the resource (L1.q6, L1.q7, L1.q9, L1.q10). For within: any information, whoever started
-  the communication (L1.q4, L1.q5); relying on what a request carries "can lead to" it (L1.q8).
+- For outside: most EDPB cases of access ("Usually", L1.q6) add to the request or instruct the
+  device, and the path identifies the resource (L1.q7, L1.q9, L1.q10). For within: any information,
+  whoever started the communication (L1.q4, L1.q5) or instructed the sending (L1.q14); relying on
+  what a request carries, "the tracking of resource identifiers" included, "can lead to" it (L1.q8).
 - Cautious default: the count reads the method, the path and the UTC day, nothing else: no address,
   header, cookie, query string or coin; nothing is added to the device or the request, and the answer
   is the same counted or not; the page's price-file fetch is told apart by a path only the page uses;
@@ -225,9 +233,12 @@ ping personal data in the owner's hands, when the owner keeps no address, and wh
    registers is personal data for it where it has legal means to identify the person with the access
    provider's data (L2.q5), not where that is prohibited or practically impossible (L2.q4).
 2. The owner registers no address: the host receives it to answer, and the count and the owner's
-   code read none (the design). Judged at collection from the controller's view (L2.q7), that points
-   to "not personal data for the owner" (inference); against it, data at the disposal of one who can
-   identify are personal "indirectly, for the controller" (L2.q6), and the host's logs were not read.
+   code read none (the design). Judged at collection from the controller's view, the test L2.q7 sets
+   for Art. 15(1)(d) of Regulation 2018/1725, that points to "not personal data for the owner" (for
+   the GDPR, inference); against it, data the controller puts at the disposal of one who can
+   identify are personal "indirectly, for the controller" (L2.q6). Whether the owner puts the
+   address at the host's disposal, when the host receives it first, is open; the host's logs were
+   not read.
 3. If it is personal data, the owner is the controller and the host its processor (L2.q8;
    inference), under a contract (L2.q9) not read in Vercel's terms; the basis is the legitimate
    interest in serving what the person asked for and securing the site (L2.q10; the interest is
@@ -239,15 +250,18 @@ ping personal data in the owner's hands, when the owner keeps no address, and wh
 
 Partly. Established: an internet address is an online identifier (L2.q1, L2.q2), personal data for a
 website provider that registers it with legal means to identify (L2.q5), not where that is prohibited
-or practically impossible (L2.q4), judged from the controller's view (L2.q7), and indirectly personal
-when put at the disposal of one who can identify (L2.q6). Not established: whether an address that
-only passes through the host is personal data in the owner's hands.
+or practically impossible (L2.q4), and indirectly personal for a controller that puts it at the
+disposal of one who can identify (L2.q6); for Art. 15(1)(d) of Regulation 2018/1725, identifiability
+is judged from the controller's view (L2.q7). Not established: whether that test carries over to the
+GDPR, and whether an address that only passes through the host is personal data in the owner's hands.
 
 ### Open for LEGAL §9
 
-- For "not": the owner registers no address and has no means to identify (L2.q4, L2.q5, L2.q7). For
-  "personal data": an online identifier (L2.q2) whose identifiability counts another person's means
-  (L2.q3), and data at the disposal of one who can identify are the controller's indirectly (L2.q6).
+- For "not": the owner registers no address and has no means to identify (L2.q4, L2.q5), judged as
+  L2.q7 does for Art. 15(1)(d) of Regulation 2018/1725 (for the GDPR, inference). For "personal
+  data": an online identifier (L2.q2) whose identifiability counts another person's means (L2.q3),
+  and data the controller puts at the disposal of one who can identify are personal for it
+  indirectly (L2.q6); whether the owner does so with the host is open.
 - Cautious default: treat the address as personal data the host processes for the owner (L2.q8)
   under the legitimate interest in serving and securing the site (L2.q10); the count and the owner's
   code never read or keep it (L2.q11); the owner confirms a processor contract with the host (L2.q9)

@@ -645,10 +645,12 @@ later read settles it, with both sides and the default the product follows until
 - The counts made at the server (L1). Is counting a plain request to a fixed address, or the page's
   fetch of a price file, by the request's own path a gaining of access under Art. 5(3) and Lei
   41/2004 art. 5.º, which needs prior consent, since counting is neither the transmission nor the
-  service asked for (L1.q2, L1.q3)? For outside: each case of access the EDPB reads adds to the
-  request or instructs the device, and the path identifies the resource (L1.q6, L1.q7, L1.q9,
-  L1.q10). For within: any information, whoever started the communication (L1.q4, L1.q5), and
-  relying on what a request carries to collect information "can lead to" Art. 5(3) (L1.q8). The next
+  service asked for (R4.q12, R4.q13; inference)? For outside: most cases of access the EDPB reads
+  ("Usually", L1.q6) add to the request or instruct the device, and the path identifies the resource
+  (L1.q7, L1.q9, L1.q10). For within: any information, whoever started the communication (L1.q4,
+  L1.q5); the receiver not being the one "instructing the sending of information does not preclude"
+  Art. 5(3) (L1.q14); relying on what a request carries to collect information, "the tracking of
+  resource identifiers" among the EDPB's examples, "can lead to" Art. 5(3) (L1.q8). The next
   text to read: the CNPD's guidance on audience measurement. Default: the count reads the method,
   the path and the UTC day, nothing else (no address, header, cookie, query string or coin); nothing
   is added to the device or the request for it, and the answer is the same counted or not; the
@@ -658,12 +660,14 @@ later read settles it, with both sides and the default the product follows until
 - The internet address at the host (L2). Is the address the host receives with each request, the
   counted ones and the ping included, personal data in the owner's hands when the owner registers
   none? For not: identification needs means the owner lacks (L2.q4, L2.q5), judged from the
-  controller's view at collection (L2.q7). For personal data: an online identifier (L2.q2) whose
-  identifiability counts another person's means (L2.q3), and data at the disposal of one who can
-  identify are the controller's indirectly (L2.q6). Default: the address is treated as personal data
+  controller's view at collection, as the Court holds for the information duty of Art. 15(1)(d) of
+  Regulation 2018/1725 (L2.q7; for the GDPR, inference). For personal data: an online identifier
+  (L2.q2) whose identifiability counts another person's means (L2.q3), and data the controller puts
+  at the disposal of one who can identify are personal for it indirectly (L2.q6); whether the owner
+  puts the address at the host's disposal is open. Default: the address is treated as personal data
   the host processes for the owner (L2.q8) under the legitimate interest in serving and securing the
   site (L2.q10); the count and the owner's code never read or keep it (L2.q11); before the first
   share the owner confirms a processor contract with the host (L2.q9) and reads its retention and
   locations; the Privacy text names the host, the address, the purpose, the interest, the retention,
-  any transfer outside the EU, that the counts keep no address, and that the owner cannot link a
-  request to a person (L2.q13 to L2.q15).
+  that the counts keep no address, and that the owner cannot link a request to a person (L2.q13 to
+  L2.q15), and where the host processes the address, from the host's terms.
