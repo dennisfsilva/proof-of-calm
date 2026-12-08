@@ -36,19 +36,23 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   below needs `@vercel/functions` (a new runtime dependency, with its sentence) or the response
   header alone (V1). `docs/ARCHITECTURE.md`'s "Nothing runs in front of the pages" changes in that PR.
 - **The matcher lists exactly the counted paths** (`config.matcher`; without one the middleware runs
-  on every request, static files included, V1); a table from path to field is the allow-list.
+  on every request, static files included, V1); a table from path to field is the allow-list, and a
+  path outside it counts nothing. Error: none of its own.
 - **The count runs in `context.waitUntil` after the request passes through unchanged** (V1), and
   fails open: a store error or timeout loses that one count and never delays, changes or fails the
   answer, which is the same counted or not (L1's cautious default). Error: low, by lost counts.
-- **GET only, and the query string is never read.** A HEAD passes uncounted. The middleware reads
-  the method, the pathname and the UTC day from the clock, nothing else: no `x-forwarded-for`,
-  `x-vercel-ip-country`, user agent, `Sec-Purpose`, `Referer` or cookie (L1's cautious default;
-  V1). Error: high, since crawlers and prefetches are counted (L1's Consequence; §9).
+- **GET only.** A HEAD is not a view; it passes uncounted. Error: none for the four numbers.
+- **The query string is never read.** The middleware reads the method, the pathname and the UTC day
+  from the clock, nothing else: no `x-forwarded-for`, `x-vercel-ip-country`, user agent,
+  `Sec-Purpose`, `Referer` or cookie (L1's cautious default; V1 lists which headers carry what).
+  Error: high, since crawlers and prefetches are counted (L1's Consequence; §9).
 - **The UK route answers first in effect, and counts nothing.** The route in `apps/web/vercel.json`
   answers 451 to every path but its exemptions, none of them counted, so a UK visitor gets the 451
   page whichever runs first. The middleware's place against that `routes` entry is not documented
-  (V1); session 6 reads it from a local Vercel build's route list before merging and records it in
-  the PR. If the middleware runs first, a UK request for a counted path is counted. Error: high, and
+  (V1, §10's Not established; the Build Output API's routes carry `middlewarePath` without an
+  ordering rule). Session 6 reads it from a local Vercel build's route list before merging, since it
+  cannot be observed from outside the UK, and records it in the PR. If the middleware runs first, a
+  UK request for a counted path is counted while the visitor sees the 451 page. Error: high, and
   small, since the page that links to the doors is itself blocked in the UK (ADR-0029).
 - **The price page renders the offer of the week.** The middleware rewrites `/en/price` (and
   `/pt/price`) to one of three prerendered pages, `/en/price/<offer>`, and counts that offer: whole
@@ -208,11 +212,12 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 - **What is sent:** a PUT to `/api/ping` with no body, no query string, no header of the app's and
   no credentials, once per UTC month, at the first open of the app that month while the switch is
   on. The browser's own headers and the internet address reach the host with it, as with any
-  request (L2's Consequence), so the switch's note never says nothing else is sent. No crawler,
-  prefetch or cache sends or answers a PUT, and no form sends one. PUT is not CORS-safelisted, so a
-  cross-origin caller sends a preflight first; the route answers it with the API's `preflight`
-  (`apps/web/lib/http/cors.ts`): 204 for the allow-listed origins, the product's and the Capacitor
-  wrapper's, 403 otherwise, so no third-party page can make a browser send the ping.
+  request (L2's Consequence); the Privacy text says so, and the switch's note never says nothing
+  else is sent. No crawler, prefetch or cache sends or answers a PUT, and no form sends one. PUT is
+  not CORS-safelisted, so a cross-origin caller sends a preflight first; the route answers it with
+  the API's `preflight` (`apps/web/lib/http/cors.ts`): 204 for the allow-listed origins, the
+  product's and the Capacitor wrapper's, 403 otherwise, so no third-party page can make a browser
+  send the ping.
 - **CORS on the PUT.** The web app's ping is same-origin, without a preflight; the wrapper's is
   cross-origin, so preflighted, and a PUT answer without `Access-Control-Allow-Origin` is a network
   error to it (Fetch, the CORS check) although the count landed. So the PUT's handler answers CORS
