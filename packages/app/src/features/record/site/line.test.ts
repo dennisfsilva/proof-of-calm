@@ -6,6 +6,7 @@ import {
   type Money,
   type Price,
   product,
+  type Units,
 } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -86,13 +87,19 @@ describe('estimateUnits', () => {
     expect(estimateUnits('0.01' as Money, '61234.56' as Price, 8)).toBe('0.00000016');
   });
 
+  it('gives null, not 0, when the amount buys less than one unit at the coin’s decimals', () => {
+    // LUNC at 0 decimals: 50 EUR at a close of 106.64 cuts to 0 units, which the page shows as no estimate.
+    expect(estimateUnits('50' as Money, '106.64' as Price, 0)).toBeNull();
+    expect(estimateUnits('106.64' as Money, '106.64' as Price, 0)).toBe('1');
+  });
+
   it('never buys more than was paid', () => {
     // Cheap per run (two big.js operations); 200 runs stay far under a third of the timeout, CI's 6× included.
     const cents = (max: bigint) =>
       fc.bigInt({ min: 1n, max }).map((n) => `${n / 100n}.${`${n % 100n}`.padStart(2, '0')}`);
     fc.assert(
       fc.property(cents(10n ** 9n), cents(10n ** 10n), fc.integer({ min: 0, max: 18 }), (paid, close, decimals) => {
-        const units = estimateUnits(decimal<Money>(paid), decimal<Price>(close), decimals);
+        const units = estimateUnits(decimal<Money>(paid), decimal<Price>(close), decimals) ?? decimal<Units>('0');
         expect(compare(product<Money>(units, decimal<Price>(close)), decimal<Money>(paid))).toBeLessThanOrEqual(0);
       }),
       { numRuns: 200 },
