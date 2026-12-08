@@ -3,7 +3,7 @@
 Research date: **2026-12-08**. Scope: `docs/ROADMAP.md` M3, Done when 4: what M3 counts and where
 (the door pages, the price page, the keep page, the price files), what the store keeps, the weekly
 report and the ping that M4 builds (ADR-0061 decision 3). The legal reads it follows are
-`docs/research/legal-measurement-2026-12.md` (planned: M3), cited as L1 and L2, and R4 of
+`docs/research/legal-measurement-2026-12.md`, cited as L1 and L2, and R4 of
 `docs/research/legal-reads-2026-12.md`; the vendor facts are §10, cited as V1, V2, U1 and U2. Each
 decision gives its reason, its error direction (whether the count it produces errs high or low) and
 its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/ROADMAP.md` M3), M4 builds
