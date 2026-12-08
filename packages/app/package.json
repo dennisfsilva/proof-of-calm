@@ -8,6 +8,7 @@
   "exports": {
     "./features/learn/site": "./src/features/learn/site/index.ts",
     "./features/learn/site/tool": "./src/features/learn/site/holding-tool.ts",
+    "./features/record/site/island": "./src/features/record/site/island.ts",
     "./features/*": "./src/features/*/index.ts",
     "./lib/adapters/idb/rows": "./src/lib/adapters/idb/rows.ts",
     "./lib/adapters/zip.testing": "./src/lib/adapters/zip.testing.ts",
