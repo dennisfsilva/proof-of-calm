@@ -20,6 +20,10 @@ const COINS = [
   coin('ETH', 'Ethereum'),
   coin('BCH', 'Bitcoin Cash'),
   coin('XYZ', 'Ëxémplo'),
+  coin('BGB', 'Bitget Token'),
+  coin('TAO', 'Bittensor'),
+  coin('BTT', 'BitTorrent'),
+  coin('ARB', 'Arbitrum'),
 ];
 const ids = (coins: readonly PageCoin[]) => coins.map((each) => each.id);
 
@@ -29,9 +33,12 @@ describe('matchCoins', () => {
     expect(matchCoins('   ', COINS)).toEqual([]);
   });
 
-  it('matches the name or the ticker, ignoring case, in alphabetical order by name', () => {
+  it('matches the start of the ticker or of a word of the name, ignoring case, in alphabetical order by name', () => {
     expect(ids(matchCoins('bitcoin', COINS))).toEqual(['BTC', 'BCH']);
-    expect(ids(matchCoins('B', COINS))).toEqual(['BTC', 'BCH']);
+    expect(ids(matchCoins('BT', COINS))).toEqual(['BTC', 'BTT']);
+    expect(ids(matchCoins('cash', COINS))).toEqual(['BCH']);
+    expect(ids(matchCoins(' Bitcoin  ca', COINS))).toEqual(['BCH']);
+    expect(ids(matchCoins('token', COINS))).toEqual(['BGB']);
     expect(ids(matchCoins('eth', COINS))).toEqual(['ETH']);
     expect(ids(matchCoins('sol', COINS))).toEqual(['SOL']);
     expect(ids(matchCoins('dogecoin', COINS))).toEqual([]);
@@ -42,23 +49,25 @@ describe('matchCoins', () => {
     expect(ids(matchCoins('Etheréum', COINS))).toEqual(['ETH']);
   });
 
-  it('orders every match by name', () => {
-    expect(matchCoins('o', COINS).map((each) => each.name)).toEqual(['Bitcoin', 'Bitcoin Cash', 'Ëxémplo', 'Solana']);
+  it('never matches inside a word or a ticker', () => {
+    expect(ids(matchCoins('rum', COINS))).toEqual([]);
+    expect(ids(matchCoins('tc', COINS))).toEqual([]);
+    expect(ids(matchCoins('o', COINS))).toEqual([]);
+  });
+
+  it('finds every coin a word starts with, by name, and not Arbitrum for bit', () => {
+    expect(matchCoins('bit', COINS).map((each) => each.name)).toEqual([
+      'Bitcoin',
+      'Bitcoin Cash',
+      'Bitget Token',
+      'Bittensor',
+      'BitTorrent',
+    ]);
   });
 });
 
 describe('dateBounds', () => {
-  it('runs from the coin’s first close to today', () => {
-    expect(dateBounds(coin('BTC', 'Bitcoin', '2014-09-17', '2026-12-08'), day('2026-12-08'))).toEqual({
-      min: '2014-09-17',
-      max: '2026-12-08',
-    });
-  });
-
-  it('clamps the max to the last close when the dataset ends before today', () => {
-    expect(dateBounds(coin('BTC', 'Bitcoin', '2014-09-17', '2026-12-05'), day('2026-12-08'))).toEqual({
-      min: '2014-09-17',
-      max: '2026-12-05',
-    });
+  it('runs from the first day of Bitcoin, 2009-01-03, to today, whatever the coin’s file holds', () => {
+    expect(dateBounds(day('2026-12-08'))).toEqual({ min: '2009-01-03', max: '2026-12-08' });
   });
 });
