@@ -1,0 +1,43 @@
+{
+  "page": {
+    "title": "A record of what you put into crypto",
+    "door": "Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.",
+    "risk": "Risk disclosure",
+    "coin": "Coin",
+    "coins": "Coins",
+    "noCoin": "Choose a coin from the list.",
+    "paid": "Paid (€)",
+    "amount": "Type the amount paid in euros, more than 0.",
+    "date": "Purchase date",
+    "dateRange": "Choose a date from {min} to <max></max>.",
+    "submit": "Write down",
+    "fileFailed": "The coin's reference closes could not be read. Check the connection, then choose Write down again.",
+    "country": "Holding-period dates are shown for Portugal only.",
+    "portugal": "Portugal",
+    "other": "Another country",
+    "status": {
+      "one": "Written down: <count></count> purchase. It exists in this tab only.",
+      "other": "Written down: <count></count> purchases. It exists in this tab only."
+    },
+    "line": {
+      "estimate": "≈ <units></units> (estimate from that day's close)",
+      "closeNone": "<coin></coin> has no reference close on <date></date>.",
+      "heldOne": "<count></count> day held",
+      "heldOther": "<count></count> days held",
+      "holding": "Out of Portugal's holding period from <date></date>"
+    },
+    "meaning": "Under Portugal's rule, a gain on units sold from the day a line gives is excluded from tax, under the conditions below; before that day, it is not.",
+    "more": "Show {count} more {count, plural, one {condition} other {conditions}}",
+    "computedFrom": "Computed from your dates under {rule}; rule reviewed on {date}.",
+    "rulePortugal": "Portugal's {days}‑day rule (art. 10 n.º 22 CIRS)",
+    "sources": "Sources",
+    "sourcesName": "Sources for Portugal's holding rule",
+    "underReview": "Not reviewed since {date}",
+    "credit": {
+      "mean": "Reference closes derived from Kraken and Bitstamp public data",
+      "kraken": "Reference closes: Kraken's own daily closes, from Kraken public data",
+      "mixed": "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
+      "fx": "; FX: ECB reference rates"
+    }
+  }
+}
