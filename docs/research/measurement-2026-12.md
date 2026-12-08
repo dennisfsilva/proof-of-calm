@@ -135,13 +135,17 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
 | Spender | Commands a month, at most |
 |---|---|
 | The last-good prices copy of `apps/web/lib/prices/handler.ts`: a SET per upstream fetch, one per 600 s | 4,464 |
+| The same handler's `lastGood`: a GET of `prices:last` on every request that reaches a cold instance while the upstream fails; the 503 it then answers is `no-store`, so the CDN absorbs none | unbounded: driven by traffic during an upstream outage |
 | CSP counts: three per violation, budgeted at 1,000 violations | 3,000 |
 | The counts' EXPIREs: eleven fields a day | 341 |
 | The weekly report (§7): about 70 reads a run, five runs | 350 |
-| Left for HINCRBY, one per counted request | about 491,800, some 15,800 a day |
+| Left for HINCRBY, one per counted request | about 491,800 (15,800 a day) in a month without an outage; less one GET per such request in one |
 
-  Gate 1 needs hundreds of counts in four weeks, so the quota binds only in a flood (§9). Past the
-  quota, commands fail (U1): counts are lost and the site serves on. Error: low, in a flood only.
+  Session 6 bounds the GET: `lastGood` keeps what it read for the instance, the copy or its absence,
+  until its next upstream attempt (one a minute), so a cold instance spends one GET a minute at most;
+  a failing test in `apps/web/lib/prices/handler.test.ts` first. Gate 1 needs hundreds of counts in
+  four weeks, so the quota binds only in a flood or a long outage (§9). Past the quota, commands
+  fail (U1): counts are lost and the site serves on. Error: low, in those only.
 - **Previews use the memory store.** The variables live in Vercel's production environment only
   (§5), so a preview, `pnpm dev` and the e2e suite count into memory and never into the gate's
   numbers.
@@ -166,9 +170,13 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   report's empty week (§7) is where the owner sees it. Error: low, every count of such a deployment.
 - **The owner's step**, which gates session 6's merge (`docs/ROADMAP.md` M3, ADR-0061 decision 2):
   the database, free tier, in eu-central-1 (U1), created through the Marketplace or Upstash's console;
-  its URL and full token in Vercel's production environment only, never preview or development; the
-  read-only token (U2) with the URL in `apps/web/.env.local` for the report, never the full token.
-  The PR waits, labelled `needs-owner`, until the owner confirms.
+  its URL and full token in Vercel's production environment only, never preview, development or
+  `apps/web/.env.local`, which `pnpm dev` (`apps/web/scripts/dev-api-plugin.ts`) and the e2e and
+  local Lighthouse server (`tools/serve/vercel-local.ts`) load into the process. For the report, the
+  URL and the read-only token (U2) go in `apps/web/.env.local` as `COUNTS_READ_URL` and
+  `COUNTS_READ_TOKEN`, names no other code reads: the store never reads them, so local runs still
+  count into memory (§4). Session 6 documents the pair in `.env.example`. The PR waits, labelled
+  `needs-owner`, until the owner confirms.
 
 ## 6. Gate 1's four numbers
 
@@ -177,9 +185,9 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 
 | Threshold | Counted as | Error direction |
 |---|---|---|
-| "at least 150 records made by strangers" | the sum of `prices`, less the owner's own production records noted in the gate issue | high: reloads, people the owner asked to try it, an unnoted own record; low: lost counts |
-| "at least one in five of them reaching Keep" | the sum of `keep` over the sum of `prices` | either way: both sides err high by reloads, `keep` also by crawlers and low by an offline Keep |
-| "at least 25 opens of the price page" | the sum of the three `price:` fields, less the owner's noted opens | high: crawlers that ignore `nofollow`, a browser's prerender, reloads |
+| "at least 150 records made by strangers" | the sum of `prices`, less the owner's own production records noted in the gate issue | high: reloads, people the owner asked to try it, an unnoted own record, deliberate inflation (§9); low: lost counts |
+| "at least one in five of them reaching Keep" | the sum of `keep` over the sum of `prices` | either way: both sides err high by reloads and deliberate inflation (§9), `keep` also by crawlers and low by an offline Keep |
+| "at least 25 opens of the price page" | the sum of the three `price:` fields, less the owner's noted opens | high: crawlers that ignore `nofollow`, a browser's prerender, reloads, deliberate inflation (§9) |
 | "three of five watched people finishing unaided" | not counted: the owner's note of each watched session in the gate issue | not from the store; the watcher's presence errs high |
 
 - **Strangers.** No count can tell a stranger from the owner, by design (§1). The owner checks the
@@ -191,10 +199,9 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 ## 7. The weekly report
 
 - **`tools/counts/report.ts` (planned: M3)**, dependency-free Node with a test beside it, run by hand
-  from the repository root. It sends Upstash REST commands with `fetch`, using the URL and the
-  read-only token from `apps/web/.env.local` (UPSTASH names first, then `KV_REST_API_URL` and
-  `KV_REST_API_READ_ONLY_TOKEN`, §5). Inputs: the first share's date and the last day, by default
-  yesterday in UTC.
+  from the repository root. It sends Upstash REST commands with `fetch`, using `COUNTS_READ_URL` and
+  `COUNTS_READ_TOKEN` from `apps/web/.env.local` and no other name (§5). Inputs: the first share's
+  date and the last day, by default yesterday in UTC.
 - **Commands:** HGETALL on `count:<day>` for each day from the first share, named one by one, since
   the read-only token refuses SCAN and KEYS (U2); TTL on the last seven days' keys. Whether that
   token allows HGETALL is not established (U2): if it is refused, HMGET with the eleven fields, the
@@ -207,14 +214,20 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 
 ## 8. The ping (M4)
 
-- **What is sent:** a POST to `/api/ping` with no body, no query string, no custom header and no
-  credentials, once per UTC month, at the first open of the app that month while the switch is on.
-  A POST, so no crawler, prefetch or cache sends or answers one. The API function counts INCR on
-  `ping:<YYYY-MM>`, with EXPIRE when INCR returns 1 (24 months), reads nothing else of the request,
-  and answers 204 with `no-store`. `/api/ping` joins the API rewrite in `apps/web/lib/vercel-config.ts`.
+- **What is sent:** a PUT to `/api/ping` with no body, no query string, no header of the app's and
+  no credentials, once per UTC month, at the first open of the app that month while the switch is
+  on. No crawler, prefetch or cache sends or answers a PUT. PUT is not a CORS-safelisted method and
+  no form sends one, so a browser on another site sends a preflight first; the route answers it with
+  the API's `preflight` of `apps/web/lib/http/cors.ts`, 204 for the allow-listed origins (the
+  product's and the Capacitor wrapper's) and 403 otherwise, so no third-party page can make a
+  browser send the ping. The app sends it same-origin, without a preflight. The preflight reads
+  `Origin` to answer CORS, as every API route does, and counts nothing. The PUT's handler reads the
+  method and the path only, counts INCR on `ping:<YYYY-MM>`, with EXPIRE when INCR returns 1 (24
+  months), and answers 204 with `no-store`. `/api/ping` joins the API rewrite in
+  `apps/web/lib/vercel-config.ts`. A script can still send it (§9).
 - **What the device keeps:** "on" and the last month sent, nothing else; nothing derived from the
   record leaves the device (R4.q7). The month is stored before the send and nothing is retried.
-  Error: low by a failed send; high by one person's second device or a storage cleared mid-month.
+  Error: low by a failed send; high by one person's second device, a storage cleared mid-month or a script (§9).
 - **The switch** in Settings: off by default and not pre-set (R4.q22); a note beside it says what is
   sent, how often, to whom and why, and that switching it off at any time stops it (R4.q1, R4.q21);
   switching it off is one action at the same place and removes both stored values. No words here.
@@ -238,9 +251,19 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 | The owner's visits | previews count into memory; production uses noted in the gate issue (§6) | high where not noted |
 | Lighthouse | `lighthouse-vercel` measures production after each deployment; no URL in `apps/web/lighthouserc.json`, mapped to the deployment by `tools/lighthouse/vercel.ts`, is a counted path, and `/` fetches no price file without input; a session-6 test fails when one matches the middleware's matcher | none while the test holds |
 | End-to-end runs | local builds and previews count into memory (§4); the preview checklist refuses production | none |
+| Deliberate inflation: a script looping on a counted path, or a third-party page whose visitors' browsers request one (an `img` or a no-cors fetch of `/data/p/<COIN>-EUR.json` is sent and counted even where CORP and `frame-ancestors` block the answer), from many addresses | nothing in the count, which reads no address, `Origin` or `Sec-Fetch-Site` (L1's default); the one WAF rule holds one address only; the gate is read against it (below) | high, and enough to pass a threshold of 150 or 25 |
+| The ping (§8): a script sending PUTs, `curl` included | the WAF rule, per address; a browser on another site cannot send it (§8) | high: the month-two return is read below |
+
+- **Reading the gate against inflation**, within L1's default: the report prints a row per day (§7)
+  and the owner reads the days, not only the totals; the watched sessions (§6) are the cross-check;
+  no page or post points to a counted path (this repository is public, so that only lowers the
+  odds). The owner's rule: a day that looks like a burst, a count far above its neighbours that no
+  share of the owner's explains, is left out of the sums and named in the gate issue with its
+  numbers. The ping's month-two return is read the same way, against month one.
 
 - **A flood.** Each counted request is a CDN request and a middleware run billed as fluid compute
-  (V2). Upstash's quota goes first: some 490,000 counted requests in a month exhaust it, after which
+  (V2). Upstash's quota goes first: some 490,000 counted requests in a month exhaust it (fewer
+  during an upstream outage, §4), after which
   counts fail and the site serves on (§4). Vercel's Hobby caps (1,000,000 CDN requests and 1,000,000
   function invocations a month, 4 CPU-hours, 360 GB-hours) pause the whole deployment with
   `503 DEPLOYMENT_PAUSED` until the owner acts, and Hobby cannot buy more (V2).
