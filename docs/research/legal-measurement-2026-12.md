@@ -154,8 +154,11 @@ Dados's (CNPD) guidance on audience measurement.
 
 ### Consequence
 
-The measurement design follows the default: filters by user agent, prefetch or `Referer` wait for a
-later read, so its counts include crawlers and prefetches. `docs/LEGAL.md` §9 holds the question.
+The measurement design follows the default except its fetch-order path, which sends only a page
+load's first price file through the counted path: that goes beyond the default and is the owner's to
+weigh before the first share (`docs/LEGAL.md` §9's L1 item). Filters by user agent, prefetch or
+`Referer` wait for a later read, so its counts include crawlers and prefetches. `docs/LEGAL.md` §9
+holds the question.
 
 ## L2
 
