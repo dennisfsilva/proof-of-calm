@@ -642,15 +642,14 @@ read settles it, with both sides and the default the product follows until then:
 Read on 2026-12-08 under ADR-0062 (`docs/research/legal-measurement-2026-12.md`), each open until a
 later read settles it, with both sides and the default the product follows until then:
 
-- The counts made at the server (L1). Is counting a plain request to a fixed address, or the page's
-  fetch of a price file, by the request's own path a gaining of access under Art. 5(3) and Lei
-  41/2004 art. 5.º, which needs prior consent, since counting is neither the transmission nor the
-  service asked for (R4.q12, R4.q13; inference)? For outside: most cases of access the EDPB reads
-  ("Usually", L1.q6) add to the request or instruct the device, and the path identifies the resource
-  (L1.q7, L1.q9, L1.q10). For within: any information, whoever started the communication (L1.q4,
-  L1.q5); the receiver not being the one "instructing the sending of information does not preclude"
-  Art. 5(3) (L1.q14); relying on what a request carries to collect information, "the tracking of
-  resource identifiers" among the EDPB's examples, "can lead to" Art. 5(3) (L1.q8). The next
+- The counts made at the server (L1). Is counting a plain request by its own path a gaining of
+  access under Art. 5(3) and Lei 41/2004 art. 5.º? If it is, it needs prior consent, since counting
+  is neither the transmission nor the service asked for (R4.q12, R4.q13; inference). For outside
+  Art. 5(3): in most cases of access in the EDPB's Guidelines 2/2023 ("Usually", L1.q6) the entity
+  instructs the device or adds to the request, and the path identifies the resource (L1.q7, L1.q9,
+  L1.q10). For within Art. 5(3): it covers any information, whoever started the communication
+  (L1.q4, L1.q5) or instructed the sending (L1.q14), and relying on what a request carries, "the
+  tracking of resource identifiers" among the EDPB's examples, "can lead to" it (L1.q8). The next
   text to read: the CNPD's guidance on audience measurement. Default: the count reads the method,
   the path and the UTC day, nothing else (no address, header, cookie or query string); nothing is
   added to the device or the request for it, and the answer is the same counted or not; the page's
@@ -658,14 +657,14 @@ later read settles it, with both sides and the default the product follows until
   name, never by its coin (the path is read to serve the file, as any request's is); the door pages
   and the price page say the visit was counted, the keep page says nothing of it, and the Privacy
   text names every count, the keep page's included; while L1 is open the Cookie-free statement says
-  what the count reads, never that the law exempts it; the first share goes out with L1 open and
-  the CNPD's guidance not read, which is the owner's to weigh; the count stops if a later read puts
-  it within Art. 5(3).
+  what the count reads, never that the law exempts it; the first share goes out with L1 open and the
+  CNPD's guidance not read, which is the owner's to weigh; the count stops if a later read puts it
+  within Art. 5(3).
 - The internet address at the host (L2). Is the address the host receives with each request, the
   counted ones and the ping included, personal data in the owner's hands when the owner registers
-  none? For not: identification needs means the owner lacks (L2.q4, L2.q5), judged from the
-  controller's view at collection, as the Court holds for the information duty of Art. 15(1)(d) of
-  Regulation 2018/1725 (L2.q7; for the GDPR, inference). For personal data: an online identifier
+  none? For not: identifying a person needs means that the owner lacks (L2.q4, L2.q5), judged from
+  the controller's view at collection, as the Court holds for the information duty of Art. 15(1)(d)
+  of Regulation 2018/1725 (L2.q7; for the GDPR, inference). For personal data: an online identifier
   (L2.q2) whose identifiability counts another person's means (L2.q3), and data the controller puts
   at the disposal of one who can identify are personal for it indirectly (L2.q6); whether the owner
   puts the address at the host's disposal is open. Default: the address is treated as personal data
