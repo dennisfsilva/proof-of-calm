@@ -86,3 +86,6 @@ which the path counts share a store with; Sentry for errors.
   a no, `prices` counts files, not records.
 - The ping is built in M4.
 - The first share goes out with L1 open, the owner's to weigh (`docs/LEGAL.md` §9).
+- ADR-0028's reading that server-side counting is consent-free in all four countries is
+  corrected in its Corrections of 2026-12-08: `docs/LEGAL.md` §9's L1 item leaves Art. 5(3) open
+  for the counts.
