@@ -37,10 +37,11 @@ Procedure:
    - urgency: a time pressure the plan did not set ("now", "don't miss", a countdown);
    - cheer: congratulation, praise, streaks, badges, exclamation marks, emoji (ADR-0013, ADR-0060
      item 6), and a holding date written as a reward rather than a fact with both its sides;
-   - hedge: two hedges on one claim (a line `docs/LEGAL.md` §4 owns, the door line or the
-     computed-from line, is never counted as a hedge);
+   - hedge: two hedges on one claim (any line `docs/LEGAL.md` §4 owns, such as the door line or
+     the computed-from line, is never counted as a hedge);
    - silence: a moment of `docs/CONTENT-STYLE.md` §1's list that says nothing
-     (`docs/research/direction-review-2026-12.md` §3.8).
+     (`docs/research/direction-review-2026-12.md` §3.8); a purchase leaving its holding period is
+     a moment only where `docs/LEGAL.md` §4 shows a holding-period day.
 5. One competitor comparison per new disclosure: when the diff adds a warning, a disclaimer or a
    legal line, name one product from `docs/BENCHMARK.md` §1 that places the same disclosure, where
    it sits and how long it is, and say whether ours is shorter and better placed. Without the
