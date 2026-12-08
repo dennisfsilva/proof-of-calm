@@ -6,8 +6,8 @@ Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's dele
 
 - `docs/ROADMAP.md` M3, Done when 4, asks for a record of what the server counts with no identifier
   and no script, how gate 1's four numbers are read and by what report, and the opt-in monthly
-  ping, sent with no identifier, that the owner said yes to on 2026-12-07 (ADR-0061 decision 3, in
-  the owner's words "The opt-in anonymous monthly ping": yes), which M4 builds.
+  ping that the owner said yes to on 2026-12-07 (ADR-0061 decision 3, in the owner's words "The
+  opt-in anonymous monthly ping": yes), which adds no identifier of its own and which M4 builds.
 - ADR-0028 counted five events of the planner's account era into `events_daily`. Since ADR-0060 the
   front door is a stateless public page: no account, no plan, no server action to count in. What it
   must learn is which doors are opened, whether records are made and kept, and whether the price
@@ -62,7 +62,7 @@ Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's dele
 5. **By which report** (the design §7): a weekly report run by hand from the repository root with the
    store's read-only token, printing a row per day of the last seven, the totals since the first
    share and the four numbers with their thresholds; it is pasted into the gate issue each week.
-6. **The opt-in monthly ping, sent with no identifier** (the design §8): an empty PUT to
+6. **The opt-in monthly ping, which adds no identifier of its own** (the design §8): an empty PUT to
    `/api/ping` once per UTC month while the switch in Settings is on, off by default; the count
    reads the method and the path only, one key per month kept 24 months. Its consent is shown by the code and its tests, never by
    a record of the person, and whether that meets R4.q20 stays open (the design §8; `docs/LEGAL.md`
