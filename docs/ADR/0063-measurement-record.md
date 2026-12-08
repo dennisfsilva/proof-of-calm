@@ -62,9 +62,9 @@ Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's dele
 5. **By which report** (the design §7): a weekly report run by hand from the repository root with the
    store's read-only token, printing a row per day of the last seven, the totals since the first
    share and the four numbers with their thresholds; it is pasted into the gate issue each week.
-6. **The opt-in monthly ping, sent with no identifier** (the design §8): an empty PUT to `/api/ping` once per UTC
-   month while the switch in Settings is on, off by default; the count reads the method and the path
-   only, one key per month kept 24 months. Its consent is shown by the code and its tests, never by
+6. **The opt-in monthly ping, sent with no identifier** (the design §8): an empty PUT to
+   `/api/ping` once per UTC month while the switch in Settings is on, off by default; the count
+   reads the method and the path only, one key per month kept 24 months. Its consent is shown by the code and its tests, never by
    a record of the person, and whether that meets R4.q20 stays open (the design §8; `docs/LEGAL.md`
    §9's ping item). M4 builds it, under `docs/LEGAL.md` §9's ping item.
 7. **Not established** (the design §10, its last list): the vendor facts no page settled, each with
