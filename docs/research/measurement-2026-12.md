@@ -216,8 +216,8 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 - **What is sent:** a PUT to `/api/ping` with no body, no query string, no header of the app's and
   no credentials, once per UTC month, at the first open of the app that month while the switch is
   on. The browser's own headers and the internet address reach the host with it, as with any
-  request (L2's Consequence); the Privacy text says so, and the switch's note never says nothing
-  else is sent. No crawler, prefetch or cache sends or answers a PUT, and no form sends one. PUT is
+  request (L2's Consequence); the Privacy text names the address the host receives (`docs/LEGAL.md`
+  §9's L2 item), and the switch's note never says nothing else is sent. No crawler, prefetch or cache sends or answers a PUT, and no form sends one. PUT is
   not CORS-safelisted, so a cross-origin caller sends a preflight first; the route answers it with
   the API's `preflight` (`apps/web/lib/http/cors.ts`): 204 for the allow-listed origins, the
   product's and the Capacitor wrapper's, 403 otherwise, so no third-party page can make a browser
