@@ -105,7 +105,10 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   `^/data/p/[A-Z0-9]+-EUR\.json$` only; the coin selects nothing and is never stored. Choosing the
   path by the fetch's order goes beyond L1's cautious default (a path only the page uses): the path
   then also says "first of this page load", which is not the resource's identification, an
-  inference against L1.q10, which `docs/LEGAL.md` §9's L1 item names.
+  inference against L1.q10, which `docs/LEGAL.md` §9's L1 item names. It is the owner's to weigh
+  before the first share, with L1 open: session 6's doors PR builds it, and its body asks the owner
+  yes or no. On a no, the page fetches every closes file through `/data/p/`, and `prices` counts
+  files, not records (§6 names what that changes).
 - **A 304 counts:** a page load that needed a close. Error: high, by a reload of a restored record
   and by a guessed name under `/data/p/` that answers 404 (the middleware does not see the status);
   low, by lost counts. Source: L1's cautious default, V1.
@@ -182,8 +185,8 @@ the four weeks from the first share, whose date the owner writes in the gate iss
 
 | Threshold | Counted as | Error direction |
 |---|---|---|
-| "at least 150 records made by strangers" | the sum of `prices`, less the owner's own production records noted in the gate issue | high: reloads, people the owner asked to try it, an unnoted own record, deliberate inflation (§9); low: lost counts |
-| "at least one in five of them reaching Keep" | the sum of `keep` over the sum of `prices` | either way: both sides err high by reloads and deliberate inflation (§9), `keep` also by crawlers and low by an offline Keep |
+| "at least 150 records made by strangers" | the sum of `prices`, less the owner's own production records noted in the gate issue | high: reloads, people the owner asked to try it, an unnoted own record, deliberate inflation (§9), and on the owner's no (§3) by the coins per record; low: lost counts |
+| "at least one in five of them reaching Keep" | the sum of `keep` over the sum of `prices` | either way: both sides err high by reloads and deliberate inflation (§9), `keep` also by crawlers and low by an offline Keep; on the owner's no (§3), the share errs low by the coins per record |
 | "at least 25 opens of the price page" | the sum of the three `price:` fields, less the owner's noted opens | high: crawlers that ignore `nofollow`, a browser's prerender, reloads, deliberate inflation (§9) |
 | "three of five watched people finishing unaided" | not counted: the owner's note of each watched session in the gate issue | not from the store; the watcher's presence errs high |
 
