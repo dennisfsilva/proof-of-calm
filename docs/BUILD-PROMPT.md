@@ -18,9 +18,9 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - The stop rule (ADR-0061): each session line of `docs/ROADMAP.md` ends with its estimated number of
   sessions; a topic that reaches twice that number stops, and its session reports in the info box and
   waits for the owner. M3 stops at 20 sessions.
-- Brief lessons: `docs/BRIEF-LESSONS.md`, 324 lessons from M1 and M2. The planner searches it for each
-  branch's paths and kind of change and quotes the lessons that match in the design note; a new lesson
-  goes there.
+- Brief lessons: `docs/BRIEF-LESSONS.md`, 343 lessons, 324 of them from M1 and M2. The planner
+  searches it for each branch's paths and kind of change and quotes the lessons that match in the
+  design note; a new lesson goes there.
 
 ## High-risk classes and their empirical gates (the PR body's Proof section names one)
 

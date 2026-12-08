@@ -438,8 +438,8 @@ Decided on 2026-10-17: yes (§0, item 6). The provider and its consent text are 
 - **Store launch, January 2027:** the closed test with people from the list in December, then the
   listings.
 - **Loud launch, February or March 2027:** a Show HN post about how it is built (local-first, exact
-  decimals, no third-party scripts, consent-free counting, dated country rules, no keys); Product
-  Hunt; Portuguese and German press; the list.
+  decimals, no third-party scripts, counting with no identifier, dated country rules, no keys);
+  Product Hunt; Portuguese and German press; the list.
 - **The German law:** the explainer updated the same day at every step, and offered to journalists.
 - **DAC8 and the halving:** the dates in §1.2.
 - **Red days:** the resting "When the market drops" page is public and indexable. Nothing is posted

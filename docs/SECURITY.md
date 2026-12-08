@@ -12,7 +12,7 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 2. **No third-party code in the page.** A hashed CSP (`'strict-dynamic'` and the SHA-256 of the app
    shell's two inline scripts) and no external script origins; monitoring
    is a bundled first-party SDK tunnelled through our own route; analytics, if any, is server-side
-   counting (ADR-0028).
+   counting (ADR-0063).
 3. **The database enforces ownership.** Row-level security on every table, tested, with the service
    role never reachable from the client.
 4. **Validate at every boundary**; rate-limit every public route; fail closed.
@@ -58,7 +58,7 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 | Email | Supabase Auth | personal | the life of the account plus 30 days after deletion (undo, `docs/LEGAL.md` §5) |
 | Reminder metadata (buy day, timezone, next due) | `reminder_prefs` | personal | until opt-out or, with the account, 30 days after its deletion (undo, `docs/LEGAL.md` §5) |
 | Error events | Sentry EU, PII scrubbed | technical | 30 days |
-| Server-side counters (ADR-0028's `events_daily`, not built) | our database, daily aggregates, no identifiers | technical | 24 months |
+| Path counts (ADR-0063, not built) | one hash per UTC day of fixed path counts, no identifiers, in the store the CSP counts share | technical | 24 months |
 | CSP report counts (`csp:<UTC day>`), the only server-side counters today | one hash a day, a count per directive and blocked origin, keyword or scheme, no identifiers; the optional Upstash Redis store (eu-central-1), else the instance's memory, which empties on a cold start | technical | 24 months after the day's last increment (§2's `/api/csp-report` row) |
 | Price cache | the shared cache: the instance's memory until the Runtime Cache store lands; the CDN | public | minutes |
 | Last good price copy (`prices:last`) | the instance's memory, and the optional Upstash Redis store (eu-central-1) | public | served while the upstream fails for less than 24 hours after its fetch, then 503; the Redis key expires 24 hours after it was written (CoinGecko's terms, ADR-0036) |
@@ -142,7 +142,7 @@ data is pushed as the first sync.
 ## 6. Row-level security and its tests
 
 Tables (M5, if sync is chosen): `plans`, `entries`, `devices`, `reminder_prefs`, `reminder_sends`, `user_keys`
-(reserved), `events_daily`. Every user table: `user_id uuid not null default auth.uid() references
+(reserved). Every user table: `user_id uuid not null default auth.uid() references
 auth.users on delete cascade`, RLS enabled, four policies `to authenticated` with `user_id =
 auth.uid()` and `with check` on writes, no grant to `anon`, indexes on `(user_id, seq)`; functions
 `security invoker`; a tripwire test asserts RLS is enabled on every table in `public`. Tests run
