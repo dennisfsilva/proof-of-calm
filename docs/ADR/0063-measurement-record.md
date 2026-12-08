@@ -1,0 +1,81 @@
+# ADR-0063: The measurement record: path counts at the server per UTC day, and an opt-in monthly ping
+
+Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's delegation for the unattended M3 run (#784; decisions taken without the owner are listed there for the owner to confirm) · Supersedes in part ADR-0028 (`events_daily` and its five events, the Analytics port's event list, Plausible behind an in-app toggle as the future path)
+
+## Context
+
+- `docs/ROADMAP.md` M3, Done when 4, asks for a record of what the server counts with no identifier
+  and no script, how gate 1's four numbers are read and by what report, and the opt-in anonymous
+  monthly ping the owner said yes to on 2026-12-07 (ADR-0061 decision 3), which M4 builds.
+- ADR-0028 counted five events of the planner's account era into `events_daily`. Since ADR-0060 the
+  front door is a stateless public page: no account, no plan, no server action to count in. What it
+  must learn is which doors are opened, whether records are made and kept, and whether the price
+  page is opened (ADR-0060 item 4, ADR-0061 decision 1).
+- The counters' store is an Upstash Redis database on its free tier in eu-central-1, on Vercel Hobby
+  (ADR-0061 decision 2).
+- The design and its reasons, with each count's error direction, are
+  `docs/research/measurement-2026-12.md` (cited below as "the design", §1 to §10). The legal reads
+  are `docs/research/legal-measurement-2026-12.md` (L1, the count at the server; L2, the internet
+  address at the host); `docs/LEGAL.md` §9's L1 and L2 items own the open questions and the defaults
+  the product follows until a later read settles them. This record restates none of them.
+
+## Options considered
+
+1. **Keep ADR-0028 as written.** Its five events belong to an app the public page does not have;
+   counting them answers none of gate 1's numbers.
+2. **A cookieless script tool**, or Plausible behind a toggle. Rejected for ADR-0028's reasons, which
+   stand: a script that instructs the device brings the count within Art. 5(3) (L1's Answer).
+3. **A function behind a rewrite of each counted page.** Makes the pages uncacheable (the design §1).
+4. **Path counts at the server, before the CDN cache, reading the method, the path and the UTC day
+   only** (the design §1), with an opt-in monthly ping for return (the design §8). Chosen.
+
+## Decision
+
+1. **What the server counts** (the design §1, §2, §3), each a GET request, with no identifier and no
+   script, for Done when 4:
+   - the loads of the six door pages and of the price page, both languages counting to one field;
+     the price page's field names the offer of that week;
+   - the page's price-file fetch, through the page-only path under `/data/p/`; the app's own fetches
+     of the same files are not counted;
+   - the keep page's loads, which stand for "reached Keep".
+   Nothing else is counted: not the record page itself, not the 451 page, no path outside the
+   design's table.
+2. **Where it counts** (the design §1): Vercel's Routing Middleware, before the CDN cache, with a
+   matcher that lists exactly the counted paths. The count runs after the request passes through
+   unchanged and fails open. It reads the method, the path and the UTC day only, under
+   `docs/LEGAL.md` §9's L1 default: no address, header, cookie or query string. A HEAD counts nothing.
+3. **How it is stored** (the design §4, §5): one Redis hash per UTC day, `count:<UTC day>`, with the
+   eleven fixed fields the design's §4 lists, incremented by HINCRBY and kept 24 months, as the CSP
+   counts are. The request's path only picks a field; no field is built from request data, and no
+   address, user agent, referrer, cookie, query string, coin, language or typed value is stored. The
+   store's variables live in Vercel's production environment only, so previews, `pnpm dev` and the
+   end-to-end runs count into memory.
+4. **How gate 1's four numbers are read** (the design §6): records made by strangers from `prices`,
+   less the owner's noted own records; the Keep share as `keep` over `prices`; the price page's opens
+   as the sum of its three offer fields, less the owner's noted opens; the watched sessions from the
+   owner's notes, never from the store. The days, not only the totals, are read against inflation
+   (the design §9).
+5. **By which report** (the design §7): a weekly report run by hand from the repository root with the
+   store's read-only token, printing a row per day of the last seven, the totals since the first
+   share and the four numbers with their thresholds; it is pasted into the gate issue each week.
+6. **The opt-in anonymous monthly ping** (the design §8): an empty PUT to `/api/ping` once per UTC
+   month while the switch in Settings is on, off by default; the count reads the method and the path
+   only, one key per month kept 24 months. M4 builds it, under `docs/LEGAL.md` §9's ping item.
+7. **Not established** (the design §10, its last list): the vendor facts no page settled, each with
+   the section it bears on and how the build proves or works around it.
+
+What stays of ADR-0028: no script, no identifier, no cookie and no banner; the CSP violation counts,
+which the path counts share a store with; Sentry for errors.
+
+## Consequences
+
+- The owner's Upstash step gates session 6's merge: the database and its variables in Vercel's
+  production environment, and the read-only pair for the weekly report in `apps/web/.env.local`.
+- The Privacy text and the cookie-free statement change in the PR that builds the counts, under
+  `docs/LEGAL.md` §9's L1 and L2 defaults; the Privacy line keeps no absolute claim, and its
+  retention sentence for the host waits for the owner's read of the host's retention.
+- The fetch-order path, the first closes file of a page load through `/data/p/`, goes beyond L1's
+  default: it is the owner's yes or no before the first share, and session 6's doors PR asks it; on
+  a no, `prices` counts files, not records.
+- The ping is built in M4.
+- The first share goes out with L1 open, the owner's to weigh (`docs/LEGAL.md` §9).
