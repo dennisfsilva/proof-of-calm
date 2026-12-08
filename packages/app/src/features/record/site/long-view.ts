@@ -124,6 +124,16 @@ export type LongViewGeometry = {
   readonly xTicks: readonly { readonly date: CalendarDate; readonly x: Pixel }[];
 };
 
+/** A line whose points share one x draws nothing as a lone moveto: it becomes a level segment across the plot at its last y. */
+function levelWhenOneDay(points: readonly Point[], width: number): readonly Point[] {
+  const last = points.at(-1);
+  if (last === undefined || points.some((point) => point[0] !== last[0])) return points;
+  return [
+    [0, last[1]],
+    [width, last[1]],
+  ];
+}
+
 /**
  * Both lines in viewBox units on one value axis from zero (ADR-0022: never a dual axis). The put-in line holds its level
  * until the next purchase day and runs on to the last day drawn; the worth line is downsampled, its axis is not.
@@ -152,10 +162,10 @@ export function chartGeometry(
   });
   if (end !== last.date) putIn.push([x(end), y(last.putIn)]);
 
-  const drawn = worth === null ? [] : downsample(worth, WORTH_POINTS);
+  const drawn = (worth === null ? [] : downsample(worth, WORTH_POINTS)).map((p) => [x(p.date), y(p.value)] as const);
   return {
-    putInPath: linePath(putIn),
-    worthPath: linePath(drawn.map((point) => [x(point.date), y(point.value)] as const)),
+    putInPath: linePath(levelWhenOneDay(putIn, view.width)),
+    worthPath: linePath(levelWhenOneDay(drawn, view.width)),
     yTicks: ticks(low, top, Y_TICKS).map((value) => ({ value, y: y(value) })),
     xTicks: (end === first.date ? [first.date] : [first.date, end]).map((date) => ({ date, x: x(date) })),
   };
