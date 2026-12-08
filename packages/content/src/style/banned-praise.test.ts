@@ -145,7 +145,7 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       'Computed from your dates under Portugal’s 365-day rule (art. 10 n.º 22 CIRS); rule reviewed on 5 Nov 2026.',
       'It left the one-year period on 3 Feb 2027. From that day a gain on it is not taxed and a loss on it is not deductible. Nothing else changed.',
       'Prices have fallen. At the close of 19 Nov 2026 what you hold was worth 2 890 €; you have put in 3 300 €. Your units are unchanged: 0,0404 BTC and 0,298 ETH. Earlier falls',
-      'November 2026’s buy day was the 5th. Today is the 20th. Did you buy?',
+      'November 2026’s buy day was 5 Nov 2026. Today is 20 Nov 2026. Did you buy?',
       'November 2026 has no purchase. Nothing else changes. Next buy day: 5 Dec 2026.',
       'Read on this device, sent nowhere: 47 rows from Kraken. Added 7 purchases and 1 sale, replaced 3 estimates, settled September to November 2026. Left out 9 rows; the reasons are listed. Undo',
       '2026 in your record: 14 purchases, 1 400,00 € put in, 1 sale. 13 purchases left their holding period this year; 14 are inside it. At the year’s last close it was worth 3 240 €.',
