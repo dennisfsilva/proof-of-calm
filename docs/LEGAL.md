@@ -184,10 +184,15 @@ this section owns their English, and counsel and brand settle the final words:
   comes from. Once on the page, beside the record's lines where the dates show, never on a
   collapsed line, in place of the jurisdiction date line (`Reviewed on … · general information, not
   advice`, the date lines above), so "reviewed on" and "not advice" are not said twice on one
-  screen; an opened purchase does not repeat it (§6 Q7). The order on the page: the profile's
-  conditions beside the first holding-status date, the first in full and the rest behind one
-  control, then the computed-from line, then the rule's Sources once its source is known
-  (`docs/JURISDICTIONS.md` §1). On the page it replaces "Computed from your dates, not tax advice",
+  screen; an opened purchase does not repeat it (§6 Q7). The order on the page: the meaning
+  sentence, one per country whose profile is reviewed, shown once, first in the country block,
+  before the conditions; then the profile's conditions beside the first holding-status date, the
+  first in full and the rest behind one control; then the computed-from line; then the rule's
+  Sources once its source is known (`docs/JURISDICTIONS.md` §1). The meaning sentence for Portugal:
+  "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax,
+  under the conditions below.", its 365 the profile's rule; it restates the profile's
+  `holdingRuleText` and R3.q16 of `docs/research/legal-reads-2026-12.md` and names no person's
+  line. On the page the computed-from line replaces "Computed from your dates, not tax advice",
   which the app keeps until M4. For a country whose profile is under review the page shows each
   purchase's time held but no day it leaves the holding period, and only the under-review date line,
   as the public holding-date page shows only that line (the date lines above): §1 of
