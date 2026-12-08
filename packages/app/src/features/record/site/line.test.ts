@@ -13,8 +13,8 @@ import { daysHeld, estimateUnits, holdingLine } from './line.ts';
 import { decodePageRule, encodePageRule, type HoldingRules } from './rules.ts';
 
 // One purchase's line on the record page: the units its amount bought at the day's reference close, the days held,
-// and the day it leaves Portugal's holding period, each from the core (docs/DOMAIN.md §3.7 and §8). Germany and the
-// other countries show no date (docs/ROADMAP.md M3).
+// and the day it leaves Portugal's holding period, each from the core (docs/DOMAIN.md §3.7 and §8). Another country,
+// or none chosen, shows no date (docs/ROADMAP.md M3).
 
 const day = (value: string) => value as CalendarDate;
 const PT: HoldingRules = { rule: { kind: 'days', days: 365, effect: 'exempt' }, overrides: [] };
@@ -26,10 +26,10 @@ describe('holdingLine', () => {
     expect(holdingLine(day('2024-02-29'), 'pt', PT)).toEqual({ kind: 'dated', from: '2025-02-28', effect: 'exempt' });
   });
 
-  it('gives no date for Germany or another country, whatever rule it is handed', () => {
+  it('gives no date for another country or none chosen, whatever rule it is handed', () => {
     for (const rules of [PT, { rule: DE_RULE, overrides: [] }, null]) {
-      expect(holdingLine(day('2026-03-01'), 'de', rules)).toEqual({ kind: 'none' });
       expect(holdingLine(day('2026-03-01'), 'other', rules)).toEqual({ kind: 'none' });
+      expect(holdingLine(day('2026-03-01'), null, rules)).toEqual({ kind: 'none' });
     }
   });
 
