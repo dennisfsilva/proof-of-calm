@@ -6,6 +6,7 @@ export { createDateFormatter } from '../../../lib/format';
 export { closeFor, pageCredit } from './closes';
 export { dateBounds, matchCoins, type PageCoin } from './coins';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine } from './line';
+export { chartGeometry, gap, putInSteps, worthSeries } from './long-view';
 export {
   addPurchase,
   type PageCountry,
