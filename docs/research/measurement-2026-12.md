@@ -131,7 +131,7 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
 | Spender | Commands a month, at most |
 |---|---|
 | The last-good prices copy of `apps/web/lib/prices/handler.ts`: a SET per upstream fetch, one per 600 s | 4,464 |
-| The same handler's `lastGood`: a GET of `prices:last` on every request that reaches a cold instance while the upstream fails; the 503 it then answers is `no-store`, so the CDN absorbs none | unbounded: driven by traffic during an upstream outage |
+| The same handler's `lastGood`: a GET of `prices:last` on every request that reaches a cold instance while the upstream fails. With a copy younger than 24 h it answers a stale 200 with `public, s-maxage=60`, which the CDN keeps 60 s per URL; with none, or when the GET fails, a 503 with `no-store`, which the CDN keeps not at all | unbounded: driven by traffic during an outage, through the empty store's 503s and the URLs the CDN holds no copy of, such as other query strings |
 | CSP counts: three per violation, budgeted at 1,000 violations | 3,000 |
 | The counts' EXPIREs: eleven fields a day | 341 |
 | The weekly report (§7): about 70 reads a run, five runs | 350 |
