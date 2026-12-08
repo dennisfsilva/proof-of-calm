@@ -13,8 +13,9 @@ What is counted (the session plan of 2026-12-08): per UTC day, with no identifie
 six fixed door pages, a price page and a keep page the Keep button links to, and the requests for a
 coin's price file, a static file the page fetches anyway; one counter increment a day in Upstash
 Redis (EU, Frankfurt), made at the server beside the answer. Nothing is stored on or read from the
-device for it, no script or cookie is added, and no address, header or anything typed is stored. The
-opt-in monthly ping, built in M4, is one empty request a month.
+device for it, no script or cookie is added, the count never reads or stores an address or header
+nor stores anything typed, and the host receives the address. The opt-in monthly ping, built in
+M4, is one empty request a month.
 
 ## Sources
 
@@ -131,7 +132,8 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
 5. The price file is fetched by the page's script (L1.q7's form) at a path derived from what the
    person typed, which leaves the device (R4.q7); the fetch is the service asked for (L1.q2;
    inference). Counting that a fetch happened adds nothing; counting the coin would collect the
-   derivation (inference). Whether headers read only to decide whether to count (user agent,
+   derivation, so the fetch is counted under one name; its path is read only to serve the file, as
+   any request's is (inference). Whether headers read only to decide whether to count (user agent,
    `Sec-Purpose`, `Referer`) are "relying on those mechanisms" (L1.q8) no text read settles.
 
 ### Answer
@@ -151,11 +153,8 @@ Proteção de Dados's (CNPD) guidance on audience measurement.
   device, and the path identifies the resource (L1.q7, L1.q9, L1.q10). For within: any information,
   whoever started the communication (L1.q4, L1.q5) or instructed the sending (L1.q14); relying on
   what a request carries, "the tracking of resource identifiers" included, "can lead to" it (L1.q8).
-- Cautious default: the count reads the method, the path and the UTC day, nothing else: no address,
-  header, cookie, query string or coin; nothing is added to the device or the request, and the answer
-  is the same counted or not; the page's price-file fetch is told apart by a path only the page uses;
-  the door pages say the visit was counted and the Privacy text says what is counted; the count stops
-  if a later read puts it within Art. 5(3).
+- Cautious default: `docs/LEGAL.md` §9's L1 item owns it; in short, the count reads the method, the
+  path and the UTC day, nothing else, and stops if a later read puts it within Art. 5(3).
 
 ### Consequence
 
@@ -262,10 +261,8 @@ GDPR, and whether an address that only passes through the host is personal data 
   data": an online identifier (L2.q2) whose identifiability counts another person's means (L2.q3),
   and data the controller puts at the disposal of one who can identify are personal for it
   indirectly (L2.q6); whether the owner does so with the host is open.
-- Cautious default: treat the address as personal data the host processes for the owner (L2.q8)
-  under the legitimate interest in serving and securing the site (L2.q10); the count and the owner's
-  code never read or keep it (L2.q11); the owner confirms a processor contract with the host (L2.q9)
-  before the first share; the Privacy text says what L2.q13 to L2.q15 name.
+- Cautious default: `docs/LEGAL.md` §9's L2 item owns it; in short, the address is treated as
+  personal data the host processes for the owner (L2.q8), and the Privacy text says so.
 
 ### Consequence
 
@@ -274,7 +271,8 @@ that the host, named, receives the internet address with every request, counted 
 included; the purpose (serving and securing the site) and the legitimate interest as basis
 (L2.q14); the host as recipient and its retention (L2.q14, L2.q15); where the host processes it and
 any transfer outside the EU, after reading its terms; that the counts keep no address, header or
-identifier; and that the owner cannot link a request to a person (L2.q13).
+identifier; and, once the owner has confirmed that the host's logs the owner can open show no
+address, that the owner cannot link a request to a person (L2.q13).
 
 ## Not established and not covered
 
