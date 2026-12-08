@@ -645,20 +645,25 @@ later read settles it, with both sides and the default the product follows until
 - The counts made at the server (L1). Is counting a plain request by its own path a gaining of
   access under Art. 5(3) and Lei 41/2004 art. 5.º? If it is, it needs prior consent, since counting
   is neither the transmission nor the service asked for (R4.q12, R4.q13; inference). For outside
-  Art. 5(3): in most cases of access in the EDPB's Guidelines 2/2023 ("Usually", L1.q6) the entity
-  instructs the device or adds to the request, and the path identifies the resource (L1.q7, L1.q9,
-  L1.q10). For within Art. 5(3): it covers any information, whoever started the communication
-  (L1.q4, L1.q5) or instructed the sending (L1.q14), and relying on what a request carries, "the
-  tracking of resource identifiers" among the EDPB's examples, "can lead to" it (L1.q8). The next
-  text to read: the CNPD's guidance on audience measurement. Default: the count reads the method,
-  the path and the UTC day, nothing else (no address, header, cookie or query string); nothing is
-  added to the device or the request for it, and the answer is the same counted or not; the page's
-  first price-file fetch is told apart by a path only the page uses and counted under one fixed
-  name, never by its coin (the path is read to serve the file, as any request's is); the door pages
-  and the price page say the visit was counted, and the Privacy text names every count, the keep
-  page's too; while L1 is open, the Cookie-free statement says what the count reads, never that the
-  law exempts it; the first share goes out with L1 open and the CNPD's guidance unread, the owner's
-  to weigh; the count stops if a later read puts it within Art. 5(3).
+  Art. 5(3): in the EDPB's Guidelines 2/2023, access "usually" entails the entity proactively
+  sending specific instructions to the device (L1.q6), and the count sends none
+  (inference). For within Art. 5(3): it covers any information, whoever started the communication
+  (L1.q4, L1.q5) or instructed the sending (L1.q14), and relying on a request's headers or like
+  mechanisms "to collect information", "the tracking of resource identifiers" among the EDPB's
+  examples, "can lead to" it (L1.q8). Also open, settled by no text read: whether reading a path
+  that carries the coin, to pick one name, is that tracking (L1.q8). The next text to read: the
+  CNPD's guidance on audience measurement. Default: the count reads the method, the path and the
+  UTC day, nothing else (no address, header, cookie or query string); nothing is added to the
+  device or the request for it, and the answer is the same counted or not; the page's price-file
+  fetch is told apart by a path only the page uses; on it the coin selects nothing and is never
+  stored, the fetch counted under one fixed name; the measurement design's choice to send only a
+  page load's first price file through that path goes beyond this default, since the path then
+  also says "first of this page load" (inference, against L1.q10); the door pages and the price
+  page say the visit was counted, and the Privacy text names every count, the keep page's too;
+  while L1 is open, this default governs §5's Cookie-free statement row: the statement says what
+  the count reads, never that the law exempts it, and the PR that builds the counts rewrites the
+  row; the first share goes out with L1 open and the CNPD's guidance unread, the owner's to weigh;
+  the count stops if a later read puts it within Art. 5(3).
 - The internet address at the host (L2). Is the address the host receives with each request, the
   counted ones and the ping included, personal data in the owner's hands when the owner registers
   none? For not: identifying a person needs means that the owner lacks (L2.q4, L2.q5), judged from

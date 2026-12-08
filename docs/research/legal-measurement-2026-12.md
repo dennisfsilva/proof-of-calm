@@ -132,9 +132,10 @@ of Directive 2002/58/EC and art. 5.º of Lei 41/2004?
 5. The price file is fetched by the page's script (L1.q7's form) at a path derived from what the
    person typed, which leaves the device (R4.q7); the fetch is the service asked for (L1.q2;
    inference). Counting the coin would collect the derivation, so the fetch is counted under one
-   name, its path read only to serve the file, as any request's is (inference). Whether headers read
+   fixed name; the count reads the path to pick it, the coin selecting nothing and never stored.
+   Whether that reading is "the tracking of resource identifiers" (L1.q8), and whether headers read
    only to decide whether to count (user agent, `Sec-Purpose`, `Referer`) are "relying on those
-   mechanisms" (L1.q8) no text read settles.
+   mechanisms" (L1.q8), no text read settles.
 
 ### Answer
 
@@ -143,8 +144,9 @@ falls in the exceptions, counting does not (L1.q2, L1.q3, R4.q12, R4.q13; infere
 that instructs the device brings a request within (L1.q6, L1.q7); a header relied on to collect
 information can (L1.q8, L1.q14), and an address can unless ensured not to originate from the
 device (L1.q11). Not established: whether counting a request by its own path alone is an access
-(L1.q13); the EDPB's finding on pixels and links, which L1.q9 and L1.q10 only describe. Next to
-read: the Comissão Nacional de Proteção de Dados's (CNPD) guidance on audience measurement.
+(L1.q13), or reading a coin-bearing path to pick one name (L1.q8); the EDPB's finding on pixels and
+links, which L1.q9 and L1.q10 only describe. Next to read: the Comissão Nacional de Proteção de
+Dados's (CNPD) guidance on audience measurement.
 
 ### Open for LEGAL §9
 
@@ -259,7 +261,8 @@ terms are read, any transfer outside the EU.
 
 ## Not established and not covered
 
-Not established: L1, a count by path alone; L2, the address in the owner's hands (both in §9). Not
-read: the CNPD's guidance; Vercel's and Upstash's terms; recital 49; C-319/22 (only through L2.q6).
-Not covered: how the ping's consent is shown without identifying anyone, which §9's R4 item leaves
-to the measurement record; beyond L2.q12's point (inference) it stays with the measurement design.
+Not established: L1, a count by path alone and a coin-bearing path read to pick one name; L2, the
+address in the owner's hands (all in §9). Not read: the CNPD's guidance; Vercel's and Upstash's
+terms; recital 49; C-319/22 (only through L2.q6). Not covered: how the ping's consent is shown
+without identifying anyone, which §9's R4 item leaves to the measurement record; beyond L2.q12's
+point (inference) it stays with the measurement design.
