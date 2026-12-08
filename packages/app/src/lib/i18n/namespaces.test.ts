@@ -7,7 +7,13 @@ import shell from '../../messages/pt-PT/shell.json';
 import today from '../../messages/pt-PT/today.json';
 import { UI_LANGUAGES } from './locale';
 import { messages } from './messages';
-import { bootLanguage, loadStaticNamespaces, NAMESPACE_LOADERS, STATIC_NAMESPACES } from './namespaces';
+import {
+  bootLanguage,
+  loadStaticNamespaces,
+  NAMESPACE_LOADERS,
+  SITE_NAMESPACES,
+  STATIC_NAMESPACES,
+} from './namespaces';
 
 // German's files hold English's text until its translation lands, so each stands in here for a marker that names
 // its own path: a loader that reads English's file instead fails below.
@@ -27,8 +33,8 @@ vi.mock('../../messages/de/settings.json', () => ({ default: { from: 'de/setting
 // lazy screen loads its own (ADR-0045 §8). A feature that adds a `messages/` folder without a loader
 // line fails here, before a screen shows bare keys.
 describe('the message namespaces', () => {
-  it('are each static or loaded by a lazy screen', () => {
-    const covered = new Set<string>([...STATIC_NAMESPACES, ...Object.keys(NAMESPACE_LOADERS.en)]);
+  it('are each static, loaded by a lazy screen, or a site page’s', () => {
+    const covered = new Set<string>([...STATIC_NAMESPACES, ...SITE_NAMESPACES, ...Object.keys(NAMESPACE_LOADERS.en)]);
     expect(Object.keys(messages).filter((namespace) => !covered.has(namespace))).toEqual([]);
   });
 
