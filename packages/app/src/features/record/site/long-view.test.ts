@@ -178,9 +178,37 @@ describe('chartGeometry', () => {
     expect(geometry.worthPath).toBe('');
   });
 
-  it('draws a single purchase as a finite level line', () => {
+  // A line with one x position is a level segment across the plot, never a lone moveto that draws nothing.
+  const levelAcross = (path: string, width: number) => {
+    const [x0, y0, x1, y1, ...rest] = finite(path);
+    expect(path).toMatch(/^M[\d. ]+L[\d. ]+$/);
+    expect([x0, x1, rest]).toEqual([0, width, []]);
+    expect(y1).toBe(y0);
+    return y0;
+  };
+
+  it('draws a single purchase as a level segment across the plot width', () => {
     const geometry = chartGeometry(putInSteps([purchase(BTC, '30', '2026-12-08', null)]), null, VIEW);
-    expect(finite(geometry.putInPath).every(Number.isFinite)).toBe(true);
+    const y = levelAcross(geometry.putInPath, VIEW.width);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(y).toBeLessThan(VIEW.height);
+    expect(geometry.worthPath).toBe('');
     expect(geometry.xTicks).toEqual([{ date: '2026-12-08', x: VIEW.width / 2 }]);
+  });
+
+  it('draws two purchases on one day as one level segment at their total', () => {
+    const steps = putInSteps([purchase(BTC, '30', '2026-12-08', null), purchase(ETH, '20', '2026-12-08', null)]);
+    const both = levelAcross(chartGeometry(steps, null, VIEW).putInPath, VIEW.width);
+    const total = putInSteps([purchase(BTC, '50', '2026-12-08', null)]);
+    expect(both).toBe(levelAcross(chartGeometry(total, null, VIEW).putInPath, VIEW.width));
+  });
+
+  it('draws a one-point worth series as a level segment across the plot width', () => {
+    const purchases = [purchase(BTC, '120', '2026-01-06', '1')];
+    const worth = worthSeries(purchases, HISTORIES, day('2026-01-06'));
+    expect(worth).toHaveLength(1);
+    const geometry = chartGeometry(putInSteps(purchases), worth, VIEW);
+    levelAcross(geometry.worthPath, VIEW.width);
+    levelAcross(geometry.putInPath, VIEW.width);
   });
 });
