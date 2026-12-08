@@ -795,6 +795,16 @@ the first share)
   sessions keep refreshing the closes by hand, so a purchase from the last days finds its close; the
   owner's read of the page's Portuguese; the page's visual baselines, rendered by `snapshots.yml` and
   merged by the owner; the landing's PR, which makes the tool the home page, merged by the owner.
+- Before the first share: the owner's yes or no on the fetch-order path, the first closes file of a
+  page load counted on its own path (`docs/LEGAL.md` §9's L1 item, ADR-0063; session 6's doors PR
+  asks it).
+- Before the first share: the processor terms with the host confirmed (GDPR Art. 28(3);
+  `docs/LEGAL.md` §9's L2 item), and Upstash's terms read, though the counts it stores carry no
+  visitor's data (`docs/research/measurement-2026-12.md` §4).
+- Before the first share: the owner's read of the host's retention and locations, which the Privacy
+  text's retention sentence waits for (`docs/LEGAL.md` §9's L2 item, ADR-0063).
+- Before the first share: the owner weighs sharing while L1 is open and the CNPD's guidance on
+  audience measurement is unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
 - During the spike: the owner's iPhone.
 - After the first share: five watched sessions with real people on their own data; sharing by hand
   for about 20 hours; the counts read each week. The watched sessions follow the blueprint's five

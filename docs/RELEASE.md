@@ -84,7 +84,7 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 - [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] The coin request address: `COIN_REQUEST_ADDRESS` in `packages/app/src/lib/contact.ts` set to an
       address that is read (ADR-0052); while it is null the coin editor shows the rule and no email link.
-- [ ] Analytics decision implemented exactly as in ADR-0028; the cookie-free statement is true.
+- [ ] Measurement implemented exactly as in ADR-0063; the cookie-free statement is true.
 - [ ] A rollback plan: the previous production deployment can be promoted in Vercel within minutes;
       IndexedDB schema changes are backward compatible for one release: rows of a later
       `schemaVersion` or `encVersion` are left in place, unread, by the previous build, which shows

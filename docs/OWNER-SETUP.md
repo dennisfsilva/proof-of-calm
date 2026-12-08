@@ -103,7 +103,11 @@ disagreement).
   (`docs/SECURITY.md` §3); until then each function instance keeps its own copy and its own capped
   counts, lost on a cold start. Add them before M3's counted doors go live, so gate 1's counts survive a
   cold start (the owner's answer of 2026-12-07, ADR-0061), and check the names if a marketplace
-  integration creates them.
+  integration creates them. Set the database's URL and full token in the Production environment
+  only, never Preview or Development, so previews, the e2e runs and local runs count into memory
+  and never into gate 1's numbers; the read-only pair for the weekly report goes only in
+  `apps/web/.env.local`, under the names the design gives (`docs/research/measurement-2026-12.md`
+  §5).
   `.env.example` lists the full shape.
 - Not set yet: the deploy hook for the daily production rebuild (`docs/RELEASE.md`). The owner
   creates it in Vercel for `main` and stores its URL as the repository secret

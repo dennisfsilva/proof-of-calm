@@ -1,10 +1,11 @@
 # Brief lessons
 
-What M1 and M2 taught about briefing builders, reviewers and research agents in this repository, one
-lesson per bullet, most with the PR or session that taught it. Moved verbatim from
-`docs/BUILD-PROMPT.md` on 2026-12-07 (ADR-0061), so a session reads them per branch instead of at
-every orient. The planner searches this file for each branch's paths and kind of change and quotes the
-lessons that match in the design note; a new lesson is added here, never to the build prompt.
+What M1, M2 and M3 taught about briefing builders, reviewers and research agents in this repository,
+one lesson per bullet, most with the PR or session that taught it. M1's and M2's were moved
+verbatim from `docs/BUILD-PROMPT.md` on 2026-12-07 (ADR-0061), so a session reads them per branch
+instead of at every orient. The planner searches this file for each branch's paths and kind of
+change and quotes the lessons that match in the design note; a new lesson is added here, never to
+the build prompt.
 
 - Briefs for content copied from a document name CONTENT-STYLE §1 and §4 and "a value holds only the
   quotable fact" up front.
@@ -1512,3 +1513,36 @@ lessons that match in the design note; a new lesson is added here, never to the 
 - The owner's steps for a protected preview on an iPhone sign in to Vercel in Safari before Add to
   Home Screen: since iOS 17.2 a Home Screen web app gets a copy of Safari's cookies and nothing else
   of its storage (WebKit's Safari 17.2 post; #767's facts comment of 2026-12-08).
+- Two branches that bind each other are briefed so neither contradicts the premise the other's
+  default rests on: each brief quotes the other's decisions, each review's design note names the
+  other branch's head, and where the schedule allows, a design that follows a legal read starts
+  after that read merges. Session 4b wrote the legal read and the measurement design in parallel:
+  the read said the price path is "read only to serve the file" while the design's middleware read
+  the pathname to count. Round 2 found it, and round 3 found two more, the Privacy line and a
+  departure from the default with no one to weigh it (#788, #789; session 4b, #787, 2026-12-08).
+- A fix brief says: never drop a fact, a source or an error direction to fit a line limit; go over
+  the limit with one sentence of why. A fix brief in session 4b held a file to its limit, and the
+  builder's tightened prose dropped error directions and sources that round 1 had passed (session
+  4b, #787, 2026-12-08).
+- A design brief asks the builder to run the existing tests of each behaviour of the code it cites.
+  Session 4b's design was wrong twice where a test on main showed the truth: the prices handler's
+  stale answer with `s-maxage=60`, and the wrapper's cross-origin CORS answer (#789; session 4b,
+  #787, 2026-12-08).
+- A fix brief says to measure each commit subject against `CLAUDE.md`'s limit before committing:
+  `printf '%s' "<subject>" | wc -m`. Both of session 4's second-round fix builders pushed one
+  subject over the limit (105 and 103 characters); forbidden to amend or force-push, they left the
+  subjects to the orchestrator's re-cut by cherry-pick (session 4b, #787, 2026-12-08).
+- A brief that hands over a source's quotes says to paste them word for word in quotation marks,
+  and its check is a grep for each quote, with a search phrase that matches the briefed wording
+  exactly. In session 4b a fix builder paraphrased the CDN cache page's quotes under a "quoted"
+  label in the design's §10 row, and a later brief's paragraph and its own check disagreed, so the
+  builder had to reorder words (#789; session 4b, #787, 2026-12-08).
+- A legal default that notes a departure the product builds says who weighs it, when, and what
+  follows a no; otherwise `docs/LEGAL.md` §9 records that the product does not follow its own
+  default (#788; session 4b, #787, 2026-12-08).
+- A review round whose only open findings each have one exact fix, a text substitution or wording
+  the content role gave, can close with a check that fails before the fix and passes after,
+  recorded on the session issue, instead of another round. Session 4b did it twice: the design's
+  round 4 and the ADR's round 2. The ADR had a second reason: a merged ADR changes only in an
+  appended Corrections section, so its wording fixes belong before the merge (#789, #790; session
+  4b, #787, 2026-12-08).
