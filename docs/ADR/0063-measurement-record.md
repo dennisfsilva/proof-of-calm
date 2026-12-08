@@ -79,7 +79,8 @@ which the path counts share a store with; Sentry for errors.
   production environment, and the read-only pair for the weekly report in `apps/web/.env.local`.
 - The Privacy text and the cookie-free statement change in the PR that builds the counts, under
   `docs/LEGAL.md` §9's L1 and L2 defaults; the Privacy line keeps no absolute claim, and its
-  retention sentence for the host waits for the owner's read of the host's retention.
+  retention sentence for the host waits for the owner's read of the host's retention and locations
+  before the first share.
 - The fetch-order path, the first closes file of a page load through `/data/p/`, goes beyond L1's
   default: it is the owner's yes or no before the first share, and session 6's doors PR asks it; on
   a no, `prices` counts files, not records.
