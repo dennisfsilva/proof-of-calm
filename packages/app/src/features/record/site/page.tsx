@@ -207,7 +207,12 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
           </template>
           <template data-count="other">
-            {t.rich('status.other', { count: slot('count'), paid: slot('paid'), first: slot('first'), last: slot('last') })}
+            {t.rich('status.other', {
+              count: slot('count'),
+              paid: slot('paid'),
+              first: slot('first'),
+              last: slot('last'),
+            })}
           </template>
         </div>
         <ol className="flex flex-col" />
