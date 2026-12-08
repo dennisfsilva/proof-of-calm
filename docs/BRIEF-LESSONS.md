@@ -183,7 +183,9 @@ lessons that match in the design note; a new lesson is added here, never to the 
   owner.
 - A design check's reports go into the session issue or a dated research note on the day they are
   written. Session 18f's two blind designers' tables lived only in that session's transcripts, and
-  18g recovered them from there for `docs/research/review-resume.md` (#150).
+  18g recovered them from there for `docs/research/review-resume.md` (#150). A spike posts its
+  measurements to its session issue as a comment as soon as they come back, so the sessions that
+  need them read them there while its record waits for the owner (#767, 2026-12-08).
 - A judge of a design check audits every stated reason at the line it cites, the planner's and the
   designers' alike. The Taxes module's check (#24, 2026-11-12) found 19 reasons false or partly
   false (`docs/research/tax-result-question.md` §8), among them the joiner mechanism the plan rested
@@ -1490,3 +1492,23 @@ lessons that match in the design note; a new lesson is added here, never to the 
 - A fix that rewords a LEGAL sentence searches the research file for the old words. In #781 the C1
   Consequence still quoted, as kept, a §6 Q4 clause the first fix round had reworded: round 2's one
   confirmed finding (#766, 2026-12-07).
+- A backup fixture with an ended plan sets `lastBuy` equal to `endedBuyingOn`, as DOMAIN's End
+  buying today does. The spike's first e2e pass had a later `lastBuy`, and Today listed the nine
+  months after the end as due (#767, 2026-12-08).
+- A fixture of more than 20 coins holds 20 in the plan and the rest in entries only: a plan holds at
+  most 20 coins and one currency (`packages/core/src/schema/plan.ts`, ADR-0053), and a 21-coin plan
+  fails `invalid-backup` on `plan.coins` (#767, 2026-12-08).
+- Islands are bundled by esbuild (`apps/web/scripts/bundle-islands.ts`), not Vite, so
+  `tools/size/today.ts` cannot measure them, and an island's dynamic `import()` stays in its file
+  unless its esbuild call sets `splitting: true`. The spike measured its island with its own
+  metafile script (#785 §5, 2026-12-08).
+- The docs lint reads only backtick tokens and skips a token that holds `://`: a record cites a file
+  that exists only on an unmerged branch as a GitHub link at the branch's SHA, without backticks
+  (#785, 2026-12-08).
+- On Windows WebKit, moving to the next screen while a fetch runs raised an unhandled "Fetch API
+  cannot load … due to access control checks" in the spike's restore spec: a soft page-error check
+  on the iphone project names the request before calling it a defect, and CI's Linux WebKit decides
+  (#785 §9, 2026-12-08).
+- The owner's steps for a protected preview on an iPhone sign in to Vercel in Safari before Add to
+  Home Screen: since iOS 17.2 a Home Screen web app gets a copy of Safari's cookies and nothing else
+  of its storage (WebKit's Safari 17.2 post; #767's facts comment of 2026-12-08).
