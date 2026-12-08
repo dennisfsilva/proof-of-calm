@@ -63,10 +63,9 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   not break at a year with 53 ISO weeks. Reason: a static page cannot change weekly without a
   build, and the middleware already runs on the path; the rewrite depends on the date only, never
   on the request. The three offer pages are linked from nowhere and their own paths count nothing.
-  Error: none on the count; four weeks show two offers twice and one once, so §6 ranks the offers by
+  Error: none on the count; four weeks show one offer twice and two once, so §6 ranks the offers by
   opens per week shown. Source: ADR-0060 item 4 (the three offers), `docs/ROADMAP.md` M3 Done when 11.
-- **Not counted:** the record page itself, a door or price page served from any cache below the
-  middleware (there is none: it runs before the cache), and the 451 page.
+- **Not counted:** the record page itself, the 451 page and every path outside the table.
 
 ## 2. The keep page
 
@@ -170,3 +169,121 @@ its source. Nothing here is built: session 6 builds §1 to §7 and §9 (`docs/RO
   its URL and full token in Vercel's production environment only, never preview or development; the
   read-only token (U2) with the URL in `apps/web/.env.local` for the report, never the full token.
   The PR waits, labelled `needs-owner`, until the owner confirms.
+
+## 6. Gate 1's four numbers
+
+The thresholds are `docs/ROADMAP.md`'s, Gate 1, quoted; that section owns them. Each is read over
+the four weeks from the first share, whose date the owner writes in the gate issue.
+
+| Threshold | Counted as | Error direction |
+|---|---|---|
+| "at least 150 records made by strangers" | the sum of `prices`, less the owner's own production records noted in the gate issue | high: reloads, people the owner asked to try it, an unnoted own record; low: lost counts |
+| "at least one in five of them reaching Keep" | the sum of `keep` over the sum of `prices` | either way: both sides err high by reloads, `keep` also by crawlers and low by an offline Keep |
+| "at least 25 opens of the price page" | the sum of the three `price:` fields, less the owner's noted opens | high: crawlers that ignore `nofollow`, a browser's prerender, reloads |
+| "three of five watched people finishing unaided" | not counted: the owner's note of each watched session in the gate issue | not from the store; the watcher's presence errs high |
+
+- **Strangers.** No count can tell a stranger from the owner, by design (§1). The owner checks the
+  page on previews, which count into memory (§4), and notes in the gate issue each record made and
+  each price page opened on production; the report subtracts nothing by itself.
+- **The ranking** the closing PR carries (`docs/ROADMAP.md` Gate 1): the doors by opens over the
+  four weeks; the offers by opens per week shown (§1).
+
+## 7. The weekly report
+
+- **`tools/counts/report.ts` (planned: M3)**, dependency-free Node with a test beside it, run by hand
+  from the repository root. It sends Upstash REST commands with `fetch`, using the URL and the
+  read-only token from `apps/web/.env.local` (UPSTASH names first, then `KV_REST_API_URL` and
+  `KV_REST_API_READ_ONLY_TOKEN`, §5). Inputs: the first share's date and the last day, by default
+  yesterday in UTC.
+- **Commands:** HGETALL on `count:<day>` for each day from the first share, named one by one, since
+  the read-only token refuses SCAN and KEYS (U2); TTL on the last seven days' keys. Whether that
+  token allows HGETALL is not established (U2): if it is refused, HMGET with the eleven fields, the
+  same one command a day. At most about 70 reads a run (§4).
+- **Output, printed only:** one Markdown table with a row per day of the last seven and a column per
+  field, its totals row; the totals since the first share; the four numbers of §6 with their
+  thresholds, "watched" written as not counted; a line for each day whose key has no expiry; a line
+  when the seven days hold no count at all, pointing to §5's variables. Session 8 pastes it into
+  the gate issue each week (`docs/ROADMAP.md` M3).
+
+## 8. The ping (M4)
+
+- **What is sent:** a POST to `/api/ping` with no body, no query string, no custom header and no
+  credentials, once per UTC month, at the first open of the app that month while the switch is on.
+  A POST, so no crawler, prefetch or cache sends or answers one. The API function counts INCR on
+  `ping:<YYYY-MM>`, with EXPIRE when INCR returns 1 (24 months), reads nothing else of the request,
+  and answers 204 with `no-store`. `/api/ping` joins the API rewrite in `apps/web/lib/vercel-config.ts`.
+- **What the device keeps:** "on" and the last month sent, nothing else; nothing derived from the
+  record leaves the device (R4.q7). The month is stored before the send and nothing is retried.
+  Error: low by a failed send; high by one person's second device or a storage cleared mid-month.
+- **The switch** in Settings: off by default and not pre-set (R4.q22); a note beside it says what is
+  sent, how often, to whom and why, and that switching it off at any time stops it (R4.q1, R4.q21);
+  switching it off is one action at the same place and removes both stored values. No words here.
+- **How consent is shown:** by the code and its tests, never by a record of the person. The only
+  writer of "on" is the switch's handler; tests pin that no ping leaves without "on", that the
+  default is off and that switching off removes both values. Reason: a stored consent would need an
+  identifier, and Art. 11(1) does not oblige a controller to acquire information to identify a
+  person only to comply (L2.q12); reading it as covering the ping is an inference (L2's Reading).
+  Whether this shows consent as R4.q20 asks is not settled: `docs/LEGAL.md` §9's ping item stays
+  open, and M4 builds the ping under this default.
+- **The address:** the host receives it with the ping as with any request; the Privacy text says so
+  (L2's Consequence). One command a month per active device, plus one EXPIRE, against §4's quota.
+
+## 9. Abuse and inflation
+
+| Source | What holds it | Error |
+|---|---|---|
+| Crawlers: `noindex` does not stop a fetch | every page's `X-Robots-Tag: noindex, nofollow` keeps a compliant crawler off the links; once indexing is switched on, the robots.txt of `apps/web/lib/site/indexing.ts` disallows the counted paths (session 6 adds the lines) | high, by crawlers that ignore both |
+| Prefetch and prerender | the pages declare no prefetch link and no speculation rules; a browser's own prediction can still load a page, and the headers that mark it are not read (L1) | high |
+| Reloads | none: each load is a count | high |
+| The owner's visits | previews count into memory; production uses noted in the gate issue (§6) | high where not noted |
+| Lighthouse | `lighthouse-vercel` measures production after each deployment; no URL in `apps/web/lighthouserc.json`, mapped to the deployment by `tools/lighthouse/vercel.ts`, is a counted path, and `/` fetches no price file without input; a session-6 test fails when one matches the middleware's matcher | none while the test holds |
+| End-to-end runs | local builds and previews count into memory (§4); the preview checklist refuses production | none |
+
+- **A flood.** Each counted request is a CDN request and a middleware run billed as fluid compute
+  (V2). Upstash's quota goes first: some 490,000 counted requests in a month exhaust it, after which
+  counts fail and the site serves on (§4). Vercel's Hobby caps (1,000,000 CDN requests and 1,000,000
+  function invocations a month, 4 CPU-hours, 360 GB-hours) pause the whole deployment with
+  `503 DEPLOYMENT_PAUSED` until the owner acts, and Hobby cannot buy more (V2).
+- **The owner's lever** is Hobby's one WAF rate-limit rule, keyed by IP or JA4, over windows of 10
+  seconds to 10 minutes (V2). `docs/SECURITY.md` §2 owns the rule and plans one per IP over the API at
+  launch; on Hobby the one rule covers the API paths and the counted paths together, an edit for the
+  PR that builds the counts. That is the firewall reading the address to secure the site, the host's
+  processing under L2's cautious default, never the count reading it.
+
+## 10. Vendor facts
+
+A research agent of this session read every page on 2026-12-08 and quoted the passage each row
+rests on.
+
+| Id | Fact | Source |
+|---|---|---|
+| V1 | Routing Middleware is on all plans; Node.js is the default runtime | https://vercel.com/docs/routing-middleware/getting-started |
+| V1 | A root middleware file or `proxy.entrypoint`; `config.matcher` limits the paths; `context.waitUntil` runs after the response | https://vercel.com/docs/routing-middleware/js-reference |
+| V1 | It runs before the cache; without a matcher, on every request, static files included | https://vercel.com/docs/routing-middleware |
+| V1 | A rewrite's source should not be a file: the file takes precedence | https://vercel.com/docs/project-configuration/vercel-json |
+| V1 | `x-forwarded-for` and `x-real-ip` hold the client's address | https://vercel.com/docs/headers/request-headers |
+| V2 | Hobby a month: 1,000,000 CDN requests, 10 GB Fast Origin Transfer, 4 CPU-hours, 360 GB-hours, 1,000,000 invocations | https://vercel.com/docs/plans/hobby |
+| V2 | Middleware is priced as fluid compute; an I/O wait bills memory, not CPU | https://vercel.com/docs/routing-middleware, https://vercel.com/docs/functions/usage-and-pricing |
+| V2 | Past the caps the deployment answers `503 DEPLOYMENT_PAUSED` and stays paused until acted on; Hobby cannot buy more usage | https://vercel.com/docs/functions/usage-and-pricing, https://vercel.com/pricing |
+| V2 | Hobby: three custom rules, one of them a rate limit keyed by IP or JA4, windows of 10 s to 10 min | https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting |
+| V2 | Hobby keeps runtime logs one hour; log details show no address | https://vercel.com/docs/limits, https://vercel.com/docs/logs/runtime |
+| U1 | Free: 500,000 commands a month, one database; commands past the quota return an exception | https://upstash.com/pricing/redis, https://upstash.com/docs/redis/help/faq |
+| U1 | Every command bills, inside a pipeline or transaction too; eu-central-1 (Frankfurt) is a listed region | https://upstash.com/docs/redis/overall/billing, https://upstash.com/docs/redis/features/globaldatabase |
+| U2 | The read-only token allows reads only and refuses SCAN and KEYS | https://upstash.com/docs/redis/features/restapi |
+| U2 | The Marketplace sets `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN` | https://upstash.com/docs/redis/howto/vercelintegration |
+| U2 | Audit logs show the actor's address, kept 7 days on free; the logging sub-processor, Humio, is in Aarhus, Denmark | https://upstash.com/docs/common/account/auditlogs, https://upstash.com/static/trust/subprocessors.pdf |
+| U2 | The DPA allows processing worldwide; Upstash Inc. receives European data in the US | https://upstash.com/static/trust/dpa.pdf (April 2025) |
+
+Not established, and where it bears:
+
+- The middleware's order against the `routes` entry of the UK block (§1: session 6 reads it).
+- What "same runtime as your app" means for this host (§1: proven on a preview).
+- Whether a `routes` entry, unlike a rewrite, overrides a static file, and which header rule applies
+  to a rewritten path (§3: the request test asserts the header).
+- Whether `Sec-Purpose` or `Purpose` reach the code (§9: not read either way, L1).
+- Whether a middleware run counts as a function invocation, its maximum duration, which bounds
+  `waitUntil`, and its latency (§1, §9).
+- Whether the read-only token allows HGETALL (§7: HMGET otherwise).
+- Whether a custom prefix yields the UPSTASH names (§5: the store reads both pairs).
+- Whether Upstash logs a data command's client address, and where REST traffic to eu-central-1 is
+  processed (§4: the client is Vercel's function either way).
