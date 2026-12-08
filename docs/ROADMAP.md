@@ -707,7 +707,7 @@ again.
    share); whether the tax-figures door and its page stay clear of saying that Proof of Calm computes
    a tax result (§6 Q14); and whether the price offer must show its price with VAT. Each question the
    texts leave open is in `docs/LEGAL.md` §9 with the cautious default the page follows.
-3. The spike's record, `docs/research/keep-spike.md` (planned: M3), says whether a record file the
+3. The spike's record, `docs/research/keep-spike.md`, says whether a record file the
    page writes, in today's backup format with a plan that has ended, restores sanely in today's app
    (each screen read; `extra`, `sell` and `held` entries; estimated lines marked; more than 20 coins;
    non-euro rows), the page's measured script size with the readers loaded on "Read a file", and, on
