@@ -896,6 +896,31 @@ come from the §3.14 helpers.
 - `tickDecimals(yTicks)`: the decimals every money tick is written with, counted from the ticks' exact
   strings: none while every tick is a whole euro, else the finest tick's fraction digits and at least two.
 
+The record page's file read (decided 2026-12-09; `readPageFile` in
+`packages/app/src/features/record/site/file.ts`, the one module the page loads on "Read a file") turns an exchange's
+export, read by §3.13's `readExchangeFile`, into purchases on the page, on the device; nothing of the file leaves it.
+
+- A ZIP opens its one CSV file (`readFileText` in `packages/app/src/lib/adapters/zip.ts`, re-exported beside
+  `readPageFile`), under the page's cap of 5,000,000 bytes (`PAGE_FILE_MAX_BYTES` in
+  `packages/app/src/features/record/site/limits.ts`) on the CSV's text; a ZIP inside it is `zip-unsupported`.
+  The core's refusals keep their codes, but `missing-columns` and `unknown-columns` are both `columns`, naming no
+  column.
+- Euro purchases only: a movement of role `purchase` in `EUR` with an amount, of a coin the page lists, dated within
+  the page's date bounds, is a purchase. Its paid is the amount plus the fee (§2: a purchase paid out amount + fee),
+  an exact decimal; its units are the file's, never estimated and never "typed by you", and `from` names the
+  exchange (typing its units over drops `from`). Its date is the instant's date in the device's zone (`todayIn`).
+- The id is `f-` and the base-36 form of a 53-bit hash (cyrb53) of the movement's key, so a file read twice adds
+  nothing: an id the record holds counts as `already`, never as a second line, and no text of the file reaches a DOM
+  id.
+- Every other row is left out in a group, listed in this order: `received` (role `receipt`, `reward`,
+  `coin-deposit`), `sent` (`coin-withdrawal`), `sales` (role `sale`), `cash` (`cash`, `benefit`), `within`,
+  `conversion`, `cancelled`, `unmatched` (`unpaired`, `unpaired-sale`), `unreadable` (also a date outside the
+  bounds, or a purchase the schema refuses), `other`, `currency` (another currency or no amount) and `notListed`.
+  Each group's lines are ascending and distinct; `leftOutRows` counts the distinct lines of all groups.
+  `otherBuys` is §3.13's count of Trade Republic's buys of other assets, 0 for Kraken.
+- The record holds at most 1,000 purchases (`PAGE_MAX_PURCHASES`, provisional until the island's measurement on a
+  phone-class run): a file that would take it past them is refused whole as `too-many`, and the record is unchanged.
+
 ### 3.12 Reminders, annual review, rule changes
 
 - `nextBuyReminder(plan, entries, today)`: the next slot (not done/skipped/paused) with
@@ -1142,7 +1167,10 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   digits) and by coin: each coin whose rows there sum to 0 is `within`; when exactly two coins are left at that
   instant, one summing below 0 and one above, their rows are one `conversion` (a token swap); any other MIGRATION
   row is `unreadable`, column type. CASH BENEFITS_SAVEBACK is `benefit`, any
-  other CASH row `cash`, any other row `other`. A symbol is a ticker of 2 to 10 capital letters or digits (XBT is
+  other CASH row `cash`, any other row `other`. The other buys (decided 2026-12-09, for the record page's file
+  read below): `otherBuys` counts the rows rule 4 keeps (grouped by transaction_id, else by line; a row made
+  `unreadable` is not counted) whose category is TRADING, type BUY and asset_class neither CRYPTO nor empty (a fund,
+  a share); each stays `other`, and Kraken's reader leaves the count absent. A symbol is a ticker of 2 to 10 capital letters or digits (XBT is
   BTC). A repeated transaction_id keeps one row when its read cells match and leaves both `unreadable` when they
   differ; no rule reads row order. The key is `poc-csv-1|trade-republic|<transaction_id>|<COIN>|<in|out>`.
   The reader also returns each paired trade in `cancelled` under the key it would have had (a left-out row holds
