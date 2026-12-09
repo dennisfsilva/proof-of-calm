@@ -156,8 +156,8 @@ describe('worthSeries', () => {
 });
 
 describe('gap', () => {
-  it('states how far worth is above or below the money put in, exactly', () => {
-    expect(gap(money('1000.10'), money('1234.567'))).toEqual({ kind: 'above', amount: '234.467' });
+  it('states how far worth is above or below the money put in, in exact cents', () => {
+    expect(gap(money('1000.10'), money('1234.567'))).toEqual({ kind: 'above', amount: '234.47' });
     expect(gap(money('0.3'), money('0.1'))).toEqual({ kind: 'below', amount: '0.2' });
     expect(gap(money('12.50'), money('12.5'))).toEqual({ kind: 'even', amount: '0' });
   });
@@ -186,14 +186,21 @@ describe('gap', () => {
     expect(written('100', '158.79')).toEqual({ kind: 'above', amount: '€58.79' });
   });
 
+  it('is the written worth less the written money put in, so the sentence never says the same of two amounts', () => {
+    // Worth 100.015 writes €100.02 and the difference 0.005 writes €0.00: the gap is a cent, not even.
+    expect(written('100.01', '100.015')).toEqual({ kind: 'above', amount: '€0.01' });
+    expect(written('100.01', '100.005')).toEqual({ kind: 'below', amount: '€0.01' });
+  });
+
   it('never pairs above or below with €0.00, and never even with a cent', () => {
     const tenThousandths = fc.integer({ min: 0, max: 2_000_000 });
     const decimalOf = (n: number) => `${Math.trunc(n / 10_000)}.${String(n % 10_000).padStart(4, '0')}`;
     fc.assert(
       fc.property(tenThousandths, fc.integer({ min: -200, max: 200 }), (putIn, delta) => {
-        const worth = Math.max(0, putIn + delta);
-        const { kind, amount } = written(decimalOf(putIn), decimalOf(worth));
+        const [paid, worth] = [decimalOf(putIn), decimalOf(Math.max(0, putIn + delta))];
+        const { kind, amount } = written(paid, worth);
         expect(kind === 'even').toBe(amount === '€0.00');
+        expect(kind === 'even').toBe(format(money(paid), 'EUR') === format(money(worth), 'EUR'));
       }),
       { numRuns: 200 },
     );
