@@ -152,7 +152,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
   const rule = portugal === null || portugal.card.underReview ? undefined : encodePageRule(portugal.rules);
   return (
     <div className="flex flex-col gap-stack-md">
-      <h1>{t('title')}</h1>
+      <h1 className="text-28">{t('title')}</h1>
       <p className="text-16">
         {t('door')}{' '}
         <a href={links.risk} className="underline underline-offset-4">
@@ -252,6 +252,10 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
           </template>
         </div>
         <RecordChart />
+        {/* The day every line's days held count to: the script fills it from the same day, in the same pass. */}
+        <p hidden data-held-to="" className={NOTE}>
+          {t.rich('heldTo', { date: () => <time className="nums" /> })}
+        </p>
         <ol className="flex flex-col" />
         <LineTemplate />
         <p hidden data-credit-line="" className={NOTE}>
@@ -259,6 +263,9 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
           <template data-credit="kraken">{t('credit.kraken')}</template>
           <template data-credit="mixed">{t('credit.mixed')}</template>
           <template data-credit-fx="">{t('credit.fx')}</template>
+          <template data-credit-sentence="">
+            {t.rich('creditLine', { credit: () => <span data-slot="credit" />, last: slot('last') })}
+          </template>
         </p>
       </form>
     </div>

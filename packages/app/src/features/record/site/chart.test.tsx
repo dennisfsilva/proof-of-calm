@@ -65,13 +65,14 @@ const mixedCredit = () => {
 };
 
 describe('the record page’s chart', () => {
-  it('stands hidden between the status line and the list, with no style attribute', () => {
+  it('stands hidden between the status line and the list’s counted-to line, with no style attribute', () => {
     const { html, doc } = render();
     expect(html).not.toContain('style=');
     const figure = one(doc, 'figure[data-chart]');
     expect(figure.hidden).toBe(true);
     expect(figure.previousElementSibling?.getAttribute('role')).toBe('status');
-    expect(figure.nextElementSibling?.tagName).toBe('OL');
+    expect(figure.nextElementSibling?.matches('[data-held-to]')).toBe(true);
+    expect(figure.nextElementSibling?.nextElementSibling?.tagName).toBe('OL');
   });
 
   it('draws both paths in a viewBox svg no screen reader reads', () => {

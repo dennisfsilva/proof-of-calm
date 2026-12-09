@@ -12,6 +12,7 @@ export {
   matchCoins,
   type PageCoin,
   pageCoins,
+  publishedEnd,
   readCoinOption,
 } from './coins';
 export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
@@ -22,7 +23,6 @@ export { PAGE_FILE_MAX_BYTES, PAGE_MAX_PURCHASES } from './limits';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
 export {
   chartGeometry,
-  closesEnd,
   gap,
   noWorthReason,
   percent,
