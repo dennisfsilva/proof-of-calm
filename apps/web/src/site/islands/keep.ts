@@ -16,9 +16,10 @@ import { BRAND } from '@proofofcalm/app/lib/brand';
 import { CoinSchema, exportFileName, instantFromEpochMs } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import { keptUrl } from './keep-url';
+import { pageLocales } from './page-locale';
 
-/** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
-const UI_LOCALE = 'en-GB';
+/** The page's locales, as its <html lang> gives them: English on /en/keep, pt-PT on /pt/keep. */
+const LOCALES = pageLocales();
 
 const root = document.querySelector<HTMLElement>('[data-coins][data-countries]');
 const control = document.querySelector<HTMLElement>('#keep-file-control');
@@ -60,7 +61,7 @@ const coins = z.array(CoinSchema).safeParse(JSON.parse(root?.dataset.coins ?? 'n
 const countries = KeepCountriesSchema.safeParse(JSON.parse(root?.dataset.countries ?? 'null'));
 
 if (control && save && status && coins.success && countries.success) {
-  const format = createFormatters(UI_LOCALE, UI_LOCALE);
+  const format = createFormatters(LOCALES.numbers, LOCALES.ui);
   control.hidden = false;
   if (noScript) noScript.hidden = true;
   save.addEventListener('click', () => {

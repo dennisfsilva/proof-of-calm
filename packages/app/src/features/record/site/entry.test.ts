@@ -31,6 +31,14 @@ describe('readEntry', () => {
     expect(typed('1,000', '2025-03-01')).toMatchObject({ kind: 'ok', entry: { paid: '1000' } });
   });
 
+  it('reads the amount in the page’s number locale, so /pt/record takes 12,50 as twelve and a half', () => {
+    const pt = (paid: string) => readEntry({ coin: BTC, paid, date: '2025-03-01' }, TODAY, 'pt-PT');
+    expect(pt('12,50')).toMatchObject({ kind: 'ok', entry: { paid: '12.5' } });
+    expect(pt('1 234,5')).toMatchObject({ kind: 'ok', entry: { paid: '1234.5' } });
+    expect(typed('1 234,5', '2025-03-01')).toMatchObject({ kind: 'invalid' });
+    expect(typed('12,50', '2025-03-01')).toMatchObject({ kind: 'ok', entry: { paid: '12.5' } });
+  });
+
   it('names the coin’s hint when no coin is chosen', () => {
     expect(typed('100', '2025-03-01', null)).toEqual({ kind: 'invalid', hints: ['no-coin'] });
   });
@@ -70,6 +78,11 @@ describe('readUnits', () => {
     expect(readUnits('0.5', 8)).toBe('0.5');
     expect(readUnits('0,5', 8)).toBe('0.5');
     expect(readUnits(' 1,234.5 ', 8)).toBe('1234.5');
+  });
+
+  it('reads typed units in the page’s number locale when it gives one', () => {
+    expect(readUnits('0,5', 8, 'pt-PT')).toBe('0.5');
+    expect(readUnits('1 234,5', 1, 'pt-PT')).toBe('1234.5');
   });
 
   it('takes as many decimal places as the coin has, and trailing zeros do not count', () => {

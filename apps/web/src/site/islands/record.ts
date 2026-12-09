@@ -1,5 +1,5 @@
 // The record page's island (.claude/rules/record-page.md; ADR-0045 Deviations of 2026-12-09), loaded by the boot
-// script at the end of /en/record and bundled by scripts/bundle-islands.ts. It reads the device's clock once, for the
+// script at the end of /en/record and /pt/record and bundled by scripts/bundle-islands.ts. It reads the device's clock once, for the
 // days held and the date field's max; keeps the tab's record in sessionStorage; asks the host for a coin's reference
 // closes only, never with an amount or a date; and fills the prerendered markup's templates, so every word is the
 // page's own. No style attribute is ever set.
@@ -34,12 +34,13 @@ import {
   writeRecord,
 } from '@proofofcalm/app/features/record/site/island';
 import { type CoinId, compareDates } from '@proofofcalm/core';
+import { pageLocales } from './page-locale';
 import { recordChart } from './record-chart';
 import { recordFile } from './record-file';
 import { keepBar } from './record-keep-bar';
 
-/** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
-const UI_LOCALE = 'en-GB';
+/** The page's locales, as its <html lang> gives them: English on /en/record, pt-PT on /pt/record. */
+const LOCALES = pageLocales();
 
 const field = document.querySelector<HTMLInputElement>('#record-coin');
 const listbox = document.querySelector<HTMLElement>('#record-coins');
@@ -56,7 +57,7 @@ const credit = form?.querySelector<HTMLElement>('[data-credit-line]');
 if (field && listbox && paid && date && form && submit && failed && status && list && lineTemplate && credit) {
   const timeZone = deviceTimeZone();
   const today = todayIn(Date.now(), timeZone);
-  const format = createFormatters(UI_LOCALE, UI_LOCALE);
+  const format = createFormatters(LOCALES.numbers, LOCALES.ui);
   // The prerendered markup holds every node the island looks up (page.tsx; the page's tests).
   const $ = <T extends Element = HTMLTemplateElement>(root: ParentNode, selector: string) =>
     root.querySelector<T>(selector) as T;
@@ -275,7 +276,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     if (busy) return;
     for (const name of Object.keys(hints) as (keyof typeof hints)[]) hint(name, false);
     const coin = chosen;
-    const read = readEntry({ coin, paid: paid.value, date: date.value }, today);
+    const read = readEntry({ coin, paid: paid.value, date: date.value }, today, LOCALES.numbers);
     // readEntry refuses an entry with no coin, so `coin` is null only alongside the coin's hint.
     if (read.kind === 'invalid' || coin === null) {
       const named = read.kind === 'invalid' ? read.hints : (['no-coin'] as const);
@@ -337,7 +338,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   const save = (row: HTMLElement, id: string) => {
     const bought = record.purchases.find((each) => each.id === id);
     const input = $<HTMLInputElement>(row, '[data-units-form] input');
-    const units = readUnits(input.value, (bought && options.get(bought.coin)?.coin.decimals) ?? 8);
+    const units = readUnits(input.value, (bought && options.get(bought.coin)?.coin.decimals) ?? 8, LOCALES.numbers);
     if (units === null) {
       // The hint names itself in the field's aria-describedby only while it shows, as the entry fields' hints do.
       const invalid = $<HTMLElement>(row, '[data-units-hint]');

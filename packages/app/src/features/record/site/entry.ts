@@ -26,21 +26,28 @@ export type EntryRead =
     }
   | { readonly kind: 'invalid'; readonly hints: readonly EntryHint[] };
 
-// The page is in English, so the amount reads in en-GB: a comma that cannot group is the decimal point (ADR-0034).
-let amounts: NumberInput | undefined;
-const amountOf = (typed: string): Money | null => {
-  amounts ??= createNumberInput('en-GB');
-  const read = amounts.parse<Money>(typed);
+// The amount reads in the page's number locale (ADR-0034): en-GB on /en/, where a comma that cannot group is the
+// decimal point, and pt-PT on /pt/, where the comma is the point and the full stop groups.
+const inputs = new Map<string, NumberInput>();
+const inputFor = (locale: string): NumberInput => {
+  let input = inputs.get(locale);
+  if (input === undefined) {
+    input = createNumberInput(locale);
+    inputs.set(locale, input);
+  }
+  return input;
+};
+const amountOf = (typed: string, locale: string): Money | null => {
+  const read = inputFor(locale).parse<Money>(typed);
   return read.ok && isPositive(read.value) ? read.value : null;
 };
 
 /**
- * Units typed over a line's estimate, read as the amount is (en-GB, ADR-0034): more than 0 and at most the coin's
+ * Units typed over a line's estimate, read as the amount is (the page's number locale, ADR-0034): more than 0 and at most the coin's
  * `decimals` places once normalised, so `1.50` is `1.5`; otherwise null, and the page shows the units' hint.
  */
-export function readUnits(typed: string, decimals: number): Units | null {
-  amounts ??= createNumberInput('en-GB');
-  const read = amounts.parse<Units>(typed);
+export function readUnits(typed: string, decimals: number, locale = 'en-GB'): Units | null {
+  const read = inputFor(locale).parse<Units>(typed);
   return read.ok && isPositive(read.value) && decimalPlaces(read.value) <= decimals ? read.value : null;
 }
 
@@ -49,14 +56,15 @@ const within = (date: CalendarDate, min: CalendarDate, max: CalendarDate) =>
 
 /**
  * The entry the fields hold: a chosen coin, an amount more than 0, and a date from `dateBounds(today)`; otherwise the
- * hints to show, in the order of the fields.
+ * hints to show, in the order of the fields. The amount reads in `locale`, the page's number locale.
  */
 export function readEntry(
   input: { readonly coin: PageCoin | null; readonly paid: string; readonly date: string },
   today: CalendarDate,
+  locale = 'en-GB',
 ): EntryRead {
   const { coin } = input;
-  const paid = amountOf(input.paid);
+  const paid = amountOf(input.paid, locale);
   const { min, max } = dateBounds(today);
   const typed = parseCalendarDate(input.date);
   const date = typed !== null && within(typed, min, max) ? typed : null;
