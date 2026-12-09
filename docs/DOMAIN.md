@@ -1085,6 +1085,25 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   the same way and returns `refused: { code: 'invalid-entries', ids }` (the failing entries' ids), and the
   import alert counts them. A DCA plan page file is read the same way in `importPrototype` (§7), whose
   `invalid-entries` error stores nothing and shows the prototype file's alert.
+- The record page's record file (decided 2026-12-09; `pageBackup({ purchases, country, coins, now })` in
+  `packages/core/src/export/page-file.ts`): the purchases of the page's record (§3.11) as a backup, written through
+  `exportBackup` and `writtenBackup`, so the app restores them with either import mode and a build before this one
+  imports it (no move, no `held` entry and no acknowledgement: version 2). It keeps the backup's file name,
+  `proof-of-calm-backup-YYYY-MM-DD.json`. Each purchase with units is one entry: its amount is `paid` less the fee,
+  the fee kept apart, the units as stored; `one-tap` when estimated (the Log marks it as an estimate), `import-csv`
+  with the exchange as its venue when read from a file, `manual` otherwise; `note` empty, `createdAt` and `updatedAt`
+  the file's `now`. A purchase without units (a day without a reference close) is left out and counted in `leftOut`,
+  which the page shows, as is one no entry can hold (`EntrySchema` refuses it, as a fee equal to `paid` would) and a
+  second purchase under an id the file holds. The plan is an ended EUR plan: `firstBuy`, `lastBuy` and
+  `endedBuyingOn` are the earliest purchase's date (as End buying today sets `lastBuy`), `buyDay` its day of the
+  month (28 at most), `monthlyAmount` 0, so it has no monthly slot, nothing is due or missed and Today asks for
+  nothing; that day's purchases are `lump` and `startingAmount` is their sum, rounded up to the cent so it is above 0;
+  every later purchase is `extra`. Its coins are the first 20 bought, in date order (a plan holds at most 20, §2.1);
+  the others live in entries only. The split is equal, by the largest-remainder split at four decimals (§3.4);
+  `country` and `countryRuleVersion` are the page's country and the rules version it showed, with its holding rule;
+  no acknowledgement, `why` empty, `templateId` null, no sell window. It refuses a record with no purchase it holds
+  (`no-purchases`) or with a coin the given list lacks (`unknown-coin`). The plan's id is the import id (D11) of
+  `poc-page-1|plan|<now>`.
 - Import of an exchange's export (decided 2026-11-13, ADR-0056): `readExchangeFile(text)` recognises the
   file and reads it into `{ exchange, rows, first, last, movements, leftOut, cancelled }`, or refuses it with an
   `ExchangeFileError`. It reads Kraken's ledger and Trade Republic's transaction export (the next item names how
