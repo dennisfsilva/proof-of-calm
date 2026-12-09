@@ -46,6 +46,8 @@ export type Formatters = {
   percent(value: Decimal, options?: MoneyOptions): string;
   /** The value with two decimals and U+00D7 after it, no space (1.89 times). */
   multiple(value: Decimal, decimals?: number): string;
+  /** A count, a whole number in the locale's grouping: `2,000`, `2.000` (docs/CONTENT-STYLE.md §4). */
+  count(value: number): string;
   /** `16 Oct 2026`, `16. Okt. 2026`: the month's name in the UI language, never digits (`dateOptions`). */
   date(date: CalendarDate): string;
   /** `1 October`, for a buy day in the current year's copy. */
@@ -122,6 +124,7 @@ export function createFormatters(formattingLocale: string, uiLocale: string): Fo
       ),
     multiple: (value, decimals = 2) =>
       `${render(number({ minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: 'negative' }), value)}\u00d7`,
+    count: (value) => number({ maximumFractionDigits: 0 }).format(value),
     date: (day) => date()(day),
     dayMonth: (day) => unbroken(days().format(utc(day))),
     month: (key) => unbroken(months().format(utc(`${key}-01` as CalendarDate))),

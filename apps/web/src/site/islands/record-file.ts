@@ -51,13 +51,14 @@ export function recordFile(form: HTMLFormElement, deps: RecordFileDeps): void {
   /** The rows left out, by group: the first ten row numbers of each, then how many more. */
   const leaveOut = (read: PageFileRead) => {
     left.hidden = read.leftOutRows === 0;
-    place(summary, fill(template(left, 'template[data-left-count]'), { count: String(read.leftOutRows) }));
+    place(summary, fill(template(left, 'template[data-left-count]'), { count: deps.format.count(read.leftOutRows) }));
     items.replaceChildren(
       ...read.leftOut.map(({ group, lines }) => {
         const rows = lines.slice(0, SHOWN_ROWS).map(String);
         if (lines.length > SHOWN_ROWS)
           rows.push(
-            fill(template(left, 'template[data-left-more]'), { count: String(lines.length - SHOWN_ROWS) }).textContent,
+            fill(template(left, 'template[data-left-more]'), { count: deps.format.count(lines.length - SHOWN_ROWS) })
+              .textContent,
           );
         const item = document.createElement('li');
         item.append(
@@ -78,7 +79,7 @@ export function recordFile(form: HTMLFormElement, deps: RecordFileDeps): void {
     deps.setRecord(read.record);
     deps.render();
     const exchange = words(result, `template[data-exchange="${read.exchange}"]`);
-    const counts = { exchange, added: String(read.added), already: String(read.already) };
+    const counts = { exchange, added: deps.format.count(read.added), already: deps.format.count(read.already) };
     place(
       result,
       fill(template(result, 'template[data-file-summary]'), counts),
@@ -87,7 +88,7 @@ export function recordFile(form: HTMLFormElement, deps: RecordFileDeps): void {
     leaveOut(read);
     other.hidden = read.otherBuys === 0;
     const count = other.querySelector<HTMLElement>('[data-slot="count"]');
-    if (count) count.textContent = String(read.otherBuys);
+    if (count) count.textContent = deps.format.count(read.otherBuys);
   };
 
   part.hidden = false;
@@ -96,7 +97,7 @@ export function recordFile(form: HTMLFormElement, deps: RecordFileDeps): void {
     if (file === undefined) return;
     left.hidden = true;
     other.hidden = true;
-    const max = String(PAGE_FILE_MAX_BYTES / MB);
+    const max = deps.format.count(PAGE_FILE_MAX_BYTES / MB);
     try {
       if (file.size > PAGE_FILE_MAX_BYTES) return refuse('too-large', { max });
       say('template[data-file-reading]');
@@ -107,7 +108,10 @@ export function recordFile(form: HTMLFormElement, deps: RecordFileDeps): void {
       const read = readPageFile(text.value, { listed, record: deps.getRecord(), timeZone, today });
       if (read.ok) return show(read.value);
       const { error } = read;
-      refuse(error.code, error.code === 'too-many' ? { count: String(error.count), max: String(error.max) } : {});
+      refuse(
+        error.code,
+        error.code === 'too-many' ? { count: deps.format.count(error.count), max: deps.format.count(error.max) } : {},
+      );
     } catch {
       // A chunk that did not load, a file the device could not read, a full storage: the record stays as it was.
       refuse('failed');
