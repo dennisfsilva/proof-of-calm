@@ -216,7 +216,7 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
     ],
     [
       'Your browser also keeps when the record file was last handed to it, and a short digest of the record',
-      'to tell whether the record changed since',
+      'to tell whether the record changed since, until that tab closes.',
     ],
   ])('names %s and why', (item, why) => {
     const sentence = main('cookies')
