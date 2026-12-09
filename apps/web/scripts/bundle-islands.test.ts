@@ -77,7 +77,7 @@ const brotli = (keys: readonly string[], quality: number) =>
     .reduce((sum, bytes) => sum + bytes, 0);
 
 /** The script "Read a file" loads, at brotli q3, what Vercel serves (docs/ENGINEERING.md §4). */
-const READ_A_FILE_BUDGET = 12_288;
+const READ_A_FILE_BUDGET = 13_312;
 
 // The holding-date tool's island (ADR-0045 Deviations of 2026-11-15; docs/research/holding-date-tool.md): its own
 // esbuild bundle, so it never joins Today's chunk, and it carries the tool's pure half alone.

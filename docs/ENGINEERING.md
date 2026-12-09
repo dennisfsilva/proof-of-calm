@@ -264,10 +264,10 @@ platform without one.
   rule set 27,648 bytes: the record island 24,666, 23,038, 22,849 and 21,439 bytes at quality 3, 5, 9
   and 11, from one `pnpm build`. The same day the file read (#770) built the island with esbuild's splitting
   (ADR-0045 Deviations of 2026-12-09), and the rule set 30,720 bytes: on load the entry and its shared chunk,
-  27,564, 25,883, 25,713 and 23,897 bytes together at quality 3, 5, 9 and 11, from one `pnpm build` (25,047, 23,401,
+  27,777, 26,075, 25,912 and 24,107 bytes together at quality 3, 5, 9 and 11, from one `pnpm build` (25,047, 23,401,
   23,213 and 21,754 bytes before it, the island then one file). The readers "Read a file" loads are its lazy chunk,
-  8,247, 7,694, 7,680 and 7,269 bytes, which no page load fetches, so Lighthouse does not see them:
-  `apps/web/scripts/bundle-islands.test.ts` holds them at quality 3 under 12,288 bytes, the rule's figure while q5
+  9,314, 8,656, 8,597 and 8,030 bytes with the core's `importId` for the app's ids (#810), which no page load fetches, so Lighthouse does not see them:
+  `apps/web/scripts/bundle-islands.test.ts` holds them at quality 3 under 13,312 bytes by the rule: 12,288 bytes while q5
   is at most 8,192, otherwise q5 rounded up to the next KiB plus 4,096. Vercel serves brotli at quality 3, as `tools/serve/vercel-local.ts`
   does, so the page's script transfer size follows the quality-3 figure plus its headers. It
   serves the real handlers with CoinGecko as a fixture (`apps/web/lighthouse/api.ts`: BTC and ETH in
