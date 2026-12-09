@@ -166,6 +166,95 @@ test('a purchase after the last close names the missing close and asks for nothi
   expect(await violations(page)).toEqual([]);
 });
 
+const chart = (page: Page) => page.locator('figure[data-chart]');
+const worthPath = (page: Page) => chart(page).locator('path[data-worth]');
+const gapLine = (page: Page) => chart(page).locator('[data-gap-line]');
+const dataLine = (page: Page) => chart(page).locator('[data-chart-data]');
+const money = '€[\\d,]+\\.\\d\\d';
+/** The gap sentence on the worth series' last day, which is the last day with a close. */
+const gapOn = (date: string) =>
+  new RegExp(`^Worth ${money} on ${written(date)}, (${money} (above|below)|the same as) the ${money} put in\\.$`);
+/** Types units over the line of the purchase dated `date` and saves them. */
+async function typeUnits(page: Page, date: string, units: string) {
+  const line = lines(page).filter({ hasText: written(date) });
+  await line.getByRole('button', { name: /^Type the units / }).click();
+  await line.getByLabel('Units bought').fill(units);
+  await line.getByRole('button', { name: /^Save units / }).click();
+  await expect(line).toContainText('(typed by you)');
+}
+
+test('the long view draws the money put in and the worth, says the gap and dates its closes', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  await expect(chart(page)).toBeHidden();
+  await writeDown(page);
+  await expect(chart(page)).toBeVisible();
+  await expect(chart(page).locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(chart(page).locator('path[data-put-in]')).toHaveAttribute('d', /^M/);
+  await expect(worthPath(page)).toHaveAttribute('d', /^M/);
+  await expect(chart(page).locator('[data-legend="worth"]')).toBeVisible();
+  await expect(gapLine(page)).toHaveText(gapOn(LAST));
+  // LEGAL §4 and §9 (a): the data line's credit is chosen by the days the chart draws (DATA-LICENSE, Credit), and
+  // 2025-03-01 is Kraken's close alone while the last days are the two exchanges' mean.
+  await expect(dataLine(page)).toHaveText(
+    `Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one, ${written(BOUGHT)} to ${written(LAST)}. Past performance is not a reliable indicator of future results.`,
+  );
+  const { scroll, width } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: document.documentElement.clientWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(width);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a purchase without units draws the put-in only and says so, and typing its units draws the worth', async ({
+  page,
+}) => {
+  await open(page);
+  await writeDown(page);
+  const after = plus(LAST, 1);
+  await writeDown(page, after);
+  await expect(chart(page)).toBeVisible();
+  await expect(chart(page).locator('path[data-put-in]')).toHaveAttribute('d', /^M/);
+  await expect(gapLine(page)).toHaveText('No worth line is drawn while a purchase has no units.');
+  await expect(worthPath(page)).toHaveAttribute('d', '');
+  await expect(chart(page).locator('[data-legend="worth"]')).toBeHidden();
+  await expect(dataLine(page)).toBeHidden();
+  await typeUnits(page, after, '0.001');
+  // The series ends at the last close, so the gap is said on that day.
+  await expect(worthPath(page)).toHaveAttribute('d', /^M/);
+  await expect(gapLine(page)).toHaveText(gapOn(LAST));
+  await expect(dataLine(page)).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a record dated after the last close, with its units typed, says no day has a close', async ({ page }) => {
+  await open(page);
+  const after = plus(LAST, 1);
+  await writeDown(page, after);
+  await typeUnits(page, after, '0.001');
+  await expect(gapLine(page)).toHaveText(
+    'No worth line is drawn: no day from the first purchase on has a reference close for every coin held.',
+  );
+  await expect(worthPath(page)).toHaveAttribute('d', '');
+  await expect(dataLine(page)).toBeHidden();
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a reload draws the long view again and asks only for the record’s coins, once', async ({ page }) => {
+  await open(page);
+  await writeDown(page);
+  const before = requests.length;
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(worthPath(page)).toHaveAttribute('d', /^M/);
+  await expect(gapLine(page)).toHaveText(gapOn(LAST));
+  const asked = requests.slice(before).map((request) => new URL(request.url()).pathname);
+  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/prices/BTC-EUR.json']);
+  for (const request of requests.slice(before)) expect(request.url()).not.toMatch(TYPED);
+  expect(await violations(page)).toEqual([]);
+});
+
 test('a field names its hint only while the hint shows', async ({ page }) => {
   await open(page);
   for (const field of [coinField(page), paidField(page), dateField(page), submit(page)]) {
@@ -308,10 +397,10 @@ test('Remove takes a line away at once, the status names it and counts the rest,
   await expect(coinField(page)).toBeFocused();
   // The last one removed: the removal alone, where the status was empty before.
   await expect(status(page)).toHaveText(`Removed: the purchase of Bitcoin on ${written(BOUGHT)}.`);
-  for (const request of requests.slice(before)) {
-    expect(new URL(request.url()).pathname, request.url()).not.toMatch(/^\/data\//);
-    expect(request.url()).not.toMatch(TYPED);
-  }
+  // Remove and the units save ask for nothing; the reload asks once for the record's coin, so the long view can draw.
+  const asked = requests.slice(before).map((request) => new URL(request.url()).pathname);
+  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/prices/BTC-EUR.json']);
+  for (const request of requests.slice(before)) expect(request.url()).not.toMatch(TYPED);
   // The next Write down says the total without the removal.
   await writeDown(page);
   await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
