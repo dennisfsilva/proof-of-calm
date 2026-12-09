@@ -38,9 +38,10 @@ const occurrences = (text: string, part: string) => text.split(part).length - 1;
  * The record island's outputs, as metafile keys: those the page loads with the entry (its static imports, followed
  * through), and those only "Read a file" loads (reachable only through a dynamic import).
  */
-function recordOutputs() {
+function islandOutputs(island: 'record' | 'keep') {
   const { outputs } = result.metafile;
-  const entry = Object.keys(outputs).find((key) => outputs[key]?.entryPoint === 'src/site/islands/record.ts') ?? '';
+  const source = `src/site/islands/${island}.ts`;
+  const entry = Object.keys(outputs).find((key) => outputs[key]?.entryPoint === source) ?? '';
   const reach = (kinds: readonly string[]) => {
     const seen = new Set([entry]);
     for (const key of seen)
@@ -79,11 +80,23 @@ const brotli = (keys: readonly string[], quality: number) =>
 /** The script "Read a file" loads, at brotli q3, what Vercel serves (docs/ENGINEERING.md §4). */
 const READ_A_FILE_BUDGET = 13_312;
 
+const recordOutputs = () => islandOutputs('record');
+
+type Assertions = Record<string, [string, { maxNumericValue?: number }]>;
+/** The keep page's script budget in lighthouserc.json, which Lighthouse compares with the bytes Vercel serves. */
+const KEEP_BUDGET = (
+  JSON.parse(readFileSync(join(root, 'lighthouserc.json'), 'utf8')) as {
+    ci: { assert: { assertMatrix: { matchingUrlPattern: string; assertions: Assertions }[] } };
+  }
+).ci.assert.assertMatrix.find((each) => each.matchingUrlPattern === '/en/keep$')?.assertions[
+  'resource-summary:script:size'
+]?.[1].maxNumericValue;
+
 // The holding-date tool's island (ADR-0045 Deviations of 2026-11-15; docs/research/holding-date-tool.md): its own
 // esbuild bundle, so it never joins Today's chunk, and it carries the tool's pure half alone.
 describe('bundleIslands', () => {
   it('writes each island under /assets/islands/ with a hashed name', () => {
-    for (const island of ['holding-date', 'record'] as const) {
+    for (const island of ['holding-date', 'record', 'keep'] as const) {
       expect(result.entries[island]).toMatch(new RegExp(`^/assets/islands/${island}-[A-Z0-9]{8}\\.js$`));
       expect(outputOf(island).code.length).toBeGreaterThan(0);
     }
@@ -187,5 +200,48 @@ describe('bundleIslands', () => {
       "'style'",
     ])
       expect(source, banned).not.toContain(banned);
+  });
+
+  // The keep page's island (ADR-0045 Deviations of 2026-12-09; .claude/rules/record-page.md): it reads the tab's
+  // record and hands the record file to the browser, so the same rules hold over every output it makes.
+  it('bundles no React and no feature outside the record page pure half into any output of the keep island', () => {
+    const { onLoad, lazy, listed } = islandOutputs('keep');
+    const inputs = listed([...onLoad, ...lazy]);
+    expect(inputs.some((each) => each.endsWith('src/site/islands/keep.ts'))).toBe(true);
+    expect(inputs.filter((each) => /\/(react|react-dom|use-intl)\//.test(each))).toEqual([]);
+    const features = inputs.filter((each) => each.includes('/features/'));
+    expect(features.some((each) => each.endsWith('features/record/site/keep-file.ts'))).toBe(true);
+    expect(features.filter((each) => !each.includes('packages/app/src/features/record/site/'))).toEqual([]);
+  });
+
+  it('reads the clock once, writes no storage, sends nothing and writes no markup in the keep island', () => {
+    const { source } = outputOf('keep');
+    expect(occurrences(source, 'Date.now'), 'Date.now').toBe(1);
+    for (const banned of [
+      'new Date(',
+      'localStorage',
+      'indexedDB',
+      'setItem',
+      'fetch(',
+      'sendBeacon',
+      'XMLHttpRequest',
+      'innerHTML',
+      'insertAdjacentHTML',
+      'outerHTML',
+      '.style',
+      "'style'",
+    ])
+      expect(source, banned).not.toContain(banned);
+  });
+
+  it('keeps the keep island within its script budget at brotli q3, what Vercel serves', () => {
+    const { onLoad, lazy } = islandOutputs('keep');
+    const [q3, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(onLoad, quality));
+    console.info(
+      `keep island on load: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B; on the press: q3 ${brotli(lazy, 3)} B, q5 ${brotli(lazy, 5)} B`,
+    );
+    expect(KEEP_BUDGET).toBeGreaterThan(0);
+    // Lighthouse counts what the press loads too only if it ran the press; the budget holds both, as the page can.
+    expect(q3 + brotli(lazy, 3)).toBeLessThanOrEqual(KEEP_BUDGET ?? 0);
   });
 });

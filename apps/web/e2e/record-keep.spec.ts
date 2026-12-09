@@ -1,25 +1,51 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type Request } from '@playwright/test';
-import { test } from './support';
+import { fixture } from './record-files';
+import { routeFixturePrices, test } from './support';
 
 // The keep page (docs/ROADMAP.md M3 Done when 8; .claude/rules/record-page.md): the record file first, then
-// installing, then restoring, prerendered with no island yet, so the download control stays hidden and the page says
-// its script did not run. Its foot is the record page's: the Risk link and the legal pages' links, no site line
-// (docs/LEGAL.md §5). Nothing leaves the device but the page's own static files. Desktop and iphone.
+// installing, then restoring, its island handing the tab's record to the browser as the record file, which the app
+// restores with the same purchases (ADR-0045 Deviations of 2026-12-09). Its foot is the record page's: the Risk link and the legal pages' links, no site line
+// (docs/LEGAL.md §5). Nothing leaves the device but the page's own static files and its script. Desktop and iphone.
 
 const PATH = '/en/keep';
 const DOOR =
   'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.';
 const SITE_LINE = 'Data and tools, not advice.';
 const LEGAL_PAGES = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
+const DAY_MS = 86_400_000;
+const index = JSON.parse(
+  readFileSync(new URL('../../../packages/data/prices/index.json', import.meta.url), 'utf8'),
+) as { coins: { coin: string; last: string }[] };
+const LAST = index.coins.find((each) => each.coin === 'BTC')?.last ?? '';
+const TODAY = new Date(Date.parse(`${LAST}T00:00:00Z`) + 2 * DAY_MS).toISOString().slice(0, 10);
+const FILE_NAME = `proof-of-calm-backup-${TODAY}.json`;
+const KRAKEN = {
+  name: 'kraken-synthetic-2025-12.csv',
+  mimeType: 'text/csv',
+  buffer: Buffer.from(fixture('kraken-synthetic-2025-12.csv')),
+};
+/** The typed purchase and the Kraken file's, in any form a request could carry them. */
+const FROM_RECORD = /(?<![\w.])100(?![\w.])|2025-03-01|01\/03\/2025|2025-12-0\d|0\.0011|SYNTH|00000000-0000-4000/;
+const RECORD_KEY = 'poc.page-record';
 
 let requests: Request[] = [];
+let errors: string[] = [];
+let failed: string[] = [];
+
+test.use({ timezoneId: 'Europe/Lisbon' });
 
 test.beforeEach(async ({ page }, testInfo) => {
   // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on the projects this page leaves out, not a disabled test
   test.skip(!['desktop', 'iphone'].includes(testInfo.project.name), 'the page is the same on every viewport');
   requests = [];
+  errors = [];
+  failed = [];
   page.on('request', (request) => requests.push(request));
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('requestfailed', (request) => failed.push(`${request.method()} ${request.url()}`));
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00Z`));
   await page.addInitScript(() => {
     const seen: string[] = [];
     (window as unknown as { violations: string[] }).violations = seen;
@@ -30,6 +56,64 @@ test.beforeEach(async ({ page }, testInfo) => {
 });
 
 const violations = (page: Page) => page.evaluate(() => (window as unknown as { violations: string[] }).violations);
+const save = (page: Page) => page.getByRole('button', { name: 'Download the record file' });
+const keepStatus = (page: Page) => page.locator('#keep-status');
+/** The keep page with its island started: the download control shows. */
+async function openKeep(page: Page) {
+  await page.goto(PATH);
+  await expect(page.locator('script[type="module"][src^="/assets/islands/keep-"]')).toHaveCount(1);
+  await expect(save(page)).toBeVisible();
+}
+
+/** On the record page, a Bitcoin purchase typed in, then the synthetic Kraken file read: seven lines. */
+async function writeRecord(page: Page) {
+  await page.goto('/en/record');
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  const coin = page.getByRole('combobox', { name: 'Coin' });
+  await coin.fill('bit');
+  await expect(coin).toHaveAttribute('aria-expanded', 'true');
+  await coin.press('ArrowDown');
+  await expect(coin).toHaveAttribute('aria-activedescendant', 'record-coin-BTC');
+  await coin.press('Enter');
+  await page.getByLabel('Paid (€)').fill('100');
+  await page.getByLabel('Purchase date').fill('2025-03-01');
+  await page.getByRole('button', { name: 'Write down' }).click();
+  const lines = page.locator('form ol > li');
+  await expect(lines).toHaveCount(1);
+  await page.locator('#record-file-input').setInputFiles(KRAKEN);
+  await expect(lines).toHaveCount(7);
+}
+
+/** Puts `purchases` into the tab's record as the record page would, then reloads the keep page. */
+async function seedRecord(page: Page, purchases: Record<string, unknown>[]) {
+  await openKeep(page);
+  await page.evaluate(
+    ([key, value]) => sessionStorage.setItem(key, value),
+    [RECORD_KEY, JSON.stringify({ v: 1, country: null, purchases })] as const,
+  );
+  await page.reload();
+  await expect(save(page)).toBeVisible();
+}
+
+const seeded = (id: string, units: string | null) => ({
+  id: `00000000-0000-4000-8000-00000000000${id}`,
+  coin: 'BTC',
+  paid: '100',
+  date: '2025-03-01',
+  units,
+  estimated: units === null,
+  krakenOnly: false,
+  fromUsd: false,
+});
+
+/**
+ * The page raised no error, softly: any error is named with the requests that failed beside it, since on the iphone
+ * project Windows WebKit can report a fetch it cut off as a page error (docs/BRIEF-LESSONS.md) and CI's Linux WebKit
+ * decides.
+ */
+function expectNoPageError() {
+  expect.soft(errors, `requests that failed: ${failed.join(', ') || 'none'}`).toEqual([]);
+}
 
 test('the page shows its title, the door line once under it, and the record page’s foot', async ({ page }) => {
   const response = await page.goto(PATH);
@@ -49,10 +133,9 @@ test('the page shows its title, the door line once under it, and the record page
   expect(await violations(page)).toEqual([]);
 });
 
-test('with no island the download control stays hidden and the page says its script did not run', async ({ page }) => {
-  await page.goto(PATH);
-  await expect(page.getByRole('button', { name: 'Download the record file' })).toBeHidden();
-  await expect(page.getByText(/^Making the file needs this page's script, which did not run\./)).toBeVisible();
+test('the island shows the download control and hides the line that says its script did not run', async ({ page }) => {
+  await openKeep(page);
+  await expect(page.getByText(/^Making the file needs this page's script, which did not run\./)).toBeHidden();
   expect(await violations(page)).toEqual([]);
 });
 
@@ -93,17 +176,113 @@ test('every outside link opens a new tab, and the back link reaches the record p
   );
 });
 
-test('the request log carries nothing but the page’s own static files', async ({ page }) => {
-  await page.goto(PATH);
+
+test('the record written in this tab downloads as the record file and the status names it', async ({
+  page,
+  browser,
+}, testInfo) => {
+  await writeRecord(page);
+  await openKeep(page);
+  const event = page.waitForEvent('download');
+  await save(page).click();
+  const download = await event;
+  expect(download.suggestedFilename()).toBe(FILE_NAME);
+  await expect(keepStatus(page)).toContainText(`${FILE_NAME} was handed to your browser at`);
+  const path = testInfo.outputPath(FILE_NAME);
+  await download.saveAs(path);
+  const file = JSON.parse(readFileSync(path, 'utf8')) as {
+    entries: { coin: string; date: string; units: string; venue: string | null }[];
+  };
+  expect(file.entries).toHaveLength(7);
+  expect(file.entries.filter((entry) => entry.venue === 'Kraken')).toHaveLength(6);
+  expect(file.entries.find((entry) => entry.venue === null)).toMatchObject({ coin: 'BTC', date: '2025-03-01' });
+  expectNoPageError();
+  expect(await violations(page)).toEqual([]);
+
+  // A fresh device: the app restores the same purchases from the file.
+  const device = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const there = await device.newPage();
+    const ready = () => expect(there.locator('main#main')).not.toHaveAttribute('aria-busy', 'true');
+    const nowMs = Date.parse(`${TODAY}T12:00:00Z`);
+    await there.clock.setFixedTime(new Date(nowMs));
+    await routeFixturePrices(there, nowMs);
+    const thereErrors: string[] = [];
+    const thereFailed: string[] = [];
+    there.on('pageerror', (error) => thereErrors.push(error.message));
+    there.on('requestfailed', (request) => thereFailed.push(`${request.method()} ${request.url()}`));
+    await there.goto('/settings');
+    await ready();
+    const tab = there.getByRole('tab', { name: 'Currency & data' });
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+    const chooser = there.waitForEvent('filechooser');
+    await there.getByRole('button', { name: 'Choose a file' }).click();
+    await (await chooser).setFiles(path);
+    await there.getByRole('button', { name: 'Import this backup' }).click();
+    await expect(there.getByText('Plan imported. Entries now: 7.')).toBeVisible();
+    await ready();
+
+    await there.goto('/log');
+    await ready();
+    const showAll = there.getByRole('button', { name: /^Show all/ });
+    if (await showAll.isVisible()) await showAll.click();
+    const rows = there.getByRole('button', { name: /Extra buy|Starting amount/ });
+    await expect(rows).toHaveCount(7);
+    await rows.filter({ hasText: /Extra buy/ }).first().click();
+    await expect(there.getByLabel('Venue (optional)')).toHaveValue('Kraken');
+    await there.keyboard.press('Escape');
+
+    await there.goto('/portfolio');
+    await ready();
+    const holdings = there.getByRole('table', { name: 'Holdings' });
+    for (const coin of new Set(file.entries.map((entry) => entry.coin)))
+      await expect(holdings.getByRole('button', { name: coin })).toBeVisible();
+    expect.soft(thereErrors, `requests that failed: ${thereFailed.join(', ') || 'none'}`).toEqual([]);
+  } finally {
+    await device.close();
+  }
+});
+
+test('an empty tab says nothing is written down and links to the record page', async ({ page }) => {
+  await openKeep(page);
+  await save(page).click();
+  await expect(keepStatus(page)).toContainText('No purchases are written down in this tab.');
+  await expect(keepStatus(page).getByRole('link', { name: 'Write down a purchase' })).toHaveAttribute(
+    'href',
+    '/en/record',
+  );
+  expectNoPageError();
+});
+
+test('a purchase without units stays out of the file and the status counts it', async ({ page }) => {
+  await seedRecord(page, [seeded('1', '0.0011'), seeded('2', null)]);
+  const event = page.waitForEvent('download');
+  await save(page).click();
+  expect((await event).suggestedFilename()).toBe(FILE_NAME);
+  await expect(keepStatus(page)).toContainText('Purchases without units, not in the file: 1.');
+  expectNoPageError();
+});
+
+test('the request log of the keep page carries no amount, date or units', async ({ page }) => {
+  await writeRecord(page);
+  requests = [];
+  await openKeep(page);
+  const event = page.waitForEvent('download');
+  await save(page).click();
+  await event;
   await page.waitForLoadState('networkidle');
   const origin = new URL(page.url()).origin;
   expect(requests.length).toBeGreaterThan(0);
   for (const request of requests) {
     const url = new URL(request.url());
+    if (url.protocol === 'blob:') continue;
     expect(url.origin, request.url()).toBe(origin);
     expect(request.method(), request.url()).toBe('GET');
     expect(url.search, request.url()).toBe('');
+    expect(request.postData(), request.url()).toBeNull();
+    expect(decodeURIComponent(request.url()), request.url()).not.toMatch(FROM_RECORD);
     expect(url.pathname, request.url()).not.toMatch(/^\/(?:api|data)\//);
-    expect(request.resourceType(), request.url()).not.toMatch(/^(?:script|fetch|xhr)$/);
+    expect(request.resourceType(), request.url()).not.toMatch(/^(?:fetch|xhr)$/);
+    if (request.resourceType() === 'script') expect(url.pathname, request.url()).toMatch(/^\/assets\/islands\//);
   }
 });
