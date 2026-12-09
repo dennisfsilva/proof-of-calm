@@ -53,9 +53,10 @@ The decision stands; these are the choices its text left open, made while buildi
   neutral fill, `role="img"` with the summary as its label, and the table with the same values.
 - **2026-12-09, the public record page's long view.** The figure on `/en/record`
   (`packages/app/src/features/record/site/chart.tsx`) hides its svg from assistive technology, so it
-  carries no `role="img"`, label, `<desc>` or `<details>`: its figcaption is its text equivalent, the
-  gap sentence with its date, then the data line with its first and last dates, and the purchase list
-  below it stands in for the put-in table. The worth between the first and the last day is not given
+  carries no `role="img"`, label, `<desc>` or `<details>`: its figcaption is its text equivalent: the
+  gap sentence with its date, or the reason no worth line is drawn, then the data line with its first
+  and last dates and, when a drawn coin's closes are converted, the line naming those coins, and the
+  purchase list below it stands in for the put-in table. The worth between the first and the last day is not given
   in text, and no details table is built for this page in M3: the page's island has a script budget
   (`docs/ENGINEERING.md` §4), and the rule for adding anything (ADR-0061) asks for a person's need
   first; a watched session that shows the need adds it. Its tick labels and worth dot sit in an
