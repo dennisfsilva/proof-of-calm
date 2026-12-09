@@ -57,6 +57,8 @@ type Row = {
   readonly signature: string;
   readonly id: string | null;
   readonly at: Instant | null;
+  /** A TRADING BUY of an asset class neither CRYPTO nor empty: a buy of another asset, counted in `otherBuys`. */
+  readonly otherBuy: boolean;
 };
 
 // Rule 2: "`YYYY-MM-DDTHH:MM:SS`, an optional fraction of 1 to 6 digits, then `Z`" (TR-E3).
@@ -218,15 +220,18 @@ export function readTradeRepublic(header: readonly string[], data: readonly (rea
     const cell = (name: Column) => cells[columns.get(name) ?? -1] ?? '';
     const [at, id] = [instantOf(cell('datetime')), ID.test(cell('transaction_id')) ? cell('transaction_id') : null];
     const signature = JSON.stringify(TR_READ.map(cell));
-    return [{ line: index + 2, signature, id, at, item: itemOf(cell, index + 2, at, id) }];
+    const otherBuy =
+      cell('category') === 'TRADING' && cell('type') === 'BUY' && !['CRYPTO', ''].includes(cell('asset_class'));
+    return [{ line: index + 2, signature, id, at, otherBuy, item: itemOf(cell, index + 2, at, id) }];
   });
   // Rule 4: "A repeated id with the same read cells keeps one row; with different cells both rows are `unreadable`."
   const ids = new Map<string | number, typeof rows>();
   for (const row of rows) ids.set(row.id ?? row.line, [...(ids.get(row.id ?? row.line) ?? []), row]);
   const out: (Movement | LeftOutRow)[] = [];
   const [trades, cancels, moved]: [Trade[], Cancel[], Base[]] = [[], [], []];
+  let otherBuys = 0;
   for (const same of ids.values()) {
-    const [{ item, line }] = same as [(typeof rows)[number]];
+    const [{ item, line, otherBuy }] = same as [(typeof rows)[number]];
     if (same.some((row) => row.signature !== same[0]?.signature))
       out.push(
         left(
@@ -240,7 +245,11 @@ export function readTradeRepublic(header: readonly string[], data: readonly (rea
     else if (item.is === 'trade') trades.push(item.trade);
     else if (item.is === 'cancel') cancels.push(item.cancel);
     else if (item.is === 'migration') moved.push(item.migration);
-    else out.push(item.left);
+    else {
+      // The other-buys rule: a buy of another asset kept by rule 4 is `other` and counted; an unreadable one is not.
+      otherBuys += Number(otherBuy);
+      out.push(item.left);
+    }
   }
   const cancelled = cancel(trades, cancels);
   out.push(...cancelled.out, ...migrations(moved), ...cancelled.kept.map(movementOf));
@@ -254,5 +263,6 @@ export function readTradeRepublic(header: readonly string[], data: readonly (rea
     movements: sorted.filter((item): item is Movement => 'key' in item),
     leftOut: sorted.filter((item): item is LeftOutRow => 'reason' in item),
     cancelled: cancelled.paired.toSorted((a, b) => Math.min(...a.lines) - Math.min(...b.lines)),
+    otherBuys,
   };
 }
