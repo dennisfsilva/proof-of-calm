@@ -129,13 +129,17 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   };
 
   const render = () => {
-    if (portugal) portugal.hidden = record.country !== 'pt';
-    const lines = [...record.purchases].sort((a, b) => compareDates(b.date, a.date));
+    const lines = [...record.purchases]
+      .sort((a, b) => compareDates(b.date, a.date))
+      .map((purchase) => ({ purchase, view: lineView(purchase, record.country, rules, today) }));
+    // LEGAL §4: a reviewed rule's block stands beside the lines that show its date; under review (the radio carries no
+    // rule) the block's one sentence shows whenever Portugal is chosen.
+    const dated = ruleText === undefined || lines.some(({ view }) => view.holding !== null);
+    if (portugal) portugal.hidden = record.country !== 'pt' || !dated;
     list.replaceChildren(
-      ...lines.map((purchase) => {
+      ...lines.map(({ purchase, view }) => {
         const coin = options.get(purchase.coin)?.coin;
         const name = coin?.name ?? purchase.coin;
-        const view = lineView(purchase, record.country, rules, today);
         const line = lineTemplate.content.cloneNode(true) as DocumentFragment;
         $(line, '[data-coin]').textContent = name;
         time($<HTMLTimeElement>(line, 'time[data-bought]'), purchase.date);
