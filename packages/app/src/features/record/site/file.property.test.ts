@@ -1,7 +1,8 @@
-import { type CalendarDate, TR_COLUMNS } from '@proofofcalm/core';
+import { type CalendarDate, type Coin, type CoinId, type Instant, TR_COLUMNS } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { type PageFileRead, readPageFile } from './file';
+import { type KeepCountries, keepFile } from './keep-file';
 import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 
@@ -64,7 +65,40 @@ function exportOf(rows: readonly Row[]): string {
   return [TR_COLUMNS.join(','), ...lines].join('\n');
 }
 
-/** The read's laws: every purchase passes the schema, the cap holds, and the left-out count is the lines' union. */
+// Kraken's euro buys of Bitcoin, the euro leg possibly 0 or below the coin fee's share, so an amount, paid less the fee,
+// can come to 0 or below.
+const krakenBuy = fc.record({
+  cash: fc.constantFrom('-50.0000', '-0.0060', '-0.0000', '0.0000'),
+  cashFee: fc.constantFrom('0.0000', '0.2600', '1.0000'),
+  units: fc.constantFrom('0.0010000000', '0.00012345678912'),
+  coinFee: fc.constantFrom('0.0000000000', '0.0009900000'),
+});
+type KrakenBuy = typeof krakenBuy extends fc.Arbitrary<infer T> ? T : never;
+
+function ledgerOf(buys: readonly KrakenBuy[]): string {
+  const leg = (id: string, ref: string, asset: string, amount: string, fee: string) =>
+    `"${id}","${ref}","2026-05-04 08:15:30","trade","","currency","${asset === 'EUR' ? 'fiat' : 'crypto'}","${asset}","spot / main","${amount}","${fee}","0"`;
+  const header = '"txid","refid","time","type","subtype","aclass","subclass","asset","wallet","amount","fee","balance"';
+  return [
+    header,
+    ...buys.flatMap((buy, index) => [
+      leg(`LE${index}`, `T${index}`, 'EUR', buy.cash, buy.cashFee),
+      leg(`LB${index}`, `T${index}`, 'BTC', buy.units, buy.coinFee),
+    ]),
+  ].join('\n');
+}
+
+const NOW = '2026-12-09T10:00:00.000Z' as Instant;
+const COINS: Coin[] = [
+  { id: 'BTC' as CoinId, name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8 },
+  { id: 'ETH' as CoinId, name: 'Ethereum', geckoId: 'ethereum', decimals: 8 },
+];
+const COUNTRIES: KeepCountries = {
+  PT: { code: 'PT', ruleVersion: 3, holdingRule: { kind: 'days', days: 365, effect: 'exempt' } },
+  XX: { code: 'XX', ruleVersion: 1, holdingRule: { kind: 'none' } },
+};
+
+/** The read's laws:every purchase passes the schema, the cap holds, and the left-out count is the lines' union. */
 function lawful(read: PageFileRead, given: PageRecord) {
   for (const each of read.record.purchases) expect(PurchaseSchema.safeParse(each).success).toBe(true);
   expect(read.record.purchases.length).toBeLessThanOrEqual(PAGE_MAX_PURCHASES);
@@ -120,6 +154,20 @@ describe('readPageFile (property)', () => {
         if (!read.ok) return;
         lawful(read.value, EMPTY);
         if (read.value.added === 0) expect(read.value.leftOut).toEqual([{ group: 'unreadable', lines: [2] }]);
+      }),
+      RUNS,
+    );
+  });
+
+  it('every purchase the read writes down becomes an entry EntrySchema accepts (keepFile leaves out none with units)', () => {
+    fc.assert(
+      fc.property(fc.array(row, { maxLength: 8 }), fc.array(krakenBuy, { maxLength: 8 }), (trades, buys) => {
+        for (const text of [exportOf(trades), ledgerOf(buys)]) {
+          const read = readPageFile(text, context(EMPTY));
+          if (!read.ok) continue;
+          const file = keepFile(read.value.record, COINS, COUNTRIES, NOW);
+          expect(file.ok && file.value.leftOut).toBe(0);
+        }
       }),
       RUNS,
     );

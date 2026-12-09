@@ -223,6 +223,16 @@ const trade = (...rows: Record<string, string>[]) =>
     }),
   ].join('\n');
 
+/** A Kraken ledger of one euro buy of 0.001 BTC per euro leg given, as its amount and fee. */
+const kraken = (...legs: (readonly [string, string])[]) =>
+  [
+    '"txid","refid","time","type","subtype","aclass","subclass","asset","wallet","amount","fee","balance"',
+    ...legs.flatMap(([amount, fee], index) => [
+      `"LE${index}","T${index}","2026-05-04 08:15:30","trade","","currency","fiat","EUR","spot / main","${amount}","${fee}","0"`,
+      `"LB${index}","T${index}","2026-05-04 08:15:30","trade","","currency","crypto","BTC","spot / main","0.0010000000","0","0"`,
+    ]),
+  ].join('\n');
+
 describe('readPageFile, row by row', () => {
   it('reads a buy as paid with its fee, the fee apart, its units as the file gives them, from the exchange', () => {
     expect(value(trade({})).record.purchases).toEqual([
@@ -275,6 +285,25 @@ describe('readPageFile, row by row', () => {
     const read = value(trade({ datetime: '0999-05-04T08:15:30Z' }, { datetime: '2026-05-04T08:15:30Z' }));
     expect(read.record.purchases.map((each) => each.date)).toEqual(['2026-05-04']);
     expect(read.leftOut).toEqual([{ group: 'unreadable', lines: [2] }]);
+  });
+
+  // The app's entry takes units of at most ten decimals and an amount, paid less the fee, above 0
+  // (packages/core/src/schema/entry.ts); the record file leaves out a purchase it refuses.
+  it('reads a row whose units have 11 decimal places at 10, cut toward zero as the app’s import cuts them', () => {
+    const read = value(trade({ shares: '0.00100000009' }));
+    expect(read.record.purchases.map((each) => each.units)).toEqual(['0.001']);
+    expect(read.leftOut).toEqual([]);
+  });
+
+  it('leaves out a row whose fee equals what was paid', () => {
+    const read = value(kraken(['-0.0000', '1.0000'], ['-0.0100', '1.0000']));
+    expect(read.record.purchases.map(({ paid, fee }) => [paid, fee])).toEqual([['1.01', '1']]);
+    expect(read.leftOut).toEqual([{ group: 'unreadable', lines: [2, 3] }]);
+  });
+
+  it('leaves out a row whose euro leg is 0 with no fee', () => {
+    const read = value(kraken(['0.0000', '0.0000']));
+    expect([read.added, read.leftOut]).toEqual([0, [{ group: 'unreadable', lines: [2, 3] }]]);
   });
 
   it('names a purchase already in the record as already there, never as a second line', () => {
