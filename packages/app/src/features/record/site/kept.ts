@@ -2,16 +2,32 @@ import { type Instant, InstantSchema } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 import type { PageRecord } from './record';
 
-// The Keep bar's stamp (docs/DOMAIN.md §3.11): the keep page's island writes `kept` onto the tab's record when it hands
-// the record file to the browser, and the record page's bar reads it. It rides on the record's envelope, which keeps
-// keys it does not name, so `v` stays 1 and a stamp the schema refuses never costs the record: it reads as never kept.
+// The Keep bar's stamp (docs/DOMAIN.md §3.11): the keep page's island writes it under its own sessionStorage key when it
+// hands the record file to the browser, and the record page's bar reads it. Never inside the record: the builds before
+// b2b568532 read the record with a strict envelope and remove it whole when it holds a key they do not know. A stamp
+// that is absent or refused reads as never kept, and its read never touches the record.
+
+export const KEPT_KEY = 'poc.page-kept';
 
 /** When the record file was last handed to the browser, and the record's digest then. */
-export const KeptSchema = z.strictObject({
+const KeptSchema = z.strictObject({
+  v: z.literal(1),
   at: InstantSchema,
   digest: z.string().check(z.regex(/^[0-9a-f]{8}$/)),
 });
 type Kept = z.infer<typeof KeptSchema>;
+
+/** The tab's stamp, or null when none is stored or the schema refuses it; nothing is removed. */
+export function readKept(storage: Pick<Storage, 'getItem'>): Kept | null {
+  const text = storage.getItem(KEPT_KEY);
+  if (text === null) return null;
+  try {
+    const kept = KeptSchema.safeParse(JSON.parse(text));
+    return kept.success ? kept.data : null;
+  } catch {
+    return null;
+  }
+}
 
 /** FNV-1a, 32 bits, over the text's UTF-8 bytes, as 8 hex digits: a change check, never a secret or a signature. */
 function fnv1a(text: string): string {
@@ -38,10 +54,10 @@ export function recordDigest(record: Pick<PageRecord, 'country' | 'purchases'>):
   return fnv1a(JSON.stringify([record.country, purchases]));
 }
 
-/** The record stamped as handed to the browser at `at`; the record given is left as it was. */
-export function withKept(record: PageRecord, at: Instant): PageRecord {
-  const kept: Kept = { at, digest: recordDigest(record) };
-  return { ...record, kept };
+/** Stamps `record` as handed to the browser at `at`, under the stamp's own key; the record's key is left as it was. */
+export function writeKept(storage: Pick<Storage, 'setItem'>, record: PageRecord, at: Instant): void {
+  const kept: Kept = { v: 1, at, digest: recordDigest(record) };
+  storage.setItem(KEPT_KEY, JSON.stringify(kept));
 }
 
 export type KeepState =
@@ -50,10 +66,9 @@ export type KeepState =
   | { readonly kind: 'current'; readonly at: Instant }
   | { readonly kind: 'changed' };
 
-/** The bar's state: hidden with no purchase; never kept, or a stamp the schema refuses; kept and unchanged; changed. */
-export function keepState(record: PageRecord): KeepState {
+/** The bar's state: hidden with no purchase; never kept (no stamp, or one refused); kept and unchanged; changed. */
+export function keepState(record: PageRecord, kept: Kept | null): KeepState {
   if (record.purchases.length === 0) return { kind: 'hidden' };
-  const kept = KeptSchema.safeParse(record.kept);
-  if (!kept.success) return { kind: 'never' };
-  return kept.data.digest === recordDigest(record) ? { kind: 'current', at: kept.data.at } : { kind: 'changed' };
+  if (kept === null) return { kind: 'never' };
+  return kept.digest === recordDigest(record) ? { kind: 'current', at: kept.at } : { kind: 'changed' };
 }

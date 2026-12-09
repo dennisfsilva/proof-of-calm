@@ -13,6 +13,7 @@ import {
   deviceTimeZone,
   type EntryHint,
   firstEnding,
+  keepState,
   lineView,
   loadReferenceCloses,
   matchCoins,
@@ -23,6 +24,7 @@ import {
   publishedEnd,
   readCoinOption,
   readEntry,
+  readKept,
   readRecord,
   readUnits,
   removePurchase,
@@ -224,7 +226,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         : sentence && fill($(credit, 'template[data-credit-only]'), { credit: named ?? '' });
     place(credit, line);
     void draw(record.purchases, sentence, firstEnding(coins, lastOf));
-    showKeep(record);
+    showKeep(keepState(record, readKept(sessionStorage)));
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).
@@ -376,8 +378,8 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     timeZone,
     listed: new Set(coins.map((coin) => coin.id)),
   });
-  // Back from the keep page out of the page cache: the stored record holds the stamp the keep page wrote, so it is read
-  // again, and a later write keeps the stamp instead of the record held from before.
+  // Back from the keep page out of the page cache: no script ran on load, so the record and the stamp the keep page
+  // wrote under its own key are read again and drawn; render reads the stamp on every draw.
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     record = readRecord(sessionStorage);
