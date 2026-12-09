@@ -159,28 +159,26 @@ export const cutUnits = (value: Decimal) => {
 function trade(refid: string, coin: Leg & Figures, cash: Leg & Figures): Movement | LeftOutRow {
   const purchase = isPositive(coin.amount);
   const [coinAmount, cashAmount] = [abs(coin.amount), abs(cash.amount)];
+  const lines = [coin.line, cash.line].toSorted((a, b) => a - b);
   const units = cutUnits(purchase ? minus(coinAmount, coin.fee) : plus(coinAmount, coin.fee));
   // Units not above 0 after the cut would make an entry `EntrySchema` refuses, and the write would refuse the file.
-  if (!isPositive(units.units))
-    return group(
-      'unreadable',
-      [coin.line, cash.line].toSorted((a, b) => a - b),
-      null,
-      'amount',
-    );
+  if (!isPositive(units.units)) return group('unreadable', lines, null, 'amount');
   const currency = CurrencyCodeSchema.safeParse(cash.code);
   const v = currency.success
     ? quotient<Money>(product(coin.fee, cashAmount), coinAmount, MINOR_UNITS[currency.data], 'half-even')
     : ('0' as Money);
+  const amount = (purchase ? minus(cashAmount, v) : plus(cashAmount, v)) as Money;
+  // So would an amount not above 0: a fee-only buy, a fiat leg below the coin fee's share, or a sale for nothing.
+  if (!isPositive(amount)) return group('unreadable', lines, null, 'amount');
   return {
     key: `${KEY}|${refid}|${coin.code}|${purchase ? 'in' : 'out'}`,
-    lines: [coin.line, cash.line].toSorted((a, b) => a - b),
+    lines,
     at: coin.at,
     role: purchase ? 'purchase' : 'sale',
     ...listedCoin(coin.code),
     ...units,
     currency: cash.code,
-    amount: (purchase ? minus(cashAmount, v) : plus(cashAmount, v)) as Money,
+    amount,
     fee: plus(cash.fee, v) as Money,
     feeInCoin: !isZero(coin.fee),
   };
