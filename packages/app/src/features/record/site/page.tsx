@@ -125,6 +125,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
         </a>
       </p>
       <form method="dialog" className="flex noscript:hidden flex-col gap-stack-md">
+        {/* No field names its hint here: the page's script sets aria-describedby only while the hint shows (accname 2A). */}
         <div className="flex flex-col gap-stack-xs">
           <label htmlFor="record-coin" className={LABEL}>
             {t('coin')}
@@ -137,7 +138,6 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             aria-autocomplete="list"
             aria-controls="record-coins"
             aria-expanded="false"
-            aria-describedby="record-no-coin"
           />
           {/* The field keeps the focus and the script sets its aria-activedescendant, so no option is focusable. */}
           <div hidden id="record-coins" role="listbox" aria-label={t('coins')} className="flex flex-col">
@@ -149,6 +149,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
                 role="option"
                 aria-selected="false"
                 data-coin={coin.id}
+                data-name={coin.name}
                 data-first={coin.first}
                 data-last={coin.last}
                 data-decimals={coin.decimals}
@@ -166,7 +167,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
           <label htmlFor="record-paid" className={LABEL}>
             {t('paid')}
           </label>
-          <NumericInput id="record-paid" name="paid" aria-describedby="record-amount" className="max-w-60" />
+          <NumericInput id="record-paid" name="paid" className="max-w-60" />
           <p hidden id="record-amount" className={HINT}>
             {t('amount')}
           </p>
@@ -176,14 +177,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             {t('date')}
           </label>
           {/* 15 rem: a native date field's text and its picker icon, kept from stretching across the column. */}
-          <DateInput
-            id="record-date"
-            name="date"
-            min={min}
-            max={max}
-            aria-describedby="record-range"
-            className="max-w-60"
-          />
+          <DateInput id="record-date" name="date" min={min} max={max} className="max-w-60" />
           <p hidden id="record-range" data-today={max} className={HINT}>
             {t.rich('dateRange', { min: date(min), max: () => <span data-max="">{date(max)}</span> })}
           </p>
