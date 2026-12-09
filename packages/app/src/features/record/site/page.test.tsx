@@ -573,6 +573,14 @@ describe('the dated copy', () => {
     expect(sentence.firstChild).toBe(sentence.querySelector('[data-slot="credit"]'));
   });
 
+  it('gives the credit words a full stop of their own when no day is named', () => {
+    const credit = one(render().doc, '[data-credit-line]');
+    const only = (one(credit, 'template[data-credit-only]') as HTMLTemplateElement).content;
+    expect(plain(only.textContent)).toBe('.');
+    expect(all(only, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['credit']);
+    expect(only.firstChild).toBe(only.querySelector('[data-slot="credit"]'));
+  });
+
   it('sizes every heading as the site pages do, with one size utility each', () => {
     const sizes = { H1: 'text-28', H2: 'text-20' } as Record<string, string>;
     const headings = all(render().doc, 'h1, h2, h3, h4, h5, h6');
