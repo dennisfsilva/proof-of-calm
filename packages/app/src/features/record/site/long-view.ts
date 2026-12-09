@@ -6,6 +6,7 @@ import {
   compareDates,
   dateScale,
   decimal,
+  decimalPlaces,
   downsample,
   linearScale,
   linePath,
@@ -193,3 +194,10 @@ export function chartGeometry(
     xTicks: (oneDay ? [first.date] : [first.date, end]).map((date) => ({ date, x: x(date) })),
   };
 }
+
+/**
+ * The decimals every money tick is written with: whole euros while every tick is one, else cents on all of them, so a
+ * chart whose top is a euro or two reads €0.20 and €0.50 steps, never €0, €0, €1.
+ */
+export const tickDecimals = (yTicks: readonly { readonly value: Money }[]): 0 | 2 =>
+  yTicks.every((tick) => decimalPlaces(tick.value) === 0) ? 0 : 2;
