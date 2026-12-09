@@ -888,15 +888,18 @@ come from the §3.14 helpers.
   has no units), `notLoaded` (a bought coin's file is not loaded; no sentence shows, and the next Write
   down asks for it again), `noClosesNone` (a bought coin's file holds no day) and `noCloses` (no day is
   left after the closes end). `closesEnd(purchases, histories)`, the earliest of the loaded files' last close
-  days, null when a file is not loaded or holds no day, tells the last two apart. The date `noCloses` names is
-  the chart's own end, `listedEnd(coins, lastOf)` in `packages/app/src/features/record/site/coins.ts`: the
-  earliest last close the dataset's index lists for the record's listed coins, where the worth line stops.
-  The credit line's date is `publishedEnd(coins, lastOf)` beside it: the last close every coin of the record
-  shares, null for no coin, an unlisted coin or last closes that differ (a line of the longer file could show
-  an estimate from after the earliest end, `docs/LEGAL.md` §6). `creditSentence(named, end)` picks the credit
-  line: with a date, the credit words and "The reference closes end on …"; without, the credit words and their
-  own full stop. `gapYields(sentence, end)`: the `noCloses` sentence yields only while the credit line names
-  exactly the chart's end, so the end is said once and never left unsaid.
+  days, null when a file is not loaded or holds no day, tells the last two apart. The chart's own end is
+  `firstEnding(coins, lastOf)` in `packages/app/src/features/record/site/coins.ts`: the earliest last close
+  the dataset's index lists for the record's listed coins, where the worth line stops, and the listed coins
+  whose closes end on it, once each. The credit line's date is `publishedEnd(coins, lastOf)` beside it: the
+  last close every coin of the record shares, null for no coin, an unlisted coin or last closes that differ
+  (a line of the longer file could show an estimate from after the earliest end, `docs/LEGAL.md` §6).
+  `creditSentence(named, end)` picks the credit line: with a date, the credit words and "The reference closes
+  end on …"; without, the credit words and their own full stop. While every coin of the record is listed and
+  ends on one day, the no-closes line is `noCloses` with that day; otherwise it is `noClosesOf`, which names
+  the coins that end first in a list ("the reference closes for Ethereum end on …") and their day.
+  `gapYields(sentence, end)`: the `noCloses` sentence yields only while the credit line names exactly the
+  chart's end, so the end is said once and never left unsaid.
 - `chartCredit(purchases, datasets, series)` in `packages/app/src/features/record/site/closes.ts`: the
   data line's credit, chosen by the days the chart draws, each coin's from its own first purchase within
   the series' first to last day (`packages/data/DATA-LICENSE.md`, Credit); `fx` when one of those days is
