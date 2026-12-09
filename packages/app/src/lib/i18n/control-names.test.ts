@@ -82,6 +82,7 @@ describe('a control named inside a pt-PT sentence', () => {
         'settings.country.payCurrency.button',
         'settings.data.import.replace',
         'settings.data.import.addMissing',
+        'settings.data.import.importThis',
         'settings.data.confirm.replace',
         'today.action.asPlanned',
       ]),
