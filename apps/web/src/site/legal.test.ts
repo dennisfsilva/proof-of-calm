@@ -214,6 +214,10 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
       'On the public record page, your browser keeps your purchases, typed or read from a file, and the country you chose until that tab closes',
       'so a reload keeps both',
     ],
+    [
+      'Your browser also keeps when the record file was last handed to it, and a short digest of the record',
+      'to tell whether the record changed since',
+    ],
   ])('names %s and why', (item, why) => {
     const sentence = main('cookies')
       .split(/(?<=\.) |<\/?p>/)
