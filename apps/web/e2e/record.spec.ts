@@ -205,14 +205,54 @@ test('the long view draws the money put in and the worth, says the gap and dates
   );
   // Bitcoin's days hold no close converted from US dollars, so no FX part and no line naming such coins.
   await expect(chart(page).locator('[data-chart-usd]')).toBeHidden();
-  // ADR-0022 and DESIGN §5: the tick labels keep 12 px at 360 px, since their svg has no viewBox to scale them.
-  await expect(chart(page).locator('text[data-y-tick]').first()).toHaveCSS('font-size', '12px');
-  await expect(chart(page).locator('text[data-x-tick]').first()).toHaveCSS('font-size', '12px');
   const { scroll, width } = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     width: document.documentElement.clientWidth,
   }));
   expect(scroll).toBeLessThanOrEqual(width);
+  // ADR-0022 and DESIGN §5: the tick labels keep their rendered size from 360 px to the page's widest chart, since
+  // their svg has no viewBox to scale them. A computed font-size would not tell: it is the CSS value under a viewBox too.
+  await expect(labelsSvg(page)).not.toHaveAttribute('viewBox', /.*/);
+  const narrow = await renderedHeights(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(chart(page).locator('path[data-put-in]')).toHaveAttribute('d', /^M/);
+  const wide = await renderedHeights(page);
+  expect(Math.abs(wide.y - narrow.y)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(wide.x - narrow.x)).toBeLessThanOrEqual(0.5);
+  expect(await violations(page)).toEqual([]);
+});
+
+const labelsSvg = (page: Page) => chart(page).locator('svg[data-labels]');
+/** The rendered heights of the first y-tick and x-tick labels, in CSS pixels. */
+async function renderedHeights(page: Page) {
+  const height = async (selector: string) => (await chart(page).locator(selector).first().boundingBox())?.height ?? 0;
+  const heights = { y: await height('text[data-y-tick]'), x: await height('text[data-x-tick]') };
+  expect(heights.y).toBeGreaterThan(0);
+  expect(heights.x).toBeGreaterThan(0);
+  return heights;
+}
+
+test('a worth of one close on a chart of several days is a dot at least 8 px across at every width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  await writeDown(page, LAST);
+  const after = plus(LAST, 1);
+  await writeDown(page, after);
+  await typeUnits(page, after, '0.001');
+  const dot = chart(page).locator('circle[data-worth-dot]');
+  await expect(dot).toBeVisible();
+  await expect(worthPath(page)).toHaveAttribute('d', '');
+  const across = async () => {
+    const box = await dot.boundingBox();
+    return Math.min(box?.width ?? 0, box?.height ?? 0);
+  };
+  const narrow = await across();
+  expect(narrow).toBeGreaterThanOrEqual(8);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(dot).toBeVisible();
+  expect(Math.abs((await across()) - narrow)).toBeLessThanOrEqual(0.5);
   expect(await violations(page)).toEqual([]);
 });
 
