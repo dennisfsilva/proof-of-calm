@@ -117,9 +117,25 @@ export function dateBounds(today: CalendarDate): { min: CalendarDate; max: Calen
 }
 
 /**
- * The last day every coin of the record has a published close on: the earliest of their last closes in the dataset's
- * index, which `lastOf` reads from each coin option. The credit line names it, and the chart's no-closes line takes the same day.
- * Null when the record holds no coin, or a coin the page does not list, whose end the index does not give.
+ * The earliest last close in the dataset's index among the record's coins the page lists (`lastOf` reads it from each
+ * coin option): where the chart's worth line stops, which its no-closes line names. Null when no coin is listed.
+ */
+export function listedEnd(
+  coins: Iterable<CoinId>,
+  lastOf: (coin: CoinId) => CalendarDate | undefined,
+): CalendarDate | null {
+  let end: CalendarDate | null = null;
+  for (const id of coins) {
+    const last = lastOf(id);
+    if (last !== undefined && (end === null || compareDates(last, end) < 0)) end = last;
+  }
+  return end;
+}
+
+/**
+ * The day the credit line names: the last close every coin of the record shares in the dataset's index. Null when the
+ * record holds no coin, a coin the page does not list, or coins whose last closes differ, since a line of the coin
+ * whose file runs longer could show an estimate from a close after the earliest end (`docs/LEGAL.md` §6).
  */
 export function publishedEnd(
   coins: Iterable<CoinId>,
@@ -128,8 +144,28 @@ export function publishedEnd(
   let end: CalendarDate | null = null;
   for (const id of coins) {
     const last = lastOf(id);
-    if (last === undefined) return null;
-    if (end === null || compareDates(last, end) < 0) end = last;
+    if (last === undefined || (end !== null && last !== end)) return null;
+    end = last;
   }
   return end;
+}
+
+/** The credit line's sentence: the credit words and the day the closes end on, or the credit words alone. */
+export type CreditSentence = { readonly kind: 'dated'; readonly last: CalendarDate } | { readonly kind: 'only' };
+
+/**
+ * Which credit sentence shows: none without credit words (`named` false), the dated one when `end`
+ * (`publishedEnd`) names a day, else the credit words with their own full stop.
+ */
+export function creditSentence(named: boolean, end: CalendarDate | null): CreditSentence | null {
+  if (!named) return null;
+  return end === null ? { kind: 'only' } : { kind: 'dated', last: end };
+}
+
+/**
+ * Whether the chart's no-closes line yields to the credit line: only when the credit line names exactly the day the
+ * chart's line would name (`chartEnd`, `listedEnd`), so the closes' end is said once and never left unsaid.
+ */
+export function gapYields(sentence: CreditSentence | null, chartEnd: CalendarDate | null): boolean {
+  return sentence?.kind === 'dated' && chartEnd !== null && sentence.last === chartEnd;
 }

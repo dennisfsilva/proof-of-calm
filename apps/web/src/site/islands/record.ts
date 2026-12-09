@@ -8,10 +8,12 @@ import {
   closeFor,
   comboboxKey,
   createFormatters,
+  creditSentence,
   decodePageRule,
   deviceTimeZone,
   type EntryHint,
   lineView,
+  listedEnd,
   loadReferenceCloses,
   matchCoins,
   type PageCoin,
@@ -205,19 +207,21 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       });
     place(status, gone ?? null, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
     const used = pageCredit(record.purchases);
-    const end = publishedEnd(
-      record.purchases.map((each) => each.coin),
-      (coin) => options.get(coin)?.coin.last,
-    );
+    const coins = record.purchases.map((each) => each.coin);
+    const lastOf = (coin: CoinId) => options.get(coin)?.coin.last;
     credit.hidden = used === null;
-    // DATA-LICENSE's words as they stand, then the day the closes end on; a coin the page no longer lists gives no day.
+    // DATA-LICENSE's words as they stand, then the day every coin's closes end on, or their own full stop when the
+    // coins end on different days or one is no longer listed (`creditSentence`).
     const words = (selector: string) => $(credit, selector).content.textContent ?? '';
     const named =
       used && words(`template[data-credit="${used.kind}"]`) + (used.fx ? words('template[data-credit-fx]') : '');
-    const sentence = named !== null && end !== null ? { credit: named, last: format.date(end) } : null;
-    const line = sentence ? fill($(credit, 'template[data-credit-sentence]'), sentence) : named;
-    place(credit, typeof line === 'string' ? document.createTextNode(line) : line);
-    void draw(record.purchases, end, used !== null);
+    const sentence = creditSentence(named !== null, publishedEnd(coins, lastOf));
+    const line =
+      sentence?.kind === 'dated'
+        ? fill($(credit, 'template[data-credit-sentence]'), { credit: named ?? '', last: format.date(sentence.last) })
+        : sentence && fill($(credit, 'template[data-credit-only]'), { credit: named ?? '' });
+    place(credit, line);
+    void draw(record.purchases, sentence, listedEnd(coins, lastOf));
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).

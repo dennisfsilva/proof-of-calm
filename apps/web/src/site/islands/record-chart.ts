@@ -3,10 +3,12 @@
 // attributes and text only: no markup is parsed and no style is set, so the hashed CSP holds. The closes come through
 // the island's own map, so a coin's file is asked for once per page load while the request succeeds.
 import {
+  type CreditSentence,
   chartCredit,
   chartGeometry,
   type createFormatters,
   gap,
+  gapYields,
   noWorthReason,
   type PageRecord,
   percent,
@@ -34,8 +36,9 @@ export type ChartParts = {
 };
 
 /**
- * Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. `end` is
- * the last published close the credit line names (`publishedEnd`), and `credited` whether that line shows.
+ * Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. `sentence`
+ * is the credit line's sentence (`creditSentence`), and `end` the day the worth line stops on (`listedEnd`), which the
+ * no-closes line names unless the credit line names the same day (`gapYields`).
  */
 export function recordChart(figure: HTMLElement, { today, format, fill, place, load, name }: ChartParts) {
   const find = <T extends Element>(selector: string) => figure.querySelector(selector) as T;
@@ -54,7 +57,7 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
   const money = (amount: Decimal) => format.money(amount, 'EUR');
   let drawing = 0;
 
-  return async (purchases: Purchases, end: CalendarDate | null, credited: boolean) => {
+  return async (purchases: Purchases, sentence: CreditSentence | null, end: CalendarDate | null) => {
     const run = ++drawing;
     figure.hidden = purchases.length === 0;
     if (purchases.length === 0) return;
@@ -96,8 +99,9 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
       const reason = noWorthReason(purchases, histories);
       const reasonSlots = end === null ? {} : { last: format.date(end) };
       // A file that could not be read names no reason: the next Write down asks for it again. The credit line names
-      // the same end from the same index, so while it shows, the no-closes line yields and the end is said once.
-      const silent = reason === 'notLoaded' || (reason === 'noCloses' && credited);
+      // the same end from the same index only when every coin shares it: then the no-closes line yields and the end is
+      // said once; otherwise the no-closes line says the chart's own end, so it is never left unsaid.
+      const silent = reason === 'notLoaded' || (reason === 'noCloses' && gapYields(sentence, end));
       return place(gapLine, silent ? null : fill(find(`template[data-gap="${reason}"]`), reasonSlots));
     }
     const putIn = putInOn(steps, last.date);

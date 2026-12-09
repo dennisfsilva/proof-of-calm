@@ -6,6 +6,7 @@ import {
   creditSentence,
   dateBounds,
   gapYields,
+  listedEnd,
   matchCoins,
   type PageCoin,
   pageCoins,
@@ -112,6 +113,25 @@ describe('publishedEnd', () => {
     expect(of()).toBeNull();
     expect(of('BTC', 'XRP')).toBeNull();
     expect(of('GONE')).toBeNull();
+  });
+});
+
+describe('listedEnd', () => {
+  const listed = new Map([
+    ['BTC', day('2026-12-03')],
+    ['SOL', day('2026-11-28')],
+  ]);
+  const of = (...coins: string[]) => listedEnd(coins as CoinId[], (id) => listed.get(id));
+
+  it('is the earliest last close among the record’s listed coins, where the worth line stops', () => {
+    expect(of('BTC')).toBe('2026-12-03');
+    expect(of('BTC', 'SOL', 'BTC')).toBe('2026-11-28');
+  });
+
+  it('passes over a coin the page does not list, and is null when none is listed', () => {
+    expect(of('BTC', 'GONE')).toBe('2026-12-03');
+    expect(of('GONE')).toBeNull();
+    expect(of()).toBeNull();
   });
 });
 

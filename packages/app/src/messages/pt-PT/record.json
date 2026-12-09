@@ -92,6 +92,7 @@
     "underReview": "Not reviewed since {date}",
     "heldTo": "Time held is counted to <date></date>.",
     "creditLine": "<credit></credit>. The reference closes end on <last></last>.",
+    "creditOnly": "<credit></credit>.",
     "chart": {
       "putIn": "Money put in",
       "worth": "Worth of the units listed, at each day's reference close",
