@@ -336,6 +336,36 @@ test('the foot keeps the Risk link without the site line, and the Sources link o
   await expect(page.locator('[data-portugal] a[href^="https://"]')).toHaveAttribute('target', '_blank');
 });
 
+// The trust block (docs/LEGAL.md §4, The public record page): after the record, the owner's two lines still placeholders,
+// its source link opening the public repository in a new tab, nothing typed in any request, and no sideways scroll.
+test('the trust block follows the record, its source link opens a new tab, and nothing typed leaves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  const before = requests.length;
+  await writeDown(page);
+  const trust = page.getByRole('region', { name: 'About Proof of Calm' });
+  await trust.scrollIntoViewIfNeeded();
+  await expect(trust).toBeVisible();
+  await expect(trust.getByText(/^\[Owner: /)).toHaveCount(2);
+  await expect(trust).toContainText("The site's host receives your internet address with each request.");
+  const source = trust.getByRole('link', { name: 'Source code' });
+  await expect(source).toHaveAttribute('href', 'https://github.com/dennisfsilva/proof-of-calm');
+  await expect(source).toHaveAttribute('target', '_blank');
+  await expect(source).toHaveAttribute('rel', /\bnoopener\b/);
+  for (const request of requests.slice(before)) {
+    const carried = [request.url(), JSON.stringify(await request.allHeaders()), request.postData() ?? ''].join('\n');
+    expect(carried, request.url()).not.toMatch(TYPED);
+  }
+  const { scroll, width } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: document.documentElement.clientWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(width);
+  expect(await violations(page)).toEqual([]);
+});
+
 test('the unchecked chip’s border holds 3:1 against the page in light and dark', async ({ page }, testInfo) => {
   // biome-ignore lint/suspicious/noSkippedTests: the chip's colours are the same on every viewport
   test.skip(testInfo.project.name !== 'iphone', 'measured once, on the iphone project');
