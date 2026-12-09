@@ -264,7 +264,24 @@ test('a purchase without units stays out of the file and the status counts it', 
   const event = page.waitForEvent('download');
   await save(page).click();
   expect((await event).suggestedFilename()).toBe(FILE_NAME);
-  await expect(keepStatus(page)).toContainText('Purchases without units, not in the file: 1.');
+  await expect(keepStatus(page)).toContainText(`${FILE_NAME} was handed to your browser`);
+  await expect(keepStatus(page)).toContainText(
+    'Purchases not in the file: 1. A purchase without units is left out: type its units on the record page to include it.',
+  );
+  expectNoPageError();
+});
+
+test('a tab whose every purchase lacks units downloads nothing and says no file was written', async ({ page }) => {
+  await seedRecord(page, [seeded('1', null), seeded('2', null)]);
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await save(page).click();
+  await expect(keepStatus(page)).toHaveText(
+    'No file was written: no purchase in this tab can go in it. A purchase without units is left out: type its units on the record page to include it.',
+  );
+  await expect(keepStatus(page)).not.toContainText('was handed to your browser');
+  await expect(keepStatus(page)).not.toContainText('Purchases not in the file');
+  expect(downloads).toEqual([]);
   expectNoPageError();
 });
 

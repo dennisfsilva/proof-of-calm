@@ -74,7 +74,7 @@ describe('SiteKeepPage', () => {
     const save = [...doc.querySelectorAll('button')].find((button) => button.textContent === keep.file.save);
     expect(save).toBeDefined();
     expect(isHidden(save ?? null)).toBe(true);
-    for (const name of ['handed', 'left-out', 'empty']) {
+    for (const name of ['handed', 'left-out', 'none', 'empty']) {
       const template = doc.querySelector(`template[data-keep-status="${name}"]`);
       expect(template, name).not.toBeNull();
       expect(isHidden(template), name).toBe(true);
@@ -110,6 +110,26 @@ describe('SiteKeepPage', () => {
     expect(links(LINKS.app)).toEqual([keep.restore.open]);
     const empty = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="empty"]');
     expect(empty?.content.querySelector(`a[href="${LINKS.record}"]`)?.textContent).toBe(keep.file.add);
+  });
+
+  // Counsel and brand on #771's keep island: the left-out count covers every purchase the file cannot hold, and a tab
+  // whose every purchase is left out gets the none line, which says no file was written, and no handed line.
+  it('words the left-out line for every purchase the file leaves out, with its count slot', () => {
+    const leftOut = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="left-out"]')?.content;
+    expect(leftOut?.querySelector('[data-slot="count"]')).not.toBeNull();
+    expect(leftOut?.textContent).toBe(keep.file.leftOut.replace('<count></count>', ''));
+    expect(keep.file.leftOut).toBe(
+      'Purchases not in the file: <count></count>. A purchase without units is left out: type its units on the record page to include it.',
+    );
+  });
+
+  it('says in the none line that no file was written, with no slot and no link', () => {
+    const none = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="none"]')?.content;
+    expect(none?.textContent).toBe(keep.file.none);
+    expect(none?.querySelector('[data-slot], a')).toBeNull();
+    expect(keep.file.none).toBe(
+      'No file was written: no purchase in this tab can go in it. A purchase without units is left out: type its units on the record page to include it.',
+    );
   });
 
   // Decision A of #771: the island reads the page's coins and the two profiles from the root, as the build wrote them.
