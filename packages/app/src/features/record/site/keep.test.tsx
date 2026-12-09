@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import record from '../../../messages/en/record.json';
 import settings from '../../../messages/en/settings.json';
+import recordPt from '../../../messages/pt-PT/record.json';
+import settingsPt from '../../../messages/pt-PT/settings.json';
 import { SiteKeepPage } from './index';
 import { type KeepCountries, KeepCountriesSchema } from './keep-file';
 
@@ -51,6 +53,14 @@ describe('SiteKeepPage', () => {
     expect(keep.restore.text).toBe(
       `In the app: ${labels[0]}, ${labels[1]}, ${labels[2]}, then ${labels[3]}, or, when the app already holds a plan, ${labels[4]}.`,
     );
+  });
+
+  it('names the same labels in pt-PT, each control in guillemets and Settings first and bare (docs/CONTENT-STYLE.md §9)', () => {
+    const { title, tabs, data } = settingsPt;
+    const text = recordPt.keep.restore.text;
+    const quoted = [...text.matchAll(/«([^»]*)»/gu)].map(([, label]) => label);
+    expect(quoted).toEqual([tabs.data, data.import.choose, data.import.importThis, data.import.addMissing]);
+    expect(text.startsWith(`Na aplicação: ${title}, «`)).toBe(true);
   });
 
   it('sizes its headings as the other site pages do: the title at 28, each step at 20 (docs/DESIGN.md §5)', () => {
