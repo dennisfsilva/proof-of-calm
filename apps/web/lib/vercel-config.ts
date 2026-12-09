@@ -5,7 +5,7 @@
 import { BLOCKED_COUNTRIES, BLOCKED_STATUS, COUNTRY_HEADER } from './geo/rules.ts';
 import { buildCsp, reportingEndpoints } from './security/csp.ts';
 import { NOINDEX_HEADER, securityHeaders } from './security/headers.ts';
-import { NOINDEX_PAGES, PUBLIC_PREFIX } from './site/indexing.ts';
+import { NOINDEX_PAGES, PUBLIC_PREFIXES } from './site/indexing.ts';
 
 export type VercelInputs = {
   /** `sha256-…` of THEME_BEFORE_PAINT. */
@@ -20,7 +20,7 @@ export type VercelInputs = {
   legalPaths: readonly string[];
   /** security.txt, reachable from the UK: SECURITY_TXT_PATH. */
   securityTxtPath: string;
-  /** Whether the public pages under PUBLIC_PREFIX may be indexed: PUBLIC_INDEXABLE. */
+  /** Whether the public pages under PUBLIC_PREFIXES may be indexed: PUBLIC_INDEXABLE. */
   indexable: boolean;
 };
 
@@ -93,9 +93,10 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
     : securityHeaders;
   // The pages that are never indexed keep the header at their clean URL and at the file the build writes for it.
   const neverIndexed = NOINDEX_PAGES.map((path) => escapeRegExp(slug(path))).join('|');
+  const publicPages = PUBLIC_PREFIXES.map((prefix) => escapeRegExp(slug(prefix))).join('|');
   const notPublic = inputs.indexable
     ? [
-        { source: `/((?!${escapeRegExp(slug(PUBLIC_PREFIX))}).*)`, headers: [{ ...NOINDEX_HEADER }] },
+        { source: `/((?!${publicPages}).*)`, headers: [{ ...NOINDEX_HEADER }] },
         { source: `/((?:${neverIndexed})(?:\\.html)?)`, headers: [{ ...NOINDEX_HEADER }] },
       ]
     : [];

@@ -45,7 +45,7 @@ const serwist = new Serwist({
     // Every product route is the precached shell, as vercel.json rewrites it online (ADR-0045 §1).
     navigateFallback: '/app',
     navigateFallbackAllowlist: [shellRoutes(__APP_ROUTES__)],
-    // A public page under /en/ is a file of its own, never the shell (shell-navigation.test.ts).
+    // A public page under /en/ or /pt/ is a file of its own, never the shell (shell-navigation.test.ts).
     navigateFallbackDenylist: [PUBLIC_PAGES],
   },
   skipWaiting: false,
