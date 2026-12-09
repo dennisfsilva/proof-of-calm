@@ -16,7 +16,7 @@ docs:
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, the file read's island built with esbuild's splitting, the keep page's island and its URL's lifetime, and the keep page out of search)
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, the file read's island built with esbuild's splitting, the keep page's island and its URL's lifetime, the keep page out of search, and the keep island's kept stamp)
   - path: docs/ADR/0022-charts.md
     sections: the Reading of 2026-12-09 (the long view's text equivalent and its overlay svg)
   - path: docs/ENGINEERING.md
@@ -26,20 +26,20 @@ docs:
   - path: docs/CONTENT-STYLE.md
     sections: §1, §2 and §8
   - path: docs/DOMAIN.md
-    sections: §3.11 (the page's record, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
+    sections: §3.11 (the page's record, its kept stamp, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
 ---
 
 # The public record page (M3)
 
 The stateless page where a person types purchases or reads an exchange file and sees the record on
 the device: its island `apps/web/src/site/islands/record.ts` (the long view drawn by
-`apps/web/src/site/islands/record-chart.ts`, bundled into it, and the file read loaded by
+`apps/web/src/site/islands/record-chart.ts` and the Keep bar by `apps/web/src/site/islands/record-keep-bar.ts`, both bundled into it, and the file read loaded by
 `apps/web/src/site/islands/record-file.ts` as its lazy chunk), its prerendered markup
 (`packages/app/src/features/record/site/page.tsx`, prerendered by `apps/web/src/site/`), and its pure
 half beside it in `packages/app/src/features/record/site/`. Its keep page at `/en/keep` holds the
 record file, then installing, then restoring: its markup `packages/app/src/features/record/site/keep.tsx`,
 prerendered by `apps/web/src/site/record-keep.tsx` with the record page's foot and driven by its island `apps/web/src/site/islands/keep.ts`, which
-shows its download control and hands the tab's record over as the record file. Tier 2: it shows money and dates a
+shows its download control, hands the tab's record over as the record file and then stamps the tab's record kept for the Keep bar (`docs/DOMAIN.md` §3.11). Tier 2: it shows money and dates a
 person may act on and hands over the record file the app restores. Every other island in
 `apps/web/src/site/islands/` takes the same rules.
 

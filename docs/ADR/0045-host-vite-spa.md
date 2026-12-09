@@ -1802,10 +1802,19 @@ D8) once `PUBLISH.display` is on.
   through a Blob URL on a link it never shows. The URL lives until the next press or until the page is left, never on
   a timer (`apps/web/src/site/islands/keep-url.ts`), because iOS Safari reads it only after the person answers its
   download prompt (#818). It reads the clock once per press for the file's
-  name and its time, writes no storage, makes no request and sets text only through the page's templates
+  name and its time, writes no storage but the tab's record's kept stamp (the entry below), makes no request and sets
+  text only through the page's templates
   (`apps/web/scripts/bundle-islands.test.ts`). Its script budget is in `docs/ENGINEERING.md` §4.
 - **2026-12-09, the keep page stays out of search whatever the flag says** (the indexing deviation of 2026-11-15;
   M3, #815). `NOINDEX_PAGES` in `apps/web/lib/site/indexing.ts` lists `/en/keep`, which shows only what one tab
   holds: the build gives it the robots meta and no sitemap line, and `apps/web/lib/vercel-config.ts` keeps its
   `X-Robots-Tag` header at its clean URL and its file once `PUBLIC_INDEXABLE` is true, so the switch of 2026-11-15
   moves the header off every `/en/` page but these (`docs/SECURITY.md` §4).
+- **2026-12-09, the keep island now writes the tab's record's kept stamp** (the keep island's entry above; M3, #821).
+  Once the record file is handed to the browser and the status says so, `apps/web/src/site/islands/keep.ts` writes
+  the tab's record back to sessionStorage under its one key with `kept: { at, digest }` (`docs/DOMAIN.md` §3.11), so
+  the record page's Keep bar (`apps/web/src/site/islands/record-keep-bar.ts`, bundled into the record island) can say
+  never kept, kept at a time, or changed since. It is the tab's storage the record page already uses, nothing reaches
+  localStorage or the network, and the stamp holds no amount, unit or date of a purchase: an instant and an 8-digit
+  digest. The record island reads the stored record again on a `pageshow` from the page cache, so Back from the keep
+  page shows the stamp and a later write keeps it. `apps/web/scripts/bundle-islands.test.ts` holds the one write.
