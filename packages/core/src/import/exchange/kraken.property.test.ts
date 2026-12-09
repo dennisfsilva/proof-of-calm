@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { CHOICES, LISBON, PLAN, testId } from '../../../test/exchange/plan-fixture';
-import { abs, compare, type Decimal, decimal, decimalPlaces, minus, round, sum } from '../../money/decimal';
+import { abs, compare, type Decimal, decimal, decimalPlaces, isPositive, minus, round, sum } from '../../money/decimal';
 import type { Entry } from '../../schema/entry';
 import { type ExchangeFile, type LeftOutRow, type Movement, readKrakenLedger } from './kraken';
 import { listedCoin, readAsset } from './kraken-types';
@@ -80,13 +80,15 @@ function normalised(file: ExchangeFile, original: (line: number) => number) {
 }
 
 describe('readKrakenLedger (property)', () => {
-  it('gives each movement its own key and units above 0, and each row one place, for any ledger', () => {
+  it('gives each movement its own key and units above 0, each trade an amount above 0, and each row one place', () => {
     fc.assert(
       fc.property(ledger, (rows) => {
         const file = read(rows);
         const keys = file.movements.map((movement) => movement.key);
         expect(new Set(keys).size).toBe(keys.length);
         expect(file.movements.filter((movement) => !/[1-9]/u.test(movement.units))).toEqual([]);
+        const trades = file.movements.filter((movement) => movement.role !== 'receipt');
+        expect(trades.filter((movement) => movement.amount === null || !isPositive(movement.amount))).toEqual([]);
         const lines = [...file.movements, ...file.leftOut].flatMap((item) => item.lines).toSorted((a, b) => a - b);
         expect(lines).toEqual(rows.map((_, index) => index + 2));
       }),

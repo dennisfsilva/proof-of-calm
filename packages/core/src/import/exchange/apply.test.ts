@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { anEntry, date, instant, money, month, units } from '../../../test/builders';
 import { fileOf } from '../../../test/exchange/plan-arbitraries';
-import { LISBON, NOW, PLAN } from '../../../test/exchange/plan-fixture';
+import { CHOICES, LISBON, NOW, PLAN } from '../../../test/exchange/plan-fixture';
 import { MAX_ENTRIES } from '../../constants';
 import type { Entry } from '../../schema/entry';
 import { applyExchangeImport, sameImport } from './apply';
@@ -85,6 +85,25 @@ describe('applyExchangeImport', () => {
     const write = applyExchangeImport([], plan, NOW);
     expect([write.refused, write.added, write.entries.map((entry) => [entry.kind, entry.units, entry.amount])]).toEqual(
       [null, 1, [['held', '0.00008', '0']]],
+    );
+  });
+
+  // A fee-only Kraken buy would plan an entry of amount 0, which EntrySchema refuses, and the write would refuse the
+  // whole file: the reader leaves it out as unreadable, so the euro buy beside it is written.
+  it('writes a ledger’s euro buy and leaves out a fee-only buy beside it, refusing nothing', () => {
+    const text = [
+      '"txid","refid","time","type","subtype","asset","amount","fee"',
+      '"LSYN1","T0","2026-11-12 09:00:00","trade","","EUR","-50.0000","0.2600"',
+      '"LSYN2","T0","2026-11-12 09:00:00","trade","","BTC","0.0010000000","0"',
+      '"LSYN3","T1","2026-11-12 10:00:00","trade","","EUR","-0.0000","0.1000"',
+      '"LSYN4","T1","2026-11-12 10:00:00","trade","","BTC","0.0004000000","0"',
+    ].join('\n');
+    const read = readExchangeFile(text);
+    const file = read.ok ? read.value : fileOf([]);
+    const plan = planExchangeImport(file, { plan: PLAN, entries: [] }, CHOICES, LISBON);
+    const write = applyExchangeImport([], plan, NOW);
+    expect([write.refused, write.added, write.entries.map((entry) => [entry.kind, entry.units, entry.amount])]).toEqual(
+      [null, 1, [['dca', '0.001', '50']]],
     );
   });
 });
