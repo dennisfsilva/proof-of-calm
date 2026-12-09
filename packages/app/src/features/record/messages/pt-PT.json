@@ -32,7 +32,7 @@
       "holding": "Fora do período de detenção da regra de Portugal a partir de <date></date>",
       "typeUnits": "Introduzir as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
       "units": "Unidades compradas",
-      "saveUnits": "Guardar as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
+      "saveUnits": "Registar as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
       "unitsInvalid": "Introduza as unidades compradas, mais de 0, com um número de casas decimais não superior a <places></places>.",
       "remove": "Remover <hidden>a compra de <coin></coin> a <date></date></hidden>",
       "kraken": "<units></units> (do seu ficheiro da Kraken)",
