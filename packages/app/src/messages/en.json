@@ -1070,7 +1070,8 @@
         "line": "Proof of Calm writes this file from your own entries; check its figures before any tax or financial use.",
         "save": "Download the record file",
         "handed": "<file></file> was handed to your browser at <time></time> on <date></date>. Check that it is in Downloads, or in Files on an iPhone.",
-        "leftOut": "Purchases without units, not in the file: <count></count>. Type their units on the record page to include them.",
+        "leftOut": "Purchases not in the file: <count></count>. A purchase without units is left out: type its units on the record page to include it.",
+        "none": "No file was written: no purchase in this tab can go in it. A purchase without units is left out: type its units on the record page to include it.",
         "empty": "No purchases are written down in this tab.",
         "add": "Write down a purchase"
       },

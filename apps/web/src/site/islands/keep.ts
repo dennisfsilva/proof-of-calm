@@ -13,6 +13,7 @@ import {
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import { CoinSchema, exportFileName, instantFromEpochMs } from '@proofofcalm/core';
 import * as z from 'zod/mini';
+import { keptUrl } from './keep-url';
 
 /** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
 const UI_LOCALE = 'en-GB';
@@ -39,17 +40,18 @@ function say(status: HTMLOutputElement, lines: readonly HTMLSpanElement[]) {
   status.append(...lines);
 }
 
+/** The current file's URL, kept until the next press or the page is left (keep-url.ts). */
+const fileUrl = keptUrl(URL, window);
+
 /** Hands `json` to the browser as a download named `name`, through a link it never shows. */
 function download(json: string, name: string) {
-  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const link = document.createElement('a');
-  link.href = url;
+  link.href = fileUrl.make(new Blob([json], { type: 'application/json' }));
   link.download = name;
   link.hidden = true;
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 const coins = z.array(CoinSchema).safeParse(JSON.parse(root?.dataset.coins ?? 'null'));
@@ -66,7 +68,8 @@ if (control && save && status && coins.success && countries.success) {
     const record = readRecord(sessionStorage);
     if (record.purchases.length === 0) return say(status, [fill('empty')]);
     const result = keepFile(record, coins.data, countries.data, now);
-    if (!result.ok) return say(status, [fill('left-out', { count: format.count(record.purchases.length) })]);
+    // No purchase the file can hold: no file is written, so the none line shows and no handed line.
+    if (!result.ok) return say(status, [fill('none')]);
     const name = exportFileName(BRAND.slug, 'backup', todayIn(nowMs, timeZone));
     download(`${JSON.stringify(result.value.file, null, 2)}\n`, name);
     const handed = fill('handed', {
