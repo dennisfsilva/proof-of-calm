@@ -38,8 +38,8 @@ the device: its island `apps/web/src/site/islands/record.ts` (the long view draw
 (`packages/app/src/features/record/site/page.tsx`, prerendered by `apps/web/src/site/`), and its pure
 half beside it in `packages/app/src/features/record/site/`. Its keep page at `/en/keep` holds the
 record file, then installing, then restoring: its markup `packages/app/src/features/record/site/keep.tsx`,
-prerendered by `apps/web/src/site/record-keep.tsx` with the record page's foot and no island yet, so
-its download control stays hidden and its noScript line shows. Tier 2: it shows money and dates a
+prerendered by `apps/web/src/site/record-keep.tsx` with the record page's foot and driven by its island `apps/web/src/site/islands/keep.ts`, which
+shows its download control and hands the tab's record over as the record file. Tier 2: it shows money and dates a
 person may act on and hands over the record file the app restores. Every other island in
 `apps/web/src/site/islands/` takes the same rules.
 

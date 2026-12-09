@@ -933,6 +933,15 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
 - The record holds at most 2,000 purchases (`PAGE_MAX_PURCHASES`; both caps from the read's measurement at a 6×
   CPU throttle, `docs/ENGINEERING.md` §4): a file that would take it past them is refused whole as `too-many`, and the record is unchanged.
 
+The keep page's record file (decided 2026-12-09; `keepFile` in `packages/app/src/features/record/site/keep-file.ts`,
+called by the keep page's island on its download control) writes the tab's record as §3.13's record file, on the
+device, under `proof-of-calm-backup-YYYY-MM-DD.json` dated the device's day. A country of `pt` writes under
+Portugal's profile; `other` and none write under the generic profile `XX`, since the record page names no other
+country; both profiles come with their rule versions from the prerendered page, read at the build's day. A file's
+purchase keeps the venue the app's exchange import stores for that exchange (`Kraken`, `Trade Republic`), so the Log
+shows the same place after a restore. A purchase the file cannot hold, one whose id or coin the app refuses
+included, is counted with §3.13's `leftOut`, and the page says how many; an empty record writes no file.
+
 ### 3.12 Reminders, annual review, rule changes
 
 - `nextBuyReminder(plan, entries, today)`: the next slot (not done/skipped/paused) with
