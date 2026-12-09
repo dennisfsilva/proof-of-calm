@@ -70,6 +70,34 @@ test('the fragment URL opened fresh shows the result, a lower-rate rule with its
   expect(await violations(page)).toEqual([]);
 });
 
+/**
+ * How far the summary's words start from its left edge, in ems of its font: the width of the disclosure marker the
+ * browser draws before them, whether as ::marker or WebKit's details marker. 0 when no marker is drawn.
+ */
+const markerEms = (page: Page, code: string) =>
+  result(page, code)
+    .locator('[data-effect]:visible summary')
+    .evaluate((summary) => {
+      const range = document.createRange();
+      range.selectNodeContents(summary);
+      const words = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      const start = Math.min(...words.map((rect) => rect.left));
+      return (
+        (start - summary.getBoundingClientRect().left) / Number(getComputedStyle(summary).fontSize.replace('px', ''))
+      );
+    });
+
+test('the summary of the conditions shows its disclosure marker, closed and open', async ({ page }) => {
+  await open(page, '#country=de&bought=2024-02-29');
+  const summary = result(page, 'de').locator('[data-effect]:visible summary');
+  await expect(summary).toHaveText('Show 1 more condition');
+  expect(await markerEms(page, 'de')).toBeGreaterThanOrEqual(0.5);
+  await summary.click();
+  await expect(result(page, 'de').locator('[data-effect]:visible details')).toHaveAttribute('open', '');
+  expect(await markerEms(page, 'de')).toBeGreaterThanOrEqual(0.5);
+  expect(await violations(page)).toEqual([]);
+});
+
 test('#country=de, as the country page links it, preselects Germany and shows no result yet', async ({ page }) => {
   await page.goto('/en/countries/de');
   await page.getByRole('link', { name: 'Show the date a purchase passes this holding rule' }).click();
