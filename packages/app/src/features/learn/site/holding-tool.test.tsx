@@ -182,6 +182,19 @@ describe('SiteHoldingTool', () => {
     expect(effectText('US')).toContain('Long-term rate from');
   });
 
+  it('leaves the summary’s display to the browser, so its disclosure marker shows, in a 44 px row', () => {
+    // A flex or grid summary is no list item, so Chromium draws no marker and nothing shows that it opens.
+    const summaries = all(dom(markup(site, TODAY)), 'summary');
+    expect(summaries.length).toBeGreaterThan(0);
+    for (const summary of summaries) {
+      expect(
+        [...summary.classList].filter((name) => /^(inline-)?(flex|grid|block|table|contents)$/.test(name)),
+      ).toEqual([]);
+      expect(summary.classList.contains('list-none')).toBe(false);
+      expect(summary.classList.contains('min-h-target')).toBe(true);
+    }
+  });
+
   it('shows a country under review by its name and the under-review date line, with no date or Sources', () => {
     const doc = dom(markup(late, LATE));
     for (const entry of late.entries) {
