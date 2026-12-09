@@ -103,12 +103,16 @@ export function worthSeries(
   return series.length === 0 ? null : series;
 }
 
-/** Why `worthSeries` gave null, in its order: a purchase without units, a bought coin's file not loaded, no day left. */
-export type NoWorth = 'noUnits' | 'notLoaded' | 'noCloses';
+/**
+ * Why `worthSeries` gave null, in its order: a purchase without units, a bought coin's file not loaded, a bought coin's
+ * file holding no day (so no end date to name), no day left after the closes' end.
+ */
+export type NoWorth = 'noUnits' | 'notLoaded' | 'noClosesNone' | 'noCloses';
 
 export function noWorthReason(purchases: readonly Purchase[], histories: ReadonlyMap<CoinId, PriceHistory>): NoWorth {
   if (purchases.some((each) => each.units === null)) return 'noUnits';
-  return purchases.some((each) => !histories.has(each.coin)) ? 'notLoaded' : 'noCloses';
+  if (purchases.some((each) => !histories.has(each.coin))) return 'notLoaded';
+  return closesEnd(purchases, histories) === null ? 'noClosesNone' : 'noCloses';
 }
 
 /**
