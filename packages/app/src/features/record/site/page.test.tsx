@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { countryRules, loadProfiles } from '@proofofcalm/content';
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
+import { buttonVariants } from '@proofofcalm/ui/components/button';
 import { within } from '@testing-library/dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -337,7 +338,8 @@ describe('SiteRecordPage', () => {
     const hint = one(doc, '#record-file-failed');
     expect(hint.hidden).toBe(true);
     expect(hint.previousElementSibling?.matches('button[type="submit"]')).toBe(true);
-    expect(hint.textContent).not.toBe('');
+    // Above Read a file, "could not be read" reads as the person's file failing; this is the network.
+    expect(hint.textContent).toBe("The coin's reference closes did not load. Check the connection, then try again.");
   });
 
   it('gives Write down no description until the page’s script shows the hint', () => {
@@ -448,6 +450,19 @@ describe('the file part', () => {
     expect(plain(label?.nextElementSibling?.textContent)).toBe(
       'A Kraken ledger (Ledgers) or a Trade Republic transaction export, as a CSV or ZIP file. The file is read on this device and never sent.',
     );
+  });
+
+  // DESIGN §3: one accent fill per form, and Write down has it; §8: the secondary button is an outline.
+  it('draws Read a file as the secondary button, not the accent fill Write down carries', () => {
+    const label = one(render().doc, '#record-file-input').closest('label');
+    const classes = label?.className.split(' ') ?? [];
+    const secondary = buttonVariants({ variant: 'secondary' }).split(' ');
+    for (const name of secondary) expect(classes).toContain(name);
+    const fill = buttonVariants()
+      .split(' ')
+      .filter((name) => !secondary.includes(name));
+    expect(fill.length).toBeGreaterThan(0);
+    for (const name of fill) expect(classes).not.toContain(name);
   });
 
   it('holds one template per refusal, each saying it was not read or what to do, in the live region', () => {
