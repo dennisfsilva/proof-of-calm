@@ -9,7 +9,6 @@
     "home": "Startseite"
   },
   "legal": {
-    "placeholder": "Diese Seite erscheint vollständig, bevor {product} öffnet. Bis dahin ist der Dienst nicht verfügbar und erhebt keine Daten.",
     "risk": {
       "title": "Risikohinweise",
       "lead": "{product} ist Software für einen Plan, den Sie selbst festlegen. Die Software gibt keine Finanz-, Anlage- oder Steuerberatung; die Coins, Beträge und Tage eines Plans sind die, die Sie festlegen. Die meisten Kryptowerte sind sehr volatil; Sie können das gesamte investierte Geld verlieren. Verwenden Sie nur Geld, das Sie jahrelang nicht brauchen.",
