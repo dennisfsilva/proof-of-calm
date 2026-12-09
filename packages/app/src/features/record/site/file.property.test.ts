@@ -11,13 +11,19 @@ import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 const RUNS = { numRuns: 100 };
 
 const LISTED: ReadonlySet<string> = new Set(['BTC', 'ETH']);
-const context = (record: PageRecord) => ({
+const context = (record: PageRecord, timeZone = 'Europe/Lisbon') => ({
   listed: LISTED,
   record,
-  timeZone: 'Europe/Lisbon',
+  timeZone,
   today: '2026-12-09' as CalendarDate,
 });
 const EMPTY: PageRecord = { v: 1, country: null, purchases: [] };
+// Any instant the readers accept, years 0001 to 9999, which Intl names no calendar date for in some zones.
+const accepted = fc
+  .date({ min: new Date('0001-01-01T00:00:00.000Z'), max: new Date('9999-12-31T23:59:59.999Z'), noInvalidDate: true })
+  .map((at) => at.toISOString());
+// The zones furthest east and west of UTC, beside the page's own.
+const zone = fc.constantFrom('Europe/Lisbon', 'Pacific/Kiritimati', 'Pacific/Pago_Pago');
 
 const ROWS: Record<string, readonly [string, string, string, string, string]> = {
   buy: ['TRADING', 'BUY', 'CRYPTO', '', '-'],
@@ -33,7 +39,10 @@ const row = fc.record({
   amount: fc.constantFrom('50.00', '0.10', ''),
   fee: fc.constantFrom('-1.00', ''),
   currency: fc.constantFrom('EUR', 'USD'),
-  datetime: fc.constantFrom('2026-05-04T23:30:00Z', '2027-01-01T00:00:00Z', '2026-13-01T00:00:00Z'),
+  datetime: fc.oneof(
+    fc.constantFrom('2026-05-04T23:30:00Z', '2027-01-01T00:00:00Z', '2026-13-01T00:00:00Z'),
+    accepted,
+  ),
   id: fc.nat({ max: 12 }),
 });
 type Row = typeof row extends fc.Arbitrary<infer T> ? T : never;
@@ -86,12 +95,26 @@ describe('readPageFile (property)', () => {
 
   it('reads a generated export lawfully, and a second read adds nothing', () => {
     fc.assert(
-      fc.property(fc.array(row, { maxLength: 16 }), (rows) => {
-        const first = readPageFile(exportOf(rows), context(EMPTY));
+      fc.property(fc.array(row, { maxLength: 16 }), zone, (rows, timeZone) => {
+        const first = readPageFile(exportOf(rows), context(EMPTY, timeZone));
         if (!first.ok) return;
         lawful(first.value, EMPTY);
-        const again = readPageFile(exportOf(rows), context(first.value.record));
+        const again = readPageFile(exportOf(rows), context(first.value.record, timeZone));
         expect(again.ok && [again.value.added, again.value.already]).toEqual([0, first.value.added]);
+      }),
+      RUNS,
+    );
+  });
+
+  it('reads a buy dated at any accepted instant in any zone, or leaves it out as unreadable', () => {
+    const buy = { kind: 'buy', symbol: 'BTC', shares: '0.001', amount: '50.00', fee: '-1.00', currency: 'EUR', id: 0 };
+    fc.assert(
+      fc.property(accepted, zone, (datetime, timeZone) => {
+        const read = readPageFile(exportOf([{ ...buy, datetime }]), context(EMPTY, timeZone));
+        expect(read.ok).toBe(true);
+        if (!read.ok) return;
+        lawful(read.value, EMPTY);
+        if (read.value.added === 0) expect(read.value.leftOut).toEqual([{ group: 'unreadable', lines: [2] }]);
       }),
       RUNS,
     );
