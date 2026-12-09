@@ -28,10 +28,11 @@ docs:
 # The public record page (M3)
 
 The stateless page where a person types purchases or reads an exchange file and sees the record on
-the device: its island `apps/web/src/site/islands/record.ts` (planned: M3), its prerendered markup in
-`apps/web/src/site/`, and its pure half in `packages/app/src/features/record/site/` (planned: M3). Tier
-2: it shows money and dates a person may act on and hands over the record file the app restores.
-Every other island in `apps/web/src/site/islands/` takes the same rules.
+the device: its island `apps/web/src/site/islands/record.ts` (planned: M3), its prerendered markup
+(`packages/app/src/features/record/site/page.tsx`, prerendered by `apps/web/src/site/`), and its pure
+half beside it in `packages/app/src/features/record/site/`. Tier 2: it shows money and dates a
+person may act on and hands over the record file the app restores. Every other island in
+`apps/web/src/site/islands/` takes the same rules.
 
 Rules and the tool that checks each:
 

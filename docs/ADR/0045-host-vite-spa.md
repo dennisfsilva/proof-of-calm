@@ -1758,3 +1758,13 @@ D8) once `PUBLISH.display` is on.
   issue 98, closed on the owner's word on 2026-11-06), so the Runtime Cache store of §2 is not built
   and `apps/web/lib/server/shared-cache.ts` keeps the memory store per instance. §2's seam stays for a
   later decision, which only a new answer from the owner reopens.
+
+## Deviations recorded on 2026-12-08
+
+- **2026-12-08, a site namespace: messages only a prerendered page reads** (§6, §8; M3 session 5a, #769).
+  The record page's words live in the `record` namespace, which no app screen loads: `SITE_NAMESPACES` in
+  `packages/app/src/lib/i18n/namespaces.ts` lists it beside `STATIC_NAMESPACES`, it has no lazy loader, and the
+  page's component imports its English file whole (`packages/app/src/features/record/site/page.tsx`).
+  `namespaces.test.ts` counts a namespace as covered when it is static, a lazy screen's or a site page's. The
+  preview languages' wholeness in `locales.test.ts` (ADR-0023, Corrections of 2026-11-24) leaves a site namespace
+  out, since the picker never opens a site page; its page stays English until its own translated path exists.
