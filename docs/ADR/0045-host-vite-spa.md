@@ -1817,8 +1817,10 @@ D8) once `PUBLISH.display` is on.
   island) can say never kept, kept at a time, or changed since. The record's key keeps the shape the builds before
   b2b568532 read with their strict envelope, so a rollback to one of them keeps the purchases. It is the tab's storage
   the record page already uses, nothing reaches localStorage or the network, and the stamp holds no amount, unit or
-  date of a purchase: an instant and an 8-digit digest. The record island reads the record and the stamp again on a
-  `pageshow` from the page cache, so Back from the keep page shows the stamp; the page's e2e dispatches that event,
+  date of a purchase: an instant and an 8-digit digest. It writes the stamp only when the file holds every purchase of
+  the record; a file that leaves one out writes none and leaves an earlier stamp as it was, so the bar does not say
+  kept while a purchase is in no file (`docs/DOMAIN.md` §3.11). The record island reads the record and the stamp again
+  on a `pageshow` from the page cache, so Back from the keep page shows the stamp; the page's e2e dispatches that event,
   since Playwright's Chromium runs with the page cache off. `apps/web/scripts/bundle-islands.test.ts` holds the one
   write.
 - **2026-12-09, the first public pages under `/pt/`, with no language redirect** (§6; M3, #821).
