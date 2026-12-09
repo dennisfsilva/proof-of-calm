@@ -34,7 +34,12 @@ export function recordPage({ countries, coins, today, islands }: RecordInput) {
     body: (
       <SiteLayout siteLine={false}>
         <SiteMain>
-          <SiteRecordPage coins={coins} portugal={portugal} today={today} links={{ risk: '/risk' }} />
+          <SiteRecordPage
+            coins={coins}
+            portugal={portugal}
+            today={today}
+            links={{ risk: '/risk', otherAssets: '/en/door/other-assets' }}
+          />
         </SiteMain>
       </SiteLayout>
     ),

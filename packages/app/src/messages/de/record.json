@@ -34,7 +34,54 @@
       "units": "Units bought",
       "saveUnits": "Save units <hidden>of the purchase of <coin></coin> on <date></date></hidden>",
       "unitsInvalid": "Type the units bought, more than 0, with no more decimal places than <places></places>.",
-      "remove": "Remove <hidden>the purchase of <coin></coin> on <date></date></hidden>"
+      "remove": "Remove <hidden>the purchase of <coin></coin> on <date></date></hidden>",
+      "kraken": "<units></units> (from your Kraken file)",
+      "tradeRepublic": "<units></units> (from your Trade Republic file)"
+    },
+    "file": {
+      "read": "Read a file",
+      "formats": "A Kraken ledger (Ledgers) or a Trade Republic transaction export, as a CSV or ZIP file. The file is read on this device and never sent.",
+      "reading": "Reading the file.",
+      "summary": "Your <exchange></exchange> file was read. Purchases written down: <added></added>. Already in this record, not written down again: <already></already>.",
+      "zone": "Each date is the day in this device's time zone, <zone></zone>.",
+      "kraken": "Kraken",
+      "tradeRepublic": "Trade Republic",
+      "leftOut": "Rows left out: <count></count>",
+      "item": {
+        "one": "<label></label>: row <lines></lines>.",
+        "other": "<label></label>: rows <lines></lines>."
+      },
+      "more": "<count></count> more",
+      "group": {
+        "received": "Coins received with no purchase, such as rewards or coins sent in",
+        "sent": "Coins sent out",
+        "sales": "Sales",
+        "cash": "Money with no coin, such as deposits, withdrawals, card payments, or interest",
+        "within": "Moves within the exchange, such as between its wallets",
+        "conversion": "Coin-for-coin trades, which give no amount in euros",
+        "cancelled": "Trades and their cancellations",
+        "unmatched": "Rows of a trade whose other row is not in the file",
+        "unreadable": "Rows that could not be read",
+        "other": "Rows of other types",
+        "currency": "Purchases paid in a currency other than euros, which the page does not convert",
+        "notListed": "Purchases of a coin the page does not list"
+      },
+      "salesNote": "The page writes down purchases only, so its lines and its chart still count the units these sales took as held.",
+      "otherAssets": "This file also holds purchases of assets other than crypto: <count></count>. The page reads crypto only.",
+      "otherAssetsDoor": "Read other assets too (not built yet)",
+      "problem": {
+        "tooLarge": "This file is larger than <max></max> MB, so it was not read. Export shorter periods, then read each file.",
+        "zipNoCsv": "This ZIP file holds no CSV file, so it was not read. Read the ZIP of your exchange's export, or the CSV file inside it.",
+        "zipSeveral": "This ZIP file holds more than one CSV file, so it was not read. Open it, then read the CSV file of your exchange's export.",
+        "zipUnsupported": "This ZIP file cannot be opened here, so it was not read. Open it on your device, then read the CSV file inside it, or export it again from the exchange.",
+        "zipTooLarge": "The CSV file in this ZIP is larger than <max></max> MB, so it was not read. Export a shorter period from the exchange, then read the new file.",
+        "notRecognised": "This file is not a Kraken ledger or a Trade Republic transaction export, so it was not read. If you edited the file, export it again, then read the new file.",
+        "krakenTrades": "This is Kraken's Trades export, so it was not read. Export the Ledgers from Kraken, then read that file.",
+        "columns": "This file's columns differ from the export this page reads, so it was not read. If you edited the file, export it again from the exchange, then read the new file.",
+        "noRows": "This file holds no rows, so it was not read. Export a period with transactions, then read the new file.",
+        "tooMany": "With this file the record would hold <count></count> purchases. The page keeps at most <max></max>, so the file was not read. Export a shorter period, then read the new file.",
+        "failed": "The file could not be read. Reload the page, then read it again."
+      }
     },
     "meaning": "Under Portugal's rule, gains and losses on crypto held {days} days or more are excluded from tax, under the conditions below.",
     "more": "Show {count} more {count, plural, one {condition} other {conditions}}",

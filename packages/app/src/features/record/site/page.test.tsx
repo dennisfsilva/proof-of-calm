@@ -377,7 +377,8 @@ describe('SiteRecordPage', () => {
 // The file part's settled copy (#770, "Settled copy"), word for word: a slot is written `<name></name>`, and a number
 // and its unit are joined by a no-break space.
 const PROBLEMS: Record<string, string> = {
-  'too-large': 'This file is larger than <max></max> MB, so it was not read. Export shorter periods, then read each file.',
+  'too-large':
+    'This file is larger than <max></max> MB, so it was not read. Export shorter periods, then read each file.',
   'zip-no-csv':
     "This ZIP file holds no CSV file, so it was not read. Read the ZIP of your exchange's export, or the CSV file inside it.",
   'zip-several-csv':
@@ -388,7 +389,8 @@ const PROBLEMS: Record<string, string> = {
     'The CSV file in this ZIP is larger than <max></max> MB, so it was not read. Export a shorter period from the exchange, then read the new file.',
   'not-recognised':
     'This file is not a Kraken ledger or a Trade Republic transaction export, so it was not read. If you edited the file, export it again, then read the new file.',
-  'kraken-trades': "This is Kraken's Trades export, so it was not read. Export the Ledgers from Kraken, then read that file.",
+  'kraken-trades':
+    "This is Kraken's Trades export, so it was not read. Export the Ledgers from Kraken, then read that file.",
   columns:
     "This file's columns differ from the export this page reads, so it was not read. If you edited the file, export it again from the exchange, then read the new file.",
   'no-rows': 'This file holds no rows, so it was not read. Export a period with transactions, then read the new file.',
@@ -451,8 +453,10 @@ describe('the file part', () => {
   it('holds one template per refusal, each saying it was not read or what to do, in the live region', () => {
     const { doc } = render();
     const result = one(doc, '#record-file-result');
-    expect(result.getAttribute('role')).toBe('status');
+    // An output's implicit role is status; the record's own status line stays the form's first [role="status"].
+    expect(result.tagName).toBe('OUTPUT');
     expect(result.getAttribute('aria-live')).toBe('polite');
+    expect(one(doc, 'form [role="status"]').querySelector('template[data-count="one"]')).not.toBeNull();
     expect(all(result, 'template[data-file-problem]').map((node) => node.dataset.fileProblem)).toEqual(
       Object.keys(PROBLEMS),
     );
