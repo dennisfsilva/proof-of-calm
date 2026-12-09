@@ -1,4 +1,5 @@
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { comboboxKey, dateBounds, matchCoins, type PageCoin, pageCoins, readCoinOption } from './coins.ts';
 
@@ -143,12 +144,37 @@ describe('comboboxKey', () => {
     ['End', -1, 0, -1, 'none'],
     ['Enter', 1, 3, 1, 'choose'],
     ['Enter', -1, 3, -1, 'none'],
-    ['Enter', 3, 3, 3, 'none'],
+    ['Enter', 3, 3, -1, 'none'],
     ['Escape', 1, 3, -1, 'close'],
     ['Escape', -1, 0, -1, 'close'],
     ['a', 1, 3, 1, 'none'],
     ['Tab', 1, 3, 1, 'none'],
+    // The list narrowed from 6 to 3 options after option 5 became active: an index outside the list is no option.
+    ['ArrowUp', 5, 3, 2, 'move'],
+    ['ArrowDown', 5, 3, 0, 'move'],
+    ['ArrowUp', -2, 3, 2, 'move'],
+    ['Enter', 5, 3, -1, 'none'],
+    ['Escape', 5, 3, -1, 'close'],
+    ['a', 5, 3, -1, 'none'],
+    ['a', -3, 3, -1, 'none'],
   ] as const)('%s from %i of %i gives %i and %s', (key, active, count, next, action) => {
     expect(comboboxKey(key, active, count)).toEqual({ active: next, action });
+  });
+
+  it('names no option outside the list, whatever index and count come in', () => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape', 'a'];
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...keys),
+        fc.integer({ min: -3, max: 12 }),
+        fc.integer({ min: 0, max: 10 }),
+        (key, active, count) => {
+          const step = comboboxKey(key, active, count);
+          const inList = step.active >= 0 && step.active < count;
+          expect(step.active === -1 || inList).toBe(true);
+          if (step.action === 'choose') expect(inList).toBe(true);
+        },
+      ),
+    );
   });
 });
