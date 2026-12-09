@@ -1794,3 +1794,11 @@ D8) once `PUBLISH.display` is on.
   hashed file of the page, served from the same origin under `script-src 'self'`, and its request carries no input,
   no file row and no amount, so it is not a new request in the sense of the record page's trust block; the worker
   precaches no file under `/assets/islands/`. Its budget and the island's are in `docs/ENGINEERING.md` §4.
+- **2026-12-09, the keep page's island: it reads the tab's record and sends nothing** (§6; M3, #771). `/en/keep` is
+  the third island page: `apps/web/src/site/islands/keep.ts`, one file built beside the others by
+  `apps/web/scripts/bundle-islands.ts` and started by the same boot script, so the CSP is unchanged. On the press of
+  its download control it reads the tab's record from sessionStorage, writes the record file from the coins and the
+  two country profiles the prerendered page carries in `data-coins` and `data-countries`, and hands it to the browser
+  through a Blob URL on a link it never shows, revoked once clicked. It reads the clock once per press for the file's
+  name and its time, writes no storage, makes no request and sets text only through the page's templates
+  (`apps/web/scripts/bundle-islands.test.ts`). Its script budget is in `docs/ENGINEERING.md` §4.
