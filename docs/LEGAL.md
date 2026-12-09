@@ -180,8 +180,9 @@ this section owns their English, and counsel and brand settle the final words:
   (`docs/JURISDICTIONS.md` §2) as the date lines write a date. For Portugal: "Computed from your
   dates under Portugal's 365-day rule (art. 10 n.º 22 CIRS); rule reviewed on 5 Nov 2026.", the
   citation as the profile's `holdingRuleText` writes it, with `docs/CONTENT-STYLE.md` §4's no-break
-  joins. `{rule}` comes from the record page's message `rulePortugal`, "Portugal's {days}-day rule
-  (art. 10 n.º 22 CIRS)", its `{days}` the profile's rule. Once on the page, beside the record's lines where the dates show, never on a
+  joins. `{rule}` is the record page's message `rulePortugal`, "Portugal's {days}-day rule (art. 10
+  n.º 22 CIRS)", its `{days}` the days of the profile's rule and its citation the one the profile's
+  `holdingRuleText` writes. Once on the page, beside the record's lines where the dates show, never on a
   collapsed line, in place of the jurisdiction date line (`Reviewed on … · general information, not
   advice`, the date lines above), so "reviewed on" and "not advice" are not said twice on one
   screen; an opened purchase does not repeat it (§6 Q7). The order on the page: the meaning
