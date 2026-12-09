@@ -116,6 +116,13 @@ describe('pageCredit', () => {
     expect(pageCredit([bought('0.001', true), bought('0.002')])).toEqual({ kind: 'mixed', fx: false });
   });
 
+  it('gives null when every purchase’s units are typed, and counts only the estimates beside typed units', () => {
+    const typed: Purchase = { ...bought('0.5'), estimated: false };
+    expect(pageCredit([typed])).toBeNull();
+    expect(pageCredit([typed, bought(null)])).toBeNull();
+    expect(pageCredit([typed, bought('0.001', true)])).toEqual({ kind: 'kraken', fx: false });
+  });
+
   it('adds the FX part when a close is converted from US dollars', () => {
     expect(pageCredit([bought('2', true, true)])).toEqual({ kind: 'kraken', fx: true });
     expect(pageCredit([bought('2', true, true), bought('0.001', true)])).toEqual({ kind: 'kraken', fx: true });
