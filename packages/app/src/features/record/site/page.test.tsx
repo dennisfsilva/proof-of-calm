@@ -250,6 +250,46 @@ describe('SiteRecordPage', () => {
     expect(slots('template[data-count="other"]')).toEqual(['count', 'paid', 'first', 'last']);
   });
 
+  it('fills the one-day status form with one date for several purchases on one day', () => {
+    const status = one(render().doc, '[role="status"]');
+    const day = one(status, 'template[data-count="day"]') as HTMLTemplateElement;
+    expect(templateText(status, 'template[data-count="day"]')).toBe(
+      'Written down:  purchases,  put in on ; the record is kept in this tab only.',
+    );
+    expect(all(day.content, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['count', 'paid', 'date']);
+  });
+
+  it('holds typed units with no estimate mark, and a line’s Type the units and Remove buttons that submit nothing', () => {
+    const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
+    expect(templateText(row, 'template[data-units="typed"]')).toBe(', as you typed them');
+    const edit = one(row, 'button[data-edit]');
+    expect(edit.getAttribute('type')).toBe('button');
+    expect(edit.getAttribute('aria-expanded')).toBe('false');
+    expect(plain(edit.textContent)).toBe('Type the units');
+    const panel = one(row, '[data-units-form]');
+    expect(panel.hidden).toBe(true);
+    expect(plain(one(panel, 'label').textContent)).toBe('Units bought');
+    const input = one(panel, 'input');
+    expect([input.getAttribute('type'), input.getAttribute('inputmode')]).toEqual(['text', 'decimal']);
+    const hint = one(panel, '[data-units-hint]');
+    expect(hint.hidden).toBe(true);
+    expect(plain(hint.textContent)).toBe('Type the units bought, more than 0, with no more decimal places than .');
+    expect(all(hint, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['places']);
+    const save = one(panel, 'button[data-save]');
+    expect([save.getAttribute('type'), plain(save.textContent)]).toEqual(['button', 'Save units']);
+    const remove = one(row, 'button[data-remove]');
+    expect(remove.getAttribute('type')).toBe('button');
+    expect(plain(remove.textContent)).toBe('Remove the purchase of  on ');
+    expect(plain(one(remove, '.sr-only').textContent)).toBe('the purchase of  on ');
+    expect(all(remove, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
+  });
+
+  // A cloned template cannot hold a fixed id: the page's script sets each line's ids from its purchase.
+  it('holds no fixed id, label target or description inside the line template', () => {
+    const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
+    expect(all(row, '[id], [for], [aria-describedby], [aria-controls]')).toEqual([]);
+  });
+
   it('carries DATA-LICENSE’s credit lines as templates under the list, hidden while no line has units', () => {
     const { doc } = render();
     const credit = one(doc, '[data-credit-line]');

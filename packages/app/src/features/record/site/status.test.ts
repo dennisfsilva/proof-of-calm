@@ -31,6 +31,15 @@ describe('statusFill', () => {
     });
   });
 
+  it('fills the one-day form when every purchase is on one date, so the status names the date once', () => {
+    expect(statusFill([purchase('100', '2025-03-01', 'a'), purchase('50.5', '2025-03-01', 'b')])).toEqual({
+      form: 'day',
+      count: 2,
+      paid: '150.5',
+      date: '2025-03-01',
+    });
+  });
+
   it('fills the plural form with the exact total and the first and last dates, in any order typed', () => {
     const purchases = [
       purchase('0.10', '2026-02-01', 'a'),

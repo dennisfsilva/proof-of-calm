@@ -2,7 +2,7 @@ import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import type { DatasetIndex } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
 import { pageCoins } from './coins.ts';
-import { readEntry } from './entry.ts';
+import { readEntry, readUnits } from './entry.ts';
 
 // What Write down reads from the three fields: the amount through the number input in en-GB (ADR-0034), never
 // `Number()`; a date from 3 Jan 2009 to the device's day; and whether the coin's file can hold that day's close, so a
@@ -61,5 +61,34 @@ describe('readEntry', () => {
       entry: { coin: 'BTC', paid: '100', date: '2026-12-07' },
       priced: false,
     });
+  });
+});
+
+// Typed units over an estimate (or over a day with no close): read as the amount is, at most the coin's decimals.
+describe('readUnits', () => {
+  it('reads typed units in en-GB, a comma that cannot group as the point', () => {
+    expect(readUnits('0.5', 8)).toBe('0.5');
+    expect(readUnits('0,5', 8)).toBe('0.5');
+    expect(readUnits(' 1,234.5 ', 8)).toBe('1234.5');
+  });
+
+  it('takes as many decimal places as the coin has, and trailing zeros do not count', () => {
+    expect(readUnits('0.00000001', 8)).toBe('0.00000001');
+    expect(readUnits('12', 0)).toBe('12');
+    expect(readUnits('1.50', 1)).toBe('1.5');
+  });
+
+  it.each([
+    ['', 8],
+    ['0', 8],
+    ['0.000', 8],
+    ['-1', 8],
+    ['abc', 8],
+    ['1e3', 8],
+    ['0.000000001', 8],
+    ['1.5', 0],
+    ['0.25', 1],
+  ])('gives null for %j at %i places', (text, decimals) => {
+    expect(readUnits(text, decimals)).toBeNull();
   });
 });

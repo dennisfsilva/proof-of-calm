@@ -1,6 +1,15 @@
 import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { addPurchase, type PageRecord, type Purchase, RECORD_KEY, readRecord, writeRecord } from './record.ts';
+import {
+  addPurchase,
+  type PageRecord,
+  type Purchase,
+  RECORD_KEY,
+  readRecord,
+  removePurchase,
+  setUnits,
+  writeRecord,
+} from './record.ts';
 
 // The record page's record (the tab's copy only, never the backup format): what the island keeps in the tab's
 // sessionStorage between reloads, read back through the schema so a stale or foreign value never reaches a render.
@@ -70,6 +79,43 @@ describe('the page record', () => {
     expect(EMPTY.purchases).toHaveLength(0);
   });
 
+  it('sets typed units over an estimate: not estimated, the day’s flags cleared, and a reload keeps them', () => {
+    const storage = memoryStorage();
+    const estimated = addPurchase(EMPTY, { ...purchase, krakenOnly: true, fromUsd: true });
+    const typed = setUnits(estimated, 'p1', '0.5' as Units);
+    expect(typed.purchases).toEqual([{ ...purchase, units: '0.5', estimated: false, krakenOnly: false, fromUsd: false }]);
+    expect(estimated.purchases[0]).toMatchObject({ units: '0.00123456', estimated: true, krakenOnly: true });
+    writeRecord(storage, typed);
+    expect(readRecord(storage)).toEqual(typed);
+  });
+
+  it('sets typed units on a purchase that had none, and only on the purchase named', () => {
+    const record = addPurchase(addPurchase(EMPTY, purchase), unpriced);
+    const typed = setUnits(record, 'p2', '2' as Units);
+    expect(typed.purchases).toEqual([purchase, { ...unpriced, units: '2', estimated: false }]);
+  });
+
+  it('still reads a stored value written before units could be typed', () => {
+    const stored = JSON.stringify({ v: 1, country: 'pt', purchases: [purchase, unpriced] });
+    expect(readRecord(memoryStorage({ [RECORD_KEY]: stored }))).toEqual({
+      v: 1,
+      country: 'pt',
+      purchases: [purchase, unpriced],
+    });
+  });
+
+  it('removes the purchase named and keeps the others in order, leaving the record it was given unchanged', () => {
+    const record = addPurchase(addPurchase(addPurchase(EMPTY, purchase), unpriced), { ...purchase, id: 'p3' });
+    expect(removePurchase(record, 'p2').purchases.map((each) => each.id)).toEqual(['p1', 'p3']);
+    expect(record.purchases).toHaveLength(3);
+  });
+
+  it('leaves the record unchanged when the purchase to remove or type over is unknown', () => {
+    const record = addPurchase({ ...EMPTY, country: 'other' }, purchase);
+    expect(removePurchase(record, 'gone')).toEqual(record);
+    expect(setUnits(record, 'gone', '1' as Units)).toEqual(record);
+  });
+
   it.each([
     ['text that is not JSON', '{"v":1,'],
     ['another version', JSON.stringify({ v: 2, country: 'pt', purchases: [] })],
@@ -79,7 +125,11 @@ describe('the page record', () => {
     ['flags beside no units', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, krakenOnly: true }] })],
     ['from US dollars beside another close', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, fromUsd: true }] })],
     ['an extra key', JSON.stringify({ v: 1, country: 'pt', purchases: [], plan: {} })],
-    ['a purchase not marked estimated', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false }] })],
+    [
+      'typed units beside the day’s flags',
+      JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false, krakenOnly: true }] }),
+    ],
+    ['typed units that are blank', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, estimated: false }] })],
     ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
     ['a date that does not exist', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, date: '2025-02-29' }] })],
   ])('removes %s and gives the empty record', (_, stored) => {

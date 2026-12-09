@@ -227,6 +227,75 @@ test('the unchecked chip’s border holds 3:1 against the page in light and dark
   }
 });
 
+test('typed units replace the estimate, the credit goes with it, and a reload keeps them', async ({ page }) => {
+  await open(page);
+  await writeDown(page);
+  const before = requests.length;
+  const line = lines(page).first();
+  const edit = line.getByRole('button', { name: 'Type the units' });
+  await expect(edit).toHaveAttribute('aria-expanded', 'false');
+  await edit.click();
+  await expect(edit).toHaveAttribute('aria-expanded', 'true');
+  const units = line.getByLabel('Units bought');
+  await expect(units).toBeFocused();
+  await units.fill('0.000000001');
+  await line.getByRole('button', { name: 'Save units' }).click();
+  await expect(units).toHaveAccessibleDescription(/^Type the units bought, more than 0, /);
+  await expect(units).toHaveAttribute('aria-invalid', 'true');
+  await units.fill('0,5');
+  await line.getByRole('button', { name: 'Save units' }).click();
+  await expect(line).toContainText(/0\.50000000\sBTC, as you typed them/);
+  await expect(line).not.toContainText('estimated');
+  await expect(page.locator('[data-credit-line]')).toBeHidden();
+  await expect(line.getByRole('button', { name: 'Type the units' })).toBeFocused();
+  // Typing units asks for nothing.
+  expect(requests.slice(before).map((request) => request.url())).toEqual([]);
+  expect(await violations(page)).toEqual([]);
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(lines(page).first()).toContainText(/0\.50000000\sBTC, as you typed them/);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('Remove takes a line away at once, the status counts the rest, and a reload keeps one', async ({ page }) => {
+  await open(page);
+  await writeDown(page);
+  await writeDown(page, '2025-03-15');
+  const before = requests.length;
+  // Newest first: the 15 Mar line, then the 1 Mar line.
+  await lines(page)
+    .first()
+    .getByRole('button', { name: `Remove the purchase of Bitcoin on ${written('2025-03-15')}` })
+    .click();
+  await expect(lines(page)).toHaveCount(1);
+  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  const left = lines(page).first().getByRole('button', { name: /^Remove the purchase of Bitcoin on / });
+  await expect(left).toBeFocused();
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(lines(page)).toHaveCount(1);
+  await expect(lines(page).first()).toContainText(written(BOUGHT));
+  await lines(page).first().getByRole('button', { name: /^Remove / }).click();
+  await expect(lines(page)).toHaveCount(0);
+  await expect(coinField(page)).toBeFocused();
+  await expect(status(page)).toHaveText('');
+  for (const request of requests.slice(before)) {
+    expect(new URL(request.url()).pathname, request.url()).not.toMatch(/^\/data\//);
+    expect(request.url()).not.toMatch(TYPED);
+  }
+  expect(await violations(page)).toEqual([]);
+});
+
+test('two purchases on one day name the date once in the status', async ({ page }) => {
+  await open(page);
+  await writeDown(page);
+  await writeDown(page);
+  await expect(status(page)).toContainText(/^Written down: 2 purchases, /);
+  await expect(status(page)).toContainText(` put in on ${written(BOUGHT)}; `);
+  await expect(status(page)).not.toContainText(' from ');
+  expect(await violations(page)).toEqual([]);
+});
+
 test('at 360 px every date in the lines and the status stays on one line', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page);
