@@ -203,7 +203,8 @@ this section owns their English, and counsel and brand settle the final words:
   "not advice" the door line says: `Not reviewed since 16 Oct 2026`. The app's M2 lines for such a country stay as
   they are until M4.
 - The first view of past values on the chart: the data line "[Source] closes, [first date] to [last
-  date]." stays under the figure (data and credit, as the row above has it), with no past-performance
+  date]." (on the page, `packages/data/DATA-LICENSE.md`'s Credit line for the days drawn, which names
+  the closes itself, with its FX part after the dates) stays under the figure (data and credit, as the row above has it), with no past-performance
   sentence; the door line carries the weight (`docs/BENCHMARK.md` §2's conclusion;
   `docs/research/direction-review-2026-12.md` §3.3). The MiCA and Delegated Regulation 2017/565
   rules read bind only offerors, applicants for admission to trading, crypto-asset service providers

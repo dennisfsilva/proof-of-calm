@@ -51,6 +51,16 @@ The decision stands; these are the choices its text left open, made while buildi
   `drawdowns-bar` chart (#62): one horizontal bar per row from a shared zero, its label before it and
   its value after it in HTML, every row one `--bar-row` high (`docs/DESIGN.md` §6), one series in the
   neutral fill, `role="img"` with the summary as its label, and the table with the same values.
+- **2026-12-09, the public record page's long view.** The figure on `/en/record`
+  (`packages/app/src/features/record/site/chart.tsx`) hides its svg from assistive technology, so it
+  carries no `role="img"`, label, `<desc>` or `<details>`: its figcaption is its text equivalent, the
+  gap sentence with its date, then the data line with its first and last dates, and the purchase list
+  below it stands in for the put-in table. The worth between the first and the last day is not given
+  in text, and no details table is built for this page in M3: the page's island has a script budget
+  (`docs/ENGINEERING.md` §4), and the rule for adding anything (ADR-0061) asks for a person's need
+  first; a watched session that shows the need adds it. Its tick labels and worth dot sit in an
+  overlay svg without a viewBox, placed in percent as the average's label is, so they keep 12 px and
+  8 px at every width.
 
 ## Deviations recorded on 2026-10-26
 
