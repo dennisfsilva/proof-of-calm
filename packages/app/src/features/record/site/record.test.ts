@@ -148,7 +148,7 @@ describe('the page record', () => {
     ],
     ['typed units that are blank', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, estimated: false }] })],
     ['an exchange the page does not read', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, from: 'binance' }] })],
-    ['an amount as a number',JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
+    ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
     ['a date that does not exist', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, date: '2025-02-29' }] })],
   ])('removes %s and gives the empty record', (_, stored) => {
     const storage = memoryStorage({ [RECORD_KEY]: stored, other: 'kept' });
