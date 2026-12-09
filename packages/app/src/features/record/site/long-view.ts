@@ -112,6 +112,24 @@ export function noWorthReason(purchases: readonly Purchase[], histories: Readonl
   return purchases.some((each) => !histories.has(each.coin)) ? 'notLoaded' : 'noCloses';
 }
 
+/**
+ * The last day every coin bought has a close on: the earliest of their files' last close days, which `noCloses` names.
+ * Null when a bought coin's closes are not loaded or hold no day.
+ */
+export function closesEnd(
+  purchases: readonly Purchase[],
+  histories: ReadonlyMap<CoinId, PriceHistory>,
+): CalendarDate | null {
+  let end: CalendarDate | null = null;
+  for (const coin of new Set(purchases.map((each) => each.coin))) {
+    const days = [...(histories.get(coin) ?? [])].map(([date]) => date);
+    const last = days.sort(compareDates).at(-1);
+    if (last === undefined) return null;
+    if (end === null || compareDates(last, end) < 0) end = last;
+  }
+  return end;
+}
+
 /** The money put in up to and including `date`: the gap's put-in on the worth line's last day. */
 export const putInOn = (steps: readonly PutInStep[], date: CalendarDate): Money =>
   steps.findLast((step) => compareDates(step.date, date) <= 0)?.putIn ?? ZERO;

@@ -16,7 +16,16 @@ export {
 } from './coins';
 export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
-export { chartGeometry, gap, noWorthReason, putInOn, putInSteps, tickDecimals, worthSeries } from './long-view';
+export {
+  chartGeometry,
+  closesEnd,
+  gap,
+  noWorthReason,
+  putInOn,
+  putInSteps,
+  tickDecimals,
+  worthSeries,
+} from './long-view';
 export {
   addPurchase,
   type PageCountry,

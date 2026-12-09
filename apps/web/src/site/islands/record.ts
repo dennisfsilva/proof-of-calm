@@ -235,6 +235,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     format,
     fill,
     place,
+    name: (coin) => options.get(coin)?.coin.name ?? coin,
     load: async (coin) => {
       const loaded = await closesOf(coin).catch(() => null);
       if (loaded?.ok) return loaded.value;

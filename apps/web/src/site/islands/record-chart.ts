@@ -5,6 +5,7 @@
 import {
   chartCredit,
   chartGeometry,
+  closesEnd,
   type createFormatters,
   gap,
   noWorthReason,
@@ -28,16 +29,19 @@ export type ChartParts = {
   readonly place: (holder: HTMLElement, ...filled: (Node | null)[]) => void;
   /** The coin's file from the island's map; null when the request failed, which the map then forgets. */
   readonly load: (coin: CoinId) => Promise<Dataset | null>;
+  /** The coin's name as the page lists it. */
+  readonly name: (coin: CoinId) => string;
 };
 
 /** Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. */
-export function recordChart(figure: HTMLElement, { today, format, fill, place, load }: ChartParts) {
+export function recordChart(figure: HTMLElement, { today, format, fill, place, load, name }: ChartParts) {
   const find = <T extends Element>(selector: string) => figure.querySelector(selector) as T;
   const all = (selector: string) => [...figure.querySelectorAll(selector)];
   const plot = find<SVGGElement>('[data-plot]');
   const view = { width: Number(plot.dataset.width), height: Number(plot.dataset.height) };
   const gapLine = find<HTMLElement>('[data-gap-line]');
   const dataLine = find<HTMLElement>('[data-chart-data]');
+  const usdLine = find<HTMLElement>('[data-chart-usd]');
   const worthLegend = find<HTMLElement>('[data-legend="worth"]');
   const dot = find<SVGCircleElement>('[data-worth-dot]');
   const money = (amount: Decimal) => format.money(amount, 'EUR');
@@ -74,15 +78,19 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
       text.setAttribute('x', String(tick?.x ?? 0));
     });
 
-    // The gap sentence and the data line show only while a worth line or dot is drawn.
-    worthLegend.hidden = series === null;
-    dataLine.hidden = series === null;
+    // The gap sentence and the data line show only while a worth line or dot is drawn; the US dollar line only while
+    // the days drawn hold a converted close.
     const last = series?.at(-1);
     const credit = series && chartCredit(purchases, datasets, series);
+    worthLegend.hidden = series === null;
+    dataLine.hidden = series === null;
+    usdLine.hidden = !credit?.fx;
     if (!series || !last || !credit) {
       const reason = noWorthReason(purchases, histories);
+      const end = closesEnd(purchases, histories);
+      const reasonSlots = end === null ? {} : { last: format.date(end) };
       // A file that could not be read names no reason: the next Write down asks for it again.
-      return place(gapLine, reason === 'notLoaded' ? null : fill(find(`template[data-gap="${reason}"]`), {}));
+      return place(gapLine, reason === 'notLoaded' ? null : fill(find(`template[data-gap="${reason}"]`), reasonSlots));
     }
     const putIn = putInOn(steps, last.date);
     const { kind, amount } = gap(putIn, last.value);
@@ -93,13 +101,18 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
       putIn: money(putIn),
     };
     place(gapLine, fill(find(`template[data-gap="${kind}"]`), slots));
-    const source = [`template[data-source="${credit.kind}"]`, ...(credit.fx ? ['template[data-source-fx]'] : [])];
+    const words = (selector: string) => find<HTMLTemplateElement>(selector).content.textContent ?? '';
     const lineSlots: Record<string, string> = {
-      source: source.map((selector) => find<HTMLTemplateElement>(selector).content.textContent).join(''),
+      source: words(`template[data-source="${credit.kind}"]`),
       first: format.date(series[0]?.date ?? last.date),
       last: format.date(last.date),
+      // DATA-LICENSE's Credit: the FX part follows the dates, so they never read as the span of the ECB's rates.
+      fx: credit.fx ? words('template[data-source-fx]') : '',
+      coins: format.list(credit.usd.map(name)),
     };
-    for (const slot of dataLine.querySelectorAll<HTMLElement>('[data-slot]'))
+    for (const slot of figure.querySelectorAll<HTMLElement>(
+      '[data-chart-data] [data-slot], [data-chart-usd] [data-slot]',
+    ))
       slot.textContent = lineSlots[slot.dataset.slot ?? ''] ?? '';
   };
 }
