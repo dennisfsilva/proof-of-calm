@@ -1094,16 +1094,25 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   with the exchange as its venue when read from a file, `manual` otherwise; `note` empty, `createdAt` and `updatedAt`
   the file's `now`. A purchase without units (a day without a reference close) is left out and counted in `leftOut`,
   which the page shows, as is one no entry can hold (`EntrySchema` refuses it, as a fee equal to `paid` would) and a
-  second purchase under an id the file holds. The plan is an ended EUR plan: `firstBuy`, `lastBuy` and
-  `endedBuyingOn` are the earliest purchase's date (as End buying today sets `lastBuy`), `buyDay` its day of the
-  month (28 at most), `monthlyAmount` 0, so it has no monthly slot, nothing is due or missed and Today asks for
-  nothing; that day's purchases are `lump` and `startingAmount` is their sum, rounded up to the cent so it is above 0;
-  every later purchase is `extra`. Its coins are the first 20 bought, in date order (a plan holds at most 20, §2.1);
+  second purchase under an id the file holds. The plan is an ended EUR plan: `firstBuy` is the earliest held
+  purchase's date and `buyDay` its day of the month (28 at most); `lastBuy` and `endedBuyingOn` are both the latest
+  held purchase's date (a purchase left out does not count), so the Plan screen's "Buying ended on" date comes after
+  every purchase the file holds, and `lastBuy` equals the end as End buying today sets it, so Today lists no month
+  after it; `monthlyAmount` 0, so it has no monthly slot, nothing is due or missed between those dates or after them
+  and Today asks for nothing; the first day's purchases are `lump` and `startingAmount` is their sum, rounded up to the
+  cent so it is above 0; every later purchase is `extra`. Its coins are the first 20 bought, in date order (a plan holds at most 20, §2.1);
   the others live in entries only. The split is equal, by the largest-remainder split at four decimals (§3.4);
   `country` and `countryRuleVersion` are the page's country and the rules version it showed, with its holding rule;
   no acknowledgement, `why` empty, `templateId` null, no sell window. It refuses a record with no purchase it holds
   (`no-purchases`) or with a coin the given list lacks (`unknown-coin`). The plan's id is the import id (D11) of
-  `poc-page-1|plan|<now>`.
+  `poc-page-1|plan|<now>`. What today's app shows for a record restored from the file, a plan the person never set:
+  the Log labels the first day's purchases "Starting amount" and the later ones "Extra buy"; the Plan screen says the
+  plan buys until the latest purchase's date, then "{starting} to start, then {monthly} a month on day {buyDay}:
+  {split}." with a monthly amount of 0 and the equal split the person never set, and "Buying ended on" that date;
+  Settings' coins tab shows the split for editing. No screen compares holdings with the split: Today's "Planned split"
+  chips show only beside a buy that `actionsNow` returns, which an ended plan has none of, and Portfolio's allocation
+  is by value or by amount invested, never by the plan's split. M4 makes the plan optional (ADR-0060;
+  `docs/ROADMAP.md`, M4 item 4), and its reader keeps no plan for a record that has none (planned: M4).
 - Import of an exchange's export (decided 2026-11-13, ADR-0056): `readExchangeFile(text)` recognises the
   file and reads it into `{ exchange, rows, first, last, movements, leftOut, cancelled }`, or refuses it with an
   `ExchangeFileError`. It reads Kraken's ledger and Trade Republic's transaction export (the next item names how
