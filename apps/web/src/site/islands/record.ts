@@ -29,6 +29,7 @@ import {
   writeRecord,
 } from '@proofofcalm/app/features/record/site/island';
 import { type CoinId, compareDates } from '@proofofcalm/core';
+import { recordChart } from './record-chart';
 
 /** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
 const UI_LOCALE = 'en-GB';
@@ -201,6 +202,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     const line = used && fill($(credit, `template[data-credit="${used.kind}"]`), {});
     if (line && used?.fx) line.append(fill($(credit, 'template[data-credit-fx]'), {}));
     place(credit, line);
+    void draw(record.purchases);
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).
@@ -228,6 +230,18 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     closes.set(coin, known);
     return known;
   };
+  const draw = recordChart($<HTMLElement>(form, 'figure[data-chart]'), {
+    today,
+    format,
+    fill,
+    place,
+    load: async (coin) => {
+      const loaded = await closesOf(coin).catch(() => null);
+      if (loaded?.ok) return loaded.value;
+      closes.delete(coin);
+      return null;
+    },
+  });
 
   let busy = false;
   form.noValidate = true;
