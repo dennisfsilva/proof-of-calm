@@ -10,7 +10,7 @@ import {
   type Units,
   unitsFor,
 } from '@proofofcalm/core';
-import type { PageCountry } from './record';
+import type { PageCountry, Purchase } from './record';
 import type { HoldingRules } from './rules';
 
 // One purchase's line on the record page. Every figure comes from the core: the units from `unitsFor`, the days from
@@ -49,4 +49,28 @@ export function holdingLine(bought: CalendarDate, country: PageCountry, rules: H
     default:
       return assertNever(country);
   }
+}
+
+export type LineView = {
+  readonly units: Units | null;
+  /** The days held and the plural form of the markup's template they take (English: `one` for 1 only). */
+  readonly held: { readonly form: 'one' | 'other'; readonly count: number };
+  /** The day the purchase leaves Portugal's holding period; null for another country, none chosen, or under review. */
+  readonly holding: CalendarDate | null;
+};
+
+/** What a purchase's line shows on `today`, each value from the core through `daysHeld` and `holdingLine`. */
+export function lineView(
+  purchase: Purchase,
+  country: PageCountry,
+  rules: HoldingRules | null,
+  today: CalendarDate,
+): LineView {
+  const count = daysHeld(purchase.date, today);
+  const line = holdingLine(purchase.date, country, rules);
+  return {
+    units: purchase.units,
+    held: { form: count === 1 ? 'one' : 'other', count },
+    holding: line.kind === 'dated' ? line.from : null,
+  };
 }
