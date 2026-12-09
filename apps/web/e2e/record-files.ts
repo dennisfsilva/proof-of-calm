@@ -44,9 +44,18 @@ const DAY_MS = 86_400_000;
 
 /**
  * A Kraken ledger of `purchases` euro purchases of Bitcoin (two legs each, a day apart from 2024-01-01 on, wrapping
- * after 600 days), then `rewards` staking rewards of Polkadot.
+ * after 600 days), then `rewards` staking rewards of Polkadot, then `feeOnly` buys whose euro leg is 0 with a fee, so
+ * the fee is all that was paid and no entry of the app takes them.
  */
-export function krakenLedger({ purchases = 0, rewards = 0 }: { purchases?: number; rewards?: number }): string {
+export function krakenLedger({
+  purchases = 0,
+  rewards = 0,
+  feeOnly = 0,
+}: {
+  purchases?: number;
+  rewards?: number;
+  feeOnly?: number;
+}): string {
   const rows = [KRAKEN_HEADER];
   const row = (id: number, ref: string, time: string, type: string, asset: string, amount: string, fee: string) =>
     `"L${String(id).padStart(17, '0')}","${ref}","${time}","${type}","","currency","${asset === 'EUR' ? 'fiat' : 'crypto'}","${asset}","spot / main","${amount}","${fee}","0.0000000000"`;
@@ -72,5 +81,10 @@ export function krakenLedger({ purchases = 0, rewards = 0 }: { purchases?: numbe
         '0.0000000000',
       ),
     );
+  for (let index = 0; index < feeOnly; index += 1) {
+    const [id, ref] = [2 * purchases + rewards + 2 * index, `F${String(index).padStart(17, '0')}`];
+    rows.push(row(id, ref, at(index), 'trade', 'EUR', '-0.0000', '0.1000'));
+    rows.push(row(id + 1, ref, at(index), 'trade', 'BTC', '0.0004000000', '0.0000000000'));
+  }
   return `${rows.join('\n')}\n`;
 }

@@ -270,6 +270,18 @@ test('a hostile file adds no markup, raises no error and leaves the row out as u
   expect(await violations(page)).toEqual([]);
 });
 
+test('a buy whose fee is all that was paid is left out as unreadable, and adds no line', async ({ page }) => {
+  await open(page);
+  await read(page, {
+    name: 'ledgers.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(krakenLedger({ purchases: 1, feeOnly: 1 })),
+  });
+  await expect(lines(page)).toHaveCount(1);
+  await left(page).locator('summary').click();
+  await expect(left(page).locator('li')).toHaveText(['Rows that could not be read: rows 4 and 5.']);
+});
+
 test('a group of more than ten rows names the first ten and how many more', async ({ page }) => {
   await open(page);
   await read(page, {
