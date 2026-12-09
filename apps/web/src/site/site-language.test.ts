@@ -24,10 +24,18 @@ const leaves = (node: string | Tree, path = ''): [string, string][] =>
     : Object.entries(node).flatMap(([key, value]) => leaves(value, path === '' ? key : `${path}.${key}`));
 
 /**
- * The four legal pages whose English waits for the owner: their objects stay English in every language. In German so
- * does the record page's trust block, whose German is not written; its Portuguese is, for `/pt/record`.
+ * The four legal pages whose English waits for the owner, the identity fields the owner fills in and the drafts'
+ * version line: their objects stay English in every language. In German so does the record page's trust block, whose
+ * German is not written; its Portuguese is, for `/pt/record`.
  */
-const LEGAL_ONLY = ['legal.terms.', 'legal.privacy.', 'legal.cookies.', 'legal.contact.'];
+const LEGAL_ONLY = [
+  'legal.terms.',
+  'legal.privacy.',
+  'legal.cookies.',
+  'legal.contact.',
+  'legal.owner.',
+  'legal.version',
+];
 const ENGLISH_ONLY = { 'pt-PT': LEGAL_ONLY, de: [...LEGAL_ONLY, 'site.trust.'] } as const;
 const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
   ENGLISH_ONLY[language].some((prefix) => key.startsWith(prefix));
@@ -173,6 +181,12 @@ describe.each(TRANSLATED)('a site page in %s', (language) => {
   it('marks the Risk page’s table of falls, read from the English Learn messages, as English', () => {
     const html = renderSitePage('risk', ASSETS, data, language);
     expect(html).toMatch(/<div lang="en" class="contents"><div[^>]*role="region"/);
+  });
+
+  it('Terms marks its link to the Risk page, whose title is translated, in the language', () => {
+    const html = unescaped(renderSitePage('terms', ASSETS, data, language));
+    const title = siteTranslator('legal', language)('risk.title');
+    expect(html).toMatch(new RegExp(`<a href="/risk" lang="${language}"[^>]*>${title}</a>`));
   });
 
   it('writes the day each official link was read in the language', () => {
