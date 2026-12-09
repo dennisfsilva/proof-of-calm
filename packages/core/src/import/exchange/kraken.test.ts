@@ -259,6 +259,32 @@ describe('readExchangeFile folds the receipts of one refid and coin', () => {
     ]);
   });
 
+  // An entry whose amount, paid less the fee, is not above 0 fails EntrySchema too: a fee-only buy, a euro leg below
+  // the coin fee's share once that share is rounded to the cent, or a sale for nothing is unreadable for the same reason.
+  it('leaves a purchase or a sale whose amount after the fee is 0 or below out as unreadable in amount', () => {
+    const file = read(
+      row('LSYN1', 'TSYN0', '1 09:00:00', 'trade', 'EUR', '-50.0000', '0.2600'),
+      row('LSYN2', 'TSYN0', '1 09:00:00', 'trade', 'BTC', '0.0010000000'),
+      row('LSYN3', 'TSYN1', '1 09:00:00', 'trade', 'EUR', '-0.0000', '0.1000'),
+      row('LSYN4', 'TSYN1', '1 09:00:00', 'trade', 'BTC', '0.0004000000'),
+      row('LSYN5', 'TSYN2', '1 09:00:00', 'trade', 'EUR', '-0.0051'),
+      row('LSYN6', 'TSYN2', '1 09:00:00', 'trade', 'BTC', '1', '0.99'),
+      row('LSYN7', 'TSYN3', '1 09:00:00', 'trade', 'EUR', '0.0000'),
+      row('LSYN8', 'TSYN3', '1 09:00:00', 'trade', 'BTC', '-0.001'),
+    );
+    expect([
+      file?.movements.map((m) => [m.lines, m.role, m.amount, m.fee]),
+      file?.leftOut.map((r) => [r.reason, r.lines, r.column]),
+    ]).toEqual([
+      [[[2, 3], 'purchase', '50', '0.26']],
+      [
+        ['unreadable', [4, 5], 'amount'],
+        ['unreadable', [6, 7], 'amount'],
+        ['unreadable', [8, 9], 'amount'],
+      ],
+    ]);
+  });
+
   it('leaves a bonus under a trade’s refid for the coin it bought out as unpaired, named by its line', () => {
     const file = read(
       row('LSYN1', 'TSYN1', '1 09:00:00', 'trade', 'ZEUR', '-10.00'),
