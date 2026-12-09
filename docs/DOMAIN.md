@@ -915,6 +915,16 @@ alone, and the others and the country stay; a value whose envelope it refuses is
 Builds before 2026-12-09's fix refuse a whole record when a purchase carries a key they do not know (`from`, `fee`),
 so a rollback to one of them empties the tab's record.
 
+The record's kept stamp (decided 2026-12-09; `packages/app/src/features/record/site/kept.ts`): `kept: { at, digest }`
+on the record's envelope, written by the keep page's island once its record file is handed to the browser
+(`withKept`), and read by the record page's Keep bar (`keepState`). `at` is the instant it was handed; `digest` is
+`recordDigest`, FNV-1a 32-bit as 8 hex digits over the canonical JSON of `[country, purchases]`, each purchase as
+`[id, coin, paid, fee or null, date, units, estimated, from or null]` in that order, so key order never matters: a
+change check, never a secret. The bar is hidden with no purchase; it says never kept when the record holds no stamp or
+one `KeptSchema` refuses (the record and its purchases stay); kept at `at` while the digest matches; changed when the
+purchases or the country changed since. `v` stays 1: the stamp rides on the envelope, which every build since the
+record page's first keeps through its read and rewrites, so a rollback keeps it.
+
 The record page's file read (decided 2026-12-09; `readPageFile` in
 `packages/app/src/features/record/site/file.ts`, the one module the page loads on "Read a file") turns an exchange's
 export, read by §3.13's `readExchangeFile`, into purchases on the page, on the device; nothing of the file leaves it.
