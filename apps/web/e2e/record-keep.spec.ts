@@ -7,7 +7,8 @@ import { routeFixturePrices, test } from './support';
 // The keep page (docs/ROADMAP.md M3 Done when 8; .claude/rules/record-page.md): the record file first, then
 // installing, then restoring, its island handing the tab's record to the browser as the record file, which the app
 // restores with the same purchases (ADR-0045 Deviations of 2026-12-09). Its foot is the record page's: the Risk link and the legal pages' links, no site line
-// (docs/LEGAL.md §5). Nothing leaves the device but the page's own static files and its script. Desktop and iphone.
+// (docs/LEGAL.md §5). Nothing leaves the device but the page's own static files and its script. The record page's Keep
+// bar reads what the keep page handed (docs/DOMAIN.md §3.11). Desktop and iphone.
 
 const PATH = '/en/keep';
 const DOOR =
@@ -65,23 +66,32 @@ async function openKeep(page: Page) {
   await expect(save(page)).toBeVisible();
 }
 
-/** On the record page, a Bitcoin purchase typed in, then the synthetic Kraken file read: seven lines. */
-async function writeRecord(page: Page) {
+/** The record page with its island started. */
+async function openRecord(page: Page) {
   await page.goto('/en/record');
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+}
+
+/** A Bitcoin purchase typed in on the record page: `lines` lines after it. */
+async function typePurchase(page: Page, paid: string, date: string, lines: number) {
   const coin = page.getByRole('combobox', { name: 'Coin' });
   await coin.fill('bit');
   await expect(coin).toHaveAttribute('aria-expanded', 'true');
   await coin.press('ArrowDown');
   await expect(coin).toHaveAttribute('aria-activedescendant', 'record-coin-BTC');
   await coin.press('Enter');
-  await page.getByLabel('Paid (€)').fill('100');
-  await page.getByLabel('Purchase date').fill('2025-03-01');
+  await page.getByLabel('Paid (€)').fill(paid);
+  await page.getByLabel('Purchase date').fill(date);
   await page.getByRole('button', { name: 'Write down' }).click();
-  const lines = page.locator('form ol > li');
-  await expect(lines).toHaveCount(1);
+  await expect(page.locator('form ol > li')).toHaveCount(lines);
+}
+
+/** On the record page, a Bitcoin purchase typed in, then the synthetic Kraken file read: seven lines. */
+async function writeRecord(page: Page) {
+  await openRecord(page);
+  await typePurchase(page, '100', '2025-03-01', 1);
   await page.locator('#record-file-input').setInputFiles(KRAKEN);
-  await expect(lines).toHaveCount(7);
+  await expect(page.locator('form ol > li')).toHaveCount(7);
 }
 
 /** Puts `purchases` into the tab's record as the record page would, then reloads the keep page. */
@@ -306,5 +316,68 @@ test('the request log of the keep page carries no amount, date or units', async 
     expect(url.pathname, request.url()).not.toMatch(/^\/(?:api|data)\//);
     expect(request.resourceType(), request.url()).not.toMatch(/^(?:fetch|xhr)$/);
     if (request.resourceType() === 'script') expect(url.pathname, request.url()).toMatch(/^\/assets\/islands\//);
+  }
+});
+
+/** The second typed purchase, in any form a request could carry it. */
+const SECOND = /(?<![\w.])250(?![\w.])|2025-06-02|02\/06\/2025/;
+
+test('the record page’s Keep bar says never kept, then handed at a time, then changed, and a reload keeps it', async ({
+  page,
+  context,
+}) => {
+  await openRecord(page);
+  const bar = page.locator('section[data-keep-bar]');
+  await expect(bar).toBeHidden();
+  await typePurchase(page, '100', '2025-03-01', 1);
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await bar.getByRole('link', { name: 'Keep this record' }).click();
+  await expect(page).toHaveURL(/\/en\/keep$/);
+  await expect(save(page)).toBeVisible();
+  const event = page.waitForEvent('download');
+  await save(page).click();
+  await event;
+  await expect(keepStatus(page)).toContainText('was handed to your browser at');
+
+  // Back, from the cache or a fresh load: the bar reads the stamp the keep page wrote.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/record$/);
+  await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');
+  const [time, date] = await bar.locator('time').allTextContents();
+  expect(time).toBe('12:00');
+  expect(date).toMatch(/\d{4}/);
+  await expect(bar.getByRole('link')).toHaveCount(0);
+
+  // A purchase typed after the file was handed: the bar says the record changed and links the keep page again.
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await typePurchase(page, '250', '2025-06-02', 2);
+  const changed = 'The record changed after the file was handed to your browser. Keep the changed record';
+  await expect(bar).toHaveText(changed);
+  await expect(bar.getByRole('link', { name: 'Keep the changed record' })).toHaveAttribute('href', '/en/keep');
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(bar).toHaveText(changed);
+  expectNoPageError();
+  expect(await violations(page)).toEqual([]);
+
+  // A new tab holds no record, so no bar.
+  const other = await context.newPage();
+  await openRecord(other);
+  await expect(other.locator('section[data-keep-bar]')).toBeHidden();
+  await other.close();
+
+  // Nothing typed left the device: no amount, units or date in any request.
+  const origin = new URL(page.url()).origin;
+  expect(requests.length).toBeGreaterThan(0);
+  for (const request of requests) {
+    const url = new URL(request.url());
+    if (url.protocol === 'blob:') continue;
+    expect(url.origin, request.url()).toBe(origin);
+    expect(request.method(), request.url()).toBe('GET');
+    expect(url.search, request.url()).toBe('');
+    expect(request.postData(), request.url()).toBeNull();
+    expect(decodeURIComponent(request.url()), request.url()).not.toMatch(FROM_RECORD);
+    expect(decodeURIComponent(request.url()), request.url()).not.toMatch(SECOND);
   }
 });
