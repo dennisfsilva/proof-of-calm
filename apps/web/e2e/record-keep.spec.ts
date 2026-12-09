@@ -229,7 +229,10 @@ test('the record written in this tab downloads as the record file and the status
     const rows = there.getByRole('button', { name: /Extra buy|Starting amount/ });
     await expect(rows).toHaveCount(7);
     await rows.filter({ hasText: /Extra buy/ }).first().click();
-    await expect(there.getByLabel('Venue (optional)')).toHaveValue('Kraken');
+    await there.getByRole('button', { name: 'Edit entry' }).click();
+    const sheet = there.getByRole('dialog');
+    await sheet.getByRole('button', { name: 'Venue and note' }).click();
+    await expect(sheet.getByRole('textbox', { name: /^Venue/u })).toHaveValue('Kraken');
     await there.keyboard.press('Escape');
 
     await there.goto('/portfolio');
