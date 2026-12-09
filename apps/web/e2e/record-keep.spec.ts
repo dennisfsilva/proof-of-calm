@@ -270,8 +270,16 @@ test('an empty tab says nothing is written down and links to the record page', a
   expectNoPageError();
 });
 
-test('a purchase without units stays out of the file and the status counts it', async ({ page }) => {
-  await seedRecord(page, [seeded('1', '0.0011'), seeded('2', null)]);
+test('a purchase without units stays out of the file, the status counts it and the bar stays never kept', async ({
+  page,
+}) => {
+  // The record page first, so Back returns to it.
+  await openRecord(page);
+  await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [
+    RECORD_KEY,
+    JSON.stringify({ v: 1, country: null, purchases: [seeded('1', '0.0011'), seeded('2', null)] }),
+  ] as const);
+  await openKeep(page);
   const event = page.waitForEvent('download');
   await save(page).click();
   expect((await event).suggestedFilename()).toBe(FILE_NAME);
@@ -279,6 +287,15 @@ test('a purchase without units stays out of the file and the status counts it', 
   await expect(keepStatus(page)).toContainText(
     'Purchases not in the file: 1. A purchase without units is left out: type its units on the record page to include it.',
   );
+
+  // The left-out purchase is in no file, so the keep island writes no stamp and the bar still says closing erases it.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/record$/);
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  const bar = page.locator('section[data-keep-bar]');
+  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await expect(bar.getByRole('link', { name: 'Keep this record' })).toHaveAttribute('href', '/en/keep');
+  expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).toBeNull();
   expectNoPageError();
 });
 
