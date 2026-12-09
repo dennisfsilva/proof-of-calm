@@ -4,6 +4,7 @@ import {
   type CoinId,
   compareDates,
   decimal,
+  epochDay,
   type ExchangeFileError,
   type ExchangeId,
   err,
@@ -25,6 +26,8 @@ import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 // readers and the ZIP reader stay out of the page's first script. Nothing here leaves the device, and no text of the
 // file reaches a result but through the core's readers, which hold none of a cell's free text.
 export { readFileText, type ZipError } from '../../../lib/adapters/zip';
+
+const DAY_MS = 86_400_000;
 
 /** Why a row of the file is not a purchase on the page, in the order the page lists them. */
 export type LeftOutGroup =
@@ -157,8 +160,12 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
   }
   if (movement.currency !== 'EUR' || movement.amount === null) return 'currency';
   if (!context.listed.has(movement.coin)) return 'notListed';
-  const date = todayIn(epochMs(movement.at), context.timeZone);
   const { min, max } = dateBounds(context.today);
+  // Every zone is less than a day from UTC, so an instant this far outside the bounds is outside them in any zone;
+  // checked first, because the readers accept years Intl names no calendar date for (0999, or 10000 east of UTC).
+  const at = epochMs(movement.at);
+  if (at < (epochDay(min) - 1) * DAY_MS || at >= (epochDay(max) + 2) * DAY_MS) return 'unreadable';
+  const date = todayIn(at, context.timeZone);
   if (compareDates(date, min) < 0 || compareDates(date, max) > 0) return 'unreadable';
   const parsed = PurchaseSchema.safeParse({
     id: fileId(movement.key),
