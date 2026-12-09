@@ -1,8 +1,8 @@
 import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
 import { type Dataset, DatasetSchema } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
-import { closeFor, pageCredit } from './closes.ts';
-import type { Purchase } from './record.ts';
+import { closeFor, pageCredit, pricedPurchase } from './closes.ts';
+import { type Purchase, readRecord, writeRecord } from './record.ts';
 
 // The day's own reference close for a purchase, never a neighbour's (packages/data/DATA-LICENSE.md: a missing day is
 // never filled), and the credit line the record's purchases call for (its Credit section, as `creditOn` chooses one).
@@ -54,6 +54,51 @@ const bought = (units: string | null, krakenOnly = false, fromUsd = false): Purc
   estimated: true,
   krakenOnly,
   fromUsd,
+});
+
+describe('pricedPurchase', () => {
+  const base = { id: 'p2', coin: 'AAVE' as CoinId, paid: '0.01' as Money, date: day('2021-01-10') };
+  // closeFor on packages/data/prices/AAVE-EUR.json's 2021-01-10 as of 2026-12-09: Kraken's alone.
+  const aaveDay = { close: '103.45', krakenOnly: true, fromUsd: false };
+
+  it('keeps the day’s flags with the estimate', () => {
+    expect(pricedPurchase({ ...base, paid: '100' as Money }, aaveDay, 4)).toEqual({
+      ...base,
+      paid: '100',
+      units: '0.9666',
+      estimated: true,
+      krakenOnly: true,
+      fromUsd: false,
+    });
+    expect(pricedPurchase(base, { close: '14.397585166', krakenOnly: true, fromUsd: true }, 8)).toMatchObject({
+      units: '0.00069456',
+      krakenOnly: true,
+      fromUsd: true,
+    });
+  });
+
+  it('gives no units and neither flag on a day with no close', () => {
+    expect(pricedPurchase(base, null, 4)).toEqual({
+      ...base,
+      units: null,
+      estimated: true,
+      krakenOnly: false,
+      fromUsd: false,
+    });
+  });
+
+  it('drops the day’s flags when the estimate cuts to 0, so a reload keeps the whole record', () => {
+    const priced = pricedPurchase(base, aaveDay, 4);
+    expect(priced).toMatchObject({ units: null, krakenOnly: false, fromUsd: false });
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+    };
+    writeRecord(storage, { v: 1, country: null, purchases: [bought('0.001'), priced] });
+    expect(readRecord(storage).purchases).toEqual([bought('0.001'), priced]);
+  });
 });
 
 describe('pageCredit', () => {

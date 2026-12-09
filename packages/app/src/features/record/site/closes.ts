@@ -1,6 +1,7 @@
 import type { CalendarDate, Price } from '@proofofcalm/core';
 import type { Dataset } from '@proofofcalm/data';
 import type { ClosesCredit } from '../../../lib/closes/reference-closes';
+import { estimateUnits } from './line';
 import type { Purchase } from './record';
 
 // The record page's closes: a purchase's units are estimated from its own day's reference close only, never a
@@ -12,6 +13,20 @@ type DayClose = { readonly close: Price; readonly krakenOnly: boolean; readonly 
 export function closeFor(dataset: Dataset, date: CalendarDate): DayClose | null {
   const day = dataset.days.find((each) => each.date === date);
   return day ? { close: day.close, krakenOnly: day.only === 'kraken', fromUsd: day.from !== undefined } : null;
+}
+
+/**
+ * The purchase as typed, priced from `day` (`closeFor`'s answer): the units estimated at the coin's `decimals`, and the
+ * day's flags only with them, since a stored purchase with flags and no units is refused and the tab's record with it.
+ */
+export function pricedPurchase(
+  base: Pick<Purchase, 'id' | 'coin' | 'paid' | 'date'>,
+  day: DayClose | null,
+  decimals: number,
+): Purchase {
+  const units = day ? estimateUnits(base.paid, day.close, decimals) : null;
+  const flags = day && units !== null ? day : { krakenOnly: false, fromUsd: false };
+  return { ...base, units, estimated: true, krakenOnly: flags.krakenOnly, fromUsd: flags.fromUsd };
 }
 
 /**
