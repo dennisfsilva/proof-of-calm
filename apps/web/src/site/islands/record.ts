@@ -179,7 +179,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         for (const slot of row.querySelectorAll<HTMLElement>('button [data-slot], [data-units-hint] [data-slot]'))
           slot.textContent = slots[slot.dataset.slot as keyof typeof slots] ?? '';
         $(line, 'p[data-held]').replaceChildren(
-          fill($(line, `template[data-held="${view.held.form}"]`), { count: String(view.held.count) }),
+          fill($(line, `template[data-held="${view.held.form}"]`), { count: format.count(view.held.count) }),
         );
         const holding = $<HTMLElement>(line, 'p[data-holding]');
         holding.hidden = view.holding === null;
@@ -191,7 +191,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     const dates =
       said === null ? {} : said.form === 'other' ? { first: said.first, last: said.last } : { date: said.date };
     const slots = Object.fromEntries(Object.entries(dates).map(([slot, day]) => [slot, format.date(day)]));
-    const total = said && { ...slots, count: String(said.count), paid: format.money(said.paid, 'EUR') };
+    const total = said && { ...slots, count: format.count(said.count), paid: format.money(said.paid, 'EUR') };
     const gone =
       removed &&
       fill($(status, 'template[data-removed]'), {
