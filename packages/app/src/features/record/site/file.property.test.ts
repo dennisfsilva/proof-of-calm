@@ -39,10 +39,7 @@ const row = fc.record({
   amount: fc.constantFrom('50.00', '0.10', ''),
   fee: fc.constantFrom('-1.00', ''),
   currency: fc.constantFrom('EUR', 'USD'),
-  datetime: fc.oneof(
-    fc.constantFrom('2026-05-04T23:30:00Z', '2027-01-01T00:00:00Z', '2026-13-01T00:00:00Z'),
-    accepted,
-  ),
+  datetime: fc.oneof(fc.constantFrom('2026-05-04T23:30:00Z', '2027-01-01T00:00:00Z', '2026-13-01T00:00:00Z'), accepted),
   id: fc.nat({ max: 12 }),
 });
 type Row = typeof row extends fc.Arbitrary<infer T> ? T : never;
@@ -107,7 +104,15 @@ describe('readPageFile (property)', () => {
   });
 
   it('reads a buy dated at any accepted instant in any zone, or leaves it out as unreadable', () => {
-    const buy = { kind: 'buy', symbol: 'BTC', shares: '0.001', amount: '50.00', fee: '-1.00', currency: 'EUR', id: 0 };
+    const buy = {
+      kind: 'buy',
+      symbol: 'BTC',
+      shares: '0.001',
+      amount: '50.00',
+      fee: '-1.00',
+      currency: 'EUR',
+      id: 0,
+    } as const;
     fc.assert(
       fc.property(accepted, zone, (datetime, timeZone) => {
         const read = readPageFile(exportOf([{ ...buy, datetime }]), context(EMPTY, timeZone));
