@@ -34,7 +34,7 @@ const COINS: readonly PageCoin[] = [
     decimals: 8,
   },
 ];
-const LINKS = { risk: '/site/risk', otherAssets: '/en/door/other-assets' };
+const LINKS = { risk: '/site/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' };
 const ROOT = resolve(import.meta.dirname, '../../../../../..');
 
 let rules: HoldingRules;
@@ -331,6 +331,37 @@ describe('SiteRecordPage', () => {
     expect(templateText(credit, 'template[data-credit="kraken"]')).toBe(words.kraken);
     expect(templateText(credit, 'template[data-credit="mixed"]')).toBe(words.mixed);
     expect(templateText(credit, 'template[data-credit-fx]')).toBe(words.fx);
+  });
+
+  it('holds the Keep bar, hidden, after the credit line, with its three states as templates and no live region', () => {
+    const { doc } = render();
+    const bar = one(doc, 'section[data-keep-bar]');
+    expect(bar.hidden).toBe(true);
+    expect(bar.closest('[aria-live], [role="status"]')).toBeNull();
+    expect(bar.hasAttribute('aria-live')).toBe(false);
+    const credit = one(doc, '[data-credit-line]');
+    expect(credit.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(all(bar, 'template').map((each) => each.dataset.keep)).toEqual(['never', 'current', 'changed']);
+    expect(templateText(bar, 'template[data-keep="never"]')).toBe('Keep this record Closing this tab erases it.');
+    expect(templateText(bar, 'template[data-keep="current"]')).toBe(
+      'The record file was handed to your browser at  on .',
+    );
+    expect(templateText(bar, 'template[data-keep="changed"]')).toBe(
+      'The record changed after the file was handed to your browser. Keep the changed record',
+    );
+    const current = (one(bar, 'template[data-keep="current"]') as HTMLTemplateElement).content;
+    expect(all(current, 'time').map((each) => each.dataset.slot)).toEqual(['time', 'date']);
+    expect(all(current, 'a')).toEqual([]);
+  });
+
+  it('links the Keep bar’s never and changed states to the keep page, in the same tab', () => {
+    const { doc } = render();
+    for (const state of ['never', 'changed']) {
+      const content = (one(doc, `template[data-keep="${state}"]`) as HTMLTemplateElement).content;
+      const links = all(content, 'a');
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(['/en/keep']);
+      expect(links[0]?.hasAttribute('target')).toBe(false);
+    }
   });
 
   it('has a hidden hint beside Write down for a price file that could not be read', () => {
