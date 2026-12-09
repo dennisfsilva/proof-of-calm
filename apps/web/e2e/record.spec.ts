@@ -63,7 +63,10 @@ const computedFrom = (page: Page) => page.getByText(/^Computed from your dates u
  * so a click aimed at the radio lands on nothing a person can see.
  */
 async function choose(page: Page, name: string) {
-  await page.locator('fieldset label').filter({ has: page.getByRole('radio', { name }) }).click();
+  await page
+    .locator('fieldset label')
+    .filter({ has: page.getByRole('radio', { name }) })
+    .click();
   await expect(page.getByRole('radio', { name })).toBeChecked();
 }
 
