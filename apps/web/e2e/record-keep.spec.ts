@@ -30,6 +30,7 @@ const KRAKEN = {
 /** The typed purchase and the Kraken file's, in any form a request could carry them. */
 const FROM_RECORD = /(?<![\w.])100(?![\w.])|2025-03-01|01\/03\/2025|2025-12-0\d|0\.0011|SYNTH|00000000-0000-4000/;
 const RECORD_KEY = 'poc.page-record';
+const KEPT_KEY = 'poc.page-kept';
 
 let requests: Request[] = [];
 let errors: string[] = [];
@@ -340,20 +341,37 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
   await event;
   await expect(keepStatus(page)).toContainText('was handed to your browser at');
 
-  // Back, from the cache or a fresh load: the bar reads the stamp the keep page wrote.
+  // Back: Playwright's Chromium runs with the page cache off and WebKit loads the page afresh here too, so this is a
+  // fresh load, and the bar reads the stamp the keep page wrote under its own key.
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/record$/);
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');
   const [time, date] = await bar.locator('time').allTextContents();
   expect(time).toBe('12:00');
   expect(date).toMatch(/\d{4}/);
   await expect(bar.getByRole('link')).toHaveCount(0);
+  const stamp = await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY);
+  expect(JSON.parse(stamp ?? 'null')).toMatchObject({ v: 1, at: expect.any(String), digest: expect.any(String) });
+  const stored = JSON.parse((await page.evaluate((key) => sessionStorage.getItem(key), RECORD_KEY)) ?? 'null');
+  expect(Object.keys(stored).sort()).toEqual(['country', 'purchases', 'v']);
 
-  // A purchase typed after the file was handed: the bar says the record changed and links the keep page again.
-  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  // A restore from the page cache, as a browser with it on does after Back: the bar shows what storage holds now.
+  const restore = () =>
+    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.evaluate((key) => sessionStorage.removeItem(key), KEPT_KEY);
+  await restore();
+  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [KEPT_KEY, stamp ?? ''] as const);
+  await restore();
+  await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');
+
+  // A purchase typed after the file was handed: the stamp stays, the bar says the record changed and links the keep
+  // page again.
   await typePurchase(page, '250', '2025-06-02', 2);
   const changed = 'The record changed after the file was handed to your browser. Keep the changed record';
   await expect(bar).toHaveText(changed);
+  expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).toBe(stamp);
   await expect(bar.getByRole('link', { name: 'Keep the changed record' })).toHaveAttribute('href', '/en/keep');
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
