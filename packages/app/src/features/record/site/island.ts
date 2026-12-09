@@ -4,6 +4,7 @@
 export { deviceTimeZone, todayIn } from '../../../lib/adapters/clock';
 export { loadReferenceCloses, toPriceHistory } from '../../../lib/closes/reference-closes';
 export { createDateFormatter, createFormatters, createNumberInput } from '../../../lib/format';
+export { createAxisDateFormatter } from '../../../lib/format/axis-date';
 export { type Locales, localesFor, UI_LANGUAGES, type UiLanguage } from '../../../lib/i18n/locale';
 export { chartCredit, closeFor, pageCredit, pricedPurchase } from './closes';
 export {
