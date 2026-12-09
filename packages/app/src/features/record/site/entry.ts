@@ -2,9 +2,11 @@ import {
   type CalendarDate,
   type CoinId,
   compareDates,
+  decimalPlaces,
   isPositive,
   type Money,
   parseCalendarDate,
+  type Units,
 } from '@proofofcalm/core';
 import { createNumberInput, type NumberInput } from '../../../lib/format';
 import { dateBounds, type PageCoin } from './coins';
@@ -31,6 +33,16 @@ const amountOf = (typed: string): Money | null => {
   const read = amounts.parse<Money>(typed);
   return read.ok && isPositive(read.value) ? read.value : null;
 };
+
+/**
+ * Units typed over a line's estimate, read as the amount is (en-GB, ADR-0034): more than 0 and at most the coin's
+ * `decimals` places once normalised, so `1.50` is `1.5`; otherwise null, and the page shows the units' hint.
+ */
+export function readUnits(typed: string, decimals: number): Units | null {
+  amounts ??= createNumberInput('en-GB');
+  const read = amounts.parse<Units>(typed);
+  return read.ok && isPositive(read.value) && decimalPlaces(read.value) <= decimals ? read.value : null;
+}
 
 const within = (date: CalendarDate, min: CalendarDate, max: CalendarDate) =>
   compareDates(date, min) >= 0 && compareDates(date, max) <= 0;

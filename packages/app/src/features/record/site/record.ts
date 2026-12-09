@@ -1,4 +1,4 @@
-import { CalendarDateSchema, CoinIdSchema, MoneySchema, UnitsSchema } from '@proofofcalm/core';
+import { CalendarDateSchema, CoinIdSchema, MoneySchema, type Units, UnitsSchema } from '@proofofcalm/core';
 import * as z from 'zod/mini';
 
 // The record page's record: the tab's own copy of what the person typed, kept in sessionStorage so a reload keeps it
@@ -9,7 +9,8 @@ import * as z from 'zod/mini';
  * One purchase as typed: what was paid and when, and the units estimated from that day's reference close, null on a day
  * with none (a missing day is never filled, packages/data/DATA-LICENSE.md). The day's close is Kraken's alone
  * (`krakenOnly`) or Kraken's US dollar close converted at the ECB's rate (`fromUsd`), for the credit line; both are
- * false without units.
+ * false without units. Units the person typed are not `estimated`, name no close and so carry neither flag; a value
+ * stored before units could be typed still reads, so `v` stays 1.
  */
 export const PurchaseSchema = z
   .strictObject({
@@ -18,12 +19,18 @@ export const PurchaseSchema = z
     paid: MoneySchema,
     date: CalendarDateSchema,
     units: z.nullable(UnitsSchema),
-    estimated: z.literal(true),
+    estimated: z.boolean(),
     krakenOnly: z.boolean(),
     fromUsd: z.boolean(),
   })
   .check(
-    z.refine((p) => (p.units !== null || !p.krakenOnly) && (!p.fromUsd || p.krakenOnly), 'Expected the day flags'),
+    z.refine(
+      (p) =>
+        (p.units !== null || !p.krakenOnly) &&
+        (!p.fromUsd || p.krakenOnly) &&
+        (p.estimated || (p.units !== null && !p.krakenOnly)),
+      'Expected the day flags',
+    ),
   );
 export type Purchase = z.infer<typeof PurchaseSchema>;
 
@@ -66,4 +73,18 @@ export function writeRecord(storage: Pick<Storage, 'setItem'>, record: PageRecor
 /** The record with `purchase` after the others; the record given is left as it was. */
 export function addPurchase(record: PageRecord, purchase: Purchase): PageRecord {
   return { ...record, purchases: [...record.purchases, purchase] };
+}
+
+/** The record without the purchase `id`; unchanged when none has it. Remove takes no confirmation and has no undo. */
+export function removePurchase(record: PageRecord, id: string): PageRecord {
+  const purchases = record.purchases.filter((each) => each.id !== id);
+  return purchases.length === record.purchases.length ? record : { ...record, purchases };
+}
+
+/** The record with `units` typed over the purchase `id`'s: not estimated, so no day's close is credited for it. */
+export function setUnits(record: PageRecord, id: string, units: Units): PageRecord {
+  if (!record.purchases.some((each) => each.id === id)) return record;
+  const typed = (each: Purchase): Purchase =>
+    each.id === id ? { ...each, units, estimated: false, krakenOnly: false, fromUsd: false } : each;
+  return { ...record, purchases: record.purchases.map(typed) };
 }

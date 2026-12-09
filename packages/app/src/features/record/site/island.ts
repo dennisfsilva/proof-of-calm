@@ -14,7 +14,7 @@ export {
   pageCoins,
   readCoinOption,
 } from './coins';
-export { type EntryHint, type EntryRead, readEntry } from './entry';
+export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
 export {
   addPurchase,
@@ -25,6 +25,8 @@ export {
   PurchaseSchema,
   RECORD_KEY,
   readRecord,
+  removePurchase,
+  setUnits,
   writeRecord,
 } from './record';
 export { decodePageRule, encodePageRule, type HoldingRules } from './rules';

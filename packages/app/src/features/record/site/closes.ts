@@ -32,10 +32,10 @@ export function pricedPurchase(
 /**
  * The credit line the record's estimates call for (packages/data/DATA-LICENSE.md, Credit), as `creditOn` chooses a
  * file's: Kraken's when every close used is Kraken's alone, mixed when some are, the mean when none are; `fx` when one
- * is converted from US dollars. Null when no purchase has units, since then no close is shown.
+ * is converted from US dollars. Null when no purchase has estimated units, since typed units use no close.
  */
 export function pageCredit(purchases: readonly Purchase[]): { kind: ClosesCredit; fx: boolean } | null {
-  const used = purchases.filter((each) => each.units !== null);
+  const used = purchases.filter((each) => each.estimated && each.units !== null);
   if (used.length === 0) return null;
   const kraken = used.filter((each) => each.krakenOnly).length;
   const kind = kraken === 0 ? 'mean' : kraken === used.length ? 'kraken' : 'mixed';

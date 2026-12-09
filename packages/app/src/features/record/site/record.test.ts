@@ -83,7 +83,9 @@ describe('the page record', () => {
     const storage = memoryStorage();
     const estimated = addPurchase(EMPTY, { ...purchase, krakenOnly: true, fromUsd: true });
     const typed = setUnits(estimated, 'p1', '0.5' as Units);
-    expect(typed.purchases).toEqual([{ ...purchase, units: '0.5', estimated: false, krakenOnly: false, fromUsd: false }]);
+    expect(typed.purchases).toEqual([
+      { ...purchase, units: '0.5', estimated: false, krakenOnly: false, fromUsd: false },
+    ]);
     expect(estimated.purchases[0]).toMatchObject({ units: '0.00123456', estimated: true, krakenOnly: true });
     writeRecord(storage, typed);
     expect(readRecord(storage)).toEqual(typed);
