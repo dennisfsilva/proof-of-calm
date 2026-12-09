@@ -142,6 +142,17 @@ describe('dates (ADR-0018)', () => {
     }
   });
 
+  // A chart's two axis dates sit side by side under it, so pt-PT's long date gives way to the locale's own short
+  // month there; a language whose date already has one writes the same as `date` (docs/CONTENT-STYLE.md §4).
+  it('writes an axis date with the month’s short name in the UI language, its parts unbroken', () => {
+    expect(pt.axisDate('2025-03-01' as CalendarDate)).toBe(nb('1 mar. 2025'));
+    expect(pt.axisDate('2026-12-03' as CalendarDate)).toBe(nb('3 dez. 2026'));
+    expect(en.axisDate('2025-03-01' as CalendarDate)).toBe(en.date('2025-03-01' as CalendarDate));
+    expect(en.axisDate('2029-09-01' as CalendarDate)).toBe(nb('1 Sept 2029'));
+    expect(de.axisDate('2026-12-03' as CalendarDate)).toBe(de.date('2026-12-03' as CalendarDate));
+    expect(createFormatters('en-US', 'en-US').axisDate('2025-03-01' as CalendarDate)).toBe(nb('Mar 1, 2025'));
+  });
+
   // The holding-date page's script writes its dates through this alone, without the rest of the layer.
   it('writes with createDateFormatter exactly what createFormatters().date writes', () => {
     const dates = ['2026-10-16', '2029-09-01', '2024-02-29', '2009-01-03', '2027-12-31'] as CalendarDate[];
