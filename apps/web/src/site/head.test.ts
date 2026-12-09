@@ -179,10 +179,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     for (const name of ['terms', 'en/record'] as const) {
       const html = renderSitePage(name, assets, data);
       const row = html.slice(html.indexOf('<nav aria-label="Legal information">'), html.indexOf('</nav>'));
-      const items = row.match(/<span class="inline-block"><a [^>]*>[^<]+<\/a>( ·)?<\/span>/g) ?? [];
+      const items = row.match(/<span class="inline-block"><a [^>]*>[^<]+<\/a>(\u00a0·)?<\/span>/g) ?? [];
       expect(items, name).toHaveLength(6);
       expect(
-        items.filter((item) => item.includes(' ·</span>')),
+        items.filter((item) => item.includes('\u00a0·</span>')),
         name,
       ).toHaveLength(5);
       expect(items.at(-1), name).not.toContain('·');

@@ -23,8 +23,11 @@ const leaves = (node: string | Tree, path = ''): [string, string][] =>
     ? [[path, node]]
     : Object.entries(node).flatMap(([key, value]) => leaves(value, path === '' ? key : `${path}.${key}`));
 
-/** The four legal pages whose English waits for the owner: their objects stay English in every language. */
-const ENGLISH_ONLY = ['legal.terms.', 'legal.privacy.', 'legal.cookies.', 'legal.contact.'];
+/**
+ * The four legal pages whose English waits for the owner: their objects stay English in every language. So does the
+ * record page's trust block, which only the English page `/en/record` carries until its Portuguese is written.
+ */
+const ENGLISH_ONLY = ['legal.terms.', 'legal.privacy.', 'legal.cookies.', 'legal.contact.', 'site.trust.'];
 const englishOnly = (key: string) => ENGLISH_ONLY.some((prefix) => key.startsWith(prefix));
 
 /** A message's ICU arguments and rich tags, sorted: the site messages use plain arguments only. */

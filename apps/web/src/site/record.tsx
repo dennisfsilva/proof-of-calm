@@ -2,7 +2,7 @@
 // site layout without the site line, and the record island loaded by the boot script whenever the build gives one.
 // Its coins are those of the published reference closes that the catalogue offers, from the dataset's index the build
 // reads (scripts/build.ts: the dataset is data the build serves, and product code reads no file); Portugal's rule and
-// card come from the countries' data at the build's day.
+// card come from the countries' data at the build's day. The trust block closes the main column (docs/LEGAL.md §4).
 
 import type { CountrySite } from '@proofofcalm/app/features/learn/site';
 import { type PageCoin, SiteRecordPage } from '@proofofcalm/app/features/record/site';
@@ -12,6 +12,7 @@ import { OFFERED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { DatasetIndexSchema } from '@proofofcalm/data';
 import { SiteLayout, SiteMain } from './layout';
+import { TrustBlock } from './trust';
 
 /** The coins the page offers: each coin of the dataset's `index` that the catalogue offers, alphabetical by name. */
 export function recordCoins(index: unknown): PageCoin[] {
@@ -40,6 +41,7 @@ export function recordPage({ countries, coins, today, islands }: RecordInput) {
             today={today}
             links={{ risk: '/risk', otherAssets: '/en/door/other-assets' }}
           />
+          <TrustBlock />
         </SiteMain>
       </SiteLayout>
     ),

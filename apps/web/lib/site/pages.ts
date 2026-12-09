@@ -25,5 +25,8 @@ export const SITE_LINKS: SiteLinks = {
   holding: '/en/holding-date',
 };
 
+/** The public repository, which the record page's trust block links as its source code. */
+export const SOURCE_URL = 'https://github.com/dennisfsilva/proof-of-calm';
+
 /** RFC 9116; served from public/ and outside the proxy's matcher. */
 export const SECURITY_TXT_PATH = '/.well-known/security.txt';
