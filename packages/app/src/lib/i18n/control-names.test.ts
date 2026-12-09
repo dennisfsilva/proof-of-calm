@@ -30,11 +30,13 @@ const isLabel = (text: string) => /^\p{Lu}/u.test(text) && text.length <= 40 && 
 // tense (`if you chose Later`); `open Today` names a screen, a place, so other verbs do not count.
 const isPhrase = (text: string) => text.includes(' ') || text.includes('{');
 const choose = 'cho(?:ose|se|sen)';
+const EXCHANGE_NAMES = new Set(['record.page.file.kraken', 'record.page.file.tradeRepublic']);
 
 /** Each English label another English message names mid-sentence, with that message's key. */
 const english = [...en].flatMap(([labelKey, label]) => {
-  // A country's name is no control: its forms (the `countries` namespace) name it after their preposition.
-  if (!isLabel(label) || labelKey.startsWith('countries.')) return [];
+  // A country's name is no control: its forms (the `countries` namespace) name it after their preposition. Nor is an
+  // exchange's name, which the record page's file part fills into its summary (`record.page.file.<exchange>`).
+  if (!isLabel(label) || labelKey.startsWith('countries.') || EXCHANGE_NAMES.has(labelKey)) return [];
   const inSentence = new RegExp(`${isPhrase(label) ? '\\p{Ll}' : choose} ${literal(label)}(?!\\p{L})`, 'u');
   return [...en].filter(([key, text]) => key !== labelKey && inSentence.test(text)).map(([key]) => ({ labelKey, key }));
 });
