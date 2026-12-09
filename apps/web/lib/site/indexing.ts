@@ -9,6 +9,12 @@ export const PUBLIC_INDEXABLE = false as const;
 /** Where the public pages live; the app's screens keep their own paths, such as `/learn` and `/today`. */
 export const PUBLIC_PREFIX = '/en/';
 
+/**
+ * The public pages that stay out of search whatever PUBLIC_INDEXABLE says, since they show only what one tab holds:
+ * the build gives them the robots meta and no sitemap line, and vercel.json keeps their noindex header.
+ */
+export const NOINDEX_PAGES = ['/en/keep'] as const;
+
 export type IndexFile = { file: string; text: string };
 
 /** sitemap.xml with every public page and robots.txt naming it; nothing while the pages are not indexable. */

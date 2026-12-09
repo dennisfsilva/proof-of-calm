@@ -30,7 +30,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createTranslator } from 'use-intl/core';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
-import { indexFiles, PUBLIC_INDEXABLE } from '../../lib/site/indexing';
+import { indexFiles, NOINDEX_PAGES, PUBLIC_INDEXABLE } from '../../lib/site/indexing';
 import { LEGAL_PAGES, type LegalSlug, SITE_LINKS } from '../../lib/site/pages';
 import { type SiteLanguage, SiteLanguageContext, siteTranslator } from '../../lib/site-messages';
 import { ContactPage } from './contact';
@@ -117,14 +117,16 @@ export function sitePages(data: SiteData): SitePage[] {
   ];
 }
 
-/** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts); the keep page never is. */
+/** The public pages out of search whatever the switch says, the same list vercel.json's header rules read. */
+const neverIndexed = (path: string) => NOINDEX_PAGES.some((page) => page === path);
+
+/** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts), without NOINDEX_PAGES. */
 export function siteIndexFiles(data: SiteData) {
-  const paths = sitePages(data).filter((name) => name.startsWith('en/') && name !== 'en/keep');
-  return indexFiles(
-    PUBLIC_INDEXABLE,
-    BRAND.origin,
-    paths.map((name) => `/${name}`),
-  );
+  const paths = sitePages(data)
+    .filter((name) => name.startsWith('en/'))
+    .map((name) => `/${name}`)
+    .filter((path) => !neverIndexed(path));
+  return indexFiles(PUBLIC_INDEXABLE, BRAND.origin, paths);
 }
 
 const isPublic = (name: SitePage): name is PublicPage => name.startsWith('en/');
@@ -153,7 +155,7 @@ function publicPage(name: PublicPage, { learn, countries, coins, today, islands 
       </main>
     </SiteLayout>
   );
-  const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE };
+  const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE && !neverIndexed(`/${name}`) };
   if (name === 'en/record') return { ...common, ...recordPage({ countries, coins, today, islands }) };
   if (name === 'en/keep') return { ...common, ...recordKeepPage() };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });

@@ -199,7 +199,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
 `).toBe(committedText);
   });
 
-  it('once on, drops X-Robots-Tag on /en/* only and changes nothing else', () => {
+  it('once on, drops X-Robots-Tag on /en/* but the never-indexed pages and changes nothing else', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     expect(open.headers[0]).toEqual({
       source: '/(.*)',
@@ -208,13 +208,14 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     const noindex = open.headers.filter((rule) => robots(rule.headers));
     expect(noindex).toEqual([
       { source: '/((?!en/).*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/((?:en/keep)(?:\\.html)?)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ]);
     const source = new RegExp(`^${noindex[0]?.source}$`);
     for (const path of ['/en/learn', '/en/learn/risk-honestly']) expect(source.test(path), path).toBe(false);
     for (const path of ['/', '/en', '/learn', '/learn/risk-honestly', '/today', '/terms', '/app', '/not-available']) {
       expect(source.test(path), path).toBe(true);
     }
-    expect(open.headers.slice(1, -1)).toEqual(config.headers.slice(1));
+    expect(open.headers.slice(1, -2)).toEqual(config.headers.slice(1));
     expect(open.routes).toEqual(config.routes);
     expect(open.rewrites).toEqual(config.rewrites);
   });
