@@ -19,6 +19,7 @@ import {
   readExchangeFile,
 } from '@proofofcalm/core';
 import { epochMs, todayIn } from '../../../lib/adapters/clock';
+import type { ZipError } from '../../../lib/adapters/zip';
 import { dateBounds } from './coins';
 import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
@@ -66,6 +67,10 @@ export type LeftOutItem = { readonly group: LeftOutGroup; readonly lines: readon
 export type PageFileError =
   | { readonly code: 'zip-unsupported' | 'not-recognised' | 'kraken-trades' | 'columns' | 'no-rows' }
   | { readonly code: 'too-many'; readonly count: number; readonly max: number };
+
+/** Each refusal the page's island can show, by its template's code: the readers', the ZIP's, its own size check's and a
+ * failed read's (a chunk that did not load, a storage quota). */
+export type FileProblem = PageFileError['code'] | ZipError['code'] | 'too-large' | 'failed';
 
 export type PageFileRead = {
   readonly exchange: ExchangeId;

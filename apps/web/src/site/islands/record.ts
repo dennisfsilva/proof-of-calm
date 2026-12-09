@@ -30,6 +30,7 @@ import {
 } from '@proofofcalm/app/features/record/site/island';
 import { type CoinId, compareDates } from '@proofofcalm/core';
 import { recordChart } from './record-chart';
+import { recordFile } from './record-file';
 
 /** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
 const UI_LOCALE = 'en-GB';
@@ -47,7 +48,8 @@ const lineTemplate = form?.querySelector<HTMLTemplateElement>('template[data-lin
 const credit = form?.querySelector<HTMLElement>('[data-credit-line]');
 
 if (field && listbox && paid && date && form && submit && failed && status && list && lineTemplate && credit) {
-  const today = todayIn(Date.now(), deviceTimeZone());
+  const timeZone = deviceTimeZone();
+  const today = todayIn(Date.now(), timeZone);
   const format = createFormatters(UI_LOCALE, UI_LOCALE);
   // The prerendered markup holds every node the island looks up (page.tsx; the page's tests).
   const $ = <T extends Element = HTMLTemplateElement>(root: ParentNode, selector: string) =>
@@ -154,7 +156,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         $(line, '[data-paid]').textContent = format.money(purchase.paid, 'EUR');
         const units = view.units;
         const decimals = coin?.decimals ?? 8;
-        const kind = units === null ? 'none' : purchase.estimated ? 'estimate' : 'typed';
+        const kind = units === null ? 'none' : (purchase.from ?? (purchase.estimated ? 'estimate' : 'typed'));
         $(line, 'p[data-units]').replaceChildren(
           fill(
             $(line, `template[data-units="${kind}"]`),
@@ -340,6 +342,19 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     if (event.key !== 'Enter' || !(event.target as Element).matches('[data-units-form] input') || !row) return;
     event.preventDefault();
     save(row, row.dataset.id ?? '');
+  });
+  recordFile(form, {
+    getRecord: () => record,
+    setRecord: (next) => {
+      record = next;
+    },
+    render,
+    format,
+    fill,
+    place,
+    today,
+    timeZone,
+    listed: new Set(coins.map((coin) => coin.id)),
   });
   render();
   form.dataset.ready = '';

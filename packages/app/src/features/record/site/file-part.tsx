@@ -1,26 +1,12 @@
 import { buttonVariants } from '@proofofcalm/ui/components/button';
 import { useTranslations } from 'use-intl';
+import { type FileProblem, LEFT_OUT_GROUPS } from './file';
 
 // The record page's file part, prerendered hidden: the page's island removes `hidden` once it has wired the input, so
 // a page with no script never shows a dead control. Every word the island shows after a read is a template here, so
 // the banned-words lint reads it; a slot is a `<span data-slot>` the island fills, as in the page's own templates.
-// The group names and the problem codes are the page's file read's (`site/file.ts`, built beside this part), in its
-// display order; the next change ties the two lists together.
-
-const LEFT_OUT_GROUPS = [
-  'received',
-  'sent',
-  'sales',
-  'cash',
-  'within',
-  'conversion',
-  'cancelled',
-  'unmatched',
-  'unreadable',
-  'other',
-  'currency',
-  'notListed',
-] as const;
+// The group names are the page's file read's (`site/file.ts`), in its display order, and file-part.test.tsx holds
+// one problem template for each code the island can show.
 
 /** Each refusal's code, as the island names its template, and its message key. */
 const PROBLEMS = [
@@ -35,7 +21,7 @@ const PROBLEMS = [
   ['no-rows', 'noRows'],
   ['too-many', 'tooMany'],
   ['failed', 'failed'],
-] as const;
+] as const satisfies readonly (readonly [FileProblem, string])[];
 
 const NOTE = 'text-13 text-ink-2';
 // The secondary button, since Write down holds the form's one accent fill (DESIGN §3). The input is visually hidden
