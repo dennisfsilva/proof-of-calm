@@ -78,26 +78,29 @@ export type ComboboxStep = { readonly active: number; readonly action: 'move' | 
 /**
  * A key pressed in the coin field while its list shows `count` options, `active` the one its aria-activedescendant
  * names (-1 for none), after the APG combobox with a listbox popup: the arrows move and wrap, Home and End jump to the
- * first and last, Enter chooses the active option and Escape closes the list. Any other key is the field's own.
+ * first and last, Enter chooses the active option and Escape closes the list. Any other key is the field's own. An
+ * index outside the list (it narrowed after the index was set) is no active option, so the result names -1 or an
+ * option in the list.
  */
 export function comboboxKey(key: string, active: number, count: number): ComboboxStep {
+  const current = active >= 0 && active < count ? active : -1;
   const move = (next: number): ComboboxStep =>
     count === 0 ? { active: -1, action: 'none' } : { active: next, action: 'move' };
   switch (key) {
     case 'ArrowDown':
-      return move(active < 0 || active >= count - 1 ? 0 : active + 1);
+      return move(current >= count - 1 ? 0 : current + 1);
     case 'ArrowUp':
-      return move(active <= 0 ? count - 1 : active - 1);
+      return move(current <= 0 ? count - 1 : current - 1);
     case 'Home':
       return move(0);
     case 'End':
       return move(count - 1);
     case 'Enter':
-      return { active, action: active >= 0 && active < count ? 'choose' : 'none' };
+      return { active: current, action: current >= 0 ? 'choose' : 'none' };
     case 'Escape':
       return { active: -1, action: 'close' };
     default:
-      return { active, action: 'none' };
+      return { active: current, action: 'none' };
   }
 }
 
