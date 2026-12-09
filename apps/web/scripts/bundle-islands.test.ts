@@ -236,7 +236,7 @@ describe('bundleIslands', () => {
 
   it('keeps the keep island within its script budget at brotli q3, what Vercel serves', () => {
     const { onLoad, lazy } = islandOutputs('keep');
-    const [q3, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(onLoad, quality));
+    const [q3 = 0, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(onLoad, quality));
     console.info(
       `keep island on load: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B; on the press: q3 ${brotli(lazy, 3)} B, q5 ${brotli(lazy, 5)} B`,
     );

@@ -1,6 +1,6 @@
 // The prerender entry (ADR-0045 §6): `scripts/build.ts` builds this file with `vite build --ssr`,
 // imports the result and writes one HTML file per site page, each with the head of `head.ts` and
-// no script but the theme script on the offline page and the boot script of the holding-date and record islands. The
+// no script but the theme script on the offline page and the boot script of the holding-date, record and keep islands. The
 // manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
 // and render at the build's day (ADR-0045 Deviations of 2026-11-15).
 
@@ -18,7 +18,7 @@ import {
   SiteModulePage,
   StaticLearn,
 } from '@proofofcalm/app/features/learn/site';
-import type { PageCoin } from '@proofofcalm/app/features/record/site';
+import type { KeepCountries, PageCoin } from '@proofofcalm/app/features/record/site';
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import { countryArgs } from '@proofofcalm/app/lib/countries';
 import countryMessages from '@proofofcalm/app/messages/en/countries.json';
@@ -42,7 +42,7 @@ import { LegalPage, legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
 import { OfflinePage } from './offline';
 import { recordCoins, recordPage } from './record';
-import { recordKeepPage } from './record-keep';
+import { keepCountries, recordKeepPage } from './record-keep';
 import { RiskPage } from './risk';
 
 export { headAssets };
@@ -77,15 +77,17 @@ const PRECACHED: ReadonlySet<SitePage> = new Set(['~offline']);
 
 /**
  * What `scripts/bundle-islands.ts` built: the boot script's fixed text (`BOOT_SCRIPT`, hashed in the CSP) and each
- * island's URL, which the boot script loads from its `data-entry`. Without them the holding-date and record pages are static.
+ * island's URL, which the boot script loads from its `data-entry`. Without them the holding-date, record and keep pages are static.
  */
-export type SiteIslands = { boot: string; entries: { 'holding-date': string; record: string } };
+export type SiteIslands = { boot: string; entries: { 'holding-date': string; record: string; keep?: string } };
 
 /** What the public pages read: every Learn module, every listed country at the build's day, the record page's coins, and that day. */
 export type SiteData = {
   learn: LearnSite;
   countries: CountrySite;
   coins: readonly PageCoin[];
+  /** The countries the keep page writes the record file under. */
+  keep: KeepCountries;
   today: CalendarDate;
   islands?: SiteIslands;
 };
@@ -95,9 +97,9 @@ const COUNTRY = 'en/countries/';
 
 /** `index` is the dataset's `packages/data/prices/index.json` as the build reads it; without one the page offers no coin. */
 export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, index?: unknown): Promise<SiteData> {
-  const [learn, countries] = await Promise.all([loadLearnSite(), loadCountrySite(today)]);
+  const [learn, countries, keep] = await Promise.all([loadLearnSite(), loadCountrySite(today), keepCountries()]);
   const coins = index === undefined ? [] : recordCoins(index);
-  return { learn, countries, coins, today, ...(islands !== undefined && { islands }) };
+  return { learn, countries, coins, keep, today, ...(islands !== undefined && { islands }) };
 }
 
 /**
@@ -147,7 +149,7 @@ type Rendered = {
  * the app's module does with no plan, and the holding-date page carries the tool, its island loaded by the boot
  * script, whenever the build gives one.
  */
-function publicPage(name: PublicPage, { learn, countries, coins, today, islands }: SiteData): Rendered {
+function publicPage(name: PublicPage, { learn, countries, coins, keep, today, islands }: SiteData): Rendered {
   const page = (content: ReactNode) => (
     <SiteLayout>
       <main id="main">
@@ -157,7 +159,7 @@ function publicPage(name: PublicPage, { learn, countries, coins, today, islands 
   );
   const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE && !neverIndexed(`/${name}`) };
   if (name === 'en/record') return { ...common, ...recordPage({ countries, coins, today, islands }) };
-  if (name === 'en/keep') return { ...common, ...recordKeepPage() };
+  if (name === 'en/keep') return { ...common, ...recordKeepPage({ coins, keep, islands }) };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });
   const forms = createTranslator({ locale: 'en', messages: { countries: countryMessages }, namespace: 'countries' });
   const { entries, cards, rules } = countries;
