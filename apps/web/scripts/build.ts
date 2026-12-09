@@ -91,7 +91,10 @@ const site = await step('prerender', async () => {
   const rendered: Site = await import(pathToFileURL(join(root, SSR_OUT, 'render.js')).href);
   const assets = rendered.headAssets(readFileSync(join(dist, 'app.html'), 'utf8'));
   // The public pages nest under dist/en/, which Vercel's clean URLs serve at /en/learn and /en/learn/<slug>.
-  const data = await rendered.loadSiteData(today, { boot: BOOT_SCRIPT, entries: islands.entries });
+  // The record page's coins come from the dataset's index, read here, since product code reads no file.
+  const index: unknown = JSON.parse(readFileSync(resolve(root, '../../packages/data/prices/index.json'), 'utf8'));
+  const data = await rendered.loadSiteData(today, { boot: BOOT_SCRIPT, entries: islands.entries }, index);
+  if (data.coins.length === 0) throw new Error('The record page would offer no coin: the dataset index lists none.');
   for (const name of rendered.sitePages(data)) {
     const html = rendered.renderSitePage(name, assets, data);
     checkSitePage(name, html, islands.entries);

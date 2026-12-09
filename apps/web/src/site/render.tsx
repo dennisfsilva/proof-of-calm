@@ -41,7 +41,7 @@ import { SiteLayout } from './layout';
 import { LegalPage, legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
 import { OfflinePage } from './offline';
-import { loadRecordCoins, recordPage } from './record';
+import { recordCoins, recordPage } from './record';
 import { RiskPage } from './risk';
 
 export { headAssets };
@@ -91,8 +91,10 @@ export type SiteData = {
 const TAXES = 'taxes-where-you-live';
 const COUNTRY = 'en/countries/';
 
-export async function loadSiteData(today: CalendarDate, islands?: SiteIslands): Promise<SiteData> {
-  const [learn, countries, coins] = await Promise.all([loadLearnSite(), loadCountrySite(today), loadRecordCoins()]);
+/** `index` is the dataset's `packages/data/prices/index.json` as the build reads it; without one the page offers no coin. */
+export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, index?: unknown): Promise<SiteData> {
+  const [learn, countries] = await Promise.all([loadLearnSite(), loadCountrySite(today)]);
+  const coins = index === undefined ? [] : recordCoins(index);
   return { learn, countries, coins, today, ...(islands !== undefined && { islands }) };
 }
 
