@@ -34,6 +34,7 @@ import {
 import { type CoinId, compareDates } from '@proofofcalm/core';
 import { recordChart } from './record-chart';
 import { recordFile } from './record-file';
+import { keepBar } from './record-keep-bar';
 
 /** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
 const UI_LOCALE = 'en-GB';
@@ -60,6 +61,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   date.max = today;
   for (const max of form.querySelectorAll('[data-max]')) max.textContent = format.date(today);
   const heldTo = $<HTMLElement>(form, '[data-held-to]');
+  const showKeep = keepBar($<HTMLElement>(form, 'section[data-keep-bar]'), { format, timeZone });
 
   const options = new Map<CoinId, { coin: PageCoin; option: HTMLElement }>();
   for (const option of listbox.querySelectorAll<HTMLElement>('[role="option"]')) {
@@ -222,6 +224,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         : sentence && fill($(credit, 'template[data-credit-only]'), { credit: named ?? '' });
     place(credit, line);
     void draw(record.purchases, sentence, firstEnding(coins, lastOf));
+    showKeep(record);
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).
@@ -372,6 +375,13 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     today,
     timeZone,
     listed: new Set(coins.map((coin) => coin.id)),
+  });
+  // Back from the keep page out of the page cache: the stored record holds the stamp the keep page wrote, so it is read
+  // again, and a later write keeps the stamp instead of the record held from before.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    record = readRecord(sessionStorage);
+    render();
   });
   render();
   form.dataset.ready = '';

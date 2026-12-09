@@ -214,14 +214,18 @@ describe('bundleIslands', () => {
     expect(features.filter((each) => !each.includes('packages/app/src/features/record/site/'))).toEqual([]);
   });
 
-  it('reads the clock once, writes no storage, sends nothing and writes no markup in the keep island', () => {
+  // Its one write is the tab's record with its kept stamp, once the file is handed (docs/DOMAIN.md §3.11).
+  it('reads the clock once, writes only the tab’s record, sends nothing and writes no markup in the keep island', () => {
     const { source } = outputOf('keep');
     expect(occurrences(source, 'Date.now'), 'Date.now').toBe(1);
+    expect(occurrences(source, 'writeRecord(sessionStorage, withKept('), 'writeRecord').toBe(1);
+    expect(occurrences(source, 'writeRecord('), 'writeRecord').toBe(1);
     for (const banned of [
       'new Date(',
       'localStorage',
       'indexedDB',
       'setItem',
+      'removeItem',
       'fetch(',
       'sendBeacon',
       'XMLHttpRequest',
