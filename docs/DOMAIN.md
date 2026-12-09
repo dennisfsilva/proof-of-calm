@@ -938,7 +938,8 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
 - Every other row is left out in a group, listed in this order: `received` (role `receipt`, `reward`,
   `coin-deposit`), `sent` (`coin-withdrawal`), `sales` (role `sale`), `cash` (`cash`, `benefit`), `within`,
   `conversion`, `cancelled`, `unmatched` (`unpaired`, `unpaired-sale`), `unreadable` (also a date outside the
-  bounds, or a purchase the schema refuses), `other`, `currency` (another currency or no amount) and `notListed`.
+  bounds, an amount, paid less the fee, not above 0, which `EntrySchema` refuses, so the record file could not hold
+  it, or a purchase the schema refuses; the readers already cut units to 10 decimals), `other`, `currency` (another currency or no amount) and `notListed`.
   Each group's lines are ascending and distinct; `leftOutRows` counts the distinct lines of all groups.
   `otherBuys` is §3.13's count of Trade Republic's buys of other assets, 0 for Kraken.
 - The record holds at most 2,000 purchases (`PAGE_MAX_PURCHASES`; both caps from the read's measurement at a 6×
