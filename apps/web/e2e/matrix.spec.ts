@@ -5,6 +5,7 @@ import type { Snapshot } from '@proofofcalm/app/lib/ports';
 import { type FixturePhase, fixtureNowMs, fixtureSnapshot } from '@proofofcalm/app/lib/services/fixtures';
 import type { CalendarDate, Instant, Entry as PlanEntry } from '@proofofcalm/core';
 import { classConflicts } from '@proofofcalm/ui/lib/class-conflicts.testing';
+import recordPt from '../../../packages/app/src/messages/pt-PT/record.json' with { type: 'json' };
 import portugal from '../../../packages/content/jurisdictions/pt.json' with { type: 'json' };
 import { seedPlan } from './seed';
 import {
@@ -113,6 +114,9 @@ const PAGES: readonly Entry[] = [
     path: '/en/record',
     heading: 'A record of what you put into crypto and how long you have held it',
   },
+  // The first pages under /pt/, in pt-PT (ADR-0045 Deviations of 2026-12-09); their words are the merged pt-PT file's.
+  { name: 'site-record-pt', path: '/pt/record', heading: recordPt.page.title },
+  { name: 'site-keep-pt', path: '/pt/keep', heading: recordPt.keep.title },
   { name: 'not-available', path: '/', heading: 'Not available in the United Kingdom', country: 'GB' },
   { name: 'not-found', path: '/no-such-page', heading: 'Page not found' },
 ];
