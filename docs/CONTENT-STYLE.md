@@ -835,8 +835,8 @@ form from the count and writes the formatted figure, never ICU's `#`, which foll
 A formatted date never breaks across lines: `lib/format` joins its parts with no-break spaces (U+00A0),
 and the onboarding summary and a template card's split line join each coin to its share the same way (`BTC 70%`). Short months are the
 locale's own, so en-GB writes `1 Sept 2029` beside `31 Aug 2030`; copy quotes them as formatted, never
-shortened by hand. A chart's axis dates sit side by side and cannot wrap, so they come from `format.axisDate`, a
-formatter that writes the locale's own short month. In English and German it writes the same as the date; pt-PT
+shortened by hand. A chart's axis dates sit side by side and cannot wrap, so they come from `createAxisDateFormatter`
+(`packages/app/src/lib/format/axis-date.ts`), a formatter that writes the locale's own short month. In English and German it writes the same as the date; pt-PT
 writes `1 mar. 2025`, since its short date is digits. The chart's figcaption keeps the full date (decided 2026-12-09).
 A template's `oneLine` and explanation write no date: each is a placeholder `{date:<field>}` that names one of the
 template's own date fields (`lastBuy`, `validUntil`, `sellWindow.opens`, `references.peakFrom`,
