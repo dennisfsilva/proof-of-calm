@@ -3,7 +3,9 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   comboboxKey,
+  creditSentence,
   dateBounds,
+  gapYields,
   matchCoins,
   type PageCoin,
   pageCoins,
@@ -90,14 +92,59 @@ describe('publishedEnd', () => {
   );
   const of = (...coins: string[]) => publishedEnd(coins as CoinId[], (id) => listed.get(id)?.last);
 
-  it('is the earliest last close among the record’s coins, as the dataset’s index gives it', () => {
+  it('is the last close the record’s coins share, as the dataset’s index gives it', () => {
+    const shared = new Map([
+      ['BTC', day('2026-12-03')],
+      ['ETH', day('2026-12-03')],
+    ]);
     expect(of('BTC')).toBe('2026-12-03');
-    expect(of('BTC', 'SOL', 'BTC')).toBe('2026-11-28');
+    expect(publishedEnd(['BTC', 'ETH', 'BTC'] as CoinId[], (id) => shared.get(id))).toBe('2026-12-03');
+  });
+
+  // A line of the coin whose file runs longer could show an estimate from a close after the earliest end, so no one
+  // day is named for them all (LEGAL §6 Q6).
+  it('is null when the record’s coins end on different days', () => {
+    expect(of('BTC', 'SOL', 'BTC')).toBeNull();
+    expect(of('SOL', 'BTC')).toBeNull();
   });
 
   it('is null for no coin, or for a coin the page does not list', () => {
     expect(of()).toBeNull();
     expect(of('BTC', 'XRP')).toBeNull();
+    expect(of('GONE')).toBeNull();
+  });
+});
+
+describe('creditSentence', () => {
+  it('names the shared last close when the credit shows and a day is given', () => {
+    expect(creditSentence(true, day('2026-12-03'))).toEqual({ kind: 'dated', last: '2026-12-03' });
+  });
+
+  it('is the credit words alone, with their full stop, when no day is given', () => {
+    expect(creditSentence(true, null)).toEqual({ kind: 'only' });
+  });
+
+  it('is nothing when no credit shows', () => {
+    expect(creditSentence(false, day('2026-12-03'))).toBeNull();
+    expect(creditSentence(false, null)).toBeNull();
+  });
+});
+
+describe('gapYields', () => {
+  const dated = creditSentence(true, day('2026-12-03'));
+
+  it('yields the no-closes line when the credit line names the very day it would name', () => {
+    expect(gapYields(dated, day('2026-12-03'))).toBe(true);
+  });
+
+  it('keeps the no-closes line when the credit line names no day, so the chart’s end is still said', () => {
+    expect(gapYields(creditSentence(true, null), day('2026-12-03'))).toBe(false);
+    expect(gapYields(null, day('2026-12-03'))).toBe(false);
+  });
+
+  it('keeps the no-closes line when the credit line names another day, or the chart has none', () => {
+    expect(gapYields(dated, day('2026-11-28'))).toBe(false);
+    expect(gapYields(dated, null)).toBe(false);
   });
 });
 

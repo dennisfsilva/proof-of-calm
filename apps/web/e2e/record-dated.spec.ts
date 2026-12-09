@@ -101,6 +101,28 @@ test('the credit line ends with a full stop and names the last published close',
   expect(await violations(page)).toEqual([]);
 });
 
+test('a purchase of a coin the page no longer lists leaves the credit line its full stop and names no end', async ({
+  page,
+}) => {
+  await open(page);
+  await writeDown(page, BITCOIN, BOUGHT);
+  // A dataset deploy dropped a coin the tab's record still holds: the record keeps its purchase, the index no end.
+  await page.evaluate(() => {
+    const key = 'poc.page-record';
+    const record = JSON.parse(sessionStorage.getItem(key) ?? '{}') as { purchases: { id: string; coin: string }[] };
+    const [first] = record.purchases;
+    if (first) record.purchases.push({ ...first, id: `${first.id}-gone`, coin: 'GONE' });
+    sessionStorage.setItem(key, JSON.stringify(record));
+  });
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(lines(page)).toHaveCount(2);
+  await expect(credit(page)).toBeVisible();
+  await expect(credit(page)).toHaveText(/^Reference closes[^.]+\.$/);
+  await expect(page.getByText(/the reference closes end on/i).filter({ visible: true })).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+});
+
 test('the chart’s no-closes line yields to the credit line, so the closes’ end is said once', async ({ page }) => {
   // Ethereum's file ends a week early, so a record bought on the last close has no worth line, while Bitcoin's
   // estimate keeps the credit line on screen.
