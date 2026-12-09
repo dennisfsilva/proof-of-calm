@@ -13,10 +13,12 @@ describe('the worker’s shell navigations', () => {
     }
   });
 
-  it('never answers a public page under /en/ from the shell', () => {
+  it('never answers a public page under /en/ or /pt/ from the shell', () => {
     for (const path of ['/en/', '/en/learn', '/en/learn/risk-honestly', '/en/learn?x=1', '/en/today']) {
       expect(fromShell(path), path).toBe(false);
     }
+    for (const path of ['/pt/record', '/pt/keep', '/pt/keep?x=1']) expect(PUBLIC_PAGES.test(path), path).toBe(true);
+    expect(PUBLIC_PAGES.source).toBe('^\\/(?:en|pt)\\/');
   });
 
   it('leaves the site pages to the network', () => {

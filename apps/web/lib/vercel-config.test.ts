@@ -138,6 +138,8 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/learn',
       '/en/learn',
       '/en/learn/risk-honestly',
+      '/pt/record',
+      '/pt/keep',
       '/app',
       '/404',
       '/not-available',
@@ -199,7 +201,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
 `).toBe(committedText);
   });
 
-  it('once on, drops X-Robots-Tag on /en/* but the never-indexed pages and changes nothing else', () => {
+  it('once on, drops X-Robots-Tag on /en/* and /pt/* but the never-indexed pages and changes nothing else', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     expect(open.headers[0]).toEqual({
       source: '/(.*)',
@@ -207,11 +209,12 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     });
     const noindex = open.headers.filter((rule) => robots(rule.headers));
     expect(noindex).toEqual([
-      { source: '/((?!en/).*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-      { source: '/((?:en/keep)(?:\\.html)?)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/((?!en/|pt/).*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/((?:en/keep|pt/keep)(?:\\.html)?)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ]);
     const source = new RegExp(`^${noindex[0]?.source}$`);
-    for (const path of ['/en/learn', '/en/learn/risk-honestly']) expect(source.test(path), path).toBe(false);
+    for (const path of ['/en/learn', '/en/learn/risk-honestly', '/pt/record'])
+      expect(source.test(path), path).toBe(false);
     for (const path of ['/', '/en', '/learn', '/learn/risk-honestly', '/today', '/terms', '/app', '/not-available']) {
       expect(source.test(path), path).toBe(true);
     }
@@ -220,7 +223,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     expect(open.rewrites).toEqual(config.rewrites);
   });
 
-  it('once on, keeps X-Robots-Tag on the keep page, which shows only what one tab holds', () => {
+  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.
     const tags = (path: string) =>
@@ -229,8 +232,16 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
         .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
         .map((header) => header.value);
     // The clean URL and the file the build writes for it.
-    for (const path of ['/en/keep', '/en/keep.html']) expect(tags(path), path).toEqual(['noindex, nofollow']);
-    for (const path of ['/en/record', '/en/learn', '/en/countries/pt', '/en/holding-date', '/en/keeper']) {
+    for (const path of ['/en/keep', '/en/keep.html', '/pt/keep', '/pt/keep.html'])
+      expect(tags(path), path).toEqual(['noindex, nofollow']);
+    for (const path of [
+      '/en/record',
+      '/pt/record',
+      '/en/learn',
+      '/en/countries/pt',
+      '/en/holding-date',
+      '/en/keeper',
+    ]) {
       expect(tags(path), path).toEqual([]);
     }
   });

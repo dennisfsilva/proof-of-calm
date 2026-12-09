@@ -6,14 +6,17 @@
 /** False until the owner's launch (docs/RELEASE.md): every page keeps the noindex header and meta. */
 export const PUBLIC_INDEXABLE = false as const;
 
-/** Where the public pages live; the app's screens keep their own paths, such as `/learn` and `/today`. */
-export const PUBLIC_PREFIX = '/en/';
+/**
+ * Where the public pages live, one prefix per language: English under `/en/`, and the record and keep pages in pt-PT
+ * under `/pt/` (ADR-0045 Deviations of 2026-12-09). The app's screens keep their own paths, such as `/learn`.
+ */
+export const PUBLIC_PREFIXES = ['/en/', '/pt/'] as const;
 
 /**
  * The public pages that stay out of search whatever PUBLIC_INDEXABLE says, since they show only what one tab holds:
  * the build gives them the robots meta and no sitemap line, and vercel.json keeps their noindex header.
  */
-export const NOINDEX_PAGES = ['/en/keep'] as const;
+export const NOINDEX_PAGES = ['/en/keep', '/pt/keep'] as const;
 
 export type IndexFile = { file: string; text: string };
 

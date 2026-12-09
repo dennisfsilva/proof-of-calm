@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { indexFiles, PUBLIC_INDEXABLE, PUBLIC_PREFIX } from './indexing';
+import { indexFiles, PUBLIC_INDEXABLE, PUBLIC_PREFIXES } from './indexing';
 
 // The switch to indexing the public pages (ADR-0045 Deviations of 2026-11-15): off until the owner's launch.
 
 const ORIGIN = 'https://proofofcalm.com';
 
 describe('indexing', () => {
-  it('is off, and the public pages live under /en/ (docs/GROWTH.md §2.6)', () => {
+  it('is off, and the public pages live under /en/ and /pt/ (docs/GROWTH.md §2.6)', () => {
     expect(PUBLIC_INDEXABLE).toBe(false);
-    expect(PUBLIC_PREFIX).toBe('/en/');
+    expect(PUBLIC_PREFIXES).toEqual(['/en/', '/pt/']);
   });
 
   it('writes no sitemap.xml and no robots.txt while off', () => {
