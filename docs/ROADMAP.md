@@ -749,8 +749,8 @@ again.
     ADR-0060 item 4.
 12. The home page `/` is the tool with its headline; every page stays `noindex`, and the page is
     shared by hand until `docs/RELEASE.md`'s launch list is met.
-13. The page meets its own script budget, set from the spike's measurement, the public pages'
-    Lighthouse thresholds, zero CSP violations, no horizontal scroll at 360 px, and axe in both
+13. The page meets its own script budget, set by `docs/ENGINEERING.md` §4's rule from a measured
+    build, the public pages' Lighthouse thresholds, zero CSP violations, no horizontal scroll at 360 px, and axe in both
     languages, light and dark.
 
 **Proven by**

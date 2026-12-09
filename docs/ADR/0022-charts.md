@@ -75,3 +75,11 @@ The decision stands; these are the choices its text left open, made while buildi
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-09
+
+- **The record page's long view while a price file cannot be read.** The Reading of 2026-12-09 gives
+  the figcaption as the gap sentence or the reason no worth line is drawn. While a bought coin's price
+  file could not be read (the fetch failed; `noWorthReason` returns `notLoaded`), the figcaption holds
+  neither: the figure draws the put-in line only, and the next Write down asks for the file again
+  (`apps/web/src/site/islands/record-chart.ts`).
