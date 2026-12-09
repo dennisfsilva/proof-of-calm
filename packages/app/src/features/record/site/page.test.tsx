@@ -33,7 +33,7 @@ const COINS: readonly PageCoin[] = [
     decimals: 8,
   },
 ];
-const LINKS = { risk: '/site/risk' };
+const LINKS = { risk: '/site/risk', otherAssets: '/en/door/other-assets' };
 const ROOT = resolve(import.meta.dirname, '../../../../../..');
 
 let rules: HoldingRules;
@@ -371,5 +371,146 @@ describe('SiteRecordPage', () => {
     const { doc } = render({ portugal: null });
     expect((all(doc, 'input[type="radio"]') as HTMLInputElement[]).map((radio) => radio.value)).toEqual(['other']);
     expect(doc.querySelector('[data-portugal]')).toBeNull();
+  });
+});
+
+// The file part's settled copy (#770, "Settled copy"), word for word: a slot is written `<name></name>`, and a number
+// and its unit are joined by a no-break space.
+const PROBLEMS: Record<string, string> = {
+  'too-large': 'This file is larger than <max></max> MB, so it was not read. Export shorter periods, then read each file.',
+  'zip-no-csv':
+    "This ZIP file holds no CSV file, so it was not read. Read the ZIP of your exchange's export, or the CSV file inside it.",
+  'zip-several-csv':
+    "This ZIP file holds more than one CSV file, so it was not read. Open it, then read the CSV file of your exchange's export.",
+  'zip-unsupported':
+    'This ZIP file cannot be opened here, so it was not read. Open it on your device, then read the CSV file inside it, or export it again from the exchange.',
+  'zip-too-large':
+    'The CSV file in this ZIP is larger than <max></max> MB, so it was not read. Export a shorter period from the exchange, then read the new file.',
+  'not-recognised':
+    'This file is not a Kraken ledger or a Trade Republic transaction export, so it was not read. If you edited the file, export it again, then read the new file.',
+  'kraken-trades': "This is Kraken's Trades export, so it was not read. Export the Ledgers from Kraken, then read that file.",
+  columns:
+    "This file's columns differ from the export this page reads, so it was not read. If you edited the file, export it again from the exchange, then read the new file.",
+  'no-rows': 'This file holds no rows, so it was not read. Export a period with transactions, then read the new file.',
+  'too-many':
+    'With this file the record would hold <count></count> purchases. The page keeps at most <max></max>, so the file was not read. Export a shorter period, then read the new file.',
+  failed: 'The file could not be read. Reload the page, then read it again.',
+};
+const GROUPS: Record<string, string> = {
+  received: 'Coins received with no purchase, such as rewards or coins sent in',
+  sent: 'Coins sent out',
+  sales: 'Sales',
+  cash: 'Money with no coin, such as deposits, withdrawals, card payments, or interest',
+  within: 'Moves within the exchange, such as between its wallets',
+  conversion: 'Coin-for-coin trades, which give no amount in euros',
+  cancelled: 'Trades and their cancellations',
+  unmatched: 'Rows of a trade whose other row is not in the file',
+  unreadable: 'Rows that could not be read',
+  other: 'Rows of other types',
+  currency: 'Purchases paid in a currency other than euros, which the page does not convert',
+  notListed: 'Purchases of a coin the page does not list',
+};
+const VENUES = /kraken|trade republic|bitpanda|bitvavo|coinbase|binance/i;
+const bare = (copy: string) => copy.replace(/<(\w+)><\/\1>/g, '');
+const slotsOf = (copy: string) => [...copy.matchAll(/<(\w+)><\/\1>/g)].map((match) => match[1]);
+/** A template's raw text, no-break spaces kept, and the slots it holds in order. */
+const filled = (root: ParentNode, selector: string) => {
+  const content = (one(root, selector) as HTMLTemplateElement).content;
+  return { text: content.textContent, slots: all(content, '[data-slot]').map((slot) => slot.dataset.slot) };
+};
+const expectCopy = (root: ParentNode, selector: string, copy: string) =>
+  expect(filled(root, selector), selector).toEqual({ text: bare(copy), slots: slotsOf(copy) });
+
+describe('the file part', () => {
+  it('is hidden, between Write down and the country chips', () => {
+    const { doc } = render();
+    const part = one(doc, 'section#record-file');
+    expect(part.hidden).toBe(true);
+    const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(one(doc, 'button[type="submit"]'), part)).toBe(true);
+    expect(follows(part, one(doc, 'fieldset'))).toBe(true);
+  });
+
+  it('reads a CSV or ZIP file through an input inside its label, with no select and no description', () => {
+    const { doc } = render();
+    const part = one(doc, '#record-file');
+    const input = one(part, '#record-file-input') as HTMLInputElement;
+    expect(input.type).toBe('file');
+    expect(input.getAttribute('accept')).toBe('.csv,.zip');
+    expect(input.classList.contains('sr-only')).toBe(true);
+    const label = input.closest('label');
+    expect(label?.textContent).toBe('Read a file');
+    expect(label?.className).toContain('has-[:focus-visible]:outline-2');
+    expect(all(part, 'select')).toEqual([]);
+    expect(all(part, '[aria-describedby]')).toEqual([]);
+    expect(plain(label?.nextElementSibling?.textContent)).toBe(
+      'A Kraken ledger (Ledgers) or a Trade Republic transaction export, as a CSV or ZIP file. The file is read on this device and never sent.',
+    );
+  });
+
+  it('holds one template per refusal, each saying it was not read or what to do, in the live region', () => {
+    const { doc } = render();
+    const result = one(doc, '#record-file-result');
+    expect(result.getAttribute('role')).toBe('status');
+    expect(result.getAttribute('aria-live')).toBe('polite');
+    expect(all(result, 'template[data-file-problem]').map((node) => node.dataset.fileProblem)).toEqual(
+      Object.keys(PROBLEMS),
+    );
+    for (const [code, copy] of Object.entries(PROBLEMS))
+      expectCopy(result, `template[data-file-problem="${code}"]`, copy);
+  });
+
+  it('holds the reading line, the summary, the exchanges’ names and the time zone line', () => {
+    const result = one(render().doc, '#record-file-result');
+    expectCopy(result, 'template[data-file-reading]', 'Reading the file.');
+    expectCopy(
+      result,
+      'template[data-file-summary]',
+      'Your <exchange></exchange> file was read. Purchases written down: <added></added>. Already in this record, not written down again: <already></already>.',
+    );
+    expectCopy(result, 'template[data-exchange="kraken"]', 'Kraken');
+    expectCopy(result, 'template[data-exchange="trade-republic"]', 'Trade Republic');
+    expectCopy(result, 'template[data-file-zone]', "Each date is the day in this device's time zone, <zone></zone>.");
+  });
+
+  it('lists the rows left out in a closed, hidden details, one template per group in display order', () => {
+    const { doc } = render();
+    const left = one(doc, 'details#record-file-left');
+    expect(left.hidden).toBe(true);
+    expect(left.hasAttribute('open')).toBe(false);
+    expect(one(left, 'summary').classList.contains('min-h-target')).toBe(true);
+    expect(left.querySelector('ul')).not.toBeNull();
+    expectCopy(left, 'template[data-left-count]', 'Rows left out: <count></count>');
+    expectCopy(left, 'template[data-left-item="one"]', '<label></label>: row <lines></lines>.');
+    expectCopy(left, 'template[data-left-item="other"]', '<label></label>: rows <lines></lines>.');
+    expectCopy(left, 'template[data-left-more]', '<count></count> more');
+    expect(all(left, 'template[data-left-group]').map((node) => node.dataset.leftGroup)).toEqual(Object.keys(GROUPS));
+    for (const [group, copy] of Object.entries(GROUPS)) expectCopy(left, `template[data-left-group="${group}"]`, copy);
+    const note = one(left, 'p[data-sales-note]');
+    expect(note.hidden).toBe(true);
+    expect(note.textContent).toBe(
+      'The page writes down purchases only, so its lines and its chart still count the units these sales took as held.',
+    );
+  });
+
+  it('opens the other-assets door in the same tab at its fixed address, naming no venue', () => {
+    const { doc } = render();
+    const other = one(doc, 'p#record-file-other');
+    expect(other.hidden).toBe(true);
+    const link = one(other, 'a');
+    expect(link.getAttribute('href')).toBe('/en/door/other-assets');
+    expect(link.hasAttribute('target')).toBe(false);
+    expect(link.textContent).toBe('Read other assets too (not built yet)');
+    expect(all(other, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['count']);
+    expect(plain(other.textContent)).toBe(
+      'This file also holds purchases of assets other than crypto: . The page reads crypto only. Read other assets too (not built yet)',
+    );
+    expect(other.textContent).not.toMatch(VENUES);
+  });
+
+  it('gives a line read from a file its exchange’s units form', () => {
+    const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
+    expectCopy(row, 'template[data-units="kraken"]', '<units></units> (from your Kraken file)');
+    expectCopy(row, 'template[data-units="trade-republic"]', '<units></units> (from your Trade Republic file)');
   });
 });
