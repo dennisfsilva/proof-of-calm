@@ -1627,3 +1627,19 @@ the build prompt.
 - An end date that several coins' files share is named only when every coin of the record shares it;
   otherwise a line of a coin whose file runs longer contradicts it (the dated-copy branch of session
   5c, carried to 5c2; #771, 2026-12-09).
+- A field added to a stored envelope is read against every build that ever read that envelope: the
+  Keep bar's stamp inside the tab's record would have made the builds before b2b568532, whose
+  envelope is strict, erase the whole record on a rollback; a new item goes under its own key (#826;
+  session 5c2, #771, 2026-12-09).
+- Playwright's Chromium runs with `--disable-back-forward-cache`, and WebKit's Back is a fresh load in
+  the tests, so a `pageshow` handler for `persisted` is tested by dispatching the event (#826; session
+  5c2, #771, 2026-12-09).
+- A rule the page's file read needs belongs in the core reader that the page and the app's import
+  share, or the two disagree about one file (#825; session 5c2, #771, 2026-12-09).
+- A word-by-word translation check removes names as whole phrases before splitting and compares words
+  in any case (#827; session 5c2, #771, 2026-12-09).
+- A translation merges before the routes that show it, so a pt-PT page never shows English without
+  its lang mark (#827, #828; session 5c2, #771, 2026-12-09).
+- A builder that finds half of its design note's premise false drops that half and says why in its
+  result (#825's units half: the core readers already cut units to 10 decimals; session 5c2, #771,
+  2026-12-09).
