@@ -35,14 +35,14 @@
     "version": "Version 1, {date}.",
     "terms": {
       "title": "Terms of use",
-      "lead": "{product} is software for recording and visualising a plan you design. These terms apply when you use it.",
+      "lead": "{product} is software for keeping a record of your crypto purchases and, in its app, a plan you design. These terms apply to the record page and to the app.",
       "who": {
         "title": "Who provides it",
         "p1": "{name}, {legalForm}, {address}, provides {product}. The Contact page lists every way to reach them."
       },
       "what": {
         "title": "What it is and is not",
-        "p1": "{product} keeps each purchase you log with its date, amount, and units, and shows where you are in the plan you set. For the countries it covers, it shows what their holding rules mean for each purchase, with their sources.",
+        "p1": "On the record page, {product} writes down each purchase you type or read from an exchange's file: its date, the amount paid, and its units, typed, read from the file, or estimated from that day's reference close. It shows how long you have held each one. In the app, it keeps a plan you set and each purchase you log with its date, amount, and units, and shows where you are in that plan. For the countries they cover, both show what the holding rules mean for each purchase, with their sources.",
         "p2": "It is not an exchange, a wallet, a broker, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice."
       },
       "age": {
@@ -55,7 +55,7 @@
       },
       "data": {
         "title": "Your data",
-        "p1": "Your plan and your entries stay in your browser on this device. {product} holds no copy of them and cannot restore them, so keep your own copy with the export in Settings.",
+        "p1": "On the record page, your purchases stay in that browser tab, and closing the tab erases them. The Keep page offers a record file to download, your own copy of the purchases that have their units. In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy. {product} holds no copy of either and cannot restore them.",
         "p2": "The Privacy notice says what reaches {product}'s server and why."
       },
       "use": {
@@ -65,7 +65,7 @@
       },
       "prices": {
         "title": "Prices and market data",
-        "p1": "Prices and market data come from CoinGecko's API, which is the property of CoinGecko. They can be late, incomplete, or wrong.",
+        "p1": "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. The reference closes, on the record page and in the app, are daily closes in euros that {product} derives from Kraken's and Bitstamp's public data, or Kraken's own close where it is the only one; they are no price anyone can trade at. The closes of a coin Kraken lists in US dollars only, and the closes the app shows in another currency, are converted at the European Central Bank's reference rates. Any of these figures can be late, incomplete, or wrong.",
         "p2": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome."
       },
       "risk": {
@@ -75,7 +75,7 @@
       },
       "changes": {
         "title": "Availability and changes",
-        "p1": "{product} costs nothing to use, and no part of it that costs nothing today will later carry a charge. The service can be unavailable at times, and it can change.",
+        "p1": "{product} costs nothing to use, and nothing on the site can be bought. The service can be unavailable at times, and it can change.",
         "p2": "A change to these terms is published on this page, with a new version and date, before it applies."
       },
       "liability": {
@@ -97,12 +97,12 @@
       },
       "device": {
         "title": "What stays on your device",
-        "p1": "{product} has no accounts. Your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.",
+        "p1": "{product} has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in that browser tab until it closes; the page reads a file on this device and never sends it. In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.",
         "p2": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them."
       },
       "requests": {
         "title": "What reaches the server",
-        "p1": "To show prices, your browser asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your entries, amounts, or dates.",
+        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/prices/BTC-EUR.json for Bitcoin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
         "p2": "When your browser blocks something on a page under the site's security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
       },
       "hosting": {

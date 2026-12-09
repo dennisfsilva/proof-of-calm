@@ -365,23 +365,26 @@ const sectionIds = (name: LegalName) =>
 
 const href = (path: string) => `href="${path}"`;
 
+/** The Terms' launch sections, in order (docs/LEGAL.md §5). */
+const LEGAL_TERMS_SECTIONS = [
+  'who',
+  'what',
+  'age',
+  'countries',
+  'data',
+  'use',
+  'prices',
+  'risk',
+  'changes',
+  'liability',
+  'law',
+];
+
 describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', () => {
   it("Terms has §5's launch sections in order and none of the account or Plus sections", () => {
     const page = main('terms');
     expect(page.match(/<h1/g) ?? []).toHaveLength(1);
-    expect(sectionIds('terms')).toEqual([
-      'who',
-      'what',
-      'age',
-      'countries',
-      'data',
-      'use',
-      'prices',
-      'risk',
-      'changes',
-      'liability',
-      'law',
-    ]);
+    expect(sectionIds('terms')).toEqual(LEGAL_TERMS_SECTIONS);
     expect(text(page)).not.toMatch(/\bPlus\b|passkey|sign-in code|subscription|withdrawal form|refund|\btips?\b/i);
     expect(text(page)).toContain(
       'Proof of Calm is not registered with or supervised by any financial supervisor, and no investor-compensation or deposit-protection scheme covers crypto-assets.',
@@ -405,8 +408,23 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
       'Proof of Calm is liable under the law that applies to these terms. Nothing in these terms limits your rights as a consumer.',
     );
     expect(text(page)).not.toMatch(/no further|stays that way/);
-    expect(text(pageSection('terms', page, 'changes'))).toContain(
-      'Proof of Calm costs nothing to use, and no part of it that costs nothing today will later carry a charge.',
+    // ADR-0060 item 9 publishes no "free forever", and LEGAL §4's price offer names prices for the reworked app.
+    const changes = text(pageSection('terms', page, 'changes'));
+    expect(changes).toContain('Proof of Calm costs nothing to use, and nothing on the site can be bought.');
+    expect(changes).not.toMatch(/later carry a charge|free forever|always free|stays free/);
+  });
+
+  it("Terms neither limits nor excludes liability for a lost record (LEGAL §9's lost-data default)", () => {
+    const page = main('terms');
+    // CoinGecko's own exclusion, which its terms §7 require, is CoinGecko's, not Proof of Calm's.
+    const own = LEGAL_TERMS_SECTIONS.filter((id) => id !== 'prices')
+      .map((id) => text(pageSection('terms', page, id)))
+      .join(' ');
+    expect(own).not.toMatch(
+      /liab\p{L}* for (a |any )?(lost|loss)|not (be )?(liable|responsible)|no liability|exclud|at your own risk/iu,
+    );
+    expect(text(pageSection('terms', page, 'data'))).toContain(
+      'Proof of Calm holds no copy of either and cannot restore them.',
     );
   });
 
@@ -417,20 +435,67 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
       `${owner.name}, ${owner.legalForm}, ${owner.address}, provides Proof of Calm. The Contact page lists every way to reach them.`,
     );
     const what = text(pageSection('terms', page, 'what'));
-    expect(what).toContain('keeps each purchase you log with its date, amount, and units');
-    expect(what).toContain('it shows what their holding rules mean for each purchase, with their sources.');
+    expect(what).toContain(
+      "On the record page, Proof of Calm writes down each purchase you type or read from an exchange's file: its date, the amount paid, and its units, typed, read from the file, or estimated from that day's reference close. It shows how long you have held each one.",
+    );
+    expect(what).toContain(
+      'In the app, it keeps a plan you set and each purchase you log with its date, amount, and units, and shows where you are in that plan.',
+    );
+    expect(what).toContain(
+      'For the countries they cover, both show what the holding rules mean for each purchase, with their sources.',
+    );
+  });
+
+  it('Terms names the record page and the app, where each keeps its data, and where each figure comes from', () => {
+    const page = main('terms');
+    expect(text(page)).toContain(
+      'Proof of Calm is software for keeping a record of your crypto purchases and, in its app, a plan you design. These terms apply to the record page and to the app.',
+    );
+    expect(text(page)).not.toContain('recording and visualising');
+    const data = text(pageSection('terms', page, 'data'));
+    expect(data).toContain(
+      'On the record page, your purchases stay in that browser tab, and closing the tab erases them. The Keep page offers a record file to download, your own copy of the purchases that have their units.',
+    );
+    expect(data).toContain(
+      'In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy.',
+    );
+    const prices = text(pageSection('terms', page, 'prices'));
+    expect(prices).toContain(
+      "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko.",
+    );
+    expect(prices).toContain(
+      "The reference closes, on the record page and in the app, are daily closes in euros that Proof of Calm derives from Kraken's and Bitstamp's public data, or Kraken's own close where it is the only one; they are no price anyone can trade at.",
+    );
+    expect(prices).toContain("the European Central Bank's reference rates");
+    expect(prices).toContain('Any of these figures can be late, incomplete, or wrong.');
+    // The publishers are named as the figures' source, unlinked (LEGAL §6 Q4).
+    expect(pageSection('terms', page, 'prices')).not.toMatch(/href="https?:\/\/[^"]*(kraken|bitstamp)/i);
   });
 
   it('Privacy links Contact after the controller and names what the requests and the mail host keep', () => {
     const page = main('privacy');
     expect(pageSection('privacy', page, 'controller')).toContain(href('/contact'));
-    expect(text(pageSection('privacy', page, 'device'))).toContain(
-      'Your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.',
+    const device = text(pageSection('privacy', page, 'device'));
+    expect(device).toContain(
+      'On the record page, your purchases, typed or read from a file, and the country you chose stay in that browser tab until it closes; the page reads a file on this device and never sends it.',
+    );
+    expect(device).toContain(
+      'In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.',
     );
     expect(text(page)).not.toContain('server sees only');
-    expect(text(pageSection('privacy', page, 'requests'))).toContain(
-      'These requests name at most a coin and a currency. They carry no identifier that Proof of Calm sets, and none of your entries, amounts, or dates.',
+    const requests = text(pageSection('privacy', page, 'requests'));
+    // The record page's one request: closesPath in packages/app/src/lib/closes/reference-closes.ts, sent with no cookie.
+    expect(requests).toContain(
+      "To show prices, the record page asks Proof of Calm's site for one file of daily reference closes in euros per coin, such as /data/prices/BTC-EUR.json for Bitcoin.",
     );
+    expect(requests).toContain(
+      "The app asks Proof of Calm's server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use.",
+    );
+    expect(requests).toContain(
+      'These requests name at most a coin and a currency. They carry no identifier that Proof of Calm sets, and none of your purchases or entries: no amount, units, date, or row of a file.',
+    );
+    // The PR that builds the path counts writes them into this text under LEGAL §9's L1 default; until then it names none.
+    expect(messages.legal.privacy.requests.p1).not.toMatch(/\bcount(s|ed)?\b/);
     expect(text(pageSection('privacy', page, 'requests'))).toContain(
       'with no page, internet address, or browser name.',
     );
