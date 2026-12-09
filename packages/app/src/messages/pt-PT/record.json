@@ -8,7 +8,7 @@
     "option": "{name} ({id})",
     "noCoin": "Escolha uma moeda da lista.",
     "paid": "Pago (€)",
-    "amount": "Introduza o montante pago em euros, maior do que 0.",
+    "amount": "Introduza o montante pago em euros, superior a 0.",
     "date": "Data da compra",
     "dateRange": "Escolha uma data de {min} a <max></max>.",
     "submit": "Registar",
@@ -33,7 +33,7 @@
       "typeUnits": "Introduzir as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
       "units": "Unidades compradas",
       "saveUnits": "Registar as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
-      "unitsInvalid": "Introduza as unidades compradas, mais de 0, com um número de casas decimais não superior a <places></places>.",
+      "unitsInvalid": "Introduza as unidades compradas, superior a 0, com um número de casas decimais não superior a <places></places>.",
       "remove": "Remover <hidden>a compra de <coin></coin> a <date></date></hidden>",
       "kraken": "<units></units> (do seu ficheiro da Kraken)",
       "tradeRepublic": "<units></units> (do seu ficheiro da Trade Republic)"
@@ -56,7 +56,7 @@
         "received": "Moedas recebidas sem compra, como recompensas ou moedas transferidas de fora",
         "sent": "Moedas transferidas para fora",
         "sales": "Vendas",
-        "cash": "Movimentos só de dinheiro, como depósitos, levantamentos, pagamentos com cartão ou juros",
+        "cash": "Operações só em dinheiro, como depósitos, levantamentos, pagamentos com cartão ou juros",
         "within": "Transferências dentro da plataforma, como entre as carteiras dela",
         "conversion": "Trocas de moeda por moeda, que não indicam nenhum montante em euros",
         "cancelled": "Operações e os respetivos cancelamentos",
@@ -96,9 +96,9 @@
     "chart": {
       "putIn": "Dinheiro investido",
       "worth": "Valor das unidades registadas, ao fecho de referência de cada dia",
-      "above": "Valor de <worth></worth> a <date></date>, <amount></amount> acima do total investido até esse dia, <putIn></putIn>.",
-      "below": "Valor de <worth></worth> a <date></date>, <amount></amount> abaixo do total investido até esse dia, <putIn></putIn>.",
-      "even": "Valor de <worth></worth> a <date></date>, igual ao total investido até esse dia, <putIn></putIn>.",
+      "above": "A <date></date>, valor de <worth></worth>, <amount></amount> acima do total investido até esse dia, <putIn></putIn>.",
+      "below": "A <date></date>, valor de <worth></worth>, <amount></amount> abaixo do total investido até esse dia, <putIn></putIn>.",
+      "even": "A <date></date>, valor de <worth></worth>, igual ao total investido até esse dia, <putIn></putIn>.",
       "noUnits": "O gráfico não desenha a linha do valor enquanto houver uma compra sem unidades: introduza-as na linha dessa compra, abaixo.",
       "noCloses": "Ainda sem linha do valor: os fechos de referência terminam a <last></last>, e a linha começa com o próximo fecho de cada moeda detida.",
       "noClosesOf": "Ainda sem linha do valor: os fechos de referência de <coins></coins> terminam a <last></last>, e a linha começa com o próximo fecho de cada moeda detida.",
@@ -134,12 +134,12 @@
       "empty": "Não há compras registadas neste separador.",
       "add": "Registar uma compra"
     },
-    "noScript": "Para criar o ficheiro, o código desta página tem de ser executado, e não foi. Ative o JavaScript nesta página e depois recarregue-a.",
+    "noScript": "Para criar o ficheiro, o código desta página tem de ser executado, e não foi. Ative o JavaScript neste site e depois recarregue a página.",
     "install": {
       "heading": "2. Instalar a aplicação",
       "iphone": "Num iPhone, no Safari: «Partilhar» e depois «Adicionar ao ecrã principal».",
       "other": "Noutros dispositivos: a opção de instalação do navegador, no menu ou na barra de endereço, quando existe.",
-      "storage": "Num iPhone, a aplicação instalada tem o seu próprio armazenamento, separado do do Safari: restaure o ficheiro a partir da aplicação instalada."
+      "storage": "Num iPhone, a aplicação instalada tem o seu próprio armazenamento, separado do armazenamento do Safari: restaure o ficheiro a partir da aplicação instalada."
     },
     "restore": {
       "heading": "3. Restaurá-lo na aplicação",
