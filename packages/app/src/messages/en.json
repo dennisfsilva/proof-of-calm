@@ -1060,6 +1060,33 @@
         "mixed": "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
         "fx": "; FX: ECB reference rates"
       }
+    },
+    "keep": {
+      "title": "Keep this record",
+      "lead": "This record exists only in this tab: closing the tab erases it. Proof of Calm has no copy of it.",
+      "file": {
+        "heading": "1. The record file",
+        "text": "A JSON file in the app's backup format, with every purchase that has its units.",
+        "line": "Proof of Calm writes this file from your own entries; check its figures before any tax or financial use.",
+        "save": "Download the record file",
+        "handed": "<file></file> was handed to your browser at <time></time> on <date></date>. Check that it is in Downloads, or in Files on an iPhone.",
+        "leftOut": "Purchases without units, not in the file: <count></count>. Type their units on the record page to include them.",
+        "empty": "No purchases are written down in this tab.",
+        "add": "Write down a purchase"
+      },
+      "noScript": "Making the file needs this page's script, which did not run. Turn on JavaScript for this site, then reload the page.",
+      "install": {
+        "heading": "2. Installing the app",
+        "iphone": "On an iPhone, in Safari: Share, then Add to Home Screen.",
+        "other": "On other devices: the browser's install item, in its menu or address bar, where it has one.",
+        "storage": "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app."
+      },
+      "restore": {
+        "heading": "3. Restoring it in the app",
+        "text": "In the app: Settings, Currency & data, Choose a file, then Import this backup, or Add missing entries only where a plan exists.",
+        "open": "Open the app"
+      },
+      "back": "Back to the record"
     }
   },
   "settings": {
