@@ -1,5 +1,6 @@
 import {
   type CalendarDate,
+  type CoinId,
   compare,
   decimal,
   type HoldingRule,
@@ -10,7 +11,8 @@ import {
 } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { daysHeld, estimateUnits, holdingLine } from './line.ts';
+import { daysHeld, estimateUnits, holdingLine, lineView } from './line.ts';
+import type { Purchase } from './record.ts';
 import { decodePageRule, encodePageRule, type HoldingRules } from './rules.ts';
 
 // One purchase's line on the record page: the units its amount bought at the day's reference close, the days held,
@@ -104,5 +106,46 @@ describe('estimateUnits', () => {
       }),
       { numRuns: 200 },
     );
+  });
+});
+
+describe('lineView', () => {
+  const bought = (date: string, units: string | null = '0.00333333'): Purchase => ({
+    id: date,
+    coin: 'BTC' as CoinId,
+    paid: '100' as Money,
+    date: day(date),
+    units: units as Units | null,
+    estimated: true,
+    krakenOnly: false,
+    fromUsd: false,
+  });
+
+  it('fills a Portuguese line with its units, the days held and the day it leaves the holding period', () => {
+    expect(lineView(bought('2026-03-01'), 'pt', PT, day('2026-12-08'))).toEqual({
+      units: '0.00333333',
+      held: { form: 'other', count: 282 },
+      holding: '2027-03-01',
+    });
+  });
+
+  it('gives no holding date for another country, none chosen, or Portugal under review', () => {
+    for (const [country, rules] of [
+      ['other', PT],
+      [null, PT],
+      ['pt', null],
+    ] as const) {
+      expect(lineView(bought('2026-03-01'), country, rules, day('2026-12-08')).holding).toBeNull();
+    }
+  });
+
+  it('gives no units on a day with no close', () => {
+    expect(lineView(bought('2026-12-07', null), 'pt', PT, day('2026-12-08')).units).toBeNull();
+  });
+
+  it('takes the singular form for one day held, and the plural for none or many', () => {
+    expect(lineView(bought('2026-12-07'), null, null, day('2026-12-08')).held).toEqual({ form: 'one', count: 1 });
+    expect(lineView(bought('2026-12-08'), null, null, day('2026-12-08')).held).toEqual({ form: 'other', count: 0 });
+    expect(lineView(bought('2026-12-06'), null, null, day('2026-12-08')).held).toEqual({ form: 'other', count: 2 });
   });
 });
