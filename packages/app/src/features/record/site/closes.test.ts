@@ -1,4 +1,4 @@
-import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
+import type { CalendarDate, CoinId, Money, Price, Units } from '@proofofcalm/core';
 import { type Dataset, DatasetSchema } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
 import { closeFor, pageCredit, pricedPurchase } from './closes.ts';
@@ -59,7 +59,7 @@ const bought = (units: string | null, krakenOnly = false, fromUsd = false): Purc
 describe('pricedPurchase', () => {
   const base = { id: 'p2', coin: 'AAVE' as CoinId, paid: '0.01' as Money, date: day('2021-01-10') };
   // closeFor on packages/data/prices/AAVE-EUR.json's 2021-01-10 as of 2026-12-09: Kraken's alone.
-  const aaveDay = { close: '103.45', krakenOnly: true, fromUsd: false };
+  const aaveDay = { close: '103.45' as Price, krakenOnly: true, fromUsd: false };
 
   it('keeps the day’s flags with the estimate', () => {
     expect(pricedPurchase({ ...base, paid: '100' as Money }, aaveDay, 4)).toEqual({
@@ -70,7 +70,7 @@ describe('pricedPurchase', () => {
       krakenOnly: true,
       fromUsd: false,
     });
-    expect(pricedPurchase(base, { close: '14.397585166', krakenOnly: true, fromUsd: true }, 8)).toMatchObject({
+    expect(pricedPurchase(base, { close: '14.397585166' as Price, krakenOnly: true, fromUsd: true }, 8)).toMatchObject({
       units: '0.00069456',
       krakenOnly: true,
       fromUsd: true,
