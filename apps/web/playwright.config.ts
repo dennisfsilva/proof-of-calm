@@ -18,10 +18,13 @@ const phoneAndDesktop = /(language|import-failure)\.spec\.ts$/;
 // zoom-125 only.
 const narrowOnly = /language-layout(-de)?\.spec\.ts$/;
 // The Log at the cap throttles the CPU through Chromium's DevTools protocol: one Chromium project, desktop,
-// and only on request (LOG_CAP=1), since it measures for minutes and asserts nothing (docs/ENGINEERING.md §4).
-const desktopOnly = /log-cap\.spec\.ts$/;
-const optIn = process.env.LOG_CAP === '1' ? [] : [desktopOnly];
-const elsewhere = [requestOnly, phoneAndDesktop, desktopOnly];
+// and only on request (LOG_CAP=1), since it measures for minutes and asserts nothing (docs/ENGINEERING.md §4). The
+// record page's file read at its caps throttles the same way, on request (FILE_CAP=1).
+const logCap = /log-cap\.spec\.ts$/;
+const fileCap = /record-file-cap\.spec\.ts$/;
+const desktopOnly = [logCap, fileCap];
+const optIn = [...(process.env.LOG_CAP === '1' ? [] : [logCap]), ...(process.env.FILE_CAP === '1' ? [] : [fileCap])];
+const elsewhere = [requestOnly, phoneAndDesktop, ...desktopOnly];
 const notNarrow = [...elsewhere, narrowOnly];
 
 // The suite runs against the production build served by tools/serve/vercel-local.ts, which applies
@@ -56,7 +59,7 @@ export default defineConfig({
     },
     {
       name: 'iphone',
-      testIgnore: [requestOnly, narrowOnly, desktopOnly],
+      testIgnore: [requestOnly, narrowOnly, ...desktopOnly],
       use: { ...devices['iPhone 13'], viewport: phone },
     },
     {
