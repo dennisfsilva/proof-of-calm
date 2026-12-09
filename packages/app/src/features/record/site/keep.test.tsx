@@ -34,6 +34,12 @@ describe('SiteKeepPage', () => {
     expect(headings).toEqual([keep.file.heading, keep.install.heading, keep.restore.heading]);
   });
 
+  it('sizes its headings as the other site pages do: the title at 28, each step at 20 (docs/DESIGN.md §5)', () => {
+    expect(doc.querySelector('h1')?.className).toBe('text-28');
+    for (const heading of doc.querySelectorAll('h2'))
+      expect(heading.className, heading.textContent ?? '').toBe('text-20');
+  });
+
   it('shows the title and the lead, then the door line once with its Risk link', () => {
     expect(doc.querySelector('h1')?.textContent).toBe(keep.title);
     const paragraphs = [...doc.querySelectorAll('p')].map((each) => each.textContent ?? '');
