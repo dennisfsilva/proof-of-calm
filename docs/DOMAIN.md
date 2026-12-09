@@ -1036,7 +1036,11 @@ writes no file, and the page says so.
   and no month is both recorded and skipped; the file's coins of a month open here are all added. An entry both
   sides hold takes no month, at whichever month or kind either side has it. No stored row says which side moved it,
   and Add missing never rewrites one. So it stays as it is here, and the file's monthly buys of its coin for that
-  month come in beside it ("Replace everything" takes the file's version). A device that imports a shorter export
+  month come in beside it ("Replace everything" takes the file's version). A starting amount belongs to its own
+  plan: "Add missing entries only" over a plan adds each `lump` of a file whose plan has another `id` as an `extra`,
+  so this plan's own starting amount stays due and its totals do not count the other plan's (decided 2026-12-09);
+  with no plan here, or from a backup of this same plan, the lumps come in as they are. A device that imports a
+  shorter export
   first, then the whole file, holds what one import of the whole file holds, with four exceptions. It holds more
   for a monthly buy the shorter export brought at another month than the whole file has it. One import counts that
   buy as `taken` when one of this device's own monthly buys records the whole file's month, or this plan skips it;
