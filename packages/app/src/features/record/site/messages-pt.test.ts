@@ -100,11 +100,11 @@ const KEPT = new Map([
 ]);
 
 /** The no-break joins of a message: U+00A0, and English's no-break hyphen U+2011, which Portuguese writes as a space. */
-const NO_BREAK = /[ ‑]/g;
+const NO_BREAK = /[\u00a0\u2011]/g;
 const joins = (message: string) => message.match(NO_BREAK)?.length ?? 0;
 /** The argument or tag each no-break join of the English follows, as `{days}` or `</count>`. */
 const slotJoins = (message: string) =>
-  [...message.matchAll(/(\{\w+\}|<\/\w+>)[ ‑]/g)].map(([, slot]) => slot ?? '');
+  [...message.matchAll(/(\{\w+\}|<\/\w+>)[\u00a0\u2011]/g)].map(([, slot]) => slot ?? '');
 
 describe('the record messages in pt-PT', () => {
   it('reads the English messages', () => {
@@ -125,14 +125,11 @@ describe('the record messages in pt-PT', () => {
     expect(left).toEqual([]);
   });
 
-  it.each([...english].filter(([, message]) => joins(message) > 0))(
-    '%s keeps its no-break joins',
-    (key, message) => {
-      const translated = portuguese.get(key) ?? '';
-      expect(translated.match(/ /g)?.length ?? 0).toBeGreaterThanOrEqual(joins(message));
-      for (const slot of slotJoins(message)) expect(translated).toContain(`${slot} `);
-    },
-  );
+  it.each([...english].filter(([, message]) => joins(message) > 0))('%s keeps its no-break joins', (key, message) => {
+    const translated = portuguese.get(key) ?? '';
+    expect(translated.match(/\u00a0/g)?.length ?? 0).toBeGreaterThanOrEqual(joins(message));
+    for (const slot of slotJoins(message)) expect(translated).toContain(`${slot}\u00a0`);
+  });
 
   it('reads a number with each count', () => {
     expect(shape('Mostrar {count} {count, plural, one {condição} other {condições}}')).toEqual([
