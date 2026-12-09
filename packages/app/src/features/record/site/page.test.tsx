@@ -547,3 +547,39 @@ describe('the file part', () => {
     expectCopy(row, 'template[data-units="trade-republic"]', '<units></units> (from your Trade Republic file)');
   });
 });
+
+// The dated copy (#771's settled copy; #800's findings): the lines' days held name the day they count to, and the
+// credit line names the last close, both filled by the page's script from the device's day and the dataset's index.
+describe('the dated copy', () => {
+  it('says once, above the lines, which day the time held counts to, for every country case', () => {
+    for (const portugal of [{ rules, card }, { rules, card: lateCard }, null]) {
+      const { doc } = render({ portugal });
+      const lines = all(doc, '[data-held-to]');
+      expect(lines).toHaveLength(1);
+      const [line] = lines as [HTMLElement];
+      expect(line.hidden).toBe(true);
+      expect(line.nextElementSibling?.matches('ol')).toBe(true);
+      expect(line.closest('[data-portugal]')).toBeNull();
+      expect(plain(line.textContent)).toBe('Time held is counted to .');
+      expect(all(line, 'time')).toHaveLength(1);
+    }
+  });
+
+  it('ends the credit line with a full stop and the last close’s day, around DATA-LICENSE’s words', () => {
+    const credit = one(render().doc, '[data-credit-line]');
+    const sentence = (one(credit, 'template[data-credit-sentence]') as HTMLTemplateElement).content;
+    expect(plain(sentence.textContent)).toBe('. The reference closes end on .');
+    expect(all(sentence, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['credit', 'last']);
+    expect(sentence.firstChild).toBe(sentence.querySelector('[data-slot="credit"]'));
+  });
+
+  it('sizes every heading as the site pages do, with one size utility each', () => {
+    const sizes = { H1: 'text-28', H2: 'text-20' } as Record<string, string>;
+    const headings = all(render().doc, 'h1, h2, h3, h4, h5, h6');
+    expect(headings.length).toBeGreaterThan(0);
+    for (const heading of headings) {
+      const size = [...heading.classList].filter((name) => /^text-\d+$/.test(name));
+      expect(size, heading.tagName).toEqual([sizes[heading.tagName]]);
+    }
+  });
+});
