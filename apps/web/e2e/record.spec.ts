@@ -56,6 +56,16 @@ const dateField = (page: Page) => page.getByLabel('Purchase date');
 const submit = (page: Page) => page.getByRole('button', { name: 'Write down' });
 const lines = (page: Page) => page.locator('form ol > li');
 const status = (page: Page) => page.getByRole('status');
+const computedFrom = (page: Page) => page.getByText(/^Computed from your dates under /);
+
+/**
+ * Chooses a country as a person does, by clicking its chip: the radio itself is visually hidden under the chip's label,
+ * so a click aimed at the radio lands on nothing a person can see.
+ */
+async function choose(page: Page, name: string) {
+  await page.locator('fieldset label').filter({ has: page.getByRole('radio', { name }) }).click();
+  await expect(page.getByRole('radio', { name })).toBeChecked();
+}
 
 /** The page with its island started: the form is shown and the boot script has loaded the island's module. */
 async function open(page: Page) {
@@ -64,18 +74,27 @@ async function open(page: Page) {
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
 }
 
-/** Searches for Bitcoin, chooses it with the keyboard, and writes down a purchase. */
-async function writeDown(page: Page, date = BOUGHT) {
+/** Searches for Bitcoin, chooses it with the keyboard, fills a purchase in and presses Write down. */
+async function enter(page: Page, date = BOUGHT) {
   await coinField(page).fill('bit');
   await expect(coinField(page)).toHaveAttribute('aria-expanded', 'true');
   await coinField(page).press('ArrowDown');
   await expect(coinField(page)).toHaveAttribute('aria-activedescendant', 'record-coin-BTC');
   await coinField(page).press('Enter');
   await expect(page.locator('#record-coin-BTC')).toHaveAttribute('aria-selected', 'true');
-  await expect(lines(page)).toHaveCount(0);
   await paidField(page).fill('100');
   await dateField(page).fill(date);
   await submit(page).click();
+}
+
+/**
+ * Writes a purchase down and waits until its line is in the list: the island resets the fields in the same task that
+ * adds the line, so the next call starts on an empty form and never meets the island busy with this one.
+ */
+async function writeDown(page: Page, date = BOUGHT) {
+  const before = await lines(page).count();
+  await enter(page, date);
+  await expect(lines(page)).toHaveCount(before + 1);
 }
 
 test('a purchase is written down with its estimate, days held and Portugal’s date, and only the price file leaves', async ({
@@ -83,8 +102,11 @@ test('a purchase is written down with its estimate, days held and Portugal’s d
 }) => {
   await open(page);
   const before = requests.length;
-  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await choose(page, 'Portugal');
+  // LEGAL §4: Portugal's block stands beside the record's lines where the dates show, so not before a dated line.
+  await expect(computedFrom(page)).toBeHidden();
   await writeDown(page);
+  await expect(computedFrom(page)).toBeVisible();
   const line = lines(page).first();
   await expect(line).toContainText("(estimated from the day's reference close)");
   await expect(line).toContainText(`${HELD} days held`);
@@ -105,9 +127,8 @@ test('a purchase is written down with its estimate, days held and Portugal’s d
 
 test('a reload keeps the line, the chip and the status, and a new tab starts empty', async ({ page, context }) => {
   await open(page);
-  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await choose(page, 'Portugal');
   await writeDown(page);
-  await expect(lines(page)).toHaveCount(1);
   const said = await status(page).textContent();
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
@@ -124,7 +145,7 @@ test('a reload keeps the line, the chip and the status, and a new tab starts emp
 test('no chip is checked at load, and another country shows no date', async ({ page }) => {
   await open(page);
   for (const name of ['Portugal', 'Another country']) await expect(page.getByRole('radio', { name })).not.toBeChecked();
-  await page.getByRole('radio', { name: 'Another country' }).check();
+  await choose(page, 'Another country');
   await writeDown(page);
   await expect(lines(page).first()).toContainText(`${HELD} days held`);
   await expect(lines(page).first().locator('[data-holding]')).toBeHidden();
@@ -153,7 +174,8 @@ test('a field names its hint only while the hint shows', async ({ page }) => {
   await expect(paidField(page)).toHaveAccessibleDescription('Type the amount paid in euros, more than 0.');
   await expect(dateField(page)).toHaveAccessibleDescription(/^Choose a date from /);
   await page.route('**/data/prices/BTC-EUR.json', (route) => route.abort());
-  await writeDown(page);
+  await enter(page);
+  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes could not be read\./);
   await expect(lines(page)).toHaveCount(0);
   for (const field of [coinField(page), paidField(page), dateField(page)]) {
     await expect(field).toHaveAccessibleDescription('');
@@ -205,10 +227,9 @@ test('the unchecked chip’s border holds 3:1 against the page in light and dark
 test('at 360 px every date in the lines and the status stays on one line', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page);
-  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await choose(page, 'Portugal');
   await writeDown(page);
   await writeDown(page, '2025-03-15');
-  await expect(lines(page)).toHaveCount(2);
   const dates = page.locator('form ol time, [role="status"] [data-slot="first"], [role="status"] [data-slot="last"]');
   await expect(dates).toHaveCount(6);
   for (const date of await dates.all()) {
