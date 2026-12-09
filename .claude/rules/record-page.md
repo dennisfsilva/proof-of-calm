@@ -39,7 +39,7 @@ the device: its island `apps/web/src/site/islands/record.ts` (the long view draw
 half beside it in `packages/app/src/features/record/site/`. Its keep page at `/en/keep` holds the
 record file, then installing, then restoring: its markup `packages/app/src/features/record/site/keep.tsx`,
 prerendered by `apps/web/src/site/record-keep.tsx` with the record page's foot and driven by its island `apps/web/src/site/islands/keep.ts`, which
-shows its download control, hands the tab's record over as the record file and then stamps the tab's record kept for the Keep bar (`docs/DOMAIN.md` §3.11). Tier 2: it shows money and dates a
+shows its download control, hands the tab's record over as the record file and then writes the kept stamp under its own key for the Keep bar (`docs/DOMAIN.md` §3.11). Tier 2: it shows money and dates a
 person may act on and hands over the record file the app restores. Every other island in
 `apps/web/src/site/islands/` takes the same rules.
 
@@ -49,7 +49,10 @@ Rules and the tool that checks each:
   any request (the page's e2e request log). A new request is a change to the trust block's list and
   to the measurement record in the same PR.
 - Storage: the tab's sessionStorage only, nothing before Keep, and every outside link opens a new tab
-  (the page's e2e: a reload keeps the record, a new tab does not).
+  (the page's e2e: a reload keeps the record, a new tab does not). Two keys: the record `poc.page-record`, whose
+  envelope never gains a key (the builds before b2b568532 remove a record holding one), and the kept stamp
+  `poc.page-kept`, which only the keep island writes (the rollback read in
+  `packages/app/src/features/record/site/kept.test.ts`; `apps/web/scripts/bundle-islands.test.ts`).
 - No React in an island and no `features/` import outside the page's pure half
   (`apps/web/scripts/bundle-islands.test.ts`).
 - Words live in the prerendered markup and its template rows, never in the island's code, so the
