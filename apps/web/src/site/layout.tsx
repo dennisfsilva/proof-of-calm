@@ -7,6 +7,10 @@ import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-mes
 // The links sit inline in a sentence-like line, so their target size follows the text (WCAG 2.5.8).
 // Plain anchors: the site pages are prerendered and ship no script (ADR-0045 §6). The record page drops the line and
 // keeps the Risk link (`siteLine` false; ADR-0045 Deviations of 2026-12-09): its door line says what the line says.
+// In the legal row, as in the app's (#747), each item is one inline-block box, its link and the dot a no-break space
+// glues after it, and a plain space joins the items, so no line starts with a dot.
+const SEPARATOR = '\u00a0·';
+
 export function SiteLayout({ children, siteLine = true }: { children: ReactNode; siteLine?: boolean }) {
   const language = useSiteLanguage();
   const t = siteTranslator('site', language);
@@ -31,10 +35,13 @@ export function SiteLayout({ children, siteLine = true }: { children: ReactNode;
           <p>
             {links.map((link, index) => (
               <Fragment key={link.path}>
-                {index > 0 ? ' · ' : null}
-                <a href={link.path} lang={link.lang}>
-                  {link.label}
-                </a>
+                {index > 0 ? ' ' : null}
+                <span className="inline-block">
+                  <a href={link.path} lang={link.lang}>
+                    {link.label}
+                  </a>
+                  {index < links.length - 1 ? SEPARATOR : null}
+                </span>
               </Fragment>
             ))}
           </p>
