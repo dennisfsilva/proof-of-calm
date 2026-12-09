@@ -1,6 +1,7 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { buttonVariants } from '@proofofcalm/ui/components/button';
 import { DateInput, Input, NumericInput } from '@proofofcalm/ui/components/input';
+import type { ReactNode } from 'react';
 import { IntlProvider, useTranslations } from 'use-intl';
 import { createDateFormatter } from '../../../lib/format';
 import { localesFor } from '../../../lib/i18n';
@@ -92,6 +93,12 @@ function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel
 function LineTemplate() {
   const t = useTranslations('record.page.line');
   const secondary = buttonVariants({ variant: 'secondary' });
+  // Each button names its purchase to a screen reader only, so a list's buttons differ; the script fills the slots.
+  const purchase = {
+    hidden: (chunks: ReactNode) => <span className="sr-only">{chunks}</span>,
+    coin: slot('coin'),
+    date: slot('date'),
+  };
   return (
     <template data-line="">
       <li className="flex flex-col gap-stack-xs border-line border-b py-stack-xs">
@@ -112,14 +119,10 @@ function LineTemplate() {
         </p>
         <div className="flex flex-wrap gap-target-gap">
           <button type="button" aria-expanded="false" data-edit="" className={secondary}>
-            {t('typeUnits')}
+            {t.rich('typeUnits', purchase)}
           </button>
           <button type="button" data-remove="" className={secondary}>
-            {t.rich('remove', {
-              hidden: (chunks) => <span className="sr-only">{chunks}</span>,
-              coin: slot('coin'),
-              date: slot('date'),
-            })}
+            {t.rich('remove', purchase)}
           </button>
         </div>
         <div hidden data-units-form="" className="flex flex-col gap-stack-xs">
@@ -130,7 +133,7 @@ function LineTemplate() {
             {t.rich('unitsInvalid', { places: slot('places') })}
           </p>
           <button type="button" data-save="" className={`${buttonVariants()} self-start`}>
-            {t('saveUnits')}
+            {t.rich('saveUnits', purchase)}
           </button>
         </div>
       </li>
