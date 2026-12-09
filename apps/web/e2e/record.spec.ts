@@ -240,7 +240,7 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   await expect(units).toBeFocused();
   await units.fill('0.000000001');
   await line.getByRole('button', { name: 'Save units' }).click();
-  await expect(units).toHaveAccessibleDescription(/^Type the units bought, more than 0, /);
+  await expect(units).toHaveAccessibleDescription('Type the units bought, more than 0, with at most 8 decimal places.');
   await expect(units).toHaveAttribute('aria-invalid', 'true');
   await units.fill('0,5');
   await line.getByRole('button', { name: 'Save units' }).click();

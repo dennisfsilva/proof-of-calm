@@ -984,7 +984,7 @@
         "typeUnits": "Type the units",
         "units": "Units bought",
         "saveUnits": "Save units",
-        "unitsInvalid": "Type the units bought, more than 0, with no more decimal places than <places></places>.",
+        "unitsInvalid": "Type the units bought, more than 0, with at most <places></places> decimal places.",
         "remove": "Remove <hidden>the purchase of <coin></coin> on <date></date></hidden>"
       },
       "meaning": "Under Portugal's rule, gains and losses on crypto held {days} days or more are excluded from tax, under the conditions below.",
