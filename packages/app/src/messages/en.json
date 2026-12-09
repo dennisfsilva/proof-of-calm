@@ -1063,6 +1063,13 @@
         "kraken": "Reference closes: Kraken's own daily closes, from Kraken public data",
         "mixed": "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one",
         "fx": "; FX: ECB reference rates"
+      },
+      "keep": {
+        "link": "Keep this record",
+        "erases": "Closing this tab erases it.",
+        "handed": "The record file was handed to your browser at <time></time> on <date></date>.",
+        "changed": "The record changed after the file was handed to your browser.",
+        "again": "Keep the changed record"
       }
     },
     "keep": {

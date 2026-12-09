@@ -18,7 +18,7 @@ import { encodePageRule, type HoldingRules } from './rules';
 // record-page.md), so the banned-words lint reads it all; dates go through the one formatting layer.
 
 /** The site's paths the page links; `apps/web` owns the values. `otherAssets` is the file part's door, a fixed address. */
-export type RecordLinks = { readonly risk: string; readonly otherAssets: string };
+export type RecordLinks = { readonly risk: string; readonly otherAssets: string; readonly keep: string };
 
 export type SiteRecordPageProps = {
   coins: readonly PageCoin[];
@@ -142,6 +142,33 @@ function LineTemplate() {
         </div>
       </li>
     </template>
+  );
+}
+
+/**
+ * The Keep bar under the credit line, hidden while the record holds no purchase: one template per state the page's
+ * script shows (`keepState`), never kept, kept and unchanged since, changed since. Not a live region: it changes only
+ * with the record the status line already says, or on a return from the keep page.
+ */
+function KeepBar({ keep }: { keep: string }) {
+  const t = useTranslations('record.page.keep');
+  const at = (name: string) => () => <time data-slot={name} className="nums" />;
+  return (
+    <section hidden data-keep-bar="" className="text-16">
+      <template data-keep="never">
+        <a href={keep} className={LINK}>
+          {t('link')}
+        </a>{' '}
+        {t('erases')}
+      </template>
+      <template data-keep="current">{t.rich('handed', { time: at('time'), date: at('date') })}</template>
+      <template data-keep="changed">
+        {t('changed')}{' '}
+        <a href={keep} className={LINK}>
+          {t('again')}
+        </a>
+      </template>
+    </section>
   );
 }
 
@@ -269,6 +296,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
           {/* No one day ends every coin's closes, or a coin is no longer listed: the credit words and their full stop. */}
           <template data-credit-only="">{t.rich('creditOnly', { credit: () => <span data-slot="credit" /> })}</template>
         </p>
+        <KeepBar keep={links.keep} />
       </form>
     </div>
   );
@@ -276,7 +304,8 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
 
 /**
  * The record page: the headline and the door line, then the form with its hints, the file part, the country chips, Portugal's block,
- * the status line, the list and its templates, and the closes' credit. English, as the app's `I18nProvider` sets it.
+ * the status line, the list and its templates, the closes' credit and the Keep bar. English, as the app's `I18nProvider`
+ * sets it.
  */
 export function SiteRecordPage(props: SiteRecordPageProps) {
   return (
