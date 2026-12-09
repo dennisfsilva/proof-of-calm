@@ -93,6 +93,7 @@ const HOMOGRAPHS = new Map([
   ['do', 'Portuguese contraction, de + o'],
   ['euros', 'the currency’s plural in Portuguese too'],
   ['menu', 'Portuguese noun, a browser’s menu'],
+  ['site', 'Portuguese noun, o site, the website JavaScript is turned on for'],
 ]);
 
 /** A word in lower case, the same in every locale, so `Sources` and `sources` compare equal. */
