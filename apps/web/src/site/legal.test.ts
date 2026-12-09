@@ -211,8 +211,8 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
     ['form drafts until the tab closes', 'so what you typed comes back when you return to the form'],
     ['the tab keeps a short note until it closes', 'so it reloads only once'],
     [
-      'On the public record page, your browser keeps your purchases, typed or read from a file, and the country you chose in that tab until it closes',
-      'so a reload does not clear them',
+      'On the public record page, your browser keeps your purchases, typed or read from a file, and the country you chose until that tab closes',
+      'so a reload keeps both',
     ],
   ])('names %s and why', (item, why) => {
     const sentence = main('cookies')
