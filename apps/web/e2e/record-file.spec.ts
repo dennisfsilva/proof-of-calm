@@ -296,7 +296,9 @@ const markerEms = (page: Page) =>
       range.selectNodeContents(summary);
       const words = [...range.getClientRects()].filter((rect) => rect.width > 0);
       const start = Math.min(...words.map((rect) => rect.left));
-      return (start - summary.getBoundingClientRect().left) / Number.parseFloat(getComputedStyle(summary).fontSize);
+      return (
+        (start - summary.getBoundingClientRect().left) / Number(getComputedStyle(summary).fontSize.replace('px', ''))
+      );
     });
 
 /** The space between two elements, the second below the first, in CSS pixels. */
