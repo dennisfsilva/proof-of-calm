@@ -111,6 +111,13 @@
       "kraken": "Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken",
       "mixed": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único",
       "fx": "; câmbio: taxas de referência do BCE"
+    },
+    "keep": {
+      "link": "Conservar este registo",
+      "erases": "Fechar este separador apaga-o.",
+      "handed": "O ficheiro do registo foi entregue ao navegador a <date></date>, às <time></time>.",
+      "changed": "O registo mudou depois de o ficheiro ter sido entregue ao navegador.",
+      "again": "Conservar o registo alterado"
     }
   },
   "keep": {
