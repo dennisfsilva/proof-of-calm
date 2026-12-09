@@ -47,6 +47,7 @@ function KeepFile({ record: recordPath }: { record: string }) {
             })}
           </template>
           <template data-keep-status="left-out">{t.rich('leftOut', { count: slot('count') })}</template>
+          <template data-keep-status="none">{t('none')}</template>
           <template data-keep-status="empty">
             {t('empty')}{' '}
             <a href={recordPath} className="underline underline-offset-4">
