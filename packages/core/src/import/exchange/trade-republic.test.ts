@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import krakenLedger from '../../../test/exchange/kraken-synthetic-2025-12.csv?raw';
 import { LISBON, NOW, PLAN } from '../../../test/exchange/plan-fixture';
 import synthetic from '../../../test/exchange/trade-republic-synthetic.csv?raw';
 import { TRADE_REPUBLIC_SYNTHETIC } from '../../../test/exchange/trade-republic-synthetic.expected';
 import { applyExchangeImport } from './apply';
 import { importId } from './import-id';
+import { readKrakenLedger } from './kraken';
 import { planExchangeImport } from './plan';
 import { csvRows } from './table';
 import { readTradeRepublic, TR_COLUMNS, TR_READ } from './trade-republic';
@@ -78,7 +80,48 @@ describe('readTradeRepublic (golden)', () => {
       movements: [],
       leftOut: [],
       cancelled: [],
+      otherBuys: 0,
     });
+  });
+});
+
+describe('readTradeRepublic, the buys of other assets', () => {
+  // A buy of a fund, a share or a bond: TRADING, BUY, an asset class neither CRYPTO nor empty. It stays `other`.
+  const FUND: Cells = { asset_class: 'FUND', symbol: '', shares: '1.5', amount: '-150.00', fee: '' };
+
+  it('counts the synthetic export’s one fund buy', () => {
+    expect(fromText(synthetic).otherBuys).toBe(1);
+  });
+
+  it.each([
+    ['a FUND BUY', FUND],
+    ['a STOCK BUY', { ...FUND, asset_class: 'STOCK' }],
+  ])('counts %s as 1', (_, row) => {
+    expect(read(row).otherBuys).toBe(1);
+  });
+
+  it.each([
+    ['a FUND SELL', { ...FUND, type: 'SELL', shares: '-1.5', amount: '150.00' }],
+    ['a CASH row', { ...FUND, category: 'CASH', type: 'DEPOSIT', asset_class: '', shares: '', amount: '200.00' }],
+    ['a TRADING BUY of an empty asset class', { ...FUND, asset_class: '' }],
+    ['a CRYPTO CORRECTION', { type: 'CORRECTION', amount: '', fee: '' }],
+    ['a crypto buy', {}],
+    ['a FUND BUY with no datetime, which is unreadable', { ...FUND, datetime: '' }],
+  ])('counts %s as 0', (_, row) => {
+    expect(read(row).otherBuys).toBe(0);
+  });
+
+  it('counts two identical FUND BUY rows with one id once', () => {
+    expect(read(FUND, FUND).otherBuys).toBe(1);
+  });
+
+  it('counts two FUND BUY rows with one id and different cells as 0, both being unreadable', () => {
+    expect(read(FUND, { ...FUND, shares: '2' }).otherBuys).toBe(0);
+  });
+
+  it('gives a Kraken ledger no count', () => {
+    const [header = [], ...data] = csvRows(krakenLedger);
+    expect('otherBuys' in readKrakenLedger(header, data)).toBe(false);
   });
 });
 

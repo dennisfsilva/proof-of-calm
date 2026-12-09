@@ -305,4 +305,15 @@ describe('readTradeRepublic (property)', () => {
       RUNS,
     );
   });
+
+  // Each generated fund row is a TRADING BUY of another asset class with its own id; a repeat copies it whole.
+  it('counts as other buys exactly the generated fund buys, a repeated one once', () => {
+    fc.assert(
+      fc.property(exportOf, (file) => {
+        const funds = file[0].filter((each) => each.kind === 'fund').length;
+        expect(read(dataOf(file, blank)).otherBuys).toBe(funds);
+      }),
+      RUNS,
+    );
+  });
 });

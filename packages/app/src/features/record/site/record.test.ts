@@ -106,6 +106,21 @@ describe('the page record', () => {
     });
   });
 
+  it('still reads a stored value written before a purchase could come from a file', () => {
+    const stored = JSON.stringify({ v: 1, country: null, purchases: [purchase] });
+    expect(readRecord(memoryStorage({ [RECORD_KEY]: stored })).purchases).toEqual([purchase]);
+  });
+
+  it('reads back a purchase read from a file, and typing its units drops where it came from', () => {
+    const storage = memoryStorage();
+    const read: Purchase = { ...purchase, estimated: false, from: 'trade-republic' };
+    writeRecord(storage, addPurchase(EMPTY, read));
+    expect(readRecord(storage).purchases).toEqual([read]);
+    const typed = setUnits(addPurchase(EMPTY, read), 'p1', '0.5' as Units);
+    expect(typed.purchases).toEqual([{ ...purchase, units: '0.5', estimated: false }]);
+    expect('from' in (typed.purchases[0] as Purchase)).toBe(false);
+  });
+
   it('removes the purchase named and keeps the others in order, leaving the record it was given unchanged', () => {
     const record = addPurchase(addPurchase(addPurchase(EMPTY, purchase), unpriced), { ...purchase, id: 'p3' });
     expect(removePurchase(record, 'p2').purchases.map((each) => each.id)).toEqual(['p1', 'p3']);
@@ -132,7 +147,8 @@ describe('the page record', () => {
       JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false, krakenOnly: true }] }),
     ],
     ['typed units that are blank', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, estimated: false }] })],
-    ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
+    ['an exchange the page does not read', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, from: 'binance' }] })],
+    ['an amount as a number',JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
     ['a date that does not exist', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, date: '2025-02-29' }] })],
   ])('removes %s and gives the empty record', (_, stored) => {
     const storage = memoryStorage({ [RECORD_KEY]: stored, other: 'kept' });
