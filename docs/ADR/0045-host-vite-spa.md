@@ -1786,3 +1786,11 @@ D8) once `PUBLISH.display` is on.
   `apps/web/src/site/islands/record-chart.ts`, bundled into the record island rather than a third entry, sets only
   path data, positions, `hidden` and text, so the CSP is unchanged: no style attribute and no parsed markup. Its
   closes come through the island's one-request-per-coin map, so a restored record asks for its coins' files.
+- **2026-12-09, the record page's file read: the island built with esbuild's splitting** (§6; M3, #770). The
+  exchange readers, the page's file read and the ZIP reader load on the first "Read a file", by one dynamic import in
+  `apps/web/src/site/islands/record-file.ts`, so `apps/web/scripts/bundle-islands.ts` builds the record island with
+  `splitting` on: the entry, a chunk of the modules it shares with the readers, and the readers' lazy chunk, both
+  chunks under `/assets/islands/chunks/`. The holding-date island stays one file. The lazy chunk is a static,
+  hashed file of the page, served from the same origin under `script-src 'self'`, and its request carries no input,
+  no file row and no amount, so it is not a new request in the sense of the record page's trust block; the worker
+  precaches no file under `/assets/islands/`. Its budget and the island's are in `docs/ENGINEERING.md` §4.

@@ -158,8 +158,8 @@ the long-date and German layout specs (`language-layout.spec.ts`, `language-layo
 `settings-language-layout-de.spec.ts`, android-small and zoom-125 only): two phones (one WebKit), a tablet, two desktops, a 125 % text-zoom
 phone and a reduced-motion phone, defined in `apps/web/playwright.config.ts` (the four lists are
 its `requestOnly`, `phoneAndDesktop`, `narrowOnly` and `desktopOnly`, the last holding the Log at the
-cap, `log-cap.spec.ts`, §4, which the desktop project runs only with `LOG_CAP=1`, the command in
-`CLAUDE.md`).
+cap, `log-cap.spec.ts`, and the record page's file read at its caps, `record-file-cap.spec.ts`, both §4, which the
+desktop project runs only with `LOG_CAP=1` and `FILE_CAP=1`, the commands in `CLAUDE.md`).
 Assertions in every flow: `document.documentElement.scrollWidth <= window.innerWidth` (no horizontal
 page scroll); every interactive element's bounding box at least 44 × 44 px (or 24 px with sufficient
 spacing per WCAG 2.5.8, checked only where the layout forces it and documented); forms remain usable
@@ -255,14 +255,20 @@ platform without one.
   turns it red and blocks no merge. The local run (`apps/web/lighthouserc.json`, ci.yml's `lighthouse`
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
   assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date` and `/en/record`, the last two with a script budget for their
-  island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), and 27,648 bytes
+  island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), and 30,720 bytes
   for the record page's (ADR-0045 Deviations of 2026-12-09). The first record budget, 24,576 bytes, was
   set on 2026-12-09 from one `pnpm build` measured with brotli: the record island 21,244, 19,859,
   19,723 and 18,477 bytes at quality 3, 5, 9 and 11, the holding-date island 10,330, 9,592, 9,533 and
   8,982; the rule is 24,576 bytes while q5 is at most 20,480, otherwise q5 rounded up to the next KiB
   plus 4,096. The same day the long view's chart took q5 past 20,480 (#804), and the
   rule set 27,648 bytes: the record island 24,666, 23,038, 22,849 and 21,439 bytes at quality 3, 5, 9
-  and 11, from one `pnpm build`. Vercel serves brotli at quality 3, as `tools/serve/vercel-local.ts`
+  and 11, from one `pnpm build`. The same day the file read (#770) built the island with esbuild's splitting
+  (ADR-0045 Deviations of 2026-12-09), and the rule set 30,720 bytes: on load the entry and its shared chunk,
+  27,564, 25,883, 25,713 and 23,897 bytes together at quality 3, 5, 9 and 11, from one `pnpm build` (25,047, 23,401,
+  23,213 and 21,754 bytes before it, the island then one file). The readers "Read a file" loads are its lazy chunk,
+  8,247, 7,694, 7,680 and 7,269 bytes, which no page load fetches, so Lighthouse does not see them:
+  `apps/web/scripts/bundle-islands.test.ts` holds them at quality 3 under 12,288 bytes, the rule's figure while q5
+  is at most 8,192, otherwise q5 rounded up to the next KiB plus 4,096. Vercel serves brotli at quality 3, as `tools/serve/vercel-local.ts`
   does, so the page's script transfer size follows the quality-3 figure plus its headers. It
   serves the real handlers with CoinGecko as a fixture (`apps/web/lighthouse/api.ts`: BTC and ETH in
   EUR and USD, flat daily closes ending that day), so the keyless upstream's 503 no longer fails
@@ -435,6 +441,16 @@ platform without one.
   measured over the rule, with the figures of main 1e2485f84 above (Edit entry, opening Go to year,
   Delete entry, the Undo and Save), and an incremental Log in core and a lighter sheet go to M4
   (#755).
+- The record page's file read at its caps (decided 2026-12-09, #770). The rule: at Chromium's CPU throttle of 6×, a
+  read takes at most 2,000 ms from the input's change event to the result's first words, the lazy chunk's load
+  included; each cap in `packages/app/src/features/record/site/limits.ts` is the largest size whose median of three
+  stays within it. `apps/web/e2e/record-file-cap.spec.ts` reads Kraken ledgers of 250, 500, 1,000 and 2,000
+  purchases and rewards-only ledgers of 5,000,000, 2,000,000 and 1,000,000 bytes, records each time as an
+  annotation and asserts only that the read finished, so it runs only on request (`FILE_CAP=1` on the desktop
+  project, the command in `CLAUDE.md`); a size over the cap needs a build with the cap raised. Measured on
+  2026-12-09 on this machine, three repeats, medians: 327, 455, 591 and 1,068 ms for the purchases, 6,049, 1,175
+  and 539 ms for the bytes. The caps: 2,000 purchases (`PAGE_MAX_PURCHASES`) and 2,000,000 bytes
+  (`PAGE_FILE_MAX_BYTES`).
 - An upstream outage may fail the production check. It measures what production serves: a 502 that
   reaches the browser is a fault people see, and `errors-in-console` names it. Since Portfolio's
   layout holds on that path (`lighthouse-vercel` run 40917845879 on a20d28d9, 2026-10-29, measured
