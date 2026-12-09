@@ -287,7 +287,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     const input = $<HTMLInputElement>(row, '[data-units-form] input');
     const units = readUnits(input.value, (bought && options.get(bought.coin)?.coin.decimals) ?? 8);
     if (units === null) {
-      // The hint names itself in the field's aria-describedby only while it shows (#794).
+      // The hint names itself in the field's aria-describedby only while it shows, as the entry fields' hints do.
       const invalid = $<HTMLElement>(row, '[data-units-hint]');
       invalid.hidden = false;
       input.setAttribute('aria-describedby', invalid.id);
