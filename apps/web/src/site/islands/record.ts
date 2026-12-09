@@ -21,6 +21,9 @@ import {
   readCoinOption,
   readEntry,
   readRecord,
+  readUnits,
+  removePurchase,
+  setUnits,
   statusFill,
   todayIn,
   writeRecord,
@@ -145,13 +148,29 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         time($<HTMLTimeElement>(line, 'time[data-bought]'), purchase.date);
         $(line, '[data-paid]').textContent = format.money(purchase.paid, 'EUR');
         const units = view.units;
+        const decimals = coin?.decimals ?? 8;
+        const kind = units === null ? 'none' : purchase.estimated ? 'estimate' : 'typed';
         $(line, 'p[data-units]').replaceChildren(
-          units === null
-            ? fill($(line, 'template[data-units="none"]'), { coin: name, date: format.date(purchase.date) })
-            : fill($(line, 'template[data-units="estimate"]'), {
-                units: format.units(units, purchase.coin, coin?.decimals ?? 8),
-              }),
+          fill(
+            $(line, `template[data-units="${kind}"]`),
+            units === null
+              ? { coin: name, date: format.date(purchase.date) }
+              : { units: format.units(units, purchase.coin, decimals) },
+          ),
         );
+        // A cloned template holds no fixed id (page.tsx), so each line's field, hint and panel are named from its id.
+        const key = `record-units-${purchase.id}`;
+        const row = line.firstElementChild as HTMLElement;
+        row.dataset.id = purchase.id;
+        const panel = $<HTMLElement>(line, '[data-units-form]');
+        panel.id = `${key}-panel`;
+        $<HTMLButtonElement>(line, 'button[data-edit]').setAttribute('aria-controls', panel.id);
+        $<HTMLInputElement>(panel, 'input').id = key;
+        $<HTMLLabelElement>(panel, 'label').htmlFor = key;
+        $<HTMLElement>(panel, '[data-units-hint]').id = `${key}-hint`;
+        const slots = { places: String(decimals), coin: name, date: format.date(purchase.date) };
+        for (const slot of row.querySelectorAll<HTMLElement>('button [data-slot], [data-units-hint] [data-slot]'))
+          slot.textContent = slots[slot.dataset.slot as keyof typeof slots] ?? '';
         $(line, 'p[data-held]').replaceChildren(
           fill($(line, `template[data-held="${view.held.form}"]`), { count: String(view.held.count) }),
         );
@@ -162,7 +181,8 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       }),
     );
     const said = statusFill(record.purchases);
-    const dates = said?.form === 'one' ? { date: said.date } : said ? { first: said.first, last: said.last } : {};
+    const dates =
+      said === null ? {} : said.form === 'other' ? { first: said.first, last: said.last } : { date: said.date };
     const slots = Object.fromEntries(Object.entries(dates).map(([slot, day]) => [slot, format.date(day)]));
     const total = said && { ...slots, count: String(said.count), paid: format.money(said.paid, 'EUR') };
     place(status, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
@@ -240,6 +260,59 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       render();
     });
   }
+
+  // The lines' buttons, by delegation on the list, since render replaces every line.
+  const rows = () => [...list.children] as HTMLElement[];
+  const rowOf = (id: string) => rows().find((row) => row.dataset.id === id);
+  const keep = (next: PageRecord) => {
+    record = next;
+    writeRecord(sessionStorage, record);
+    render();
+  };
+  const remove = (row: HTMLElement, id: string) => {
+    const at = rows().indexOf(row);
+    keep(removePurchase(record, id));
+    const left = rows();
+    const next = left[at] ?? left[at - 1];
+    (next ? $<HTMLButtonElement>(next, 'button[data-remove]') : field).focus();
+  };
+  const toggle = (row: HTMLElement, edit: HTMLButtonElement) => {
+    const shown = edit.getAttribute('aria-expanded') !== 'true';
+    edit.setAttribute('aria-expanded', String(shown));
+    $<HTMLElement>(row, '[data-units-form]').hidden = !shown;
+    if (shown) $<HTMLInputElement>(row, '[data-units-form] input').focus();
+  };
+  const save = (row: HTMLElement, id: string) => {
+    const bought = record.purchases.find((each) => each.id === id);
+    const input = $<HTMLInputElement>(row, '[data-units-form] input');
+    const units = readUnits(input.value, (bought && options.get(bought.coin)?.coin.decimals) ?? 8);
+    if (units === null) {
+      // The hint names itself in the field's aria-describedby only while it shows (#794).
+      const invalid = $<HTMLElement>(row, '[data-units-hint]');
+      invalid.hidden = false;
+      input.setAttribute('aria-describedby', invalid.id);
+      input.setAttribute('aria-invalid', 'true');
+      return input.focus();
+    }
+    keep(setUnits(record, id, units));
+    rowOf(id)?.querySelector<HTMLButtonElement>('button[data-edit]')?.focus();
+  };
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button');
+    const row = button?.closest<HTMLElement>('li[data-id]');
+    const id = row?.dataset.id;
+    if (!button || !row || id === undefined) return;
+    if (button.dataset.remove !== undefined) remove(row, id);
+    else if (button.dataset.edit !== undefined) toggle(row, button);
+    else if (button.dataset.save !== undefined) save(row, id);
+  });
+  // Enter in a units field saves it; left alone, it would press Write down.
+  list.addEventListener('keydown', (event) => {
+    const row = (event.target as Element).closest<HTMLElement>('li[data-id]');
+    if (event.key !== 'Enter' || !(event.target as Element).matches('[data-units-form] input') || !row) return;
+    event.preventDefault();
+    save(row, row.dataset.id ?? '');
+  });
   render();
   form.dataset.ready = '';
 }

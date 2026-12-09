@@ -269,13 +269,18 @@ test('Remove takes a line away at once, the status counts the rest, and a reload
     .click();
   await expect(lines(page)).toHaveCount(1);
   await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
-  const left = lines(page).first().getByRole('button', { name: /^Remove the purchase of Bitcoin on / });
+  const left = lines(page)
+    .first()
+    .getByRole('button', { name: /^Remove the purchase of Bitcoin on / });
   await expect(left).toBeFocused();
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   await expect(lines(page)).toHaveCount(1);
   await expect(lines(page).first()).toContainText(written(BOUGHT));
-  await lines(page).first().getByRole('button', { name: /^Remove / }).click();
+  await lines(page)
+    .first()
+    .getByRole('button', { name: /^Remove / })
+    .click();
   await expect(lines(page)).toHaveCount(0);
   await expect(coinField(page)).toBeFocused();
   await expect(status(page)).toHaveText('');
