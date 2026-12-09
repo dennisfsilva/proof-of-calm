@@ -85,9 +85,13 @@ function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel
   );
 }
 
-/** The template the page's script clones for each purchase: the slots it fills and the forms it chooses between. */
+/**
+ * The template the page's script clones for each purchase: the slots it fills and the forms it chooses between, and the
+ * line's two buttons. It holds no id: the script names each line's field, hint and panel from its purchase.
+ */
 function LineTemplate() {
   const t = useTranslations('record.page.line');
+  const secondary = buttonVariants({ variant: 'secondary' });
   return (
     <template data-line="">
       <li className="flex flex-col gap-stack-xs border-line border-b py-stack-xs">
@@ -98,6 +102,7 @@ function LineTemplate() {
         </p>
         <p data-units="" className="text-16" />
         <template data-units="estimate">{t.rich('estimate', { units: slot('units') })}</template>
+        <template data-units="typed">{t.rich('typed', { units: slot('units') })}</template>
         <template data-units="none">{t.rich('closeNone', { coin: slot('coin'), date: slot('date') })}</template>
         <p data-held="" className="text-16" />
         <template data-held="one">{t.rich('heldOne', { count: slot('count') })}</template>
@@ -105,6 +110,29 @@ function LineTemplate() {
         <p hidden data-holding="" className="text-16">
           {t.rich('holding', { date: () => <time data-from="" className="nums" /> })}
         </p>
+        <div className="flex flex-wrap gap-target-gap">
+          <button type="button" aria-expanded="false" data-edit="" className={secondary}>
+            {t('typeUnits')}
+          </button>
+          <button type="button" data-remove="" className={secondary}>
+            {t.rich('remove', {
+              hidden: (chunks) => <span className="sr-only">{chunks}</span>,
+              coin: slot('coin'),
+              date: slot('date'),
+            })}
+          </button>
+        </div>
+        <div hidden data-units-form="" className="flex flex-col gap-stack-xs">
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: the page's script sets each clone's htmlFor from its purchase */}
+          <label className={LABEL}>{t('units')}</label>
+          <NumericInput className="max-w-60" />
+          <p hidden data-units-hint="" className={HINT}>
+            {t.rich('unitsInvalid', { places: slot('places') })}
+          </p>
+          <button type="button" data-save="" className={`${buttonVariants()} self-start`}>
+            {t('saveUnits')}
+          </button>
+        </div>
       </li>
     </template>
   );
@@ -200,6 +228,9 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
         <div role="status" aria-live="polite" className="text-16">
           <template data-count="one">
             {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
+          </template>
+          <template data-count="day">
+            {t.rich('status.day', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
           </template>
           <template data-count="other">
             {t.rich('status.other', {

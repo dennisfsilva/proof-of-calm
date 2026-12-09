@@ -284,10 +284,11 @@ describe('SiteRecordPage', () => {
     expect(all(remove, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
   });
 
-  // A cloned template cannot hold a fixed id: the page's script sets each line's ids from its purchase.
-  it('holds no fixed id, label target or description inside the line template', () => {
+  // A cloned template cannot hold a fixed id: the page's script sets each line's ids from its purchase. The units field
+  // is the ui package's, which always renders a generated id; the script replaces it on every clone (record.spec.ts).
+  it('holds no fixed id, label target or description inside the line template but the field’s replaced one', () => {
     const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
-    expect(all(row, '[id], [for], [aria-describedby], [aria-controls]')).toEqual([]);
+    expect(all(row, '[id]:not([data-units-form] > input), [for], [aria-describedby], [aria-controls]')).toEqual([]);
   });
 
   it('carries DATA-LICENSE’s credit lines as templates under the list, hidden while no line has units', () => {
