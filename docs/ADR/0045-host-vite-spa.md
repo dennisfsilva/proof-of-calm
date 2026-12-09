@@ -1768,3 +1768,16 @@ D8) once `PUBLISH.display` is on.
   `namespaces.test.ts` counts a namespace as covered when it is static, a lazy screen's or a site page's. The
   preview languages' wholeness in `locales.test.ts` (ADR-0023, Corrections of 2026-11-24) leaves a site namespace
   out, since the picker never opens a site page; its page stays English until its own translated path exists.
+
+## Deviations recorded on 2026-12-09
+
+- **2026-12-09, the record page: a second island page, whose island reads the clock once** (§6; M3, #795).
+  `/en/record` is prerendered like `/en/holding-date` and loads its own island, `apps/web/src/site/islands/record.ts`,
+  bundled beside the holding-date island by `apps/web/scripts/bundle-islands.ts` and started by the same boot
+  script, so the CSP's hash of `BOOT_SCRIPT` is unchanged. The island reads the device's clock once at start,
+  `todayIn(Date.now(), deviceTimeZone())`, for the days held and the date field's max only. This reverses the "reads
+  no clock" half of decision 4 of `docs/research/holding-date-tool.md` for this page; the holding-date island still
+  reads none (`apps/web/scripts/bundle-islands.test.ts`). The tense-free half stays: the holding line's day is a date
+  with no passed or upcoming word. The page's foot has no site line (`SiteLayout`'s `siteLine={false}` in
+  `apps/web/src/site/layout.tsx`): the page's door line stands in its place, and the foot keeps the Risk link and
+  the legal pages' links (`docs/LEGAL.md` §4 and §5). Its script budget is in `docs/ENGINEERING.md` §4.
