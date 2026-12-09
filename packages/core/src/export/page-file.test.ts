@@ -68,6 +68,8 @@ const PURCHASES = (record.purchases as readonly StoredPurchase[]).map(asPagePurc
 const PT: PageCountry = { code: 'PT', ruleVersion: 2, holdingRule: { kind: 'days', days: 365, effect: 'exempt' } };
 const now = instant('2026-12-09T10:00:00+00:00');
 const FIRST_DAY = date('2025-01-06');
+/** The latest purchase with units; a later-dated one without units is left out. */
+const LAST_DAY = date('2026-04-01');
 
 function written(purchases: readonly PagePurchase[] = PURCHASES) {
   const result = pageBackup({ purchases, country: PT, coins: COINS, now });
@@ -155,10 +157,19 @@ describe('pageBackup', () => {
     expect(plan).toMatchObject({ riskAcknowledgedAt: null, why: '', templateId: null, sellWindow: null });
   });
 
+  it("the plan's buying ends on the latest kept purchase's date, with lastBuy equal to endedBuyingOn", () => {
+    const [first] = PURCHASES as [PagePurchase];
+    const later = { ...first, id: '00000000-0000-4000-8000-000000000098' as EntityId, date: date('2026-06-01') };
+    const { plan } = restored([...PURCHASES, { ...later, units: null }]);
+    expect(plan).toMatchObject({ firstBuy: FIRST_DAY, lastBuy: LAST_DAY, endedBuyingOn: LAST_DAY, buyDay: 6 });
+  });
+
   it('planIssues is empty and slotStatuses holds no due or missed slot', () => {
     const { plan, entries } = restored();
     expect(planIssues(plan)).toEqual([]);
-    for (const today of [FIRST_DAY, date('2025-02-06'), date('2026-12-09')]) {
+    const between = [date('2025-02-06'), date('2025-06-28'), date('2025-12-31'), date('2026-03-02')];
+    const after = [LAST_DAY, date('2026-04-02'), date('2026-05-06'), date('2026-12-09'), date('2028-02-29')];
+    for (const today of [FIRST_DAY, ...between, ...after]) {
       expect(slotStatuses(plan, entries, today)).toEqual([]);
       expect(actionsNow(plan, entries, today)).toEqual([]);
     }
