@@ -80,6 +80,7 @@ const KEPT = new Map([
   ['iPhone', 'a device’s name'],
   ['Safari', 'a browser’s name'],
   ['JavaScript', 'a language’s name'],
+  ['Portugal', 'a country’s name, the same in both'],
   // Formats, units and the law's own citation.
   ['CSV', 'a file format'],
   ['ZIP', 'a file format'],
@@ -94,6 +95,8 @@ const KEPT = new Map([
   ['as', 'Portuguese article'],
   ['no', 'Portuguese contraction, em + o'],
   ['do', 'Portuguese contraction, de + o'],
+  ['euros', 'the currency’s plural in Portuguese too'],
+  ['menu', 'Portuguese noun, a browser’s menu'],
 ]);
 
 /** The no-break joins of a message: U+00A0, and English's no-break hyphen U+2011, which Portuguese writes as a space. */
