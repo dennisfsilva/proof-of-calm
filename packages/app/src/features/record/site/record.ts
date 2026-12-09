@@ -1,4 +1,14 @@
-import { CalendarDateSchema, CoinIdSchema, MoneySchema, type Units, UnitsSchema } from '@proofofcalm/core';
+import {
+  CalendarDateSchema,
+  CoinIdSchema,
+  compare,
+  isDecimalString,
+  isPositive,
+  type Money,
+  MoneySchema,
+  type Units,
+  UnitsSchema,
+} from '@proofofcalm/core';
 import * as z from 'zod/mini';
 
 // The record page's record: the tab's own copy of what the person typed, kept in sessionStorage so a reload keeps it
@@ -12,9 +22,23 @@ import * as z from 'zod/mini';
  * false without units. Units the person typed are not `estimated`, name no close and so carry neither flag; a value
  * stored before units could be typed still reads, so `v` stays 1. A purchase read from an exchange's file names it in
  * `from` (its units are the file's); typing its units drops it, and a value stored before files were read still reads.
+ * `paid` holds the fee; a file's fee above zero is also kept apart in `fee`, at most `paid`, so the record file carries
+ * it. Keys a later build added are kept through every read and rewrite (docs/DOMAIN.md §3.11).
  */
+/**
+ * A fee above zero and at most what was paid. Zod runs the purchase's refinement over fields that failed their own, so
+ * both are checked as decimals first, never handed to the money module unread.
+ */
+const feeWithin = (fee: unknown, paid: unknown) =>
+  typeof fee === 'string' &&
+  typeof paid === 'string' &&
+  isDecimalString(fee) &&
+  isDecimalString(paid) &&
+  isPositive(fee as Money) &&
+  compare(fee as Money, paid as Money) <= 0;
+
 export const PurchaseSchema = z
-  .strictObject({
+  .looseObject({
     id: z.string(),
     coin: CoinIdSchema,
     paid: MoneySchema,
@@ -24,32 +48,40 @@ export const PurchaseSchema = z
     krakenOnly: z.boolean(),
     fromUsd: z.boolean(),
     from: z.optional(z.enum(['kraken', 'trade-republic'])),
+    fee: z.optional(MoneySchema),
   })
   .check(
     z.refine(
       (p) =>
         (p.units !== null || !p.krakenOnly) &&
         (!p.fromUsd || p.krakenOnly) &&
-        (p.estimated || (p.units !== null && !p.krakenOnly)),
-      'Expected the day flags',
+        (p.estimated || (p.units !== null && !p.krakenOnly)) &&
+        (p.fee === undefined || feeWithin(p.fee, p.paid)),
+      'Expected the day flags and a fee within paid',
     ),
   );
 export type Purchase = z.infer<typeof PurchaseSchema>;
 
-export const PageRecordSchema = z.strictObject({
+const envelope = {
   v: z.literal(1),
   country: z.nullable(z.enum(['pt', 'other'])),
-  purchases: z.array(PurchaseSchema),
-});
+};
+export const PageRecordSchema = z.looseObject({ ...envelope, purchases: z.array(PurchaseSchema) });
 export type PageRecord = z.infer<typeof PageRecordSchema>;
 export type PageCountry = PageRecord['country'];
+
+/** The record with its purchases unread, so one purchase a build refuses does not cost the others. */
+const EnvelopeSchema = z.looseObject({ ...envelope, purchases: z.array(z.unknown()) });
 
 export const RECORD_KEY = 'poc.page-record';
 
 // No country is chosen at first; null states no date, as `other` does. Germany is not offered (docs/ROADMAP.md M3).
 const emptyRecord = (): PageRecord => ({ v: 1, country: null, purchases: [] });
 
-/** The tab's record; empty when none is stored, and a stored value the schema refuses is removed. */
+/**
+ * The tab's record; empty when none is stored, and a stored value whose envelope the schema refuses is removed. Each
+ * purchase is read on its own: one the schema refuses is dropped alone, so the others and the country stay.
+ */
 export function readRecord(storage: Pick<Storage, 'getItem' | 'removeItem'>): PageRecord {
   const text = storage.getItem(RECORD_KEY);
   if (text === null) return emptyRecord();
@@ -61,8 +93,13 @@ export function readRecord(storage: Pick<Storage, 'getItem' | 'removeItem'>): Pa
 
 function parseRecord(text: string): PageRecord | null {
   try {
-    const parsed = PageRecordSchema.safeParse(JSON.parse(text));
-    return parsed.success ? parsed.data : null;
+    const parsed = EnvelopeSchema.safeParse(JSON.parse(text));
+    if (!parsed.success) return null;
+    const purchases = parsed.data.purchases.flatMap((each) => {
+      const purchase = PurchaseSchema.safeParse(each);
+      return purchase.success ? [purchase.data] : [];
+    });
+    return { ...parsed.data, purchases };
   } catch {
     return null;
   }
