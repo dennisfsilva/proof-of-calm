@@ -17,6 +17,7 @@ export * from './country/suggest';
 export * from './dates/calendar';
 export * from './export/backup';
 export * from './export/csv';
+export * from './export/page-file';
 export * from './export/tax-year';
 export * from './export/tax-year-cessions';
 export * from './export/tax-year-pool';

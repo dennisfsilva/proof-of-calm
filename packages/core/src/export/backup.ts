@@ -115,7 +115,7 @@ export type CoinList = readonly Pick<Coin, 'id' | 'geckoId'>[];
 export type OtherCoin = { readonly coin: CoinId; readonly count: number };
 
 /** The coins a plan holds (`PlanSchema`); a join past it refuses the import rather than joining in part. */
-const MAX_PLAN_COINS = 20;
+export const MAX_PLAN_COINS = 20;
 
 export type ImportResult = {
   readonly plan: Plan;
