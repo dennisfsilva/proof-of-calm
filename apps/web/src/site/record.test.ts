@@ -1,0 +1,50 @@
+import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
+import type { CalendarDate } from '@proofofcalm/core';
+import { describe, expect, it } from 'vitest';
+import { loadSiteData, renderSitePage, sitePages } from './render';
+
+const assets = [
+  '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">',
+  '<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">',
+];
+const data = await loadSiteData('2026-10-20' as CalendarDate);
+const SITE_LINE = 'Data and tools, not advice. Crypto-assets can lose all their value.';
+const footerOf = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+
+// The record page (ADR-0045 Deviations of 2026-12-09): the site layout without the site line, since the page's own
+// door line names what it is, its foot keeping the Risk link and the legal links.
+describe('the record page', () => {
+  it('is written after the holding-date page', () => {
+    expect(sitePages(data).slice(-2)).toEqual(['en/holding-date', 'en/record']);
+  });
+
+  it('drops the site line from its foot and keeps the Risk link, which every other public page keeps with the line', () => {
+    const record = footerOf(renderSitePage('en/record', assets, data));
+    expect(record).not.toContain(SITE_LINE);
+    expect(record).toContain('<a href="/risk">Read the risk disclosure</a>');
+    expect(record).toContain('href="/terms"');
+    const holding = footerOf(renderSitePage('en/holding-date', assets, data));
+    expect(holding).toContain(SITE_LINE);
+    expect(holding).toContain('<a href="/risk">Read the risk disclosure</a>');
+  });
+
+  it('carries the headline, the coins of the published closes and Portugal’s chip', () => {
+    const html = renderSitePage('en/record', assets, data);
+    expect(html).toContain('A record of what you put into crypto and how long you have held it');
+    expect(html).toContain('data-coin="BTC"');
+    expect(html).toMatch(/<input type="radio" name="country" value="pt" data-rule="[^"]+"/);
+    expect(html).toContain('<link rel="canonical"');
+  });
+
+  it('carries the boot script with the record island once the build gives it, and no script without it', () => {
+    const entry = '/assets/islands/record-ABCDEFGH.js';
+    const islands = {
+      boot: BOOT_SCRIPT,
+      entries: { 'holding-date': '/assets/islands/holding-date-ABCDEFGH.js', record: entry },
+    };
+    const built = renderSitePage('en/record', assets, { ...data, islands });
+    expect(built.match(/<script/g)).toHaveLength(1);
+    expect(built).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
+    expect(renderSitePage('en/record', assets, data)).not.toContain('<script');
+  });
+});

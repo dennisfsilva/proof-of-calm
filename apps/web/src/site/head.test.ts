@@ -111,13 +111,14 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     ]);
   });
 
-  it('adds the Learn pages, the country pages and the holding-date page under /en/, written as nested files', () => {
+  it('adds the Learn pages, the country pages, the holding-date page and the record page under /en/, written as nested files', () => {
     expect(sitePages(data).slice(SITE_PAGES.length)).toEqual([
       'en/learn',
       ...data.learn.modules.map((module) => `en/learn/${module.slug}`),
       'en/countries',
       ...data.countries.entries.map((entry) => `en/countries/${entry.code.toLowerCase()}`),
       'en/holding-date',
+      'en/record',
     ]);
     // Every profile but the generic one (docs/JURISDICTIONS.md §2).
     expect(data.countries.entries.map((entry) => entry.code).sort()).toEqual([
@@ -255,13 +256,18 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   // carries the boot script, at the end of the body, its entry the island; without them it is the static half.
   it('puts the holding-date tool and its boot script on that page only, once the build gives the island', () => {
     const entry = '/assets/islands/holding-date-ABCDEFGH.js';
-    const built = { ...data, islands: { boot: BOOT_SCRIPT, entries: { 'holding-date': entry } } };
+    const built = {
+      ...data,
+      islands: { boot: BOOT_SCRIPT, entries: { 'holding-date': entry, record: '/assets/islands/record-ABCDEFGH.js' } },
+    };
     const holding = renderSitePage('en/holding-date', assets, built);
     expect(holding.match(/<script/g)).toHaveLength(1);
     expect(holding).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
     expect(holding).toMatch(/<form [^>]*method="dialog"/);
     expect(holding.indexOf('<form')).toBeLessThan(holding.indexOf('href="/en/countries/de"'));
-    for (const name of sitePages(built).filter((page) => page !== 'en/holding-date' && page !== '~offline')) {
+    for (const name of sitePages(built).filter(
+      (page) => !['en/holding-date', 'en/record', '~offline'].includes(page),
+    )) {
       expect(renderSitePage(name, assets, built), name).not.toContain('<script');
     }
     const plain = renderSitePage('en/holding-date', assets, data);
