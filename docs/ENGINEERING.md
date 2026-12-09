@@ -255,11 +255,15 @@ platform without one.
   turns it red and blocks no merge. The local run (`apps/web/lighthouserc.json`, ci.yml's `lighthouse`
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
   assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date` and `/en/record`, the last two with a script budget for their
-  island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), and 24,576 bytes
-  for the record page's (ADR-0045 Deviations of 2026-12-09), set on 2026-12-09 from one `pnpm build`
-  measured with brotli: the record island 21,244, 19,859, 19,723 and 18,477 bytes at quality 3, 5, 9
-  and 11, the holding-date island 10,330, 9,592, 9,533 and 8,982; the rule is 24,576 bytes while q5 is
-  at most 20,480, otherwise q5 rounded up to the next KiB plus 4,096. It
+  island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), and 27,648 bytes
+  for the record page's (ADR-0045 Deviations of 2026-12-09). The first record budget, 24,576 bytes, was
+  set on 2026-12-09 from one `pnpm build` measured with brotli: the record island 21,244, 19,859,
+  19,723 and 18,477 bytes at quality 3, 5, 9 and 11, the holding-date island 10,330, 9,592, 9,533 and
+  8,982; the rule is 24,576 bytes while q5 is at most 20,480, otherwise q5 rounded up to the next KiB
+  plus 4,096. The same day the long view's chart took q5 past 20,480 (feat/record-chart), and the
+  rule set 27,648 bytes: the record island 24,666, 23,038, 22,849 and 21,439 bytes at quality 3, 5, 9
+  and 11, from one `pnpm build`. Vercel serves brotli at quality 3, as `tools/serve/vercel-local.ts`
+  does, so the page's script transfer size follows the quality-3 figure plus its headers. It
   serves the real handlers with CoinGecko as a fixture (`apps/web/lighthouse/api.ts`: BTC and ETH in
   EUR and USD, flat daily closes ending that day), so the keyless upstream's 503 no longer fails
   Today's console check, as it did three times on 2026-11-15 and 2026-11-16; the deployment runs keep

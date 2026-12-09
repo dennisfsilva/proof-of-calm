@@ -127,11 +127,11 @@ describe('vercelConfig', () => {
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
     });
-    // The record page's island has its own, 24 KiB (docs/ENGINEERING.md §4, measured on 2026-12-09).
+    // The record page's island has its own, 27 KiB (docs/ENGINEERING.md §4, measured on 2026-12-09).
     expect(assertionsOf('/en/record$')).toEqual({
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],
-      'resource-summary:script:size': ['error', { maxNumericValue: 24576 }],
+      'resource-summary:script:size': ['error', { maxNumericValue: 27648 }],
     });
     expect(matrix.map((entry) => (entry as { aggregationMethod?: string }).aggregationMethod)).toEqual(
       matrix.map(() => 'median'),
