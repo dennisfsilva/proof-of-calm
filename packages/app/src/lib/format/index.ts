@@ -50,6 +50,8 @@ export type Formatters = {
   count(value: number): string;
   /** `16 Oct 2026`, `16. Okt. 2026`: the month's name in the UI language, never digits (`dateOptions`). */
   date(date: CalendarDate): string;
+  /** `1 Mar 2025`, `1 mar. 2025`: a chart axis's date, `date` with the locale's own short month (`createAxisDateFormatter`). */
+  axisDate(date: CalendarDate): string;
   /** `1 October`, for a buy day in the current year's copy. */
   dayMonth(date: CalendarDate): string;
   /** `October 2026`, from a month key, in the UI language. */
@@ -69,6 +71,25 @@ export function createDateFormatter(uiLocale: string): (date: CalendarDate) => s
   return (date) => unbroken(dates.format(utc(date)));
 }
 
+/**
+ * A date under a chart's axis, where two sit side by side and none wraps: `date` where its month is already short;
+ * where the locale writes a short month in digits (pt-PT's `1/03/2025`), the long date's day and year around the
+ * locale's own short month name, its linking words left out (`1 mar. 2025`; docs/CONTENT-STYLE.md §4).
+ */
+function createAxisDateFormatter(uiLocale: string): (date: CalendarDate) => string {
+  const options = dateOptions(uiLocale);
+  if (options.month === 'short') return createDateFormatter(uiLocale);
+  const long = new Intl.DateTimeFormat(uiLocale, { ...LATIN_DIGITS, timeZone: 'UTC', ...options });
+  const short = new Intl.DateTimeFormat(uiLocale, { ...LATIN_DIGITS, timeZone: 'UTC', month: 'short' });
+  return (date) => {
+    const ms = utc(date);
+    return long
+      .formatToParts(ms)
+      .flatMap((part) => (part.type === 'month' ? [short.format(ms)] : part.type === 'literal' ? [] : [part.value]))
+      .join(NO_BREAK_SPACE);
+  };
+}
+
 export function createFormatters(formattingLocale: string, uiLocale: string): Formatters {
   // One Intl formatter per set of options, built on first use: a screen formats hundreds of values.
   const numbers = new Map<string, Intl.NumberFormat>();
@@ -82,6 +103,7 @@ export function createFormatters(formattingLocale: string, uiLocale: string): Fo
   };
   // The others are built on first use too: a screen writes a few of these kinds, and each costs a long task's share.
   const date = once(() => createDateFormatter(uiLocale));
+  const axisDate = once(() => createAxisDateFormatter(uiLocale));
   const days = once(
     () => new Intl.DateTimeFormat(uiLocale, { ...LATIN_DIGITS, timeZone: 'UTC', day: 'numeric', month: 'long' }),
   );
@@ -126,6 +148,7 @@ export function createFormatters(formattingLocale: string, uiLocale: string): Fo
       `${render(number({ minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: 'negative' }), value)}\u00d7`,
     count: (value) => number({ maximumFractionDigits: 0 }).format(value),
     date: (day) => date()(day),
+    axisDate: (day) => axisDate()(day),
     dayMonth: (day) => unbroken(days().format(utc(day))),
     month: (key) => unbroken(months().format(utc(`${key}-01` as CalendarDate))),
     list: (items) => lists().format(items),

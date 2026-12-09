@@ -84,9 +84,11 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
       text.textContent = tick ? format.money(tick.value, 'EUR', { decimals }) : '';
       text.setAttribute('y', down(tick?.y ?? 0));
     });
+    // The two axis dates sit side by side and cannot wrap: the short month keeps pt-PT's apart at 125 % text. The
+    // figcaption keeps the full dates.
     all('[data-x-tick]').forEach((text, at) => {
       const tick = shape.xTicks[at];
-      text.textContent = tick ? format.date(tick.date) : '';
+      text.textContent = tick ? format.axisDate(tick.date) : '';
       text.setAttribute('x', across(tick?.x ?? 0));
     });
 
