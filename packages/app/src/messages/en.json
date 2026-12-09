@@ -1053,6 +1053,7 @@
         "even": "Worth <worth></worth> on <date></date>, the same as the <putIn></putIn> put in by that day.",
         "noUnits": "The chart draws no worth line while a purchase has no units: type them on its line below.",
         "noCloses": "No worth line yet: the reference closes end on <last></last>, and the line starts with the next close for every coin held.",
+        "noClosesOf": "No worth line yet: the reference closes for <coins></coins> end on <last></last>, and the line starts with the next close for every coin held.",
         "noClosesNone": "No worth line yet: a coin listed has no reference close so far.",
         "data": "<source></source>, <first></first> to <last></last><fx></fx>. Past performance is not a reliable indicator of future results.",
         "usd": "<coins></coins>: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it."

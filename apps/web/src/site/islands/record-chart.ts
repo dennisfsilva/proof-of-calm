@@ -7,6 +7,7 @@ import {
   chartCredit,
   chartGeometry,
   type createFormatters,
+  type firstEnding,
   gap,
   gapYields,
   noWorthReason,
@@ -23,6 +24,7 @@ import type { Dataset } from '@proofofcalm/data';
 
 type Fill = (template: HTMLTemplateElement | null, slots: Record<string, string>) => HTMLElement;
 type Purchases = PageRecord['purchases'];
+type Ending = ReturnType<typeof firstEnding>;
 
 export type ChartParts = {
   readonly today: CalendarDate;
@@ -37,8 +39,8 @@ export type ChartParts = {
 
 /**
  * Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. `sentence`
- * is the credit line's sentence (`creditSentence`), and `end` the day the worth line stops on (`listedEnd`), which the
- * no-closes line names unless the credit line names the same day (`gapYields`).
+ * is the credit line's sentence (`creditSentence`), and `ending` the day the worth line stops on and the coins whose closes
+ * end on it (`firstEnding`), which the no-closes line names unless the credit line names the same day (`gapYields`).
  */
 export function recordChart(figure: HTMLElement, { today, format, fill, place, load, name }: ChartParts) {
   const find = <T extends Element>(selector: string) => figure.querySelector(selector) as T;
@@ -57,7 +59,7 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
   const money = (amount: Decimal) => format.money(amount, 'EUR');
   let drawing = 0;
 
-  return async (purchases: Purchases, sentence: CreditSentence | null, end: CalendarDate | null) => {
+  return async (purchases: Purchases, sentence: CreditSentence | null, ending: Ending) => {
     const run = ++drawing;
     figure.hidden = purchases.length === 0;
     if (purchases.length === 0) return;
@@ -97,12 +99,18 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
     usdLine.hidden = !credit?.fx;
     if (!series || !last || !credit) {
       const reason = noWorthReason(purchases, histories);
-      const reasonSlots = end === null ? {} : { last: format.date(end) };
+      const reasonSlots =
+        ending === null ? {} : { last: format.date(ending.last), coins: format.list(ending.coins.map(name)) };
+      // Every coin of the record is listed and ends on one day (`publishedEnd` names it): the line names that day alone.
+      // Otherwise a longer-running coin's line can show an estimate from a later close, so it names the coins that end
+      // first among those the page lists, never one day for them all.
+      const shared = ending !== null && ending.coins.length === new Set(purchases.map((each) => each.coin)).size;
+      const key = reason === 'noCloses' && ending !== null && !shared ? 'noClosesOf' : reason;
       // A file that could not be read names no reason: the next Write down asks for it again. The credit line names
       // the same end from the same index only when every coin shares it: then the no-closes line yields and the end is
       // said once; otherwise the no-closes line says the chart's own end, so it is never left unsaid.
-      const silent = reason === 'notLoaded' || (reason === 'noCloses' && gapYields(sentence, end));
-      return place(gapLine, silent ? null : fill(find(`template[data-gap="${reason}"]`), reasonSlots));
+      const silent = reason === 'notLoaded' || (key === 'noCloses' && gapYields(sentence, ending?.last ?? null));
+      return place(gapLine, silent ? null : fill(find(`template[data-gap="${key}"]`), reasonSlots));
     }
     const putIn = putInOn(steps, last.date);
     const { kind, amount } = gap(putIn, last.value);

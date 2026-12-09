@@ -12,8 +12,8 @@ import {
   decodePageRule,
   deviceTimeZone,
   type EntryHint,
+  firstEnding,
   lineView,
-  listedEnd,
   loadReferenceCloses,
   matchCoins,
   type PageCoin,
@@ -221,7 +221,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
         ? fill($(credit, 'template[data-credit-sentence]'), { credit: named ?? '', last: format.date(sentence.last) })
         : sentence && fill($(credit, 'template[data-credit-only]'), { credit: named ?? '' });
     place(credit, line);
-    void draw(record.purchases, sentence, listedEnd(coins, lastOf));
+    void draw(record.purchases, sentence, firstEnding(coins, lastOf));
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).

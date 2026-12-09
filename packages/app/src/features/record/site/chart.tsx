@@ -102,6 +102,9 @@ export function RecordChart() {
           <template data-gap="even">{t.rich('chart.even', gap)}</template>
           <template data-gap="noUnits">{t('chart.noUnits')}</template>
           <template data-gap="noCloses">{t.rich('chart.noCloses', { last: slot('last') })}</template>
+          <template data-gap="noClosesOf">
+            {t.rich('chart.noClosesOf', { coins: slot('coins'), last: slot('last') })}
+          </template>
           <template data-gap="noClosesNone">{t('chart.noClosesNone')}</template>
         </p>
         {/* LEGAL §4's data line with §9's past-performance sentence as its second, in one element with no link: the
