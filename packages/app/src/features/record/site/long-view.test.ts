@@ -15,6 +15,7 @@ import {
   closesEnd,
   gap,
   noWorthReason,
+  percent,
   putInOn,
   putInSteps,
   tickDecimals,
@@ -352,6 +353,14 @@ describe('chartGeometry', () => {
       ),
       { numRuns: 200 },
     );
+  });
+});
+
+describe('percent', () => {
+  it('writes a viewBox coordinate as a percent of the viewBox, to three places', () => {
+    expect(percent(64, 360)).toBe('17.778%');
+    expect(percent(0, 196)).toBe('0%');
+    expect(percent(196, 196)).toBe('100%');
   });
 });
 

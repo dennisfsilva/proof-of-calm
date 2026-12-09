@@ -213,6 +213,9 @@ export function chartGeometry(
   };
 }
 
+/** A viewBox coordinate as a percent of the viewBox, to three places, for the chart's labels svg, which has none. */
+export const percent = (value: number, of: number): string => `${Math.round((value / of) * 100_000) / 1000}%`;
+
 /**
  * The decimals every money tick is written with: whole euros while every tick is one, else cents on all of them, so a
  * chart whose top is a euro or two reads €0.20 and €0.50 steps, never €0, €0, €1.

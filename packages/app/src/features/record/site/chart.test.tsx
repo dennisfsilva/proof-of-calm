@@ -5,8 +5,8 @@ import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createTranslator } from 'use-intl';
 import { describe, expect, it } from 'vitest';
-import { createDateFormatter } from '../../../lib/format';
 import closes from '../../../lib/closes/messages/en.json';
+import { createDateFormatter } from '../../../lib/format';
 import { type PageCoin, SiteRecordPage } from './index';
 
 // The record page's long view (DOMAIN §3.14; ADR-0022), as the prerender writes it: a hidden figure the page's script
@@ -74,17 +74,38 @@ describe('the record page’s chart', () => {
     expect(figure.nextElementSibling?.tagName).toBe('OL');
   });
 
-  it('draws in an svg no screen reader reads, with both paths, the worth dot and the tick slots', () => {
+  it('draws both paths in a viewBox svg no screen reader reads', () => {
     const { doc } = render();
     const svg = one(doc, 'figure[data-chart] svg');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(svg.getAttribute('viewBox')).toMatch(/^0 0 \d+ \d+$/);
     expect(one(svg, 'path[data-put-in]').getAttribute('d')).toBe('');
     expect(one(svg, 'path[data-worth]').getAttribute('d')).toBe('');
-    expect(one(svg, 'circle[data-worth-dot]').hasAttribute('hidden')).toBe(true);
-    expect(svg.querySelectorAll('text[data-y-tick]').length).toBeGreaterThanOrEqual(6);
-    expect(svg.querySelectorAll('text[data-x-tick]').length).toBe(2);
-    for (const text of svg.querySelectorAll('text')) expect(text.textContent).toBe('');
+    expect(svg.querySelectorAll('text, circle')).toHaveLength(0);
+  });
+
+  it('lays the tick labels and the worth dot over the plot in an svg with no viewBox, at 12 px and 8 px across', () => {
+    const { doc } = render();
+    const [lines, labels] = doc.querySelectorAll<SVGSVGElement>('figure[data-chart] svg');
+    if (lines === undefined || labels === undefined) throw new Error('no labels svg');
+    expect(labels.parentElement).toBe(lines.parentElement);
+    expect(labels.getAttribute('aria-hidden')).toBe('true');
+    expect(labels.hasAttribute('viewBox')).toBe(false);
+    expect(labels.getAttribute('class')?.split(' ')).toEqual(expect.arrayContaining(['absolute', 'inset-0']));
+    expect(lines.parentElement?.classList.contains('relative')).toBe(true);
+    // The viewBox the script divides by is the lines' own.
+    expect(`0 0 ${labels.dataset.viewWidth} ${labels.dataset.viewHeight}`).toBe(lines.getAttribute('viewBox'));
+    const dot = one(labels, 'circle[data-worth-dot]');
+    expect(dot.hasAttribute('hidden')).toBe(true);
+    expect(dot.getAttribute('r')).toBe('4');
+    const ticks = [...labels.querySelectorAll('text')];
+    expect(labels.querySelectorAll('text[data-y-tick]').length).toBeGreaterThanOrEqual(6);
+    expect(labels.querySelectorAll('text[data-x-tick]').length).toBe(2);
+    for (const text of ticks) {
+      expect(text.textContent).toBe('');
+      expect(text.getAttribute('class')?.split(' ')).toEqual(['nums', 'text-12', 'fill-ink-2']);
+      expect(text.getAttribute('x') ?? text.getAttribute('y')).toMatch(/^\d+(\.\d+)?%$/);
+    }
   });
 
   it('names the two lines in a legend, the worth entry hidden until a worth line is drawn', () => {
