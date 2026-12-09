@@ -4,7 +4,7 @@
 export { deviceTimeZone, todayIn } from '../../../lib/adapters/clock';
 export { loadReferenceCloses, toPriceHistory } from '../../../lib/closes/reference-closes';
 export { createDateFormatter, createFormatters, createNumberInput } from '../../../lib/format';
-export { closeFor, pageCredit, pricedPurchase } from './closes';
+export { chartCredit, closeFor, pageCredit, pricedPurchase } from './closes';
 export {
   type ComboboxStep,
   comboboxKey,
@@ -16,6 +16,7 @@ export {
 } from './coins';
 export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
+export { chartGeometry, gap, noWorthReason, putInOn, putInSteps, worthSeries } from './long-view';
 export {
   addPurchase,
   type PageCountry,

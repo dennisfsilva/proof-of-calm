@@ -90,7 +90,7 @@ describe('the record page’s chart', () => {
     const figure = one(doc, 'figure[data-chart]');
     expect(plain(one(figure, '[data-legend="put-in"]').textContent)).toBe('Money put in');
     const worth = one(figure, '[data-legend="worth"]');
-    expect(plain(worth.textContent)).toBe('Worth at each day’s reference close');
+    expect(plain(worth.textContent)).toBe("Worth at each day's reference close");
     expect(worth.hidden).toBe(true);
   });
 
