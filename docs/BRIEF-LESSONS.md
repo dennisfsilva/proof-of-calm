@@ -1579,3 +1579,20 @@ the build prompt.
   decimal places" read "at most 1 decimal places" for the 19 coins with one place. A wording
   without a plural, or one and other forms, serves every count (#801; session 5a2, #795,
   2026-12-09).
+- A size budget that Lighthouse checks is compared at the quality the host serves: Vercel serves
+  brotli at quality 3 (`tools/serve/vercel-local.ts`), while `docs/ENGINEERING.md` §4's rule reads
+  q5, about 1.6 KB less for the record island. The chart took the island to 23,038 B at q5, under the
+  24,576 B budget, but to 24,666 B at q3, over it; the builder's measurement at both qualities showed
+  it before CI did, and the budget's own rule set 27,648 B (#804; session 5a3, #802, 2026-12-09).
+- A fix brief for a formatting defect states the property every accepted input must keep, and its
+  test sweeps inputs instead of replaying the repro. Round 1 fixed repeated tick labels for tops
+  under 3.5 euros with cents, and round 2 found them again under 3 cents, since `readEntry` accepts
+  a purchase of 0.01; the round-2 test asserts distinct labels over 13 tops from 0.0001 to
+  12,345.67 (#804; session 5a3, #802, 2026-12-09).
+- An end-to-end check of an svg text's size reads its rendered box, not its computed `font-size`:
+  the computed value stays 12px while a viewBox scales the glyphs. #804's spec compares a label's
+  rendered height at 360 and 1280 px, and it failed (4.99 px against 0.5) when one label was moved
+  into the viewBox svg (#804; session 5a3, #802, 2026-12-09).
+- Counsel and brand can read a branch's copy while its last builder still runs, from files written
+  to the scratchpad: session 5a3 started them as the budget builder began, so their round-1
+  findings joined the reviewer's in one fix round (#804; session 5a3, #802, 2026-12-09).
