@@ -830,7 +830,7 @@ the first share)
    owner's phone · Proven by 3 · 1
 4. The measurement record · Done when 4: the record and its design (the door pages, the price files,
    the keep route, the store, the weekly report, the ping) · privacy and web (tier 2) · Proven by 4 · 1
-5a. The page: typed purchases · the island `apps/web/src/site/islands/record.ts` (planned: M3) with its
+5a. The page: typed purchases · the island `apps/web/src/site/islands/record.ts` with its
     own budget, its pure half in `packages/app/src/features/record/site/`, the search
     field, the lines with time held and Portugal's dates and sentence, the country choices, the chart
     and the gap, sessionStorage; a dated ADR-0045 Deviations entry for a public page that reads the
