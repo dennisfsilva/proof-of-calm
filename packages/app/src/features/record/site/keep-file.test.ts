@@ -9,6 +9,7 @@ import {
 } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { KEEP_VENUES, type KeepCountries, KeepCountriesSchema, keepFile } from './keep-file';
+import { KEPT_KEY, recordDigest, writeKept } from './kept';
 import type { PageRecord, Purchase } from './record';
 
 // The keep page's record file (docs/DOMAIN.md §3.11 and §3.13): the tab's record as the core's page backup, the
@@ -86,6 +87,21 @@ describe('keepFile', () => {
     );
     expect(kept.leftOut).toBe(3);
     expect(kept.file.entries.map((entry) => entry.id)).toEqual([ID(1) as EntityId]);
+  });
+
+  it('a file that leaves a purchase out gets no kept stamp, and one that holds every purchase does', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      setItem: (key: string, value: string) => {
+        values.set(key, value);
+      },
+    };
+    const partial = record([purchase(1), purchase(2, { units: null, krakenOnly: false })]);
+    writeKept(storage, partial, NOW, written(partial).leftOut);
+    expect(values.has(KEPT_KEY)).toBe(false);
+    const whole = record([purchase(1), purchase(2)]);
+    writeKept(storage, whole, NOW, written(whole).leftOut);
+    expect(JSON.parse(values.get(KEPT_KEY) as string)).toEqual({ v: 1, at: NOW, digest: recordDigest(whole) });
   });
 
   it('refuses a record with no purchase the file can hold', () => {

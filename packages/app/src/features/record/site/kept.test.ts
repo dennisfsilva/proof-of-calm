@@ -43,7 +43,9 @@ const purchase: Purchase = {
   krakenOnly: false,
   fromUsd: false,
 };
-const other: Purchase = { ...purchase, id: 'p2', coin: 'ETH' as CoinId, units: null, krakenOnly: false };
+const other: Purchase = { ...purchase, id: 'p2', coin: 'ETH' as CoinId, units: '0.5' as Units, krakenOnly: false };
+/** A purchase without units: the keep page's record file leaves it out (keep-file.ts). */
+const unitless: Purchase = { ...purchase, id: 'p4', coin: 'ETH' as CoinId, units: null, estimated: true };
 const AT = '2026-12-09T10:15:00.000Z' as Instant;
 const record: PageRecord = { v: 1, country: 'pt', purchases: [purchase, other] };
 
@@ -54,9 +56,13 @@ const STRICT_ENVELOPE = z.strictObject({
   purchases: z.array(z.unknown()),
 });
 
-/** What the keep page's island does on its press once the file is handed: reads the record, writes only the stamp. */
+/**
+ * What the keep page's island does on its press once the file is handed: reads the record and writes only the stamp,
+ * the file leaving out each purchase without units as keepFile does.
+ */
 function pressKeep(storage: ReturnType<typeof memoryStorage>, at: Instant) {
-  writeKept(storage, readRecord(storage), at);
+  const record = readRecord(storage);
+  writeKept(storage, record, at, record.purchases.filter((each) => each.units === null).length);
 }
 
 describe('the kept stamp', () => {
@@ -86,6 +92,30 @@ describe('the kept stamp', () => {
     // Kept again, the changed record reads as kept at the new time.
     const later = '2026-12-09T11:00:00.000Z' as Instant;
     writeRecord(storage, addPurchase(record, { ...purchase, id: 'p3' }));
+    pressKeep(storage, later);
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'current', at: later });
+  });
+
+  // The record file leaves a purchase without units out, so a stamp would say kept while closing the tab loses it.
+  it('writes no stamp when the file leaves a purchase out, so the bar still says never kept', () => {
+    const partial = addPurchase(record, unitless);
+    const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify(partial) });
+    pressKeep(storage, AT);
+    expect(storage.values.has(KEPT_KEY)).toBe(false);
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'never' });
+  });
+
+  it('leaves an earlier stamp as it was when a later file leaves a purchase out, so the bar says changed', () => {
+    const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify(record) });
+    pressKeep(storage, AT);
+    const earlier = storage.values.get(KEPT_KEY);
+    writeRecord(storage, addPurchase(record, unitless));
+    pressKeep(storage, '2026-12-09T11:00:00.000Z' as Instant);
+    expect(storage.values.get(KEPT_KEY)).toBe(earlier);
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'changed' });
+    // Its units typed, the record's every purchase goes in the next file, and that press stamps it.
+    const later = '2026-12-09T12:00:00.000Z' as Instant;
+    writeRecord(storage, setUnits(readRecord(storage), 'p4', '1' as Units));
     pressKeep(storage, later);
     expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'current', at: later });
   });
