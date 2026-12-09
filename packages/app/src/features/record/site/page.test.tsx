@@ -284,7 +284,7 @@ describe('SiteRecordPage', () => {
     expect([input.getAttribute('type'), input.getAttribute('inputmode')]).toEqual(['text', 'decimal']);
     const hint = one(panel, '[data-units-hint]');
     expect(hint.hidden).toBe(true);
-    expect(plain(hint.textContent)).toBe('Type the units bought, more than 0, with at most  decimal places.');
+    expect(plain(hint.textContent)).toBe('Type the units bought, more than 0, with no more decimal places than .');
     expect(all(hint, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['places']);
     const save = one(panel, 'button[data-save]');
     expect([save.getAttribute('type'), plain(save.textContent)]).toEqual([
