@@ -9,7 +9,7 @@ import {
 } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { chartGeometry, gap, putInSteps, worthSeries } from './long-view.ts';
+import { chartGeometry, gap, noWorthReason, putInOn, putInSteps, worthSeries } from './long-view.ts';
 import type { Purchase } from './record.ts';
 
 // The record page's long view (docs/DOMAIN.md §3.11 and §3.14): the money put in as it grew, what the units bought were
@@ -149,6 +149,40 @@ describe('gap', () => {
     expect(gap(money('1000.10'), money('1234.567'))).toEqual({ kind: 'above', amount: '234.467' });
     expect(gap(money('0.3'), money('0.1'))).toEqual({ kind: 'below', amount: '0.2' });
     expect(gap(money('12.50'), money('12.5'))).toEqual({ kind: 'even', amount: '0' });
+  });
+});
+
+describe('putInOn', () => {
+  const steps = putInSteps([purchase(BTC, '50', '2026-01-01', '0.5'), purchase(ETH, '20', '2026-01-04', '2')]);
+
+  it('is the money put in up to and including the day, never a later purchase', () => {
+    expect(putInOn(steps, day('2026-01-01'))).toBe('50');
+    expect(putInOn(steps, day('2026-01-03'))).toBe('50');
+    expect(putInOn(steps, day('2026-01-04'))).toBe('70');
+    expect(putInOn(steps, day('2027-01-01'))).toBe('70');
+  });
+
+  it('is zero before the first purchase', () => {
+    expect(putInOn(steps, day('2025-12-31'))).toBe('0');
+  });
+});
+
+describe('noWorthReason', () => {
+  it('names a purchase without units first, whatever the closes', () => {
+    const purchases = [purchase(BTC, '50', '2026-01-01', '0.5'), purchase(BTC, '20', '2026-01-07', null)];
+    expect(worthSeries(purchases, HISTORIES, day('2026-01-10'))).toBeNull();
+    expect(noWorthReason(purchases, HISTORIES)).toBe('noUnits');
+    expect(noWorthReason(purchases, new Map())).toBe('noUnits');
+  });
+
+  it('names closes not loaded when every purchase has units and a bought coin’s file is missing', () => {
+    expect(noWorthReason([purchase(BTC, '50', '2026-01-01', '0.5')], new Map())).toBe('notLoaded');
+  });
+
+  it('names no close when every purchase has units and is dated after the last close', () => {
+    const purchases = [purchase(BTC, '50', '2026-01-07', '0.5')];
+    expect(worthSeries(purchases, HISTORIES, day('2026-01-10'))).toBeNull();
+    expect(noWorthReason(purchases, HISTORIES)).toBe('noCloses');
   });
 });
 

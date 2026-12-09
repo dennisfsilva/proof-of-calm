@@ -1,7 +1,7 @@
 import type { CalendarDate, CoinId, Money, Price, Units } from '@proofofcalm/core';
 import { type Dataset, DatasetSchema } from '@proofofcalm/data';
 import { describe, expect, it } from 'vitest';
-import { closeFor, pageCredit, pricedPurchase } from './closes.ts';
+import { chartCredit, closeFor, pageCredit, pricedPurchase } from './closes.ts';
 import { type Purchase, readRecord, writeRecord } from './record.ts';
 
 // The day's own reference close for a purchase, never a neighbour's (packages/data/DATA-LICENSE.md: a missing day is
@@ -127,5 +127,31 @@ describe('pageCredit', () => {
     expect(pageCredit([bought('2', true, true)])).toEqual({ kind: 'kraken', fx: true });
     expect(pageCredit([bought('2', true, true), bought('0.001', true)])).toEqual({ kind: 'kraken', fx: true });
     expect(pageCredit([bought('2', true, true), bought('0.001')])).toEqual({ kind: 'mixed', fx: true });
+  });
+});
+
+describe('chartCredit', () => {
+  const point = (date: string) => ({ date: day(date), value: '1' as Money });
+  const btc = bought('0.001', true);
+
+  // The integration read's repro: one purchase on 2025-03-01, a Kraken-only day, whose worth line reaches the
+  // two-exchange days of late November 2026. The lines' credit is Kraken's; the chart's, chosen by its days, is mixed.
+  it('credits the days the worth line draws, from its first to its last point, not the purchases’ days', () => {
+    const series = [point('2025-03-01'), point('2026-12-03')];
+    expect(pageCredit([btc])).toEqual({ kind: 'kraken', fx: false });
+    expect(chartCredit([btc], [BTC], series)).toEqual({ kind: 'mixed', fx: false });
+    expect(chartCredit([btc], [BTC], [point('2025-03-01')])).toEqual({ kind: 'kraken', fx: false });
+  });
+
+  it('counts a coin’s days from its own first purchase only, and adds the FX part for a converted day drawn', () => {
+    const dcr: Purchase = { ...bought('2', true, true), coin: 'DCR' as CoinId, date: day('2026-05-22') };
+    const series = [point('2025-03-01'), point('2026-05-22'), point('2026-12-03')];
+    expect(chartCredit([btc, dcr], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: true });
+    const later: Purchase = { ...dcr, date: day('2026-06-01') };
+    expect(chartCredit([btc, later], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: false });
+  });
+
+  it('gives null when no worth line is drawn', () => {
+    expect(chartCredit([btc], [BTC], [])).toBeNull();
   });
 });
