@@ -55,7 +55,14 @@ function recordOutputs() {
         .filter(([, input]) => input.bytesInOutput > 0)
         .map(([path]) => path.replaceAll('\\', '/')),
     );
-  return { onLoad: [...onLoad], lazy, carried };
+  /** Every input each output lists, carried or shaken out, as `output: input`, so a failure names the chunk. */
+  const listed = (keys: Iterable<string>) =>
+    [...keys].flatMap((key) =>
+      Object.keys(outputs[key]?.inputs ?? {}).map(
+        (path) => `${key.replaceAll('\\', '/')}: ${path.replaceAll('\\', '/')}`,
+      ),
+    );
+  return { onLoad: [...onLoad], lazy, carried, listed };
 }
 
 /** The files' bytes under brotli at `quality`, each file on its own, as the host serves them. */
@@ -102,14 +109,18 @@ describe('bundleIslands', () => {
   });
 
   // The record page's island (ADR-0045 Deviations of 2026-12-09; .claude/rules/record-page.md): the page's pure half
-  // and nothing else of features/, no React, the tab's sessionStorage only, and the clock read once.
-  it('bundles no React and no feature outside the record page pure half into the record island', () => {
-    const { inputs } = outputOf('record');
-    expect(inputs.some((path) => path.endsWith('src/site/islands/record.ts'))).toBe(true);
-    expect(inputs.filter((path) => /\/(react|react-dom|use-intl)\//.test(path))).toEqual([]);
-    const features = inputs.filter((path) => path.includes('/features/'));
+  // and nothing else of features/, no React, the tab's sessionStorage only, and the clock read once. With splitting,
+  // esbuild lists a module only under the output it lands in, so the rule holds over every output the island makes:
+  // the entry, the chunks it imports and the chunks Read a file loads.
+  it('bundles no React and no feature outside the record page pure half into any output of the record island', () => {
+    const { onLoad, lazy, listed } = recordOutputs();
+    const inputs = listed([...onLoad, ...lazy]);
+    expect(onLoad.length + lazy.length).toBeGreaterThan(1);
+    expect(inputs.some((each) => each.endsWith('src/site/islands/record.ts'))).toBe(true);
+    expect(inputs.filter((each) => /\/(react|react-dom|use-intl)\//.test(each))).toEqual([]);
+    const features = inputs.filter((each) => each.includes('/features/'));
     expect(features.length).toBeGreaterThan(0);
-    expect(features.filter((path) => !path.includes('packages/app/src/features/record/site/'))).toEqual([]);
+    expect(features.filter((each) => !each.includes('packages/app/src/features/record/site/'))).toEqual([]);
   });
 
   it('reads the clock once, no other storage and the network only through the closes loader in the record island', () => {
