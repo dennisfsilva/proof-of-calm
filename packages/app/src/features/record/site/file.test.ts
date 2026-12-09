@@ -21,7 +21,8 @@ import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 // The record page's file read (docs/DOMAIN.md §3.11, the record page's file read): an exchange's export, read by the
 // core's readers, becomes the page's purchases and its left-out groups, on the device.
 
-const fixture = (name: string) => readFileSync(new URL(`../../../../../core/test/exchange/${name}`, import.meta.url), 'utf8');
+const fixture = (name: string) =>
+  readFileSync(new URL(`../../../../../core/test/exchange/${name}`, import.meta.url), 'utf8');
 const KRAKEN = fixture('kraken-synthetic-2025-12.csv');
 const TRADE_REPUBLIC = fixture('trade-republic-synthetic.csv');
 
@@ -78,7 +79,8 @@ function purchasesOf(file: ExchangeFile): Purchase[] {
 
 function leftOutOf(file: ExchangeFile) {
   const groups = new Map<LeftOutGroup, number[]>();
-  const put = (group: LeftOutGroup, lines: readonly number[]) => groups.set(group, [...(groups.get(group) ?? []), ...lines]);
+  const put = (group: LeftOutGroup, lines: readonly number[]) =>
+    groups.set(group, [...(groups.get(group) ?? []), ...lines]);
   for (const movement of file.movements.filter((each) => !isPurchase(each))) {
     const group =
       movement.role === 'sale'

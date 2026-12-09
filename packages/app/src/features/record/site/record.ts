@@ -10,7 +10,8 @@ import * as z from 'zod/mini';
  * with none (a missing day is never filled, packages/data/DATA-LICENSE.md). The day's close is Kraken's alone
  * (`krakenOnly`) or Kraken's US dollar close converted at the ECB's rate (`fromUsd`), for the credit line; both are
  * false without units. Units the person typed are not `estimated`, name no close and so carry neither flag; a value
- * stored before units could be typed still reads, so `v` stays 1.
+ * stored before units could be typed still reads, so `v` stays 1. A purchase read from an exchange's file names it in
+ * `from` (its units are the file's); typing its units drops it, and a value stored before files were read still reads.
  */
 export const PurchaseSchema = z
   .strictObject({
@@ -22,6 +23,7 @@ export const PurchaseSchema = z
     estimated: z.boolean(),
     krakenOnly: z.boolean(),
     fromUsd: z.boolean(),
+    from: z.optional(z.enum(['kraken', 'trade-republic'])),
   })
   .check(
     z.refine(
@@ -81,10 +83,19 @@ export function removePurchase(record: PageRecord, id: string): PageRecord {
   return purchases.length === record.purchases.length ? record : { ...record, purchases };
 }
 
-/** The record with `units` typed over the purchase `id`'s: not estimated, so no day's close is credited for it. */
+/**
+ * The record with `units` typed over the purchase `id`'s: not estimated, so no day's close is credited for it, and no
+ * longer the file's, so `from` goes.
+ */
 export function setUnits(record: PageRecord, id: string, units: Units): PageRecord {
   if (!record.purchases.some((each) => each.id === id)) return record;
-  const typed = (each: Purchase): Purchase =>
-    each.id === id ? { ...each, units, estimated: false, krakenOnly: false, fromUsd: false } : each;
-  return { ...record, purchases: record.purchases.map(typed) };
+  const typed = ({ from: _, ...each }: Purchase): Purchase => ({
+    ...each,
+    units,
+    estimated: false,
+    krakenOnly: false,
+    fromUsd: false,
+  });
+  const retype = (each: Purchase): Purchase => (each.id === id ? typed(each) : each);
+  return { ...record, purchases: record.purchases.map(retype) };
 }
