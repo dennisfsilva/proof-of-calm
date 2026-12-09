@@ -8,6 +8,8 @@ import {
   type ExchangeId,
   epochDay,
   err,
+  importId,
+  isPositive,
   type LeftOutRow,
   type Money,
   type Movement,
@@ -90,22 +92,6 @@ export type PageFileContext = {
   readonly today: CalendarDate;
 };
 
-/**
- * A purchase's id from its movement's key: `f-` and the base-36 form of the key's 53-bit cyrb53 hash, so a file read
- * twice gives the same ids and no text of the file reaches a DOM id or attribute.
- */
-export function fileId(key: string): string {
-  let [h1, h2] = [0xdeadbeef, 0x41c6ce57];
-  for (let index = 0; index < key.length; index += 1) {
-    const code = key.charCodeAt(index);
-    h1 = Math.imul(h1 ^ code, 2654435761);
-    h2 = Math.imul(h2 ^ code, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return `f-${(4294967296 * (h2 & 0x1fffff) + (h1 >>> 0)).toString(36)}`;
-}
-
 function pageError(error: ExchangeFileError): PageFileError {
   switch (error.code) {
     case 'zip': // a ZIP inside the ZIP, or one pasted as text
@@ -168,7 +154,8 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
   const date = todayIn(at, context.timeZone);
   if (compareDates(date, min) < 0 || compareDates(date, max) > 0) return 'unreadable';
   const parsed = PurchaseSchema.safeParse({
-    id: fileId(movement.key),
+    // The app's exchange import stores the same buy under the same id (docs/DOMAIN.md §3.11, the file read).
+    id: importId(movement.key),
     coin: movement.coin,
     paid: plus(movement.amount, movement.fee ?? decimal<Money>('0')),
     date,
@@ -177,14 +164,16 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
     krakenOnly: false,
     fromUsd: false,
     from: exchange,
+    ...(movement.fee !== null && isPositive(movement.fee) ? { fee: movement.fee } : {}),
   });
   return parsed.success ? parsed.data : 'unreadable';
 }
 
 /**
  * Reads an exchange's export into the page's record: its euro purchases of listed coins dated up to today, each paid
- * with its fee, and every other row in its group. A purchase whose id the record holds is `already` there; a file
- * that would take the record past `PAGE_MAX_PURCHASES` is refused whole. The record given is never changed.
+ * with its fee and the fee kept apart, and every other row in its group. A purchase whose id the record holds is
+ * `already` there; a file that would take the record past `PAGE_MAX_PURCHASES` is refused whole. The record given is
+ * never changed.
  */
 export function readPageFile(text: string, context: PageFileContext): Result<PageFileRead, PageFileError> {
   const read = readExchangeFile(text);
