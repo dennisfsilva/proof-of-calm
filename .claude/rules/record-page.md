@@ -16,17 +16,17 @@ docs:
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, and the file read's island built with esbuild's splitting)
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, the file read's island built with esbuild's splitting, the keep page's island and its URL's lifetime, and the keep page out of search)
   - path: docs/ADR/0022-charts.md
     sections: the Reading of 2026-12-09 (the long view's text equivalent and its overlay svg)
   - path: docs/ENGINEERING.md
-    sections: §4 (the record island's script budget and its rule, the lazy chunk's budget, and the file read's caps)
+    sections: §4 (the record and keep islands' script budgets and their rule, the lazy chunk's budget, and the file read's caps)
   - path: docs/LEGAL.md
     sections: §3 to §6 (§6 is the checklist the page's copy answers)
   - path: docs/CONTENT-STYLE.md
     sections: §1, §2 and §8
   - path: docs/DOMAIN.md
-    sections: §3.11 (the page's record, its long view and its file read) and §3.13 (the backup format the record file uses)
+    sections: §3.11 (the page's record, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
 ---
 
 # The public record page (M3)

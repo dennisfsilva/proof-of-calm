@@ -1799,6 +1799,13 @@ D8) once `PUBLISH.display` is on.
   `apps/web/scripts/bundle-islands.ts` and started by the same boot script, so the CSP is unchanged. On the press of
   its download control it reads the tab's record from sessionStorage, writes the record file from the coins and the
   two country profiles the prerendered page carries in `data-coins` and `data-countries`, and hands it to the browser
-  through a Blob URL on a link it never shows, revoked once clicked. It reads the clock once per press for the file's
+  through a Blob URL on a link it never shows. The URL lives until the next press or until the page is left, never on
+  a timer (`apps/web/src/site/islands/keep-url.ts`), because iOS Safari reads it only after the person answers its
+  download prompt (#818). It reads the clock once per press for the file's
   name and its time, writes no storage, makes no request and sets text only through the page's templates
   (`apps/web/scripts/bundle-islands.test.ts`). Its script budget is in `docs/ENGINEERING.md` §4.
+- **2026-12-09, the keep page stays out of search whatever the flag says** (the indexing deviation of 2026-11-15;
+  M3, #815). `NOINDEX_PAGES` in `apps/web/lib/site/indexing.ts` lists `/en/keep`, which shows only what one tab
+  holds: the build gives it the robots meta and no sitemap line, and `apps/web/lib/vercel-config.ts` keeps its
+  `X-Robots-Tag` header at its clean URL and its file once `PUBLIC_INDEXABLE` is true, so the switch of 2026-11-15
+  moves the header off every `/en/` page but these (`docs/SECURITY.md` §4).

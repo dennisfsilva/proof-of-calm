@@ -1608,3 +1608,22 @@ the build prompt.
   written to the scratchpad, and the session settles their two reads into one table the brief carries
   word for word: the built strings needed no rewording at review, counsel clearing all 39 and brand's
   two findings being the button's fill and an older string beside it (#809; session 5b, #770, 2026-12-09).
+- A builder that reaches its turn cap can end with its work uncommitted in its worktree: session 5c
+  saved that diff as a patch outside the repository and a second builder finished from it. Briefs say
+  to commit and push within the first 20 turns and to count turns (#818; session 5c, #771, 2026-12-09).
+- A change to the site footer's markup changes the visual baselines of every site page that carries
+  it, not only the page the branch serves. The branch renders every baseline in the pinned container
+  (`snapshots.yml`), compares each byte for byte with main's, deletes exactly the changed ones in the
+  PR that changes the screen, and hands the re-renders to the owner in a `needs-owner` PR with a
+  row-by-row diff (#816, #817; session 5c, #771, 2026-12-09).
+- A record file's plan meets the app's import in two places that unit tests of the writer alone miss:
+  the plan's longest span (240 months), and Add missing entries only onto a device that holds another
+  plan, where a lump counts as that device's starting amount. The writer is read through the app's
+  import paths, not only `readBackup` (the integration read of #814 with #815 and #818; session 5c,
+  #771, 2026-12-09).
+- A Blob URL handed to a download is never revoked on a short timer: iOS Safari reads it only after
+  the person answers its download prompt, so the URL stays until the next press or `pagehide` (#818;
+  session 5c, #771, 2026-12-09).
+- An end date that several coins' files share is named only when every coin of the record shares it;
+  otherwise a line of a coin whose file runs longer contradicts it (the dated-copy branch of session
+  5c, carried to 5c2; #771, 2026-12-09).
