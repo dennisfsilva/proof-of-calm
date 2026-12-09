@@ -1821,3 +1821,16 @@ D8) once `PUBLISH.display` is on.
   `pageshow` from the page cache, so Back from the keep page shows the stamp; the page's e2e dispatches that event,
   since Playwright's Chromium runs with the page cache off. `apps/web/scripts/bundle-islands.test.ts` holds the one
   write.
+- **2026-12-09, the first public pages under `/pt/`, with no language redirect** (§6; M3, #821).
+  `/pt/record` and `/pt/keep` are the record page and its keep page in pt-PT, prerendered from the same markup with
+  the merged pt-PT record messages: `renderSitePage` gives a public page the language its prefix names (`pt/` is
+  pt-PT, `en/` English) and throws when asked for another, and each page links to its own language's twin
+  (`/pt/keep`, `/pt/record`). The islands are the same files: `apps/web/src/site/islands/page-locale.ts` reads the
+  page's `<html lang>` through `localesFor`, so dates, times and amounts show, and typed amounts and units read, with
+  pt-PT's separators on `/pt/` (12,50 is twelve and a half). `PUBLIC_PREFIXES` in `apps/web/lib/site/indexing.ts`
+  lists `/en/` and `/pt/` for the shell's navigation, the service worker's denylist and the `X-Robots-Tag` rule;
+  `/pt/keep` joins `NOINDEX_PAGES`; the UK route already answers 451 for every path it does not exempt, so both
+  addresses are blocked with no change to `vercel.json` (`apps/web/e2e/uk-block.spec.ts`). No page chooses a language
+  for the visitor: nothing reads `Accept-Language` or redirects, and no page links to its twin, so a German browser
+  on `/en/record` gets the English page (`apps/web/e2e/record-language.spec.ts`). Lighthouse still measures `/en/`
+  only.
