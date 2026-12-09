@@ -866,6 +866,36 @@ stored copy or a server from before `v=2`) is read by ticker, as is a coin out o
 
 Past-cycle drawdowns shown on the Red day page are content (`packages/content`), not computed.
 
+The record page's long view (`packages/app/src/features/record/site/long-view.ts`, drawn by
+`apps/web/src/site/islands/record-chart.ts`) reads the purchases typed on the page and the reference closes
+in EUR (`packages/data/prices`), stores nothing, and keeps every amount an exact decimal; the chart's pixels
+come from the §3.14 helpers.
+
+- `putInSteps(purchases)`: one step per purchase day, oldest first, holding the running total of what was
+  paid. Every purchase counts, with units or without.
+- `worthSeries(purchases, histories, through)`: from the first purchase to `through`, the units held that
+  day times that coin's close dated that day, never core `closeOn`, which fills a missing day from a
+  neighbour's close (`packages/data/DATA-LICENSE.md`). A day a held coin has no close for is left out, so
+  the series ends at the last day every held coin has a close. Null when a purchase has no units, a bought
+  coin's file is not loaded, or no day is left.
+- `gap(putIn, worth)`: the series' last point against the money put in by that day (`putInOn(steps, date)`,
+  the last step on or before it). Both are taken to the cent, half to even, as the money formatter writes
+  them (`packages/app/src/lib/format/index.ts`); the kind is `above`, `below` or `even` by those two
+  amounts and the amount is their difference, so the sentence's three amounts always agree and a gap it
+  would write as €0.00 is `even`. Example: €0.01 put in and a worth of €0.0059 is even, "the same as the
+  €0.01 put in", never "€0.00 below".
+- `noWorthReason(purchases, histories)`, why the series is null, in this order: `noUnits` (a purchase
+  has no units), `notLoaded` (a bought coin's file is not loaded; no sentence shows, and the next Write
+  down asks for it again), `noClosesNone` (a bought coin's file holds no day) and `noCloses` (no day is
+  left after the closes end). `closesEnd(purchases, histories)` is the date `noCloses` names: the earliest
+  of the bought coins' last close days, null when a file is not loaded or holds no day.
+- `chartCredit(purchases, datasets, series)` in `packages/app/src/features/record/site/closes.ts`: the
+  data line's credit, chosen by the days the chart draws, each coin's from its own first purchase within
+  the series' first to last day (`packages/data/DATA-LICENSE.md`, Credit); `fx` when one of those days is
+  converted from US dollars, and `usd` the coins that have one. Null when no worth line is drawn.
+- `tickDecimals(yTicks)`: the decimals every money tick is written with, counted from the ticks' exact
+  strings: none while every tick is a whole euro, else the finest tick's fraction digits and at least two.
+
 ### 3.12 Reminders, annual review, rule changes
 
 - `nextBuyReminder(plan, entries, today)`: the next slot (not done/skipped/paused) with
