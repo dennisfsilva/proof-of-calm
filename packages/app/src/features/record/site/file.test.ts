@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs';
 import {
   type CalendarDate,
   type CoinId,
+  compare,
   decimal,
+  EntityIdSchema,
   type ExchangeFile,
+  importId,
+  isPositive,
   type LeftOutRow,
   type Money,
   plus,
@@ -14,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { KRAKEN_SYNTHETIC } from '../../../../../core/test/exchange/kraken-synthetic.expected';
 import { TRADE_REPUBLIC_SYNTHETIC } from '../../../../../core/test/exchange/trade-republic-synthetic.expected';
 import { epochMs, todayIn } from '../../../lib/adapters/clock';
-import { fileId, LEFT_OUT_GROUPS, type LeftOutGroup, type PageFileRead, readPageFile } from './file';
+import { LEFT_OUT_GROUPS, type LeftOutGroup, type PageFileRead, readPageFile } from './file';
 import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 
@@ -65,7 +69,7 @@ const isPurchase = (movement: ExchangeFile['movements'][number]) =>
 
 function purchasesOf(file: ExchangeFile): Purchase[] {
   return file.movements.filter(isPurchase).map((movement) => ({
-    id: fileId(movement.key),
+    id: importId(movement.key),
     coin: movement.coin as CoinId,
     paid: plus(movement.amount as Money, movement.fee ?? decimal<Money>('0')),
     date: todayIn(epochMs(movement.at), ZONE),
@@ -74,6 +78,7 @@ function purchasesOf(file: ExchangeFile): Purchase[] {
     krakenOnly: false,
     fromUsd: false,
     from: file.exchange,
+    ...(movement.fee !== null && isPositive(movement.fee) ? { fee: movement.fee } : {}),
   }));
 }
 
@@ -122,13 +127,16 @@ describe('readPageFile, the synthetic exports', () => {
     expect(read.leftOutRows).toBe(new Set(leftOutOf(file).flatMap((item) => item.lines)).size);
   });
 
-  it('reads Trade Republic’s purchases as worked out by hand: paid with the fee, dated in the device’s zone', () => {
+  it('reads Trade Republic’s purchases as worked out by hand: paid with the fee, the fee apart, in the device’s zone', () => {
     const read = value(TRADE_REPUBLIC);
-    expect(read.record.purchases.map(({ coin, paid, date, units, from }) => [coin, paid, date, units, from])).toEqual([
-      ['BTC', '50.92', '2026-05-04', '0.00052', 'trade-republic'],
-      ['ETH', '49.93', '2026-05-02', '0.0166123456', 'trade-republic'],
-      ['BTC', '4.5', '2026-05-21', '0.000047', 'trade-republic'],
+    const rows = read.record.purchases.map(({ coin, paid, fee, date, units, from }) => [coin, paid, fee, date, units, from]);
+    expect(rows).toEqual([
+      ['BTC', '50.92', '1', '2026-05-04', '0.00052', 'trade-republic'],
+      ['ETH', '49.93', undefined, '2026-05-02', '0.0166123456', 'trade-republic'],
+      ['BTC', '4.5', undefined, '2026-05-21', '0.000047', 'trade-republic'],
     ]);
+    // A file's fee of nothing is no fee: the purchase carries none rather than a zero.
+    expect(read.record.purchases.map((each) => 'fee' in each)).toEqual([true, false, false]);
     expect(read.leftOut).toEqual([
       { group: 'received', lines: [9] },
       { group: 'sent', lines: [10] },
@@ -209,12 +217,13 @@ const trade = (...rows: Record<string, string>[]) =>
   ].join('\n');
 
 describe('readPageFile, row by row', () => {
-  it('reads a buy as paid with its fee, its units as the file gives them, from the exchange', () => {
+  it('reads a buy as paid with its fee, the fee apart, its units as the file gives them, from the exchange', () => {
     expect(value(trade({})).record.purchases).toEqual([
       {
-        id: fileId('poc-csv-1|trade-republic|T0|BTC|in'),
+        id: importId('poc-csv-1|trade-republic|T0|BTC|in'),
         coin: 'BTC',
         paid: '51',
+        fee: '1',
         date: '2026-05-04',
         units: '0.001' as Units,
         estimated: false,
@@ -289,18 +298,34 @@ describe('readPageFile, what it refuses', () => {
   });
 });
 
-describe('fileId', () => {
-  it('is stable, starts with f- and holds only base-36 digits', () => {
-    const key = 'poc-csv-1|kraken|TQ1AAA-SYNTH-000001|BTC|in';
-    expect(fileId(key)).toBe(fileId(key));
-    expect(fileId(key)).toMatch(/^f-[0-9a-z]+$/u);
-    expect(fileId(key)).not.toBe(fileId(key.replace('|in', '|out')));
-    expect(fileId('')).toMatch(/^f-[0-9a-z]+$/u);
+describe('a file purchase’s id', () => {
+  // The app's exchange import stores the same buy under importId of the same key (docs/DOMAIN.md §3.13), so a record
+  // file the page hands over restores purchases the app's later read of that file recognises.
+  it('is the app’s import id of its movement’s key, an id the app’s entities take', () => {
+    for (const [text, file] of [
+      [KRAKEN, KRAKEN_SYNTHETIC],
+      [TRADE_REPUBLIC, TRADE_REPUBLIC_SYNTHETIC],
+    ] as const) {
+      const keys = file.movements.filter(isPurchase).map((movement) => movement.key);
+      const ids = value(text).record.purchases.map((each) => each.id);
+      expect(ids).toEqual(keys.map(importId));
+      for (const id of ids) expect(EntityIdSchema.safeParse(id).success).toBe(true);
+    }
   });
 
   it('gives every purchase of both fixtures a schema-valid id of its own', () => {
     const purchases = [...value(KRAKEN).record.purchases, ...value(TRADE_REPUBLIC).record.purchases];
     expect(new Set(purchases.map((each) => each.id)).size).toBe(purchases.length);
     for (const each of purchases) expect(PurchaseSchema.safeParse(each).success).toBe(true);
+  });
+
+  it('keeps a purchase’s fee within what was paid, and reads the same Kraken file twice as nothing new', () => {
+    const first = value(KRAKEN);
+    for (const each of first.record.purchases) {
+      if (each.fee !== undefined) expect(compare(each.fee, each.paid)).toBeLessThan(1);
+    }
+    expect(first.record.purchases.some((each) => each.fee !== undefined)).toBe(true);
+    const second = value(KRAKEN, context(first.record));
+    expect([second.added, second.already, second.record]).toEqual([0, first.added, first.record]);
   });
 });

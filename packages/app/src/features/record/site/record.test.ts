@@ -138,22 +138,61 @@ describe('the page record', () => {
     ['another version', JSON.stringify({ v: 2, country: 'pt', purchases: [] })],
     ['an unknown country', JSON.stringify({ v: 1, country: 'fr', purchases: [] })],
     ['Germany, which the page does not offer', JSON.stringify({ v: 1, country: 'de', purchases: [] })],
-    ['a purchase without its flags', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, krakenOnly: undefined }] })],
-    ['flags beside no units', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, krakenOnly: true }] })],
-    ['from US dollars beside another close', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, fromUsd: true }] })],
-    ['an extra key', JSON.stringify({ v: 1, country: 'pt', purchases: [], plan: {} })],
-    [
-      'typed units beside the day’s flags',
-      JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, estimated: false, krakenOnly: true }] }),
-    ],
-    ['typed units that are blank', JSON.stringify({ ...EMPTY, purchases: [{ ...unpriced, estimated: false }] })],
-    ['an exchange the page does not read', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, from: 'binance' }] })],
-    ['an amount as a number', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, paid: 100 }] })],
-    ['a date that does not exist', JSON.stringify({ ...EMPTY, purchases: [{ ...purchase, date: '2025-02-29' }] })],
+    ['purchases that are not a list', JSON.stringify({ v: 1, country: 'pt', purchases: { p1: purchase } })],
   ])('removes %s and gives the empty record', (_, stored) => {
     const storage = memoryStorage({ [RECORD_KEY]: stored, other: 'kept' });
     expect(readRecord(storage)).toEqual(EMPTY);
     expect(storage.values.has(RECORD_KEY)).toBe(false);
     expect(storage.values.get('other')).toBe('kept');
+  });
+
+  it.each([
+    ['a purchase without its flags', { ...unpriced, krakenOnly: undefined }],
+    ['flags beside no units', { ...unpriced, krakenOnly: true }],
+    ['from US dollars beside another close', { ...purchase, fromUsd: true }],
+    ['typed units beside the day’s flags', { ...purchase, estimated: false, krakenOnly: true }],
+    ['typed units that are blank', { ...unpriced, estimated: false }],
+    ['an exchange the page does not read', { ...purchase, from: 'binance' }],
+    ['an amount as a number', { ...purchase, paid: 100 }],
+    ['a date that does not exist', { ...purchase, date: '2025-02-29' }],
+    ['a fee above what was paid', { ...purchase, fee: '100.01' }],
+    ['a fee of nothing', { ...purchase, fee: '0' }],
+    ['a fee as a number', { ...purchase, fee: 1 }],
+    ['a value that is not an object', 'p9'],
+  ])('drops %s alone, keeping the other purchases and the country', (_, refused: unknown) => {
+    const kept = { ...purchase, id: 'p3' };
+    const stored = JSON.stringify({ v: 1, country: 'pt', purchases: [purchase, refused, kept] });
+    expect(readRecord(memoryStorage({ [RECORD_KEY]: stored }))).toEqual({ v: 1, country: 'pt', purchases: [purchase, kept] });
+  });
+
+  // A rollback: a build that does not know a key a later build wrote keeps it through the read and every rewrite.
+  it('keeps the keys it does not know on the record and on a purchase, through the read and a rewrite', () => {
+    const later = { ...purchase, fee: '1', source: 'later' };
+    const stored = JSON.stringify({ v: 1, country: 'pt', purchases: [later], plan: { monthly: '50' } });
+    const storage = memoryStorage({ [RECORD_KEY]: stored });
+    const read = readRecord(storage);
+    expect(read).toEqual({ v: 1, country: 'pt', purchases: [later], plan: { monthly: '50' } });
+    writeRecord(storage, setUnits(addPurchase(read, unpriced), 'p2', '2' as Units));
+    const again = JSON.parse(storage.values.get(RECORD_KEY) as string);
+    expect(again.plan).toEqual({ monthly: '50' });
+    expect(again.purchases[0]).toEqual(later);
+  });
+
+  // A forward read: a value stored before files were read (no `from`) and before fees were kept (no `fee`).
+  it('still reads a stored value written before a purchase had a fee or came from a file', () => {
+    const stored = JSON.stringify({ v: 1, country: 'other', purchases: [purchase, unpriced] });
+    const read = readRecord(memoryStorage({ [RECORD_KEY]: stored }));
+    expect(read).toEqual({ v: 1, country: 'other', purchases: [purchase, unpriced] });
+    for (const each of read.purchases) expect('fee' in each || 'from' in each).toBe(false);
+  });
+
+  it('reads back a fee up to what was paid, and typing the units keeps it', () => {
+    const storage = memoryStorage();
+    const read: Purchase = { ...purchase, estimated: false, paid: '51' as Money, fee: '1' as Money, from: 'kraken' };
+    const whole: Purchase = { ...purchase, id: 'p2', estimated: false, paid: '1' as Money, fee: '1' as Money };
+    writeRecord(storage, addPurchase(addPurchase(EMPTY, read), whole));
+    expect(readRecord(storage).purchases).toEqual([read, whole]);
+    const typed = setUnits(addPurchase(EMPTY, read), 'p1', '0.5' as Units);
+    expect(typed.purchases).toEqual([{ ...purchase, paid: '51', fee: '1', units: '0.5', estimated: false }]);
   });
 });
