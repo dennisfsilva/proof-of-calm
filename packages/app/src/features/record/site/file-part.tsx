@@ -60,7 +60,10 @@ export function FilePart({ otherAssets }: { otherAssets: string }) {
         <template data-file-zone="">{t.rich('zone', { zone: slot('zone') })}</template>
       </output>
       <details hidden id="record-file-left" className="flex flex-col gap-stack-xs">
-        <summary className="inline-flex min-h-target cursor-pointer items-center text-16 text-ink-2 hover:text-ink" />
+        {/* The summary keeps the browser's display, a list item, so the browser draws its disclosure marker, which
+            turns when it opens: a flex summary draws none, and the island replaces its children, so no icon would
+            stay inside it. align-content centres the words in the 44 px row of a block. */}
+        <summary className="min-h-target cursor-pointer content-center text-16 text-ink-2 hover:text-ink" />
         <template data-left-count="">{t.rich('leftOut', { count })}</template>
         <ul className={`flex flex-col gap-stack-xs ${NOTE}`} />
         <template data-left-item="one">{t.rich('item.one', { label: slot('label'), lines: slot('lines') })}</template>

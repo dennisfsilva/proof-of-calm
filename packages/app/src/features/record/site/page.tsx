@@ -68,7 +68,7 @@ function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel
       {first !== undefined && <p className={NOTE}>{first}</p>}
       {rest.length > 0 && (
         <details className="flex flex-col gap-stack-xs">
-          <summary className="inline-flex min-h-target cursor-pointer items-center text-16 text-ink-2 hover:text-ink">
+          <summary className="min-h-target cursor-pointer content-center text-16 text-ink-2 hover:text-ink">
             {t('more', { count: rest.length })}
           </summary>
           <ul className={`flex flex-col gap-stack-xs ${NOTE}`}>
