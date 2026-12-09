@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 // The record and keep pages' Portuguese (docs/CONTENT-STYLE.md §9; M3 Done when 10): every English message of the
 // record feature has a pt-PT value with the same arguments, plural branches and tags; each English word is gone from
-// it but the names that stay as they are (#283: word by word, never the whole string); and each no-break join of the
-// English stays one (#326).
+// it, in any case, but the names that stay as they are, each read as a whole phrase (#283: word by word, never the
+// whole string); and each no-break join of the English stays one (#326).
 
 type Tree = { [key: string]: string | Tree };
 const files = import.meta.glob<Tree>('../messages/*.json', { eager: true, import: 'default' });
@@ -65,32 +65,28 @@ const words = (message: string) =>
     .split(/[^\p{L}]+/u)
     .filter((word) => word !== '');
 
-/** English words a Portuguese value keeps, each with its reason. */
-const KEPT = new Map([
-  // Names stay as they are (the design note of #821).
-  ['Kraken', 'an exchange’s name'],
-  ['Trade', 'Trade Republic, an exchange’s name'],
-  ['Republic', 'Trade Republic, an exchange’s name'],
-  ['Bitstamp', 'an exchange’s name'],
-  ['Proof', 'Proof of Calm, the product’s name (ADR-0040)'],
-  ['of', 'Proof of Calm, the product’s name (ADR-0040)'],
-  ['Calm', 'Proof of Calm, the product’s name (ADR-0040)'],
-  ['Ledgers', 'Kraken’s export as Kraken names it'],
-  ['Trades', 'Kraken’s export as Kraken names it'],
-  ['iPhone', 'a device’s name'],
-  ['Safari', 'a browser’s name'],
-  ['JavaScript', 'a language’s name'],
-  ['Portugal', 'a country’s name, the same in both'],
-  // Formats, units and the law's own citation.
-  ['CSV', 'a file format'],
-  ['ZIP', 'a file format'],
-  ['JSON', 'a file format'],
-  ['MB', 'a unit'],
-  ['CIRS', 'the code’s name'],
-  ['art', 'the law’s citation, art. 10'],
-  ['n', 'the law’s citation, n.º 22'],
-  ['º', 'the law’s citation, n.º 22'],
-  // English words that are also Portuguese words with their own meaning there.
+/**
+ * The names a Portuguese value keeps as they are, each as a whole phrase with its reason (the design note of #821).
+ * Each is taken out of the value before its words are compared, so a lone `of` or `Trades` elsewhere is reported.
+ */
+const NAMES: readonly [RegExp, string][] = [
+  [/Proof of Calm/gu, 'the product’s name (ADR-0040)'],
+  [/Trade Republic/gu, 'an exchange’s name'],
+  // Kraken's exports as Kraken names them, only beside the Portuguese noun that names each export.
+  [/Kraken \(Ledgers\)|extrato Ledgers/gu, 'Kraken’s ledger export as Kraken names it'],
+  [/exportação Trades/gu, 'Kraken’s trades export as Kraken names it'],
+  [/\b(?:Kraken|Bitstamp)\b/gu, 'an exchange’s name'],
+  [/\biPhone\b/gu, 'a device’s name'],
+  [/\bSafari\b/gu, 'a browser’s name'],
+  [/\bJavaScript\b/gu, 'a language’s name'],
+  [/\bPortugal\b/gu, 'a country’s name, the same in both'],
+  [/\b(?:CSV|ZIP|JSON)\b/gu, 'a file format'],
+  [/\bMB\b/gu, 'a unit'],
+  [/art\.\s10\.º n\.º\s22 do CIRS/gu, 'the law’s citation, art. 10 n.º 22 of the CIRS'],
+];
+
+/** English words that are also Portuguese words with their own meaning there, lower-cased, each with its reason. */
+const HOMOGRAPHS = new Map([
   ['a', 'Portuguese article and preposition'],
   ['as', 'Portuguese article'],
   ['no', 'Portuguese contraction, em + o'],
@@ -99,10 +95,14 @@ const KEPT = new Map([
   ['menu', 'Portuguese noun, a browser’s menu'],
 ]);
 
-/** The English words of `message` that its Portuguese value `translated` still shows, the kept ones aside. */
+/** A word in lower case, the same in every locale, so `Sources` and `sources` compare equal. */
+const lower = (word: string) => word.toLowerCase();
+
+/** The English words of `message` that its Portuguese value `translated` still shows, in any case, names aside. */
 const leftover = (message: string, translated: string) => {
-  const shown = new Set(words(translated));
-  return words(message).filter((word) => shown.has(word) && !KEPT.has(word));
+  const unnamed = NAMES.reduce((text, [name]) => text.replace(name, ' '), translated);
+  const shown = new Set(words(unnamed).map(lower));
+  return words(message).filter((word) => shown.has(lower(word)) && !HOMOGRAPHS.has(lower(word)));
 };
 
 /** The no-break joins of a message: U+00A0, and English's no-break hyphen U+2011, which Portuguese writes as a space. */
