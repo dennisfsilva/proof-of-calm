@@ -151,6 +151,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
                 data-coin={coin.id}
                 data-first={coin.first}
                 data-last={coin.last}
+                data-decimals={coin.decimals}
                 className="flex min-h-target cursor-pointer items-center px-3 text-16"
               >
                 {t('option', { name: coin.name, id: coin.id })}

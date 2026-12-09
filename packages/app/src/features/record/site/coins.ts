@@ -3,12 +3,16 @@ import type { CalendarDate, CoinId } from '@proofofcalm/core';
 // The record page's coin search: one field over the coins with reference closes, since WebKit refuses a native select
 // under the hashed CSP (.claude/rules/record-page.md).
 
-/** A coin the page offers: its ticker, its name, and its first and last reference close. */
+/**
+ * A coin the page offers: its ticker, its name, its first and last reference close, and the decimals its units are cut
+ * to (`packages/content/coins.json`), which the page's script hands to `estimateUnits`.
+ */
 export type PageCoin = {
   readonly id: CoinId;
   readonly name: string;
   readonly first: CalendarDate;
   readonly last: CalendarDate;
+  readonly decimals: number;
 };
 
 /** Lower case with the accents taken off, so `etheréum` finds Ethereum and `exemplo` finds Ëxémplo. */
