@@ -24,7 +24,9 @@ function KeepFile({ record: recordPath }: { record: string }) {
   const noScript = useTranslations('record.keep');
   return (
     <section aria-labelledby="keep-file" className={SECTION}>
-      <h2 id="keep-file">{t('heading')}</h2>
+      <h2 id="keep-file" className="text-20">
+        {t('heading')}
+      </h2>
       <p className={TEXT}>{t('text')}</p>
       <p className={NOTE}>{t('line')}</p>
       <div hidden id="keep-file-control" className={SECTION}>
@@ -61,7 +63,9 @@ function KeepInstall() {
   const t = useTranslations('record.keep.install');
   return (
     <section aria-labelledby="keep-install" className={SECTION}>
-      <h2 id="keep-install">{t('heading')}</h2>
+      <h2 id="keep-install" className="text-20">
+        {t('heading')}
+      </h2>
       <p className={TEXT}>{t('iphone')}</p>
       <p className={TEXT}>{t('other')}</p>
       <p className={TEXT}>{t('storage')}</p>
@@ -74,7 +78,9 @@ function KeepRestore({ app }: { app: string }) {
   const t = useTranslations('record.keep.restore');
   return (
     <section aria-labelledby="keep-restore" className={SECTION}>
-      <h2 id="keep-restore">{t('heading')}</h2>
+      <h2 id="keep-restore" className="text-20">
+        {t('heading')}
+      </h2>
       <p className={TEXT}>{t('text')}</p>
       <a href={app} className={LINK}>
         {t('open')}
@@ -87,7 +93,7 @@ function Page({ links }: { links: KeepLinks }) {
   const t = useTranslations('record');
   return (
     <div className="flex flex-col gap-stack-md">
-      <h1>{t('keep.title')}</h1>
+      <h1 className="text-28">{t('keep.title')}</h1>
       <p className={TEXT}>{t('keep.lead')}</p>
       <p className={TEXT}>
         {t('page.door')}{' '}
