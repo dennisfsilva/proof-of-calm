@@ -11,7 +11,7 @@ export const KeptSchema = z.strictObject({
   at: InstantSchema,
   digest: z.string().check(z.regex(/^[0-9a-f]{8}$/)),
 });
-export type Kept = z.infer<typeof KeptSchema>;
+type Kept = z.infer<typeof KeptSchema>;
 
 /** FNV-1a, 32 bits, over the text's UTF-8 bytes, as 8 hex digits: a change check, never a secret or a signature. */
 function fnv1a(text: string): string {
