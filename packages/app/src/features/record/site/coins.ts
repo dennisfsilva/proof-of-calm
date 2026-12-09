@@ -168,7 +168,7 @@ export function creditSentence(named: boolean, end: CalendarDate | null): Credit
 
 /**
  * Whether the chart's no-closes line yields to the credit line: only when the credit line names exactly the day the
- * chart's line would name (`chartEnd`, `listedEnd`), so the closes' end is said once and never left unsaid.
+ * chart's line would name (`chartEnd`, `firstEnding`'s `last`), so the closes' end is said once and never left unsaid.
  */
 export function gapYields(sentence: CreditSentence | null, chartEnd: CalendarDate | null): boolean {
   return sentence?.kind === 'dated' && chartEnd !== null && sentence.last === chartEnd;
