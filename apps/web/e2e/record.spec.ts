@@ -244,7 +244,7 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   await expect(units).toHaveAttribute('aria-invalid', 'true');
   await units.fill('0,5');
   await line.getByRole('button', { name: 'Save units' }).click();
-  await expect(line).toContainText(/0\.50000000\sBTC, as you typed them/);
+  await expect(line).toContainText(/0\.50000000\sBTC \(typed by you\)/);
   await expect(line).not.toContainText('estimated');
   await expect(page.locator('[data-credit-line]')).toBeHidden();
   await expect(line.getByRole('button', { name: 'Type the units' })).toBeFocused();
@@ -253,7 +253,7 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   expect(await violations(page)).toEqual([]);
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
-  await expect(lines(page).first()).toContainText(/0\.50000000\sBTC, as you typed them/);
+  await expect(lines(page).first()).toContainText(/0\.50000000\sBTC \(typed by you\)/);
   expect(await violations(page)).toEqual([]);
 });
 

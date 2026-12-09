@@ -976,7 +976,7 @@
       },
       "line": {
         "estimate": "<units></units> (estimated from the day's reference close)",
-        "typed": "<units></units>, as you typed them",
+        "typed": "<units></units> (typed by you)",
         "closeNone": "<coin></coin> has no reference close on <date></date>.",
         "heldOne": "<count></count> day held",
         "heldOther": "<count></count> days held",
