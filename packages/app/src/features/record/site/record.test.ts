@@ -158,11 +158,18 @@ describe('the page record', () => {
     ['a fee above what was paid', { ...purchase, fee: '100.01' }],
     ['a fee of nothing', { ...purchase, fee: '0' }],
     ['a fee as a number', { ...purchase, fee: 1 }],
+    ['a fee that is not a decimal', { ...purchase, fee: 'x' }],
+    ['a fee beside an amount that is not a decimal', { ...purchase, paid: '1e3', fee: '1' }],
+    ['a fee beside an amount as a number', { ...purchase, paid: 100, fee: '1' }],
     ['a value that is not an object', 'p9'],
   ])('drops %s alone, keeping the other purchases and the country', (_, refused: unknown) => {
     const kept = { ...purchase, id: 'p3' };
     const stored = JSON.stringify({ v: 1, country: 'pt', purchases: [purchase, refused, kept] });
-    expect(readRecord(memoryStorage({ [RECORD_KEY]: stored }))).toEqual({ v: 1, country: 'pt', purchases: [purchase, kept] });
+    expect(readRecord(memoryStorage({ [RECORD_KEY]: stored }))).toEqual({
+      v: 1,
+      country: 'pt',
+      purchases: [purchase, kept],
+    });
   });
 
   // A rollback: a build that does not know a key a later build wrote keeps it through the read and every rewrite.
