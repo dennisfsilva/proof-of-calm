@@ -254,7 +254,12 @@ platform without one.
   local flip below as after it; the `lighthouse-vercel` status is not a required check, so a miss there
   turns it red and blocks no merge. The local run (`apps/web/lighthouserc.json`, ci.yml's `lighthouse`
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
-  assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt` and `/en/holding-date`, the last with a script budget of 12,288 bytes for its island (ADR-0045 Deviations of 2026-11-15). It
+  assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date` and `/en/record`, the last two with a script budget for their
+  island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), and 24,576 bytes
+  for the record page's (ADR-0045 Deviations of 2026-12-09), set on 2026-12-09 from one `pnpm build`
+  measured with brotli: the record island 21,244, 19,859, 19,723 and 18,477 bytes at quality 3, 5, 9
+  and 11, the holding-date island 10,330, 9,592, 9,533 and 8,982; the rule is 24,576 bytes while q5 is
+  at most 20,480, otherwise q5 rounded up to the next KiB plus 4,096. It
   serves the real handlers with CoinGecko as a fixture (`apps/web/lighthouse/api.ts`: BTC and ETH in
   EUR and USD, flat daily closes ending that day), so the keyless upstream's 503 no longer fails
   Today's console check, as it did three times on 2026-11-15 and 2026-11-16; the deployment runs keep

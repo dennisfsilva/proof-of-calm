@@ -76,7 +76,7 @@ describe('vercelConfig', () => {
     );
   });
 
-  it('measures the four seeded screens, /, a public Learn page, a country page and the holding-date tool at every target, at the deployment it is given', () => {
+  it('measures the four seeded screens, /, a public Learn page, a country page, the holding-date tool and the record page at every target, at the deployment it is given', () => {
     const paths = [
       '/today',
       '/portfolio',
@@ -86,6 +86,7 @@ describe('vercelConfig', () => {
       '/en/learn/risk-honestly',
       '/en/countries/pt',
       '/en/holding-date',
+      '/en/record',
     ];
     for (const origin of [preview, production, 'https://proof-of-calm-git-main-incubating.vercel.app']) {
       expect(vercelConfig(rc, origin).ci.collect.url).toEqual(paths.map((path) => `${origin}${path}`));
@@ -125,6 +126,12 @@ describe('vercelConfig', () => {
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
+    });
+    // The record page's island has its own, 24 KiB (docs/ENGINEERING.md §4, measured on 2026-12-09).
+    expect(assertionsOf('/en/record$')).toEqual({
+      'categories:performance': ['error', { minScore: 0.95 }],
+      'categories:accessibility': ['error', { minScore: 1 }],
+      'resource-summary:script:size': ['error', { maxNumericValue: 24576 }],
     });
     expect(matrix.map((entry) => (entry as { aggregationMethod?: string }).aggregationMethod)).toEqual(
       matrix.map(() => 'median'),
@@ -209,6 +216,7 @@ describe('vercelConfig', () => {
       ['/en/learn/risk-honestly$', undefined],
       ['/en/countries/pt$', undefined],
       ['/en/holding-date$', undefined],
+      ['/en/record$', undefined],
     ]);
   });
 
@@ -222,6 +230,7 @@ describe('vercelConfig', () => {
       ['/en/learn/risk-honestly$', ['error', { maxLength: 0 }]],
       ['/en/countries/pt$', ['error', { maxLength: 0 }]],
       ['/en/holding-date$', ['error', { maxLength: 0 }]],
+      ['/en/record$', ['error', { maxLength: 0 }]],
     ]);
     expect(errorsInConsole(`${production}/`)).toEqual(errorsInConsole(production));
   });

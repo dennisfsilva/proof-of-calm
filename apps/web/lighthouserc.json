@@ -12,7 +12,8 @@
         "https://localhost:3000/",
         "https://localhost:3000/en/learn/risk-honestly",
         "https://localhost:3000/en/countries/pt",
-        "https://localhost:3000/en/holding-date"
+        "https://localhost:3000/en/holding-date",
+        "https://localhost:3000/en/record"
       ],
       "numberOfRuns": 5,
       "puppeteerScript": "node_modules/.cache/lighthouse/seed.cjs",
@@ -109,6 +110,16 @@
             "categories:accessibility": ["error", { "minScore": 1 }],
             "errors-in-console": ["error", { "maxLength": 0 }],
             "resource-summary:script:size": ["error", { "maxNumericValue": 12288 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/en/record$",
+          "aggregationMethod": "median",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.95 }],
+            "categories:accessibility": ["error", { "minScore": 1 }],
+            "errors-in-console": ["error", { "maxLength": 0 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 24576 }]
           }
         }
       ]
