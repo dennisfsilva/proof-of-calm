@@ -1,11 +1,21 @@
 // The record page's pure half, exported as `@proofofcalm/app/features/record/site/island` for the page's script
 // (.claude/rules/record-page.md): no React and no other feature, so the island's bundle carries none. The closes are
 // read from the host's own origin (`lib/closes`), and dates are written through the one formatting layer (ADR-0023).
+export { deviceTimeZone, todayIn } from '../../../lib/adapters/clock';
 export { loadReferenceCloses, toPriceHistory } from '../../../lib/closes/reference-closes';
-export { createDateFormatter } from '../../../lib/format';
+export { createDateFormatter, createFormatters, createNumberInput } from '../../../lib/format';
 export { closeFor, pageCredit, pricedPurchase } from './closes';
-export { dateBounds, matchCoins, type PageCoin } from './coins';
-export { daysHeld, estimateUnits, type HoldingLine, holdingLine } from './line';
+export {
+  type ComboboxStep,
+  comboboxKey,
+  dateBounds,
+  matchCoins,
+  type PageCoin,
+  pageCoins,
+  readCoinOption,
+} from './coins';
+export { type EntryHint, type EntryRead, readEntry } from './entry';
+export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
 export {
   addPurchase,
   type PageCountry,
@@ -18,3 +28,4 @@ export {
   writeRecord,
 } from './record';
 export { decodePageRule, encodePageRule, type HoldingRules } from './rules';
+export { type StatusFill, statusFill } from './status';
