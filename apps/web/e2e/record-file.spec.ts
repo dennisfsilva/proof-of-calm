@@ -84,7 +84,11 @@ async function expectNothingLeft() {
   for (const request of requests) {
     const { pathname } = new URL(request.url());
     expect(
-      pathname.startsWith('/assets/') || /^\/data\/prices\/[A-Z0-9]+-EUR\.json$/.test(pathname) || pathname === PATH,
+      // WebKit fetches the page's linked manifest on load; it carries nothing of the page.
+      pathname.startsWith('/assets/') ||
+        /^\/data\/prices\/[A-Z0-9]+-EUR\.json$/.test(pathname) ||
+        pathname === PATH ||
+        pathname === '/manifest.webmanifest',
       pathname,
     ).toBe(true);
     expect(pathname).not.toContain('door');
