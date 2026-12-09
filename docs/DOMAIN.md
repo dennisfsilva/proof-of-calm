@@ -887,8 +887,11 @@ come from the §3.14 helpers.
 - `noWorthReason(purchases, histories)`, why the series is null, in this order: `noUnits` (a purchase
   has no units), `notLoaded` (a bought coin's file is not loaded; no sentence shows, and the next Write
   down asks for it again), `noClosesNone` (a bought coin's file holds no day) and `noCloses` (no day is
-  left after the closes end). `closesEnd(purchases, histories)` is the date `noCloses` names: the earliest
-  of the bought coins' last close days, null when a file is not loaded or holds no day.
+  left after the closes end). `closesEnd(purchases, histories)`, the earliest of the loaded files' last close
+  days, null when a file is not loaded or holds no day, tells the last two apart. The date `noCloses` names is
+  `publishedEnd(coins, lastOf)` in `packages/app/src/features/record/site/coins.ts`: the earliest last close the
+  dataset's index lists for the record's coins, null for none or an unlisted coin. The credit line ends with
+  the same date ("The reference closes end on …"), so while it shows the `noCloses` sentence does not.
 - `chartCredit(purchases, datasets, series)` in `packages/app/src/features/record/site/closes.ts`: the
   data line's credit, chosen by the days the chart draws, each coin's from its own first purchase within
   the series' first to last day (`packages/data/DATA-LICENSE.md`, Credit); `fx` when one of those days is
