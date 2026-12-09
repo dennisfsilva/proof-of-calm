@@ -41,6 +41,16 @@ describe('the record page', () => {
     expect(html).toContain('<link rel="canonical"');
   });
 
+  it('carries the file part hidden until the island wires it, and the other-assets door at its fixed address', () => {
+    const html = renderSitePage('en/record', assets, data);
+    const part = /<section [^>]*id="record-file"[^>]*>/.exec(html)?.[0];
+    expect(part).toBeDefined();
+    expect(part).toMatch(/ hidden(="")?[ >]/);
+    const door = /<a [^>]*href="\/en\/door\/other-assets"[^>]*>/.exec(html)?.[0];
+    expect(door).toBeDefined();
+    expect(door).not.toContain('target=');
+  });
+
   it('carries the boot script with the record island once the build gives it, and no script without it', () => {
     const entry = '/assets/islands/record-ABCDEFGH.js';
     const islands = {
