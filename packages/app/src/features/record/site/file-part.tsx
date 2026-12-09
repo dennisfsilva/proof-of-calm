@@ -76,7 +76,9 @@ export function FilePart({ otherAssets }: { otherAssets: string }) {
           </template>
         ))}
         <template data-left-more="">{t.rich('more', { count })}</template>
-        <p hidden data-sales-note="" className={NOTE}>
+        {/* The list's spacing above the note: the details' children past the summary sit in its content box, not
+            in its flex row, so its gap does not reach them. */}
+        <p hidden data-sales-note="" className={`mt-stack-xs ${NOTE}`}>
           {t('salesNote')}
         </p>
       </details>
