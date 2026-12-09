@@ -31,7 +31,7 @@ const render = () => {
       coins={COINS}
       portugal={null}
       today={'2026-12-08' as CalendarDate}
-      links={{ risk: '/site/risk', otherAssets: '/en/door/other-assets' }}
+      links={{ risk: '/site/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' }}
     />,
   );
   return { html, doc: new DOMParser().parseFromString(html, 'text/html') };

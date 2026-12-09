@@ -39,7 +39,7 @@ export function recordPage({ countries, coins, today, islands }: RecordInput) {
             coins={coins}
             portugal={portugal}
             today={today}
-            links={{ risk: '/risk', otherAssets: '/en/door/other-assets' }}
+            links={{ risk: '/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' }}
           />
           <TrustBlock />
         </SiteMain>
