@@ -229,6 +229,8 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
         </fieldset>
         {portugal !== null && <Portugal rules={portugal.rules} card={portugal.card} />}
         <div role="status" aria-live="polite" className="text-16">
+          {/* Said once, right after a Remove, before the remaining total; the next render leaves it out. */}
+          <template data-removed="">{t.rich('status.removed', { coin: slot('coin'), date: slot('date') })}</template>
           <template data-count="one">
             {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
           </template>
