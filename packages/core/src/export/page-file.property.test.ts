@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { date, instant } from '../../test/builders';
-import { addDays } from '../dates/calendar';
+import { addDays, type CalendarDate, maxDate, minDate } from '../dates/calendar';
 import { compare, type Money, plus, type Units } from '../money/decimal';
 import type { Coin } from '../schema/coin';
 import type { CoinId, EntityId } from '../schema/ids';
@@ -79,6 +79,10 @@ describe('pageBackup properties', () => {
           expect(compare(plus(entry.amount as Money, fee ?? ('0' as Money)), paid)).toBe(0);
         });
         expect(plan.coins.length).toBe(Math.min(20, new Set(kept.map((each) => each.coin)).size));
+        const dates = entries.map((entry) => entry.date) as [CalendarDate, ...CalendarDate[]];
+        expect(plan.endedBuyingOn).toBe(maxDate(...dates));
+        expect(plan.lastBuy).toBe(plan.endedBuyingOn);
+        expect(plan.firstBuy).toBe(minDate(...dates));
       }),
       { numRuns: 150 },
     );
