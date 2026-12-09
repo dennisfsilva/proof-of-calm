@@ -29,13 +29,14 @@ import {
 } from '../constants';
 import { importPrototype, type PrototypeImportInput } from '../import/prototype';
 import type { Price } from '../money/decimal';
-import { liveEntries } from '../plan/statuses';
+import { actionsNow, liveEntries } from '../plan/statuses';
+import { planTotals } from '../plan/totals';
 import { portfolio } from '../portfolio/portfolio';
 import { BACKUP_FORMAT, type BackupFile } from '../schema/backup';
 import type { Coin } from '../schema/coin';
 import type { Entry } from '../schema/entry';
 import type { CoinId, EntityId } from '../schema/ids';
-import { PlanSchema } from '../schema/plan';
+import { type Plan, PlanSchema } from '../schema/plan';
 import type { PriceSnapshot } from '../schema/prices';
 import { applyImport, exportBackup, exportFileName, type ImportResult, readBackup, writtenBackup } from './backup';
 
@@ -482,6 +483,62 @@ describe('applyImport (docs/DOMAIN.md §3.13, ADR-0019)', () => {
       decimals: 3,
     });
     expect(result.entries.find((entry) => entry.id === 'phype')?.coin).toBe('HYPE');
+  });
+});
+
+// A starting amount belongs to its own plan: added into another, it is an extra buy (docs/DOMAIN.md §3.13).
+describe('applyImport, add-missing and the file’s starting amount (docs/DOMAIN.md §3.13)', () => {
+  const today = date('2026-12-09');
+  const device = aPlan({
+    startingAmount: money('1000'),
+    monthlyAmount: money('100'),
+    firstBuy: date('2026-12-20'),
+    buyDay: 20,
+    lastBuy: date('2027-12-20'),
+  });
+  const older = aPlan({
+    startingAmount: money('500'),
+    monthlyAmount: money('0'),
+    firstBuy: date('2021-04-10'),
+    buyDay: 10,
+    lastBuy: date('2022-01-10'),
+    endedBuyingOn: date('2022-01-10'),
+  });
+  const start = anEntry({ kind: 'lump', date: date('2021-04-10'), amount: money('500'), slot: null });
+  const later = anEntry({ kind: 'extra', date: date('2022-01-10'), amount: money('100'), slot: null });
+  const due = (result: { readonly plan: Plan; readonly entries: readonly Entry[] }) =>
+    actionsNow(result.plan, result.entries, today).map((action) => [action.kind, action.due, action.plannedAmount]);
+
+  it('add-missing from another plan’s backup adds its starting amount as extra buys, so the device’s starting amount stays due', () => {
+    const before = { plan: device, entries: [] };
+    const result = applyImport(before, exportBackup(older, [start, later], exportedAt), 'add-missing', now);
+    expect(result.plan).toBe(device);
+    expect(result.entries).toEqual([
+      { ...start, kind: 'extra', updatedAt: now },
+      { ...later, updatedAt: now },
+    ]);
+    expect(result.added).toBe(2);
+    expect(due(result)).toEqual(due(before));
+    expect(due(result)).toEqual([
+      ['lump', '2026-12-20', '1000'],
+      ['dca', '2026-12-20', '100'],
+    ]);
+    expect(planTotals(result.plan, result.entries, today).investedSoFar).toBe(
+      planTotals(device, [], today).investedSoFar,
+    );
+  });
+
+  it('add-missing from the same plan keeps its lumps', () => {
+    const backup = exportBackup(device, [{ ...start, date: device.firstBuy }], exportedAt);
+    const result = applyImport({ plan: device, entries: [] }, backup, 'add-missing', now);
+    expect(result.entries.map((entry) => entry.kind)).toEqual(['lump']);
+    expect(due(result)).toEqual([['dca', '2026-12-20', '100']]);
+  });
+
+  it('restoring onto an empty device keeps the file’s lumps', () => {
+    const backup = exportBackup(older, [start, later], exportedAt);
+    const result = applyImport({ plan: null, entries: [] }, backup, 'add-missing', now);
+    expect(result.entries.map((entry) => entry.kind)).toEqual(['lump', 'extra']);
   });
 });
 
