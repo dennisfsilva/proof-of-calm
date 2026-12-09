@@ -80,9 +80,10 @@ Base UI's inline style elements are off: the ui `Select` wraps its root in
 `.base-ui-disable-scrollbar`, is in `packages/ui/src/styles/globals.css`; a Base UI part that renders
 a `<style>` takes the same provider, never a hash.
 The prerendered site pages carry no script, but the offline page's theme script and, on `/en/holding-date`
-alone, the boot script with the one island under `/assets/islands/` as its entry
-(`apps/web/src/site/islands/holding-date.ts`, built by `apps/web/scripts/bundle-islands.ts`): both texts are
-the two hashed above, so the policy is the same, and the worker does not precache the island. The UK route of `vercel.json` sends the same headers
+and `/en/record` alone, the boot script with the page's own island under `/assets/islands/` as its entry
+(`apps/web/src/site/islands/holding-date.ts` and `apps/web/src/site/islands/record.ts`, built by
+`apps/web/scripts/bundle-islands.ts`; ADR-0045 Deviations of 2026-11-15 and of 2026-12-09): both texts are
+the two hashed above, so the policy is the same, and the worker does not precache the islands. The UK route of `vercel.json` sends the same headers
 with the 451 page (ADR-0029) and `Cache-Control: no-store`; the assets under `/assets/` and the
 worker carry the eight headers without the CSP. The reference closes under `/data/prices/`, built only while `PUBLISH.display` is on, carry a page's headers with `Cache-Control: public, max-age=0, must-revalidate`, stay out of the worker's precache and answer 451 under the UK route (ADR-0045, Deviations of 2026-12-01). The redirects Vercel answers before the app carry
 none of them, only Vercel's own

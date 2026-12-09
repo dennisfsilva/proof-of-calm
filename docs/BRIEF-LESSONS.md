@@ -1562,3 +1562,20 @@ the build prompt.
 - Prerendered markup that names a hidden hint through a static `aria-describedby` makes a screen
   reader announce the hint on a fresh page (accname step 2A); the island sets the attribute only
   while the hint shows (#794; session 5a, #769, 2026-12-08).
+- A builder whose branch's gate is an end-to-end spec it writes runs that spec itself, on desktop
+  and iphone, on a port of its own (`PORT=3210 pnpm test:e2e --project=desktop record`), with
+  netstat first and its server stopped after. Written blind, the island's first spec could not pass:
+  a helper asserted an empty list on every call, and `check()` could not click a hidden radio. Once
+  the builders ran their spec, the island and the line edits passed CI at their first runs (#800,
+  #801; session 5a2, #795, 2026-12-09).
+- A big branch's brief says to start writing within the first 25 turns and lists what is left in
+  order. Session 5a2's first island builder spent its 120 turns reading and stopped before the
+  island existed. The next builder, told what existed and what was left, finished in 66 calls
+  (#800; session 5a2, #795, 2026-12-09).
+- An end-to-end spec chooses a chip whose radio is visually hidden under its label by clicking the
+  label, as a person does: Playwright's `check()` aims at the 1 px input and times out at 30 s
+  (#800; session 5a2, #795, 2026-12-09).
+- A message with a number slot is read with each count the slot can hold. "With at most <places>
+  decimal places" read "at most 1 decimal places" for the 19 coins with one place. A wording
+  without a plural, or one and other forms, serves every count (#801; session 5a2, #795,
+  2026-12-09).

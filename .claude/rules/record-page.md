@@ -16,7 +16,7 @@ docs:
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot)
   - path: docs/LEGAL.md
     sections: §3 to §6 (§6 is the checklist the page's copy answers)
   - path: docs/CONTENT-STYLE.md
@@ -46,7 +46,7 @@ Rules and the tool that checks each:
 - Words live in the prerendered markup and its template rows, never in the island's code, so the
   banned-words lint and the formatting layer hold (`pnpm validate:content`; the page's tests).
 - No native select: WebKit refuses one under the hashed CSP; chips and one search field
-  (`apps/web/e2e/csp.spec.ts` on the iphone project).
+  (`apps/web/e2e/record.spec.ts`'s CSP violation listener on the iphone project; `apps/web/e2e/csp.spec.ts` runs on desktop only).
 - Dates come from the core's holding functions, never from the page's own arithmetic; a country shows
   a date only with its reviewed meaning sentence, and Germany shows none (`docs/ROADMAP.md` M3).
 - The record file is today's backup format and restores in the app with the same purchases: a
