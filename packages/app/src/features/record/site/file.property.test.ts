@@ -6,7 +6,7 @@ import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 
 // The record page's file read (docs/DOMAIN.md §3.11, the record page's file read) over any text and over generated
-// Trade Republic exports. Measured on 2026-12-09 alone: each property took well under a sixth of Vitest's 5 s timeout,
+// Trade Republic exports. Measured on 2026-12-09 alone: 9, 31 and 179 ms, each under a sixth of Vitest's 5 s timeout,
 // so CI's coverage run, about six times slower, stays inside it.
 const RUNS = { numRuns: 100 };
 
