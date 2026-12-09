@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+
+// The record and keep pages' Portuguese (docs/CONTENT-STYLE.md §9; M3 Done when 10): every English message of the
+// record feature has a pt-PT value with the same arguments, plural branches and tags; each English word is gone from
+// it but the names that stay as they are (#283: word by word, never the whole string); and each no-break join of the
+// English stays one (#326).
+
+type Tree = { [key: string]: string | Tree };
+const files = import.meta.glob<Tree>('../messages/*.json', { eager: true, import: 'default' });
+const leaves = (node: string | Tree | undefined, path = ''): [string, string][] =>
+  node === undefined
+    ? []
+    : typeof node === 'string'
+      ? [[path, node]]
+      : Object.entries(node).flatMap(([key, value]) => leaves(value, path === '' ? key : `${path}.${key}`));
+
+const english = new Map(leaves(files['../messages/en.json']));
+const portuguese = new Map(leaves(files['../messages/pt-PT.json']));
+
+/** A message's arguments, plural or select branches and rich tags, sorted. */
+function shape(message: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  const branch = (): void => {
+    while (i < message.length) {
+      const rest = message.slice(i);
+      const tag = /^<(\/?)(\w+)>/.exec(rest);
+      if (tag) {
+        out.push(`tag:${tag[1]}${tag[2]}`);
+        i += tag[0].length;
+      } else if (rest.startsWith('{')) argument();
+      else if (rest.startsWith('}')) return;
+      else i += 1;
+    }
+  };
+  const argument = (): void => {
+    const head = /^\{\s*(\w+)\s*(?:,\s*(\w+)\s*)?(,|\})/.exec(message.slice(i));
+    if (!head) throw new Error(`unreadable argument at ${i}: ${message}`);
+    i += head[0].length;
+    if (head[3] === '}') {
+      out.push(`arg:${head[1]}`);
+      return;
+    }
+    const selectors: string[] = [];
+    for (;;) {
+      const next = /^\s*(}|=?\w+\s*\{)/.exec(message.slice(i));
+      if (!next) throw new Error(`unreadable branch at ${i}: ${message}`);
+      i += next[0].length;
+      if (next[1] === '}') break;
+      selectors.push(next[1]?.replace(/\s*\{$/, '') ?? '');
+      branch();
+      i += 1;
+    }
+    out.push(`${head[2]}:${head[1]}:${selectors.join('|')}`);
+  };
+  branch();
+  return out.sort();
+}
+
+/** The words a message shows, outside its arguments and tags, branch texts included. */
+const words = (message: string) =>
+  message
+    .replace(/\{\s*\w+\s*,\s*\w+\s*,/g, ' ')
+    .replace(/\{\s*\w+\s*\}|<\/?\w+>|=?\b(?:one|other)\s*\{/g, ' ')
+    .split(/[^\p{L}]+/u)
+    .filter((word) => word !== '');
+
+/** English words a Portuguese value keeps, each with its reason. */
+const KEPT = new Map([
+  // Names stay as they are (the design note of #821).
+  ['Kraken', 'an exchange’s name'],
+  ['Trade', 'Trade Republic, an exchange’s name'],
+  ['Republic', 'Trade Republic, an exchange’s name'],
+  ['Bitstamp', 'an exchange’s name'],
+  ['Proof', 'Proof of Calm, the product’s name (ADR-0040)'],
+  ['of', 'Proof of Calm, the product’s name (ADR-0040)'],
+  ['Calm', 'Proof of Calm, the product’s name (ADR-0040)'],
+  ['Ledgers', 'Kraken’s export as Kraken names it'],
+  ['Trades', 'Kraken’s export as Kraken names it'],
+  ['iPhone', 'a device’s name'],
+  ['Safari', 'a browser’s name'],
+  ['JavaScript', 'a language’s name'],
+  // Formats, units and the law's own citation.
+  ['CSV', 'a file format'],
+  ['ZIP', 'a file format'],
+  ['JSON', 'a file format'],
+  ['MB', 'a unit'],
+  ['CIRS', 'the code’s name'],
+  ['art', 'the law’s citation, art. 10'],
+  ['n', 'the law’s citation, n.º 22'],
+  ['º', 'the law’s citation, n.º 22'],
+  // English words that are also Portuguese words with their own meaning there.
+  ['a', 'Portuguese article and preposition'],
+  ['as', 'Portuguese article'],
+  ['no', 'Portuguese contraction, em + o'],
+  ['do', 'Portuguese contraction, de + o'],
+]);
+
+/** The no-break joins of a message: U+00A0, and English's no-break hyphen U+2011, which Portuguese writes as a space. */
+const NO_BREAK = /[ ‑]/g;
+const joins = (message: string) => message.match(NO_BREAK)?.length ?? 0;
+/** The argument or tag each no-break join of the English follows, as `{days}` or `</count>`. */
+const slotJoins = (message: string) =>
+  [...message.matchAll(/(\{\w+\}|<\/\w+>)[ ‑]/g)].map(([, slot]) => slot ?? '');
+
+describe('the record messages in pt-PT', () => {
+  it('reads the English messages', () => {
+    expect(english.size).toBeGreaterThan(100);
+  });
+
+  it('give a value for every English key and no other', () => {
+    expect([...portuguese.keys()].sort()).toEqual([...english.keys()].sort());
+  });
+
+  it.each([...english])('%s keeps the arguments, branches and tags', (key, message) => {
+    expect(shape(portuguese.get(key) ?? '')).toEqual(shape(message));
+  });
+
+  it.each([...english])('%s leaves no English word but the names', (key, message) => {
+    const translated = new Set(words(portuguese.get(key) ?? message));
+    const left = words(message).filter((word) => translated.has(word) && !KEPT.has(word));
+    expect(left).toEqual([]);
+  });
+
+  it.each([...english].filter(([, message]) => joins(message) > 0))(
+    '%s keeps its no-break joins',
+    (key, message) => {
+      const translated = portuguese.get(key) ?? '';
+      expect(translated.match(/ /g)?.length ?? 0).toBeGreaterThanOrEqual(joins(message));
+      for (const slot of slotJoins(message)) expect(translated).toContain(`${slot} `);
+    },
+  );
+
+  it('reads a number with each count', () => {
+    expect(shape('Mostrar {count} {count, plural, one {condição} other {condições}}')).toEqual([
+      'arg:count',
+      'plural:count:one|other',
+    ]);
+    expect(words('Show {count} {count, plural, one {condition} other {conditions}}')).toEqual([
+      'Show',
+      'condition',
+      'conditions',
+    ]);
+  });
+});
