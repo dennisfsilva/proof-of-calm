@@ -11,6 +11,7 @@ const coin = (id: string, name: string, first = '2015-01-01', last = '2026-12-07
   name,
   first: day(first),
   last: day(last),
+  decimals: 8,
 });
 
 const COINS = [

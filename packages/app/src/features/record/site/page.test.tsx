@@ -18,8 +18,20 @@ const TODAY = '2026-12-08' as CalendarDate;
 /** More than twelve months past Portugal's `nextReviewDue`: its card is under review. */
 const LATE = '2031-01-01' as CalendarDate;
 const COINS: readonly PageCoin[] = [
-  { id: 'BTC' as CoinId, name: 'Bitcoin', first: '2014-01-07' as CalendarDate, last: '2026-12-03' as CalendarDate },
-  { id: 'ETH' as CoinId, name: 'Ethereum', first: '2015-08-07' as CalendarDate, last: '2026-12-03' as CalendarDate },
+  {
+    id: 'BTC' as CoinId,
+    name: 'Bitcoin',
+    first: '2014-01-07' as CalendarDate,
+    last: '2026-12-03' as CalendarDate,
+    decimals: 8,
+  },
+  {
+    id: 'ETH' as CoinId,
+    name: 'Ethereum',
+    first: '2015-08-07' as CalendarDate,
+    last: '2026-12-03' as CalendarDate,
+    decimals: 8,
+  },
 ];
 const LINKS = { risk: '/site/risk' };
 const ROOT = resolve(import.meta.dirname, '../../../../../..');
@@ -121,6 +133,18 @@ describe('SiteRecordPage', () => {
     expect(options[0]?.dataset.first).toBe('2014-01-07');
     expect(options[0]?.dataset.last).toBe('2026-12-03');
     for (const option of options) expect(option.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('gives each coin option its decimals, 0 included, for the page script’s estimate', () => {
+    const coins: readonly PageCoin[] = [
+      { id: 'LUNC' as CoinId, name: 'Terra Classic', first: '2022-05-28' as CalendarDate, last: TODAY, decimals: 0 },
+      { id: 'AAVE' as CoinId, name: 'Aave', first: '2020-10-02' as CalendarDate, last: TODAY, decimals: 4 },
+    ];
+    const options = all(render({ coins }).doc, '#record-coins [role="option"]');
+    expect(options.map((option) => [option.dataset.coin, option.dataset.decimals])).toEqual([
+      ['LUNC', '0'],
+      ['AAVE', '4'],
+    ]);
   });
 
   it('starts the date field empty, from 3 Jan 2009 to the build day, and says so in its hint', () => {
