@@ -1,6 +1,7 @@
 // The record page's record file (docs/DOMAIN.md §3.13): the purchases typed or read on the page, written as today's
-// backup so the app restores them. The plan is an ended EUR plan whose starting amount is the first day's purchases.
-import { type CalendarDate, compareDates, dateParts, type Instant, minDate } from '../dates/calendar';
+// backup so the app restores them. The plan is an ended EUR plan whose starting amount is the first day's purchases
+// and whose buying ended on the last purchase's day.
+import { type CalendarDate, compareDates, dateParts, type Instant, maxDate, minDate } from '../dates/calendar';
 import { importId } from '../import/exchange/import-id';
 import { MINOR_UNITS } from '../money/currency';
 import { type Money, minus, type Percent, round, sum, type Units } from '../money/decimal';
@@ -72,7 +73,10 @@ function heldEntries(purchases: readonly PagePurchase[], now: Instant): Entry[] 
 }
 
 function endedPlan(entries: readonly Entry[], coins: readonly Coin[], country: PageCountry, now: Instant): Plan {
-  const firstBuy = minDate(...(entries.map((entry) => entry.date) as [CalendarDate, ...CalendarDate[]]));
+  const dates = entries.map((entry) => entry.date) as [CalendarDate, ...CalendarDate[]];
+  const firstBuy = minDate(...dates);
+  // Buying ended on the latest purchase the file holds; lastBuy equals it, so Today lists no month after it as due.
+  const endedBuyingOn = maxDate(...dates);
   const byDate = [...entries].sort((a, b) => compareDates(a.date, b.date));
   const ids = [...new Set(byDate.map((entry) => entry.coin))].slice(0, MAX_PLAN_COINS);
   const planCoins = ids.map((id) => coins.find((each) => each.id === id) as Coin);
@@ -95,14 +99,14 @@ function endedPlan(entries: readonly Entry[], coins: readonly Coin[], country: P
     startingAmount: round(sum(lumps), MINOR_UNITS[CURRENCY], 'up'),
     firstBuy,
     buyDay: Math.min(dateParts(firstBuy).day, LAST_BUY_DAY),
-    lastBuy: firstBuy,
+    lastBuy: endedBuyingOn,
     holdingRule: country.holdingRule,
     sellWindow: null,
     references: {},
     expectations: {},
     pauses: [],
     skips: [],
-    endedBuyingOn: firstBuy,
+    endedBuyingOn,
     sellChecks: { part1: false, part2: false, part3: false },
     why: '',
     templateId: null,

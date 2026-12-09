@@ -151,8 +151,8 @@ describe('pageBackup', () => {
     expect(plan).toMatchObject({
       monthlyAmount: '0',
       firstBuy: FIRST_DAY,
-      lastBuy: FIRST_DAY,
-      endedBuyingOn: FIRST_DAY,
+      lastBuy: LAST_DAY,
+      endedBuyingOn: LAST_DAY,
     });
     expect(plan).toMatchObject({ riskAcknowledgedAt: null, why: '', templateId: null, sellWindow: null });
   });
