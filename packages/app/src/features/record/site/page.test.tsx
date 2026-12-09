@@ -261,7 +261,7 @@ describe('SiteRecordPage', () => {
 
   it('holds typed units with no estimate mark, and a line’s Type the units and Remove buttons that submit nothing', () => {
     const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
-    expect(templateText(row, 'template[data-units="typed"]')).toBe(', as you typed them');
+    expect(templateText(row, 'template[data-units="typed"]')).toBe(' (typed by you)');
     const edit = one(row, 'button[data-edit]');
     expect(edit.getAttribute('type')).toBe('button');
     expect(edit.getAttribute('aria-expanded')).toBe('false');
