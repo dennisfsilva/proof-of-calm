@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import record from '../../../messages/en/record.json';
+import settings from '../../../messages/en/settings.json';
 import { SiteKeepPage } from './index';
 
 // The keep page's markup (docs/ROADMAP.md M3 Done when 8), rendered as the web host's prerender renders it: the file
@@ -32,6 +33,14 @@ describe('SiteKeepPage', () => {
   it('holds the file, then installing, then restoring', () => {
     const headings = [...doc.querySelectorAll('h2')].map((heading) => heading.textContent);
     expect(headings).toEqual([keep.file.heading, keep.install.heading, keep.restore.heading]);
+  });
+
+  it('names the restore steps by the app’s own labels, the plan case last (data-section.tsx)', () => {
+    const { title, tabs, data } = settings;
+    const labels = [title, tabs.data, data.import.choose, data.import.importThis, data.import.addMissing];
+    expect(keep.restore.text).toBe(
+      `In the app: ${labels[0]}, ${labels[1]}, ${labels[2]}, then ${labels[3]}, or, when the app already holds a plan, ${labels[4]}.`,
+    );
   });
 
   it('sizes its headings as the other site pages do: the title at 28, each step at 20 (docs/DESIGN.md §5)', () => {
