@@ -83,3 +83,7 @@ None.
   file could not be read (the fetch failed; `noWorthReason` returns `notLoaded`), the figcaption holds
   neither: the figure draws the put-in line only, and the next Write down asks for the file again
   (`apps/web/src/site/islands/record-chart.ts`).
+- **The record page's axis dates in pt-PT.** The Reading of 2026-12-09 places the two x tick labels in the
+  overlay svg, where no text wraps; pt-PT's long date (`1 de março de 2025`) ran the first over the last on
+  `/pt/record` at 125 % text. The ticks write `format.axisDate` (`1 mar. 2025`; `docs/CONTENT-STYLE.md` §4), and
+  the figcaption keeps the full dates (`apps/web/e2e/record-axis.spec.ts`).
