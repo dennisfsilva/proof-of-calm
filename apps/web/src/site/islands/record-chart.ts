@@ -11,6 +11,7 @@ import {
   type PageRecord,
   putInOn,
   putInSteps,
+  tickDecimals,
   toPriceHistory,
   worthSeries,
 } from '@proofofcalm/app/features/record/site/island';
@@ -61,9 +62,10 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
     dot.toggleAttribute('hidden', shape.worthDot === null);
     dot.setAttribute('cx', String(shape.worthDot?.x ?? 0));
     dot.setAttribute('cy', String(shape.worthDot?.y ?? 0));
+    const decimals = tickDecimals(shape.yTicks);
     all('[data-y-tick]').forEach((text, at) => {
       const tick = shape.yTicks[at];
-      text.textContent = tick ? format.money(tick.value, 'EUR', { decimals: 0 }) : '';
+      text.textContent = tick ? format.money(tick.value, 'EUR', { decimals }) : '';
       text.setAttribute('y', String(tick?.y ?? 0));
     });
     all('[data-x-tick]').forEach((text, at) => {
