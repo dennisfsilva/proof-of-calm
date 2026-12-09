@@ -131,7 +131,7 @@
     },
     "restore": {
       "heading": "3. Restoring it in the app",
-      "text": "In the app: Settings, Currency & data, Choose a file, then Import this backup, or Add missing entries only where a plan exists.",
+      "text": "In the app: Settings, Currency & data, Choose a file, then Import this backup, or, when the app already holds a plan, Add missing entries only.",
       "open": "Open the app"
     },
     "back": "Back to the record"
