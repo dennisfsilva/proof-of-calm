@@ -7,7 +7,7 @@ import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 
 // The record page's file read (docs/DOMAIN.md §3.11, the record page's file read) over any text and over generated
-// Trade Republic exports. Measured on 2026-12-09 alone: 9, 30, 8 and 202 ms, each under a sixth of Vitest's 5 s timeout,
+// Trade Republic exports. Measured on 2026-12-09 alone: 9, 30, 8, 48 (the record file's, worst of three) and 202 ms, each under a sixth of Vitest's 5 s timeout,
 // so CI's coverage run, about six times slower, stays inside it.
 const RUNS = { numRuns: 100 };
 
@@ -164,7 +164,8 @@ describe('readPageFile (property)', () => {
       fc.property(fc.array(row, { maxLength: 8 }), fc.array(krakenBuy, { maxLength: 8 }), (trades, buys) => {
         for (const text of [exportOf(trades), ledgerOf(buys)]) {
           const read = readPageFile(text, context(EMPTY));
-          if (!read.ok) continue;
+          // An empty record writes no file (`no-purchases`).
+          if (!read.ok || read.value.added === 0) continue;
           const file = keepFile(read.value.record, COINS, COUNTRIES, NOW);
           expect(file.ok && file.value.leftOut).toBe(0);
         }

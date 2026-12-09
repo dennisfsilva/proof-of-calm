@@ -151,6 +151,9 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
   }
   if (movement.currency !== 'EUR' || movement.amount === null) return 'currency';
   if (!context.listed.has(movement.coin)) return 'notListed';
+  // The app's entry takes an amount, paid less the fee, above 0 (`EntrySchema`), so the record file could not hold it;
+  // a Kraken euro leg of 0, or below the coin fee's share, gives one. The readers already cut units to 10 decimals.
+  if (!isPositive(movement.amount)) return 'unreadable';
   const { min, max } = dateBounds(context.today);
   // Every zone is less than a day from UTC, so an instant this far outside the bounds is outside them in any zone;
   // checked first, because the readers accept years Intl names no calendar date for (0999, or 10000 east of UTC).
