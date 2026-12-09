@@ -95,7 +95,9 @@ describe('keepFile', () => {
   });
 
   it('writes a file the app’s backup reader takes back after JSON', () => {
-    const { file } = written(record([purchase(1), purchase(2, { from: 'kraken', estimated: false, krakenOnly: false })], 'pt'));
+    const { file } = written(
+      record([purchase(1), purchase(2, { from: 'kraken', estimated: false, krakenOnly: false })], 'pt'),
+    );
     const read = readBackup(JSON.parse(JSON.stringify(file)));
     expect(read.ok).toBe(true);
     if (read.ok) expect(read.value.entries).toHaveLength(2);

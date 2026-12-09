@@ -87,10 +87,10 @@ async function writeRecord(page: Page) {
 /** Puts `purchases` into the tab's record as the record page would, then reloads the keep page. */
 async function seedRecord(page: Page, purchases: Record<string, unknown>[]) {
   await openKeep(page);
-  await page.evaluate(
-    ([key, value]) => sessionStorage.setItem(key, value),
-    [RECORD_KEY, JSON.stringify({ v: 1, country: null, purchases })] as const,
-  );
+  await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [
+    RECORD_KEY,
+    JSON.stringify({ v: 1, country: null, purchases }),
+  ] as const);
   await page.reload();
   await expect(save(page)).toBeVisible();
 }
@@ -176,7 +176,6 @@ test('every outside link opens a new tab, and the back link reaches the record p
   );
 });
 
-
 test('the record written in this tab downloads as the record file and the status names it', async ({
   page,
   browser,
@@ -228,7 +227,10 @@ test('the record written in this tab downloads as the record file and the status
     if (await showAll.isVisible()) await showAll.click();
     const rows = there.getByRole('button', { name: /Extra buy|Starting amount/ });
     await expect(rows).toHaveCount(7);
-    await rows.filter({ hasText: /Extra buy/ }).first().click();
+    await rows
+      .filter({ hasText: /Extra buy/ })
+      .first()
+      .click();
     await there.getByRole('button', { name: 'Edit entry' }).click();
     const sheet = there.getByRole('dialog');
     await sheet.getByRole('button', { name: 'Venue and note' }).click();
