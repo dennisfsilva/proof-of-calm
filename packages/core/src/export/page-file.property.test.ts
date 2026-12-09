@@ -49,14 +49,12 @@ const purchase = fc
     };
   });
 
-const record = fc
-  .array(purchase, { minLength: 1, maxLength: 60 })
-  .map((purchases): PagePurchase[] =>
-    purchases.map((each, index) => ({
-      ...each,
-      id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}` as EntityId,
-    })),
-  );
+const record = fc.array(purchase, { minLength: 1, maxLength: 60 }).map((purchases): PagePurchase[] =>
+  purchases.map((each, index) => ({
+    ...each,
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}` as EntityId,
+  })),
+);
 
 describe('pageBackup properties', () => {
   it('for any record, readBackup succeeds and the entries equal the purchases that have units', () => {
