@@ -130,6 +130,7 @@ describe('SiteRecordPage', () => {
     expect(list.hidden).toBe(true);
     const options = all(list, '[role="option"]');
     expect(options.map((option) => option.dataset.coin)).toEqual(['BTC', 'ETH']);
+    expect(options.map((option) => option.dataset.name)).toEqual(['Bitcoin', 'Ethereum']);
     expect(options[0]?.dataset.first).toBe('2014-01-07');
     expect(options[0]?.dataset.last).toBe('2026-12-03');
     for (const option of options) expect(option.getAttribute('aria-selected')).toBe('false');
@@ -154,7 +155,7 @@ describe('SiteRecordPage', () => {
     expect(date.hasAttribute('value')).toBe(false);
     expect(date.min).toBe('2009-01-03');
     expect(date.max).toBe(TODAY);
-    const hint = one(doc, `#${date.getAttribute('aria-describedby')}`);
+    const hint = one(doc, '#record-range');
     expect(hint.hidden).toBe(true);
     expect(plain(hint.textContent)).toBe('Choose a date from 3 Jan 2009 to 8 Dec 2026.');
   });
@@ -274,6 +275,19 @@ describe('SiteRecordPage', () => {
     const page = within(document.body);
     expect(page.getAllByRole('button', { name: 'Write down' })).toHaveLength(1);
     expect(page.queryByRole('button', { name: 'Write down', description: '' })).not.toBeNull();
+    document.body.innerHTML = '';
+  });
+
+  // A hidden node that aria-describedby names is still read (accname 2A), so a fresh page would announce every hint.
+  it('names no hint from the coin, amount and date fields until the page’s script shows one', () => {
+    const { doc } = render();
+    for (const id of ['record-coin', 'record-paid', 'record-date']) {
+      expect(one(doc, `#${id}`).hasAttribute('aria-describedby')).toBe(false);
+    }
+    document.body.innerHTML = render().html;
+    const page = within(document.body);
+    expect(page.queryByRole('combobox', { description: '' })).not.toBeNull();
+    expect(page.queryByRole('textbox', { description: '' })).not.toBeNull();
     document.body.innerHTML = '';
   });
 

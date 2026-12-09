@@ -1,6 +1,6 @@
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { dateBounds, matchCoins, type PageCoin } from './coins.ts';
+import { comboboxKey, dateBounds, matchCoins, type PageCoin, pageCoins, readCoinOption } from './coins.ts';
 
 // The record page's one search field over the coins with reference closes (no native select: WebKit refuses one under
 // the hashed CSP), and the dates a purchase of the chosen coin can take.
@@ -70,5 +70,85 @@ describe('matchCoins', () => {
 describe('dateBounds', () => {
   it('runs from the first day of Bitcoin, 2009-01-03, to today, whatever the coin’s file holds', () => {
     expect(dateBounds(day('2026-12-08'))).toEqual({ min: '2009-01-03', max: '2026-12-08' });
+  });
+});
+
+describe('pageCoins', () => {
+  const entry = (coin: string, first: string, last: string) => ({
+    coin: coin as CoinId,
+    first: day(first),
+    last: day(last),
+  });
+  const known = (id: string, name: string, decimals: number) => ({ id: id as CoinId, name, decimals });
+
+  it('joins the index with the catalogue, alphabetical by name, and drops a coin missing from either', () => {
+    const index = {
+      currency: 'EUR' as const,
+      coins: [
+        entry('BTC', '2014-01-07', '2026-12-03'),
+        entry('ETH', '2015-08-07', '2026-12-03'),
+        entry('NEW', '2026-01-01', '2026-12-03'),
+      ],
+    };
+    const catalogue = [known('XRP', 'XRP', 6), known('ETH', 'Ethereum', 6), known('BTC', 'Bitcoin', 8)];
+    expect(pageCoins(index, catalogue)).toEqual([
+      { id: 'BTC', name: 'Bitcoin', first: '2014-01-07', last: '2026-12-03', decimals: 8 },
+      { id: 'ETH', name: 'Ethereum', first: '2015-08-07', last: '2026-12-03', decimals: 6 },
+    ]);
+  });
+});
+
+describe('readCoinOption', () => {
+  const option = { coin: 'BTC', name: 'Bitcoin', first: '2014-01-07', last: '2026-12-03', decimals: '8' };
+
+  it('reads an option’s data attributes back into the coin the page offers', () => {
+    expect(readCoinOption(option)).toEqual({
+      id: 'BTC',
+      name: 'Bitcoin',
+      first: '2014-01-07',
+      last: '2026-12-03',
+      decimals: 8,
+    });
+    expect(readCoinOption({ ...option, decimals: '0' })).toMatchObject({ decimals: 0 });
+  });
+
+  it.each([
+    ['a missing data-decimals', { ...option, decimals: undefined }],
+    ['decimals that are not a whole count', { ...option, decimals: '8.5' }],
+    ['more decimals than units carry', { ...option, decimals: '11' }],
+    ['a bad first date', { ...option, first: '2014-02-30' }],
+    ['a missing last date', { ...option, last: undefined }],
+    ['a missing name', { ...option, name: undefined }],
+    ['a ticker the core refuses', { ...option, coin: 'btc' }],
+  ])('refuses %s', (_, data) => {
+    expect(readCoinOption(data)).toBeNull();
+  });
+});
+
+describe('comboboxKey', () => {
+  // The APG combobox with a listbox popup: the field keeps the focus and `active` is the option its
+  // aria-activedescendant names, -1 for none.
+  it.each([
+    ['ArrowDown', -1, 3, 0, 'move'],
+    ['ArrowDown', 0, 3, 1, 'move'],
+    ['ArrowDown', 2, 3, 0, 'move'],
+    ['ArrowUp', -1, 3, 2, 'move'],
+    ['ArrowUp', 1, 3, 0, 'move'],
+    ['ArrowUp', 0, 3, 2, 'move'],
+    ['Home', 2, 3, 0, 'move'],
+    ['End', 0, 3, 2, 'move'],
+    ['ArrowDown', -1, 0, -1, 'none'],
+    ['ArrowUp', -1, 0, -1, 'none'],
+    ['Home', -1, 0, -1, 'none'],
+    ['End', -1, 0, -1, 'none'],
+    ['Enter', 1, 3, 1, 'choose'],
+    ['Enter', -1, 3, -1, 'none'],
+    ['Enter', 3, 3, 3, 'none'],
+    ['Escape', 1, 3, -1, 'close'],
+    ['Escape', -1, 0, -1, 'close'],
+    ['a', 1, 3, 1, 'none'],
+    ['Tab', 1, 3, 1, 'none'],
+  ] as const)('%s from %i of %i gives %i and %s', (key, active, count, next, action) => {
+    expect(comboboxKey(key, active, count)).toEqual({ active: next, action });
   });
 });
