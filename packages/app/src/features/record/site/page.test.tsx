@@ -300,6 +300,19 @@ describe('SiteRecordPage', () => {
     expect(all(remove, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
   });
 
+  // The page's script fills the hint's places slot with the coin's decimals (String(decimals)), and coins.json holds
+  // coins with 1 and 0 decimal places: the sentence reads for every count, the singular and zero included.
+  it('reads the units hint as a sentence once its places slot holds 1 or 0', () => {
+    const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
+    const filled = (decimals: number) => {
+      const hint = one(row.cloneNode(true) as DocumentFragment, '[data-units-hint]');
+      for (const slot of all(hint, '[data-slot]')) slot.textContent = String(decimals);
+      return plain(hint.textContent);
+    };
+    expect(filled(1)).toBe('Type the units bought, more than 0, with no more decimal places than 1.');
+    expect(filled(0)).toBe('Type the units bought, more than 0, with no more decimal places than 0.');
+  });
+
   // A cloned template cannot hold a fixed id: the page's script sets each line's ids from its purchase. The units field
   // is the ui package's, which always renders a generated id; the script replaces it on every clone (record.spec.ts).
   it('holds no fixed id, label target or description inside the line template but the field’s replaced one', () => {
