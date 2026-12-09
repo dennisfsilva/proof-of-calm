@@ -917,14 +917,17 @@ so a rollback to one of them empties the tab's record.
 
 The record's kept stamp (decided 2026-12-09; `packages/app/src/features/record/site/kept.ts`): `{ v: 1, at, digest }`
 under its own sessionStorage key `poc.page-kept` (`KEPT_KEY`), beside the record, written by the keep page's island
-once its record file is handed to the browser (`writeKept`; it never writes the record back), and read by the record
+once its record file is handed to the browser and only when that file holds every purchase of the record (`writeKept`
+takes the file's `leftOut` and writes nothing above 0; it never writes the record back), and read by the record
 page's Keep bar (`readKept`, then `keepState(record, stamp)`). `at` is the instant it was handed; `digest` is
 `recordDigest`, FNV-1a 32-bit as 8 hex digits over the canonical JSON of `[country, purchases]`, each purchase as
 `[id, coin, paid, fee or null, date, units, estimated, from or null]` in that order, so key order never matters: a
 change check, never a secret. Its schema is strict. The bar is hidden with no purchase; it says never kept when no
 stamp is stored or its schema refuses the one stored (its read removes nothing and never touches the record); kept at
-`at` while the stamp's digest is the record's; changed when the purchases or the country changed since. The stamp is
-never a key of the record: every build before b2b568532 (the record page's first builds, 2026-12-08 and 09) reads the
+`at` while the stamp's digest is the record's; changed when the purchases or the country changed since. A file that leaves a purchase
+out (one without units, §3.13's page backup) writes no stamp and leaves an earlier one as it was, since that purchase
+is in no file and closing the tab loses it: the bar says never kept with no earlier stamp, and changed when the
+earlier stamp's digest is no longer the record's. The stamp is never a key of the record: every build before b2b568532 (the record page's first builds, 2026-12-08 and 09) reads the
 record with a strict envelope and removes the whole stored value when it holds a key they do not know, so a rollback to
 one of them would lose every purchase; with the stamp apart, the record's stored shape is the one those builds read,
 and a build that knows no stamp leaves its key alone.
