@@ -55,7 +55,8 @@ const paidField = (page: Page) => page.getByLabel('Paid (€)');
 const dateField = (page: Page) => page.getByLabel('Purchase date');
 const submit = (page: Page) => page.getByRole('button', { name: 'Write down' });
 const lines = (page: Page) => page.locator('form ol > li');
-const status = (page: Page) => page.getByRole('status');
+// The record's status line: the file part's result is an output, whose implicit role is status too.
+const status = (page: Page) => page.locator('[role="status"]');
 const computedFrom = (page: Page) => page.getByText(/^Computed from your dates under /);
 
 /**
