@@ -218,4 +218,19 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     expect(open.routes).toEqual(config.routes);
     expect(open.rewrites).toEqual(config.rewrites);
   });
+
+  it('once on, keeps X-Robots-Tag on the keep page, which shows only what one tab holds', () => {
+    const open = vercelConfig({ ...inputs, indexable: true });
+    // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.
+    const tags = (path: string) =>
+      open.headers
+        .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+        .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
+        .map((header) => header.value);
+    // The clean URL and the file the build writes for it.
+    for (const path of ['/en/keep', '/en/keep.html']) expect(tags(path), path).toEqual(['noindex, nofollow']);
+    for (const path of ['/en/record', '/en/learn', '/en/countries/pt', '/en/holding-date', '/en/keeper']) {
+      expect(tags(path), path).toEqual([]);
+    }
+  });
 });
