@@ -16,24 +16,25 @@ docs:
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg)
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, and the file read's island built with esbuild's splitting)
   - path: docs/ADR/0022-charts.md
     sections: the Reading of 2026-12-09 (the long view's text equivalent and its overlay svg)
   - path: docs/ENGINEERING.md
-    sections: §4 (the record island's script budget and its rule)
+    sections: §4 (the record island's script budget and its rule, the lazy chunk's budget, and the file read's caps)
   - path: docs/LEGAL.md
     sections: §3 to §6 (§6 is the checklist the page's copy answers)
   - path: docs/CONTENT-STYLE.md
     sections: §1, §2 and §8
   - path: docs/DOMAIN.md
-    sections: §3.13 (the backup format the record file uses)
+    sections: §3.11 (the page's record, its long view and its file read) and §3.13 (the backup format the record file uses)
 ---
 
 # The public record page (M3)
 
 The stateless page where a person types purchases or reads an exchange file and sees the record on
 the device: its island `apps/web/src/site/islands/record.ts` (the long view drawn by
-`apps/web/src/site/islands/record-chart.ts`, bundled into it), its prerendered markup
+`apps/web/src/site/islands/record-chart.ts`, bundled into it, and the file read loaded by
+`apps/web/src/site/islands/record-file.ts` as its lazy chunk), its prerendered markup
 (`packages/app/src/features/record/site/page.tsx`, prerendered by `apps/web/src/site/`), and its pure
 half beside it in `packages/app/src/features/record/site/`. Tier 2: it shows money and dates a
 person may act on and hands over the record file the app restores. Every other island in
@@ -56,8 +57,9 @@ Rules and the tool that checks each:
   a date only with its reviewed meaning sentence, and Germany shows none (`docs/ROADMAP.md` M3).
 - The record file is today's backup format and restores in the app with the same purchases: a
   forward read test in `packages/core` and the page's e2e.
-- The script stays under its budget in `apps/web/lighthouserc.json`; the exchange readers load on
-  "Read a file" (`pnpm --filter @proofofcalm/web lighthouse`).
+- The script stays under its budget in `apps/web/lighthouserc.json` (`pnpm --filter @proofofcalm/web lighthouse`);
+  the exchange readers load on "Read a file" as the island's lazy chunk, which no page load fetches, under its own
+  budget (`apps/web/scripts/bundle-islands.test.ts`).
 
 Empirical gate (named in the PR's Proof section): the page's e2e specs green on desktop and iphone in
 the branch's CI run, with its id, and the Lighthouse script budget for the page.

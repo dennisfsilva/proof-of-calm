@@ -1596,3 +1596,15 @@ the build prompt.
 - Counsel and brand can read a branch's copy while its last builder still runs, from files written
   to the scratchpad: session 5a3 started them as the budget builder began, so their round-1
   findings joined the reviewer's in one fix round (#804; session 5a3, #802, 2026-12-09).
+- An esbuild island built with `splitting` lists a module only under the output it lands in, so a rule
+  test that reads the entry's metafile inputs misses the shared and lazy chunks: it reads every output.
+  A probe import of `use-intl` into the page's shared `record.ts` passed the entry-only check and
+  failed the test over every output (#811; session 5b, 2026-12-09).
+- A lazy chunk's budget is measured again after a sibling PR that adds an import to it merges: #810
+  gave the file read the core's `importId`, which took the readers' chunk to 8,656 B at q5, past the
+  8,192 B under which #811's rule kept 12,288 B, so #811 was measured again and set 13,312 B (#811;
+  session 5b, 2026-12-09).
+- Counsel and brand read a copy branch's planned strings before its builder starts, from a table
+  written to the scratchpad, and the session settles their two reads into one table the brief carries
+  word for word: the built strings needed no rewording at review, counsel clearing all 39 and brand's
+  two findings being the button's fill and an older string beside it (#809; session 5b, #770, 2026-12-09).
