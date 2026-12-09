@@ -191,7 +191,9 @@ test('the long view draws the money put in and the worth, says the gap and dates
   await expect(chart(page)).toBeHidden();
   await writeDown(page);
   await expect(chart(page)).toBeVisible();
-  await expect(chart(page).locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  // The lines' viewBox svg and the labels' svg over it, both hidden from assistive technology.
+  await expect(chart(page).locator('svg')).toHaveCount(2);
+  for (const svg of await chart(page).locator('svg').all()) await expect(svg).toHaveAttribute('aria-hidden', 'true');
   await expect(chart(page).locator('path[data-put-in]')).toHaveAttribute('d', /^M/);
   await expect(worthPath(page)).toHaveAttribute('d', /^M/);
   await expect(chart(page).locator('[data-legend="worth"]')).toBeVisible();
