@@ -1546,3 +1546,19 @@ the build prompt.
   round 4 and the ADR's round 2. The ADR had a second reason: a merged ADR changes only in an
   appended Corrections section, so its wording fixes belong before the merge (#789, #790; session
   4b, #787, 2026-12-08).
+- A fix brief states the condition the defect needs, not only the shape of the fix. Session 5a's
+  brief for the long view said "a line with one x position is drawn as a level segment across the
+  plot width"; the fix then stretched a one-point worth series over a chart of several days, filling
+  days with no close, and the second review round confirmed it (feat/record-site-long-view; session
+  5a, #769, 2026-12-08).
+- A blind design check that reads the data as well as the code finds the facts a plan assumes.
+  Session 5a's judge found that every closes file ended five days before today, so the planned date
+  limit at the last close would have refused every purchase made since, today's included; it also
+  found 28 coins with missing days on which core `closeOn` returns a neighbouring close (#792;
+  session 5a, #769, 2026-12-08).
+- A content role reading a JSON file cannot see U+00A0: brand and counsel both reported plain
+  spaces where the file held no-break spaces. Check such a finding by script before it reaches a
+  builder (#794; session 5a, #769, 2026-12-08).
+- Prerendered markup that names a hidden hint through a static `aria-describedby` makes a screen
+  reader announce the hint on a fresh page (accname step 2A); the island sets the attribute only
+  while the hint shows (#794; session 5a, #769, 2026-12-08).
