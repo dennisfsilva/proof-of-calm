@@ -33,7 +33,9 @@ function Effect({ effect, conditions }: { effect: HoldingEffect; conditions: rea
       {first !== undefined && <p className={NOTE}>{first}</p>}
       {rest.length > 0 && (
         <details className="flex flex-col gap-stack-xs">
-          <summary className="inline-flex min-h-target cursor-pointer items-center text-16 text-ink-2 hover:text-ink">
+          {/* The summary keeps the browser's display, a list item, so the browser draws its disclosure marker, which
+              turns when it opens: a flex summary draws none. align-content centres the words in the 44 px row. */}
+          <summary className="min-h-target cursor-pointer content-center text-16 text-ink-2 hover:text-ink">
             {t('more', { count: rest.length })}
           </summary>
           <ul className={`flex flex-col gap-stack-xs ${NOTE}`}>
