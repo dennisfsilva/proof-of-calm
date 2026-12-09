@@ -80,7 +80,7 @@ Base UI's inline style elements are off: the ui `Select` wraps its root in
 `.base-ui-disable-scrollbar`, is in `packages/ui/src/styles/globals.css`; a Base UI part that renders
 a `<style>` takes the same provider, never a hash.
 The prerendered site pages carry no script, but the offline page's theme script and, on `/en/holding-date`,
-`/en/record` and `/en/keep` alone, the boot script with the page's own island under `/assets/islands/` as its entry
+`/en/record`, `/en/keep`, `/pt/record` and `/pt/keep` alone, the boot script with the page's own island under `/assets/islands/` as its entry
 (`apps/web/src/site/islands/holding-date.ts`, `apps/web/src/site/islands/record.ts` and
 `apps/web/src/site/islands/keep.ts`, built by
 `apps/web/scripts/bundle-islands.ts`; ADR-0045 Deviations of 2026-11-15 and of 2026-12-09): both texts are
@@ -113,7 +113,7 @@ X-Content-Type-Options: nosniff
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
 X-Frame-Options: DENY
-X-Robots-Tag: noindex, nofollow                # every path; with PUBLIC_INDEXABLE true, every path outside /en/ and the pages of NOINDEX_PAGES, /en/keep (ADR-0045, 2026-11-15)
+X-Robots-Tag: noindex, nofollow                # every path; with PUBLIC_INDEXABLE true, every path outside /en/ and /pt/ and the pages of NOINDEX_PAGES, /en/keep and /pt/keep (ADR-0045, 2026-11-15)
 ```
 
 No `unsafe-eval` and no `unsafe-inline` anywhere: the policy is the static one in `vercel.json`,

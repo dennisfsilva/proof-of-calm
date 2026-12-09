@@ -36,7 +36,7 @@ the device: its island `apps/web/src/site/islands/record.ts` (the long view draw
 `apps/web/src/site/islands/record-chart.ts` and the Keep bar by `apps/web/src/site/islands/record-keep-bar.ts`, both bundled into it, and the file read loaded by
 `apps/web/src/site/islands/record-file.ts` as its lazy chunk), its prerendered markup
 (`packages/app/src/features/record/site/page.tsx`, prerendered by `apps/web/src/site/`), and its pure
-half beside it in `packages/app/src/features/record/site/`. Its keep page at `/en/keep` holds the
+half beside it in `packages/app/src/features/record/site/`. The page and its keep page also live at `/pt/record` and `/pt/keep` in pt-PT. Its keep page at `/en/keep` holds the
 record file, then installing, then restoring: its markup `packages/app/src/features/record/site/keep.tsx`,
 prerendered by `apps/web/src/site/record-keep.tsx` with the record page's foot and driven by its island `apps/web/src/site/islands/keep.ts`, which
 shows its download control, hands the tab's record over as the record file and then writes the kept stamp under its own key for the Keep bar (`docs/DOMAIN.md` §3.11). Tier 2: it shows money and dates a
