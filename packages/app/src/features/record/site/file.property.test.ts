@@ -1,7 +1,7 @@
-import { type CalendarDate, TR_COLUMNS } from '@proofofcalm/core';
+import { type CalendarDate, importId, TR_COLUMNS } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { fileId, type PageFileRead, readPageFile } from './file';
+import { type PageFileRead, readPageFile } from './file';
 import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
 
@@ -129,7 +129,7 @@ describe('readPageFile (property)', () => {
     const filler = (count: number): PageRecord => ({
       ...EMPTY,
       purchases: Array.from({ length: count }, (_, index) => ({
-        id: fileId(`filler-${index}`),
+        id: importId(`filler-${index}`),
         coin: 'BTC',
         paid: '1',
         date: '2026-01-01',
