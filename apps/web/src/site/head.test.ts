@@ -173,6 +173,24 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     }
   });
 
+  // As in the app's legal rows (#747): each item is one inline-block box, its link and the dot a no-break space glues
+  // after it, and a plain space joins the items, so no line break can separate a dot from its item.
+  it('glues each dot of the footer’s legal row to the item before it', () => {
+    for (const name of ['terms', 'en/record'] as const) {
+      const html = renderSitePage(name, assets, data);
+      const row = html.slice(html.indexOf('<nav aria-label="Legal information">'), html.indexOf('</nav>'));
+      const items = row.match(/<span class="inline-block"><a [^>]*>[^<]+<\/a>( ·)?<\/span>/g) ?? [];
+      expect(items, name).toHaveLength(6);
+      expect(
+        items.filter((item) => item.includes(' ·</span>')),
+        name,
+      ).toHaveLength(5);
+      expect(items.at(-1), name).not.toContain('·');
+      expect(row, name).toContain(`</span> <span class="inline-block">`);
+      expect(row, name).not.toMatch(/ ·|· /);
+    }
+  });
+
   it('renders the holding page, the contact section and the offline page as the Next host did', () => {
     expect(renderSitePage('index', assets, data)).toContain('<h1 class="text-28">proof of calm</h1>');
     expect(renderSitePage('index', assets, data)).toContain('<title>Proof of Calm</title>');

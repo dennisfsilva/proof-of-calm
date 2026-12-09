@@ -86,3 +86,49 @@ describe('the keep page', () => {
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 });
+
+/** React's escapes undone, so a test reads the copy as a person does. */
+const unescaped = (html: string) => html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+const mainOf = (html: string) => unescaped(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
+
+// The trust block (issue #771, Settled copy; docs/LEGAL.md §4, The public record page): after the page, inside its
+// main column, the six items in the settled order, the owner's two lines visible as placeholders until the owner
+// writes them, and the source link opening the public repository in a new tab, as every outside link on the page does.
+describe('the record page’s trust block', () => {
+  const html = mainOf(renderSitePage('en/record', assets, data));
+  const block = html.slice(html.indexOf('<section aria-labelledby="trust-title"'));
+  const ITEMS = [
+    '[Owner: who built Proof of Calm, in your words]',
+    '[Owner: how Proof of Calm is paid for, in your words]',
+    'Source code',
+    "What leaves this device: the pages you open, and a request for each coin's daily closes in euros, which names the coin. No amount, units, date, or row of a file is sent.",
+    "The site's host receives your internet address with each request.",
+    'A record file you download is a JSON file on your device: it stays there, and opens in a text editor, if Proof of Calm shuts down.',
+  ];
+
+  it('comes after the record page, last in the main column, under its heading', () => {
+    expect(block).toMatch(
+      /^<section aria-labelledby="trust-title"[^>]*><h2 id="trust-title"[^>]*>About Proof of Calm<\/h2>/,
+    );
+    expect(html.indexOf('id="record-file"')).toBeLessThan(html.indexOf('trust-title'));
+    expect(block.match(/<\/section>/g)).toHaveLength(1);
+    expect(block.endsWith('</section>')).toBe(true);
+  });
+
+  it('holds its items in the settled order', () => {
+    const at = ITEMS.map((item) => block.indexOf(item));
+    expect(at.every((index) => index > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it('renders both owner lines with the [Owner: marker, so an unfilled one shows', () => {
+    expect(block.match(/\[Owner:/g)).toHaveLength(2);
+  });
+
+  it('links the public repository in a new tab with noopener', () => {
+    const link = /<a [^>]*>Source code<\/a>/.exec(block)?.[0] ?? '';
+    expect(link).toContain('href="https://github.com/dennisfsilva/proof-of-calm"');
+    expect(link).toContain('target="_blank"');
+    expect(link).toMatch(/rel="[^"]*\bnoopener\b[^"]*"/);
+  });
+});
