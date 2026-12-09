@@ -99,6 +99,12 @@ const KEPT = new Map([
   ['menu', 'Portuguese noun, a browser’s menu'],
 ]);
 
+/** The English words of `message` that its Portuguese value `translated` still shows, the kept ones aside. */
+const leftover = (message: string, translated: string) => {
+  const shown = new Set(words(translated));
+  return words(message).filter((word) => shown.has(word) && !KEPT.has(word));
+};
+
 /** The no-break joins of a message: U+00A0, and English's no-break hyphen U+2011, which Portuguese writes as a space. */
 const NO_BREAK = /[\u00a0\u2011]/g;
 const joins = (message: string) => message.match(NO_BREAK)?.length ?? 0;
@@ -120,9 +126,26 @@ describe('the record messages in pt-PT', () => {
   });
 
   it.each([...english])('%s leaves no English word but the names', (key, message) => {
-    const translated = new Set(words(portuguese.get(key) ?? message));
-    const left = words(message).filter((word) => translated.has(word) && !KEPT.has(word));
-    expect(left).toEqual([]);
+    expect(leftover(message, portuguese.get(key) ?? message)).toEqual([]);
+  });
+
+  it('reports a lone English word that is also part of a name', () => {
+    const removed = english.get('page.status.removed') ?? '';
+    expect(leftover(removed, 'Removida: a compra of <coin></coin> a <date></date>.')).toEqual(['of']);
+    const cancelled = english.get('page.file.group.cancelled') ?? '';
+    expect(leftover(cancelled, 'Trades e os respetivos cancelamentos')).toEqual(['Trades']);
+  });
+
+  it('reports an English word whatever its case', () => {
+    expect(leftover(english.get('page.sources') ?? '', 'sources')).toEqual(['Sources']);
+    expect(leftover(english.get('page.file.read') ?? '', 'read a file')).toEqual(['Read', 'file']);
+  });
+
+  it('keeps the names whole', () => {
+    const formats = english.get('page.file.formats') ?? '';
+    expect(formats).toContain('(Ledgers)');
+    expect(leftover(formats, portuguese.get('page.file.formats') ?? '')).toEqual([]);
+    expect(leftover('Proof of Calm', 'a Proof of Calm')).toEqual([]);
   });
 
   it.each([...english].filter(([, message]) => joins(message) > 0))('%s keeps its no-break joins', (key, message) => {
