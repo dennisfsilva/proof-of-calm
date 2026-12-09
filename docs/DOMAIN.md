@@ -896,6 +896,14 @@ come from the §3.14 helpers.
 - `tickDecimals(yTicks)`: the decimals every money tick is written with, counted from the ticks' exact
   strings: none while every tick is a whole euro, else the finest tick's fraction digits and at least two.
 
+The record page's record (`readRecord` and `writeRecord` in `packages/app/src/features/record/site/record.ts`): the
+tab's copy in sessionStorage, rewritten whole on each change. Its read keeps every key it does not know, on the record
+and on each purchase, so a key a later build wrote survives a rollback's read and every rewrite. It reads the envelope
+(`v`, `country`, `purchases` as a list) and then each purchase on its own: a purchase the schema refuses is dropped
+alone, and the others and the country stay; a value whose envelope it refuses is removed and the record starts empty.
+Builds before 2026-12-09's fix refuse a whole record when a purchase carries a key they do not know (`from`, `fee`),
+so a rollback to one of them empties the tab's record.
+
 The record page's file read (decided 2026-12-09; `readPageFile` in
 `packages/app/src/features/record/site/file.ts`, the one module the page loads on "Read a file") turns an exchange's
 export, read by §3.13's `readExchangeFile`, into purchases on the page, on the device; nothing of the file leaves it.
@@ -907,11 +915,15 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
   column.
 - Euro purchases only: a movement of role `purchase` in `EUR` with an amount, of a coin the page lists, dated within
   the page's date bounds, is a purchase. Its paid is the amount plus the fee (§2: a purchase paid out amount + fee),
-  an exact decimal; its units are the file's, never estimated and never "typed by you", and `from` names the
-  exchange (typing its units over drops `from`). Its date is the instant's date in the device's zone (`todayIn`).
-- The id is `f-` and the base-36 form of a 53-bit hash (cyrb53) of the movement's key, so a file read twice adds
-  nothing: an id the record holds counts as `already`, never as a second line, and no text of the file reaches a DOM
-  id.
+  an exact decimal, which the long view reads; a fee above zero is also kept apart in `fee`, at most paid, as the
+  app's exchange import keeps amount and fee apart, so the record file carries it (typing the units over keeps it).
+  Its units are the file's, never estimated and never "typed by you", and `from` names the exchange (typing its
+  units over drops `from`). Its date is the instant's date in the device's zone (`todayIn`).
+- The id is the movement key's import id (§3.13, D11; `importId` in `packages/core/src/import/exchange/import-id.ts`),
+  the id the app's exchange import stores the same buy under, so
+  a restored record file and the app's later read of the same file recognise each other, and a file read twice on
+  the page adds nothing: an id the record holds counts as `already`, never as a second line. No build stored a file
+  purchase under the earlier `f-` ids (the island that writes them had not merged), so none is read forward.
 - Every other row is left out in a group, listed in this order: `received` (role `receipt`, `reward`,
   `coin-deposit`), `sent` (`coin-withdrawal`), `sales` (role `sale`), `cash` (`cash`, `benefit`), `within`,
   `conversion`, `cancelled`, `unmatched` (`unpaired`, `unpaired-sale`), `unreadable` (also a date outside the
