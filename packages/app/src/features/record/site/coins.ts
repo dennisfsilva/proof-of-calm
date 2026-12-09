@@ -1,4 +1,6 @@
-import type { CalendarDate, CoinId } from '@proofofcalm/core';
+import { type CalendarDate, CalendarDateSchema, type CoinId, CoinIdSchema } from '@proofofcalm/core';
+import type { DatasetIndex } from '@proofofcalm/data';
+import * as z from 'zod/mini';
 
 // The record page's coin search: one field over the coins with reference closes, since WebKit refuses a native select
 // under the hashed CSP (.claude/rules/record-page.md).
@@ -34,6 +36,69 @@ export function matchCoins(query: string, coins: readonly PageCoin[]): PageCoin[
   return coins
     .filter((coin) => words(coin.id).startsWith(wanted) || words(coin.name).includes(wanted))
     .sort((a, b) => byName.compare(a.name, b.name));
+}
+
+/**
+ * The coins the page offers: each coin of the dataset's index that the catalogue names, with its name and decimals,
+ * alphabetical by name. A coin missing from either is left out.
+ */
+export function pageCoins(
+  index: DatasetIndex,
+  catalogue: readonly { readonly id: CoinId; readonly name: string; readonly decimals: number }[],
+): PageCoin[] {
+  const known = new Map(catalogue.map((each) => [each.id, each]));
+  return index.coins
+    .flatMap(({ coin, first, last }) => {
+      const named = known.get(coin);
+      return named ? [{ id: coin, name: named.name, first, last, decimals: named.decimals }] : [];
+    })
+    .sort((a, b) => byName.compare(a.name, b.name));
+}
+
+// An option's data attributes, read back by the page's script: a boundary, so checked. Units carry at most ten
+// decimals (`UnitsSchema`).
+const CoinOptionSchema = z.object({
+  coin: CoinIdSchema,
+  name: z.string().check(z.minLength(1)),
+  first: CalendarDateSchema,
+  last: CalendarDateSchema,
+  decimals: z.string().check(z.regex(/^(?:\d|10)$/)),
+});
+
+/** The coin an option of the list stands for, from its `dataset`; null for anything the schema refuses. */
+export function readCoinOption(data: Readonly<Record<string, string | undefined>>): PageCoin | null {
+  const parsed = CoinOptionSchema.safeParse(data);
+  if (!parsed.success) return null;
+  const { coin, name, first, last, decimals } = parsed.data;
+  return { id: coin, name, first, last, decimals: Number(decimals) };
+}
+
+export type ComboboxStep = { readonly active: number; readonly action: 'move' | 'choose' | 'close' | 'none' };
+
+/**
+ * A key pressed in the coin field while its list shows `count` options, `active` the one its aria-activedescendant
+ * names (-1 for none), after the APG combobox with a listbox popup: the arrows move and wrap, Home and End jump to the
+ * first and last, Enter chooses the active option and Escape closes the list. Any other key is the field's own.
+ */
+export function comboboxKey(key: string, active: number, count: number): ComboboxStep {
+  const move = (next: number): ComboboxStep =>
+    count === 0 ? { active: -1, action: 'none' } : { active: next, action: 'move' };
+  switch (key) {
+    case 'ArrowDown':
+      return move(active < 0 || active >= count - 1 ? 0 : active + 1);
+    case 'ArrowUp':
+      return move(active <= 0 ? count - 1 : active - 1);
+    case 'Home':
+      return move(0);
+    case 'End':
+      return move(count - 1);
+    case 'Enter':
+      return { active, action: active >= 0 && active < count ? 'choose' : 'none' };
+    case 'Escape':
+      return { active: -1, action: 'close' };
+    default:
+      return { active, action: 'none' };
+  }
 }
 
 // Bitcoin's first block: no purchase is older. Learn's `HOLDING_MIN` holds the same day but cannot be imported here
