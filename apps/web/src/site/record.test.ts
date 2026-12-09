@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +8,11 @@ const assets = [
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">',
   '<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">',
 ];
-const data = await loadSiteData('2026-10-20' as CalendarDate);
+// The dataset's index as the build reads it (scripts/build.ts); product code reads no file.
+const index: unknown = JSON.parse(
+  readFileSync(new URL('../../../../packages/data/prices/index.json', import.meta.url), 'utf8'),
+);
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const SITE_LINE = 'Data and tools, not advice. Crypto-assets can lose all their value.';
 const footerOf = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
 
