@@ -54,8 +54,14 @@ export function recordDigest(record: Pick<PageRecord, 'country' | 'purchases'>):
   return fnv1a(JSON.stringify([record.country, purchases]));
 }
 
-/** Stamps `record` as handed to the browser at `at`, under the stamp's own key; the record's key is left as it was. */
-export function writeKept(storage: Pick<Storage, 'setItem'>, record: PageRecord, at: Instant): void {
+/**
+ * Stamps `record` as handed to the browser at `at`, under the stamp's own key, only when the file left no purchase out
+ * (`leftOut` is keepFile's count): a purchase in no file is lost with the tab, so the bar must not say kept.
+ * Otherwise it writes nothing and an earlier stamp stays, so the bar says never kept or changed. The record's key is
+ * never written.
+ */
+export function writeKept(storage: Pick<Storage, 'setItem'>, record: PageRecord, at: Instant, leftOut: number): void {
+  if (leftOut > 0) return;
   const kept: Kept = { v: 1, at, digest: recordDigest(record) };
   storage.setItem(KEPT_KEY, JSON.stringify(kept));
 }

@@ -1,8 +1,9 @@
 // The keep page's island (ADR-0045 Deviations of 2026-12-09, the keep island; .claude/rules/record-page.md): shows
 // the download control, and on its press writes the tab's record as the record file with the coins and countries the
 // page carries, hands it to the browser as a download and says so in the status. It reads the tab's record and, once
-// the file is handed, writes the kept stamp under its own key (docs/DOMAIN.md §3.11) for the record page's Keep bar,
-// never the record; it sends nothing, and every word comes from the page's templates, filled through lib/format.
+// the file is handed and holds every purchase, writes the kept stamp under its own key (docs/DOMAIN.md §3.11) for the
+// record page's Keep bar, never the record; it sends nothing, and every word comes from the page's templates, filled
+// through lib/format.
 import {
   createFormatters,
   deviceTimeZone,
@@ -83,7 +84,8 @@ if (control && save && status && coins.success && countries.success) {
     const { leftOut } = result.value;
     say(status, leftOut > 0 ? [handed, fill('left-out', { count: format.count(leftOut) })] : [handed]);
     // Once the file is handed and said, the stamp, when and the record's digest, goes under its own key for the record
-    // page's Keep bar; the record itself is never written back.
-    writeKept(sessionStorage, record, now);
+    // page's Keep bar, but only when the file holds every purchase (writeKept skips it otherwise, so an earlier stamp
+    // stays); the record itself is never written back.
+    writeKept(sessionStorage, record, now, leftOut);
   });
 }
