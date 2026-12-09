@@ -6,7 +6,6 @@ import {
   compareDates,
   dateScale,
   decimal,
-  decimalPlaces,
   downsample,
   linearScale,
   linePath,
@@ -217,8 +216,12 @@ export function chartGeometry(
 export const percent = (value: number, of: number): string => `${Math.round((value / of) * 100_000) / 1000}%`;
 
 /**
- * The decimals every money tick is written with: whole euros while every tick is one, else cents on all of them, so a
- * chart whose top is a euro or two reads €0.20 and €0.50 steps, never €0, €0, €1.
+ * The decimals every money tick is written with: whole euros while every tick is one, else the finest tick's fraction
+ * digits and at least cents, on all of them. A chart whose top is a euro reads €0.20 steps, never €0, €0, €1, and one
+ * whose top is a cent reads €0.002 steps, never €0.00, €0.00, €0.01. Counted from the ticks' exact strings.
  */
-export const tickDecimals = (yTicks: readonly { readonly value: Money }[]): 0 | 2 =>
-  yTicks.every((tick) => decimalPlaces(tick.value) === 0) ? 0 : 2;
+export const tickDecimals = (yTicks: readonly { readonly value: Money }[]): number => {
+  const digits = (value: Money) => (value.split('.')[1] ?? '').replace(/0+$/, '').length;
+  const finest = Math.max(0, ...yTicks.map((tick) => digits(tick.value)));
+  return finest === 0 ? 0 : Math.max(2, finest);
+};
