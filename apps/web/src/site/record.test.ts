@@ -19,8 +19,8 @@ const footerOf = (html: string) => html.slice(html.indexOf('<footer'), html.inde
 // The record page (ADR-0045 Deviations of 2026-12-09): the site layout without the site line, since the page's own
 // door line names what it is, its foot keeping the Risk link and the legal links.
 describe('the record page', () => {
-  it('is written after the holding-date page', () => {
-    expect(sitePages(data).slice(-2)).toEqual(['en/holding-date', 'en/record']);
+  it('is written after the holding-date page, and the keep page after it', () => {
+    expect(sitePages(data).slice(-3)).toEqual(['en/holding-date', 'en/record', 'en/keep']);
   });
 
   it('drops the site line from its foot and keeps the Risk link, which every other public page keeps with the line', () => {
@@ -61,5 +61,28 @@ describe('the record page', () => {
     expect(built.match(/<script/g)).toHaveLength(1);
     expect(built).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
     expect(renderSitePage('en/record', assets, data)).not.toContain('<script');
+  });
+});
+
+// The keep page (docs/ROADMAP.md M3 Done when 8): the record page's foot, no script until its island exists, and out
+// of search whatever the public pages' switch says, since it shows only what the tab holds.
+describe('the keep page', () => {
+  it('carries its title and the record page’s foot, without the site line', () => {
+    const html = renderSitePage('en/keep', assets, data);
+    expect(html).toContain('<title>Keep this record · ');
+    const foot = footerOf(html);
+    expect(foot).not.toContain(SITE_LINE);
+    expect(foot).toContain('<a href="/risk">Read the risk disclosure</a>');
+    expect(foot).toContain('href="/terms"');
+  });
+
+  it('carries no script, even when the build gives the islands, and stays out of search', () => {
+    const islands = {
+      boot: BOOT_SCRIPT,
+      entries: { 'holding-date': '/assets/islands/holding-date-ABCDEFGH.js', record: '/assets/islands/record-A.js' },
+    };
+    const html = renderSitePage('en/keep', assets, { ...data, islands });
+    expect(html).not.toContain('<script');
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
   });
 });

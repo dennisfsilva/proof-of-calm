@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import record from '../../../messages/en/record.json';
+import { SiteKeepPage } from './index';
+
+// The keep page's markup (docs/ROADMAP.md M3 Done when 8), rendered as the web host's prerender renders it: the file
+// first, then installing, then restoring (on an iPhone the installed app keeps its own storage, so a restore made in
+// Safari before installing is lost). With no script the download control and its status stay hidden and the
+// noScript line shows; every word is a `record.keep` string or the door line with its Risk link.
+
+const LINKS = { risk: '/risk', record: '/en/record', app: '/today' };
+const doc = new DOMParser().parseFromString(renderToStaticMarkup(<SiteKeepPage links={LINKS} />), 'text/html');
+const keep = record.keep;
+
+/** Every string under `record.keep`, nested objects flattened. */
+const strings = (node: unknown): string[] =>
+  typeof node === 'string' ? [node] : Object.values(node as Record<string, unknown>).flatMap(strings);
+/** The text outside every `<template>`, one entry per text node, trimmed. */
+const visibleTexts = (root: Node): string[] => {
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts: string[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent?.trim() ?? '';
+    if (text !== '') texts.push(text);
+  }
+  return texts;
+};
+const isHidden = (element: Element | null) => element?.closest('[hidden]') != null;
+
+describe('SiteKeepPage', () => {
+  it('holds the file, then installing, then restoring', () => {
+    const headings = [...doc.querySelectorAll('h2')].map((heading) => heading.textContent);
+    expect(headings).toEqual([keep.file.heading, keep.install.heading, keep.restore.heading]);
+  });
+
+  it('shows the title and the lead, then the door line once with its Risk link', () => {
+    expect(doc.querySelector('h1')?.textContent).toBe(keep.title);
+    const paragraphs = [...doc.querySelectorAll('p')].map((each) => each.textContent ?? '');
+    expect(paragraphs.filter((text) => text.includes(record.page.door))).toHaveLength(1);
+    expect(paragraphs.findIndex((text) => text === keep.lead)).toBeLessThan(
+      paragraphs.findIndex((text) => text.includes(record.page.door)),
+    );
+    const risk = doc.querySelector(`a[href="${LINKS.risk}"]`);
+    expect(risk?.textContent).toBe(record.page.risk);
+  });
+
+  it('keeps the download control and its status templates hidden, and shows the noScript line', () => {
+    const save = [...doc.querySelectorAll('button')].find((button) => button.textContent === keep.file.save);
+    expect(save).toBeDefined();
+    expect(isHidden(save ?? null)).toBe(true);
+    for (const name of ['handed', 'left-out', 'empty']) {
+      const template = doc.querySelector(`template[data-keep-status="${name}"]`);
+      expect(template, name).not.toBeNull();
+      expect(isHidden(template), name).toBe(true);
+    }
+    const noScript = [...doc.querySelectorAll('p')].find((each) => each.textContent === keep.noScript);
+    expect(noScript).toBeDefined();
+    expect(isHidden(noScript ?? null)).toBe(false);
+  });
+
+  it('shows no word but a record.keep string, the door line and its Risk link', () => {
+    const allowed = [...strings(keep), record.page.door, record.page.risk];
+    for (const text of visibleTexts(doc.body)) {
+      expect(
+        allowed.some((each) => each.includes(text)),
+        text,
+      ).toBe(true);
+    }
+  });
+
+  it('carries every record.keep string, in the markup or a template', () => {
+    const templates = [...doc.querySelectorAll('template')].flatMap((each) => visibleTexts(each.content));
+    const shown = [...visibleTexts(doc.body), ...templates].join(' ');
+    for (const value of strings(keep)) {
+      for (const piece of value.split(/<\w+><\/\w+>/)) expect(shown, value).toContain(piece.trim());
+    }
+  });
+
+  it('lets the handed file name wrap anywhere and names the page’s links', () => {
+    const handed = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="handed"]');
+    expect(handed?.content.querySelector('[data-slot="file"]')?.className).toContain('wrap-anywhere');
+    const links = (href: string) => [...doc.querySelectorAll(`a[href="${href}"]`)].map((each) => each.textContent);
+    expect(links(LINKS.record)).toEqual([keep.back]);
+    expect(links(LINKS.app)).toEqual([keep.restore.open]);
+    const empty = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="empty"]');
+    expect(empty?.content.querySelector(`a[href="${LINKS.record}"]`)?.textContent).toBe(keep.file.add);
+  });
+});
