@@ -42,6 +42,7 @@ import { LegalPage, legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
 import { OfflinePage } from './offline';
 import { recordCoins, recordPage } from './record';
+import { recordKeepPage } from './record-keep';
 import { RiskPage } from './risk';
 
 export { headAssets };
@@ -56,7 +57,7 @@ export const SITE_PAGES = [
 ] as const;
 /**
  * A public page under /en/, written as `dist/en/<name>.html`: the Learn index and modules, the country list, one
- * page per country by its lower-case code, the holding-date page and the record page.
+ * page per country by its lower-case code, the holding-date page, the record page and its keep page.
  */
 type PublicPage =
   | 'en/learn'
@@ -64,7 +65,8 @@ type PublicPage =
   | 'en/countries'
   | `en/countries/${string}`
   | 'en/holding-date'
-  | 'en/record';
+  | 'en/record'
+  | 'en/keep';
 export type SitePage = (typeof SITE_PAGES)[number] | PublicPage;
 
 /**
@@ -100,7 +102,7 @@ export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, i
 
 /**
  * Every page the build writes: the site pages, the Learn index and one page per module, the country list and one
- * page per listed country, then the holding-date page and the record page.
+ * page per listed country, then the holding-date page, the record page and its keep page.
  */
 export function sitePages(data: SiteData): SitePage[] {
   return [
@@ -111,12 +113,13 @@ export function sitePages(data: SiteData): SitePage[] {
     ...data.countries.entries.map((entry) => `${COUNTRY}${entry.code.toLowerCase()}` as const),
     'en/holding-date',
     'en/record',
+    'en/keep',
   ];
 }
 
-/** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts). */
+/** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts); the keep page never is. */
 export function siteIndexFiles(data: SiteData) {
-  const paths = sitePages(data).filter((name) => name.startsWith('en/'));
+  const paths = sitePages(data).filter((name) => name.startsWith('en/') && name !== 'en/keep');
   return indexFiles(
     PUBLIC_INDEXABLE,
     BRAND.origin,
@@ -152,6 +155,7 @@ function publicPage(name: PublicPage, { learn, countries, coins, today, islands 
   );
   const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE };
   if (name === 'en/record') return { ...common, ...recordPage({ countries, coins, today, islands }) };
+  if (name === 'en/keep') return { ...common, ...recordKeepPage() };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });
   const forms = createTranslator({ locale: 'en', messages: { countries: countryMessages }, namespace: 'countries' });
   const { entries, cards, rules } = countries;
