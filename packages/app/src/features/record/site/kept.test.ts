@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { KeptSchema, keepState, recordDigest, withKept } from './kept.ts';
 import {
   addPurchase,
-  PageRecordSchema,
   type PageRecord,
+  PageRecordSchema,
   type Purchase,
   RECORD_KEY,
   readRecord,

@@ -1,7 +1,8 @@
 // The keep page's island (ADR-0045 Deviations of 2026-12-09, the keep island; .claude/rules/record-page.md): shows
 // the download control, and on its press writes the tab's record as the record file with the coins and countries the
-// page carries, hands it to the browser as a download and says so in the status. It reads the tab's record, writes
-// no storage and sends nothing; every word comes from the page's templates, filled through lib/format.
+// page carries, hands it to the browser as a download and says so in the status. It reads the tab's record and, once
+// the file is handed, writes it back with its kept stamp (docs/DOMAIN.md §3.11) for the record page's Keep bar; it
+// sends nothing, and every word comes from the page's templates, filled through lib/format.
 import {
   createFormatters,
   deviceTimeZone,
@@ -9,6 +10,8 @@ import {
   keepFile,
   readRecord,
   todayIn,
+  withKept,
+  writeRecord,
 } from '@proofofcalm/app/features/record/site/island';
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import { CoinSchema, exportFileName, instantFromEpochMs } from '@proofofcalm/core';
@@ -79,5 +82,8 @@ if (control && save && status && coins.success && countries.success) {
     });
     const { leftOut } = result.value;
     say(status, leftOut > 0 ? [handed, fill('left-out', { count: format.count(leftOut) })] : [handed]);
+    // Once the file is handed and said, the tab's record is written back with when and its digest, for the record
+    // page's Keep bar.
+    writeRecord(sessionStorage, withKept(record, now));
   });
 }
