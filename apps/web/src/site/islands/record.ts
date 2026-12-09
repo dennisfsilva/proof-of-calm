@@ -1,0 +1,241 @@
+// The record page's island (.claude/rules/record-page.md; ADR-0045 Deviations of 2026-12-09), loaded by the boot
+// script at the end of /en/record and bundled by scripts/bundle-islands.ts. It reads the device's clock once, for the
+// days held and the date field's max; keeps the tab's record in sessionStorage; asks the host for a coin's reference
+// closes only, never with an amount or a date; and fills the prerendered markup's templates, so every word is the
+// page's own. No style attribute is ever set.
+import {
+  addPurchase,
+  closeFor,
+  comboboxKey,
+  createFormatters,
+  decodePageRule,
+  deviceTimeZone,
+  type EntryHint,
+  lineView,
+  loadReferenceCloses,
+  matchCoins,
+  type PageCoin,
+  type PageRecord,
+  pageCredit,
+  pricedPurchase,
+  readCoinOption,
+  readEntry,
+  readRecord,
+  statusFill,
+  todayIn,
+  writeRecord,
+} from '@proofofcalm/app/features/record/site/island';
+import { type CoinId, compareDates } from '@proofofcalm/core';
+
+/** The site's English, as `localesFor('en', null)` gives it to the prerender (packages/app/src/lib/i18n/locale.ts). */
+const UI_LOCALE = 'en-GB';
+
+const field = document.querySelector<HTMLInputElement>('#record-coin');
+const listbox = document.querySelector<HTMLElement>('#record-coins');
+const paid = document.querySelector<HTMLInputElement>('#record-paid');
+const date = document.querySelector<HTMLInputElement>('#record-date');
+const form = field?.form;
+const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+const failed = document.querySelector<HTMLElement>('#record-file-failed');
+const status = form?.querySelector<HTMLElement>('[role="status"]');
+const list = form?.querySelector<HTMLOListElement>('ol');
+const lineTemplate = form?.querySelector<HTMLTemplateElement>('template[data-line]');
+const credit = form?.querySelector<HTMLElement>('[data-credit-line]');
+
+if (field && listbox && paid && date && form && submit && failed && status && list && lineTemplate && credit) {
+  const today = todayIn(Date.now(), deviceTimeZone());
+  const format = createFormatters(UI_LOCALE, UI_LOCALE);
+  // The prerendered markup holds every node the island looks up (page.tsx; the page's tests).
+  const $ = <T extends Element = HTMLTemplateElement>(root: ParentNode, selector: string) =>
+    root.querySelector<T>(selector) as T;
+  date.max = today;
+  for (const max of form.querySelectorAll('[data-max]')) max.textContent = format.date(today);
+
+  const options = new Map<CoinId, { coin: PageCoin; option: HTMLElement }>();
+  for (const option of listbox.querySelectorAll<HTMLElement>('[role="option"]')) {
+    const coin = readCoinOption(option.dataset);
+    if (coin) options.set(coin.id, { coin, option });
+  }
+  const coins = [...options.values()].map(({ coin }) => coin);
+  const radios = [...form.querySelectorAll<HTMLInputElement>('input[type="radio"][name="country"]')];
+  const portugal = form.querySelector<HTMLElement>('[data-portugal]');
+  const ruleText = radios.find((radio) => radio.value === 'pt')?.dataset.rule;
+  const rules = ruleText === undefined ? null : decodePageRule(ruleText);
+  let record: PageRecord = readRecord(sessionStorage);
+
+  // The combobox (APG, with a listbox popup): the field keeps the focus; `shown` are the options the query matches.
+  let shown: PageCoin[] = [];
+  let active = -1;
+  let chosen: PageCoin | null = null;
+  const select = (id: CoinId | undefined) => {
+    for (const each of options.values()) each.option.setAttribute('aria-selected', String(each.coin.id === id));
+  };
+  const open = (show: boolean) => {
+    listbox.hidden = !show;
+    field.setAttribute('aria-expanded', String(show));
+    if (!show) active = -1;
+    if (active < 0) field.removeAttribute('aria-activedescendant');
+  };
+  const choose = (coin: PageCoin) => {
+    chosen = coin;
+    field.value = options.get(coin.id)?.option.textContent ?? coin.name;
+    select(coin.id);
+    open(false);
+  };
+  field.addEventListener('input', () => {
+    chosen = null;
+    select(undefined);
+    shown = matchCoins(field.value, coins);
+    const matched = new Set(shown.map((coin) => coin.id));
+    for (const { coin, option } of options.values()) option.hidden = !matched.has(coin.id);
+    active = -1;
+    open(shown.length > 0);
+  });
+  field.addEventListener('keydown', (event) => {
+    const step = comboboxKey(event.key, active, listbox.hidden ? 0 : shown.length);
+    const coin = shown[step.active];
+    if (step.action === 'none') return;
+    event.preventDefault();
+    if (step.action === 'close') return open(false);
+    if (coin === undefined) return;
+    if (step.action === 'choose') return choose(coin);
+    active = step.active;
+    field.setAttribute('aria-activedescendant', options.get(coin.id)?.option.id ?? '');
+    select(coin.id);
+  });
+  listbox.addEventListener('click', (event) => {
+    const id = (event.target as Element).closest<HTMLElement>('[role="option"]')?.dataset.coin;
+    const coin = id === undefined ? undefined : options.get(id as CoinId)?.coin;
+    if (coin === undefined) return;
+    choose(coin);
+    field.focus();
+  });
+
+  /** Clones a template's content and fills each `[data-slot]` it names. */
+  const fill = (template: HTMLTemplateElement | null, slots: Record<string, string>) => {
+    const filled = document.createElement('span');
+    if (template) filled.append(template.content.cloneNode(true));
+    for (const slot of filled.querySelectorAll<HTMLElement>('[data-slot]'))
+      slot.textContent = slots[slot.dataset.slot ?? ''] ?? '';
+    return filled;
+  };
+  /** Replaces the filled node beside a holder's templates, which stay for the next render. */
+  const place = (holder: HTMLElement, filled: Node | null) => {
+    holder.replaceChildren(...holder.querySelectorAll(':scope > template'), ...(filled ? [filled] : []));
+  };
+  const time = (element: HTMLTimeElement, day: typeof today) => {
+    element.dateTime = day;
+    element.textContent = format.date(day);
+  };
+
+  const render = () => {
+    if (portugal) portugal.hidden = record.country !== 'pt';
+    const lines = [...record.purchases].sort((a, b) => compareDates(b.date, a.date));
+    list.replaceChildren(
+      ...lines.map((purchase) => {
+        const coin = options.get(purchase.coin)?.coin;
+        const name = coin?.name ?? purchase.coin;
+        const view = lineView(purchase, record.country, rules, today);
+        const line = lineTemplate.content.cloneNode(true) as DocumentFragment;
+        $(line, '[data-coin]').textContent = name;
+        time($<HTMLTimeElement>(line, 'time[data-bought]'), purchase.date);
+        $(line, '[data-paid]').textContent = format.money(purchase.paid, 'EUR');
+        const units = view.units;
+        $(line, 'p[data-units]').replaceChildren(
+          units === null
+            ? fill($(line, 'template[data-units="none"]'), { coin: name, date: format.date(purchase.date) })
+            : fill($(line, 'template[data-units="estimate"]'), {
+                units: format.units(units, purchase.coin, coin?.decimals ?? 8),
+              }),
+        );
+        $(line, 'p[data-held]').replaceChildren(
+          fill($(line, `template[data-held="${view.held.form}"]`), { count: String(view.held.count) }),
+        );
+        const holding = $<HTMLElement>(line, 'p[data-holding]');
+        holding.hidden = view.holding === null;
+        if (view.holding !== null) time($<HTMLTimeElement>(holding, 'time[data-from]'), view.holding);
+        return line;
+      }),
+    );
+    const said = statusFill(record.purchases);
+    const dates = said?.form === 'one' ? { date: said.date } : said ? { first: said.first, last: said.last } : {};
+    const slots = Object.fromEntries(Object.entries(dates).map(([slot, day]) => [slot, format.date(day)]));
+    const total = said && { ...slots, count: String(said.count), paid: format.money(said.paid, 'EUR') };
+    place(status, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
+    const used = pageCredit(record.purchases);
+    credit.hidden = used === null;
+    const line = used && fill($(credit, `template[data-credit="${used.kind}"]`), {});
+    if (line && used?.fx) line.append(fill($(credit, 'template[data-credit-fx]'), {}));
+    place(credit, line);
+  };
+
+  // A hint names itself in its field's aria-describedby only while it shows (accname 2A).
+  const hints: Record<EntryHint | 'file', [HTMLElement, HTMLElement | null]> = {
+    'no-coin': [field, document.querySelector('#record-no-coin')],
+    amount: [paid, document.querySelector('#record-amount')],
+    range: [date, document.querySelector('#record-range')],
+    file: [submit, failed],
+  };
+  const hint = (name: keyof typeof hints, on: boolean) => {
+    const [target, element] = hints[name];
+    if (element === null) return;
+    element.hidden = !on;
+    if (on) target.setAttribute('aria-describedby', element.id);
+    else target.removeAttribute('aria-describedby');
+    if (name === 'file') return;
+    if (on) target.setAttribute('aria-invalid', 'true');
+    else target.removeAttribute('aria-invalid');
+  };
+
+  // One request per coin and page load; a failed one leaves the map, so the next Write down asks again.
+  const closes = new Map<CoinId, ReturnType<typeof loadReferenceCloses>>();
+  const closesOf = (coin: CoinId) => {
+    const known = closes.get(coin) ?? loadReferenceCloses(coin);
+    closes.set(coin, known);
+    return known;
+  };
+
+  let busy = false;
+  form.noValidate = true;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    for (const name of Object.keys(hints) as (keyof typeof hints)[]) hint(name, false);
+    const coin = chosen;
+    const read = readEntry({ coin, paid: paid.value, date: date.value }, today);
+    // readEntry refuses an entry with no coin, so `coin` is null only alongside the coin's hint.
+    if (read.kind === 'invalid' || coin === null) {
+      const named = read.kind === 'invalid' ? read.hints : (['no-coin'] as const);
+      for (const name of named) hint(name, true);
+      return hints[named[0] ?? 'no-coin'][0].focus();
+    }
+    const { entry } = read;
+    const { decimals } = coin;
+    const base = { id: crypto.randomUUID(), ...entry };
+    busy = true;
+    const loaded = read.priced ? await closesOf(entry.coin).catch(() => null) : undefined;
+    busy = false;
+    if (loaded === null || loaded?.ok === false) {
+      closes.delete(entry.coin);
+      return hint('file', true);
+    }
+    const day = loaded === undefined ? null : closeFor(loaded.value, entry.date);
+    record = addPurchase(record, pricedPurchase(base, day, decimals));
+    writeRecord(sessionStorage, record);
+    render();
+    for (const input of [field, paid, date]) input.value = '';
+    chosen = null;
+    select(undefined);
+    field.focus();
+  });
+  for (const radio of radios) {
+    radio.checked = radio.value === record.country;
+    radio.addEventListener('change', () => {
+      record = { ...record, country: radio.value === 'pt' ? 'pt' : 'other' };
+      writeRecord(sessionStorage, record);
+      render();
+    });
+  }
+  render();
+  form.dataset.ready = '';
+}
