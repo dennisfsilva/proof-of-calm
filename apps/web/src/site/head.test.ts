@@ -111,7 +111,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     ]);
   });
 
-  it('adds the Learn pages, the country pages, the holding-date page, the record page and the keep page under /en/, written as nested files', () => {
+  it('adds the Learn pages, the country pages, the holding-date page, the record page and the keep page under /en/, then the record and keep pages under /pt/, written as nested files', () => {
     expect(sitePages(data).slice(SITE_PAGES.length)).toEqual([
       'en/learn',
       ...data.learn.modules.map((module) => `en/learn/${module.slug}`),
@@ -120,6 +120,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'en/holding-date',
       'en/record',
       'en/keep',
+      'pt/record',
+      'pt/keep',
     ]);
     // Every profile but the generic one (docs/JURISDICTIONS.md §2).
     expect(data.countries.entries.map((entry) => entry.code).sort()).toEqual([
@@ -151,7 +153,9 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     const scripts = name === '~offline' ? 'the theme script alone' : 'no script element';
     it(`${name} is a whole document with ${scripts}`, () => {
       const html = renderSitePage(name, assets, data);
-      expect(html.startsWith('<!doctype html>\n<html lang="en">')).toBe(true);
+      // A page under /pt/ takes pt-PT from its prefix (record-pt.test.ts).
+      const lang = name.startsWith('pt/') ? 'pt-PT' : 'en';
+      expect(html.startsWith(`<!doctype html>\n<html lang="${lang}">`)).toBe(true);
       // The offline page replaces the app for a session that may have chosen a theme (ADR-0045, the
       // deviation of 2026-10-19); every other site page follows the system theme and carries no script.
       expect(html.match(/<script/gi) ?? []).toHaveLength(name === '~offline' ? 1 : 0);
@@ -285,7 +289,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     expect(holding).toMatch(/<form [^>]*method="dialog"/);
     expect(holding.indexOf('<form')).toBeLessThan(holding.indexOf('href="/en/countries/de"'));
     for (const name of sitePages(built).filter(
-      (page) => !['en/holding-date', 'en/record', '~offline'].includes(page),
+      (page) => !['en/holding-date', 'en/record', 'pt/record', '~offline'].includes(page),
     )) {
       expect(renderSitePage(name, assets, built), name).not.toContain('<script');
     }

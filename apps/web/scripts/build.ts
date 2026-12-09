@@ -57,6 +57,8 @@ function checkSitePage(name: string, html: string, entries: IslandsResult['entri
     'en/holding-date': entries['holding-date'],
     'en/record': entries.record,
     'en/keep': entries.keep,
+    'pt/record': entries.record,
+    'pt/keep': entries.keep,
   };
   const island = pages[name] ?? null;
   const expected = name === '~offline' ? [THEME_BEFORE_PAINT] : island !== null ? [BOOT_SCRIPT] : [];
@@ -95,7 +97,7 @@ const site = await step('prerender', async () => {
   });
   const rendered: Site = await import(pathToFileURL(join(root, SSR_OUT, 'render.js')).href);
   const assets = rendered.headAssets(readFileSync(join(dist, 'app.html'), 'utf8'));
-  // The public pages nest under dist/en/, which Vercel's clean URLs serve at /en/learn and /en/learn/<slug>.
+  // The public pages nest under dist/en/ and dist/pt/, which Vercel's clean URLs serve at /en/learn and /pt/record.
   // The record page's coins come from the dataset's index, read here, since product code reads no file.
   const index: unknown = JSON.parse(readFileSync(resolve(root, '../../packages/data/prices/index.json'), 'utf8'));
   const data = await rendered.loadSiteData(today, { boot: BOOT_SCRIPT, entries: islands.entries }, index);

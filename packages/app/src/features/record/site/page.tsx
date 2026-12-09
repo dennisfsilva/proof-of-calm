@@ -6,10 +6,10 @@ import { IntlProvider, useTranslations } from 'use-intl';
 import { createDateFormatter } from '../../../lib/format';
 import { localesFor } from '../../../lib/i18n';
 import type { CountryCardModel } from '../../../lib/services';
-import record from '../../../messages/en/record.json';
 import { RecordChart } from './chart';
 import { dateBounds, type PageCoin } from './coins';
 import { FilePart } from './file-part';
+import { type PageLanguage, RECORD_MESSAGES } from './language';
 import { encodePageRule, type HoldingRules } from './rules';
 
 // The public record page's markup, prerendered with no script: the form is hidden
@@ -27,6 +27,8 @@ export type SiteRecordPageProps = {
   /** The build's day: the date field's max, which the page's script replaces with the device's day. */
   today: CalendarDate;
   links: RecordLinks;
+  /** The page's language, which its address gives (/en/ or /pt/): its words and its dates. */
+  language: PageLanguage;
 };
 
 const HINT = 'text-16';
@@ -48,9 +50,16 @@ function Chip({ value, label, rule }: { value: string; label: string; rule?: str
 }
 
 /** Portugal's lines, shown once on the page in LEGAL §4's order; under review only the page form of its date line. */
-function Portugal({ rules, card }: { rules: HoldingRules; card: CountryCardModel }) {
+function Portugal({
+  rules,
+  card,
+  date,
+}: {
+  rules: HoldingRules;
+  card: CountryCardModel;
+  date: (day: CalendarDate) => string;
+}) {
   const t = useTranslations('record.page');
-  const date = createDateFormatter(localesFor('en', null).ui);
   if (card.underReview)
     return (
       <section hidden data-portugal="" className="flex flex-col gap-stack-xs">
@@ -172,9 +181,9 @@ function KeepBar({ keep }: { keep: string }) {
   );
 }
 
-function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
+function Page({ coins, portugal, today, links, language }: SiteRecordPageProps) {
   const t = useTranslations('record.page');
-  const date = createDateFormatter(localesFor('en', null).ui);
+  const date = createDateFormatter(localesFor(language, null).ui);
   const { min, max } = dateBounds(today);
   const rule = portugal === null || portugal.card.underReview ? undefined : encodePageRule(portugal.rules);
   return (
@@ -259,7 +268,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             <Chip value="other" label={t('other')} />
           </div>
         </fieldset>
-        {portugal !== null && <Portugal rules={portugal.rules} card={portugal.card} />}
+        {portugal !== null && <Portugal rules={portugal.rules} card={portugal.card} date={date} />}
         <div role="status" aria-live="polite" className="text-16">
           {/* Said once, right after a Remove, before the remaining total; the next render leaves it out. */}
           <template data-removed="">{t.rich('status.removed', { coin: slot('coin'), date: slot('date') })}</template>
@@ -304,12 +313,11 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
 
 /**
  * The record page: the headline and the door line, then the form with its hints, the file part, the country chips, Portugal's block,
- * the status line, the list and its templates, the closes' credit and the Keep bar. English, as the app's `I18nProvider`
- * sets it.
+ * the status line, the list and its templates, the closes' credit and the Keep bar, in the language its address gives.
  */
 export function SiteRecordPage(props: SiteRecordPageProps) {
   return (
-    <IntlProvider locale="en" messages={{ record }} timeZone="UTC">
+    <IntlProvider locale={props.language} messages={{ record: RECORD_MESSAGES[props.language] }} timeZone="UTC">
       <Page {...props} />
     </IntlProvider>
   );

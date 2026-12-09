@@ -2,7 +2,8 @@
 // imports the result and writes one HTML file per site page, each with the head of `head.ts` and
 // no script but the theme script on the offline page and the boot script of the holding-date, record and keep islands. The
 // manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
-// and render at the build's day (ADR-0045 Deviations of 2026-11-15).
+// and render at the build's day (ADR-0045 Deviations of 2026-11-15); the record and keep pages also live under /pt/ in
+// pt-PT, each page's prefix giving its language (ADR-0045 Deviations of 2026-12-09).
 
 import {
   type CountrySite,
@@ -56,8 +57,9 @@ export const SITE_PAGES = [
   'not-available',
 ] as const;
 /**
- * A public page under /en/, written as `dist/en/<name>.html`: the Learn index and modules, the country list, one
- * page per country by its lower-case code, the holding-date page, the record page and its keep page.
+ * A public page under /en/ or /pt/, written as `dist/<prefix>/<name>.html`: the Learn index and modules, the country
+ * list, one page per country by its lower-case code, the holding-date page, the record page and its keep page, and
+ * under /pt/ the record page and its keep page alone.
  */
 type PublicPage =
   | 'en/learn'
@@ -66,7 +68,9 @@ type PublicPage =
   | `en/countries/${string}`
   | 'en/holding-date'
   | 'en/record'
-  | 'en/keep';
+  | 'en/keep'
+  | 'pt/record'
+  | 'pt/keep';
 export type SitePage = (typeof SITE_PAGES)[number] | PublicPage;
 
 /**
@@ -104,7 +108,7 @@ export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, i
 
 /**
  * Every page the build writes: the site pages, the Learn index and one page per module, the country list and one
- * page per listed country, then the holding-date page, the record page and its keep page.
+ * page per listed country, then the holding-date page, the record page and its keep page, in English and then in pt-PT.
  */
 export function sitePages(data: SiteData): SitePage[] {
   return [
@@ -116,6 +120,8 @@ export function sitePages(data: SiteData): SitePage[] {
     'en/holding-date',
     'en/record',
     'en/keep',
+    'pt/record',
+    'pt/keep',
   ];
 }
 
@@ -125,13 +131,18 @@ const neverIndexed = (path: string) => NOINDEX_PAGES.some((page) => page === pat
 /** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts), without NOINDEX_PAGES. */
 export function siteIndexFiles(data: SiteData) {
   const paths = sitePages(data)
-    .filter((name) => name.startsWith('en/'))
+    .filter(isPublic)
     .map((name) => `/${name}`)
     .filter((path) => !neverIndexed(path));
   return indexFiles(PUBLIC_INDEXABLE, BRAND.origin, paths);
 }
 
-const isPublic = (name: SitePage): name is PublicPage => name.startsWith('en/');
+function isPublic(name: SitePage): name is PublicPage {
+  return name.startsWith('en/') || name.startsWith('pt/');
+}
+
+/** A public page's language, which its prefix gives: pt/ is pt-PT, en/ English. */
+const prefixLanguage = (name: PublicPage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
 
 type Rendered = {
   title: string | null;
@@ -158,8 +169,12 @@ function publicPage(name: PublicPage, { learn, countries, coins, keep, today, is
     </SiteLayout>
   );
   const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE && !neverIndexed(`/${name}`) };
-  if (name === 'en/record') return { ...common, ...recordPage({ countries, coins, today, islands }) };
-  if (name === 'en/keep') return { ...common, ...recordKeepPage({ coins, keep, islands }) };
+  const language = prefixLanguage(name);
+  if (name === 'en/record' || name === 'pt/record') {
+    return { ...common, ...recordPage({ countries, coins, today, islands, language }) };
+  }
+  if (name === 'en/keep' || name === 'pt/keep')
+    return { ...common, ...recordKeepPage({ coins, keep, islands, language }) };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });
   const forms = createTranslator({ locale: 'en', messages: { countries: countryMessages }, namespace: 'countries' });
   const { entries, cards, rules } = countries;
@@ -301,10 +316,12 @@ export function renderSitePage(
   name: SitePage,
   assets: readonly string[],
   data?: SiteData,
-  language: SiteLanguage = 'en',
+  asked?: SiteLanguage,
 ): string {
-  // The public pages live under /en/ and have no other language yet (ADR-0045, the Deviations of 2026-11-18).
-  if (isPublic(name) && language !== 'en') throw new Error(`${name} has no ${language} page`);
+  // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
+  // 2026-12-09); every other site page is English unless asked for in another language.
+  const language = isPublic(name) ? prefixLanguage(name) : (asked ?? 'en');
+  if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
   if (name === 'not-available') return notAvailableHtml(language);
   // The public pages and the Risk disclosure read the site data; the other pages read nothing.
   const fromData = (render: (loaded: SiteData) => Rendered) => {

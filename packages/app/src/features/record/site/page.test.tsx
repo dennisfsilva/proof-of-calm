@@ -50,7 +50,7 @@ beforeAll(async () => {
 
 const render = (props: Partial<SiteRecordPageProps> = {}) => {
   const html = renderToStaticMarkup(
-    <SiteRecordPage coins={COINS} portugal={{ rules, card }} today={TODAY} links={LINKS} {...props} />,
+    <SiteRecordPage coins={COINS} portugal={{ rules, card }} today={TODAY} links={LINKS} language="en" {...props} />,
   );
   return { html, doc: new DOMParser().parseFromString(html, 'text/html') };
 };

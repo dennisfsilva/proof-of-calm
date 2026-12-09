@@ -2,17 +2,25 @@
 // site layout without the site line, and the record island loaded by the boot script whenever the build gives one.
 // Its coins are those of the published reference closes that the catalogue offers, from the dataset's index the build
 // reads (scripts/build.ts: the dataset is data the build serves, and product code reads no file); Portugal's rule and
-// card come from the countries' data at the build's day. The trust block closes the main column (docs/LEGAL.md §4).
+// card come from the countries' data at the build's day. The trust block closes the main column (docs/LEGAL.md §4). In
+// English at /en/record and in pt-PT at /pt/record, its links staying under its own prefix (ADR-0045, 2026-12-09).
 
 import type { CountrySite } from '@proofofcalm/app/features/learn/site';
-import { type PageCoin, SiteRecordPage } from '@proofofcalm/app/features/record/site';
+import {
+  type PageCoin,
+  type PageLanguage,
+  RECORD_MESSAGES,
+  SiteRecordPage,
+} from '@proofofcalm/app/features/record/site';
 import { pageCoins } from '@proofofcalm/app/features/record/site/island';
-import recordMessages from '@proofofcalm/app/messages/en/record.json';
 import { OFFERED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { DatasetIndexSchema } from '@proofofcalm/data';
 import { SiteLayout, SiteMain } from './layout';
 import { TrustBlock } from './trust';
+
+/** Where each language's record and keep pages live: the prefix that gives the page its language. */
+export const PAGE_PREFIX: Readonly<Record<PageLanguage, '/en/' | '/pt/'>> = { en: '/en/', 'pt-PT': '/pt/' };
 
 /** The coins the page offers: each coin of the dataset's `index` that the catalogue offers, alphabetical by name. */
 export function recordCoins(index: unknown): PageCoin[] {
@@ -24,14 +32,15 @@ type RecordInput = {
   coins: readonly PageCoin[];
   today: CalendarDate;
   islands?: { boot: string; entries: { record: string } } | undefined;
+  language: PageLanguage;
 };
 
-export function recordPage({ countries, coins, today, islands }: RecordInput) {
+export function recordPage({ countries, coins, today, islands, language }: RecordInput) {
   const card = countries.cards.get('PT');
   const rules = countries.rules.get('PT');
   const portugal = card !== undefined && rules !== undefined ? { card, rules } : null;
   return {
-    title: recordMessages.page.title,
+    title: RECORD_MESSAGES[language].page.title,
     body: (
       <SiteLayout siteLine={false}>
         <SiteMain>
@@ -39,7 +48,8 @@ export function recordPage({ countries, coins, today, islands }: RecordInput) {
             coins={coins}
             portugal={portugal}
             today={today}
-            links={{ risk: '/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' }}
+            links={{ risk: '/risk', otherAssets: '/en/door/other-assets', keep: `${PAGE_PREFIX[language]}keep` }}
+            language={language}
           />
           <TrustBlock />
         </SiteMain>

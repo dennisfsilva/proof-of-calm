@@ -1,8 +1,8 @@
 import type { Coin } from '@proofofcalm/core';
 import { buttonVariants } from '@proofofcalm/ui/components/button';
 import { IntlProvider, useTranslations } from 'use-intl';
-import record from '../../../messages/en/record.json';
 import type { KeepCountries } from './keep-file';
+import { type PageLanguage, RECORD_MESSAGES } from './language';
 
 // The keep page's markup (docs/ROADMAP.md M3 Done when 8), prerendered: the record file first, then installing, then
 // restoring, since on an iPhone the installed app keeps its own storage and a restore made in Safari before
@@ -12,8 +12,8 @@ import type { KeepCountries } from './keep-file';
 
 /** The site's paths the page links; `apps/web` owns the values. */
 export type KeepLinks = { readonly risk: string; readonly record: string; readonly app: string };
-/** The page's props: its links, and the coins and countries the script writes the file with, built at build time. */
-type KeepProps = { links: KeepLinks; coins: readonly Coin[]; countries: KeepCountries };
+/** The page's props: its links, the coins and countries the script writes the file with, built at build time, and its language. */
+type KeepProps = { links: KeepLinks; coins: readonly Coin[]; countries: KeepCountries; language: PageLanguage };
 
 const TEXT = 'text-16';
 const NOTE = 'text-13 text-ink-2';
@@ -123,7 +123,7 @@ function Page({ links, coins, countries }: KeepProps) {
 /** The keep page: the title, the lead and the door line, then the file, installing and restoring, and the way back. */
 export function SiteKeepPage(props: KeepProps) {
   return (
-    <IntlProvider locale="en" messages={{ record }} timeZone="UTC">
+    <IntlProvider locale={props.language} messages={{ record: RECORD_MESSAGES[props.language] }} timeZone="UTC">
       <Page {...props} />
     </IntlProvider>
   );
