@@ -32,7 +32,7 @@ describe('the record page', () => {
     const html = renderSitePage('en/record', assets, data);
     expect(html).toContain('A record of what you put into crypto and how long you have held it');
     expect(html).toContain('data-coin="BTC"');
-    expect(html).toMatch(/<input type="radio" name="country" value="pt" data-rule="[^"]+"/);
+    expect(html).toMatch(/<input type="radio" data-rule="[^"]+" [^>]*value="pt"/);
     expect(html).toContain('<link rel="canonical"');
   });
 

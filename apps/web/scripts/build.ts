@@ -9,7 +9,7 @@ import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import { build } from 'vite';
 import { bundleApi } from './bundle-api.ts';
-import { bundleIslands } from './bundle-islands.ts';
+import { bundleIslands, type IslandsResult } from './bundle-islands.ts';
 import { bundleWorker } from './bundle-worker.ts';
 import { loadSiteToday } from './site-today.ts';
 
@@ -49,17 +49,18 @@ function checkDocument(html: string): void {
 
 /**
  * A site page holds no script element (§6), except the offline page, which carries the theme script
- * alone (the deviation of 2026-10-19), and the holding-date page, which carries the boot script alone with
- * the island's entry (the deviations of 2026-11-15): the CSP hashes nothing else.
+ * alone (the deviation of 2026-10-19), and the holding-date and record pages, which carry the boot script alone with
+ * their island's entry (the deviations of 2026-11-15 and 2026-12-09): the CSP hashes nothing else.
  */
-function checkSitePage(name: string, html: string, island: string): void {
-  const expected = name === '~offline' ? [THEME_BEFORE_PAINT] : name === 'en/holding-date' ? [BOOT_SCRIPT] : [];
+function checkSitePage(name: string, html: string, entries: IslandsResult['entries']): void {
+  const island = name === 'en/holding-date' ? entries['holding-date'] : name === 'en/record' ? entries.record : null;
+  const expected = name === '~offline' ? [THEME_BEFORE_PAINT] : island !== null ? [BOOT_SCRIPT] : [];
   const scripts = [...html.matchAll(SCRIPT)].map((match) =>
     /\bsrc=/.test(match[1] ?? '') ? null : (match[2] ?? '').trim(),
   );
   if (scripts.length !== expected.length || scripts.some((text, index) => text !== expected[index]))
     throw new Error(`${name}.html holds a script element the site pages do not carry`);
-  if (name === 'en/holding-date' && !html.includes(`<script data-entry="${island}">`))
+  if (island !== null && !html.includes(`<script data-entry="${island}">`))
     throw new Error(`${name}.html boots another module than its island ${island}`);
 }
 
@@ -93,7 +94,7 @@ const site = await step('prerender', async () => {
   const data = await rendered.loadSiteData(today, { boot: BOOT_SCRIPT, entries: islands.entries });
   for (const name of rendered.sitePages(data)) {
     const html = rendered.renderSitePage(name, assets, data);
-    checkSitePage(name, html, islands.entries['holding-date']);
+    checkSitePage(name, html, islands.entries);
     const file = join(dist, `${name}.html`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);

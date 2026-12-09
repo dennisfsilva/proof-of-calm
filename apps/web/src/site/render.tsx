@@ -1,7 +1,7 @@
 // The prerender entry (ADR-0045 §6): `scripts/build.ts` builds this file with `vite build --ssr`,
 // imports the result and writes one HTML file per site page, each with the head of `head.ts` and
-// no script but the theme script on the offline page and the boot script of the holding-date tool's island. The
-// manifest comes from the same build (ADR-0033). The public Learn, country and holding-date pages live under /en/
+// no script but the theme script on the offline page and the boot script of the holding-date and record islands. The
+// manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
 // and render at the build's day (ADR-0045 Deviations of 2026-11-15).
 
 import {
@@ -18,6 +18,7 @@ import {
   SiteModulePage,
   StaticLearn,
 } from '@proofofcalm/app/features/learn/site';
+import type { PageCoin } from '@proofofcalm/app/features/record/site';
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import { countryArgs } from '@proofofcalm/app/lib/countries';
 import countryMessages from '@proofofcalm/app/messages/en/countries.json';
@@ -40,6 +41,7 @@ import { SiteLayout } from './layout';
 import { LegalPage, legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
 import { OfflinePage } from './offline';
+import { loadRecordCoins, recordPage } from './record';
 import { RiskPage } from './risk';
 
 export { headAssets };
@@ -54,14 +56,15 @@ export const SITE_PAGES = [
 ] as const;
 /**
  * A public page under /en/, written as `dist/en/<name>.html`: the Learn index and modules, the country list, one
- * page per country by its lower-case code, and the holding-date page.
+ * page per country by its lower-case code, the holding-date page and the record page.
  */
 type PublicPage =
   | 'en/learn'
   | `en/learn/${LearnModuleMeta['slug']}`
   | 'en/countries'
   | `en/countries/${string}`
-  | 'en/holding-date';
+  | 'en/holding-date'
+  | 'en/record';
 export type SitePage = (typeof SITE_PAGES)[number] | PublicPage;
 
 /**
@@ -72,24 +75,30 @@ const PRECACHED: ReadonlySet<SitePage> = new Set(['~offline']);
 
 /**
  * What `scripts/bundle-islands.ts` built: the boot script's fixed text (`BOOT_SCRIPT`, hashed in the CSP) and each
- * island's URL, which the boot script loads from its `data-entry`. Without them the holding-date page is static.
+ * island's URL, which the boot script loads from its `data-entry`. Without them the holding-date and record pages are static.
  */
-export type SiteIslands = { boot: string; entries: { 'holding-date': string } };
+export type SiteIslands = { boot: string; entries: { 'holding-date': string; record: string } };
 
-/** What the public pages read: every Learn module, every listed country at the build's day, and that day. */
-export type SiteData = { learn: LearnSite; countries: CountrySite; today: CalendarDate; islands?: SiteIslands };
+/** What the public pages read: every Learn module, every listed country at the build's day, the record page's coins, and that day. */
+export type SiteData = {
+  learn: LearnSite;
+  countries: CountrySite;
+  coins: readonly PageCoin[];
+  today: CalendarDate;
+  islands?: SiteIslands;
+};
 
 const TAXES = 'taxes-where-you-live';
 const COUNTRY = 'en/countries/';
 
 export async function loadSiteData(today: CalendarDate, islands?: SiteIslands): Promise<SiteData> {
-  const [learn, countries] = await Promise.all([loadLearnSite(), loadCountrySite(today)]);
-  return { learn, countries, today, ...(islands !== undefined && { islands }) };
+  const [learn, countries, coins] = await Promise.all([loadLearnSite(), loadCountrySite(today), loadRecordCoins()]);
+  return { learn, countries, coins, today, ...(islands !== undefined && { islands }) };
 }
 
 /**
  * Every page the build writes: the site pages, the Learn index and one page per module, the country list and one
- * page per listed country, then the holding-date page.
+ * page per listed country, then the holding-date page and the record page.
  */
 export function sitePages(data: SiteData): SitePage[] {
   return [
@@ -99,6 +108,7 @@ export function sitePages(data: SiteData): SitePage[] {
     'en/countries',
     ...data.countries.entries.map((entry) => `${COUNTRY}${entry.code.toLowerCase()}` as const),
     'en/holding-date',
+    'en/record',
   ];
 }
 
@@ -130,7 +140,7 @@ type Rendered = {
  * the app's module does with no plan, and the holding-date page carries the tool, its island loaded by the boot
  * script, whenever the build gives one.
  */
-function publicPage(name: PublicPage, { learn, countries, today, islands }: SiteData): Rendered {
+function publicPage(name: PublicPage, { learn, countries, coins, today, islands }: SiteData): Rendered {
   const page = (content: ReactNode) => (
     <SiteLayout>
       <main id="main">
@@ -139,6 +149,7 @@ function publicPage(name: PublicPage, { learn, countries, today, islands }: Site
     </SiteLayout>
   );
   const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE };
+  if (name === 'en/record') return { ...common, ...recordPage({ countries, coins, today, islands }) };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });
   const forms = createTranslator({ locale: 'en', messages: { countries: countryMessages }, namespace: 'countries' });
   const { entries, cards, rules } = countries;
