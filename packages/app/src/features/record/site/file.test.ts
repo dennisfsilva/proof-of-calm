@@ -129,7 +129,14 @@ describe('readPageFile, the synthetic exports', () => {
 
   it('reads Trade Republic’s purchases as worked out by hand: paid with the fee, the fee apart, in the device’s zone', () => {
     const read = value(TRADE_REPUBLIC);
-    const rows = read.record.purchases.map(({ coin, paid, fee, date, units, from }) => [coin, paid, fee, date, units, from]);
+    const rows = read.record.purchases.map(({ coin, paid, fee, date, units, from }) => [
+      coin,
+      paid,
+      fee,
+      date,
+      units,
+      from,
+    ]);
     expect(rows).toEqual([
       ['BTC', '50.92', '1', '2026-05-04', '0.00052', 'trade-republic'],
       ['ETH', '49.93', undefined, '2026-05-02', '0.0166123456', 'trade-republic'],
