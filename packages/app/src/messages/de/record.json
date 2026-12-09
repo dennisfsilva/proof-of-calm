@@ -19,14 +19,21 @@
     "other": "Another country",
     "status": {
       "one": "Written down: <count></count> purchase, <paid></paid> put in on <date></date>; the record is kept in this tab only.",
+      "day": "Written down: <count></count> purchases, <paid></paid> put in on <date></date>; the record is kept in this tab only.",
       "other": "Written down: <count></count> purchases, <paid></paid> put in from <first></first> to <last></last>; the record is kept in this tab only."
     },
     "line": {
       "estimate": "<units></units> (estimated from the day's reference close)",
+      "typed": "<units></units>, as you typed them",
       "closeNone": "<coin></coin> has no reference close on <date></date>.",
       "heldOne": "<count></count> day held",
       "heldOther": "<count></count> days held",
-      "holding": "Out of Portugal's holding period from <date></date>"
+      "holding": "Out of Portugal's holding period from <date></date>",
+      "typeUnits": "Type the units",
+      "units": "Units bought",
+      "saveUnits": "Save units",
+      "unitsInvalid": "Type the units bought, more than 0, with no more decimal places than <places></places>.",
+      "remove": "Remove <hidden>the purchase of <coin></coin> on <date></date></hidden>"
     },
     "meaning": "Under Portugal's rule, gains and losses on crypto held {days} days or more are excluded from tax, under the conditions below.",
     "more": "Show {count} more {count, plural, one {condition} other {conditions}}",
