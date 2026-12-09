@@ -87,6 +87,7 @@ describe('vercelConfig', () => {
       '/en/countries/pt',
       '/en/holding-date',
       '/en/record',
+      '/en/keep',
     ];
     for (const origin of [preview, production, 'https://proof-of-calm-git-main-incubating.vercel.app']) {
       expect(vercelConfig(rc, origin).ci.collect.url).toEqual(paths.map((path) => `${origin}${path}`));
@@ -132,6 +133,12 @@ describe('vercelConfig', () => {
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 30720 }],
+    });
+    // The keep page's island has its own, 25 KiB (docs/ENGINEERING.md §4, measured on 2026-12-09).
+    expect(assertionsOf('/en/keep$')).toEqual({
+      'categories:performance': ['error', { minScore: 0.95 }],
+      'categories:accessibility': ['error', { minScore: 1 }],
+      'resource-summary:script:size': ['error', { maxNumericValue: 25600 }],
     });
     expect(matrix.map((entry) => (entry as { aggregationMethod?: string }).aggregationMethod)).toEqual(
       matrix.map(() => 'median'),
@@ -217,6 +224,7 @@ describe('vercelConfig', () => {
       ['/en/countries/pt$', undefined],
       ['/en/holding-date$', undefined],
       ['/en/record$', undefined],
+      ['/en/keep$', undefined],
     ]);
   });
 
@@ -231,6 +239,7 @@ describe('vercelConfig', () => {
       ['/en/countries/pt$', ['error', { maxLength: 0 }]],
       ['/en/holding-date$', ['error', { maxLength: 0 }]],
       ['/en/record$', ['error', { maxLength: 0 }]],
+      ['/en/keep$', ['error', { maxLength: 0 }]],
     ]);
     expect(errorsInConsole(`${production}/`)).toEqual(errorsInConsole(production));
   });
