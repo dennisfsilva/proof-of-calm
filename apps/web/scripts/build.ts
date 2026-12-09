@@ -49,11 +49,16 @@ function checkDocument(html: string): void {
 
 /**
  * A site page holds no script element (§6), except the offline page, which carries the theme script
- * alone (the deviation of 2026-10-19), and the holding-date and record pages, which carry the boot script alone with
- * their island's entry (the deviations of 2026-11-15 and 2026-12-09): the CSP hashes nothing else.
+ * alone (the deviation of 2026-10-19), and the holding-date, record and keep pages, which carry the boot script alone
+ * with their island's entry (the deviations of 2026-11-15 and 2026-12-09): the CSP hashes nothing else.
  */
 function checkSitePage(name: string, html: string, entries: IslandsResult['entries']): void {
-  const island = name === 'en/holding-date' ? entries['holding-date'] : name === 'en/record' ? entries.record : null;
+  const pages: Record<string, string> = {
+    'en/holding-date': entries['holding-date'],
+    'en/record': entries.record,
+    'en/keep': entries.keep,
+  };
+  const island = pages[name] ?? null;
   const expected = name === '~offline' ? [THEME_BEFORE_PAINT] : island !== null ? [BOOT_SCRIPT] : [];
   const scripts = [...html.matchAll(SCRIPT)].map((match) =>
     /\bsrc=/.test(match[1] ?? '') ? null : (match[2] ?? '').trim(),

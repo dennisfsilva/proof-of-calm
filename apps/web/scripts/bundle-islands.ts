@@ -11,6 +11,7 @@ import { type BuildOptions, build, type Metafile } from 'esbuild';
 const ISLANDS = {
   'holding-date': 'src/site/islands/holding-date.ts',
   record: 'src/site/islands/record.ts',
+  keep: 'src/site/islands/keep.ts',
 } as const;
 
 type Island = keyof typeof ISLANDS;
@@ -36,8 +37,11 @@ export async function bundleIslands(root: string, outDir = join(root, 'dist')): 
   const outdir = join(outDir, 'assets', 'islands');
   const entryNames = '[name]-[hash]';
   const entry = (island: Island) => ({ in: ISLANDS[island], out: island });
-  const [holdingBuild, recordBuild] = await Promise.all([
-    build({ ...COMMON, absWorkingDir: root, entryPoints: [entry('holding-date')], outdir, entryNames, metafile: true }),
+  const alone = (island: Island) =>
+    build({ ...COMMON, absWorkingDir: root, entryPoints: [entry(island)], outdir, entryNames, metafile: true });
+  const [holdingBuild, keepBuild, recordBuild] = await Promise.all([
+    alone('holding-date'),
+    alone('keep'),
     // The record island loads the exchange readers on "Read a file" (ADR-0045 Deviations of 2026-12-09, the split
     // build): its dynamic import becomes a chunk only with splitting, which shares the island's modules in chunks too.
     build({
@@ -52,17 +56,17 @@ export async function bundleIslands(root: string, outDir = join(root, 'dist')): 
     }),
   ]);
   const metafile: Metafile = {
-    inputs: { ...holdingBuild.metafile.inputs, ...recordBuild.metafile.inputs },
-    outputs: { ...holdingBuild.metafile.outputs, ...recordBuild.metafile.outputs },
+    inputs: { ...holdingBuild.metafile.inputs, ...keepBuild.metafile.inputs, ...recordBuild.metafile.inputs },
+    outputs: { ...holdingBuild.metafile.outputs, ...keepBuild.metafile.outputs, ...recordBuild.metafile.outputs },
   };
   const entries: Partial<Record<Island, string>> = {};
   for (const [file, output] of Object.entries(metafile.outputs)) {
     const name = (Object.keys(ISLANDS) as Island[]).find((island) => ISLANDS[island] === output.entryPoint);
     if (name !== undefined) entries[name] = `/assets/islands/${basename(file)}`;
   }
-  const holding = entries['holding-date'];
-  const record = entries.record;
+  const { 'holding-date': holding, record, keep } = entries;
   if (holding === undefined) throw new Error('esbuild wrote no holding-date island');
   if (record === undefined) throw new Error('esbuild wrote no record island');
-  return { entries: { 'holding-date': holding, record }, metafile };
+  if (keep === undefined) throw new Error('esbuild wrote no keep island');
+  return { entries: { 'holding-date': holding, record, keep }, metafile };
 }
