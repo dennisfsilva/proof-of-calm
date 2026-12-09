@@ -24,11 +24,13 @@ const leaves = (node: string | Tree, path = ''): [string, string][] =>
     : Object.entries(node).flatMap(([key, value]) => leaves(value, path === '' ? key : `${path}.${key}`));
 
 /**
- * The four legal pages whose English waits for the owner: their objects stay English in every language. So does the
- * record page's trust block, which only the English page `/en/record` carries until its Portuguese is written.
+ * The four legal pages whose English waits for the owner: their objects stay English in every language. In German so
+ * does the record page's trust block, whose German is not written; its Portuguese is, for `/pt/record`.
  */
-const ENGLISH_ONLY = ['legal.terms.', 'legal.privacy.', 'legal.cookies.', 'legal.contact.', 'site.trust.'];
-const englishOnly = (key: string) => ENGLISH_ONLY.some((prefix) => key.startsWith(prefix));
+const LEGAL_ONLY = ['legal.terms.', 'legal.privacy.', 'legal.cookies.', 'legal.contact.'];
+const ENGLISH_ONLY = { 'pt-PT': LEGAL_ONLY, de: [...LEGAL_ONLY, 'site.trust.'] } as const;
+const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
+  ENGLISH_ONLY[language].some((prefix) => key.startsWith(prefix));
 
 /** A message's ICU arguments and rich tags, sorted: the site messages use plain arguments only. */
 const shape = (message: string) =>
@@ -81,8 +83,9 @@ const TRANSLATED = [
 ] as const;
 const style = readFileSync(new URL('../../../../docs/CONTENT-STYLE.md', import.meta.url), 'utf8');
 
-describe.each(TRANSLATED)('the %s site messages', (_, messages) => {
+describe.each(TRANSLATED)('the %s site messages', (language, messages) => {
   const translated = new Map(leaves(messages));
+  const englishOnly = englishOnlyIn(language);
 
   it('translates every English key but the four legal pages’ objects, with the same arguments and tags', () => {
     const source = new Map(leaves(english));
@@ -154,6 +157,7 @@ describe.each([
 });
 
 describe.each(TRANSLATED)('a site page in %s', (language) => {
+  const englishOnly = englishOnlyIn(language);
   const translatedOnly = fragments((key) => !englishOnly(key));
   const legalOnly = fragments(englishOnly);
 
