@@ -215,6 +215,19 @@ test('a file over the cap is refused before the readers load', async ({ page }) 
   await expect(lines(page)).toHaveCount(0);
 });
 
+test('a file past the purchase cap is refused, its counts grouped as the locale writes them', async ({ page }) => {
+  await open(page);
+  await read(page, {
+    name: 'ledgers.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(krakenLedger({ purchases: 2001 })),
+  });
+  await expect(result(page)).toHaveText(
+    /^With this file the record would hold 2,001 purchases\. The page keeps at most 2,000,/,
+  );
+  await expect(lines(page)).toHaveCount(0);
+});
+
 test('when the readers fail to load the read says so, and Write down still works', async ({ page }) => {
   await page.route(READERS, (route) => route.abort());
   await open(page);

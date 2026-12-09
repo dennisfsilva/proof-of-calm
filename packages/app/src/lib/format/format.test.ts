@@ -89,6 +89,14 @@ describe('units, percentages and multiples', () => {
     expect(en.multiple(d('1.8945'))).toBe('1.89\u00d7');
     expect(de.multiple(d('4.04'))).toBe('4,04\u00d7');
   });
+
+  it('writes a count as a whole number in the locale\u2019s grouping (docs/CONTENT-STYLE.md \u00a74)', () => {
+    expect(en.count(1998)).toBe('1,998');
+    expect(en.count(12)).toBe('12');
+    expect(pt.count(1998)).toBe(new Intl.NumberFormat('pt-PT').format(1998));
+    expect(pt.count(12_345)).toBe(new Intl.NumberFormat('pt-PT').format(12_345));
+    expect(de.count(2000)).toBe(new Intl.NumberFormat('de-DE').format(2000));
+  });
 });
 
 describe('digits', () => {
