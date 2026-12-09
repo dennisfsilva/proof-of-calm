@@ -318,12 +318,12 @@ test('a field names its hint only while the hint shows', async ({ page }) => {
   await expect(dateField(page)).toHaveAccessibleDescription(/^Choose a date from /);
   await page.route('**/data/prices/BTC-EUR.json', (route) => route.abort());
   await enter(page);
-  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes could not be read\./);
+  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes did not load\./);
   await expect(lines(page)).toHaveCount(0);
   for (const field of [coinField(page), paidField(page), dateField(page)]) {
     await expect(field).toHaveAccessibleDescription('');
   }
-  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes could not be read\./);
+  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes did not load\./);
   expect(await violations(page)).toEqual([]);
 });
 
