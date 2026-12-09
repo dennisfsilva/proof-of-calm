@@ -146,3 +146,39 @@ test('the chart’s no-closes line yields to the credit line, so the closes’ e
   await expect(page.getByText(/the reference closes end on/i).filter({ visible: true })).toHaveCount(1);
   expect(await violations(page)).toEqual([]);
 });
+
+test('when the record’s coins end on different days, the no-closes line names the coin that ends first', async ({
+  page,
+}) => {
+  // Ethereum's closes end a week before Bitcoin's, in the page's index and in its file, so a purchase after that end has
+  // no worth line, while a Bitcoin line can still show an estimate from a later close.
+  const early = plus(LAST, -7);
+  await page.route(`**${PATH}`, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace(/(id="record-coin-ETH"[^>]*?data-last=")[^"]+"/, `$1${early}"`);
+    await route.fulfill({ response, body });
+  });
+  await page.route('**/data/prices/ETH-EUR.json', async (route) => {
+    const response = await route.fetch();
+    const dataset = (await response.json()) as { days: { date: string }[] };
+    const days = dataset.days.filter((each) => each.date <= early);
+    await route.fulfill({ response, json: { ...dataset, days } });
+  });
+  await open(page);
+  await expect(page.locator('#record-coin-ETH')).toHaveAttribute('data-last', early);
+  await writeDown(page, BITCOIN, LAST);
+  await writeDown(page, ETHEREUM, plus(early, 1));
+  const ether = lines(page).filter({ hasText: 'Ethereum' });
+  await ether.getByRole('button', { name: /^Type the units / }).click();
+  await ether.getByLabel('Units bought').fill('0.1');
+  await ether.getByRole('button', { name: /^Save units / }).click();
+  await expect(ether).toContainText('(typed by you)');
+  await expect(page.locator('figure[data-chart] path[data-worth]')).toHaveAttribute('d', '');
+  await expect(gapLine(page)).toHaveText(
+    `No worth line yet: the reference closes for Ethereum end on ${written(early)}, and the line starts with the next close for every coin held.`,
+  );
+  // The credit line names no one day for coins that end on different days.
+  await expect(credit(page)).toHaveText(/^Reference closes[^.]+\.$/);
+  expect(await violations(page)).toEqual([]);
+});

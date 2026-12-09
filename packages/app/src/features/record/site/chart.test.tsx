@@ -132,6 +132,15 @@ describe('the record page’s chart', () => {
     );
     const end = (one(figure, 'template[data-gap="noCloses"]') as HTMLTemplateElement).content;
     expect([...end.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual(['last']);
+    // The record's coins end on different days: the line names the coins whose closes end first, and that day.
+    expect(templateText(figure, 'template[data-gap="noClosesOf"]')).toBe(
+      'No worth line yet: the reference closes for  end on , and the line starts with the next close for every coin held.',
+    );
+    const of = (one(figure, 'template[data-gap="noClosesOf"]') as HTMLTemplateElement).content;
+    expect([...of.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual([
+      'coins',
+      'last',
+    ]);
     // A bought coin's file with no day has no end date to name.
     expect(templateText(figure, 'template[data-gap="noClosesNone"]')).toBe(
       'No worth line yet: a coin listed has no reference close so far.',

@@ -5,8 +5,8 @@ import {
   comboboxKey,
   creditSentence,
   dateBounds,
+  firstEnding,
   gapYields,
-  listedEnd,
   matchCoins,
   type PageCoin,
   pageCoins,
@@ -116,20 +116,34 @@ describe('publishedEnd', () => {
   });
 });
 
-describe('listedEnd', () => {
+describe('firstEnding', () => {
   const listed = new Map([
     ['BTC', day('2026-12-03')],
+    ['ETH', day('2026-12-03')],
     ['SOL', day('2026-11-28')],
+    ['ADA', day('2026-11-28')],
   ]);
-  const of = (...coins: string[]) => listedEnd(coins as CoinId[], (id) => listed.get(id));
+  const of = (...coins: string[]) => firstEnding(coins as CoinId[], (id) => listed.get(id));
 
-  it('is the earliest last close among the record’s listed coins, where the worth line stops', () => {
-    expect(of('BTC')).toBe('2026-12-03');
-    expect(of('BTC', 'SOL', 'BTC')).toBe('2026-11-28');
+  // Where the worth line stops: a longer-running coin's purchase line can show an estimate from a later close, so the
+  // no-closes line names the coins whose closes end first, not one day for them all.
+  it('names the coins whose closes end first when the record’s coins end on different days', () => {
+    expect(of('BTC', 'SOL', 'BTC')).toEqual({ last: '2026-11-28', coins: ['SOL'] });
+    expect(of('SOL', 'BTC')).toEqual({ last: '2026-11-28', coins: ['SOL'] });
+  });
+
+  it('names every coin that shares the earliest end', () => {
+    expect(of('ADA', 'BTC', 'SOL', 'ADA')).toEqual({ last: '2026-11-28', coins: ['ADA', 'SOL'] });
+  });
+
+  it('names no coin while every coin shares one end', () => {
+    const ending = of('BTC', 'ETH', 'BTC');
+    expect(ending).toEqual({ last: '2026-12-03', coins: ['BTC', 'ETH'] });
+    expect(ending?.last).toBe(publishedEnd(['BTC', 'ETH'] as CoinId[], (id) => listed.get(id)));
   });
 
   it('passes over a coin the page does not list, and is null when none is listed', () => {
-    expect(of('BTC', 'GONE')).toBe('2026-12-03');
+    expect(of('BTC', 'GONE')).toEqual({ last: '2026-12-03', coins: ['BTC'] });
     expect(of('GONE')).toBeNull();
     expect(of()).toBeNull();
   });
