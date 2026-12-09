@@ -1,6 +1,8 @@
+import type { Coin } from '@proofofcalm/core';
 import { buttonVariants } from '@proofofcalm/ui/components/button';
 import { IntlProvider, useTranslations } from 'use-intl';
 import record from '../../../messages/en/record.json';
+import type { KeepCountries } from './keep-file';
 
 // The keep page's markup (docs/ROADMAP.md M3 Done when 8), prerendered: the record file first, then installing, then
 // restoring, since on an iPhone the installed app keeps its own storage and a restore made in Safari before
@@ -10,6 +12,8 @@ import record from '../../../messages/en/record.json';
 
 /** The site's paths the page links; `apps/web` owns the values. */
 export type KeepLinks = { readonly risk: string; readonly record: string; readonly app: string };
+/** The page's props: its links, and the coins and countries the script writes the file with, built at build time. */
+type KeepProps = { links: KeepLinks; coins: readonly Coin[]; countries: KeepCountries };
 
 const TEXT = 'text-16';
 const NOTE = 'text-13 text-ink-2';
@@ -89,10 +93,14 @@ function KeepRestore({ app }: { app: string }) {
   );
 }
 
-function Page({ links }: { links: KeepLinks }) {
+function Page({ links, coins, countries }: KeepProps) {
   const t = useTranslations('record');
   return (
-    <div className="flex flex-col gap-stack-md">
+    <div
+      className="flex flex-col gap-stack-md"
+      data-coins={JSON.stringify(coins)}
+      data-countries={JSON.stringify(countries)}
+    >
       <h1 className="text-28">{t('keep.title')}</h1>
       <p className={TEXT}>{t('keep.lead')}</p>
       <p className={TEXT}>
@@ -112,10 +120,10 @@ function Page({ links }: { links: KeepLinks }) {
 }
 
 /** The keep page: the title, the lead and the door line, then the file, installing and restoring, and the way back. */
-export function SiteKeepPage({ links }: { links: KeepLinks }) {
+export function SiteKeepPage(props: KeepProps) {
   return (
     <IntlProvider locale="en" messages={{ record }} timeZone="UTC">
-      <Page links={links} />
+      <Page {...props} />
     </IntlProvider>
   );
 }

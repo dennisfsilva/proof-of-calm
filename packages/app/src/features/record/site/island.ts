@@ -17,6 +17,7 @@ export {
 export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
 // The file read itself is the lazy chunk `./file`, loaded on "Read a file"; only its caps and a type come here.
 export type { LeftOutGroup } from './file';
+export { type KeepCountries, KeepCountriesSchema, keepFile } from './keep-file';
 export { PAGE_FILE_MAX_BYTES, PAGE_MAX_PURCHASES } from './limits';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine, type LineView, lineView } from './line';
 export {
