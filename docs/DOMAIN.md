@@ -938,8 +938,9 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
 - Every other row is left out in a group, listed in this order: `received` (role `receipt`, `reward`,
   `coin-deposit`), `sent` (`coin-withdrawal`), `sales` (role `sale`), `cash` (`cash`, `benefit`), `within`,
   `conversion`, `cancelled`, `unmatched` (`unpaired`, `unpaired-sale`), `unreadable` (also a date outside the
-  bounds, an amount, paid less the fee, not above 0, which `EntrySchema` refuses, so the record file could not hold
-  it, or a purchase the schema refuses; the readers already cut units to 10 decimals), `other`, `currency` (another currency or no amount) and `notListed`.
+  bounds, or a purchase the schema refuses; a buy whose amount, paid less the fee, is not above 0, which
+  `EntrySchema` refuses, the readers already leave out as unreadable, as they cut units to 10 decimals), `other`,
+  `currency` (another currency or no amount) and `notListed`.
   Each group's lines are ascending and distinct; `leftOutRows` counts the distinct lines of all groups.
   `otherBuys` is §3.13's count of Trade Republic's buys of other assets, 0 for Kraken.
 - The record holds at most 2,000 purchases (`PAGE_MAX_PURCHASES`; both caps from the read's measurement at a 6×
@@ -1201,7 +1202,9 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   write refuse the whole file. "A purchase's amount is the
   fiat amount less v, a sale's the fiat amount plus v, and the fee is the fiat fee plus v, where v is the coin
   fee × fiat amount ÷ coin amount, half-even at the currency's minor unit (`MINOR_UNITS`); a currency outside
-  `MINOR_UNITS` keeps its raw figures, since the plan leaves it out." So a movement's amount and fee follow
+  `MINOR_UNITS` keeps its raw figures, since the plan leaves it out." A trade whose amount so worked out is not
+  above 0 (a fee-only buy, a fiat leg below the coin fee's share, a sale for nothing) is `unreadable`, column
+  amount, for the same reason: `EntrySchema` refuses such an amount. So a movement's amount and fee follow
   §2.2's rule. A movement carries its key (`poc-csv-1|kraken|<refid>|<COIN>|<in|out>`, COIN the normalised
   code, so XXBT and BTC give one key), its lines (the header is line 1), `at`, its role (`purchase`, `sale`
   or `receipt`, the bonus's units at no cost), the coin, the units with `unitsCut`, the currency, amount and
