@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type Locator, type Page, type Request } from '@playwright/test';
 import { fixture, krakenLedger, zipOf } from './record-files';
 import { test } from './support';
 
@@ -41,9 +41,15 @@ let errors: string[] = [];
 
 test.use({ timezoneId: 'Europe/Lisbon' });
 
+/** The tag of the layout tests, which run on every project of the matrix; the flows run on desktop and iphone. */
+const EVERY_VIEWPORT = '@every-viewport';
+
 test.beforeEach(async ({ page }, testInfo) => {
   // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on the projects this flow leaves out, not a disabled test
-  test.skip(!['desktop', 'iphone'].includes(testInfo.project.name), 'the island runs the same on every viewport');
+  test.skip(
+    !testInfo.tags.includes(EVERY_VIEWPORT) && !['desktop', 'iphone'].includes(testInfo.project.name),
+    'the island runs the same on every viewport',
+  );
   requests = [];
   errors = [];
   page.on('request', (request) => requests.push(request));
@@ -278,15 +284,48 @@ test('a group of more than ten rows names the first ten and how many more', asyn
   ]);
 });
 
+/**
+ * How far the summary's words start from its left edge, in ems of its font: the width of the disclosure marker the
+ * browser draws before them, whether as ::marker or WebKit's details marker. 0 when no marker is drawn.
+ */
+const markerEms = (page: Page) =>
+  left(page)
+    .locator('summary')
+    .evaluate((summary) => {
+      const range = document.createRange();
+      range.selectNodeContents(summary);
+      const words = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      const start = Math.min(...words.map((rect) => rect.left));
+      return (start - summary.getBoundingClientRect().left) / Number.parseFloat(getComputedStyle(summary).fontSize);
+    });
+
+/** The space between two elements, the second below the first, in CSS pixels. */
+const space = (above: Locator, below: Locator) =>
+  Promise.all([above.boundingBox(), below.boundingBox()]).then(
+    ([a, b]) => (b?.y ?? 0) - ((a?.y ?? 0) + (a?.height ?? 0)),
+  );
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
-    test.use({ colorScheme, viewport: { width: 360, height: 780 } });
+    test.use({ colorScheme });
 
-    test(`after a read at 360 px nothing scrolls sideways and axe finds nothing (${colorScheme})`, async ({ page }) => {
+    test(`after a read at the project’s viewport the rows left out show their marker, nothing scrolls sideways and axe finds nothing (${colorScheme})`, {
+      tag: EVERY_VIEWPORT,
+    }, async ({ page }) => {
       await open(page);
       await read(page, TRADE_REPUBLIC);
       await expect(lines(page)).toHaveCount(3);
+      // Closed, the summary shows that it opens: a marker before its words.
+      await expect(left(page).locator('summary')).toBeVisible();
+      expect(await markerEms(page)).toBeGreaterThanOrEqual(0.5);
       await left(page).locator('summary').click();
+      await expect(left(page)).toHaveAttribute('open', '');
+      expect(await markerEms(page)).toBeGreaterThanOrEqual(0.5);
+      // The sales note keeps the list's spacing below its last item.
+      const items = left(page).locator('li');
+      const between = await space(items.nth(0), items.nth(1));
+      expect(between).toBeGreaterThan(0);
+      expect(await space(items.last(), left(page).locator('[data-sales-note]'))).toBeGreaterThanOrEqual(between - 0.5);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(
         0,
       );
