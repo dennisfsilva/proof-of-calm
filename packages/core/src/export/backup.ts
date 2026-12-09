@@ -274,7 +274,12 @@ export function applyImport(
   const months = new Set<string | null>([...monthly.map((entry) => entry.slot), ...skipped]);
   const theirs = new Set(liveEntries(file.entries).map((entry) => entry.id));
   const own = new Set([...monthly.filter((entry) => !theirs.has(entry.id)).map((entry) => entry.slot), ...skipped]);
-  const added = missing.filter((entry) => entry.kind !== 'dca' || !own.has(entry.slot));
+  // A starting amount belongs to its own plan: another plan's, added here, is an extra buy, so this plan's own starting
+  // amount stays due and the plan's totals do not count it (DOMAIN §3.13).
+  const foreign = current.plan !== null && current.plan.id !== file.plan.id;
+  const added = missing
+    .filter((entry) => entry.kind !== 'dca' || !own.has(entry.slot))
+    .map((entry): Entry => (foreign && entry.kind === 'lump' ? { ...entry, kind: 'extra' } : entry));
   const tooMany = overCap(liveEntries(current.entries).length + added.length, liveEntries(file.entries).length);
   if (tooMany !== null) return refuse(current, filePlan, tooMany);
   // With no plan here, the file's skips date from its export: a month an entry kept here records stays recorded.
