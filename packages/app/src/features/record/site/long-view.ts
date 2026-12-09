@@ -103,6 +103,18 @@ export function worthSeries(
   return series.length === 0 ? null : series;
 }
 
+/** Why `worthSeries` gave null, in its order: a purchase without units, a bought coin's file not loaded, no day left. */
+export type NoWorth = 'noUnits' | 'notLoaded' | 'noCloses';
+
+export function noWorthReason(purchases: readonly Purchase[], histories: ReadonlyMap<CoinId, PriceHistory>): NoWorth {
+  if (purchases.some((each) => each.units === null)) return 'noUnits';
+  return purchases.some((each) => !histories.has(each.coin)) ? 'notLoaded' : 'noCloses';
+}
+
+/** The money put in up to and including `date`: the gap's put-in on the worth line's last day. */
+export const putInOn = (steps: readonly PutInStep[], date: CalendarDate): Money =>
+  steps.findLast((step) => compareDates(step.date, date) <= 0)?.putIn ?? ZERO;
+
 export type Gap = { readonly kind: 'above' | 'below' | 'even'; readonly amount: Money };
 
 /** How far the worth stands above or below the money put in, exactly. */

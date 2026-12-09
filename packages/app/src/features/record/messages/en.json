@@ -43,6 +43,16 @@
     "sources": "Sources",
     "sourcesName": "Sources for Portugal's holding rule",
     "underReview": "Not reviewed since {date}",
+    "chart": {
+      "putIn": "Money put in",
+      "worth": "Worth at each day's reference close",
+      "above": "Worth <worth></worth> on <date></date>, <amount></amount> above the <putIn></putIn> put in.",
+      "below": "Worth <worth></worth> on <date></date>, <amount></amount> below the <putIn></putIn> put in.",
+      "even": "Worth <worth></worth> on <date></date>, the same as the <putIn></putIn> put in.",
+      "noUnits": "No worth line is drawn while a purchase has no units.",
+      "noCloses": "No worth line is drawn: no day from the first purchase on has a reference close for every coin held.",
+      "data": "<source></source>, <first></first> to <last></last>. Past performance is not a reliable indicator of future results."
+    },
     "credit": {
       "mean": "Reference closes derived from Kraken and Bitstamp public data",
       "kraken": "Reference closes: Kraken's own daily closes, from Kraken public data",

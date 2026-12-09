@@ -7,6 +7,7 @@ import { createDateFormatter } from '../../../lib/format';
 import { localesFor } from '../../../lib/i18n';
 import type { CountryCardModel } from '../../../lib/services';
 import record from '../../../messages/en/record.json';
+import { RecordChart } from './chart';
 import { dateBounds, type PageCoin } from './coins';
 import { encodePageRule, type HoldingRules } from './rules';
 
@@ -246,6 +247,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
             })}
           </template>
         </div>
+        <RecordChart />
         <ol className="flex flex-col" />
         <LineTemplate />
         <p hidden data-credit-line="" className={NOTE}>

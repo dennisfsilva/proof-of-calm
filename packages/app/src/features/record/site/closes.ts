@@ -1,6 +1,6 @@
-import type { CalendarDate, Price } from '@proofofcalm/core';
+import { type CalendarDate, compareDates, type Price, type ValuePoint } from '@proofofcalm/core';
 import type { Dataset } from '@proofofcalm/data';
-import type { ClosesCredit } from '../../../lib/closes/reference-closes';
+import { type ClosesCredit, creditOf, usdCoinsOf } from '../../../lib/closes/reference-closes';
 import { estimateUnits } from './line';
 import type { Purchase } from './record';
 
@@ -40,4 +40,27 @@ export function pageCredit(purchases: readonly Purchase[]): { kind: ClosesCredit
   const kraken = used.filter((each) => each.krakenOnly).length;
   const kind = kraken === 0 ? 'mean' : kraken === used.length ? 'kraken' : 'mixed';
   return { kind, fx: used.some((each) => each.fromUsd) };
+}
+
+/**
+ * The credit line the chart's data line calls for, chosen by the days the chart draws (packages/data/DATA-LICENSE.md,
+ * Credit): each coin's days from its own first purchase, within the worth series' first to last day, through
+ * `creditOf`; `fx` when one of them is converted from US dollars. Null when no worth line is drawn.
+ */
+export function chartCredit(
+  purchases: readonly Purchase[],
+  datasets: readonly Dataset[],
+  series: readonly ValuePoint[],
+): { kind: ClosesCredit; fx: boolean } | null {
+  const [first, last] = [series[0], series.at(-1)];
+  if (first === undefined || last === undefined) return null;
+  const drawn = datasets.map((dataset) => {
+    const bought = purchases.filter((each) => each.coin === dataset.coin).map((each) => each.date);
+    const from = bought.sort(compareDates)[0];
+    return { ...dataset, days: dataset.days.filter((day) => from !== undefined && compareDates(day.date, from) >= 0) };
+  });
+  return {
+    kind: creditOf(drawn, first.date, last.date),
+    fx: usdCoinsOf(drawn, first.date, last.date).length > 0,
+  };
 }
