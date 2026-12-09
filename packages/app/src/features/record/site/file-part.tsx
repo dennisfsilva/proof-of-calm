@@ -38,9 +38,10 @@ const PROBLEMS = [
 ] as const;
 
 const NOTE = 'text-13 text-ink-2';
-// The input is visually hidden inside its label, so the label shows the focus ring the chips show (ADR-0043: one
-// utility per property beside the button's own classes, which set no outline).
-const PICK = `${buttonVariants()} self-start has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-offset-2`;
+// The secondary button, since Write down holds the form's one accent fill (DESIGN §3). The input is visually hidden
+// inside its label, so the label shows the focus ring the chips show (ADR-0043: one utility per property beside the
+// button's own classes, which set no outline).
+const PICK = `${buttonVariants({ variant: 'secondary' })} self-start has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-offset-2`;
 const slot = (name: string) => () => <span data-slot={name} className="nums" />;
 
 /** The file part: the picker in its label, the formats line, the live result, the rows left out and the door. */
