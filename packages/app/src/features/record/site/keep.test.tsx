@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { type Coin, type CoinId, CoinSchema } from '@proofofcalm/core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import record from '../../../messages/en/record.json';
 import settings from '../../../messages/en/settings.json';
 import { SiteKeepPage } from './index';
+import { type KeepCountries, KeepCountriesSchema } from './keep-file';
 
 // The keep page's markup (docs/ROADMAP.md M3 Done when 8), rendered as the web host's prerender renders it: the file
 // first, then installing, then restoring (on an iPhone the installed app keeps its own storage, so a restore made in
@@ -11,7 +13,15 @@ import { SiteKeepPage } from './index';
 // noScript line shows; every word is a `record.keep` string or the door line with its Risk link.
 
 const LINKS = { risk: '/risk', record: '/en/record', app: '/today' };
-const doc = new DOMParser().parseFromString(renderToStaticMarkup(<SiteKeepPage links={LINKS} />), 'text/html');
+const COINS: Coin[] = [{ id: 'BTC' as CoinId, name: 'Bitcoin', geckoId: 'bitcoin', decimals: 8 }];
+const COUNTRIES: KeepCountries = {
+  PT: { code: 'PT', ruleVersion: 3, holdingRule: { kind: 'days', days: 365, effect: 'exempt' } },
+  XX: { code: 'XX', ruleVersion: 1, holdingRule: { kind: 'none' } },
+};
+const doc = new DOMParser().parseFromString(
+  renderToStaticMarkup(<SiteKeepPage links={LINKS} coins={COINS} countries={COUNTRIES} />),
+  'text/html',
+);
 const keep = record.keep;
 
 /** Every string under `record.keep`, nested objects flattened. */
@@ -100,5 +110,14 @@ describe('SiteKeepPage', () => {
     expect(links(LINKS.app)).toEqual([keep.restore.open]);
     const empty = doc.querySelector<HTMLTemplateElement>('template[data-keep-status="empty"]');
     expect(empty?.content.querySelector(`a[href="${LINKS.record}"]`)?.textContent).toBe(keep.file.add);
+  });
+
+  // Decision A of #771: the island reads the page's coins and the two profiles from the root, as the build wrote them.
+  it('carries the page’s coins and the Portugal and generic profiles on its root for the island', () => {
+    const root = doc.querySelector<HTMLElement>('[data-coins]');
+    expect(root?.querySelector('#keep-file-control')).not.toBeNull();
+    const coins = JSON.parse(root?.dataset.coins ?? 'null') as unknown[];
+    expect(coins.map((each) => CoinSchema.parse(each))).toEqual(COINS);
+    expect(KeepCountriesSchema.parse(JSON.parse(root?.dataset.countries ?? 'null'))).toEqual(COUNTRIES);
   });
 });
