@@ -3,7 +3,7 @@
 // read from the host's own origin (`lib/closes`), and dates are written through the one formatting layer (ADR-0023).
 export { loadReferenceCloses, toPriceHistory } from '../../../lib/closes/reference-closes';
 export { createDateFormatter } from '../../../lib/format';
-export { closeFor, pageCredit } from './closes';
+export { closeFor, pageCredit, pricedPurchase } from './closes';
 export { dateBounds, matchCoins, type PageCoin } from './coins';
 export { daysHeld, estimateUnits, type HoldingLine, holdingLine } from './line';
 export {
