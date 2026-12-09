@@ -117,17 +117,24 @@ const Y_TICKS = 4;
 
 export type LongViewGeometry = {
   readonly putInPath: string;
-  /** Empty when there is no worth series. */
+  /** Empty when there is no worth series, or when it is one point on a chart of several days (then `worthDot`). */
   readonly worthPath: string;
+  /** The worth's one point on a chart of several days, on its own day: a line from it would fill days with no close. */
+  readonly worthDot: { readonly x: Pixel; readonly y: Pixel } | null;
   readonly yTicks: readonly { readonly value: Money; readonly y: Pixel }[];
   /** The first and the last day drawn; one when they are the same day. */
   readonly xTicks: readonly { readonly date: CalendarDate; readonly x: Pixel }[];
 };
 
-/** A line whose points share one x draws nothing as a lone moveto: it becomes a level segment across the plot at its last y. */
-function levelWhenOneDay(points: readonly Point[], width: number): readonly Point[] {
+const NOTHING_DRAWN: LongViewGeometry = { putInPath: '', worthPath: '', worthDot: null, yTicks: [], xTicks: [] };
+
+/**
+ * On a chart of one day every point shares one x, and a lone moveto draws nothing: the line becomes a level segment
+ * across the plot at its last y. Never on a chart of several days, where it would draw days that have no close.
+ */
+function levelWhenOneDay(points: readonly Point[], oneDay: boolean, width: number): readonly Point[] {
   const last = points.at(-1);
-  if (last === undefined || points.some((point) => point[0] !== last[0])) return points;
+  if (!oneDay || last === undefined) return points;
   return [
     [0, last[1]],
     [width, last[1]],
@@ -136,7 +143,8 @@ function levelWhenOneDay(points: readonly Point[], width: number): readonly Poin
 
 /**
  * Both lines in viewBox units on one value axis from zero (ADR-0022: never a dual axis). The put-in line holds its level
- * until the next purchase day and runs on to the last day drawn; the worth line is downsampled, its axis is not.
+ * until the next purchase day and runs on to the last day drawn; the worth line is downsampled, its axis is not, and
+ * draws only at days the worth series holds.
  */
 export function chartGeometry(
   steps: readonly PutInStep[],
@@ -145,7 +153,7 @@ export function chartGeometry(
 ): LongViewGeometry {
   const first = steps[0];
   const last = steps.at(-1);
-  if (first === undefined || last === undefined) return { putInPath: '', worthPath: '', yTicks: [], xTicks: [] };
+  if (first === undefined || last === undefined) return NOTHING_DRAWN;
   const lastWorth = worth?.at(-1);
   const end = lastWorth !== undefined && compareDates(lastWorth.date, last.date) > 0 ? lastWorth.date : last.date;
   const values = [...steps.map((step) => step.putIn), ...(worth ?? []).map((point) => point.value)];
@@ -163,10 +171,13 @@ export function chartGeometry(
   if (end !== last.date) putIn.push([x(end), y(last.putIn)]);
 
   const drawn = (worth === null ? [] : downsample(worth, WORTH_POINTS)).map((p) => [x(p.date), y(p.value)] as const);
+  const oneDay = end === first.date;
+  const [lone] = !oneDay && drawn.length === 1 ? drawn : [];
   return {
-    putInPath: linePath(levelWhenOneDay(putIn, view.width)),
-    worthPath: linePath(levelWhenOneDay(drawn, view.width)),
+    putInPath: linePath(levelWhenOneDay(putIn, oneDay, view.width)),
+    worthPath: lone === undefined ? linePath(levelWhenOneDay(drawn, oneDay, view.width)) : '',
+    worthDot: lone === undefined ? null : { x: lone[0], y: lone[1] },
     yTicks: ticks(low, top, Y_TICKS).map((value) => ({ value, y: y(value) })),
-    xTicks: (end === first.date ? [first.date] : [first.date, end]).map((date) => ({ date, x: x(date) })),
+    xTicks: (oneDay ? [first.date] : [first.date, end]).map((date) => ({ date, x: x(date) })),
   };
 }
