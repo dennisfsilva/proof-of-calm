@@ -161,6 +161,43 @@ describe('gap', () => {
     expect(gap(money('0.3'), money('0.1'))).toEqual({ kind: 'below', amount: '0.2' });
     expect(gap(money('12.50'), money('12.5'))).toEqual({ kind: 'even', amount: '0' });
   });
+
+  // The sentence writes the amount in cents, as lib/format's money does (half to even): a gap it would write as €0.00
+  // is even, never "€0.00 below".
+  const { money: format } = createFormatters('en-GB', 'en-GB');
+  const written = (putIn: string, worth: string) => {
+    const { kind, amount } = gap(money(putIn), money(worth));
+    return { kind, amount: format(amount, 'EUR') };
+  };
+
+  it('is even when the gap rounds to no cent as the sentence writes it', () => {
+    expect(written('0.01', '0.0059').kind).toBe('even');
+    expect(written('100', '100.004').kind).toBe('even');
+    expect(written('100', '99.996').kind).toBe('even');
+    // Half a cent rounds to the even cent, €0.00, as the money formatter writes it.
+    expect(written('100', '100.005').kind).toBe('even');
+    expect(written('100', '99.995').kind).toBe('even');
+  });
+
+  it('is above or below only with an amount the sentence writes as at least a cent', () => {
+    expect(written('100', '100.0051')).toEqual({ kind: 'above', amount: '€0.01' });
+    expect(written('100', '100.015')).toEqual({ kind: 'above', amount: '€0.02' });
+    expect(written('100', '99.994')).toEqual({ kind: 'below', amount: '€0.01' });
+    expect(written('100', '158.79')).toEqual({ kind: 'above', amount: '€58.79' });
+  });
+
+  it('never pairs above or below with €0.00, and never even with a cent', () => {
+    const tenThousandths = fc.integer({ min: 0, max: 2_000_000 });
+    const decimalOf = (n: number) => `${Math.trunc(n / 10_000)}.${String(n % 10_000).padStart(4, '0')}`;
+    fc.assert(
+      fc.property(tenThousandths, fc.integer({ min: -200, max: 200 }), (putIn, delta) => {
+        const worth = Math.max(0, putIn + delta);
+        const { kind, amount } = written(decimalOf(putIn), decimalOf(worth));
+        expect(kind === 'even').toBe(amount === '€0.00');
+      }),
+      { numRuns: 200 },
+    );
+  });
 });
 
 describe('putInOn', () => {
