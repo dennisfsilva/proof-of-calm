@@ -122,16 +122,20 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       slot.textContent = slots[slot.dataset.slot ?? ''] ?? '';
     return filled;
   };
-  /** Replaces the filled node beside a holder's templates, which stay for the next render. */
-  const place = (holder: HTMLElement, filled: Node | null) => {
-    holder.replaceChildren(...holder.querySelectorAll(':scope > template'), ...(filled ? [filled] : []));
+  /** Replaces the filled nodes beside a holder's templates, which stay for the next render. */
+  const place = (holder: HTMLElement, ...filled: (Node | null)[]) => {
+    const nodes = filled.filter((node) => node !== null);
+    // Sentences filled from separate templates read with a space between them.
+    const spaced = nodes.flatMap((node, at) => (at === 0 ? [node] : [document.createTextNode(' '), node]));
+    holder.replaceChildren(...holder.querySelectorAll(':scope > template'), ...spaced);
   };
   const time = (element: HTMLTimeElement, day: typeof today) => {
     element.dateTime = day;
     element.textContent = format.date(day);
   };
 
-  const render = () => {
+  /** Draws the record; `removed`, the purchase a Remove just took away, is said once in the status before the total. */
+  const render = (removed?: PageRecord['purchases'][number]) => {
     const lines = [...record.purchases]
       .sort((a, b) => compareDates(b.date, a.date))
       .map((purchase) => ({ purchase, view: lineView(purchase, record.country, rules, today) }));
@@ -185,7 +189,13 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       said === null ? {} : said.form === 'other' ? { first: said.first, last: said.last } : { date: said.date };
     const slots = Object.fromEntries(Object.entries(dates).map(([slot, day]) => [slot, format.date(day)]));
     const total = said && { ...slots, count: String(said.count), paid: format.money(said.paid, 'EUR') };
-    place(status, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
+    const gone =
+      removed &&
+      fill($(status, 'template[data-removed]'), {
+        coin: options.get(removed.coin)?.coin.name ?? removed.coin,
+        date: format.date(removed.date),
+      });
+    place(status, gone ?? null, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
     const used = pageCredit(record.purchases);
     credit.hidden = used === null;
     const line = used && fill($(credit, `template[data-credit="${used.kind}"]`), {});
@@ -264,14 +274,17 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   // The lines' buttons, by delegation on the list, since render replaces every line.
   const rows = () => [...list.children] as HTMLElement[];
   const rowOf = (id: string) => rows().find((row) => row.dataset.id === id);
-  const keep = (next: PageRecord) => {
+  const keep = (next: PageRecord, removed?: PageRecord['purchases'][number]) => {
     record = next;
     writeRecord(sessionStorage, record);
-    render();
+    render(removed);
   };
   const remove = (row: HTMLElement, id: string) => {
     const at = rows().indexOf(row);
-    keep(removePurchase(record, id));
+    keep(
+      removePurchase(record, id),
+      record.purchases.find((each) => each.id === id),
+    );
     const left = rows();
     const next = left[at] ?? left[at - 1];
     (next ? $<HTMLButtonElement>(next, 'button[data-remove]') : field).focus();

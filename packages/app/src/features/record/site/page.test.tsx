@@ -259,6 +259,14 @@ describe('SiteRecordPage', () => {
     expect(all(day.content, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['count', 'paid', 'date']);
   });
 
+  it('holds the removal sentence the status says once, before the remaining total', () => {
+    const status = one(render().doc, '[role="status"]');
+    const removed = one(status, 'template[data-removed]') as HTMLTemplateElement;
+    expect(templateText(status, 'template[data-removed]')).toBe('Removed: the purchase of  on .');
+    expect(all(removed.content, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
+    expect(status.firstElementChild).toBe(removed);
+  });
+
   it('holds typed units with no estimate mark, and a line’s Type the units and Remove buttons that submit nothing', () => {
     const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
     expect(templateText(row, 'template[data-units="typed"]')).toBe(' (typed by you)');

@@ -260,7 +260,9 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   expect(await violations(page)).toEqual([]);
 });
 
-test('Remove takes a line away at once, the status counts the rest, and a reload keeps one', async ({ page }) => {
+test('Remove takes a line away at once, the status names it and counts the rest, and a reload keeps one', async ({
+  page,
+}) => {
   await open(page);
   await writeDown(page);
   await writeDown(page, '2025-03-15');
@@ -271,11 +273,27 @@ test('Remove takes a line away at once, the status counts the rest, and a reload
     .getByRole('button', { name: `Remove the purchase of Bitcoin on ${written('2025-03-15')}` })
     .click();
   await expect(lines(page)).toHaveCount(1);
-  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  // The status says once what the removal did, then the remaining total.
+  await expect(status(page)).toContainText(
+    new RegExp(`^Removed: the purchase of Bitcoin on ${written('2025-03-15')}\\. Written down: 1 purchase, `),
+  );
   const left = lines(page)
     .first()
     .getByRole('button', { name: /^Remove the purchase of Bitcoin on / });
   await expect(left).toBeFocused();
+  // A units save next says the total without the removal.
+  await lines(page)
+    .first()
+    .getByRole('button', { name: /^Type the units / })
+    .click();
+  await lines(page).first().getByLabel('Units bought').fill('0.5');
+  await lines(page)
+    .first()
+    .getByRole('button', { name: /^Save units / })
+    .click();
+  await expect(lines(page).first()).toContainText('(typed by you)');
+  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  await expect(status(page)).not.toContainText('Removed');
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   await expect(lines(page)).toHaveCount(1);
@@ -286,11 +304,16 @@ test('Remove takes a line away at once, the status counts the rest, and a reload
     .click();
   await expect(lines(page)).toHaveCount(0);
   await expect(coinField(page)).toBeFocused();
-  await expect(status(page)).toHaveText('');
+  // The last one removed: the removal alone, where the status was empty before.
+  await expect(status(page)).toHaveText(`Removed: the purchase of Bitcoin on ${written(BOUGHT)}.`);
   for (const request of requests.slice(before)) {
     expect(new URL(request.url()).pathname, request.url()).not.toMatch(/^\/data\//);
     expect(request.url()).not.toMatch(TYPED);
   }
+  // The next Write down says the total without the removal.
+  await writeDown(page);
+  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  await expect(status(page)).not.toContainText('Removed');
   expect(await violations(page)).toEqual([]);
 });
 

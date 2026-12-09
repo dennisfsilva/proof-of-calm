@@ -972,7 +972,8 @@
       "status": {
         "one": "Written down: <count></count> purchase, <paid></paid> put in on <date></date>; the record is kept in this tab only.",
         "day": "Written down: <count></count> purchases, <paid></paid> put in on <date></date>; the record is kept in this tab only.",
-        "other": "Written down: <count></count> purchases, <paid></paid> put in from <first></first> to <last></last>; the record is kept in this tab only."
+        "other": "Written down: <count></count> purchases, <paid></paid> put in from <first></first> to <last></last>; the record is kept in this tab only.",
+        "removed": "Removed: the purchase of <coin></coin> on <date></date>."
       },
       "line": {
         "estimate": "<units></units> (estimated from the day's reference close)",
