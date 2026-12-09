@@ -67,6 +67,11 @@ export type ExchangeFile = {
   readonly leftOut: readonly LeftOutRow[];
   /** The trades a cancellation in the file pairs, each under the key it would have had (Trade Republic only). */
   readonly cancelled: readonly Movement[];
+  /**
+   * The buys of another asset class than crypto (a fund, a share), counted and never read further (Trade Republic
+   * only; Kraken's reader leaves it absent).
+   */
+  readonly otherBuys?: number;
 };
 
 // "The reader reads txid, refid, time, type, subtype, asset, amount and fee by header name, in any order, and
