@@ -9,7 +9,8 @@ import {
 } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { chartGeometry, gap, noWorthReason, putInOn, putInSteps, worthSeries } from './long-view.ts';
+import { createFormatters } from '../../../lib/format';
+import { chartGeometry, gap, noWorthReason, putInOn, putInSteps, tickDecimals, worthSeries } from './long-view.ts';
 import type { Purchase } from './record.ts';
 
 // The record page's long view (docs/DOMAIN.md §3.11 and §3.14): the money put in as it grew, what the units bought were
@@ -323,5 +324,24 @@ describe('chartGeometry', () => {
       ),
       { numRuns: 200 },
     );
+  });
+});
+
+describe('tickDecimals', () => {
+  const VIEW = { width: 300, height: 120 };
+  const { money: format } = createFormatters('en-GB', 'en-GB');
+  const labels = (paid: string) => {
+    const { yTicks } = chartGeometry(putInSteps([purchase(BTC, paid, '2026-01-02', null)]), null, VIEW);
+    const decimals = tickDecimals(yTicks);
+    return yTicks.map((tick) => format(tick.value, 'EUR', { decimals }));
+  };
+
+  it('shows cents on every label when a tick is not a whole euro', () => {
+    expect(labels('1')).toEqual(['€0.00', '€0.20', '€0.40', '€0.60', '€0.80', '€1.00']);
+    expect(labels('2')).toEqual(['€0.00', '€0.50', '€1.00', '€1.50', '€2.00']);
+  });
+
+  it('keeps whole euros when every tick is one', () => {
+    expect(labels('20')).toEqual(['€0', '€5', '€10', '€15', '€20']);
   });
 });
