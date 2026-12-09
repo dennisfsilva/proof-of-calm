@@ -939,8 +939,9 @@ device, under `proof-of-calm-backup-YYYY-MM-DD.json` dated the device's day. A c
 Portugal's profile; `other` and none write under the generic profile `XX`, since the record page names no other
 country; both profiles come with their rule versions from the prerendered page, read at the build's day. A file's
 purchase keeps the venue the app's exchange import stores for that exchange (`Kraken`, `Trade Republic`), so the Log
-shows the same place after a restore. A purchase the file cannot hold, one whose id or coin the app refuses
-included, is counted with §3.13's `leftOut`, and the page says how many; an empty record writes no file.
+shows the same place after a restore. Purchases the file cannot hold (an id or coin the app refuses) count in
+§3.13's `leftOut`, and the page shows the count. A record with no purchase the file can hold, an empty one included,
+writes no file, and the page says so.
 
 ### 3.12 Reminders, annual review, rule changes
 
