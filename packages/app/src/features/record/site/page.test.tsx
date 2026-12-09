@@ -512,6 +512,20 @@ describe('the file part', () => {
     );
   });
 
+  it('leaves each summary’s display to the browser, so its disclosure marker shows, in a 44 px row', () => {
+    // A flex or grid summary is no list item, so Chromium draws no marker and nothing shows that it opens. The island
+    // replaces the file part's summary's children, so the marker is the browser's, not an icon inside it.
+    const summaries = all(render().doc, 'summary');
+    expect(summaries).toHaveLength(2);
+    for (const summary of summaries) {
+      expect(
+        [...summary.classList].filter((name) => /^(inline-)?(flex|grid|block|table|contents)$/.test(name)),
+      ).toEqual([]);
+      expect(summary.classList.contains('list-none')).toBe(false);
+      expect(summary.classList.contains('min-h-target')).toBe(true);
+    }
+  });
+
   it('opens the other-assets door in the same tab at its fixed address, naming no venue', () => {
     const { doc } = render();
     const other = one(doc, 'p#record-file-other');
