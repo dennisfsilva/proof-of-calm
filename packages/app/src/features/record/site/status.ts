@@ -6,6 +6,7 @@ import type { Purchase } from './record';
 
 export type StatusFill =
   | { readonly form: 'one'; readonly count: 1; readonly paid: Money; readonly date: CalendarDate }
+  | { readonly form: 'day'; readonly count: number; readonly paid: Money; readonly date: CalendarDate }
   | {
       readonly form: 'other';
       readonly count: number;
@@ -14,7 +15,10 @@ export type StatusFill =
       readonly last: CalendarDate;
     };
 
-/** Null while nothing is written down; one purchase fills its amount and date, more their total and first and last. */
+/**
+ * Null while nothing is written down; one purchase fills its amount and date, more their total and first and last, or
+ * their total and the one date they share (`day`), so the status never reads "from 1 Mar 2025 to 1 Mar 2025".
+ */
 export function statusFill(purchases: readonly Purchase[]): StatusFill | null {
   const [head, ...rest] = purchases;
   if (head === undefined) return null;
@@ -25,5 +29,6 @@ export function statusFill(purchases: readonly Purchase[]): StatusFill | null {
     if (compareDates(each.date, first) < 0) first = each.date;
     if (compareDates(each.date, last) > 0) last = each.date;
   }
-  return { form: 'other', count: purchases.length, paid, first, last };
+  const count = purchases.length;
+  return first === last ? { form: 'day', count, paid, date: first } : { form: 'other', count, paid, first, last };
 }
