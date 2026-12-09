@@ -195,6 +195,14 @@ describe('noWorthReason', () => {
     expect(worthSeries(purchases, HISTORIES, day('2026-01-10'))).toBeNull();
     expect(noWorthReason(purchases, HISTORIES)).toBe('noCloses');
   });
+
+  it('names no close so far when a bought coin’s loaded file holds no day, which has no end date to name', () => {
+    const purchases = [purchase(BTC, '50', '2026-01-07', '0.5'), purchase(ETH, '20', '2026-01-08', '2')];
+    const histories = new Map([...HISTORIES, [ETH, history()]]);
+    expect(worthSeries(purchases, histories, day('2026-01-10'))).toBeNull();
+    expect(closesEnd(purchases, histories)).toBeNull();
+    expect(noWorthReason(purchases, histories)).toBe('noClosesNone');
+  });
 });
 
 describe('closesEnd', () => {

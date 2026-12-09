@@ -117,7 +117,7 @@ describe('the record page’s chart', () => {
     expect(worth.hidden).toBe(true);
   });
 
-  it('holds the gap sentences and the two reasons for no worth line as templates', () => {
+  it('holds the gap sentences and the three reasons for no worth line as templates', () => {
     const { doc } = render();
     const figure = one(doc, 'figure[data-chart]');
     expect(templateText(figure, 'template[data-gap="above"]')).toBe('Worth on , above the put in by that day.');
@@ -131,6 +131,12 @@ describe('the record page’s chart', () => {
     );
     const end = (one(figure, 'template[data-gap="noCloses"]') as HTMLTemplateElement).content;
     expect([...end.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual(['last']);
+    // A bought coin's file with no day has no end date to name.
+    expect(templateText(figure, 'template[data-gap="noClosesNone"]')).toBe(
+      'No worth line yet: a coin listed has no reference close so far.',
+    );
+    const none = (one(figure, 'template[data-gap="noClosesNone"]') as HTMLTemplateElement).content;
+    expect(none.querySelectorAll('[data-slot]')).toHaveLength(0);
   });
 
   it('writes the data line as one element: LEGAL §4’s row, then §9’s past-performance sentence', () => {
