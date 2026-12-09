@@ -1,6 +1,7 @@
 import type { CalendarDate, CoinId, Instant, Money, Units } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { KeptSchema, keepState, recordDigest, withKept } from './kept.ts';
+import * as z from 'zod/mini';
+import { KEPT_KEY, keepState, readKept, recordDigest, writeKept } from './kept.ts';
 import {
   addPurchase,
   type PageRecord,
@@ -14,7 +15,8 @@ import {
 } from './record.ts';
 
 // The Keep bar's state (docs/DOMAIN.md §3.11): when the keep page last handed the record file to the browser, and a
-// digest of the record then, kept on the tab's record so the record page can tell never kept, kept and changed since.
+// digest of the record then, kept under its own key beside the tab's record so the record page can tell never kept,
+// kept and changed since.
 
 /** The tab's storage, as the three methods the record uses, over a Map. */
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -45,62 +47,82 @@ const other: Purchase = { ...purchase, id: 'p2', coin: 'ETH' as CoinId, units: n
 const AT = '2026-12-09T10:15:00.000Z' as Instant;
 const record: PageRecord = { v: 1, country: 'pt', purchases: [purchase, other] };
 
+/** The record envelope of every build before b2b568532 (ee41cb21e's PageRecordSchema): strict, so an extra key empties. */
+const STRICT_ENVELOPE = z.strictObject({
+  v: z.literal(1),
+  country: z.nullable(z.enum(['pt', 'other'])),
+  purchases: z.array(z.unknown()),
+});
+
+/** What the keep page's island does on its press once the file is handed: reads the record, writes only the stamp. */
+function pressKeep(storage: ReturnType<typeof memoryStorage>, at: Instant) {
+  writeKept(storage, readRecord(storage), at);
+}
+
 describe('the kept stamp', () => {
-  it('a 5c record without kept reads as never kept', () => {
-    const stored = JSON.stringify({ v: 1, country: 'other', purchases: [purchase] });
-    const read = readRecord(memoryStorage({ [RECORD_KEY]: stored }));
-    expect('kept' in read).toBe(false);
-    expect(keepState(read)).toEqual({ kind: 'never' });
+  it('a tab with no stamp reads as never kept', () => {
+    const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify({ v: 1, country: 'other', purchases: [purchase] }) });
+    expect(readKept(storage)).toBeNull();
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'never' });
   });
 
   it('hidden with no purchases', () => {
-    expect(keepState({ v: 1, country: null, purchases: [] })).toEqual({ kind: 'hidden' });
-    expect(keepState(withKept({ v: 1, country: 'pt', purchases: [] }, AT))).toEqual({ kind: 'hidden' });
+    const storage = memoryStorage();
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'hidden' });
+    pressKeep(storage, AT);
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'hidden' });
   });
 
-  it('reads as kept at its time until the purchases or the country change', () => {
-    const kept = withKept(record, AT);
-    expect(KeptSchema.parse(kept.kept)).toEqual({ at: AT, digest: recordDigest(record) });
-    expect(keepState(kept)).toEqual({ kind: 'current', at: AT });
-    expect(keepState(addPurchase(kept, { ...purchase, id: 'p3' }))).toEqual({ kind: 'changed' });
-    expect(keepState(removePurchase(kept, 'p2'))).toEqual({ kind: 'changed' });
-    expect(keepState(setUnits(kept, 'p2', '2' as Units))).toEqual({ kind: 'changed' });
-    expect(keepState({ ...kept, country: 'other' })).toEqual({ kind: 'changed' });
+  it('writes the stamp under its own key and reads as kept at its time until the purchases or the country change', () => {
+    const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify(record) });
+    pressKeep(storage, AT);
+    expect(JSON.parse(storage.values.get(KEPT_KEY) as string)).toEqual({ v: 1, at: AT, digest: recordDigest(record) });
+    const kept = readKept(storage);
+    expect(keepState(record, kept)).toEqual({ kind: 'current', at: AT });
+    expect(keepState(addPurchase(record, { ...purchase, id: 'p3' }), kept)).toEqual({ kind: 'changed' });
+    expect(keepState(removePurchase(record, 'p2'), kept)).toEqual({ kind: 'changed' });
+    expect(keepState(setUnits(record, 'p2', '2' as Units), kept)).toEqual({ kind: 'changed' });
+    expect(keepState({ ...record, country: 'other' }, kept)).toEqual({ kind: 'changed' });
     // Kept again, the changed record reads as kept at the new time.
     const later = '2026-12-09T11:00:00.000Z' as Instant;
-    expect(keepState(withKept(addPurchase(kept, { ...purchase, id: 'p3' }), later))).toEqual({
-      kind: 'current',
-      at: later,
-    });
+    writeRecord(storage, addPurchase(record, { ...purchase, id: 'p3' }));
+    pressKeep(storage, later);
+    expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'current', at: later });
   });
 
-  // A rollback read (.claude/rules/app-storage.md): today's schema and every rewrite keep the key a later build wrote.
-  it("a record holding kept reads under today's PageRecordSchema and keeps kept through addPurchase, removePurchase, setUnits and writeRecord", () => {
-    const stamped = withKept(record, AT);
-    const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify(stamped) });
-    expect(PageRecordSchema.safeParse(JSON.parse(storage.values.get(RECORD_KEY) as string)).success).toBe(true);
-    const read = readRecord(storage);
-    expect(read).toEqual(stamped);
-    const rewritten = setUnits(removePurchase(addPurchase(read, { ...purchase, id: 'p3' }), 'p1'), 'p2', '2' as Units);
-    writeRecord(storage, rewritten);
-    const again = JSON.parse(storage.values.get(RECORD_KEY) as string);
-    expect(again.kept).toEqual(stamped.kept);
-    expect(keepState(readRecord(storage))).toEqual({ kind: 'changed' });
+  // A rollback read (.claude/rules/app-storage.md): the builds before b2b568532 read the record with a strict envelope
+  // and remove the whole stored value when it holds a key they do not know, so the stamp never enters the record.
+  it('leaves the record as stored, which the strict envelope of the builds before b2b568532 still reads', () => {
+    const stored = JSON.stringify(record);
+    const storage = memoryStorage({ [RECORD_KEY]: stored });
+    pressKeep(storage, AT);
+    expect(storage.values.get(RECORD_KEY)).toBe(stored);
+    // The record page's next write, after a Keep press, holds no key beyond v, country and purchases either.
+    writeRecord(storage, addPurchase(readRecord(storage), { ...purchase, id: 'p3' }));
+    const after = JSON.parse(storage.values.get(RECORD_KEY) as string);
+    expect(Object.keys(after).sort()).toEqual(['country', 'purchases', 'v']);
+    expect(STRICT_ENVELOPE.safeParse(after).success).toBe(true);
+    expect(PageRecordSchema.safeParse(after).success).toBe(true);
   });
 
-  it('a refused kept leaves the purchases and reads as never', () => {
+  it('a missing or refused stamp reads as never and leaves the record untouched', () => {
+    const stored = JSON.stringify(record);
     for (const kept of [
-      { at: 'yesterday', digest: recordDigest(record) },
-      { at: AT, digest: 'ABCDEF12' },
-      { at: AT, digest: recordDigest(record), extra: true },
-      'kept',
-      null,
+      undefined,
+      JSON.stringify({ v: 1, at: 'yesterday', digest: recordDigest(record) }),
+      JSON.stringify({ v: 1, at: AT, digest: 'ABCDEF12' }),
+      JSON.stringify({ v: 1, at: AT, digest: recordDigest(record), extra: true }),
+      JSON.stringify({ v: 2, at: AT, digest: recordDigest(record) }),
+      JSON.stringify({ at: AT, digest: recordDigest(record) }),
+      JSON.stringify('kept'),
+      'null',
+      '{not json',
     ]) {
-      const storage = memoryStorage({ [RECORD_KEY]: JSON.stringify({ ...record, kept }) });
-      const read = readRecord(storage);
-      expect(read.purchases).toEqual(record.purchases);
-      expect(read.country).toBe('pt');
-      expect(keepState(read)).toEqual({ kind: 'never' });
+      const storage = memoryStorage({ [RECORD_KEY]: stored, ...(kept === undefined ? {} : { [KEPT_KEY]: kept }) });
+      expect(readKept(storage), String(kept)).toBeNull();
+      expect(keepState(readRecord(storage), readKept(storage))).toEqual({ kind: 'never' });
+      expect(storage.values.get(RECORD_KEY)).toBe(stored);
+      expect(storage.values.get(KEPT_KEY)).toBe(kept);
     }
   });
 
