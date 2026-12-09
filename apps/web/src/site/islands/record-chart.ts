@@ -10,6 +10,7 @@ import {
   gap,
   noWorthReason,
   type PageRecord,
+  percent,
   putInOn,
   putInSteps,
   tickDecimals,
@@ -44,6 +45,10 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
   const usdLine = find<HTMLElement>('[data-chart-usd]');
   const worthLegend = find<HTMLElement>('[data-legend="worth"]');
   const dot = find<SVGCircleElement>('[data-worth-dot]');
+  // The labels' svg has no viewBox: a plot coordinate becomes a percent of the viewBox the lines are drawn in.
+  const labels = find<SVGSVGElement>('[data-labels]').dataset;
+  const across = (x: number) => percent(Number(labels.left) + x, Number(labels.viewWidth));
+  const down = (y: number) => percent(Number(labels.top) + y, Number(labels.viewHeight));
   const money = (amount: Decimal) => format.money(amount, 'EUR');
   let drawing = 0;
 
@@ -64,18 +69,18 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
     find('[data-put-in]').setAttribute('d', shape.putInPath);
     find('[data-worth]').setAttribute('d', shape.worthPath);
     dot.toggleAttribute('hidden', shape.worthDot === null);
-    dot.setAttribute('cx', String(shape.worthDot?.x ?? 0));
-    dot.setAttribute('cy', String(shape.worthDot?.y ?? 0));
+    dot.setAttribute('cx', across(shape.worthDot?.x ?? 0));
+    dot.setAttribute('cy', down(shape.worthDot?.y ?? 0));
     const decimals = tickDecimals(shape.yTicks);
     all('[data-y-tick]').forEach((text, at) => {
       const tick = shape.yTicks[at];
       text.textContent = tick ? format.money(tick.value, 'EUR', { decimals }) : '';
-      text.setAttribute('y', String(tick?.y ?? 0));
+      text.setAttribute('y', down(tick?.y ?? 0));
     });
     all('[data-x-tick]').forEach((text, at) => {
       const tick = shape.xTicks[at];
       text.textContent = tick ? format.date(tick.date) : '';
-      text.setAttribute('x', String(tick?.x ?? 0));
+      text.setAttribute('x', across(tick?.x ?? 0));
     });
 
     // The gap sentence and the data line show only while a worth line or dot is drawn; the US dollar line only while

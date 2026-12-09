@@ -1,4 +1,5 @@
 import { useTranslations } from 'use-intl';
+import { percent } from './long-view';
 
 // The record page's long view (docs/DOMAIN.md §3.14; ADR-0022): the money put in and what the units bought were worth,
 // on one axis from zero, prerendered empty and hidden. The page's script sets the paths, the dot and the ticks, and
@@ -9,7 +10,7 @@ import { useTranslations } from 'use-intl';
 const PLOT = { left: 72, top: 8, width: 280, height: 160 };
 const VIEW = { width: 360, height: 196 };
 const Y_SLOTS = 6;
-const TICK = 'fill-ink-2 text-13 nums';
+const TICK = 'nums text-12 fill-ink-2';
 const HIDDEN = { hidden: true };
 
 const slot = (name: string) => () => <span data-slot={name} className="nums" />;
@@ -19,40 +20,71 @@ export function RecordChart() {
   const gap = { worth: slot('worth'), date: slot('date'), amount: slot('amount'), putIn: slot('putIn') };
   return (
     <figure hidden data-chart="" className="flex flex-col gap-stack-xs">
-      <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true" className="w-full max-w-md">
-        <g
-          transform={`translate(${PLOT.left} ${PLOT.top})`}
-          data-plot=""
-          data-width={PLOT.width}
-          data-height={PLOT.height}
+      <div className="relative w-full max-w-md">
+        <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true" className="block w-full">
+          <g
+            transform={`translate(${PLOT.left} ${PLOT.top})`}
+            data-plot=""
+            data-width={PLOT.width}
+            data-height={PLOT.height}
+          >
+            <path
+              data-put-in=""
+              d=""
+              fill="none"
+              strokeWidth={2}
+              strokeDasharray="4 4"
+              strokeLinejoin="round"
+              className="stroke-ink-2"
+            />
+            <path
+              data-worth=""
+              d=""
+              fill="none"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              className="stroke-ink"
+            />
+          </g>
+        </svg>
+        {/* ADR-0022's 12 px ticks and 8 px marker at every width: an svg with no viewBox laid over the plot, so its text
+          and dot keep their size while the lines scale; the script places them in percent of the viewBox. */}
+        <svg
+          aria-hidden="true"
+          data-labels=""
+          data-left={PLOT.left}
+          data-top={PLOT.top}
+          data-view-width={VIEW.width}
+          data-view-height={VIEW.height}
+          className="absolute inset-0 h-full w-full overflow-visible"
         >
-          <path
-            data-put-in=""
-            d=""
-            fill="none"
-            strokeWidth={2}
-            strokeDasharray="4 4"
-            strokeLinejoin="round"
-            className="stroke-ink-2"
-          />
-          <path
-            data-worth=""
-            d=""
-            fill="none"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            className="stroke-ink"
-          />
           {/* React's SVG props have no `hidden`; the script toggles the attribute, which preflight's [hidden] rule hides. */}
-          <circle data-worth-dot="" {...HIDDEN} r={3} className="fill-ink" />
+          <circle data-worth-dot="" {...HIDDEN} r={4} className="fill-ink" />
           {Array.from({ length: Y_SLOTS }, (_, at) => (
-            <text key={at} data-y-tick="" x={-8} textAnchor="end" dominantBaseline="middle" className={TICK} />
+            <text
+              key={at}
+              data-y-tick=""
+              x={percent(PLOT.left - 8, VIEW.width)}
+              textAnchor="end"
+              dominantBaseline="middle"
+              className={TICK}
+            />
           ))}
-          <text data-x-tick="" y={PLOT.height + 20} textAnchor="start" className={TICK} />
-          <text data-x-tick="" y={PLOT.height + 20} textAnchor="end" className={TICK} />
-        </g>
-      </svg>
+          <text
+            data-x-tick=""
+            y={percent(PLOT.top + PLOT.height + 20, VIEW.height)}
+            textAnchor="start"
+            className={TICK}
+          />
+          <text
+            data-x-tick=""
+            y={percent(PLOT.top + PLOT.height + 20, VIEW.height)}
+            textAnchor="end"
+            className={TICK}
+          />
+        </svg>
+      </div>
       <ul className="flex flex-wrap gap-x-target-gap text-13 text-ink-2">
         <li data-legend="put-in" className="flex items-center gap-2">
           <span aria-hidden="true" className="w-4 border-ink-2 border-t-2 border-dashed" />

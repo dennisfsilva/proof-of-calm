@@ -203,6 +203,9 @@ test('the long view draws the money put in and the worth, says the gap and dates
   );
   // Bitcoin's days hold no close converted from US dollars, so no FX part and no line naming such coins.
   await expect(chart(page).locator('[data-chart-usd]')).toBeHidden();
+  // ADR-0022 and DESIGN §5: the tick labels keep 12 px at 360 px, since their svg has no viewBox to scale them.
+  await expect(chart(page).locator('text[data-y-tick]').first()).toHaveCSS('font-size', '12px');
+  await expect(chart(page).locator('text[data-x-tick]').first()).toHaveCSS('font-size', '12px');
   const { scroll, width } = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     width: document.documentElement.clientWidth,

@@ -21,6 +21,7 @@ export {
   closesEnd,
   gap,
   noWorthReason,
+  percent,
   putInOn,
   putInSteps,
   tickDecimals,
