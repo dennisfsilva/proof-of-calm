@@ -1575,6 +1575,7 @@ The decision stands; German gets its own message files, wired as pt-PT's were on
 
 The decision stands; one lib namespace joins the lazy ones, and the features but Today export their
 screens by loaders.
+The four legal pages are drafts now, not placeholders, and stay English in pt-PT.
 
 - **2026-11-24, each language's country forms are the lazy namespace `countries`** (§8; the entry of
   2026-11-15 on translations). `packages/app/src/lib/countries/messages` holds seven forms per
@@ -1603,6 +1604,14 @@ screens by loaders.
   `loadEntrySheet` and `loadSkipSheet` and the onboarding barrel `loadReacknowledge`, and a lazy
   component another feature shows is loaded through such a loader, never by an `import()` of a
   barrel.
+- **2026-11-24, the drafted legal pages in pt-PT** (§6; the entry of 2026-11-18 on site messages per
+  language). Besides the four pages' objects, `legal.owner` (the identity fields the owner fills in)
+  and `legal.version` stay English in pt-PT (`apps/web/src/site/site-language.test.ts`). pt-PT shows
+  the four English drafts, so its `legal.placeholder` is gone (and German's, added on 2026-11-25,
+  with it, as nothing reads the key). The `lang="en"` marking goes element
+  by element through `englishLang` (`apps/web/lib/site-messages.ts`), so a part pt-PT translates
+  inside an English section carries `lang="pt-PT"`: Terms' link to the Risk page, whose title is
+  translated.
 
 ## Corrections recorded on 2026-11-24
 
