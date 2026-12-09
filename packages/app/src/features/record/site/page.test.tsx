@@ -265,7 +265,10 @@ describe('SiteRecordPage', () => {
     const edit = one(row, 'button[data-edit]');
     expect(edit.getAttribute('type')).toBe('button');
     expect(edit.getAttribute('aria-expanded')).toBe('false');
-    expect(plain(edit.textContent)).toBe('Type the units');
+    // Each line's buttons name their purchase to a screen reader, as Remove does, so a list's buttons differ.
+    expect(plain(edit.textContent)).toBe('Type the units of the purchase of  on ');
+    expect(plain(one(edit, '.sr-only').textContent)).toBe('of the purchase of  on ');
+    expect(all(edit, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
     const panel = one(row, '[data-units-form]');
     expect(panel.hidden).toBe(true);
     expect(plain(one(panel, 'label').textContent)).toBe('Units bought');
@@ -276,7 +279,12 @@ describe('SiteRecordPage', () => {
     expect(plain(hint.textContent)).toBe('Type the units bought, more than 0, with at most  decimal places.');
     expect(all(hint, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['places']);
     const save = one(panel, 'button[data-save]');
-    expect([save.getAttribute('type'), plain(save.textContent)]).toEqual(['button', 'Save units']);
+    expect([save.getAttribute('type'), plain(save.textContent)]).toEqual([
+      'button',
+      'Save units of the purchase of  on ',
+    ]);
+    expect(plain(one(save, '.sr-only').textContent)).toBe('of the purchase of  on ');
+    expect(all(save, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['coin', 'date']);
     const remove = one(row, 'button[data-remove]');
     expect(remove.getAttribute('type')).toBe('button');
     expect(plain(remove.textContent)).toBe('Remove the purchase of  on ');

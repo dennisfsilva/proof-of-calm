@@ -232,22 +232,25 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   await writeDown(page);
   const before = requests.length;
   const line = lines(page).first();
-  const edit = line.getByRole('button', { name: 'Type the units' });
+  // Each line's buttons name their purchase, so a list's buttons differ for a screen reader.
+  const purchase = `of the purchase of Bitcoin on ${written(BOUGHT)}`;
+  const edit = line.getByRole('button', { name: `Type the units ${purchase}`, exact: true });
   await expect(edit).toHaveAttribute('aria-expanded', 'false');
   await edit.click();
   await expect(edit).toHaveAttribute('aria-expanded', 'true');
   const units = line.getByLabel('Units bought');
   await expect(units).toBeFocused();
   await units.fill('0.000000001');
-  await line.getByRole('button', { name: 'Save units' }).click();
+  const save = line.getByRole('button', { name: `Save units ${purchase}`, exact: true });
+  await save.click();
   await expect(units).toHaveAccessibleDescription('Type the units bought, more than 0, with at most 8 decimal places.');
   await expect(units).toHaveAttribute('aria-invalid', 'true');
   await units.fill('0,5');
-  await line.getByRole('button', { name: 'Save units' }).click();
+  await save.click();
   await expect(line).toContainText(/0\.50000000\sBTC \(typed by you\)/);
   await expect(line).not.toContainText('estimated');
   await expect(page.locator('[data-credit-line]')).toBeHidden();
-  await expect(line.getByRole('button', { name: 'Type the units' })).toBeFocused();
+  await expect(line.getByRole('button', { name: `Type the units ${purchase}`, exact: true })).toBeFocused();
   // Typing units asks for nothing.
   expect(requests.slice(before).map((request) => request.url())).toEqual([]);
   expect(await violations(page)).toEqual([]);
