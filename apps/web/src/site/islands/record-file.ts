@@ -1,4 +1,4 @@
-// The record page's "Read a file" (docs/DOMAIN.md, the record page's file read; #770), bundled into the record island
+// The record page's "Read a file" (docs/DOMAIN.md §3.11, the record page's file read), bundled into the record island
 // like record-chart.ts. The exchange readers and the ZIP reader are the island's lazy chunk, loaded on the first read
 // (ADR-0045 Deviations of 2026-12-09, the split build), so the page's first script carries none of them. The file is
 // read on the device; every word shown is a template of the prerendered file part (file-part.tsx), filled through
