@@ -4,10 +4,16 @@
 // coins and countries the page carries. Out of search whatever the public pages' switch says, as one of NOINDEX_PAGES
 // (lib/site/indexing.ts), since it shows only what a tab holds.
 
-import { type KeepCountries, type PageCoin, SiteKeepPage } from '@proofofcalm/app/features/record/site';
-import recordMessages from '@proofofcalm/app/messages/en/record.json';
+import {
+  type KeepCountries,
+  type PageCoin,
+  type PageLanguage,
+  RECORD_MESSAGES,
+  SiteKeepPage,
+} from '@proofofcalm/app/features/record/site';
 import { countryRules, GENERIC_COUNTRY, loadProfile, OFFERED } from '@proofofcalm/content';
 import { SiteLayout, SiteMain } from './layout';
+import { PAGE_PREFIX } from './record';
 
 /** Portugal's rules and the generic profile's, which a country of other or none restores under, at their versions. */
 export async function keepCountries(): Promise<KeepCountries> {
@@ -27,19 +33,21 @@ type KeepInput = {
   coins: readonly PageCoin[];
   keep: KeepCountries;
   islands?: { boot: string; entries: { keep?: string | undefined } } | undefined;
+  language: PageLanguage;
 };
 
-export function recordKeepPage({ coins, keep, islands }: KeepInput) {
+export function recordKeepPage({ coins, keep, islands, language }: KeepInput) {
   const offered = OFFERED.filter((coin) => coins.some((each) => each.id === coin.id));
   return {
-    title: recordMessages.keep.title,
+    title: RECORD_MESSAGES[language].keep.title,
     body: (
       <SiteLayout siteLine={false}>
         <SiteMain>
           <SiteKeepPage
-            links={{ risk: '/risk', record: '/en/record', app: '/today' }}
+            links={{ risk: '/risk', record: `${PAGE_PREFIX[language]}record`, app: '/today' }}
             coins={offered}
             countries={keep}
+            language={language}
           />
         </SiteMain>
       </SiteLayout>

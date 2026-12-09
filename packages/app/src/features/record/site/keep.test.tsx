@@ -21,7 +21,7 @@ const COUNTRIES: KeepCountries = {
   XX: { code: 'XX', ruleVersion: 1, holdingRule: { kind: 'none' } },
 };
 const doc = new DOMParser().parseFromString(
-  renderToStaticMarkup(<SiteKeepPage links={LINKS} coins={COINS} countries={COUNTRIES} />),
+  renderToStaticMarkup(<SiteKeepPage links={LINKS} coins={COINS} countries={COUNTRIES} language="en" />),
   'text/html',
 );
 const keep = record.keep;

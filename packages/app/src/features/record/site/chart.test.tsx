@@ -32,6 +32,7 @@ const render = () => {
       portugal={null}
       today={'2026-12-08' as CalendarDate}
       links={{ risk: '/site/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' }}
+      language="en"
     />,
   );
   return { html, doc: new DOMParser().parseFromString(html, 'text/html') };

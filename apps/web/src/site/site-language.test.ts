@@ -200,11 +200,15 @@ it('writes the Portuguese checked line as before', () => {
 });
 
 describe('a site page in English', () => {
-  // Byte for byte as on main: the branch's gate compares the built pages with main's (`diff -r`).
-  it.each(sitePages(data))('%s takes English by default and no pt-PT mark', (name: SitePage) => {
-    const html = renderSitePage(name, ASSETS, data);
-    expect(renderSitePage(name, ASSETS, data, 'en')).toBe(html);
-    expect(html).toContain('<html lang="en">');
-    expect(html).not.toContain('pt-PT');
-  });
+  // Byte for byte as on main: the branch's gate compares the built pages with main's (`diff -r`). The pages under
+  // /pt/ take pt-PT from their prefix (record-pt.test.ts).
+  it.each(sitePages(data).filter((name) => !name.startsWith('pt/')))(
+    '%s takes English by default and no pt-PT mark',
+    (name: SitePage) => {
+      const html = renderSitePage(name, ASSETS, data);
+      expect(renderSitePage(name, ASSETS, data, 'en')).toBe(html);
+      expect(html).toContain('<html lang="en">');
+      expect(html).not.toContain('pt-PT');
+    },
+  );
 });
