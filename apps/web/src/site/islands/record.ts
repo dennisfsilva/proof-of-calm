@@ -18,6 +18,7 @@ import {
   type PageRecord,
   pageCredit,
   pricedPurchase,
+  publishedEnd,
   readCoinOption,
   readEntry,
   readRecord,
@@ -56,6 +57,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     root.querySelector<T>(selector) as T;
   date.max = today;
   for (const max of form.querySelectorAll('[data-max]')) max.textContent = format.date(today);
+  const heldTo = $<HTMLElement>(form, '[data-held-to]');
 
   const options = new Map<CoinId, { coin: PageCoin; option: HTMLElement }>();
   for (const option of listbox.querySelectorAll<HTMLElement>('[role="option"]')) {
@@ -146,6 +148,9 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     // rule) the block's one sentence shows whenever Portugal is chosen.
     const dated = ruleText === undefined || lines.some(({ view }) => view.holding !== null);
     if (portugal) portugal.hidden = record.country !== 'pt' || !dated;
+    // The day the lines' days held count to: the same `today` as every line's view, in this pass.
+    heldTo.hidden = lines.length === 0;
+    time($<HTMLTimeElement>(heldTo, 'time'), today);
     list.replaceChildren(
       ...lines.map(({ purchase, view }) => {
         const coin = options.get(purchase.coin)?.coin;
@@ -200,11 +205,19 @@ if (field && listbox && paid && date && form && submit && failed && status && li
       });
     place(status, gone ?? null, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
     const used = pageCredit(record.purchases);
+    const end = publishedEnd(
+      record.purchases.map((each) => each.coin),
+      (coin) => options.get(coin)?.coin.last,
+    );
     credit.hidden = used === null;
-    const line = used && fill($(credit, `template[data-credit="${used.kind}"]`), {});
-    if (line && used?.fx) line.append(fill($(credit, 'template[data-credit-fx]'), {}));
-    place(credit, line);
-    void draw(record.purchases);
+    // DATA-LICENSE's words as they stand, then the day the closes end on; a coin the page no longer lists gives no day.
+    const words = (selector: string) => $(credit, selector).content.textContent ?? '';
+    const named =
+      used && words(`template[data-credit="${used.kind}"]`) + (used.fx ? words('template[data-credit-fx]') : '');
+    const sentence = named !== null && end !== null ? { credit: named, last: format.date(end) } : null;
+    const line = sentence ? fill($(credit, 'template[data-credit-sentence]'), sentence) : named;
+    place(credit, typeof line === 'string' ? document.createTextNode(line) : line);
+    void draw(record.purchases, end, used !== null);
   };
 
   // A hint names itself in its field's aria-describedby only while it shows (accname 2A).

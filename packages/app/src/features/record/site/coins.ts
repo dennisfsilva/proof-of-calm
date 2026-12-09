@@ -1,4 +1,4 @@
-import { type CalendarDate, CalendarDateSchema, type CoinId, CoinIdSchema } from '@proofofcalm/core';
+import { type CalendarDate, CalendarDateSchema, type CoinId, CoinIdSchema, compareDates } from '@proofofcalm/core';
 import type { DatasetIndex } from '@proofofcalm/data';
 import * as z from 'zod/mini';
 
@@ -114,4 +114,22 @@ const RECORD_MIN = '2009-01-03' as CalendarDate;
  */
 export function dateBounds(today: CalendarDate): { min: CalendarDate; max: CalendarDate } {
   return { min: RECORD_MIN, max: today };
+}
+
+/**
+ * The last day every coin of the record has a published close on: the earliest of their last closes in the dataset's
+ * index, which `lastOf` reads from each coin option. The credit line names it, and the chart's no-closes line takes the same day.
+ * Null when the record holds no coin, or a coin the page does not list, whose end the index does not give.
+ */
+export function publishedEnd(
+  coins: Iterable<CoinId>,
+  lastOf: (coin: CoinId) => CalendarDate | undefined,
+): CalendarDate | null {
+  let end: CalendarDate | null = null;
+  for (const id of coins) {
+    const last = lastOf(id);
+    if (last === undefined) return null;
+    if (end === null || compareDates(last, end) < 0) end = last;
+  }
+  return end;
 }

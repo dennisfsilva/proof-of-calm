@@ -1,7 +1,15 @@
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { comboboxKey, dateBounds, matchCoins, type PageCoin, pageCoins, readCoinOption } from './coins.ts';
+import {
+  comboboxKey,
+  dateBounds,
+  matchCoins,
+  type PageCoin,
+  pageCoins,
+  publishedEnd,
+  readCoinOption,
+} from './coins.ts';
 
 // The record page's one search field over the coins with reference closes (no native select: WebKit refuses one under
 // the hashed CSP), and the dates a purchase of the chosen coin can take.
@@ -71,6 +79,25 @@ describe('matchCoins', () => {
 describe('dateBounds', () => {
   it('runs from the first day of Bitcoin, 2009-01-03, to today, whatever the coin’s file holds', () => {
     expect(dateBounds(day('2026-12-08'))).toEqual({ min: '2009-01-03', max: '2026-12-08' });
+  });
+});
+
+describe('publishedEnd', () => {
+  const listed = new Map(
+    [coin('BTC', 'Bitcoin', '2014-01-07', '2026-12-03'), coin('SOL', 'Solana', '2020-08-11', '2026-11-28')].map(
+      (each) => [each.id, each],
+    ),
+  );
+  const of = (...coins: string[]) => publishedEnd(coins as CoinId[], (id) => listed.get(id)?.last);
+
+  it('is the earliest last close among the record’s coins, as the dataset’s index gives it', () => {
+    expect(of('BTC')).toBe('2026-12-03');
+    expect(of('BTC', 'SOL', 'BTC')).toBe('2026-11-28');
+  });
+
+  it('is null for no coin, or for a coin the page does not list', () => {
+    expect(of()).toBeNull();
+    expect(of('BTC', 'XRP')).toBeNull();
   });
 });
 

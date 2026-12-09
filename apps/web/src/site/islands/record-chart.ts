@@ -5,7 +5,6 @@
 import {
   chartCredit,
   chartGeometry,
-  closesEnd,
   type createFormatters,
   gap,
   noWorthReason,
@@ -34,7 +33,10 @@ export type ChartParts = {
   readonly name: (coin: CoinId) => string;
 };
 
-/** Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. */
+/**
+ * Returns the figure's drawing: called after every render, it draws the purchases given, and drops a stale draw. `end` is
+ * the last published close the credit line names (`publishedEnd`), and `credited` whether that line shows.
+ */
 export function recordChart(figure: HTMLElement, { today, format, fill, place, load, name }: ChartParts) {
   const find = <T extends Element>(selector: string) => figure.querySelector(selector) as T;
   const all = (selector: string) => [...figure.querySelectorAll(selector)];
@@ -52,7 +54,7 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
   const money = (amount: Decimal) => format.money(amount, 'EUR');
   let drawing = 0;
 
-  return async (purchases: Purchases) => {
+  return async (purchases: Purchases, end: CalendarDate | null, credited: boolean) => {
     const run = ++drawing;
     figure.hidden = purchases.length === 0;
     if (purchases.length === 0) return;
@@ -92,10 +94,11 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
     usdLine.hidden = !credit?.fx;
     if (!series || !last || !credit) {
       const reason = noWorthReason(purchases, histories);
-      const end = closesEnd(purchases, histories);
       const reasonSlots = end === null ? {} : { last: format.date(end) };
-      // A file that could not be read names no reason: the next Write down asks for it again.
-      return place(gapLine, reason === 'notLoaded' ? null : fill(find(`template[data-gap="${reason}"]`), reasonSlots));
+      // A file that could not be read names no reason: the next Write down asks for it again. The credit line names
+      // the same end from the same index, so while it shows, the no-closes line yields and the end is said once.
+      const silent = reason === 'notLoaded' || (reason === 'noCloses' && credited);
+      return place(gapLine, silent ? null : fill(find(`template[data-gap="${reason}"]`), reasonSlots));
     }
     const putIn = putInOn(steps, last.date);
     const { kind, amount } = gap(putIn, last.value);
