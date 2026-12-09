@@ -209,8 +209,8 @@ test('a ZIP with no CSV file and a picture are refused, each with its own words,
 
 test('a file over the cap is refused before the readers load', async ({ page }) => {
   await open(page);
-  await input(page).setInputFiles({ name: 'big.csv', mimeType: 'text/csv', buffer: Buffer.alloc(5_000_001, 0x41) });
-  await expect(result(page)).toHaveText(/^This file is larger than 5 MB, so it was not read\./);
+  await input(page).setInputFiles({ name: 'big.csv', mimeType: 'text/csv', buffer: Buffer.alloc(2_000_001, 0x41) });
+  await expect(result(page)).toHaveText(/^This file is larger than 2 MB, so it was not read\./);
   expect(readers()).toEqual([]);
   await expect(lines(page)).toHaveCount(0);
 });

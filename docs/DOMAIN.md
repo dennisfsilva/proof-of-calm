@@ -909,7 +909,7 @@ The record page's file read (decided 2026-12-09; `readPageFile` in
 export, read by §3.13's `readExchangeFile`, into purchases on the page, on the device; nothing of the file leaves it.
 
 - A ZIP opens its one CSV file (`readFileText` in `packages/app/src/lib/adapters/zip.ts`, re-exported beside
-  `readPageFile`), under the page's cap of 5,000,000 bytes (`PAGE_FILE_MAX_BYTES` in
+  `readPageFile`), under the page's cap of 2,000,000 bytes (`PAGE_FILE_MAX_BYTES` in
   `packages/app/src/features/record/site/limits.ts`) on the CSV's text; a ZIP inside it is `zip-unsupported`.
   The core's refusals keep their codes, but `missing-columns` and `unknown-columns` are both `columns`, naming no
   column.
@@ -930,8 +930,8 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
   bounds, or a purchase the schema refuses), `other`, `currency` (another currency or no amount) and `notListed`.
   Each group's lines are ascending and distinct; `leftOutRows` counts the distinct lines of all groups.
   `otherBuys` is §3.13's count of Trade Republic's buys of other assets, 0 for Kraken.
-- The record holds at most 1,000 purchases (`PAGE_MAX_PURCHASES`, provisional until the island's measurement on a
-  phone-class run): a file that would take it past them is refused whole as `too-many`, and the record is unchanged.
+- The record holds at most 2,000 purchases (`PAGE_MAX_PURCHASES`; both caps from the read's measurement at a 6×
+  CPU throttle, `docs/ENGINEERING.md` §4): a file that would take it past them is refused whole as `too-many`, and the record is unchanged.
 
 ### 3.12 Reminders, annual review, rule changes
 
