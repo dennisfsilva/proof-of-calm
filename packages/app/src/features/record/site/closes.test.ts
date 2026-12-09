@@ -139,16 +139,16 @@ describe('chartCredit', () => {
   it('credits the days the worth line draws, from its first to its last point, not the purchases’ days', () => {
     const series = [point('2025-03-01'), point('2026-12-03')];
     expect(pageCredit([btc])).toEqual({ kind: 'kraken', fx: false });
-    expect(chartCredit([btc], [BTC], series)).toEqual({ kind: 'mixed', fx: false });
-    expect(chartCredit([btc], [BTC], [point('2025-03-01')])).toEqual({ kind: 'kraken', fx: false });
+    expect(chartCredit([btc], [BTC], series)).toEqual({ kind: 'mixed', fx: false, usd: [] });
+    expect(chartCredit([btc], [BTC], [point('2025-03-01')])).toEqual({ kind: 'kraken', fx: false, usd: [] });
   });
 
-  it('counts a coin’s days from its own first purchase only, and adds the FX part for a converted day drawn', () => {
+  it('counts a coin’s days from its own first purchase only, and names the coins with a converted day drawn, with the FX part', () => {
     const dcr: Purchase = { ...bought('2', true, true), coin: 'DCR' as CoinId, date: day('2026-05-22') };
     const series = [point('2025-03-01'), point('2026-05-22'), point('2026-12-03')];
-    expect(chartCredit([btc, dcr], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: true });
+    expect(chartCredit([btc, dcr], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: true, usd: ['DCR'] });
     const later: Purchase = { ...dcr, date: day('2026-06-01') };
-    expect(chartCredit([btc, later], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: false });
+    expect(chartCredit([btc, later], [BTC, DCR], series)).toEqual({ kind: 'mixed', fx: false, usd: [] });
   });
 
   it('gives null when no worth line is drawn', () => {

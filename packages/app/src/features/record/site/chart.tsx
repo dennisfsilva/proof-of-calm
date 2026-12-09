@@ -69,11 +69,16 @@ export function RecordChart() {
           <template data-gap="below">{t.rich('chart.below', gap)}</template>
           <template data-gap="even">{t.rich('chart.even', gap)}</template>
           <template data-gap="noUnits">{t('chart.noUnits')}</template>
-          <template data-gap="noCloses">{t('chart.noCloses')}</template>
+          <template data-gap="noCloses">{t.rich('chart.noCloses', { last: slot('last') })}</template>
         </p>
-        {/* LEGAL §4's data line with §9's past-performance sentence as its second, in one element with no link. */}
+        {/* LEGAL §4's data line with §9's past-performance sentence as its second, in one element with no link: the
+            credit for the days drawn, with its FX part after the dates (packages/data/DATA-LICENSE.md, Credit). */}
         <p hidden data-chart-data="" className="text-13 text-ink-2">
-          {t.rich('chart.data', { source: slot('source'), first: slot('first'), last: slot('last') })}
+          {t.rich('chart.data', { source: slot('source'), first: slot('first'), last: slot('last'), fx: slot('fx') })}
+        </p>
+        {/* DATA-LICENSE's line naming the drawn coins whose closes are Kraken's US dollar closes at the ECB's rate. */}
+        <p hidden data-chart-usd="" className="text-13 text-ink-2">
+          {t.rich('chart.usd', { coins: slot('coins') })}
         </p>
       </figcaption>
       {/* The data line's source, chosen by the days the chart draws (packages/data/DATA-LICENSE.md, Credit). */}

@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CalendarDate, CoinId } from '@proofofcalm/core';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { createTranslator } from 'use-intl';
 import { describe, expect, it } from 'vitest';
 import { createDateFormatter } from '../../../lib/format';
+import closes from '../../../lib/closes/messages/en.json';
 import { type PageCoin, SiteRecordPage } from './index';
 
 // The record page's long view (DOMAIN §3.14; ADR-0022), as the prerender writes it: a hidden figure the page's script
@@ -90,22 +92,24 @@ describe('the record page’s chart', () => {
     const figure = one(doc, 'figure[data-chart]');
     expect(plain(one(figure, '[data-legend="put-in"]').textContent)).toBe('Money put in');
     const worth = one(figure, '[data-legend="worth"]');
-    expect(plain(worth.textContent)).toBe("Worth at each day's reference close");
+    expect(plain(worth.textContent)).toBe("Worth of the units listed, at each day's reference close");
     expect(worth.hidden).toBe(true);
   });
 
   it('holds the gap sentences and the two reasons for no worth line as templates', () => {
     const { doc } = render();
     const figure = one(doc, 'figure[data-chart]');
-    expect(templateText(figure, 'template[data-gap="above"]')).toBe('Worth on , above the put in.');
-    expect(templateText(figure, 'template[data-gap="below"]')).toBe('Worth on , below the put in.');
-    expect(templateText(figure, 'template[data-gap="even"]')).toBe('Worth on , the same as the put in.');
+    expect(templateText(figure, 'template[data-gap="above"]')).toBe('Worth on , above the put in by that day.');
+    expect(templateText(figure, 'template[data-gap="below"]')).toBe('Worth on , below the put in by that day.');
+    expect(templateText(figure, 'template[data-gap="even"]')).toBe('Worth on , the same as the put in by that day.');
     expect(templateText(figure, 'template[data-gap="noUnits"]')).toBe(
-      'No worth line is drawn while a purchase has no units.',
+      'The chart draws no worth line while a purchase has no units: type them on its line below.',
     );
     expect(templateText(figure, 'template[data-gap="noCloses"]')).toBe(
-      'No worth line is drawn: no day from the first purchase on has a reference close for every coin held.',
+      'No worth line yet: the reference closes end on , and the line starts with the next close for every coin held.',
     );
+    const end = (one(figure, 'template[data-gap="noCloses"]') as HTMLTemplateElement).content;
+    expect([...end.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual(['last']);
   });
 
   it('writes the data line as one element: LEGAL §4’s row, then §9’s past-performance sentence', () => {
@@ -127,6 +131,34 @@ describe('the record page’s chart', () => {
       .replace('[first date]', first ?? '')
       .replace('[last date]', last ?? '')} ${past}`;
     expect(plain(line.textContent)).toBe(plain(expected));
-    expect(templateText(figure, 'template[data-source-fx]')).toBe('; FX: ECB reference rates');
+  });
+
+  it('puts the FX part after the dates, so they never read as the span of the ECB’s rates', () => {
+    const { doc } = render();
+    const figure = one(doc, 'figure[data-chart]');
+    const line = one(figure, 'figcaption [data-chart-data]');
+    const fx = templateText(figure, 'template[data-source-fx]');
+    expect(fx).toBe('; FX: ECB reference rates');
+    const slots: Record<string, string> = { source: 'Source', first: 'first', last: 'last', fx };
+    for (const slot of line.querySelectorAll<HTMLElement>('[data-slot]'))
+      slot.textContent = slots[slot.dataset.slot ?? ''] ?? '';
+    expect(plain(line.textContent)).toBe(
+      'Source, first to last; FX: ECB reference rates. Past performance is not a reliable indicator of future results.',
+    );
+  });
+
+  it('holds the line naming the coins converted from US dollars hidden, in the app’s words', () => {
+    const { doc } = render();
+    const usd = one(doc, 'figure[data-chart] figcaption [data-chart-usd]');
+    expect(usd.hidden).toBe(true);
+    expect(usd.previousElementSibling?.hasAttribute('data-chart-data')).toBe(true);
+    expect([...usd.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual(['coins']);
+    // The app's own line for a span of days in euros, as the simulator and the tax-year header fill it.
+    const t = createTranslator({ locale: 'en', messages: { closes }, namespace: 'closes' });
+    const app = t('usdLine', { coins: 'Bitcoin', count: Number.POSITIVE_INFINITY, span: 'each', next: 'none' });
+    expect(`Bitcoin${plain(usd.textContent)}`).toBe(plain(app));
+    expect(plain(usd.textContent)).toBe(
+      ": Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it.",
+    );
   });
 });

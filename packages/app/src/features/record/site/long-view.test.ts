@@ -10,7 +10,16 @@ import {
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createFormatters } from '../../../lib/format';
-import { chartGeometry, gap, noWorthReason, putInOn, putInSteps, tickDecimals, worthSeries } from './long-view.ts';
+import {
+  chartGeometry,
+  closesEnd,
+  gap,
+  noWorthReason,
+  putInOn,
+  putInSteps,
+  tickDecimals,
+  worthSeries,
+} from './long-view.ts';
 import type { Purchase } from './record.ts';
 
 // The record page's long view (docs/DOMAIN.md §3.11 and §3.14): the money put in as it grew, what the units bought were
@@ -184,6 +193,25 @@ describe('noWorthReason', () => {
     const purchases = [purchase(BTC, '50', '2026-01-07', '0.5')];
     expect(worthSeries(purchases, HISTORIES, day('2026-01-10'))).toBeNull();
     expect(noWorthReason(purchases, HISTORIES)).toBe('noCloses');
+  });
+});
+
+describe('closesEnd', () => {
+  it('is the last day every coin bought has a close on: the earliest of their last close days', () => {
+    const btc = purchase(BTC, '50', '2026-01-07', '0.5');
+    expect(closesEnd([btc], HISTORIES)).toBe('2026-01-06');
+    expect(closesEnd([btc, purchase(ETH, '20', '2026-01-08', '2')], HISTORIES)).toBe('2026-01-05');
+  });
+
+  it('reads a file’s days in any order', () => {
+    const shuffled = new Map([[BTC, history(['2026-01-04', '1'], ['2026-01-06', '1'], ['2026-01-02', '1'])]]);
+    expect(closesEnd([purchase(BTC, '50', '2026-01-07', '0.5')], shuffled)).toBe('2026-01-06');
+  });
+
+  it('is null when a bought coin’s closes are not loaded or hold no day', () => {
+    const eth = purchase(ETH, '20', '2026-01-08', '2');
+    expect(closesEnd([eth], new Map())).toBeNull();
+    expect(closesEnd([eth], new Map([[ETH, history()]]))).toBeNull();
   });
 });
 

@@ -173,7 +173,9 @@ const dataLine = (page: Page) => chart(page).locator('[data-chart-data]');
 const money = '€[\\d,]+\\.\\d\\d';
 /** The gap sentence on the worth series' last day, which is the last day with a close. */
 const gapOn = (date: string) =>
-  new RegExp(`^Worth ${money} on ${written(date)}, (${money} (above|below)|the same as) the ${money} put in\\.$`);
+  new RegExp(
+    `^Worth ${money} on ${written(date)}, (${money} (above|below)|the same as) the ${money} put in by that day\\.$`,
+  );
 /** Types units over the line of the purchase dated `date` and saves them. */
 async function typeUnits(page: Page, date: string, units: string) {
   const line = lines(page).filter({ hasText: written(date) });
@@ -199,6 +201,8 @@ test('the long view draws the money put in and the worth, says the gap and dates
   await expect(dataLine(page)).toHaveText(
     `Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one, ${written(BOUGHT)} to ${written(LAST)}. Past performance is not a reliable indicator of future results.`,
   );
+  // Bitcoin's days hold no close converted from US dollars, so no FX part and no line naming such coins.
+  await expect(chart(page).locator('[data-chart-usd]')).toBeHidden();
   const { scroll, width } = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     width: document.documentElement.clientWidth,
@@ -216,7 +220,9 @@ test('a purchase without units draws the put-in only and says so, and typing its
   await writeDown(page, after);
   await expect(chart(page)).toBeVisible();
   await expect(chart(page).locator('path[data-put-in]')).toHaveAttribute('d', /^M/);
-  await expect(gapLine(page)).toHaveText('No worth line is drawn while a purchase has no units.');
+  await expect(gapLine(page)).toHaveText(
+    'The chart draws no worth line while a purchase has no units: type them on its line below.',
+  );
   await expect(worthPath(page)).toHaveAttribute('d', '');
   await expect(chart(page).locator('[data-legend="worth"]')).toBeHidden();
   await expect(dataLine(page)).toBeHidden();
@@ -234,7 +240,7 @@ test('a record dated after the last close, with its units typed, says no day has
   await writeDown(page, after);
   await typeUnits(page, after, '0.001');
   await expect(gapLine(page)).toHaveText(
-    'No worth line is drawn: no day from the first purchase on has a reference close for every coin held.',
+    `No worth line yet: the reference closes end on ${written(LAST)}, and the line starts with the next close for every coin held.`,
   );
   await expect(worthPath(page)).toHaveAttribute('d', '');
   await expect(dataLine(page)).toBeHidden();

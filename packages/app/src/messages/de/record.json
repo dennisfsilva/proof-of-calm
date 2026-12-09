@@ -45,13 +45,14 @@
     "underReview": "Not reviewed since {date}",
     "chart": {
       "putIn": "Money put in",
-      "worth": "Worth at each day's reference close",
-      "above": "Worth <worth></worth> on <date></date>, <amount></amount> above the <putIn></putIn> put in.",
-      "below": "Worth <worth></worth> on <date></date>, <amount></amount> below the <putIn></putIn> put in.",
-      "even": "Worth <worth></worth> on <date></date>, the same as the <putIn></putIn> put in.",
-      "noUnits": "No worth line is drawn while a purchase has no units.",
-      "noCloses": "No worth line is drawn: no day from the first purchase on has a reference close for every coin held.",
-      "data": "<source></source>, <first></first> to <last></last>. Past performance is not a reliable indicator of future results."
+      "worth": "Worth of the units listed, at each day's reference close",
+      "above": "Worth <worth></worth> on <date></date>, <amount></amount> above the <putIn></putIn> put in by that day.",
+      "below": "Worth <worth></worth> on <date></date>, <amount></amount> below the <putIn></putIn> put in by that day.",
+      "even": "Worth <worth></worth> on <date></date>, the same as the <putIn></putIn> put in by that day.",
+      "noUnits": "The chart draws no worth line while a purchase has no units: type them on its line below.",
+      "noCloses": "No worth line yet: the reference closes end on <last></last>, and the line starts with the next close for every coin held.",
+      "data": "<source></source>, <first></first> to <last></last><fx></fx>. Past performance is not a reliable indicator of future results.",
+      "usd": "<coins></coins>: Kraken's closes in US dollars, converted to euros at the ECB's reference rate of each day. A weekend or holiday uses the last rate before it."
     },
     "credit": {
       "mean": "Reference closes derived from Kraken and Bitstamp public data",
