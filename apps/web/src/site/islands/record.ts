@@ -7,6 +7,7 @@ import {
   addPurchase,
   closeFor,
   comboboxKey,
+  createAxisDateFormatter,
   createFormatters,
   creditSentence,
   decodePageRule,
@@ -258,6 +259,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   const draw = recordChart($<HTMLElement>(form, 'figure[data-chart]'), {
     today,
     format,
+    axisDate: createAxisDateFormatter(LOCALES.ui),
     fill,
     place,
     name: (coin) => options.get(coin)?.coin.name ?? coin,

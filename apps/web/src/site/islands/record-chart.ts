@@ -29,6 +29,8 @@ type Ending = ReturnType<typeof firstEnding>;
 export type ChartParts = {
   readonly today: CalendarDate;
   readonly format: ReturnType<typeof createFormatters>;
+  /** The x ticks' date (`createAxisDateFormatter`), kept out of `format`, which the app's bundles build too. */
+  readonly axisDate: (date: CalendarDate) => string;
   readonly fill: Fill;
   readonly place: (holder: HTMLElement, ...filled: (Node | null)[]) => void;
   /** The coin's file from the island's map; null when the request failed, which the map then forgets. */
@@ -42,7 +44,7 @@ export type ChartParts = {
  * is the credit line's sentence (`creditSentence`), and `ending` the day the worth line stops on and the coins whose closes
  * end on it (`firstEnding`), which the no-closes line names unless the credit line names the same day (`gapYields`).
  */
-export function recordChart(figure: HTMLElement, { today, format, fill, place, load, name }: ChartParts) {
+export function recordChart(figure: HTMLElement, { today, format, axisDate, fill, place, load, name }: ChartParts) {
   const find = <T extends Element>(selector: string) => figure.querySelector(selector) as T;
   const all = (selector: string) => [...figure.querySelectorAll(selector)];
   const plot = find<SVGGElement>('[data-plot]');
@@ -88,7 +90,7 @@ export function recordChart(figure: HTMLElement, { today, format, fill, place, l
     // figcaption keeps the full dates.
     all('[data-x-tick]').forEach((text, at) => {
       const tick = shape.xTicks[at];
-      text.textContent = tick ? format.axisDate(tick.date) : '';
+      text.textContent = tick ? axisDate(tick.date) : '';
       text.setAttribute('x', across(tick?.x ?? 0));
     });
 
