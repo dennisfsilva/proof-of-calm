@@ -111,7 +111,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     ]);
   });
 
-  it('adds the Learn pages, the country pages, the holding-date page and the record page under /en/, written as nested files', () => {
+  it('adds the Learn pages, the country pages, the holding-date page, the record page and the keep page under /en/, written as nested files', () => {
     expect(sitePages(data).slice(SITE_PAGES.length)).toEqual([
       'en/learn',
       ...data.learn.modules.map((module) => `en/learn/${module.slug}`),
@@ -119,6 +119,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       ...data.countries.entries.map((entry) => `en/countries/${entry.code.toLowerCase()}`),
       'en/holding-date',
       'en/record',
+      'en/keep',
     ]);
     // Every profile but the generic one (docs/JURISDICTIONS.md §2).
     expect(data.countries.entries.map((entry) => entry.code).sort()).toEqual([
