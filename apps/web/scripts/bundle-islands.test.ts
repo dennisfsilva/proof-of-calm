@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bundleIslands, type IslandsResult } from './bundle-islands';
 
@@ -32,6 +33,44 @@ function outputOf(island: Island) {
 }
 
 const occurrences = (text: string, part: string) => text.split(part).length - 1;
+
+/**
+ * The record island's outputs, as metafile keys: those the page loads with the entry (its static imports, followed
+ * through), and those only "Read a file" loads (reachable only through a dynamic import).
+ */
+function recordOutputs() {
+  const { outputs } = result.metafile;
+  const entry = Object.keys(outputs).find((key) => outputs[key]?.entryPoint === 'src/site/islands/record.ts') ?? '';
+  const reach = (kinds: readonly string[]) => {
+    const seen = new Set([entry]);
+    for (const key of seen)
+      for (const each of outputs[key]?.imports ?? []) if (kinds.includes(each.kind)) seen.add(each.path);
+    return seen;
+  };
+  const onLoad = reach(['import-statement']);
+  const lazy = [...reach(['import-statement', 'dynamic-import'])].filter((key) => !onLoad.has(key));
+  const carried = (keys: Iterable<string>) =>
+    [...keys].flatMap((key) =>
+      Object.entries(outputs[key]?.inputs ?? {})
+        .filter(([, input]) => input.bytesInOutput > 0)
+        .map(([path]) => path.replaceAll('\\', '/')),
+    );
+  return { onLoad: [...onLoad], lazy, carried };
+}
+
+/** The files' bytes under brotli at `quality`, each file on its own, as the host serves them. */
+const brotli = (keys: readonly string[], quality: number) =>
+  keys
+    .map(
+      (key) =>
+        brotliCompressSync(readFileSync(resolve(root, key)), {
+          params: { [constants.BROTLI_PARAM_QUALITY]: quality },
+        }).length,
+    )
+    .reduce((sum, bytes) => sum + bytes, 0);
+
+/** The script "Read a file" loads, at brotli q3, what Vercel serves (docs/ENGINEERING.md §4). */
+const READ_A_FILE_BUDGET = 12_288;
 
 // The holding-date tool's island (ADR-0045 Deviations of 2026-11-15; docs/research/holding-date-tool.md): its own
 // esbuild bundle, so it never joins Today's chunk, and it carries the tool's pure half alone.
@@ -77,6 +116,65 @@ describe('bundleIslands', () => {
     const { source } = outputOf('record');
     expect(occurrences(source, 'Date.now'), 'Date.now').toBe(1);
     for (const banned of ['new Date(', 'localStorage', 'indexedDB', 'fetch('])
+      expect(source, banned).not.toContain(banned);
+  });
+
+  // "Read a file" (ADR-0045 Deviations of 2026-12-09, the split build; .claude/rules/record-page.md): the exchange
+  // readers and the ZIP reader load on the first read, as chunks of the island's own esbuild call.
+  it('loads no exchange reader and no file read with the record island', () => {
+    const { onLoad, carried } = recordOutputs();
+    const inputs = carried(onLoad);
+    expect(inputs.filter((path) => path.includes('packages/core/src/import/exchange/'))).toEqual([]);
+    expect(inputs.filter((path) => path.endsWith('features/record/site/file.ts'))).toEqual([]);
+  });
+
+  it('carries the readers, the file read and the ZIP reader in the chunks Read a file loads, and no plan or React', () => {
+    const { lazy, carried } = recordOutputs();
+    const inputs = carried(lazy);
+    for (const part of [
+      'packages/core/src/import/exchange/read.ts',
+      'packages/core/src/import/exchange/kraken.ts',
+      'packages/core/src/import/exchange/trade-republic.ts',
+      'packages/app/src/features/record/site/file.ts',
+      'packages/app/src/lib/adapters/zip.ts',
+    ])
+      expect(
+        inputs.some((path) => path.endsWith(part)),
+        part,
+      ).toBe(true);
+    expect(inputs.filter((path) => /\/import\/exchange\/plan[^/]*\.ts$/.test(path))).toEqual([]);
+    expect(inputs.filter((path) => /\/(react|react-dom|use-intl)\//.test(path))).toEqual([]);
+  });
+
+  it('keeps the script Read a file loads within its budget at brotli q3', () => {
+    const { onLoad, lazy } = recordOutputs();
+    const [q3, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(lazy, quality));
+    console.info(
+      `record island on load: q3 ${brotli(onLoad, 3)} B, q5 ${brotli(onLoad, 5)} B; Read a file: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B`,
+    );
+    expect(lazy.length).toBeGreaterThan(0);
+    expect(q3).toBeLessThanOrEqual(READ_A_FILE_BUDGET);
+  });
+
+  it('writes the record island’s chunks under /assets/islands/chunks/, named for the record island', () => {
+    const { onLoad, lazy } = recordOutputs();
+    for (const key of [...onLoad.slice(1), ...lazy])
+      expect(key.replaceAll('\\', '/')).toMatch(/\/assets\/islands\/chunks\/record-[\w-]+-[A-Z0-9]{8}\.js$/);
+  });
+
+  it('reads no clock, no other storage, no network and writes no markup in the file part of the record island', () => {
+    const source = readFileSync(join(root, 'src/site/islands/record-file.ts'), 'utf8');
+    for (const banned of [
+      'innerHTML',
+      'insertAdjacentHTML',
+      'outerHTML',
+      'fetch(',
+      'localStorage',
+      'indexedDB',
+      'Date.now',
+      '.style',
+      "'style'",
+    ])
       expect(source, banned).not.toContain(banned);
   });
 });
