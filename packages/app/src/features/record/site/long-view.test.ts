@@ -1,4 +1,12 @@
-import { addDays, type CalendarDate, type CoinId, compare, type Money, type PriceHistory } from '@proofofcalm/core';
+import {
+  addDays,
+  type CalendarDate,
+  type CoinId,
+  compare,
+  dateScale,
+  type Money,
+  type PriceHistory,
+} from '@proofofcalm/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { chartGeometry, gap, putInSteps, worthSeries } from './long-view.ts';
@@ -203,12 +211,83 @@ describe('chartGeometry', () => {
     expect(both).toBe(levelAcross(chartGeometry(total, null, VIEW).putInPath, VIEW.width));
   });
 
-  it('draws a one-point worth series as a level segment across the plot width', () => {
+  it('levels both lines across the plot when every purchase and the worth are on one day', () => {
     const purchases = [purchase(BTC, '120', '2026-01-06', '1')];
     const worth = worthSeries(purchases, HISTORIES, day('2026-01-06'));
     expect(worth).toHaveLength(1);
     const geometry = chartGeometry(putInSteps(purchases), worth, VIEW);
     levelAcross(geometry.worthPath, VIEW.width);
     levelAcross(geometry.putInPath, VIEW.width);
+    expect(geometry.worthDot).toBeNull();
+  });
+
+  // The condition the defect needs: a worth series of one point on a chart that spans several days. Stretching that
+  // point across the plot would draw a worth on days that have no close (packages/data/DATA-LICENSE.md).
+  it('draws a one-point worth series on a chart of several days as a dot on its own day, no line', () => {
+    const purchases = [purchase(BTC, '100', '2026-12-06', '1'), purchase(BTC, '100', '2026-12-08', '1')];
+    const closes = new Map<CoinId, PriceHistory>([[BTC, history(['2026-12-06', '100'])]]);
+    const worth = worthSeries(purchases, closes, day('2026-12-08'));
+    expect(worth).toEqual([{ date: '2026-12-06', value: '100' }]);
+
+    const geometry = chartGeometry(putInSteps(purchases), worth, VIEW);
+    expect(geometry.worthPath).toBe('');
+    // The axis runs from 0 to 216 (200 put in, padded by 8 %), so 100 sits at 120 − 120 × 100 / 216 ≈ 64.4.
+    expect(geometry.worthDot).toEqual({ x: 0, y: 64.4 });
+    // The worth that day equals the money put in by then, so the dot sits on the put-in line's first point.
+    const [x0, y0] = finite(geometry.putInPath);
+    expect([x0, y0]).toEqual([0, 64.4]);
+    expect(finite(geometry.putInPath).at(-2)).toBe(VIEW.width);
+  });
+
+  it('draws the worth only at the x of a day the worth series holds', () => {
+    const START = day('2026-01-01');
+    const closes = fc.uniqueArray(
+      fc.record({ offset: fc.integer({ min: 0, max: 4000 }), price: fc.integer({ min: 1, max: 100_000 }) }),
+      { selector: (close) => close.offset, maxLength: 24 },
+    );
+    const bought = fc.record({
+      coin: fc.constantFrom(BTC, ETH),
+      offset: fc.integer({ min: 0, max: 4000 }),
+      paid: fc.integer({ min: 1, max: 100_000 }),
+      units: fc.integer({ min: 1, max: 50 }),
+    });
+    const toHistory = (drawn: readonly { offset: number; price: number }[]) =>
+      history(...drawn.map(({ offset, price }): [string, string] => [addDays(START, offset), String(price)]));
+
+    fc.assert(
+      fc.property(
+        closes,
+        closes,
+        fc.array(bought, { minLength: 1, maxLength: 6 }),
+        fc.integer({ min: 0, max: 4500 }),
+        (btc, eth, drawn, through) => {
+          const histories = new Map([
+            [BTC, toHistory(btc)],
+            [ETH, toHistory(eth)],
+          ]);
+          const purchases = drawn.map(({ coin, offset, paid, units }) =>
+            purchase(coin, String(paid), addDays(START, offset), String(units)),
+          );
+          const worth = worthSeries(purchases, histories, addDays(START, through));
+          const geometry = chartGeometry(putInSteps(purchases), worth, VIEW);
+          const first = geometry.xTicks[0]?.date;
+          const end = geometry.xTicks.at(-1)?.date;
+          if (worth === null || first === undefined || end === undefined || first === end) {
+            // No worth, or the whole chart is one day: there is no day without a close to fill.
+            expect(geometry.worthDot).toBeNull();
+            if (worth === null) expect(geometry.worthPath).toBe('');
+            return;
+          }
+          const x = dateScale([first, end], [0, VIEW.width]);
+          const held = new Set(worth.map((point) => x(point.date)));
+          const xs = finite(geometry.worthPath).filter((_, index) => index % 2 === 0);
+          for (const each of xs) expect(held.has(each)).toBe(true);
+          if (geometry.worthDot !== null) expect(held.has(geometry.worthDot.x)).toBe(true);
+          // Exactly one of the two marks is drawn.
+          expect(xs.length > 0).toBe(geometry.worthDot === null);
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 });
