@@ -19,6 +19,7 @@ import {
   type PriceHistory,
   paddedDomain,
   plus,
+  round,
   ticks,
   type Units,
   type ValuePoint,
@@ -26,8 +27,9 @@ import {
 } from '@proofofcalm/core';
 import type { Purchase } from './record';
 
-// The record page's long view (docs/DOMAIN.md §3.11 and §3.14): the money put in as it grew, what the units bought
-// were worth on each day, and the chart of both on one axis. Amounts stay exact decimals; only pixels are numbers.
+// The record page's long view (docs/DOMAIN.md §3.11, its last list; the chart's helpers in §3.14): the money put in
+// as it grew, what the units bought were worth on each day, and the chart of both on one axis. Amounts stay exact
+// decimals; only pixels are numbers.
 
 /** The money put in up to and including `date`. */
 export type PutInStep = { readonly date: CalendarDate; readonly putIn: Money };
@@ -139,10 +141,18 @@ export const putInOn = (steps: readonly PutInStep[], date: CalendarDate): Money 
 
 export type Gap = { readonly kind: 'above' | 'below' | 'even'; readonly amount: Money };
 
-/** How far the worth stands above or below the money put in, exactly. */
+/** The cents the gap sentence writes euros in, rounded half to even as lib/format's money rounds. */
+const asWritten = (value: Money): Money => round(value, 2, 'half-even');
+
+/**
+ * How far the worth stands above or below the money put in, in exact cents: the worth as the sentence writes it less
+ * the money put in as it writes it. Two amounts written alike are even, never "€0.00 below"; the three amounts the
+ * sentence writes always agree.
+ */
 export function gap(putIn: Money, worth: Money): Gap {
-  const order = compare(worth, putIn);
-  return { kind: order > 0 ? 'above' : order < 0 ? 'below' : 'even', amount: abs(minus(worth, putIn)) };
+  const [paid, worthWritten] = [asWritten(putIn), asWritten(worth)];
+  const order = compare(worthWritten, paid);
+  return { kind: order > 0 ? 'above' : order < 0 ? 'below' : 'even', amount: abs(minus(worthWritten, paid)) };
 }
 
 /** Years of daily closes become about one point every few pixels of the page's chart. */
