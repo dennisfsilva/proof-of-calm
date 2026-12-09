@@ -243,7 +243,9 @@ test('typed units replace the estimate, the credit goes with it, and a reload ke
   await units.fill('0.000000001');
   const save = line.getByRole('button', { name: `Save units ${purchase}`, exact: true });
   await save.click();
-  await expect(units).toHaveAccessibleDescription('Type the units bought, more than 0, with no more decimal places than 8.');
+  await expect(units).toHaveAccessibleDescription(
+    'Type the units bought, more than 0, with no more decimal places than 8.',
+  );
   await expect(units).toHaveAttribute('aria-invalid', 'true');
   await units.fill('0,5');
   await save.click();
