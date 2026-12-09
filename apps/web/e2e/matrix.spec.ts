@@ -108,6 +108,11 @@ const PAGES: readonly Entry[] = [
   },
   { name: 'site-country-pt', path: '/en/countries/pt', heading: portugal.name },
   { name: 'site-holding-date', path: '/en/holding-date', heading: 'Holding rules by country' },
+  {
+    name: 'site-record',
+    path: '/en/record',
+    heading: 'A record of what you put into crypto and how long you have held it',
+  },
   { name: 'not-available', path: '/', heading: 'Not available in the United Kingdom', country: 'GB' },
   { name: 'not-found', path: '/no-such-page', heading: 'Page not found' },
 ];
@@ -276,7 +281,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // The screenshots hold still: the clock is fixed for every page (on the buying phase's date when the
     // page seeds no plan), /api/prices, the closes and the dataset files come from fixtures with the worker
     // blocked, and the prices line, which names the time of the fetch, is masked. So are the empty date fields: the
-    // holding-date page's (`#holding-bought`) and the simulator's Start and End before a run (the date inputs inside
+    // holding-date page's (`#holding-bought`), the record page's (`#record-date`) and the simulator's Start and End before a run (the date inputs inside
     // `simulator-result`), locators that match nothing on the other pages. WebKit draws the day of the run into an
     // empty `input type=date`, which the fixed clock does not reach, so its image would fail the next day.
     test.describe('screenshots', () => {
@@ -312,6 +317,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             mask: [
               page.getByText(/^Prices (as of|from) /),
               page.locator('#holding-bought'),
+              page.locator('#record-date'),
               page.getByTestId('simulator-result').locator('input[type="date"]'),
             ],
           });

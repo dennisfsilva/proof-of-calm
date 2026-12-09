@@ -36,14 +36,17 @@ const publicPages = [
   '/en/countries',
   ...countryPages,
   '/en/holding-date',
+  '/en/record',
 ];
 
-// The holding-date page alone carries a script: the boot script, its entry the tool's island (ADR-0045 Deviations
-// of 2026-11-15), read from the served document before it runs.
-const ISLAND = /<script data-entry="\/assets\/islands\/holding-date-[A-Z0-9]{8}\.js">[^<]+<\/script>/g;
+// The holding-date page and the record page alone carry a script: the boot script, its entry the page's island
+// (ADR-0045 Deviations of 2026-11-15 and of 2026-12-09), read from the served document before it runs. The record
+// page's foot keeps the Risk link without the site line.
+const ISLAND_PAGES = ['/en/holding-date', '/en/record'];
+const ISLAND = /<script data-entry="\/assets\/islands\/(?:holding-date|record)-[A-Z0-9]{8}\.js">[^<]+<\/script>/g;
 
 for (const path of publicPages) {
-  const island = path === '/en/holding-date';
+  const island = ISLAND_PAGES.includes(path);
   test(`${path} is a ${island ? 'page with the boot script alone' : 'script-free page'} out of search with the disclaimer line`, async ({
     page,
   }) => {
@@ -56,7 +59,9 @@ for (const path of publicPages) {
     expect(html.match(ISLAND) ?? []).toHaveLength(island ? 1 : 0);
     await expect(page.locator('main#main h1')).toHaveCount(1);
     const footer = page.getByRole('contentinfo');
-    await expect(footer).toContainText('Data and tools, not advice. Crypto-assets can lose all their value.');
+    const line = 'Data and tools, not advice. Crypto-assets can lose all their value.';
+    if (path === '/en/record') await expect(footer).not.toContainText(line);
+    else await expect(footer).toContainText(line);
     await expect(footer.getByRole('link', { name: 'Read the risk disclosure' })).toHaveAttribute('href', '/risk');
   });
 }

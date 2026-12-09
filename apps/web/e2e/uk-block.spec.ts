@@ -18,6 +18,7 @@ const BLOCKED = [
   '/en/countries',
   '/en/countries/pt',
   '/en/holding-date',
+  '/en/record',
 ];
 const LEGAL = ['/terms', '/privacy', '/risk', '/cookies', '/contact', '/.well-known/security.txt'];
 

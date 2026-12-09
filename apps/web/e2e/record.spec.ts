@@ -1,0 +1,222 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, type Request } from '@playwright/test';
+import { test } from './support';
+
+// The record page (docs/ROADMAP.md M3; .claude/rules/record-page.md; ADR-0045 Deviations of 2026-12-09): a script
+// island on the prerendered page. Nothing leaves the device but the request for a coin's price file; the record lives
+// in the tab's sessionStorage; the clock is read once, in the device's time zone. Every test listens for CSP
+// violations from the first script on, because WebKit refuses some controls under the hashed policy that Chromium
+// allows, and csp.spec.ts runs on desktop only. Desktop and iphone: the island does not depend on more.
+
+const PATH = '/en/record';
+const DAY_MS = 86_400_000;
+// Bitcoin's last published close, read at test time, so the dates follow the dataset's daily refresh.
+const index = JSON.parse(
+  readFileSync(new URL('../../../packages/data/prices/index.json', import.meta.url), 'utf8'),
+) as {
+  coins: { coin: string; last: string }[];
+};
+const LAST = index.coins.find((each) => each.coin === 'BTC')?.last ?? '';
+const plus = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+const TODAY = plus(LAST, 2);
+const BOUGHT = '2025-03-01';
+const HELD = (Date.parse(`${TODAY}T00:00:00Z`) - Date.parse(`${BOUGHT}T00:00:00Z`)) / DAY_MS;
+// The typed values, in any form a request could carry them.
+const TYPED = /(?<![\w.])100(?![\w.])|2025-03-01|01\/03\/2025/;
+/** A date as the page writes it in English: the day, the short month and the year, joined by no-break spaces. */
+const written = (date: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${date}T00:00:00Z`))
+    .replaceAll(' ', '\u00a0');
+
+let requests: Request[] = [];
+
+test.use({ timezoneId: 'Europe/Lisbon' });
+
+test.beforeEach(async ({ page }, testInfo) => {
+  // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on the projects this flow leaves out, not a disabled test
+  test.skip(!['desktop', 'iphone'].includes(testInfo.project.name), 'the island runs the same on every viewport');
+  requests = [];
+  page.on('request', (request) => requests.push(request));
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00Z`));
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { violations: string[] }).violations = seen;
+    document.addEventListener('securitypolicyviolation', (event) => {
+      seen.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+});
+
+const violations = (page: Page) => page.evaluate(() => (window as unknown as { violations: string[] }).violations);
+const coinField = (page: Page) => page.getByRole('combobox', { name: 'Coin' });
+const paidField = (page: Page) => page.getByLabel('Paid (€)');
+const dateField = (page: Page) => page.getByLabel('Purchase date');
+const submit = (page: Page) => page.getByRole('button', { name: 'Write down' });
+const lines = (page: Page) => page.locator('form ol > li');
+const status = (page: Page) => page.getByRole('status');
+
+/** The page with its island started: the form is shown and the boot script has loaded the island's module. */
+async function open(page: Page) {
+  await page.goto(PATH);
+  await expect(page.locator('script[type="module"][src^="/assets/islands/record-"]')).toHaveCount(1);
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+}
+
+/** Searches for Bitcoin, chooses it with the keyboard, and writes down a purchase. */
+async function writeDown(page: Page, date = BOUGHT) {
+  await coinField(page).fill('bit');
+  await expect(coinField(page)).toHaveAttribute('aria-expanded', 'true');
+  await coinField(page).press('ArrowDown');
+  await expect(coinField(page)).toHaveAttribute('aria-activedescendant', 'record-coin-BTC');
+  await coinField(page).press('Enter');
+  await expect(page.locator('#record-coin-BTC')).toHaveAttribute('aria-selected', 'true');
+  await expect(lines(page)).toHaveCount(0);
+  await paidField(page).fill('100');
+  await dateField(page).fill(date);
+  await submit(page).click();
+}
+
+test('a purchase is written down with its estimate, days held and Portugal’s date, and only the price file leaves', async ({
+  page,
+}) => {
+  await open(page);
+  const before = requests.length;
+  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await writeDown(page);
+  const line = lines(page).first();
+  await expect(line).toContainText("(estimated from the day's reference close)");
+  await expect(line).toContainText(`${HELD} days held`);
+  await expect(line).toContainText(`Out of Portugal's holding period from ${written('2026-03-01')}`);
+  await expect(line.locator('time[data-from]')).toHaveAttribute('datetime', '2026-03-01');
+  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  await expect(coinField(page)).toBeFocused();
+  const after = requests.slice(before);
+  expect(
+    after.map((request) => new URL(request.url()).pathname).filter((path) => !path.startsWith('/assets/')),
+  ).toEqual(['/data/prices/BTC-EUR.json']);
+  for (const request of after) {
+    const carried = [request.url(), JSON.stringify(await request.allHeaders()), request.postData() ?? ''].join('\n');
+    expect(carried, request.url()).not.toMatch(TYPED);
+  }
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a reload keeps the line, the chip and the status, and a new tab starts empty', async ({ page, context }) => {
+  await open(page);
+  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await writeDown(page);
+  await expect(lines(page)).toHaveCount(1);
+  const said = await status(page).textContent();
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(lines(page)).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: 'Portugal' })).toBeChecked();
+  await expect(status(page)).toHaveText(said ?? '');
+  const other = await context.newPage();
+  await other.goto(PATH);
+  await expect(other.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  await expect(other.locator('form ol > li')).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('no chip is checked at load, and another country shows no date', async ({ page }) => {
+  await open(page);
+  for (const name of ['Portugal', 'Another country']) await expect(page.getByRole('radio', { name })).not.toBeChecked();
+  await page.getByRole('radio', { name: 'Another country' }).check();
+  await writeDown(page);
+  await expect(lines(page).first()).toContainText(`${HELD} days held`);
+  await expect(lines(page).first().locator('[data-holding]')).toBeHidden();
+  await expect(page.locator('[data-portugal]')).toBeHidden();
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a purchase after the last close names the missing close and asks for nothing', async ({ page }) => {
+  await open(page);
+  const before = requests.length;
+  const day = plus(LAST, 1);
+  await writeDown(page, day);
+  await expect(lines(page).first()).toContainText(`Bitcoin has no reference close on ${written(day)}.`);
+  expect(requests.slice(before).filter((request) => request.url().includes('/data/'))).toEqual([]);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a field names its hint only while the hint shows', async ({ page }) => {
+  await open(page);
+  for (const field of [coinField(page), paidField(page), dateField(page), submit(page)]) {
+    await expect(field).toHaveAccessibleDescription('');
+  }
+  await submit(page).click();
+  await expect(coinField(page)).toHaveAccessibleDescription('Choose a coin from the list.');
+  await expect(coinField(page)).toBeFocused();
+  await expect(paidField(page)).toHaveAccessibleDescription('Type the amount paid in euros, more than 0.');
+  await expect(dateField(page)).toHaveAccessibleDescription(/^Choose a date from /);
+  await page.route('**/data/prices/BTC-EUR.json', (route) => route.abort());
+  await writeDown(page);
+  await expect(lines(page)).toHaveCount(0);
+  for (const field of [coinField(page), paidField(page), dateField(page)]) {
+    await expect(field).toHaveAccessibleDescription('');
+  }
+  await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes could not be read\./);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('the foot keeps the Risk link without the site line, and the Sources link opens a new tab', async ({ page }) => {
+  await open(page);
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Read the risk disclosure' })).toHaveAttribute('href', '/risk');
+  await expect(footer).not.toContainText('Data and tools, not advice.');
+  await expect(page.locator('[data-portugal] a[href^="https://"]')).toHaveAttribute('target', '_blank');
+});
+
+test('the unchecked chip’s border holds 3:1 against the page in light and dark', async ({ page }, testInfo) => {
+  // biome-ignore lint/suspicious/noSkippedTests: the chip's colours are the same on every viewport
+  test.skip(testInfo.project.name !== 'iphone', 'measured once, on the iphone project');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await open(page);
+    const ratio = await page.locator('label:has(input[value="other"]) > span').evaluate((chip) => {
+      const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const rgb = (color: string) => {
+        if (canvas === null) return [0, 0, 0, 0];
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      };
+      let back = chip.parentElement;
+      while (back !== null && rgb(getComputedStyle(back).backgroundColor)[3] === 0) back = back.parentElement;
+      const luminance = (color: string) => {
+        const [r = 0, g = 0, b = 0] = rgb(color).map((value) => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const border = luminance(getComputedStyle(chip).borderTopColor);
+      const ground = luminance(back === null ? 'white' : getComputedStyle(back).backgroundColor);
+      return (Math.max(border, ground) + 0.05) / (Math.min(border, ground) + 0.05);
+    });
+    expect(ratio, colorScheme).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test('at 360 px every date in the lines and the status stays on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  await page.getByRole('radio', { name: 'Portugal' }).check();
+  await writeDown(page);
+  await writeDown(page, '2025-03-15');
+  await expect(lines(page)).toHaveCount(2);
+  const dates = page.locator('form ol time, [role="status"] [data-slot="first"], [role="status"] [data-slot="last"]');
+  await expect(dates).toHaveCount(6);
+  for (const date of await dates.all()) {
+    const { rects, text } = await date.evaluate((element) => ({
+      rects: element.getClientRects().length,
+      text: element.textContent ?? '',
+    }));
+    expect(rects, text).toBe(1);
+    expect(text).not.toContain(' ');
+  }
+});
