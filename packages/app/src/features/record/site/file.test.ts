@@ -244,6 +244,23 @@ describe('readPageFile, row by row', () => {
     expect([read.added, read.leftOutRows]).toEqual([1, 3]);
   });
 
+  it.each([
+    ['a year below 1000', '0999-05-04T08:15:30Z', ZONE],
+    ['the first instant the readers accept', '0001-01-01T00:00:00Z', ZONE],
+    ['the last hour of 9999 east of UTC, year 10000 there', '9999-12-31T23:00:00Z', 'Asia/Tokyo'],
+    ['a day before the first block', '2008-05-04T08:15:30Z', ZONE],
+  ])('leaves out a buy dated at %s as unreadable, without throwing', (_, datetime, timeZone) => {
+    const read = value(trade({ datetime }), context(EMPTY, { timeZone }));
+    expect(read.leftOut).toEqual([{ group: 'unreadable', lines: [2] }]);
+    expect([read.added, read.leftOutRows]).toEqual([0, 1]);
+  });
+
+  it('reads a buy dated inside the bounds beside rows dated outside them', () => {
+    const read = value(trade({ datetime: '0999-05-04T08:15:30Z' }, { datetime: '2026-05-04T08:15:30Z' }));
+    expect(read.record.purchases.map((each) => each.date)).toEqual(['2026-05-04']);
+    expect(read.leftOut).toEqual([{ group: 'unreadable', lines: [2] }]);
+  });
+
   it('names a purchase already in the record as already there, never as a second line', () => {
     const record = value(trade({})).record;
     const read = value(trade({}, { transaction_id: 'T9' }), context(record));
