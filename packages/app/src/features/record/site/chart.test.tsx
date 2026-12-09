@@ -134,7 +134,7 @@ describe('the record page’s chart', () => {
     expect([...end.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual(['last']);
     // The record's coins end on different days: the line names the coins whose closes end first, and that day.
     expect(templateText(figure, 'template[data-gap="noClosesOf"]')).toBe(
-      'No worth line yet: the reference closes for  end on , and the line starts with the next close for every coin held.',
+      'No worth line yet: the reference closes for end on , and the line starts with the next close for every coin held.',
     );
     const of = (one(figure, 'template[data-gap="noClosesOf"]') as HTMLTemplateElement).content;
     expect([...of.querySelectorAll<HTMLElement>('[data-slot]')].map((slot) => slot.dataset.slot)).toEqual([

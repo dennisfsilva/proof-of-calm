@@ -118,18 +118,22 @@ export function dateBounds(today: CalendarDate): { min: CalendarDate; max: Calen
 
 /**
  * The earliest last close in the dataset's index among the record's coins the page lists (`lastOf` reads it from each
- * coin option): where the chart's worth line stops, which its no-closes line names. Null when no coin is listed.
+ * coin option), and the coins whose closes end on it, once each in the record's order: where the chart's worth line
+ * stops, which its no-closes line names. Null when no coin is listed.
  */
-export function listedEnd(
+export function firstEnding(
   coins: Iterable<CoinId>,
   lastOf: (coin: CoinId) => CalendarDate | undefined,
-): CalendarDate | null {
-  let end: CalendarDate | null = null;
-  for (const id of coins) {
+): { last: CalendarDate; coins: readonly CoinId[] } | null {
+  let ending: { last: CalendarDate; coins: CoinId[] } | null = null;
+  for (const id of new Set(coins)) {
     const last = lastOf(id);
-    if (last !== undefined && (end === null || compareDates(last, end) < 0)) end = last;
+    if (last === undefined) continue;
+    const order = ending === null ? -1 : compareDates(last, ending.last);
+    if (order < 0) ending = { last, coins: [id] };
+    else if (order === 0) ending?.coins.push(id);
   }
-  return end;
+  return ending;
 }
 
 /**
