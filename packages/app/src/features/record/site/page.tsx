@@ -266,6 +266,8 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
           <template data-credit-sentence="">
             {t.rich('creditLine', { credit: () => <span data-slot="credit" />, last: slot('last') })}
           </template>
+          {/* No one day ends every coin's closes, or a coin is no longer listed: the credit words and their full stop. */}
+          <template data-credit-only="">{t.rich('creditOnly', { credit: () => <span data-slot="credit" /> })}</template>
         </p>
       </form>
     </div>

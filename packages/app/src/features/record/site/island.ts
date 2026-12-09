@@ -7,8 +7,12 @@ export { createDateFormatter, createFormatters, createNumberInput } from '../../
 export { chartCredit, closeFor, pageCredit, pricedPurchase } from './closes';
 export {
   type ComboboxStep,
+  type CreditSentence,
   comboboxKey,
+  creditSentence,
   dateBounds,
+  gapYields,
+  listedEnd,
   matchCoins,
   type PageCoin,
   pageCoins,
