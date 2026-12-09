@@ -9,6 +9,7 @@ import type { CountryCardModel } from '../../../lib/services';
 import record from '../../../messages/en/record.json';
 import { RecordChart } from './chart';
 import { dateBounds, type PageCoin } from './coins';
+import { FilePart } from './file-part';
 import { encodePageRule, type HoldingRules } from './rules';
 
 // The public record page's markup, prerendered with no script: the form is hidden
@@ -16,8 +17,8 @@ import { encodePageRule, type HoldingRules } from './rules';
 // query. Every word is in the markup or in a `<template>` the page's script clones and fills (.claude/rules/
 // record-page.md), so the banned-words lint reads it all; dates go through the one formatting layer.
 
-/** The site's paths the page links; `apps/web` owns the values. */
-export type RecordLinks = { readonly risk: string };
+/** The site's paths the page links; `apps/web` owns the values. `otherAssets` is the file part's door, a fixed address. */
+export type RecordLinks = { readonly risk: string; readonly otherAssets: string };
 
 export type SiteRecordPageProps = {
   coins: readonly PageCoin[];
@@ -111,6 +112,8 @@ function LineTemplate() {
         <p data-units="" className="text-16" />
         <template data-units="estimate">{t.rich('estimate', { units: slot('units') })}</template>
         <template data-units="typed">{t.rich('typed', { units: slot('units') })}</template>
+        <template data-units="kraken">{t.rich('kraken', { units: slot('units') })}</template>
+        <template data-units="trade-republic">{t.rich('tradeRepublic', { units: slot('units') })}</template>
         <template data-units="none">{t.rich('closeNone', { coin: slot('coin'), date: slot('date') })}</template>
         <p data-held="" className="text-16" />
         <template data-held="one">{t.rich('heldOne', { count: slot('count') })}</template>
@@ -221,6 +224,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
         <p hidden id="record-file-failed" className={HINT}>
           {t('fileFailed')}
         </p>
+        <FilePart otherAssets={links.otherAssets} />
         <fieldset className="flex flex-col gap-stack-xs">
           <legend className={LABEL}>{t(portugal?.card.underReview === true ? 'countryUnderReview' : 'country')}</legend>
           <div className="flex flex-wrap gap-target-gap">
@@ -262,7 +266,7 @@ function Page({ coins, portugal, today, links }: SiteRecordPageProps) {
 }
 
 /**
- * The record page: the headline and the door line, then the form with its hints, the country chips, Portugal's block,
+ * The record page: the headline and the door line, then the form with its hints, the file part, the country chips, Portugal's block,
  * the status line, the list and its templates, and the closes' credit. English, as the app's `I18nProvider` sets it.
  */
 export function SiteRecordPage(props: SiteRecordPageProps) {

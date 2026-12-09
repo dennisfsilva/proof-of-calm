@@ -23,7 +23,16 @@ const known = new Set<string>([
 ]);
 const appRoute = (path: string) => APP_ROUTES.some((route) => path === `/${route}` || path.startsWith(`/${route}/`));
 const staticFile = (path: string) => existsSync(resolve(PUBLIC_DIR, `.${path}`));
-const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path);
+/**
+ * Paths a page links before their page is written, each with its reason; the last test below fails once the build
+ * writes one, so the entry goes when its page lands.
+ */
+const PLANNED = new Map<string, string>([
+  // #770: the record page's other-assets door links its fixed address now, inside a part hidden until the island
+  // shows it, and its label says it is not built yet; the door page comes with the counted paths (planned: M3).
+  ['/en/door/other-assets', 'the record page’s other-assets door'],
+]);
+const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path) || PLANNED.has(path);
 
 /** The root-relative hrefs of a document, without their query or fragment. */
 function rootRelativeHrefs(html: string): string[] {
@@ -53,5 +62,13 @@ describe('the site pages link only paths that exist', () => {
     expect(main(renderSitePage('en/countries', [], data))).toMatch(
       /<a href="\/en\/holding-date"[^>]*>Holding rules by country<\/a>/,
     );
+  });
+
+  it('lets a planned path pass only while no page is written for it and a page links it', () => {
+    const linked = new Set(sitePages(data).flatMap((name) => rootRelativeHrefs(renderSitePage(name, [], data))));
+    for (const path of PLANNED.keys()) {
+      expect(known.has(path) || appRoute(path) || staticFile(path), path).toBe(false);
+      expect(linked.has(path), path).toBe(true);
+    }
   });
 });
