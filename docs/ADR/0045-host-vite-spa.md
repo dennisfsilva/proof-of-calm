@@ -1781,3 +1781,8 @@ D8) once `PUBLISH.display` is on.
   with no passed or upcoming word. The page's foot has no site line (`SiteLayout`'s `siteLine={false}` in
   `apps/web/src/site/layout.tsx`): the page's door line stands in its place, and the foot keeps the Risk link and
   the legal pages' links (`docs/LEGAL.md` §4 and §5). Its script budget is in `docs/ENGINEERING.md` §4.
+- **2026-12-09, the record page's long view: drawn by the island into prerendered svg** (§6; M3, #795). The figure,
+  its tick slots, its legend and its sentences are prerendered (`packages/app/src/features/record/site/chart.tsx`);
+  `apps/web/src/site/islands/record-chart.ts`, bundled into the record island rather than a third entry, sets only
+  path data, positions, `hidden` and text, so the CSP is unchanged: no style attribute and no parsed markup. Its
+  closes come through the island's one-request-per-coin map, so a restored record asks for its coins' files.
