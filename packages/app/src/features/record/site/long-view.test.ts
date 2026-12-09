@@ -381,4 +381,17 @@ describe('tickDecimals', () => {
   it('keeps whole euros when every tick is one', () => {
     expect(labels('20')).toEqual(['€0', '€5', '€10', '€15', '€20']);
   });
+
+  it('shows as many decimals as the finest tick holds when a step is below a cent', () => {
+    expect(labels('0.01')).toEqual(['€0.000', '€0.002', '€0.004', '€0.006', '€0.008', '€0.010']);
+    expect(labels('0.02')).toEqual(['€0.000', '€0.005', '€0.010', '€0.015', '€0.020']);
+  });
+
+  it('never writes two ticks of one chart with the same label', () => {
+    const tops = ['0.0001', '0.001', '0.003', '0.01', '0.02', '0.05', '0.3', '1', '2', '3.4', '20', '100', '12345.67'];
+    for (const top of tops) {
+      const written = labels(top);
+      expect(new Set(written).size, `${top}: ${written.join(' ')}`).toBe(written.length);
+    }
+  });
 });
