@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { COINS } from '@proofofcalm/content';
+import { offerOfWeek } from '../lib/counts/fields';
 import { test } from './support';
 
 // The lines of ADR-0045's preview checklist (Risks 1 and 2, the deviations) that only a deployment can
@@ -87,6 +88,20 @@ test('a counted path answers 200 through the middleware, with no cookie, to GET 
     expect(response.headers()['set-cookie'], method).toBeUndefined();
     expect(response.headers()['x-vercel-error'] ?? '', method).not.toContain('MIDDLEWARE_INVOCATION_FAILED');
     if (method === 'GET') expect(await response.text()).not.toContain('MIDDLEWARE_INVOCATION_FAILED');
+  }
+});
+
+// The price page is the middleware's one rewrite (ADR-0063 decision 2): /en/price and /pt/price answer with the week's
+// offer page, chosen by the date alone (offerOfWeek), and set no cookie. Locally nothing rewrites it (doors.spec.ts).
+test('/en/price and /pt/price serve the week’s offer page, with no cookie', async ({ request }) => {
+  for (const path of ['/en/price', '/pt/price']) {
+    const before = offerOfWeek(Date.now());
+    const response = await request.get(path);
+    const after = offerOfWeek(Date.now());
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()['set-cookie'], path).toBeUndefined();
+    const offer = /data-offer="([a-z0-9-]+)"/.exec(await response.text())?.[1];
+    expect([before, after], path).toContain(offer);
   }
 });
 
