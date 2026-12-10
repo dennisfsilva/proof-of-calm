@@ -1647,3 +1647,7 @@ the build prompt.
   against what `tools/serve/vercel-local.ts` emulates: session 6 designed a named-parameter rewrite the
   emulator refused and found it mid-build, which cost a plan change and a fifth branch (#836;
   session 6, #772, 2026-12-10).
+- A finding that one printed line can leak a secret is fixed for the whole class: every test's output
+  goes through one check, and a mutation per kind of printed line proves it, not only the lines the
+  finding named; the report's leak tests took three review rounds while each fix named only the last
+  finding's lines (#842; session 6b, #840, 2026-12-10).
