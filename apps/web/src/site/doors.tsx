@@ -1,6 +1,6 @@
 // The counted doors and the price page's offers (docs/ROADMAP.md M3, Done when 11; ADR-0060's Reading of 2026-12-10):
 // one static page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying that it is not
-// built yet and what was counted: a door its own visit, an offer the visits to the price page, since an offer's own
+// built yet and what is counted: a door the visits to it, an offer the visits to the price page, since an offer's own
 // address counts nothing (ADR-0063 decision 2). No island, no script and no field: the middleware counts the request
 // before the page is served (lib/counts), and /en/price and /pt/price answer with the week's offer page.
 
