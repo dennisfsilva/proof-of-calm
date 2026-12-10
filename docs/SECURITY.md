@@ -125,7 +125,7 @@ No `dangerouslySetInnerHTML` anywhere; no sanitiser runs, because Learn modules 
 Violations go to `/api/csp-report` (the directive and the blocked origin, keyword or scheme only, never a path or a query, counted per UTC day for 24 months (§3), within the bounds of §2's `/api/csp-report` row). The e2e suite
 asserts zero CSP violations on every page; the release checklist runs the CSP Evaluator.
 `/.well-known/security.txt` (RFC 9116) with `Contact`, `Expires` (≤ 12 months), `Preferred-Languages:
-en, pt, de`, `Policy` linking the disclosure policy on the Contact page.
+en, pt` (the languages `docs/LEGAL.md` §5 names), `Policy` linking the disclosure policy on the Contact page.
 
 ## 5. Authentication (ADR-0035)
 
