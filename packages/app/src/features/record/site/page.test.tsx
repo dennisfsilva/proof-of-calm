@@ -351,13 +351,17 @@ describe('SiteRecordPage', () => {
     const credit = one(doc, '[data-credit-line]');
     expect(credit.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(all(bar, 'template').map((each) => each.dataset.keep)).toEqual(['never', 'current', 'changed']);
-    expect(templateText(bar, 'template[data-keep="never"]')).toBe('Keep this record Closing this tab can erase it.');
-    expect(templateText(bar, 'template[data-keep="current"]')).toBe(
-      'The record file was handed to your browser at  on .',
-    );
-    expect(templateText(bar, 'template[data-keep="changed"]')).toBe(
-      'The record changed after the file was handed to your browser. Keep the changed record',
-    );
+    // Each state's words as block paragraphs, so the eye and a screen reader take two sentences, not one run-on line.
+    const paragraphs = (state: string) =>
+      [...(one(bar, `template[data-keep="${state}"]`) as HTMLTemplateElement).content.children].map(
+        (each) => `${each.tagName} ${plain(each.textContent)}`,
+      );
+    expect(paragraphs('never')).toEqual(['P Keep this record', 'P Closing this tab can erase it.']);
+    expect(paragraphs('current')).toEqual(['P The record file was handed to your browser at  on .']);
+    expect(paragraphs('changed')).toEqual([
+      'P The record changed after the file was handed to your browser.',
+      'P Keep the changed record',
+    ]);
     const current = (one(bar, 'template[data-keep="current"]') as HTMLTemplateElement).content;
     expect(all(current, 'time').map((each) => each.dataset.slot)).toEqual(['time', 'date']);
     expect(all(current, 'a')).toEqual([]);
