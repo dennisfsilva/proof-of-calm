@@ -1643,3 +1643,7 @@ the build prompt.
 - A builder that finds half of its design note's premise false drops that half and says why in its
   result (#825's units half: the core readers already cut units to 10 decimals; session 5c2, #771,
   2026-12-09).
+- A planner checks every `apps/web/vercel.json` form it designs (a rewrite, a header rule, a route)
+  against what `tools/serve/vercel-local.ts` emulates: session 6 designed a named-parameter rewrite the
+  emulator refused and found it mid-build, which cost a plan change and a fifth branch (#836;
+  session 6, #772, 2026-12-10).
