@@ -221,8 +221,9 @@ this section owns their English, and counsel and brand settle the final words:
   the page offers the file at the moments the record changes, so the person can keep a current
   backup (R1.q9, §9).
 - The price offer (ADR-0060 item 4; `docs/ROADMAP.md` M3, Done when 11) says "not built yet" beside
-  its price, in the same element, and the page behind it says that Proof of Calm is not built yet,
-  that there is nothing to buy, and that Proof of Calm counted the visit (R2.q6, R2.q7, R2.q10; §9).
+  its price, in the same element, and the page behind it says that the offer is not built yet, that
+  there is nothing to buy, and that Proof of Calm counts visits to the price page; the offer page's own
+  address counts nothing (ADR-0063 decision 2) (R2.q6, R2.q7, R2.q10; §9).
   Each offer shows one final price in euros and no price before VAT, says neither "VAT included" nor
   "no VAT" while §7 item 1 is open, and does not change by the buyer's country while nothing is sold
   (R7.q1, R7.q8; §9).
@@ -691,7 +692,8 @@ later read settles it, with both sides and the default the product follows until
   so the records it reports err high by the coins per record and the Keep share errs low; the owner
   answered no on 2026-12-10 (#772), so every closes file the page fetches goes through `/data/p/`
   and `prices` counts files, not records; the door
-  pages and the price page say the visit was counted, and the Privacy text names every count, the
+  pages say the visit was counted, the offer page behind the price page says that visits to the price
+  page are counted, and the Privacy text names every count, the
   keep page's too;
   while L1 is open, this default governs §5's Cookie-free statement row: the statement says what
   the count reads, never that the law exempts it, and the PR that builds the counts rewrites the
