@@ -809,7 +809,7 @@ the first share)
   audience measurement is unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
 - During the spike: the owner's iPhone.
 - After the first share: five watched sessions with real people on their own data; sharing by hand
-  for about 20 hours; the counts read each week. The watched sessions follow the blueprint's five
+  for about 20 hours; the counts read each week (the weekly report, `tools/counts/report.ts`; its command: `CLAUDE.md`). The watched sessions follow the blueprint's five
   tests: the first minute, cold (what it is, whether it buys, a purchase added unaided); their own
   exchange file found and read, timed; Keep on their own phone, the iPhone above all, and the record
   found a week later; the estimate and the date (whether they see the estimate mark and correct it,
