@@ -1136,7 +1136,9 @@ needs (decided 2026-11-15). The native reader's review is §8 item 9.
   A rule's name inside a sentence carries no article (`regra dos Países Baixos`), so the sentence
   writes its own (`a {name}`, `Substituir a {from} pela {to}`). A country's rule is
   `a regra {countryFor}` (`a regra dos Países Baixos`) and the general profile's `a regra do perfil
-  geral`; its `name`, `Outro país`, stands only in labels, as English's does (§3).
+  geral`; its `name`, `Outro país`, stands only in labels, as English's does (§3). The record page,
+  which shows Portugal's rule only, writes `a regra portuguesa` (the owner's read of 2026-12-10),
+  and the app's screens keep `a regra {countryFor}` until M4's copy pass.
 - **A module's chart section takes pt-PT's two shapes of §4 R5** (decided 2026-11-17): B,
   `No gráfico, C teve K quedas de mais de N entre Y e Y.` with `1 queda` for one, and E, `C caiu L.` or
   `C caiu L`, then any number of `, C L`, then ` e C L.`, with no comma before `e`; `L` is `N`, `N e N`, or two or
