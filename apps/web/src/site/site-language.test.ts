@@ -36,7 +36,11 @@ const LEGAL_ONLY = [
   'legal.owner.',
   'legal.version',
 ];
-const ENGLISH_ONLY = { 'pt-PT': LEGAL_ONLY, de: [...LEGAL_ONLY, 'site.trust.'] } as const;
+// The Risk page's lead and tax section changed in English on 2026-12-10, so their German is deleted (ADR-0061 item 4).
+const ENGLISH_ONLY = {
+  'pt-PT': LEGAL_ONLY,
+  de: [...LEGAL_ONLY, 'site.trust.', 'legal.risk.lead', 'legal.risk.tax.'],
+} as const;
 const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
   ENGLISH_ONLY[language].some((prefix) => key.startsWith(prefix));
 
@@ -136,18 +140,33 @@ describe('the Risk page’s statement on status', () => {
   });
 });
 
-describe('the German Risk page’s lead', () => {
-  // ESA 2022 15, the ESAs' joint warning of 2022-03-17 in its German version, read on 2026-11-25:
-  // https://www.esma.europa.eu/sites/default/files/library/esa_2022_15_joint_esas_warning_on_crypto-assets_de.pdf
-  const ESAS = 'Sie können das gesamte investierte Geld verlieren.';
-
-  it('takes the ESAs’ German loss sentence, and opens with one sentence on the plan as English does', () => {
-    const lead = german.legal.risk.lead;
-    expect(lead).toContain(` ${ESAS} `);
+// The lead and the tax paragraph name the record page beside the plan (the owner's sitting of 2026-12-10, #772).
+describe('the Risk page’s lead and tax paragraph', () => {
+  it('speak of the record in pt-PT, the plan an option, with the loss sentence kept', () => {
+    const { lead, tax } = portuguese.legal.risk;
     expect(lead).toMatch(
-      /^\{product\} ist Software für einen Plan, den Sie selbst festlegen\. Die Software gibt keine /,
+      /^A \{product\} é software para um registo do que comprou em cripto e de há quanto tempo o detém, e para um plano definido por si, se quiser um\. /,
     );
-    expect(unescaped(renderSitePage('risk', ASSETS, data, 'de'))).toContain(ESAS);
+    expect(lead).toContain('Não dá aconselhamento financeiro, de investimento nem fiscal;');
+    expect(lead).toContain(
+      ' pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.',
+    );
+    expect(tax.p1).toContain(
+      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período. Enquanto a regra está em revisão, a página do registo não mostra esse dia.',
+    );
+    expect(tax.p1).not.toMatch(/Quando o plano tem/);
+    const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
+    expect(html).toContain('A Proof of Calm é software para um registo do que comprou em cripto');
+    expect(html).toContain('Enquanto a regra está em revisão, a página do registo não mostra esse dia.');
+  });
+
+  // ADR-0061 item 4: a German text the English change outdates is deleted, and the page shows the English, marked.
+  it('are English on the German page, marked, with no German left', () => {
+    expect(german.legal.risk).not.toHaveProperty('lead');
+    expect(german.legal.risk).not.toHaveProperty('tax');
+    const html = unescaped(renderSitePage('risk', ASSETS, data, 'de'));
+    expect(html).toMatch(/<p lang="en">Proof of Calm is software for a record of the crypto you bought/);
+    expect(html).toMatch(/<section[^>]*aria-labelledby="risk-tax-title"[^>]*lang="en"/);
   });
 });
 

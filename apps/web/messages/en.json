@@ -150,7 +150,7 @@
     },
     "risk": {
       "title": "Risk disclosure",
-      "lead": "{product} is software for a plan you design. It gives no financial, investment, or tax advice; the coins, amounts, and days in a plan are the ones you set. Most crypto-assets are highly volatile; you could lose all the money you put in. Use only money you will not need for years.",
+      "lead": "{product} is software for a record of the crypto you bought and how long you have held it, and for a plan you design, if you want one. It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices. Most crypto-assets are highly volatile; you could lose all the money you put in. Use only money you will not need for years.",
       "dca": {
         "title": "What a plan does and does not do",
         "p1": "With a plan, you buy a set amount on a set schedule, so no single day's price decides what you pay on average. {product} records each purchase with its date, amount, and units, and shows where you are in the plan.",
@@ -171,7 +171,7 @@
       },
       "tax": {
         "title": "Tax",
-        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where your plan has a holding rule, {product} shows the date each purchase passes it. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
+        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it. While the rule is under review, the record page leaves that day out. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
       },
       "scams": {
         "title": "Scams",
