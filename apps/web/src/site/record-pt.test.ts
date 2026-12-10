@@ -16,9 +16,14 @@ const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
-  it('are written after the English record and keep pages, and are the only pages under /pt/', () => {
-    expect(sitePages(data).slice(-4)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
-    expect(sitePages(data).filter((name) => name.startsWith('pt/'))).toEqual(['pt/record', 'pt/keep']);
+  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors', () => {
+    const pages = sitePages(data);
+    const english = pages.indexOf('en/keep');
+    expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
+    expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
+      'pt/record',
+      'pt/keep',
+    ]);
     expect(PUBLIC_PREFIXES).toEqual(['/en/', '/pt/']);
   });
 

@@ -2,6 +2,7 @@ import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { headAssets, pageHead, pageTitle } from './head';
 import { loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
@@ -111,7 +112,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     ]);
   });
 
-  it('adds the Learn pages, the country pages, the holding-date page, the record page and the keep page under /en/, then the record and keep pages under /pt/, written as nested files', () => {
+  it('adds the Learn pages, the country pages, the holding-date page, the record page and the keep page under /en/, then the record and keep pages under /pt/, then the doors and offers in both, written as nested files', () => {
     expect(sitePages(data).slice(SITE_PAGES.length)).toEqual([
       'en/learn',
       ...data.learn.modules.map((module) => `en/learn/${module.slug}`),
@@ -122,6 +123,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'en/keep',
       'pt/record',
       'pt/keep',
+      ...['en', 'pt'].flatMap((prefix) => [
+        ...DOOR_SLUGS.map((slug) => `${prefix}/door/${slug}`),
+        ...OFFERS.map((offer) => `${prefix}/price/${offer}`),
+      ]),
     ]);
     // Every profile but the generic one (docs/JURISDICTIONS.md §2).
     expect(data.countries.entries.map((entry) => entry.code).sort()).toEqual([
