@@ -152,12 +152,12 @@ describe('the Risk page’s lead and tax paragraph', () => {
       ' pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.',
     );
     expect(tax.p1).toContain(
-      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período, que a página do registo omite enquanto a regra está em revisão.',
+      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período; enquanto a regra está em revisão, a página do registo omite esse dia.',
     );
     expect(tax.p1).not.toMatch(/Quando o plano tem|Enquanto a regra está em revisão/);
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
     expect(html).toContain('A Proof of Calm é software para um registo do que comprou em cripto');
-    expect(html).toContain('que a página do registo omite enquanto a regra está em revisão.');
+    expect(html).toContain('enquanto a regra está em revisão, a página do registo omite esse dia.');
   });
 
   // ADR-0061 item 4: a German text the English change outdates is deleted, and the page shows the English, marked.

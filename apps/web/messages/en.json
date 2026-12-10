@@ -105,13 +105,13 @@
       },
       "requests": {
         "title": "What reaches the server",
-        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts these requests together, as one number a day for all price files, and never keeps the coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
+        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts these requests together, as one number a day for all price files, and never records which coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
         "p2": "When your browser blocks something on a page under the site's security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
       },
       "counts": {
         "title": "What is counted",
         "p1": "At its server, {product} counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. It counts visits to the keep page, /en/keep and /pt/keep. It counts the record page's requests for price files under /data/p/. Each counted visit adds one to that day's number for its page, and the price files share one number. The numbers are kept for 24 months.",
-        "p2": "The counts show which of these pages people open, to decide what to build next. A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin; the count keeps one number for all price files and never records which coin. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
+        "p2": "{product} uses the counts to decide what to build next: they show which of these pages people open. A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin; the count keeps one number for all price files and never records which coin. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
       },
       "hosting": {
         "title": "Hosting: Vercel",
@@ -171,7 +171,7 @@
       },
       "tax": {
         "title": "Tax",
-        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it, and the record page leaves that day out while the rule is under review. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
+        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where the country you chose has a holding period, the app shows the day each purchase leaves it; the record page does too, except while the rule is under review. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
       },
       "scams": {
         "title": "Scams",
