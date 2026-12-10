@@ -139,6 +139,10 @@
       "destination": "/api"
     },
     {
+      "source": "/data/p/:file([A-Z0-9]+-EUR\\.json)",
+      "destination": "/data/prices/:file"
+    },
+    {
       "source": "/(today|portfolio|log|plan|settings|learn|onboarding)",
       "destination": "/app"
     },
