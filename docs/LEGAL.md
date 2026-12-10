@@ -221,7 +221,7 @@ this section owns their English, and counsel and brand settle the final words:
   the page offers the file at the moments the record changes, so the person can keep a current
   backup (R1.q9, §9).
 - The price offer (ADR-0060 item 4; `docs/ROADMAP.md` M3, Done when 11) says "not built yet" beside
-  its price, in the same element, and the page behind it says that the offer is not built yet, that
+  its price, in the same element, and the page behind it says that the paid app is not built yet, so
   there is nothing to buy, and that Proof of Calm counts visits to the price page; the offer page's own
   address counts nothing (ADR-0063 decision 2) (R2.q6, R2.q7, R2.q10; §9).
   Each offer shows one final price in euros and no price before VAT, says neither "VAT included" nor

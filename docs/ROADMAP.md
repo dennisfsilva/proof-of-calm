@@ -747,8 +747,8 @@ again.
     logged, listed for my tax return; where this goes if I keep going, on my own assumptions. Opening
     one adds one to that page's count for the day, with no identifier, no cookie and no script, and no
     door asks for an email, an address or a key. The price page's offer alternates by week between the
-    three offers of ADR-0060 item 4, each at one final price; its page says that the offer is not built
-    yet and that visits to the price page are counted.
+    three offers of ADR-0060 item 4, each at one final price; its page says that the paid app is not built
+    yet, so there is nothing to buy, and that visits to the price page are counted.
 12. The home page `/` is the tool with its headline; every page stays `noindex`, and the page is
     shared by hand until `docs/RELEASE.md`'s launch list is met.
 13. The page meets its own script budget, set by `docs/ENGINEERING.md` §4's rule from a measured
