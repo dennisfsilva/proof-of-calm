@@ -124,7 +124,9 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
         expect(countMiddleware(new Request(`${ORIGIN}${path}`), context).headers.get('x-middleware-next')).toBe('1');
       }
       const price = countMiddleware(new Request(`${ORIGIN}/en/price`), context);
-      expect(price.headers.get('x-middleware-rewrite')).toMatch(/^https:\/\/proofofcalm\.example\/en\/price\/[a-z0-9-]+$/);
+      expect(price.headers.get('x-middleware-rewrite')).toMatch(
+        /^https:\/\/proofofcalm\.example\/en\/price\/[a-z0-9-]+$/,
+      );
     } finally {
       error.mockRestore();
       vi.unstubAllEnvs();
