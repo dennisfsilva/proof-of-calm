@@ -1,6 +1,5 @@
 import { RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
 import type { CalendarDate } from '@proofofcalm/core';
-import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
@@ -14,8 +13,34 @@ const LANGUAGES = [
   { prefix: 'en', language: 'en' },
   { prefix: 'pt', language: 'pt-PT' },
 ] as const;
-const doc = (name: SitePage) => new JSDOM(renderSitePage(name, [], data)).window.document;
-const text = (node: Node | null) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
+// The prerendered markup read by its tags (apps/web carries no DOM types in its node tests): the elements the cases
+// read, each with its attributes and its text, entities decoded.
+type Element = { textContent: string; getAttribute: (name: string) => string | null };
+const ELEMENTS = {
+  main: /<main([^>]*)>([\s\S]*?)<\/main>/,
+  h1: /<h1([^>]*)>([\s\S]*?)<\/h1>/,
+  '[data-offer]': /<p( data-offer="[^"]*"[^>]*)>([\s\S]*?)<\/p>/,
+} as const;
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', '#x27': "'" };
+const decode = (html: string) =>
+  html.replace(/<[^>]+>/g, ' ').replace(/&(amp|lt|gt|quot|#x27);/g, (_, name: string) => ENTITIES[name] ?? '');
+const element = (html: string, pattern: RegExp): Element | null => {
+  const match = pattern.exec(html);
+  if (match === null) return null;
+  const attributes = match[1] ?? '';
+  return {
+    textContent: decode(match[2] ?? ''),
+    getAttribute: (name) => new RegExp(` ${name}="([^"]*)"`).exec(attributes)?.[1] ?? null,
+  };
+};
+const doc = (name: SitePage) => {
+  const html = renderSitePage(name, [], data);
+  return {
+    querySelector: (selector: keyof typeof ELEMENTS) => element(html, ELEMENTS[selector]),
+    body: element(html, /<body([^>]*)>([\s\S]*?)<\/body>/),
+  };
+};
+const text = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 describe('the door and offer pages', () => {
   it('are written in both languages, six doors and three offers each', () => {
