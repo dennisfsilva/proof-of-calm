@@ -9,8 +9,8 @@
     "home": "Home",
     "trust": {
       "heading": "About Proof of Calm",
-      "builtBy": "[Owner: who built Proof of Calm, in your words]",
-      "paidFor": "[Owner: how Proof of Calm is paid for, in your words]",
+      "builtBy": "Proof of Calm is built by one person in Portugal.",
+      "paidFor": "Its builder pays its costs. It has no investors and shows no ads.",
       "source": "Source code",
       "leaves": "What leaves this device: the pages you open, and a request for each coin's daily closes in euros, which names the coin. No amount, units, date, or row of a file is sent.",
       "address": "The site's host receives your internet address with each request.",

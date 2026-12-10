@@ -227,8 +227,7 @@ this section owns their English, and counsel and brand settle the final words:
   (R7.q1, R7.q8; §9).
 - The trust block closes the page's main column (`apps/web/src/site/trust.tsx`; its English is
   `site.trust` in `apps/web/messages/en.json`): who built Proof of Calm and how it is paid for, two
-  lines in the owner's own words that show as "[Owner: …]" placeholders until the owner writes them
-  before the page is first shared; the source code's link, in a new tab; what leaves the device;
+  lines in the owner's own words, written on 2026-12-10; the source code's link, in a new tab; what leaves the device;
   that the site's host receives the internet address with each request; and that a downloaded
   record file stays on the device and opens in a text editor if Proof of Calm shuts down. The
   address line names no retention period: that sentence waits for the owner's read of the host's
