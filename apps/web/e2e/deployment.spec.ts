@@ -57,6 +57,26 @@ test('the reference closes index answers 200 as JSON that must be revalidated', 
   expect(cacheControl).toContain('must-revalidate');
 });
 
+// The record page's closes path (ADR-0063): vercel.json rewrites a coin's file under /data/p/ to the one under
+// /data/prices/ and repeats that folder's header rule, so every fetch revalidates and reaches the counting
+// middleware; which header rule applies to a rewritten path is what only a deployment answers
+// (docs/research/measurement-2026-12.md §3).
+test('a coin’s closes answer at /data/p/ as at /data/prices/, revalidated, and nothing else answers there', async ({
+  request,
+}) => {
+  const counted = await request.get('/data/p/BTC-EUR.json');
+  expect(counted.status()).toBe(200);
+  expect(counted.headers()['content-type']).toContain('application/json');
+  const cacheControl = counted.headers()['cache-control'] ?? '';
+  record('/data/p/BTC-EUR.json cache-control', cacheControl);
+  expect(cacheControl).toBe('public, max-age=0, must-revalidate');
+  expect(counted.headers()['set-cookie']).toBeUndefined();
+  expect(await counted.text()).toBe(await (await request.get('/data/prices/BTC-EUR.json')).text());
+  for (const path of ['/data/p/NOPE-EUR.json', '/data/p/index.json', '/data/p/EUR-USD.json']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
 // The counting middleware (apps/web/middleware.ts, ADR-0063) runs in front of the counted paths only: the page
 // answers as it did, with no cookie, and a failed invocation would answer Vercel's MIDDLEWARE_INVOCATION_FAILED.
 // On a preview it counts into memory (lib/server/store.ts, countStoreFromEnv).

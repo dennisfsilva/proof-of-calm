@@ -126,7 +126,7 @@ test('a purchase of a coin the page no longer lists leaves the credit line its f
 test('the chart’s no-closes line yields to the credit line, so the closes’ end is said once', async ({ page }) => {
   // Ethereum's file ends a week early, so a record bought on the last close has no worth line, while Bitcoin's
   // estimate keeps the credit line on screen.
-  await page.route('**/data/prices/ETH-EUR.json', async (route) => {
+  await page.route('**/data/p/ETH-EUR.json', async (route) => {
     const response = await route.fetch();
     const dataset = (await response.json()) as { days: { date: string }[] };
     const days = dataset.days.filter((each) => each.date <= plus(LAST, -7));
@@ -159,7 +159,7 @@ test('when the record’s coins end on different days, the no-closes line names 
     const body = html.replace(/(id="record-coin-ETH"[^>]*?data-last=")[^"]+"/, `$1${early}"`);
     await route.fulfill({ response, body });
   });
-  await page.route('**/data/prices/ETH-EUR.json', async (route) => {
+  await page.route('**/data/p/ETH-EUR.json', async (route) => {
     const response = await route.fetch();
     const dataset = (await response.json()) as { days: { date: string }[] };
     const days = dataset.days.filter((each) => each.date <= early);

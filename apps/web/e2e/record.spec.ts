@@ -121,7 +121,7 @@ test('a purchase is written down with its estimate, days held and Portugal’s d
   const after = requests.slice(before);
   expect(
     after.map((request) => new URL(request.url()).pathname).filter((path) => !path.startsWith('/assets/')),
-  ).toEqual(['/data/prices/BTC-EUR.json']);
+  ).toEqual(['/data/p/BTC-EUR.json']);
   for (const request of after) {
     const carried = [request.url(), JSON.stringify(await request.allHeaders()), request.postData() ?? ''].join('\n');
     expect(carried, request.url()).not.toMatch(TYPED);
@@ -293,6 +293,46 @@ test('a record dated after the last close, with its units typed, says no day has
   expect(await violations(page)).toEqual([]);
 });
 
+// The rewrite and the header rule of vercel.json, as tools/serve/vercel-local.ts serves them: a coin's file under
+// /data/p/ is the file under /data/prices/, revalidated on every request, and no other name answers there.
+test('a coin’s closes answer at /data/p/ as at /data/prices/, revalidated, and nothing else answers there', async ({
+  request,
+}) => {
+  const counted = await request.get('/data/p/BTC-EUR.json');
+  expect(counted.status()).toBe(200);
+  expect(counted.headers()['cache-control']).toBe('public, max-age=0, must-revalidate');
+  expect(counted.headers()['content-type']).toContain('application/json');
+  expect(await counted.text()).toBe(await (await request.get('/data/prices/BTC-EUR.json')).text());
+  for (const path of ['/data/p/NOPE-EUR.json', '/data/p/index.json', '/data/p/EUR-USD.json', '/data/p/btc-EUR.json']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+// ADR-0063 and session 6's fetch-order answer: every coin's closes go through /data/p/, the path the measurement record
+// counts, which vercel.json rewrites to the file under /data/prices/; the page asks for nothing under /data/prices/.
+test('every coin’s closes are asked for under /data/p/ alone, and no request carries what was typed', async ({
+  page,
+}) => {
+  await open(page);
+  const before = requests.length;
+  await writeDown(page);
+  await coinField(page).fill('ethereum');
+  await page.locator('#record-coin-ETH').click();
+  await expect(page.locator('#record-coin-ETH')).toHaveAttribute('aria-selected', 'true');
+  await paidField(page).fill('100');
+  await dateField(page).fill(BOUGHT);
+  await submit(page).click();
+  await expect(lines(page)).toHaveCount(2);
+  const after = requests.slice(before);
+  const asked = after.map((request) => new URL(request.url()).pathname);
+  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/p/BTC-EUR.json', '/data/p/ETH-EUR.json']);
+  for (const request of after) {
+    const carried = [request.url(), JSON.stringify(await request.allHeaders()), request.postData() ?? ''].join('\n');
+    expect(carried, request.url()).not.toMatch(TYPED);
+  }
+  expect(await violations(page)).toEqual([]);
+});
+
 test('a reload draws the long view again and asks only for the record’s coins, once', async ({ page }) => {
   await open(page);
   await writeDown(page);
@@ -302,7 +342,7 @@ test('a reload draws the long view again and asks only for the record’s coins,
   await expect(worthPath(page)).toHaveAttribute('d', /^M/);
   await expect(gapLine(page)).toHaveText(gapOn(LAST));
   const asked = requests.slice(before).map((request) => new URL(request.url()).pathname);
-  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/prices/BTC-EUR.json']);
+  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/p/BTC-EUR.json']);
   for (const request of requests.slice(before)) expect(request.url()).not.toMatch(TYPED);
   expect(await violations(page)).toEqual([]);
 });
@@ -317,7 +357,7 @@ test('a field names its hint only while the hint shows', async ({ page }) => {
   await expect(coinField(page)).toBeFocused();
   await expect(paidField(page)).toHaveAccessibleDescription('Type the amount paid in euros, more than 0.');
   await expect(dateField(page)).toHaveAccessibleDescription(/^Choose a date from /);
-  await page.route('**/data/prices/BTC-EUR.json', (route) => route.abort());
+  await page.route('**/data/p/BTC-EUR.json', (route) => route.abort());
   await enter(page);
   await expect(submit(page)).toHaveAccessibleDescription(/^The coin's reference closes did not load\./);
   await expect(lines(page)).toHaveCount(0);
@@ -481,7 +521,7 @@ test('Remove takes a line away at once, the status names it and counts the rest,
   await expect(status(page)).toHaveText(`Removed: the purchase of Bitcoin on ${written(BOUGHT)}.`);
   // Remove and the units save ask for nothing; the reload asks once for the record's coin, so the long view can draw.
   const asked = requests.slice(before).map((request) => new URL(request.url()).pathname);
-  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/prices/BTC-EUR.json']);
+  expect(asked.filter((path) => path.startsWith('/data/'))).toEqual(['/data/p/BTC-EUR.json']);
   for (const request of requests.slice(before)) expect(request.url()).not.toMatch(TYPED);
   // The next Write down says the total without the removal.
   await writeDown(page);
