@@ -122,6 +122,22 @@ describe('the route handlers’ store', () => {
       { url: 'https://eu1.upstash.io', token: 'up', retry: { retries: 1 } },
     ]);
   });
+
+  it('keeps a preview and development in memory with either pair set, production on Upstash', async () => {
+    const connect = vi.fn((_config: unknown) => ({}) as never);
+    const KV = { KV_REST_API_URL: 'https://kv.upstash.io', KV_REST_API_TOKEN: 'kv' };
+    const UPSTASH = { UPSTASH_REDIS_REST_URL: 'https://eu1.upstash.io', UPSTASH_REDIS_REST_TOKEN: 'up' };
+    for (const VERCEL_ENV of ['preview', 'development']) {
+      for (const pair of [KV, UPSTASH, BOTH_PAIRS]) {
+        const store = storeFromEnv({ ...pair, VERCEL_ENV }, connect);
+        await store.set('key', 'value');
+        expect(await store.get('key')).toBe('value');
+      }
+    }
+    expect(connect).not.toHaveBeenCalled();
+    storeFromEnv({ ...BOTH_PAIRS, VERCEL_ENV: 'production' }, connect);
+    expect(connect.mock.calls.map(([config]) => config)).toMatchObject([{ url: 'https://eu1.upstash.io' }]);
+  });
 });
 
 const BOTH_PAIRS = {

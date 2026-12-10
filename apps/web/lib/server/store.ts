@@ -123,8 +123,13 @@ function pairFromEnv(env: Env): { readonly url: string; readonly token: string }
 
 const connectRedis = (config: RedisConfigNodejs): RedisCommands => new Redis(config);
 
-/** Upstash when it is configured, memory otherwise; a route module creates one per instance. */
+/**
+ * Upstash when it is configured, memory otherwise; a route module creates one per instance. A Vercel
+ * preview or development environment always gets memory, so a pair set there never reaches the
+ * production store; production and a run outside Vercel (no `VERCEL_ENV`) read the pair.
+ */
 export function storeFromEnv(env: Env = process.env, connect = connectRedis): KeyValueStore {
+  if (env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'development') return memoryStore();
   const pair = pairFromEnv(env);
   if (pair === null) return memoryStore();
   // Strings in, strings out, and one quick retry: the store is a fallback, never a wait.

@@ -191,7 +191,9 @@ the server cannot.
   `UPSTASH_REDIS_REST_TOKEN`, or as `KV_REST_API_URL` and `KV_REST_API_TOKEN`, the names Vercel's
   Marketplace integration sets, read in that order behind `server-only` (`apps/web/lib/server/store.ts`),
   in Vercel's Production environment only. The counting middleware writes to the store only where
-  `VERCEL_ENV` is `production`, so a preview or a local run counts into memory even with a pair set;
+  `VERCEL_ENV` is `production`, and the API function's store never where it is `preview` or
+  `development`, so a preview keeps its counts and cached answers in memory even with a pair set and a
+  local run counts into memory;
   production with neither pair, or with a pair the client refuses (a malformed URL), writes one error
   line per instance, naming no value, and counts nothing; the page answers as ever. The read-only pair, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, lives in `apps/web/.env.local` for the weekly report
   alone and is set in no Vercel environment; neither the app nor the middleware reads it.
