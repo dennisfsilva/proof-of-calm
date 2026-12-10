@@ -100,3 +100,8 @@ which the path counts share a store with; Sentry for errors.
   warm instance fetches upstream and writes the copy on its own, and the month's SETs are that bound times the
   instances warm at once. The `lastGood` GET is bounded as the design asks, one a minute per cold instance during
   an outage (`apps/web/lib/prices/handler.test.ts`).
+- **2026-12-10, the fetch order and the Analytics port** (M3, #772). The owner answered no to the fetch-order
+  path: every closes file the record page fetches goes through `/data/p/`, so `prices` counts files, not records;
+  the records the report shows err high by the coins per record and the Keep share errs low (`docs/LEGAL.md` §9,
+  L1). The app's Analytics port (`packages/app/src/lib/ports/index.ts`) stays until M4's rework: its only adapter is
+  `noAnalytics` (`packages/app/src/lib/adapters/web-platform.ts`), which counts nothing and sends nothing.
