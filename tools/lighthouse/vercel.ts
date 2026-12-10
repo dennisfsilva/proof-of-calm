@@ -47,6 +47,13 @@ const PRODUCTION_ORIGIN = 'https://proofofcalm.com';
 const IGNORES_CERTIFICATES = /^--ignore-certificate-errors(?:$|[-=])/;
 const INSECURE_OPTIONS = new Set(['acceptInsecureCerts', 'ignoreHTTPSErrors']);
 
+/**
+ * The paths apps/web/middleware.ts counts (ADR-0063), or more: a measurement adds nothing to the record, so a
+ * deployment is never measured there (lighthouserc.json's /en/keep is measured locally only). The job checks out
+ * tools/lighthouse alone, so the pattern lives here; vercel.test.ts holds it to the middleware's table.
+ */
+const COUNTED_PATH = /^\/(?:en|pt)\/(?:door\/[^/]+|price|keep)\/?$|^\/data\/p\//;
+
 function deploymentLaunch(options: Record<string, unknown>): Record<string, unknown> {
   const checked = Object.fromEntries(Object.entries(options).filter(([key]) => !INSECURE_OPTIONS.has(key)));
   const { args } = checked;
@@ -92,7 +99,10 @@ export function vercelConfig(rc: LighthouseRc, url: string): LighthouseRc {
   }
   const { origin } = new URL(url);
   const production = origin === PRODUCTION_ORIGIN;
-  const urls = paths.map((path) => new URL(new URL(path).pathname, origin).href);
+  const urls = paths
+    .map((path) => new URL(new URL(path).pathname, origin))
+    .filter(({ pathname }) => !COUNTED_PATH.test(pathname))
+    .map(({ href }) => href);
   const withConsole = assertMatrix.map(({ assertions: { 'errors-in-console': _local, ...local }, ...entry }) => {
     const assertions = Object.fromEntries(
       Object.entries(local).map(([audit, assertion]) => [audit, atError(assertion)]),
