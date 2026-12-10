@@ -45,6 +45,8 @@ function fakeFetch(store: Store, options: { refuse?: string[]; noExpiry?: string
 }
 
 const pair = { url: 'https://eu1-example.upstash.io', token: 'read-only' };
+/** The pair's URL and token, or the header that carries the token: no printed line of the report holds any. */
+const leak = /eu1-example|upstash|read-only|Bearer/;
 
 describe('the fields', () => {
   it('are the eleven of fields.ts, each once', () => {
@@ -137,6 +139,7 @@ describe('the reads', () => {
     expect(sent.filter(([name]) => name === 'HGETALL')).toHaveLength(1);
     expect(out).toContain('HGETALL refused');
     expect(out).toMatch(/records \| 4 \|/);
+    expect(out).not.toMatch(leak);
   });
 
   it('fail on a refused HMGET too, naming the command and never the token', async () => {
@@ -282,6 +285,14 @@ describe('the command', () => {
     const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }).fetch);
     expect(code).toBe(0);
     expect(printed).toContain('Window 1, 2026-12-10');
+    expect(printed).not.toMatch(leak);
+  });
+
+  it('prints the HGETALL-refused line and the report when HGETALL is refused, never the URL or the token', async () => {
+    const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }, { refuse: ['HGETALL'] }).fetch);
+    expect(code).toBe(0);
+    expect(printed).toContain('HGETALL refused (HGETALL count:2026-12-10: 400); reading with HMGET');
+    expect(printed).not.toMatch(leak);
   });
 
   it('names the command, the key and the error name when fetch throws, never the URL, a credential or the token', async () => {
