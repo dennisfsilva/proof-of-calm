@@ -7,12 +7,9 @@ import { createTranslator } from 'use-intl';
 import { describe, expect, it } from 'vitest';
 import closes from '../../../lib/closes/messages/en.json';
 import { createDateFormatter } from '../../../lib/format';
-import { type PageCoin, RECORD_MESSAGES, type RecordLinks, SiteRecordPage } from './index';
+import { type PageCoin, type RecordLinks, SiteRecordPage } from './index';
 
-const doorLinks = (prefix: string) =>
-  Object.fromEntries(
-    Object.keys(RECORD_MESSAGES.en.doors.label).map((slug) => [slug, `${prefix}door/${slug}`]),
-  ) as RecordLinks['doors'];
+const doorLinks = (prefix: string): RecordLinks['doors'] => [{ slug: 'bitpanda', href: `${prefix}door/bitpanda` }];
 
 // The record page's long view (DOMAIN §3.14; ADR-0022), as the prerender writes it: a hidden figure the page's script
 // fills, an svg no screen reader reads (the gap sentence says the figure), and the data line of LEGAL §4's row for the

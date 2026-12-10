@@ -8,7 +8,7 @@ import { within } from '@testing-library/dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type CountryCardModel, countryCardModel } from '../../../lib/services';
-import { type PageCoin, SiteRecordPage, type SiteRecordPageProps } from './index';
+import { type PageCoin, RECORD_MESSAGES, SiteRecordPage, type SiteRecordPageProps } from './index';
 import type { HoldingRules } from './rules';
 
 // The record page's markup, rendered as the web host's prerender renders it: no script, a form shown only with
@@ -40,10 +40,7 @@ const linksOf = (prefix: '/en/' | '/pt/') => ({
   risk: '/site/risk',
   otherAssets: `${prefix}door/other-assets`,
   keep: `${prefix}keep`,
-  doors: Object.fromEntries(DOORS.map((slug) => [slug, `${prefix}door/${slug}`])) as Record<
-    (typeof DOORS)[number],
-    string
-  >,
+  doors: DOORS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
   price: `${prefix}price`,
 });
 const LINKS = linksOf('/en/');
@@ -609,6 +606,19 @@ describe('the not-built list', () => {
       `${prefix}price`,
     ]);
     for (const link of links) expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('shows exactly the doors the host gives, in its order, each with its label', () => {
+    const doors = [
+      { slug: 'projection', href: '/en/door/projection' },
+      { slug: 'bitpanda', href: '/en/door/bitpanda' },
+    ] as const;
+    const list = one(render({ links: { ...LINKS, doors } }).doc, 'section[data-doors]');
+    expect(all(list, 'a').map((link) => [link.getAttribute('href'), plain(link.textContent)])).toEqual([
+      ['/en/door/projection', RECORD_MESSAGES.en.doors.label.projection],
+      ['/en/door/bitpanda', RECORD_MESSAGES.en.doors.label.bitpanda],
+      ['/en/price', RECORD_MESSAGES.en.doors.price.link],
+    ]);
   });
 
   it('names no venue but Bitpanda, shows no price, and says each is not built yet', () => {

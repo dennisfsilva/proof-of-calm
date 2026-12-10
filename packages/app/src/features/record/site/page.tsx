@@ -17,18 +17,19 @@ import { encodePageRule, type HoldingRules } from './rules';
 // query. Every word is in the markup or in a `<template>` the page's script clones and fills (.claude/rules/
 // record-page.md), so the banned-words lint reads it all; dates go through the one formatting layer.
 
-/** The counted doors the not-built list links, in its order (docs/ROADMAP.md M3, Done when 11). */
+/** A door the not-built list can link: one with a label in the page's messages. */
 type DoorSlug = keyof (typeof RECORD_MESSAGES)['en']['doors']['label'];
 
 /**
  * The site's paths the page links; `apps/web` owns the values, under the page's language prefix. `otherAssets` is the
- * file part's door, `doors` the not-built list's and `price` the price page, which shows no price here.
+ * file part's door, `doors` the not-built list's, which shows exactly these in this order (the web host gives them in
+ * the order of docs/ROADMAP.md M3, Done when 11), and `price` the price page, which shows no price here.
  */
 export type RecordLinks = {
   readonly risk: string;
   readonly otherAssets: string;
   readonly keep: string;
-  readonly doors: Readonly<Record<DoorSlug, string>>;
+  readonly doors: readonly { readonly slug: DoorSlug; readonly href: string }[];
   readonly price: string;
 };
 
@@ -327,16 +328,15 @@ function Page({ coins, portugal, today, links, language }: SiteRecordPageProps) 
 /** The doors and the price page that are not built yet: plain links in the same tab, each counted where it lands. */
 function NotBuilt({ links }: { links: RecordLinks }) {
   const t = useTranslations('record.doors');
-  const slugs = Object.keys(RECORD_MESSAGES.en.doors.label) as DoorSlug[];
   return (
     <section data-doors="" aria-labelledby="doors-title" className="flex flex-col gap-stack-xs">
       <h2 id="doors-title" className="text-20">
         {t('title')}
       </h2>
       <ul className="flex flex-col">
-        {slugs.map((slug) => (
+        {links.doors.map(({ slug, href }) => (
           <li key={slug}>
-            <a href={links.doors[slug]} className={LINK}>
+            <a href={href} className={LINK}>
               {t(`label.${slug}`)}
             </a>
           </li>
