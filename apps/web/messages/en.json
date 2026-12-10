@@ -42,8 +42,9 @@
       },
       "what": {
         "title": "What it is and is not",
-        "p1": "On the record page, {product} writes down each purchase you type or read from an exchange's file: its date, the amount paid, and its units, typed, read from the file, or estimated from that day's reference close. It shows how long you have held each one. In the app, it keeps a plan you set and each purchase you log with its date, amount, and units, and shows where you are in that plan. For the countries they cover, both show what the holding rules mean for each purchase, with their sources.",
-        "p2": "It is not an exchange, a wallet, a broker, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice."
+        "p1": "On the record page, {product} writes down each purchase you type or read from an exchange's file: its date, amount paid, and units. The units are typed, read from the file, or estimated from that day's reference close. The page shows how long you have held each one.",
+        "p2": "In the app, {product} keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources.",
+        "p3": "It is not an exchange, a wallet, a broker, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice."
       },
       "age": {
         "title": "Age",
@@ -55,7 +56,7 @@
       },
       "data": {
         "title": "Your data",
-        "p1": "On the record page, your purchases stay in that browser tab, and closing the tab erases them. The Keep page offers a record file to download, your own copy of the purchases that have their units. In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy. {product} holds no copy of either and cannot restore them.",
+        "p1": "On the record page, your purchases stay in the page's browser tab until you close it, unless the browser reopens the tab with its data. The Keep page offers a record file to download, your own copy of the purchases that have their units. In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy. {product} holds no copy of either and cannot restore them.",
         "p2": "The Privacy notice says what reaches {product}'s server and why."
       },
       "use": {
@@ -65,8 +66,9 @@
       },
       "prices": {
         "title": "Prices and market data",
-        "p1": "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. The reference closes, on the record page and in the app, are daily closes in euros that {product} derives from Kraken's and Bitstamp's public data, or Kraken's own close where it is the only one; they are no price anyone can trade at. The closes of a coin Kraken lists in US dollars only, and the closes the app shows in another currency, are converted at the European Central Bank's reference rates. Any of these figures can be late, incomplete, or wrong.",
-        "p2": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome."
+        "p1": "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. The record page and the app also use reference closes, daily closes in euros. {product} derives them from Kraken's and Bitstamp's public data, or uses Kraken's own close where only Kraken has one. No one can trade at these closes.",
+        "p2": "Where Kraken lists a coin in US dollars only, {product} converts its closes at the European Central Bank's reference rates. It does the same for the closes the app shows in another currency. Any of these figures can be late, incomplete, or wrong.",
+        "p3": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome."
       },
       "risk": {
         "title": "Risk",
@@ -75,7 +77,7 @@
       },
       "changes": {
         "title": "Availability and changes",
-        "p1": "{product} costs nothing to use, and nothing on the site can be bought. The service can be unavailable at times, and it can change.",
+        "p1": "{product} costs nothing to use, and nothing in it is for sale. The service can be unavailable at times, and it can change.",
         "p2": "A change to these terms is published on this page, with a new version and date, before it applies."
       },
       "liability": {
@@ -97,8 +99,9 @@
       },
       "device": {
         "title": "What stays on your device",
-        "p1": "{product} has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in that browser tab until it closes; the page reads a file on this device and never sends it. In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.",
-        "p2": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them."
+        "p1": "{product} has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. They stay until you close the tab, unless the browser reopens the tab with its data. The page reads a file on this device and never sends it.",
+        "p2": "In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.",
+        "p3": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them."
       },
       "requests": {
         "title": "What reaches the server",
@@ -113,17 +116,17 @@
         "p3": "Data reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard contractual clauses. The legal basis is {product}'s legitimate interest in serving the site and protecting it from abuse (GDPR art. 6(1)(f))."
       },
       "prices": {
-        "title": "Price data: CoinGecko",
-        "p1": "The prices come from CoinGecko. Only {product}'s server asks CoinGecko for them, so CoinGecko receives no personal data about you."
+        "title": "Price data",
+        "p1": "The app's latest prices and price history come from CoinGecko. Only {product}'s server asks CoinGecko for them, so CoinGecko receives no personal data about you."
       },
       "mail": {
         "title": "E-mail",
-        "p1": "If you write to {product}, its mail host keeps your e-mail address and your messages for 24 months after the last one, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). The mail host is {mailHost}."
+        "p1": "If you write to {product}, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). {product} deletes them in January of the third year after the year of your last message. After a last message in 2027, for example, they are deleted in January 2030, 24 to 37 months later. The mail host is {mailHost}."
       },
       "rights": {
         "title": "Your rights",
         "p1": "You can ask for access to your data, its correction or erasure, a restriction of its use, or a copy to take elsewhere. You can also object to its use. Write to {privacyEmail}; you get an answer within one month.",
-        "p2": "Your plan and your entries are on your device only: you export or delete them yourself in Settings. {product} makes no automated decision about you and builds no profile of you.",
+        "p2": "In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. On the record page, the record file the Keep page offers is your own copy, and the Remove button deletes a purchase. Closing the tab erases the record, unless the browser reopens the tab with its data. Clearing the site's data in your browser erases it too. {product} makes no automated decision about you and builds no profile of you.",
         "p3": "You can complain to the Portuguese data protection authority, the CNPD, or to the authority where you live."
       },
       "security": {
@@ -223,7 +226,7 @@
       },
       "dsa": {
         "title": "Digital Services Act",
-        "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at {dsaEmail}, in Portuguese, English, or German."
+        "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at {dsaEmail}, in Portuguese or English."
       },
       "privacy": {
         "title": "Privacy",
