@@ -682,7 +682,7 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     );
     const device = paragraphs(pageSection('privacy', privacy, 'device'));
     expect(device[0]).toBe(
-      'Proof of Calm has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page\'s browser tab. ' +
+      "Proof of Calm has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. " +
         `They stay until you close the tab, ${REOPENED}. The page reads a file on this device and never sends it.`,
     );
     expect(device[1]).toBe(
