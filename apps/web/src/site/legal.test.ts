@@ -254,7 +254,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     );
     // The record page drops the day under review; the app's M2 Log keeps it (LEGAL §4, Terms' what section).
     expect(tax).toContain(
-      'Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it, and the record page leaves that day out while the rule is under review.',
+      'Where the country you chose has a holding period, the app shows the day each purchase leaves it; the record page does too, except while the rule is under review.',
     );
     // The case is said once, and the paragraph keeps CONTENT-STYLE §1's five sentences.
     expect(tax).not.toContain('While the rule is under review');
@@ -513,7 +513,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     // cookie, through the page-only path the server counts (ADR-0063 decision 1; the owner's no of 2026-12-10).
     expect(requests).toContain(
       "To show prices, the record page asks Proof of Calm's site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. " +
-        'Proof of Calm counts these requests together, as one number a day for all price files, and never keeps the coin.',
+        'Proof of Calm counts these requests together, as one number a day for all price files, and never records which coin.',
     );
     expect(requests).not.toContain('/data/prices/');
     expect(requests).toContain(
@@ -586,7 +586,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
         "It counts the record page's requests for price files under /data/p/. " +
         "Each counted visit adds one to that day's number for its page, and the price files share one number. " +
         'The numbers are kept for 24 months.',
-      'The counts show which of these pages people open, to decide what to build next. ' +
+      'Proof of Calm uses the counts to decide what to build next: they show which of these pages people open. ' +
         "A count reads only the request's method, its path, and the day in UTC. " +
         'It reads no internet address, header, cookie, or query string, and nothing about you. ' +
         "A price file's path names a coin; the count keeps one number for all price files and never records which coin. " +
