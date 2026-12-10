@@ -231,8 +231,7 @@ test('the worker keeps no door page and answers an offline door with the offline
   await page.goto('/en/door/bitpanda');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Offline');
   await page.goto('/en/keep');
-  const pageKeys = () =>
-    page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => key.url));
+  const pageKeys = () => page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => key.url));
   await expect.poll(async () => (await pageKeys()).some((url) => url.endsWith('/en/keep'))).toBe(true);
   expect((await pageKeys()).filter((url) => /\/(en|pt)\/(door|price)\//.test(url))).toEqual([]);
   await goOffline(page);
