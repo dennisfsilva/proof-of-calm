@@ -136,6 +136,8 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
       // The reference closes keep their names from one refresh to the next, so the CDN revalidates them by
       // ETag on every request (ADR-0045, Deviations of 2026-12-01); the build writes them only once published.
       { source: '/data/prices/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
+      // The same files at the path the counting middleware counts (lib/counts/fields.ts).
+      { source: '/data/p/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
       ...notPublic,
     ],
     rewrites: [
