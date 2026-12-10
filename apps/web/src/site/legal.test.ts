@@ -140,7 +140,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   // (the owner's sitting of 2026-12-10, #772).
   it('opens the Risk lead with the record, the plan an option', () => {
     expect(risk.lead).toMatch(
-      /^\{product\} is software for a record of the crypto you bought and how long you have held it, and for a plan you design, if you want one\. /,
+      /^\{product\} is software for a record of the crypto you bought and how long you have held it; a plan you design is optional\. /,
     );
     expect(risk.lead).toContain(
       "It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices.",
@@ -254,8 +254,11 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     );
     // The record page drops the day under review; the app's M2 Log keeps it (LEGAL §4, Terms' what section).
     expect(tax).toContain(
-      'Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it. While the rule is under review, the record page leaves that day out.',
+      'Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it, and the record page leaves that day out while the rule is under review.',
     );
+    // The case is said once, and the paragraph keeps CONTENT-STYLE §1's five sentences.
+    expect(tax).not.toContain('While the rule is under review');
+    expect(sentences(paragraphs(section(main('risk'), 'tax'))[0] ?? '').length).toBeLessThanOrEqual(5);
     expect(tax).not.toMatch(/your plan has a holding rule/);
     expect(tax).toContain('This is information, not tax advice.');
   });
@@ -394,6 +397,9 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
     const visits = messages.legal.cookies.visits;
     expect(visits).not.toMatch(/exempt|consent|law|does not count/i);
     expect(visits).not.toMatch(/request totals of its host/);
+    // The door and price pages' own words: one number a day, nothing about you (brand, #772).
+    expect(visits).toMatch(/ Each count is one number a day, with nothing about you\.$/);
+    expect(visits).not.toContain('It keeps nothing about you.');
   });
 });
 
@@ -507,7 +513,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     // cookie, through the page-only path the server counts (ADR-0063 decision 1; the owner's no of 2026-12-10).
     expect(requests).toContain(
       "To show prices, the record page asks Proof of Calm's site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. " +
-        'Proof of Calm counts each of these requests as one number a day under one name, and never keeps the coin.',
+        'Proof of Calm counts these requests together, as one number a day for all price files, and never keeps the coin.',
     );
     expect(requests).not.toContain('/data/prices/');
     expect(requests).toContain(
@@ -560,7 +566,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     const page = main('privacy');
     const lead = text(page.match(/<h1[^>]*>.*?<\/h1>\s*<p[^>]*>(.*?)<\/p>/)?.[1] ?? '');
     expect(lead).toBe(
-      'The counts, the app, and this site keep no internet address. ' +
+      "Proof of Calm's own code, which runs the counts, the app, and these pages, keeps no internet address. " +
         'The host, Vercel, receives your internet address with each request, to answer it and to secure the site. ' +
         'Proof of Calm never sells or shares anything about you for advertising.',
     );
@@ -577,14 +583,25 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(counts).toEqual([
       'At its server, Proof of Calm counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. ' +
         'It counts visits to the keep page, /en/keep and /pt/keep. ' +
-        "It counts the record page's requests for price files under /data/p/, all under one name. " +
-        "Each counted request adds one to that day's number under its name, and the numbers are kept for 24 months.",
-      "A count reads only the request's method, its path, and the day in UTC. " +
+        "It counts the record page's requests for price files under /data/p/. " +
+        "Each counted visit adds one to that day's number for its page, and the price files share one number. " +
+        'The numbers are kept for 24 months.',
+      'The counts show which of these pages people open, to decide what to build next. ' +
+        "A count reads only the request's method, its path, and the day in UTC. " +
         'It reads no internet address, header, cookie, or query string, and nothing about you. ' +
-        "A price file's path names a coin, but the coin picks nothing and is never kept. " +
+        "A price file's path names a coin; the count keeps one number for all price files and never records which coin. " +
         'Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not.',
     ]);
-    // Every counted path of the middleware's table is one the paragraph names.
+    // Every path the middleware counts is one the paragraphs name: a table that counts more (a new language, a new
+    // row, a wider price page) fails here until the text names it. The widened copy proves the check fails then.
+    const table = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
+    expect(unnamedPaths(table, counts)).toEqual([]);
+    expect(unnamedPaths([...table, /^\/en\/record$/, /^\/(en|pt|de)\/price$/, /^\/de\/keep$/], counts)).toEqual([
+      '/en/record',
+      '/de/price',
+      '/de/keep',
+    ]);
+    // Every path the paragraphs name is one the middleware's table counts.
     expect(DOOR_SLUGS).toHaveLength(6);
     const named = [
       '/en/door/x',
@@ -738,6 +755,30 @@ const paragraphs = (html: string) => [...html.matchAll(/<p>(.*?)<\/p>/g)].map((m
 /** A paragraph's sentences: each ends at a full stop followed by a space and a capital letter. */
 // A placeholder stands for a sentence the owner writes, so it starts one as a capital does (and ends one after "]").
 const sentences = (paragraph: string) => paragraph.split(/(?<=[.\]]) (?=[A-Z[])/);
+
+/** The concrete paths a pattern matches: each alternative of a group, and a coin for a character class. */
+const expandPath = (path: string): string[] => {
+  const group = /\(([^()]*)\)/.exec(path);
+  if (!group) return [path];
+  return (group[1] ?? '').split('|').flatMap((choice) => expandPath(path.replace(group[0], choice)));
+};
+
+const examplePaths = (pattern: RegExp) => {
+  const source = pattern.source.replace(/^\^|\$$/g, '').replace(/\[[^\]]*\]\+/g, 'BTC');
+  const paths = expandPath(source.replace(/\\(.)/g, '$1'));
+  for (const path of paths) expect(pattern.test(path), `${pattern.source} ${path}`).toBe(true);
+  return paths;
+};
+
+/**
+ * The counted paths no paragraph names: a path is named when the text holds it, or holds a folder it sits in
+ * (`/en/door/` names each door page).
+ */
+const unnamedPaths = (patterns: readonly RegExp[], texts: readonly string[]) => {
+  const named = texts.join(' ').match(/(?<![\w/])\/[a-z]+(?:\/[\w-]+(?:\.[a-z]+)?)*\/?/g) ?? [];
+  const isNamed = (path: string) => named.some((name) => name === path || (name.endsWith('/') && path.startsWith(name)));
+  return patterns.flatMap(examplePaths).filter((path) => !isNamed(path));
+};
 
 /** Closing the tab erases the record page's purchases unless the browser reopens the tab with its data. */
 const REOPENED = 'unless the browser reopens the tab with its data';
