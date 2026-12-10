@@ -21,11 +21,15 @@ export interface CountDeps {
 const next = (): Response => new Response(null, { headers: { 'x-middleware-next': '1' } });
 const rewrite = (url: string): Response => new Response(null, { headers: { 'x-middleware-rewrite': url } });
 
+// Only a GET counts. The price page's rewrite serves HEAD as well, or a link checker's HEAD would find no
+// file at /en/price and answer 404; every other method passes through unchanged.
 export function handleCount(request: Request, context: CountContext, deps: CountDeps): Response {
-  if (request.method !== 'GET') return next();
+  const counts = request.method === 'GET';
+  if (!counts && request.method !== 'HEAD') return next();
   const url = new URL(request.url);
   const now = deps.now();
   const tally = (field: CountField) => {
+    if (!counts) return;
     const key = countKey(fromEpochDay(Math.floor(now / 86_400_000)));
     // Async, so a store that throws at once rejects here too; the rejection is swallowed.
     context.waitUntil((async () => deps.store.count(key, field, COUNT_TTL_SECONDS))().catch(() => undefined));
