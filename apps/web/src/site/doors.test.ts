@@ -6,7 +6,7 @@ import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render
 
 // The counted doors and the price page's offers (docs/ROADMAP.md M3 Done when 11; ADR-0063 decisions 1 and 2): one
 // prerendered page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying it is not built
-// yet and that the visit is counted, with no script, no form and no field.
+// yet and that visits to it are counted, with no script, no form and no field.
 
 const data = await loadSiteData('2026-10-20' as CalendarDate);
 const LANGUAGES = [
