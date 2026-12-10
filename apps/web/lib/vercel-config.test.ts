@@ -3,6 +3,7 @@ import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { THEME_BEFORE_PAINT, THEME_BEFORE_PAINT_SHA256 } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT, BOOT_SCRIPT_HASH, sha256 } from '@proofofcalm/config/vite';
 import { describe, expect, it } from 'vitest';
+import { COUNTED } from './counts/fields';
 import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
@@ -196,10 +197,23 @@ describe('the rewrites (ADR-0045 §1 and §2)', () => {
     const routes = APP_ROUTES.join('|');
     expect(config.rewrites).toEqual([
       { source: '/api/(prices|csp-report|history/[^/]+)', destination: '/api' },
+      { source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' },
       { source: `/(${routes})`, destination: '/app' },
       { source: `/(${routes})/(.*)`, destination: '/app' },
     ]);
     expect(APP_ROUTES).toContain('today');
+  });
+
+  it('send the record page’s closes path to the same file under /data/prices/, exactly the paths counted there', () => {
+    const rewrite = config.rewrites.find(({ source }) => source.startsWith('/data/p/'));
+    const counted = COUNTED.find(({ field }) => field === 'prices')?.pattern;
+    // The source without its parameter's name is the pattern path-to-regexp makes of it.
+    const source = new RegExp(`^${rewrite?.source.replace(':file', '')}$`);
+    const paths = ['/data/p/BTC-EUR.json', '/data/p/index.json', '/data/p/EUR-USD.json', '/data/p/btc-EUR.json'];
+    for (const path of [...paths, '/data/p/BTC-EUR.json/x', '/data/prices/BTC-EUR.json']) {
+      expect(source.test(path), path).toBe(counted?.test(path));
+    }
+    expect(source.test('/data/p/BTC-EUR.json')).toBe(true);
   });
 });
 
