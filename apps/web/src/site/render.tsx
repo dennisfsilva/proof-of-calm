@@ -29,6 +29,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createTranslator } from 'use-intl/core';
+import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import { indexFiles, NOINDEX_PAGES, PUBLIC_INDEXABLE } from '../../lib/site/indexing';
@@ -36,6 +37,7 @@ import { LEGAL_PAGES, type LegalSlug, SITE_LINKS } from '../../lib/site/pages';
 import { type SiteLanguage, SiteLanguageContext, siteTranslator } from '../../lib/site-messages';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
+import { doorPage, offerPage } from './doors';
 import { headAssets, pageHead } from './head';
 import { HomePage } from './home';
 import { SiteLayout } from './layout';
@@ -61,7 +63,7 @@ export const SITE_PAGES = [
 /**
  * A public page under /en/ or /pt/, written as `dist/<prefix>/<name>.html`: the Learn index and modules, the country
  * list, one page per country by its lower-case code, the holding-date page, the record page and its keep page, and
- * under /pt/ the record page and its keep page alone.
+ * under /pt/ the record page and its keep page alone; in both, one page per counted door and per price offer.
  */
 type PublicPage =
   | 'en/learn'
@@ -72,7 +74,9 @@ type PublicPage =
   | 'en/record'
   | 'en/keep'
   | 'pt/record'
-  | 'pt/keep';
+  | 'pt/keep'
+  | `${'en' | 'pt'}/door/${(typeof DOOR_SLUGS)[number]}`
+  | `${'en' | 'pt'}/price/${(typeof OFFERS)[number]}`;
 export type SitePage = (typeof SITE_PAGES)[number] | PublicPage;
 
 /**
@@ -110,7 +114,8 @@ export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, i
 
 /**
  * Every page the build writes: the site pages, the Learn index and one page per module, the country list and one
- * page per listed country, then the holding-date page, the record page and its keep page, in English and then in pt-PT.
+ * page per listed country, then the holding-date page, the record page and its keep page, in English and then in pt-PT,
+ * then the doors and the offers in both.
  */
 export function sitePages(data: SiteData): SitePage[] {
   return [
@@ -124,6 +129,10 @@ export function sitePages(data: SiteData): SitePage[] {
     'en/keep',
     'pt/record',
     'pt/keep',
+    ...(['en', 'pt'] as const).flatMap((prefix) => [
+      ...DOOR_SLUGS.map((slug) => `${prefix}/door/${slug}` as const),
+      ...OFFERS.map((offer) => `${prefix}/price/${offer}` as const),
+    ]),
   ];
 }
 
@@ -177,6 +186,10 @@ function publicPage(name: PublicPage, { learn, countries, coins, keep, today, is
   }
   if (name === 'en/keep' || name === 'pt/keep')
     return { ...common, ...recordKeepPage({ coins, keep, islands, language }) };
+  const door = DOOR_SLUGS.find((each) => name.endsWith(`/door/${each}`));
+  if (door !== undefined) return { ...common, ...doorPage({ slug: door, language }) };
+  const offer = OFFERS.find((each) => name.endsWith(`/price/${each}`));
+  if (offer !== undefined) return { ...common, ...offerPage({ offer, language }) };
   const t = createTranslator({ locale: 'en', messages: { learn: learnMessages }, namespace: 'learn' });
   const forms = createTranslator({ locale: 'en', messages: { countries: countryMessages }, namespace: 'countries' });
   const { entries, cards, rules } = countries;

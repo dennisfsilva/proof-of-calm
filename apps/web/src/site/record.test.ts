@@ -20,7 +20,12 @@ const footerOf = (html: string) => html.slice(html.indexOf('<footer'), html.inde
 // door line names what it is, its foot keeping the Risk link and the legal links.
 describe('the record page', () => {
   it('is written after the holding-date page, and the keep page after it', () => {
-    expect(sitePages(data).slice(-5, -2)).toEqual(['en/holding-date', 'en/record', 'en/keep']);
+    const pages = sitePages(data);
+    expect(pages.slice(pages.indexOf('en/holding-date'), pages.indexOf('en/holding-date') + 3)).toEqual([
+      'en/holding-date',
+      'en/record',
+      'en/keep',
+    ]);
   });
 
   it('drops the site line from its foot and keeps the Risk link, which every other public page keeps with the line', () => {
