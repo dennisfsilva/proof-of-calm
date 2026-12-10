@@ -170,25 +170,32 @@ function LineTemplate() {
 /**
  * The Keep bar under the credit line, hidden while the record holds no purchase: one template per state the page's
  * script shows (`keepState`), never kept, kept and unchanged since, changed since. Not a live region: it changes only
- * with the record the status line already says, or on a return from the keep page.
+ * with the record the status line already says, or on a return from the keep page. Each state's words are block
+ * paragraphs, so the link and its sentence read as two sentences with no message text changed.
  */
 function KeepBar({ keep }: { keep: string }) {
   const t = useTranslations('record.page.keep');
   const at = (name: string) => () => <time data-slot={name} className="nums" />;
   return (
-    <section hidden data-keep-bar="" className="text-16">
+    <section hidden data-keep-bar="" className="flex flex-col gap-stack-xs text-16">
       <template data-keep="never">
-        <a href={keep} className={LINK}>
-          {t('link')}
-        </a>{' '}
-        {t('erases')}
+        <p>
+          <a href={keep} className={LINK}>
+            {t('link')}
+          </a>
+        </p>
+        <p>{t('erases')}</p>
       </template>
-      <template data-keep="current">{t.rich('handed', { time: at('time'), date: at('date') })}</template>
+      <template data-keep="current">
+        <p>{t.rich('handed', { time: at('time'), date: at('date') })}</p>
+      </template>
       <template data-keep="changed">
-        {t('changed')}{' '}
-        <a href={keep} className={LINK}>
-          {t('again')}
-        </a>
+        <p>{t('changed')}</p>
+        <p>
+          <a href={keep} className={LINK}>
+            {t('again')}
+          </a>
+        </p>
       </template>
     </section>
   );
@@ -333,7 +340,7 @@ function NotBuilt({ links }: { links: RecordLinks }) {
       <h2 id="doors-title" className="text-20">
         {t('title')}
       </h2>
-      <ul className="flex flex-col">
+      <ul className="flex flex-col gap-target-gap">
         {links.doors.map(({ slug, href }) => (
           <li key={slug}>
             <a href={href} className={LINK}>
