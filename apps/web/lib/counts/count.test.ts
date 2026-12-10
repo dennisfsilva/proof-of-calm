@@ -53,12 +53,30 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
     ['GET', '/data/p/btc-EUR.json'],
     ['GET', '/data/prices/BTC-EUR.json'],
     ['GET', '/de/keep'],
-    ['HEAD', '/en/price'],
+    ['POST', '/en/price'],
+    ['PUT', '/pt/price'],
   ])('counts nothing for %s %s and passes it through', async (method, path) => {
     const { response, store, pending } = run(path, { method });
     expect(pending).toHaveLength(0);
     expect(await store.counts(`count:${DAY}`)).toEqual({});
     expect(response.headers.get('x-middleware-next')).toBe('1');
+    expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+  });
+
+  // A link checker or crawler sends HEAD: the price page must answer it as it answers GET, never 404.
+  it.each(['en', 'pt'])('rewrites HEAD /%s/price to the week’s offer and counts nothing', async (lang) => {
+    const { response, store, pending } = run(`/${lang}/price`, { method: 'HEAD' });
+    expect(pending).toHaveLength(0);
+    expect(await store.counts(`count:${DAY}`)).toEqual({});
+    expect(response.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/${lang}/price/yearly-pass`);
+    expect(response.headers.get('x-middleware-next')).toBeNull();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('counts a GET of the price page once, under the week’s offer', async () => {
+    const { response, counts } = await countsOf('/en/price');
+    expect(counts).toEqual({ 'price:yearly-pass': 1 });
+    expect(response.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/en/price/yearly-pass`);
   });
 
   it('ignores the query string', async () => {

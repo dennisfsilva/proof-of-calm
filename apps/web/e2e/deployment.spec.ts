@@ -105,6 +105,16 @@ test('/en/price and /pt/price serve the week’s offer page, with no cookie', as
   }
 });
 
+// No file answers at /<lang>/price: the middleware rewrites HEAD there to the week's offer as it does GET, so a
+// link checker's HEAD finds the page, and it counts nothing.
+test('the price page answers 200 to HEAD in both languages, with no cookie', async ({ request }) => {
+  for (const path of ['/en/price', '/pt/price']) {
+    const response = await request.head(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()['set-cookie'], path).toBeUndefined();
+  }
+});
+
 // The checklist runs on previews only, where VERCEL_ENV lists the preview languages (ADR-0023, Deviations of
 // 2026-11-18): Settings offers English, Português and Deutsch, each named in itself with its lang. Nothing is
 // chosen, so the run stays in English.
