@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../apps/web/lib/counts/fields.ts';
 import { type LighthouseRc, measuredElsewhere, vercelConfig } from './vercel.ts';
 
 const rc: LighthouseRc = JSON.parse(readFileSync(new URL('../../apps/web/lighthouserc.json', import.meta.url), 'utf8'));
@@ -87,12 +88,38 @@ describe('vercelConfig', () => {
       '/en/countries/pt',
       '/en/holding-date',
       '/en/record',
-      '/en/keep',
     ];
     for (const origin of [preview, production, 'https://proof-of-calm-git-main-incubating.vercel.app']) {
       expect(vercelConfig(rc, origin).ci.collect.url).toEqual(paths.map((path) => `${origin}${path}`));
     }
     expect(vercelConfig(rc, `${production}/`).ci.collect.url).toEqual(paths.map((path) => `${production}${path}`));
+  });
+
+  it('sends a deployment no URL that the counting middleware counts, so a measurement adds nothing to the record (ADR-0063)', () => {
+    const counted = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
+    const isCounted = (path: string) => counted.some((pattern) => pattern.test(path));
+    const local = rc.ci.collect.url.map((url) => new URL(url).pathname);
+    expect(local.filter(isCounted)).toEqual(['/en/keep']);
+    const withEveryCounted = {
+      ...rc,
+      ci: {
+        ...rc.ci,
+        collect: {
+          ...rc.ci.collect,
+          url: [
+            ...rc.ci.collect.url,
+            ...DOOR_SLUGS.map((slug) => `https://localhost:3000/pt/door/${slug}`),
+            'https://localhost:3000/en/price',
+            'https://localhost:3000/data/p/BTC-EUR.json',
+          ],
+        },
+      },
+    };
+    for (const origin of [preview, production]) {
+      const sent = vercelConfig(withEveryCounted, origin).ci.collect.url.map((url) => new URL(url).pathname);
+      expect(sent.filter(isCounted)).toEqual([]);
+      expect(sent).toEqual(local.filter((path) => !isCounted(path)));
+    }
   });
 
   // The seed runs once before each URL's five runs (LHCI's puppeteerScript); Lighthouse's own reset before
