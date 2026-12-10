@@ -71,8 +71,8 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       app again; the launch is that line.
 - [ ] Error monitoring receiving events from the preview with PII scrubbing verified (send a test event
       containing an email and an amount; confirm they are redacted).
-- [ ] Rate limits on `/api/prices`, `/api/history/:coin` and `/api/csp-report` tested with a load
-      script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
+- [ ] The rate limit on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
+      row) tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
       Vercel), since it can prove a 429 only once the rule exists.
 - [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
       the only build with the production values, so it compares them as well as the shapes

@@ -791,7 +791,7 @@ the first share)
 
 - Before session 6's doors merge: the Upstash Redis database (free tier, eu-central-1) with its two
   variables in Vercel's production environment, so the counts survive a cold start (the owner's
-  answer of 2026-12-07, ADR-0061 decision 2).
+  answer of 2026-12-07, ADR-0061 decision 2). Done by the owner on 2026-12-10 (`docs/OWNER-SETUP.md`).
 - Before the first share: the legal pages (#255) merged with the owner's identity fields; the trust
   block's name and its line on how the product earns, in the owner's words; the data token (ADR-0059), or the
   sessions keep refreshing the closes by hand, so a purchase from the last days finds its close; the
@@ -976,7 +976,7 @@ UK; goal milestones; renaming or merging places; merging two record files.
 **Gates outside the code**: gate 1 passed; the name read's outcome, then the EU trade-mark filing
 (EUR 1,050, the owner's identity) before indexing, or the owner's rename; the owner's approvals of
 the prototype, the identity and the baselines; five people walking the prototype; the owner's read of
-the Portuguese; at the launch, Vercel Pro with its WAF rule (`docs/OWNER-SETUP.md`), the daily
+the Portuguese; at the launch, Vercel Pro and the WAF rule (`docs/OWNER-SETUP.md`), the daily
 rebuild's deploy hook, the `PUBLIC_INDEXABLE` switch merged by the owner, and the Show HN posted by
 the owner.
 

@@ -20,7 +20,8 @@ docs:
 # apps/web
 
 The web host on Vite (ADR-0045): the app shell `app.html`, the one API function `server/api.ts`
-(loaded by `api/index.mjs`), `vercel.json` with the security headers, the hashed CSP, the UK route
+(loaded by `api/index.mjs`), the counting middleware `middleware.ts` over `lib/counts` (ADR-0063),
+`vercel.json` with the security headers, the hashed CSP, the UK route
 and the rewrites, the service worker `src/sw.ts`, the prerendered site pages `src/site`, e2e tests
 and the Lighthouse config. No business logic of its own.
 
