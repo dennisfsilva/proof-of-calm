@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FIELDS, GATE, parseArgs, readPair, report, windows } from './report.ts';
+import { FIELDS, GATE, parseArgs, readPair, report, run, windows } from './report.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -242,5 +242,85 @@ describe('the read-only pair', () => {
     const refused = readPair(withEnvFile('COUNTS_READ_URL=http://a.upstash.io\nCOUNTS_READ_TOKEN=secret\n'), {});
     expect(refused).toMatch(/https/);
     expect(refused).not.toMatch(/secret|a\.upstash/);
+  });
+
+  it('is refused when the URL does not parse or carries a user or password, naming no value', () => {
+    const nowhere = join(tmpdir(), 'no-such-repository');
+    for (const url of [
+      'https://bad host.upstash.io',
+      'https://a.upstash.io:99999',
+      'https://u:s3cret@a.upstash.io',
+      'https://s3cret@a.upstash.io',
+    ]) {
+      const refused = readPair(nowhere, { COUNTS_READ_URL: url, COUNTS_READ_TOKEN: 'read-only' });
+      expect(refused, url).toBeTypeOf('string');
+      expect(refused, url).toMatch(/COUNTS_READ_URL/);
+      expect(refused, url).not.toMatch(/s3cret|upstash\.io|bad host|99999|read-only/);
+    }
+  });
+});
+
+describe('the command', () => {
+  const nowhere = join(tmpdir(), 'no-such-repository');
+  const env = { COUNTS_READ_URL: pair.url, COUNTS_READ_TOKEN: pair.token };
+
+  async function runWith(fetch: typeof globalThis.fetch, argv = ['--from', '2026-12-10', '--to', '2026-12-10']) {
+    const printed: string[] = [];
+    const code = await run({
+      argv,
+      today: '2026-12-11',
+      root: nowhere,
+      env,
+      fetch,
+      out: (line) => printed.push(line),
+      err: (line) => printed.push(line),
+    });
+    return { code, printed: printed.join('\n') };
+  }
+
+  it('prints the report and exits 0', async () => {
+    const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }).fetch);
+    expect(code).toBe(0);
+    expect(printed).toContain('Window 1, 2026-12-10');
+  });
+
+  it('names the command, the key and the error name when fetch throws, never the URL, a credential or the token', async () => {
+    const fetch = (async () => {
+      throw new TypeError(
+        `Request cannot be constructed from a URL that includes credentials: https://u:s3cret@eu1-example.upstash.io (Bearer ${pair.token})`,
+      );
+    }) as typeof globalThis.fetch;
+    const { code, printed } = await runWith(fetch);
+    expect(code).toBe(1);
+    expect(printed).toMatch(/HGETALL count:2026-12-10/);
+    expect(printed).toMatch(/TypeError/);
+    expect(printed).not.toMatch(/eu1-example|upstash|s3cret|read-only|credentials/);
+  });
+
+  it("prints the store's status alone, never its error body", async () => {
+    const fetch = (async () =>
+      Response.json(
+        { error: `ERR echo https://u:s3cret@eu1-example.upstash.io ${pair.token}` },
+        { status: 400 },
+      )) as typeof globalThis.fetch;
+    const { code, printed } = await runWith(fetch);
+    expect(code).toBe(1);
+    expect(printed).toMatch(/HMGET count:2026-12-10: 400/);
+    expect(printed).not.toMatch(/eu1-example|upstash|s3cret|read-only|ERR echo/);
+  });
+
+  it('refuses a malformed pair with exit 2, printing no value', async () => {
+    const printed: string[] = [];
+    const code = await run({
+      argv: ['--from', '2026-12-10'],
+      today: '2026-12-11',
+      root: nowhere,
+      env: { COUNTS_READ_URL: 'https://u:s3cret@a.upstash.io', COUNTS_READ_TOKEN: 'read-only' },
+      fetch: fakeFetch({}).fetch,
+      out: (line) => printed.push(line),
+      err: (line) => printed.push(line),
+    });
+    expect(code).toBe(2);
+    expect(printed.join('\n')).not.toMatch(/s3cret|upstash|read-only/);
   });
 });

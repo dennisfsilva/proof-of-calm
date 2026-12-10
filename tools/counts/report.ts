@@ -63,28 +63,51 @@ export function readPair(root: string, env: NodeJS.ProcessEnv): { url: string; t
   const [url, token] = NAMES.map((name) => env[name] || local[name] || '');
   if (!url || !token) return `Set ${NAMES.join(' and ')} in apps/web/.env.local or the environment.`;
   if (!url.startsWith('https://')) return `${NAMES[0]} is not an https URL.`;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return `${NAMES[0]} is not a URL that parses.`;
+  }
+  if (parsed.username !== '' || parsed.password !== '') return `${NAMES[0]} carries a user or password: remove it.`;
   return { url, token };
 }
+
+/** A refusal this file wrote: its message holds a command, a key, a status and fixed words, never a value. */
+class Refused extends Error {}
+
+/** An error's name when it is a plain word (TypeError), else Error: a name can be set to anything. */
+const nameOf = (error: unknown) => (error instanceof Error && /^\w{1,40}$/.test(error.name) ? error.name : 'Error');
 
 type Read = { from: string; to: string; url: string; token: string; fetch: typeof globalThis.fetch };
 type Counts = Record<CountField, number>;
 
+/**
+ * Sends one command. A refusal names the command, the day's key and the HTTP status alone: the
+ * store's error body and a fetch error's message can echo the URL or a credential, so neither is kept.
+ */
 async function send(read: Read, command: string[]): Promise<{ result?: unknown; refused?: string }> {
-  const response = await read.fetch(read.url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${read.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(command),
-  });
+  const named = command.slice(0, 2).join(' ');
+  let response: Response;
+  try {
+    response = await read.fetch(read.url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${read.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(command),
+    });
+  } catch (error) {
+    throw new Refused(`${named}: the request failed before the store answered (${nameOf(error)}).`);
+  }
   const body = (await response.json().catch(() => ({}))) as { result?: unknown; error?: unknown };
   if (response.ok && body.error === undefined) return { result: body.result };
-  return { refused: `${command.slice(0, 2).join(' ')}: ${response.status} ${String(body.error ?? '')}`.trim() };
+  return { refused: `${named}: ${response.status}${response.ok ? ' with an error' : ''}` };
 }
 
 const fail = (refused: string) => {
-  throw new Error(refused);
+  throw new Refused(refused);
 };
 
-/** The report's lines. Throws on a refused read, naming the command and the store's answer. */
+/** The report's lines. Throws on a refused read, naming the command, the day's key and the status. */
 export async function report(read: Read): Promise<string[]> {
   const lines: string[] = [];
   const days = daysFrom(read.from, read.to);
@@ -168,19 +191,47 @@ export async function report(read: Read): Promise<string[]> {
   return lines;
 }
 
+type Run = {
+  argv: readonly string[];
+  today: string;
+  root: string;
+  env: NodeJS.ProcessEnv;
+  fetch: typeof globalThis.fetch;
+  out: (line: string) => void;
+  err: (line: string) => void;
+};
+
+/** The command: prints the report and returns 0, or one line and 2 for bad input, 1 for a failed read. */
+export async function run(io: Run): Promise<number> {
+  const args = parseArgs(io.argv, io.today);
+  if (typeof args === 'string') {
+    io.err(args);
+    return 2;
+  }
+  const pair = readPair(io.root, io.env);
+  if (typeof pair === 'string') {
+    io.err(pair);
+    return 2;
+  }
+  try {
+    io.out((await report({ ...args, ...pair, fetch: io.fetch })).join('\n'));
+    return 0;
+  } catch (error) {
+    // Only this file's own refusals carry a message; any other error shows its name alone.
+    io.err(`The read failed: ${error instanceof Refused ? error.message : `${nameOf(error)} while reading.`}`);
+    return 1;
+  }
+}
+
 const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  const args = parseArgs(process.argv.slice(2), new Date().toISOString().slice(0, 10));
-  const pair = readPair(process.cwd(), process.env);
-  if (typeof args === 'string' || typeof pair === 'string') {
-    console.error(typeof args === 'string' ? args : pair);
-    process.exit(2);
-  }
-  report({ ...args, ...pair, fetch: globalThis.fetch }).then(
-    (lines) => console.log(lines.join('\n')),
-    (error: unknown) => {
-      console.error(`The store refused a read: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
-    },
-  );
+  process.exitCode = await run({
+    argv: process.argv.slice(2),
+    today: new Date().toISOString().slice(0, 10),
+    root: process.cwd(),
+    env: process.env,
+    fetch: globalThis.fetch,
+    out: (line) => console.log(line),
+    err: (line) => console.error(line),
+  });
 }
