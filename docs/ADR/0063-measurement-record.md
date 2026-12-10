@@ -89,3 +89,14 @@ which the path counts share a store with; Sentry for errors.
 - ADR-0028's reading that server-side counting is consent-free in all four countries is
   corrected in its Corrections of 2026-12-08: `docs/LEGAL.md` §9's L1 item leaves Art. 5(3) open
   for the counts.
+
+## Readings
+
+- **2026-12-10, the fields and the bounds as built** (M3, #772). The Bitpanda door's field is `door:bitpanda`,
+  its path's slug, not the design's `door:bitpanda-key` (`docs/research/measurement-2026-12.md` §4): one string a
+  door, the same in the path, the field and the report (`apps/web/lib/counts/fields.ts`). The bound of the
+  last-good copy's SETs in the design's command table, at most 4,464 a month, holds per warm instance: the shared
+  cache is memory per instance until the Runtime Cache store lands (`apps/web/lib/server/shared-cache.ts`), so each
+  warm instance fetches upstream and writes the copy on its own, and the month's SETs are that bound times the
+  instances warm at once. The `lastGood` GET is bounded as the design asks, one a minute per cold instance during
+  an outage (`apps/web/lib/prices/handler.test.ts`).
