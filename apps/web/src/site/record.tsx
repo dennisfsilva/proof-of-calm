@@ -29,7 +29,7 @@ const recordLinks = (prefix: '/en/' | '/pt/'): RecordLinks => ({
   risk: '/risk',
   otherAssets: `${prefix}door/other-assets`,
   keep: `${prefix}keep`,
-  doors: Object.fromEntries(DOOR_SLUGS.map((slug) => [slug, `${prefix}door/${slug}`])) as RecordLinks['doors'],
+  doors: DOOR_SLUGS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
   price: `${prefix}price`,
 });
 
