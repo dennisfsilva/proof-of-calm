@@ -92,7 +92,7 @@
     },
     "privacy": {
       "title": "Privacy notice",
-      "lead": "The counts, the app, and this site keep no internet address. The host, Vercel, receives your internet address with each request, to answer it and to secure the site. {product} never sells or shares anything about you for advertising.",
+      "lead": "{product}'s own code, which runs the counts, the app, and these pages, keeps no internet address. The host, Vercel, receives your internet address with each request, to answer it and to secure the site. {product} never sells or shares anything about you for advertising.",
       "controller": {
         "title": "Who is responsible",
         "p1": "{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to {privacyEmail} about your data."
@@ -105,13 +105,13 @@
       },
       "requests": {
         "title": "What reaches the server",
-        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts each of these requests as one number a day under one name, and never keeps the coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
+        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts these requests together, as one number a day for all price files, and never keeps the coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
         "p2": "When your browser blocks something on a page under the site's security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
       },
       "counts": {
         "title": "What is counted",
-        "p1": "At its server, {product} counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. It counts visits to the keep page, /en/keep and /pt/keep. It counts the record page's requests for price files under /data/p/, all under one name. Each counted request adds one to that day's number under its name, and the numbers are kept for 24 months.",
-        "p2": "A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin, but the coin picks nothing and is never kept. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
+        "p1": "At its server, {product} counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. It counts visits to the keep page, /en/keep and /pt/keep. It counts the record page's requests for price files under /data/p/. Each counted visit adds one to that day's number for its page, and the price files share one number. The numbers are kept for 24 months.",
+        "p2": "The counts show which of these pages people open, to decide what to build next. A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin; the count keeps one number for all price files and never records which coin. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
       },
       "hosting": {
         "title": "Hosting: Vercel",
@@ -150,7 +150,7 @@
     },
     "risk": {
       "title": "Risk disclosure",
-      "lead": "{product} is software for a record of the crypto you bought and how long you have held it, and for a plan you design, if you want one. It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices. Most crypto-assets are highly volatile; you could lose all the money you put in. Use only money you will not need for years.",
+      "lead": "{product} is software for a record of the crypto you bought and how long you have held it; a plan you design is optional. It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices. Most crypto-assets are highly volatile; you could lose all the money you put in. Use only money you will not need for years.",
       "dca": {
         "title": "What a plan does and does not do",
         "p1": "With a plan, you buy a set amount on a set schedule, so no single day's price decides what you pay on average. {product} records each purchase with its date, amount, and units, and shows where you are in the plan.",
@@ -171,7 +171,7 @@
       },
       "tax": {
         "title": "Tax",
-        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it. While the rule is under review, the record page leaves that day out. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
+        "p1": "Selling, swapping, or spending coins can mean tax to pay, and each country's rules differ and change. {product} shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review. Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it, and the record page leaves that day out while the rule is under review. This is information, not tax advice. A tax adviser or your tax authority can tell you what applies to you."
       },
       "scams": {
         "title": "Scams",
@@ -209,7 +209,7 @@
       "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
       "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once. Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the record file was last handed to it, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
-      "visits": "{product} counts visits to some pages at its server: the door pages, the price page, the keep page, and the record page's price files. A count reads only the request's method, its path, and the day in UTC. Counting adds no script, cookie, or identifier to your browser. It keeps nothing about you.",
+      "visits": "{product} counts visits to some pages at its server: the door pages, the price page, the keep page, and the record page's price files. A count reads only the request's method, its path, and the day in UTC. Counting adds no script, cookie, or identifier to your browser. Each count is one number a day, with nothing about you.",
       "banner": "There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.",
       "references": "The rules on storing information in your browser are Article 5(3) of the ePrivacy Directive, Article 5 of Portugal's Lei 41/2004, Germany's § 25 TDDDG, and the UK's PECR."
     },
