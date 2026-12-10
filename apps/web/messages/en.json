@@ -43,7 +43,7 @@
       "what": {
         "title": "What it is and is not",
         "p1": "On the record page, {product} writes down each purchase you type or read from an exchange's file: its date, amount paid, and units. The units are typed, read from the file, or estimated from that day's reference close. The page shows how long you have held each one.",
-        "p2": "In the app, {product} keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources.",
+        "p2": "In the app, {product} keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources. While a country's rule is under review, they show neither.",
         "p3": "It is not an exchange, a wallet, a broker, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice."
       },
       "age": {
@@ -121,13 +121,14 @@
       },
       "mail": {
         "title": "E-mail",
-        "p1": "If you write to {product}, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). {product} deletes them in January of the third year after the year of your last message. After a last message in 2027, for example, they are deleted in January 2030, 24 to 37 months later. The mail host is {mailHost}."
+        "p1": "If you write to {product}, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). {product} deletes them in January of the third year after the year of your last message. For example, after a last message in 2027, {product} deletes them in January 2030. For a last message in any year, that is 24 to 37 months later. The mail host is {mailHost}."
       },
       "rights": {
         "title": "Your rights",
         "p1": "You can ask for access to your data, its correction or erasure, a restriction of its use, or a copy to take elsewhere. You can also object to its use. Write to {privacyEmail}; you get an answer within one month.",
-        "p2": "In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. On the record page, the record file the Keep page offers is your own copy, and the Remove button deletes a purchase. Closing the tab erases the record, unless the browser reopens the tab with its data. Clearing the site's data in your browser erases it too. {product} makes no automated decision about you and builds no profile of you.",
-        "p3": "You can complain to the Portuguese data protection authority, the CNPD, or to the authority where you live."
+        "p2": "In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. On the record page, you download your own copy on the Keep page: a file of the purchases that have their units. The record page's Remove button deletes a purchase. Closing the tab erases the record, unless the browser reopens the tab with its data.",
+        "p3": "{product} makes no automated decision about you and builds no profile of you.",
+        "p4": "You can complain to the Portuguese data protection authority, the CNPD, or to the authority where you live."
       },
       "security": {
         "title": "Security",
@@ -202,7 +203,7 @@
       "storesSettings": "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log's view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
       "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
-      "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once. On the public record page, your browser keeps your purchases, typed or read from a file, and the country you chose until that tab closes, so a reload keeps both. Your browser also keeps when the record file was last handed to it, and a short digest of the record to tell whether the record changed since, until that tab closes.",
+      "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once. Your browser keeps the public record page's purchases, typed or read from a file, and the country you chose, so a reload keeps both. It also keeps when the record file was last handed to it, and a short digest of the record, to tell whether it changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
       "visits": "{product} does not count visits itself: it reads only the request totals of its host, Vercel, with no script and no identifier.",
       "banner": "There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.",
       "references": "The rules on storing information in your browser are Article 5(3) of the ePrivacy Directive, Article 5 of Portugal's Lei 41/2004, Germany's § 25 TDDDG, and the UK's PECR."
