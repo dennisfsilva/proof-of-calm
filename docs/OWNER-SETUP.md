@@ -104,7 +104,7 @@ disagreement).
   store, the CSP report counts (`docs/SECURITY.md` §3) and the measurement record's counts
   (ADR-0063), before M3's counted doors went live, so gate 1's counts survive a cold start (the
   owner's answer of 2026-12-07, ADR-0061); previews, the e2e runs and local runs count into memory.
-  The read-only pair for the weekly report, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, is only in
+  The read-only pair for the weekly report (`tools/counts/report.ts`), `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, is only in
   `apps/web/.env.local`. Which names are read, and in which environments: `docs/SECURITY.md` §8;
   `.env.example` lists the full shape.
 - Not set yet: the deploy hook for the daily production rebuild (`docs/RELEASE.md`). The owner
