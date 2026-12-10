@@ -135,7 +135,7 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       "The year's figures I logged, listed for my tax return",
       'Where this goes if I keep going, on my own assumptions',
       'What the app would cost',
-      'Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.',
+      'Not built yet. Proof of Calm counts visits to this page: one number a day, with nothing about you.',
       'The paid app is not built yet, so there is nothing to buy.',
       'Proof of Calm counts visits to the price page, /en/price: one number a day, with nothing about you.',
       '€29 a year (not built yet), with the record free',
