@@ -134,10 +134,11 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       "Another exchange's file, read on this device",
       "The year's figures I logged, listed for my tax return",
       'Where this goes if I keep going, on my own assumptions',
-      'What Proof of Calm would cost (not built yet)',
+      'What the app would cost',
       'Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.',
-      'Visits to the price page, /en/price, are counted: one number a day, with nothing about you.',
-      'Free for 60 days, then €49 a year (not built yet)',
+      'This offer is not built yet, so there is nothing to buy.',
+      'Proof of Calm counts visits to the price page, /en/price: one number a day, with nothing about you.',
+      '€49 a year, the first 60 days at no charge (not built yet)',
       // The door line (docs/LEGAL.md §4 holds the same words).
       'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
       // The moments of the blueprint (docs/research/direction-review-2026-12.md §6).

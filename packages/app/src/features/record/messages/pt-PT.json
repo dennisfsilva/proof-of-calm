@@ -161,15 +161,15 @@
     },
     "counted": "Ainda por construir. A Proof of Calm contou esta visita: mais uma para esta página hoje, sem nada sobre si.",
     "price": {
-      "title": "Quanto custaria a Proof of Calm",
-      "link": "Quanto custaria a Proof of Calm (ainda por construir)",
+      "title": "Quanto custaria a aplicação",
+      "link": "Quanto custaria a aplicação",
       "offer": {
         "yearly-pass": "{price} por ano, com o registo gratuito",
-        "after-60-days": "Gratuito durante 60 dias, depois {price} por ano",
+        "after-60-days": "{price} por ano, sem custo nos primeiros 60 dias",
         "once": "{price}, pago uma vez"
       },
-      "nothing": "A Proof of Calm ainda não está construída, por isso não há nada para comprar.",
-      "counted": "As visitas à página de preços, {path}, são contadas: um número por dia, sem nada sobre si."
+      "nothing": "Esta oferta ainda não está construída, por isso não há nada para comprar.",
+      "counted": "A Proof of Calm conta as visitas à página de preços, {path}: um número por dia, sem nada sobre si."
     }
   }
 }
