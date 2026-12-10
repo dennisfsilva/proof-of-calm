@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DOOR_SLUGS } from './fields';
+
+vi.mock('server-only', () => ({}));
+const { handleCount } = await import('./count');
+const { memoryStore } = await import('../server/store');
+
+const ORIGIN = 'https://proofofcalm.example';
+const DAY = '2026-12-10';
+const NOON = Date.parse(`${DAY}T12:00:00Z`);
+
+function run(path: string, { method = 'GET', now = NOON, store = memoryStore() } = {}) {
+  const pending: Promise<unknown>[] = [];
+  const response = handleCount(
+    new Request(`${ORIGIN}${path}`, { method }),
+    { waitUntil: (promise) => pending.push(promise) },
+    { store, now: () => now },
+  );
+  return { response, store, settled: Promise.all(pending), pending };
+}
+
+async function countsOf(path: string, options: Parameters<typeof run>[1] = {}) {
+  const { response, store, settled } = run(path, options);
+  await settled;
+  return { response, counts: await store.counts(`count:${DAY}`) };
+}
+
+describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.md §4)', () => {
+  const counted: [string, string][] = [
+    ...DOOR_SLUGS.flatMap((slug): [string, string][] => [
+      [`/en/door/${slug}`, `door:${slug}`],
+      [`/pt/door/${slug}`, `door:${slug}`],
+    ]),
+    ['/en/keep', 'keep'],
+    ['/pt/keep', 'keep'],
+    ['/data/p/BTC-EUR.json', 'prices'],
+  ];
+
+  it.each(counted)('counts %s as %s by one and passes it through', async (path, field) => {
+    const { response, counts } = await countsOf(path);
+    expect(counts).toEqual({ [field]: 1 });
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+    expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it.each([
+    ['HEAD', '/en/keep'],
+    ['POST', '/en/door/bitpanda'],
+    ['GET', '/en/door/nope'],
+    ['GET', '/en/door/bitpanda/'],
+    ['GET', '/data/p/index.json'],
+    ['GET', '/data/p/btc-EUR.json'],
+    ['GET', '/data/prices/BTC-EUR.json'],
+    ['GET', '/de/keep'],
+    ['HEAD', '/en/price'],
+  ])('counts nothing for %s %s and passes it through', async (method, path) => {
+    const { response, store, pending } = run(path, { method });
+    expect(pending).toHaveLength(0);
+    expect(await store.counts(`count:${DAY}`)).toEqual({});
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+  });
+
+  it('ignores the query string', async () => {
+    const { counts } = await countsOf('/en/door/projection?utm_source=x&door=bitpanda');
+    expect(counts).toEqual({ 'door:projection': 1 });
+  });
+
+  it('counts into the UTC day of the request', async () => {
+    const store = memoryStore();
+    await run('/en/keep', { store, now: Date.parse('2026-12-10T23:59:59.999Z') }).settled;
+    await run('/en/keep', { store, now: Date.parse('2026-12-11T00:00:00.000Z') }).settled;
+    await run('/en/keep', { store, now: Date.parse('2026-12-11T00:30:00+01:00') }).settled;
+    expect(await store.counts('count:2026-12-10')).toEqual({ keep: 2 });
+    expect(await store.counts('count:2026-12-11')).toEqual({ keep: 1 });
+  });
+
+  it('leaves the response unchanged when the store throws or rejects', async () => {
+    for (const count of [
+      () => {
+        throw new Error('down');
+      },
+      async () => {
+        throw new Error('down');
+      },
+    ]) {
+      const { response, settled } = run('/en/keep', { store: { count } as never });
+      await expect(settled).resolves.toEqual([undefined]);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+    }
+  });
+
+  it('rewrites the price page to the week’s offer, counted under that offer', async () => {
+    const weeks: [string, string][] = [
+      ['1970-01-05T00:00:00Z', 'yearly-pass'],
+      ['1970-01-11T23:59:59Z', 'yearly-pass'],
+      ['1970-01-12T00:00:00Z', 'after-60-days'],
+      ['1970-01-19T00:00:00Z', 'once'],
+      ['1970-01-26T00:00:00Z', 'yearly-pass'],
+      ['1970-01-04T23:59:59Z', 'once'],
+    ];
+    for (const [instant, offer] of weeks) {
+      for (const lang of ['en', 'pt']) {
+        const store = memoryStore();
+        const now = Date.parse(instant);
+        const { response, settled } = run(`/${lang}/price?x=1`, { store, now });
+        await settled;
+        expect(response.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/${lang}/price/${offer}`);
+        expect(response.headers.get('x-middleware-next')).toBeNull();
+        expect(await store.counts(`count:${instant.slice(0, 10)}`)).toEqual({ [`price:${offer}`]: 1 });
+      }
+    }
+  });
+
+  it('keeps the weekly rotation across a 53-week ISO year (2026 has 53 ISO weeks)', () => {
+    const offers = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18'].map((monday) => {
+      const { response } = run('/en/price', { now: Date.parse(`${monday}T08:00:00Z`) });
+      return response.headers.get('x-middleware-rewrite')?.split('/').at(-1);
+    });
+    // Consecutive Mondays move one step through the three offers, whatever the ISO week number says.
+    const order = ['yearly-pass', 'after-60-days', 'once'];
+    const steps = offers.slice(1).map((offer, i) => {
+      const from = order.indexOf(offers[i] ?? '');
+      return (order.indexOf(offer ?? '') - from + 3) % 3;
+    });
+    expect(steps).toEqual([1, 1, 1]);
+  });
+});
