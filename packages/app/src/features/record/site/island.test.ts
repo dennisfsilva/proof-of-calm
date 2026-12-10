@@ -1,6 +1,13 @@
-import type { CalendarDate, Money, Units } from '@proofofcalm/core';
+import type { CalendarDate, CoinId, Money, Units } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
-import { createDateFormatter, createFormatters, createNumberInput, deviceTimeZone, todayIn } from './island.ts';
+import {
+  createDateFormatter,
+  createFormatters,
+  createNumberInput,
+  deviceTimeZone,
+  loadPageCloses,
+  todayIn,
+} from './island.ts';
 
 // #126: a date the page writes is kept whole, so a line never breaks between its day, month and year.
 
@@ -19,6 +26,20 @@ describe('what the page’s script takes from the island', () => {
     expect(todayIn(Date.UTC(2026, 11, 8, 23, 30), 'Pacific/Auckland')).toBe('2026-12-09');
     expect(todayIn(Date.UTC(2026, 11, 8, 23, 30), 'Europe/Lisbon')).toBe('2026-12-08');
     expect(typeof deviceTimeZone()).toBe('string');
+  });
+
+  // ADR-0063 and session 6's fetch-order answer: every closes file the page fetches goes through /data/p/, which the
+  // measurement record counts and vercel.json rewrites to /data/prices/; no other path, and nothing typed, in it.
+  it('every coin’s closes at /data/p/, one request each, with no cookie', async () => {
+    const asked: [string, RequestInit | undefined][] = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      asked.push([String(input), init]);
+      return new Response(JSON.stringify({ coin: String(input).slice(8, 11), currency: 'EUR', days: [] }));
+    };
+    await loadPageCloses('BTC' as CoinId, fetcher);
+    await loadPageCloses('ETH' as CoinId, fetcher);
+    expect(asked.map(([path]) => path)).toEqual(['/data/p/BTC-EUR.json', '/data/p/ETH-EUR.json']);
+    expect(asked.map(([, init]) => init?.credentials)).toEqual(['omit', 'omit']);
   });
 
   it('the number input and the money and units formatters', () => {

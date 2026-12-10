@@ -16,7 +16,7 @@ import {
   firstEnding,
   keepState,
   lineView,
-  loadReferenceCloses,
+  loadPageCloses,
   matchCoins,
   type PageCoin,
   type PageRecord,
@@ -250,9 +250,9 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   };
 
   // One request per coin and page load; a failed one leaves the map, so the next Write down asks again.
-  const closes = new Map<CoinId, ReturnType<typeof loadReferenceCloses>>();
+  const closes = new Map<CoinId, ReturnType<typeof loadPageCloses>>();
   const closesOf = (coin: CoinId) => {
-    const known = closes.get(coin) ?? loadReferenceCloses(coin);
+    const known = closes.get(coin) ?? loadPageCloses(coin);
     closes.set(coin, known);
     return known;
   };
