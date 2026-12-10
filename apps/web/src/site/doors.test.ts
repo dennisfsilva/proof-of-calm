@@ -1,0 +1,97 @@
+import { RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
+import type { CalendarDate } from '@proofofcalm/core';
+import { JSDOM } from 'jsdom';
+import { describe, expect, it } from 'vitest';
+import { DOOR_SLUGS, OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
+import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
+
+// The counted doors and the price page's offers (docs/ROADMAP.md M3 Done when 11; ADR-0063 decisions 1 and 2): one
+// prerendered page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying it is not built
+// yet and that the visit is counted, with no script, no form and no field.
+
+const data = await loadSiteData('2026-10-20' as CalendarDate);
+const LANGUAGES = [
+  { prefix: 'en', language: 'en' },
+  { prefix: 'pt', language: 'pt-PT' },
+] as const;
+const doc = (name: SitePage) => new JSDOM(renderSitePage(name, [], data)).window.document;
+const text = (node: Node | null) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+describe('the door and offer pages', () => {
+  it('are written in both languages, six doors and three offers each', () => {
+    const pages = sitePages(data);
+    for (const { prefix } of LANGUAGES) {
+      for (const slug of DOOR_SLUGS) expect(pages).toContain(`${prefix}/door/${slug}`);
+      for (const offer of OFFERS) expect(pages).toContain(`${prefix}/price/${offer}`);
+    }
+    expect(pages.filter((name) => /^(en|pt)\/(door|price)\//.test(name))).toHaveLength(18);
+  });
+
+  it('say the door pages’ counted line as the session decided it (#772, decision 6)', () => {
+    const page = doc('en/door/bitpanda');
+    expect(text(page.querySelector('main'))).toContain(
+      'Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.',
+    );
+  });
+
+  it('say the offer pages’ counted line with the price page’s path of their language', () => {
+    expect(text(doc('en/price/once').querySelector('main'))).toContain(
+      'Visits to the price page, /en/price, are counted: one number a day, with nothing about you.',
+    );
+    const pt = text(doc('pt/price/once').querySelector('main'));
+    expect(pt).toContain('/pt/price');
+    expect(pt).not.toContain('/en/price');
+    for (const path of ['/en/price', '/pt/price']) expect(PRICE_PAGE.test(path)).toBe(true);
+  });
+
+  for (const { prefix, language } of LANGUAGES) {
+    const words = RECORD_MESSAGES[language].doors;
+
+    for (const slug of DOOR_SLUGS) {
+      it(`${prefix}/door/${slug} holds its label, not built yet and the counted line`, () => {
+        const page = doc(`${prefix}/door/${slug}`);
+        expect(text(page.querySelector('h1'))).toBe(words.label[slug]);
+        const main = text(page.querySelector('main'));
+        expect(main.toLowerCase()).toContain(words.title.toLowerCase());
+        expect(main).toContain(words.counted);
+      });
+    }
+
+    for (const offer of OFFERS) {
+      it(`${prefix}/price/${offer} holds its price and not built yet in one element, and says there is nothing to buy`, () => {
+        const page = doc(`${prefix}/price/${offer}`);
+        const line = page.querySelector('[data-offer]');
+        expect(line?.getAttribute('data-offer')).toBe(offer);
+        expect(text(line)).toMatch(/\d+\s?€|€\d+/);
+        expect(text(line)).toContain(words.notBuilt);
+        const main = text(page.querySelector('main'));
+        expect(main).toContain(words.price.nothing);
+        expect(main).toContain(words.price.counted.replace('{path}', `/${prefix}/price`));
+      });
+    }
+
+    it(`/${prefix}/ pages carry no script, no form and no field, in ${language}`, () => {
+      for (const name of [
+        ...DOOR_SLUGS.map((slug) => `${prefix}/door/${slug}` as const),
+        ...OFFERS.map((offer) => `${prefix}/price/${offer}` as const),
+      ]) {
+        const html = renderSitePage(name, [], data);
+        expect(html).not.toMatch(/<script|<form|<input|<select|<textarea/);
+        expect(html).toContain(`<html lang="${language}">`);
+        expect(html).toContain(`<link rel="canonical" href="https://`);
+      }
+    });
+  }
+
+  it('price each offer once, in euros, with no word on VAT', () => {
+    expect(text(doc('en/price/yearly-pass').querySelector('[data-offer]'))).toBe(
+      '€29 a year, with the record free (not built yet)',
+    );
+    expect(text(doc('en/price/after-60-days').querySelector('[data-offer]'))).toBe(
+      'Free for 60 days, then €49 a year (not built yet)',
+    );
+    expect(text(doc('en/price/once').querySelector('[data-offer]'))).toBe('€79 once (not built yet)');
+    for (const { prefix } of LANGUAGES)
+      for (const offer of OFFERS) expect(text(doc(`${prefix}/price/${offer}`).body)).not.toMatch(/VAT|IVA/);
+  });
+});

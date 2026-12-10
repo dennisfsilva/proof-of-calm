@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
 import { LEGAL_PAGES, SECURITY_TXT_PATH } from '../../lib/site/pages';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
@@ -20,6 +21,11 @@ const known = new Set<string>([
   ...LEGAL_PAGES.map((page) => page.path),
   SECURITY_TXT_PATH,
   '/manifest.webmanifest',
+  // The price page of each language, which the middleware answers with the week's offer page (lib/counts/fields.ts,
+  // PRICE_PAGE and offerOfWeek), each of them written under it.
+  ...['/en/price', '/pt/price'].filter(
+    (path) => PRICE_PAGE.test(path) && OFFERS.every((offer) => written.has(`${path}/${offer}`)),
+  ),
 ]);
 const appRoute = (path: string) => APP_ROUTES.some((route) => path === `/${route}` || path.startsWith(`/${route}/`));
 const staticFile = (path: string) => existsSync(resolve(PUBLIC_DIR, `.${path}`));
@@ -27,11 +33,7 @@ const staticFile = (path: string) => existsSync(resolve(PUBLIC_DIR, `.${path}`))
  * Paths a page links before their page is written, each with its reason; the last test below fails once the build
  * writes one, so the entry goes when its page lands.
  */
-const PLANNED = new Map<string, string>([
-  // #770: the record page's other-assets door links its fixed address now, inside a part hidden until the island
-  // shows it, and its label says it is not built yet; the door page comes with the counted paths (planned: M3).
-  ['/en/door/other-assets', 'the record page’s other-assets door'],
-]);
+const PLANNED = new Map<string, string>([]);
 const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path) || PLANNED.has(path);
 
 /** The root-relative hrefs of a document, without their query or fragment. */
