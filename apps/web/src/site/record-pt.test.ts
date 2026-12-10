@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { DOOR_SLUGS } from '../../lib/counts/fields';
 import { NOINDEX_PAGES, PUBLIC_PREFIXES } from '../../lib/site/indexing';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
@@ -56,4 +58,30 @@ describe('the record pages under /pt/', () => {
     expect(() => renderSitePage('pt/record', assets, data, 'en')).toThrow('pt/record has no en page');
     expect(() => renderSitePage('pt/keep', assets, data, 'de')).toThrow('pt/keep has no de page');
   });
+});
+
+// The not-built list as record.tsx links it (#772's fix round): every door and the price page under the page's own
+// prefix, the doors in DOOR_SLUGS's order, each with its label, so a link sent back to /en/ fails on /pt/record.
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', quot: '"', '#x27': "'" };
+const decode = (html: string) => html.replace(/&(amp|quot|#x27);/g, (_, name: string) => ENTITIES[name] ?? '');
+
+describe('the not-built list, as record.tsx links it', () => {
+  for (const { name, prefix, language } of [
+    { name: 'en/record', prefix: '/en/', language: 'en' },
+    { name: 'pt/record', prefix: '/pt/', language: 'pt-PT' },
+  ] as const) {
+    it(`links every door and the price page under ${prefix} on ${name}, in DOOR_SLUGS's order, with their labels`, () => {
+      const html = renderSitePage(name, assets, data);
+      const list = /<section data-doors=""[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+      const links = [...list.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map(([, href, label]) => ({
+        href,
+        label: decode(label ?? ''),
+      }));
+      const words = RECORD_MESSAGES[language].doors;
+      expect(links).toEqual([
+        ...DOOR_SLUGS.map((slug) => ({ href: `${prefix}door/${slug}`, label: words.label[slug] })),
+        { href: `${prefix}price`, label: words.price.link },
+      ]);
+    });
+  }
 });
