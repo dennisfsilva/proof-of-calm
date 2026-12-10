@@ -167,8 +167,17 @@ describe('sourceToRegExp', () => {
     for (const path of notDocuments) expect(documents.test(path), path).toBe(false);
   });
 
+  it('reads a named parameter with its own pattern as that group, named, anchored and case-sensitive', () => {
+    const closes = sourceToRegExp('/data/p/:file([A-Z0-9]+-EUR\\.json)');
+    expect(closes.exec('/data/p/BTC-EUR.json')?.groups).toEqual({ file: 'BTC-EUR.json' });
+    const misses = ['/data/p/btc-EUR.json', '/data/p/BTC-EURxjson', '/data/p/index.json', '/data/p/BTC-EUR.json/x'];
+    for (const path of [...misses, '/data/p/', '/x/data/p/BTC-EUR.json']) expect(closes.test(path), path).toBe(false);
+    expect(sourceToRegExp('/:a(x)-(y)/:b_2((?:z|w)+)').exec('/x-y/zw')?.groups).toEqual({ a: 'x', b_2: 'zw' });
+  });
+
   it('refuses what it does not emulate and what path-to-regexp rejects', () => {
-    for (const source of ['/:path*', '/a/:id', '/{a}', '/(.*)?', '/(a)+', '/a*', '/((.*))', '/(?:a)', '/(a', '/()']) {
+    const refused = ['/:path*', '/a/:id', '/:file', '/:file(a)*', '/:file(a)?', '/:1(a)', '/:(a)', '/:a((b))'];
+    for (const source of [...refused, '/{a}', '/(.*)?', '/(a)+', '/a*', '/((.*))', '/(?:a)', '/(a', '/()']) {
       expect(() => sourceToRegExp(source), source).toThrow(source);
     }
   });
@@ -326,6 +335,25 @@ describe('createRouter', () => {
     expect(outcome('/form').headers.get('x-seen')).toBe('yes');
   });
 
+  it('rewrites to a destination filled from the named parameters, after the filesystem and the header rules', () => {
+    const closes = routerFor(
+      {
+        headers: [{ source: '/data/p/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0' }] }],
+        rewrites: [{ source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' }],
+      },
+      ['data/prices/BTC-EUR.json', 'data/prices/index.json', 'data/p/ETH-EUR.json'],
+    );
+    const btc = closes('/data/p/BTC-EUR.json');
+    expect(btc).toMatchObject({ kind: 'file', file: 'data/prices/BTC-EUR.json', status: 200 });
+    expect(btc.headers.get('cache-control')).toBe('public, max-age=0');
+    expect(closes('/data/p/ETH-EUR.json')).toMatchObject({ kind: 'file', file: 'data/p/ETH-EUR.json' });
+    for (const path of ['/data/p/DOGE-EUR.json', '/data/p/index.json', '/data/p/btc-EUR.json', '/data/p/']) {
+      expect(closes(path), path).toMatchObject({ kind: 'missing' });
+    }
+    const two = routerFor({ rewrites: [{ source: '/:a([a-z]+)/:b([0-9]+)', destination: '/:b/:a' }] }, ['1/x']);
+    expect(two('/x/1')).toMatchObject({ kind: 'file', file: '1/x' });
+  });
+
   it('fills $1 to $9 in a route header from the match of its src', () => {
     const moved = routerFor({ routes: [{ src: '/old/([^/]+)/(.*)', status: 308, headers: { Location: '/$2/$1' } }] });
     expect(moved('/old/a/b')).toMatchObject({ kind: 'empty', status: 308 });
@@ -350,6 +378,13 @@ describe('createRouter', () => {
       { routes: [{ src: '/(a', status: 200 }] },
       { rewrites: [{ source: '/a', destination: '/b?c=d' }] },
       { rewrites: [{ source: '/a/:id', destination: '/b' }] },
+      { rewrites: [{ source: '/a/:id(x)', destination: '/b' }] },
+      { rewrites: [{ source: '/a/:id(x)', destination: '/b/:other' }] },
+      { rewrites: [{ source: '/a/:id(x)', destination: '/b/:id*' }] },
+      { rewrites: [{ source: '/a/:id(x)', destination: '/b/:id(x)' }] },
+      { rewrites: [{ source: '/a/:id(x)', destination: '/b/:id.json' }] },
+      { rewrites: [{ source: '/a/(x)', destination: '/b/:id' }] },
+      { routes: [{ src: '/a/(?<id>x)', dest: '/b/:id' }] },
       { headers: [{ source: '/(.*)?', headers: [] }] },
     ];
     for (const config of refused) expect(() => createRouter(config, new Set()), JSON.stringify(config)).toThrow();

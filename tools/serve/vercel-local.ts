@@ -51,13 +51,25 @@ export function compress(body: Buffer): Buffer {
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** A parameter's name as path-to-regexp reads it, here also a JavaScript group name (no leading digit). */
+const PARAMETER = /^:([A-Za-z_]\w*)/;
+/** A parameter in a rewrite's destination: its name, then the end or the next segment. */
+const DESTINATION_PARAMETER = /:([A-Za-z_]\w*)(?=\/|$)/g;
+
 /**
  * A `source` of vercel.json's headers or rewrites as Vercel compiles it: path-to-regexp with `strict` and
- * `sensitive`, anchored at both ends (`sourceToRegex` in Vercel's routing-utils). Literal text and unnamed
- * groups are emulated; a named parameter, a modifier or a brace group is refused, and so is what
- * path-to-regexp itself refuses.
+ * `sensitive`, anchored at both ends (`sourceToRegex` in Vercel's routing-utils). Literal text, unnamed
+ * groups and a named parameter with its own pattern, `:file([A-Z0-9]+\\.json)`, which becomes a named
+ * group, are emulated; a parameter without a pattern, a modifier or a brace group is refused, and so is
+ * what path-to-regexp itself refuses.
  */
 export function sourceToRegExp(source: string): RegExp {
+  return compileSource(source).pattern;
+}
+
+/** The source's pattern and its parameters' names, in order. */
+function compileSource(source: string): { pattern: RegExp; names: string[] } {
+  const names: string[] = [];
   let pattern = '';
   for (let i = 0; i < source.length; i++) {
     const char = source.charAt(i);
@@ -68,13 +80,23 @@ export function sourceToRegExp(source: string): RegExp {
       const end = groupEnd(source, i);
       pattern += source.slice(i, end + 1);
       i = end;
-    } else if (':*+?{}'.includes(char)) {
+    } else if (char === ':') {
+      const name = PARAMETER.exec(source.slice(i))?.[1];
+      const open = i + 1 + (name?.length ?? 0);
+      if (name === undefined || source.charAt(open) !== '(') {
+        throw new Error(`${source}: vercel-local emulates a named parameter only with its own pattern, :name(…).`);
+      }
+      const end = groupEnd(source, open);
+      pattern += `(?<${name}>${source.slice(open + 1, end)})`;
+      names.push(name);
+      i = end;
+    } else if ('*+?{}'.includes(char)) {
       throw new Error(`${source}: vercel-local does not emulate "${char}" in a source.`);
     } else {
       pattern += escapeRegExp(char);
     }
   }
-  return new RegExp(`^${pattern}$`);
+  return { pattern: new RegExp(`^${pattern}$`), names };
 }
 
 /** The index of the parenthesis that closes the group opening at `start`. */
@@ -170,7 +192,15 @@ function parseConfig(json: unknown): Config {
   for (const [i, rule] of (config.headers ?? []).entries()) only(rule, KEYS.header, `headers[${i}]`);
   for (const [i, rule] of (config.rewrites ?? []).entries()) {
     only(rule, KEYS.rewrite, `rewrites[${i}]`);
-    destination(rule.destination, `rewrites[${i}].destination`);
+    // A rewrite's destination may name its source's parameters, each a whole segment (the docs' rewrites
+    // examples). One the destination leaves out is refused: Vercel would not drop it silently.
+    const { names } = compileSource(rule.source);
+    const used = [...rule.destination.matchAll(DESTINATION_PARAMETER)].map(([, name]) => name ?? '');
+    for (const name of used)
+      if (!names.includes(name)) refuse(`rewrites[${i}]`, `:${name}, not a parameter of its source`);
+    for (const name of names)
+      if (!used.includes(name)) refuse(`rewrites[${i}]`, `the parameter :${name} its destination leaves out`);
+    destination(rule.destination.replace(DESTINATION_PARAMETER, 'parameter'), `rewrites[${i}].destination`);
   }
   return config;
 }
@@ -298,8 +328,13 @@ export function createRouter(json: unknown, files: ReadonlySet<string>): (reques
     }
     const found = find(path);
     if (found !== undefined) return outcome(found, 200, headers);
-    const rewrite = rewrites.find((rule) => rule.pattern.test(path) && rule.holds(request));
-    return outcome(rewrite === undefined ? undefined : find(rewrite.destination), 200, headers);
+    for (const rule of rewrites) {
+      const match = rule.pattern.exec(path);
+      if (match === null || !rule.holds(request)) continue;
+      const filled = rule.destination.replace(DESTINATION_PARAMETER, (_, name: string) => match.groups?.[name] ?? '');
+      return outcome(find(filled), 200, headers);
+    }
+    return outcome(undefined, 200, headers);
   };
 }
 
