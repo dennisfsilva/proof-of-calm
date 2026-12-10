@@ -29,7 +29,7 @@
       "closeNone": "Não há fecho de referência para <coin></coin> a <date></date>.",
       "heldOne": "<count></count> dia de detenção",
       "heldOther": "<count></count> dias de detenção",
-      "holding": "Cumpre o período de detenção da regra portuguesa a partir de <date></date>",
+      "holding": "Ultrapassa o período de detenção da regra portuguesa a partir de <date></date>",
       "typeUnits": "Introduzir as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
       "units": "Unidades compradas",
       "saveUnits": "Registar as unidades <hidden>da compra de <coin></coin> a <date></date></hidden>",
@@ -63,7 +63,7 @@
         "unmatched": "Linhas de uma operação cuja outra linha não está no ficheiro",
         "unreadable": "Linhas que não foi possível ler",
         "other": "Linhas de outros tipos",
-        "currency": "Compras pagas noutra moeda que não o euro, que a página não converte",
+        "currency": "Compras não pagas em euros, que a página não converte",
         "notListed": "Compras de uma moeda que a página não tem na lista"
       },
       "salesNote": "A página regista apenas compras, por isso as linhas e o gráfico continuam a contar como detidas as unidades vendidas nestas operações.",
