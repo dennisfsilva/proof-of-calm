@@ -3,7 +3,7 @@
 // the public pages lose the X-Robots-Tag header and the robots meta, and the build writes sitemap.xml and
 // robots.txt. `/`, the legal pages and the app stay noindex either way. Plain node loads this module.
 
-import { DOOR_SLUGS } from '../counts/fields.ts';
+import { DOOR_SLUGS, OFFERS } from '../counts/fields.ts';
 
 /** False until the owner's launch (docs/RELEASE.md): every page keeps the noindex header and meta. */
 export const PUBLIC_INDEXABLE = false as const;
@@ -14,24 +14,28 @@ export const PUBLIC_INDEXABLE = false as const;
  */
 export const PUBLIC_PREFIXES = ['/en/', '/pt/'] as const;
 
-/**
- * The public pages that stay out of search whatever PUBLIC_INDEXABLE says, since they show only what one tab holds:
- * the build gives them the robots meta and no sitemap line, and vercel.json keeps their noindex header.
- */
-export const NOINDEX_PAGES = ['/en/keep', '/pt/keep'] as const;
+/** The counted pages of one language (ADR-0063): each door, the price page, and the keep page. */
+const countedPages = (lang: '/en' | '/pt') => [
+  ...DOOR_SLUGS.map((slug) => `${lang}/door/${slug}`),
+  `${lang}/price`,
+  `${lang}/keep`,
+];
 
 /**
- * The paths middleware.ts counts (ADR-0063), kept from crawlers so that a crawl adds nothing to the record; robots.txt
- * matches by prefix, so the price page's line covers its three offers.
+ * The public pages that stay out of search whatever PUBLIC_INDEXABLE says: the keep pages, which show only what one
+ * tab holds, and every page middleware.ts counts, the price page's three offers included, so that a crawl adds nothing
+ * to the record. The build gives them the robots meta and no sitemap line, and vercel.json keeps their noindex header.
  */
-const COUNTED_PREFIXES = [
-  ...['/en', '/pt'].flatMap((lang) => [
-    ...DOOR_SLUGS.map((slug) => `${lang}/door/${slug}`),
-    `${lang}/price`,
-    `${lang}/keep`,
-  ]),
-  '/data/p/',
-];
+export const NOINDEX_PAGES: readonly string[] = (['/en', '/pt'] as const).flatMap((lang) => [
+  ...countedPages(lang),
+  ...OFFERS.map((offer) => `${lang}/price/${offer}`),
+]);
+
+/**
+ * The paths middleware.ts counts, kept from crawlers in robots.txt, which matches by prefix, so the price page's line
+ * covers its three offers.
+ */
+const COUNTED_PREFIXES = [...countedPages('/en'), ...countedPages('/pt'), '/data/p/'];
 
 export type IndexFile = { file: string; text: string };
 

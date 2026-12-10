@@ -1877,3 +1877,8 @@ D8) once `PUBLISH.display` is on.
   none is kept in the `pages` cache, from which a later open would come uncounted
   (`docs/research/measurement-2026-12.md` §2). Offline, such a page gets the offline fallback (`/~offline`), as every
   document does; `apps/web/e2e/offline.spec.ts` proves both. The keep page keeps the network-first copy.
+- **2026-12-10, the counted pages stay out of search** (§6; M3, #772). `NOINDEX_PAGES` in
+  `apps/web/lib/site/indexing.ts` lists every door page, the price page and its three offer pages in both languages
+  beside the keep pages, built from `apps/web/lib/counts/fields.ts`, so whatever `PUBLIC_INDEXABLE` says they keep
+  the robots meta and the noindex header and stay out of `sitemap.xml`, and a crawl adds nothing to the counts
+  (`apps/web/src/site/counted-noindex.test.ts` with the switch on).

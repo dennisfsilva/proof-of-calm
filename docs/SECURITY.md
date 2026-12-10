@@ -114,7 +114,7 @@ X-Content-Type-Options: nosniff
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
 X-Frame-Options: DENY
-X-Robots-Tag: noindex, nofollow                # every path; with PUBLIC_INDEXABLE true, every path outside /en/ and /pt/ and the pages of NOINDEX_PAGES, /en/keep and /pt/keep (ADR-0045, 2026-11-15)
+X-Robots-Tag: noindex, nofollow                # every path; with PUBLIC_INDEXABLE true, every path outside /en/ and /pt/ and the pages of NOINDEX_PAGES: the keep pages and every counted door, price and offer page (ADR-0045, 2026-11-15 and 2026-12-10)
 ```
 
 No `unsafe-eval` and no `unsafe-inline` anywhere: the policy is the static one in `vercel.json`,

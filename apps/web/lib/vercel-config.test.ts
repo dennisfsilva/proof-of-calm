@@ -3,7 +3,7 @@ import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { THEME_BEFORE_PAINT, THEME_BEFORE_PAINT_SHA256 } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT, BOOT_SCRIPT_HASH, sha256 } from '@proofofcalm/config/vite';
 import { describe, expect, it } from 'vitest';
-import { COUNTED } from './counts/fields';
+import { COUNTED, DOOR_SLUGS, OFFERS } from './counts/fields';
 import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
@@ -233,10 +233,12 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
       headers: securityHeaders.filter((header) => header.key !== 'X-Robots-Tag'),
     });
     const noindex = open.headers.filter((rule) => robots(rule.headers));
-    expect(noindex).toEqual([
-      { source: '/((?!en/|pt/).*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-      { source: '/((?:en/keep|pt/keep)(?:\\.html)?)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-    ]);
+    expect(noindex).toHaveLength(2);
+    expect(noindex[0]).toEqual({
+      source: '/((?!en/|pt/).*)',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    });
+    expect(noindex[1]?.source.endsWith(')(?:\\.html)?)')).toBe(true);
     const source = new RegExp(`^${noindex[0]?.source}$`);
     for (const path of ['/en/learn', '/en/learn/risk-honestly', '/pt/record'])
       expect(source.test(path), path).toBe(false);
@@ -248,7 +250,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     expect(open.rewrites).toEqual(config.rewrites);
   });
 
-  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds', () => {
+  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds, and on every counted page', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.
     const tags = (path: string) =>
@@ -259,7 +261,17 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     // The clean URL and the file the build writes for it.
     for (const path of ['/en/keep', '/en/keep.html', '/pt/keep', '/pt/keep.html'])
       expect(tags(path), path).toEqual(['noindex, nofollow']);
+    // The doors, the price page and its offers, which middleware.ts counts (ADR-0063).
     for (const path of [
+      ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}.html`]),
+      '/en/price',
+      '/pt/price',
+      ...OFFERS.flatMap((offer) => [`/en/price/${offer}`, `/pt/price/${offer}.html`]),
+    ])
+      expect(tags(path), path).toEqual(['noindex, nofollow']);
+    for (const path of [
+      '/en/door',
+      '/en/prices',
       '/en/record',
       '/pt/record',
       '/en/learn',
