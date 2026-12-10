@@ -1330,14 +1330,14 @@ needs (decided 2026-11-23 under the unattended M2 rule, for the owner to confirm
   Entschädigung der Anleger` and the `Einlagensicherungssysteme`, in the German text of
   `docs/LEGAL.md` §5's statement on status, which opens
   `Proof of Calm ist bei keiner Finanzaufsichtsbehörde registriert und unterliegt keiner Finanzaufsicht`;
-  the ESAs' warning of 2022-03-17 (ESA 2022 15) in its German version: the Risk page's lead quotes
-  its „Sie können das gesamte investierte Geld verlieren.“ (read in the German PDF on
-  esma.europa.eu on 2026-11-25), the one place `investierte` stands against the glossary's
-  `eingesetzt` row, since the official text wins; the German lint passes it with no allow-list
-  entry, as it names no asset. "Not advice" reads `keine Beratung`, "no financial or tax advice" `keine
-  Anlage- oder Steuerberatung`; the Risk lead names who gives none,
-  `Die Software gibt keine Finanz-, Anlage- oder Steuerberatung`, never `Es gibt keine …`, which
-  reads as "there is no advice" (#507). The plan-creation text stays English until counsel approves a German
+  the ESAs' warning of 2022-03-17 (ESA 2022 15) in its German version (read in the German PDF on
+  esma.europa.eu on 2026-11-25), whose „Sie können das gesamte investierte Geld verlieren.“ a German
+  Risk lead takes, since the official text wins over the glossary's `eingesetzt` row. The German
+  Risk lead and tax paragraph are deleted since 2026-12-10 under ADR-0061 item 4, as their English
+  changed, so the German Risk page shows both in English, marked `lang="en"`; a German lead written
+  again takes that sentence. "Not advice" reads `keine Beratung`, "no financial or tax advice" `keine
+  Anlage- oder Steuerberatung`; a line that says who gives none names the giver, `Die Software gibt
+  keine …`, never `Es gibt keine …`, which reads as "there is no advice" (#507). The plan-creation text stays English until counsel approves a German
   one (`docs/LEGAL.md` §4). The Risk page's register sentences (`docs/LEGAL.md` §3.4) name the
   register first, `Die ESMA führt ein öffentliches Register der Anbieter von Kryptowerte-Dienstleistungen.`,
   then point to it with `dort`, `Prüfen Sie dort, ob ein Anbieter eingetragen ist, bevor Sie ihm Geld senden.`
@@ -1574,7 +1574,7 @@ The Learn modules' terms (the term read of 2026-11-25; counsel's read wins where
 | crypto-assets (module prose) | `Kryptowerte`, as a profile's text writes them; the coin row keeps `Kryptowert` for disclosures and legal text |
 | no tax due | `keine zu zahlende Steuer`; never `fällig`; no `Steuerschuld` |
 | a taxable gain, a tax loss | `weder einen steuerpflichtigen Gewinn noch einen steuerlichen Verlust`, Proof of Calm the subject of each clause |
-| average cost, above or below the amount invested | `durchschnittlicher Kaufpreis`; `über oder unter dem eingesetzten Betrag` (`eingesetzt` here is an amount put in, not the units a button fills in on the move sheet); the ESAs' sentence the Risk lead quotes is the exception (the disclosures bullet above); never `investierten` in a line that names an asset (§2's verb list); never `Anschaffungskosten` |
+| average cost, above or below the amount invested | `durchschnittlicher Kaufpreis`; `über oder unter dem eingesetzten Betrag` (`eingesetzt` here is an amount put in, not the units a button fills in on the move sheet); the ESAs' sentence is the one exception, for a German Risk lead, which is deleted under ADR-0061 and shows in English marked `lang="en"` (the disclosures bullet above); never `investierten` in a line that names an asset (§2's verb list); never `Anschaffungskosten` |
 | allowance, exemption threshold | `Freibetrag`, `Freigrenze` only as a dated fact or in a negation, never applied to a figure of the person's or set beside one |
 | not a tax computation | `keine Steuerberechnung` |
 | leverage | `Handel mit geliehenem Geld`; never `Hebel` |
