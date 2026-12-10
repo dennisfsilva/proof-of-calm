@@ -48,6 +48,25 @@ const pair = { url: 'https://eu1-example.upstash.io', token: 'read-only' };
 /** The pair's URL and token, or the header that carries the token: no printed line of the report holds any. */
 const leak = /eu1-example|upstash|read-only|Bearer/;
 
+/** Every printed text passes here, so a line added to the report later is checked without a test of its own. */
+function unleaked(printed: string) {
+  expect(printed).not.toMatch(leak);
+  return printed;
+}
+
+/** The report over the fake pair: its lines, or the refusal it throws, each through the leak check. */
+async function reported(from: string, to: string, fetch: typeof globalThis.fetch) {
+  let lines: string[];
+  try {
+    lines = await report({ from, to, ...pair, fetch });
+  } catch (error) {
+    unleaked(error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+  unleaked(lines.join('\n'));
+  return lines;
+}
+
 describe('the fields', () => {
   it('are the eleven of fields.ts, each once', () => {
     expect(FIELDS).toHaveLength(11);
@@ -96,7 +115,7 @@ describe('the four-week windows', () => {
       '2027-02-03': { 'price:after-60-days': 6 },
     };
     const { fetch } = fakeFetch(store);
-    const out = (await report({ from: '2026-12-10', to: '2027-02-03', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-10', '2027-02-03', fetch)).join('\n');
     const first = out.slice(out.indexOf('Window 1'), out.indexOf('Window 2'));
     expect(first).toContain('Window 1, 2026-12-10 to 2027-01-06');
     expect(first).toMatch(/records \| 100 \| at least 150 \| not met/);
@@ -112,7 +131,7 @@ describe('the four-week windows', () => {
 
   it('mark a window that has not ended as so far', async () => {
     const { fetch } = fakeFetch({ '2026-12-11': { prices: 3 } });
-    const out = (await report({ from: '2026-12-10', to: '2026-12-12', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-10', '2026-12-12', fetch)).join('\n');
     expect(out).toContain('Window 1, 2026-12-10 to 2027-01-06 (so far, through 2026-12-12)');
     expect(out).toMatch(/records \| 3 \| at least 150 \| not met so far/);
   });
@@ -121,7 +140,7 @@ describe('the four-week windows', () => {
 describe('the reads', () => {
   it('send HGETALL per named day and TTL on the last seven days, and nothing else', async () => {
     const { fetch, sent } = fakeFetch({ '2026-12-20': { keep: 1 } });
-    await report({ from: '2026-12-10', to: '2026-12-20', ...pair, fetch });
+    await reported('2026-12-10', '2026-12-20', fetch);
     const names = sent.map(([name]) => name);
     expect(names.filter((name) => name === 'HGETALL')).toHaveLength(11);
     expect(sent.filter(([name]) => name === 'TTL').map(([, key]) => key)).toEqual(
@@ -132,26 +151,25 @@ describe('the reads', () => {
 
   it('fall back to HMGET with the eleven fields when HGETALL is refused', async () => {
     const { fetch, sent } = fakeFetch({ '2026-12-10': { prices: 4, keep: 1 } }, { refuse: ['HGETALL'] });
-    const out = (await report({ from: '2026-12-10', to: '2026-12-11', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-10', '2026-12-11', fetch)).join('\n');
     const hmget = sent.filter(([name]) => name === 'HMGET');
     expect(hmget).toHaveLength(2);
     expect(hmget[0]?.slice(2)).toEqual([...FIELDS]);
     expect(sent.filter(([name]) => name === 'HGETALL')).toHaveLength(1);
     expect(out).toContain('HGETALL refused');
     expect(out).toMatch(/records \| 4 \|/);
-    expect(out).not.toMatch(leak);
   });
 
   it('fail on a refused HMGET too, naming the command and never the token', async () => {
     const { fetch } = fakeFetch({}, { refuse: ['HGETALL', 'HMGET'] });
-    const failure = report({ from: '2026-12-10', to: '2026-12-10', ...pair, fetch });
+    const failure = reported('2026-12-10', '2026-12-10', fetch);
     await expect(failure).rejects.toThrow(/HMGET count:2026-12-10: 400/);
     await expect(failure).rejects.not.toThrow(/read-only/);
   });
 
   it('name each of the seven days whose key has no expiry', async () => {
     const { fetch } = fakeFetch({ '2026-12-12': { keep: 1 } }, { noExpiry: ['2026-12-12'] });
-    const out = (await report({ from: '2026-12-10', to: '2026-12-13', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-10', '2026-12-13', fetch)).join('\n');
     expect(out).toContain('count:2026-12-12 has no expiry');
     expect(out).not.toContain('count:2026-12-13 has no expiry');
   });
@@ -160,7 +178,7 @@ describe('the reads', () => {
 describe('the printout', () => {
   it('holds the seven-day table with totals and the totals since --from', async () => {
     const { fetch } = fakeFetch({ '2026-12-01': { prices: 7 }, '2026-12-19': { prices: 2, 'door:bitpanda': 1 } });
-    const lines = await report({ from: '2026-12-01', to: '2026-12-20', ...pair, fetch });
+    const lines = await reported('2026-12-01', '2026-12-20', fetch);
     const header = lines.find((line) => line.startsWith('| Day |'));
     expect(
       header
@@ -182,14 +200,14 @@ describe('the printout', () => {
 
   it('says so when the seven days hold no count, pointing to design §5', async () => {
     const { fetch } = fakeFetch({ '2026-12-01': { prices: 7 } });
-    const out = (await report({ from: '2026-12-01', to: '2026-12-20', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-01', '2026-12-20', fetch)).join('\n');
     expect(out).toContain('The last seven days hold no count');
     expect(out).toContain('docs/research/measurement-2026-12.md §5');
   });
 
   it('carries the error lines: prices counts files, so records err high and the Keep share low', async () => {
     const { fetch } = fakeFetch({});
-    const out = (await report({ from: '2026-12-10', to: '2026-12-10', ...pair, fetch })).join('\n');
+    const out = (await reported('2026-12-10', '2026-12-10', fetch)).join('\n');
     expect(out).toMatch(/records err high by the coins per record/);
     expect(out).toMatch(/Keep share errs low/);
   });
@@ -267,32 +285,31 @@ describe('the command', () => {
   const nowhere = join(tmpdir(), 'no-such-repository');
   const env = { COUNTS_READ_URL: pair.url, COUNTS_READ_TOKEN: pair.token };
 
-  async function runWith(fetch: typeof globalThis.fetch, argv = ['--from', '2026-12-10', '--to', '2026-12-10']) {
+  /** The command's stdout and stderr as one text, through the leak check on every run. */
+  async function runWith(fetch: typeof globalThis.fetch, options: { env?: NodeJS.ProcessEnv } = {}) {
     const printed: string[] = [];
     const code = await run({
-      argv,
+      argv: ['--from', '2026-12-10', '--to', '2026-12-10'],
       today: '2026-12-11',
       root: nowhere,
-      env,
+      env: options.env ?? env,
       fetch,
       out: (line) => printed.push(line),
       err: (line) => printed.push(line),
     });
-    return { code, printed: printed.join('\n') };
+    return { code, printed: unleaked(printed.join('\n')) };
   }
 
   it('prints the report and exits 0', async () => {
     const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }).fetch);
     expect(code).toBe(0);
     expect(printed).toContain('Window 1, 2026-12-10');
-    expect(printed).not.toMatch(leak);
   });
 
   it('prints the HGETALL-refused line and the report when HGETALL is refused, never the URL or the token', async () => {
     const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }, { refuse: ['HGETALL'] }).fetch);
     expect(code).toBe(0);
     expect(printed).toContain('HGETALL refused (HGETALL count:2026-12-10: 400); reading with HMGET');
-    expect(printed).not.toMatch(leak);
   });
 
   it('names the command, the key and the error name when fetch throws, never the URL, a credential or the token', async () => {
@@ -321,17 +338,10 @@ describe('the command', () => {
   });
 
   it('refuses a malformed pair with exit 2, printing no value', async () => {
-    const printed: string[] = [];
-    const code = await run({
-      argv: ['--from', '2026-12-10'],
-      today: '2026-12-11',
-      root: nowhere,
+    const { code, printed } = await runWith(fakeFetch({}).fetch, {
       env: { COUNTS_READ_URL: 'https://u:s3cret@a.upstash.io', COUNTS_READ_TOKEN: 'read-only' },
-      fetch: fakeFetch({}).fetch,
-      out: (line) => printed.push(line),
-      err: (line) => printed.push(line),
     });
     expect(code).toBe(2);
-    expect(printed.join('\n')).not.toMatch(/s3cret|upstash|read-only/);
+    expect(printed).not.toMatch(/s3cret|upstash|read-only/);
   });
 });
