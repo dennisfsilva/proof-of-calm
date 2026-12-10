@@ -136,6 +136,17 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(text(main('risk'))).toContain('you could lose all the money you put in. Use only money you will not need');
   });
 
+  // The record page's door line links this page, so its lead names the record first and the plan as an option
+  // (the owner's sitting of 2026-12-10, #772).
+  it('opens the Risk lead with the record, the plan an option', () => {
+    expect(risk.lead).toMatch(
+      /^\{product\} is software for a record of the crypto you bought and how long you have held it, and for a plan you design, if you want one\. /,
+    );
+    expect(risk.lead).toContain(
+      "It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices.",
+    );
+  });
+
   it('no page keeps the pre-launch placeholder', () => {
     expect(messages.legal).not.toHaveProperty('placeholder');
     for (const name of LEGAL) {
@@ -241,7 +252,11 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(tax).toContain(
       'Proof of Calm shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review.',
     );
-    expect(tax).toContain('Where your plan has a holding rule, Proof of Calm shows the date each purchase passes it.');
+    // The record page drops the day under review; the app's M2 Log keeps it (LEGAL §4, Terms' what section).
+    expect(tax).toContain(
+      'Where the country you chose has a holding period, the record page and the app show the day each purchase leaves it. While the rule is under review, the record page leaves that day out.',
+    );
+    expect(tax).not.toMatch(/your plan has a holding rule/);
     expect(tax).toContain('This is information, not tax advice.');
   });
 
