@@ -3,8 +3,8 @@
 Research date: **2026-12-08**. Scope: Done when 3 of `docs/ROADMAP.md` (M3), the record of session
 3's spike. The sources are issue #767: the design notes and the owner's steps in its body, and its
 two comments of 2026-12-08, "Spike measurements (2026-12-08)" and "iOS and Vercel facts for Keep
-(2026-12-08)". Every number and fact below comes from them. The iPhone row (§7) is the owner's and
-is pending; the decision in §8 is provisional until it is filled.
+(2026-12-08)". Every number and fact below comes from them. The iPhone row (§7) is the owner's,
+reported on 2026-12-10, and it settles the decision in §8.
 
 ## 1. The question
 
@@ -44,7 +44,7 @@ The answer decides whether Keep ends at the file or also opens the app.
     CI's Linux WebKit and a real iPhone can differ.
   - The iOS and Vercel facts: Apple's, WebKit's and Vercel's own pages, each fetched on 2026-12-08
     (§6).
-  - The owner's iPhone: pending (§7).
+  - The owner's iPhone: the nine steps on 2026-12-10, reported in the owner's sitting (§7).
 
 ## 3. The restore in today's app
 
@@ -216,7 +216,7 @@ host; the dashboard step that switches Vercel Authentication off.
 
 | Device | Where the file landed | Picked in the installed app | The screens | Date |
 |---|---|---|---|---|
-| The owner's iPhone | pending the owner | pending the owner | pending the owner | pending |
+| The owner's iPhone | Files' Downloads folder | Yes: Files opened, the file was picked, and "Plan imported. Entries now: 70." appeared | Fine: none stayed loading; Portfolio's charts could not load on the protected preview (below) | 2026-12-10 |
 
 The owner's steps, as the spike page shows them:
 
@@ -234,13 +234,29 @@ The owner's steps, as the spike page shows them:
 
 The one reply asked for: "1: where the file landed · 2: picked yes/no · 3: screens fine/stuck".
 
-## 8. Keep, provisional
+The owner's reply, 2026-12-10: "1: Files › Downloads · 2: picked yes · 3: screens fine".
 
-Provisional decision, until the iPhone row: Keep ends at the file. The file restores sanely in
-today's app on desktop and on local WebKit (§3), and the download's folder in Safari is established
-(§6). Whether the installed app can pick it is not, so "open the app" waits for the row.
+- The file: the owner found it under Downloads in Files, with neither iCloud Drive nor On My iPhone
+  in front of it (§6, Q1b and Q1c).
+- The Home Screen app opened past Vercel's sign-in, so no step ran in Safari instead.
+- Step 4 needed spelling out. "This preview's /" is the preview's root address. Share sits behind
+  the ••• button on iOS 26 and later, then "Add to Home Screen" and "Add". The keep page's install
+  lines name the same items (`keep.install.iphone`).
+- Portfolio's charts read "The price history could not be loaded, so there is no chart. Open
+  Portfolio again to retry" for every coin. The app's API client fetches with `credentials: 'omit'`
+  (`packages/app/src/lib/adapters/api-client.ts`), so the preview's Vercel protection turns
+  `/api/history` away. Production answers it: `/api/history/BTC` returned 365 closes on
+  2026-12-10. It is the preview's lock, not a defect of the app or of Keep.
 
-What each answer of the row changes:
+## 8. Keep
+
+Decided on 2026-12-10 by the owner's iPhone row (§7): Keep is the file plus "open the app". The
+file lands in Files' Downloads folder, and the installed app picks it and restores the plan. Until
+the row, the provisional decision ended Keep at the file. The file restored sanely in today's app on
+desktop and on local WebKit (§3), and the download's folder in Safari was established (§6), but
+whether the installed app could pick the file was not.
+
+What each answer of the row would change (the first line applied):
 
 | The row says | Keep |
 |---|---|
@@ -252,8 +268,11 @@ What each answer of the row changes:
 
 - `aria-busy` after the import: `main#main` was not busy after the import on local desktop and
   local WebKit. Desktop cleared it in 3 ms (EUR) and 8 ms (USD), iphone in 5 ms for each; it never
-  reached the 10 s cap. The owner's iPhone (step 8) confirms it on a real device.
+  reached the 10 s cap. The owner's iPhone confirmed it on a real device on 2026-12-10: no screen
+  stayed loading (step 8).
 - The WebKit page error: an unhandled "Fetch API cannot load …/api/history/<coin> due to access
   control checks", when the spec moved to the next screen during a history fetch (§3, note a). The
   history fetch's rejection may not be caught. It is a watch item for CI's Linux WebKit or the
-  owner's iPhone, not a defect: neither has confirmed it.
+  owner's iPhone, not a defect: neither has confirmed it. On the owner's iPhone the history fetch
+  failed for another cause, the preview's lock (§7). Portfolio showed its could-not-load line, so
+  that rejection was caught, and the page error itself was not seen.
