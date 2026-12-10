@@ -223,3 +223,20 @@ test('the worker precaches no island, keeps no fragment in its pages keys, and s
   await expect(page.locator('[data-country="de"]').getByText(/^Tax-free from 1\sMar\s2025$/u)).toBeVisible();
   await goOnline(page);
 });
+
+// The counted doors and the price page are network-only, ahead of the documents route: a visited door is never
+// kept in `pages`, so offline it is the offline page, never an uncounted copy (shell-navigation.ts, COUNTED_PAGES).
+test('the worker keeps no door page and answers an offline door with the offline page', async ({ page, context }) => {
+  await installed(page, context);
+  await page.goto('/en/door/bitpanda');
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Offline');
+  await page.goto('/en/keep');
+  const pageKeys = () =>
+    page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => key.url));
+  await expect.poll(async () => (await pageKeys()).some((url) => url.endsWith('/en/keep'))).toBe(true);
+  expect((await pageKeys()).filter((url) => /\/(en|pt)\/(door|price)\//.test(url))).toEqual([]);
+  await goOffline(page);
+  await page.goto('/en/door/bitpanda');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offline');
+  await goOnline(page);
+});

@@ -8,3 +8,6 @@ export const shellRoutes = (routes: readonly string[]): RegExp => new RegExp(`^/
 
 /** The public pages under /en/ and /pt/: the worker's denylist, which Serwist reads before the allowlist. */
 export const PUBLIC_PAGES = new RegExp(`^/(?:${PUBLIC_PREFIXES.map((prefix) => prefix.slice(1, -1)).join('|')})/`);
+
+/** The counted doors and the price page of both languages, which the worker leaves to the network (lib/counts). */
+export const COUNTED_PAGES = /^\/(?:en|pt)\/(?:door|price)(?:\/|$)/;

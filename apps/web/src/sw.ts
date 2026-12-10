@@ -9,13 +9,14 @@ import {
   CacheFirst,
   ExpirationPlugin,
   NetworkFirst,
+  NetworkOnly,
   type PrecacheEntry,
   Serwist,
   type SerwistGlobalConfig,
   StaleWhileRevalidate,
 } from 'serwist';
 import { stampCopy } from './prices-copy';
-import { PUBLIC_PAGES, shellRoutes } from './shell-navigation';
+import { COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -63,6 +64,12 @@ const serwist = new Serwist({
           new ExpirationPlugin({ maxEntries: 8, maxAgeSeconds: DAY }),
         ],
       }),
+    },
+    {
+      // The counted doors and the price page: always the network, so every open reaches the middleware that counts it,
+      // and the offline page when it is away; never a kept copy (docs/research/measurement-2026-12.md §2).
+      matcher: ({ sameOrigin, url }) => sameOrigin && COUNTED_PAGES.test(url.pathname),
+      handler: new NetworkOnly(),
     },
     {
       // The site pages and anything else that is a document: the network, the cache when it is away.
