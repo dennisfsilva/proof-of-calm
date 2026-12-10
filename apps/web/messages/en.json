@@ -92,7 +92,7 @@
     },
     "privacy": {
       "title": "Privacy notice",
-      "lead": "{product} collects only what the service you ask for needs, and never sells or shares it for advertising.",
+      "lead": "The counts, the app, and this site keep no internet address. The host, Vercel, receives your internet address with each request, to answer it and to secure the site. {product} never sells or shares anything about you for advertising.",
       "controller": {
         "title": "Who is responsible",
         "p1": "{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to {privacyEmail} about your data."
@@ -105,13 +105,18 @@
       },
       "requests": {
         "title": "What reaches the server",
-        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/prices/BTC-EUR.json for Bitcoin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
+        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts each of these requests as one number a day under one name, and never keeps the coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
         "p2": "When your browser blocks something on a page under the site's security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
+      },
+      "counts": {
+        "title": "What is counted",
+        "p1": "At its server, {product} counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. It counts visits to the keep page, /en/keep and /pt/keep. It counts the record page's requests for price files under /data/p/, all under one name. Each counted request adds one to that day's number under its name, and the numbers are kept for 24 months.",
+        "p2": "A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin, but the coin picks nothing and is never kept. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
       },
       "hosting": {
         "title": "Hosting: Vercel",
         "notice": "Vercel's privacy notice",
-        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose functions run in Frankfurt. It receives each request your browser sends, with its internet address and browser name. Vercel keeps its runtime logs for up to 1 day. Vercel's own privacy notice, linked below, covers anything else it keeps.",
+        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose functions run in Frankfurt. It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. [Owner: the host's retention and locations] Vercel's own privacy notice, linked below, covers anything else it keeps.",
         "p2": "Vercel reads the country of each request, so visitors in the United Kingdom see the page that says {product} is not available there.",
         "p3": "Data reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard contractual clauses. The legal basis is {product}'s legitimate interest in serving the site and protecting it from abuse (GDPR art. 6(1)(f))."
       },
@@ -204,7 +209,7 @@
       "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
       "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once. Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the record file was last handed to it, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
-      "visits": "{product} does not count visits itself: it reads only the request totals of its host, Vercel, with no script and no identifier.",
+      "visits": "{product} counts visits to some pages at its server: the door pages, the price page, the keep page, and the record page's price files. A count reads only the request's method, its path, and the day in UTC. Counting adds no script, cookie, or identifier to your browser. It keeps nothing about you.",
       "banner": "There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.",
       "references": "The rules on storing information in your browser are Article 5(3) of the ePrivacy Directive, Article 5 of Portugal's Lei 41/2004, Germany's § 25 TDDDG, and the UK's PECR."
     },
