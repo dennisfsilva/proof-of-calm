@@ -1,8 +1,8 @@
 import 'server-only';
 import { memoryStore, type SharedCache } from './store';
 
-// The cache the prices handler shares across the function's instances (ADR-0045 §2): Vercel's regional
-// Runtime Cache, read and written through `getCache()` from `@vercel/functions` (`get(key)`,
+// The cache the prices handler was to share across the function's instances (ADR-0045 §2), today memory
+// per warm instance (below). The design is Vercel's regional Runtime Cache, read and written through `getCache()` from `@vercel/functions` (`get(key)`,
 // `set(key, value, { ttl })`, https://vercel.com/docs/caching/runtime-cache, read 2026-10-19).
 // `@vercel/functions` is not in the catalog: pnpm's `trustPolicy: no-downgrade` refused 3.10.1 ("high-risk
 // trust downgrade", the release carries no provenance), and the owner answered no to an entry in
