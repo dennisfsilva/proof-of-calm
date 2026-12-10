@@ -164,11 +164,11 @@
       "title": "What the app would cost",
       "link": "What the app would cost",
       "offer": {
-        "yearly-pass": "{price} a year, with the record free",
-        "after-60-days": "{price} a year, the first 60 days at no charge",
-        "once": "{price} once"
+        "yearly-pass": "{price} a year {notBuilt}, with the record free",
+        "after-60-days": "{price} a year, the first 60 days at no charge {notBuilt}",
+        "once": "{price} once {notBuilt}"
       },
-      "nothing": "This offer is not built yet, so there is nothing to buy.",
+      "nothing": "The paid app is not built yet, so there is nothing to buy.",
       "counted": "Proof of Calm counts visits to the price page, {path}: one number a day, with nothing about you."
     }
   }

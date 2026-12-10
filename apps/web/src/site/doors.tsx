@@ -60,7 +60,8 @@ export function doorPage({ slug, language }: { slug: DoorSlug; language: PageLan
   return { title: label, body: frame(language, label, <p className={COUNTED_LINE}>{t('doors.counted')}</p>) };
 }
 
-/** An offer's page: the price and "not built yet" in one element, that there is nothing to buy, and the counted line. */
+/** An offer's page: the price and "not built yet" in one element (the offer's message places the marker), that there
+ * is nothing to buy, and the counted line. */
 export function offerPage({ offer, language }: { offer: Offer; language: PageLanguage }): DoorRendered {
   const t = doorsOf(language);
   const locales = localesFor(language, null);
@@ -69,7 +70,7 @@ export function offerPage({ offer, language }: { offer: Offer; language: PageLan
   const lines = (
     <>
       <p data-offer={offer} className="text-16">
-        {t(`doors.price.offer.${offer}`, { price })} {t('doors.notBuilt')}
+        {t(`doors.price.offer.${offer}`, { price, notBuilt: t('doors.notBuilt') })}
       </p>
       <p className="text-16">{t('doors.price.nothing')}</p>
       <p className={COUNTED_LINE}>{t('doors.price.counted', { path: `${PAGE_PREFIX[language]}price` })}</p>

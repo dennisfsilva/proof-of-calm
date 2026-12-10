@@ -62,13 +62,13 @@ describe('the door and offer pages', () => {
   it('say the offer pages’ title, nothing-to-buy and counted lines with the price page’s path of their language', () => {
     const en = text(doc('en/price/once').querySelector('main'));
     expect(text(doc('en/price/once').querySelector('h1'))).toBe('What the app would cost');
-    expect(en).toContain('This offer is not built yet, so there is nothing to buy.');
+    expect(en).toContain('The paid app is not built yet, so there is nothing to buy.');
     expect(en).toContain(
       'Proof of Calm counts visits to the price page, /en/price: one number a day, with nothing about you.',
     );
     const pt = text(doc('pt/price/once').querySelector('main'));
     expect(text(doc('pt/price/once').querySelector('h1'))).toBe('Quanto custaria a aplicação');
-    expect(pt).toContain('Esta oferta ainda não está construída, por isso não há nada para comprar.');
+    expect(pt).toContain('A aplicação paga ainda não está construída, por isso não há nada para comprar.');
     expect(pt).toContain(
       'A Proof of Calm conta as visitas à página de preços, /pt/price: um número por dia, sem nada sobre si.',
     );
@@ -95,7 +95,7 @@ describe('the door and offer pages', () => {
         const line = page.querySelector('[data-offer]');
         expect(line?.getAttribute('data-offer')).toBe(offer);
         expect(text(line)).toMatch(/\d+\s?€|€\d+/);
-        expect(text(line)).toContain(words.notBuilt);
+        expect(text(line).split(words.notBuilt)).toHaveLength(2);
         const main = text(page.querySelector('main'));
         expect(main).toContain(words.price.nothing);
         expect(main).toContain(words.price.counted.replace('{path}', `/${prefix}/price`));
@@ -124,10 +124,13 @@ describe('the door and offer pages', () => {
 
   it('price each offer once, in euros, with no word on VAT', () => {
     expect(text(doc('en/price/yearly-pass').querySelector('[data-offer]'))).toBe(
-      '€29 a year, with the record free (not built yet)',
+      '€29 a year (not built yet), with the record free',
     );
     expect(text(doc('en/price/after-60-days').querySelector('[data-offer]'))).toBe(
       '€49 a year, the first 60 days at no charge (not built yet)',
+    );
+    expect(text(doc('pt/price/yearly-pass').querySelector('[data-offer]'))).toBe(
+      '29 € por ano (ainda por construir), com o registo gratuito',
     );
     expect(text(doc('pt/price/after-60-days').querySelector('[data-offer]'))).toBe(
       '49 € por ano, sem custo nos primeiros 60 dias (ainda por construir)',

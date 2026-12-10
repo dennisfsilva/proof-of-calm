@@ -159,6 +159,9 @@ describe('the record messages in pt-PT', () => {
     expect(leftover('My Bitpanda purchases', 'Bitpanda purchases')).toEqual(['purchases']);
     expect(english.get('doors.price.counted')).toContain('{path}');
     expect(portuguese.get('doors.price.counted')).toContain('{path}');
+    for (const offer of ['yearly-pass', 'after-60-days', 'once'])
+      for (const messages of [english, portuguese])
+        expect(messages.get(`doors.price.offer.${offer}`)).toMatch(/^\{price\}.*\{notBuilt\}/);
   });
 
   it.each([...english].filter(([, message]) => joins(message) > 0))('%s keeps its no-break joins', (key, message) => {

@@ -164,11 +164,11 @@
       "title": "Quanto custaria a aplicação",
       "link": "Quanto custaria a aplicação",
       "offer": {
-        "yearly-pass": "{price} por ano, com o registo gratuito",
-        "after-60-days": "{price} por ano, sem custo nos primeiros 60 dias",
-        "once": "{price}, pago uma vez"
+        "yearly-pass": "{price} por ano {notBuilt}, com o registo gratuito",
+        "after-60-days": "{price} por ano, sem custo nos primeiros 60 dias {notBuilt}",
+        "once": "{price}, pago uma vez {notBuilt}"
       },
-      "nothing": "Esta oferta ainda não está construída, por isso não há nada para comprar.",
+      "nothing": "A aplicação paga ainda não está construída, por isso não há nada para comprar.",
       "counted": "A Proof of Calm conta as visitas à página de preços, {path}: um número por dia, sem nada sobre si."
     }
   }
