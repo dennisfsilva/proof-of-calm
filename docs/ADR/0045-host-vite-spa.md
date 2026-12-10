@@ -1871,3 +1871,9 @@ D8) once `PUBLISH.display` is on.
   of the app stay on `/data/prices/`. `tools/serve/vercel-local.ts` emulates a rewrite's named parameter with its own
   pattern for it; `apps/web/e2e/record.spec.ts` asserts the header and the 404s locally and
   `apps/web/e2e/deployment.spec.ts` at a deployment, which alone answers which header rule a rewritten path takes.
+- **2026-12-10, the worker leaves the door and price pages to the network** (§5; M3, #772). Before §5's
+  network-first route for documents, a network-only route takes the door and price pages of both languages
+  (`COUNTED_PAGES` in `apps/web/src/shell-navigation.ts`), so each open reaches the middleware that counts it and
+  none is kept in the `pages` cache, from which a later open would come uncounted
+  (`docs/research/measurement-2026-12.md` §2). Offline, such a page gets the offline fallback (`/~offline`), as every
+  document does; `apps/web/e2e/offline.spec.ts` proves both. The keep page keeps the network-first copy.
