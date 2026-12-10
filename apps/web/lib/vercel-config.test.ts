@@ -99,7 +99,18 @@ describe('the header rules (ADR-0045 §3)', () => {
       { source: '/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/serwist/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/data/prices/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
+      { source: '/data/p/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     ]);
+  });
+
+  it('revalidates the counted closes at /data/p/ as at /data/prices/ and keeps them noindex, indexable or not', () => {
+    for (const open of [config, vercelConfig({ ...inputs, indexable: true })]) {
+      const matching = open.headers.filter((rule) => new RegExp(`^${rule.source}$`).test('/data/p/BTC-EUR.json'));
+      const values = (key: string) =>
+        matching.flatMap((rule) => rule.headers.filter((header) => header.key === key)).map((header) => header.value);
+      expect(values('Cache-Control')).toEqual(['public, max-age=0, must-revalidate']);
+      expect(values('X-Robots-Tag')).toEqual(['noindex, nofollow']);
+    }
   });
 
   it('revalidates the reference closes on every request: their names carry no hash (ADR-0045, 2026-12-01)', () => {
