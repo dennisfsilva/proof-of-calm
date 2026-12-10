@@ -7,6 +7,8 @@ const SECTIONS: readonly LegalSection[] = [
   { id: 'controller', paragraphs: 1 },
   { id: 'device', paragraphs: 3 },
   { id: 'requests', paragraphs: 2 },
+  // What the server counts and what a count reads (ADR-0063; docs/LEGAL.md §9's L1 default).
+  { id: 'counts', paragraphs: 2 },
   { id: 'hosting', paragraphs: 3 },
   { id: 'prices', paragraphs: 1 },
   { id: 'mail', paragraphs: 1 },
