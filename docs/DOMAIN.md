@@ -868,7 +868,10 @@ Past-cycle drawdowns shown on the Red day page are content (`packages/content`),
 
 The record page's long view (`packages/app/src/features/record/site/long-view.ts`, drawn by
 `apps/web/src/site/islands/record-chart.ts`) reads the purchases typed on the page and the reference closes
-in EUR (`packages/data/prices`), stores nothing, and keeps every amount an exact decimal; the chart's pixels
+in EUR (`packages/data/prices`), each coin's file fetched under `/data/p/`, the path the measurement record
+counts and `apps/web/vercel.json` rewrites to the file under `/data/prices/` (the rates and the index stay
+there, as do every fetch of the app; `pageClosesPath` in `packages/app/src/lib/closes/reference-closes.ts`,
+ADR-0063), stores nothing, and keeps every amount an exact decimal; the chart's pixels
 come from the §3.14 helpers.
 
 - `putInSteps(purchases)`: one step per purchase day, oldest first, holding the running total of what was

@@ -107,7 +107,9 @@ The root `turbo.json` lists the report among the build's outputs, so a cache hit
 static build through its `vercel.json`, runs the API function from its bundle and compresses as Vercel
 does; `apps/web/playwright.config.ts` and `apps/web/lighthouserc.json` start it (`--port`, `--dir`,
 `--api`, `--env`, `--tls`; it prints `Ready on` and its origin when it listens). It emulates only what
-the repository's `vercel.json` uses and refuses anything else at start. Plain, it speaks http/1.1 and
+the repository's `vercel.json` uses and refuses anything else at start; a source's parameter it reads
+only as a named one with its own pattern, `:name(…)`, which a rewrite's destination must use, whole
+segments only (the closes path `/data/p/<COIN>-EUR.json`). Plain, it speaks http/1.1 and
 drops the policy's `upgrade-insecure-requests` (the e2e suite); with `--tls` it speaks HTTP/2, and
 HTTP/1.1 by ALPN, over https on a certificate `serve/self-signed.ts` makes at each start (an EC P-256
 key, valid a week, kept in memory), and keeps the whole policy. Lighthouse runs that way, because its
