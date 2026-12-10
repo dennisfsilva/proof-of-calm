@@ -78,6 +78,21 @@ names the next day). `rebuild/workflow.test.ts` holds the workflow's
 schedule, its permissions, the secret read only through a step's env, and runs its hook step in bash with
 and without the secret.
 
+`counts/report.ts` is the weekly report of the counts (`docs/research/measurement-2026-12.md` §6 and
+§7; the command: `CLAUDE.md`). It takes the first share's day with `--from` and the last day with
+`--to`, by default yesterday in UTC, and reads the store with the read-only pair alone,
+`COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, from the environment where set, else from the
+`apps/web/.env.local` under the folder it runs from (`docs/SECURITY.md` §8); it refuses a URL that
+is not https and never prints a value of the pair. It sends reads only, one request each: HGETALL on
+each day's key, named one by one, or HMGET with the eleven fields once the token refuses HGETALL, and
+TTL on the last seven days' keys. The fields, the key and the offers come from
+`apps/web/lib/counts/fields.ts`, the thresholds from `docs/ROADMAP.md`'s Gate 1, which the test
+parses. It prints Markdown: the last seven days with a totals row, the totals since `--from`, each
+four-week window from `--from` (a window not yet ended reads "so far") with the four numbers against
+their thresholds, "watched" as not counted, a line per day without an expiry, a line pointing to §5
+when the seven days hold no count, and the error lines. A missing or refused argument or pair exits
+2, a refused read exits 1 naming the command and the store's answer.
+
 `check.ts` (`pnpm check`) runs the gate's fast half with colour off and vitest's dot reporter, prints
 one line per step and only a failing step's last 40 lines. `lint/docs.ts` (`pnpm lint:docs`) checks
 that the documents name only paths, commands and ADRs that exist, mark planned items, keep each owned
