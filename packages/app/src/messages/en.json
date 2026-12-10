@@ -1020,7 +1020,7 @@
         },
         "salesNote": "The page writes down purchases only, so its lines and its chart still count the units these sales took as held.",
         "otherAssets": "This file also holds purchases of assets other than crypto: <count></count>. The page reads crypto only.",
-        "otherAssetsDoor": "Read other assets too (not built yet)",
+        "otherAssetsDoor": "Other assets in my file, not only crypto (not built yet)",
         "problem": {
           "tooLarge": "This file is larger than <max></max> MB, so it was not read. Export shorter periods, then read each file.",
           "zipNoCsv": "This ZIP file holds no CSV file, so it was not read. Read the ZIP of your exchange's export, or the CSV file inside it.",
@@ -1066,7 +1066,7 @@
       },
       "keep": {
         "link": "Keep this record",
-        "erases": "Closing this tab erases it.",
+        "erases": "Closing this tab can erase it.",
         "handed": "The record file was handed to your browser at <time></time> on <date></date>.",
         "changed": "The record changed after the file was handed to your browser.",
         "again": "Keep the changed record"
@@ -1074,7 +1074,7 @@
     },
     "keep": {
       "title": "Keep this record",
-      "lead": "This record exists only in this tab: closing the tab erases it. Proof of Calm has no copy of it.",
+      "lead": "This record exists only in this tab: closing the tab can erase it. Proof of Calm has no copy of it.",
       "file": {
         "heading": "1. The record file",
         "text": "A JSON file in the app's backup format, with every purchase that has its units.",
@@ -1099,6 +1099,30 @@
         "open": "Open the app"
       },
       "back": "Back to the record"
+    },
+    "doors": {
+      "title": "Not built yet",
+      "notBuilt": "(not built yet)",
+      "label": {
+        "bitcoin-address": "A Bitcoin address, read on this device",
+        "bitpanda": "My Bitpanda purchases, read on this device",
+        "other-assets": "Other assets in my file, not only crypto",
+        "my-exchange": "Another exchange's file, read on this device",
+        "tax-figures": "The year's figures I logged, listed for my tax return",
+        "projection": "Where this goes if I keep going, on my own assumptions"
+      },
+      "counted": "Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.",
+      "price": {
+        "title": "What Proof of Calm would cost",
+        "link": "What Proof of Calm would cost (not built yet)",
+        "offer": {
+          "yearly-pass": "{price} a year, with the record free",
+          "after-60-days": "Free for 60 days, then {price} a year",
+          "once": "{price} once"
+        },
+        "nothing": "Proof of Calm is not built yet, so there is nothing to buy.",
+        "counted": "Visits to the price page, {path}, are counted: one number a day, with nothing about you."
+      }
     }
   },
   "settings": {

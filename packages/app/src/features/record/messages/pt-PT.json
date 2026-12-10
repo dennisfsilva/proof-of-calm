@@ -68,7 +68,7 @@
       },
       "salesNote": "A página regista apenas compras, por isso as linhas e o gráfico continuam a contar como detidas as unidades vendidas nestas operações.",
       "otherAssets": "Este ficheiro também contém compras de ativos que não são cripto: <count></count>. A página só lê cripto.",
-      "otherAssetsDoor": "Ler também os outros ativos (ainda por desenvolver)",
+      "otherAssetsDoor": "Outros ativos no meu ficheiro, não só cripto (ainda por desenvolver)",
       "problem": {
         "tooLarge": "Este ficheiro tem mais de <max></max>\u00a0MB, por isso não foi lido. Exporte períodos mais curtos e depois leia cada ficheiro.",
         "zipNoCsv": "Este ficheiro ZIP não contém nenhum ficheiro CSV, por isso não foi lido. Leia o ZIP da exportação da plataforma ou o ficheiro CSV que está dentro dele.",
@@ -114,7 +114,7 @@
     },
     "keep": {
       "link": "Conservar este registo",
-      "erases": "Fechar este separador apaga-o.",
+      "erases": "Fechar este separador pode apagá-lo.",
       "handed": "O ficheiro do registo foi entregue ao navegador a <date></date>, às <time></time>.",
       "changed": "O registo mudou depois de o ficheiro ter sido entregue ao navegador.",
       "again": "Conservar o registo alterado"
@@ -122,7 +122,7 @@
   },
   "keep": {
     "title": "Conservar este registo",
-    "lead": "Este registo existe apenas neste separador: fechar o separador apaga-o. A Proof of Calm não tem nenhuma cópia dele.",
+    "lead": "Este registo existe apenas neste separador: fechar o separador pode apagá-lo. A Proof of Calm não tem nenhuma cópia dele.",
     "file": {
       "heading": "1. O ficheiro do registo",
       "text": "Um ficheiro JSON no formato de cópia de segurança da aplicação, com todas as compras que têm unidades.",
@@ -147,5 +147,29 @@
       "open": "Abrir a aplicação"
     },
     "back": "Voltar ao registo"
+  },
+  "doors": {
+    "title": "Ainda por construir",
+    "notBuilt": "(ainda por construir)",
+    "label": {
+      "bitcoin-address": "Um endereço Bitcoin, lido neste dispositivo",
+      "bitpanda": "As minhas compras na Bitpanda, lidas neste dispositivo",
+      "other-assets": "Outros ativos no meu ficheiro, não só cripto",
+      "my-exchange": "O ficheiro de outra plataforma, lido neste dispositivo",
+      "tax-figures": "Os valores do ano que registei, listados para a minha declaração fiscal",
+      "projection": "Para onde isto vai se eu continuar, com os meus próprios pressupostos"
+    },
+    "counted": "Ainda por construir. A Proof of Calm contou esta visita: mais uma para esta página hoje, sem nada sobre si.",
+    "price": {
+      "title": "Quanto custaria a Proof of Calm",
+      "link": "Quanto custaria a Proof of Calm (ainda por construir)",
+      "offer": {
+        "yearly-pass": "{price} por ano, com o registo gratuito",
+        "after-60-days": "Gratuito durante 60 dias, depois {price} por ano",
+        "once": "{price}, pago uma vez"
+      },
+      "nothing": "A Proof of Calm ainda não está construída, por isso não há nada para comprar.",
+      "counted": "As visitas à página de preços, {path}, são contadas: um número por dia, sem nada sobre si."
+    }
   }
 }

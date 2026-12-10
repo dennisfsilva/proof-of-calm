@@ -34,7 +34,19 @@ const COINS: readonly PageCoin[] = [
     decimals: 8,
   },
 ];
-const LINKS = { risk: '/site/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' };
+const DOORS = ['bitcoin-address', 'bitpanda', 'other-assets', 'my-exchange', 'tax-figures', 'projection'] as const;
+/** The links as the web host gives them for a language's prefix (apps/web/src/site/record.tsx). */
+const linksOf = (prefix: '/en/' | '/pt/') => ({
+  risk: '/site/risk',
+  otherAssets: `${prefix}door/other-assets`,
+  keep: `${prefix}keep`,
+  doors: Object.fromEntries(DOORS.map((slug) => [slug, `${prefix}door/${slug}`])) as Record<
+    (typeof DOORS)[number],
+    string
+  >,
+  price: `${prefix}price`,
+});
+const LINKS = linksOf('/en/');
 const ROOT = resolve(import.meta.dirname, '../../../../../..');
 
 let rules: HoldingRules;
@@ -342,7 +354,7 @@ describe('SiteRecordPage', () => {
     const credit = one(doc, '[data-credit-line]');
     expect(credit.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(all(bar, 'template').map((each) => each.dataset.keep)).toEqual(['never', 'current', 'changed']);
-    expect(templateText(bar, 'template[data-keep="never"]')).toBe('Keep this record Closing this tab erases it.');
+    expect(templateText(bar, 'template[data-keep="never"]')).toBe('Keep this record Closing this tab can erase it.');
     expect(templateText(bar, 'template[data-keep="current"]')).toBe(
       'The record file was handed to your browser at  on .',
     );
@@ -564,10 +576,10 @@ describe('the file part', () => {
     const link = one(other, 'a');
     expect(link.getAttribute('href')).toBe('/en/door/other-assets');
     expect(link.hasAttribute('target')).toBe(false);
-    expect(link.textContent).toBe('Read other assets too (not built yet)');
+    expect(link.textContent).toBe('Other assets in my file, not only crypto (not built yet)');
     expect(all(other, '[data-slot]').map((slot) => slot.dataset.slot)).toEqual(['count']);
     expect(plain(other.textContent)).toBe(
-      'This file also holds purchases of assets other than crypto: . The page reads crypto only. Read other assets too (not built yet)',
+      'This file also holds purchases of assets other than crypto: . The page reads crypto only. Other assets in my file, not only crypto (not built yet)',
     );
     expect(other.textContent).not.toMatch(VENUES);
   });
@@ -576,6 +588,44 @@ describe('the file part', () => {
     const row = (one(render().doc, 'template[data-line]') as HTMLTemplateElement).content;
     expectCopy(row, 'template[data-units="kraken"]', '<units></units> (from your Kraken file)');
     expectCopy(row, 'template[data-units="trade-republic"]', '<units></units> (from your Trade Republic file)');
+  });
+});
+
+// The counted doors and the price page (docs/ROADMAP.md M3 Done when 11; #772's decisions 1 to 5): a list after the
+// Keep bar, outside the form so it shows without script, each a plain link in the same tab under the page's prefix.
+describe('the not-built list', () => {
+  it.each([
+    ['en', '/en/'],
+    ['pt-PT', '/pt/'],
+  ] as const)('in %s links the six doors and the price page under %s, in the same tab', (language, prefix) => {
+    const { doc } = render({ language, links: linksOf(prefix) });
+    const list = one(doc, 'section[data-doors]');
+    expect(list.closest('form')).toBeNull();
+    const keep = one(doc, '[data-keep-bar]');
+    expect(keep.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const links = all(list, 'a');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      ...DOORS.map((slug) => `${prefix}door/${slug}`),
+      `${prefix}price`,
+    ]);
+    for (const link of links) expect(link.hasAttribute('target')).toBe(false);
+  });
+
+  it('names no venue but Bitpanda, shows no price, and says each is not built yet', () => {
+    const list = one(render().doc, 'section[data-doors]');
+    expect(plain(one(list, 'h2').textContent)).toBe('Not built yet');
+    const labels = all(list, 'a').map((link) => plain(link.textContent));
+    expect(labels).toEqual([
+      'A Bitcoin address, read on this device',
+      'My Bitpanda purchases, read on this device',
+      'Other assets in my file, not only crypto',
+      "Another exchange's file, read on this device",
+      "The year's figures I logged, listed for my tax return",
+      'Where this goes if I keep going, on my own assumptions',
+      'What Proof of Calm would cost (not built yet)',
+    ]);
+    expect(labels.filter((label) => VENUES.test(label))).toEqual(['My Bitpanda purchases, read on this device']);
+    expect(plain(list.textContent)).not.toMatch(/€|\d/);
   });
 });
 

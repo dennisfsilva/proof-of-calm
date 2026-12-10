@@ -10,17 +10,28 @@ import {
   type PageCoin,
   type PageLanguage,
   RECORD_MESSAGES,
+  type RecordLinks,
   SiteRecordPage,
 } from '@proofofcalm/app/features/record/site';
 import { pageCoins } from '@proofofcalm/app/features/record/site/island';
 import { OFFERED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { DatasetIndexSchema } from '@proofofcalm/data';
+import { DOOR_SLUGS } from '../../lib/counts/fields';
 import { SiteLayout, SiteMain } from './layout';
 import { TrustBlock } from './trust';
 
 /** Where each language's record and keep pages live: the prefix that gives the page its language. */
 export const PAGE_PREFIX: Readonly<Record<PageLanguage, '/en/' | '/pt/'>> = { en: '/en/', 'pt-PT': '/pt/' };
+
+/** The record page's links under its language's prefix: /pt/record links /pt/keep, /pt/door/<slug> and /pt/price. */
+const recordLinks = (prefix: '/en/' | '/pt/'): RecordLinks => ({
+  risk: '/risk',
+  otherAssets: `${prefix}door/other-assets`,
+  keep: `${prefix}keep`,
+  doors: Object.fromEntries(DOOR_SLUGS.map((slug) => [slug, `${prefix}door/${slug}`])) as RecordLinks['doors'],
+  price: `${prefix}price`,
+});
 
 /** The coins the page offers: each coin of the dataset's `index` that the catalogue offers, alphabetical by name. */
 export function recordCoins(index: unknown): PageCoin[] {
@@ -48,7 +59,7 @@ export function recordPage({ countries, coins, today, islands, language }: Recor
             coins={coins}
             portugal={portugal}
             today={today}
-            links={{ risk: '/risk', otherAssets: '/en/door/other-assets', keep: `${PAGE_PREFIX[language]}keep` }}
+            links={recordLinks(PAGE_PREFIX[language])}
             language={language}
           />
           <TrustBlock />
