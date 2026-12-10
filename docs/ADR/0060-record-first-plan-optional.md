@@ -141,7 +141,10 @@ None. The review's red team argued for testing a wider product alongside; item 4
   - The price page's three offers each show one final price, since `docs/LEGAL.md` §4 asks for one and the
     decision's "EUR 29 to 79" is a range: EUR 29 a year with the record free; EUR 49 a year, the first 60 days
     at no charge; EUR 79 once. Each price sits beside "not built yet" in the same element, as body text, with no
-    word on VAT, and the page says "This offer is not built yet, so there is nothing to buy." The record page's
+    word on VAT; in the yearly pass the marker comes right after the price, before "with the record free", so it
+    cannot read as if the record were unbuilt. The page says "The paid app is not built yet, so there is nothing
+    to buy.", since an offer is not a thing that gets built and the line must stay true beside the built record
+    page (`docs/LEGAL.md` §9 R2 and R7). The record page's
     link shows no price ("What the app would cost", the price page's title too, with no "not built yet" of its
     own, since the list's heading says it for every link). Reason: the offer changes by week and the record page
     is a static file, so a price there would be wrong two weeks in three; "free" does not open an offer
