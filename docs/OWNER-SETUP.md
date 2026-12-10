@@ -171,8 +171,10 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   Domain property, verified by a DNS TXT record at Spaceship that stays in place, and Bing Webmaster
   Tools (`docs/GROWTH.md` §4.1). Both need the owner's accounts; until then nothing reports how
   search reads the pages.
-- Once a year: delete support mail older than 24 months after its thread's last message
-  (`docs/LEGAL.md` §5 and §9). Until a mailbox exists there is nothing to delete.
+- Each January: delete the support mail of every person whose last message came in the third year
+  before or earlier (in January 2030, those whose last message is from 2027 or before;
+  `docs/LEGAL.md` §5 and §9, the owner's decision of 2026-12-10). Until a mailbox exists there is
+  nothing to delete.
 
 ## 5. Keys and accounts
 
