@@ -119,3 +119,31 @@ Option 4, with the parts of option 5 tested by counted doors before anything is 
 ## Disagreement
 
 None. The review's red team argued for testing a wider product alongside; item 4 does that.
+
+## Readings
+
+- **2026-12-10, item 4's doors and offers as built** (M3, #772). The decision stands; these are the words and
+  prices its text left open, set by the session's decisions 1 to 6 and built in `apps/web/src/site/doors.tsx` and
+  the record page's list (`packages/app/src/features/record/site/page.tsx`), in English and in pt-PT.
+  - The Bitpanda door reads "My Bitpanda purchases, read on this device", its slug and count field `bitpanda`, not
+    a read-only key. Reason: an address that says "key" contradicts the Risk page's scams sentence and ADR-0039,
+    which never asks for an exchange key, and the label names what the door would read.
+  - The other-assets door reads "Other assets in my file, not only crypto" and names no venue. Reason: the list
+    shows it to every reader, not only after a Trade Republic file is read, so it is equally open to all
+    (`docs/research/legal-reads-2026-12.md`, R5.q3).
+  - The "my exchange is" door reads "Another exchange's file, read on this device" (slug `my-exchange`): one
+    page that names no venue and holds no list. Reason: `docs/LEGAL.md` §9's default for the list's rule holds
+    until that rule is recorded, and the measurement record gives the chosen exchange no field, so a list would
+    add no count.
+  - The tax-figures door reads "The year's figures I logged, listed for my tax return", and its page holds only
+    that it is not built yet and that the visit was counted. Reason: `docs/LEGAL.md` §6 Q14 and §9's default
+    for that label (R6).
+  - The price page's three offers each show one final price, since `docs/LEGAL.md` §4 asks for one and the
+    decision's "EUR 29 to 79" is a range: EUR 29 a year with the record free; free for 60 days, then EUR 49 a
+    year; EUR 79 once. Each price sits beside "not built yet" in the same element, with no word on VAT. The
+    record page's link shows no price ("What Proof of Calm would cost (not built yet)"). Reason: the offer
+    changes by week and the record page is a static file, so a price there would be wrong two weeks in three.
+  - Each door page says "Not built yet. Proof of Calm counted this visit: one more for this page today, with
+    nothing about you." Each offer page says that visits to the price page are counted, one number a day, with
+    nothing about you, and names its language's price page. Reason: an offer page opened at its own address is
+    not counted (ADR-0063 decision 2), so its line speaks of the price page, which is, and stays true either way.
