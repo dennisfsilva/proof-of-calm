@@ -145,19 +145,19 @@ describe('the Risk page’s lead and tax paragraph', () => {
   it('speak of the record in pt-PT, the plan an option, with the loss sentence kept', () => {
     const { lead, tax } = portuguese.legal.risk;
     expect(lead).toMatch(
-      /^A \{product\} é software para um registo do que comprou em cripto e de há quanto tempo o detém, e para um plano definido por si, se quiser um\. /,
+      /^A \{product\} é software para um registo do que comprou em cripto e de há quanto tempo o detém; um plano definido por si é opcional\. /,
     );
     expect(lead).toContain('Não dá aconselhamento financeiro, de investimento nem fiscal;');
     expect(lead).toContain(
       ' pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.',
     );
     expect(tax.p1).toContain(
-      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período. Enquanto a regra está em revisão, a página do registo não mostra esse dia.',
+      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período, que a página do registo omite enquanto a regra está em revisão.',
     );
-    expect(tax.p1).not.toMatch(/Quando o plano tem/);
+    expect(tax.p1).not.toMatch(/Quando o plano tem|Enquanto a regra está em revisão/);
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
     expect(html).toContain('A Proof of Calm é software para um registo do que comprou em cripto');
-    expect(html).toContain('Enquanto a regra está em revisão, a página do registo não mostra esse dia.');
+    expect(html).toContain('que a página do registo omite enquanto a regra está em revisão.');
   });
 
   // ADR-0061 item 4: a German text the English change outdates is deleted, and the page shows the English, marked.
