@@ -9,11 +9,11 @@
     "home": "Início",
     "trust": {
       "heading": "Sobre a Proof of Calm",
-      "builtBy": "A Proof of Calm é desenvolvida por uma pessoa em Portugal.",
-      "paidFor": "Quem a desenvolve paga os custos. Não tem investidores nem mostra anúncios.",
+      "builtBy": "A Proof of Calm é desenvolvida por uma só pessoa, em Portugal.",
+      "paidFor": "Quem a desenvolve paga os custos. A Proof of Calm não tem investidores nem mostra anúncios.",
       "source": "Código-fonte",
-      "leaves": "O que sai deste dispositivo: as páginas que abre e, por cada moeda, um pedido dos fechos diários dela em euros, que indica a moeda. Não são enviados montantes, unidades, datas nem linhas de ficheiros.",
-      "address": "O fornecedor de alojamento do site recebe o seu endereço de internet em cada pedido.",
+      "leaves": "O que sai deste dispositivo: as páginas que abre e, para cada moeda, um pedido dos respetivos fechos diários em euros, que identifica a moeda. Não são enviados montantes, unidades, datas nem linhas de ficheiros.",
+      "address": "O fornecedor de alojamento do site recebe o seu endereço IP em cada pedido.",
       "file": "Um ficheiro do registo que transferir é um ficheiro JSON no seu dispositivo: se a Proof of Calm encerrar, continua lá e abre num editor de texto."
     }
   },
