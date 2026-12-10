@@ -1,6 +1,6 @@
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_PAGES, shellRoutes } from './shell-navigation';
+import { COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
 
 // The navigations the worker answers from the precached shell (ADR-0045 §5), the way Serwist's navigation route
 // reads its lists: the denylist first, then the allowlist.
@@ -23,5 +23,16 @@ describe('the worker’s shell navigations', () => {
 
   it('leaves the site pages to the network', () => {
     for (const path of ['/', '/terms', '/risk', '/learning', '/~offline']) expect(fromShell(path), path).toBe(false);
+  });
+});
+
+// The counted doors and the price page (docs/research/measurement-2026-12.md §2): the worker never answers them from a
+// cache, so every visit reaches the middleware that counts it; offline they get the offline page.
+describe('the counted pages', () => {
+  it('are the door and price paths of both languages, and nothing else', () => {
+    for (const path of ['/en/price', '/pt/price', '/en/price/once', '/pt/door/bitpanda', '/en/door/other-assets'])
+      expect(COUNTED_PAGES.test(path), path).toBe(true);
+    for (const path of ['/en/record', '/pt/keep', '/en/doors', '/en/pricey', '/price', '/door/x', '/de/price'])
+      expect(COUNTED_PAGES.test(path), path).toBe(false);
   });
 });
