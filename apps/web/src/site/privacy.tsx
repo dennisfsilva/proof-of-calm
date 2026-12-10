@@ -5,7 +5,7 @@ import { LegalLink, LegalPage, type LegalSection, LegalSections, LegalVersion } 
 // the payment provider before charging.
 const SECTIONS: readonly LegalSection[] = [
   { id: 'controller', paragraphs: 1 },
-  { id: 'device', paragraphs: 2 },
+  { id: 'device', paragraphs: 3 },
   { id: 'requests', paragraphs: 2 },
   { id: 'hosting', paragraphs: 3 },
   { id: 'prices', paragraphs: 1 },

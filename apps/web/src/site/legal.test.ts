@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createDateFormatter } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import learnMessages from '@proofofcalm/app/messages/en/learn.json';
@@ -410,7 +411,6 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(text(page)).not.toMatch(/no further|stays that way/);
     // ADR-0060 item 9 publishes no "free forever", and LEGAL §4's price offer names prices for the reworked app.
     const changes = text(pageSection('terms', page, 'changes'));
-    expect(changes).toContain('Proof of Calm costs nothing to use, and nothing on the site can be bought.');
     expect(changes).not.toMatch(/later carry a charge|free forever|always free|stays free/);
   });
 
@@ -428,21 +428,11 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     );
   });
 
-  it('Terms says who provides it in two sentences and what the app keeps and shows', () => {
+  it('Terms says who provides it in two sentences', () => {
     const page = main('terms');
     const owner = messages.legal.owner;
     expect(text(pageSection('terms', page, 'who'))).toContain(
       `${owner.name}, ${owner.legalForm}, ${owner.address}, provides Proof of Calm. The Contact page lists every way to reach them.`,
-    );
-    const what = text(pageSection('terms', page, 'what'));
-    expect(what).toContain(
-      "On the record page, Proof of Calm writes down each purchase you type or read from an exchange's file: its date, the amount paid, and its units, typed, read from the file, or estimated from that day's reference close. It shows how long you have held each one.",
-    );
-    expect(what).toContain(
-      'In the app, it keeps a plan you set and each purchase you log with its date, amount, and units, and shows where you are in that plan.',
-    );
-    expect(what).toContain(
-      'For the countries they cover, both show what the holding rules mean for each purchase, with their sources.',
     );
   });
 
@@ -454,7 +444,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(text(page)).not.toContain('recording and visualising');
     const data = text(pageSection('terms', page, 'data'));
     expect(data).toContain(
-      'On the record page, your purchases stay in that browser tab, and closing the tab erases them. The Keep page offers a record file to download, your own copy of the purchases that have their units.',
+      'The Keep page offers a record file to download, your own copy of the purchases that have their units.',
     );
     expect(data).toContain(
       'In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy.',
@@ -462,9 +452,6 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     const prices = text(pageSection('terms', page, 'prices'));
     expect(prices).toContain(
       "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko.",
-    );
-    expect(prices).toContain(
-      "The reference closes, on the record page and in the app, are daily closes in euros that Proof of Calm derives from Kraken's and Bitstamp's public data, or Kraken's own close where it is the only one; they are no price anyone can trade at.",
     );
     expect(prices).toContain("the European Central Bank's reference rates");
     expect(prices).toContain('Any of these figures can be late, incomplete, or wrong.');
@@ -475,13 +462,6 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
   it('Privacy links Contact after the controller and names what the requests and the mail host keep', () => {
     const page = main('privacy');
     expect(pageSection('privacy', page, 'controller')).toContain(href('/contact'));
-    const device = text(pageSection('privacy', page, 'device'));
-    expect(device).toContain(
-      'On the record page, your purchases, typed or read from a file, and the country you chose stay in that browser tab until it closes; the page reads a file on this device and never sends it.',
-    );
-    expect(device).toContain(
-      'In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency; the Hosting section says what else reaches Vercel.',
-    );
     expect(text(page)).not.toContain('server sees only');
     const requests = text(pageSection('privacy', page, 'requests'));
     // The record page's one request: closesPath in packages/app/src/lib/closes/reference-closes.ts, sent with no cookie.
@@ -512,10 +492,6 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(notice?.[0]).toContain('rel="noopener noreferrer"');
     // "linked below": the link follows the paragraph that points at it.
     expect(hosting.indexOf(notice?.[0] ?? '<none>')).toBeGreaterThan(hosting.indexOf('linked below'));
-    const mail = text(pageSection('privacy', page, 'mail'));
-    expect(mail).toContain(
-      `If you write to Proof of Calm, its mail host keeps your e-mail address and your messages for 24 months after the last one, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). The mail host is ${messages.legal.owner.mailHost}.`,
-    );
     // The mail-log period is the owner's to state in mailHost; the notice's own words name none.
     expect(messages.legal.privacy.mail.p1).not.toMatch(/\d+ (hours?|days?)\b/);
     expect(text(pageSection('privacy', page, 'rights'))).toContain('You can also object to its use.');
@@ -663,5 +639,140 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(text(page)).toContain('No authorisation scheme applies; no supervisory authority.');
     expect(sectionIds('contact')).toEqual(['provider', 'dsa', 'privacy']);
     expect(page.indexOf('id="security"')).toBeGreaterThan(page.indexOf('contact-privacy-title'));
+  });
+});
+
+/** A section's paragraphs as the text a person reads. */
+const paragraphs = (html: string) => [...html.matchAll(/<p>(.*?)<\/p>/g)].map((match) => text(match[1] ?? ''));
+
+/** A paragraph's sentences: each ends at a full stop followed by a space and a capital letter. */
+const sentences = (paragraph: string) => paragraph.split(/(?<=\.) (?=[A-Z])/);
+
+/** Closing the tab erases the record page's purchases unless the browser reopens the tab with its data. */
+const REOPENED = 'unless the browser reopens the tab with its data';
+
+describe('the wordings the review of the legal drafts changed (#255)', () => {
+  it("Privacy names CoinGecko as the source of the app's prices only, under the title Price data", () => {
+    const page = main('privacy');
+    const prices = pageSection('privacy', page, 'prices');
+    expect(prices).toMatch(/<h2[^>]*>Price data<\/h2>/);
+    expect(text(prices)).toContain(
+      "The app's latest prices and price history come from CoinGecko. Only Proof of Calm's server asks CoinGecko for them, so CoinGecko receives no personal data about you.",
+    );
+    // The record page's closes are the site's own files (the requests section), never CoinGecko's.
+    const fromCoinGecko = sentences(text(page)).filter((sentence) => /from CoinGecko/.test(sentence));
+    expect(fromCoinGecko.length).toBeGreaterThan(0);
+    for (const sentence of fromCoinGecko) expect(sentence).toMatch(/\bapp's\b/);
+  });
+
+  it('Privacy says how a person exports or deletes the data on the record page and in the app', () => {
+    expect(paragraphs(pageSection('privacy', main('privacy'), 'rights'))[1]).toBe(
+      'In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. ' +
+        'On the record page, the record file the Keep page offers is your own copy, and the Remove button deletes a purchase. ' +
+        `Closing the tab erases the record, ${REOPENED}. Clearing the site's data in your browser erases it too. ` +
+        'Proof of Calm makes no automated decision about you and builds no profile of you.',
+    );
+  });
+
+  it("Terms and Privacy name the page's browser tab and never promise that closing it erases the purchases", () => {
+    const terms = main('terms');
+    const privacy = main('privacy');
+    expect(paragraphs(pageSection('terms', terms, 'data'))[0]).toContain(
+      `On the record page, your purchases stay in the page's browser tab until you close it, ${REOPENED}.`,
+    );
+    const device = paragraphs(pageSection('privacy', privacy, 'device'));
+    expect(device[0]).toBe(
+      'Proof of Calm has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page\'s browser tab. ' +
+        `They stay until you close the tab, ${REOPENED}. The page reads a file on this device and never sends it.`,
+    );
+    expect(device[1]).toBe(
+      'In the app, your plan, your entries, and your settings stay in your browser on this device. ' +
+        'Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.',
+    );
+    for (const page of [terms, privacy]) expect(text(page)).not.toMatch(/that browser tab|closing the tab erases them/);
+    expect(messages.legal.terms.data.p1).not.toContain(';');
+    expect(`${messages.legal.privacy.device.p1} ${messages.legal.privacy.device.p2}`).not.toContain(';');
+  });
+
+  it('Terms gives the units a sentence of their own and states the holding day without reading the law', () => {
+    const what = paragraphs(pageSection('terms', main('terms'), 'what'));
+    expect(what[0]).toBe(
+      "On the record page, Proof of Calm writes down each purchase you type or read from an exchange's file: its date, amount paid, and units. " +
+        "The units are typed, read from the file, or estimated from that day's reference close. The page shows how long you have held each one.",
+    );
+    // LEGAL §9's R3 default: the page applies the rule to the person's dates and never says what the rule means for them.
+    expect(what[1]).toBe(
+      'In the app, Proof of Calm keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. ' +
+        "The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources.",
+    );
+    expect(what.join(' ')).not.toMatch(/what the holding rules mean/);
+    expect(what[2]).toContain('It is not an exchange, a wallet, a broker, or an adviser.');
+  });
+
+  it('Terms names the reference closes and the ECB rates in short sentences', () => {
+    const prices = paragraphs(pageSection('terms', main('terms'), 'prices'));
+    expect(prices[0]).toBe(
+      "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. " +
+        'The record page and the app also use reference closes, daily closes in euros. ' +
+        "Proof of Calm derives them from Kraken's and Bitstamp's public data, or uses Kraken's own close where only Kraken has one. " +
+        'No one can trade at these closes.',
+    );
+    expect(prices[1]).toBe(
+      "Where Kraken lists a coin in US dollars only, Proof of Calm converts its closes at the European Central Bank's reference rates. " +
+        'It does the same for the closes the app shows in another currency. Any of these figures can be late, incomplete, or wrong.',
+    );
+    expect(prices[2]).toContain('CoinGecko accepts no liability for any use of its API or its data');
+  });
+
+  it('Terms says nothing in the service is for sale, never that nothing can be bought', () => {
+    const changes = text(pageSection('terms', main('terms'), 'changes'));
+    expect(changes).toContain('Proof of Calm costs nothing to use, and nothing in it is for sale.');
+    expect(changes).not.toMatch(/can be bought/);
+  });
+
+  it('Contact and security.txt name Portuguese and English, the languages the owner works in', () => {
+    const dsa = text(pageSection('contact', main('contact'), 'dsa'));
+    expect(dsa).toContain(
+      `about the Digital Services Act at ${messages.legal.owner.dsaEmail}, in Portuguese or English.`,
+    );
+    expect(dsa).not.toMatch(/German/);
+    const securityTxt = readFileSync(new URL('../../public/.well-known/security.txt', import.meta.url), 'utf8');
+    expect(securityTxt).toMatch(/^Preferred-Languages: en, pt$/m);
+  });
+
+  it('Privacy keeps support mail until the January clean-up of the third year after the last message', () => {
+    expect(paragraphs(pageSection('privacy', main('privacy'), 'mail'))[0]).toBe(
+      'If you write to Proof of Calm, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). ' +
+        'Proof of Calm deletes them in January of the third year after the year of your last message. ' +
+        'After a last message in 2027, for example, they are deleted in January 2030, 24 to 37 months later. ' +
+        `The mail host is ${messages.legal.owner.mailHost}.`,
+    );
+  });
+
+  it('keeps every sentence the review changed to about 25 words and every paragraph to five sentences', () => {
+    // Each changed paragraph by its section and index; CoinGecko's own disclaimer (terms prices p3) keeps its words.
+    const changed = [
+      ['terms', 'what', [0, 1]],
+      ['terms', 'data', [0]],
+      ['terms', 'prices', [0, 1]],
+      ['terms', 'changes', [0]],
+      ['privacy', 'device', [0, 1]],
+      ['privacy', 'prices', [0]],
+      ['privacy', 'mail', [0]],
+      ['privacy', 'rights', [1]],
+      ['contact', 'dsa', [0]],
+    ] as const;
+    for (const [name, id, indexes] of changed) {
+      const all = paragraphs(pageSection(name, main(name), id));
+      for (const index of indexes) {
+        const paragraph = all[index] ?? '';
+        expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');
+        expect(sentences(paragraph).length, paragraph).toBeLessThanOrEqual(5);
+        // An owner value counts as one word: the owner writes it, and the draft's placeholder describes it.
+        for (const sentence of sentences(paragraph)) {
+          expect(sentence.replace(/\[Owner: [^\]]*\]/g, 'owner').split(' ').length, sentence).toBeLessThanOrEqual(25);
+        }
+      }
+    }
   });
 });

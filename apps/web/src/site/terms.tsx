@@ -4,12 +4,12 @@ import { LegalLink, LegalPage, type LegalSection, LegalSections, LegalVersion } 
 // charging, the account with M3.
 const SECTIONS: readonly LegalSection[] = [
   { id: 'who', paragraphs: 1 },
-  { id: 'what', paragraphs: 2 },
+  { id: 'what', paragraphs: 3 },
   { id: 'age', paragraphs: 1 },
   { id: 'countries', paragraphs: 1 },
   { id: 'data', paragraphs: 2 },
   { id: 'use', paragraphs: 2 },
-  { id: 'prices', paragraphs: 2 },
+  { id: 'prices', paragraphs: 3 },
   { id: 'risk', paragraphs: 2 },
   { id: 'changes', paragraphs: 2 },
   { id: 'liability', paragraphs: 1 },
