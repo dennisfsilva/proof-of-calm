@@ -57,6 +57,19 @@ test('the reference closes index answers 200 as JSON that must be revalidated', 
   expect(cacheControl).toContain('must-revalidate');
 });
 
+// The counting middleware (apps/web/middleware.ts, ADR-0063) runs in front of the counted paths only: the page
+// answers as it did, with no cookie, and a failed invocation would answer Vercel's MIDDLEWARE_INVOCATION_FAILED.
+// On a preview it counts into memory (lib/server/store.ts, countStoreFromEnv).
+test('a counted path answers 200 through the middleware, with no cookie, to GET and to HEAD', async ({ request }) => {
+  for (const method of ['GET', 'HEAD'] as const) {
+    const response = await request.fetch('/en/keep', { method });
+    expect(response.status(), method).toBe(200);
+    expect(response.headers()['set-cookie'], method).toBeUndefined();
+    expect(response.headers()['x-vercel-error'] ?? '', method).not.toContain('MIDDLEWARE_INVOCATION_FAILED');
+    if (method === 'GET') expect(await response.text()).not.toContain('MIDDLEWARE_INVOCATION_FAILED');
+  }
+});
+
 // The checklist runs on previews only, where VERCEL_ENV lists the preview languages (ADR-0023, Deviations of
 // 2026-11-18): Settings offers English, Português and Deutsch, each named in itself with its lang. Nothing is
 // chosen, so the run stays in English.

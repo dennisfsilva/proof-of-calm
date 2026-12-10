@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
+import { DOOR_SLUGS, OFFERS } from '../lib/counts/fields';
 import { bypassHeaders, cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './support';
 
 // ADR-0029's GB scenario, with Vercel's geolocation header injected: vercel.json's route answers 451
@@ -22,6 +23,14 @@ const BLOCKED = [
   '/en/keep',
   '/pt/record',
   '/pt/keep',
+  // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
+  ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
+  '/en/price',
+  '/pt/price',
+  ...OFFERS.map((offer) => `/en/price/${offer}`),
+  ...OFFERS.map((offer) => `/pt/price/${offer}`),
+  '/data/prices/BTC-EUR.json',
+  '/data/p/BTC-EUR.json',
 ];
 const LEGAL = ['/terms', '/privacy', '/risk', '/cookies', '/contact', '/.well-known/security.txt'];
 
