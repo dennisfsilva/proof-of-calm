@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DOOR_SLUGS, OFFERS } from '../counts/fields';
 import { indexFiles, PUBLIC_INDEXABLE, PUBLIC_PREFIXES } from './indexing';
 
 // The switch to indexing the public pages (ADR-0045 Deviations of 2026-11-15): off until the owner's launch.
@@ -22,9 +23,31 @@ describe('indexing', () => {
     expect(sitemap?.text).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(sitemap?.text).toContain('<url><loc>https://proofofcalm.com/en/learn</loc></url>');
     expect(sitemap?.text).toContain('<url><loc>https://proofofcalm.com/en/learn/noise</loc></url>');
-    expect(robots).toEqual({
-      file: 'robots.txt',
-      text: 'User-agent: *\nAllow: /\n\nSitemap: https://proofofcalm.com/sitemap.xml\n',
-    });
+    expect(robots?.file).toBe('robots.txt');
+    expect(robots?.text.startsWith('User-agent: *\nAllow: /\n')).toBe(true);
+    expect(robots?.text.endsWith('\n\nSitemap: https://proofofcalm.com/sitemap.xml\n')).toBe(true);
+  });
+
+  it('once on, keeps crawlers off every path middleware.ts counts (ADR-0063)', () => {
+    const robots = indexFiles(true, ORIGIN, ['/en/learn'])[1]?.text ?? '';
+    const disallowed = robots
+      .split('\n')
+      .filter((line) => line.startsWith('Disallow: '))
+      .map((line) => line.slice('Disallow: '.length));
+    const covered = (path: string) => disallowed.some((prefix) => path.startsWith(prefix));
+    const counted = [
+      ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
+      '/en/price',
+      '/pt/price',
+      ...OFFERS.map((offer) => `/en/price/${offer}`),
+      '/en/keep',
+      '/pt/keep',
+      '/data/p/BTC-EUR.json',
+    ];
+    for (const path of counted) expect(covered(path), path).toBe(true);
+    for (const path of ['/en/learn', '/en/record', '/data/prices/BTC-EUR.json', '/']) {
+      expect(covered(path), path).toBe(false);
+    }
+    expect(disallowed).toHaveLength(17);
   });
 });
