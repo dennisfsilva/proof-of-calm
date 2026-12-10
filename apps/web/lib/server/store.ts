@@ -1,8 +1,9 @@
 import 'server-only';
-import { Redis } from '@upstash/redis';
+import { Redis, type RedisConfigNodejs } from '@upstash/redis';
+import type { CountField } from '../counts/fields';
 
 // The small key-value store the route handlers share (.env.example): Upstash Redis in eu-central-1 when
-// both variables are set, otherwise memory, which is per function instance and empties on a cold
+// both variables of one pair are set (pairFromEnv), otherwise memory, which is per function instance and empties on a cold
 // start. Callers treat every failure as "nothing stored": a store problem never fails a response.
 export interface KeyValueStore {
   get(key: string): Promise<string | null>;
@@ -13,8 +14,16 @@ export interface KeyValueStore {
    * the hash holds `cap.maxFields` fields, a field it does not hold counts under `cap.overflow` instead.
    */
   increment(key: string, field: string, ttlSeconds: number, cap: FieldCap): Promise<void>;
+  /**
+   * Adds one to a fixed field of the hash at `key` (the measurement record, ADR-0063): the field set is
+   * closed, so no cap; the hash expires `ttlSeconds` after the increment that created its first field.
+   */
+  count(key: string, field: CountField, ttlSeconds: number): Promise<void>;
   counts(key: string): Promise<Record<string, number>>;
 }
+
+/** What the counting middleware writes through. */
+export type CountStore = Pick<KeyValueStore, 'count'>;
 
 /** Bounds a counting hash whose field names come from outside: at most `maxFields` + 1 fields. */
 export type FieldCap = { readonly maxFields: number; readonly overflow: string };
@@ -53,6 +62,13 @@ export function memoryStore(now: () => number = Date.now): KeyValueStore {
       hash.expiresAt = now() + ttlSeconds * 1000;
       hashes.set(key, hash);
     },
+    count: async (key, field, ttlSeconds) => {
+      const hash = liveHash(key) ?? { fields: new Map<string, number>(), expiresAt: Number.POSITIVE_INFINITY };
+      const value = (hash.fields.get(field) ?? 0) + 1;
+      hash.fields.set(field, value);
+      if (value === 1) hash.expiresAt = now() + ttlSeconds * 1000;
+      hashes.set(key, hash);
+    },
     counts: async (key) => Object.fromEntries(liveHash(key)?.fields ?? []),
   };
 }
@@ -80,6 +96,11 @@ export function upstashStore(redis: RedisCommands): KeyValueStore {
       const known = (await redis.hexists(key, field)) === 1;
       await redis.hincrby(key, known ? field : cap.overflow, 1);
     },
+    // One command, two when the field is new: HINCRBY, then EXPIRE only when it returns 1. A lost
+    // EXPIRE leaves the day's key without an end, which the weekly report prints.
+    count: async (key, field, ttlSeconds) => {
+      if ((await redis.hincrby(key, field, 1)) === 1) await redis.expire(key, ttlSeconds);
+    },
     counts: async (key) => {
       const hash = (await redis.hgetall<Record<string, unknown>>(key)) ?? {};
       return Object.fromEntries(Object.entries(hash).map(([field, count]) => [field, Number(count)]));
@@ -87,13 +108,45 @@ export function upstashStore(redis: RedisCommands): KeyValueStore {
   };
 }
 
+type Env = Readonly<Record<string, string | undefined>>;
+
+/** The store's REST pair: the UPSTASH names first, then the ones Vercel's Marketplace sets (.env.example). */
+function pairFromEnv(env: Env): { readonly url: string; readonly token: string } | null {
+  for (const [url, token] of [
+    [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN],
+    [env.KV_REST_API_URL, env.KV_REST_API_TOKEN],
+  ]) {
+    if (url && token) return { url, token };
+  }
+  return null;
+}
+
+const connectRedis = (config: RedisConfigNodejs): RedisCommands => new Redis(config);
+
 /** Upstash when it is configured, memory otherwise; a route module creates one per instance. */
-export function storeFromEnv(env: Readonly<Record<string, string | undefined>> = process.env): KeyValueStore {
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return memoryStore();
+export function storeFromEnv(env: Env = process.env, connect = connectRedis): KeyValueStore {
+  const pair = pairFromEnv(env);
+  if (pair === null) return memoryStore();
   // Strings in, strings out, and one quick retry: the store is a fallback, never a wait.
-  return upstashStore(
-    new Redis({ url, token, automaticDeserialization: false, retry: { retries: 1, backoff: () => 50 } }),
-  );
+  return upstashStore(connect({ ...pair, automaticDeserialization: false, retry: { retries: 1, backoff: () => 50 } }));
+}
+
+/**
+ * The counts' store (ADR-0063 decision 3): Upstash only in Vercel's production environment, so a
+ * preview, `pnpm dev` and the e2e runs count into memory whatever variables they hold. With no retry:
+ * a failed count is lost, never retried in the request's `waitUntil`. Production with neither pair
+ * writes one error line per instance at its first count and counts nothing.
+ */
+export function countStoreFromEnv(env: Env, log: Pick<Console, 'error'>, connect = connectRedis): CountStore {
+  if (env.VERCEL_ENV !== 'production') return memoryStore();
+  const pair = pairFromEnv(env);
+  if (pair !== null) return upstashStore(connect({ ...pair, automaticDeserialization: false, retry: { retries: 0 } }));
+  let told = false;
+  return {
+    count: async () => {
+      if (told) return;
+      told = true;
+      log.error('counts: VERCEL_ENV is production and no store pair is set (.env.example); nothing is counted');
+    },
+  };
 }
