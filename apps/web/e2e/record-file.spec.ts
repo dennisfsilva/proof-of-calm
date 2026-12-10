@@ -92,7 +92,8 @@ async function expectNothingLeft() {
     expect(
       // WebKit fetches the page's linked manifest on load; it carries nothing of the page.
       pathname.startsWith('/assets/') ||
-        /^\/data\/prices\/[A-Z0-9]+-EUR\.json$/.test(pathname) ||
+        // A coin's closes, at the record page's counted path only (ADR-0063).
+        /^\/data\/p\/[A-Z0-9]+-EUR\.json$/.test(pathname) ||
         pathname === PATH ||
         pathname === '/manifest.webmanifest',
       pathname,
