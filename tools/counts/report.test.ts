@@ -337,6 +337,13 @@ describe('the command', () => {
     expect(printed).not.toMatch(/eu1-example|upstash|s3cret|read-only|ERR echo/);
   });
 
+  it('names only the error when the store answers in a shape it cannot read', async () => {
+    const fetch = (async () => Response.json({ result: 5 })) as typeof globalThis.fetch;
+    const { code, printed } = await runWith(fetch);
+    expect(code).toBe(1);
+    expect(printed).toBe('The read failed: TypeError while reading.');
+  });
+
   it('refuses a malformed pair with exit 2, printing no value', async () => {
     const { code, printed } = await runWith(fakeFetch({}).fetch, {
       env: { COUNTS_READ_URL: 'https://u:s3cret@a.upstash.io', COUNTS_READ_TOKEN: 'read-only' },
