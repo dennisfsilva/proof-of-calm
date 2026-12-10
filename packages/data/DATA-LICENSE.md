@@ -2,8 +2,8 @@
 
 This file covers the dataset in this package's prices folder: one file per coin, an index, and the ECB's rates files (below). The
 folder is empty until the dataset is published. Pull requests to this repository change the files.
-A person opens them by hand until the owner of this repository adds a token for a scheduled job,
-which then opens them too. ADR-0036 records each change to a published close.
+A scheduled job opens them with the owner's token, which exists since 2026-12-10; a person
+opens one by hand when that job cannot. ADR-0036 records each change to a published close.
 
 ## What the values are
 

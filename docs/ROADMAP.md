@@ -793,8 +793,8 @@ the first share)
   variables in Vercel's production environment, so the counts survive a cold start (the owner's
   answer of 2026-12-07, ADR-0061 decision 2). Done by the owner on 2026-12-10 (`docs/OWNER-SETUP.md`).
 - Before the first share: the legal pages (#255) merged with the owner's identity fields; the trust
-  block's name and its line on how the product earns, in the owner's words; the data token (ADR-0059), or the
-  sessions keep refreshing the closes by hand, so a purchase from the last days finds its close; the
+  block's name and its line on how the product earns, in the owner's words; the data token (ADR-0059), done by the
+  owner on 2026-12-10, so the daily job proposes the closes and a purchase from the last days finds its close; the
   owner's read of the page's Portuguese; the page's visual baselines, rendered by `snapshots.yml` and
   merged by the owner; the landing's PR, which makes the tool the home page, merged by the owner.
 - Answered no by the owner on 2026-12-10: the fetch-order path, the first closes file of a page load
