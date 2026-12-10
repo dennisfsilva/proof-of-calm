@@ -75,10 +75,10 @@ required from launch because Hobby forbids commercial use (ADR-0005). The owner 
 that M3's page is shared on Hobby and Pro comes at M4's launch (ADR-0061, which records the
 disagreement).
 
-- Not set yet, with Pro: the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs
-  (its rows own the routes and the numbers), over `/api/prices`, `/api/history/:coin` and
-  `/api/csp-report`; until it exists nothing answers 429 at the edge, and the
-  release's load-script check (`docs/RELEASE.md`) waits for it.
+- Not set yet, on Hobby (its one rate-limit rule; designed for Hobby on 2026-12-10, no longer with
+  Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
+  row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
+  the edge, and the release's load-script check (`docs/RELEASE.md`) waits for it.
 
 - **Done on 2026-11-08 by the owner: the project builds from the public repository** (Project →
   Settings → Git, dennisfsilva/proof-of-calm; ADR-0051). Vercel links a project to a repository's
@@ -98,16 +98,14 @@ disagreement).
   version given as `catalog:` (2.11.8); adding `COREPACK_HOME` to `globalPassThroughEnv` in
   `turbo.json` would have silenced it by turning the experimental tool on, for no gain, so that was
   not done.
-- Not set yet: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for the shared "last good"
-  price store (Upstash Redis in `eu-central-1`), which also holds the CSP report counts
-  (`docs/SECURITY.md` §3); until then each function instance keeps its own copy and its own capped
-  counts, lost on a cold start. Add them before M3's counted doors go live, so gate 1's counts survive a
-  cold start (the owner's answer of 2026-12-07, ADR-0061), and check the names if a marketplace
-  integration creates them. Set the database's URL and full token in the Production environment
-  only, never Preview or Development, so previews, the e2e runs and local runs count into memory
-  and never into gate 1's numbers; the read-only pair for the weekly report goes only in
-  `apps/web/.env.local`, under the names the design gives (`docs/research/measurement-2026-12.md`
-  §5).
+- **Done on 2026-12-10 by the owner: the Upstash Redis database (`eu-central-1`) and its pairs**
+  (tracker #776). `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in Vercel's
+  Production environment only, never Preview or Development, for the shared "last good" price
+  store, the CSP report counts (`docs/SECURITY.md` §3) and the measurement record's counts
+  (ADR-0063), before M3's counted doors went live, so gate 1's counts survive a cold start (the
+  owner's answer of 2026-12-07, ADR-0061); previews, the e2e runs and local runs count into memory.
+  The read-only pair for the weekly report, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, is only in
+  `apps/web/.env.local`. Which names are read, and in which environments: `docs/SECURITY.md` §8;
   `.env.example` lists the full shape.
 - Not set yet: the deploy hook for the daily production rebuild (`docs/RELEASE.md`). The owner
   creates it in Vercel for `main` and stores its URL as the repository secret

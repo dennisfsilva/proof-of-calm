@@ -3,7 +3,7 @@
 Repository scripts, tested like code: the commit-subject check (`commits/check.ts`, in CI and
 `pnpm gate`), golden-fixture generation from the prototype (`golden/`), the app icons (`icons/`), the
 Vercel deployments' Lighthouse configuration and final-URL check (`lighthouse/vercel.ts`; `config` takes
-the deployment URL as its third argument, takes the URLs and the seed from `apps/web/lighthouserc.json`,
+the deployment URL as its third argument, takes the URLs and the seed from `apps/web/lighthouserc.json`, leaving out every path the counting middleware counts (ADR-0063), so `/en/keep` is measured locally only,
 sets every warn to error, and keeps `errors-in-console` on the four seeded screens and the public Learn page at the production
 origin `https://proofofcalm.com` only, where no deployment protection is in the way), the styling
 lint (`lint/styles.ts`), message merging (`messages/merge.ts`), the secret scan of client bundles
