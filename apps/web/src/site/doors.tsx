@@ -16,7 +16,7 @@ import { PAGE_PREFIX } from './record';
 type DoorSlug = (typeof DOOR_SLUGS)[number];
 type DoorRendered = { title: string; body: ReactNode };
 
-/** Each offer's one final price in euros (#772, decision 5): no VAT words beside it (docs/LEGAL.md §4). */
+/** Each offer's one final price in euros (ADR-0060's Reading of 2026-12-10): no VAT words beside it (docs/LEGAL.md §4). */
 const PRICES: Readonly<Record<Offer, Money>> = {
   'yearly-pass': decimal<Money>('29'),
   'after-60-days': decimal<Money>('49'),
