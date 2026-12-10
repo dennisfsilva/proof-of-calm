@@ -20,7 +20,7 @@
   "legal": {
     "risk": {
       "title": "Aviso sobre riscos",
-      "lead": "A {product} é software para um registo do que comprou em cripto e de há quanto tempo o detém, e para um plano definido por si, se quiser um. Não dá aconselhamento financeiro, de investimento nem fiscal; o que compra, e as moedas, os montantes e os dias de qualquer plano, são escolhas suas. A maioria dos criptoativos é muito volátil; pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.",
+      "lead": "A {product} é software para um registo do que comprou em cripto e de há quanto tempo o detém; um plano definido por si é opcional. Não dá aconselhamento financeiro, de investimento nem fiscal; o que compra, e as moedas, os montantes e os dias de qualquer plano, são escolhas suas. A maioria dos criptoativos é muito volátil; pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.",
       "dca": {
         "title": "O que um plano faz e não faz",
         "p1": "Um plano fixa o montante e o calendário de cada compra, por isso o preço de um único dia não decide o que paga em média. A {product} regista cada compra com a data, o montante e as unidades, e mostra em que ponto do plano está.",
@@ -41,7 +41,7 @@
       },
       "tax": {
         "title": "Impostos",
-        "p1": "A venda, a troca ou o pagamento com moedas pode implicar imposto a pagar, e as regras de cada país são diferentes e mudam. A {product} mostra as regras de detenção dos países que abrange, com as fontes e a data da última revisão de cada uma, exceto enquanto uma regra está em revisão. Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período. Enquanto a regra está em revisão, a página do registo não mostra esse dia. É informação e não constitui aconselhamento fiscal. Um consultor fiscal ou a sua autoridade tributária pode dizer-lhe o que se aplica a si."
+        "p1": "A venda, a troca ou o pagamento com moedas pode implicar imposto a pagar, e as regras de cada país são diferentes e mudam. A {product} mostra as regras de detenção dos países que abrange, com as fontes e a data da última revisão de cada uma, exceto enquanto uma regra está em revisão. Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período, que a página do registo omite enquanto a regra está em revisão. É informação e não constitui aconselhamento fiscal. Um consultor fiscal ou a sua autoridade tributária pode dizer-lhe o que se aplica a si."
       },
       "scams": {
         "title": "Burlas",
