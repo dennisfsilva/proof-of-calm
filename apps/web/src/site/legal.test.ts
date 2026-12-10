@@ -320,13 +320,14 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
     ['form drafts until the tab closes', 'so what you typed comes back when you return to the form'],
     ['the tab keeps a short note until it closes', 'so it reloads only once'],
     [
-      'On the public record page, your browser keeps your purchases, typed or read from a file, and the country you chose until that tab closes',
+      "Your browser keeps the public record page's purchases, typed or read from a file, and the country you chose",
       'so a reload keeps both',
     ],
     [
-      'Your browser also keeps when the record file was last handed to it, and a short digest of the record',
-      'to tell whether the record changed since, until that tab closes.',
+      'It also keeps when the record file was last handed to it, and a short digest of the record',
+      'to tell whether it changed since.',
     ],
+    ["The record page's data stays until its tab closes", 'unless the browser reopens the tab with its data.'],
     ['does not count visits itself', 'the request totals of its host, Vercel, with no script and no identifier'],
     ['There is no cookie banner', 'nothing for tracking, advertising, or analytics'],
     [
@@ -339,6 +340,16 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
       .find((s) => s.includes(item));
     expect(sentence).toBeDefined();
     expect(sentence).toContain(why);
+  });
+
+  // The record page's session storage can outlive a closed tab when the browser restores it, as Terms and Privacy say.
+  it("gives the record page's tab the reopened-tab clause Terms and Privacy use, and never a bare end at its close", () => {
+    const tab = messages.legal.cookies.storesTab;
+    const record = tab.slice(tab.indexOf('public record page'));
+    expect(record).toContain(
+      "The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
+    );
+    expect(record).not.toMatch(/until (that|its) tab closes(?!, unless the browser reopens the tab with its data)/);
   });
 
   // No write keeps a copy for the sync before M3 (ADR-0019 Readings, 2026-11-24).
@@ -666,12 +677,18 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
   });
 
   it('Privacy says how a person exports or deletes the data on the record page and in the app', () => {
-    expect(paragraphs(pageSection('privacy', main('privacy'), 'rights'))[1]).toBe(
+    const rights = paragraphs(pageSection('privacy', main('privacy'), 'rights'));
+    expect(rights[1]).toBe(
       'In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. ' +
-        'On the record page, the record file the Keep page offers is your own copy, and the Remove button deletes a purchase. ' +
-        `Closing the tab erases the record, ${REOPENED}. Clearing the site's data in your browser erases it too. ` +
-        'Proof of Calm makes no automated decision about you and builds no profile of you.',
+        'On the record page, you download your own copy on the Keep page: a file of the purchases that have their units. ' +
+        `The record page's Remove button deletes a purchase. Closing the tab erases the record, ${REOPENED}.`,
     );
+    // No primary source says clearing the site's data erases an open tab's session storage.
+    expect(rights.join(' ')).not.toMatch(/Clearing the site's data/);
+    // The automated-decision sentence stands alone, before the complaint paragraph.
+    expect(rights[2]).toBe('Proof of Calm makes no automated decision about you and builds no profile of you.');
+    expect(rights[3]).toMatch(/^You can complain to the Portuguese data protection authority, the CNPD/);
+    expect(rights).toHaveLength(4);
   });
 
   it("Terms and Privacy name the page's browser tab and never promise that closing it erases the purchases", () => {
@@ -703,7 +720,9 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     // LEGAL §9's R3 default: the page applies the rule to the person's dates and never says what the rule means for them.
     expect(what[1]).toBe(
       'In the app, Proof of Calm keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. ' +
-        "The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources.",
+        "The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources. " +
+        // LEGAL §4: a country under review shows no holding day and no sources, as the Risk page's "except while a rule is under review".
+        "While a country's rule is under review, they show neither.",
     );
     expect(what.join(' ')).not.toMatch(/what the holding rules mean/);
     expect(what[2]).toContain('It is not an exchange, a wallet, a broker, or an adviser.');
@@ -744,7 +763,8 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     expect(paragraphs(pageSection('privacy', main('privacy'), 'mail'))[0]).toBe(
       'If you write to Proof of Calm, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). ' +
         'Proof of Calm deletes them in January of the third year after the year of your last message. ' +
-        'After a last message in 2027, for example, they are deleted in January 2030, 24 to 37 months later. ' +
+        'For example, after a last message in 2027, Proof of Calm deletes them in January 2030. ' +
+        'For a last message in any year, that is 24 to 37 months later. ' +
         `The mail host is ${messages.legal.owner.mailHost}.`,
     );
   });
@@ -759,11 +779,16 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       ['privacy', 'device', [0, 1]],
       ['privacy', 'prices', [0]],
       ['privacy', 'mail', [0]],
-      ['privacy', 'rights', [1]],
+      ['privacy', 'rights', [1, 2]],
       ['contact', 'dsa', [0]],
+      ['cookies', 'storesTab', [0]],
     ] as const;
     for (const [name, id, indexes] of changed) {
-      const all = paragraphs(pageSection(name, main(name), id));
+      // The Cookie-free statement has no sections: its paragraph is the message itself, rendered.
+      const all =
+        name === 'cookies'
+          ? paragraphs(main('cookies')).filter((p) => p.startsWith('Your browser keeps form drafts'))
+          : paragraphs(pageSection(name, main(name), id));
       for (const index of indexes) {
         const paragraph = all[index] ?? '';
         expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');

@@ -10,7 +10,7 @@ const SECTIONS: readonly LegalSection[] = [
   { id: 'hosting', paragraphs: 3 },
   { id: 'prices', paragraphs: 1 },
   { id: 'mail', paragraphs: 1 },
-  { id: 'rights', paragraphs: 3 },
+  { id: 'rights', paragraphs: 4 },
   { id: 'security', paragraphs: 1 },
   { id: 'age', paragraphs: 1 },
   { id: 'storage', paragraphs: 1 },
