@@ -253,7 +253,7 @@ external links and the Risk link in the mobile export (M3).
   lets a later re-entry with the changed sources pass, because the published-days check compares a
   pull request's base with its head and merges here are rebases; and a history object missing from
   the clone is skipped, so the check fails open. Until the owner's token exists, the hand refresh
-  stays. On 2026-12-04 session 20y built the re-entry check (#735, `tools/data/README.md`, The
+  stays (the owner created it on 2026-12-10, `docs/SECURITY.md` §8). On 2026-12-04 session 20y built the re-entry check (#735, `tools/data/README.md`, The
   published-days check; ADR-0036's Reading of 2026-12-03 on a published day's sources). It compares
   each date a coin file adds with every version of the folder's history before its start (30663446a)
   and with each file's last version before a deletion since. It refuses a pull request or push in

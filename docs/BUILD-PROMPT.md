@@ -54,7 +54,7 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   then a session changes no app string unless a defect needs it.
 - German is set aside (ADR-0061): hidden, nothing new translated; a check that fails a German file
   because the English changed is fixed by deleting the German text.
-- Until the owner's steps: the dataset is refreshed by hand (the data token, ADR-0059), and the host is Vercel Hobby until M4's launch (ADR-0061).
+- The host is Vercel Hobby until M4's launch (ADR-0061).
 
 ## Milestone report
 

@@ -197,9 +197,9 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   four questions of the owner's reply yes on 2026-11-27 (ADR-0036's Reading of 2026-11-30), so
   showing and publishing the reference closes waits for nothing from Kraken. Bitstamp's attestation
   keeps this item open.
-- The data pull request's token (ADR-0059, The owner's item; decided 2026-12-03): after the owner's
-  yes, the owner creates the fine-grained token, saves it as `DATA_PR_TOKEN` in the private
-  repository, and a session then turns on auto-merge on this repository. Until then the private
-  job's publish step ends with its notice and the count of changed files, and a session refreshes the
-  dataset by hand (`tools/data/daily.md`, The data pull request).
+- **Done on 2026-12-10 by the owner: the data pull request's token** (ADR-0059, The owner's item;
+  decided 2026-12-03). The fine-grained token reaches only dennisfsilva/proof-of-calm, with Contents
+  and Pull requests read and write, and expires on 2027-12-10: renew it by then. It is saved as
+  `DATA_PR_TOKEN` in the private repository's Actions secrets, and auto-merge was turned on for this
+  repository the same day, on the owner's yes (`tools/data/daily.md`, The data pull request).
 - The email provider's final pick in M5, if its email reminder is chosen (ADR-0026); the `Mailer` port makes it a one-file change.
