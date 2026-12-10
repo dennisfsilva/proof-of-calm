@@ -135,18 +135,26 @@ export function storeFromEnv(env: Env = process.env, connect = connectRedis): Ke
  * The counts' store (ADR-0063 decision 3): Upstash only in Vercel's production environment, so a
  * preview, `pnpm dev` and the e2e runs count into memory whatever variables they hold. With no retry:
  * a failed count is lost, never retried in the request's `waitUntil`. Production with neither pair
- * writes one error line per instance at its first count and counts nothing.
+ * writes one error line per instance at its first count and counts nothing; so does a pair the client
+ * refuses (a malformed URL), named by the error's name alone, since its message quotes the URL.
  */
 export function countStoreFromEnv(env: Env, log: Pick<Console, 'error'>, connect = connectRedis): CountStore {
   if (env.VERCEL_ENV !== 'production') return memoryStore();
   const pair = pairFromEnv(env);
-  if (pair !== null) return upstashStore(connect({ ...pair, automaticDeserialization: false, retry: { retries: 0 } }));
+  let why = 'no store pair is set (.env.example)';
+  if (pair !== null) {
+    try {
+      return upstashStore(connect({ ...pair, automaticDeserialization: false, retry: { retries: 0 } }));
+    } catch (error) {
+      why = `the store client refused its pair (${error instanceof Error ? error.name : 'unknown error'})`;
+    }
+  }
   let told = false;
   return {
     count: async () => {
       if (told) return;
       told = true;
-      log.error('counts: VERCEL_ENV is production and no store pair is set (.env.example); nothing is counted');
+      log.error(`counts: VERCEL_ENV is production and ${why}; nothing is counted`);
     },
   };
 }

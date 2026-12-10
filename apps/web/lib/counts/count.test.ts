@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DOOR_SLUGS } from './fields';
 
 vi.mock('server-only', () => ({}));
-const { handleCount } = await import('./count');
+const { default: countMiddleware, handleCount } = await import('./count');
 const { memoryStore } = await import('../server/store');
 
 const ORIGIN = 'https://proofofcalm.example';
@@ -110,6 +110,24 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
         expect(response.headers.get('x-middleware-next')).toBeNull();
         expect(await store.counts(`count:${instant.slice(0, 10)}`)).toEqual({ [`price:${offer}`]: 1 });
       }
+    }
+  });
+
+  it('answers as ever when production’s store cannot be built, its URL malformed', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://eu1-example.upstash.io ');
+    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'token');
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const context = { waitUntil: (promise: Promise<unknown>) => void promise };
+      for (const path of ['/en/keep', '/en/door/bitpanda']) {
+        expect(countMiddleware(new Request(`${ORIGIN}${path}`), context).headers.get('x-middleware-next')).toBe('1');
+      }
+      const price = countMiddleware(new Request(`${ORIGIN}/en/price`), context);
+      expect(price.headers.get('x-middleware-rewrite')).toMatch(/^https:\/\/proofofcalm\.example\/en\/price\/[a-z0-9-]+$/);
+    } finally {
+      error.mockRestore();
+      vi.unstubAllEnvs();
     }
   });
 

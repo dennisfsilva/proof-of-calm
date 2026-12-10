@@ -203,4 +203,25 @@ describe('the counts’ store (ADR-0063 decision 3)', () => {
     expect(log.error).toHaveBeenCalledTimes(1);
     expect(String(log.error.mock.calls[0]?.[0])).not.toContain('https://');
   });
+
+  it('counts nothing and says why once when the client cannot be built, a malformed URL among them', async () => {
+    const url = 'https://eu1-example.upstash.io ';
+    for (const connect of [
+      undefined,
+      () => {
+        throw new TypeError(`bad ${url}`);
+      },
+    ]) {
+      const log = { error: vi.fn() };
+      const env = { VERCEL_ENV: 'production', UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: 'secret-token' };
+      const store = countStoreFromEnv(env, log, connect);
+      await store.count('count:2026-12-10', 'keep', 60);
+      await store.count('count:2026-12-10', 'prices', 60);
+      expect(log.error).toHaveBeenCalledTimes(1);
+      const line = String(log.error.mock.calls[0]?.[0]);
+      expect(line).toMatch(/Error/);
+      expect(line).not.toContain('upstash.io');
+      expect(line).not.toContain('secret-token');
+    }
+  });
 });
