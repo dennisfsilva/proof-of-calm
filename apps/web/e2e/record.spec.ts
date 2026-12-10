@@ -376,7 +376,7 @@ test('the foot keeps the Risk link without the site line, and the Sources link o
   await expect(page.locator('[data-portugal] a[href^="https://"]')).toHaveAttribute('target', '_blank');
 });
 
-// The trust block (docs/LEGAL.md §4, The public record page): after the record, the owner's two lines still placeholders,
+// The trust block (docs/LEGAL.md §4, The public record page): after the record, the owner's own two lines,
 // its source link opening the public repository in a new tab, nothing typed in any request, and no sideways scroll.
 test('the trust block follows the record, its source link opens a new tab, and nothing typed leaves', async ({
   page,
@@ -388,7 +388,9 @@ test('the trust block follows the record, its source link opens a new tab, and n
   const trust = page.getByRole('region', { name: 'About Proof of Calm' });
   await trust.scrollIntoViewIfNeeded();
   await expect(trust).toBeVisible();
-  await expect(trust.getByText(/^\[Owner: /)).toHaveCount(2);
+  await expect(trust.getByText('Proof of Calm is built by one person in Portugal.')).toBeVisible();
+  await expect(trust.getByText('Its builder pays its costs. It has no investors and shows no ads.')).toBeVisible();
+  await expect(trust).not.toContainText('[Owner:');
   await expect(trust).toContainText("The site's host receives your internet address with each request.");
   const source = trust.getByRole('link', { name: 'Source code' });
   await expect(source).toHaveAttribute('href', 'https://github.com/dennisfsilva/proof-of-calm');
