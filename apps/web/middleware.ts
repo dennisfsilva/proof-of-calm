@@ -2,8 +2,11 @@
 // counter, lib/counts/count.ts, in front of the counted paths only. It runs on the Node.js runtime, as
 // the API function does, from the bundle scripts/bundle-api.ts builds under `react-server`, so
 // `server-only` resolves to its empty module as it does in api/index.mjs.
+import type countMiddleware from './lib/counts/count';
 // @ts-expect-error The bundle is built before Vercel reads this file and is not typed: its types are lib/counts/count.ts's.
-export { default } from './server-dist/middleware.mjs';
+import bundled from './server-dist/middleware.mjs';
+
+export default bundled as typeof countMiddleware;
 
 // A literal array, read at build time; lib/counts/fields.test.ts holds it to the table in lib/counts/fields.ts.
 export const config = {
