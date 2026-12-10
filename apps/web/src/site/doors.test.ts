@@ -52,10 +52,12 @@ describe('the door and offer pages', () => {
     expect(pages.filter((name) => /^(en|pt)\/(door|price)\//.test(name))).toHaveLength(18);
   });
 
-  it('say the door pages’ counted line as the session decided it (#772, decision 6)', () => {
-    const page = doc('en/door/bitpanda');
-    expect(text(page.querySelector('main'))).toContain(
-      'Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.',
+  it('say the door pages’ counted line as the practice, since a count can fail or not happen (#840)', () => {
+    expect(text(doc('en/door/bitpanda').querySelector('main'))).toContain(
+      'Not built yet. Proof of Calm counts visits to this page: one number a day, with nothing about you.',
+    );
+    expect(text(doc('pt/door/bitpanda').querySelector('main'))).toContain(
+      'Ainda por desenvolver. A Proof of Calm conta as visitas a esta página: um número por dia, sem nada sobre si.',
     );
   });
 
