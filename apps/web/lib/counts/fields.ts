@@ -13,7 +13,7 @@ export const DOOR_SLUGS = [
   'tax-figures',
   'projection',
 ] as const;
-export type DoorSlug = (typeof DOOR_SLUGS)[number];
+type DoorSlug = (typeof DOOR_SLUGS)[number];
 
 /** The price page's three offers, one a week in this order (offerOfWeek). */
 export const OFFERS = ['yearly-pass', 'after-60-days', 'once'] as const;

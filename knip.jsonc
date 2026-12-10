@@ -16,6 +16,9 @@
         "src/site/render.tsx",
         "server/api.ts",
         "api/index.mjs",
+        // The counting middleware and its Vercel entry (scripts/bundle-api.ts builds the first by path).
+        "lib/counts/count.ts",
+        "middleware.ts",
         "src/sw.ts",
         // The site pages' islands, which esbuild builds by path (scripts/bundle-islands.ts).
         "src/site/islands/*.ts",
