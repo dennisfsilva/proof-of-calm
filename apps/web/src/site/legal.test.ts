@@ -776,7 +776,8 @@ const examplePaths = (pattern: RegExp) => {
  */
 const unnamedPaths = (patterns: readonly RegExp[], texts: readonly string[]) => {
   const named = texts.join(' ').match(/(?<![\w/])\/[a-z]+(?:\/[\w-]+(?:\.[a-z]+)?)*\/?/g) ?? [];
-  const isNamed = (path: string) => named.some((name) => name === path || (name.endsWith('/') && path.startsWith(name)));
+  const isNamed = (path: string) =>
+    named.some((name) => name === path || (name.endsWith('/') && path.startsWith(name)));
   return patterns.flatMap(examplePaths).filter((path) => !isNamed(path));
 };
 
