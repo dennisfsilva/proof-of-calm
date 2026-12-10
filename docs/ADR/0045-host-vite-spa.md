@@ -1861,3 +1861,13 @@ D8) once `PUBLISH.display` is on.
   imports it in plain Node. The deployment run of Lighthouse leaves out every counted path
   (`tools/lighthouse/vercel.ts`), and robots.txt disallows them once the pages are indexable
   (`apps/web/lib/site/indexing.ts`).
+- **2026-12-10, the record page fetches every coin's closes under `/data/p/`, which a rewrite answers** (§1, §11;
+  M3, #772). The closes under `/data/p/` are not files: `apps/web/lib/vercel-config.ts` writes the rewrite
+  `/data/p/:file([A-Z0-9]+-EUR\.json)` to `/data/prices/:file`, whose pattern is the counted path's in
+  `apps/web/lib/counts/fields.ts` (`apps/web/lib/vercel-config.test.ts`), and the header rule on `/data/p/` repeats
+  the folder's `Cache-Control`. Rewrites run after the filesystem, so the rewrite takes over no file. The record
+  island fetches every coin's file there (`pageClosesPath`, `packages/app/src/lib/closes/reference-closes.ts`), so
+  `prices` counts files, not records (ADR-0063; the fetch-order answer of #772); the rates, the index and every fetch
+  of the app stay on `/data/prices/`. `tools/serve/vercel-local.ts` emulates a rewrite's named parameter with its own
+  pattern for it; `apps/web/e2e/record.spec.ts` asserts the header and the 404s locally and
+  `apps/web/e2e/deployment.spec.ts` at a deployment, which alone answers which header rule a rewritten path takes.
