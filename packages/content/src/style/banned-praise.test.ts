@@ -126,13 +126,18 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
       'Keep this record',
       'Read a file',
       'This writes it down. It does not buy.',
-      // The counted doors (docs/ROADMAP.md, M3's Done when 11); the Bitpanda door's label is the door pages' question
-      // (#772).
-      'A Bitcoin address read from this device',
-      'The other assets a Trade Republic file holds',
-      'My exchange is',
-      'The year’s figures for my tax return',
+      // The counted doors (docs/ROADMAP.md, M3's Done when 11), with the labels #772's decisions 1 to 4 set
+      // (ADR-0060's Reading of 2026-12-10), and the price page's link and counted lines.
+      'A Bitcoin address, read on this device',
+      'My Bitpanda purchases, read on this device',
+      'Other assets in my file, not only crypto',
+      "Another exchange's file, read on this device",
+      "The year's figures I logged, listed for my tax return",
       'Where this goes if I keep going, on my own assumptions',
+      'What Proof of Calm would cost (not built yet)',
+      'Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.',
+      'Visits to the price page, /en/price, are counted: one number a day, with nothing about you.',
+      'Free for 60 days, then €49 a year (not built yet)',
       // The door line (docs/LEGAL.md §4 holds the same words).
       'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
       // The moments of the blueprint (docs/research/direction-review-2026-12.md §6).

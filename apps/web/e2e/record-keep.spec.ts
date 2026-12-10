@@ -288,12 +288,12 @@ test('a purchase without units stays out of the file, the status counts it and t
     'Purchases not in the file: 1. A purchase without units is left out: type its units on the record page to include it.',
   );
 
-  // The left-out purchase is in no file, so the keep island writes no stamp and the bar still says closing erases it.
+  // The left-out purchase is in no file, so the keep island writes no stamp and the bar still says closing can erase it.
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/record$/);
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   const bar = page.locator('section[data-keep-bar]');
-  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
   await expect(bar.getByRole('link', { name: 'Keep this record' })).toHaveAttribute('href', '/en/keep');
   expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).toBeNull();
   expectNoPageError();
@@ -349,7 +349,7 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
   await expect(bar).toBeHidden();
   await typePurchase(page, '100', '2025-03-01', 1);
   await expect(bar).toBeVisible();
-  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
   await bar.getByRole('link', { name: 'Keep this record' }).click();
   await expect(page).toHaveURL(/\/en\/keep$/);
   await expect(save(page)).toBeVisible();
@@ -378,7 +378,7 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
     page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
   await page.evaluate((key) => sessionStorage.removeItem(key), KEPT_KEY);
   await restore();
-  await expect(bar).toHaveText('Keep this record Closing this tab erases it.');
+  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
   await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [KEPT_KEY, stamp ?? ''] as const);
   await restore();
   await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');

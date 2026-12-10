@@ -7,7 +7,12 @@ import { createTranslator } from 'use-intl';
 import { describe, expect, it } from 'vitest';
 import closes from '../../../lib/closes/messages/en.json';
 import { createDateFormatter } from '../../../lib/format';
-import { type PageCoin, SiteRecordPage } from './index';
+import { type PageCoin, RECORD_MESSAGES, type RecordLinks, SiteRecordPage } from './index';
+
+const doorLinks = (prefix: string) =>
+  Object.fromEntries(
+    Object.keys(RECORD_MESSAGES.en.doors.label).map((slug) => [slug, `${prefix}door/${slug}`]),
+  ) as RecordLinks['doors'];
 
 // The record page's long view (DOMAIN §3.14; ADR-0022), as the prerender writes it: a hidden figure the page's script
 // fills, an svg no screen reader reads (the gap sentence says the figure), and the data line of LEGAL §4's row for the
@@ -31,7 +36,13 @@ const render = () => {
       coins={COINS}
       portugal={null}
       today={'2026-12-08' as CalendarDate}
-      links={{ risk: '/site/risk', otherAssets: '/en/door/other-assets', keep: '/en/keep' }}
+      links={{
+        risk: '/site/risk',
+        otherAssets: '/en/door/other-assets',
+        keep: '/en/keep',
+        doors: doorLinks('/en/'),
+        price: '/en/price',
+      }}
       language="en"
     />,
   );

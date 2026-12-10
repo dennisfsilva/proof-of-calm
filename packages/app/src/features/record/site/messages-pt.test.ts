@@ -75,7 +75,8 @@ const NAMES: readonly [RegExp, string][] = [
   // Kraken's exports as Kraken names them, only beside the Portuguese noun that names each export.
   [/Kraken \(Ledgers\)|extrato Ledgers/gu, 'Kraken’s ledger export as Kraken names it'],
   [/exportação Trades/gu, 'Kraken’s trades export as Kraken names it'],
-  [/\b(?:Kraken|Bitstamp)\b/gu, 'an exchange’s name'],
+  [/\b(?:Kraken|Bitstamp|Bitpanda)\b/gu, 'an exchange’s name'],
+  [/\bBitcoin\b/gu, 'the network’s name, as in «a rede Bitcoin» (docs/CONTENT-STYLE.md §9)'],
   [/\biPhone\b/gu, 'a device’s name'],
   [/\bSafari\b/gu, 'a browser’s name'],
   [/\bJavaScript\b/gu, 'a language’s name'],
@@ -147,6 +148,17 @@ describe('the record messages in pt-PT', () => {
     expect(formats).toContain('(Ledgers)');
     expect(leftover(formats, portuguese.get('page.file.formats') ?? '')).toEqual([]);
     expect(leftover('Proof of Calm', 'a Proof of Calm')).toEqual([]);
+  });
+
+  it('keeps the doors’ names whole and their price page’s path an argument (#772)', () => {
+    for (const key of ['doors.label.bitcoin-address', 'doors.label.bitpanda']) {
+      const message = english.get(key) ?? '';
+      expect(message).toMatch(/Bitcoin|Bitpanda/);
+      expect(leftover(message, portuguese.get(key) ?? '')).toEqual([]);
+    }
+    expect(leftover('My Bitpanda purchases', 'Bitpanda purchases')).toEqual(['purchases']);
+    expect(english.get('doors.price.counted')).toContain('{path}');
+    expect(portuguese.get('doors.price.counted')).toContain('{path}');
   });
 
   it.each([...english].filter(([, message]) => joins(message) > 0))('%s keeps its no-break joins', (key, message) => {
