@@ -59,12 +59,19 @@ describe('the door and offer pages', () => {
     );
   });
 
-  it('say the offer pages’ counted line with the price page’s path of their language', () => {
-    expect(text(doc('en/price/once').querySelector('main'))).toContain(
-      'Visits to the price page, /en/price, are counted: one number a day, with nothing about you.',
+  it('say the offer pages’ title, nothing-to-buy and counted lines with the price page’s path of their language', () => {
+    const en = text(doc('en/price/once').querySelector('main'));
+    expect(text(doc('en/price/once').querySelector('h1'))).toBe('What the app would cost');
+    expect(en).toContain('This offer is not built yet, so there is nothing to buy.');
+    expect(en).toContain(
+      'Proof of Calm counts visits to the price page, /en/price: one number a day, with nothing about you.',
     );
     const pt = text(doc('pt/price/once').querySelector('main'));
-    expect(pt).toContain('/pt/price');
+    expect(text(doc('pt/price/once').querySelector('h1'))).toBe('Quanto custaria a aplicação');
+    expect(pt).toContain('Esta oferta ainda não está construída, por isso não há nada para comprar.');
+    expect(pt).toContain(
+      'A Proof of Calm conta as visitas à página de preços, /pt/price: um número por dia, sem nada sobre si.',
+    );
     expect(pt).not.toContain('/en/price');
     for (const path of ['/en/price', '/pt/price']) expect(PRICE_PAGE.test(path)).toBe(true);
   });
@@ -113,7 +120,10 @@ describe('the door and offer pages', () => {
       '€29 a year, with the record free (not built yet)',
     );
     expect(text(doc('en/price/after-60-days').querySelector('[data-offer]'))).toBe(
-      'Free for 60 days, then €49 a year (not built yet)',
+      '€49 a year, the first 60 days at no charge (not built yet)',
+    );
+    expect(text(doc('pt/price/after-60-days').querySelector('[data-offer]'))).toBe(
+      '49 € por ano, sem custo nos primeiros 60 dias (ainda por construir)',
     );
     expect(text(doc('en/price/once').querySelector('[data-offer]'))).toBe('€79 once (not built yet)');
     for (const { prefix } of LANGUAGES)

@@ -161,15 +161,15 @@
     },
     "counted": "Not built yet. Proof of Calm counted this visit: one more for this page today, with nothing about you.",
     "price": {
-      "title": "What Proof of Calm would cost",
-      "link": "What Proof of Calm would cost (not built yet)",
+      "title": "What the app would cost",
+      "link": "What the app would cost",
       "offer": {
         "yearly-pass": "{price} a year, with the record free",
-        "after-60-days": "Free for 60 days, then {price} a year",
+        "after-60-days": "{price} a year, the first 60 days at no charge",
         "once": "{price} once"
       },
-      "nothing": "Proof of Calm is not built yet, so there is nothing to buy.",
-      "counted": "Visits to the price page, {path}, are counted: one number a day, with nothing about you."
+      "nothing": "This offer is not built yet, so there is nothing to buy.",
+      "counted": "Proof of Calm counts visits to the price page, {path}: one number a day, with nothing about you."
     }
   }
 }

@@ -632,7 +632,7 @@ describe('the not-built list', () => {
       "Another exchange's file, read on this device",
       "The year's figures I logged, listed for my tax return",
       'Where this goes if I keep going, on my own assumptions',
-      'What Proof of Calm would cost (not built yet)',
+      'What the app would cost',
     ]);
     expect(labels.filter((label) => VENUES.test(label))).toEqual(['My Bitpanda purchases, read on this device']);
     expect(plain(list.textContent)).not.toMatch(/€|\d/);
