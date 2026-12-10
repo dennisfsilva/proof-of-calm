@@ -180,9 +180,10 @@ the server cannot.
   production values, runs no scan: running the scan inside it is a launch item (planned: M4).
 - Rotation: the CoinGecko key and the Supabase secret key (`sb_secret_…`) yearly or on suspicion;
   the rotation checklist goes here and is not written yet. The private repository's
-  `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, does not exist yet.
-  It is to reach this one repository with Contents and Pull requests read and write, and no
-  Workflows permission, for 366 days, renewed by its expiry date and at once on any suspicion. One
+  `DATA_PR_TOKEN`, the owner's fine-grained token for the data pull requests, created by the owner on
+  2026-12-10 and saved in the private repository's Actions secrets, reaches this one repository with
+  Contents and Pull requests read and write, and no Workflows permission, and expires on 2027-12-10;
+  it is renewed by that date and at once on any suspicion. One
   step reads it: the private workflow's "Propose the data pull request", in a job with
   `permissions: {}` that runs no code of this repository and hands the token to git only through
   gh's credential helper (`tools/data/daily.md`, The data pull request). Its scope and renewal are

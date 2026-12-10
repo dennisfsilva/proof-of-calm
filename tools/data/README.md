@@ -236,7 +236,7 @@ root, after a run of `dataset.ts` and before the next:
 runs `dataset.ts`, `ecb.ts` and, once the rates are written, `dataset.ts` again after its commit
 (`daily.md`, Where it runs), so a coin Kraken lists in US dollars only takes the new rate the same
 day (Reference). A session runs them in that order and by hand only for a
-revision, or while the owner's token `DATA_PR_TOKEN` does not exist, and commits the dataset's files
+revision, or when the daily job's publish step fails (the owner's token `DATA_PR_TOKEN` exists since 2026-12-10), and commits the dataset's files
 and the rates in one commit: the published-days check refuses a pull request in which more than one
 commit changes the folder (The published-days check). It reads one file,
 `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, the whole history (about 8 MB on

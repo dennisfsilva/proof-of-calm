@@ -279,8 +279,9 @@ git with hooks off and gh from the runner image, and no pnpm, node or script of 
    `::notice::publish: auto-merge refused on #<n>; #<n> waits for the owner` and exits 0 when the
    repository refuses it.
 
-Its other refusals print `publish refused: <reason>` and fail the job. Until the owner's token
-exists, every run that changes the folder ends at step 3 (ADR-0059, The owner's item).
+Its other refusals print `publish refused: <reason>` and fail the job. Without the owner's token, a
+run that changes the folder ends at step 3 (ADR-0059, The owner's item); the token exists since
+2026-12-10 (`docs/SECURITY.md` §8).
 `publish-step.test.ts` runs the step's script against a bare repository and a stub gh, and
 `workflow.test.ts` holds the job to its pins, its permissions and its one secret.
 
