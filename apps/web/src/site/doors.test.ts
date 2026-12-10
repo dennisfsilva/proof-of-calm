@@ -68,7 +68,7 @@ describe('the door and offer pages', () => {
     );
     const pt = text(doc('pt/price/once').querySelector('main'));
     expect(text(doc('pt/price/once').querySelector('h1'))).toBe('Quanto custaria a aplicação');
-    expect(pt).toContain('A aplicação paga ainda não está construída, por isso não há nada para comprar.');
+    expect(pt).toContain('A aplicação paga ainda não está desenvolvida, por isso não há nada para comprar.');
     expect(pt).toContain(
       'A Proof of Calm conta as visitas à página de preços, /pt/price: um número por dia, sem nada sobre si.',
     );
@@ -130,10 +130,10 @@ describe('the door and offer pages', () => {
       '€49 a year, the first 60 days at no charge (not built yet)',
     );
     expect(text(doc('pt/price/yearly-pass').querySelector('[data-offer]'))).toBe(
-      '29 € por ano (ainda por construir), com o registo gratuito',
+      '29 € por ano (ainda por desenvolver), com o registo gratuito',
     );
     expect(text(doc('pt/price/after-60-days').querySelector('[data-offer]'))).toBe(
-      '49 € por ano, sem custo nos primeiros 60 dias (ainda por construir)',
+      '49 € por ano, sem custo nos primeiros 60 dias (ainda por desenvolver)',
     );
     expect(text(doc('en/price/once').querySelector('[data-offer]'))).toBe('€79 once (not built yet)');
     for (const { prefix } of LANGUAGES)

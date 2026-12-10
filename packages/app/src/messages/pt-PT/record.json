@@ -149,8 +149,8 @@
     "back": "Voltar ao registo"
   },
   "doors": {
-    "title": "Ainda por construir",
-    "notBuilt": "(ainda por construir)",
+    "title": "Ainda por desenvolver",
+    "notBuilt": "(ainda por desenvolver)",
     "label": {
       "bitcoin-address": "Um endereço Bitcoin, lido neste dispositivo",
       "bitpanda": "As minhas compras na Bitpanda, lidas neste dispositivo",
@@ -159,7 +159,7 @@
       "tax-figures": "Os valores do ano que registei, listados para a minha declaração fiscal",
       "projection": "Para onde isto vai se eu continuar, com os meus próprios pressupostos"
     },
-    "counted": "Ainda por construir. A Proof of Calm contou esta visita: mais uma para esta página hoje, sem nada sobre si.",
+    "counted": "Ainda por desenvolver. A Proof of Calm contou esta visita: mais uma para esta página hoje, sem nada sobre si.",
     "price": {
       "title": "Quanto custaria a aplicação",
       "link": "Quanto custaria a aplicação",
@@ -168,7 +168,7 @@
         "after-60-days": "{price} por ano, sem custo nos primeiros 60 dias {notBuilt}",
         "once": "{price}, pago uma vez {notBuilt}"
       },
-      "nothing": "A aplicação paga ainda não está construída, por isso não há nada para comprar.",
+      "nothing": "A aplicação paga ainda não está desenvolvida, por isso não há nada para comprar.",
       "counted": "A Proof of Calm conta as visitas à página de preços, {path}: um número por dia, sem nada sobre si."
     }
   }
