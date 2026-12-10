@@ -740,13 +740,14 @@ again.
    instructs or repeats a legal line.
 10. The page reads in English and in Portuguese; a visitor from the UK gets the 451 page (ADR-0029).
 11. Six counted doors and the price page, each a plain link to a page at a fixed address that says it
-    is not built yet and that the visit was counted. The doors: a Bitcoin address read from this
-    device; a Bitpanda read-only key kept on this device; the other assets a Trade Republic file
-    holds; "my exchange is" (a fixed alphabetical list, never free text); the year's figures for my
-    tax return; where this goes if I keep going, on my own assumptions. Opening one adds one to that
-    page's count for the day, with no identifier, no cookie and no script, and no door asks for an
-    email, an address or a key. The price page's offer alternates by week between the three offers of
-    ADR-0060 item 4.
+    is not built yet and that the visit was counted. The doors (ADR-0060's Reading of 2026-12-10): a
+    Bitcoin address, read on this device; my Bitpanda purchases, read on this device; other assets in
+    my file, not only crypto, which names no venue; another exchange's file, read on this device ("my
+    exchange is", which names no venue and has no list, `docs/LEGAL.md` §9); the year's figures I
+    logged, listed for my tax return; where this goes if I keep going, on my own assumptions. Opening
+    one adds one to that page's count for the day, with no identifier, no cookie and no script, and no
+    door asks for an email, an address or a key. The price page's offer alternates by week between the
+    three offers of ADR-0060 item 4, each at one final price.
 12. The home page `/` is the tool with its headline; every page stays `noindex`, and the page is
     shared by hand until `docs/RELEASE.md`'s launch list is met.
 13. The page meets its own script budget, set by `docs/ENGINEERING.md` §4's rule from a measured
@@ -795,9 +796,9 @@ the first share)
   sessions keep refreshing the closes by hand, so a purchase from the last days finds its close; the
   owner's read of the page's Portuguese; the page's visual baselines, rendered by `snapshots.yml` and
   merged by the owner; the landing's PR, which makes the tool the home page, merged by the owner.
-- Before the first share: the owner's yes or no on the fetch-order path, the first closes file of a
-  page load counted on its own path (`docs/LEGAL.md` §9's L1 item, ADR-0063; session 6's doors PR
-  asks it).
+- Answered no by the owner on 2026-12-10: the fetch-order path, the first closes file of a page load
+  counted on its own path (`docs/LEGAL.md` §9's L1 item, ADR-0063). Every closes file the page fetches
+  goes through `/data/p/`, and the count reads files.
 - Before the first share: the processor terms with the host confirmed (GDPR Art. 28(3);
   `docs/LEGAL.md` §9's L2 item), and Upstash's terms read, though the counts it stores carry no
   visitor's data (`docs/research/measurement-2026-12.md` §4).
