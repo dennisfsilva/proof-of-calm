@@ -192,8 +192,8 @@ the server cannot.
   Marketplace integration sets, read in that order behind `server-only` (`apps/web/lib/server/store.ts`),
   in Vercel's Production environment only. The counting middleware writes to the store only where
   `VERCEL_ENV` is `production`, so a preview or a local run counts into memory even with a pair set;
-  production with neither pair writes one error line per instance and counts nothing. The read-only
-  pair, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, lives in `apps/web/.env.local` for the weekly report
+  production with neither pair, or with a pair the client refuses (a malformed URL), writes one error
+  line per instance, naming no value, and counts nothing; the page answers as ever. The read-only pair, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, lives in `apps/web/.env.local` for the weekly report
   alone and is set in no Vercel environment; neither the app nor the middleware reads it.
 - No secrets in logs; no request bodies in logs.
 
