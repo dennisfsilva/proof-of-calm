@@ -1845,3 +1845,19 @@ D8) once `PUBLISH.display` is on.
   for the visitor: nothing reads `Accept-Language` or redirects, and no page links to its twin, so a German browser
   on `/en/record` gets the English page (`apps/web/e2e/record-language.spec.ts`). Lighthouse still measures `/en/`
   only.
+
+## Deviations recorded on 2026-12-10
+
+- **2026-12-10, the measurement record counts in Routing Middleware, not in `server/`** (§1, §2; M3, #772).
+  ADR-0028's counting of the counted paths runs in Vercel's Routing Middleware, `apps/web/middleware.ts`, not in
+  the one API function: the door, price and keep pages and the closes under `/data/p/` stay static files, and the
+  middleware passes each request on, the price page rewritten to the week's offer, and adds one to a fixed field of
+  the UTC day's hash in `waitUntil` (ADR-0063). Its `config.matcher` is a literal array of those paths alone, so no
+  other request starts it; it reads the method, the path and the clock, sets no header but the pass-on, and a store
+  failure changes no response. It runs on the Node.js runtime, the function's, which Vercel requires of a
+  middleware. Its code is `apps/web/lib/counts/count.ts`, bundled by `apps/web/scripts/bundle-api.ts` beside the
+  function's into `server-dist/middleware.mjs` under the `react-server` condition, so `server-only` resolves to its
+  empty module as in §2's bundle; `middleware.ts` re-exports that file, and `apps/web/scripts/bundle-api.test.ts`
+  imports it in plain Node. The deployment run of Lighthouse leaves out every counted path
+  (`tools/lighthouse/vercel.ts`), and robots.txt disallows them once the pages are indexable
+  (`apps/web/lib/site/indexing.ts`).
