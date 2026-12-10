@@ -661,7 +661,7 @@ read settles it, with both sides and the default the product follows until then:
   expect a computed tax result (R6.q6)? For the label: it names figures only (R6.q1, R6.q8).
   Against: it ties them to a tax return (R6.q1), and a cost under a lot rule is a tax result
   (R6.q7). Default: §6 Q14's door sentence; the page holds only that it is not built yet and that
-  the visit was counted (R6.q4).
+  visits to it are counted (R6.q4).
 - VAT in the price offer (R7). Is a not-built offer an invitation to purchase or advertising that
   must show "the price inclusive of taxes" (R7.q1, R7.q8)? Against: an offer that says the app
   cannot be bought may not enable a decision to purchase (R2.q13). §7 item 1 decides the VAT in the
@@ -692,7 +692,7 @@ later read settles it, with both sides and the default the product follows until
   so the records it reports err high by the coins per record and the Keep share errs low; the owner
   answered no on 2026-12-10 (#772), so every closes file the page fetches goes through `/data/p/`
   and `prices` counts files, not records; the door
-  pages say the visit was counted, the offer page behind the price page says that visits to the price
+  pages say that visits to them are counted, the offer page behind the price page says that visits to the price
   page are counted, and the Privacy text names every count, the
   keep page's too;
   while L1 is open, this default governs §5's Cookie-free statement row: the statement says what

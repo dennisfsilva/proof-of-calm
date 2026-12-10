@@ -740,7 +740,7 @@ again.
    instructs or repeats a legal line.
 10. The page reads in English and in Portuguese; a visitor from the UK gets the 451 page (ADR-0029).
 11. Six counted doors and the price page, each a plain link to a page at a fixed address that says it
-    is not built yet and that the visit was counted. The doors (ADR-0060's Reading of 2026-12-10): a
+    is not built yet and that visits to it are counted. The doors (ADR-0060's Reading of 2026-12-10): a
     Bitcoin address, read on this device; my Bitpanda purchases, read on this device; other assets in
     my file, not only crypto, which names no venue; another exchange's file, read on this device ("my
     exchange is", which names no venue and has no list, `docs/LEGAL.md` §9); the year's figures I

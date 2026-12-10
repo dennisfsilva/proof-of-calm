@@ -136,7 +136,7 @@ None. The review's red team argued for testing a wider product alongside; item 4
     until that rule is recorded, and the measurement record gives the chosen exchange no field, so a list would
     add no count.
   - The tax-figures door reads "The year's figures I logged, listed for my tax return", and its page holds only
-    that it is not built yet and that the visit was counted. Reason: `docs/LEGAL.md` §6 Q14 and §9's default
+    that it is not built yet and that visits to it are counted. Reason: `docs/LEGAL.md` §6 Q14 and §9's default
     for that label (R6).
   - The price page's three offers each show one final price, since `docs/LEGAL.md` §4 asks for one and the
     decision's "EUR 29 to 79" is a range: EUR 29 a year with the record free; EUR 49 a year, the first 60 days
@@ -150,7 +150,9 @@ None. The review's red team argued for testing a wider product alongside; item 4
     is a static file, so a price there would be wrong two weeks in three; "free" does not open an offer
     (`docs/CONTENT-STYLE.md` §2), and the record page is built and the record costs nothing, so neither line
     says that Proof of Calm is not built or would cost.
-  - Each door page says "Not built yet. Proof of Calm counted this visit: one more for this page today, with
-    nothing about you." Each offer page says "Proof of Calm counts visits to the price page, /en/price: one
+  - Each door page says "Not built yet. Proof of Calm counts visits to this page: one number a day, with nothing
+    about you." Changed on 2026-12-10 (#840) from a line that said this visit was counted, because a count can
+    fail or not happen (a missing or refused store pair, a store error, a preview), so the line states the
+    practice rather than this visit. Each offer page says "Proof of Calm counts visits to the price page, /en/price: one
     number a day, with nothing about you.", naming its language's price page. Reason: an offer page opened at its own address is
     not counted (ADR-0063 decision 2), so its line speaks of the price page, which is, and stays true either way.
