@@ -31,6 +31,9 @@ const KRAKEN = {
 const FROM_RECORD = /(?<![\w.])100(?![\w.])|2025-03-01|01\/03\/2025|2025-12-0\d|0\.0011|SYNTH|00000000-0000-4000/;
 const RECORD_KEY = 'poc.page-record';
 const KEPT_KEY = 'poc.page-kept';
+/** The Keep bar's paragraphs in order: never kept is the link, then its sentence; changed is its sentence, then the link. */
+const NEVER = ['Keep this record', 'Closing this tab can erase it.'];
+const CHANGED = ['The record changed after the file was handed to your browser.', 'Keep the changed record'];
 
 let requests: Request[] = [];
 let errors: string[] = [];
@@ -293,7 +296,7 @@ test('a purchase without units stays out of the file, the status counts it and t
   await expect(page).toHaveURL(/\/en\/record$/);
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   const bar = page.locator('section[data-keep-bar]');
-  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
+  await expect(bar.locator('p')).toHaveText(NEVER);
   await expect(bar.getByRole('link', { name: 'Keep this record' })).toHaveAttribute('href', '/en/keep');
   expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).toBeNull();
   expectNoPageError();
@@ -349,7 +352,11 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
   await expect(bar).toBeHidden();
   await typePurchase(page, '100', '2025-03-01', 1);
   await expect(bar).toBeVisible();
-  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
+  // Never kept: two paragraphs, the link's and then the sentence's, the sentence on its own line under the link.
+  await expect(bar.locator('p')).toHaveText(NEVER);
+  const link = await bar.locator('p').first().boundingBox();
+  const sentence = await bar.locator('p').nth(1).boundingBox();
+  expect(sentence?.y).toBeGreaterThanOrEqual((link?.y ?? Number.POSITIVE_INFINITY) + (link?.height ?? 0));
   await bar.getByRole('link', { name: 'Keep this record' }).click();
   await expect(page).toHaveURL(/\/en\/keep$/);
   await expect(save(page)).toBeVisible();
@@ -364,6 +371,7 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
   await expect(page).toHaveURL(/\/en\/record$/);
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
   await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');
+  await expect(bar.locator('p')).toHaveCount(1);
   const [time, date] = await bar.locator('time').allTextContents();
   expect(time).toBe('12:00');
   expect(date).toMatch(/\d{4}/);
@@ -378,7 +386,7 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
     page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
   await page.evaluate((key) => sessionStorage.removeItem(key), KEPT_KEY);
   await restore();
-  await expect(bar).toHaveText('Keep this record Closing this tab can erase it.');
+  await expect(bar.locator('p')).toHaveText(NEVER);
   await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [KEPT_KEY, stamp ?? ''] as const);
   await restore();
   await expect(bar).toContainText('The record file was handed to your browser at 12:00 on ');
@@ -386,13 +394,12 @@ test('the record page’s Keep bar says never kept, then handed at a time, then 
   // A purchase typed after the file was handed: the stamp stays, the bar says the record changed and links the keep
   // page again.
   await typePurchase(page, '250', '2025-06-02', 2);
-  const changed = 'The record changed after the file was handed to your browser. Keep the changed record';
-  await expect(bar).toHaveText(changed);
+  await expect(bar.locator('p')).toHaveText(CHANGED);
   expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).toBe(stamp);
   await expect(bar.getByRole('link', { name: 'Keep the changed record' })).toHaveAttribute('href', '/en/keep');
   await page.reload();
   await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
-  await expect(bar).toHaveText(changed);
+  await expect(bar.locator('p')).toHaveText(CHANGED);
   expectNoPageError();
   expect(await violations(page)).toEqual([]);
 
