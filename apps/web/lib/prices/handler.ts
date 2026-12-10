@@ -1,8 +1,8 @@
 // GET /api/prices (ADR-0006, ADR-0036): the whole coin × currency matrix from CoinGecko at most once
-// per PRICE_TTL.serverSeconds per instance, and once across instances through the shared cache
-// (ADR-0045 §2), served from the CDN for ten minutes; when the upstream fails, the last good copy with
-// its time and `x-proof-of-calm-stale: true`, for less than 24 hours after its fetch; with nothing to
-// serve, 503. Every answer passes the core's schema.
+// per PRICE_TTL.serverSeconds per warm instance (the shared cache is memory per instance until the
+// Runtime Cache store lands, lib/server/shared-cache.ts), served from the CDN for ten minutes; when the
+// upstream fails, the last good copy with its time and `x-proof-of-calm-stale: true`, for less than 24
+// hours after its fetch; with nothing to serve, 503. Every answer passes the core's schema.
 import {
   CURRENCIES,
   type CurrencyCode,
@@ -52,9 +52,13 @@ export function createPricesHandler(deps: PricesDeps): (request: Request) => Pro
   let copiedAt = Number.NEGATIVE_INFINITY;
   let failedAt = Number.NEGATIVE_INFINITY;
   let inflight: Promise<Copy | null> | null = null;
+  // The store's last good copy as this instance last read it, or its absence, kept until the next
+  // upstream attempt, so an outage spends one GET a minute per instance at most (the design's §4).
+  let storedRead: Promise<Copy | null> | null = null;
   const ttlMs = PRICE_TTL.serverSeconds * 1000;
 
   const refresh = async (): Promise<Copy | null> => {
+    storedRead = null;
     try {
       const matrix = await fetchMatrix(deps.fetch, deps.apiKey());
       const fresh: Copy = { matrix, fetchedAt: instantFromEpochMs(deps.now()) };
@@ -100,13 +104,16 @@ export function createPricesHandler(deps: PricesDeps): (request: Request) => Pro
 
   /**
    * This instance's copy while it is young, else the shared one in the store (a cold instance after an
-   * outage, or another instance that fetched more recently).
+   * outage, or another instance that fetched more recently), read once per upstream attempt.
    */
   const lastGood = async (): Promise<Copy | null> => {
     const local = young(copy, LAST_GOOD_MAX_AGE_SECONDS * 1000);
     if (local !== null) return local;
-    const stored = await deps.store.get(LAST_GOOD_KEY).catch(() => null);
-    return young(parseCopy(stored), LAST_GOOD_MAX_AGE_SECONDS * 1000);
+    storedRead ??= deps.store
+      .get(LAST_GOOD_KEY)
+      .catch(() => null)
+      .then(parseCopy);
+    return young(await storedRead, LAST_GOOD_MAX_AGE_SECONDS * 1000);
   };
 
   const current = async (): Promise<{ copy: Copy | null; stale: boolean }> => {

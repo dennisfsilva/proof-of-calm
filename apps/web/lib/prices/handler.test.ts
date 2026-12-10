@@ -206,6 +206,27 @@ describe('GET /api/prices (ADR-0006, ADR-0036)', () => {
     expect((await response.json()).at).toBe('2025-10-17T08:59:00.000Z');
   });
 
+  it('a cold instance during an outage reads the stored copy once a minute at most, the copy or its absence (docs/research/measurement-2026-12.md §4)', async () => {
+    const warm = setup();
+    await warm.get();
+    const stored = (await warm.store.get(LAST_GOOD_KEY)) ?? '';
+    for (const copy of [stored, null]) {
+      const cold = setup({ status: 503 });
+      if (copy !== null) await cold.store.set(LAST_GOOD_KEY, copy);
+      const read = vi.spyOn(cold.store, 'get');
+      for (let i = 0; i < 5; i += 1) {
+        expect((await cold.get()).status).toBe(copy === null ? 503 : 200);
+        cold.advance(10_000);
+      }
+      expect(cold.fetch).toHaveBeenCalledTimes(1);
+      expect(read).toHaveBeenCalledTimes(1);
+      cold.advance(10_000);
+      await cold.get();
+      expect(cold.fetch).toHaveBeenCalledTimes(2);
+      expect(read).toHaveBeenCalledTimes(2);
+    }
+  });
+
   it('serves no last good copy fetched 24 hours ago or more, and stores it for 24 hours only (ADR-0036)', async () => {
     const { get, fetch, advance, store } = setup();
     const set = vi.spyOn(store, 'set');
