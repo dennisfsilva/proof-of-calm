@@ -92,14 +92,14 @@ const unescaped = (html: string) => html.replaceAll('&#x27;', "'").replaceAll('&
 const mainOf = (html: string) => unescaped(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
 
 // The trust block (issue #771, Settled copy; docs/LEGAL.md §4, The public record page): after the page, inside its
-// main column, the six items in the settled order, the owner's two lines visible as placeholders until the owner
-// writes them, and the source link opening the public repository in a new tab, as every outside link on the page does.
+// main column, the six items in the settled order, the owner's two lines as the owner wrote them on 2026-12-10, and
+// the source link opening the public repository in a new tab, as every outside link on the page does.
 describe('the record page’s trust block', () => {
   const html = mainOf(renderSitePage('en/record', assets, data));
   const block = html.slice(html.indexOf('<section aria-labelledby="trust-title"'));
   const ITEMS = [
-    '[Owner: who built Proof of Calm, in your words]',
-    '[Owner: how Proof of Calm is paid for, in your words]',
+    'Proof of Calm is built by one person in Portugal.',
+    'Its builder pays its costs. It has no investors and shows no ads.',
     'Source code',
     "What leaves this device: the pages you open, and a request for each coin's daily closes in euros, which names the coin. No amount, units, date, or row of a file is sent.",
     "The site's host receives your internet address with each request.",
@@ -121,8 +121,8 @@ describe('the record page’s trust block', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
-  it('renders both owner lines with the [Owner: marker, so an unfilled one shows', () => {
-    expect(block.match(/\[Owner:/g)).toHaveLength(2);
+  it("renders both owner lines in the owner's words, with no [Owner: marker left", () => {
+    expect(block).not.toContain('[Owner:');
   });
 
   it('links the public repository in a new tab with noopener', () => {

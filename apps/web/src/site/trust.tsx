@@ -2,7 +2,7 @@ import { SOURCE_URL } from '../../lib/site/pages';
 import { englishLang, useSiteLanguage, useSiteTranslator } from '../../lib/site-messages';
 
 // The record page's trust block (docs/LEGAL.md §4, The public record page): who built Proof of Calm and how it is paid
-// for, both the owner's own words and shown as placeholders until the owner writes them; the source code, opened in a
+// for, both in the owner's own words (written on 2026-12-10); the source code, opened in a
 // new tab as every outside link on the page is; what leaves the device; the host's receipt of the address, with no
 // retention period until the owner's read of the host (§9); and what the record file is once Proof of Calm is gone.
 // In the page's language; a line its language's site file leaves in English carries `lang="en"` (CONTENT-STYLE §9).

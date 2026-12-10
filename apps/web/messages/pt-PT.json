@@ -9,8 +9,8 @@
     "home": "Início",
     "trust": {
       "heading": "Sobre a Proof of Calm",
-      "builtBy": "[Owner: quem criou a Proof of Calm, por palavras suas]",
-      "paidFor": "[Owner: como a Proof of Calm é financiada, por palavras suas]",
+      "builtBy": "A Proof of Calm é desenvolvida por uma pessoa em Portugal.",
+      "paidFor": "Quem a desenvolve paga os custos. Não tem investidores nem mostra anúncios.",
       "source": "Código-fonte",
       "leaves": "O que sai deste dispositivo: as páginas que abre e, por cada moeda, um pedido dos fechos diários dela em euros, que indica a moeda. Não são enviados montantes, unidades, datas nem linhas de ficheiros.",
       "address": "O fornecedor de alojamento do site recebe o seu endereço de internet em cada pedido.",
