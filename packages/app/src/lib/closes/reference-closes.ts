@@ -23,6 +23,12 @@ export type ClosesFailure =
 /** The dataset file of a coin, relative to the site's origin. */
 export const closesPath = (coin: CoinId) => `/data/prices/${coin}-EUR.json`;
 
+/**
+ * The same file at the record page's own path, which only that page fetches: `vercel.json` rewrites it to
+ * `closesPath`, and the measurement record counts each request there (ADR-0063, `apps/web/lib/counts/fields.ts`).
+ */
+export const pageClosesPath = (coin: CoinId) => `/data/p/${coin}-EUR.json`;
+
 const failed = <T>(kind: ClosesFailure['kind']): Result<T, ClosesFailure> => ({ ok: false, error: { kind } });
 
 /**
@@ -59,15 +65,17 @@ async function loadJson(
 }
 
 /**
- * Loads one coin's reference closes in EUR, as `loadJson` reads its file; a dataset of this coin with no day is
- * unpublished, and one that fails the schema or names another coin is invalid.
+ * Loads one coin's reference closes in EUR, as `loadJson` reads its file at the path `path` makes (`closesPath`, or
+ * the record page's `pageClosesPath`); a dataset of this coin with no day is unpublished, and one that fails the
+ * schema or names another coin is invalid.
  */
 export async function loadReferenceCloses(
   coin: CoinId,
   fetcher: typeof fetch = fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  path: (coin: CoinId) => string = closesPath,
 ): Promise<Result<Dataset, ClosesFailure>> {
-  const body = await loadJson(closesPath(coin), fetcher, timeoutMs);
+  const body = await loadJson(path(coin), fetcher, timeoutMs);
   if (!body.ok) return body;
   const parsed = DatasetSchema.safeParse(body.value);
   if (!parsed.success || parsed.data.coin !== coin) return failed('invalid');

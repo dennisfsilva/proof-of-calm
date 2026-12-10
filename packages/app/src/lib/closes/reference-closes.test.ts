@@ -9,6 +9,7 @@ import {
   loadDatasetIndex,
   loadRates,
   loadReferenceCloses,
+  pageClosesPath,
   ratesPath,
   toPriceHistory,
   usdCoinsOf,
@@ -45,6 +46,20 @@ describe('loadReferenceCloses', () => {
     await loadReferenceCloses(BTC, fetcher);
     expect(asked).toEqual(['/data/prices/BTC-EUR.json']);
     expect(closesPath('ETH' as CoinId)).toBe('/data/prices/ETH-EUR.json');
+  });
+
+  // ADR-0063: the record page asks for the same file at the path only it uses, which vercel.json rewrites to
+  // /data/prices/ and the measurement record counts; the app keeps its own path.
+  it('asks at the path the builder given makes, the record page’s under /data/p/', async () => {
+    const asked: string[] = [];
+    const fetcher: typeof fetch = async (input) => {
+      asked.push(String(input));
+      return json(DATASET);
+    };
+    const result = await loadReferenceCloses(BTC, fetcher, 1_000, pageClosesPath);
+    expect(result).toEqual({ ok: true, value: DATASET });
+    expect(asked).toEqual(['/data/p/BTC-EUR.json']);
+    expect(pageClosesPath('ETH' as CoinId)).toBe('/data/p/ETH-EUR.json');
   });
 
   it('a 404 is unpublished', async () => {
