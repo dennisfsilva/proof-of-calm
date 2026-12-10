@@ -169,11 +169,10 @@ There has been no release yet. This section lists what the app and its published
   publishes them, from 10 Sep 2013 to 3 Dec 2026: the rates the simulator converts with. The
   ECB's own terms apply to them.
 - From 3 Dec 2026, a scheduled private job writes the coin files and the rates again after the
-  day's closes. They still reach this repository by hand. That job can also propose the changed
-  files as a pull request to this repository under the owner's token, but only when the refresh
-  changed them and the ECB's rates were read. Its title is `chore(data): update the reference
-  closes through <L> and the ECB's rates through <R>`. Until the owner adds that token, it
-  proposes nothing and prints `publish: no token, <n> files changed`.
+  day's closes. From 10 Dec 2026, under the owner's token, it proposes the changed files as a pull
+  request to this repository, but only when the refresh changed them and the ECB's rates were
+  read; the refresh by hand stays as the fallback. Its title is `chore(data): update the reference
+  closes through <L> and the ECB's rates through <R>`.
 - The repository's checks refuse a change that removes a published day or changes its sources,
   unless the whole dataset is withdrawn. From 4 Dec 2026, they also refuse a day that returns after
   a withdrawal with sources other than the ones published for it before the withdrawal. They also
