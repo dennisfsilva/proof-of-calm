@@ -61,14 +61,14 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 - [ ] The counted pages' robots.txt lines decided in the switch's PR. Their `Disallow:` lines
       (`COUNTED_PREFIXES` in `apps/web/lib/site/indexing.ts`, #833) keep crawlers from ever fetching
       those pages, so crawlers never see the pages' noindex (#838), and the indexable record page links
-      to the door and price pages. Google's documentation (read 2026-12-10,
+      to the door, price and keep pages. Google's documentation (read 2026-12-10,
       https://developers.google.com/search/docs/crawling-indexing/block-indexing): "For the noindex rule
       to be effective, the page or resource must not be blocked by a robots.txt file, and it has to be
       otherwise accessible to the crawler. If the page is blocked by a robots.txt file or the crawler
       can't access the page, the crawler will never see the noindex rule, and the page can still appear
       in search results, for example if other pages link to it." The PR takes one of two options: drop
       the `Disallow:` lines and accept crawler visits in the counts, or keep them and add
-      `rel="nofollow"` to the record page's links to the door and price pages.
+      `rel="nofollow"` to the record page's links to the door, price and keep pages.
 - [ ] UK handling implemented as decided in ADR-0029 and tested; the two checks below run once
       from a UK vantage point against the production domain, because the e2e suite only injects
       Vercel's geolocation header (ADR-0045 Risks).
