@@ -3,6 +3,8 @@
 // the public pages lose the X-Robots-Tag header and the robots meta, and the build writes sitemap.xml and
 // robots.txt. `/`, the legal pages and the app stay noindex either way. Plain node loads this module.
 
+import { DOOR_SLUGS } from '../counts/fields.ts';
+
 /** False until the owner's launch (docs/RELEASE.md): every page keeps the noindex header and meta. */
 export const PUBLIC_INDEXABLE = false as const;
 
@@ -18,6 +20,19 @@ export const PUBLIC_PREFIXES = ['/en/', '/pt/'] as const;
  */
 export const NOINDEX_PAGES = ['/en/keep', '/pt/keep'] as const;
 
+/**
+ * The paths middleware.ts counts (ADR-0063), kept from crawlers so that a crawl adds nothing to the record; robots.txt
+ * matches by prefix, so the price page's line covers its three offers.
+ */
+const COUNTED_PREFIXES = [
+  ...['/en', '/pt'].flatMap((lang) => [
+    ...DOOR_SLUGS.map((slug) => `${lang}/door/${slug}`),
+    `${lang}/price`,
+    `${lang}/keep`,
+  ]),
+  '/data/p/',
+];
+
 export type IndexFile = { file: string; text: string };
 
 /** sitemap.xml with every public page and robots.txt naming it; nothing while the pages are not indexable. */
@@ -31,8 +46,9 @@ export function indexFiles(indexable: boolean, origin: string, paths: readonly s
     '</urlset>',
     '',
   ];
+  const disallowed = COUNTED_PREFIXES.map((path) => `Disallow: ${path}\n`).join('');
   return [
     { file: 'sitemap.xml', text: sitemap.join('\n') },
-    { file: 'robots.txt', text: `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n` },
+    { file: 'robots.txt', text: `User-agent: *\nAllow: /\n${disallowed}\nSitemap: ${origin}/sitemap.xml\n` },
   ];
 }
