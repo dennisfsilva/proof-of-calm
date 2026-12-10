@@ -115,6 +115,13 @@ describe('the door and offer pages', () => {
     });
   }
 
+  it('set both counted lines in one class, and the price line as body text (brand, #772’s fix round)', () => {
+    const classOf = (html: string, start: string) => new RegExp(`<p class="([^"]*)">${start}`).exec(html)?.[1];
+    expect(classOf(renderSitePage('en/door/bitpanda', [], data), 'Not built yet\\.')).toBe('text-16 text-ink-2');
+    expect(classOf(renderSitePage('en/price/once', [], data), 'Proof of Calm counts')).toBe('text-16 text-ink-2');
+    expect(doc('en/price/once').querySelector('[data-offer]')?.getAttribute('class')).toBe('text-16');
+  });
+
   it('price each offer once, in euros, with no word on VAT', () => {
     expect(text(doc('en/price/yearly-pass').querySelector('[data-offer]'))).toBe(
       '€29 a year, with the record free (not built yet)',

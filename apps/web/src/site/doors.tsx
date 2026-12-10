@@ -1,6 +1,7 @@
 // The counted doors and the price page's offers (docs/ROADMAP.md M3, Done when 11; ADR-0060's Reading of 2026-12-10):
-// one static page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying that Proof of Calm
-// has not built it and that the visit was counted. No island, no script and no field: the middleware counts the request
+// one static page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying that it is not
+// built yet and what was counted: a door its own visit, an offer the visits to the price page, since an offer's own
+// address counts nothing (ADR-0063 decision 2). No island, no script and no field: the middleware counts the request
 // before the page is served (lib/counts), and /en/price and /pt/price answer with the week's offer page.
 
 import { type PageLanguage, RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
@@ -23,7 +24,8 @@ const PRICES: Readonly<Record<Offer, Money>> = {
   once: decimal<Money>('79'),
 };
 
-const NOTE = 'text-16 text-ink-2';
+/** The counted line of every door and offer page: body size in the secondary ink. */
+const COUNTED_LINE = 'text-16 text-ink-2';
 const LINK = 'inline-flex min-h-target items-center text-16 text-ink underline underline-offset-4 hover:text-ink-2';
 
 const doorsOf = (language: PageLanguage) =>
@@ -55,7 +57,7 @@ function frame(language: PageLanguage, heading: string, lines: ReactNode): React
 export function doorPage({ slug, language }: { slug: DoorSlug; language: PageLanguage }): DoorRendered {
   const t = doorsOf(language);
   const label = t(`doors.label.${slug}`);
-  return { title: label, body: frame(language, label, <p className="text-16">{t('doors.counted')}</p>) };
+  return { title: label, body: frame(language, label, <p className={COUNTED_LINE}>{t('doors.counted')}</p>) };
 }
 
 /** An offer's page: the price and "not built yet" in one element, that there is nothing to buy, and the counted line. */
@@ -66,11 +68,11 @@ export function offerPage({ offer, language }: { offer: Offer; language: PageLan
   const title = t('doors.price.title');
   const lines = (
     <>
-      <p data-offer={offer} className="font-semibold text-20">
+      <p data-offer={offer} className="text-16">
         {t(`doors.price.offer.${offer}`, { price })} {t('doors.notBuilt')}
       </p>
       <p className="text-16">{t('doors.price.nothing')}</p>
-      <p className={NOTE}>{t('doors.price.counted', { path: `${PAGE_PREFIX[language]}price` })}</p>
+      <p className={COUNTED_LINE}>{t('doors.price.counted', { path: `${PAGE_PREFIX[language]}price` })}</p>
     </>
   );
   return { title, body: frame(language, title, lines) };
