@@ -8,7 +8,7 @@ import { loadSiteData, renderSitePage, sitePages } from './render';
 // Before every release). While the identity fields under `legal.owner` are drafts, in en.json and, for the three worded
 // ones, in pt-PT.json, a marker on a page is one of their values, and anything else fails, a trust line's for example.
 // Once no field holds a marker, no page may hold one, and the failure names each page. The Privacy notice's
-// host-retention placeholder is gone: its sentence is written (ADR-0045 Deviations of 2026-12-11).
+// host-retention placeholder is gone: its sentence is written from the host's facts (docs/LEGAL.md §9, L2).
 // The pages render as links.test.ts renders them, without the built head's hashed assets.
 
 const MARKER = '[Owner:';
