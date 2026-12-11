@@ -316,6 +316,25 @@ test('a tab whose every purchase lacks units downloads nothing and says no file 
   expectNoPageError();
 });
 
+// ADR-0036, the Reading of 2026-12-10: the record page lists none of the eight coins Kraken lists in US dollars only,
+// but a tab's record can still hold one, and the record file restores in the app with the same purchases.
+test('a record holding NEXO, which the record page no longer lists, downloads with it and is stamped kept', async ({
+  page,
+}, testInfo) => {
+  await seedRecord(page, [{ ...seeded('1', '5'), coin: 'NEXO', fromUsd: true }, seeded('2', '0.0011')]);
+  const event = page.waitForEvent('download');
+  await save(page).click();
+  const download = await event;
+  await expect(keepStatus(page)).toContainText(`${FILE_NAME} was handed to your browser`);
+  await expect(keepStatus(page)).not.toContainText('Purchases not in the file');
+  const path = testInfo.outputPath(FILE_NAME);
+  await download.saveAs(path);
+  const file = JSON.parse(readFileSync(path, 'utf8')) as { entries: { coin: string }[] };
+  expect(file.entries.map((entry) => entry.coin).sort()).toEqual(['BTC', 'NEXO']);
+  expect(await page.evaluate((key) => sessionStorage.getItem(key), KEPT_KEY)).not.toBeNull();
+  expectNoPageError();
+});
+
 test('the request log of the keep page carries no amount, date or units', async ({ page }) => {
   await writeRecord(page);
   requests = [];
