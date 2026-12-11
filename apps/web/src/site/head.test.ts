@@ -1,3 +1,4 @@
+import { RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import type { CalendarDate } from '@proofofcalm/core';
@@ -222,6 +223,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     expect(home).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
     expect(home).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(home).not.toContain('rel="canonical"');
+    // The domain's link preview is the record page's own sentence (ADR-0045 Deviations of 2026-12-11).
+    const { description } = RECORD_MESSAGES.en.page;
+    expect(home).toContain(`<meta name="description" content="${description}">`);
+    expect(home).toContain(`<meta property="og:description" content="${description}">`);
   });
 
   it('has no home page in another language', () => {
