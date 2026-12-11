@@ -45,7 +45,7 @@ describe('the counted pages, with the switch on', () => {
     for (const path of ['/en/price', '/pt/price']) expect(NOINDEX_PAGES).toContain(path);
     // Besides them only the legal pages in pt-PT, which stay noindex as the English ones do (legal-pt.test.ts).
     const legal = TRANSLATED_LEGAL.map((slug) => `/pt/${slug}`);
-    for (const path of NOINDEX_PAGES.filter((page) => !legal.includes(page))) expect(counted(path), path).toBe(true);
-    for (const path of legal) expect(NOINDEX_PAGES).toContain(path);
+    // indexing.ts writes the pt-PT legal paths out (the service worker loads it): the uncounted entries are exactly them.
+    expect(NOINDEX_PAGES.filter((page) => !counted(page))).toEqual(legal);
   });
 });

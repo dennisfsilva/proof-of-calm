@@ -4,7 +4,6 @@
 // robots.txt. `/`, the legal pages and the app stay noindex either way. Plain node loads this module.
 
 import { DOOR_SLUGS, OFFERS } from '../counts/fields.ts';
-import { TRANSLATED_LEGAL } from './pages.ts';
 
 /** False until the owner's launch (docs/RELEASE.md): every page keeps the noindex header and meta. */
 export const PUBLIC_INDEXABLE = false as const;
@@ -26,12 +25,13 @@ const countedPages = (lang: '/en' | '/pt') => [
  * The public pages that stay out of search whatever PUBLIC_INDEXABLE says: the keep pages, which show only what one
  * tab holds, and every page middleware.ts counts, the price page's three offers included, so that a crawl adds nothing
  * to the record. The legal pages in pt-PT under `/pt/` stay noindex as the English ones do. The build gives them the
- * robots meta and no sitemap line, and vercel.json keeps their noindex header.
+ * robots meta and no sitemap line, and vercel.json keeps their noindex header. They are written out here, not read from
+ * pages.ts, because the service worker loads this module and pages.ts would pull in the app's site types;
+ * counted-noindex.test.ts holds them equal to TRANSLATED_LEGAL.
  */
-export const NOINDEX_PAGES: readonly string[] = (['/en', '/pt'] as const).flatMap((lang) => [
-  ...countedPages(lang),
-  ...OFFERS.map((offer) => `${lang}/price/${offer}`),
-]).concat(TRANSLATED_LEGAL.map((slug) => `/pt/${slug}`));
+export const NOINDEX_PAGES: readonly string[] = (['/en', '/pt'] as const)
+  .flatMap((lang) => [...countedPages(lang), ...OFFERS.map((offer) => `${lang}/price/${offer}`)])
+  .concat(['/pt/terms', '/pt/privacy', '/pt/cookies', '/pt/contact']);
 
 /**
  * The paths middleware.ts counts, kept from crawlers in robots.txt, which matches by prefix, so the price page's line
