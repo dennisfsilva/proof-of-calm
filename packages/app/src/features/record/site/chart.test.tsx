@@ -74,12 +74,13 @@ const mixedCredit = () => {
 };
 
 describe('the record page’s chart', () => {
-  it('stands hidden between the status line and the list’s counted-to line, with no style attribute', () => {
+  it('stands hidden between the country chips and the list’s counted-to line, with no style attribute', () => {
     const { html, doc } = render();
     expect(html).not.toContain('style=');
     const figure = one(doc, 'figure[data-chart]');
     expect(figure.hidden).toBe(true);
-    expect(figure.previousElementSibling?.getAttribute('role')).toBe('status');
+    // The status line sits above the form's fields, so the chart no longer follows it (page.tsx).
+    expect(figure.previousElementSibling?.tagName).toBe('FIELDSET');
     expect(figure.nextElementSibling?.matches('[data-held-to]')).toBe(true);
     expect(figure.nextElementSibling?.nextElementSibling?.tagName).toBe('OL');
   });

@@ -216,6 +216,25 @@ function Page({ coins, portugal, today, links, language }: SiteRecordPageProps) 
         </a>
       </p>
       <form method="dialog" className="flex noscript:hidden flex-col gap-stack-md">
+        {/* Above the fields: after Write down the cursor goes back to Coin, and a phone's keyboard covers what is below. */}
+        <div role="status" aria-live="polite" className="text-16">
+          {/* Said once, right after a Remove, before the remaining total; the next render leaves it out. */}
+          <template data-removed="">{t.rich('status.removed', { coin: slot('coin'), date: slot('date') })}</template>
+          <template data-count="one">
+            {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
+          </template>
+          <template data-count="day">
+            {t.rich('status.day', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
+          </template>
+          <template data-count="other">
+            {t.rich('status.other', {
+              count: slot('count'),
+              paid: slot('paid'),
+              first: slot('first'),
+              last: slot('last'),
+            })}
+          </template>
+        </div>
         {/* No field names its hint here: the page's script sets aria-describedby only while the hint shows (accname 2A). */}
         <div className="flex flex-col gap-stack-xs">
           <label htmlFor="record-coin" className={LABEL}>
@@ -289,24 +308,6 @@ function Page({ coins, portugal, today, links, language }: SiteRecordPageProps) 
           </div>
         </fieldset>
         {portugal !== null && <Portugal rules={portugal.rules} card={portugal.card} date={date} />}
-        <div role="status" aria-live="polite" className="text-16">
-          {/* Said once, right after a Remove, before the remaining total; the next render leaves it out. */}
-          <template data-removed="">{t.rich('status.removed', { coin: slot('coin'), date: slot('date') })}</template>
-          <template data-count="one">
-            {t.rich('status.one', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
-          </template>
-          <template data-count="day">
-            {t.rich('status.day', { count: slot('count'), paid: slot('paid'), date: slot('date') })}
-          </template>
-          <template data-count="other">
-            {t.rich('status.other', {
-              count: slot('count'),
-              paid: slot('paid'),
-              first: slot('first'),
-              last: slot('last'),
-            })}
-          </template>
-        </div>
         <RecordChart />
         {/* The day every line's days held count to: the script fills it from the same day, in the same pass. */}
         <p hidden data-held-to="" className={NOTE}>
