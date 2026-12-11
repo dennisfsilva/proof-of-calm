@@ -39,6 +39,7 @@ const render = () => {
         keep: '/en/keep',
         doors: doorLinks('/en/'),
         price: '/en/price',
+        otherLanguage: '/pt/record',
       }}
       language="en"
     />,

@@ -42,6 +42,7 @@ const linksOf = (prefix: '/en/' | '/pt/') => ({
   keep: `${prefix}keep`,
   doors: DOORS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
   price: `${prefix}price`,
+  otherLanguage: prefix === '/en/' ? '/pt/record' : '/en/record',
 });
 const LINKS = linksOf('/en/');
 const ROOT = resolve(import.meta.dirname, '../../../../../..');
@@ -136,6 +137,25 @@ describe('SiteRecordPage', () => {
     expect(
       status.compareDocumentPosition(one(doc, 'button[type="submit"]')) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  // The owner's choice of 2026-12-11: a visitor on one language's page reaches the other's by one link at the top,
+  // named in its own language and marked with it, outside the form so it shows without script.
+  it.each([
+    ['en', '/en/', '/pt/record', 'Português', 'pt-PT'],
+    ['pt-PT', '/pt/', '/en/record', 'English', 'en'],
+  ] as const)('in %s opens with the link to the other language’s page, before the headline', (language, prefix, href, name, lang) => {
+    const { doc } = render({ language, links: linksOf(prefix) });
+    const link = one(doc, `a[hreflang="${lang}"]`);
+    expect(link.getAttribute('href')).toBe(href);
+    expect(link.textContent).toBe(name);
+    expect(link.getAttribute('lang')).toBe(lang);
+    expect(link.hasAttribute('target')).toBe(false);
+    expect(link.closest('form')).toBeNull();
+    expect(link.querySelector('svg, img')).toBeNull();
+    expect(link.className).toContain('min-h-target');
+    expect(link.compareDocumentPosition(one(doc, 'h1')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(doc.body.querySelector('a')).toBe(link);
   });
 
   it('offers the coins in one search field, with no select, no option chosen and the list hidden', () => {

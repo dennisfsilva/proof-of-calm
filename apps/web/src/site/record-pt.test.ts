@@ -53,6 +53,20 @@ describe('the record pages under /pt/', () => {
     expect(hrefs(renderSitePage('en/keep', assets, data))).toContain('/en/record');
   });
 
+  it('link each record page to its twin in the other language before the headline, named in that language', () => {
+    for (const [name, href, lang, label] of [
+      ['en/record', '/pt/record', 'pt-PT', 'Português'],
+      ['pt/record', '/en/record', 'en', 'English'],
+    ] as const) {
+      const html = renderSitePage(name, assets, data);
+      const link = new RegExp(`<a href="${href}"([^>]*)>${label}</a>`).exec(html);
+      expect(link, name).not.toBeNull();
+      expect(link?.[1], name).toMatch(new RegExp(`\\blang="${lang}"`));
+      expect(link?.[1], name).toMatch(new RegExp(`\\bhreflang="${lang}"`, 'i'));
+      expect(link?.index ?? Infinity, name).toBeLessThan(html.indexOf('<h1'));
+    }
+  });
+
   it('refuse a language their prefix does not give', () => {
     expect(() => renderSitePage('en/record', assets, data, 'pt-PT')).toThrow('en/record has no pt-PT page');
     expect(() => renderSitePage('pt/record', assets, data, 'en')).toThrow('pt/record has no en page');
