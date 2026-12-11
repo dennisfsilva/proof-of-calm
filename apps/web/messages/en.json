@@ -113,7 +113,7 @@
       "hosting": {
         "title": "Hosting: Vercel",
         "notice": "Vercel's privacy notice",
-        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose functions run in Frankfurt. It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. [Owner: the host's retention and locations] Vercel's own privacy notice, linked below, covers anything else it keeps.",
+        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose API runs in Frankfurt. It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. Vercel keeps its runtime logs, which record some of these requests, for up to 1\u00a0day. Its network serves the pages and price files from a location near you; the count also runs on that network, not only in Frankfurt. Vercel's own privacy notice, linked below, covers anything else it keeps.",
         "p2": "Vercel reads the country of each request, so visitors in the United Kingdom see the page that says {product} is not available there.",
         "p3": "Data reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard contractual clauses. The legal basis is {product}'s legitimate interest in serving the site and protecting it from abuse (GDPR art. 6(1)(f))."
       },
