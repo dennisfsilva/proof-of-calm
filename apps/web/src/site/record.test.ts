@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
+import {
+  KeepCountriesSchema,
+  keepFile,
+  type PageRecord,
+  type Purchase,
+  readKept,
+  writeKept,
+} from '@proofofcalm/app/features/record/site/island';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
-import type { CalendarDate } from '@proofofcalm/core';
+import { type CalendarDate, type CoinId, CoinSchema, type Instant, type Money, type Units } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import * as z from 'zod/mini';
 import { recordCoins } from './record';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
@@ -103,6 +112,50 @@ describe('the keep page', () => {
     const html = renderSitePage('en/keep', assets, { ...data, islands });
     expect(html).not.toContain('<script');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+  });
+
+  // The record page lists none of the eight coins (ADR-0036, the Reading of 2026-12-10), but a tab's record can still
+  // hold one, so the record file the keep page writes still holds it and restores in the app with the same purchases
+  // (.claude/rules/record-page.md).
+  describe('with a record holding a coin the record page no longer lists', () => {
+    // The attributes the keep island parses (islands/keep.ts), as the build writes them.
+    const html = renderSitePage('en/keep', assets, data);
+    const attribute = (name: string): unknown =>
+      JSON.parse(unescaped(new RegExp(` ${name}="([^"]*)"`).exec(html)?.[1] ?? 'null'));
+    const coins = z.array(CoinSchema).parse(attribute('data-coins'));
+    const countries = KeepCountriesSchema.parse(attribute('data-countries'));
+    const now = '2026-12-10T10:00:00.000Z' as Instant;
+    const purchase = (n: number, coin: string): Purchase => ({
+      id: `00000000-0000-4000-8000-00000000000${n}`,
+      coin: coin as CoinId,
+      paid: '100' as Money,
+      date: '2025-03-01' as CalendarDate,
+      units: '0.5' as Units,
+      estimated: true,
+      krakenOnly: true,
+      fromUsd: coin === 'NEXO',
+    });
+    const record = (purchases: Purchase[]): PageRecord => ({ v: 1, country: null, purchases });
+
+    it('writes a file holding NEXO beside Bitcoin, leaves nothing out and stamps the record kept', () => {
+      const both = record([purchase(1, 'NEXO'), purchase(2, 'BTC')]);
+      const result = keepFile(both, coins, countries, now);
+      if (!result.ok) throw new Error(result.error.code);
+      expect(result.value.file.entries.map((each) => each.coin).sort()).toEqual(['BTC', 'NEXO']);
+      expect(result.value.leftOut).toBe(0);
+      const stored = new Map<string, string>();
+      const storage = {
+        setItem: (key: string, value: string) => stored.set(key, value),
+        getItem: (key: string) => stored.get(key) ?? null,
+      };
+      writeKept(storage, both, now, result.value.leftOut);
+      expect(readKept(storage)?.at).toBe(now);
+    });
+
+    it('writes a file for a record holding NEXO only', () => {
+      const result = keepFile(record([purchase(1, 'NEXO')]), coins, countries, now);
+      expect(result.ok && result.value.file.entries.map((each) => each.coin)).toEqual(['NEXO']);
+    });
   });
 });
 

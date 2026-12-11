@@ -13,6 +13,7 @@ import {
   pageCoins,
   publishedEnd,
   readCoinOption,
+  recordableCoins,
 } from './coins.ts';
 
 // The record page's one search field over the coins with reference closes (no native select: WebKit refuses one under
@@ -224,6 +225,9 @@ describe('pageCoins', () => {
     };
     const named = eight.map((id) => known(id, id, 2));
     expect(pageCoins(all, named)).toEqual([]);
+    // The keep page still writes them: a tab's record can hold one, and the record file restores in the app.
+    expect(ids(recordableCoins(index, catalogue))).toEqual(['BTC', 'NEXO']);
+    expect(ids(recordableCoins(all, named)).toSorted()).toEqual(eight);
   });
 });
 

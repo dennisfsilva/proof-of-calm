@@ -13,7 +13,7 @@ import {
   type RecordLinks,
   SiteRecordPage,
 } from '@proofofcalm/app/features/record/site';
-import { pageCoins } from '@proofofcalm/app/features/record/site/island';
+import { pageCoins, recordableCoins } from '@proofofcalm/app/features/record/site/island';
 import { OFFERED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { DatasetIndexSchema } from '@proofofcalm/data';
@@ -36,6 +36,14 @@ const recordLinks = (prefix: '/en/' | '/pt/'): RecordLinks => ({
 /** The coins the page offers: each coin of the dataset's `index` that the catalogue offers, alphabetical by name. */
 export function recordCoins(index: unknown): PageCoin[] {
   return pageCoins(DatasetIndexSchema.parse(index), OFFERED);
+}
+
+/**
+ * The coins the keep page writes the record file with: every coin of the dataset's `index` that the catalogue offers,
+ * those the page no longer lists included, since a tab's record can still hold one and the app keeps them.
+ */
+export function keepCoins(index: unknown): PageCoin[] {
+  return recordableCoins(DatasetIndexSchema.parse(index), OFFERED);
 }
 
 type RecordInput = {
