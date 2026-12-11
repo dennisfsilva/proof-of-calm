@@ -8,6 +8,7 @@
 
 import type { CountrySite } from '@proofofcalm/app/features/learn/site';
 import {
+  OTHER_LANGUAGE,
   type PageCoin,
   type PageLanguage,
   RECORD_MESSAGES,
@@ -25,14 +26,21 @@ import { TrustBlock } from './trust';
 /** Where each language's record and keep pages live: the prefix that gives the page its language. */
 export const PAGE_PREFIX: Readonly<Record<PageLanguage, '/en/' | '/pt/'>> = { en: '/en/', 'pt-PT': '/pt/' };
 
-/** The record page's links under its language's prefix: /pt/record links /pt/keep, /pt/door/<slug> and /pt/price. */
-const recordLinks = (prefix: '/en/' | '/pt/'): RecordLinks => ({
-  risk: '/risk',
-  otherAssets: `${prefix}door/other-assets`,
-  keep: `${prefix}keep`,
-  doors: DOOR_SLUGS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
-  price: `${prefix}price`,
-});
+/**
+ * The record page's links under its language's prefix: /pt/record links /pt/keep, /pt/door/<slug> and /pt/price, and
+ * at its top its twin in the other language, /en/record.
+ */
+const recordLinks = (language: PageLanguage): RecordLinks => {
+  const prefix = PAGE_PREFIX[language];
+  return {
+    risk: '/risk',
+    otherAssets: `${prefix}door/other-assets`,
+    keep: `${prefix}keep`,
+    doors: DOOR_SLUGS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
+    price: `${prefix}price`,
+    otherLanguage: `${PAGE_PREFIX[OTHER_LANGUAGE[language]]}record`,
+  };
+};
 
 /** The coins the page offers: each coin of the dataset's `index` that the catalogue offers, alphabetical by name. */
 export function recordCoins(index: unknown): PageCoin[] {
@@ -75,7 +83,7 @@ export function recordPage({ countries, coins, recordable, today, islands, langu
             coins={coins}
             portugal={portugal}
             today={today}
-            links={recordLinks(PAGE_PREFIX[language])}
+            links={recordLinks(language)}
             language={language}
           />
           <TrustBlock />
