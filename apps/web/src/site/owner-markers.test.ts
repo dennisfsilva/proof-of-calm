@@ -1,26 +1,24 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import messages from '../../messages/en.json';
+import ptMessages from '../../messages/pt-PT.json';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // No page the build writes shows an `[Owner:` marker nobody left there on purpose (docs/LEGAL.md §5; docs/RELEASE.md,
-// Before every release). While the identity fields under `legal.owner` are drafts, a marker on a page is one of their
-// values or the Privacy notice's host-retention placeholder, and anything else fails, a trust line's for example. Once
-// no field holds a marker, no page may hold one but the host-retention placeholder, and the failure names each page.
-// The identity fields and the host's retention are two owner gates (docs/LEGAL.md §9, L2; docs/ROADMAP.md, M3), so
-// filling the fields first keeps this green; the check before the first share finds that line (docs/RELEASE.md).
+// Before every release). While the identity fields under `legal.owner` are drafts, in en.json and, for the three worded
+// ones, in pt-PT.json, a marker on a page is one of their values, and anything else fails, a trust line's for example.
+// Once no field holds a marker, no page may hold one, and the failure names each page. The Privacy notice's
+// host-retention placeholder is gone: its sentence is written from the host's facts (docs/LEGAL.md §9, L2).
 // The pages render as links.test.ts renders them, without the built head's hashed assets.
 
 const MARKER = '[Owner:';
-/** The Privacy notice's placeholder for the host's retention, which stays until the owner reads the host's terms. */
-const HOST_RETENTION = "[Owner: the host's retention and locations]";
-/**
- * The markers a page may still hold once no owner field holds one. The PR that writes the owner's retention line from
- * the read of the host's terms removes HOST_RETENTION from this list in the same change.
- */
-const ALLOWED_ONCE_FILLED: readonly string[] = [HOST_RETENTION];
-
 type Owner = Readonly<Record<string, string>>;
+
+/** The owner file as the pages read it: en.json's fields and pt-PT.json's worded ones, named `pt-PT.<field>`. */
+const OWNER: Owner = {
+  ...messages.legal.owner,
+  ...Object.fromEntries(Object.entries(ptMessages.legal.owner).map(([field, value]) => [`pt-PT.${field}`, value])),
+};
 type Page = readonly [name: string, html: string];
 
 /** React's escapes undone, so a marker reads as the owner's value does. */
@@ -53,9 +51,9 @@ function markerStarts(html: string): number[] {
 /** The marker at a position as a person would quote it: up to its bracket, a tag or 80 characters. */
 const quoted = (html: string, at: number) => html.slice(at).match(/^\[Owner:[^\]<]{0,80}\]?/)?.[0] ?? MARKER;
 
-/** Every marker on the pages that is neither one the owner's fields hold nor the host-retention placeholder. */
+/** Every marker on the pages that none of the owner's fields holds. */
 function strayMarkers(owner: Owner, pages: readonly Page[]): string[] {
-  const allowed = [...Object.values(owner).flatMap(markersIn), HOST_RETENTION];
+  const allowed = Object.values(owner).flatMap(markersIn);
   return pages.flatMap(([name, html]) =>
     markerStarts(html)
       .filter((at) => !allowed.some((marker) => html.startsWith(marker, at)))
@@ -63,16 +61,11 @@ function strayMarkers(owner: Owner, pages: readonly Page[]): string[] {
   );
 }
 
-/**
- * Each page still holding a marker other than the allowed ones once no owner field holds one, with what it holds; none
- * while a field is a draft.
- */
+/** Each page still holding a marker once no owner field holds one, with what it holds; none while a field is a draft. */
 function markedOnceFilled(owner: Owner, pages: readonly Page[]): string[] {
   if (Object.values(owner).some((value) => value.includes(MARKER))) return [];
   return pages.flatMap(([name, html]) => {
-    const starts = markerStarts(html).filter(
-      (at) => !ALLOWED_ONCE_FILLED.some((marker) => html.startsWith(marker, at)),
-    );
+    const starts = markerStarts(html);
     return starts.length === 0 ? [] : [`${name}: ${starts.map((at) => quoted(html, at)).join(' ')}`];
   });
 }
@@ -82,13 +75,10 @@ const pageNames = (findings: readonly string[]) =>
   [...new Set(findings.map((finding) => finding.slice(0, finding.indexOf(':'))))].join(', ');
 
 /** A signed owner file of fictional values. */
-const FILLED: Owner = Object.fromEntries(Object.keys(messages.legal.owner).map((field) => [field, `Filled ${field}`]));
+const FILLED: Owner = Object.fromEntries(Object.keys(OWNER).map((field) => [field, `Filled ${field}`]));
 
 /** Three pages in the shapes the build writes markers in: running text, an attribute, and none. */
-const PRIVACY: Page = [
-  'privacy',
-  `<p>It receives each request. ${HOST_RETENTION} Vercel's own notice covers the rest.</p>`,
-];
+const PRIVACY: Page = ['privacy', "<p>It receives each request. Vercel's own notice covers the rest.</p>"];
 const SAMPLE: readonly Page[] = [
   PRIVACY,
   ['contact', '<a href="mailto:[Owner: contact e-mail]">[Owner: contact e-mail]</a>'],
@@ -101,19 +91,25 @@ describe('the [Owner: markers on the site pages', () => {
     for (const name of ['terms', 'privacy', 'cookies']) expect(page(name), name).toContain(messages.legal.owner.date);
     expect(page('contact')).toContain(messages.legal.owner.email);
     expect(page('contact')).toContain(messages.legal.owner.address);
+    for (const name of ['pt/terms', 'pt/privacy', 'pt/cookies'])
+      expect(page(name), name).toContain(ptMessages.legal.owner.date);
+    expect(page('pt/contact')).toContain(messages.legal.owner.email);
   });
 
-  it('keeps the host-retention placeholder the one the Privacy notice holds', () => {
-    expect(markersIn(messages.legal.privacy.hosting.p1)).toEqual([HOST_RETENTION]);
+  it("finds no marker in the Privacy notice but the owner fields' values", () => {
+    const privacy = [messages.legal.privacy, ptMessages.legal.privacy].flatMap((notice) =>
+      markersIn(JSON.stringify(notice)),
+    );
+    expect(privacy).toEqual([]);
   });
 
-  it("shows no marker but an owner field's and the host-retention placeholder", () => {
-    const stray = strayMarkers(messages.legal.owner, PAGES);
+  it("shows no marker but an owner field's", () => {
+    const stray = strayMarkers(OWNER, PAGES);
     expect(stray, `markers no owner field holds, on ${pageNames(stray)}`).toEqual([]);
   });
 
-  it('shows no marker but the host-retention placeholder once no owner field holds one', () => {
-    const marked = markedOnceFilled(messages.legal.owner, PAGES);
+  it('shows no marker once no owner field holds one', () => {
+    const marked = markedOnceFilled(OWNER, PAGES);
     expect(marked, `pages still holding an [Owner: marker: ${pageNames(marked)}`).toEqual([]);
   });
 
@@ -133,13 +129,14 @@ describe('the [Owner: markers on the site pages', () => {
     ]);
   });
 
-  it('names each page still holding an identity marker once filled, the retention line its own gate', () => {
+  it('names each page still holding an identity marker once filled', () => {
     expect(markedOnceFilled(FILLED, SAMPLE)).toEqual(['contact: [Owner: contact e-mail] [Owner: contact e-mail]']);
     expect(pageNames(markedOnceFilled(FILLED, SAMPLE))).toBe('contact');
     expect(markedOnceFilled(FILLED, [PRIVACY, ['en/record', '<p>Nothing here.</p>']])).toEqual([]);
-    const stray: Page = ['privacy', `<p>${HOST_RETENTION} Run by [Owner: legal name].</p>`];
+    const stray: Page = ['privacy', '<p>Run by [Owner: legal name].</p>'];
     expect(markedOnceFilled(FILLED, [stray])).toEqual(['privacy: [Owner: legal name]']);
     expect(markedOnceFilled({ ...FILLED, vat: '[Owner: VAT number]' }, SAMPLE)).toEqual([]);
+    expect(markedOnceFilled({ ...FILLED, 'pt-PT.date': '[Owner: data]' }, SAMPLE)).toEqual([]);
     expect(markedOnceFilled({ ...FILLED, vat: '' }, [PRIVACY])).toEqual([]);
   });
 });

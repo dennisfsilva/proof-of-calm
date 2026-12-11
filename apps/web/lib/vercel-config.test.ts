@@ -8,7 +8,7 @@ import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
 import { PUBLIC_INDEXABLE } from './site/indexing';
-import { LEGAL_PAGES, SECURITY_TXT_PATH } from './site/pages';
+import { LEGAL_PATHS, SECURITY_TXT_PATH } from './site/pages';
 import { type VercelJson, vercelConfig } from './vercel-config';
 
 // The hashes recomputed from the texts, not read from the constants the writer uses.
@@ -17,7 +17,7 @@ const inputs = {
   bootHash: sha256(BOOT_SCRIPT),
   notAvailableStyleHash: sha256(NOT_AVAILABLE_STYLE),
   appRoutes: APP_ROUTES,
-  legalPaths: LEGAL_PAGES.map((page) => page.path),
+  legalPaths: LEGAL_PATHS,
   securityTxtPath: SECURITY_TXT_PATH,
   indexable: PUBLIC_INDEXABLE,
 };
@@ -163,6 +163,12 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/cookies',
       '/contact',
       '/contact/',
+      '/pt/terms',
+      '/pt/privacy/',
+      '/pt/cookies',
+      '/pt/contact',
+      '/pt/risk',
+      '/pt/terms/extra',
       '/terms/extra',
       '/Terms',
       '/.well-known/security.txt',
@@ -265,7 +271,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     }
   });
 
-  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds, and on every counted page', () => {
+  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds, on every counted page and on the pt-PT legal pages', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.
     const tags = (path: string) =>
@@ -275,6 +281,9 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
         .map((header) => header.value);
     // The clean URL and the file the build writes for it.
     for (const path of ['/en/keep', '/en/keep.html', '/pt/keep', '/pt/keep.html'])
+      expect(tags(path), path).toEqual(['noindex, nofollow']);
+    // The legal pages in pt-PT stay noindex as the English ones do (indexing.ts).
+    for (const path of ['/pt/terms', '/pt/privacy.html', '/pt/cookies', '/pt/contact.html'])
       expect(tags(path), path).toEqual(['noindex, nofollow']);
     // The doors, the price page and its offers, which middleware.ts counts (ADR-0063).
     for (const path of [

@@ -99,7 +99,7 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = [PRELOAD, STYLESHEET];
 
-  it('writes nine pages: the home page, the five legal pages, offline, 404 and not-available', () => {
+  it('writes thirteen pages: the home page, the five legal pages, four of them again in pt-PT, offline, 404 and not-available', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'terms',
@@ -107,6 +107,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'risk',
       'cookies',
       'contact',
+      'pt/terms',
+      'pt/privacy',
+      'pt/cookies',
+      'pt/contact',
       '~offline',
       '404',
       'not-available',

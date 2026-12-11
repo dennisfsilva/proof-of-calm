@@ -18,11 +18,16 @@ const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
-  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors', () => {
+  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors and the legal pages', () => {
     const pages = sitePages(data);
     const english = pages.indexOf('en/keep');
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
+    // The four legal pages in pt-PT are site pages, written first (legal-pt.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
+      'pt/terms',
+      'pt/privacy',
+      'pt/cookies',
+      'pt/contact',
       'pt/record',
       'pt/keep',
     ]);

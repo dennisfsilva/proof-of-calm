@@ -804,8 +804,10 @@ the first share)
   28(3); `docs/LEGAL.md` §9's L2 item). Upstash's terms were read on 2026-12-11: its DPA names no
   plan, so its cover of the free tier is not established, and the counts it stores carry no visitor's
   data (ADR-0061, Readings recorded on 2026-12-11; `docs/research/measurement-2026-12.md` §4).
-- Before the first share: the Privacy text's retention sentence, from Pro's runtime-log period and
-  the host's locations (`docs/LEGAL.md` §9's L2 item, ADR-0063).
+- Before the first share: the owner's read and merge of the Privacy text's retention sentence,
+  written on 2026-12-11 from the host's runtime-log period and locations in the pull request that
+  adds the four legal pages in pt-PT; what remains is the owner reading the Portuguese and merging
+  (`docs/LEGAL.md` §9's L2 item, ADR-0063).
 - Weighed by the owner on 2026-12-11: the first share goes out with the count on, L1 open and the
   CNPD's guidance on audience measurement unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
 - During the spike: the owner's iPhone.

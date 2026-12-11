@@ -13,6 +13,24 @@ export const LEGAL_PAGES = [
 export type LegalSlug = (typeof LEGAL_PAGES)[number]['slug'];
 
 /**
+ * The legal pages also written in pt-PT, at `/pt/<slug>` (ADR-0045 Deviations of 2026-12-11); Risk stays at `/risk`,
+ * in English, for every language.
+ */
+export const TRANSLATED_LEGAL = ['terms', 'privacy', 'cookies', 'contact'] as const;
+
+/** A legal page's path in a language: under `/pt/` for pt-PT where the page is translated, otherwise its own. */
+export function legalPath(slug: LegalSlug, language: string): string {
+  const translated = (TRANSLATED_LEGAL as readonly string[]).includes(slug);
+  return language === 'pt-PT' && translated ? `/pt/${slug}` : `/${slug}`;
+}
+
+/** Every legal page's path, the English ones and the pt-PT ones, which the UK block leaves open (ADR-0029). */
+export const LEGAL_PATHS: readonly string[] = [
+  ...LEGAL_PAGES.map((page) => page.path),
+  ...TRANSLATED_LEGAL.map((slug) => `/pt/${slug}`),
+];
+
+/**
  * The public pages' paths under `/en/` (docs/GROWTH.md §2.6), which the static Learn pages link with plain
  * anchors. Each resolves to a page the build prerenders (`src/site/render.tsx`): the Learn index and its
  * modules, the country list and one page per country, and the holding-date page, which has no tool yet.

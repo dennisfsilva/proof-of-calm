@@ -1913,3 +1913,20 @@ D8) once `PUBLISH.display` is on.
   `record.page.otherLanguage` in the page's messages, marked with the language it names (`lang` and `hreflang`),
   before the headline and outside the form, in the same tab. Still nothing chooses a language for the visitor, and
   the head carries no alternates (`apps/web/src/site/record-pt.test.ts`).
+
+- **2026-12-11, Terms, Privacy, the Cookie-free statement and Contact in pt-PT under `/pt/`** (§6; M3, #858). This
+  ends, for these four pages, the entry of 2026-11-24 on the drafted legal pages in pt-PT and the 2026-11-18
+  entry's "English only" for the build: `apps/web/messages/pt-PT.json` holds the four pages' objects, `legal.version`
+  and the three owner fields written in words (`legalForm`, `mailHost`, `date`, `WORDED_OWNER_FIELDS` in
+  `apps/web/src/site/legal.tsx`), the settled text the owner reads before merging. The values without words (name,
+  address, e-mails, NIF, VAT number, register, manager) stay in `apps/web/messages/en.json` alone, and
+  `ownerValues(language)` lays pt-PT's three fields over them, so `legalValues`' signature does not change.
+  `SITE_PAGES` in `apps/web/src/site/render.tsx` gains four built pages, `pt/<slug>`, written as
+  `dist/pt/<slug>.html`: site pages, not public ones: no sitemap line, their language taken from the prefix, and a
+  request for one in English throws. `legalPath(slug, language)` in `apps/web/lib/site/pages.ts` gives `/pt/<slug>` in pt-PT for
+  the four (`TRANSLATED_LEGAL`) and the English path otherwise, Risk and German included; the foot and `LegalLink`
+  use it, so every page under `/pt/` links the four there and `/risk` as before. `LEGAL_PATHS`, the English paths
+  and the four, is the UK route's exemption (ADR-0029; `vercel.json`'s route gains four alternatives and no new
+  form), and `NOINDEX_PAGES` in `apps/web/lib/site/indexing.ts` gains them, so they stay noindex as the English legal
+  pages do after the indexing switch. Risk is built at `/risk` alone, in English, for every language; German keeps the English legal pages (`apps/web/src/site/legal-pt.test.ts`,
+  `apps/web/src/site/site-language.test.ts`).

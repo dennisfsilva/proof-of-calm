@@ -15,6 +15,127 @@
     }
   },
   "legal": {
+    "owner": {
+      "legalForm": "[Owner: forma jurídica]",
+      "mailHost": "[Owner: o fornecedor de e-mail numa só frase: Nome, em País, ao abrigo de Salvaguarda (ou na UE); conserva os registos de e-mail durante N dias]",
+      "date": "[Owner: data de publicação, como 1\u00a0de\u00a0dezembro\u00a0de\u00a02026]"
+    },
+    "version": "Versão 1, {date}.",
+    "terms": {
+      "title": "Termos de utilização",
+      "lead": "A {product} é software para conservar um registo das suas compras de cripto e, na aplicação, um plano definido por si. Estes termos aplicam-se à página do registo e à aplicação.",
+      "who": {
+        "title": "Quem a fornece",
+        "p1": "{name}, {legalForm}, {address}, fornece a {product}. A página Contacto indica todas as formas de contactar o fornecedor."
+      },
+      "what": {
+        "title": "O que é e o que não é",
+        "p1": "Na página do registo, a {product} regista cada compra que introduz ou lê do ficheiro de uma plataforma: data, montante pago e unidades. As unidades são introduzidas, lidas do ficheiro ou estimadas a partir do fecho de referência desse dia. A página mostra há quanto tempo detém cada uma.",
+        "p2": "Na aplicação, a {product} conserva um plano definido por si e cada compra que regista, com a data, o montante e as unidades. Mostra em que ponto desse plano está. A página do registo e a aplicação mostram, para cada compra, o primeiro dia depois do período da regra de detenção de um país abrangido. Mostram as fontes da regra, exceto enquanto esta está em revisão. Nesse caso, a página do registo deixa de mostrar esse dia, e a aplicação continua a mostrá-lo.",
+        "p3": "Não é uma plataforma de negociação, uma carteira, um corretor nem um consultor. Não coloca ordens, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal."
+      },
+      "age": {
+        "title": "Idade",
+        "p1": "A {product} destina-se a pessoas com 18 anos ou mais e não se dirige a crianças."
+      },
+      "countries": {
+        "title": "Onde não está disponível",
+        "p1": "A {product} não está disponível no Reino Unido. Os visitantes no Reino Unido veem uma página que o indica, e estas páginas legais."
+      },
+      "data": {
+        "title": "Os seus dados",
+        "p1": "Na página do registo, as suas compras ficam no separador da página até o fechar, salvo se o navegador reabrir o separador com os dados. A página «Conservar este registo» oferece-lhe um ficheiro do registo para transferir, a sua própria cópia das compras que têm unidades. Na aplicação, o plano e os movimentos ficam no navegador, neste dispositivo, e a exportação nas Definições dá-lhe a sua própria cópia. A {product} não tem cópia de nenhum dos dois e não os pode restaurar.",
+        "p2": "O Aviso de privacidade diz o que chega ao servidor da {product} e porquê."
+      },
+      "use": {
+        "title": "Utilização aceitável",
+        "p1": "Não use a {product} para infringir a lei, para atacar ou sobrecarregar o serviço, nem para contornar o bloqueio no Reino Unido.",
+        "p2": "Para assinalar conteúdo na {product} que considere ilegal, escreva para {dsaEmail}, indicando onde se encontra e porquê. Recebe uma confirmação de que a mensagem chegou e, depois, a decisão, com os motivos."
+      },
+      "prices": {
+        "title": "Preços e dados de mercado",
+        "p1": "Na aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko. A página do registo e a aplicação também usam fechos de referência, que são fechos diários em euros. A {product} calcula-os a partir dos dados públicos da Kraken e da Bitstamp, ou usa o fecho da própria Kraken quando só a Kraken tem um. Ninguém pode negociar a estes fechos.",
+        "p2": "Quando a Kraken só cota uma moeda em dólares dos EUA, a {product} converte os fechos à taxa de câmbio de referência do BCE. Faz o mesmo com os fechos que a aplicação mostra noutra moeda de pagamento. Qualquer um destes valores pode estar atrasado, incompleto ou errado.",
+        "p3": "A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que tome nem pelo respetivo resultado."
+      },
+      "risk": {
+        "title": "Risco",
+        "p1": "Os criptoativos são muito voláteis, e pode perder todo o dinheiro investido. A {product} não está registada junto de nenhum supervisor financeiro nem sujeita a qualquer supervisão financeira, e nenhum sistema de indemnização dos investidores ou de proteção de depósitos cobre os criptoativos.",
+        "p2": "A {product} nunca lhe oferece um investimento e nunca pede a sua frase de recuperação, uma chave privada, a chave de API de uma plataforma de negociação ou os respetivos dados de acesso, nem moedas nem dinheiro para as comprar. O Aviso sobre riscos tem mais informação."
+      },
+      "changes": {
+        "title": "Disponibilidade e alterações",
+        "p1": "A utilização da {product} não tem custos, e nada nela está à venda. O serviço pode estar indisponível por vezes, e pode mudar.",
+        "p2": "Uma alteração a estes termos é publicada nesta página, com nova versão e data, antes de se aplicar."
+      },
+      "liability": {
+        "title": "Responsabilidade",
+        "p1": "A {product} responde de acordo com a lei aplicável a estes termos. Nada nestes termos limita os seus direitos de consumidor."
+      },
+      "law": {
+        "title": "Lei aplicável e litígios",
+        "p1": "Aplica-se a lei portuguesa. Se for consumidor e viver noutro país da UE, mantém a proteção da legislação de defesa do consumidor desse país.",
+        "p2": "A {product} ainda não cobra nada. Antes de cobrar o que quer que seja, a página Contacto vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer."
+      }
+    },
+    "privacy": {
+      "title": "Aviso de privacidade",
+      "lead": "O código da própria {product}, que faz funcionar as contagens, a aplicação e estas páginas, não conserva nenhum endereço IP. O fornecedor de alojamento, a Vercel, recebe o seu endereço IP em cada pedido, para lhe responder e para proteger o site. A {product} nunca vende nem partilha nada sobre si para fins de publicidade.",
+      "controller": {
+        "title": "Quem é o responsável",
+        "p1": "{name}, {legalForm}, {address}, é o responsável pelo tratamento dos dados pessoais descritos neste aviso. Escreva para {privacyEmail} sobre os seus dados."
+      },
+      "device": {
+        "title": "O que fica no seu dispositivo",
+        "p1": "A {product} não tem contas. Na página do registo, as suas compras, introduzidas ou lidas de um ficheiro, e o país que escolheu ficam no separador da página. Ficam lá até fechar o separador, salvo se o navegador reabrir o separador com os dados. A página lê um ficheiro neste dispositivo e nunca o envia.",
+        "p2": "Na aplicação, o plano, os movimentos e as definições ficam no navegador, neste dispositivo. Cada pedido de preços indica, no máximo, uma moeda e uma moeda de pagamento. A secção Alojamento diz o que mais chega à Vercel.",
+        "p3": "A {product} nunca lhe oferece um investimento e nunca pede a sua frase de recuperação, uma chave privada, a chave de API de uma plataforma de negociação ou os respetivos dados de acesso, nem moedas nem dinheiro para as comprar."
+      },
+      "requests": {
+        "title": "O que chega ao servidor",
+        "p1": "Para mostrar preços, a página do registo pede ao site da {product} um ficheiro por moeda com os fechos de referência diários em euros, como /data/p/BTC-EUR.json para a bitcoin. A {product} conta estes pedidos em conjunto, como um número por dia para todos os ficheiros de preços, e nunca regista qual é a moeda. A aplicação pede ao servidor da {product} os preços mais recentes na sua moeda de pagamento e o histórico de preços das moedas do plano, e pede ao site os fechos de referência e as taxas de câmbio que os ecrãs da aplicação usam. Estes pedidos indicam, no máximo, uma moeda e uma moeda de pagamento. Não contêm nenhum identificador definido pela {product} nem nenhuma das suas compras ou movimentos: sem montantes, unidades, datas nem linhas de ficheiros.",
+        "p2": "Quando o seu navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. A {product} conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador."
+      },
+      "counts": {
+        "title": "O que é contado",
+        "p1": "No servidor, a {product} conta as visitas às 6 páginas «Ainda por desenvolver», em /en/door/ e /pt/door/, e à página de preços, /en/price e /pt/price. Conta as visitas à página «Conservar este registo», /en/keep e /pt/keep. Conta os pedidos de ficheiros de preços feitos pela página do registo, em /data/p/. Cada visita contada soma um ao número desse dia para a página visitada, e os ficheiros de preços partilham um único número. Os números são conservados durante 24 meses.",
+        "p2": "A {product} usa as contagens para decidir o que desenvolver a seguir: mostram quais destas páginas as pessoas abrem. Uma contagem lê apenas o método do pedido, o caminho e o dia em UTC. Não lê nenhum endereço IP, cabeçalho, cookie ou parâmetro de consulta, nem nada sobre si. O caminho de um ficheiro de preços identifica uma moeda; a contagem conserva um só número para todos esses ficheiros e nunca regista a moeda. A contagem não acrescenta nada ao seu navegador nem ao pedido, e cada página é igual, seja contada ou não."
+      },
+      "hosting": {
+        "title": "Alojamento: Vercel",
+        "notice": "Aviso de privacidade da Vercel, em inglês",
+        "p1": "A Vercel Inc., nos Estados Unidos, aloja o site e o servidor, cuja API é executada em Frankfurt. Recebe cada pedido que o seu navegador envia, com o endereço IP e o nome do navegador, para lhe responder e para proteger o site. Conserva os registos de execução (runtime logs), que abrangem alguns destes pedidos, durante 1\u00a0dia, no máximo. A rede da Vercel serve as páginas e os ficheiros de preços perto de si; a contagem também corre nessa rede, não só em Frankfurt. O aviso de privacidade da própria Vercel, na ligação abaixo, abrange tudo o resto que esta conserva.",
+        "p2": "A Vercel lê o país de cada pedido, para que os visitantes no Reino Unido vejam a página que indica que a {product} não está disponível aí.",
+        "p3": "Os dados chegam à Vercel, nos Estados Unidos, ao abrigo do Quadro de Privacidade de Dados UE-EUA e das cláusulas contratuais-tipo da UE. O fundamento jurídico é o interesse legítimo da {product} em disponibilizar o site e em protegê-lo contra abusos (art. 6.º, n.º 1, alínea f), do RGPD)."
+      },
+      "prices": {
+        "title": "Dados de preços",
+        "p1": "Os preços mais recentes e o histórico de preços da aplicação vêm da CoinGecko. Só o servidor da {product} os pede à CoinGecko, por isso a CoinGecko não recebe dados pessoais sobre si."
+      },
+      "mail": {
+        "title": "E-mail",
+        "p1": "Se escrever à {product}, o respetivo fornecedor de e-mail conserva o seu endereço e as mensagens, para responder a perguntas posteriores (art. 6.º, n.º 1, alíneas b) e f), do RGPD). A {product} apaga-os em janeiro do terceiro ano após o ano da sua última mensagem. Por exemplo, após uma última mensagem em 2027, a {product} apaga-os em janeiro de 2030. Seja qual for o ano da última mensagem, isso acontece 24 a 37 meses depois. O fornecedor de e-mail é {mailHost}."
+      },
+      "rights": {
+        "title": "Os seus direitos",
+        "p1": "Pode pedir o acesso aos seus dados, a retificação ou o apagamento desses dados, a limitação da respetiva utilização ou uma cópia para levar para outro lado. Também pode opor-se à utilização desses dados. Escreva para {privacyEmail}; recebe uma resposta no prazo de um mês.",
+        "p2": "Na aplicação, o plano e os movimentos estão apenas no seu dispositivo, e pode exportá-los ou eliminá-los nas Definições. Para a página do registo, a página «Conservar este registo» dá-lhe a sua própria cópia: um ficheiro das compras que têm unidades. O botão «Remover» da página do registo elimina uma compra. Fechar o separador apaga o registo, salvo se o navegador reabrir o separador com os dados.",
+        "p3": "A {product} não toma nenhuma decisão automatizada sobre si e não cria nenhum perfil seu.",
+        "p4": "Pode apresentar reclamação à autoridade de controlo portuguesa, a CNPD, ou à autoridade de controlo do seu local de residência."
+      },
+      "security": {
+        "title": "Segurança",
+        "p1": "As páginas e os pedidos circulam por HTTPS, e o site não carrega nenhum script de terceiros. O armazenamento próprio da {product} contém apenas preços e as contagens diárias descritas acima."
+      },
+      "age": {
+        "title": "Idade",
+        "p1": "A {product} destina-se a pessoas com 18 anos ou mais e não se dirige a crianças."
+      },
+      "storage": {
+        "title": "O que o seu navegador conserva",
+        "p1": "O que o seu navegador conserva neste dispositivo, e porquê, está na Declaração sem cookies."
+      }
+    },
     "risk": {
       "title": "Aviso sobre riscos",
       "lead": "A {product} é software para um registo do que comprou em cripto e de há quanto tempo o detém; um plano definido por si é opcional. Não dá aconselhamento financeiro, de investimento nem fiscal; o que compra, e as moedas, os montantes e os dias de qualquer plano, são escolhas suas. A maioria dos criptoativos é muito volátil; pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.",
@@ -67,6 +188,47 @@
         "esas-de": "Ficha informativa dos supervisores europeus sobre os criptoativos e o MiCA, em alemão (PDF)",
         "esas-en": "Ficha informativa dos supervisores europeus sobre os criptoativos e o MiCA, em inglês (PDF)"
       }
+    },
+    "cookies": {
+      "title": "Declaração sem cookies",
+      "lead": "A {product} não instala cookies de publicidade nem de análise, não carrega scripts de terceiros e não recolhe a impressão digital do dispositivo (fingerprinting).",
+      "storesOffline": "O seu navegador conserva neste dispositivo o plano, os movimentos e os preços obtidos para as suas moedas, para que a aplicação funcione sem ligação. Conserva os ficheiros da aplicação, para que esta abra sem ligação. Conserva, durante 7 dias no máximo, as páginas que abriu e, durante 24 horas, os dados de preços mais recentes, para que apareçam sem ligação. Conserva a data em que cada cópia foi guardada, para que as cópias que passaram o prazo sejam apagadas.",
+      "storesSettings": "O seu navegador também conserva as definições de visualização (tema, animações reduzidas, intervalo do gráfico, a vista do Registo e o idioma, quando a aplicação permite escolhê-lo), para que fiquem como as escolheu. Conserva as datas da sua última cópia JSON e da sua última alteração, para que a aplicação possa mostrar um lembrete para exportar uma cópia. Conserva os banners e as linhas que dispensou ou que apareceram uma vez, para que continuem ocultos. Conserva a data da sua última revisão anual, para que a próxima revisão apareça quando chegar a altura.",
+      "storesRecords": "O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.",
+      "storesSync": "O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.",
+      "storesTab": "O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez. O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva o momento da última entrega do ficheiro do registo ao navegador e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados.",
+      "visits": "No servidor, a {product} conta as visitas a algumas páginas: as páginas «Ainda por desenvolver», a página de preços, a página «Conservar este registo» e os ficheiros de preços da página do registo. Uma contagem lê apenas o método do pedido, o caminho e o dia em UTC. A contagem não acrescenta nenhum script, cookie ou identificador ao seu navegador. Cada contagem é um número por dia, sem nada sobre si.",
+      "banner": "Não há banner de cookies, porque o navegador não conserva nada para rastreio, publicidade ou análise.",
+      "references": "As regras sobre o armazenamento de informações no seu navegador são o artigo 5.º, n.º 3, da Diretiva relativa à privacidade e às comunicações eletrónicas, o artigo 5.º da Lei n.º 41/2004, em Portugal, o § 25 da TDDDG, na Alemanha, e os PECR, no Reino Unido."
+    },
+    "contact": {
+      "title": "Contacto",
+      "lead": "Quem fornece a {product} e como entrar em contacto.",
+      "provider": {
+        "title": "Fornecedor",
+        "authority": "Não se aplica nenhum regime de autorização; não há autoridade de controlo da atividade."
+      },
+      "fields": {
+        "name": "Nome",
+        "legalForm": "Forma jurídica",
+        "address": "Morada",
+        "email": "E-mail",
+        "nif": "Número de identificação fiscal (NIF ou NIPC)",
+        "vat": "Número de IVA",
+        "register": "Registo comercial",
+        "manager": "Gerente"
+      },
+      "dsa": {
+        "title": "Regulamento dos Serviços Digitais",
+        "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar a {product} sobre o Regulamento dos Serviços Digitais através de {dsaEmail}, em português ou inglês."
+      },
+      "privacy": {
+        "title": "Privacidade",
+        "p1": "O endereço para perguntas sobre os seus dados é {privacyEmail}. O Aviso de privacidade diz o que a {product} trata e porquê."
+      },
+      "securityTitle": "Segurança",
+      "security": "Comunique um problema de segurança ao endereço indicado em security.txt. Recebe uma confirmação de receção no prazo de 72 horas. A investigação de boa-fé não dá origem a ação judicial quando não acede a dados além dos que provam o problema, não perturba o serviço e não é tornada pública antes de uma correção. Reconhecimento a pedido.",
+      "securityFile": "security.txt"
     }
   },
   "unavailable": {
