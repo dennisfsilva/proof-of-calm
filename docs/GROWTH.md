@@ -8,7 +8,7 @@ plan); the ones still open are listed in §9.
 
 ADR-0060 (2026-12-07) supersedes this plan's position (§2.1 to §2.4), its release order (§3), its
 targets and its Plus tier (§6). Those sections are history. The re-plan of the same day replaced
-them: the release order and the targets (gate 1's four numbers) are in `docs/ROADMAP.md` from M3 on,
+them: the release order and the targets (gate 1's counts) are in `docs/ROADMAP.md` from M3 on,
 the position is ADR-0060's, and the paid offer is chosen from the price page's counts in M5
 (ADR-0061). The channels (§4) and the rules for marketing (§2.8 and §5) stand, except that the
 languages are Portuguese and English and German is set aside.
