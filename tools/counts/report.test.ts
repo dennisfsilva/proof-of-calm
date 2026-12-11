@@ -75,25 +75,46 @@ describe('the fields', () => {
   });
 });
 
+/** docs/ROADMAP.md's Gate 1: its heading line, and the bullets of its list of thresholds alone. */
+function gateOne() {
+  const roadmap = readFileSync(join(root, 'docs/ROADMAP.md'), 'utf8');
+  const gate = roadmap.slice(
+    roadmap.indexOf('## Gate 1'),
+    roadmap.indexOf('**Proven by**', roadmap.indexOf('## Gate 1')),
+  );
+  // The list is the run of "- " lines right after the line that announces the thresholds; a sentence
+  // after it (the gate's history) is prose, never a threshold.
+  const after = gate.slice(gate.indexOf('The thresholds are')).split('\n');
+  const first = after.findIndex((line) => line.startsWith('- '));
+  const end = after.findIndex((line, i) => i > first && !line.startsWith('- '));
+  return { heading: gate.split('\n')[0] ?? '', thresholds: after.slice(first, end) };
+}
+
 describe('the thresholds', () => {
-  it("equal the numbers of docs/ROADMAP.md's Gate 1, which owns them", () => {
-    const roadmap = readFileSync(join(root, 'docs/ROADMAP.md'), 'utf8');
-    const gate = roadmap.slice(
-      roadmap.indexOf('## Gate 1'),
-      roadmap.indexOf('**Proven by**', roadmap.indexOf('## Gate 1')),
-    );
+  it("equal the numbers of docs/ROADMAP.md's Gate 1 list, which owns them", () => {
+    const { heading, thresholds } = gateOne();
+    expect(thresholds).toHaveLength(3);
     const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10 };
-    const number = (pattern: RegExp) => {
-      const match = pattern.exec(gate)?.[1];
+    const number = (text: string, pattern: RegExp) => {
+      const match = pattern.exec(text)?.[1];
       expect(match, String(pattern)).toBeDefined();
       return words[match as string] ?? Number(match);
     };
-    expect(GATE.records).toBe(number(/at least (\d+) records made by strangers/));
-    expect(number(/at least one in (\w+) of them reaching Keep/)).toBe(GATE.keepOneIn);
-    expect(number(/at least (\d+) opens of the price page/)).toBe(GATE.priceOpens);
-    expect(number(/(\w+) of \w+ watched people finishing unaided/)).toBe(GATE.watchedFinishing);
-    expect(number(/\w+ of (\w+) watched people finishing unaided/)).toBe(GATE.watchedOf);
-    expect(number(/(\w+) weeks of the page with strangers/)).toBe(4);
+    const [records = '', keep = '', opens = ''] = thresholds;
+    expect(number(records, /^- at least (\d+) records made by strangers/)).toBe(GATE.records);
+    expect(number(keep, /^- at least one in (\w+) of them reaching Keep/)).toBe(GATE.keepOneIn);
+    expect(number(opens, /^- at least (\d+) opens of the price page/)).toBe(GATE.priceOpens);
+    expect(number(heading, /(\w+) weeks of the page with strangers/)).toBe(GATE.weeks);
+  });
+
+  it('are the three counts alone, with no watched sessions', () => {
+    expect(Object.keys(GATE).sort()).toEqual(['keepOneIn', 'priceOpens', 'records', 'weeks']);
+    expect(gateOne().thresholds.join('\n')).not.toMatch(/watched/);
+  });
+
+  it('read only the list: a sentence after it that names a number is not a threshold', () => {
+    const { thresholds } = gateOne();
+    expect(thresholds.every((line) => line.startsWith('- at least '))).toBe(true);
   });
 });
 
@@ -126,7 +147,10 @@ describe('the four-week windows', () => {
     expect(second).toMatch(/records \| 160 \| at least 150 \| met/);
     expect(second).toMatch(/Keep \| 40 of 160 \(25 %\) \| at least one in 5 \| met/);
     expect(second).toMatch(/price page \| 26 \| at least 25 \| met/);
-    expect(second).toMatch(/watched \| not counted \| 3 of 5/);
+    // Exactly Gate 1's three counts per window, the watched sessions' row gone with them (2026-12-11).
+    const rows = second.split('\n').filter((line) => /^\| (?!Gate 1|---)/.test(line));
+    expect(rows.map((line) => line.split(' | ')[0])).toEqual(['| records', '| Keep', '| price page']);
+    expect(out).not.toMatch(/watched/);
   });
 
   it('mark a window that has not ended as so far', async () => {
