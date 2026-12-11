@@ -250,6 +250,21 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     expect(open.rewrites).toEqual(config.rewrites);
   });
 
+  // `/` is the English record page in place, without a canonical link (ADR-0045 Deviations of 2026-12-11): it stays
+  // out of search whatever the switch says, and /en/record is the address search may index.
+  it('keeps / noindex, nofollow with the switch off and on', () => {
+    for (const indexable of [false, true]) {
+      const rules = vercelConfig({ ...inputs, indexable }).headers;
+      for (const path of ['/', '/index.html']) {
+        const tags = rules
+          .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+          .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
+          .map((header) => header.value);
+        expect(tags, `${path} with indexable ${indexable}`).toEqual(['noindex, nofollow']);
+      }
+    }
+  });
+
   it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds, and on every counted page', () => {
     const open = vercelConfig({ ...inputs, indexable: true });
     // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.

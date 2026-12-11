@@ -3,7 +3,8 @@
 // no script but the theme script on the offline page and the boot script of the holding-date, record and keep islands. The
 // manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
 // and render at the build's day (ADR-0045 Deviations of 2026-11-15); the record and keep pages also live under /pt/ in
-// pt-PT, each page's prefix giving its language (ADR-0045 Deviations of 2026-12-09).
+// pt-PT, each page's prefix giving its language (ADR-0045 Deviations of 2026-12-09). `/` is the English record page in
+// place, without a canonical link and out of search (ADR-0045 Deviations of 2026-12-11).
 
 import {
   type CountrySite,
@@ -39,7 +40,6 @@ import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
 import { doorPage, offerPage } from './doors';
 import { headAssets, pageHead } from './head';
-import { HomePage } from './home';
 import { SiteLayout } from './layout';
 import { legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
@@ -295,17 +295,19 @@ function risk({ learn, today }: SiteData, language: SiteLanguage): Rendered {
   };
 }
 
-function page(name: Exclude<(typeof SITE_PAGES)[number], 'not-available' | 'risk'>, language: SiteLanguage): Rendered {
+/**
+ * `/`: the English record page in place, the document of /en/record but for the canonical link, which names
+ * /en/record alone; out of search whatever PUBLIC_INDEXABLE says, as vercel.json's header keeps it.
+ */
+function home({ countries, coins, today, islands }: SiteData): Rendered {
+  return { ...recordPage({ countries, coins, today, islands, language: 'en' }), indexable: false };
+}
+
+function page(
+  name: Exclude<(typeof SITE_PAGES)[number], 'index' | 'not-available' | 'risk'>,
+  language: SiteLanguage,
+): Rendered {
   switch (name) {
-    case 'index':
-      return {
-        title: null,
-        body: (
-          <SiteLayout>
-            <HomePage />
-          </SiteLayout>
-        ),
-      };
     case '~offline':
       // Served by the worker in place of the app: no footer, as the Next host had it, and the theme
       // script, so a session that chose a theme keeps it offline (docs/DESIGN.md §3).
@@ -335,17 +337,18 @@ export function renderSitePage(
   asked?: SiteLanguage,
 ): string {
   // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
-  // 2026-12-09); every other site page is English unless asked for in another language.
-  const language = isPublic(name) ? prefixLanguage(name) : (asked ?? 'en');
+  // 2026-12-09), and `/` is English alone; every other site page is English unless asked for in another language.
+  const language = isPublic(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
   if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
   if (name === 'not-available') return notAvailableHtml(language);
-  // The public pages and the Risk disclosure read the site data; the other pages read nothing.
+  // The public pages, the home page and the Risk disclosure read the site data; the other pages read nothing.
   const fromData = (render: (loaded: SiteData) => Rendered) => {
     if (data === undefined) throw new Error(`${name} renders from the loaded site data`);
     return render(data);
   };
   let rendered: Rendered;
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
+  else if (name === 'index') rendered = fromData(home);
   else if (name === 'risk') rendered = fromData((loaded) => risk(loaded, language));
   else rendered = page(name, language);
   const { title, description, body, themeScript = false, canonical, indexable = false, island } = rendered;
