@@ -50,8 +50,8 @@ const shape = (message: string) =>
 
 const ASSETS = ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'];
 const data = await loadSiteData('2026-11-15' as CalendarDate);
+// The home page is the English record page alone (head.test.ts), so it is in no other language.
 const COVERED = [
-  'index',
   'terms',
   'privacy',
   'risk',
@@ -179,7 +179,7 @@ describe.each([
   it('is Settings’ About line, with MiCA’s loss clause', () => {
     expect(site.site.footer).toBe(settings.about.line);
     expect(site.site.footer.endsWith(` ${mica}`)).toBe(true);
-    expect(unescaped(renderSitePage('index', ASSETS, data, language))).toContain(mica);
+    expect(unescaped(renderSitePage('terms', ASSETS, data, language))).toContain(mica);
   });
 });
 

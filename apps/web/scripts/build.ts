@@ -54,6 +54,8 @@ function checkDocument(html: string): void {
  */
 function checkSitePage(name: string, html: string, entries: IslandsResult['entries']): void {
   const pages: Record<string, string> = {
+    // `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11).
+    index: entries.record,
     'en/holding-date': entries['holding-date'],
     'en/record': entries.record,
     'en/keep': entries.keep,

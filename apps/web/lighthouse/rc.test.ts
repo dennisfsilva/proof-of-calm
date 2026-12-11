@@ -82,6 +82,17 @@ describe('the Lighthouse wiring (apps/web/lighthouserc.json, apps/web/package.js
     }
   });
 
+  // `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11), so it loads the record island and
+  // takes the record page's script budget.
+  it('holds / to the record page’s script budget', () => {
+    const budget = (pattern: string) =>
+      rc.ci.assert.assertMatrix.find(({ matchingUrlPattern }) => matchingUrlPattern === pattern)?.assertions[
+        'resource-summary:script:size'
+      ];
+    expect(budget('://[^/]+/$')).toEqual(['error', { maxNumericValue: 30720 }]);
+    expect(budget('://[^/]+/$')).toEqual(budget('/en/record$'));
+  });
+
   it('bundles lighthouse/api.ts in lighthouse:api', () => {
     expect(scripts['lighthouse:api']).toMatch(/^esbuild lighthouse\/api\.ts /);
   });

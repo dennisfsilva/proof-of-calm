@@ -80,7 +80,7 @@ describe('pageHead', () => {
     expect(head).not.toContain('name="description"');
   });
 
-  it('titles the holding page with the name alone and escapes a title', () => {
+  it('titles a page without a title of its own with the name alone and escapes a title', () => {
     expect(pageTitle(null)).toBe('Proof of Calm');
     expect(pageHead({ title: 'A & B', assets: [], indexable: false })).toContain(
       '<title>A &amp; B · Proof of Calm</title>',
@@ -98,7 +98,7 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = [PRELOAD, STYLESHEET];
 
-  it('writes nine pages: the holding page, the five legal pages, offline, 404 and not-available', () => {
+  it('writes nine pages: the home page, the five legal pages, offline, 404 and not-available', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'terms',
@@ -173,7 +173,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   }
 
   it('gives the site pages the footer with the disclaimer, the risk link and the legal links', () => {
-    for (const name of ['index', 'terms', 'contact', '404', 'en/learn', 'en/learn/noise'] as const) {
+    for (const name of ['terms', 'contact', '404', 'en/learn', 'en/learn/noise'] as const) {
       const html = renderSitePage(name, assets, data);
       expect(html, name).toContain('Data and tools, not advice. Crypto-assets can lose all their value.');
       expect(html, name).toContain('<a href="/risk">Read the risk disclosure</a>');
@@ -200,9 +200,34 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     }
   });
 
-  it('renders the holding page, the contact section and the offline page as the Next host did', () => {
-    expect(renderSitePage('index', assets, data)).toContain('<h1 class="text-28">proof of calm</h1>');
-    expect(renderSitePage('index', assets, data)).toContain('<title>Proof of Calm</title>');
+  // The home page is the English record page in place (docs/ROADMAP.md M3 Done when 12; ADR-0045 Deviations of
+  // 2026-12-11): the document of /en/record, its island included, but for the canonical link, which names /en/record.
+  it('renders / as the English record page with its boot script and no canonical link', () => {
+    const entry = '/assets/islands/record-ABCDEFGH.js';
+    const built = {
+      ...data,
+      islands: { boot: BOOT_SCRIPT, entries: { 'holding-date': '/assets/islands/holding-date-ABCDEFGH.js', record: entry } },
+    };
+    const home = renderSitePage('index', assets, built);
+    const record = renderSitePage('en/record', assets, built);
+    const canonical = '<link rel="canonical" href="https://proofofcalm.com/en/record">\n';
+    expect(record).toContain(canonical);
+    expect(home).toBe(record.replace(canonical, ''));
+    expect(home).toContain(
+      '<h1 class="text-28">A record of what you put into crypto and how long you have held it</h1>',
+    );
+    expect(home).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
+    expect(home).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(home).not.toContain('rel="canonical"');
+  });
+
+  it('has no home page in another language', () => {
+    for (const language of ['pt-PT', 'de'] as const) {
+      expect(() => renderSitePage('index', assets, data, language)).toThrow(`index has no ${language} page`);
+    }
+  });
+
+  it('renders the contact section and the offline page as the Next host did', () => {
     const contact = renderSitePage('contact', assets, data);
     expect(contact).toContain('<section id="security" aria-labelledby="security-title"');
     expect(contact).toContain('<a href="/.well-known/security.txt">security.txt</a>');
@@ -294,7 +319,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     expect(holding).toMatch(/<form [^>]*method="dialog"/);
     expect(holding.indexOf('<form')).toBeLessThan(holding.indexOf('href="/en/countries/de"'));
     for (const name of sitePages(built).filter(
-      (page) => !['en/holding-date', 'en/record', 'pt/record', '~offline'].includes(page),
+      (page) => !['en/holding-date', 'index', 'en/record', 'pt/record', '~offline'].includes(page),
     )) {
       expect(renderSitePage(name, assets, built), name).not.toContain('<script');
     }
