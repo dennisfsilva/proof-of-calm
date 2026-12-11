@@ -60,6 +60,7 @@ export function recordPage({ countries, coins, today, islands, language }: Recor
   const portugal = card !== undefined && rules !== undefined ? { card, rules } : null;
   return {
     title: RECORD_MESSAGES[language].page.title,
+    description: RECORD_MESSAGES[language].page.description,
     body: (
       <SiteLayout siteLine={false}>
         <SiteMain>

@@ -60,6 +60,32 @@ describe('the record pages under /pt/', () => {
   });
 });
 
+// The record page's own description (#773's brand finding; ADR-0045, 2026-12-11): its meta description and link preview describe the
+// record, never the manifest's planner sentence, which the head falls back to for a page without one.
+const MANIFEST_DESCRIPTION = 'A planner and log for buying crypto on a fixed monthly schedule.';
+
+describe('the record page’s description', () => {
+  for (const { name, description } of [
+    {
+      name: 'en/record',
+      description:
+        'Write down each crypto purchase with its date, amount paid and units, and see how long you have held it, on this device.',
+    },
+    {
+      name: 'pt/record',
+      description:
+        'Registe cada compra de cripto com a data, o montante pago e as unidades, e veja o tempo de detenção de cada uma, neste dispositivo.',
+    },
+  ] as const) {
+    it(`is ${name}'s meta description and og:description, not the manifest's`, () => {
+      const html = renderSitePage(name, assets, data);
+      expect(html).toContain(`<meta name="description" content="${description}">`);
+      expect(html).toContain(`<meta property="og:description" content="${description}">`);
+      expect(html).not.toContain(MANIFEST_DESCRIPTION);
+    });
+  }
+});
+
 // The not-built list as record.tsx links it (#772's fix round): every door and the price page under the page's own
 // prefix, the doors in DOOR_SLUGS's order, each with its label, so a link sent back to /en/ fails on /pt/record.
 const ENTITIES: Readonly<Record<string, string>> = { amp: '&', quot: '"', '#x27': "'" };

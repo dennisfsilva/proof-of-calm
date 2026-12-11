@@ -160,6 +160,8 @@ const prefixLanguage = (name: PublicPage): 'en' | 'pt-PT' => (name.startsWith('p
 
 type Rendered = {
   title: string | null;
+  /** The page's own description; without one, the head's link preview reads the manifest's. */
+  description?: string;
   body: ReactNode;
   themeScript?: boolean;
   /** The island the boot script loads at the end of the body. */
@@ -346,7 +348,7 @@ export function renderSitePage(
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'risk') rendered = fromData((loaded) => risk(loaded, language));
   else rendered = page(name, language);
-  const { title, body, themeScript = false, canonical, indexable = false, island } = rendered;
+  const { title, description, body, themeScript = false, canonical, indexable = false, island } = rendered;
   return [
     '<!doctype html>',
     `<html lang="${language}">`,
@@ -357,6 +359,7 @@ export function renderSitePage(
       themeScript,
       indexable,
       language,
+      ...(description !== undefined && { description }),
       ...(canonical !== undefined && { canonical }),
       ...(data !== undefined && !PRECACHED.has(name) && { buildDate: data.today }),
     }),
