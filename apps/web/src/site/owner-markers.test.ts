@@ -70,7 +70,9 @@ function strayMarkers(owner: Owner, pages: readonly Page[]): string[] {
 function markedOnceFilled(owner: Owner, pages: readonly Page[]): string[] {
   if (Object.values(owner).some((value) => value.includes(MARKER))) return [];
   return pages.flatMap(([name, html]) => {
-    const starts = markerStarts(html).filter((at) => !ALLOWED_ONCE_FILLED.some((marker) => html.startsWith(marker, at)));
+    const starts = markerStarts(html).filter(
+      (at) => !ALLOWED_ONCE_FILLED.some((marker) => html.startsWith(marker, at)),
+    );
     return starts.length === 0 ? [] : [`${name}: ${starts.map((at) => quoted(html, at)).join(' ')}`];
   });
 }
@@ -83,8 +85,12 @@ const pageNames = (findings: readonly string[]) =>
 const FILLED: Owner = Object.fromEntries(Object.keys(messages.legal.owner).map((field) => [field, `Filled ${field}`]));
 
 /** Three pages in the shapes the build writes markers in: running text, an attribute, and none. */
+const PRIVACY: Page = [
+  'privacy',
+  `<p>It receives each request. ${HOST_RETENTION} Vercel's own notice covers the rest.</p>`,
+];
 const SAMPLE: readonly Page[] = [
-  ['privacy', `<p>It receives each request. ${HOST_RETENTION} Vercel's own notice covers the rest.</p>`],
+  PRIVACY,
   ['contact', '<a href="mailto:[Owner: contact e-mail]">[Owner: contact e-mail]</a>'],
   ['en/record', '<p>Nothing here.</p>'],
 ];
@@ -130,10 +136,10 @@ describe('the [Owner: markers on the site pages', () => {
   it('names each page still holding an identity marker once filled, the retention line its own gate', () => {
     expect(markedOnceFilled(FILLED, SAMPLE)).toEqual(['contact: [Owner: contact e-mail] [Owner: contact e-mail]']);
     expect(pageNames(markedOnceFilled(FILLED, SAMPLE))).toBe('contact');
-    expect(markedOnceFilled(FILLED, [SAMPLE[0], ['en/record', '<p>Nothing here.</p>']])).toEqual([]);
+    expect(markedOnceFilled(FILLED, [PRIVACY, ['en/record', '<p>Nothing here.</p>']])).toEqual([]);
     const stray: Page = ['privacy', `<p>${HOST_RETENTION} Run by [Owner: legal name].</p>`];
     expect(markedOnceFilled(FILLED, [stray])).toEqual(['privacy: [Owner: legal name]']);
     expect(markedOnceFilled({ ...FILLED, vat: '[Owner: VAT number]' }, SAMPLE)).toEqual([]);
-    expect(markedOnceFilled({ ...FILLED, vat: '' }, [SAMPLE[0]])).toEqual([]);
+    expect(markedOnceFilled({ ...FILLED, vat: '' }, [PRIVACY])).toEqual([]);
   });
 });
