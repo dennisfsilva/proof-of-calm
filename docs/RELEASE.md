@@ -13,9 +13,12 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 - [ ] `docs/` are current: new decisions have ADRs; `CLAUDE.md` commands still work from a clean clone
       (`pnpm install && pnpm turbo test`).
 - [ ] Copy review: the banned-words lint passes on UI strings and content; new copy read once aloud.
-- [ ] No page shows an `[Owner:` marker: `apps/web/src/site/owner-markers.test.ts` passes, which, once every
-      `legal.owner` field is filled, fails while any page the build writes still holds one, the Privacy
-      notice's host-retention line included, and names each page (`docs/LEGAL.md` §5).
+- [ ] No page shows an `[Owner:` marker. `apps/web/src/site/owner-markers.test.ts` passes, which proves
+      that, once no `legal.owner` field holds a marker, no page the build writes holds one but the Privacy
+      notice's host-retention line, and names each page that does (`docs/LEGAL.md` §5); the identity
+      fields and the host's retention are separate owner gates (`docs/LEGAL.md` §9, L2). Before the first
+      share, search the built pages for any `[Owner:` marker, the host-retention line included: the
+      search must find none.
 - [ ] Content dates: any jurisdiction or module touched has `lastReviewed` updated; nothing shows
       "under review" unintentionally.
 - [ ] Performance: Today first-load JS under budget; Lighthouse mobile ≥ 95 on Today, Portfolio, Log,
