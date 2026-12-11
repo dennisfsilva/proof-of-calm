@@ -9,13 +9,14 @@ import { siteTranslator } from '../../lib/site-messages';
 import german from '../../messages/de.json';
 import english from '../../messages/en.json';
 import portuguese from '../../messages/pt-PT.json';
+import { WORDED_OWNER_FIELDS } from './legal';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
 import { RISK_LINKS } from './risk-links';
 
 // The site pages in pt-PT and German before the native read (ADR-0045, the Deviations of 2026-11-18 and 2026-11-25):
-// every site message but the four legal pages' own objects is translated, the pages that carry them render in the
-// language with their English parts marked `lang="en"`, and no public page has a version in either. English stays as
-// it was.
+// every site message but the four legal pages' own objects is translated in German, and every one but the owner's
+// values without words in pt-PT (the Deviations of 2026-12-11); the pages render in the language with their English
+// parts marked `lang="en"`, and no public page has a version in either. English stays as it was.
 
 type Tree = { [key: string]: string | Tree };
 const leaves = (node: string | Tree, path = ''): [string, string][] =>
@@ -24,9 +25,10 @@ const leaves = (node: string | Tree, path = ''): [string, string][] =>
     : Object.entries(node).flatMap(([key, value]) => leaves(value, path === '' ? key : `${path}.${key}`));
 
 /**
- * The four legal pages whose English waits for the owner, the identity fields the owner fills in and the drafts'
- * version line: their objects stay English in every language. In German so does the record page's trust block, whose
- * German is not written; its Portuguese is, for `/pt/record`.
+ * The four legal pages whose German waits, the identity fields the owner fills in and the drafts' version line: their
+ * objects stay English in German, and so does the record page's trust block, whose German is not written. In pt-PT
+ * only the owner's values without words stay (`SHARED_OWNER`): the four pages, the version line and the worded owner
+ * fields are written for `/pt/<slug>` (ADR-0045 Deviations of 2026-12-11).
  */
 const LEGAL_ONLY = [
   'legal.terms.',
@@ -36,9 +38,13 @@ const LEGAL_ONLY = [
   'legal.owner.',
   'legal.version',
 ];
+/** The owner's values without words, shared from en.json in every language; a page shows them unmarked once filled. */
+const SHARED_OWNER = Object.keys(english.legal.owner)
+  .filter((field) => !(WORDED_OWNER_FIELDS as readonly string[]).includes(field))
+  .map((field) => `legal.owner.${field}`);
 // The Risk page's lead and tax section changed in English on 2026-12-10, so their German is deleted (ADR-0061 item 4).
 const ENGLISH_ONLY = {
-  'pt-PT': LEGAL_ONLY,
+  'pt-PT': SHARED_OWNER,
   de: [...LEGAL_ONLY, 'site.trust.', 'legal.risk.lead', 'legal.risk.tax.'],
 } as const;
 const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
@@ -90,7 +96,7 @@ describe.each(TRANSLATED)('the %s site messages', (language, messages) => {
   const translated = new Map(leaves(messages));
   const englishOnly = englishOnlyIn(language);
 
-  it('translates every English key but the four legal pages’ objects, with the same arguments and tags', () => {
+  it('translates every English key but those it leaves English, with the same arguments and tags', () => {
     const source = new Map(leaves(english));
     const problems = [...translated].flatMap(([key, message]) => {
       const original = source.get(key);
@@ -174,16 +180,25 @@ describe.each([
   });
 });
 
-describe.each(TRANSLATED)('a site page in %s', (language) => {
+/** Whether the text holds the fragment as words of its own, not inside a longer word (`Contact` in `Contacto`). */
+const holds = (text: string, part: string) =>
+  new RegExp(`(?<!\\p{L})${part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u').test(text);
+
+describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   const englishOnly = englishOnlyIn(language);
-  const translatedOnly = fragments((key) => !englishOnly(key));
-  const legalOnly = fragments(englishOnly);
+  // A message the language words as English does (`E-mail`) says nothing about which file a page read.
+  const source = new Map(leaves(english));
+  const same = new Set(leaves(messages).flatMap(([key, message]) => (source.get(key) === message ? [key] : [])));
+  const translatedOnly = fragments((key) => !englishOnly(key) && !same.has(key));
+  // The shared owner values are no language's words: a pt-PT page shows them unmarked (legal-pt.test.ts).
+  const legalOnly = fragments((key) => englishOnly(key) && !SHARED_OWNER.includes(key));
 
   it.each(COVERED)(`%s is in ${language}, its English parts marked`, (name) => {
     const html = unescaped(renderSitePage(name, ASSETS, data, language));
     expect(html).toContain(`<html lang="${language}">`);
-    const translatedText = outsideEnglish(html.slice(html.indexOf('<html')));
-    expect(translatedOnly.filter((part) => translatedText.includes(part))).toEqual([]);
+    // The owner's placeholders are notes to the owner, gone once the file is filled: their words are no page's copy.
+    const translatedText = outsideEnglish(html.slice(html.indexOf('<html'))).replace(/\[Owner: [^\]]*\]/g, '');
+    expect(translatedOnly.filter((part) => holds(translatedText, part))).toEqual([]);
     const body = outsideEnglish(html.slice(html.indexOf('<body>')));
     expect(legalOnly.filter((part) => body.includes(part))).toEqual([]);
   });

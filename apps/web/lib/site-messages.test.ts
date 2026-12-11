@@ -10,10 +10,11 @@ describe('siteTranslator', () => {
     );
   });
 
-  it('words them in pt-PT, the four legal pages’ objects falling back to English key by key', () => {
+  it('words them in pt-PT, the owner fields without words falling back to English key by key', () => {
     const legal = siteTranslator('legal', 'pt-PT');
     expect(legal('risk.title')).toBe('Aviso sobre riscos');
-    expect(legal('terms.title')).toBe('Terms of use');
+    expect(legal('terms.title')).toBe('Termos de utilização');
+    expect(legal('owner.address')).toBe(siteTranslator('legal')('owner.address'));
     expect(siteTranslator('unavailable', 'pt-PT')('body', { product: 'Product' })).toBe(
       'A Product ainda não está disponível no Reino Unido.',
     );
@@ -29,8 +30,9 @@ describe('siteTranslator', () => {
   });
 
   it('marks as English only what a language leaves in English', () => {
-    expect(englishLang('pt-PT', 'legal.terms.title')).toBe('en');
-    expect(englishLang('pt-PT', 'legal.cookies.storesTab')).toBe('en');
+    expect(englishLang('pt-PT', 'legal.owner.address')).toBe('en');
+    expect(englishLang('pt-PT', 'legal.terms.title')).toBeUndefined();
+    expect(englishLang('pt-PT', 'legal.cookies.storesTab')).toBeUndefined();
     expect(englishLang('pt-PT', 'legal.risk.title')).toBeUndefined();
     expect(englishLang('en', 'legal.terms.title')).toBeUndefined();
   });
