@@ -86,10 +86,10 @@ and without the secret.
 is not https, does not parse or carries a user or password, and never prints a value of the pair. It sends reads only, one request each: HGETALL on
 each day's key, named one by one, or HMGET with the eleven fields once the token refuses HGETALL, and
 TTL on the last seven days' keys. The fields, the key and the offers come from
-`apps/web/lib/counts/fields.ts`, the thresholds from `docs/ROADMAP.md`'s Gate 1, which the test
+`apps/web/lib/counts/fields.ts`, the thresholds from the list of `docs/ROADMAP.md`'s Gate 1, which the test
 parses. It prints Markdown: the last seven days with a totals row, the totals since `--from`, each
-four-week window from `--from` (a window not yet ended reads "so far") with the four numbers against
-their thresholds, "watched" as not counted, a line per day without an expiry, a line pointing to §5
+four-week window from `--from` (a window not yet ended reads "so far") with Gate 1's three counts against
+their thresholds, a line per day without an expiry, a line pointing to §5
 when the seven days hold no count, and the error lines. A missing or refused argument or pair exits
 2, a refused read exits 1 naming the command, the day's key and the HTTP status, or the error's name
 when the request fails before an answer.
