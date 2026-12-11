@@ -956,7 +956,8 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
 - The id is the movement key's import id (§3.13, D11; `importId` in `packages/core/src/import/exchange/import-id.ts`),
   the id the app's exchange import stores the same buy under, so
   a restored record file and the app's later read of the same file recognise each other, and a file read twice on
-  the page adds nothing: an id the record holds counts as `already`, never as a second line. No build stored a file
+  the page adds nothing: an id the record holds counts as `already`, never as a second line, whatever its coin, so a
+  buy of a coin of `NOT_LISTED` that the record holds is `already` and never `notListed`. No build stored a file
   purchase under the earlier `f-` ids (the island that writes them had not merged), so none is read forward.
 - Every other row is left out in a group, listed in this order: `received` (role `receipt`, `reward`,
   `coin-deposit`), `sent` (`coin-withdrawal`), `sales` (role `sale`), `cash` (`cash`, `benefit`), `within`,

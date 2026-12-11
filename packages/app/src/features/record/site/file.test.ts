@@ -293,6 +293,18 @@ describe('readPageFile, row by row', () => {
     expect(value(kraken(['-50.0000', '0.5000']), context(EMPTY, { listed })).added).toBe(1);
   });
 
+  it('names a NEXO buy the record holds as already there, and one it does not hold as not listed', () => {
+    // docs/DOMAIN.md §3.11: a purchase whose id the record holds is already there, whatever its coin. A tab record
+    // can hold NEXO from a read before the page stopped listing it (ADR-0036, the Reading of 2026-12-10).
+    const nexo = (...legs: (readonly [string, string])[]) => kraken(...legs).replaceAll('"BTC"', '"NEXO"');
+    const held = value(nexo(['-50.0000', '0.5000']), context(EMPTY, { listed: new Set(['NEXO']) })).record;
+    expect(held.purchases.map((each) => each.coin)).toEqual(['NEXO']);
+    const read = value(nexo(['-50.0000', '0.5000'], ['-20.0000', '0.2000']), context(held));
+    expect([read.added, read.already, read.record]).toEqual([0, 1, held]);
+    expect(read.leftOut).toEqual([{ group: 'notListed', lines: [4, 5] }]);
+    expect(read.leftOutRows).toBe(2);
+  });
+
   it.each([
     ['a year below 1000', '0999-05-04T08:15:30Z', ZONE],
     ['the first instant the readers accept', '0001-01-01T00:00:00Z', ZONE],
