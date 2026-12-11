@@ -6,12 +6,19 @@ import { loadSiteData, renderSitePage, sitePages } from './render';
 // No page the build writes shows an `[Owner:` marker nobody left there on purpose (docs/LEGAL.md §5; docs/RELEASE.md,
 // Before every release). While the identity fields under `legal.owner` are drafts, a marker on a page is one of their
 // values or the Privacy notice's host-retention placeholder, and anything else fails, a trust line's for example. Once
-// no field holds a marker, no page may hold one at all, the retention line included, and the failure names each page.
+// no field holds a marker, no page may hold one but the host-retention placeholder, and the failure names each page.
+// The identity fields and the host's retention are two owner gates (docs/LEGAL.md §9, L2; docs/ROADMAP.md, M3), so
+// filling the fields first keeps this green; the check before the first share finds that line (docs/RELEASE.md).
 // The pages render as links.test.ts renders them, without the built head's hashed assets.
 
 const MARKER = '[Owner:';
 /** The Privacy notice's placeholder for the host's retention, which stays until the owner reads the host's terms. */
 const HOST_RETENTION = "[Owner: the host's retention and locations]";
+/**
+ * The markers a page may still hold once no owner field holds one. The PR that writes the owner's retention line from
+ * the read of the host's terms removes HOST_RETENTION from this list in the same change.
+ */
+const ALLOWED_ONCE_FILLED: readonly string[] = [HOST_RETENTION];
 
 type Owner = Readonly<Record<string, string>>;
 type Page = readonly [name: string, html: string];
@@ -56,11 +63,14 @@ function strayMarkers(owner: Owner, pages: readonly Page[]): string[] {
   );
 }
 
-/** Each page still holding a marker once no owner field holds one, with what it holds; none while a field is a draft. */
+/**
+ * Each page still holding a marker other than the allowed ones once no owner field holds one, with what it holds; none
+ * while a field is a draft.
+ */
 function markedOnceFilled(owner: Owner, pages: readonly Page[]): string[] {
   if (Object.values(owner).some((value) => value.includes(MARKER))) return [];
   return pages.flatMap(([name, html]) => {
-    const starts = markerStarts(html);
+    const starts = markerStarts(html).filter((at) => !ALLOWED_ONCE_FILLED.some((marker) => html.startsWith(marker, at)));
     return starts.length === 0 ? [] : [`${name}: ${starts.map((at) => quoted(html, at)).join(' ')}`];
   });
 }
@@ -96,7 +106,7 @@ describe('the [Owner: markers on the site pages', () => {
     expect(stray, `markers no owner field holds, on ${pageNames(stray)}`).toEqual([]);
   });
 
-  it('shows no marker at all once every owner field is filled', () => {
+  it('shows no marker but the host-retention placeholder once no owner field holds one', () => {
     const marked = markedOnceFilled(messages.legal.owner, PAGES);
     expect(marked, `pages still holding an [Owner: marker: ${pageNames(marked)}`).toEqual([]);
   });
@@ -117,13 +127,13 @@ describe('the [Owner: markers on the site pages', () => {
     ]);
   });
 
-  it('names each page still holding a marker once filled, the Privacy retention line included', () => {
-    expect(markedOnceFilled(FILLED, SAMPLE)).toEqual([
-      `privacy: ${HOST_RETENTION}`,
-      'contact: [Owner: contact e-mail] [Owner: contact e-mail]',
-    ]);
-    expect(pageNames(markedOnceFilled(FILLED, SAMPLE))).toBe('privacy, contact');
+  it('names each page still holding an identity marker once filled, the retention line its own gate', () => {
+    expect(markedOnceFilled(FILLED, SAMPLE)).toEqual(['contact: [Owner: contact e-mail] [Owner: contact e-mail]']);
+    expect(pageNames(markedOnceFilled(FILLED, SAMPLE))).toBe('contact');
+    expect(markedOnceFilled(FILLED, [SAMPLE[0], ['en/record', '<p>Nothing here.</p>']])).toEqual([]);
+    const stray: Page = ['privacy', `<p>${HOST_RETENTION} Run by [Owner: legal name].</p>`];
+    expect(markedOnceFilled(FILLED, [stray])).toEqual(['privacy: [Owner: legal name]']);
     expect(markedOnceFilled({ ...FILLED, vat: '[Owner: VAT number]' }, SAMPLE)).toEqual([]);
-    expect(markedOnceFilled(FILLED, [['en/record', '<p>Nothing here.</p>']])).toEqual([]);
+    expect(markedOnceFilled({ ...FILLED, vat: '' }, [SAMPLE[0]])).toEqual([]);
   });
 });
