@@ -869,8 +869,8 @@ gate issue, which session 7 opens labelled `needs-owner`. The thresholds are jud
 - at least one in five of them reaching Keep;
 - at least 25 opens of the price page.
 
-ADR-0060 item 3's fourth threshold, three of five watched people finishing unaided, went with the
-watched sessions (ADR-0061, Readings recorded on 2026-12-11): the gate reads the counts alone.
+The gate reads these counts alone since the owner dropped the watched sessions on 2026-12-11; the
+history of ADR-0060 item 3's other threshold is in ADR-0061, Readings recorded on 2026-12-11.
 
 All three met: M3's closing PR says so, and the owner starts M4 with `/crew:next-checkpoint start M4`.
 A first miss: one session changes the headline once (the record against the long view), the page runs
