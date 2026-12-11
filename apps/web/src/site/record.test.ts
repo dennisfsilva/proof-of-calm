@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { recordCoins } from './record';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 const assets = [
@@ -66,6 +67,19 @@ describe('the record page', () => {
     expect(built.match(/<script/g)).toHaveLength(1);
     expect(built).toContain(`<script data-entry="${entry}">${BOOT_SCRIPT}</script>\n</body>`);
     expect(renderSitePage('en/record', assets, data)).not.toContain('<script');
+  });
+
+  // ADR-0036, the Reading of 2026-12-10: the coins Kraken lists in US dollars only leave the page, while the dataset
+  // keeps publishing their files.
+  it('offers none of the eight coins whose closes are converted from US dollars, and still offers Bitcoin', () => {
+    const eight = ['DCR', 'FF', 'LIT', 'NEXO', 'OKB', 'PEARL', 'PIEVERSE', 'STABLE'];
+    const published = (index as { coins: { coin: string }[] }).coins.map((each) => each.coin);
+    expect(published).toEqual(expect.arrayContaining(eight));
+    const offered = recordCoins(index).map((coin) => coin.id);
+    expect(offered).toContain('BTC');
+    expect(offered.filter((id) => eight.includes(id))).toEqual([]);
+    const html = renderSitePage('en/record', assets, data);
+    for (const id of eight) expect(html).not.toContain(`data-coin="${id}"`);
   });
 });
 

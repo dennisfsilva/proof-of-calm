@@ -8,6 +8,7 @@ import {
   firstEnding,
   gapYields,
   matchCoins,
+  NOT_LISTED,
   type PageCoin,
   pageCoins,
   publishedEnd,
@@ -204,6 +205,24 @@ describe('pageCoins', () => {
       { id: 'BTC', name: 'Bitcoin', first: '2014-01-07', last: '2026-12-03', decimals: 8 },
       { id: 'ETH', name: 'Ethereum', first: '2015-08-07', last: '2026-12-03', decimals: 6 },
     ]);
+  });
+
+  // ADR-0036, the Reading of 2026-12-10: the eight coins whose closes are Kraken's US dollar closes converted leave the
+  // page; the dataset keeps their files and the app keeps the coins.
+  it('leaves out the eight coins Kraken lists in US dollars only, even when the index and the catalogue hold them', () => {
+    const eight = ['DCR', 'FF', 'LIT', 'NEXO', 'OKB', 'PEARL', 'PIEVERSE', 'STABLE'];
+    expect([...NOT_LISTED].toSorted()).toEqual(eight);
+    const index = {
+      currency: 'EUR' as const,
+      coins: [entry('BTC', '2014-01-07', '2026-12-03'), entry('NEXO', '2026-10-22', '2026-12-03')],
+    };
+    const catalogue = [known('BTC', 'Bitcoin', 8), known('NEXO', 'NEXO', 2)];
+    expect(ids(pageCoins(index, catalogue))).toEqual(['BTC']);
+    const all = {
+      currency: 'EUR' as const,
+      coins: eight.map((id) => entry(id, '2026-01-01', '2026-12-03')),
+    };
+    expect(pageCoins(all, eight.map((id) => known(id, id, 2)))).toEqual([]);
   });
 });
 
