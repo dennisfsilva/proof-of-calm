@@ -551,12 +551,13 @@ copy above, after counsel's question on #443 (not the owner's own review; a lawy
 
 Settled on 2026-12-11, by the owner (#858):
 
-- The identity on the legal pages: a private person for now. No início de atividade is declared
-  until the app can take its first payment: the Código do IRS asks for it "Antes de iniciar alguma
+- The identity on the legal pages: a private person until the app can take its first payment. No
+  início de atividade is declared until then: the Código do IRS asks for it "Antes de iniciar alguma
   atividade suscetível de produzir rendimentos da categoria B" (art. 112.º n.º 1, the Portal das
   Finanças' consolidated code, which shows no consolidation date,
   https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs112.aspx,
-  read 2026-12-11). So the VAT number, the register and the manager stay empty (§5's Contact row).
+  read 2026-12-11). That the free page before any payment is not yet such an activity is the owner's
+  reading, which the article's words do not settle. So the VAT number, the register and the manager stay empty (§5's Contact row).
   The domiciliation address and a business mailbox at the domain come later, set up by the owner
   before the first share; the identity fields wait for them.
 
