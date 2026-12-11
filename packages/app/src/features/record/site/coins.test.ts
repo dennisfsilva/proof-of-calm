@@ -222,7 +222,8 @@ describe('pageCoins', () => {
       currency: 'EUR' as const,
       coins: eight.map((id) => entry(id, '2026-01-01', '2026-12-03')),
     };
-    expect(pageCoins(all, eight.map((id) => known(id, id, 2)))).toEqual([]);
+    const named = eight.map((id) => known(id, id, 2));
+    expect(pageCoins(all, named)).toEqual([]);
   });
 });
 
