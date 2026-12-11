@@ -74,7 +74,9 @@ read 2026-10-30), so the project settings need no change);
 
 - Not done yet: the upgrade to Pro, before the first share, by the owner's decision of 2026-12-11; it
   replaced the decision of 2026-12-07 to share on Hobby and upgrade at M4's launch (ADR-0061,
-  Readings recorded on 2026-12-11, which hold the terms and the price read that day).
+  Readings recorded on 2026-12-11, which hold the terms and the price read that day). Leave Vercel's
+  Observability Plus add-on off: with it Vercel keeps runtime logs for 30 days, and the Privacy page
+  says up to 1 day (`docs/LEGAL.md` §9, L2).
 - Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
   row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
