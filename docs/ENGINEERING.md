@@ -256,7 +256,8 @@ platform without one.
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
   assertion: the four seeded screens, and `/` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date`, `/en/record` and `/en/keep`, the last three with a script budget for their
   island: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), 30,720 bytes
-  for the record page's and 25,600 bytes for the keep page's (ADR-0045 Deviations of 2026-12-09). The keep island is one
+  for the record page's, which `/` takes too as the English record page in place (ADR-0045 Deviations of
+  2026-12-11), and 25,600 bytes for the keep page's (ADR-0045 Deviations of 2026-12-09). The keep island is one
   file with no lazy chunk, 21,998, 20,518, 20,382 and 18,948 bytes at quality 3, 5, 9 and 11 from one `pnpm build` on
   2026-12-09, most of it the core's backup writer with zod and big.js; q5 is past 20,480, so the record island's rule
   below sets 21,504 plus 4,096. The first record budget, 24,576 bytes, was

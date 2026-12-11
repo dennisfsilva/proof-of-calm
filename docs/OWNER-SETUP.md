@@ -137,7 +137,7 @@ disagreement).
 
 Done on 2026-10-17 at Spaceship, which serves the domain's DNS (`launch1` and
 `launch2.spaceship.net`): the apex serves the production deployment over HTTPS and `www` redirects
-to it with a 308 (`docs/RELEASE.md`). Until launch the app serves a `noindex` holding page at `/` and
+to it with a 308 (`docs/RELEASE.md`). Until launch `/` serves the English record page, `noindex` (ADR-0045 Deviations of 2026-12-11), and the app
 sends `X-Robots-Tag: noindex, nofollow` everywhere.
 
 | Type | Name | Value |
