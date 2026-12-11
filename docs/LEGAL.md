@@ -272,8 +272,8 @@ field filled, and fails it half filled. Terms quotes the Risk
 page's status statement and scams promise word for word, and Privacy the scams promise.
 
 The site line: "Data and tools, not advice. Crypto-assets can lose all their value." with a link to
-the Risk page, on every site page (the landing page, the legal pages and the public Learn pages under
-`/en/`) and in Settings → About. The app shell has no footer, so the line is not in the app's
+the Risk page, on every site page (the legal pages and the public Learn pages under `/en/`; `/` is
+the English record page, whose door line stands in the site line's place) and in Settings → About. The app shell has no footer, so the line is not in the app's
 screens: the app's own `/learn` index still has no line (ADR-0047). Onboarding's first screen, the
 country step, links the Risk page and the four pages About links, in one row under the step (its
 look: `docs/DESIGN.md` §8, the legal rows) and with no site line, so a person reaches them before a
