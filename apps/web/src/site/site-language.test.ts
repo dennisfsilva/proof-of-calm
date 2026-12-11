@@ -225,14 +225,16 @@ it('writes the Portuguese checked line as before', () => {
 
 describe('a site page in English', () => {
   // Byte for byte as on main: the branch's gate compares the built pages with main's (`diff -r`). The pages under
-  // /pt/ take pt-PT from their prefix (record-pt.test.ts).
+  // /pt/ take pt-PT from their prefix (record-pt.test.ts). The one pt-PT mark an English page carries is the record
+  // page's link to its Portuguese twin, marked in the language it names (record-pt.test.ts), taken out before the check.
+  const TWIN = /<a href="\/pt\/record"[^>]*>Português<\/a>/;
   it.each(sitePages(data).filter((name) => !name.startsWith('pt/')))(
     '%s takes English by default and no pt-PT mark',
     (name: SitePage) => {
       const html = renderSitePage(name, ASSETS, data);
       expect(renderSitePage(name, ASSETS, data, 'en')).toBe(html);
       expect(html).toContain('<html lang="en">');
-      expect(html).not.toContain('pt-PT');
+      expect(html.replace(TWIN, '')).not.toContain('pt-PT');
     },
   );
 });
