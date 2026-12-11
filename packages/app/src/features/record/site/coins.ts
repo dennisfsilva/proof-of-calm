@@ -55,21 +55,26 @@ export const NOT_LISTED: ReadonlySet<CoinId> = /* @__PURE__ */ new Set([
   'STABLE',
 ] as CoinId[]);
 
+type Catalogue = readonly { readonly id: CoinId; readonly name: string; readonly decimals: number }[];
+
 /**
- * The coins the page offers: each coin of the dataset's index that the catalogue names, with its name and decimals,
- * alphabetical by name. A coin missing from either, or one of `NOT_LISTED`, is left out.
+ * The coins a page record can hold: each coin of the dataset's index that the catalogue names, with its name and
+ * decimals, alphabetical by name; a coin missing from either is left out. The keep page writes the record file with
+ * these, so a purchase of a coin the page no longer lists still reaches the app (.claude/rules/record-page.md).
  */
-export function pageCoins(
-  index: DatasetIndex,
-  catalogue: readonly { readonly id: CoinId; readonly name: string; readonly decimals: number }[],
-): PageCoin[] {
+export function recordableCoins(index: DatasetIndex, catalogue: Catalogue): PageCoin[] {
   const known = new Map(catalogue.map((each) => [each.id, each]));
   return index.coins
     .flatMap(({ coin, first, last }) => {
-      const named = NOT_LISTED.has(coin) ? undefined : known.get(coin);
+      const named = known.get(coin);
       return named ? [{ id: coin, name: named.name, first, last, decimals: named.decimals }] : [];
     })
     .sort((a, b) => byName.compare(a.name, b.name));
+}
+
+/** The coins the page lists, in its search and its file read: `recordableCoins` without those of `NOT_LISTED`. */
+export function pageCoins(index: DatasetIndex, catalogue: Catalogue): PageCoin[] {
+  return recordableCoins(index, catalogue).filter((coin) => !NOT_LISTED.has(coin.id));
 }
 
 // An option's data attributes, read back by the page's script: a boundary, so checked. Units carry at most ten

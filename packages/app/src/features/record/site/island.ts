@@ -31,6 +31,7 @@ export {
   pageCoins,
   publishedEnd,
   readCoinOption,
+  recordableCoins,
 } from './coins';
 export { type EntryHint, type EntryRead, readEntry, readUnits } from './entry';
 // The file read itself is the lazy chunk `./file`, loaded on "Read a file"; only its caps and a type come here.

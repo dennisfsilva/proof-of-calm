@@ -45,7 +45,7 @@ import { legalTitle } from './legal';
 import { NotFoundPage } from './not-found';
 import { OfflinePage } from './offline';
 import { PrivacyPage } from './privacy';
-import { recordCoins, recordPage } from './record';
+import { keepCoins, recordCoins, recordPage } from './record';
 import { keepCountries, recordKeepPage } from './record-keep';
 import { RiskPage } from './risk';
 import { TermsPage } from './terms';
@@ -96,6 +96,8 @@ export type SiteData = {
   learn: LearnSite;
   countries: CountrySite;
   coins: readonly PageCoin[];
+  /** The coins the keep page writes the record file with: the page's coins and those it no longer lists (`keepCoins`). */
+  recordable: readonly PageCoin[];
   /** The countries the keep page writes the record file under. */
   keep: KeepCountries;
   today: CalendarDate;
@@ -109,7 +111,8 @@ const COUNTRY = 'en/countries/';
 export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, index?: unknown): Promise<SiteData> {
   const [learn, countries, keep] = await Promise.all([loadLearnSite(), loadCountrySite(today), keepCountries()]);
   const coins = index === undefined ? [] : recordCoins(index);
-  return { learn, countries, coins, keep, today, ...(islands !== undefined && { islands }) };
+  const recordable = index === undefined ? [] : keepCoins(index);
+  return { learn, countries, coins, recordable, keep, today, ...(islands !== undefined && { islands }) };
 }
 
 /**
@@ -171,7 +174,10 @@ type Rendered = {
  * the app's module does with no plan, and the holding-date page carries the tool, its island loaded by the boot
  * script, whenever the build gives one.
  */
-function publicPage(name: PublicPage, { learn, countries, coins, keep, today, islands }: SiteData): Rendered {
+function publicPage(
+  name: PublicPage,
+  { learn, countries, coins, recordable, keep, today, islands }: SiteData,
+): Rendered {
   const page = (content: ReactNode) => (
     <SiteLayout>
       <main id="main">
@@ -185,7 +191,7 @@ function publicPage(name: PublicPage, { learn, countries, coins, keep, today, is
     return { ...common, ...recordPage({ countries, coins, today, islands, language }) };
   }
   if (name === 'en/keep' || name === 'pt/keep')
-    return { ...common, ...recordKeepPage({ coins, keep, islands, language }) };
+    return { ...common, ...recordKeepPage({ coins: recordable, keep, islands, language }) };
   const door = DOOR_SLUGS.find((each) => name.endsWith(`/door/${each}`));
   if (door !== undefined) return { ...common, ...doorPage({ slug: door, language }) };
   const offer = OFFERS.find((each) => name.endsWith(`/price/${each}`));
