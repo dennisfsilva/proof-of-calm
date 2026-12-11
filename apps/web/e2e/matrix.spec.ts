@@ -5,6 +5,7 @@ import type { Snapshot } from '@proofofcalm/app/lib/ports';
 import { type FixturePhase, fixtureNowMs, fixtureSnapshot } from '@proofofcalm/app/lib/services/fixtures';
 import type { CalendarDate, Instant, Entry as PlanEntry } from '@proofofcalm/core';
 import { classConflicts } from '@proofofcalm/ui/lib/class-conflicts.testing';
+import recordEn from '../../../packages/app/src/messages/en/record.json' with { type: 'json' };
 import recordPt from '../../../packages/app/src/messages/pt-PT/record.json' with { type: 'json' };
 import portugal from '../../../packages/content/jurisdictions/pt.json' with { type: 'json' };
 import { seedPlan } from './seed';
@@ -117,6 +118,14 @@ const PAGES: readonly Entry[] = [
   // The first pages under /pt/, in pt-PT (ADR-0045 Deviations of 2026-12-09); their words are the merged pt-PT file's.
   { name: 'site-record-pt', path: '/pt/record', heading: recordPt.page.title },
   { name: 'site-keep-pt', path: '/pt/keep', heading: recordPt.keep.title },
+  // The keep page and one door and one offer page per language (each door and each offer is one template). None
+  // shows a word of packages/data/prices/index.json: the keep page carries its coins only in `data-coins`, and the
+  // doors and offers read no coin, so the shared masks below are all they need.
+  { name: 'site-keep', path: '/en/keep', heading: recordEn.keep.title },
+  { name: 'site-door', path: '/en/door/bitcoin-address', heading: recordEn.doors.label['bitcoin-address'] },
+  { name: 'site-door-pt', path: '/pt/door/bitcoin-address', heading: recordPt.doors.label['bitcoin-address'] },
+  { name: 'site-offer', path: '/en/price/yearly-pass', heading: recordEn.doors.price.title },
+  { name: 'site-offer-pt', path: '/pt/price/yearly-pass', heading: recordPt.doors.price.title },
   { name: 'not-available', path: '/', heading: 'Not available in the United Kingdom', country: 'GB' },
   { name: 'not-found', path: '/no-such-page', heading: 'Page not found' },
 ];
