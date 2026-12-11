@@ -196,7 +196,9 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   computed from the reference closes, such as per cent changes and drawdowns. Kraken answered the
   four questions of the owner's reply yes on 2026-11-27 (ADR-0036's Reading of 2026-11-30), so
   showing and publishing the reference closes waits for nothing from Kraken. Bitstamp's attestation
-  keeps this item open.
+  keeps this item open. When it arrives, the owner's reply carries one sentence on the past second reads of
+  Bitstamp, which a session drafts then, and the reuse question is asked again (the owner's answers of
+  2026-12-10, ADR-0036's Reading of that day).
 - **Done on 2026-12-10 by the owner: the data pull request's token** (ADR-0059, The owner's item;
   decided 2026-12-03). The fine-grained token reaches only dennisfsilva/proof-of-calm, with Contents
   and Pull requests read and write, and expires on 2027-12-10: renew it by then. It is saved as

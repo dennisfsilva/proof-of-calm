@@ -105,7 +105,9 @@ coins in the Cycle plan's order, read as a pick (`docs/LEGAL.md` §3.3 and §6 Q
 ADR-0029). The line above was decided on 2026-11-23 on the owner's delegation of 2026-11-18, not by
 the owner's own rewording. The manifest, link previews, store titles, listings and posts name the
 category in these words or in `manifest.description`'s sentence (`apps/web/messages/en.json`, which
-owns that line), and no coin. Each translation of the Category line takes counsel's read with its
+owns that line), and no coin. The record pages, `/en/record` and `/pt/record`, carry their own
+description instead, `record.page.description`, in their meta and link preview (ADR-0045's Deviation of
+2026-12-11); the Category line's rewrite under ADR-0060 waits for M4's copy pass. Each translation of the Category line takes counsel's read with its
 language's copy review, and the Portuguese and German lines are the native readers' (§2.5, #414).
 
 ### 2.2 What exchanges and wallets show, and what they cannot
