@@ -206,7 +206,10 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     const entry = '/assets/islands/record-ABCDEFGH.js';
     const built = {
       ...data,
-      islands: { boot: BOOT_SCRIPT, entries: { 'holding-date': '/assets/islands/holding-date-ABCDEFGH.js', record: entry } },
+      islands: {
+        boot: BOOT_SCRIPT,
+        entries: { 'holding-date': '/assets/islands/holding-date-ABCDEFGH.js', record: entry },
+      },
     };
     const home = renderSitePage('index', assets, built);
     const record = renderSitePage('en/record', assets, built);
