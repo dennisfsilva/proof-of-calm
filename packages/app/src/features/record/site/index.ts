@@ -4,6 +4,6 @@
 export type { PageCoin } from './coins';
 export { type KeepLinks, SiteKeepPage } from './keep';
 export type { KeepCountries } from './keep-file';
-export { type PageLanguage, RECORD_MESSAGES } from './language';
+export { OTHER_LANGUAGE, type PageLanguage, RECORD_MESSAGES } from './language';
 export { type RecordLinks, SiteRecordPage, type SiteRecordPageProps } from './page';
 export type { HoldingRules } from './rules';

@@ -1906,3 +1906,10 @@ D8) once `PUBLISH.display` is on.
   `apps/web/e2e/landing.spec.ts` proves the page, the shared record and the Keep link on desktop and iphone. The
   holding page's eight visual baselines go with it; the canonical and the other Open Graph tags of `/` wait for
   `docs/RELEASE.md`'s launch list (M4).
+
+- **2026-12-11, each record page links its twin in the other language** (the first pages under `/pt/` of 2026-12-09;
+  M3, the owner's choice of 2026-12-11). That entry's "no page links to its twin" no longer holds for the record page:
+  `/en/record`, and `/` with it, opens with `Português` to `/pt/record` and `/pt/record` with `English` to `/en/record`, each label
+  `record.page.otherLanguage` in the page's messages, marked with the language it names (`lang` and `hreflang`),
+  before the headline and outside the form, in the same tab. Still nothing chooses a language for the visitor, and
+  the head carries no alternates (`apps/web/src/site/record-pt.test.ts`).

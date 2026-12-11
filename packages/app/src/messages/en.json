@@ -956,6 +956,7 @@
       "description": "On this device, write down each crypto purchase with its date, the amount paid and the units, and see how long you have held it.",
       "door": "Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.",
       "risk": "Risk disclosure",
+      "otherLanguage": "Português",
       "coin": "Coin",
       "coins": "Coins",
       "option": "{name} ({id})",

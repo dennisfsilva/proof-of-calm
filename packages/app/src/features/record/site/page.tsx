@@ -9,7 +9,7 @@ import type { CountryCardModel } from '../../../lib/services';
 import { RecordChart } from './chart';
 import { dateBounds, type PageCoin } from './coins';
 import { FilePart } from './file-part';
-import { type PageLanguage, RECORD_MESSAGES } from './language';
+import { OTHER_LANGUAGE, type PageLanguage, RECORD_MESSAGES } from './language';
 import { encodePageRule, type HoldingRules } from './rules';
 
 // The public record page's markup, prerendered with no script: the form is hidden
@@ -23,7 +23,8 @@ type DoorSlug = keyof (typeof RECORD_MESSAGES)['en']['doors']['label'];
 /**
  * The site's paths the page links; `apps/web` owns the values, under the page's language prefix. `otherAssets` is the
  * file part's door, `doors` the not-built list's, which shows exactly these in this order (the web host gives them in
- * the order of docs/ROADMAP.md M3, Done when 11), and `price` the price page, which shows no price here.
+ * the order of docs/ROADMAP.md M3, Done when 11), `price` the price page, which shows no price here, and
+ * `otherLanguage` this page in the other page language, which the top of the page links.
  */
 export type RecordLinks = {
   readonly risk: string;
@@ -31,6 +32,7 @@ export type RecordLinks = {
   readonly keep: string;
   readonly doors: readonly { readonly slug: DoorSlug; readonly href: string }[];
   readonly price: string;
+  readonly otherLanguage: string;
 };
 
 export type SiteRecordPageProps = {
@@ -206,8 +208,13 @@ function Page({ coins, portugal, today, links, language }: SiteRecordPageProps) 
   const date = createDateFormatter(localesFor(language, null).ui);
   const { min, max } = dateBounds(today);
   const rule = portugal === null || portugal.card.underReview ? undefined : encodePageRule(portugal.rules);
+  const other = OTHER_LANGUAGE[language];
   return (
     <div className="flex flex-col gap-stack-md">
+      {/* The same page in the other language, named and marked in that language (the owner's choice of 2026-12-11). */}
+      <a href={links.otherLanguage} lang={other} hrefLang={other} className={`${LINK} self-end`}>
+        {t('otherLanguage')}
+      </a>
       <h1 className="text-28">{t('title')}</h1>
       <p className="text-16">
         {t('door')}{' '}

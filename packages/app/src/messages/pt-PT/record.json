@@ -4,6 +4,7 @@
     "description": "Neste dispositivo, registe cada compra de cripto com a data, o montante pago e as unidades, e veja o tempo de detenção de cada uma.",
     "door": "Os criptoativos podem perder parcial ou totalmente o seu valor. A Proof of Calm regista as suas compras neste dispositivo; não dá aconselhamento financeiro nem fiscal e não coloca ordens.",
     "risk": "Aviso sobre riscos",
+    "otherLanguage": "English",
     "coin": "Moeda",
     "coins": "Moedas",
     "option": "{name} ({id})",
