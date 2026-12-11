@@ -150,7 +150,6 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
       return assertNever(movement.role);
   }
   if (movement.currency !== 'EUR' || movement.amount === null) return 'currency';
-  if (!context.listed.has(movement.coin)) return 'notListed';
   const { min, max } = dateBounds(context.today);
   // Every zone is less than a day from UTC, so an instant this far outside the bounds is outside them in any zone;
   // checked first, because the readers accept years Intl names no calendar date for (0999, or 10000 east of UTC).
@@ -177,7 +176,7 @@ function purchaseOf(movement: Movement, exchange: ExchangeId, context: PageFileC
 /**
  * Reads an exchange's export into the page's record: its euro purchases of listed coins dated up to today, each paid
  * with its fee and the fee kept apart, and every other row in its group. A purchase whose id the record holds is
- * `already` there; a file that would take the record past `PAGE_MAX_PURCHASES` is refused whole. The record given is
+ * `already` there, whatever its coin; a file that would take the record past `PAGE_MAX_PURCHASES` is refused whole. The record given is
  * never changed.
  */
 export function readPageFile(text: string, context: PageFileContext): Result<PageFileRead, PageFileError> {
@@ -194,6 +193,8 @@ export function readPageFile(text: string, context: PageFileContext): Result<Pag
     const purchase = purchaseOf(movement, file.exchange, context);
     if (typeof purchase === 'string') leave(purchase, movement.lines);
     else if (ids.has(purchase.id)) already += 1;
+    // After the id: a row the record holds is already there whatever its coin, one the page no longer lists included.
+    else if (!context.listed.has(purchase.coin)) leave('notListed', movement.lines);
     else {
       ids.add(purchase.id);
       added.push(purchase);
