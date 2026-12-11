@@ -1882,3 +1882,11 @@ D8) once `PUBLISH.display` is on.
   beside the keep pages, built from `apps/web/lib/counts/fields.ts`, so whatever `PUBLIC_INDEXABLE` says they keep
   the robots meta and the noindex header and stay out of `sitemap.xml`, and a crawl adds nothing to the counts
   (`apps/web/src/site/counted-noindex.test.ts` with the switch on).
+
+## Deviations recorded on 2026-12-11
+
+- **2026-12-11, the record page carries its own description** (the sharing head of 2026-11-15; M3, #773). The
+  manifest's description names the planner, which ADR-0060 makes an optional mode, so `/en/record` and `/pt/record`
+  write the record's own sentence, `record.page.description` in each language, as the meta description and
+  `og:description`; every other site page keeps the manifest's in its link preview
+  (`apps/web/src/site/record-pt.test.ts`).
