@@ -69,12 +69,12 @@ describe('the record page’s description', () => {
     {
       name: 'en/record',
       description:
-        'Write down each crypto purchase with its date, amount paid and units, and see how long you have held it, on this device.',
+        'On this device, write down each crypto purchase with its date, the amount paid and the units, and see how long you have held it.',
     },
     {
       name: 'pt/record',
       description:
-        'Registe cada compra de cripto com a data, o montante pago e as unidades, e veja o tempo de detenção de cada uma, neste dispositivo.',
+        'Neste dispositivo, registe cada compra de cripto com a data, o montante pago e as unidades, e veja o tempo de detenção de cada uma.',
     },
   ] as const) {
     it(`is ${name}'s meta description and og:description, not the manifest's`, () => {
