@@ -8,6 +8,7 @@ import { classConflicts } from '@proofofcalm/ui/lib/class-conflicts.testing';
 import recordEn from '../../../packages/app/src/messages/en/record.json' with { type: 'json' };
 import recordPt from '../../../packages/app/src/messages/pt-PT/record.json' with { type: 'json' };
 import portugal from '../../../packages/content/jurisdictions/pt.json' with { type: 'json' };
+import sitePt from '../messages/pt-PT.json' with { type: 'json' };
 import { seedPlan } from './seed';
 import {
   SIMULATOR_DATA_FROM,
@@ -101,6 +102,11 @@ const PAGES: readonly Entry[] = [
   { name: 'risk', path: '/risk', heading: 'Risk disclosure' },
   { name: 'cookies', path: '/cookies', heading: 'Cookie-free statement' },
   { name: 'contact', path: '/contact', heading: 'Contact' },
+  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11); no baselines, so their visual test skips.
+  { name: 'terms-pt', path: '/pt/terms', heading: sitePt.legal.terms.title },
+  { name: 'privacy-pt', path: '/pt/privacy', heading: sitePt.legal.privacy.title },
+  { name: 'cookies-pt', path: '/pt/cookies', heading: sitePt.legal.cookies.title },
+  { name: 'contact-pt', path: '/pt/contact', heading: sitePt.legal.contact.title },
   {
     name: 'site-learn-risk',
     path: '/en/learn/risk-honestly',

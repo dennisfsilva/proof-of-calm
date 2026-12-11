@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import pt from '../messages/pt-PT.json' with { type: 'json' };
 import { test } from './support';
 
 // The site pages before launch (docs/LEGAL.md §4 and §5): every one carries the one-line disclaimer
@@ -15,6 +16,19 @@ for (const path of legalPages) {
     await expect(footer.getByRole('link', { name: 'Read the risk disclosure' })).toHaveAttribute('href', '/risk');
     const legal = page.getByRole('navigation', { name: 'Legal information' });
     for (const link of legalPages) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
+  });
+}
+
+// The legal pages in pt-PT and every page under /pt/ (ADR-0045 Deviations of 2026-12-11): the foot in pt-PT links the
+// four translated pages under /pt/ and the Risk page at /risk.
+const ptLegalPages = ['/pt/terms', '/pt/privacy', '/pt/cookies', '/pt/contact'];
+for (const path of [...ptLegalPages, '/pt/record']) {
+  test(`${path} links the pt-PT legal pages in its foot`, async ({ page }) => {
+    await page.goto(path);
+    const legal = page.getByRole('navigation', { name: pt.site.legal });
+    for (const link of [...ptLegalPages, '/risk']) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
+    for (const link of ['/terms', '/privacy', '/cookies', '/contact'])
+      await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(0);
   });
 }
 
