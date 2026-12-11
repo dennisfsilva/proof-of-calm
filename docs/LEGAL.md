@@ -721,20 +721,30 @@ later read settles it, with both sides and the default the product follows until
   at the disposal of one who can identify are personal for it indirectly (L2.q6); whether the owner
   puts the address at the host's disposal is open. Default: the address is treated as personal data
   the host processes for the owner (L2.q8) under the legitimate interest in serving and securing the
-  site (L2.q10); the count and the owner's code never read or keep it (L2.q11); before the first
-  share the processor contract with the host (L2.q9) comes through Vercel Pro's DPA, which applies
-  "for Customers who are on Enterprise and Pro plans", since the owner chose on 2026-12-11 to
-  upgrade before the first share (ADR-0061, Readings recorded on 2026-12-11, holds the quote and its
-  URL); the Privacy text names the host, the address, the purpose, the interest, the retention
-  (L2.q14, L2.q15), the locations and that the counts keep no address, and, only once the owner has
-  confirmed that the host's logs the owner can open show no address, that the owner cannot link a
-  request to a person (L2.q13); it replaces "collects nothing" with "The counts and Proof of Calm's
-  own code keep no internet address. The host receives your internet address with each request, to
-  answer it and to secure the site."; its retention sentence for the host takes Pro's runtime-log
-  period (§5's retention line), the functions in Frankfurt and Vercel's network answering from the
-  location nearest the visitor, and leaves the rest to Vercel's own privacy notice, since the runtime-log figure is not the host's whole retention
-  (`docs/research/legal-pages-questions.md`, Retention); since 2026-12-10 (#772) the Privacy
-  lead carries the two sentences, the first with the subject "Proof of Calm's own code, which runs the
-  counts, the app, and these pages" (brand's review, #787), never "this site", which a reader can take
-  to include the host whose retention the owner has not read (counsel's review, #772), and the host's retention and locations stand as a visible `[Owner: …]`
-  placeholder until the legal pages' Portuguese PR writes that sentence from Pro's facts (#858).
+  site (L2.q10); the count and the owner's code never read or keep it (L2.q11). Before the first
+  share the owner upgrades to Pro (the owner's choice of 2026-12-11); Pro's DPA, which applies "for
+  Customers who are on Enterprise and Pro plans", is then the processor contract with the host
+  (L2.q9; ADR-0061, Readings recorded on 2026-12-11, holds the quote and its URL). The Privacy text
+  names the host, the address, the purpose, the interest, the retention (L2.q14, L2.q15), the
+  locations and that the counts keep no address, and, only once the owner has confirmed that the
+  host's logs the owner can open show no address, that the owner cannot link a request to a person
+  (L2.q13). On the read of 2026-12-11 that condition is not met: Vercel's runtime-logs page says its
+  "Logs from your browser" filter "works by matching your IP address and User Agent against incoming
+  requests" (https://vercel.com/docs/logs/runtime, read 2026-12-11). The Privacy text replaces
+  "collects nothing" with "The counts and Proof of Calm's own code keep no internet address. The host
+  receives your internet address with each request, to answer it and to secure the site." Its
+  retention sentence for the host takes Pro's runtime-log period (§5's retention line), the pages and
+  price files served from the Vercel location nearest the visitor, the API function in Frankfurt and
+  the counting middleware in every Vercel region, and leaves the rest to Vercel's own privacy notice,
+  since the runtime-log figure is not the host's whole retention (`docs/research/legal-pages-questions.md`,
+  Retention). The locations' sources, each read on 2026-12-11: static files are "served from the
+  region that is closest to them" and "Vercel deploys Routing Middleware to all regions by default,
+  regardless of your region settings" (https://vercel.com/docs/functions/configuring-functions/region);
+  the CDN "caches content near your visitors" (https://vercel.com/docs/cdn); the function's region is
+  `fra1` in `apps/web/vercel.json`, which Vercel lists as "fra1 · eu-central-1 · Frankfurt, Germany"
+  (https://vercel.com/docs/regions). Since 2026-12-10 (#772) the Privacy lead carries the two
+  sentences, the first with the subject "Proof of Calm's own code, which runs the counts, the app, and
+  these pages" (brand's review, #787), never "this site", which a reader can take to include the host
+  whose retention the owner had not read then (counsel's review, #772); the host's retention and
+  locations stand as a visible `[Owner: …]` placeholder until the legal pages' Portuguese PR writes
+  that sentence from Pro's facts (#858).
