@@ -3322,6 +3322,13 @@
     {"date":"2026-11-30","close":"78.69","sources":1,"only":"kraken"},
     {"date":"2026-12-01","close":"81.26","sources":1,"only":"kraken"},
     {"date":"2026-12-02","close":"83.08","sources":1,"only":"kraken"},
-    {"date":"2026-12-03","close":"76.39","sources":1,"only":"kraken"}
+    {"date":"2026-12-03","close":"76.39","sources":1,"only":"kraken"},
+    {"date":"2026-12-04","close":"69.37","sources":1,"only":"kraken"},
+    {"date":"2026-12-05","close":"64.67","sources":1,"only":"kraken"},
+    {"date":"2026-12-06","close":"71.11","sources":1,"only":"kraken"},
+    {"date":"2026-12-07","close":"72.9","sources":1,"only":"kraken"},
+    {"date":"2026-12-08","close":"69.96","sources":1,"only":"kraken"},
+    {"date":"2026-12-09","close":"71.79","sources":1,"only":"kraken"},
+    {"date":"2026-12-10","close":"68.6","sources":1,"only":"kraken"}
   ]
 }
