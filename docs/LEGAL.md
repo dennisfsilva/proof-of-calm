@@ -755,6 +755,6 @@ later read settles it, with both sides and the default the product follows until
   up to 1 day, and the pages and price files served from a location near the visitor, the count
   running on that network and not only in Frankfurt. "Up to 1 day" holds on Hobby (1 hour) and on
   Pro without the Observability Plus add-on (1 day; with it, 30 days, which would change the
-  sentence), so it stays true on whichever of those plans runs on the day the pages are published;
-  "near", not "nearest", since the CDN page
-  says "near your visitors" and a request to the API function runs in its region.
+  sentence), so it stays true for as long as the site runs on either plan without that add-on
+  (`docs/OWNER-SETUP.md`); "near", not "nearest", since the CDN page says "near your visitors"
+  and a request to the API function runs in its region.
