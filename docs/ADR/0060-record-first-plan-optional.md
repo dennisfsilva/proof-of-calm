@@ -156,3 +156,8 @@ None. The review's red team argued for testing a wider product alongside; item 4
     practice rather than this visit. Each offer page says "Proof of Calm counts visits to the price page, /en/price: one
     number a day, with nothing about you.", naming its language's price page. Reason: an offer page opened at its own address is
     not counted (ADR-0063 decision 2), so its line speaks of the price page, which is, and stays true either way.
+- **2026-12-11, the projection door's label kept** (the owner's sitting of 2026-12-11, #858; it builds on the
+  Reading of 2026-12-10, item 4's doors and offers as built). The door keeps today's words, "Where this goes if I
+  keep going, on my own assumptions" (ADR-0061 item 1). The owner declined brand's alternative, "What my record
+  would show in later years, on assumptions I set" (#838), which counsel said needs `docs/LEGAL.md` §3 item 6
+  rewritten and a new read; §3 item 6 stands as written.
