@@ -856,6 +856,28 @@ Rejected:
   2026-11-26 on included, is Kraken's converted close alone, so no published mean mixes a converted
   close with an exchange's own.
 
+### Reading of 2026-12-10: the owner's four answers (#776)
+
+This Reading builds on the "Reading of 2026-12-04: the coins Kraken lists in US dollars only" and on
+the "Reading of 2026-12-03: a published day keeps its sources". The owner answered four questions on
+2026-12-10.
+
+1. The published dataset's reuse licence stays read only: `packages/data/DATA-LICENSE.md` does not
+   change, and the question is asked again when Bitstamp's attestation arrives (#579).
+2. New days keep Bitstamp's close in the mean until M5 decides, by Bitstamp's agreement signed or by
+   the removal planned before any paid tier. This answers the last point of the Reading of
+   2026-12-03 named above.
+3. One sentence on the past second reads of Bitstamp goes in the owner's next message to Bitstamp,
+   for example when the attestation letter arrives; a session drafts it then.
+4. The 8 coins whose closes are Kraken's US dollar closes converted (DCR, FF, LIT, NEXO, OKB, PEARL,
+   PIEVERSE and STABLE) leave the record page, so no question about a converted close goes to Kraken:
+   `NOT_LISTED` in `packages/app/src/features/record/site/coins.ts` keeps them out of the page's coin
+   search and out of the coins its file read takes (`docs/DOMAIN.md` §3.11). A tab's record that still
+   holds such a purchase keeps its line, and its credit line gives the credit words without an end
+   day. The rule is the page's alone: the app's catalogue and Log form keep the coins. The dataset keeps
+   publishing their files, since a published day leaves `main` only through the full exit of the
+   Reading of 2026-12-03 named above.
+
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
