@@ -105,3 +105,7 @@ which the path counts share a store with; Sentry for errors.
   the records the report shows err high by the coins per record and the Keep share errs low (`docs/LEGAL.md` §9,
   L1). The app's Analytics port (`packages/app/src/lib/ports/index.ts`) stays until M4's rework: its only adapter is
   `noAnalytics` (`packages/app/src/lib/adapters/web-platform.ts`), which counts nothing and sends nothing.
+- **2026-12-11, gate 1 reads three counts** (M3, #858). The owner dropped the five watched sessions on
+  2026-12-11, so gate 1 reads the three counts alone, which `docs/ROADMAP.md`'s Gate 1 owns, and the
+  weekly report prints those three (`tools/counts/report.ts`). The fourth number of the Context and
+  of items 4 and 5, the watched sessions, reads as history (ADR-0061, Readings recorded on 2026-12-11).
