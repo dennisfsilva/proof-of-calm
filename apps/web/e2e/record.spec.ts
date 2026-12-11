@@ -650,3 +650,17 @@ test('at 360 px every date in the lines and the status stays on one line', async
     expect(text).not.toContain(' ');
   }
 });
+
+test('on a 360 × 780 phone the status shows after Write down without a scroll, above the fields', async ({ page }) => {
+  // android-small's viewport: the cursor goes back to Coin, whose keyboard would cover a line under the button.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await open(page);
+  await writeDown(page);
+  await expect(status(page)).toContainText(/^Written down: 1 purchase, /);
+  await expect(coinField(page)).toBeFocused();
+  const box = await status(page).boundingBox();
+  expect(box).not.toBeNull();
+  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(780);
+  expect(await violations(page)).toEqual([]);
+});
