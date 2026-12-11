@@ -299,8 +299,8 @@ function risk({ learn, today }: SiteData, language: SiteLanguage): Rendered {
  * `/`: the English record page in place, the document of /en/record but for the canonical link, which names
  * /en/record alone; out of search whatever PUBLIC_INDEXABLE says, as vercel.json's header keeps it.
  */
-function home({ countries, coins, today, islands }: SiteData): Rendered {
-  return { ...recordPage({ countries, coins, today, islands, language: 'en' }), indexable: false };
+function home({ countries, coins, recordable, today, islands }: SiteData): Rendered {
+  return { ...recordPage({ countries, coins, recordable, today, islands, language: 'en' }), indexable: false };
 }
 
 function page(
