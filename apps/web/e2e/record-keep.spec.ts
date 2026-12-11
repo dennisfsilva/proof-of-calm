@@ -321,7 +321,10 @@ test('a tab whose every purchase lacks units downloads nothing and says no file 
 test('a record holding NEXO, which the record page no longer lists, downloads with it and is stamped kept', async ({
   page,
 }, testInfo) => {
-  await seedRecord(page, [{ ...seeded('1', '5'), coin: 'NEXO', fromUsd: true }, seeded('2', '0.0011')]);
+  // A kept NEXO line as the record page wrote it: its units estimated from Kraken's US dollar close, so all three
+  // day flags hold; a purchase the schema refuses would be dropped before the download.
+  const nexo = { ...seeded('1', '5'), coin: 'NEXO', estimated: true, krakenOnly: true, fromUsd: true };
+  await seedRecord(page, [nexo, seeded('2', '0.0011')]);
   const event = page.waitForEvent('download');
   await save(page).click();
   const download = await event;
