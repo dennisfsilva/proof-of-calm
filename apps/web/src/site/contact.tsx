@@ -8,6 +8,7 @@ import {
   LegalSections,
   legalValues,
   OPTIONAL_OWNER_FIELDS,
+  ownerValues,
 } from './legal';
 
 // The Impressum at launch (docs/LEGAL.md §5): the provider's identity, the DSA and privacy contacts, then the security
@@ -45,7 +46,7 @@ export function ContactPage() {
   const t = siteTranslator('legal', language);
   const provider = (
     <>
-      <ProviderFields values={legalValues()} />
+      <ProviderFields values={legalValues(ownerValues(language))} />
       <p>{t('contact.provider.authority')}</p>
     </>
   );

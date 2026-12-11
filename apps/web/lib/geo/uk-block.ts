@@ -3,7 +3,7 @@
 // `dist/not-available.html`, that says the service is not available: no app shell, no script, no
 // sign-up and no persuasion. The status is 451, because the reason is legal (RFC 7725).
 import { BRAND } from '@proofofcalm/app/lib/brand';
-import { LEGAL_PAGES, SECURITY_TXT_PATH } from '../site/pages';
+import { LEGAL_PAGES, LEGAL_PATHS, SECURITY_TXT_PATH } from '../site/pages';
 import { englishLang, type SiteLanguage, siteTranslator } from '../site-messages';
 import { BLOCKED_COUNTRIES, NOT_AVAILABLE_STYLE } from './rules';
 
@@ -12,7 +12,7 @@ import { BLOCKED_COUNTRIES, NOT_AVAILABLE_STYLE } from './rules';
 export { NOT_AVAILABLE_STYLE } from './rules';
 
 const BLOCKED = new Set<string>(BLOCKED_COUNTRIES);
-const EXEMPT_PATHS = new Set<string>([...LEGAL_PAGES.map((page) => page.path), SECURITY_TXT_PATH]);
+const EXEMPT_PATHS = new Set<string>([...LEGAL_PATHS, SECURITY_TXT_PATH]);
 
 export function isBlockedCountry(country: string | null): boolean {
   return country !== null && BLOCKED.has(country.trim().toUpperCase());
