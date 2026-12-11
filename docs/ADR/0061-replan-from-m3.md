@@ -112,7 +112,7 @@ read again for this record.
     non-commercial use." (https://vercel.com/legal/terms).
   - The price, from https://vercel.com/docs/plans/pro-plan: "$20/month Pro platform fee", "1
     deploying team seat included", "$20/month in usage credit", and "All prices shown are in USD and
-    exclude value-added tax (VAT)". VAT comes on top, since the owner has no VAT number.
+    exclude value-added tax (VAT)". VAT is not in that price.
   - The owner first proposed to write the site for Pro and upgrade later. Told that the Privacy page's
     hosting paragraph, its third (`legal.privacy.hosting.p3` in `apps/web/messages/en.json`: "Data
     reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard
