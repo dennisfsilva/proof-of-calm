@@ -34,7 +34,7 @@ import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import { indexFiles, NOINDEX_PAGES, PUBLIC_INDEXABLE } from '../../lib/site/indexing';
-import { LEGAL_PAGES, type LegalSlug, SITE_LINKS } from '../../lib/site/pages';
+import { LEGAL_PAGES, type LegalSlug, SITE_LINKS, TRANSLATED_LEGAL } from '../../lib/site/pages';
 import { type SiteLanguage, SiteLanguageContext, siteTranslator } from '../../lib/site-messages';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
@@ -52,10 +52,18 @@ import { TermsPage } from './terms';
 
 export { headAssets };
 
+/**
+ * The legal pages in pt-PT, written as `dist/pt/<slug>.html` (ADR-0045 Deviations of 2026-12-11): site pages, not
+ * public ones, so they stay out of sitemap.xml and noindex as the English legal pages do; the prefix gives their language.
+ */
+const PT_LEGAL = TRANSLATED_LEGAL.map((slug) => `pt/${slug}` as const);
+type PtLegal = (typeof PT_LEGAL)[number];
+
 /** The pages the build writes, each as `dist/<name>.html`; the UK page is the static 451 (§4). */
 export const SITE_PAGES = [
   'index',
   ...LEGAL_PAGES.map((page) => page.slug),
+  ...PT_LEGAL,
   '~offline',
   '404',
   'not-available',
@@ -151,12 +159,14 @@ export function siteIndexFiles(data: SiteData) {
   return indexFiles(PUBLIC_INDEXABLE, BRAND.origin, paths);
 }
 
+const isPtLegal = (name: SitePage): name is PtLegal => (PT_LEGAL as readonly string[]).includes(name);
+
 function isPublic(name: SitePage): name is PublicPage {
-  return name.startsWith('en/') || name.startsWith('pt/');
+  return (name.startsWith('en/') || name.startsWith('pt/')) && !isPtLegal(name);
 }
 
 /** A public page's language, which its prefix gives: pt/ is pt-PT, en/ English. */
-const prefixLanguage = (name: PublicPage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
+const prefixLanguage = (name: PublicPage | PtLegal): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
 
 type Rendered = {
   title: string | null;
@@ -304,7 +314,7 @@ function home({ countries, coins, recordable, today, islands }: SiteData): Rende
 }
 
 function page(
-  name: Exclude<(typeof SITE_PAGES)[number], 'index' | 'not-available' | 'risk'>,
+  name: Exclude<(typeof SITE_PAGES)[number], 'index' | 'not-available' | 'risk' | PtLegal>,
   language: SiteLanguage,
 ): Rendered {
   switch (name) {
@@ -337,8 +347,9 @@ export function renderSitePage(
   asked?: SiteLanguage,
 ): string {
   // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
-  // 2026-12-09), and `/` is English alone; every other site page is English unless asked for in another language.
-  const language = isPublic(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
+  // 2026-12-09), as a pt-PT legal page's does (2026-12-11), and `/` is English alone; every other site page is English
+  // unless asked for in another language.
+  const language = isPublic(name) || isPtLegal(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
   if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
   if (name === 'not-available') return notAvailableHtml(language);
   // The public pages, the home page and the Risk disclosure read the site data; the other pages read nothing.
@@ -350,6 +361,7 @@ export function renderSitePage(
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'index') rendered = fromData(home);
   else if (name === 'risk') rendered = fromData((loaded) => risk(loaded, language));
+  else if (isPtLegal(name)) rendered = legal(name.slice('pt/'.length) as (typeof TRANSLATED_LEGAL)[number], language);
   else rendered = page(name, language);
   const { title, description, body, themeScript = false, canonical, indexable = false, island } = rendered;
   return [

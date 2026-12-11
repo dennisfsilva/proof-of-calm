@@ -8,7 +8,7 @@ import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
 import { PUBLIC_INDEXABLE } from './site/indexing';
-import { LEGAL_PAGES, SECURITY_TXT_PATH } from './site/pages';
+import { LEGAL_PATHS, SECURITY_TXT_PATH } from './site/pages';
 import { type VercelJson, vercelConfig } from './vercel-config';
 
 // The hashes recomputed from the texts, not read from the constants the writer uses.
@@ -17,7 +17,7 @@ const inputs = {
   bootHash: sha256(BOOT_SCRIPT),
   notAvailableStyleHash: sha256(NOT_AVAILABLE_STYLE),
   appRoutes: APP_ROUTES,
-  legalPaths: LEGAL_PAGES.map((page) => page.path),
+  legalPaths: LEGAL_PATHS,
   securityTxtPath: SECURITY_TXT_PATH,
   indexable: PUBLIC_INDEXABLE,
 };

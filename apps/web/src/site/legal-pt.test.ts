@@ -5,7 +5,7 @@ import { isExemptPath } from '../../lib/geo/uk-block';
 import { LEGAL_PATHS, legalPath } from '../../lib/site/pages';
 import en from '../../messages/en.json';
 import pt from '../../messages/pt-PT.json';
-import { loadSiteData, renderSitePage, siteIndexFiles, sitePages } from './render';
+import { loadSiteData, renderSitePage, type SitePage, siteIndexFiles, sitePages } from './render';
 
 // The legal pages in pt-PT at /pt/<slug> (#858; ADR-0045 Deviations of 2026-12-11): four of the five, Risk staying
 // at /risk. Each says in Portuguese what its English page says, section for section, with the owner's shared values
@@ -17,17 +17,17 @@ const TRANSLATED = ['terms', 'privacy', 'cookies', 'contact'] as const;
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
-const page = (name: string) => unescaped(renderSitePage(name, [], data));
+const page = (name: SitePage) => unescaped(renderSitePage(name, [], data));
 const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 const foot = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-const sectionIds = (html: string) => [...main(html).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+const sectionIds = (html: string) => [...main(html).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1] ?? '');
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? '');
 const filled = (value: string) => value.replaceAll('{product}', BRAND.name);
 
 describe('the legal pages in pt-PT', () => {
   it.each(TRANSLATED)('pt/%s is written in pt-PT, with no element marked English', (slug) => {
-    const html = page(`pt/${slug}`);
+    const html = page(`pt/${slug}` as const);
     expect(html).toContain('<html lang="pt-PT"');
     expect(html).not.toContain('lang="en"');
     expect(text(main(html))).toContain(pt.legal[slug].title);
@@ -53,8 +53,8 @@ describe('the legal pages in pt-PT', () => {
     const contact = text(main(page('pt/contact')));
     for (const field of ['address', 'email', 'nif'] as const) expect(contact).toContain(en.legal.owner[field]);
     expect(text(main(page('pt/terms')))).toContain(pt.legal.owner.legalForm);
-    expect(text(main(page('pt/privacy')))).toContain(pt.legal.owner.mailHost);
-    expect(text(main(page('pt/terms')))).toContain(pt.legal.owner.date);
+    expect(text(main(page('pt/privacy')))).toContain(text(pt.legal.owner.mailHost));
+    expect(text(main(page('pt/terms')))).toContain(text(pt.legal.owner.date));
     expect(text(main(page('pt/terms')))).not.toContain(en.legal.owner.legalForm);
   });
 

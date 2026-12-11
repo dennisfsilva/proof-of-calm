@@ -1,8 +1,9 @@
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import type { ReactNode } from 'react';
-import { LEGAL_PAGES, type LegalSlug } from '../../lib/site/pages';
+import { type LegalSlug, legalPath } from '../../lib/site/pages';
 import { englishLang, type SiteLanguage, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import messages from '../../messages/en.json';
+import ptMessages from '../../messages/pt-PT.json';
 import { SiteMain } from './layout';
 
 // A legal page: its title and its lead, then its sections (docs/LEGAL.md §5). The footer of the site layout carries
@@ -29,6 +30,17 @@ export function legalValues(
   owner: typeof messages.legal.owner = messages.legal.owner,
 ): typeof messages.legal.owner & { product: string } {
   return { ...owner, product: BRAND.name };
+}
+
+/**
+ * The owner fields written in words, which pt-PT.json holds in Portuguese (ADR-0045 Deviations of 2026-12-11); the
+ * others (name, address, e-mails, NIF, VAT, register, manager) have no words and are shared from en.json.
+ */
+export const WORDED_OWNER_FIELDS = ['legalForm', 'mailHost', 'date'] as const;
+
+/** The owner file a language's pages read: en.json's, with pt-PT.json's worded fields over it in pt-PT. */
+export function ownerValues(language: SiteLanguage): typeof messages.legal.owner {
+  return language === 'pt-PT' ? { ...messages.legal.owner, ...ptMessages.legal.owner } : messages.legal.owner;
 }
 
 type LegalPageProps = { slug: LegalSlug; children?: ReactNode };
@@ -61,7 +73,7 @@ type LegalSectionsProps = {
 export function LegalSections({ slug, sections, after = {} }: LegalSectionsProps) {
   const language = useSiteLanguage();
   const t = siteTranslator('legal', language);
-  const values = legalValues();
+  const values = legalValues(ownerValues(language));
   // The keys are built from the section list, so the typed translator cannot check them; a missing one throws.
   const message = (key: string) => t(`${slug}.${key}` as Parameters<typeof t>[0], values);
   return sections.map(({ id, paragraphs }) => (
@@ -83,12 +95,12 @@ export function LegalSections({ slug, sections, after = {} }: LegalSectionsProps
 }
 
 /**
- * A link to another legal page, labelled with its title, on a line of its own. The four drafted pages that carry it
- * stay English, so a title the language translates (Risk's) carries that language's mark.
+ * A link to another legal page in the page's language, labelled with its title, on a line of its own. In a language
+ * whose legal pages stay English (German), a title the language translates (Risk's) carries that language's mark.
  */
 export function LegalLink({ slug }: { slug: LegalSlug }) {
   const language = useSiteLanguage();
-  const path = LEGAL_PAGES.find((page) => page.slug === slug)?.path;
+  const path = legalPath(slug, language);
   const lang = language === 'en' ? undefined : (englishLang(language, `legal.${slug}.title`) ?? language);
   return (
     <p>
@@ -99,12 +111,12 @@ export function LegalLink({ slug }: { slug: LegalSlug }) {
   );
 }
 
-/** The closing line of a drafted page: its version and the date the owner publishes it, English in every language. */
+/** The closing line of a drafted page: its version and the date the owner publishes it, in English but in pt-PT. */
 export function LegalVersion() {
   const language = useSiteLanguage();
   return (
     <p className="text-13 text-ink-2" lang={englishLang(language, 'legal.version')}>
-      {siteTranslator('legal', language)('version', legalValues())}
+      {siteTranslator('legal', language)('version', legalValues(ownerValues(language)))}
     </p>
   );
 }
