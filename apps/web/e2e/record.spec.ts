@@ -347,6 +347,54 @@ test('a reload draws the long view again and asks only for the record’s coins,
   expect(await violations(page)).toEqual([]);
 });
 
+// ADR-0036, the Reading of 2026-12-10: the eight coins Kraken lists in US dollars only left the page, NEXO among them.
+// A tab's record that still holds such a purchase keeps it; its closes' file stays published, so the chart may ask
+// for it, and nothing typed leaves.
+test('a record holding a NEXO purchase keeps its line, the credit names no end, and the search finds no NEXO', async ({
+  page,
+}) => {
+  await open(page);
+  const purchase = {
+    id: 'nexo-kept',
+    coin: 'NEXO',
+    paid: '100',
+    date: '2026-11-02',
+    units: '87.5',
+    estimated: true,
+    krakenOnly: true,
+    fromUsd: true,
+  };
+  await page.evaluate((record) => sessionStorage.setItem('poc.page-record', JSON.stringify(record)), {
+    v: 1,
+    country: null,
+    purchases: [purchase],
+  });
+  const before = requests.length;
+  for (let reload = 0; reload < 2; reload += 1) {
+    await page.reload();
+    await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+    await expect(lines(page)).toHaveCount(1);
+    await expect(lines(page).first().locator('[data-coin]')).toHaveText('NEXO');
+  }
+  const credit = page.locator('[data-credit-line]');
+  await expect(credit).toBeVisible();
+  await expect(credit).toHaveText(/^Reference closes[^.]+\.$/);
+  await expect(page.getByText(/the reference closes end on/i).filter({ visible: true })).toHaveCount(0);
+  await coinField(page).fill('nexo');
+  await expect(coinField(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#record-coin-NEXO')).toHaveCount(0);
+  await expect(page.getByRole('option').filter({ visible: true })).toHaveCount(0);
+  await coinField(page).fill('bit');
+  await expect(coinField(page)).toHaveAttribute('aria-expanded', 'true');
+  const asked = requests.slice(before).map((request) => new URL(request.url()).pathname);
+  expect(asked.filter((path) => path.startsWith('/data/') && path !== '/data/p/NEXO-EUR.json')).toEqual([]);
+  for (const request of requests.slice(before)) {
+    const carried = [request.url(), request.postData() ?? ''].join('\n');
+    expect(carried, request.url()).not.toMatch(/(?<![\w.])100(?![\w.])|2026-11-02|02\/11\/2026|87\.5|nexo-kept|=nexo/i);
+  }
+  expect(await violations(page)).toEqual([]);
+});
+
 test('a field names its hint only while the hint shows', async ({ page }) => {
   await open(page);
   for (const field of [coinField(page), paidField(page), dateField(page), submit(page)]) {
