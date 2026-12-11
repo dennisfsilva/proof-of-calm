@@ -99,3 +99,29 @@ read again for this record.
 - Decision 1 quotes ADR-0014 as "never computes a tax result"; ADR-0014's decision says "never
   computes a tax bill in v1" (`docs/ADR/0014-country-adaptation.md`, Decision). Found by the M3 legal
   reads' verification (#766, #781).
+
+## Readings recorded on 2026-12-11
+
+- **Decision 2's host, changed at the owner's sitting of 2026-12-11** (#858). Vercel Pro comes before
+  the first share, replacing the owner's decision of 2026-12-07 (Hobby until M4's launch, with the
+  planning session's disagreement above, which stands as history). The facts the owner weighed, read
+  on 2026-12-11:
+  - Vercel's DPA: "This Addendum applies to Vercel's Processing of Personal Data as a Processor under
+    the Agreement for Customers who are on Enterprise and Pro plans" (https://vercel.com/legal/dpa).
+  - Vercel's Terms, s. 4: "You shall only use the Services under a Hobby plan for your personal or
+    non-commercial use." (https://vercel.com/legal/terms).
+  - The price: Pro is USD 20 a month with one deploying seat and USD 20 of usage credit
+    (https://vercel.com/pricing, https://vercel.com/docs/plans/pro-plan).
+  - The owner first proposed to write the site for Pro and upgrade later. Told that the Privacy page's
+    line on the EU's standard contractual clauses would be untrue until the upgrade, the owner chose to
+    upgrade before the first share.
+- **The counters' store's terms, read on 2026-12-11** (decision 2). Upstash's DPA
+  (https://upstash.com/static/trust/dpa.pdf, "Last Update Date: April, 2025") binds "the entity or
+  other person who is a counterparty to the Agreement", which it defines as "the Terms of Service set
+  out at https://upstash.com/trust/terms.pdf, and any other agreement entered into by the Parties that
+  provides that this DPA will be incorporated therein by reference." No passage names a plan, so that
+  it covers the free tier is not established; that a free-tier account is such a counterparty is an
+  inference. The counts it stores carry no visitor's data (`docs/research/measurement-2026-12.md` §4).
+- **The watched sessions, dropped by the owner on 2026-12-11** (#858): the first share goes out as
+  soon as everything before it is done, with no watched sessions. Gate 1 reads the counts alone, and
+  ADR-0060 item 3's "three of five watched people finishing unaided" reads as history.
