@@ -862,8 +862,9 @@ This Reading builds on the "Reading of 2026-12-04: the coins Kraken lists in US 
 the "Reading of 2026-12-03: a published day keeps its sources". The owner answered four questions on
 2026-12-10.
 
-1. The published dataset's reuse licence stays read only: `packages/data/DATA-LICENSE.md` does not
-   change, and the question is asked again when Bitstamp's attestation arrives (#579).
+1. No reuse licence is granted: `packages/data/DATA-LICENSE.md` does not change and keeps its "read
+   but not reused" (Reuse), and the question is asked again when Bitstamp's attestation arrives
+   (#579).
 2. New days keep Bitstamp's close in the mean until M5 decides, by Bitstamp's agreement signed or by
    the removal planned before any paid tier. This answers the last point of the Reading of
    2026-12-03 named above.
@@ -873,10 +874,13 @@ the "Reading of 2026-12-03: a published day keeps its sources". The owner answer
    PIEVERSE and STABLE) leave the record page, so no question about a converted close goes to Kraken:
    `NOT_LISTED` in `packages/app/src/features/record/site/coins.ts` keeps them out of the page's coin
    search and out of the coins its file read takes (`docs/DOMAIN.md` §3.11). A tab's record that still
-   holds such a purchase keeps its line, and its credit line gives the credit words without an end
-   day. The rule is the page's alone: the app's catalogue and Log form keep the coins. The dataset keeps
-   publishing their files, since a published day leaves `main` only through the full exit of the
-   Reading of 2026-12-03 named above.
+   holds such a purchase keeps its line, its credit line gives the credit words without an end day,
+   and the keep page still writes the purchase into the record file, so the file restores in the app
+   with the same purchases. The rule is the page's alone: the app's catalogue and Log form keep the
+   coins. The dataset keeps publishing their files, since a published day leaves `main` only through
+   the full exit of the Reading of 2026-12-03 named above. The files the dataset keeps publishing, and
+   the closes a kept line still draws, rest on the coverage of the Reading of 2026-12-04 named above,
+   which Kraken was not asked to confirm.
 
 ## Disagreement
 
