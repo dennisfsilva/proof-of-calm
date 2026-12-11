@@ -360,8 +360,9 @@ function NotBuilt({ links }: { links: RecordLinks }) {
 }
 
 /**
- * The record page: the headline and the door line, then the form with its hints, the file part, the country chips, Portugal's block,
- * the status line, the list and its templates, the closes' credit and the Keep bar, in the language its address gives.
+ * The record page: the headline and the door line, then the form: the status line first, the fields and their hints, the file part,
+ * the country chips, Portugal's block, the list and its templates, the closes' credit and the Keep bar, in the language its address
+ * gives.
  */
 export function SiteRecordPage(props: SiteRecordPageProps) {
   return (
