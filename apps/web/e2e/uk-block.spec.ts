@@ -23,6 +23,7 @@ const BLOCKED = [
   '/en/keep',
   '/pt/record',
   '/pt/keep',
+  '/pt/risk',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',
@@ -32,7 +33,19 @@ const BLOCKED = [
   '/data/prices/BTC-EUR.json',
   '/data/p/BTC-EUR.json',
 ];
-const LEGAL = ['/terms', '/privacy', '/risk', '/cookies', '/contact', '/.well-known/security.txt'];
+const LEGAL = [
+  '/terms',
+  '/privacy',
+  '/risk',
+  '/cookies',
+  '/contact',
+  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11); Risk has none, so /pt/risk is not exempt.
+  '/pt/terms',
+  '/pt/privacy',
+  '/pt/cookies',
+  '/pt/contact',
+  '/.well-known/security.txt',
+];
 
 test.describe('a visitor from the United Kingdom', () => {
   test.use({ extraHTTPHeaders: { ...bypassHeaders(), 'x-vercel-ip-country': 'GB' } });
