@@ -77,6 +77,8 @@ read 2026-10-30), so the project settings need no change);
   share; ADR-0061, Readings recorded on 2026-12-11, hold the terms read that day, and ADR-0064 the
   price in euros and the billing terms read on 2026-12-14). Until then the project stays on Hobby,
   nobody is sent to the site and it stays unindexed. It is an item of `docs/RELEASE.md`'s launch list.
+  Leave Vercel's Observability Plus add-on off: with it Vercel keeps runtime logs for 30 days, and the
+  Privacy page says up to 1 day (`docs/LEGAL.md` §9, L2).
 - Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
   row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
