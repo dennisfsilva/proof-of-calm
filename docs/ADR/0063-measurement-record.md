@@ -109,3 +109,7 @@ which the path counts share a store with; Sentry for errors.
   2026-12-11, so gate 1 reads the three counts alone, which `docs/ROADMAP.md`'s Gate 1 owns, and the
   weekly report prints those three (`tools/counts/report.ts`). The fourth number of the Context and
   of items 4 and 5, the watched sessions, reads as history (ADR-0061, Readings recorded on 2026-12-11).
+  The same day the owner weighed L1, so the first share goes out with the count on, and the host's
+  retention sentence comes from Pro's runtime-log period and the locations; the Consequences' "waits
+  for the owner's read" and "L1 open, the owner's to weigh" read as history (`docs/LEGAL.md` §9, L1
+  and L2).
