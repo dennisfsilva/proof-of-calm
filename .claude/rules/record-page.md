@@ -16,7 +16,9 @@ docs:
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, the file read's island built with esbuild's splitting, the keep page's island and its URL's lifetime, the keep page out of search, and the keep island's kept stamp)
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment) and of 2026-12-09 (the record page's island, its clock read, its foot, its long view drawn into prerendered svg, the file read's island built with esbuild's splitting, the keep page's island and its URL's lifetime, the keep page out of search, and the keep island's kept stamp) and of 2026-12-11 (the record page's own description)
+  - path: docs/ADR/0036-market-data-providers.md
+    sections: the Reading of 2026-12-10 (the coins the page lists and those the keep page still writes)
   - path: docs/ADR/0022-charts.md
     sections: the Reading of 2026-12-09 (the long view's text equivalent and its overlay svg)
   - path: docs/ENGINEERING.md
@@ -26,7 +28,7 @@ docs:
   - path: docs/CONTENT-STYLE.md
     sections: §1, §2 and §8
   - path: docs/DOMAIN.md
-    sections: §3.11 (the page's record, its kept stamp, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
+    sections: §3.11 (the page's record, the coins it lists, its kept stamp, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
 ---
 
 # The public record page (M3)
@@ -63,6 +65,9 @@ Rules and the tool that checks each:
   a date only with its reviewed meaning sentence, and Germany shows none (`docs/ROADMAP.md` M3).
 - The record file is today's backup format and restores in the app with the same purchases: a
   forward read test in `packages/core` and the page's e2e.
+- The page lists no coin of `NOT_LISTED`, and the keep page still writes a purchase of one into the record file
+  (ADR-0036's Reading of 2026-12-10, `docs/DOMAIN.md` §3.11; `packages/app/src/features/record/site/coins.test.ts`
+  and `apps/web/e2e/record-keep.spec.ts`).
 - The script stays under its budget in `apps/web/lighthouserc.json` (`pnpm --filter @proofofcalm/web lighthouse`);
   the exchange readers load on "Read a file" as the island's lazy chunk, which no page load fetches, under its own
   budget (`apps/web/scripts/bundle-islands.test.ts`).
