@@ -21,7 +21,8 @@ const page = (name: SitePage) => unescaped(renderSitePage(name, [], data));
 const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 const foot = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-const sectionIds = (html: string) => [...main(html).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1] ?? '');
+const sectionIds = (html: string) =>
+  [...main(html).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1] ?? '');
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? '');
 const filled = (value: string) => value.replaceAll('{product}', BRAND.name);
 

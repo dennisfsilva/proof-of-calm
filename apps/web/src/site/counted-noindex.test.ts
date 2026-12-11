@@ -2,6 +2,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it, vi } from 'vitest';
 import { COUNTED, PRICE_PAGE } from '../../lib/counts/fields';
 import { NOINDEX_PAGES } from '../../lib/site/indexing';
+import { TRANSLATED_LEGAL } from '../../lib/site/pages';
 import { loadSiteData, renderSitePage, siteIndexFiles, sitePages } from './render';
 
 // The counted pages stay out of search once the public pages may be indexed (#772's fix round; ADR-0063): a door, the
@@ -42,6 +43,9 @@ describe('the counted pages, with the switch on', () => {
   it('are each one of NOINDEX_PAGES, the price page included, so vercel.json keeps their noindex header', () => {
     for (const { path } of countedPages) expect(NOINDEX_PAGES, path).toContain(path);
     for (const path of ['/en/price', '/pt/price']) expect(NOINDEX_PAGES).toContain(path);
-    for (const path of NOINDEX_PAGES) expect(counted(path), path).toBe(true);
+    // Besides them only the legal pages in pt-PT, which stay noindex as the English ones do (legal-pt.test.ts).
+    const legal = TRANSLATED_LEGAL.map((slug) => `/pt/${slug}`);
+    for (const path of NOINDEX_PAGES.filter((page) => !legal.includes(page))) expect(counted(path), path).toBe(true);
+    for (const path of legal) expect(NOINDEX_PAGES).toContain(path);
   });
 });

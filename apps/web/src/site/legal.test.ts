@@ -8,8 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../lib/counts/fields';
 import messages from '../../messages/en.json';
+import ptMessages from '../../messages/pt-PT.json';
 import { ProviderFields } from './contact';
-import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS } from './legal';
+import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues, WORDED_OWNER_FIELDS } from './legal';
 import { loadSiteData, renderSitePage } from './render';
 import { RISK_LINKS } from './risk-links';
 
@@ -23,8 +24,8 @@ const LEGAL = ['terms', 'privacy', 'risk', 'cookies', 'contact'] as const;
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
 
-/** The page's main element. */
-function main(name: LegalName): string {
+/** The page's main element; a `pt/` name is the legal page in pt-PT (legal-pt.test.ts). */
+function main(name: LegalName | `pt/${Exclude<LegalName, 'risk'>}`): string {
   const html = renderSitePage(name, ASSETS, data);
   return unescaped(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
 }
@@ -526,12 +527,18 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
       'with no page, internet address, or browser name.',
     );
     const hosting = pageSection('privacy', page, 'hosting');
-    // Brand's BB2 (#787): the host's retention right after the purpose; decision 10's placeholder until the owner reads
-    // the host's terms. The runtime-log figure is not the host's whole retention (LEGAL §9's L2).
+    // Brand's BB2 (#787): the host's retention right after the purpose, written from the host's facts on 2026-12-11
+    // (#858): "up to 1 day" holds on Hobby (1 hour) and on Pro (1 day). The runtime-log figure is not the host's whole
+    // retention (LEGAL §9's L2), so Vercel's own notice still covers the rest.
     expect(text(hosting)).toContain(
-      "It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. [Owner: the host's retention and locations] Vercel's own privacy notice, linked below, covers anything else it keeps.",
+      'Vercel Inc., in the United States, hosts the site and the server, whose API runs in Frankfurt. ' +
+        'It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. ' +
+        'Vercel keeps its runtime logs, which record some of these requests, for up to 1 day. ' +
+        'Its network serves the pages and price files from a location near you; the count also runs on that network, not only in Frankfurt. ' +
+        "Vercel's own privacy notice, linked below, covers anything else it keeps.",
     );
-    expect(text(hosting)).not.toMatch(/runtime logs|up to 1 day/);
+    expect(messages.legal.privacy.hosting.p1).toContain('up to 1\u00a0day');
+    expect(text(hosting)).not.toContain('[Owner:');
     expect(text(hosting)).toContain(
       "The legal basis is Proof of Calm's legitimate interest in serving the site and protecting it from abuse",
     );
@@ -573,8 +580,8 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     for (const sentence of sentences(text(page))) {
       expect(sentence).not.toMatch(/collects? (nothing|only)|no personal data about you is|keeps? nothing at all/i);
     }
-    // Decision 10: the host's retention and locations stay a visible placeholder until the owner reads the host's terms.
-    expect(text(page)).toContain("[Owner: the host's retention and locations]");
+    // Decision 10's placeholder is gone: the host's retention and locations are written (#858).
+    expect(text(page)).not.toContain("[Owner: the host's retention and locations]");
   });
 
   // ADR-0063 decision 1 and LEGAL §9's L1 default, in agreement with the door and offer pages' counted lines.
@@ -619,8 +626,17 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect([...fields].sort()).toEqual(['door', 'keep', 'prices']);
   });
 
-  it('the owner file is either every field a placeholder or every required field filled', () => {
+  it('the owner file is either every field a placeholder or every required field filled, in en and pt-PT together', () => {
     const owner = messages.legal.owner;
+    // pt-PT holds the worded fields only; the others are shared from en.json (ADR-0045 Deviations of 2026-12-11).
+    expect(Object.keys(ptMessages.legal.owner)).toEqual([...WORDED_OWNER_FIELDS]);
+    expect(ownerState(ownerValues('pt-PT')).state).toBe(ownerState(owner).state);
+    const ptPages = (['terms', 'privacy', 'cookies', 'contact'] as const)
+      .map((name) => text(main(`pt/${name}`)))
+      .join(' ');
+    for (const [field, value] of Object.entries(ownerValues('pt-PT'))) {
+      if (!emptyOwnerValue(value)) expect(ptPages, `pt-PT ${field}`).toContain(value.replace(/\s+/g, ' '));
+    }
     expect(Object.keys(owner)).toEqual([
       'name',
       'legalForm',
@@ -894,37 +910,48 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     );
   });
 
-  it('keeps every sentence the review changed to about 25 words and every paragraph to five sentences', () => {
-    // Each changed paragraph by its section and index; CoinGecko's own disclaimer (terms prices p3) keeps its words.
-    const changed = [
-      ['terms', 'what', [0, 1]],
-      ['terms', 'data', [0]],
-      ['terms', 'prices', [0, 1]],
-      ['terms', 'changes', [0]],
-      ['privacy', 'device', [0, 1]],
-      ['privacy', 'hosting', [0]],
-      ['privacy', 'counts', [0, 1]],
-      ['privacy', 'prices', [0]],
-      ['privacy', 'mail', [0]],
-      ['privacy', 'rights', [1, 2]],
-      ['contact', 'dsa', [0]],
-      ['cookies', 'storesTab', [0]],
-    ] as const;
-    for (const [name, id, indexes] of changed) {
-      // The Cookie-free statement has no sections: its paragraph is the message itself, rendered.
-      const all =
-        name === 'cookies'
-          ? paragraphs(main('cookies')).filter((p) => p.startsWith('Your browser keeps form drafts'))
-          : paragraphs(pageSection(name, main(name), id));
-      for (const index of indexes) {
-        const paragraph = all[index] ?? '';
-        expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');
-        expect(sentences(paragraph).length, paragraph).toBeLessThanOrEqual(5);
-        // An owner value counts as one word: the owner writes it, and the draft's placeholder describes it.
-        for (const sentence of sentences(paragraph)) {
-          expect(sentence.replace(/\[Owner: [^\]]*\]/g, 'owner').split(' ').length, sentence).toBeLessThanOrEqual(25);
+  it.each(['en', 'pt-PT'] as const)(
+    'keeps every paragraph the review changed to five sentences, and in English every sentence to about 25 words, in %s',
+    (language) => {
+      const pt = language === 'pt-PT';
+      const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? `pt/${name}` : name);
+      const cookiesStart = pt ? ptMessages.legal.cookies.storesTab.slice(0, 20) : 'Your browser keeps form drafts';
+      // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds four sentences over
+      // 25 words, counted outside a parenthesized legal citation such as "(art. 6.º, n.º 1, alíneas b) e f), do RGPD)"
+      // (terms prices p1 and p2, privacy counts p1, contact dsa p1; #858): the word limit stays English's until a
+      // review of the Portuguese settles them, and the text is never reworded to pass a test.
+      const split = (paragraph: string) => (pt ? paragraph.split(/(?<=[.\]]) (?=[\p{Lu}[])/u) : sentences(paragraph));
+      // Each changed paragraph by its section and index; CoinGecko's own disclaimer (terms prices p3) keeps its words.
+      const changed = [
+        ['terms', 'what', [0, 1]],
+        ['terms', 'data', [0]],
+        ['terms', 'prices', [0, 1]],
+        ['terms', 'changes', [0]],
+        ['privacy', 'device', [0, 1]],
+        ['privacy', 'hosting', [0]],
+        ['privacy', 'counts', [0, 1]],
+        ['privacy', 'prices', [0]],
+        ['privacy', 'mail', [0]],
+        ['privacy', 'rights', [1, 2]],
+        ['contact', 'dsa', [0]],
+        ['cookies', 'storesTab', [0]],
+      ] as const;
+      for (const [name, id, indexes] of changed) {
+        // The Cookie-free statement has no sections: its paragraph is the message itself, rendered.
+        const all =
+          name === 'cookies'
+            ? paragraphs(page('cookies')).filter((p) => p.startsWith(cookiesStart))
+            : paragraphs(pageSection(name, page(name), id));
+        for (const index of indexes) {
+          const paragraph = all[index] ?? '';
+          expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');
+          expect(split(paragraph).length, paragraph).toBeLessThanOrEqual(5);
+          // An owner value counts as one word: the owner writes it, and the draft's placeholder describes it.
+          for (const sentence of pt ? [] : split(paragraph)) {
+            expect(sentence.replace(/\[Owner: [^\]]*\]/g, 'owner').split(' ').length, sentence).toBeLessThanOrEqual(25);
+          }
         }
       }
-    }
-  });
+    },
+  );
 });
