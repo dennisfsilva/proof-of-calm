@@ -1651,3 +1651,7 @@ the build prompt.
   goes through one check, and a mutation per kind of printed line proves it, not only the lines the
   finding named; the report's leak tests took three review rounds while each fix named only the last
   finding's lines (#842; session 6b, #840, 2026-12-10).
+- A branch that narrows a shared helper's set names every caller of the helper in its design note and
+  the set each caller needs: #848 narrowed `pageCoins` for the record page's search, and the keep page
+  and the record island's name and decimals lookup both still needed the full set, which cost two review
+  rounds, an integration finding and a fix PR (#853; session 7, #773, 2026-12-11).
