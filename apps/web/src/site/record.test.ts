@@ -4,6 +4,7 @@ import {
   keepFile,
   type PageRecord,
   type Purchase,
+  readCoinNames,
   readKept,
   writeKept,
 } from '@proofofcalm/app/features/record/site/island';
@@ -89,6 +90,19 @@ describe('the record page', () => {
     expect(offered.filter((id) => eight.includes(id))).toEqual([]);
     const html = renderSitePage('en/record', assets, data);
     for (const id of eight) expect(html).not.toContain(`data-coin="${id}"`);
+  });
+
+  // A tab's record can still hold one of the eight (ADR-0036, the Reading of 2026-12-10): the island names its line and
+  // cuts its units to the coin's decimals from these, never from the search, which lists none of them.
+  it('names the eight coins and their decimals for the island, apart from the search', () => {
+    const html = renderSitePage('en/record', assets, data);
+    const text = unescaped(/ data-unlisted-coins="([^"]*)"/.exec(html)?.[1] ?? '');
+    const named = new Map(readCoinNames(text).map(({ id, name, decimals }) => [id, { name, decimals }]));
+    expect([...named.keys()].toSorted()).toEqual(['DCR', 'FF', 'LIT', 'NEXO', 'OKB', 'PEARL', 'PIEVERSE', 'STABLE']);
+    expect(named.get('DCR' as CoinId)).toEqual({ name: 'Decred', decimals: 4 });
+    expect(named.get('FF' as CoinId)).toEqual({ name: 'Falcon Finance', decimals: 1 });
+    expect(named.get('NEXO' as CoinId)).toEqual({ name: 'NEXO', decimals: 2 });
+    for (const id of named.keys()) expect(html).not.toContain(`data-coin="${id}"`);
   });
 });
 

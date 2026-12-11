@@ -395,6 +395,49 @@ test('a record holding a NEXO purchase keeps its line, the credit names no end, 
   expect(await violations(page)).toEqual([]);
 });
 
+// The search lists none of the eight, but a line of one still takes the coin's name and decimals from the catalogue, so
+// typed units are cut as the app cuts them (Decred: 4 decimals).
+test('a record holding a Decred purchase names its line and refuses typed units finer than 4 decimals', async ({
+  page,
+}) => {
+  await open(page);
+  const bought = '2026-11-02';
+  await page.evaluate((record) => sessionStorage.setItem('poc.page-record', JSON.stringify(record)), {
+    v: 1,
+    country: null,
+    purchases: [
+      {
+        id: 'dcr-kept',
+        coin: 'DCR',
+        paid: '100',
+        date: bought,
+        units: '6.25',
+        estimated: true,
+        krakenOnly: true,
+        fromUsd: true,
+      },
+    ],
+  });
+  await page.reload();
+  await expect(page.locator('form[method="dialog"]')).toHaveAttribute('data-ready', '');
+  const line = lines(page).first();
+  await expect(line.locator('[data-coin]')).toHaveText('Decred');
+  const purchase = `of the purchase of Decred on ${written(bought)}`;
+  await line.getByRole('button', { name: `Type the units ${purchase}`, exact: true }).click();
+  const units = line.getByLabel('Units bought');
+  await units.fill('6.12345');
+  const save = line.getByRole('button', { name: `Save units ${purchase}`, exact: true });
+  await save.click();
+  await expect(units).toHaveAccessibleDescription(
+    'Type the units bought, more than 0, with no more decimal places than 4.',
+  );
+  await expect(units).toHaveAttribute('aria-invalid', 'true');
+  await units.fill('6.1234');
+  await save.click();
+  await expect(line).toContainText(/6\.1234\sDCR \(typed by you\)/);
+  expect(await violations(page)).toEqual([]);
+});
+
 test('a field names its hint only while the hint shows', async ({ page }) => {
   await open(page);
   for (const field of [coinField(page), paidField(page), dateField(page), submit(page)]) {

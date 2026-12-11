@@ -1,7 +1,8 @@
 // The record page (docs/ROADMAP.md M3; ADR-0045 Deviations of 2026-12-09): the feature's prerendered markup inside the
 // site layout without the site line, and the record island loaded by the boot script whenever the build gives one.
 // Its coins are those of the published reference closes that the catalogue offers, from the dataset's index the build
-// reads (scripts/build.ts: the dataset is data the build serves, and product code reads no file); Portugal's rule and
+// reads (scripts/build.ts: the dataset is data the build serves, and product code reads no file), and a hidden data
+// attribute names the coins a record can hold that the page no longer lists, for the island's lines; Portugal's rule and
 // card come from the countries' data at the build's day. The trust block closes the main column (docs/LEGAL.md §4). In
 // English at /en/record and in pt-PT at /pt/record, its links staying under its own prefix (ADR-0045, 2026-12-09).
 
@@ -49,21 +50,27 @@ export function keepCoins(index: unknown): PageCoin[] {
 type RecordInput = {
   countries: CountrySite;
   coins: readonly PageCoin[];
+  /** The coins a tab's record can hold (`keepCoins`), the listed ones and those the page no longer lists. */
+  recordable: readonly PageCoin[];
   today: CalendarDate;
   islands?: { boot: string; entries: { record: string } } | undefined;
   language: PageLanguage;
 };
 
-export function recordPage({ countries, coins, today, islands, language }: RecordInput) {
+export function recordPage({ countries, coins, recordable, today, islands, language }: RecordInput) {
   const card = countries.cards.get('PT');
   const rules = countries.rules.get('PT');
   const portugal = card !== undefined && rules !== undefined ? { card, rules } : null;
+  // The coins a record can hold that the search leaves out, with the name and decimals the island gives their lines.
+  const listed = new Set(coins.map((coin) => coin.id));
+  const unlisted = recordable.flatMap(({ id, name, decimals }) => (listed.has(id) ? [] : [{ id, name, decimals }]));
   return {
     title: RECORD_MESSAGES[language].page.title,
     description: RECORD_MESSAGES[language].page.description,
     body: (
       <SiteLayout siteLine={false}>
         <SiteMain>
+          <div hidden data-unlisted-coins={JSON.stringify(unlisted)} />
           <SiteRecordPage
             coins={coins}
             portugal={portugal}

@@ -23,6 +23,7 @@ import {
   pageCredit,
   pricedPurchase,
   publishedEnd,
+  readCoinNames,
   readCoinOption,
   readEntry,
   readKept,
@@ -73,6 +74,14 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     if (coin) options.set(coin.id, { coin, option });
   }
   const coins = [...options.values()].map(({ coin }) => coin);
+  // A line's name and decimals: the listed coins' and those a record can hold that the page no longer lists (record.tsx),
+  // which the search and the file read never offer.
+  const known = new Map(
+    [
+      ...readCoinNames(document.querySelector<HTMLElement>('[data-unlisted-coins]')?.dataset.unlistedCoins),
+      ...coins,
+    ].map((coin) => [coin.id, coin]),
+  );
   const radios = [...form.querySelectorAll<HTMLInputElement>('input[type="radio"][name="country"]')];
   const portugal = form.querySelector<HTMLElement>('[data-portugal]');
   const ruleText = radios.find((radio) => radio.value === 'pt')?.dataset.rule;
@@ -161,7 +170,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     time($<HTMLTimeElement>(heldTo, 'time'), today);
     list.replaceChildren(
       ...lines.map(({ purchase, view }) => {
-        const coin = options.get(purchase.coin)?.coin;
+        const coin = known.get(purchase.coin);
         const name = coin?.name ?? purchase.coin;
         const line = lineTemplate.content.cloneNode(true) as DocumentFragment;
         $(line, '[data-coin]').textContent = name;
@@ -208,7 +217,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     const gone =
       removed &&
       fill($(status, 'template[data-removed]'), {
-        coin: options.get(removed.coin)?.coin.name ?? removed.coin,
+        coin: known.get(removed.coin)?.name ?? removed.coin,
         date: format.date(removed.date),
       });
     place(status, gone ?? null, said && total && fill($(status, `template[data-count="${said.form}"]`), total));
@@ -262,7 +271,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     axisDate: createAxisDateFormatter(LOCALES.ui),
     fill,
     place,
-    name: (coin) => options.get(coin)?.coin.name ?? coin,
+    name: (coin) => known.get(coin)?.name ?? coin,
     load: async (coin) => {
       const loaded = await closesOf(coin).catch(() => null);
       if (loaded?.ok) return loaded.value;
@@ -340,7 +349,7 @@ if (field && listbox && paid && date && form && submit && failed && status && li
   const save = (row: HTMLElement, id: string) => {
     const bought = record.purchases.find((each) => each.id === id);
     const input = $<HTMLInputElement>(row, '[data-units-form] input');
-    const units = readUnits(input.value, (bought && options.get(bought.coin)?.coin.decimals) ?? 8, LOCALES.numbers);
+    const units = readUnits(input.value, (bought && known.get(bought.coin)?.decimals) ?? 8, LOCALES.numbers);
     if (units === null) {
       // The hint names itself in the field's aria-describedby only while it shows, as the entry fields' hints do.
       const invalid = $<HTMLElement>(row, '[data-units-hint]');
