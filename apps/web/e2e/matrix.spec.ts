@@ -96,7 +96,6 @@ const PAGES: readonly Entry[] = [
   },
   { name: 'onboarding', path: '/onboarding', heading: 'Set up a plan' },
   { name: 'offline', path: '/~offline', heading: 'Offline' },
-  { name: 'holding', path: '/', heading: 'proof of calm' },
   { name: 'terms', path: '/terms', heading: 'Terms of use' },
   { name: 'privacy', path: '/privacy', heading: 'Privacy notice' },
   { name: 'risk', path: '/risk', heading: 'Risk disclosure' },

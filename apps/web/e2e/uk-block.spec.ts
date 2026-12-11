@@ -85,5 +85,7 @@ test('a visitor from elsewhere gets the page', async ({ page }) => {
   await page.setExtraHTTPHeaders({ 'x-vercel-ip-country': 'PT' });
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('proof of calm');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'A record of what you put into crypto and how long you have held it',
+  );
 });

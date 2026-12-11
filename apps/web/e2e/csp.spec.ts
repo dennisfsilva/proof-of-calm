@@ -32,7 +32,8 @@ const SITE_PAGES = [
   '/en/holding-date',
   '/en/record',
 ];
-const ISLAND_PAGES = ['/en/holding-date', '/en/record'];
+// `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11).
+const ISLAND_PAGES = ['/', '/en/holding-date', '/en/record'];
 const OFFLINE_PAGE = '/~offline';
 const NOT_FOUND_PAGE = '/no-such-page';
 
@@ -170,8 +171,10 @@ test('the app shell and its assets carry the static security headers', async ({ 
   expect(asset.headers()['content-security-policy']).toBeUndefined();
 });
 
-test('the holding page asks not to be indexed', async ({ page }) => {
+test('the home page asks not to be indexed', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('proof of calm');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'A record of what you put into crypto and how long you have held it',
+  );
 });

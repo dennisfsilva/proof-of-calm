@@ -6,7 +6,8 @@ import { test } from './support';
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
 
-for (const path of ['/', ...legalPages]) {
+// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts).
+for (const path of legalPages) {
   test(`${path} carries the disclaimer line and the legal links`, async ({ page }) => {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
