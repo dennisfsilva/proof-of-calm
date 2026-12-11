@@ -70,12 +70,12 @@ read from the root directory; its `framework`, `buildCommand` and `outputDirecto
 dashboard's Framework Preset, Build Command and Output Directory
 ([Vercel's vercel.json reference](https://vercel.com/docs/project-configuration/vercel-json),
 read 2026-10-30), so the project settings need no change);
-`main` goes to production and every other branch to a preview. Hobby is fine before launch; Pro is
-required from launch because Hobby forbids commercial use (ADR-0005). The owner decided on 2026-12-07
-that M3's page is shared on Hobby and Pro comes at M4's launch (ADR-0061, which records the
-disagreement).
+`main` goes to production and every other branch to a preview.
 
-- Not set yet, on Hobby (its one rate-limit rule; designed for Hobby on 2026-12-10, no longer with
+- Not done yet: the upgrade to Pro, before the first share, by the owner's decision of 2026-12-11; it
+  replaced the decision of 2026-12-07 to share on Hobby and upgrade at M4's launch (ADR-0061,
+  Readings recorded on 2026-12-11, which hold the terms and the price read that day).
+- Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
   row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
   the edge, and the release's load-script check (`docs/RELEASE.md`) waits for it.
