@@ -161,3 +161,7 @@ None. The review's red team argued for testing a wider product alongside; item 4
   (2026-12-10), "Where this goes if I keep going, on my own assumptions" (ADR-0061 item 1). The owner declined
   brand's alternative, "What my record would show in later years, on assumptions I set" (#838), which counsel
   said needs `docs/LEGAL.md` §3 item 6 rewritten and a new read; §3 item 6 stands as written.
+- **2026-12-11, item 3's watched-sessions threshold dropped** (the owner's sitting of 2026-12-11, #858). Gate 1
+  reads the three counts alone; item 3's "three of five watched people finishing unaided" and Consequences' five
+  watched sessions read as history. The record: ADR-0061, Readings recorded on 2026-12-11; the thresholds:
+  `docs/ROADMAP.md`'s Gate 1.
