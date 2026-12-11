@@ -2334,6 +2334,13 @@
     {"date":"2026-11-30","close":"16.425","sources":2},
     {"date":"2026-12-01","close":"16.985","sources":2},
     {"date":"2026-12-02","close":"16.63","sources":2},
-    {"date":"2026-12-03","close":"16.29","sources":2}
+    {"date":"2026-12-03","close":"16.29","sources":2},
+    {"date":"2026-12-04","close":"13.615","sources":2},
+    {"date":"2026-12-05","close":"10.37","sources":2},
+    {"date":"2026-12-06","close":"10.58","sources":2},
+    {"date":"2026-12-07","close":"10.64","sources":2},
+    {"date":"2026-12-08","close":"10.28","sources":2},
+    {"date":"2026-12-09","close":"10.215","sources":2},
+    {"date":"2026-12-10","close":"9.98","sources":2}
   ]
 }

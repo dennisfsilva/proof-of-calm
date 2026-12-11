@@ -644,6 +644,13 @@
     {"date":"2026-11-30","close":"22.391","sources":1,"only":"kraken"},
     {"date":"2026-12-01","close":"23","sources":1,"only":"kraken"},
     {"date":"2026-12-02","close":"21.401","sources":1,"only":"kraken"},
-    {"date":"2026-12-03","close":"20.946","sources":1,"only":"kraken"}
+    {"date":"2026-12-03","close":"20.946","sources":1,"only":"kraken"},
+    {"date":"2026-12-04","close":"19.941","sources":1,"only":"kraken"},
+    {"date":"2026-12-05","close":"21.959","sources":1,"only":"kraken"},
+    {"date":"2026-12-06","close":"21.703","sources":1,"only":"kraken"},
+    {"date":"2026-12-07","close":"21.899","sources":1,"only":"kraken"},
+    {"date":"2026-12-08","close":"21.261","sources":1,"only":"kraken"},
+    {"date":"2026-12-09","close":"22.75","sources":1,"only":"kraken"},
+    {"date":"2026-12-10","close":"21.547","sources":1,"only":"kraken"}
   ]
 }

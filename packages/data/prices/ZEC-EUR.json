@@ -3689,6 +3689,13 @@
     {"date":"2026-11-30","close":"774","sources":1,"only":"kraken"},
     {"date":"2026-12-01","close":"760.932","sources":1,"only":"kraken"},
     {"date":"2026-12-02","close":"709.183","sources":1,"only":"kraken"},
-    {"date":"2026-12-03","close":"872.502","sources":1,"only":"kraken"}
+    {"date":"2026-12-03","close":"872.502","sources":1,"only":"kraken"},
+    {"date":"2026-12-04","close":"845.4","sources":1,"only":"kraken"},
+    {"date":"2026-12-05","close":"766.882","sources":1,"only":"kraken"},
+    {"date":"2026-12-06","close":"756.188","sources":1,"only":"kraken"},
+    {"date":"2026-12-07","close":"681.062","sources":1,"only":"kraken"},
+    {"date":"2026-12-08","close":"707.682","sources":1,"only":"kraken"},
+    {"date":"2026-12-09","close":"730.77","sources":1,"only":"kraken"},
+    {"date":"2026-12-10","close":"695.247","sources":1,"only":"kraken"}
   ]
 }

@@ -199,6 +199,13 @@
     {"date":"2026-11-30","close":"3.2854782449","sources":1,"only":"kraken","from":"USD"},
     {"date":"2026-12-01","close":"2.6054827175","sources":1,"only":"kraken","from":"USD"},
     {"date":"2026-12-02","close":"2.6852431835","sources":1,"only":"kraken","from":"USD"},
-    {"date":"2026-12-03","close":"2.3585480743","sources":1,"only":"kraken","from":"USD"}
+    {"date":"2026-12-03","close":"2.3585480743","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-04","close":"2.5682807147","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-05","close":"2.8135357837","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-06","close":"3.2026664198","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-07","close":"3.732259549","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-08","close":"3.8900977319","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-09","close":"3.9674632353","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-10","close":"4.0288346384","sources":1,"only":"kraken","from":"USD"}
   ]
 }
