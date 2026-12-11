@@ -1922,8 +1922,8 @@ D8) once `PUBLISH.display` is on.
   address, e-mails, NIF, VAT number, register, manager) stay in `apps/web/messages/en.json` alone, and
   `ownerValues(language)` lays pt-PT's three fields over them, so `legalValues`' signature does not change.
   `SITE_PAGES` in `apps/web/src/site/render.tsx` gains four built pages, `pt/<slug>`, written as
-  `dist/pt/<slug>.html`: site pages, not public ones, so no sitemap line, their language from the prefix, and asked
-  in English they throw. `legalPath(slug, language)` in `apps/web/lib/site/pages.ts` gives `/pt/<slug>` in pt-PT for
+  `dist/pt/<slug>.html`: site pages, not public ones: no sitemap line, their language taken from the prefix, and a
+  request for one in English throws. `legalPath(slug, language)` in `apps/web/lib/site/pages.ts` gives `/pt/<slug>` in pt-PT for
   the four (`TRANSLATED_LEGAL`) and the English path otherwise, Risk and German included; the foot and `LegalLink`
   use it, so every page under `/pt/` links the four there and `/risk` as before. `LEGAL_PATHS`, the English paths
   and the four, is the UK route's exemption (ADR-0029; `vercel.json`'s route gains four alternatives and no new
