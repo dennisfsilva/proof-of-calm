@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { KRAKEN_SYNTHETIC } from '../../../../../core/test/exchange/kraken-synthetic.expected';
 import { TRADE_REPUBLIC_SYNTHETIC } from '../../../../../core/test/exchange/trade-republic-synthetic.expected';
 import { epochMs, todayIn } from '../../../lib/adapters/clock';
+import { pageCoins } from './coins';
 import { LEFT_OUT_GROUPS, type LeftOutGroup, type PageFileRead, readPageFile } from './file';
 import { PAGE_MAX_PURCHASES } from './limits';
 import { type PageRecord, type Purchase, PurchaseSchema } from './record';
@@ -268,6 +269,28 @@ describe('readPageFile, row by row', () => {
       { group: 'notListed', lines: [3] },
     ]);
     expect([read.added, read.leftOutRows]).toEqual([1, 3]);
+  });
+
+  it('leaves out a Kraken euro buy of NEXO as not listed, with the coins the page offers', () => {
+    // ADR-0036, the Reading of 2026-12-10: NEXO's closes are converted from US dollars, so the page offers it no more.
+    const index = {
+      currency: 'EUR' as const,
+      coins: (['BTC', 'NEXO'] as CoinId[]).map((coin) => ({
+        coin,
+        first: '2026-01-01' as CalendarDate,
+        last: '2026-12-03' as CalendarDate,
+      })),
+    };
+    const catalogue = [
+      { id: 'BTC' as CoinId, name: 'Bitcoin', decimals: 8 },
+      { id: 'NEXO' as CoinId, name: 'NEXO', decimals: 2 },
+    ];
+    const listed = new Set(pageCoins(index, catalogue).map((coin) => coin.id));
+    const ledger = kraken(['-50.0000', '0.5000']).replaceAll('"BTC"', '"NEXO"');
+    const read = value(ledger, context(EMPTY, { listed }));
+    expect(read.record.purchases).toEqual([]);
+    expect(read.leftOut).toEqual([{ group: 'notListed', lines: [2, 3] }]);
+    expect(value(kraken(['-50.0000', '0.5000']), context(EMPTY, { listed })).added).toBe(1);
   });
 
   it.each([

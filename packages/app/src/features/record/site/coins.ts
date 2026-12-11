@@ -39,8 +39,25 @@ export function matchCoins(query: string, coins: readonly PageCoin[]): PageCoin[
 }
 
 /**
+ * The coins Kraken lists in US dollars only, whose reference closes are converted at the ECB's rate (ADR-0036, the
+ * Reading of 2026-12-04): the page lists none of them (the Reading of 2026-12-10), while the dataset keeps publishing
+ * their files and the app keeps the coins. A record that holds one keeps its line. Pure, so an island that never reads
+ * it bundles none of it.
+ */
+export const NOT_LISTED: ReadonlySet<CoinId> = /* @__PURE__ */ new Set([
+  'DCR',
+  'FF',
+  'LIT',
+  'NEXO',
+  'OKB',
+  'PEARL',
+  'PIEVERSE',
+  'STABLE',
+] as CoinId[]);
+
+/**
  * The coins the page offers: each coin of the dataset's index that the catalogue names, with its name and decimals,
- * alphabetical by name. A coin missing from either is left out.
+ * alphabetical by name. A coin missing from either, or one of `NOT_LISTED`, is left out.
  */
 export function pageCoins(
   index: DatasetIndex,
@@ -49,7 +66,7 @@ export function pageCoins(
   const known = new Map(catalogue.map((each) => [each.id, each]));
   return index.coins
     .flatMap(({ coin, first, last }) => {
-      const named = known.get(coin);
+      const named = NOT_LISTED.has(coin) ? undefined : known.get(coin);
       return named ? [{ id: coin, name: named.name, first, last, decimals: named.decimals }] : [];
     })
     .sort((a, b) => byName.compare(a.name, b.name));
