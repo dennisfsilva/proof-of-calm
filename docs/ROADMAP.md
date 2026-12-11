@@ -651,11 +651,11 @@ sessions do: M2 ran 151 sessions in five weeks.
 | 7 Dec 2026 | the re-plan; M3 sessions 1 and 2 | #255: the identity fields, the read and the merge; the Upstash database; the data token (ADR-0059) | |
 | 14 Dec | M3 sessions 3 to 5a | the spike's iPhone row; the trust block's name and its line on how the product earns | |
 | 21 Dec | M3 sessions 5b to 6 | the page's Portuguese read; its visual baselines | |
-| 28 Dec | M3 session 7 | the landing's merge; five people booked for watched sessions | the legal pages live; the counts durable |
-| 4 to 31 Jan 2027 | M3 session 8, fixes only | share by hand, about 20 hours; five watched sessions; the counts each week | |
+| 28 Dec | M3 session 7 | the landing's merge; Vercel Pro; the first share as soon as everything before it is done, with nothing to book | the legal pages live; the counts durable |
+| 4 to 31 Jan 2027 | M3 session 8, fixes only | share by hand, about 20 hours; the counts each week | |
 | 1 Feb | M3's stage audit | gate 1's read | gate 1 |
 | to 1 Mar, on a first miss | the headline once, then fixes | four more weeks of sharing | gate 1, read again |
-| Feb to May, after gate 1 | M4 | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines; Vercel Pro and the Show HN at the launch | M4's launch |
+| Feb to May, after gate 1 | M4 | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines; the Show HN at the launch | M4's launch |
 | after M4's launch | M5's re-plan from the counts | the legal entity; a payment provider's approval; the three price-data steps (ADR-0036) | |
 | 30 Jun 2027 | | business or hobby, in writing, against the aim (ADR-0061) | |
 
@@ -715,7 +715,7 @@ again.
    decides whether Keep ends at the file or also opens the app.
 4. The measurement record decides what the server counts with no identifier and no script (loads of
    each door page and of the price page, requests for a coin's price file, loads of the route that
-   receives a kept record), how each of gate 1's four numbers is read and by what report, and the
+   receives a kept record), how each of gate 1's counts is read and by what report, and the
    opt-in anonymous monthly ping the owner said yes to on 2026-12-07, which M4 builds. It supersedes
    ADR-0028 in part; the cookie-free statement and the Privacy text change in the session that ships
    the counts.
@@ -800,24 +800,21 @@ the first share)
 - Answered no by the owner on 2026-12-10: the fetch-order path, the first closes file of a page load
   counted on its own path (`docs/LEGAL.md` §9's L1 item, ADR-0063). Every closes file the page fetches
   goes through `/data/p/`, and the count reads files.
-- Before the first share: the processor terms with the host confirmed (GDPR Art. 28(3);
-  `docs/LEGAL.md` §9's L2 item), and Upstash's terms read, though the counts it stores carry no
-  visitor's data (`docs/research/measurement-2026-12.md` §4).
-- Before the first share: the owner's read of the host's retention and locations, which the Privacy
-  text's retention sentence waits for (`docs/LEGAL.md` §9's L2 item, ADR-0063).
-- Before the first share: the owner weighs sharing while L1 is open and the CNPD's guidance on
-  audience measurement is unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
+- Before the first share: the processor terms with the host, through Vercel Pro's DPA (GDPR Art.
+  28(3); `docs/LEGAL.md` §9's L2 item). Upstash's terms were read on 2026-12-11: its DPA names no
+  plan, so its cover of the free tier is not established, and the counts it stores carry no visitor's
+  data (ADR-0061, Readings recorded on 2026-12-11; `docs/research/measurement-2026-12.md` §4).
+- Before the first share: the Privacy text's retention sentence, from Pro's runtime-log period and
+  the host's locations (`docs/LEGAL.md` §9's L2 item, ADR-0063).
+- Weighed by the owner on 2026-12-11: the first share goes out with the count on, L1 open and the
+  CNPD's guidance on audience measurement unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
 - During the spike: the owner's iPhone.
-- After the first share: five watched sessions with real people on their own data; sharing by hand
-  for about 20 hours; the counts read each week (the weekly report, `tools/counts/report.ts`; its command: `CLAUDE.md`). The watched sessions follow the blueprint's five
-  tests: the first minute, cold (what it is, whether it buys, a purchase added unaided); their own
-  exchange file found and read, timed; Keep on their own phone, the iPhone above all, and the record
-  found a week later; the estimate and the date (whether they see the estimate mark and correct it,
-  what the holding-date sentence means to someone below cost and to someone whose country has no
-  rule, whether anyone hears advice); the long view (worth under put in and the gap sentence: read on
-  or close).
-- Hosting: Vercel Hobby until M4's launch, by the owner's decision of 2026-12-07; ADR-0061 records the
-  disagreement.
+- The first share: as soon as everything before it is done (the owner's sitting of 2026-12-11).
+  After it: sharing by hand for about 20 hours; the counts read each week (the weekly report,
+  `tools/counts/report.ts`; its command: `CLAUDE.md`). The five watched sessions were dropped by the
+  owner on 2026-12-11 (ADR-0061, Readings recorded on 2026-12-11).
+- Hosting: Vercel Pro before the first share, by the owner's decision of 2026-12-11, which replaced
+  Hobby until M4's launch (ADR-0061, Readings recorded on 2026-12-11).
 
 **Sessions** (name · scope · risks and tier · proof · sessions estimated)
 
@@ -857,9 +854,8 @@ the first share)
 8. The four weeks · from the owner's first share: a fix session for each defect a person meets,
    failing test first, inserted as 8a, 8b and so on; the counts' report each week into the gate issue;
    the OSV ignores read again before 2027-01-31 · any · the fix's own tests · as needed
-9. Stage audit and gate 1's read · the stage audit; the closing PR carries gate 1's counts, the
-   watched sessions' outcomes and the decision, and its README line names M4's start only if gate 1
-   passed · all · all items · 1
+9. Stage audit and gate 1's read · the stage audit; the closing PR carries gate 1's counts and the
+   decision, and its README line names M4's start only if gate 1 passed · all · all items · 1
 
 ---
 
@@ -871,18 +867,20 @@ gate issue, which session 7 opens labelled `needs-owner`. The thresholds are jud
 
 - at least 150 records made by strangers;
 - at least one in five of them reaching Keep;
-- at least 25 opens of the price page;
-- three of five watched people finishing unaided.
+- at least 25 opens of the price page.
 
-All four met: M3's closing PR says so, and the owner starts M4 with `/crew:next-checkpoint start M4`.
+ADR-0060 item 3's fourth threshold, three of five watched people finishing unaided, went with the
+watched sessions (ADR-0061, Readings recorded on 2026-12-11): the gate reads the counts alone.
+
+All three met: M3's closing PR says so, and the owner starts M4 with `/crew:next-checkpoint start M4`.
 A first miss: one session changes the headline once (the record against the long view), the page runs
 four more weeks, and the stage audit reads the gate again. A second miss: the page stays online, the
 sessions stop, and the owner decides in writing what follows. Either way the six doors and the price
 page's three offers are ranked in the closing PR; that ranking, with the ping's month-two return once
 it exists, chooses what M5 holds.
 
-**Proven by**: the gate issue holds each week's counts' report, the watched sessions' outcomes in the
-owner's words, the first share's date and the decision.
+**Proven by**: the gate issue holds each week's counts' report, the first share's date and the
+decision.
 
 ---
 
@@ -976,7 +974,7 @@ UK; goal milestones; renaming or merging places; merging two record files.
 **Gates outside the code**: gate 1 passed; the name read's outcome, then the EU trade-mark filing
 (EUR 1,050, the owner's identity) before indexing, or the owner's rename; the owner's approvals of
 the prototype, the identity and the baselines; five people walking the prototype; the owner's read of
-the Portuguese; at the launch, Vercel Pro and the WAF rule (`docs/OWNER-SETUP.md`), the daily
+the Portuguese; at the launch, the WAF rule (`docs/OWNER-SETUP.md`), the daily
 rebuild's deploy hook, the `PUBLIC_INDEXABLE` switch merged by the owner, and the Show HN posted by
 the owner.
 
