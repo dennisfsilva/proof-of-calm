@@ -18,7 +18,7 @@ export const FIELDS: readonly CountField[] = [
 ];
 
 /** docs/ROADMAP.md's Gate 1, which owns the numbers (report.test.ts parses them from there). */
-export const GATE = { weeks: 4, records: 150, keepOneIn: 5, priceOpens: 25, watchedFinishing: 3, watchedOf: 5 };
+export const GATE = { weeks: 4, records: 150, keepOneIn: 5, priceOpens: 25 };
 
 const DAY_MS = 86_400_000;
 const toMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
@@ -179,7 +179,6 @@ export async function report(read: Read): Promise<string[]> {
       `| records | ${records} | at least ${GATE.records} | ${verdict(records >= GATE.records)} |`,
       `| Keep | ${c.keep} of ${records} (${share}) | at least one in ${GATE.keepOneIn} | ${verdict(records > 0 && c.keep * GATE.keepOneIn >= records)} |`,
       `| price page | ${opens} | at least ${GATE.priceOpens} | ${verdict(opens >= GATE.priceOpens)} |`,
-      `| watched | not counted | ${GATE.watchedFinishing} of ${GATE.watchedOf} | the owner's notes in the gate issue |`,
       '',
     );
   }
