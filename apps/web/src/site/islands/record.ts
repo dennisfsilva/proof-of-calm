@@ -74,14 +74,9 @@ if (field && listbox && paid && date && form && submit && failed && status && li
     if (coin) options.set(coin.id, { coin, option });
   }
   const coins = [...options.values()].map(({ coin }) => coin);
-  // A line's name and decimals: the listed coins' and those a record can hold that the page no longer lists (record.tsx),
-  // which the search and the file read never offer.
-  const known = new Map(
-    [
-      ...readCoinNames(document.querySelector<HTMLElement>('[data-unlisted-coins]')?.dataset.unlistedCoins),
-      ...coins,
-    ].map((coin) => [coin.id, coin]),
-  );
+  // A line's name and decimals, also for a kept coin the page no longer lists, which the search and file read never offer.
+  const unlisted = document.querySelector<HTMLElement>('[data-unlisted-coins]')?.dataset.unlistedCoins;
+  const known = new Map([...readCoinNames(unlisted), ...coins].map((coin) => [coin.id, coin]));
   const radios = [...form.querySelectorAll<HTMLInputElement>('input[type="radio"][name="country"]')];
   const portugal = form.querySelector<HTMLElement>('[data-portugal]');
   const ruleText = radios.find((radio) => radio.value === 'pt')?.dataset.rule;
