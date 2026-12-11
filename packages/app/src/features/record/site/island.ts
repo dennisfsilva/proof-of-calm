@@ -27,9 +27,11 @@ export {
   firstEnding,
   gapYields,
   matchCoins,
+  type NamedCoin,
   type PageCoin,
   pageCoins,
   publishedEnd,
+  readCoinNames,
   readCoinOption,
   recordableCoins,
 } from './coins';

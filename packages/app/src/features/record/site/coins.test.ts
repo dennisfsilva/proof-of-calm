@@ -12,6 +12,7 @@ import {
   type PageCoin,
   pageCoins,
   publishedEnd,
+  readCoinNames,
   readCoinOption,
   recordableCoins,
 } from './coins.ts';
@@ -255,6 +256,28 @@ describe('readCoinOption', () => {
     ['a ticker the core refuses', { ...option, coin: 'btc' }],
   ])('refuses %s', (_, data) => {
     expect(readCoinOption(data)).toBeNull();
+  });
+});
+
+describe('readCoinNames', () => {
+  const nexo = { id: 'NEXO', name: 'NEXO', decimals: 2 };
+
+  it('reads the coins the page names for its lines but does not list', () => {
+    const named = [{ id: 'DCR', name: 'Decred', decimals: 4 }, nexo];
+    expect(readCoinNames(JSON.stringify(named))).toEqual(named);
+    expect(readCoinNames('[]')).toEqual([]);
+  });
+
+  it.each([
+    ['no attribute', undefined],
+    ['text that is not JSON', '[{'],
+    ['an object for the list', JSON.stringify(nexo)],
+    ['more decimals than units carry', JSON.stringify([{ ...nexo, decimals: 11 }])],
+    ['decimals that are not a whole count', JSON.stringify([{ ...nexo, decimals: 1.5 }])],
+    ['an empty name', JSON.stringify([{ ...nexo, name: '' }])],
+    ['a ticker the core refuses', JSON.stringify([{ ...nexo, id: 'nexo' }])],
+  ])('reads %s as no coin', (_, text) => {
+    expect(readCoinNames(text)).toEqual([]);
   });
 });
 

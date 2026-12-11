@@ -95,6 +95,29 @@ export function readCoinOption(data: Readonly<Record<string, string | undefined>
   return { id: coin, name, first, last, decimals: Number(decimals) };
 }
 
+/** A coin's ticker, name and decimals: what a line of the record needs to name it and cut its units. */
+export type NamedCoin = Pick<PageCoin, 'id' | 'name' | 'decimals'>;
+
+// The record page's coins it names for a line but does not list (`NOT_LISTED`), as the build writes them into one data
+// attribute: a boundary, so checked.
+const CoinNamesSchema = z.array(
+  z.object({
+    id: CoinIdSchema,
+    name: z.string().check(z.minLength(1)),
+    decimals: z.int().check(z.minimum(0), z.maximum(10)),
+  }),
+);
+
+/** The coins `text` names, the data attribute's JSON; none for a missing attribute or anything the schema refuses. */
+export function readCoinNames(text: string | undefined): NamedCoin[] {
+  try {
+    const parsed = CoinNamesSchema.safeParse(JSON.parse(text ?? '[]'));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
 export type ComboboxStep = { readonly active: number; readonly action: 'move' | 'choose' | 'close' | 'none' };
 
 /**

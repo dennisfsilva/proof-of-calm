@@ -190,7 +190,7 @@ function publicPage(
   const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE && !neverIndexed(`/${name}`) };
   const language = prefixLanguage(name);
   if (name === 'en/record' || name === 'pt/record') {
-    return { ...common, ...recordPage({ countries, coins, today, islands, language }) };
+    return { ...common, ...recordPage({ countries, coins, recordable, today, islands, language }) };
   }
   if (name === 'en/keep' || name === 'pt/keep')
     return { ...common, ...recordKeepPage({ coins: recordable, keep, islands, language }) };

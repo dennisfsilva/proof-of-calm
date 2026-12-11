@@ -948,7 +948,8 @@ export, read by §3.13's `readExchangeFile`, into purchases on the page, on the 
   the page's date bounds, is a purchase. The page lists none of `NOT_LISTED`, the 8 coins whose closes are Kraken's
   US dollar closes converted (`pageCoins` in `packages/app/src/features/record/site/coins.ts`; ADR-0036, the Reading
   of 2026-12-10), so their buys are `notListed`; a purchase of one that a tab's record already holds keeps its line,
-  and the keep page still writes it into the record file (`recordableCoins` there). A purchase's paid is the amount plus the fee (§2: a purchase paid out amount + fee),
+  named and its typed units cut to the coin's decimals from the page's list of the coins it no longer offers
+  (`readCoinNames` there), and the keep page still writes it into the record file (`recordableCoins` there). A purchase's paid is the amount plus the fee (§2: a purchase paid out amount + fee),
   an exact decimal, which the long view reads; a fee above zero is also kept apart in `fee`, at most paid, as the
   app's exchange import keeps amount and fee apart, so the record file carries it (typing the units over keeps it).
   Its units are the file's, never estimated and never "typed by you", and `from` names the exchange (typing its
