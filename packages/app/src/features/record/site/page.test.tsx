@@ -129,6 +129,13 @@ describe('SiteRecordPage', () => {
     expect(door?.querySelector('a')?.getAttribute('href')).toBe('/site/risk');
   });
 
+  it('says what was written down above the form’s fields, so a phone shows it with the keyboard open', () => {
+    const { doc } = render();
+    const status = one(doc, 'form [role="status"]');
+    expect(status.compareDocumentPosition(one(doc, '#record-coin')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(status.compareDocumentPosition(one(doc, 'button[type="submit"]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('offers the coins in one search field, with no select, no option chosen and the list hidden', () => {
     const { doc } = render();
     expect(all(doc, 'select')).toEqual([]);
