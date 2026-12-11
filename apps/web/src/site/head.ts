@@ -24,7 +24,10 @@ export function headAssets(appHtml: string): string[] {
   return [preload, stylesheet];
 }
 
-/** The page title: the product's name alone on the holding page, `<title> · <product>` elsewhere. */
+/**
+ * The page title: `<title> · <product>`, or the product's name alone for a page without a title of its own;
+ * `/`, the English record page in place, carries the record page's title.
+ */
 export function pageTitle(title: string | null): string {
   return title === null ? BRAND.name : `${title} · ${BRAND.name}`;
 }
