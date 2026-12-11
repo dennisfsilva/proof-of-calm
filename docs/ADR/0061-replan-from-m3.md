@@ -110,18 +110,23 @@ read again for this record.
     the Agreement for Customers who are on Enterprise and Pro plans" (https://vercel.com/legal/dpa).
   - Vercel's Terms, s. 4: "You shall only use the Services under a Hobby plan for your personal or
     non-commercial use." (https://vercel.com/legal/terms).
-  - The price: Pro is USD 20 a month with one deploying seat and USD 20 of usage credit
-    (https://vercel.com/pricing, https://vercel.com/docs/plans/pro-plan).
+  - The price, from https://vercel.com/docs/plans/pro-plan: "$20/month Pro platform fee", "1
+    deploying team seat included", "$20/month in usage credit", and "All prices shown are in USD and
+    exclude value-added tax (VAT)". VAT comes on top, since the owner has no VAT number.
   - The owner first proposed to write the site for Pro and upgrade later. Told that the Privacy page's
-    line on the EU's standard contractual clauses would be untrue until the upgrade, the owner chose to
-    upgrade before the first share.
+    hosting paragraph, its third (`legal.privacy.hosting.p3` in `apps/web/messages/en.json`: "Data
+    reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard
+    contractual clauses."), would be untrue until the upgrade, since the clauses come with Pro's DPA,
+    Schedule 3, the owner chose to upgrade before the first share.
 - **The counters' store's terms, read on 2026-12-11** (decision 2). Upstash's DPA
-  (https://upstash.com/static/trust/dpa.pdf, "Last Update Date: April, 2025") binds "the entity or
-  other person who is a counterparty to the Agreement", which it defines as "the Terms of Service set
-  out at https://upstash.com/trust/terms.pdf, and any other agreement entered into by the Parties that
-  provides that this DPA will be incorporated therein by reference." No passage names a plan, so that
-  it covers the free tier is not established; that a free-tier account is such a counterparty is an
-  inference. The counts it stores carry no visitor's data (`docs/research/measurement-2026-12.md` §4).
+  (https://upstash.com/static/trust/dpa.pdf, "Last Update Date: April, 2025") applies, where Upstash
+  acts as processor, to "the entity or other person who is a counterparty to the Agreement", which it
+  defines as "the Terms of Service set out at https://upstash.com/trust/terms.pdf", together with any
+  other agreement between the parties that incorporates the DPA by reference. No passage names a
+  plan, so that it covers the free tier is not established; that a free-tier account is such a
+  counterparty is an inference. The counts it stores carry no visitor's data
+  (`docs/research/measurement-2026-12.md` §4).
 - **The watched sessions, dropped by the owner on 2026-12-11** (#858): the first share goes out as
   soon as everything before it is done, with no watched sessions. Gate 1 reads the counts alone, and
-  ADR-0060 item 3's "three of five watched people finishing unaided" reads as history.
+  ADR-0060 item 3's "three of five watched people finishing unaided" reads as history. Whether anyone
+  hears advice in the page now rests on counsel's reads alone (`docs/LEGAL.md` §6 Q1 and Q2).
