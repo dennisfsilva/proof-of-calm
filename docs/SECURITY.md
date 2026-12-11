@@ -80,7 +80,7 @@ Base UI's inline style elements are off: the ui `Select` wraps its root in
 `CSPProvider disableStyleElements` (`packages/ui/src/components/select.tsx`), and the one rule they carried, for
 `.base-ui-disable-scrollbar`, is in `packages/ui/src/styles/globals.css`; a Base UI part that renders
 a `<style>` takes the same provider, never a hash.
-The prerendered site pages carry no script, but the offline page's theme script and, on `/en/holding-date`,
+The prerendered site pages carry no script, but the offline page's theme script and, on `/` (the English record page in place), `/en/holding-date`,
 `/en/record`, `/en/keep`, `/pt/record` and `/pt/keep` alone, the boot script with the page's own island under `/assets/islands/` as its entry
 (`apps/web/src/site/islands/holding-date.ts`, `apps/web/src/site/islands/record.ts` and
 `apps/web/src/site/islands/keep.ts`, built by
