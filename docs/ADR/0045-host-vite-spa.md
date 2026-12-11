@@ -1890,3 +1890,18 @@ D8) once `PUBLISH.display` is on.
   write the record's own sentence, `record.page.description` in each language, as the meta description and
   `og:description`; every other site page keeps the manifest's in its link preview
   (`apps/web/src/site/record-pt.test.ts`).
+
+- **2026-12-11, `/` is the English record page in place of the holding page** (§6; M3 Done when 12, #773).
+  The holding page at `/` ("It is not open yet") is gone: `renderSitePage('index', …)` in
+  `apps/web/src/site/render.tsx` writes `dist/index.html` as the document of `/en/record` but for the canonical
+  link, which names `/en/record` alone: the same headline, door line, form and record island, whose boot script
+  `apps/web/scripts/build.ts` checks on `index` as on the record pages. It is English alone (asked in another
+  language it throws) and `noindex` whatever `PUBLIC_INDEXABLE` says, by the meta and by `vercel.json`'s header,
+  which the switch never lifts outside `/en/` and `/pt/` (`apps/web/lib/vercel-config.test.ts`). `vercel.json` does
+  not change: the CSP and the boot script's hash are global, the UK route already answers `/` with 451, and the
+  middleware counts no record-page load. A 308 redirect to `/en/record` was rejected: a hop on the shared link and a
+  route in `vercel.json`. Both addresses share the tab's record, since sessionStorage is per origin. Lighthouse holds
+  `/` to the record page's script budget (`apps/web/lighthouserc.json`, `docs/ENGINEERING.md` §4);
+  `apps/web/e2e/landing.spec.ts` proves the page, the shared record and the Keep link on desktop and iphone. The
+  holding page's eight visual baselines go with it; the canonical and Open Graph tags of `/` wait for
+  `docs/RELEASE.md`'s launch list (M4).
