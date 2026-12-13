@@ -800,6 +800,7 @@
     {"date":"2026-12-08","close":"0.04062","sources":1,"only":"kraken"},
     {"date":"2026-12-09","close":"0.04074","sources":1,"only":"kraken"},
     {"date":"2026-12-10","close":"0.03814","sources":1,"only":"kraken"},
-    {"date":"2026-12-11","close":"0.0377","sources":1,"only":"kraken"}
+    {"date":"2026-12-11","close":"0.0377","sources":1,"only":"kraken"},
+    {"date":"2026-12-12","close":"0.037717","sources":2}
   ]
 }
