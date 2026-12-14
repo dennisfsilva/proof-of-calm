@@ -656,8 +656,8 @@ recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds ev
 | 14 Dec | M3 sessions 3 to 5a | the spike's iPhone row; the trust block's name and its line on how the product earns | |
 | 21 Dec | M3 sessions 5b to 6 | the page's Portuguese read; its visual baselines | |
 | 28 Dec | M3 session 7 | the landing's merge; the legal pages' Portuguese read (#861); no first share | the counts durable |
-| 4 Jan 2027 | M3's stage audit, without gate 1 | `/crew:next-checkpoint start M4` | M3 closed |
-| Jan to Apr | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
+| 14 Dec, after the re-plan | M3's stage audit, without gate 1 | its closing PR's merge, then `/crew:next-checkpoint start M4` | M3 closed |
+| Dec 2026 to Apr 2027 | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
 | about May | M4's launch | `docs/RELEASE.md`'s launch list, put before the owner by the session that prepares the launch (Vercel Pro, the WAF rule, the mailbox, the address, the identity fields); the first share; the Show HN | M4's launch |
 | four weeks after the launch | fixes only | share by hand, about 20 hours; the counts each week | gate 1 |
 | four more weeks, on a first miss | the headline once, then fixes | four more weeks of sharing | gate 1, read again |
