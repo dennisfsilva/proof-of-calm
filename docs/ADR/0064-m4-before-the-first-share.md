@@ -65,8 +65,8 @@ Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 202
    true. They stand only while nobody is sent to the site, it is unindexed, and the identity fields
    stay visible `[Owner: …]` placeholders, so the pages read as drafts. Until Pro is on, no
    processor contract with the host exists (`docs/LEGAL.md` §9, L2). That a site shared with
-   nobody does not yet owe the identity, the address and the e-mail is the owner's reading, which
-   the texts do not settle (`docs/LEGAL.md` §9). The legal pages in Portuguese (#861,
+   nobody does not yet owe the identity, the address and the e-mail is the owner's reading, not
+   established and against the cautious default (`docs/LEGAL.md` §9). The legal pages in Portuguese (#861,
    `needs-owner`) merge after the owner's read of their Portuguese, no longer after a Pro upgrade.
    `security@proofofcalm.com` in the live `security.txt` has no mailbox until the launch, so the
    Contact page's promise to acknowledge a report within 72 hours has nothing behind it

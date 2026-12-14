@@ -567,8 +567,10 @@ Settled on 2026-12-11, by the owner (#858):
   list); the identity fields wait for them and stay visible `[Owner: …]` placeholders until then.
   That a site live on the production domain, shared with nobody and unindexed, does not yet owe
   the identity, the address and the e-mail of §5's Contact row is the owner's reading of 2026-12-14
-  (ADR-0064 decision 5), which the texts do not settle: DL 7/2004 art. 10 binds the provider of a
-  service, not a share.
+  (ADR-0064 decision 5), and it is not established: the only read of DL 7/2004 art. 10 here has
+  providers keep those elements "permanently available online" (`docs/research/legal-regime.md`
+  §4.2), which ties the duty to the site being online, not to a share. The cautious default would
+  publish them now; by the owner's choice they wait for M4's launch.
 
 Open since 2026-12-07 and read on 2026-12-07 under ADR-0062 in
 `docs/research/legal-reads-2026-12.md`, whose quote ids the findings name: the first item is settled

@@ -652,7 +652,7 @@ recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds ev
 
 | Week of | Sessions | The owner's desk | Gate |
 |---|---|---|---|
-| 7 Dec 2026 | the re-plan; M3 sessions 1 to 7b, done by 12 Dec | #255's read and merge; the Upstash database; the data token (ADR-0059); the spike's iPhone row; the trust block's two lines; the page's Portuguese read; the landing's merge | the counts durable |
+| 7 Dec 2026 | the re-plan; M3 sessions 1 to 7, done by 12 Dec | #255's read and merge; the Upstash database; the data token (ADR-0059); the spike's iPhone row; the trust block's two lines; the page's Portuguese read; the landing's merge | the counts durable |
 | 14 Dec | ADR-0064's re-plan; M3's stage audit, without gate 1 | the legal pages' Portuguese read (#861); the audit's closing PR, then `/crew:next-checkpoint start M4` | M3 closed |
 | Dec 2026 to Apr 2027 | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
 | about May | M4's launch | `docs/RELEASE.md`'s launch list, put before the owner by the session that prepares the launch (Vercel Pro, the WAF rule, the mailbox, the address, the identity fields); the first share; the Show HN | M4's launch |
