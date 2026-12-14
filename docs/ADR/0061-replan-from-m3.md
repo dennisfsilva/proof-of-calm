@@ -130,3 +130,14 @@ read again for this record.
   soon as everything before it is done, with no watched sessions. Gate 1 reads the counts alone, and
   ADR-0060 item 3's "three of five watched people finishing unaided" reads as history. Whether anyone
   hears advice in the page now rests on counsel's reads alone (`docs/LEGAL.md` §6 Q1 and Q2).
+
+## Readings recorded on 2026-12-14
+
+- **Decision 2's host, back to Hobby until M4's launch** (ADR-0064 decision 4). The owner's re-plan of
+  2026-12-14 replaces the Reading of 2026-12-11 above, Pro before the first share: the first share is
+  now M4's launch, and Pro is switched on before it, decision 2's own timing. The Reading of
+  2026-12-11 and the Disagreement stand as history. The legal pages stay written for Pro's DPA and
+  its standard contractual clauses (ADR-0064 decision 5), so `legal.privacy.hosting.p3` is true only
+  once Pro is on; until then nobody is sent to the site and it stays unindexed.
+- **The test's hosting and the first share** (ADR-0064 decisions 1 to 3). The counted doors and the
+  price page wait unshared until M4's launch; gate 1 reads them four weeks after it.
