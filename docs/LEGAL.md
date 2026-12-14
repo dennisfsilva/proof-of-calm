@@ -769,8 +769,8 @@ later read settles it, with both sides and the default the product follows until
   (https://vercel.com/docs/regions). Since 2026-12-10 (#772) the Privacy lead carries the two
   sentences, the first with the subject "Proof of Calm's own code, which runs the counts, the app, and
   these pages" (brand's review, #787), never "this site", which a reader can take to include the host
-  whose retention the owner had not read then (counsel's review, #772); since 2026-12-11 (#858) the
-  host's retention and locations are written from these facts in `legal.privacy.hosting.p1`, in
+  whose retention the owner had not read then (counsel's review, #772); since 2026-12-14 (#861, on
+  #858's facts of 2026-12-11) the host's retention and locations are written from these facts in `legal.privacy.hosting.p1`, in
   English and pt-PT, in two sentences: the runtime logs, which record some of the requests, kept for
   up to 1 day, and the pages and price files served from a location near the visitor, the count
   running on that network and not only in Frankfurt. "Up to 1 day" holds on Hobby (1 hour) and on
