@@ -105,6 +105,13 @@ list before the owner first, as the reminder the owner asked for.
 - [ ] The WAF rate-limit rule set on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
       row) and tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
       Vercel), since it can prove a 429 only once the rule exists.
+- [ ] A request from the United Kingdom to a door page or the price page answers 451 and adds nothing
+      to the counts: checked on production from a UK address (a VPN), since Vercel's documents
+      (Routing Middleware, `vercel.json`'s routes, the Build Output API) do not say whether Routing
+      Middleware runs before the routes, and the UK block is a routes entry with a `has` condition on
+      `x-vercel-ip-country` (`apps/web/vercel.json`). If such a request is counted, the counting
+      middleware (`apps/web/middleware.ts`) skips requests whose `x-vercel-ip-country` is `GB` before
+      the first share, with ADR-0063 and the Privacy text changed in the same pull request.
 - [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
       the only build with the production values, so it compares them as well as the shapes
       (`docs/SECURITY.md` §8).
