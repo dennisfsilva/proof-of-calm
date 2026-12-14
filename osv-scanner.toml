@@ -5,60 +5,55 @@
 
 [[IgnoredVulns]]
 id = "GHSA-7pqw-9j4j-h8q3"
-ignoreUntil = 2027-01-31
-reason = "extract-zip 2.0.1 (no fixed release), symlink entries in untrusted archives. Reached only through @lhci/cli's puppeteer browser downloader, which CI never uses: Lighthouse runs the runner's installed Chrome and nothing is extracted."
+ignoreUntil = 2027-03-31
+reason = "extract-zip 2.0.1 (no fixed release), symlink entries in untrusted archives. Reached only through @lhci/cli's puppeteer browser downloader, which CI never uses: Lighthouse runs the runner's installed Chrome and nothing is extracted. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-jmr9-qjv8-65gv"
-ignoreUntil = 2027-01-31
-reason = "extract-zip 2.0.1 (no fixed release), symlink path traversal in untrusted archives. Same path as GHSA-7pqw-9j4j-h8q3: never invoked."
+ignoreUntil = 2027-03-31
+reason = "extract-zip 2.0.1 (no fixed release), symlink path traversal in untrusted archives. Same path as GHSA-7pqw-9j4j-h8q3: never invoked. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-c475-qrg2-pj4r"
-ignoreUntil = 2027-01-31
-reason = "basic-ftp 5.3.1 (fixed only in the 6.x major), quadratic parsing of an FTP server's directory listing. Reached only if @lhci/cli's proxy agent fetches an ftp:// URL, which this configuration never does."
+ignoreUntil = 2027-03-31
+reason = "basic-ftp 5.3.1 (fixed only in the 6.x major), quadratic parsing of an FTP server's directory listing. Reached only if @lhci/cli's proxy agent fetches an ftp:// URL, which this configuration never does. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-r4jh-29pc-gfqr"
-ignoreUntil = 2027-01-31
-reason = "basic-ftp 5.3.1 (fixed only in the 6.x major, 6.2.3), a password or resumed-download path holding a carriage return, line feed or NUL throws outside the promise and ends the process. Same path as GHSA-c475-qrg2-pj4r: @lhci/cli and lighthouse -> puppeteer-core -> @puppeteer/browsers -> proxy-agent -> pac-proxy-agent -> get-uri, which opens an FTP session only for a pac+ftp:// proxy setting that neither CI nor a developer sets, and never resumes a download."
+ignoreUntil = 2027-03-31
+reason = "basic-ftp 5.3.1 (fixed only in the 6.x major, 6.2.3), a password or resumed-download path holding a carriage return, line feed or NUL throws outside the promise and ends the process. Same path as GHSA-c475-qrg2-pj4r: @lhci/cli and lighthouse -> puppeteer-core -> @puppeteer/browsers -> proxy-agent -> pac-proxy-agent -> get-uri, which opens an FTP session only for a pac+ftp:// proxy setting that neither CI nor a developer sets, and never resumes a download. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-5pm8-86m8-9m6r"
-ignoreUntil = 2027-01-31
-reason = "basic-ftp 5.3.1 (fixed only in the 6.x major, 6.2.4), a __proto__ fact in an FTP server's MLSD directory listing throws a TypeError that list() does not catch and ends the process. Same path as GHSA-c475-qrg2-pj4r: get-uri lists a directory only for a pac+ftp:// proxy setting that neither CI nor a developer sets."
+ignoreUntil = 2027-03-31
+reason = "basic-ftp 5.3.1 (fixed only in the 6.x major, 6.2.4), a __proto__ fact in an FTP server's MLSD directory listing throws a TypeError that list() does not catch and ends the process. Same path as GHSA-c475-qrg2-pj4r: get-uri lists a directory only for a pac+ftp:// proxy setting that neither CI nor a developer sets. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-w5hq-g745-h8pq"
-ignoreUntil = 2027-01-31
-reason = "uuid 8.3.2 (fixed only in the 11.x major), missing bounds check when v3, v5 or v6 write into a caller-provided buffer. @lhci/cli calls only uuid.v4() without a buffer."
+ignoreUntil = 2027-03-31
+reason = "uuid 8.3.2 (fixed only in the 11.x major), missing bounds check when v3, v5 or v6 write into a caller-provided buffer. @lhci/cli calls only uuid.v4() without a buffer. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-mrhx-c7xc-m3w5"
-ignoreUntil = 2027-01-31
-reason = "zod 3.25.76 (fixed only in 4.6.6; no fixed 3.x release on 2026-10-26), memory exhaustion when an array schema without a length limit collects an issue for every failing element of an oversized array. Reached only through @lhci/cli -> lighthouse 12.6.1 -> puppeteer-core 24.43.1 -> chromium-bidi 14.0.0, which validates protocol messages from the local browser that Lighthouse launched, never untrusted input; nothing ships in a bundle. The product's own zod is the catalog's 4.6.7."
-
-[[IgnoredVulns]]
-id = "GHSA-3g3m-2fjr-6pw4"
-ignoreUntil = 2027-01-31
-reason = "glob 13.0.6 (fixed only in the 14.x major, 14.0.2), an aborted async walk keeps reading directories after its AbortSignal fired, so a service that bounds walks over attacker-influenced patterns or trees with a signal still pays for them. Reached through @serwist/build 9.5.13, which runs at build time in every production build (apps/web/scripts/bundle-worker.ts) on the repository's own globPatterns over its own dist, and through @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 in packages/app and packages/ui, loaded only when Storybook's reactDocgen option names it, which neither config does. Both call globSync without a signal; no untrusted pattern or tree is walked and nothing ships in a bundle."
+ignoreUntil = 2027-03-31
+reason = "zod 3.25.76 (fixed only in 4.6.6; no fixed 3.x release on 2026-10-26), memory exhaustion when an array schema without a length limit collects an issue for every failing element of an oversized array. Reached only through @lhci/cli -> lighthouse 12.6.1 -> puppeteer-core 24.43.1 -> chromium-bidi 14.0.0, which validates protocol messages from the local browser that Lighthouse launched, never untrusted input; nothing ships in a bundle. The product's own zod is the catalog's 4.6.7. Read again on 2026-12-14: fixed upstream by @lhci/cli 0.17.0 (lighthouse 13.8.0), a Lighthouse major that M4 takes in its own branch with the budgets measured again."
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2027-01-31
-reason = "minimatch 10.2.6 and 3.1.5 (fixed only in the 11.x major, 11.0.1), an attacker-supplied pattern multiplies its parts in the preprocessing that runs at optimizationLevel 2 or above, then quadratic comparison exhausts CPU and memory. 10.2.6 is reached through eslint, @typescript-eslint/parser and shadcn -> ts-morph -> @ts-morph/common at the default level 1, which skips that step, and at level 2 only through glob 13 on the patterns of GHSA-3g3m-2fjr-6pw4, the repository's own, at build time. 3.1.5 is reached through @lhci/cli -> chrome-launcher 0.13.4 -> rimraf 3.0.2 -> glob 7.2.3 and has no such step. No untrusted pattern is ever compiled and nothing ships in a bundle."
+ignoreUntil = 2027-03-31
+reason = "minimatch 10.2.6 and 3.1.5 (fixed only in the 11.x major, 11.0.1), an attacker-supplied pattern multiplies its parts in the preprocessing that runs at optimizationLevel 2 or above, then quadratic comparison exhausts CPU and memory. 10.2.6 is reached through eslint, @typescript-eslint/parser and shadcn -> ts-morph -> @ts-morph/common at the default level 1, which skips that step, and at level 2 only through glob 13.0.7 under Storybook's docgen plugin (GHSA-qxr8-q827-836c), which neither Storybook config loads. 3.1.5 is reached through @lhci/cli -> chrome-launcher 0.13.4 -> rimraf 3.0.2 -> glob 7.2.3 and has no such step. No untrusted pattern is ever compiled and nothing ships in a bundle. Read again on 2026-12-14: eslint 10.17.0, @typescript-eslint/parser 8.75.0 and shadcn 4.24.1 (ts-morph 28) take minimatch ^11, but glob 13.0.7, which Storybook's docgen plugin 0.7.0 asks (^13) up to @storybook/react-vite 10.6.10, the last 10.x, still takes ^10.2.2, so those minors would not clear it."
 
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
-ignoreUntil = 2027-01-31
-reason = "minimatch 10.2.6 (fixed only in the 11.x major, 11.0.8; 3.1.5 predates the affected range, which starts at 7.4.0), minimatch.escape() leaves a leading ! or #, a backslash before a brace group, or a brace under windowsPathsNoEscape and magicalBraces live, so escaped user text matches more or less than itself. 10.2.6 is reached through eslint and @eslint/config-array, @typescript-eslint/parser -> @typescript-eslint/typescript-estree, shadcn -> ts-morph -> @ts-morph/common, and glob 13.0.6 under @serwist/build 9.5.13 and @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0; every one asks ^10 and none calls escape(): glob only re-exports it, its two dependents call globSync on the repository's own patterns, and the repository imports neither minimatch nor glob. No untrusted text is ever escaped and nothing ships in a bundle."
+ignoreUntil = 2027-03-31
+reason = "minimatch 10.2.6 (fixed only in the 11.x major, 11.0.8; 3.1.5 predates the affected range, which starts at 7.4.0), minimatch.escape() leaves a leading ! or #, a backslash before a brace group, or a brace under windowsPathsNoEscape and magicalBraces live, so escaped user text matches more or less than itself. 10.2.6 is reached through eslint and @eslint/config-array, @typescript-eslint/parser -> @typescript-eslint/typescript-estree, shadcn -> ts-morph -> @ts-morph/common, and glob 13.0.7 under @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0; every one asks ^10 and none calls escape(): glob only re-exports it, its dependent is loaded by neither Storybook config, and the repository imports neither minimatch nor glob. No untrusted text is ever escaped and nothing ships in a bundle. Read again on 2026-12-14: eslint 10.17.0, @typescript-eslint/parser 8.75.0 and shadcn 4.24.1 (ts-morph 28) take minimatch ^11, but glob 13.0.7, which Storybook's docgen plugin 0.7.0 asks (^13) up to @storybook/react-vite 10.6.10, the last 10.x, still takes ^10.2.2, so those minors would not clear it."
 
 [[IgnoredVulns]]
 id = "GHSA-qxr8-q827-836c"
-ignoreUntil = 2027-01-31
-reason = "glob 13.0.6 (affected from 13.0.5; fixed only in the 14.x major, 14.0.6), the Ignore class compiles ignore patterns without the braceExpandMax limit of 10,000 that search patterns get, at optimizationLevel 2, so a crafted brace-heavy ignore entry (175 bytes in the report) costs seconds of CPU. Neither dependent accepts 14: @serwist/build pins 13.0.6 and the docgen plugin asks ^13.0.1. Reached through @serwist/build 9.5.13, which calls globSync at build time in every production build (apps/web/scripts/bundle-worker.ts) with ignore set to the repository's own two globIgnores, and through @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 in packages/app and packages/ui, which passes its exclude option as ignore but is loaded only when Storybook's reactDocgen option is react-docgen-typescript, which neither config sets. No untrusted ignore pattern is ever compiled and nothing ships in a bundle."
+ignoreUntil = 2027-03-31
+reason = "glob 13.0.7 (affected from 13.0.5; fixed only in the 14.x major, 14.0.6), the Ignore class compiles ignore patterns without the braceExpandMax limit of 10,000 that search patterns get, at optimizationLevel 2, so a crafted brace-heavy ignore entry (175 bytes in the report) costs seconds of CPU. The docgen plugin asks ^13. Reached only through @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 in packages/app and packages/ui, which passes its exclude option as ignore but is loaded only when Storybook's reactDocgen option is react-docgen-typescript, which neither config sets. No untrusted ignore pattern is ever compiled and nothing ships in a bundle. Read again on 2026-12-14: @serwist/build 9.6.0 takes glob 14.0.9; @storybook/react-vite 10.6.10, the last 10.x, still asks the docgen plugin ^0.7.0, whose 0.7.0 and 0.8.0 ask glob ^13 and whose 0.9.1 moved to tinyglobby outside that range."
 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
-ignoreUntil = 2027-01-31
-reason = "glob 13.0.6 and 7.2.3 (fixed only in the 14.x major, 14.0.6), flagged by the advisory's range (<= 14.0.5): glob 14 pastes the root or cwd path before an absolute ignore pattern and parses the string again, so a root path holding braces is brace-expanded and the ignore stops matching. The advisory was tested on 14.0.4 only (\"Earlier versions not checked\"), and neither installed version has that step: 13.0.6's Ignore compiles each ignore pattern on its own (dist/esm/ignore.js), and 7.2.3's ignoreMap builds its Minimatch from the pattern alone (common.js). They are reached through @serwist/build 9.5.13, whose globSync at build time (apps/web/scripts/bundle-worker.ts) takes the repository's own three relative globIgnores; through @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0, loaded only when Storybook's reactDocgen option is react-docgen-typescript, which neither config sets; and through @lhci/cli -> chrome-launcher 0.13.4 -> rimraf 3.0.2, which chrome-launcher calls with no options. Nothing ships in a bundle."
+ignoreUntil = 2027-03-31
+reason = "glob 13.0.7 and 7.2.3 (fixed only in the 14.x major, 14.0.6), flagged by the advisory's range (<= 14.0.5): glob 14 pastes the root or cwd path before an absolute ignore pattern and parses the string again, so a root path holding braces is brace-expanded and the ignore stops matching. The advisory was tested on 14.0.4 only (\"Earlier versions not checked\"), and neither installed version has that step: 13.0.7's Ignore compiles each ignore pattern on its own (dist/esm/ignore.js), and 7.2.3's ignoreMap builds its Minimatch from the pattern alone (common.js). They are reached through @storybook/react-vite -> @joshwooding/vite-plugin-react-docgen-typescript 0.7.0, loaded only when Storybook's reactDocgen option is react-docgen-typescript, which neither config sets; and through @lhci/cli -> chrome-launcher 0.13.4 -> rimraf 3.0.2, which chrome-launcher calls with no options. Nothing ships in a bundle. Read again on 2026-12-14: @serwist/build 9.6.0 takes glob 14.0.9; @storybook/react-vite 10.6.10, the last 10.x, still asks the docgen plugin ^0.7.0, whose 0.7.0 and 0.8.0 ask glob ^13 and whose 0.9.1 moved to tinyglobby outside that range. glob 7.2.3 leaves with @lhci/cli 0.17.0, whose chrome-launcher 1.2.3 drops rimraf, a Lighthouse major that M4 takes in its own branch with the budgets measured again."
