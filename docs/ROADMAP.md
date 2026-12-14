@@ -646,17 +646,22 @@ becoming optional.
 The weeks are estimates; the order is the commitment. The owner's steps set the pace more than the
 sessions do: M2 ran 151 sessions in five weeks.
 
+Re-ordered on 2026-12-14 by ADR-0064, the owner's choice: nothing is shared before M4's launch, M3
+closes without the four weeks, M4 starts without gate 1, and gate 1 reads the launched app. No
+recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds every paid item.
+
 | Week of | Sessions | The owner's desk | Gate |
 |---|---|---|---|
 | 7 Dec 2026 | the re-plan; M3 sessions 1 and 2 | #255: the identity fields, the read and the merge; the Upstash database; the data token (ADR-0059) | |
 | 14 Dec | M3 sessions 3 to 5a | the spike's iPhone row; the trust block's name and its line on how the product earns | |
 | 21 Dec | M3 sessions 5b to 6 | the page's Portuguese read; its visual baselines | |
-| 28 Dec | M3 session 7 | the landing's merge; Vercel Pro; the first share as soon as everything before it is done, with nothing to book | the legal pages live; the counts durable |
-| 4 to 31 Jan 2027 | M3 session 8, fixes only | share by hand, about 20 hours; the counts each week | |
-| 1 Feb | M3's stage audit | gate 1's read | gate 1 |
-| to 1 Mar, on a first miss | the headline once, then fixes | four more weeks of sharing | gate 1, read again |
-| Feb to May, after gate 1 | M4 | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines; the Show HN at the launch | M4's launch |
-| after M4's launch | M5's re-plan from the counts | the legal entity; a payment provider's approval; the three price-data steps (ADR-0036) | |
+| 28 Dec | M3 session 7 | the landing's merge; the legal pages' Portuguese read (#861); no first share | the counts durable |
+| 4 Jan 2027 | M3's stage audit, without gate 1 | `/crew:next-checkpoint start M4` | M3 closed |
+| Jan to Apr | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
+| about May | M4's launch | `docs/RELEASE.md`'s launch list, put before the owner by the session that prepares the launch (Vercel Pro, the WAF rule, the mailbox, the address, the identity fields); the first share; the Show HN | M4's launch |
+| four weeks after the launch | fixes only | share by hand, about 20 hours; the counts each week | gate 1 |
+| four more weeks, on a first miss | the headline once, then fixes | four more weeks of sharing | gate 1, read again |
+| after gate 1 | M5's re-plan from the counts | the legal entity; a payment provider's approval; the three price-data steps (ADR-0036) | |
 | 30 Jun 2027 | | business or hobby, in writing, against the aim (ADR-0061) | |
 
 ---
@@ -670,8 +675,8 @@ that count interest with no identifier; and the copy and legal rules the page is
 schema change, no new navigation in the app, no new exchange reader, and no change to the app's own
 strings, which change once, in M4.
 
-Estimate: 12 sessions on existing code, by the session lines below, the fixes of the four weeks not
-counted. The notes and ADR-0060 said 8 to 11: the legal reads that ADR-0062 puts in place of a lawyer
+Estimate: 12 sessions on existing code, by the session lines below; the four weeks and their fixes
+left M3 for gate 1 after M4's launch (ADR-0064). The notes and ADR-0060 said 8 to 11: the legal reads that ADR-0062 puts in place of a lawyer
 add one, and the page's three parts and the stage audit are counted as sessions here. M3 stops and
 reports at 20 sessions, and a topic that reaches twice its line's number stops and reports
 (ADR-0061). M2's carry-overs (#755) concern the app's screens and wait for M4's planner, except two:
@@ -787,7 +792,8 @@ connection; the German page; payments; indexing; the app's own copy and navigati
 a new exchange reader.
 
 **Gates outside the code** (the owner's; the sessions proceed without them up to session 6's merge and
-the first share)
+the first share). Since ADR-0064 (2026-12-14) the first share is M4's launch: an item below due
+"before the first share" is due before that launch, not before M3's close.
 
 - Before session 6's doors merge: the Upstash Redis database (free tier, eu-central-1) with its two
   variables in Vercel's production environment, so the counts survive a cold start (the owner's
@@ -809,12 +815,13 @@ the first share)
 - Weighed by the owner on 2026-12-11: the first share goes out with the count on, L1 open and the
   CNPD's guidance on audience measurement unread (`docs/LEGAL.md` §9's L1 item, ADR-0063).
 - During the spike: the owner's iPhone.
-- The first share: as soon as everything before it is done (the owner's sitting of 2026-12-11).
-  After it: sharing by hand for about 20 hours; the counts read each week (the weekly report,
-  `tools/counts/report.ts`; its command: `CLAUDE.md`). The five watched sessions were dropped by the
+- The first share: at M4's launch, not in M3 (ADR-0064, replacing the owner's sitting of 2026-12-11,
+  "as soon as everything before it is done"); until then nothing links to the site and it stays
+  unindexed. After it: gate 1's four weeks (below). The five watched sessions were dropped by the
   owner on 2026-12-11 (ADR-0061, Readings recorded on 2026-12-11).
-- Hosting: Vercel Pro before the first share, by the owner's decision of 2026-12-11, which replaced
-  Hobby until M4's launch (ADR-0061, Readings recorded on 2026-12-11).
+- Hosting: Vercel Hobby until M4's launch, and Pro switched on before the launch's first share
+  (ADR-0064 decision 4, which replaces the owner's decision of 2026-12-11, Pro before the first share).
+  The legal pages stay written for Pro and the launch setup (ADR-0064 decision 5).
 
 **Sessions** (name · scope · risks and tier · proof · sessions estimated)
 
@@ -848,22 +855,23 @@ the first share)
    production (ADR-0061 decision 2) · web (tier 2: a function path and the store), counsel on every
    label, Q14 on the tax-figures door · Proven by 11 · 1
 7. The landing · Done when 12: `/` becomes the tool with its headline, still `noindex`, in a PR
-   labelled `needs-owner`; then the check before the first share: the evaluator on every proven-by
+   labelled `needs-owner`; then the check before M3's close: the evaluator on every proven-by
    item on the seven projects, light and dark, and `pnpm gate` on main; the gate issue opened · making
    the tool the home page · Proven by 12 and all items · 1
-8. The four weeks · from the owner's first share: a fix session for each defect a person meets,
-   failing test first, inserted as 8a, 8b and so on; the counts' report each week into the gate issue;
-   the OSV ignores read again before 2027-01-31 · any · the fix's own tests · as needed
-9. Stage audit and gate 1's read · the stage audit; the closing PR carries gate 1's counts and the
-   decision, and its README line names M4's start only if gate 1 passed · all · all items · 1
+8. The four weeks · moved after M4's launch by ADR-0064: they are gate 1's weeks (below) · none in
+   M3
+9. Stage audit · the stage audit, without gate 1's read (ADR-0064); the OSV ignores read again
+   before 2027-01-31; its README line names M4's start on the owner's `/crew:next-checkpoint start
+   M4` · all · all items · 1
 
 ---
 
-## Gate 1 — four weeks of the page with strangers
+## Gate 1 — four weeks of the launched app with strangers
 
-Read in M3's stage audit, four weeks after the owner's first share; the owner writes that date in the
-gate issue, which session 7 opens labelled `needs-owner`. The thresholds are judgement, not evidence
-(ADR-0060 item 3), each counted as the measurement record says:
+Placed here until 2026-12-14; since ADR-0064 it is read four weeks after M4's launch, whose first
+share starts the weeks, not in M3's stage audit. The owner writes the first share's date in the gate
+issue (#852), which session 7 opened labelled `needs-owner` and which stays open for this read. The
+thresholds are judgement, not evidence (ADR-0060 item 3), each counted as the measurement record says:
 
 - at least 150 records made by strangers;
 - at least one in five of them reaching Keep;
@@ -872,12 +880,16 @@ gate issue, which session 7 opens labelled `needs-owner`. The thresholds are jud
 The gate reads these counts alone since the owner dropped the watched sessions on 2026-12-11; the
 history of ADR-0060 item 3's other threshold is in ADR-0061, Readings recorded on 2026-12-11.
 
-All three met: M3's closing PR says so, and the owner starts M4 with `/crew:next-checkpoint start M4`.
-A first miss: one session changes the headline once (the record against the long view), the page runs
-four more weeks, and the stage audit reads the gate again. A second miss: the page stays online, the
-sessions stop, and the owner decides in writing what follows. Either way the six doors and the price
-page's three offers are ranked in the closing PR; that ranking, with the ping's month-two return once
-it exists, chooses what M5 holds.
+During the four weeks: sharing by hand for about 20 hours; a fix session for each defect a person
+meets, failing test first; the counts read each week (the weekly report, `tools/counts/report.ts`;
+its command: `CLAUDE.md`) into the gate issue. These were M3's session 8 (#774).
+
+All three met: the gate's closing PR says so, and the owner runs M5's re-plan. A first miss: one
+session changes the headline once (the record against the long view), the app runs four more weeks,
+and the gate is read again. A second miss: the site stays online, the sessions stop, and the owner
+decides in writing what follows. Either way the six doors and the price page's three offers are
+ranked in the closing PR; that ranking, with the ping's month-two return once it exists, chooses what
+M5 holds.
 
 **Proven by**: the gate issue holds each week's counts' report, the first share's date and the
 decision.
@@ -886,7 +898,8 @@ decision.
 
 ## M4 — The record: the app reworked once, with the visual redesign
 
-Starts only after gate 1 passes, on the owner's `/crew:next-checkpoint start M4`. The app becomes what
+Starts after M3's stage audit, on the owner's `/crew:next-checkpoint start M4`, without gate 1
+(ADR-0064). The app becomes what
 ADR-0060 item 1 describes: the record first (every purchase a dated line with its time held and,
 where the country has a holding period, the day it leaves it, stated as a fact with both its sides),
 the long view on top (money put in and units, a goal the person may set, worth as a second line), and
@@ -945,6 +958,7 @@ choices (`docs/DOMAIN.md` §3.13) are decided in session 10.
    and none change again after.
 10. A quiet launch in English and Portuguese: the reworked app in pt-PT, read by the owner; German
     still hidden (ADR-0061); `docs/RELEASE.md`'s launch list met, Vercel Pro included; one Show HN.
+    The launch is the first share (ADR-0064).
 
 **Proven by**
 
@@ -971,10 +985,11 @@ choices (`docs/DOMAIN.md` §3.13) are decided in session 10.
 the generic CSV; other assets; a Bitcoin address or a Bitpanda key; the German page; store apps; the
 UK; goal milestones; renaming or merging places; merging two record files.
 
-**Gates outside the code**: gate 1 passed; the name read's outcome, then the EU trade-mark filing
+**Gates outside the code**: none before its start (ADR-0064); the name read's outcome, then the EU trade-mark filing
 (EUR 1,050, the owner's identity) before indexing, or the owner's rename; the owner's approvals of
 the prototype, the identity and the baselines; five people walking the prototype; the owner's read of
-the Portuguese; at the launch, the WAF rule (`docs/OWNER-SETUP.md`), the daily
+the Portuguese; at the launch, every paid or account item of `docs/RELEASE.md`'s launch list
+(Vercel Pro, the mailbox, the non-home address, the identity fields; ADR-0064 decision 6), the WAF rule (`docs/OWNER-SETUP.md`), the daily
 rebuild's deploy hook, the `PUBLIC_INDEXABLE` switch merged by the owner, and the Show HN posted by
 the owner.
 
@@ -1000,14 +1015,16 @@ the owner.
 14. The ping · web and app (tier 2) · Proven by 8 · 2
 15. The baselines, once · the owner's review · Proven by 9 · 2
 16. Portuguese for the reworked app · copy (counsel, brand) · Proven by 10 · 4
-17. The launch · `docs/RELEASE.md`'s launch list · web and CI (tier 2) · Proven by 10 · 3
+17. The launch · `docs/RELEASE.md`'s launch list, put before the owner first as the reminder the owner
+    asked for (ADR-0064 decision 6) · web and CI (tier 2) · Proven by 10 · 3
 18. Stage audit · all · all items · 2
 
 ---
 
 ## M5 — Return and the paid offer
 
-Chosen at its start: after M4's launch the owner runs `/crew:roadmap` with gate 1's ranking and the
+Chosen at its start: after gate 1's read, four weeks after M4's launch (ADR-0064), the owner runs
+`/crew:roadmap` with gate 1's ranking and the
 ping's month-two return, and that re-plan writes M5's Done when, Proven by and sessions from the
 candidates below. Nothing here is built before it.
 
