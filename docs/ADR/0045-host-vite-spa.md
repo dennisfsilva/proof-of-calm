@@ -1918,7 +1918,7 @@ D8) once `PUBLISH.display` is on.
   ends, for these four pages, the entry of 2026-11-24 on the drafted legal pages in pt-PT and the 2026-11-18
   entry's "English only" for the build: `apps/web/messages/pt-PT.json` holds the four pages' objects, `legal.version`
   and the three owner fields written in words (`legalForm`, `mailHost`, `date`, `WORDED_OWNER_FIELDS` in
-  `apps/web/src/site/legal.tsx`), the settled text the owner reads before merging. The values without words (name,
+  `apps/web/src/site/legal.tsx`), the settled text, merged on the owner's word on 2026-12-14. The values without words (name,
   address, e-mails, NIF, VAT number, register, manager) stay in `apps/web/messages/en.json` alone, and
   `ownerValues(language)` lays pt-PT's three fields over them, so `legalValues`' signature does not change.
   `SITE_PAGES` in `apps/web/src/site/render.tsx` gains four built pages, `pt/<slug>`, written as
