@@ -1913,3 +1913,11 @@ D8) once `PUBLISH.display` is on.
   `record.page.otherLanguage` in the page's messages, marked with the language it names (`lang` and `hreflang`),
   before the headline and outside the form, in the same tab. Still nothing chooses a language for the visitor, and
   the head carries no alternates (`apps/web/src/site/record-pt.test.ts`).
+
+## Deviations recorded on 2026-12-14
+
+- **2026-12-14, the footer's Home link stays under the page's prefix** (the first pages under `/pt/` of 2026-12-09;
+  M3's stage audit, #867). That entry keeps the record page's links under its own prefix; the footer now follows it.
+  On a site page rendered in pt-PT, Home leads to `/pt/record`, since `/` is the English record page alone; English
+  pages, and German ones (set aside by ADR-0061), keep `/`. The rule is the `HOME` map in
+  `apps/web/src/site/layout.tsx`, proved by the footer block of `apps/web/src/site/record-pt.test.ts`.
