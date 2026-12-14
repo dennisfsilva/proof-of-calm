@@ -125,3 +125,28 @@ describe('the not-built list, as record.tsx links it', () => {
     });
   }
 });
+
+// The footer's Home link under the page's own prefix (brand's B5 at M3's stage audit; ADR-0045, 2026-12-09): `/` is
+// the English record page alone, so on a page under /pt/ Início leads to /pt/record, and English and German keep `/`.
+const home = (html: string) => {
+  const nav = /<footer[\s\S]*?<nav[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
+  const [, href, label] = /<a href="([^"]+)"[^>]*>([^<]*)<\/a>/.exec(nav) ?? [];
+  return { href, label };
+};
+
+describe('the footer’s Home link', () => {
+  it('leads to /pt/record from every page under /pt/', () => {
+    const pages = sitePages(data).filter((name) => name.startsWith('pt/'));
+    expect(pages.length).toBeGreaterThan(2);
+    for (const name of pages) {
+      expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/pt/record', label: 'Início' });
+    }
+  });
+
+  it('leads to / from the English pages and the German ones', () => {
+    for (const name of ['index', 'risk', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
+      expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/', label: 'Home' });
+    }
+    expect(home(renderSitePage('risk', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
+  });
+});

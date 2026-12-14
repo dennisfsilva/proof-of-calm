@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { LEGAL_PAGES } from '../../lib/site/pages';
-import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
+import { englishLang, type SiteLanguage, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 
 // The site pages before launch: each page's own content, then the footer that every site page
 // carries, the one-line disclaimer with a link to the Risk page (docs/LEGAL.md §4) and the legal pages.
@@ -10,13 +10,16 @@ import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-mes
 // In the legal row, as in the app's (docs/DESIGN.md §8), each item is one inline-block box, its link and the dot a no-break space
 // glues after it, and a plain space joins the items, so no line starts with a dot.
 const SEPARATOR = '\u00a0·';
+// `/` is the English record page alone, so pt-PT's Home leads to its own record page, under its own prefix (ADR-0045,
+// Deviations of 2026-12-09; docs/CONTENT-STYLE.md §9); German, set aside (ADR-0061), keeps `/`.
+const HOME: Partial<Record<SiteLanguage, string>> = { 'pt-PT': '/pt/record' };
 
 export function SiteLayout({ children, siteLine = true }: { children: ReactNode; siteLine?: boolean }) {
   const language = useSiteLanguage();
   const t = siteTranslator('site', language);
   const legal = siteTranslator('legal', language);
   const links = [
-    { path: '/', label: t('home'), lang: undefined },
+    { path: HOME[language] ?? '/', label: t('home'), lang: undefined },
     ...LEGAL_PAGES.map((page) => ({
       path: page.path,
       label: legal(`${page.slug}.title`),
