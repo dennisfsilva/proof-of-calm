@@ -39,14 +39,26 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
 
 ## Additional before the public launch (M4's last session)
 
+Since 2026-12-14 the launch is the first share, and this list holds every paid or account item: no
+recurring cost comes before it (ADR-0064 decision 6). The session that prepares the launch puts this
+list before the owner first, as the reminder the owner asked for.
+
 - [ ] Legal pages live and linked from the site's footer, onboarding and Settings → About: Terms,
       Privacy, Risk disclosure, Cookie-free statement, Contact/Impressum (`docs/LEGAL.md` §5).
 - [ ] The four legal texts (Terms, Privacy, Contact/Impressum, the Cookie-free statement's launch
       text) signed by the owner through the needs-owner PR that fills in the owner's identity, which
       only the owner merges; their visual baselines rendered after that merge.
 - [ ] The name cleared: the TMview search and, if it is clean, the EUTM filed in classes 9, 41 and 42
-      (`docs/LEGAL.md` §1).
+      (`docs/LEGAL.md` §1), or the rename (ADR-0062), before indexing.
 - [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005).
+- [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
+      owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
+      (`docs/OWNER-SETUP.md` §4).
+- [ ] An address that is not the owner's home: a domiciliation or coworking address
+      (`docs/LEGAL.md` §5's Contact row).
+- [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
+      Settled on 2026-12-11).
+- [ ] The início de atividade declared before the first payment (`docs/LEGAL.md` §9).
 - [ ] Portuguese (pt-PT) and German (de) read by native readers before the language picker shows
       them (`docs/CONTENT-STYLE.md` §8).
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
@@ -88,8 +100,8 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       app again; the launch is that line.
 - [ ] Error monitoring receiving events from the preview with PII scrubbing verified (send a test event
       containing an email and an amount; confirm they are redacted).
-- [ ] The rate limit on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
-      row) tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
+- [ ] The WAF rate-limit rule set on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
+      row) and tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
       Vercel), since it can prove a 429 only once the rule exists.
 - [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
       the only build with the production values, so it compares them as well as the shapes

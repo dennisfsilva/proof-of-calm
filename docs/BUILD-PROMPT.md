@@ -54,12 +54,14 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   then a session changes no app string unless a defect needs it.
 - German is set aside (ADR-0061): hidden, nothing new translated; a check that fails a German file
   because the English changed is fixed by deleting the German text.
-- The host is Vercel Hobby until the owner upgrades to Pro, before the first share (ADR-0061, Readings
-  recorded on 2026-12-11).
+- Nothing is shared before M4's launch, the first share; the host is Vercel Hobby until the owner
+  upgrades to Pro before that share, and the legal pages stay written for Pro and the launch setup.
+  No recurring cost comes before the launch: every paid item is on `docs/RELEASE.md`'s launch list,
+  which the session that prepares the launch puts before the owner (ADR-0064).
 
 ## Milestone report
 
 In the closing info box and PR, under 400 words: what shipped, by "Done when" item; the gate with
-numbers (core coverage, the public page's script and Today's, Lighthouse scores; for M3, gate 1's three
-counts); deviations and the ADRs written; open questions for the owner, each with the default taken;
-the next milestone's first task.
+numbers (core coverage, the public page's script and Today's, Lighthouse scores; for gate 1, its three
+counts, read four weeks after M4's launch since ADR-0064); deviations and the ADRs written; open
+questions for the owner, each with the default taken; the next milestone's first task.
