@@ -678,8 +678,8 @@ add one, and the page's three parts and the stage audit are counted as sessions 
 reports at 20 sessions, and a topic that reaches twice its line's number stops and reports
 (ADR-0061). M2's carry-overs (#755) concern the app's screens and wait for M4's planner, except two:
 the site footer's plain ` · ` join (`apps/web/src/site/layout.tsx`), which the page's foot takes in
-session 5c, and the advisories `osv-scanner.toml` ignores until 2027-01-31, which session 9, the stage audit, reads
-again.
+session 5c, and the advisories `osv-scanner.toml` ignores, each with its expiry there, which session 9, the stage audit,
+read again (#869).
 
 **Done when**
 
