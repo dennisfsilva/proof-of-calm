@@ -755,7 +755,7 @@ again.
     three offers of ADR-0060 item 4, each at one final price; its page says that the paid app is not built
     yet, so there is nothing to buy, and that visits to the price page are counted.
 12. The home page `/` is the tool with its headline; every page stays `noindex`, and the page is
-    shared by hand until `docs/RELEASE.md`'s launch list is met.
+    shared with nobody until M4's launch, which meets `docs/RELEASE.md`'s launch list (ADR-0064).
 13. The page meets its own script budget, set by `docs/ENGINEERING.md` §4's rule from a measured
     build, the public pages' Lighthouse thresholds, zero CSP violations, no horizontal scroll at 360 px, and axe in both
     languages, light and dark.
@@ -1070,7 +1070,7 @@ Updated on 2026-12-07 for the re-plan.
 - Dependency updates weekly with the full gate.
 - Accessibility audit before M4's launch and yearly (manual screen-reader pass on iOS VoiceOver and
   Android TalkBack, in addition to automated checks).
-- Growth: the page is shared by hand from M3; the channels and the rules for marketing
+- Growth: the site is shared by hand from M4's launch (ADR-0064); the channels and the rules for marketing
   (`docs/GROWTH.md` §4, §2.8 and §5) apply to every share; every piece of marketing passes the copy
   review in `docs/CONTENT-STYLE.md` §8.
 - The figures validator's remaining rules (decided 2026-11-17, #349): the module facts rule
