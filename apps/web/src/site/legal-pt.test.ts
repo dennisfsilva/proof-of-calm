@@ -99,9 +99,11 @@ describe('the foot of the site pages', () => {
   const names = sitePages(data);
   const ENGLISH = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
   const PORTUGUESE = ['/pt/terms', '/pt/privacy', '/risk', '/pt/cookies', '/pt/contact'];
+  // Home leads to `/`, or to `/pt/record` under /pt/ (ADR-0045, Deviations recorded on 2026-12-14).
+  const HOME = new Set(['/', '/pt/record']);
   const legalLinks = (html: string) => {
     const nav = foot(html);
-    return hrefs(nav.slice(nav.indexOf('<nav'))).filter((href) => href !== '/');
+    return hrefs(nav.slice(nav.indexOf('<nav'))).filter((href) => !HOME.has(href));
   };
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
