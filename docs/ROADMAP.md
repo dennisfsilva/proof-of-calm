@@ -866,12 +866,13 @@ the first share). Since ADR-0064 (2026-12-14) the first share is M4's launch: an
 
 ---
 
-## Gate 1 — four weeks of the launched app with strangers
+## Gate 1 — four weeks of the page with strangers
 
 Placed here until 2026-12-14; since ADR-0064 it is read four weeks after M4's launch, whose first
 share starts the weeks, not in M3's stage audit. The owner writes the first share's date in the gate
-issue (#852), which session 7 opened labelled `needs-owner` and which stays open for this read. The
-thresholds are judgement, not evidence (ADR-0060 item 3), each counted as the measurement record says:
+issue (#852), which session 7 opened labelled `needs-owner` and which stays open for this read.
+The thresholds are judgement, not evidence (ADR-0060 item 3), each counted as the measurement record
+says:
 
 - at least 150 records made by strangers;
 - at least one in five of them reaching Keep;
