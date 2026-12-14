@@ -165,3 +165,8 @@ None. The review's red team argued for testing a wider product alongside; item 4
   reads the three counts alone; item 3's "three of five watched people finishing unaided" and Consequences' five
   watched sessions read as history. The record: ADR-0061, Readings recorded on 2026-12-11; the thresholds:
   `docs/ROADMAP.md`'s Gate 1.
+- **2026-12-14, items 2 and 3's order superseded in part by ADR-0064** (the owner's re-plan of 2026-12-14). The
+  page is not shared before M4's launch, so item 2's "only after strangers have used it" and item 3's "four weeks
+  after the page is live" read as history: M4 starts after M3's stage audit without gate 1, and gate 1 reads the
+  same three counts and thresholds four weeks after M4's launch, with item 3's rules on a first and a second
+  miss. Item 4's ranking still chooses what M5 holds.

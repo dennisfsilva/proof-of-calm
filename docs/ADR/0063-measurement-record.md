@@ -113,3 +113,8 @@ which the path counts share a store with; Sentry for errors.
   retention sentence comes from Pro's runtime-log period and the locations; the Consequences' "waits
   for the owner's read" and "L1 open, the owner's to weigh" read as history (`docs/LEGAL.md` §9, L1
   and L2).
+- **2026-12-14, gate 1 read after M4's launch** (ADR-0064). The first share is M4's launch, so the
+  weekly report's `--from` is that share's date and gate 1 reads the three counts four weeks after
+  it; until then the counts hold the owner's own visits and stray requests. The host's retention
+  sentence from Pro's runtime-log period stands, written for the launch setup, and is true from the
+  day Pro is on (ADR-0064 decision 5).
