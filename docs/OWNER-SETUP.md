@@ -164,8 +164,9 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
 - `security@proofofcalm.com` is already published: it is the `Contact` of the live `security.txt`,
   and the contact page promises an acknowledgement within 72 hours. Until it has a mailbox, which
   needs an MX record (above), reports sent to it are not delivered. The mailbox comes at M4's launch
-  with the other paid items of `docs/RELEASE.md`'s launch list; the owner accepted the gap until then
-  on 2026-12-14 (ADR-0064 decision 5).
+  with the other paid items of `docs/RELEASE.md`'s launch list. Until then the contact page's promise
+  to acknowledge a report within 72 hours has no mailbox behind it; the owner accepted that on
+  2026-12-14 (ADR-0064 decision 5).
 - Before launch: a CAA record for the certificate authority Vercel uses (Let's Encrypt issued the
   certificate of 2026-10-17), and `security@`, `privacy@` and a contact address that are read
   (`docs/LEGAL.md` §5, `docs/RELEASE.md`).
