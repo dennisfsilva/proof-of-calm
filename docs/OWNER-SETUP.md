@@ -72,9 +72,11 @@ dashboard's Framework Preset, Build Command and Output Directory
 read 2026-10-30), so the project settings need no change);
 `main` goes to production and every other branch to a preview.
 
-- Not done yet: the upgrade to Pro, before the first share, by the owner's decision of 2026-12-11; it
-  replaced the decision of 2026-12-07 to share on Hobby and upgrade at M4's launch (ADR-0061,
-  Readings recorded on 2026-12-11, which hold the terms and the price read that day).
+- Not done yet: the upgrade to Pro, before M4's launch, the first share (ADR-0064 decision 4, the
+  owner's re-plan of 2026-12-14, which replaced the decision of 2026-12-11 to upgrade before M3's
+  share; ADR-0061, Readings recorded on 2026-12-11, hold the terms read that day, and ADR-0064 the
+  price in euros and the billing terms read on 2026-12-14). Until then the project stays on Hobby,
+  nobody is sent to the site and it stays unindexed. It is an item of `docs/RELEASE.md`'s launch list.
 - Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
   row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
@@ -161,7 +163,9 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   aggregate reports.
 - `security@proofofcalm.com` is already published: it is the `Contact` of the live `security.txt`,
   and the contact page promises an acknowledgement within 72 hours. Until it has a mailbox, which
-  needs an MX record (above), reports sent to it are not delivered.
+  needs an MX record (above), reports sent to it are not delivered. The mailbox comes at M4's launch
+  with the other paid items of `docs/RELEASE.md`'s launch list; the owner accepted the gap until then
+  on 2026-12-14 (ADR-0064 decision 5).
 - Before launch: a CAA record for the certificate authority Vercel uses (Let's Encrypt issued the
   certificate of 2026-10-17), and `security@`, `privacy@` and a contact address that are read
   (`docs/LEGAL.md` §5, `docs/RELEASE.md`).
