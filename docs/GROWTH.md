@@ -618,7 +618,8 @@ Still open, for the owner:
 6. Repository visibility (`docs/LEGAL.md` §9): a public repository is a trust signal and the Show HN
    story.
 7. The Plus price, and the 12 free months for people who join before Plus (§3.1, §6.5).
-8. Client-side encryption of synced plans from M3 instead of v2 (ADR-0030; ADR-0039, consequences).
+8. Client-side encryption of synced plans from the first sync, an M5 candidate (ADR-0061), instead
+   of v2 (ADR-0030; ADR-0039, consequences).
 9. The opt-in counter for the first users (§6.1), as a short ADR.
 10. A personal or a company developer account for the stores (§3.2).
 11. The name's pun on the About page (§2.5).
