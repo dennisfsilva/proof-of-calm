@@ -1,6 +1,6 @@
 # proof-of-calm
 
-Proof of Calm: a private record of what a person put into crypto and how long they have held it (ADR-0060; the name: ADR-0040). Every purchase is a dated line with its time held and, where the country has a holding period, the day it leaves it; a long view of money put in and units sits on top, and a monthly plan is an optional mode. Worked out on the device, usable without an account. Not an exchange, wallet, signal service, tax tool or advice service. The app as built is still M2's planner: M3 builds a stateless public page first and M4 reworks the app once (`docs/ROADMAP.md`).
+Proof of Calm: a private record of what a person put into crypto and how long they have held it (ADR-0060; the name: ADR-0040). Every purchase is a dated line with its time held and, where the country has a holding period, the day it leaves it; a long view of money put in and units sits on top, and a monthly plan is an optional mode. Worked out on the device, usable without an account. Not an exchange, wallet, signal service, tax tool or advice service. The app as built is still M2's planner: M3 built a stateless public page, and M4 reworks the app once (`docs/ROADMAP.md`, ADR-0064).
 
 ## Read first
 
