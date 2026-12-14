@@ -29,9 +29,12 @@ Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 202
   - A domiciliation at about EUR 20 to 25 a month plus VAT, and a Proton Mail Plus mailbox at the
     domain at EUR 47.88 a year: the figures of the owner's list for the sitting of 2026-12-11 (#858);
     their sources are not quoted in this repository.
-  - Break-even: a EUR 29 yearly pass (ADR-0060 item 9's lowest offer) leaves about EUR 22 after VAT
-    and the payment provider's cut. About 13 passes a year cover Pro; about 30 cover Pro, a
-    domiciliation and a mailbox; about 40 cover those and Segurança Social's minimum.
+  - Break-even: a EUR 29 yearly pass (ADR-0060 item 4's lowest offer) leaves about EUR 22 after VAT at
+    23 % and the merchant of record's cut (ADR-0038's primary, Stripe Managed Payments, takes 3.5 %
+    on top of card fees). About 13 passes a year cover Pro; about 30 cover Pro, a domiciliation and
+    a mailbox; about 40 cover those and Segurança Social's minimum of EUR 20 a month after an
+    activity's first 12 months (the research of the owner's sitting of 2026-12-11, #858; its source
+    is not quoted in this repository).
 
 ## Options considered
 
@@ -58,12 +61,16 @@ Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 202
    returns to decision 2's own timing, Pro at M4's launch.
 5. **The legal pages stay written for the launch setup**, by the owner's choice ("write as if its
    pro"): Pro's DPA and its standard contractual clauses, Pro's 1-day runtime logs, a mailbox at
-   the domain and a non-home address. On Hobby those host sentences are not yet true. They stand
-   because nobody is sent to the site, it is unindexed, and the identity fields stay visible
-   `[Owner: …]` placeholders, so the pages read as drafts. The condition holds until Pro is on. The
-   legal pages in Portuguese (#861, `needs-owner`) merge after the owner's read of their Portuguese,
-   no longer after a Pro upgrade. `security@proofofcalm.com` in the live `security.txt` has no
-   mailbox until the launch, a gap the owner accepted (`docs/OWNER-SETUP.md` §4).
+   the domain and a non-home address. On Hobby the sentences on the DPA and the clauses are not
+   true. They stand only while nobody is sent to the site, it is unindexed, and the identity fields
+   stay visible `[Owner: …]` placeholders, so the pages read as drafts. Until Pro is on, no
+   processor contract with the host exists (`docs/LEGAL.md` §9, L2). That a site shared with
+   nobody does not yet owe the identity, the address and the e-mail is the owner's reading, which
+   the texts do not settle (`docs/LEGAL.md` §9). The legal pages in Portuguese (#861,
+   `needs-owner`) merge after the owner's read of their Portuguese, no longer after a Pro upgrade.
+   `security@proofofcalm.com` in the live `security.txt` has no mailbox until the launch, so the
+   Contact page's promise to acknowledge a report within 72 hours has nothing behind it
+   (`docs/OWNER-SETUP.md` §4). The owner accepted these gaps on 2026-12-14.
 6. **No recurring cost before M4's launch.** `docs/RELEASE.md`'s launch list holds every paid or
    account item: Vercel Pro; the WAF rate-limit rule (`docs/SECURITY.md` §2); one mailbox for
    contact, privacy and DSA mail, with its mail host's phrase; the non-home address (`docs/LEGAL.md`

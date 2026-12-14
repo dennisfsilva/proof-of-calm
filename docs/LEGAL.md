@@ -264,6 +264,10 @@ adapted: FCA COBS 4.12A.11R's fixed-top warning, a UK promotion rule (ADR-0029).
 | `/.well-known/security.txt` | L | `Contact`, `Expires` (≤ 12 months), `Preferred-Languages: en, pt`, `Canonical`, `Policy`; CI fails 30 days before expiry |
 | Not-available page (UK) | L | a plain sentence, the legal pages, no persuasion (ADR-0029) |
 
+Until M4's launch `security@proofofcalm.com`, the `Contact` of the live `security.txt`, has no
+mailbox, so the Contact page's promise to acknowledge a report within 72 hours has nothing behind
+it; the owner accepted that on 2026-12-14 (ADR-0064 decision 5, `docs/OWNER-SETUP.md` §4).
+
 The drafts carry no name, address, e-mail or tax number: each identity field is a visible
 `[Owner: …]` placeholder under `legal.owner` in `apps/web/messages/en.json`, which the owner fills in,
 and the owner signs the texts, before they are published (decided 2026-11-15).
@@ -290,7 +294,7 @@ paragraph name the record page beside the plan since the plan change of 2026-12-
 Retention: account and plan for the life of the account plus 30 days after deletion (undo), inactive
 accounts warned at 24 months and deleted at 27; auth and security logs 90 days; error events 30 days;
 the host's runtime logs, up to 1 day (Vercel's documented period on Pro without Observability Plus, the plan
-the owner switches on before M4's launch, the first share (ADR-0064 decision 4); 1 hour on Hobby, the plan until then, while the text stays written for Pro (ADR-0064 decision 5); `docs/research/legal-pages-questions.md`, Retention); mail logs per the provider (the period the owner's `mailHost` value states);
+the owner switches on before M4's launch; 1 hour on Hobby until then (ADR-0064 decisions 4 and 5); `docs/research/legal-pages-questions.md`, Retention); mail logs per the provider (the period the owner's `mailHost` value states);
 backups 35 days; support correspondence until the January clean-up of the third year after the
 year of the last message, 24 to 37 months (the owner's decision of 2026-12-10, §9); aggregate counters 24 months;
 invoices 10 years (Portuguese tax law).
@@ -561,6 +565,10 @@ Settled on 2026-12-11, by the owner (#858):
   The domiciliation address and a business mailbox at the domain come later, set up by the owner
   before the first share, which since 2026-12-14 is M4's launch (ADR-0064; `docs/RELEASE.md`'s launch
   list); the identity fields wait for them and stay visible `[Owner: …]` placeholders until then.
+  That a site live on the production domain, shared with nobody and unindexed, does not yet owe
+  the identity, the address and the e-mail of §5's Contact row is the owner's reading of 2026-12-14
+  (ADR-0064 decision 5), which the texts do not settle: DL 7/2004 art. 10 binds the provider of a
+  service, not a share.
 
 Open since 2026-12-07 and read on 2026-12-07 under ADR-0062 in
 `docs/research/legal-reads-2026-12.md`, whose quote ids the findings name: the first item is settled
@@ -711,8 +719,9 @@ later read settles it, with both sides and the default the product follows until
   while L1 is open, this default governs §5's Cookie-free statement row: the statement says what
   the count reads, never that the law exempts it, and the PR that builds the counts rewrites the
   row; the first share goes out with L1 open and the CNPD's guidance unread: the owner weighed that
-  on 2026-12-11 (#858) and shares with the count on; the count stops if a later read puts it within
-  Art. 5(3).
+  on 2026-12-11 (#858) and shares with the count on, a weighing made for M3's page that the session
+  preparing M4's launch puts before the owner again if M4 changes what is counted (ADR-0064,
+  `docs/RELEASE.md`'s launch list); the count stops if a later read puts it within Art. 5(3).
 - The internet address at the host (L2). Is the address the host receives with each request, the
   counted ones and the ping included, personal data in the owner's hands when the owner registers
   none? For not: identifying a person needs means that the owner lacks (L2.q4, L2.q5), judged from
@@ -724,10 +733,13 @@ later read settles it, with both sides and the default the product follows until
   the host processes for the owner (L2.q8) under the legitimate interest in serving and securing the
   site (L2.q10); the count and the owner's code never read or keep it (L2.q11). Before the first
   share, M4's launch since 2026-12-14, the owner upgrades to Pro (the owner's choice of 2026-12-11,
-  timed by ADR-0064 decision 4). Until then the site runs on Hobby, shared with nobody and unindexed,
-  and the legal pages stay written for Pro, so their host sentences read as a draft beside the
-  visible `[Owner: …]` placeholders (ADR-0064 decision 5); Pro's DPA, which applies "for
-  Customers who are on Enterprise and Pro plans", is then the processor contract with the host
+  timed by ADR-0064 decision 4). Until then the site runs on Hobby, shared with nobody and unindexed.
+  The legal pages stay written for Pro: their sentences on the host's DPA and the standard
+  contractual clauses are not true on Hobby, and they stand only while the site is unshared,
+  unindexed and carries the visible `[Owner: …]` placeholders. Until Pro is on, no processor
+  contract with the host exists, a gap the owner accepted on 2026-12-14 (ADR-0064 decision 5).
+  From the upgrade, Pro's DPA, which applies "for
+  Customers who are on Enterprise and Pro plans", is the processor contract with the host
   (L2.q9; ADR-0061, Readings recorded on 2026-12-11, holds the quote and its URL). The Privacy text
   names the host, the address, the purpose, the interest, the retention (L2.q14, L2.q15), the
   locations and that the counts keep no address, and, only once the owner has confirmed that the

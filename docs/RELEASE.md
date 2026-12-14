@@ -58,6 +58,8 @@ list before the owner first, as the reminder the owner asked for.
       (`docs/LEGAL.md` §5's Contact row).
 - [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
       Settled on 2026-12-11).
+- [ ] L1 (`docs/LEGAL.md` §9) put before the owner again if M4 changed what is counted, since the
+      owner's weighing of 2026-12-11 was made for M3's page (ADR-0064).
 - [ ] The início de atividade declared before the first payment (`docs/LEGAL.md` §9).
 - [ ] Portuguese (pt-PT) and German (de) read by native readers before the language picker shows
       them (`docs/CONTENT-STYLE.md` §8).

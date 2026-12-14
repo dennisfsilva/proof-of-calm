@@ -652,11 +652,8 @@ recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds ev
 
 | Week of | Sessions | The owner's desk | Gate |
 |---|---|---|---|
-| 7 Dec 2026 | the re-plan; M3 sessions 1 and 2 | #255: the identity fields, the read and the merge; the Upstash database; the data token (ADR-0059) | |
-| 14 Dec | M3 sessions 3 to 5a | the spike's iPhone row; the trust block's name and its line on how the product earns | |
-| 21 Dec | M3 sessions 5b to 6 | the page's Portuguese read; its visual baselines | |
-| 28 Dec | M3 session 7 | the landing's merge; the legal pages' Portuguese read (#861); no first share | the counts durable |
-| 14 Dec, after the re-plan | M3's stage audit, without gate 1 | its closing PR's merge, then `/crew:next-checkpoint start M4` | M3 closed |
+| 7 Dec 2026 | the re-plan; M3 sessions 1 to 7b, done by 12 Dec | #255's read and merge; the Upstash database; the data token (ADR-0059); the spike's iPhone row; the trust block's two lines; the page's Portuguese read; the landing's merge | the counts durable |
+| 14 Dec | ADR-0064's re-plan; M3's stage audit, without gate 1 | the legal pages' Portuguese read (#861); the audit's closing PR, then `/crew:next-checkpoint start M4` | M3 closed |
 | Dec 2026 to Apr 2027 | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
 | about May | M4's launch | `docs/RELEASE.md`'s launch list, put before the owner by the session that prepares the launch (Vercel Pro, the WAF rule, the mailbox, the address, the identity fields); the first share; the Show HN | M4's launch |
 | four weeks after the launch | fixes only | share by hand, about 20 hours; the counts each week | gate 1 |
@@ -681,7 +678,7 @@ add one, and the page's three parts and the stage audit are counted as sessions 
 reports at 20 sessions, and a topic that reaches twice its line's number stops and reports
 (ADR-0061). M2's carry-overs (#755) concern the app's screens and wait for M4's planner, except two:
 the site footer's plain ` · ` join (`apps/web/src/site/layout.tsx`), which the page's foot takes in
-session 5c, and the advisories `osv-scanner.toml` ignores until 2027-01-31, which session 8 reads
+session 5c, and the advisories `osv-scanner.toml` ignores until 2027-01-31, which session 9, the stage audit, reads
 again.
 
 **Done when**
