@@ -571,7 +571,8 @@ Chosen on 2026-12-14, by the owner (ADR-0064 decision 5):
 - The identity before M4's launch. Until then the identity, the address and the e-mail of §5's
   Contact row stay unpublished on a site that is live but shared with nobody, against the
   cautious default of publishing them while the site is online. Whether the law asks for them
-  before a share is not established.
+  while the site is online but shared with nobody is not established. The default applies again at
+  the launch, when the fields are filled; no read is planned before then (ADR-0064 decision 5).
 
 Open since 2026-12-07 and read on 2026-12-07 under ADR-0062 in
 `docs/research/legal-reads-2026-12.md`, whose quote ids the findings name: the first item is settled
