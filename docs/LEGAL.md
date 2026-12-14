@@ -565,12 +565,13 @@ Settled on 2026-12-11, by the owner (#858):
   The domiciliation address and a business mailbox at the domain come later, set up by the owner
   before the first share, which since 2026-12-14 is M4's launch (ADR-0064; `docs/RELEASE.md`'s launch
   list); the identity fields wait for them and stay visible `[Owner: …]` placeholders until then.
-  That a site live on the production domain, shared with nobody and unindexed, does not yet owe
-  the identity, the address and the e-mail of §5's Contact row is the owner's reading of 2026-12-14
-  (ADR-0064 decision 5), and it is not established: the only read of DL 7/2004 art. 10 here has
-  providers keep those elements "permanently available online" (`docs/research/legal-regime.md`
-  §4.2), which ties the duty to the site being online, not to a share. The cautious default would
-  publish them now; by the owner's choice they wait for M4's launch.
+
+Chosen on 2026-12-14, by the owner (ADR-0064 decision 5):
+
+- The identity before M4's launch. Until then the identity, the address and the e-mail of §5's
+  Contact row stay unpublished on a site that is live but shared with nobody, against the
+  cautious default of publishing them while the site is online. Whether the law asks for them
+  before a share is not established.
 
 Open since 2026-12-07 and read on 2026-12-07 under ADR-0062 in
 `docs/research/legal-reads-2026-12.md`, whose quote ids the findings name: the first item is settled

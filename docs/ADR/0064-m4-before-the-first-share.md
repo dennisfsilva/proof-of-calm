@@ -64,9 +64,12 @@ Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 202
    the domain and a non-home address. On Hobby the sentences on the DPA and the clauses are not
    true. They stand only while nobody is sent to the site, it is unindexed, and the identity fields
    stay visible `[Owner: …]` placeholders, so the pages read as drafts. Until Pro is on, no
-   processor contract with the host exists (`docs/LEGAL.md` §9, L2). That a site shared with
-   nobody does not yet owe the identity, the address and the e-mail is the owner's reading, not
-   established and against the cautious default (`docs/LEGAL.md` §9). The legal pages in Portuguese (#861,
+   processor contract with the host exists (`docs/LEGAL.md` §9, L2). Until the launch the identity,
+   the address and the e-mail stay unpublished, by the owner's choice and against the cautious
+   default of publishing them while the site is online; whether the law asks for them before a
+   share is not established (`docs/LEGAL.md` §9). This item departs, by the owner's choice, from
+   `.claude/rules/legal.md`'s rule that §9 records the cautious default the product follows; the
+   default returns at the launch, when the fields are filled. The legal pages in Portuguese (#861,
    `needs-owner`) merge after the owner's read of their Portuguese, no longer after a Pro upgrade.
    `security@proofofcalm.com` in the live `security.txt` has no mailbox until the launch, so the
    Contact page's promise to acknowledge a report within 72 hours has nothing behind it
