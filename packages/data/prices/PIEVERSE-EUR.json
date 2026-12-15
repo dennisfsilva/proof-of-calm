@@ -209,6 +209,7 @@
     {"date":"2026-12-10","close":"4.0288346384","sources":1,"only":"kraken","from":"USD"},
     {"date":"2026-12-11","close":"4.2493530499","sources":1,"only":"kraken","from":"USD"},
     {"date":"2026-12-12","close":"3.9139556377","sources":1,"only":"kraken","from":"USD"},
-    {"date":"2026-12-13","close":"4.5132162662","sources":1,"only":"kraken","from":"USD"}
+    {"date":"2026-12-13","close":"4.5132162662","sources":1,"only":"kraken","from":"USD"},
+    {"date":"2026-12-14","close":"4.5625813651","sources":1,"only":"kraken","from":"USD"}
   ]
 }
