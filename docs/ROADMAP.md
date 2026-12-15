@@ -985,7 +985,9 @@ the generic CSV; other assets; a Bitcoin address or a Bitpanda key; the German p
 UK; goal milestones; renaming or merging places; merging two record files.
 
 **Gates outside the code**: none before its start (ADR-0064); the name read's outcome, then the EU trade-mark filing
-(EUR 1,050, the owner's identity) before indexing, or the owner's rename; the owner's approvals of
+(EUR 1,050, the owner's identity) before indexing, or the owner's rename, with the identity's
+wordmark work after the answer (the question, the gate before a filing and the default:
+`docs/LEGAL.md` §9, Read on 2026-12-15); the owner's approvals of
 the prototype, the identity and the baselines; five people walking the prototype; the owner's read of
 the Portuguese; at the launch, every paid or account item of `docs/RELEASE.md`'s launch list
 (Vercel Pro, the mailbox, the non-home address, the identity fields; ADR-0064 decision 6), the WAF rule (`docs/OWNER-SETUP.md`), the daily
