@@ -1671,3 +1671,17 @@ the build prompt.
   counsel's table read put Italy's zero-cost rule on every Italian sale preview, and its read of the
   whole file, with the person's own sale beside the line, marked it a breach (LEGAL §6 Q14; #909;
   session 2b, #906, 2026-12-15).
+- Brief a refusal check as one test over everything the action writes, run on a trial of the whole
+  result, not per row or per changed field: #918's place check tried each moved row alone, and the
+  integration read showed an exact row at its own place (the file's units are always fewer than the
+  estimate) and two rows moved together each leaving a written sale short (#918; session 2c, #912,
+  2026-12-15).
+- When a fix moves a block within a document, grep the document for words that point at the block's
+  old or new place before pushing: moving a new LEGAL §9 item to the end of §9 turned an earlier
+  item's "(the last block of this section)" into a pointer to the wrong block, a confirmed finding
+  in the branch's second and last review round (branch docs/legal-de-site-gap; session 2c, #912,
+  2026-12-15).
+- When several builders of one wave keep shared assertion files passing, each branch's own run of
+  those files fails on the other branches' rows: brief each builder to list such failures and leave
+  them, and take the gated trial of all the wave's branches as the only clean run (#914 to #917;
+  session 2c, #912, 2026-12-15).
