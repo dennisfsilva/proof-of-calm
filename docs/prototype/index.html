@@ -786,7 +786,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       b.textContent = f.hidden ? H.knownPaid : H.unknownPaid;
     },
     keep: keepPanel, write: () => go('write'), planned: () => change('answered', 'bought'), none: () => change('answered', 'none'),
-    undo: () => change('answered', undefined), hide: () => change('yearHidden', true), country: (b) => change('country', b.dataset.code),
+    undo: () => { S.changes.edited = { ...S.changes.edited, b27: undefined }; change('answered', undefined); }, hide: () => change('yearHidden', true), country: (b) => change('country', b.dataset.code),
   };
   R.home = {
     render(view, main) {
