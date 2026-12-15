@@ -916,13 +916,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     data: '{source}, {first} to {last}. Past performance is not a reliable indicator of future results.',
     source: 'Reference closes derived from Kraken and Bitstamp public data', invented: '(prices invented for this prototype)',
     toTable: 'Show as a table', toChart: 'Show as a chart',
-    caption: "Money put in, money taken out, units, and worth at each month's end, {first} to {last}. The last column sets worth and money taken out together against money put in.",
+    caption: "Money put in, money taken out, units, and worth at each month's end and at the latest reference close, {first} to {last}. The last column compares worth plus money taken out with money put in.",
+    captionYoung: 'Money put in, money taken out, units, and worth on each purchase day and at the latest reference close, {first} to {last}. The last column compares worth plus money taken out with money put in.',
     date: 'Date', putCol: 'Put in to date', outCol: 'Taken out to date', worthCol: 'Worth', against: 'Against money put in',
-    below: '{amount} below', above: '{amount} above', even: 'The same', estimated: '(estimated)',
-    set: 'Set a goal', goalIn: 'Goal in', goalMoney2: 'Money put in', unitsOf: 'Units of {coin}', amount: 'Goal (€)',
+    below: '{amount} below', above: '{amount} above', even: 'The same', estimated: '(with estimated units)',
+    set: 'Set a goal', goalIn: 'Goal for', goalMoney2: 'Money put in', unitsOf: 'Units of {coin}', amount: 'Goal (€)',
     amountUnits: 'Goal ({ticker})', save: 'Save the goal', cancel: 'Cancel', invalid: 'Type a goal of more than 0.',
-    line: 'Goal: {goal} put in. Put in by {date}: {putIn}.', lineUnits: 'Goal: {goal} {ticker}. Held on {date}: {units} {ticker}.',
-    reached: 'Goal reached on {date}: {goal} put in.', reachedUnits: 'Goal reached on {date}: {goal} {ticker} held.',
+    line: 'Goal: {goal} put in. Put in by {date}: {putIn}.', lineUnits: 'Goal: {goal}\u00a0{ticker}. Held on {date}: {units}\u00a0{ticker}.',
+    reached: 'Goal reached on {date}: {goal} put in.', reachedUnits: 'Goal reached on {date}: {goal}\u00a0{ticker} held.',
     change: 'Change the goal', remove: 'Remove the goal',
   };
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -937,7 +938,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const ps = rec.purchases.filter((p) => p.date <= last);
     if (!ps.length) return null;
     const first = ps[0].date;
-    const start = ui.range === 'year' || first > yearBefore(last) ? yearBefore(last) : first;
+    const start = ui.range === 'year' ? yearBefore(last) : first; // All starts on the first purchase's day, however young
     const ev = new Map();
     const at = (d, e) => ev.set(d, [...(ev.get(d) || []), e]);
     for (const p of ps) at(p.date, { c: p.coin, u: p.units ?? 0, put: p.paid ?? 0, est: p.source === 'estimated' });
@@ -988,7 +989,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const y = (v) => Math.round((top + (1 - v / ymax) * (H - top - bot)) * 10) / 10;
     const fmt = isMoney
       ? (v) => new Intl.NumberFormat(C().locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(String(BigInt(v) / 100n))
-      : (v) => `${new Intl.NumberFormat(C().locale, { maximumFractionDigits: 8 }).format(dc(v, 8))} ${t}`;
+      : (v) => `${new Intl.NumberFormat(C().locale, { maximumFractionDigits: 8 }).format(dc(v, 8))}\u00a0${t}`;
     let svg = '';
     for (let v = 0; v <= ymax; v += step) svg += `<line class="grid" x1="0" x2="${PR}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v) - 4}">${esc(fmt(v))}</text>`;
     const [a, b] = [date(m.start), date(m.last)];
@@ -1042,7 +1043,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       return `<tr><th scope="row">${date(r.d)}</th><td class="num">${money(r.put)}</td><td class="num">${money(r.out)}</td>${held.join('')}<td class="num">${r.worth === null ? '' : `${money(r.worth)}${est}`}</td><td>${words}</td></tr>`;
     };
     const cols = [L.date, L.putCol, L.outCol, ...m.coins.map((t) => put(L.held, { coin: COINS[t] })), L.worthCol, L.against];
-    const cap = put(L.caption, { first: date(m.start), last: date(m.last) });
+    const cap = put(m.young ? L.captionYoung : L.caption, { first: date(m.start), last: date(m.last) });
     return `<p id="lv-cap" class="lv-small">${esc(cap)}</p><div class="lv-scroll" tabindex="0" role="region" aria-labelledby="lv-cap"><table aria-labelledby="lv-cap"><thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(cell).join('')}</tbody></table></div>`;
   };
   // The goal: never derived (no date to reach it, no pace, no share); reached on the day the level was last met.
