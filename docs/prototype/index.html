@@ -564,8 +564,8 @@ const destOf = (v) => {
   return SUBS.more.includes(v) ? 'more' : SUBS.home.includes(v) ? 'home' : 'record';
 };
 const TITLES = { home: 'Home', record: 'Record', 'record-dates': 'By holding date', 'record-places': 'By place', plan: 'Plan', more: 'More' };
-// The way back: the view's destination, or the destination the walker came from for record-dates (Home) and how (Record).
-const backTo = (v) => (v === 'record-dates' && S.from === 'home' ? 'home' : v === 'how' && S.from === 'record' ? 'record' : destOf(v));
+// The way back: the view's destination, or the destination the walker came from for record-dates (Home), how and country (Record).
+const backTo = (v) => (v === 'record-dates' && S.from === 'home' ? 'home' : (v === 'how' || v === 'country') && S.from === 'record' ? 'record' : destOf(v));
 const back = () => (backTo(S.view) === S.view ? '' : `<p><a class="back" href="#${backTo(S.view)}">${T.back[backTo(S.view)]}</a></p>`);
 const stub = (v, main) => {
   const p = v.startsWith('purchase-') && record().purchases[+v.slice(9) - 1];
@@ -2561,9 +2561,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     },
     change: (b) => {
       change('country', b.dataset.code);
-      go('more');
+      go(backTo('country'));
     },
-    stay: () => go('more'),
+    stay: () => go(backTo('country')),
   };
   R.more = {
     render(view, main) {
