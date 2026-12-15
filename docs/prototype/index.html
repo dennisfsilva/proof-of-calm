@@ -115,6 +115,22 @@ svg.long-view { display: block; inline-size: 100%; }
 /* end region:record */
 
 /* region:write */
+.wr form { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.wr form > p, .wr .field p { margin-block: 0; }
+.wr .field { display: grid; gap: 0.25rem; }
+.wr .field label { font-weight: 700; }
+.wr .field input { inline-size: 100%; }
+.wr .hint { font-size: 0.875rem; }
+.wr .err { padding-inline-start: 0.5rem; border-inline-start: 3px solid CanvasText; font-weight: 700; }
+.wr .chips, .wr .warn .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wr button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px CanvasText; font-weight: 700; }
+.wr button.link { padding-inline: 0; border: 0; background: none; color: LinkText; text-decoration: underline; }
+.wr summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; }
+.wr details > .field { margin-block-end: 1rem; }
+.wr .rule, .wr .warn { padding-inline: 1rem; border: 1px solid GrayText; border-radius: 0.5rem; }
+.wr .warn { border-color: CanvasText; }
+.wr [hidden] { display: none; }
+.rec a[data-edit] { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 /* end region:write */
 
 /* region:sale */
@@ -651,8 +667,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const undo = `<p><button type="button" class="link" data-act="undo">${H.undo}</button></p>`;
     if (a === 'none') return `<div class="top">${p(put(H.loggedNone, o))}${undo}</div>`;
     if (a === 'bought') {
-      const x = record().purchases.find((y) => y.plan && y.date === PLAN.last);
-      return `<div class="top">${p(put(H.logged, o))}${p(x && unitsLine(x))}${undo}</div>`;
+      const x = record().purchases.find((y) => y.plan && y.date.slice(0, 7) === PLAN.last.slice(0, 7));
+      return `<div class="top">${p(put(H.logged, { ...o, ...(x && { date: date(x.date), ...(x.paid !== null && { amount: money(x.paid) }) }) }))}${p(x && unitsLine(x))}${undo}</div>`;
     }
     const b = (act, t, cls = '') => `<button type="button" data-act="${act}"${cls}>${t}</button>`;
     const late = S.day === 'late' ? b('write', H.otherDay) : '';
@@ -1303,7 +1319,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
 
   // An opened purchase (D24, D65): each figure with its source, the rule block once in Portugal, matched sales and moves,
-  // the in-place edits and Remove. The extra step for the coin, amount, date or place is left to session 2b.
+  // the in-place edits and Remove.
   const renderPurchase = (v, box) => {
     const mo = model();
     const b = mo.purchases[+v.slice(9) - 1];
@@ -1335,7 +1351,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (b.units === null || est) h += field('units', W.uLabel, W.saveUnits, fl(W.uBad, { places: 8 }), '', of);
     if (b.paid === null) h += field('cost', W.costLabel, W.saveCost, W.costBad);
     h += field('note', W.noteLabel, W.saveNote, '', b.note ?? '');
-    box.innerHTML = `${h}<div class="foot"><button type="button" data-r="remove">${W.remove}</button><p role="status" id="rec-blocked"></p></div>`;
+    box.innerHTML = `${h}<p><a href="#write" data-edit="${esc(b.id)}">Change the coin, amount, date, or place</a></p><div class="foot"><button type="button" data-r="remove">${W.remove}</button><p role="status" id="rec-blocked"></p></div>`;
     box.dataset.id = b.id;
   };
 
@@ -1419,6 +1435,200 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:record
 
 // region:write
+(() => {
+  // The write view's words (2b-notes.md, docs/prototype-add, as 2b-settlement.md settles them; Home's and Record's rows copied).
+  const A = {
+    add: 'Write down a purchase', coin: 'Coin', coinHint: "Type the coin's name or ticker", coinOption: '{name} ({id})', noCoin: 'Choose a coin from the list.',
+    paid: 'Paid (€)', paidHint: 'The amount that left your account, fees included.', amount: 'Type the amount paid in euros, more than 0.',
+    unknownPaid: 'I do not know what I paid', knownPaid: 'I know what I paid', units: 'Units bought', unitsHint: "Type the units from your exchange's confirmation.",
+    unitsInvalid: 'Type the units bought, more than 0, with no more decimal places than 8.', date: 'Purchase date', dateRange: 'Choose a date from {min} to {max}.',
+    unsureDay: 'I am not sure of the day', knowDay: 'I know the day', month: 'Purchase month', approx: 'Counted from {date}, the last day of {month}.',
+    approxPt: ', so no holding date comes too early', more: 'More details', place: 'Place', fee: 'Fee (€)', note: 'Note',
+    feeInvalid: 'Type the fee in euros, less than the amount paid.', estimate: '{units}, estimated from the reference close of {date}, for {paid} paid.',
+    estimateFee: '{units}, estimated from the reference close of {date}, for {paid} paid less a {fee} fee.',
+    waiting: 'Units are estimated once the reference close of {date} is published. To have them now, type them under More details.',
+    holding: "Out of Portugal's holding period from {date}", submit: 'Write down', notBuy: 'This writes it down. It does not buy.',
+    tooLarge: '{amount} is more than 10 times your usual purchase, {usual}.', tooLargeYes: 'Write down {amount}', tooLargeNo: 'Change the amount',
+    twin: 'This record already has this purchase: {paid} of {coin} on {date} at {place}.', twinNoPlace: 'This record already has this purchase: {paid} of {coin} on {date}.',
+    twinYes: 'Write down a second one', twinNo: 'Do not write it down', change: 'Change the coin, amount, date, or place',
+    changeHeading: 'Before and after this change', changeHeld: 'Days held: {before} becomes {after}.', changePutIn: 'Money put in: {before} becomes {after}.',
+    changeHolding: "Out of Portugal's holding period from {before} becomes from {after}.", changeSale: 'The sale of {date} would be matched to other purchases.',
+    save: 'Save changes', cancel: 'Cancel', different: 'Bought a different amount', otherDay: 'Bought on another day',
+  };
+  const FIRST = '2024-01-01'; // Home's: the first invented close
+  const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const trial = (more, fn) => { const keep = S.changes; S.changes = { ...keep, ...more }; try { return fn(); } finally { S.changes = keep; } };
+  // Record's parse: a comma or a point before the decimals, at most `places` of them, more than 0.
+  const parse = (s, places) => {
+    const t = s.trim().replace(',', '.');
+    const [i, f = ''] = t.split('.');
+    const v = /^\d+(\.\d+)?$/.test(t) && f.length <= places ? Number(i + f.padEnd(places, '0')) : 0;
+    return v > 0 && Number.isSafeInteger(v) ? v : null;
+  };
+  const plain = (n, places) => new Intl.NumberFormat(C().locale, { minimumFractionDigits: places, useGrouping: false })
+    .format(`${String(n).slice(0, -places) || 0}.${String(n).padStart(places, '0').slice(-places)}`);
+  const lastDay = (ym) => addDays(`${+ym.slice(5) === 12 ? +ym.slice(0, 4) + 1 : ym.slice(0, 4)}-${String((+ym.slice(5) % 12) + 1).padStart(2, '0')}-01`, -1);
+  const field = (k, label, attrs, hint = '', extra = '') =>
+    `<div class="field" id="w-${k}-f"><label for="w-${k}">${label}</label><input id="w-${k}" ${attrs} autocomplete="off" aria-describedby="${hint ? `w-${k}-hint ` : ''}w-${k}-err">${hint ? `<p class="hint" id="w-${k}-hint">${hint}</p>` : ''}<p class="err" id="w-${k}-err" hidden></p>${extra}</div>`;
+  const link = (w, t) => `<p><button type="button" class="link" data-w="${w}">${t}</button></p>`;
+  let pending = null;
+  // Home's and Record's ways in: the link or button pressed says the mode (add, the plan's month, or an opened purchase).
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('a[href="#write"], [data-act="write"]');
+    if (!el) return;
+    pending = { edit: el.dataset.edit ?? null, label: el.textContent.trim() };
+    if (el.tagName === 'A') e.preventDefault();
+    if (el.tagName === 'A') go('write');
+  }, true);
+
+  const render = (main) => {
+    const [pnd, ps, t] = [pending, record().purchases, today()];
+    pending = null;
+    const b = pnd?.edit ? ps.find((x) => x.id === pnd.edit) : null;
+    const owed = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !S.changes.answered;
+    const plan = !b && owed && [A.different, A.otherDay].includes(pnd?.label) ? pnd.label : null;
+    const coin0 = b?.coin ?? (plan ? PLAN.coin : ps.at(-1)?.coin);
+    const own = [...new Set(ps.map((x) => x.coin))].sort((x, y) => (COINS[x] < COINS[y] ? -1 : 1));
+    const chips = own.map((c) => `<button type="button" data-coin="${c}" aria-pressed="${c === coin0}">${esc(put(A.coinOption, { name: COINS[c], id: c }))}</button>`);
+    const opts = Object.entries(COINS).map(([id, name]) => `<option value="${esc(put(A.coinOption, { name, id }))}">`).join('');
+    const places = [...new Set(ps.map((x) => x.place).filter(Boolean))].map((x) => `<option value="${esc(x)}">`).join('');
+    const pl = `list="w-places" value="${esc(b ? (b.place ?? '') : (ps.at(-1)?.place ?? ''))}"`;
+    const date0 = b ? (b.approx ? '' : b.date) : plan === A.otherDay ? '' : plan ? PLAN.last : t;
+    const paid0 = b ? (b.paid === null ? '' : plain(b.paid, 2)) : plan === A.otherDay ? plain(PLAN.amount, 2) : '';
+    const maxMonth = addDays(`${t.slice(0, 7)}-01`, -1).slice(0, 7); // a month's last day must have passed
+    const pt = C().code === 'pt';
+    const more = `<details><summary>${A.more}</summary>${field('munits', A.units, 'inputmode="decimal"')}${field('place', A.place, pl)}${field('fee', A.fee, 'inputmode="decimal"')}${field('note', A.note, '')}</details>`;
+    main.innerHTML = `<div class="wr">${back()}<h1>${b ? A.change : A.add}</h1><form novalidate>
+      ${chips.length ? `<p class="chips" role="group" aria-label="${A.coin}">${chips.join('')}</p>` : ''}${field('coin', A.coin, 'list="w-coins"', A.coinHint)}<datalist id="w-coins">${opts}</datalist><datalist id="w-places">${places}</datalist>
+      ${field('paid', A.paid, `inputmode="decimal" value="${esc(paid0)}"`, A.paidHint, '<div class="warn" id="w-large" hidden></div>')}${field('units', A.units, `inputmode="decimal" value="${esc(b?.paid === null ? plain(b.units, 8) : '')}"`, A.unitsHint)}
+      ${link('unknown', A.unknownPaid)}${field('date', A.date, `type="date" min="${FIRST}" max="${t}" value="${date0}"`)}
+      ${field('month', A.month, `type="month" min="${FIRST.slice(0, 7)}" max="${maxMonth}" value="${b?.approx ? b.date.slice(0, 7) : ''}"`, '', '<p class="hint" id="w-approx"></p>')}${link('unsure', A.unsureDay)}
+      ${b ? field('place', A.place, pl) : more}<div aria-live="polite"><p id="w-est"></p><p id="w-hold"></p><div id="w-diff"></div></div>
+      ${pt ? `<div id="w-rule">${R.record?.ruleBlock?.() ?? ''}</div>` : ''}<div class="warn" id="w-twin" hidden></div>
+      <p><button type="submit" class="primary">${b ? A.save : A.submit}</button></p>${b ? `<p><button type="button" data-w="cancel">${A.cancel}</button></p>` : `<p>${A.notBuy}</p>`}</form></div>`;
+    const root = main.firstChild;
+    const q = (s) => root.querySelector(s);
+    const ok = { large: false, twin: false };
+    const swap = (w, a, z, words) => {
+      [q(`#w-${a}-f`).hidden, q(`#w-${z}-f`).hidden, q(`[data-w="${w}"]`).textContent] = [true, false, words];
+    };
+    q('#w-units-f').hidden = q('#w-month-f').hidden = true;
+    if (b?.paid === null) swap('unknown', 'paid', 'units', A.knownPaid);
+    if (b?.approx) swap('unsure', 'date', 'month', A.knownDay);
+
+    // The draft from the fields, with each field's error; the units of an estimate with a fee are taken off first (D26).
+    const read = () => {
+      const v = (k) => q(`#w-${k}`)?.value.trim() ?? '';
+      const [unknown, approx] = [q('#w-paid-f').hidden, q('#w-date-f').hidden];
+      const coin = v('coin') ? Object.keys(COINS).find((c) => [put(A.coinOption, { name: COINS[c], id: c }), COINS[c], c].some((s) => s.toLowerCase() === v('coin').toLowerCase()))
+        : q('[aria-pressed="true"]')?.dataset.coin;
+      const paid = unknown ? null : parse(v('paid'), 2);
+      const typed = unknown ? parse(v('units'), 8) : v('munits') ? parse(v('munits'), 8) : undefined;
+      const m = v('month');
+      const day = approx ? (/^\d{4}-\d\d$/.test(m) && m >= FIRST.slice(0, 7) && m <= maxMonth ? lastDay(m) : '') : v('date');
+      const fee = v('fee') && paid ? parse(v('fee'), 2) : null;
+      const err = { coin: !coin && A.noCoin, paid: !unknown && !paid && A.amount, units: unknown && !typed && A.unitsInvalid, munits: typed === null && !unknown && A.unitsInvalid,
+        fee: Boolean(v('fee')) && !unknown && (!fee || fee >= paid) && A.feeInvalid, [approx ? 'month' : 'date']: !(/^\d{4}-\d\d-\d\d$/.test(day) && day >= FIRST && day <= t)
+          && put(A.dateRange, { min: date(FIRST), max: date(approx ? lastDay(maxMonth) : t) }) };
+      const close = coin && /^\d{4}-\d\d-\d\d$/.test(day) ? closeOf(coin, day) : null;
+      const units = typed ?? (fee && close && !err.fee ? Number((BigInt(paid - fee) * 100000000n) / BigInt(close)) : undefined);
+      const p = { coin, paid, date: day, approx, place: v('place') || null, note: v('note') || null, fee: err.fee ? null : fee, row: null, source: typed ? 'typed' : 'estimated' };
+      return { p: units === undefined ? p : { ...p, units }, err, close, typed };
+    };
+    const diff = (d) => {
+      const after = { coin: d.p.coin, paid: d.p.paid, date: d.p.date, approx: d.p.approx, place: d.p.place };
+      const core = d.p.coin !== b.coin || d.p.paid !== b.paid || d.p.date !== b.date;
+      const ed = { ...after, ...(d.typed ? { units: d.typed, source: 'typed' } : core ? { source: 'estimated', row: null, units: undefined } : {}) };
+      const edited = { ...S.changes.edited, [b.id]: { ...S.changes.edited?.[b.id], ...ed } };
+      const look = () => ({ held: daysBetween(d.p.date, t), from: matched().sales.map((s) => JSON.stringify(s.from)), put: putInBy(t) });
+      const [x, y] = [{ ...look(), held: daysBetween(b.date, t) }, trial({ edited }, look)];
+      const rows = [x.held !== y.held && put(A.changeHeld, { before: x.held, after: y.held }),
+        pt && b.date !== d.p.date && put(A.changeHolding, { before: date(eligibleFrom(b.date)), after: date(eligibleFrom(d.p.date)) }),
+        x.put !== y.put && put(A.changePutIn, { before: money(x.put), after: money(y.put) }),
+        ...record().sales.map((s, i) => x.from[i] !== y.from[i] && put(A.changeSale, { date: date(s.date) }))].filter(Boolean);
+      return { edited, rows };
+    };
+    const update = () => {
+      const d = read();
+      const good = !d.err.date && !d.err.month;
+      const [est, hold, appr] = [q('#w-est'), q('#w-hold'), q('#w-approx')];
+      appr.textContent = d.p.approx && good ? put(A.approx, { date: date(d.p.date), month: month(d.p.date) }).replace(/\.$/, `${pt ? A.approxPt : ''}.`) : '';
+      est.textContent = hold.textContent = '';
+      if (b) {
+        const r = d.p.coin && good && (d.p.paid || d.typed) ? diff(d).rows : [];
+        q('#w-diff').innerHTML = r.length ? `<h2>${A.changeHeading}</h2>${r.map((x) => `<p>${esc(x)}</p>`).join('')}` : '';
+        if (q('#w-rule')) q('#w-rule').hidden = !r.some((x) => x.startsWith("Out of Portugal's"));
+        return d;
+      }
+      if (d.p.coin && good && d.p.paid && !d.typed && !d.err.fee) {
+        const u = d.close && trial({ added: [...(S.changes.added ?? []), { ...d.p, id: 'draft' }] }, () => record().purchases.find((x) => x.id === 'draft').units);
+        const o = { units: u && units3(u, d.p.coin), date: date(d.p.date), paid: money(d.p.paid), fee: d.p.fee && money(d.p.fee) };
+        est.textContent = d.close ? put(d.p.fee ? A.estimateFee : A.estimate, o) : put(A.waiting, o);
+      }
+      if (pt && good) hold.textContent = put(A.holding, { date: date(eligibleFrom(d.p.date)) });
+      if (q('#w-rule')) q('#w-rule').hidden = !hold.textContent;
+      return d;
+    };
+    const warn = (id, text, yes, no) => {
+      q(id).innerHTML = `<p>${esc(text)}</p><p class="actions"><button type="button" data-w="${id.slice(3)}-yes">${esc(yes)}</button><button type="button" data-w="${id.slice(3)}-no">${esc(no)}</button></p>`;
+      q(id).hidden = false;
+    };
+    const leave = () => go(b ? `purchase-${String(record().purchases.find((x) => x.id === b.id).n).padStart(2, '0')}` : S.from === 'record' ? 'record' : 'home');
+
+    root.addEventListener('input', (e) => {
+      if (e.target.id === 'w-coin' && e.target.value) for (const c of root.querySelectorAll('[data-coin]')) c.setAttribute('aria-pressed', 'false');
+      [ok.large, ok.twin, q('#w-large').hidden, q('#w-twin').hidden] = [false, false, true, true];
+      update();
+    });
+    root.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-coin], [data-w]');
+      const w = el?.dataset.w;
+      if (el?.dataset.coin) {
+        for (const c of root.querySelectorAll('[data-coin]')) c.setAttribute('aria-pressed', String(c === el));
+        q('#w-coin').value = '';
+      } else if (w === 'unknown' || w === 'unsure') {
+        const [a, z] = w === 'unknown' ? ['paid', 'units'] : ['date', 'month'];
+        const undo = q(`#w-${a}-f`).hidden;
+        swap(w, undo ? z : a, undo ? a : z, undo ? (w === 'unknown' ? A.unknownPaid : A.unsureDay) : w === 'unknown' ? A.knownPaid : A.knownDay);
+      } else if (w === 'large-yes' || w === 'twin-yes') {
+        ok[w.slice(0, -4)] = true;
+        return q('form').requestSubmit();
+      } else if (w === 'large-no') return q('#w-paid').focus();
+      else if (w === 'twin-no' || w === 'cancel') return leave();
+      else return;
+      update();
+    });
+    q('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = update();
+      for (const [k, m] of Object.entries(d.err).filter(([k]) => q(`#w-${k}`))) {
+        [q(`#w-${k}-err`).hidden, q(`#w-${k}-err`).textContent] = [!m, m || ''];
+        q(`#w-${k}`).toggleAttribute('aria-invalid', Boolean(m));
+      }
+      const bad = Object.keys(d.err).find((k) => d.err[k] && q(`#w-${k}`));
+      if (bad) return q(`#w-${bad}`).focus();
+      if (b) {
+        S.changes = { ...S.changes, edited: diff(d).edited };
+        return leave();
+      }
+      const known = ps.filter((x) => x.paid !== null).map((x) => x.paid).sort((x, y) => x - y);
+      const usual = Math.trunc((known[(known.length - 1) >> 1] + known[known.length >> 1]) / 2);
+      if (!ok.large && known.length >= 3 && d.p.paid > 10 * usual)
+        return warn('#w-large', put(A.tooLarge, { amount: money(d.p.paid), usual: money(usual) }), put(A.tooLargeYes, { amount: money(d.p.paid) }), A.tooLargeNo);
+      const twin = ps.find((x) => x.coin === d.p.coin && x.date === d.p.date && x.paid === d.p.paid && (x.place ?? null) === d.p.place);
+      if (!ok.twin && twin) {
+        const o = { paid: money(twin.paid ?? 0), coin: COINS[twin.coin], date: date(twin.date), place: twin.place };
+        return warn('#w-twin', put(twin.place ? A.twin : A.twinNoPlace, o), A.twinYes, A.twinNo);
+      }
+      const added = S.changes.added ?? [];
+      if (plan) S.changes = { ...S.changes, edited: { ...S.changes.edited, b27: d.p }, answered: 'bought' }; // the fixture's plan purchase of PLAN.last
+      else S.changes = { ...S.changes, added: [...added, { ...d.p, id: `w${added.filter((x) => /^w\d+$/.test(x.id)).length + 1}` }] };
+      leave();
+    });
+    update();
+  };
+  R.write = { render: (view, main) => render(main) };
+})();
 // end region:write
 
 // region:sale
