@@ -282,7 +282,7 @@ const withUnits = (p) => {
 };
 const record = () => {
   const ch = S.changes;
-  const owed = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && ch.answered !== 'bought';
+  const owed = ((S.plan === 'on' && (S.day === 'buyday' || S.day === 'late')) || ch.openMonth) && ch.answered !== 'bought';
   let ps = ch.first && S.record !== 'many' ? [{ id: 'first', ...ch.first }] : base();
   ps = ps.filter((p) => !(owed && p.date === PLAN.last) && !(ch.removed || []).includes(p.id));
   ps = [...ps, ...(ch.added || [])].map((p) => withUnits({ ...p, ...ch.edited?.[p.id] }));
@@ -1697,6 +1697,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     return { months, count: months.length, sum: months.reduce((t, [, x]) => t + (x?.paid ?? 0), 0) };
   };
   const monthsLogged = (n) => plural(n, ...W.months);
+  // The month is open on the buy day or late until answered. A pause or a stop then leaves it open, with its purchase
+  // out of the record (openMonth, read by the shell's record()), and Resume asks it again (D43).
+  const isOpen = () => S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !S.changes.answered;
   // Your notes (D45); the budget's cuts: the exit note's Change and Change the plan open plan.kept, with no form.
   const notes = () => {
     const pn = S.changes.planNotes ?? {};
@@ -1714,12 +1717,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     'remove-exit': () => change('planNotes', { ...S.changes.planNotes, exit: null }),
     kept: () => panel({ heading: W.changePlan, body: p(W.kept) }),
     pause: () => {
+      const open = isOpen();
       S.plan = S.plan === 'on' ? 'paused' : 'on';
-      rerender();
+      change('openMonth', open || undefined);
     },
     stop: () =>
       panel({ heading: W.stop, body: p(fill(W.stopConfirm, { months: monthsLogged(logged().count) })), actions: [
-        { label: W.stopYes, run: () => { S.plan = 'off'; go('more'); } }, { label: W.stopNo },
+        { label: W.stopYes, run: () => { if (isOpen()) S.changes.openMonth = true; S.plan = 'off'; go('more'); } }, { label: W.stopNo },
       ] }),
   };
   R.plan = {
@@ -1730,7 +1734,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const o = { amount: money(PLAN.amount), coin: COINS[PLAN.coin], day: PLAN.day, first: date(PLAN.first), month: month(PLAN.last), date: date(PLAN.last) };
       const l = logged();
       const a = S.changes.answered;
-      const open = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !a;
+      const open = isOpen();
       const last = record().purchases.find((x) => x.plan && x.date.slice(0, 7) === PLAN.last.slice(0, 7));
       const late = S.day === 'late' ? b('write', W.otherDay) : '';
       const top = open
