@@ -1487,6 +1487,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const b = pnd?.edit ? ps.find((x) => x.id === pnd.edit) : null;
     const owed = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !S.changes.answered;
     const plan = !b && owed && [A.different, A.otherDay].includes(pnd?.label) ? pnd.label : null;
+    const lo = plan ? `${PLAN.last.slice(0, 7)}-01` : FIRST; // the plan's purchase falls in its month, from the 1st to today
     const coin0 = b?.coin ?? (plan ? PLAN.coin : ps.at(-1)?.coin);
     const own = [...new Set(ps.map((x) => x.coin))].sort((x, y) => (COINS[x] < COINS[y] ? -1 : 1));
     const chips = own.map((c) => `<button type="button" data-coin="${c}" aria-pressed="${c === coin0}">${esc(put(A.coinOption, { name: COINS[c], id: c }))}</button>`);
@@ -1501,8 +1502,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     main.innerHTML = `<div class="wr">${back()}<h1>${b ? A.change : A.add}</h1><form novalidate>
       ${chips.length ? `<p class="chips" role="group" aria-label="${A.coin}">${chips.join('')}</p>` : ''}${field('coin', A.coin, 'list="w-coins"', A.coinHint)}<datalist id="w-coins">${opts}</datalist><datalist id="w-places">${places}</datalist>
       ${field('paid', A.paid, `inputmode="decimal" value="${esc(paid0)}"`, A.paidHint, '<div class="warn" id="w-large" hidden></div>')}${field('units', A.units, `inputmode="decimal" value="${esc(b?.paid === null ? plain(b.units, 8) : '')}"`, A.unitsHint)}
-      ${link('unknown', A.unknownPaid)}${field('date', A.date, `type="date" min="${FIRST}" max="${t}" value="${date0}"`)}
-      ${field('month', A.month, `type="month" min="${FIRST.slice(0, 7)}" max="${maxMonth}" value="${b?.approx ? b.date.slice(0, 7) : ''}"`, '', '<p class="hint" id="w-approx"></p>')}${link('unsure', A.unsureDay)}
+      ${link('unknown', A.unknownPaid)}${field('date', A.date, `type="date" min="${lo}" max="${t}" value="${date0}"`)}
+      ${field('month', A.month, `type="month" min="${FIRST.slice(0, 7)}" max="${maxMonth}" value="${b?.approx ? b.date.slice(0, 7) : ''}"`, '', '<p class="hint" id="w-approx"></p>')}${plan ? '' : link('unsure', A.unsureDay)}
       ${b ? field('place', A.place, pl) : more}<div aria-live="polite"><p id="w-est"></p><p id="w-hold"></p><div id="w-diff"></div></div>
       ${pt ? `<div id="w-rule">${R.record?.ruleBlock?.() ?? ''}</div>` : ''}<div class="warn" id="w-twin" hidden></div>
       <p><button type="submit" class="primary">${b ? A.save : A.submit}</button></p>${b ? `<p><button type="button" data-w="cancel">${A.cancel}</button></p>` : `<p>${A.notBuy}</p>`}</form></div>`;
@@ -1528,8 +1529,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const day = approx ? (/^\d{4}-\d\d$/.test(m) && m >= FIRST.slice(0, 7) && m <= maxMonth ? lastDay(m) : '') : v('date');
       const fee = v('fee') && paid ? parse(v('fee'), 2) : null;
       const err = { coin: !coin && A.noCoin, paid: !unknown && !paid && A.amount, units: unknown && !typed && A.unitsInvalid, munits: typed === null && !unknown && A.unitsInvalid,
-        fee: Boolean(v('fee')) && !unknown && (!fee || fee >= paid) && A.feeInvalid, [approx ? 'month' : 'date']: !(/^\d{4}-\d\d-\d\d$/.test(day) && day >= FIRST && day <= t)
-          && put(A.dateRange, { min: date(FIRST), max: date(approx ? lastDay(maxMonth) : t) }) };
+        fee: Boolean(v('fee')) && !unknown && (!fee || fee >= paid) && A.feeInvalid, [approx ? 'month' : 'date']: !(/^\d{4}-\d\d-\d\d$/.test(day) && day >= lo && day <= t)
+          && put(A.dateRange, { min: date(lo), max: date(approx ? lastDay(maxMonth) : t) }) };
       const close = coin && /^\d{4}-\d\d-\d\d$/.test(day) ? closeOf(coin, day) : null;
       const units = typed ?? (fee && close && !err.fee ? Number((BigInt(paid - fee) * 100000000n) / BigInt(close)) : undefined);
       const p = { coin, paid, date: day, approx, place: v('place') || null, note: v('note') || null, fee: err.fee ? null : fee, row: null, source: typed ? 'typed' : 'estimated' };
