@@ -263,7 +263,10 @@ read.
   (N3.q24). Cautious default: none is assumed absent; a search by hand in Madrid Monitor before the
   filing is the owner's step.
 - Whether any of these marks is "confusingly similar" to Proof of Calm is a judgment no register
-  states; no read here settles it.
+  states; no read here settles it, and confusion is not decided. Cautious default: treat the CALM
+  rows in 9, 41 or 42 (Calm.com's and Axiell's EUTMs, N3.q4 and N3.q5; EUTMs 768481 and 18267986)
+  and Rasa's CALM as possible conflicts, so the filing and the identity work do not assume the name
+  is clear of them.
 
 ## What this read cannot show
 
