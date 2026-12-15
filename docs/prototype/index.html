@@ -180,6 +180,9 @@ svg.long-view { display: block; inline-size: 100%; }
 .more label.choice input { inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
 .more button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px CanvasText; font-weight: 700; }
 .more .change { margin-block-start: 1rem; padding: 0.25rem 1rem; border: 1px solid CanvasText; border-radius: 0.5rem; }
+.more .err { margin: 0; padding-inline-start: 0.5rem; border-inline-start: 3px solid CanvasText; font-weight: 700; }
+.more .rule-of { margin-block-start: 1rem; padding-block-start: 0.25rem; border-block-start: 1px solid GrayText; }
+.more summary { padding-block: 0.625rem; cursor: pointer; }
 .more [hidden] { display: none; }
 /* end region:more */
 </style>
@@ -2343,43 +2346,47 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     keptNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
     keep: 'Keep the record file', openFile: 'Open a record file', csv: 'Keep a spreadsheet copy (CSV)', del: 'Delete the record on this device',
     deleteBody: 'This deletes the whole record on this device, the plan included, and cannot be undone. Only a kept record file brings it back.',
-    deleteYes: 'Delete the record', countryHead: 'Country', changeCountry: 'Change country',
+    deleteYes: 'Delete the record', countryHead: 'Country', changeCountry: 'Change country', chooseCountry: 'Choose a country',
+    countryLegend: 'Which country do you live in?',
     country: {
       pt: 'Portugal · 365\u2011day holding period · rule reviewed on {date}', de: 'Germany · days held, no holding dates',
       it: 'Italy · no holding period · rule reviewed on {date}', fr: 'France · no holding period · rule reviewed on {date}',
       nl: 'The Netherlands · no holding period · rule reviewed on {date}', unset: 'No country chosen',
       other: 'Another country · Proof of Calm has no rules for it',
     },
-    language: 'Language', english: 'English', lang: 'Português', langPanel: 'The app in Portuguese is written later in M4. This prototype is in English.',
+    language: 'Language', english: 'English', lang: 'Português', langPanel: 'The app in Portuguese is not written yet. This prototype is in English.',
     plan: 'Monthly plan', planOff: 'Monthly plan: off', planOn: 'Monthly plan: on', planPaused: 'Monthly plan: paused', start: 'Start a plan',
     planNeeds: 'A plan needs the 27-purchase record in this prototype.', amount: 'Amount (€)', coin: 'Coin', buyDay: 'Buy day (1 to 28)',
     exchangeBuys: 'My exchange buys for me', preview: '{amount} of {coin} on day {day} of each month, from {date}.', startYes: 'Start the plan',
+    err: { amount: 'Type the amount in euros, more than 0.', coin: 'Choose a coin.', day: 'Type a day from 1 to 28.' },
     planKept: 'This prototype does not change its invented plan. To see a plan in another state, use the strip above the page.',
     risk: 'Risk disclosure', how: 'How this works', about: 'About',
     door: 'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
-    version: 'Prototype of 15\u00a0Dec\u00a02026', pages: 'Terms · Privacy · Contact. In the app, each opens its page. This prototype holds no links.',
-    cookies: 'Proof of Calm sets no cookie, runs no third-party script, and keeps no identifier; it counts some page visits as one number a day.',
+    version: 'Prototype of 15\u00a0Dec\u00a02026', pages: 'Terms · Privacy · Cookies · Contact. In the app, each opens its page. This prototype holds no links.',
+    cookies: 'Proof of Calm sets no cookie, runs no third-party script, and keeps no identifier. It counts visits to some of its pages, one number a day for each page.',
     riskPointer: 'In the app, this page holds the full risk disclosure. This prototype does not repeat it.',
-    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'the Netherlands', pt: 'Portugal', other: 'Another country', unset: 'No country chosen' },
+    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'The Netherlands', pt: 'Portugal', other: 'Another country', unset: 'No country chosen' },
     now: 'Country now: {now}. After the change: {after}.', noCountry: 'no country', anotherCountry: 'another country',
     dates: 'Holding dates: {now}; {after}.', datesNow: ['shown now', 'none now'],
     datesAfter: {
-      pt: 'shown after the change', none: 'none after the change, as {country} has no holding period',
-      de: 'none after the change, as Proof of Calm shows none for Germany', unset: 'none after the change, as no country is chosen', other: 'none after the change',
+      pt: "shown after the change, under Portugal's 365\u2011day rule; choose Portugal only if you live there", none: 'none after the change, as {country} has no holding period',
+      de: 'none after the change, as Proof of Calm shows none for Germany', unset: 'none after the change, as no country is chosen',
+      other: 'none after the change, as Proof of Calm has no rules for that country',
     },
     sales: 'Sales: {now} now; {after} after.',
     order: { fifo: 'matched first in, first out at each place', lifo: 'matched last in, first out across all places', none: 'not matched to purchases' },
     moved: ['1 sale would be matched to other purchases.', '{count} sales would be matched to other purchases.'],
     stays: 'Your purchases, sales, and moves stay as written; nothing is converted.',
     yes: 'Change to {country}', yesUnset: 'Remove the country', yesOther: 'Change to another country',
-    no: 'Keep {country}', noUnset: 'Keep no country', noOther: 'Keep another country', keepFirst: 'Keep the record file first',
+    no: 'Stay with {country}', noUnset: 'Stay with no country', noOther: 'Stay with another country', keepFirst: 'Keep the record file first',
     estimates: "Where you type an amount without units, Proof of Calm estimates them from that day's reference close. They stay marked estimated until you type the exact units or read a file.",
     closes: "A reference close is a coin's price in euros at the end of a day, derived from Kraken and Bitstamp public data. Some are converted from US dollars at the ECB's rate. Worth uses the latest one, so it is a day behind.",
     holdingDates: 'For Portugal, each purchase shows the day it leaves the 365\u2011day holding period, computed from your dates under the rule.',
     rules: "Each country's rule",
-    meaning: "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax, under the conditions below.",
+    meaning: "Under Portugal's rule, gains and losses on crypto held 365\u00a0days or more are excluded from tax, under the conditions below.",
+    moreConditions: 'Show {count} more conditions', reviewedOn: 'Rule reviewed on {date}.',
     de: 'For Germany, the record shows days held, with no holding dates and no sale order.',
-    germany: "Germany's law sets a holding period for crypto (§\u00a023(1) sentence\u00a01 no.\u00a02 EStG); rule reviewed on {date}. Whether an app may show the day a purchase leaves it is an open question under German law on tax advice (§\u00a02 StBerG). Until it is answered, Proof of Calm shows no such dates for Germany.",
+    germany: "Germany's law sets a holding period for crypto (§\u00a023(1) sentence\u00a01 no.\u00a02 EStG); rule reviewed on {date}. Whether an app may show the day a purchase leaves it is an open question under German law on tax advice (§\u00a02(2) StBerG). Until it is answered, Proof of Calm shows no such dates for Germany.",
     fr: 'France has no holding period for crypto: how long a coin is held does not change how its sale is taxed.',
     nl: 'The Netherlands has no holding period for crypto. It taxes a deemed return on what you hold on 1\u00a0January, so how long you have held a coin does not change the tax.',
     it: 'Italy has no holding period for crypto: a sale is taxable whatever the time held.',
@@ -2396,18 +2403,25 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const startForm = () => {
     const coins = Object.keys(COINS).filter((t) => record().purchases.some((x) => x.coin === t));
     return `<form class="start" id="m-start" hidden novalidate>
-      <p class="mfield"><label for="m-amount">${M.amount}</label><input id="m-amount" name="amount" inputmode="decimal" autocomplete="off"></p>
-      <fieldset><legend>${M.coin}</legend><p class="actions">${coins.map((t) => `<button type="button" data-act="coin" data-coin="${t}" aria-pressed="false">${COINS[t]}</button>`).join('')}</p></fieldset>
-      <p class="mfield"><label for="m-day">${M.buyDay}</label><input id="m-day" name="day" type="number" min="1" max="28" inputmode="numeric"></p>
+      <div class="mfield"><label for="m-amount">${M.amount}</label><input id="m-amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="m-amount-err"><p class="err" id="m-amount-err" hidden></p></div>
+      <fieldset id="m-coin" aria-describedby="m-coin-err"><legend>${M.coin}</legend><p class="actions">${coins.map((t) => `<button type="button" data-act="coin" data-coin="${t}" aria-pressed="false">${COINS[t]}</button>`).join('')}</p><p class="err" id="m-coin-err" hidden></p></fieldset>
+      <div class="mfield"><label for="m-day">${M.buyDay}</label><input id="m-day" name="day" type="number" min="1" max="28" inputmode="numeric" aria-describedby="m-day-err"><p class="err" id="m-day-err" hidden></p></div>
       <label class="choice"><input type="checkbox" name="exchange">${M.exchangeBuys}</label>
       <p class="preview" aria-live="polite"></p><p><button type="submit" class="primary">${M.startYes}</button></p></form>`;
   };
+  // The preview, and once the form was sent, the error beside each field (S80), as write's errors are.
   const preview = (form) => {
     const [a, d] = [form.elements.amount.value.trim(), Number(form.elements.day.value)];
     const coin = form.querySelector('[aria-pressed="true"]')?.dataset.coin;
     const cents = /^\d{1,7}([.,]\d{1,2})?$/.test(a) ? Number(a.split(/[.,]/)[0]) * 100 + Number((a.split(/[.,]/)[1] ?? '').padEnd(2, '0')) : 0;
-    const ok = cents > 0 && coin && Number.isInteger(d) && d >= 1 && d <= 28;
+    const err = { amount: cents > 0 ? '' : M.err.amount, coin: coin ? '' : M.err.coin, day: Number.isInteger(d) && d >= 1 && d <= 28 ? '' : M.err.day };
+    const ok = !err.amount && !err.coin && !err.day;
     form.querySelector('.preview').textContent = ok ? put(M.preview, { amount: money(cents), coin: COINS[coin], day: d, date: day(nextBuyDay(d)) }) : '';
+    for (const k of form.dataset.sent ? Object.keys(err) : []) {
+      [form.querySelector(`#m-${k}-err`).hidden, form.querySelector(`#m-${k}-err`).textContent] = [!err[k], err[k]];
+      if (k !== 'coin') form.querySelector(`#m-${k}`).toggleAttribute('aria-invalid', Boolean(err[k]));
+    }
+    return Object.keys(err).find((k) => err[k]);
   };
   const more = (root) => {
     const k = S.changes.kept?.date ?? (S.record === 'many' ? KEPT : null);
@@ -2418,7 +2432,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     root.innerHTML = `<h1>${M.h1}</h1><h2>${M.file}</h2>${p(k ? put(M.kept, { date: day(k) }) : M.keptNone, 'kept')}
       <p><button type="button" data-act="keep">${M.keep}</button></p><p><a class="go" href="#file">${M.openFile}</a></p>
       <p><button type="button" data-act="csv">${M.csv}</button></p><p><button type="button" data-act="delete">${M.del}</button></p>
-      <h2>${M.countryHead}</h2>${p(put(M.country[C().code], { date: reviewed() }), 'country-row')}<p><a class="go" href="#country">${M.changeCountry}</a></p>
+      <h2>${M.countryHead}</h2>${p(put(M.country[C().code], { date: reviewed() }), 'country-row')}<p><a class="go" href="#country">${C().code === 'unset' ? M.chooseCountry : M.changeCountry}</a></p>
       <h2>${M.language}</h2>${p(M.english)}<p><button type="button" class="link" data-act="lang" lang="pt">${M.lang}</button></p>
       <h2>${M.plan}</h2>${plan}<ul class="rows"><li><a class="go" href="#risk">${M.risk}</a></li><li><a class="go" href="#how">${M.how}</a></li></ul>
       <h2>${M.about}</h2>${p(M.door)}${p(M.version)}${p(M.pages)}${p(M.cookies)}`;
@@ -2446,16 +2460,27 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const country = (root) => {
     const radio = (c) => `<label class="choice"><input type="radio" name="country" value="${c}"${c === (chosen ?? C().code) ? ' checked' : ''}>${esc(M.chips[c])}</label>`;
-    root.innerHTML = `${back()}<h1>${M.changeCountry}</h1><fieldset><legend>${M.countryHead}</legend>${Object.keys(M.chips).map(radio).join('')}</fieldset>
+    const h1 = C().code === 'unset' ? M.chooseCountry : M.changeCountry;
+    root.innerHTML = `${back()}<h1>${h1}</h1><fieldset><legend>${M.countryLegend}</legend>${Object.keys(M.chips).map(radio).join('')}</fieldset>
       <div class="change" aria-live="polite" hidden></div>`;
     changePreview(root);
   };
 
   // How this works (D46, D49), the risk disclosure's pointer, and someone who owns no crypto (D7).
+  // Each country's block from COUNTRIES (S67, S68): its words, the review date (Germany's sentence carries its own)
+  // and its source titles in a details element, since the shell's Sources button opens the chosen country's only.
+  const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  const block = (code, words) => {
+    const c = COUNTRIES[code];
+    const rev = code === 'de' ? '' : p(put(M.reviewedOn, { date: day(c.reviewed) }));
+    return `<div class="rule-of" data-code="${code}">${words}${rev}<details><summary>${T.sources}</summary>${list(c.sources)}</details></div>`;
+  };
   const how = (root) => {
-    const pt = put(T.computedFrom, { rule: T.rulePortugal, date: reviewed() });
+    const [first, ...rest] = COUNTRIES.pt.conditions;
+    const pt = `${p(M.meaning)}${p(esc(first))}<details><summary>${put(M.moreConditions, { count: rest.length })}</summary>${list(rest)}</details>`;
+    const de = p(M.de) + p(put(M.germany, { date: day(COUNTRIES.de.reviewed) }));
     root.innerHTML = `${back()}<h1>${M.how}</h1>${p(M.estimates)}${p(M.closes)}${p(M.holdingDates)}<h2>${M.rules}</h2>
-      ${p(M.meaning)}${p(pt)}${p(M.de)}${p(put(M.germany, { date: reviewed() }))}${p(M.fr)}${p(M.nl)}${p(M.it)}`;
+      ${block('pt', pt)}${block('de', de)}${block('fr', p(M.fr))}${block('nl', p(M.nl))}${block('it', p(M.it))}`;
   };
   const risk = (root) => {
     root.innerHTML = `${back()}<h1>${M.risk}</h1>${p(M.door)}${p(M.riskPointer)}`;
@@ -2466,13 +2491,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 
   const act = {
     keep: keepPanel,
-    csv: () => panel({ heading: M.csv, file: `proof-of-calm-record-${today()}.csv` }),
+    // The spreadsheet copy carries each purchase's holding date (packages/core/src/export/csv.ts), so Portugal's line (S72).
+    csv: () => panel({ heading: M.csv, body: computedFrom() && p(computedFrom()), file: `proof-of-calm-record-${today()}.csv` }),
     delete: () =>
       panel({
         heading: M.del, body: p(M.deleteBody),
         actions: [{ label: M.deleteYes, run: () => { setState({ ...S, record: 'empty' }); S.changes = {}; go('home'); } }],
       }),
-    lang: () => panel({ heading: M.lang, body: p(M.langPanel) }),
+    lang: () => panel({ heading: M.lang, body: p(M.langPanel) }).querySelector('h2').setAttribute('lang', 'pt'),
     start: (b, root) => {
       const f = root.querySelector('#m-start');
       f.hidden = !f.hidden;
@@ -2507,7 +2533,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       });
       root.addEventListener('submit', (e) => {
         e.preventDefault();
-        panel({ heading: M.startYes, body: p(M.planKept) });
+        e.target.dataset.sent = 'true';
+        const bad = preview(e.target);
+        if (bad) e.target.querySelector(bad === 'coin' ? '[data-act="coin"]' : `#m-${bad}`).focus();
+        else panel({ heading: M.startYes, body: p(M.planKept) });
       });
     },
   };
