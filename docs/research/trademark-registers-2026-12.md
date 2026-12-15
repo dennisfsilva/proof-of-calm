@@ -10,7 +10,9 @@ what no quote settles is not established and listed for `docs/LEGAL.md` §9. Dat
 ## Sources
 
 Every source was read on 2026-12-15 by plain requests (no Origin, Referer, browser headers or
-cookies) about 2 s apart per host. How each register was read:
+cookies) about 2 s apart per host. Each answer was saved outside the repository; a count or a list
+"by script" ran over the saved answer of the source it names, and no quote carries it. How each
+register was read:
 
 - WIPO Madrid Monitor: each record page, `https://www3.wipo.int/madrid/monitor/en/showData.jsp?ID=ROM.<number>`
   (GET, HTML). Quotes come from the page's text with tags removed and line breaks and runs of
@@ -109,33 +111,29 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
 - N3.q24, S6, §6(a): "the User shall not undertake the following unfair use: (i) more than 10 search
   related actions per minute from an IP address; and (ii) automated queries."
 - N3.q25, S10, a row: `"moda":"marca da união europeia","nume_proc":"768481","sinal":"CALM","data_pedido":"12-03-1998","clas_nice":"09","nord":2277964,"proc_moda":"18","tipo_sinal":"V"`
-- N3.q26, S10, rows: `"nume_proc":"1685759","sinal":"CALM DOT","data_pedido":"01-06-2000","clas_nice":"09 38 42"`,
-  `"nume_proc":"1685213","sinal":"WE PUT THE CALM IN DOT COM","data_pedido":"01-06-2000","clas_nice":"09 38 42"`,
-  `"nume_proc":"13576863","sinal":"CALM SECURED","data_pedido":"16-12-2014","clas_nice":"09 42 44"`,
-  `"nume_proc":"16501322","sinal":"PLANMECA CALM","data_pedido":"23-03-2017","clas_nice":"09"`,
-  `"nume_proc":"19204820","sinal":"CALM ICU","data_pedido":"19-06-2025","clas_nice":"35 42"` and
-  `"nume_proc":"10284446","sinal":"KEEP CALM AND CARRY ON","data_pedido":"22-09-2011","clas_nice":"09 14"`
+- N3.q26, S10, rows: `"nume_proc":"1685759","sinal":"CALM DOT","data_pedido":"01-06-2000","clas_nice":"09 38 42"`, `"nume_proc":"1685213","sinal":"WE PUT THE CALM IN DOT COM","data_pedido":"01-06-2000","clas_nice":"09 38 42"`,
+  `"nume_proc":"13576863","sinal":"CALM SECURED","data_pedido":"16-12-2014","clas_nice":"09 42 44"`, `"nume_proc":"16501322","sinal":"PLANMECA CALM","data_pedido":"23-03-2017","clas_nice":"09"`,
+  `"nume_proc":"19204820","sinal":"CALM ICU","data_pedido":"19-06-2025","clas_nice":"35 42"` and `"nume_proc":"10284446","sinal":"KEEP CALM AND CARRY ON","data_pedido":"22-09-2011","clas_nice":"09 14"`
 - N3.q27, S10, a row: `"nume_proc":"19180031","sinal":"CALM SEA","data_pedido":"29-04-2025","clas_nice":"35 36 42"`
 - N3.q28, S10, N3.q6's row on: `"nume_proc":"18267986","sinal":"CALM","data_pedido":"06-07-2020","clas_nice":"09 42","nord":7451172,"proc_moda":"18","tipo_sinal":"V"`
 - N3.q29, S16, the search's row: `"nume_proc":"13358833","sinal":"CREDITCALMER","data_pedido":"14-10-2014","clas_nice":"36 41 42 45"`
-- N3.q30, S11, rows: `"nume_proc":"18279430","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`,
-  `"nume_proc":"18279967","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`,
-  `"nume_proc":"18281372","sinal":"PROOF OF MINE","data_pedido":"01-08-2020","clas_nice":"09 36 42"` and
-  `"nume_proc":"18246103","sinal":"PROOF OF TASTE","data_pedido":"28-05-2020","clas_nice":"09 36 41 42"`
-- N3.q31, S11, rows: `"nume_proc":"18955855","sinal":"POK PROOF OF KNOWLEDGE","data_pedido":"24-11-2023","clas_nice":"09 41"`,
-  `"nume_proc":"18854136","sinal":"PROOF OF WORDS","data_pedido":"27-03-2023","clas_nice":"09 41"` and
+- N3.q30, S11, rows: `"nume_proc":"18279430","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`, `"nume_proc":"18279967","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`,
+  `"nume_proc":"18281372","sinal":"PROOF OF MINE","data_pedido":"01-08-2020","clas_nice":"09 36 42"` and `"nume_proc":"18246103","sinal":"PROOF OF TASTE","data_pedido":"28-05-2020","clas_nice":"09 36 41 42"`
+- N3.q31, S11, rows: `"nume_proc":"18955855","sinal":"POK PROOF OF KNOWLEDGE","data_pedido":"24-11-2023","clas_nice":"09 41"`, `"nume_proc":"18854136","sinal":"PROOF OF WORDS","data_pedido":"27-03-2023","clas_nice":"09 41"` and
   `"nume_proc":"19022456","sinal":"PROOF OF TALK","data_pedido":"03-05-2024","clas_nice":"09 35 41"`
 - N3.q32, S11, a row: `"nume_proc":"729896","sinal":"PROOF OF ATTENDANCE PROTOCOL","data_pedido":"07-08-2024","clas_nice":"42","nord":8827101,"proc_moda":"05","tipo_sinal":"V"`
 - N3.q33, S14, the same record's detail: `"nume_proc":"729896","tipo_sinal":"VERBAL"`
 - N3.q34, S12, a row: `"nume_proc":"777334","sinal":"O TEU LUGAR DE CALMA","data_pedido":"21-09-2026","clas_nice":"09 16 41","nord":9807679,"proc_moda":"05","tipo_sinal":"V"`
 - N3.q35, S15, the same record's detail: `"nume_proc":"777334","tipo_sinal":"VERBAL"`
+- N3.q36, S9, the count and the third row: `{"success":true,"totalCount":3,` and `"nume_proc":"18210859","sinal":"HOUSE OF NIRVANA RELAX CALM DOWN YOUR MIND, SMILE INSIDE AND BE HAPPY","data_pedido":"13-03-2020","clas_nice":"30 32"`
 
 ### Reading
 
 1. No EU trade mark or international registration designating Portugal in INPI's index holds the
    words "proof of calm" or "proofofcalm" (N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of"
-   and "calm" (N3.q3; S9's three rows are in classes 3, 5, 18, 25, 29, 30, 32, 33 and 35). INPI's index of EUTMs
-   is not EUIPO's register; that the two hold the same marks is inference, not read.
+   and "calm" (S9's three rows are in classes 3, 5, 18, 25, 29, 30, 32, 33 and 35: N3.q3, N3.q36;
+   N3.q36 gives the count). INPI's index of EUTMs is not EUIPO's register; that the two
+   hold the same marks is inference, not read.
 2. The 2026-11-09 search's marks in 9, 41 and 42 are still rows in INPI's index, with the classes
    that file gives where it gives them: the CALM EUTMs of Calm.com (013876941, 013876974; N3.q4) and
    Axiell (009674706; N3.q5), Calm Sea 019180031 (N3.q27; INPI's date 29-04-2025 is the row's
@@ -164,8 +162,9 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
    Among the 146 PROOF rows in 9, 41 and 42, none pairs PROOF with a word for calm, peace, zen,
    serenity or quiet (S11, read row by row; inference from the list).
 6. Filed since 2026-11-09, in INPI's index: TALKING PROOF, 2026-11-11, classes 9 and 41 (N3.q10);
-   no CALM row in these classes is dated after 2026-11-09 (S10). VERACAPT PROOF OF REAL CAPTURE,
-   2026-09-28, classes 9 and 42 (N3.q10), predates the earlier search and was not named by it.
+   no CALM row in these classes is dated after 2026-11-09 (S10's dates, checked by script).
+   VERACAPT PROOF OF REAL CAPTURE, 2026-09-28, classes 9 and 42 (N3.q10), predates the earlier
+   search and was not named by it.
 7. Rasa's CALM, IR 1817193, class 9 only, large-language-model software (N3.q12): its EU designation
    got a total provisional refusal on 2025-05-08, after an opposition period that ended 2025-02-28
    (N3.q13); the goods were limited on 2026-03-05 for the EU among others (N3.q14) to goods "not
@@ -199,8 +198,9 @@ Question (#872): INPI's national records and Madrid records outside the EU, same
 
 ### Quotes
 
-- N4.q1, S10, the answer's count: `{"success":true,"totalCount":27,` (a script counted the rows'
-  `moda`: 27 EU trade marks, no national mark, no international registration).
+- N4.q1, S10, the answer's count: `{"success":true,"totalCount":27,` (each row carries a `moda`
+  field, as N3.q25 shows; a script counted it over S10's saved answer: 27 EU trade marks, no
+  national mark, no international registration).
 - N4.q2, S13, a national row: `"moda":"marca nacional","nume_proc":"746678","sinal":"CALM","data_pedido":"23-05-2025","clas_nice":"20 37"`
 - N4.q3, S11, a national row: `"moda":"marca nacional","nume_proc":"729896","sinal":"PROOF OF ATTENDANCE PROTOCOL","data_pedido":"07-08-2024","clas_nice":"42"`
 - N4.q4, S14, the detail: `"fase_actual":"REGISTO CONCEDIDO","dt_ini_fase_actual":"26-11-2024"` and
@@ -214,20 +214,26 @@ Question (#872): INPI's national records and Madrid records outside the EU, same
 - N4.q9, S3, field 832: "Designation(s) under the Madrid Protocol AU - CA - CH - CN - EM - GB - IN -
   JE - JP - KR - RU - TR"
 - N4.q10, S4, field 832: "Designation(s) under the Madrid Protocol EM - US"
+- N4.q11, S11, national rows: `"moda":"marca nacional","nume_proc":"338883","sinal":"BULLET PROOF","data_pedido":"03-08-1999","clas_nice":"41"`,
+  `"moda":"marca nacional","nume_proc":"764515","sinal":"IMPACT PROOF","data_pedido":"15-03-2026","clas_nice":"35 41"` and
+  `"moda":"marca nacional","nume_proc":"720224","sinal":"MED PROOF","data_pedido":"21-02-2024","clas_nice":"41"`
 
 ### Reading
 
 1. No national Portuguese mark holds "proof of calm" or "proofofcalm" (N3.q1, N3.q2: the index holds
-   national rows, N4.q2), and no national mark holding CALM is in classes 9, 41 or 42 (N4.q1). The 33
-   national CALM rows are in other classes, such as CALM 746678 in 20 and 37 (N4.q2).
-2. Of the four national PROOF rows in 9, 41 and 42, one is "PROOF OF": PROOF OF ATTENDANCE PROTOCOL,
-   class 42 (N4.q3), registered for POAP INC since 2024-11-26 (N4.q4). The other three (BULLET
-   PROOF, IMPACT PROOF and MED PROOF, in 35 or 41) hold no "of" and no word for calm (S11).
-3. CALMA, Portuguese for calm, in national rows of 9, 41 or 42: O TEU LUGAR DE CALMA, Porto Editora,
-   classes 9, 16 and 41, an application under examination since 2026-12-07 (N4.q5, N4.q6), and nine
-   more in 41 or 42 whose signs name a café, architects, interiors, weddings, a cultural space,
-   education, pilates and meditation (S12); none holds a word for record, ledger, crypto or hold.
-   Their holders are not named here.
+   national rows, N4.q2), and no national mark holding CALM is in classes 9, 41 or 42 (N4.q1, by
+   script). S13's 223 rows are 186 EU, 33 national and 4 international (a script's count of `moda`
+   over S13's saved answer); national CALM rows lie in other classes, such as CALM 746678 in 20 and
+   37 (N4.q2).
+2. S11 holds four national PROOF rows in 9, 41 and 42 (a script's count over its saved answer;
+   N4.q3, N4.q11). One is "PROOF OF": PROOF OF ATTENDANCE PROTOCOL, class 42 (N4.q3), registered for
+   POAP INC since 2024-11-26 (N4.q4). The other three, BULLET PROOF in 41, IMPACT PROOF in 35 and 41
+   and MED PROOF in 41, hold no "of" and no word for calm (N4.q11).
+3. CALMA in national rows of 9, 41 or 42: O TEU LUGAR DE CALMA, Porto Editora, classes 9, 16 and
+   41, an application under examination since 2026-12-07 (N4.q5, N4.q6), and nine more in 41 or 42
+   (S12, listed by script) whose signs name a café, architects, a mindset, interiors, weddings, a
+   cultural space, education, pilates and meditation; none holds a word for record, ledger, crypto
+   or hold. Their holders are not named here.
 4. Madrid records outside the EU: the read records reach Canada, the UK and Jersey (Rasa's CALM,
    N4.q7), fourteen parties besides the EU for CALM HEALTH (N4.q8), eleven for PROOF (N4.q9) and the
    US for IR 1865300 (N4.q10). Their status in those parties was not read, and no other Madrid record
@@ -235,11 +241,12 @@ Question (#872): INPI's national records and Madrid records outside the EU, same
 
 ### Answer
 
-Partly established. Established: no national Portuguese record of "proof of calm" or "proofofcalm",
-and no national CALM in classes 9, 41 or 42 (N3.q1, N3.q2, N4.q1); a granted national PROOF OF
-ATTENDANCE PROTOCOL in class 42 (N4.q3, N4.q4); a pending national O TEU LUGAR DE CALMA in 9 and 41
-(N4.q5, N4.q6); the non-EU parties the read IRs designate (N4.q7 to N4.q10). Not established: Madrid
-records outside the EU beyond the four read.
+Partly established. Established: no record of "proof of calm" or "proofofcalm" in INPI's index,
+national rows included (N3.q1, N3.q2, N4.q2); a granted national PROOF OF ATTENDANCE PROTOCOL in
+class 42 (N4.q3, N4.q4); a pending national O TEU LUGAR DE CALMA in 9 and 41 (N4.q5, N4.q6); the
+non-EU parties the read IRs designate (N4.q7 to N4.q10). By script only, no quote: no national CALM
+row in 9, 41 or 42 (N4.q1's note). Not established: Madrid records outside the EU beyond the four
+read.
 
 ## Open for LEGAL §9
 
