@@ -124,14 +124,14 @@ draws.
 | 23 | Record by date with year headers; no place or year filter | A + P | Walk Ana.4; `docs/LEGAL.md` §3.3 |
 | 24 | An opened purchase is its own screen with the computed-from line once | B | Walk Ana.6; audit U15; ADR-0060 item 7 |
 | 25 | A sale matched to several purchases; units per place after a move; a minimal move form | B + P | Walk Giulia.3, Ana.6 and Sem.4 |
-| 26 | The fast path: coin, paid with fees included, date, and the day's own close (2b) | B, with A's details | Audit U13; walk Rui.4 and Sem.2 |
+| 26 | The fast path: coin, paid with fees included, date, and that day's reference close (2b) | B, with A's details | Audit U13; walk Rui.4 and Sem.2 |
 | 27 | Unknown cost and an unsure day, with no holding period named where none applies (2b) | A + B | Walk Sem.3 |
 | 28 | Three checks before saving, next to the field they concern (2b) | A's words, B's placement | Walk Sem.2; `docs/CONTENT-STYLE.md` §1 rules 5 and 8 |
 | 29 | Choosing a coin: no coin suggested; presets only from the person's own record (2b) | A | Rule 12; walk None.1 |
 | 30 | A file is previewed before anything is written (2b) | A + B | Walk Jonas.2, Claire.1, Giulia.1 and Sem.1 |
 | 31 | Rows left out are named, with the next step for each (2b) | A + B | Walk Ana.7; audit U3 |
 | 32 | Overlaps with typed purchases and settled estimates are shown before writing (2b) | A + B | Rule 5; walk Ana.7 |
-| 33 | Portugal's sale preview: first in, first out at the place, with its citation, no cost (2b) | A | Walk Ana.5 |
+| 33 | Write down a sale, in Portugal: its rows matched first in, first out at the place, with its citation, no cost (2b) | A | Walk Ana.5 |
 | 34 | Italy's sale preview: last in, first out across places, with dates and no cost (2b) | A + B | Walk Giulia.4 |
 | 35 | Germany's sale preview names no order (2b) | B | Walk Jonas.5; rule 6 |
 | 36 | France's and the Netherlands' previews in units only, with the rule's review date (2b) | A | Walk Claire.4; rule 7 |
@@ -158,7 +158,7 @@ draws.
 | 57 | An import finished: what was written, sales and settled estimates included (2b) | A + B | Walk Jonas.2 |
 | 58 | The first open of a new year: worth beside money taken out | A, with rule 9 | Walk Ana.8; audit 2.4 |
 | 59 | Keeping the record: the in-page keep panel, M3's iPhone line, never "safe" | A, with M3's line | Walk Rui.5; `docs/CONTENT-STYLE.md` §2 |
-| 60 | One name per thing: estimated, approximate date, reference close, record file, place, holding date | A + B | Walk Q60; audit U6; rule 10 |
+| 60 | One name per thing: estimated, approximate date, reference close, record file, place, holding period beside holding date, written down | A + B | Walk Q60; audit U6; rule 10 |
 | 61 | A purchase dated today waits for that day's reference close | A's missing list | Admitted: more exact (ADR-0060 item 8; audit U13) |
 | 62 | "Paid" is the amount that left the account, fees included | A's and B's missing lists | Admitted: more exact, easier to check |
 | 63 | Rewards and coins sent in at unknown cost; coin-for-coin trades named, with no entry | A's and B's missing lists | Admitted as words only: easier to check |
