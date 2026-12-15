@@ -53,6 +53,20 @@ header .col { display: flex; align-items: center; justify-content: space-between
 .strip .reset { margin-block-end: 0.75rem; }
 
 /* region:home */
+.home .lang { margin: 0; text-align: end; }
+.home .top { margin-block: 1rem; padding: 0.25rem 1rem; border: 1px solid CanvasText; border-radius: 0.5rem; }
+.home form { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.home .field { display: grid; gap: 0.25rem; }
+.home .field p { margin: 0; }
+.home label { font-weight: 700; }
+.home input { inline-size: 100%; }
+.home .hint { font-size: 0.875rem; }
+.home .err { padding-inline-start: 0.5rem; border-inline-start: 3px solid CanvasText; font-weight: 700; }
+.home button.link { min-block-size: 2.75rem; padding-inline: 0; border: 0; background: none; color: LinkText; text-decoration: underline; }
+.home a.go { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.home .country { margin-block: 1rem; padding: 0.5rem 1rem; border: 1px solid GrayText; border-radius: 0.5rem; }
+.home .lv { margin-block: 1.5rem; }
+.home [hidden] { display: none; }
 /* end region:home */
 
 /* region:longview */
@@ -447,6 +461,294 @@ const proto = (v, st) => {
 window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, api };
 
 // region:home
+(() => {
+  // Home's words (strings.md, Home, as settled by counsel and brand); the long view's are the longview region's.
+  const H = {
+    lang: 'Português', langPanel: 'The app in Portuguese is written later in M4. This prototype is in English.',
+    title: 'A record of what you put into crypto and how long you have held it',
+    door: 'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
+    risk: 'Risk disclosure', coin: 'Coin', coinHint: "Type the coin's name or ticker", coinOption: '{name} ({id})', noCoin: 'Choose a coin from the list.',
+    paid: 'Paid (€)', paidHint: 'The amount that left your account, fees included.', amount: 'Type the amount paid in euros, more than 0.',
+    unknownPaid: 'I do not know what I paid', units: 'Units bought', unitsHint: "Type the units from your exchange's confirmation.", knownPaid: 'I know what I paid',
+    date: 'Purchase date', dateRange: 'Choose a date from {min} to {max}.', submit: 'Write down', read: 'Read a file',
+    formats: 'A Kraken ledger (Ledgers) or a Trade Republic transaction export, as a CSV or ZIP file. The file is read on this device and never sent.',
+    openFile: 'Open a record file', noCrypto: 'I do not own crypto', h1: 'Home',
+    status: 'Written down: 1 purchase, {paid} put in on {date}.',
+    estimated: 'Its units, {units} {ticker}, are estimated from the reference close of {date}.',
+    waiting: 'Its units are estimated once the reference close of {date} is published. To have them now, type them on its line in Record.',
+    costUnknown: 'Its cost is unknown, so it is left out of money put in and worth.',
+    putIn: ['Put in {amount} on {date}', 'Put in {amount} by {count} purchases, {first} to {last}'],
+    takenOut: ['Taken out {amount} by 1 sale, {date}', 'Taken out {amount} by {count} sales, {first} to {last}'],
+    held: 'Held: {coins}', coinItem: '{coin} {units} {ticker}', coinEst: '{coin} {units} {ticker} (with estimated units)',
+    coinWait: '{coin}: units estimated once the reference close of {date} is published',
+    above: 'Worth {worth} on {date}, {amount} above the {putIn} put in by that day.',
+    below: 'Worth {worth} on {date}, {amount} below the {putIn} put in by that day.',
+    even: 'Worth {worth} on {date}, the same as the {putIn} put in by that day.',
+    outabove: 'Worth {worth} on {date}. With the {takenOut} taken out, that is {amount} above the {putIn} put in by that day.',
+    outbelow: 'Worth {worth} on {date}. With the {takenOut} taken out, that is {amount} below the {putIn} put in by that day.',
+    outeven: 'Worth {worth} on {date}. With the {takenOut} taken out, that is the same as the {putIn} put in by that day.',
+    none: 'No worth yet: the reference closes end on {date}.',
+    est: ['This worth counts 1 purchase with estimated units.', 'This worth counts {count} purchases with estimated units.'], toCheck: 'To check',
+    unknown: ['Worth and money put in leave out 1 purchase of unknown cost.', 'Worth and money put in leave out {count} purchases of unknown cost.'],
+    noClose: 'Worth leaves out {coin}: no reference close on {date}.',
+    add: 'Write down a purchase', latest: 'Latest: {coin}, {paid} on {date}', all: 'All {count} purchases',
+    question: 'Which country do you live in? Its rules decide which dates and which sale order this record shows.',
+    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'the Netherlands', pt: 'Portugal', other: 'Another country' },
+    countryNote: 'Residence, not language, decides tax.', countryDone: 'Country: {country}. Change it in More.',
+    both: "Portugal's holding period: {out} out of it, {inside} inside it.",
+    allOut: ["Portugal's holding period: 1 purchase out of it.", "Portugal's holding period: {count} purchases out of it."],
+    allIn: ["Portugal's holding period: 1 purchase inside it.", "Portugal's holding period: {count} purchases inside it."],
+    fileNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
+    fileMany: 'The record file was last handed to your browser on {date}. Written down after that: {purchases}.',
+    fileOne: 'The record file was last handed to your browser on {date}; 1 purchase was written down after that.',
+    fileChanged: 'The record file was last handed to your browser on {date}; the record changed after that.',
+    keep: 'Keep the record file', keepDone: 'The record file was handed to your browser at {time} on {date}.',
+    keepBody: [
+      "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
+      "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app.",
+      'To use this record on another device, keep the record file and open it there.',
+    ],
+    buyday: 'It is your buy day, {date}: {amount} of {coin}. Did you buy?', late: 'Your buy day was {date}: {amount} of {coin}. Did you buy?',
+    asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', planNone: 'No purchase this month',
+    logged: '{month} logged. Written down: 1 purchase, {amount} put in on {date}.', loggedNone: '{month} logged: no purchase.', undo: 'Undo',
+    passOne: "Your purchase of {date} left Portugal's holding period on {left}: {units} {ticker}.",
+    passMany: "{count} purchases left Portugal's holding period from {first} to {last}: {coins}.", what: 'What this means',
+    year: '{year} in your record: {purchases}, {putIn} put in, {coins} bought; {sales}.',
+    sales: ['1 sale, {takenOut} taken out', '{count} sales, {takenOut} taken out'], salesNone: 'no sales',
+    yearPt: "On {date}: {out} out of Portugal's holding period, {inside} inside it.", yearKeep: 'Keep the record file with all of {year} in it.', hide: 'Hide this',
+    stub: 'This screen of the prototype is built in a later branch.',
+  };
+  const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const two = (n, [a, b], o = {}) => put(n === 1 ? a : b, { count: n, ...o });
+  const p = (t, cls = '') => (t ? `<p${cls ? ` class="${cls}"` : ''}>${t}</p>` : '');
+  const list = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')}, and ${xs.at(-1)}`);
+  const num = (int, t, est) => (est ? units3 : units)(int, t).slice(0, -t.length - 1);
+  const sum = (xs, f) => xs.reduce((a, x) => a + (f(x) ?? 0), 0);
+  const FIRST = '2024-01-01'; // the first invented close: the earliest date the fast path takes
+  let fresh = false; // the status lines show once, on the render right after the walker writes a purchase
+
+  // The model's views that Home needs: units per coin, worth without unknown-cost units, Portugal's counts.
+  const total = (iso) => {
+    const t = {};
+    for (const at of Object.values(holdingsAt(iso))) for (const [c, u] of Object.entries(at)) t[c] = (t[c] ?? 0) + u;
+    return t;
+  };
+  const worth = (iso) => {
+    const t = total(iso);
+    const unk = new Set(record().purchases.filter((x) => x.paid === null && x.date <= iso).map((x) => x.n));
+    for (const l of matched().lots) if (unk.has(l.n) && l.date <= iso) t[l.coin] -= l.units;
+    const w = { cents: 0, priced: 0, missing: [] };
+    for (const [c, u] of Object.entries(t).filter(([, u]) => u > 0)) {
+      const close = closeOf(c, iso);
+      if (close === null) {
+        w.missing.push(c);
+        continue;
+      }
+      w.cents += Number((BigInt(u) * BigInt(close) + 50000000n) / 100000000n);
+      w.priced++;
+    }
+    return w;
+  };
+  const sentence = (iso) => {
+    const w = worth(iso);
+    const ps = record().purchases.filter((x) => x.date <= iso);
+    if (!w.priced) return ps.length && ps.every((x) => x.paid === null) ? '' : put(H.none, { date: date(iso) });
+    const [inp, out] = [putInBy(iso), takenOutBy(iso)];
+    const diff = w.cents + out - inp;
+    const k = `${out ? 'out' : ''}${diff > 0 ? 'above' : diff < 0 ? 'below' : 'even'}`;
+    return put(H[k], { worth: money(w.cents), date: date(iso), amount: money(Math.abs(diff)), putIn: money(inp), takenOut: money(out) });
+  };
+  const counts = (iso) => {
+    const ns = new Set(matched().lots.filter((l) => l.units > 0 && l.date <= iso).map((l) => l.n));
+    const ps = record().purchases.filter((x) => x.date <= iso && (ns.has(x.n) || x.units === null));
+    const out = ps.filter((x) => eligibleFrom(x.date) <= iso).length;
+    return { out, inside: ps.length - out };
+  };
+  const countLine = (c) =>
+    c.out && c.inside
+      ? put(H.both, { out: countPurchases(c.out), inside: countPurchases(c.inside) })
+      : c.out ? two(c.out, H.allOut) : c.inside ? two(c.inside, H.allIn) : '';
+  const coinItems = (t, ps) =>
+    Object.entries(t)
+      .filter(([, u]) => u > 0)
+      .map(([c, u]) => {
+        const est = ps.some((x) => x.coin === c && x.source === 'estimated');
+        return put(est ? H.coinEst : H.coinItem, { coin: COINS[c], units: num(u, c, est), ticker: c });
+      });
+  const unitsLine = (x) =>
+    x.paid === null ? H.costUnknown
+      : x.source === 'waiting' ? put(H.waiting, { date: date(x.date) })
+      : x.source === 'estimated' ? put(H.estimated, { units: num(x.units, x.coin, true), ticker: x.coin, date: date(x.date) }) : '';
+
+  // The record file: current after Done on the keep panel until the next change (S.changes.kept holds the moment).
+  const sig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
+  const current = () => S.changes.kept?.sig === sig();
+  const keepButton = `<button type="button" data-act="keep">${H.keep}</button>`;
+  const fileLine = () => {
+    const k = S.changes.kept;
+    if (current()) return '';
+    if (k) return put(H.fileChanged, { date: date(k.date) });
+    if (S.record !== 'many') return H.fileNone;
+    const ch = S.changes;
+    if (ch.sales || ch.moves || ch.edited || ch.removed) return put(H.fileChanged, { date: date(KEPT) });
+    const n = record().purchases.filter((x) => x.date > KEPT || !/^b\d/.test(x.id)).length;
+    return n === 1 ? put(H.fileOne, { date: date(KEPT) }) : n ? put(H.fileMany, { date: date(KEPT), purchases: countPurchases(n) }) : '';
+  };
+  const keepPanel = () => {
+    let done = false;
+    const kept = () => {
+      if (!done) change('kept', { date: today(), time: '10:00', sig: sig() }); // an invented time: the clock is never read
+      done = true;
+    };
+    const d = panel({ heading: H.keep, body: H.keepBody.map((t) => p(t)).join(''), file: `proof-of-calm-record-${today()}.json` });
+    d.querySelector('.actions button:last-child').addEventListener('click', kept);
+    d.addEventListener('close', kept);
+  };
+
+  // The moments at the top: the plan's day, a purchase leaving Portugal's holding period, the first open of a year.
+  const asked = () => S.plan === 'on' && (S.day === 'buyday' || S.day === 'late');
+  const planBlock = () => {
+    const a = S.changes.answered;
+    const o = { month: month(PLAN.last), date: date(PLAN.last), amount: money(PLAN.amount), coin: COINS[PLAN.coin] };
+    const undo = `<p><button type="button" class="link" data-act="undo">${H.undo}</button></p>`;
+    if (a === 'none') return `<div class="top">${p(put(H.loggedNone, o))}${undo}</div>`;
+    if (a === 'bought') {
+      const x = record().purchases.find((y) => y.plan && y.date === PLAN.last);
+      return `<div class="top">${p(put(H.logged, o))}${p(x && unitsLine(x))}${undo}</div>`;
+    }
+    const b = (act, t, cls = '') => `<button type="button" data-act="${act}"${cls}>${t}</button>`;
+    const late = S.day === 'late' ? b('write', H.otherDay) : '';
+    const answers = `${b('planned', H.asPlanned, ' class="primary"')}${b('write', H.different)}${late}${b('none', H.planNone)}`;
+    return `<div class="top">${p(put(S.day === 'late' ? H.late : H.buyday, o))}<p class="actions">${answers}</p></div>`;
+  };
+  const passingBlock = () => {
+    const [lo, t] = [lastOpen(), today()];
+    if (C().code !== 'pt' || !lo) return '';
+    const lots = matched().lots.filter((l) => l.units > 0);
+    const ps = record().purchases.filter((x) => eligibleFrom(x.date) > lo && eligibleFrom(x.date) <= t && lots.some((l) => l.n === x.n));
+    if (!ps.length) return '';
+    const u = {};
+    for (const l of lots) if (ps.some((x) => x.n === l.n)) u[l.coin] = (u[l.coin] ?? 0) + l.units;
+    const est = ps.some((x) => x.source === 'estimated');
+    const [f, z] = [ps[0], ps.at(-1)];
+    const line = ps.length === 1
+      ? put(H.passOne, { date: date(f.date), left: date(eligibleFrom(f.date)), units: num(u[f.coin], f.coin, est), ticker: f.coin })
+      : put(H.passMany, { count: ps.length, first: date(eligibleFrom(f.date)), last: date(eligibleFrom(z.date)),
+          coins: Object.entries(u).map(([c, x]) => (est ? units3 : units)(x, c)).join(' · ') });
+    return `<div class="top passing">${p(line)}${p(computedFrom(), 'computed')}<p><a class="go" href="#record-dates">${H.what}</a></p></div>`;
+  };
+  const yearBlock = () => {
+    const y = String(+today().slice(0, 4) - 1);
+    const end = `${y}-12-31`;
+    const ps = record().purchases.filter((x) => x.date.startsWith(y));
+    if (S.day !== 'newyear' || S.changes.yearHidden || !ps.length) return '';
+    const sales = record().sales.filter((s) => s.date.startsWith(y));
+    const bought = {};
+    for (const x of ps) if (x.units !== null) bought[x.coin] = (bought[x.coin] ?? 0) + x.units;
+    const o = { takenOut: money(sum(sales, (s) => s.received)) };
+    const head = put(H.year, {
+      year: y, purchases: countPurchases(ps.length), putIn: money(sum(ps, (x) => x.paid)), coins: list(coinItems(bought, ps)),
+      sales: sales.length ? two(sales.length, H.sales, o) : H.salesNone,
+    });
+    const pt = C().code === 'pt' ? put(H.yearPt, { date: date(end), ...((c) => ({ out: countPurchases(c.out), inside: countPurchases(c.inside) }))(counts(end)) }) : '';
+    const hide = `<p><button type="button" class="link" data-act="hide">${H.hide}</button></p>`;
+    return `<div class="top">${p(head)}${p(sentence(end))}${p(pt)}${p(put(H.yearKeep, { year: y }))}<p>${keepButton}</p>${hide}</div>`;
+  };
+
+  // Home with purchases (D9, D10): the top, money in and out, held, worth, the country, the actions, the long view.
+  const filled = (root, ps) => {
+    const [t, lc, ch] = [today(), latestClose(), S.changes];
+    const wo = worthOn(lc);
+    const known = ps.filter((x) => x.paid !== null);
+    const sales = record().sales.filter((s) => s.date <= t);
+    const tops = [fresh && ps.length === 1 && `<div class="top">${p(put(H.status, { paid: money(ps[0].paid ?? 0), date: date(ps[0].date) }))}${p(unitsLine(ps[0]))}</div>`,
+      current() && p(put(H.keepDone, { time: ch.kept.time, date: date(ch.kept.date) }), 'top'), asked() && planBlock(), passingBlock(), yearBlock()];
+    fresh = false;
+    const putIn = ps.length === 1 ? put(H.putIn[0], { amount: money(ps[0].paid ?? 0), date: date(ps[0].date) })
+      : put(H.putIn[1], { amount: money(sum(known, (x) => x.paid)), count: known.length, first: date(known[0]?.date ?? t), last: date(known.at(-1)?.date ?? t) });
+    const out = sales.length && put(H.takenOut[sales.length === 1 ? 0 : 1], { amount: money(sum(sales, (s) => s.received)), count: sales.length, date: date(sales[0].date), first: date(sales[0].date), last: date(sales.at(-1).date) });
+    const tt = total(t);
+    const waits = ps.filter((x) => x.source === 'waiting' && !(tt[x.coin] > 0)).map((x) => put(H.coinWait, { coin: COINS[x.coin], date: date(x.date) }));
+    const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a class="go" href="#record">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
+      ...worth(lc).missing.map((c) => put(H.noClose, { coin: COINS[c], date: date(lc) }))];
+    const chips = Object.entries(H.chips).map(([c, n]) => `<button type="button" data-act="country" data-code="${c}">${n}</button>`).join('');
+    const country = S.country !== 'unset' ? ''
+      : ch.country ? p(put(H.countryDone, { country: C().name }))
+      : `<div class="country" role="group" aria-labelledby="h-country">${p(H.question).replace('<p', '<p id="h-country"')}<p class="actions">${chips}</p>${p(H.countryNote)}</div>`;
+    const add = asked() ? `<p><a class="go" href="#write">${H.add}</a></p>` : `<p><button type="button" class="primary" data-act="write">${H.add}</button></p>`;
+    const z = ps.at(-1);
+    const latest = ps.length > 1 && `${put(H.latest, { coin: COINS[z.coin], paid: z.paid === null ? units(z.units, z.coin) : money(z.paid), date: date(z.date) })} · <a class="go" href="#record">${put(H.all, { count: ps.length })}</a>`;
+    const file = !yearBlock() && fileLine();
+    root.innerHTML = `<h1>${H.h1}</h1>${tops.filter(Boolean).join('')}${p(putIn)}${p(out)}${p(put(H.held, { coins: [...coinItems(tt, ps), ...waits].join(' · ') }))}
+      ${p(sentence(lc))}${notes.filter(Boolean).map((n) => p(n)).join('')}${country}${add}<p><a class="go" href="#file">${H.read}</a></p><div class="lv"></div>
+      ${C().code === 'pt' ? `<p><a class="go count" href="#record-dates">${countLine(counts(t))}</a></p>` : ''}${p(latest)}
+      ${file ? `<div class="file-line">${p(file)}<p>${keepButton}</p></div>` : ''}`;
+    const lv = root.querySelector('.lv');
+    if (R.longview) R.longview.render(lv);
+    else lv.innerHTML = p(H.stub);
+  };
+
+  // The empty Home (D5): the door line, the three fields of the fast path, and the other ways in.
+  const empty = (root) => {
+    const field = (id, label, hint, attrs) =>
+      `<div class="field" id="h-${id}-f"><label for="h-${id}">${label}</label><input id="h-${id}" ${attrs} aria-describedby="${hint ? `h-${id}-hint ` : ''}h-${id}-err">${hint ? `<p class="hint" id="h-${id}-hint">${hint}</p>` : ''}<p class="err" id="h-${id}-err" hidden></p></div>`;
+    const opts = Object.entries(COINS).map(([id, name]) => `<option value="${put(H.coinOption, { name, id })}">`).join('');
+    root.innerHTML = `<p class="lang"><button type="button" class="link" data-act="lang" lang="pt">${H.lang}</button></p><h1>${H.title}</h1><p>${H.door} <a class="go" href="#risk">${H.risk}</a></p>
+      <form novalidate>${field('coin', H.coin, H.coinHint, 'list="h-coins" autocomplete="off"')}<datalist id="h-coins">${opts}</datalist>
+      ${field('paid', H.paid, H.paidHint, 'inputmode="decimal" autocomplete="off"')}${field('units', H.units, H.unitsHint, 'inputmode="decimal" autocomplete="off"')}
+      <p><button type="button" class="link" data-act="unknown">${H.unknownPaid}</button></p>${field('date', H.date, '', `type="date" min="${FIRST}" max="${today()}" value="${today()}"`)}
+      <p><button type="submit" class="primary">${H.submit}</button></p></form>
+      <p><a class="go" href="#file">${H.read}</a></p>${p(H.formats, 'hint')}<p><a class="go" href="#file">${H.openFile}</a></p><p><a class="go" href="#no-crypto">${H.noCrypto}</a></p>`;
+    root.querySelector('#h-units-f').hidden = true;
+    root.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (id) => root.querySelector(`#h-${id}`).value.trim();
+      const unknown = root.querySelector('#h-paid-f').hidden;
+      const coin = Object.keys(COINS).find((c) => [put(H.coinOption, { name: COINS[c], id: c }), COINS[c], c].some((s) => s.toLowerCase() === v('coin').toLowerCase()));
+      const dec = (s, places) => (/^\d{1,9}([.,]\d+)?$/.test(s) && (s.split(/[.,]/)[1] ?? '').length <= places
+        ? Number(s.split(/[.,]/)[0]) * 10 ** places + Number((s.split(/[.,]/)[1] ?? '').padEnd(places, '0')) : 0);
+      const [paid, got, day] = [dec(v('paid'), 2), dec(v('units'), 8), v('date')];
+      const errs = { coin: !coin && H.noCoin, paid: !unknown && !paid && H.amount, units: unknown && !got && H.unitsHint,
+        date: !(/^\d{4}-\d\d-\d\d$/.test(day) && day >= FIRST && day <= today()) && put(H.dateRange, { min: date(FIRST), max: date(today()) }) };
+      for (const [k, m] of Object.entries(errs)) {
+        const el = root.querySelector(`#h-${k}-err`);
+        [el.hidden, el.textContent] = [!m, m || ''];
+        root.querySelector(`#h-${k}`).toggleAttribute('aria-invalid', Boolean(m));
+      }
+      const bad = Object.keys(errs).find((k) => errs[k]);
+      if (bad) return root.querySelector(`#h-${bad}`).focus();
+      fresh = true;
+      const base = { date: day, coin, place: null, approx: false, row: null, note: null };
+      change('first', unknown ? { ...base, paid: null, units: got, source: 'typed' } : { ...base, paid, source: 'estimated' });
+      document.querySelector('main h1').focus();
+    });
+  };
+
+  const act = {
+    lang: () => panel({ heading: H.lang, body: p(H.langPanel) }),
+    unknown: (b, root) => {
+      const f = root.querySelector('#h-paid-f');
+      [f.hidden, root.querySelector('#h-units-f').hidden] = [!f.hidden, f.hidden];
+      b.textContent = f.hidden ? H.knownPaid : H.unknownPaid;
+    },
+    keep: keepPanel, write: () => go('write'), planned: () => change('answered', 'bought'), none: () => change('answered', 'none'),
+    undo: () => change('answered', undefined), hide: () => change('yearHidden', true), country: (b) => change('country', b.dataset.code),
+  };
+  R.home = {
+    render(view, main) {
+      const root = document.createElement('div');
+      root.className = 'home';
+      main.append(root);
+      const ps = record().purchases;
+      if (ps.length) filled(root, ps);
+      else empty(root);
+      root.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (b && act[b.dataset.act]) act[b.dataset.act](b, root);
+      });
+    },
+  };
+})();
 // end region:home
 
 // region:longview
