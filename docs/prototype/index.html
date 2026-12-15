@@ -1208,13 +1208,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const two = (n) => String(n).padStart(2, '0');
   const sum = (xs) => xs.reduce((t, x) => t + x, 0);
   const EX = { kraken: 'Kraken', tr: 'Trade Republic' };
-  const ui = { order: 'newest', coin: '', check: false };
+  const ui = { order: 'newest', coin: '', check: false, open: false, stay: false };
   let removed = null;
-  // Home's To check link (the shell marks it data-act="check") opens Record with this filter on (2b-integration item 2).
+  // Home's To check link (the shell marks it data-act="check") opens Record with this filter on (2b-integration item 2),
+  // for that visit only: Record's own controls keep it (ui.stay); any other arrival or rerender shows all purchases.
   document.addEventListener(
     'click',
     (ev) => {
-      if (ev.target.closest?.('a[data-act="check"]')) ui.check = true;
+      if (ev.target.closest?.('a[data-act="check"]')) ui.open = true;
     },
     true,
   );
@@ -1501,6 +1502,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const k = ev.target.dataset.r;
       if (k !== 'order' && k !== 'coin') return;
       ui[k] = ev.target.value;
+      ui.stay = true;
       rerender();
       focusAgain(`[data-r="${k}"]`);
     });
@@ -1508,6 +1510,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const k = ev.target.closest('[data-r]')?.dataset.r;
       if (k === 'check') {
         ui.check = !ui.check;
+        ui.stay = true;
         rerender();
         focusAgain('[data-r="check"]');
       } else if (k === 'undo') {
@@ -1541,6 +1544,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   R.record = {
     render(v, main) {
       if (v !== 'record') removed = null;
+      if (v === 'record') ui.check = ui.open || (ui.stay && ui.check);
+      ui.open = ui.stay = false;
       const box = document.createElement('div');
       box.className = 'rec';
       main.append(box);
