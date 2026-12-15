@@ -15,8 +15,8 @@ clickable prototype of it, approved by the owner and walked by five people on th
 with the changes it forces recorded before the build. Nothing in `packages/` or `apps/` changes for it.
 
 Status on 2026-12-15: the design check is done and settled; every view of the file is built (session
-2, #873, and session 2b, #906), and session 2c's fixes follow, from counsel's and brand's reads of the
-whole file and a pre-walk of the five tests by simulated people (#906, #873). The prototype is
+2, #873, and session 2b, #906), and session 2c fixed it from counsel's and brand's reads of the whole
+file and a pre-walk of the five tests by simulated people (#912; its cuts are in §6). The prototype is
 approved when the owner says so on #873 (Proven by 2); the five walks follow in their own session,
 and their outcomes go to #873 in a few words.
 
@@ -244,10 +244,10 @@ From the reconciliation:
 
 From session 2b's build (#906):
 
-24. Starting or changing a plan for real (D43): Plan's "Change the plan" and the exit note's
-    "Change" open a panel saying the prototype does not change its invented plan, with no form;
-    More's start form shows its preview, and "Start the plan" opens the same panel. Pause, Resume,
-    Stop and Remove work.
+24. Starting or changing a plan for real (D43): Plan's "Change the plan" and "Change the exit
+    note" open a panel under their own label saying the prototype does not change its invented
+    plan, with no form; More's start form shows its preview, and "Start the plan" opens the same
+    panel. Pause, Resume, Stop and the two Remove buttons work.
 25. "Reading the file." (D30): the invented files are read at once.
 26. D44's "not in a file yet": only a plan that the exchange buys for shows it, and the fixture's
     plan is not one.
@@ -255,6 +255,21 @@ From session 2b's build (#906):
 28. The risk disclosure's text, Terms, Privacy and Contact: pointer lines, since the built pages own
     those texts.
 29. Trade Republic's other-assets line and door (not in D30 to D32).
+
+From session 2c's fixes (#912), each because the walker went on unaided or the decision stands
+(ADR-0061):
+
+30. "Use the file's amount" for a possible duplicate: the walker leaves the row out and changes
+    the amount on Record.
+31. Which Kraken export to download: the walker finds it at their own exchange (LEGAL §6 Q4).
+32. The rule card's words, such as "counterparty" and "Anexo G Q18B": the card's own, never
+    trimmed; a change belongs to `packages/content` with its own counsel read.
+33. Germany's "days held" in the head line against "days since purchase" on the lines.
+34. A line on what a goal does, a lead-in above the sale preview's rows, and the empty Coin field
+    beside a pressed coin.
+35. The date preset to today and Write down below the fold at 800 px (D29).
+36. The long view's columns at 360 px: the table scrolls inside its own frame.
+37. Italy's zero-cost fact moved to How this works (D34).
 
 ## 7. Open questions, with the defaults taken
 
