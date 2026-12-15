@@ -1953,6 +1953,7 @@
     {"date":"2026-12-10","close":"4.6185","sources":2},
     {"date":"2026-12-11","close":"4.5495","sources":2},
     {"date":"2026-12-12","close":"4.529","sources":2},
-    {"date":"2026-12-13","close":"4.499","sources":1,"only":"kraken"}
+    {"date":"2026-12-13","close":"4.499","sources":1,"only":"kraken"},
+    {"date":"2026-12-14","close":"4.4179","sources":2}
   ]
 }
