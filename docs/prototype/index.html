@@ -302,15 +302,29 @@ const holdingsAt = (iso) => {
 };
 const putInBy = (iso) => record().purchases.reduce((t, p) => t + (p.date <= iso && p.paid !== null ? p.paid : 0), 0);
 const takenOutBy = (iso) => record().sales.reduce((t, s) => t + (s.date <= iso ? s.received : 0), 0);
+// Units per coin of the unknown-cost purchases still held on a day, after the sales and moves dated on or before it.
+const unknownHeld = (iso) => {
+  const unk = new Set(record().purchases.filter((p) => p.paid === null && p.date <= iso).map((p) => p.n));
+  const t = {};
+  for (const l of matched(iso).lots) if (unk.has(l.n)) t[l.coin] = (t[l.coin] ?? 0) + l.units;
+  return t;
+};
+// Worth (D17): each coin's units held less its unknown-cost units, at the day's close, rounded to the cent; cents is
+// null while unknown-cost units are held and no unit of known cost is, so it never reads 0,00 € for units left out.
+const priceHeld = (held, unknown, iso) => {
+  const out = { cents: 0, priced: 0, noClose: [] };
+  for (const [t, all] of Object.entries(held)) {
+    const [u, c] = [all - (unknown[t] ?? 0), closeOf(t, iso)];
+    if (u > 0 && c === null) out.noClose.push(t);
+    else if (u > 0) [out.cents, out.priced] = [out.cents + Number((BigInt(u) * BigInt(c) + 50000000n) / 100000000n), out.priced + 1];
+  }
+  if (!out.priced && !out.noClose.length && Object.values(unknown).some((u) => u > 0)) out.cents = null;
+  return out;
+};
 const worthOn = (iso) => {
-  const out = { cents: 0, estimated: 0, unknown: 0, waiting: 0, noClose: [] };
   const total = {};
   for (const at of Object.values(holdingsAt(iso))) for (const [t, u] of Object.entries(at)) total[t] = (total[t] ?? 0) + u;
-  for (const [t, u] of Object.entries(total)) {
-    const c = closeOf(t, iso);
-    if (u > 0 && c === null) out.noClose.push(t);
-    else if (u > 0) out.cents += Number((BigInt(u) * BigInt(c) + 50000000n) / 100000000n);
-  }
+  const out = { ...priceHeld(total, unknownHeld(iso), iso), estimated: 0, unknown: 0, waiting: 0 };
   for (const p of record().purchases.filter((x) => x.date <= iso)) {
     out.estimated += p.source === 'estimated' ? 1 : 0;
     out.unknown += p.paid === null ? 1 : 0;
@@ -320,7 +334,8 @@ const worthOn = (iso) => {
 };
 // Portugal: first in, first out per place; Italy: last in, first out across places. A move takes the oldest units
 // at its source in every country (the prototype's assumption); they keep their dates, and its fee comes off the last.
-const matched = () => {
+// With a day, only the sales and moves dated on or before it are matched.
+const matched = (upTo) => {
   const { purchases, sales, moves } = record();
   const order = C().order;
   const lots = purchases.filter((p) => p.units !== null).map(({ n, coin, date, place, units }) => ({ n, coin, date, place, units }));
@@ -333,7 +348,7 @@ const matched = () => {
       l.units -= u;
       return u > 0 ? [{ lot: l, units: u }] : [];
     });
-  const events = [...moves.map((m) => ({ ...m, move: true })), ...out].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const events = [...moves.map((m) => ({ ...m, move: true })), ...out].filter((e) => !upTo || e.date <= upTo).sort((a, b) => (a.date < b.date ? -1 : 1));
   for (const e of events) {
     const pool = lots.filter((l) => l.coin === e.coin && l.date <= e.date && l.units > 0);
     if (e.move) {
@@ -483,7 +498,7 @@ const strip = () => {
 // The shell's API for the screens' regions (names fixed by the design note), also reachable as proto.api.
 const api = {
   ...{ R, S, go, rerender, change, COUNTRIES, C, today, latestClose, lastOpen, COINS, closeOf, record, PLAN, KEPT },
-  ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, matched, computedFrom, sourcesButton, back },
+  ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, unknownHeld, priceHeld, matched, computedFrom, sourcesButton, back },
   ...{ money, units, units3, date, month, plural, countPurchases, addDays, daysBetween, panel, esc },
 };
 const viewsFor = (st) => {
@@ -566,32 +581,16 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const FIRST = '2024-01-01'; // the first invented close: the earliest date the fast path takes
   let fresh = false; // the status lines show once, on the render right after the walker writes a purchase
 
-  // The model's views that Home needs: units per coin, worth without unknown-cost units, Portugal's counts.
+  // The model's views that Home needs: units per coin and Portugal's counts; worth is the shell's worthOn().
   const total = (iso) => {
     const t = {};
     for (const at of Object.values(holdingsAt(iso))) for (const [c, u] of Object.entries(at)) t[c] = (t[c] ?? 0) + u;
     return t;
   };
-  const worth = (iso) => {
-    const t = total(iso);
-    const unk = new Set(record().purchases.filter((x) => x.paid === null && x.date <= iso).map((x) => x.n));
-    for (const l of matched().lots) if (unk.has(l.n) && l.date <= iso) t[l.coin] -= l.units;
-    const w = { cents: 0, priced: 0, missing: [] };
-    for (const [c, u] of Object.entries(t).filter(([, u]) => u > 0)) {
-      const close = closeOf(c, iso);
-      if (close === null) {
-        w.missing.push(c);
-        continue;
-      }
-      w.cents += Number((BigInt(u) * BigInt(close) + 50000000n) / 100000000n);
-      w.priced++;
-    }
-    return w;
-  };
   const sentence = (iso) => {
-    const w = worth(iso);
-    const ps = record().purchases.filter((x) => x.date <= iso);
-    if (!w.priced) return ps.length && ps.every((x) => x.paid === null) ? '' : put(H.none, { date: date(iso) });
+    const w = worthOn(iso);
+    if (w.cents === null) return '';
+    if (!w.priced) return put(H.none, { date: date(iso) });
     const [inp, out] = [putInBy(iso), takenOutBy(iso)];
     const diff = w.cents + out - inp;
     const k = `${out ? 'out' : ''}${diff > 0 ? 'above' : diff < 0 ? 'below' : 'even'}`;
@@ -709,7 +708,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const tt = total(t);
     const waits = ps.filter((x) => x.source === 'waiting' && !(tt[x.coin] > 0)).map((x) => put(H.coinWait, { coin: COINS[x.coin], date: date(x.date) }));
     const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a href="#record">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
-      ...worth(lc).missing.map((c) => put(H.noClose, { coin: COINS[c], date: date(lc) }))];
+      ...wo.noClose.map((c) => put(H.noClose, { coin: COINS[c], date: date(lc) }))];
     const chips = Object.entries(H.chips).map(([c, n]) => `<button type="button" data-act="country" data-code="${c}">${n}</button>`).join('');
     const country = S.country !== 'unset' ? ''
       : ch.country ? p(put(H.countryDone, { country: C().name }))
@@ -800,6 +799,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     name: 'Chart of money put in, money taken out, and worth, {first} to {last}. The table lists the same figures.',
     nameUnits: 'Chart of {coin} held, {first} to {last}. The table lists the same figures.',
     noUnits: 'The chart draws no worth line while a purchase has no units: type them on its line in Record.',
+    unknown: ['Worth and money put in leave out 1 purchase of unknown cost.', 'Worth and money put in leave out {count} purchases of unknown cost.'], // Home's settled lines
     data: '{source}, {first} to {last}. Past performance is not a reliable indicator of future results.',
     source: 'Reference closes derived from Kraken and Bitstamp public data', invented: '(prices invented for this prototype)',
     toTable: 'Show as a table', toChart: 'Show as a chart',
@@ -817,8 +817,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const dc = (v, k) => `${String(v).padStart(k + 1, '0').slice(0, -k)}.${String(v).padStart(k + 1, '0').slice(-k)}`;
   const bare = (u, t) => units(u, t).slice(0, -t.length - 1);
   const yearBefore = (iso) => `${+iso.slice(0, 4) - 1}${iso.slice(4) === '-02-29' ? '-02-28' : iso.slice(4)}`;
-  const worthOf = (held, d) => // as worthOn(): each coin's units at its close, rounded to the cent
-    Object.entries(held).reduce((w, [t, u]) => (u > 0 && closeOf(t, d) !== null ? w + Number((BigInt(u) * BigInt(closeOf(t, d)) + 50000000n) / 100000000n) : w), 0);
   // One pass over the days of the range: money put in, money taken out, units per coin and worth at each day's close.
   const model = () => {
     const rec = record();
@@ -837,12 +835,15 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const apply = (e) => ([held[e.c], est[e.c], pin, out] = [(held[e.c] ?? 0) + e.u, est[e.c] || e.est, pin + (e.put ?? 0), out + (e.out ?? 0)]);
     for (const [d, es] of ev) if (d < start) es.forEach(apply);
     const days = [];
+    let unk = {}; // worth as worthOn(): the unknown-cost units still held change only on a day with an event
     for (let i = 0, d = start; d <= last; i++, d = addDays(start, i)) {
       for (const e of ev.get(d) || []) apply(e);
-      days.push({ d, put: pin, out, held: { ...held }, est: { ...est }, worth: worthOf(held, d) });
+      if (!i || ev.has(d)) unk = unknownHeld(d);
+      days.push({ d, put: pin, out, held: { ...held }, est: { ...est }, worth: priceHeld(held, unk, d).cents });
     }
     const coins = Object.keys(COINS).filter((t) => ps.some((p) => p.coin === t));
-    return { rec, first, start, last, days, coins, noUnits: ps.some((p) => p.units === null), young: first > yearBefore(last) };
+    const noWorth = days.every((x) => x.d < first || x.worth === null);
+    return { rec, first, start, last, days, coins, noUnits: ps.some((p) => p.units === null), young: first > yearBefore(last), noWorth, unknown: ps.filter((p) => p.paid === null).length };
   };
   const nice = (max, s) => (s * 10 <= max / 3 ? nice(max, s * 10) : [s, 2 * s, 5 * s, 10 * s].find((k) => k * 3 >= max));
   const wrap = (text, n) =>
@@ -862,7 +863,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const lines = isMoney
       ? [
           { cls: 'put', v: m.days.map((d) => d.put), step: true, label: L.putIn },
-          ...(m.noUnits ? [] : [{ cls: 'worth', v: m.days.map((d) => (d.d < m.first ? null : d.worth)), label: L.worth }]),
+          ...(m.noUnits || m.noWorth ? [] : [{ cls: 'worth', v: m.days.map((d) => (d.d < m.first ? null : d.worth)), label: L.worth }]),
           ...(m.days[n].out ? [{ cls: 'out', v: m.days.map((d) => d.out), step: true, label: L.takenOut }] : []),
         ]
       : [{ cls: 'held', v: m.days.map((d) => d.held[t] ?? 0), step: true, label: put(L.held, { coin: COINS[t] }) }];
@@ -889,9 +890,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     for (const l of lines) {
       const i0 = l.v.findIndex((v) => v !== null);
       let d = `M${x(i0)} ${y(l.v[i0])}`;
-      for (let i = i0 + 1; i <= n; i++) if (!l.step || l.v[i] !== l.v[i - 1]) d += l.step ? `H${x(i)}V${y(l.v[i])}` : `L${x(i)} ${y(l.v[i])}`;
-      svg += `<path class="${l.cls}" d="${d}H${x(n)}"/>`;
-      labels.push({ text: l.label, at: y(l.v[n]) });
+      for (let i = i0 + 1; i <= n; i++) {
+        if (l.v[i] === null) continue; // no worth on a day when no held unit has a known cost: the line breaks
+        if (l.v[i - 1] === null) d += `M${x(i)} ${y(l.v[i])}`;
+        else if (!l.step || l.v[i] !== l.v[i - 1]) d += l.step ? `H${x(i)}V${y(l.v[i])}` : `L${x(i)} ${y(l.v[i])}`;
+      }
+      svg += `<path class="${l.cls}" d="${d}${l.v[n] === null ? '' : `H${x(n)}`}"/>`;
+      labels.push({ text: l.label, at: y(l.v.findLast((v) => v !== null)) });
     }
     if (level !== null) {
       svg += `<line class="lv-goal-level" x1="0" x2="${PR}" y1="${y(level)}" y2="${y(level)}"/>`;
@@ -917,11 +922,11 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       d.d >= m.first && (i === m.days.length - 1 || (m.young ? m.rec.purchases.some((p) => p.date === d.d) : addDays(d.d, 1).endsWith('-01'))),
     );
     const cell = (r) => {
-      const gap = r.worth + r.out - r.put;
-      const words = gap > 0 ? put(L.above, { amount: money(gap) }) : gap < 0 ? put(L.below, { amount: money(-gap) }) : L.even;
+      const gap = r.worth === null ? null : r.worth + r.out - r.put; // no worth: both cells stay empty
+      const words = gap === null ? '' : gap > 0 ? put(L.above, { amount: money(gap) }) : gap < 0 ? put(L.below, { amount: money(-gap) }) : L.even;
       const est = m.coins.some((t) => r.est[t]) ? ` ${L.estimated}` : '';
       const held = m.coins.map((t) => `<td class="num">${r.est[t] ? `${units3(r.held[t] ?? 0, t)} ${L.estimated}` : units(r.held[t] ?? 0, t)}</td>`);
-      return `<tr><th scope="row">${date(r.d)}</th><td class="num">${money(r.put)}</td><td class="num">${money(r.out)}</td>${held.join('')}<td class="num">${money(r.worth)}${est}</td><td>${words}</td></tr>`;
+      return `<tr><th scope="row">${date(r.d)}</th><td class="num">${money(r.put)}</td><td class="num">${money(r.out)}</td>${held.join('')}<td class="num">${r.worth === null ? '' : `${money(r.worth)}${est}`}</td><td>${words}</td></tr>`;
     };
     const cols = [L.date, L.putCol, L.outCol, ...m.coins.map((t) => put(L.held, { coin: COINS[t] })), L.worthCol, L.against];
     const cap = put(L.caption, { first: date(m.start), last: date(m.last) });
@@ -978,6 +983,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     el.innerHTML = `<h2>${L.heading}</h2><div class="lv-controls">${group(L.show, [b('show:money', L.money, isMoney), b('show:units', L.units, !isMoney)])}
       ${isMoney ? '' : group(L.units, m.coins.map((t) => b(`coin:${t}`, COINS[t], t === ui.coin)))}${group(L.range, [b('range:year', L.year, ui.range === 'year'), b('range:all', L.all, ui.range === 'all')])}</div>
       <div class="lv-fig">${ui.table ? table(m) : ''}</div>${!ui.table && isMoney && m.noUnits ? `<p>${L.noUnits}</p>` : ''}
+      ${m.noWorth ? `<p>${put(L.unknown[m.unknown === 1 ? 0 : 1], { count: m.unknown })}</p>` : ''}
       <p><button type="button" class="lv-link" data-k="table">${ui.table ? L.toChart : L.toTable}</button></p>
       <p class="lv-small">${esc(put(L.data, { source: L.source, first: date(m.first > m.start ? m.first : m.start), last: date(m.last) }))} ${L.invented}</p>${goalBlock(m)}`;
     const fig = el.querySelector('.lv-fig');
@@ -1054,6 +1060,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     other: 'Proof of Calm has no rules for your country, so the record shows days held, with no holding dates and no sale order.',
     units: '{coin} · {units} {ticker}', unitsEst: '{coin} · {units} {ticker} (estimated)', partly: '{coin} · {units} of {bought} {ticker} held',
     waiting: '{coin} · units estimated once the reference close of {date} is published',
+    coinWait: '{coin}: units estimated once the reference close of {date} is published', // Home's settled home.held.coinWaiting
     paid: '{paid} paid on {date} · {place}', paidNoPlace: '{paid} paid on {date}', costUnknown: 'Cost unknown · {date} · {place}',
     approx: '{date} (approximate date)', heldOne: '{count} day held', heldOther: '{count} days held', sinceOne: '{count} day since purchase',
     sinceOther: '{count} days since purchase', heldUntil: '{held}, to {date}', holding: "Out of Portugal's holding period from {date}",
@@ -1216,7 +1223,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     for (const at of Object.values(holdingsAt(mo.t))) for (const [k, u] of Object.entries(at)) tot[k] = (tot[k] ?? 0) + u;
     const est = (k) => mo.purchases.some((b) => b.coin === k && b.source === 'estimated');
     const coins = Object.keys(COINS).filter((k) => tot[k] > 0);
-    const heldNow = coins.map((k) => fl(est(k) ? W.coinEst : W.coin, { coin: COINS[k], units: num(tot[k]), ticker: k })).join(' · ');
+    const heldNow = coins.map((k) => fl(est(k) ? W.coinEst : W.coin, { coin: COINS[k], units: num(tot[k], est(k)), ticker: k })).join(' · ');
     if (ui.coin && !mo.purchases.some((b) => b.coin === ui.coin)) ui.coin = '';
     const all = [...new Set(mo.purchases.map((b) => b.coin))];
     const n = mo.purchases.filter(toCheck).length;
@@ -1234,29 +1241,35 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   // By holding date (D38, Portugal only): the rule block, dated totals, groups by month of holding date, the calendar panel.
   const renderDates = (box) => {
     const mo = model();
-    const rows = mo.purchases.filter((b) => mo.held[b.n] > 0).map((b) => ({ b, u: mo.held[b.n], d: eligibleFrom(b.date) }));
+    // Purchases with units held, and those waiting for their day's close (D61), counted as Home counts them (D13).
+    const rows = mo.purchases.filter((b) => mo.held[b.n] > 0 || b.units === null).map((b) => ({ b, u: mo.held[b.n] ?? 0, d: eligibleFrom(b.date) }));
     let h = `${back()}<h1>${W.dH1}</h1>${switcher('record-dates')}`;
-    if (!rows.length) {
+    if (!mo.purchases.length) {
       box.innerHTML = h + p(W.empty);
       return;
     }
     const out = rows.filter((r) => r.d <= mo.t);
     const ins = rows.filter((r) => r.d > mo.t);
-    const coins = (rs) =>
-      list(Object.keys(COINS).filter((k) => rs.some((r) => r.b.coin === k)).map((k) => fl(W.coin, { coin: COINS[k], units: num(sum(rs.filter((r) => r.b.coin === k).map((r) => r.u))), ticker: k })));
+    const item = (rs, k) => {
+      const u = sum(rs.filter((r) => r.b.coin === k).map((r) => r.u));
+      const wait = rs.find((r) => r.b.coin === k && r.b.units === null);
+      return u > 0 || !wait ? fl(W.coin, { coin: COINS[k], units: num(u), ticker: k }) : fl(W.coinWait, { coin: COINS[k], date: date(wait.b.date) });
+    };
+    const coins = (rs) => list(Object.keys(COINS).filter((k) => rs.some((r) => r.b.coin === k)).map((k) => item(rs, k)));
     h += ruleBlock();
     if (out.length) h += p(W.totalsOut, { date: date(mo.t), coins: coins(out), purchases: countPurchases(out.length) });
     if (ins.length) h += p(W.totalsIn, { coins: coins(ins), purchases: countPurchases(ins.length) });
     const groups = [[W.groupOut, out], ...[...new Set(ins.map((r) => r.d.slice(0, 7)))].map((m) => [fl(W.groupMonth, { month: month(`${m}-01`) }), ins.filter((r) => r.d.startsWith(m))])];
     const row = ({ b, u, d }) => {
       const est = b.source === 'estimated';
-      const place = list(Object.keys(mo.at[b.n]).filter(Boolean)); // where its units are now: moved units keep their dates
+      const place = list(Object.keys(mo.at[b.n] ?? { [b.place ?? '']: 0 }).filter(Boolean)); // where its units are now: moved units keep their dates
       const o = { date: date(b.date), coin: COINS[b.coin], units: num(u, est), ticker: est ? `${b.coin} (estimated)` : b.coin, place };
-      const words = fl(place ? W.row : W.row.replace(' · {place}', ''), o);
+      const wait = b.units === null && fl(W.waiting, { coin: o.coin, date: o.date }); // in place of {coin} · {units} {ticker}
+      const words = fl((place ? W.row : W.row.replace(' · {place}', '')).replace('{coin} · {units} {ticker}', wait || '{coin} · {units} {ticker}'), o);
       return `<li class="line buy" data-n="${b.n}"><span>${esc(words)}</span><span>${esc(fl(W.holding, { date: date(d) }))}</span></li>`;
     };
     for (const [title, rs] of groups.filter((g) => g[1].length)) h += `<h2>${esc(title)}</h2><ul class="lines">${rs.map(row).join('')}</ul>`;
-    if (ins.length) h += `<p><button type="button" data-r="cal">${W.calendar}</button></p>`;
+    if (ins.some((r) => r.u > 0)) h += `<p><button type="button" data-r="cal">${W.calendar}</button></p>`;
     box.innerHTML = h;
   };
   const calendar = () => {
