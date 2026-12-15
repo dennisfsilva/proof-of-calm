@@ -48,9 +48,9 @@ list before the owner first, as the reminder the owner asked for.
 - [ ] The four legal texts (Terms, Privacy, Contact/Impressum, the Cookie-free statement's launch
       text) signed by the owner through the needs-owner PR that fills in the owner's identity, which
       only the owner merges; their visual baselines rendered after that merge.
-- [ ] The name settled before indexing (ADR-0064 decision 6): the name read was done on 2026-12-15,
-      and the owner's question there, the EUTM filed in classes 9, 41 and 42 after the hand reads or
-      a rename, is answered (`docs/LEGAL.md` §9, Read on 2026-12-15).
+- [ ] The owner's name question answered before indexing (ADR-0064 decision 6): the EU trade mark
+      filed or a rename decided. The question, the gate before a filing and the default are in
+      `docs/LEGAL.md` §9 (Read on 2026-12-15).
 - [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005).
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`

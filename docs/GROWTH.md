@@ -266,10 +266,10 @@ owner's confirmation and before stage A's trade-mark filing, which is still open
   build speed. The loud channels give one big first impression each, so they wait until the first
   users show that the monthly loop holds.
 - **What AI does not speed up:**
-  - The name. The trade-mark filing or a rename comes before indexing (ADR-0064 decision 6); the
-    name read of 2026-12-15 left it the owner's question, behind two reads by hand (`docs/LEGAL.md`
-    §9). Filing takes a day, and the filing date protects the name while the registration takes
-    months.
+  - The name. The owner's name question is answered before indexing (ADR-0064 decision 6): the EU
+    trade mark filed or a rename decided. The gate before a filing is in `docs/LEGAL.md` §9 (Read on
+    2026-12-15). Filing takes a day, and the filing date protects the name while the registration
+    takes months.
   - The data licences. The simulator and the history pages need the answers from Kraken and Bitstamp
     (ADR-0036). Both answered by 2026-11-26, and Kraken said yes to showing and publishing the
     history on 2026-11-27 (ADR-0036's Reading of 2026-11-30). Bitstamp's attestation sets the
