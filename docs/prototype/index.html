@@ -1671,7 +1671,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     orderPt: "Matched first in, first out at {place} under Portugal's rule (art. 43 n.º 9 CIRS).",
     rowIt: '{date} at {place} · {units} · {held}', heldOne: '{count} day held', heldOther: '{count} days held',
     orderIt: "Matched last in, first out across all places under Italy's rule (Circolare 30/E §3.2.1).",
-    unknownIt: "Under Italy's rule, a cost without proof counts as zero (Circolare 30/E §3.2.1).",
     beforeAfter: 'This sale takes {units} out of {place}: {before} there before it, {after} after.',
     de: 'For Germany, Proof of Calm matches no sale to purchases and shows no holding dates.',
     fr: "France computes a sale's result on the whole portfolio, so no purchase is matched to this sale.",
@@ -1764,7 +1763,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     } else if (c.order === 'lifo') {
       const held = (g) => plural(daysBetween(ps[g.n - 1].date, s.date), W.heldOne, W.heldOther);
       h += rows(from.map((g) => fl(W.rowIt, { date: dt(ps[g.n - 1].date), place: name(g.place ?? ''), units: units(g.units, s.coin), held: held(g) })));
-      h += p(W.orderIt) + p(W.unknownIt) + rev;
+      h += p(W.orderIt) + rev;
     } else {
       const before = heldAt(s.coin, s.place ?? '', s.date);
       h += p(W.beforeAfter, { ...o, units: units(s.units, s.coin), before: units(before, s.coin), after: units(before - s.units, s.coin) });
