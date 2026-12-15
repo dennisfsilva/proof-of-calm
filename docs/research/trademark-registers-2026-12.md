@@ -40,6 +40,9 @@ cookies) about 2 s apart per host. How each register was read:
 - S13. INPI, `nome=calm`, `nice` empty, JSON (223 rows), read 2026-12-15.
 - S14. INPI detail of national mark 729896, `cmd=DetalheMarca`, `nord=8827101`, JSON, read 2026-12-15.
 - S15. INPI detail of national mark 777334, `cmd=DetalheMarca`, `nord=9807679`, JSON, read 2026-12-15.
+- S16. INPI, `nome=creditcalmer`, `nice` empty, JSON (1 row), read 2026-12-15 in the review's fix round.
+- S17. INPI detail of EUTM 768481, `cmd=DetalheMarca`, `nord=2277964`, JSON (the failure below), read
+  2026-12-15 in the review's fix round.
 
 Not read on 2026-12-15, so every claim that needs them is not established:
 
@@ -52,7 +55,8 @@ Not read on 2026-12-15, so every claim that needs them is not established:
   rendered page, a refusal, so TMview was not used again.
 - WIPO Global Brand Database: a proof-of-work captcha (the planner's GET of 2026-12-14); not tried.
 - INPI's detail of an EU trade mark: `cmd=DetalheMarca` with the row's `nord` answered
-  `"reason":"Ligação à base de dados falhou:"` twice for EUTM 18267986, so INPI gives the EUTM rows'
+  `"reason":"Ligação à base de dados falhou:"` twice for EUTM 18267986 and once for EUTM 768481
+  (S17), so INPI gives the EUTM rows'
   number, sign, date and classes and no status or owner.
 - Madrid Monitor's search (S6), so no international registration filed since 2026-11-09 was looked for.
 
@@ -104,6 +108,27 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
   status of the document changing, or an error in the number specified."
 - N3.q24, S6, §6(a): "the User shall not undertake the following unfair use: (i) more than 10 search
   related actions per minute from an IP address; and (ii) automated queries."
+- N3.q25, S10, a row: `"moda":"marca da união europeia","nume_proc":"768481","sinal":"CALM","data_pedido":"12-03-1998","clas_nice":"09","nord":2277964,"proc_moda":"18","tipo_sinal":"V"`
+- N3.q26, S10, rows: `"nume_proc":"1685759","sinal":"CALM DOT","data_pedido":"01-06-2000","clas_nice":"09 38 42"`,
+  `"nume_proc":"1685213","sinal":"WE PUT THE CALM IN DOT COM","data_pedido":"01-06-2000","clas_nice":"09 38 42"`,
+  `"nume_proc":"13576863","sinal":"CALM SECURED","data_pedido":"16-12-2014","clas_nice":"09 42 44"`,
+  `"nume_proc":"16501322","sinal":"PLANMECA CALM","data_pedido":"23-03-2017","clas_nice":"09"`,
+  `"nume_proc":"19204820","sinal":"CALM ICU","data_pedido":"19-06-2025","clas_nice":"35 42"` and
+  `"nume_proc":"10284446","sinal":"KEEP CALM AND CARRY ON","data_pedido":"22-09-2011","clas_nice":"09 14"`
+- N3.q27, S10, a row: `"nume_proc":"19180031","sinal":"CALM SEA","data_pedido":"29-04-2025","clas_nice":"35 36 42"`
+- N3.q28, S10, N3.q6's row on: `"nume_proc":"18267986","sinal":"CALM","data_pedido":"06-07-2020","clas_nice":"09 42","nord":7451172,"proc_moda":"18","tipo_sinal":"V"`
+- N3.q29, S16, the search's row: `"nume_proc":"13358833","sinal":"CREDITCALMER","data_pedido":"14-10-2014","clas_nice":"36 41 42 45"`
+- N3.q30, S11, rows: `"nume_proc":"18279430","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`,
+  `"nume_proc":"18279967","sinal":"PROOF OF MINE","data_pedido":"29-07-2020","clas_nice":"09 36 42"`,
+  `"nume_proc":"18281372","sinal":"PROOF OF MINE","data_pedido":"01-08-2020","clas_nice":"09 36 42"` and
+  `"nume_proc":"18246103","sinal":"PROOF OF TASTE","data_pedido":"28-05-2020","clas_nice":"09 36 41 42"`
+- N3.q31, S11, rows: `"nume_proc":"18955855","sinal":"POK PROOF OF KNOWLEDGE","data_pedido":"24-11-2023","clas_nice":"09 41"`,
+  `"nume_proc":"18854136","sinal":"PROOF OF WORDS","data_pedido":"27-03-2023","clas_nice":"09 41"` and
+  `"nume_proc":"19022456","sinal":"PROOF OF TALK","data_pedido":"03-05-2024","clas_nice":"09 35 41"`
+- N3.q32, S11, a row: `"nume_proc":"729896","sinal":"PROOF OF ATTENDANCE PROTOCOL","data_pedido":"07-08-2024","clas_nice":"42","nord":8827101,"proc_moda":"05","tipo_sinal":"V"`
+- N3.q33, S14, the same record's detail: `"nume_proc":"729896","tipo_sinal":"VERBAL"`
+- N3.q34, S12, a row: `"nume_proc":"777334","sinal":"O TEU LUGAR DE CALMA","data_pedido":"21-09-2026","clas_nice":"09 16 41","nord":9807679,"proc_moda":"05","tipo_sinal":"V"`
+- N3.q35, S15, the same record's detail: `"nume_proc":"777334","tipo_sinal":"VERBAL"`
 
 ### Reading
 
@@ -111,16 +136,28 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
    words "proof of calm" or "proofofcalm" (N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of"
    and "calm" (N3.q3; S9's three rows are in classes 3, 5, 18, 25, 29, 30, 32, 33 and 35). INPI's index of EUTMs
    is not EUIPO's register; that the two hold the same marks is inference, not read.
-2. The 2026-11-09 search's CALM marks of Calm.com (EUTMs 013876941 and 013876974) and Axiell
-   (009674706) are still rows in INPI's index with the same classes (N3.q4, N3.q5). Their owners,
-   status and renewal were not read (EUIPO and TMview refused or did not answer).
-3. An EUTM row the 2026-11-09 search did not name: the sign CALM, number 18267986, dated 2020-07-06,
-   classes 9 and 42 (N3.q6), the classes of the product's app and web app. Its owner, mark type and
-   status were not read: INPI's detail of it failed. Like Axiell's (N3.q5), it is CALM alone in 9 and 42.
-4. Other CALM rows in 9, 41 or 42 are wellness-type compounds (N3.q7) and CALMA, Spanish and
-   Portuguese for calm, in 9, 41 and 42 (N3.q11). Among the 27 CALM rows in these classes, none
-   holds a word for record, ledger, crypto, bitcoin or hold (S10, read row by row; inference from the
-   list).
+2. The 2026-11-09 search's marks in 9, 41 and 42 are still rows in INPI's index, with the classes
+   that file gives where it gives them: the CALM EUTMs of Calm.com (013876941, 013876974; N3.q4) and
+   Axiell (009674706; N3.q5), Calm Sea 019180031 (N3.q27; INPI's date 29-04-2025 is the row's
+   `data_pedido`, where that file read "registered 2025-04-29"), CREDITCALMER 013358833 (N3.q29),
+   Proof of Mine (three rows) and Proof of Taste (N3.q30), POK PROOF OF KNOWLEDGE, PROOF OF WORDS
+   and PROOF OF TALK (N3.q31). The owners named here are that file's; status and renewal were not
+   read (EUIPO and TMview refused or did not answer). PROOF OF ACT: Reading 9.
+3. Two EUTM rows the 2026-11-09 search did not name hold the word CALM alone in class 9: EUTM 768481,
+   dated 1998-03-12, class 9 (N3.q25), and EUTM 18267986, dated 2020-07-06, classes 9 and 42 (N3.q6).
+   Both rows' `tipo_sinal` is "V" (N3.q25, N3.q28), and "V" in a row stands for "VERBAL" in the same
+   record's detail (N3.q32 with N3.q33, N3.q34 with N3.q35), so both are word marks (inference: the
+   pairs are national records; no EUTM detail was read). Their owners and status were not read:
+   INPI's detail failed for both (S17). That 9 and 42 are the classes of the product's app and web
+   app is this file's statement, not a register fact.
+4. Other CALM rows in 9, 41 or 42 (S10's 27 rows, listed by script from its saved answer):
+   wellness-type compounds (N3.q7), and compounds that are not: CALM DOT and WE PUT THE CALM IN DOT
+   COM in 9, 38 and 42, CALM SECURED in 9, 42 and 44, PLANMECA CALM in 9, CALM ICU in 35 and 42, KEEP
+   CALM AND CARRY ON in 9 and 14 (N3.q26), and CALM SEA in 35, 36 and 42 (N3.q27). CALMA (this
+   file's gloss: Spanish and Portuguese for calm, not a register fact) holds rows in 9, 41 and 42
+   (N3.q11). Among
+   S10's 27 rows, none holds a word for record, ledger, crypto, bitcoin or hold (the same listing,
+   read row by row; inference from the list).
 5. PROOF and "PROOF OF": EUTM application 019370556 is a row in classes 9 and 36 (N3.q8); INPI gives
    its date as 22-05-2020, where the 2026-11-09 search read "received 2026-05-26"; which is right,
    and its status, were not read. Proof of Asset 019295648 is a row in 9, 36, 41 and 42 (N3.q9).
@@ -148,10 +185,11 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
 ### Answer
 
 Partly established. Established: no record in INPI's index holds "proof of calm" or "proofofcalm"
-(N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of calm" (N3.q3); the earlier CALM EUTMs are
-still indexed (N3.q4, N3.q5); a CALM row in 9 and 42 (EUTM 18267986) was not named before
-(N3.q6); TALKING PROOF was filed since (N3.q10); CALM HEALTH and PROOF (IRs) stand granted in the EU
-(N3.q17, N3.q20); Rasa's CALM carries a total provisional refusal and a later limitation for the EU
+(N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of calm" (N3.q3); the earlier marks in 9,
+41 and 42 are still indexed (N3.q4, N3.q5, N3.q27, N3.q29 to N3.q31); two CALM word rows were not
+named before, EUTM 768481 in 9 and EUTM 18267986 in 9 and 42 (N3.q25, N3.q6, N3.q28); CALM rows in
+9, 41 or 42 include compounds that are not wellness-type (N3.q26); TALKING PROOF was filed since
+(N3.q10); CALM HEALTH and PROOF (IRs) stand granted in the EU (N3.q17, N3.q20); Rasa's CALM carries a total provisional refusal and a later limitation for the EU
 (N3.q13 to N3.q15). Not established: any EUTM's owner or status; the outcome of the opposition to
 Rasa's CALM; PROOF OF ACT; international registrations designating the EU filed since 2026-11-09.
 
@@ -208,7 +246,11 @@ records outside the EU beyond the four read.
 - Is EUTM 18267986, CALM in classes 9 and 42, a live earlier mark? For: it is an EUTM row in 9 and
   42 (N3.q6). Against: nothing read gives its status or owner; INPI's detail failed and EUIPO
   answered 403. Cautious default: treat it as a live word mark CALM in 9 and 42 until EUIPO's record
-  is read.
+  is read; its row's `tipo_sinal` "V" reads as word (N3.q28; Reading 3).
+- Is EUTM 768481, CALM in class 9, filed 1998-03-12, a live earlier mark? For: it is an EUTM word
+  row in 9 (N3.q25). Against: nothing read gives its status or owner; INPI's detail failed (S17).
+  Status unknown. Cautious default: treat it as a live word mark CALM in 9, as for 18267986, until
+  EUIPO's record is read.
 - What did the EU opposition to Rasa's CALM (IR 1817193) decide? For a live mark: the EU designation
   was limited on 2026-03-05 (N3.q14, N3.q15). Against: it carries a total provisional refusal for the
   EU (N3.q13) and no later EU event (S1). Cautious default: treat it as a possible earlier CALM in
