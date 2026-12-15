@@ -37,6 +37,10 @@ Not read: EUIPO eSearch plus, https://euipo.europa.eu/eSearch/ (connection reset
 - N1.q14, S8, class 42: "Software as a service (SAAS) services featuring software for"
 - N1.q15, S6 91298608 (against CALM MUSIC GURU), entry 17: "BD DECISION: OPP DISMISSED W/ PREJ"
 - N1.q16, S6 91298608, entry 16: "MOT TO AMEND APPLICATION"
+- N1.q17, S6 91298608, entry 5: "ANSWER"
+- N1.q18, S6 91298608, entries 7, 10, 12 and 14: "P MOT TO SUSP W/ CONSENT PEND SETTL NEGOTIATIONS"
+- N1.q19, S7 99445622 (ROOM FOR CALM), class 009: "Downloadable embroidery design patterns"
+- N1.q20, S7 99575562 (CALMCONNECT), class 041: "Providing online non-downloadable videos in the field of learning and education"
 
 ### The 55 proceedings, one row per target application
 
@@ -86,17 +90,17 @@ Copied by script from S5 to S7, newest first. Opp. opposition, Canc. petition to
 
 ### Reading
 
-- S5 lists 55 proceedings naming Calm.com, Inc. (N1.q1), not §3.8's 53; this read cannot say how that count was made. Calm.com is plaintiff or asks for time in 50 (14 oppositions, 2 petitions to cancel, 34 requests for time) and defends its CALM and DAILY CALM in 5.
-- Its 14 oppositions: 8 sustained, each after a notice of default or the applicant's withdrawal (N1.q2, N1.q3); 4 dismissed without prejudice after the applicant withdrew (N1.q8, N1.q9); 1 dismissed with prejudice after a motion to amend the application, the mark then registered (N1.q15, N1.q16); 1 pending (N1.q12). Inference from the history entries: none reached a decision on the merits, so no Board view of confusion with CALM exists in them; no decision PDF was read.
-- Of the 20 targets with a request for time only, 14 registered, among them THE ART OF CALM in class 41 education (N1.q5, N1.q6) and CALLM in class 42 software (N1.q11).
-- "<word> of calm": SCHOOL OF CALM (class 41 meditation courses, N1.q4), opposed in 2021 and abandoned after default (N1.q2, N1.q3); THE ART OF CALM (class 41), time asked in 2023, no opposition, registered (N1.q5, N1.q6). ROOM FOR CALM (classes 9 and 26, embroidery patterns) registered after a request for time.
-- Software or education in 9, 41 or 42 in 2026: CALM IMPACT (a coaching app, N1.q7), opposed, then withdrawn by its applicant (N1.q8, N1.q9); CALMCONNECT (class 41 videos), time asked. Earlier: CALM HUMBLE AND PATIENT (a wellness app, N1.q10), opposed and abandoned.
+- S5 lists 55 proceedings naming Calm.com, Inc. (N1.q1), not §3.8's 53; this read cannot say how that count was made. Data (S5, by script): Calm.com is plaintiff or asks for time in 50 (14 oppositions, 2 petitions to cancel, 34 requests for time) and defends its CALM and DAILY CALM in 5.
+- Its 14 oppositions, data from S6's history entries (by script), with a quoted example of each kind: 8 sustained, 4 after a notice of default (N1.q2, N1.q3) and 4 after the applicant withdrew; 4 dismissed without prejudice after the applicant withdrew (N1.q8, N1.q9); 1, 91298608 against CALM MUSIC GURU, dismissed with prejudice (N1.q15) after an answer (N1.q17), four consented suspensions pending settlement negotiations (N1.q18) and a motion to amend the application (N1.q16), the mark then registered (table, row 12); 1 pending (N1.q12). Inference from the history entries: none reached a decision on the merits, so no Board view of confusion with CALM exists in them; no decision PDF was read.
+- Data (the table, by script from S5 to S7): of the 20 targets with a request for time only, 14 registered, among them THE ART OF CALM in class 41 education (N1.q5, N1.q6) and CALLM in class 42 software (N1.q11).
+- "<word> of calm": SCHOOL OF CALM (class 41 meditation courses, N1.q4), opposed in 2021, the opposition sustained after default (N1.q2, N1.q3) and the application abandoned (table, row 31); THE ART OF CALM (class 41), time asked in 2023 and no opposition listed (data, S5), registered (N1.q5, N1.q6). ROOM FOR CALM (classes 9 and 26, among them embroidery patterns, N1.q19) registered after a request for time (table, row 3).
+- Software or education in 9, 41 or 42 in 2026: CALM IMPACT (a coaching app, N1.q7), opposed, then withdrawn by its applicant (N1.q8, N1.q9); CALMCONNECT (class 41 videos, N1.q20), time asked (table, row 2). Earlier: CALM HUMBLE AND PATIENT (a wellness app, N1.q10), opposed, the opposition sustained after the applicant withdrew and the application abandoned (data, S6 91287903; table, row 21).
 - CALM HEALTH holds protection in the EU (N1.q13) with class 42 software services (N1.q14); its record holds no opposition entry for the EU, and the statement of grant is dated 2023.
 - At the EUIPO: not established. The registers did not answer (Sources, Not read). S9 found no court case naming Calm.com, which is no proof that none exists.
 
 ### Answer
 
-At the US Board, Calm.com opposes or asks for time against marks built on CALM in classes 5 to 44, including "<word> of calm" and software and education in 9, 41 and 42. Every opposition that ended did so by default or withdrawal, none on the merits, and THE ART OF CALM and CALLM registered after Calm.com asked for time and filed nothing. Its oppositions at the EUIPO are not established.
+At the US Board, Calm.com opposes or asks for time against marks built on CALM, in classes 5 to 44 by the table's data, including "<word> of calm" (N1.q2 to N1.q6) and software and education in 9, 41 and 42 (N1.q7 to N1.q11, N1.q20). Of its 13 oppositions that ended, 12 ended after a notice of default or the applicant's withdrawal (data, S6; quoted examples N1.q2, N1.q3, N1.q8, N1.q9). One, 91298608 against CALM MUSIC GURU, ran its course otherwise: an answer (N1.q17), four consented suspensions pending settlement negotiations (N1.q18), a motion to amend the application (N1.q16), then dismissal with prejudice (N1.q15), and the mark registered (table, row 12). Inference from the history entries, with no decision PDF read: none of the 14 ended in a decision on the merits. THE ART OF CALM registered (N1.q6) and CALLM is registered (table, row 15) after Calm.com asked for time, and S5 lists no opposition against either (data). Its oppositions at the EUIPO are not established.
 
 ## N2. What an EU opposition has to show
 
