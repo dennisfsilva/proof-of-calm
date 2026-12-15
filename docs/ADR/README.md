@@ -65,7 +65,7 @@ in `.claude/rules/` list them per path.
 | 0037 | Scheduled jobs | Accepted | `.github/workflows` (scheduled jobs); `apps/web/server` (the cron route, M3) |
 | 0038 | Payments: merchant of record (deferred to M5, constraints recorded) | Accepted; its CSV-import finding settled by 0039 (all CSV import in the free core) | `packages/app` features: account, settings (M5) |
 | 0039 | Automation limits: no orders, no exchange keys, no address watching; CSV import in the free core | Accepted; its "same buy day" read by 0056 as the same month's buy, of at least half the estimate; its condition for reopening connections amended by 0060 | the product's scope; `packages/app/src/lib/adapters` (imports); `apps/web/server` |
-| 0040 | The name is Proof of Calm | Accepted | `packages/app/src/lib/brand`; the site pages; `apps/web/lib/pwa` |
+| 0040 | The name is Proof of Calm | Accepted; its Reading of 2026-12-15 (the name read: possible conflicts, not decided; the filing or a rename is the owner's question in `docs/LEGAL.md` §9) | `packages/app/src/lib/brand`; the site pages; `apps/web/lib/pwa` |
 | 0041 | Position and launch plan | Accepted; superseded in part by 0060 (the position, the first people, the release order) | `docs/GROWTH.md`; the site pages |
 | 0042 | `todayIn` lives in the shell's Clock adapter | Accepted | `packages/app/src/lib/adapters` (clock); `packages/core` (dates) |
 | 0043 | Class names are joined, not merged | Accepted; its plan-B trigger met, decided by 0045 | `packages/ui`; class names in `packages/app` |
