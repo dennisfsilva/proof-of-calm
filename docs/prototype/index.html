@@ -2322,9 +2322,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', none: 'No purchase this month',
     thisMonth: '{month} logged: {amount} on {date}.', loggedNone: '{month} logged: no purchase.', next: 'Next buy day: {date}.',
     progress: '{months} · {amount} put in through the plan since {first}', months: ['1 month logged', '{count} months logged'],
-    month: '{month} · {amount} on {date}', monthNone: '{month} · no purchase', notes: 'Your notes',
+    month: '{month} · {amount} on {date}', monthNone: '{month} · no purchase through the plan', notes: 'Your notes',
     sentence: 'In your words, {date}: “{sentence}”', exit: 'Your exit note of {date}: selling from {from} until {to}, all sold by {by}.',
-    remove: 'Remove', change: 'Change', changePlan: 'Change the plan', pause: 'Pause', resume: 'Resume', stop: 'Stop',
+    removeSentence: 'Remove this sentence', removeExit: 'Remove the exit note', changeExit: 'Change the exit note',
+    changePlan: 'Change the plan', pause: 'Pause', resume: 'Resume', stop: 'Stop',
     kept: 'This prototype does not change its invented plan. To see a plan in another state, use the strip above the page.',
     stopConfirm: 'The plan stops today. Your purchases and {months} stay.', stopYes: 'Stop the plan', stopNo: 'Keep the plan',
   };
@@ -2342,13 +2343,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   // The month is open on the buy day or late until answered. A pause or a stop then leaves it open, with its purchase
   // out of the record (openMonth, read by the shell's record()), and Resume asks it again (D43).
   const isOpen = () => S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !S.changes.answered;
-  // Your notes (D45); the budget's cuts: the exit note's Change and Change the plan open plan.kept, with no form.
+  // Your notes (D45); the budget's cuts: "Change the exit note" and "Change the plan" open plan.kept, with no form,
+  // under the opener's own label (S65).
   const notes = () => {
     const pn = S.changes.planNotes ?? {};
     const ex = PLAN.exit;
-    const sentence = pn.sentence === null ? '' : `${p(fill(W.sentence, { date: date(PLAN.set), sentence: PLAN.sentence }))}<p>${b('remove-sentence', W.remove)}</p>`;
+    const sentence = pn.sentence === null ? '' : `${p(fill(W.sentence, { date: date(PLAN.set), sentence: PLAN.sentence }))}<p>${b('remove-sentence', W.removeSentence)}</p>`;
     const exit = pn.exit === null ? ''
-      : `${p(fill(W.exit, { date: date(PLAN.set), from: date(ex.sellFrom), to: date(ex.sellTo), by: date(ex.outBy) }))}<p class="actions">${b('kept', W.change)}${b('remove-exit', W.remove)}</p>`;
+      : `${p(fill(W.exit, { date: date(PLAN.set), from: date(ex.sellFrom), to: date(ex.sellTo), by: date(ex.outBy) }))}<p class="actions">${b('kept', W.changeExit)}${b('remove-exit', W.removeExit)}</p>`;
     return sentence || exit ? `<h2>${W.notes}</h2>${sentence}${exit}` : '';
   };
   const act = {
@@ -2357,14 +2359,15 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     write: () => go('write'),
     'remove-sentence': () => change('planNotes', { ...S.changes.planNotes, sentence: null }),
     'remove-exit': () => change('planNotes', { ...S.changes.planNotes, exit: null }),
-    kept: () => panel({ heading: W.changePlan, body: p(W.kept) }),
+    kept: (t) => panel({ heading: t.textContent, body: p(W.kept) }),
     pause: () => {
       const open = isOpen();
       S.plan = S.plan === 'on' ? 'paused' : 'on';
       change('openMonth', open || undefined);
     },
+    // "Keep the plan" is Stop's cancel, so the panel adds none (S8, S66).
     stop: () =>
-      panel({ heading: W.stop, body: p(fill(W.stopConfirm, { months: monthsLogged(logged().count) })), actions: [
+      panel({ heading: W.stop, body: p(fill(W.stopConfirm, { months: monthsLogged(logged().count) })), close: false, actions: [
         { label: W.stopYes, run: () => { if (isOpen()) S.changes.openMonth = true; S.plan = 'off'; go('more'); } }, { label: W.stopNo },
       ] }),
   };
@@ -2389,7 +2392,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         <p class="actions">${b('kept', W.changePlan)}${b('pause', S.plan === 'on' ? W.pause : W.resume)}${b('stop', W.stop)}</p>`;
       root.addEventListener('click', (e) => {
         const t = e.target.closest('button[data-act]');
-        if (t && act[t.dataset.act]) act[t.dataset.act]();
+        if (t && act[t.dataset.act]) act[t.dataset.act](t);
       });
     },
   };
