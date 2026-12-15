@@ -1663,3 +1663,11 @@ the build prompt.
   use, so a read keeps one saved copy per record, and the second fetch of a quote from a saved
   Madrid page compares that page with an earlier live read instead of fetching a third time (#893;
   session 1b, #895, 2026-12-15).
+- Run the integration read and the content roles' read of the whole file on the gated trial merge,
+  before the wave's PRs open: their confirmed findings, and a perimeter breach, are then fixed on
+  the branches, each with a failing assertion first, and no Rework PR follows (#908 to #911;
+  session 2b, #906, 2026-12-15).
+- A content role's read of the built screens can remove a line its read of the strings table added:
+  counsel's table read put Italy's zero-cost rule on every Italian sale preview, and its read of the
+  whole file, with the person's own sale beside the line, marked it a breach (LEGAL §6 Q14; #909;
+  session 2b, #906, 2026-12-15).
