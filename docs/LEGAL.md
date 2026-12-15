@@ -913,3 +913,16 @@ and the filing. Each item stays open until a later read settles it:
   registers file's opening), and its class searches ran in 9, 41 and 42 only (S10 to S12). So a mark
   in class 36 alone is not among its findings (an inference); PROOF 019370556, in 9 and 36, was
   found through class 9 (N3.q8).
+
+Open on 2026-12-15, for the owner to answer (not the owner's own review; a lawyer has not read
+it):
+
+- Germany's holding dates on the public pages (§ 2(2) StBerG, open above). M4's app shows no date
+  for Germany while the question is open (`docs/ROADMAP.md`, M4), and the record page does not offer
+  Germany. The holding-date tool at `/en/holding-date` still computes one. `docs/BENCHMARK.md` §4
+  holds the question's default for the app's German line and its copy; this item covers the public
+  tool only. Until a read under ADR-0062 settles § 2(2) StBerG, the cautious default is that the tool
+  shows Germany's rule text, conditions, Sources and the date the rule was last reviewed, and
+  computes no holding date, as its country card does (`docs/JURISDICTIONS.md` §1). The tool keeps
+  computing Germany's dates until the owner decides; unless the owner chooses to keep them, the
+  default applies before M4's first share.
