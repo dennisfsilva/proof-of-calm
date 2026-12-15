@@ -167,6 +167,21 @@ svg.long-view { display: block; inline-size: 100%; }
 /* end region:plan */
 
 /* region:more */
+.more h2 { margin-block: 1.5rem 0.25rem; font-size: 1.125rem; }
+.more p { margin-block: 0.5rem; }
+.more a.go { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.more button.link { min-block-size: 2.75rem; padding-inline: 0; border: 0; background: none; color: LinkText; text-decoration: underline; }
+.more ul.rows { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.more form { display: grid; gap: 0.75rem; margin-block: 1rem; }
+.more .field { display: grid; gap: 0.25rem; margin: 0; }
+.more .field label, .more legend { font-weight: 700; }
+.more .field input { inline-size: 100%; }
+.more fieldset { margin: 0; padding: 0.5rem 1rem; border: 1px solid GrayText; border-radius: 0.5rem; }
+.more label.choice { display: flex; align-items: center; gap: 0.75rem; min-block-size: 2.75rem; }
+.more label.choice input { inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
+.more button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px CanvasText; font-weight: 700; }
+.more .change { margin-block-start: 1rem; padding: 0.25rem 1rem; border: 1px solid CanvasText; border-radius: 0.5rem; }
+.more [hidden] { display: none; }
 /* end region:more */
 </style>
 </head>
@@ -2292,6 +2307,206 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:plan
 
 // region:more
+(() => {
+  // More's words: 2b-notes.md (docs/prototype-more) as 2b-settlement.md settles them; reused rows copied from strings.md.
+  const M = {
+    h1: 'More', file: 'Record file', kept: 'The record file was last handed to your browser on {date}.',
+    keptNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
+    keep: 'Keep the record file', openFile: 'Open a record file', csv: 'Keep a spreadsheet copy (CSV)', del: 'Delete the record on this device',
+    keepBody: [
+      "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
+      "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app.",
+      'To use this record on another device, keep the record file and open it there.',
+    ],
+    deleteBody: 'This deletes the whole record on this device, the plan included, and cannot be undone. Only a kept record file brings it back.',
+    deleteYes: 'Delete the record', countryHead: 'Country', changeCountry: 'Change country',
+    country: {
+      pt: 'Portugal · 365\u2011day holding period · rule reviewed on {date}', de: 'Germany · days held, no holding dates',
+      it: 'Italy · no holding period · rule reviewed on {date}', fr: 'France · no holding period · rule reviewed on {date}',
+      nl: 'The Netherlands · no holding period · rule reviewed on {date}', unset: 'No country chosen',
+      other: 'Another country · Proof of Calm has no rules for it',
+    },
+    language: 'Language', english: 'English', lang: 'Português', langPanel: 'The app in Portuguese is written later in M4. This prototype is in English.',
+    plan: 'Monthly plan', planOff: 'Monthly plan: off', planOn: 'Monthly plan: on', planPaused: 'Monthly plan: paused', start: 'Start a plan',
+    planNeeds: 'A plan needs the 27-purchase record in this prototype.', amount: 'Amount (€)', coin: 'Coin', buyDay: 'Buy day (1 to 28)',
+    exchangeBuys: 'My exchange buys for me', preview: '{amount} of {coin} on day {day} of each month, from {date}.', startYes: 'Start the plan',
+    planKept: 'This prototype does not change its invented plan. To see a plan in another state, use the strip above the page.',
+    risk: 'Risk disclosure', how: 'How this works', about: 'About',
+    door: 'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
+    version: 'Prototype of 15\u00a0Dec\u00a02026', pages: 'Terms · Privacy · Contact. In the app, each opens its page. This prototype holds no links.',
+    cookies: 'Proof of Calm sets no cookie, runs no third-party script, and keeps no identifier; it counts some page visits as one number a day.',
+    riskPointer: 'In the app, this page holds the full risk disclosure. This prototype does not repeat it.',
+    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'the Netherlands', pt: 'Portugal', other: 'Another country', unset: 'No country chosen' },
+    now: 'Country now: {now}. After the change: {after}.', noCountry: 'no country', anotherCountry: 'another country',
+    dates: 'Holding dates: {now}; {after}.', datesNow: ['shown now', 'none now'],
+    datesAfter: {
+      pt: 'shown after the change', none: 'none after the change, as {country} has no holding period',
+      de: 'none after the change, as Proof of Calm shows none for Germany', unset: 'none after the change, as no country is chosen', other: 'none after the change',
+    },
+    sales: 'Sales: {now} now; {after} after.',
+    order: { fifo: 'matched first in, first out at each place', lifo: 'matched last in, first out across all places', none: 'not matched to purchases' },
+    moved: ['1 sale would be matched to other purchases.', '{count} sales would be matched to other purchases.'],
+    stays: 'Your purchases, sales, and moves stay as written; nothing is converted.',
+    yes: 'Change to {country}', yesUnset: 'Remove the country', yesOther: 'Change to another country',
+    no: 'Keep {country}', noUnset: 'Keep no country', noOther: 'Keep another country', keepFirst: 'Keep the record file first',
+    estimates: "Where you type an amount without units, Proof of Calm estimates them from that day's reference close. They stay marked estimated until you type the exact units or read a file.",
+    closes: "A reference close is a coin's price in euros at the end of a day, derived from Kraken and Bitstamp public data. Some are converted from US dollars at the ECB's rate. Worth uses the latest one, so it is a day behind.",
+    holdingDates: 'For Portugal, each purchase shows the day it leaves the 365\u2011day holding period, computed from your dates under the rule.',
+    rules: "Each country's rule",
+    meaning: "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax, under the conditions below.",
+    de: 'For Germany, the record shows days held, with no holding dates and no sale order.',
+    germany: "Germany's law sets a holding period for crypto (§\u00a023(1) sentence\u00a01 no.\u00a02 EStG); rule reviewed on {date}. Whether an app may show the day a purchase leaves it is an open question under German law on tax advice (§\u00a02 StBerG). Until it is answered, Proof of Calm shows no such dates for Germany.",
+    fr: 'France has no holding period for crypto: how long a coin is held does not change how its sale is taxed.',
+    nl: 'The Netherlands has no holding period for crypto. It taxes a deemed return on what you hold on 1\u00a0January, so how long you have held a coin does not change the tax.',
+    it: 'Italy has no holding period for crypto: a sale is taxable whatever the time held.',
+    noCryptoH1: 'Nothing to write down',
+    noCryptoBody: 'Proof of Calm keeps a record of the crypto you have bought. With no purchase, there is nothing to write down.',
+  };
+  const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const p = (t, cls = '') => `<p${cls ? ` class="${cls}"` : ''}>${t}</p>`;
+  const day = (iso) => date(iso).replace(/ /g, '\u00a0'); // a no-break space inside every date (2b-settlement.md)
+  const reviewed = () => day(COUNTRIES.pt.reviewed);
+  // Copied from the home region (sig, current's shape) and 2b-notes.md (trial, nextBuyDay); 2c hoists them into the shell.
+  const sig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
+  const trial = (more, fn) => { const keep = S.changes; S.changes = { ...keep, ...more }; try { return fn(); } finally { S.changes = keep; } };
+  const nextBuyDay = (d) => {
+    const t = today();
+    const [y, m] = [+t.slice(0, 4), +t.slice(5, 7)];
+    const [ny, nm] = +t.slice(8, 10) < d ? [y, m] : m === 12 ? [y + 1, 1] : [y, m + 1];
+    return `${ny}-${String(nm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  };
+  const keepPanel = () => {
+    let done = false;
+    const kept = () => {
+      if (!done) change('kept', { date: today(), time: '10:00', sig: sig() }); // Home's shape, so a keep here clears Home's line
+      done = true;
+    };
+    const d = panel({ heading: M.keep, body: M.keepBody.map((t) => p(t)).join(''), file: `proof-of-calm-record-${today()}.json` });
+    d.querySelector('.actions button:last-child').addEventListener('click', kept);
+    d.addEventListener('close', kept);
+  };
+  let chosen = null; // the country picked on #country, kept across a rerender (the keep panel's Done)
+
+  // More (D46): the record file, the country, the language, the plan, the two pages and About.
+  const startForm = () => {
+    const coins = Object.keys(COINS).filter((t) => record().purchases.some((x) => x.coin === t));
+    return `<form class="start" id="m-start" hidden novalidate>
+      <p class="field"><label for="m-amount">${M.amount}</label><input id="m-amount" name="amount" inputmode="decimal" autocomplete="off"></p>
+      <fieldset><legend>${M.coin}</legend><p class="actions">${coins.map((t) => `<button type="button" data-act="coin" data-coin="${t}" aria-pressed="false">${COINS[t]}</button>`).join('')}</p></fieldset>
+      <p class="field"><label for="m-day">${M.buyDay}</label><input id="m-day" name="day" type="number" min="1" max="28" inputmode="numeric"></p>
+      <label class="choice"><input type="checkbox" name="exchange">${M.exchangeBuys}</label>
+      <p class="preview" aria-live="polite"></p><p><button type="submit" class="primary">${M.startYes}</button></p></form>`;
+  };
+  const preview = (form) => {
+    const [a, d] = [form.elements.amount.value.trim(), Number(form.elements.day.value)];
+    const coin = form.querySelector('[aria-pressed="true"]')?.dataset.coin;
+    const cents = /^\d{1,7}([.,]\d{1,2})?$/.test(a) ? Number(a.split(/[.,]/)[0]) * 100 + Number((a.split(/[.,]/)[1] ?? '').padEnd(2, '0')) : 0;
+    const ok = cents > 0 && coin && Number.isInteger(d) && d >= 1 && d <= 28;
+    form.querySelector('.preview').textContent = ok ? put(M.preview, { amount: money(cents), coin: COINS[coin], day: d, date: day(nextBuyDay(d)) }) : '';
+  };
+  const more = (root) => {
+    const k = S.changes.kept?.date ?? (S.record === 'many' ? KEPT : null);
+    const plan =
+      S.plan !== 'off' ? `<p><a class="go" href="#plan">${S.plan === 'on' ? M.planOn : M.planPaused}</a></p>`
+      : S.record !== 'many' ? p(M.planOff) + p(M.planNeeds)
+      : `${p(M.planOff)}<p><button type="button" data-act="start" aria-expanded="false" aria-controls="m-start">${M.start}</button></p>${startForm()}`;
+    root.innerHTML = `<h1>${M.h1}</h1><h2>${M.file}</h2>${p(k ? put(M.kept, { date: day(k) }) : M.keptNone, 'kept')}
+      <p><button type="button" data-act="keep">${M.keep}</button></p><p><a class="go" href="#file">${M.openFile}</a></p>
+      <p><button type="button" data-act="csv">${M.csv}</button></p><p><button type="button" data-act="delete">${M.del}</button></p>
+      <h2>${M.countryHead}</h2>${p(put(M.country[C().code], { date: reviewed() }), 'country-row')}<p><a class="go" href="#country">${M.changeCountry}</a></p>
+      <h2>${M.language}</h2>${p(M.english)}<p><button type="button" class="link" data-act="lang" lang="pt">${M.lang}</button></p>
+      <h2>${M.plan}</h2>${plan}<ul class="rows"><li><a class="go" href="#risk">${M.risk}</a></li><li><a class="go" href="#how">${M.how}</a></li></ul>
+      <h2>${M.about}</h2>${p(M.door)}${p(M.version)}${p(M.pages)}${p(M.cookies)}`;
+  };
+
+  // Changing country (D47): the seven choices, then what changes before anything applies.
+  const name = (c) => (c === 'unset' ? M.noCountry : c === 'other' ? M.anotherCountry : COUNTRIES[c].name);
+  const changePreview = (root) => {
+    const [cur, to] = [C().code, chosen];
+    const box = root.querySelector('.change');
+    box.hidden = !to || to === cur;
+    if (box.hidden) return;
+    const t = COUNTRIES[to];
+    const after = t.rule.kind === 'days' ? M.datesAfter.pt : M.datesAfter[to] ?? put(M.datesAfter.none, { country: t.name });
+    const key = (from) => from.map((s) => JSON.stringify(s.from));
+    const [was, then] = [key(matched().sales), trial({ country: to }, () => key(matched().sales))];
+    const n = C().order && t.order ? was.filter((x, i) => x !== then[i]).length : 0;
+    const moved = n ? ` ${n === 1 ? M.moved[0] : put(M.moved[1], { count: n })}` : '';
+    const yes = to === 'unset' ? M.yesUnset : to === 'other' ? M.yesOther : put(M.yes, { country: t.name });
+    const no = cur === 'unset' ? M.noUnset : cur === 'other' ? M.noOther : put(M.no, { country: C().name });
+    box.innerHTML = `${p(put(M.now, { now: name(cur), after: name(to) }))}${p(put(M.dates, { now: M.datesNow[C().rule.kind === 'days' ? 0 : 1], after }))}
+      ${p(put(M.sales, { now: M.order[C().order ?? 'none'], after: M.order[t.order ?? 'none'] }) + moved)}${p(M.stays)}
+      <p class="actions"><button type="button" class="primary" data-act="change" data-code="${to}">${esc(yes)}</button><button type="button" data-act="stay">${esc(no)}</button></p>
+      <p><button type="button" class="link" data-act="keep">${M.keepFirst}</button></p>`;
+  };
+  const country = (root) => {
+    const radio = (c) => `<label class="choice"><input type="radio" name="country" value="${c}"${c === (chosen ?? C().code) ? ' checked' : ''}>${esc(M.chips[c])}</label>`;
+    root.innerHTML = `${back()}<h1>${M.changeCountry}</h1><fieldset><legend>${M.countryHead}</legend>${Object.keys(M.chips).map(radio).join('')}</fieldset>
+      <div class="change" aria-live="polite" hidden></div>`;
+    changePreview(root);
+  };
+
+  // How this works (D46, D49), the risk disclosure's pointer, and someone who owns no crypto (D7).
+  const how = (root) => {
+    const pt = put(T.computedFrom, { rule: T.rulePortugal, date: reviewed() });
+    root.innerHTML = `${back()}<h1>${M.how}</h1>${p(M.estimates)}${p(M.closes)}${p(M.holdingDates)}<h2>${M.rules}</h2>
+      ${p(M.meaning)}${p(pt)}${p(M.de)}${p(put(M.germany, { date: reviewed() }))}${p(M.fr)}${p(M.nl)}${p(M.it)}`;
+  };
+  const risk = (root) => {
+    root.innerHTML = `${back()}<h1>${M.risk}</h1>${p(M.door)}${p(M.riskPointer)}`;
+  };
+  const noCrypto = (root) => {
+    root.innerHTML = `${back()}<h1>${M.noCryptoH1}</h1>${p(M.noCryptoBody)}<ul class="rows"><li><a class="go" href="#risk">${M.risk}</a></li><li><a class="go" href="#how">${M.how}</a></li></ul>`;
+  };
+
+  const act = {
+    keep: keepPanel,
+    csv: () => panel({ heading: M.csv, file: `proof-of-calm-record-${today()}.csv` }),
+    delete: () =>
+      panel({
+        heading: M.del, body: p(M.deleteBody),
+        actions: [{ label: M.deleteYes, run: () => { setState({ ...S, record: 'empty' }); S.changes = {}; go('home'); } }],
+      }),
+    lang: () => panel({ heading: M.lang, body: p(M.langPanel) }),
+    start: (b, root) => {
+      const f = root.querySelector('#m-start');
+      f.hidden = !f.hidden;
+      b.setAttribute('aria-expanded', String(!f.hidden));
+    },
+    coin: (b, root) => {
+      for (const x of root.querySelectorAll('[data-act="coin"]')) x.setAttribute('aria-pressed', String(x === b));
+      preview(root.querySelector('#m-start'));
+    },
+    change: (b) => {
+      change('country', b.dataset.code);
+      go('more');
+    },
+    stay: () => go('more'),
+  };
+  R.more = {
+    render(view, main) {
+      const root = document.createElement('div');
+      root.className = 'more';
+      main.append(root);
+      if (view !== 'country') chosen = null;
+      ({ more, country, how, risk, 'no-crypto': noCrypto })[view](root);
+      root.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (b && act[b.dataset.act]) act[b.dataset.act](b, root);
+      });
+      root.addEventListener('input', (e) => e.target.form?.classList.contains('start') && preview(e.target.form));
+      root.addEventListener('change', (e) => {
+        if (e.target.name !== 'country') return;
+        chosen = e.target.value;
+        changePreview(root);
+      });
+      root.addEventListener('submit', (e) => {
+        e.preventDefault();
+        panel({ heading: M.startYes, body: p(M.planKept) });
+      });
+    },
+  };
+})();
 // end region:more
 
 strip();
