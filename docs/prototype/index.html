@@ -70,6 +70,27 @@ header .col { display: flex; align-items: center; justify-content: space-between
 /* end region:home */
 
 /* region:longview */
+.lv-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.lv-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.lv-group > span { margin-inline-end: 0.25rem; font-size: 0.875rem; }
+.lv-group button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px CanvasText; font-weight: 700; }
+.lv-fig { margin-block-start: 0.75rem; }
+svg.long-view { display: block; inline-size: 100%; }
+.long-view text { fill: CanvasText; font-size: 0.75rem; paint-order: stroke; stroke: Canvas; stroke-width: 4px; stroke-linejoin: round; }
+.long-view .lbl { font-size: 0.8125rem; }
+.long-view path, .long-view line { fill: none; stroke: CanvasText; stroke-linejoin: round; }
+.long-view .grid { stroke: GrayText; stroke-width: 1px; }
+.long-view .put, .long-view .held { stroke-width: 3px; }
+.long-view .worth { stroke-width: 1.5px; }
+.long-view .out { stroke-width: 2.5px; stroke-dasharray: 0.1 5; stroke-linecap: round; }
+.long-view .lv-goal-level { stroke-width: 1.5px; stroke-dasharray: 8 5; }
+.lv-scroll { overflow-x: auto; }
+.lv-scroll th, .lv-scroll td { white-space: nowrap; }
+.lv-small { font-size: 0.875rem; }
+.lv-link { padding-inline: 0; border: 0; background: none; color: LinkText; text-decoration: underline; }
+.lv-goal-form fieldset { margin: 0; padding: 0; border: 0; }
+.lv-goal-form label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; }
+.lv-goal-form input[type='radio'] { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
 /* end region:longview */
 
 /* region:record */
@@ -771,6 +792,254 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:home
 
 // region:longview
+// The long view under Home's sentence (D16 to D20): the chart drawn at its column's width, its table view, the goal.
+(() => {
+  const L = {
+    heading: 'Over time', show: 'Show', money: 'Money', units: 'Units', range: 'Range', year: '1 year', all: 'All',
+    putIn: 'Money put in', worth: "Worth of the units listed, at each day's reference close", takenOut: 'Money taken out',
+    held: '{coin} held', goalMoney: 'Goal: {goal} put in', goalUnits: 'Goal: {goal} {ticker}',
+    name: 'Chart of money put in, money taken out, and worth, {first} to {last}. The table lists the same figures.',
+    nameUnits: 'Chart of {coin} held, {first} to {last}. The table lists the same figures.',
+    noUnits: 'The chart draws no worth line while a purchase has no units: type them on its line in Record.',
+    data: '{source}, {first} to {last}. Past performance is not a reliable indicator of future results.',
+    source: 'Reference closes derived from Kraken and Bitstamp public data', invented: '(prices invented for this prototype)',
+    toTable: 'Show as a table', toChart: 'Show as a chart',
+    caption: "Money put in, money taken out, units, and worth at each month's end, {first} to {last}. The last column sets worth and money taken out together against money put in.",
+    date: 'Date', putCol: 'Put in to date', outCol: 'Taken out to date', worthCol: 'Worth', against: 'Against money put in',
+    below: '{amount} below', above: '{amount} above', even: 'The same', estimated: '(estimated)',
+    set: 'Set a goal', goalIn: 'Goal in', goalMoney2: 'Money put in', unitsOf: 'Units of {coin}', amount: 'Goal (€)',
+    amountUnits: 'Goal ({ticker})', save: 'Save the goal', cancel: 'Cancel', invalid: 'Type a goal of more than 0.',
+    line: 'Goal: {goal} put in. Put in by {date}: {putIn}.', lineUnits: 'Goal: {goal} {ticker}. Held on {date}: {units} {ticker}.',
+    reached: 'Goal reached on {date}: {goal} put in.', reachedUnits: 'Goal reached on {date}: {goal} {ticker} held.',
+    change: 'Change the goal', remove: 'Remove the goal',
+  };
+  const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const ui = { show: 'money', coin: null, range: 'all', table: false, form: false, kind: 'money', typed: '', invalid: false };
+  const dc = (v, k) => `${String(v).padStart(k + 1, '0').slice(0, -k)}.${String(v).padStart(k + 1, '0').slice(-k)}`;
+  const bare = (u, t) => units(u, t).slice(0, -t.length - 1);
+  const yearBefore = (iso) => `${+iso.slice(0, 4) - 1}${iso.slice(4) === '-02-29' ? '-02-28' : iso.slice(4)}`;
+  const worthOf = (held, d) =>
+    Object.entries(held).reduce((w, [t, u]) => {
+      const c = u > 0 ? closeOf(t, d) : null;
+      return c === null ? w : w + Number((BigInt(u) * BigInt(c) + 50000000n) / 100000000n);
+    }, 0);
+  // One pass over the days of the range: money put in, money taken out, units per coin and worth at each day's close.
+  const model = () => {
+    const rec = record();
+    const last = latestClose();
+    const ps = rec.purchases.filter((p) => p.date <= last);
+    if (!ps.length) return null;
+    const first = ps[0].date;
+    const start = ui.range === 'year' || first > yearBefore(last) ? yearBefore(last) : first;
+    const ev = new Map();
+    const at = (d, e) => ev.set(d, [...(ev.get(d) || []), e]);
+    for (const p of ps) at(p.date, { c: p.coin, u: p.units ?? 0, put: p.paid ?? 0, est: p.source === 'estimated' });
+    for (const s of rec.sales) if (s.date <= last) at(s.date, { c: s.coin, u: -s.units, out: s.received });
+    for (const m of rec.moves) if (m.date <= last) at(m.date, { c: m.coin, u: -m.fee });
+    const held = {};
+    const est = {};
+    let [pin, out] = [0, 0];
+    const apply = (e) => {
+      held[e.c] = (held[e.c] ?? 0) + e.u;
+      est[e.c] = est[e.c] || e.est;
+      pin += e.put ?? 0;
+      out += e.out ?? 0;
+    };
+    for (const [d, es] of ev) if (d < start) es.forEach(apply);
+    const days = [];
+    for (let i = 0, d = start; d <= last; i++, d = addDays(start, i)) {
+      for (const e of ev.get(d) || []) apply(e);
+      days.push({ d, put: pin, out, held: { ...held }, est: { ...est }, worth: worthOf(held, d) });
+    }
+    const coins = Object.keys(COINS).filter((t) => ps.some((p) => p.coin === t));
+    const noUnits = ps.some((p) => p.units === null);
+    return { rec, first, start, last, days, coins, noUnits, young: first > yearBefore(last) };
+  };
+  const nice = (max, s) => {
+    while (s * 10 <= max / 3) s *= 10;
+    return [s, 2 * s, 5 * s, 10 * s].find((k) => k * 3 >= max);
+  };
+  const wrap = (text, n) =>
+    text.split(' ').reduce((ls, w) => (ls.length && `${ls.at(-1)} ${w}`.length <= n ? [...ls.slice(0, -1), `${ls.at(-1)} ${w}`] : [...ls, w]), []);
+  // The SVG as markup at the figure's width: stepped put in (first, heaviest), worth, taken out (dotted), the goal (dashed).
+  const paint = (fig, m) => {
+    const W = Math.round(fig.clientWidth);
+    fig.lvW = W;
+    if (!W) return;
+    const H = Math.round(Math.min(320, Math.max(220, W * 0.55)));
+    const [top, bot, n, goal, t] = [6, 24, m.days.length - 1, S.changes.goal, ui.coin];
+    const isMoney = ui.show === 'money';
+    const lines = isMoney
+      ? [
+          { cls: 'put', v: m.days.map((d) => d.put), step: true, label: L.putIn },
+          ...(m.noUnits ? [] : [{ cls: 'worth', v: m.days.map((d) => (d.d < m.first ? null : d.worth)), label: L.worth }]),
+          ...(m.days[n].out ? [{ cls: 'out', v: m.days.map((d) => d.out), step: true, label: L.takenOut }] : []),
+        ]
+      : [{ cls: 'held', v: m.days.map((d) => d.held[t] ?? 0), step: true, label: put(L.held, { coin: COINS[t] }) }];
+    const level = goal && (isMoney ? goal.kind === 'money' : goal.kind === 'units' && goal.coin === t) ? goal.value : null;
+    const max = Math.max(level ?? 0, ...lines.flatMap((l) => l.v.filter((v) => v !== null)));
+    const step = nice(max, isMoney ? 100 : 1);
+    const ymax = step * Math.max(1, Math.ceil(max / step));
+    const x = (i) => Math.round((2 + (n ? (i / n) * (W - 4) : W - 4)) * 10) / 10;
+    const y = (v) => Math.round((top + (1 - v / ymax) * (H - top - bot)) * 10) / 10;
+    const fmt = isMoney
+      ? (v) => new Intl.NumberFormat(C().locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(String(BigInt(v) / 100n))
+      : (v) => `${new Intl.NumberFormat(C().locale, { maximumFractionDigits: 8 }).format(dc(v, 8))} ${t}`;
+    let svg = '';
+    for (let v = 0; v <= ymax; v += step) svg += `<line class="grid" x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v) - 4}">${esc(fmt(v))}</text>`;
+    const [a, b] = [date(m.start), date(m.last)];
+    for (let i = 1; i <= n; i++) {
+      const d = m.days[i].d;
+      if (d.endsWith('-01-01') && x(i) > a.length * 6.5 + 24 && x(i) < W - b.length * 6.5 - 24) {
+        svg += `<line class="grid" x1="${x(i)}" x2="${x(i)}" y1="${H - bot}" y2="${H - bot + 5}"/><text x="${x(i)}" y="${H - 4}" text-anchor="middle">${d.slice(0, 4)}</text>`;
+      }
+    }
+    svg += `<text x="0" y="${H - 4}">${a}</text><text x="${W}" y="${H - 4}" text-anchor="end">${b}</text>`;
+    const labels = [];
+    for (const l of lines) {
+      const i0 = l.v.findIndex((v) => v !== null);
+      let d = `M${x(i0)} ${y(l.v[i0])}`;
+      for (let i = i0 + 1; i <= n; i++) if (!l.step || l.v[i] !== l.v[i - 1]) d += l.step ? `H${x(i)}V${y(l.v[i])}` : `L${x(i)} ${y(l.v[i])}`;
+      svg += `<path class="${l.cls}" d="${d}H${x(n)}"/>`;
+      labels.push({ text: l.label, at: y(l.v[n]) });
+    }
+    if (level !== null) {
+      svg += `<line class="lv-goal-level" x1="0" x2="${W}" y1="${y(level)}" y2="${y(level)}"/>`;
+      const words = isMoney ? put(L.goalMoney, { goal: money(level) }) : put(L.goalUnits, { goal: bare(level, t), ticker: t });
+      labels.push({ text: words, at: y(level), cls: 'lv-goal-label' });
+    }
+    // Direct labels at the right end, above their line, pushed apart so none overlaps another.
+    const chars = Math.max(16, Math.floor((W * 0.5) / 7));
+    const boxes = labels.map((l) => ({ ...l, ls: wrap(l.text, chars) })).map((l) => ({ ...l, h: l.ls.length * 15, top: l.at - 6 - l.ls.length * 15 }));
+    boxes.sort((p, q) => p.top - q.top);
+    boxes.forEach((l, i) => (l.top = Math.max(l.top, 2, i ? boxes[i - 1].top + boxes[i - 1].h + 2 : 2)));
+    for (let i = boxes.length - 1, lim = H - bot - 2; i >= 0; lim = boxes[i].top - 2, i--) boxes[i].top = Math.min(boxes[i].top, lim - boxes[i].h);
+    for (const l of boxes) {
+      const ts = l.ls.map((s, i) => `<tspan x="${W - 4}" dy="${i ? 15 : 0}">${esc(s)}</tspan>`).join('');
+      svg += `<text class="lbl ${l.cls || ''}" x="${W - 4}" y="${l.top + 12}" text-anchor="end">${ts}</text>`;
+    }
+    const name = isMoney ? put(L.name, { first: a, last: b }) : put(L.nameUnits, { coin: COINS[t], first: a, last: b });
+    fig.innerHTML = `<svg class="long-view" role="img" aria-label="${esc(name)}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  };
+  // Table rows: each month's end in the range and the latest close day; a record under a year old: each purchase day.
+  const table = (m) => {
+    const rows = m.days.filter((d, i) =>
+      d.d >= m.first && (i === m.days.length - 1 || (m.young ? m.rec.purchases.some((p) => p.date === d.d) : addDays(d.d, 1).endsWith('-01'))),
+    );
+    const cell = (r) => {
+      const gap = r.worth + r.out - r.put;
+      const words = gap > 0 ? put(L.above, { amount: money(gap) }) : gap < 0 ? put(L.below, { amount: money(-gap) }) : L.even;
+      const est = m.coins.some((t) => r.est[t]) ? ` ${L.estimated}` : '';
+      const held = m.coins.map((t) => `<td class="num">${r.est[t] ? `${units3(r.held[t] ?? 0, t)} ${L.estimated}` : units(r.held[t] ?? 0, t)}</td>`);
+      return `<tr><th scope="row">${date(r.d)}</th><td class="num">${money(r.put)}</td><td class="num">${money(r.out)}</td>${held.join('')}<td class="num">${money(r.worth)}${est}</td><td>${words}</td></tr>`;
+    };
+    const cols = [L.date, L.putCol, L.outCol, ...m.coins.map((t) => put(L.held, { coin: COINS[t] })), L.worthCol, L.against];
+    const cap = put(L.caption, { first: date(m.start), last: date(m.last) });
+    return `<div class="lv-scroll" tabindex="0" role="region" aria-labelledby="lv-cap"><table><caption id="lv-cap" class="lv-small">${esc(cap)}</caption><thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(cell).join('')}</tbody></table></div>`;
+  };
+  // The goal: never derived (no date to reach it, no pace, no share); reached on the day the level was last met.
+  const goalBlock = (m) => {
+    const g = S.changes.goal;
+    const btn = (k, label) => `<button type="button" class="lv-link" data-k="${k}">${label}</button>`;
+    if (ui.form) {
+      const held = holdingsAt(today());
+      const coins = m.coins.filter((t) => Object.values(held).some((h) => (h[t] ?? 0) > 0));
+      const opt = (v, label) => `<label><input type="radio" name="lv-kind" value="${v}"${ui.kind === v ? ' checked' : ''}>${esc(label)}</label>`;
+      const t = ui.kind.slice(6);
+      const err = ui.invalid ? `<p id="lv-invalid">${L.invalid}</p>` : '';
+      return `<form class="lv-goal-form" novalidate><fieldset><legend>${L.goalIn}</legend>${opt('money', L.goalMoney2)}${coins.map((c) => opt(`units:${c}`, put(L.unitsOf, { coin: COINS[c] }))).join('')}</fieldset>
+        <label><span class="lv-amount">${t ? put(L.amountUnits, { ticker: t }) : L.amount}</span><input name="lv-goal" inputmode="decimal" autocomplete="off" value="${esc(ui.typed)}"${ui.invalid ? ' aria-invalid="true" aria-describedby="lv-invalid"' : ''}></label>${err}
+        <p class="actions"><button type="submit">${L.save}</button><button type="button" data-k="goal:cancel">${L.cancel}</button></p></form>`;
+    }
+    if (!g) return `<p>${btn('goal:set', L.set)}</p>`;
+    let [v, since] = [0, null];
+    const r = m.rec;
+    const evs = g.kind === 'money'
+      ? r.purchases.map((p) => [p.date, p.paid ?? 0])
+      : [...r.purchases.map((p) => [p.date, p.coin === g.coin ? (p.units ?? 0) : 0]), ...r.sales.map((s) => [s.date, s.coin === g.coin ? -s.units : 0]), ...r.moves.map((x) => [x.date, x.coin === g.coin ? -x.fee : 0])];
+    for (const [d, u] of evs.filter((e) => e[0] <= today()).sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
+      v += u;
+      since = v >= g.value ? (since ?? d) : null;
+    }
+    const f = g.kind === 'money' ? (c) => money(c) : (c) => bare(c, g.coin);
+    const text = since
+      ? put(g.kind === 'money' ? L.reached : L.reachedUnits, { date: date(since), goal: f(g.value), ticker: g.coin })
+      : put(g.kind === 'money' ? L.line : L.lineUnits, { goal: f(g.value), date: date(today()), putIn: f(v), units: f(v), ticker: g.coin });
+    return `<p class="lv-goal">${esc(text)}</p><p class="actions">${btn('goal:change', L.change)}${btn('goal:remove', L.remove)}</p>`;
+  };
+  const parse = (s, k) => {
+    const t = s.replace(/[\s  €]/g, '');
+    if (!/^\d[\d.,]*$/.test(t)) return null;
+    const i = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+    const dot = i >= 0 && !(k === 2 && t.length - i - 1 === 3);
+    const [int, frac] = dot ? [t.slice(0, i).replace(/[.,]/g, ''), t.slice(i + 1)] : [t.replace(/[.,]/g, ''), ''];
+    if (frac.length > k) return null;
+    const v = BigInt(int || '0') * 10n ** BigInt(k) + BigInt(frac.padEnd(k, '0') || '0');
+    return v > 0n && v <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(v) : null;
+  };
+  const render = (el) => {
+    el.lvObs?.disconnect();
+    const m = model();
+    if (!m) return el.replaceChildren();
+    if (!m.coins.includes(ui.coin)) ui.coin = m.coins[0];
+    const b = (k, label, on) => `<button type="button" data-k="${k}" aria-pressed="${on}">${esc(label)}</button>`;
+    const group = (name, items) => `<div class="lv-group" role="group" aria-label="${name}"><span aria-hidden="true">${name}</span>${items.join('')}</div>`;
+    const isMoney = ui.show === 'money';
+    el.innerHTML = `<h2>${L.heading}</h2><div class="lv-controls">${group(L.show, [b('show:money', L.money, isMoney), b('show:units', L.units, !isMoney)])}
+      ${isMoney ? '' : group(L.units, m.coins.map((t) => b(`coin:${t}`, COINS[t], t === ui.coin)))}${group(L.range, [b('range:year', L.year, ui.range === 'year'), b('range:all', L.all, ui.range === 'all')])}</div>
+      <div class="lv-fig">${ui.table ? table(m) : ''}</div>${!ui.table && isMoney && m.noUnits ? `<p>${L.noUnits}</p>` : ''}
+      <p><button type="button" class="lv-link" data-k="table">${ui.table ? L.toChart : L.toTable}</button></p>
+      <p class="lv-small">${esc(put(L.data, { source: L.source, first: date(m.first > m.start ? m.first : m.start), last: date(m.last) }))} ${L.invented}</p>${goalBlock(m)}`;
+    const fig = el.querySelector('.lv-fig');
+    if (!ui.table) {
+      paint(fig, m);
+      const ro = new ResizeObserver(() => (fig.isConnected ? Math.round(fig.clientWidth) !== fig.lvW && paint(fig, m) : ro.disconnect()));
+      ro.observe(fig);
+      el.lvObs = ro;
+    }
+    const redo = (k) => {
+      render(el);
+      el.querySelector(`[data-k="${k}"]`)?.focus();
+    };
+    const keep = (goal, k) => {
+      ui.form = false;
+      change('goal', goal);
+      if (el.isConnected) render(el);
+      document.querySelector(`[data-k="${k}"]`)?.focus();
+    };
+    el.onclick = (e) => {
+      const k = e.target.closest('[data-k]')?.dataset.k;
+      if (!k) return;
+      const [what, val] = k.split(':');
+      if (what === 'show' || what === 'coin' || what === 'range') ui[what] = val;
+      if (what === 'table') ui.table = !ui.table;
+      if (what === 'goal' && val === 'remove') return keep(undefined, 'goal:set');
+      if (what === 'goal') {
+        const g = S.changes.goal;
+        Object.assign(ui, { form: val !== 'cancel', invalid: false, kind: g ? (g.kind === 'money' ? 'money' : `units:${g.coin}`) : 'money' });
+        ui.typed = g ? new Intl.NumberFormat(C().locale, { useGrouping: false, maximumFractionDigits: 8 }).format(dc(g.value, g.kind === 'money' ? 2 : 8)) : '';
+        if (val === 'cancel') return redo(g ? 'goal:change' : 'goal:set');
+        render(el);
+        return el.querySelector('[name="lv-goal"]').focus();
+      }
+      redo(k);
+    };
+    el.onchange = (e) => {
+      if (e.target.name !== 'lv-kind') return;
+      ui.kind = e.target.value;
+      el.querySelector('.lv-amount').textContent = ui.kind === 'money' ? L.amount : put(L.amountUnits, { ticker: ui.kind.slice(6) });
+    };
+    el.onsubmit = (e) => {
+      e.preventDefault();
+      ui.typed = el.querySelector('[name="lv-goal"]').value;
+      const value = parse(ui.typed, ui.kind === 'money' ? 2 : 8);
+      ui.invalid = value === null;
+      if (ui.invalid) return redo('x') || el.querySelector('[name="lv-goal"]').focus();
+      keep(ui.kind === 'money' ? { kind: 'money', value } : { kind: 'units', coin: ui.kind.slice(6), value }, 'goal:change');
+    };
+  };
+  R.longview = { render };
+})();
 // end region:longview
 
 // region:record
