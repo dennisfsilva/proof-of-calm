@@ -1655,3 +1655,11 @@ the build prompt.
   the set each caller needs: #848 narrowed `pageCoins` for the record page's search, and the keep page
   and the record island's name and decimals lookup both still needed the full set, which cost two review
   rounds, an integration finding and a fix PR (#853; session 7, #773, 2026-12-11).
+- Brief a research builder to label every statement that is not a quote, as data copied by script,
+  an inference or the file's own reading, and to state each Answer from its quotes alone: every
+  finding of the two research files' four review rounds was an Answer or a reading that went past
+  its quotes (#892, #893; session 1b, #895, 2026-12-15).
+- Read WIPO's Madrid Monitor by hand only: its terms §6(a)(ii) count automated queries as unfair
+  use, so a read keeps one saved copy per record, and the second fetch of a quote from a saved
+  Madrid page compares that page with an earlier live read instead of fetching a third time (#893;
+  session 1b, #895, 2026-12-15).
