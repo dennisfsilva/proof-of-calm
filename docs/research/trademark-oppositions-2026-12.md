@@ -150,4 +150,4 @@ An EU opposition on the CALM marks must show, under Art. 8(1)(b), identical or s
 
 - Oppositions at the EUIPO or at national offices: those registers did not answer.
 - Settlements, letters or coexistence agreements that never reached a register.
-- How the Board, the EUIPO or a court would read PROOF OF CALM: no proceeding above reached the merits, and US law is not the EU test. S7's goods are current lists, which may have been amended.
+- How the Board, the EUIPO or a court would read PROOF OF CALM. Inference from the history entries, as in N1's Reading: none of the 14 oppositions reached a decision on the merits. The three petitions to cancel, CALMKIDDO (92077473, CAN GRANTED, the mark CANCELLED - SECTION 7), TAKE A DEEP BREATH (92073190, CAN DENIED W/PREJ) and DAILY CALM (92089131, CAN DENIED W/O PREJ), ended as the table shows (data); how they were decided is not established, since this read did not read their histories or decisions. US law is not the EU test. S7's goods are current lists, which may have been amended.
