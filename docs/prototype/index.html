@@ -51,7 +51,6 @@ header .col { display: flex; align-items: center; justify-content: space-between
 .strip label { display: grid; gap: 0.25rem; }
 .strip select { inline-size: 100%; }
 .strip .reset { margin-block-end: 0.75rem; }
-.rule details summary { min-block-size: 2.75rem; cursor: pointer; }
 
 /* region:home */
 /* end region:home */
@@ -87,7 +86,7 @@ header .col { display: flex; align-items: center; justify-content: space-between
 <main class="col"></main>
 <script>
 'use strict';
-// The shell's words (strings.md, Shell, as settled by counsel and brand), and Portugal's rule block (record.rule.*).
+// The shell's words (strings.md, Shell, as settled by counsel and brand) and Portugal's computed-from line.
 const T = {
   nav: { home: 'Home', record: 'Record', plan: 'Plan', more: 'More' },
   back: { home: 'Back to Home', record: 'Back to Record', more: 'Back to More' },
@@ -109,10 +108,8 @@ const T = {
   reset: 'Reset this state',
   one: '1 purchase',
   other: '{count} purchases',
-  meaning: "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax, under the conditions below.",
-  more: 'Show {count} more conditions',
   computedFrom: 'Computed from your dates under {rule}; rule reviewed on {date}.',
-  rulePortugal: "Portugal's 365‑day rule (art. 10 n.º 22 CIRS)",
+  rulePortugal: "Portugal's 365\u2011day rule (art.\u00a010 n.º\u00a022 CIRS)",
 };
 const OPT = {
   country: { pt: 'Portugal', de: 'Germany (no holding dates)', fr: 'France (units only)', nl: 'the Netherlands (units only)', it: 'Italy (no holding period)', unset: 'Not chosen', other: 'Another country' },
@@ -315,18 +312,12 @@ const nn = (n) => String(n).padStart(2, '0');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const $ = (s) => document.querySelector(s);
 
-// Portugal's rule block (D48) and the Sources panel: titles only, no links (D3).
+// Portugal's computed-from line (D48; the rule block is Record's) and the Sources panel: titles, no links (D3).
 const computedFrom = () => (C().code === 'pt' ? fill(T.computedFrom, { rule: T.rulePortugal, date: date(C().reviewed) }) : '');
 const sourcesButton = () => {
   if (!C().reviewed) return '';
   const name = C().code === 'pt' ? T.sourcesName : fill(T.sourcesNameOther, { country: C().name }).replace("s's ", "s' ");
   return `<button type="button" data-act="sources" aria-label="${esc(name)}">${T.sources}</button>`;
-};
-const ruleBlock = () => {
-  if (C().code !== 'pt') return '';
-  const [first, ...rest] = C().conditions;
-  const more = rest.map((c) => `<p>${esc(c)}</p>`).join('');
-  return `<div class="rule"><p>${esc(T.meaning)}</p><p>${esc(first)}</p><details><summary>${fill(T.more, { count: rest.length })}</summary>${more}</details><p>${esc(computedFrom())}</p>${sourcesButton()}</div>`;
 };
 const panel = ({ heading, body = '', file, actions = [] }) => {
   const d = document.createElement('dialog');
@@ -439,7 +430,7 @@ const strip = () => {
 // The shell's API for the screens' regions (names fixed by the design note), also reachable as proto.api.
 const api = {
   ...{ R, S, go, rerender, change, COUNTRIES, C, today, latestClose, lastOpen, COINS, closeOf, record, PLAN, KEPT },
-  ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, matched, ruleBlock, computedFrom, sourcesButton, back },
+  ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, matched, computedFrom, sourcesButton, back },
   ...{ money, units, units3, date, month, plural, countPurchases, addDays, daysBetween, panel, esc },
 };
 const viewsFor = (st) => {
