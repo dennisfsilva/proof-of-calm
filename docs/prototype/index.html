@@ -19,7 +19,7 @@
 body { margin: 0; background: Canvas; color: CanvasText; padding-block-end: 4rem; }
 .col { box-sizing: border-box; max-inline-size: 40rem; margin-inline: auto; padding-inline: 1rem; }
 main { padding-block: 1rem 2rem; }
-h1 { font-size: 1.5rem; line-height: 1.25; }
+h1 { margin-inline: -0.25rem; padding: 0.125rem 0.25rem; font-size: 1.5rem; line-height: 1.25; }
 a { color: LinkText; }
 :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 button, select, input, textarea { box-sizing: border-box; min-block-size: 2.75rem; max-inline-size: 100%; font: inherit; font-size: 1rem; }
@@ -37,13 +37,13 @@ header { border-block-end: 1px solid GrayText; }
 header .col { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3rem; }
 .app { margin: 0; font-weight: 700; }
 #nav { position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 1; display: flex; border-block-start: 1px solid GrayText; background: Canvas; }
-#nav a { display: flex; flex: 1; align-items: center; justify-content: center; min-block-size: 3rem; border-block: 2px solid transparent; color: CanvasText; text-decoration: none; }
-#nav a[aria-current] { border-block-start-color: CanvasText; font-weight: 700; }
+:where(#nav) a { display: flex; flex: 1; align-items: center; justify-content: center; min-block-size: 3rem; border-block: 2px solid transparent; color: CanvasText; text-decoration: none; }
+:where(#nav) a[aria-current] { border-block-start-color: CanvasText; font-weight: 700; }
 @media (min-width: 48rem) {
   body { padding-block-end: 0; }
   #nav { position: static; gap: 1.5rem; border: 0; background: none; }
-  #nav a { flex: none; }
-  #nav a[aria-current] { border-block-start-color: transparent; border-block-end-color: CanvasText; }
+  :where(#nav) a { flex: none; }
+  :where(#nav) a[aria-current] { border-block-start-color: transparent; border-block-end-color: CanvasText; }
 }
 .strip { border-block-end: 1px dashed CanvasText; background: ButtonFace; color: ButtonText; font-size: 0.875rem; }
 .strip summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; }
@@ -193,11 +193,12 @@ svg.long-view { display: block; inline-size: 100%; }
 // The shell's words (strings.md, Shell, as settled by counsel and brand) and Portugal's computed-from line.
 const T = {
   nav: { home: 'Home', record: 'Record', plan: 'Plan', more: 'More' },
-  back: { home: 'Back to Home', record: 'Back to Record', more: 'Back to More' },
+  back: { home: 'Back to Home', record: 'Back to Record', plan: 'Back to Plan', more: 'Back to More' },
   docTitle: '{view} · Proof of Calm',
   stubHeading: 'Built in a later branch',
   stubBody: 'This screen of the prototype is built in a later branch.',
   done: 'Done',
+  cancel: 'Cancel',
   file: 'The app would now hand {file} to your browser. This prototype writes no file.',
   sources: 'Sources',
   sourcesName: "Sources for Portugal's holding rule",
@@ -214,9 +215,28 @@ const T = {
   other: '{count} purchases',
   computedFrom: 'Computed from your dates under {rule}; rule reviewed on {date}.',
   rulePortugal: "Portugal's 365\u2011day rule (art.\u00a010 n.º\u00a022 CIRS)",
+  // Held (Home and Record) and the record file (Home, More and Read a file), moved from Home's words (2c-strings S5 to S14).
+  held: {
+    item: '{coin} {units}\u00a0{ticker}', est: '{coin} {units}\u00a0{ticker} (with estimated units)',
+    waiting: ", not counting the purchase of {date}, whose units are estimated once that day's reference close is published",
+    none: '{coin}: units estimated once the reference close of {date} is published',
+  },
+  fileNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
+  fileMany: 'The record file was last handed to your browser on {date}. Written down after that: {purchases}.',
+  fileOne: 'The record file was last handed to your browser on {date}; 1 purchase was written down after that.',
+  fileChanged: 'The record file was last handed to your browser on {date}; the record changed after that.',
+  keep: 'Keep the record file',
+  keepBody: [
+    "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
+    'On an iPhone, in Safari: Share, then Add to Home Screen.',
+    "On other devices: the browser's install item, in its menu or address bar, where it has one.",
+    "On an iPhone, install the app first, then open the record file in the installed app: it keeps its own storage, apart from Safari's.",
+    'To use this record on another device, keep the record file and open it there.',
+  ],
+  kept: 'The record file was handed to your browser on {date}.',
 };
 const OPT = {
-  country: { pt: 'Portugal', de: 'Germany (no holding dates)', fr: 'France (units only)', nl: 'the Netherlands (units only)', it: 'Italy (no holding period)', unset: 'Not chosen', other: 'Another country' },
+  country: { pt: 'Portugal', de: 'Germany (no holding dates)', fr: 'France (units only)', nl: 'The Netherlands (units only)', it: 'Italy (no holding period)', unset: 'Not chosen', other: 'Another country' },
   record: { empty: 'Empty', one: 'One purchase', many: '27 purchases' },
   plan: { off: 'Off', on: 'On', paused: 'Paused' },
   day: { plain: 'Nothing to do', buyday: 'Buy day', late: 'Buy day passed', passing: 'A purchase leaves its holding period', newyear: 'First open of the year' },
@@ -231,10 +251,10 @@ const cty = (code, name, locale, zone, rule, order, conditions = [], sources = [
   ({ code, name, locale, zone, rule, order, conditions, sources, reviewed: sources.length ? '2026-11-05' : null });
 const COUNTRIES = {
   pt: cty('pt', 'Portugal', 'pt-PT', 'Europe/Lisbon', { kind: 'days', days: 365 }, 'fifo', [
-    'Tax-free only when the counterparty is tax-resident in the EU, the EEA, or a treaty jurisdiction (declared in Anexo G Q18B otherwise).',
-    'Exempt sales must still be declared (Anexo G1 Q7).',
+    'Tax-free only when the counterparty is tax-resident in the EU, the EEA, or a treaty jurisdiction (declared in Anexo\u00a0G Q18B otherwise).',
+    'Exempt sales must still be declared (Anexo\u00a0G1 Q7).',
     'Whether the holding period carries across a crypto-to-crypto swap is unsettled. Proof of Calm treats a swap as a sale and a new purchase, so a new holding period starts for the coins received.',
-    'Loss of Portuguese tax residence counts as a disposal (art. 10 n.º 25 CIRS, numbered n.º 22 in 2023–2025 documents).',
+    'Loss of Portuguese tax residence counts as a disposal (art.\u00a010 n.º\u00a025 CIRS, numbered n.º\u00a022 in 2023–\u20602025 documents).',
   ], ['Código do IRS, artigo 10.º', 'Código do IRS, artigo 43.º']),
   de: cty('de', 'Germany', 'de-DE', 'Europe/Berlin', { kind: 'years', years: 1 }, null, [
     'A swap or a purchase paid in crypto starts a new holding period for the coins received.',
@@ -253,8 +273,10 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 const dn = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
 const addDays = (iso, n) => new Date((dn(iso) + n) * 864e5).toISOString().slice(0, 10);
 const daysBetween = (a, b) => dn(b) - dn(a);
-const date = (iso) => `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1].slice(0, 3)} ${iso.slice(0, 4)}`;
-const month = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+// en-GB's own short months ("Sept"), never cut by hand, and a no-break space inside every date (2c-strings S1 to S3).
+const SHORT = MON.map((_, i) => new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, i, 15)));
+const date = (iso) => `${+iso.slice(8, 10)}\u00a0${SHORT[+iso.slice(5, 7) - 1]}\u00a0${iso.slice(0, 4)}`;
+const month = (iso) => `${MON[+iso.slice(5, 7) - 1]}\u00a0${iso.slice(0, 4)}`;
 const TODAY = { plain: '2026-12-15', buyday: '2026-12-15', late: '2026-12-22', passing: '2026-12-15', newyear: '2027-01-02' };
 const today = () => TODAY[S.day];
 const latestClose = () => addDays(today(), -1);
@@ -330,7 +352,8 @@ const record = () => {
   const many = S.record === 'many';
   return {
     purchases: ps.map((p, i) => ({ ...p, n: i + 1 })),
-    sales: [...(many ? [{ date: '2026-11-03', coin: 'BTC', units: 600000, place: 'Kraken', received: 52000 }] : []), ...(ch.sales || [])],
+    sales: [...(many ? [{ date: '2026-11-03', coin: 'BTC', units: 600000, place: 'Kraken', received: 52000 }] : []), ...(ch.sales || [])]
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), // by date; one day's sales in their written order
     moves: [...(many ? [{ date: '2026-01-04', coin: 'BTC', units: 2000000, fee: 10000, from: 'Kraken', to: 'Ledger' }] : []), ...(ch.moves || [])],
   };
 };
@@ -422,8 +445,8 @@ const dec = (int, places) => {
   return `${int < 0 ? '-' : ''}${s.slice(0, -places)}.${s.slice(-places)}`;
 };
 const money = (cents) => nf({ style: 'currency', currency: 'EUR' }).format(dec(cents, 2));
-const units = (int, ticker) => `${nf({ minimumFractionDigits: 8 }).format(dec(int, 8))} ${ticker}`;
-const units3 = (int, ticker) => `${nf({ maximumSignificantDigits: 3, roundingMode: 'trunc' }).format(dec(int, 8))} ${ticker}`;
+const units = (int, ticker) => `${nf({ minimumFractionDigits: 8 }).format(dec(int, 8))}\u00a0${ticker}`;
+const units3 = (int, ticker) => `${nf({ maximumSignificantDigits: 3, roundingMode: 'trunc' }).format(dec(int, 8))}\u00a0${ticker}`;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const plural = (n, one, other) => fill(n === 1 ? one : other, { count: n });
 const countPurchases = (n) => plural(n, T.one, T.other);
@@ -438,11 +461,12 @@ const sourcesButton = () => {
   const name = C().code === 'pt' ? T.sourcesName : fill(T.sourcesNameOther, { country: C().name }).replace("s's ", "s' ");
   return `<button type="button" data-act="sources" aria-label="${esc(name)}">${T.sources}</button>`;
 };
-const panel = ({ heading, body = '', file, actions = [] }) => {
+// A panel's last button closes it: Cancel after actions of its own, Done with none, none with close false (S8).
+const panel = ({ heading, body = '', file, actions = [], close = true }) => {
   const d = document.createElement('dialog');
   d.setAttribute('aria-labelledby', 'panel-heading');
   d.innerHTML = `<h2 id="panel-heading">${esc(heading)}</h2>${body}${file ? `<p>${esc(fill(T.file, { file }))}</p>` : ''}<p class="actions"></p>`;
-  for (const a of [...actions, { label: T.done }]) {
+  for (const a of [...actions, ...(close ? [{ label: actions.length ? T.cancel : T.done }] : [])]) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = a.label;
@@ -461,6 +485,68 @@ const panel = ({ heading, body = '', file, actions = [] }) => {
 const sourcesPanel = () =>
   panel({ heading: T.sources, body: `<ul>${C().sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p>${esc(T.sourcesNote)}</p>` });
 
+// One function per figure that two screens print (2c-strings, Not strings): the trial record, the next buy day, Held,
+// the record-file line and the keep panel.
+// The record with S.changes merged with `more`, restored after fn.
+const trial = (more, fn) => {
+  const keep = S.changes;
+  S.changes = { ...keep, ...more };
+  try {
+    return fn();
+  } finally {
+    S.changes = keep;
+  }
+};
+// The next buy day (2b-notes.md, shared figures): a buy day equal to today is not next.
+const nextBuyDay = (day) => {
+  const t = today();
+  const [y, m] = [+t.slice(0, 4), +t.slice(5, 7)];
+  const [ny, nm] = +t.slice(8, 10) < day ? [y, m] : m === 12 ? [y + 1, 1] : [y, m + 1];
+  return `${ny}-${nn(nm)}-${nn(day)}`;
+};
+// Held on a day, one item per coin held or waiting, in the coins' order: units3 and S5's mark when some of a coin's
+// units are estimated; S6's clause when a purchase of it waits for its close; S6's own line when none of it is held.
+const held = (iso) => {
+  const t = {};
+  for (const at of Object.values(holdingsAt(iso))) for (const [c, u] of Object.entries(at)) t[c] = (t[c] ?? 0) + u;
+  const ps = record().purchases.filter((x) => x.date <= iso);
+  return Object.keys(COINS).flatMap((coin) => {
+    const u = t[coin] ?? 0;
+    const w = ps.find((x) => x.coin === coin && x.source === 'waiting');
+    if (u <= 0 && !w) return [];
+    const waiting = w ? { date: w.date } : null;
+    if (u <= 0) return [{ coin, units: 0, estimated: false, waiting, text: fill(T.held.none, { coin: COINS[coin], date: date(w.date) }) }];
+    const estimated = ps.some((x) => x.coin === coin && x.source === 'estimated');
+    const o = { coin: COINS[coin], units: (estimated ? units3 : units)(u, coin).slice(0, -coin.length - 1), ticker: coin };
+    const text = `${fill(estimated ? T.held.est : T.held.item, o)}${w ? fill(T.held.waiting, { date: date(w.date) }) : ''}`;
+    return [{ coin, units: u, estimated, waiting, text }];
+  });
+};
+// The record file: current after Done on the keep panel until the next change (S.changes.kept holds the day).
+const keptSig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
+const keptCurrent = () => S.changes.kept?.sig === keptSig();
+const keptLine = () => (keptCurrent() ? fill(T.kept, { date: date(S.changes.kept.date) }) : '');
+const fileLine = () => {
+  const [k, ch] = [S.changes.kept, S.changes];
+  if (keptCurrent()) return '';
+  if (k) return fill(T.fileChanged, { date: date(k.date) });
+  if (S.record !== 'many') return T.fileNone;
+  if (ch.sales || ch.moves || ch.edited || ch.removed) return fill(T.fileChanged, { date: date(KEPT) });
+  const n = record().purchases.filter((x) => x.date > KEPT || !/^b\d/.test(x.id)).length;
+  return n === 1 ? fill(T.fileOne, { date: date(KEPT) }) : n ? fill(T.fileMany, { date: date(KEPT), purchases: countPurchases(n) }) : '';
+};
+const keepPanel = () => {
+  let done = false;
+  const kept = () => {
+    if (!done) change('kept', { date: today(), sig: keptSig() });
+    done = true;
+  };
+  const d = panel({ heading: T.keep, body: T.keepBody.map((t) => `<p>${esc(t)}</p>`).join(''), file: `proof-of-calm-record-${today()}.json` });
+  d.querySelector('.actions button:last-child').addEventListener('click', kept);
+  d.addEventListener('close', kept);
+  return d;
+};
+
 // The router: plain #view names, each shown by its region or by the stub, under its destination (D1 to D4).
 const SUBS = { more: ['risk', 'how', 'country'], home: ['no-crypto'] };
 const views = () => [
@@ -471,11 +557,13 @@ const views = () => [
 const regionOf = (v) => (/^(record|purchase-)/.test(v) ? 'record' : [...SUBS.more, ...SUBS.home].includes(v) ? 'more' : v);
 const destOf = (v) => {
   if (['home', 'record', 'plan', 'more'].includes(v)) return v;
-  if (v === 'write' || v === 'file') return S.from === 'record' ? 'record' : 'home';
+  if (v === 'write' || v === 'file') return S.from === 'plan' && S.plan !== 'off' ? 'plan' : S.from === 'record' ? 'record' : 'home';
   return SUBS.more.includes(v) ? 'more' : SUBS.home.includes(v) ? 'home' : 'record';
 };
 const TITLES = { home: 'Home', record: 'Record', 'record-dates': 'By holding date', 'record-places': 'By place', plan: 'Plan', more: 'More' };
-const back = () => (destOf(S.view) === S.view ? '' : `<p><a class="back" href="#${destOf(S.view)}">${T.back[destOf(S.view)]}</a></p>`);
+// The way back: the view's destination, or the destination the walker came from for record-dates (Home) and how (Record).
+const backTo = (v) => (v === 'record-dates' && S.from === 'home' ? 'home' : v === 'how' && S.from === 'record' ? 'record' : destOf(v));
+const back = () => (backTo(S.view) === S.view ? '' : `<p><a class="back" href="#${backTo(S.view)}">${T.back[backTo(S.view)]}</a></p>`);
 const stub = (v, main) => {
   const p = v.startsWith('purchase-') && record().purchases[+v.slice(9) - 1];
   const title = p ? `Purchase of ${COINS[p.coin]} on ${date(p.date)}` : TITLES[v] || T.stubHeading;
@@ -551,6 +639,7 @@ const api = {
   ...{ R, S, go, rerender, change, COUNTRIES, C, today, latestClose, lastOpen, COINS, closeOf, record, PLAN, KEPT },
   ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, unknownHeld, priceHeld, matched, computedFrom, sourcesButton, back },
   ...{ money, units, units3, date, month, plural, countPurchases, addDays, daysBetween, panel, esc },
+  ...{ trial, nextBuyDay, held, keptSig, keptCurrent, keptLine, fileLine, keepPanel },
 };
 const viewsFor = (st) => {
   const keep = { ...S };
@@ -603,16 +692,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     both: "Portugal's holding period: {out} out of it, {inside} inside it.",
     allOut: ["Portugal's holding period: 1 purchase out of it.", "Portugal's holding period: {count} purchases out of it."],
     allIn: ["Portugal's holding period: 1 purchase inside it.", "Portugal's holding period: {count} purchases inside it."],
-    fileNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
-    fileMany: 'The record file was last handed to your browser on {date}. Written down after that: {purchases}.',
-    fileOne: 'The record file was last handed to your browser on {date}; 1 purchase was written down after that.',
-    fileChanged: 'The record file was last handed to your browser on {date}; the record changed after that.',
-    keep: 'Keep the record file', keepDone: 'The record file was handed to your browser at {time} on {date}.',
-    keepBody: [
-      "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
-      "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app.",
-      'To use this record on another device, keep the record file and open it there.',
-    ],
+    keep: 'Keep the record file',
     buyday: 'It is your buy day, {date}: {amount} of {coin}. Did you buy?', late: 'Your buy day was {date}: {amount} of {coin}. Did you buy?',
     asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', planNone: 'No purchase this month',
     logged: '{month} logged. Written down: 1 purchase, {amount} put in on {date}.', loggedNone: '{month} logged: no purchase.', undo: 'Undo',
@@ -632,12 +712,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const FIRST = '2024-01-01'; // the first invented close: the earliest date the fast path takes
   let fresh = false; // the status lines show once, on the render right after the walker writes a purchase
 
-  // The model's views that Home needs: units per coin and Portugal's counts; worth is the shell's worthOn().
-  const total = (iso) => {
-    const t = {};
-    for (const at of Object.values(holdingsAt(iso))) for (const [c, u] of Object.entries(at)) t[c] = (t[c] ?? 0) + u;
-    return t;
-  };
+  // The model's views that Home needs: Portugal's counts; Held is the shell's held(), worth is its worthOn().
   const sentence = (iso) => {
     const w = worthOn(iso);
     if (w.cents === null) return '';
@@ -669,30 +744,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       : x.source === 'waiting' ? put(H.waiting, { date: date(x.date) })
       : x.source === 'estimated' ? put(H.estimated, { units: num(x.units, x.coin, true), ticker: x.coin, date: date(x.date) }) : '';
 
-  // The record file: current after Done on the keep panel until the next change (S.changes.kept holds the moment).
-  const sig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
-  const current = () => S.changes.kept?.sig === sig();
+  // The record file's line and panel are the shell's fileLine(), keptLine() and keepPanel().
   const keepButton = `<button type="button" data-act="keep">${H.keep}</button>`;
-  const fileLine = () => {
-    const k = S.changes.kept;
-    if (current()) return '';
-    if (k) return put(H.fileChanged, { date: date(k.date) });
-    if (S.record !== 'many') return H.fileNone;
-    const ch = S.changes;
-    if (ch.sales || ch.moves || ch.edited || ch.removed) return put(H.fileChanged, { date: date(KEPT) });
-    const n = record().purchases.filter((x) => x.date > KEPT || !/^b\d/.test(x.id)).length;
-    return n === 1 ? put(H.fileOne, { date: date(KEPT) }) : n ? put(H.fileMany, { date: date(KEPT), purchases: countPurchases(n) }) : '';
-  };
-  const keepPanel = () => {
-    let done = false;
-    const kept = () => {
-      if (!done) change('kept', { date: today(), time: '10:00', sig: sig() }); // an invented time: the clock is never read
-      done = true;
-    };
-    const d = panel({ heading: H.keep, body: H.keepBody.map((t) => p(t)).join(''), file: `proof-of-calm-record-${today()}.json` });
-    d.querySelector('.actions button:last-child').addEventListener('click', kept);
-    d.addEventListener('close', kept);
-  };
 
   // The moments at the top: the plan's day, a purchase leaving Portugal's holding period, the first open of a year.
   const asked = () => S.plan === 'on' && (S.day === 'buyday' || S.day === 'late');
@@ -751,14 +804,12 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const known = ps.filter((x) => x.paid !== null);
     const sales = record().sales.filter((s) => s.date <= t);
     const tops = [fresh && ps.length === 1 && `<div class="top">${p(put(H.status, { paid: money(ps[0].paid ?? 0), date: date(ps[0].date) }))}${p(unitsLine(ps[0]))}</div>`,
-      current() && p(put(H.keepDone, { time: ch.kept.time, date: date(ch.kept.date) }), 'top'), asked() && planBlock(), passingBlock(), yearBlock()];
+      p(keptLine(), 'top'), asked() && planBlock(), passingBlock(), yearBlock()];
     fresh = false;
     const putIn = ps.length === 1 ? put(H.putIn[0], { amount: money(ps[0].paid ?? 0), date: date(ps[0].date) })
       : put(H.putIn[1], { amount: money(sum(known, (x) => x.paid)), count: known.length, first: date(known[0]?.date ?? t), last: date(known.at(-1)?.date ?? t) });
     const out = sales.length && put(H.takenOut[sales.length === 1 ? 0 : 1], { amount: money(sum(sales, (s) => s.received)), count: sales.length, date: date(sales[0].date), first: date(sales[0].date), last: date(sales.at(-1).date) });
-    const tt = total(t);
-    const waits = ps.filter((x) => x.source === 'waiting' && !(tt[x.coin] > 0)).map((x) => put(H.coinWait, { coin: COINS[x.coin], date: date(x.date) }));
-    const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a href="#record">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
+    const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a href="#record" data-act="check">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
       ...wo.noClose.map((c) => put(H.noClose, { coin: COINS[c], date: date(lc) }))];
     const chips = Object.entries(H.chips).map(([c, n]) => `<button type="button" data-act="country" data-code="${c}">${n}</button>`).join('');
     const country = S.country !== 'unset' ? ''
@@ -768,7 +819,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const z = ps.at(-1);
     const latest = ps.length > 1 && `${put(H.latest, { coin: COINS[z.coin], paid: z.paid === null ? units(z.units, z.coin) : money(z.paid), date: date(z.date) })} · <a href="#record">${put(H.all, { count: ps.length })}</a>`;
     const file = !yearBlock() && fileLine();
-    root.innerHTML = `<h1>${H.h1}</h1>${tops.filter(Boolean).join('')}${p(putIn)}${p(out)}${p(put(H.held, { coins: [...coinItems(tt, ps), ...waits].join(' · ') }))}
+    root.innerHTML = `<h1>${H.h1}</h1>${tops.filter(Boolean).join('')}${p(putIn)}${p(out)}${p(put(H.held, { coins: held(t).map((h) => h.text).join(' · ') }))}
       ${p(sentence(lc))}${notes.filter(Boolean).map((n) => p(n)).join('')}${country}${add}<p><a class="go" href="#file">${H.read}</a></p><div class="lv"></div>
       ${C().code === 'pt' ? `<p><a class="go count" href="#record-dates">${countLine(counts(t))}</a></p>` : ''}${p(latest)}
       ${file ? `<div class="file-line">${p(file)}<p>${keepButton}</p></div>` : ''}`;
@@ -1270,11 +1321,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       box.innerHTML = `<h1>${W.h1}</h1>${undo}${p(W.empty)}${acts(false)}`;
       return;
     }
-    const tot = {};
-    for (const at of Object.values(holdingsAt(mo.t))) for (const [k, u] of Object.entries(at)) tot[k] = (tot[k] ?? 0) + u;
-    const est = (k) => mo.purchases.some((b) => b.coin === k && b.source === 'estimated');
-    const coins = Object.keys(COINS).filter((k) => tot[k] > 0);
-    const heldNow = coins.map((k) => fl(est(k) ? W.coinEst : W.coin, { coin: COINS[k], units: num(tot[k], est(k)), ticker: k })).join(' · ');
+    const heldNow = held(mo.t).map((h) => h.text).join(' · ');
     if (ui.coin && !mo.purchases.some((b) => b.coin === ui.coin)) ui.coin = '';
     const all = [...new Set(mo.purchases.map((b) => b.coin))];
     const n = mo.purchases.filter(toCheck).length;
@@ -1493,7 +1540,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const FIRST = '2024-01-01'; // Home's: the first invented close
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-  const trial = (more, fn) => { const keep = S.changes; S.changes = { ...keep, ...more }; try { return fn(); } finally { S.changes = keep; } };
   // Record's parse: a comma or a point before the decimals, at most `places` of them, more than 0.
   const parse = (s, places) => {
     const t = s.trim().replace(',', '.');
@@ -1707,7 +1753,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const fl = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const p = (s, o) => `<p>${esc(o ? fl(s, o) : s)}</p>`;
-  const dt = (iso) => date(iso).replace(/ /g, ' '); // a no-break space inside every date (settlement)
+  const dt = date;
   // A typed amount in hundred-millionths (places 8) or cents (places 2), either separator; null when malformed.
   const parse = (typed, places, zero = false) => {
     const t = String(typed).replace(/[\s  ]/g, '');
@@ -1716,15 +1762,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (!/^\d*$/.test(w) || !/^\d*$/.test(f) || f.length > places || !(w + f)) return null;
     const v = Number(BigInt(w) * 10n ** BigInt(places) + BigInt(f.padEnd(places, '0')));
     return v > 0 || (zero && v === 0) ? v : null;
-  };
-  const trial = (more, fn) => {
-    const keep = S.changes;
-    S.changes = { ...keep, ...more };
-    try {
-      return fn();
-    } finally {
-      S.changes = keep;
-    }
   };
   const coinsOf = () => Object.keys(COINS).filter((k) => record().purchases.some((b) => b.coin === k));
   const firstOf = (coin) => record().purchases.find((b) => b.coin === coin)?.date ?? today();
@@ -2232,13 +2269,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const p = (t) => (t ? `<p>${esc(t)}</p>` : '');
   const b = (act, t, cls = '') => `<button type="button" data-act="${act}"${cls}>${esc(t)}</button>`;
-  // The next buy day (2b-notes.md, shared figures; More holds the same lines): a buy day equal to today is not next.
-  const nextBuyDay = (d) => {
-    const t = today();
-    const [y, m] = [+t.slice(0, 4), +t.slice(5, 7)];
-    const [ny, nm] = +t.slice(8, 10) < d ? [y, m] : m === 12 ? [y + 1, 1] : [y, m + 1];
-    return `${ny}-${String(nm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  };
   // The months logged from the plan's first month to this one: a plan purchase or a "no purchase" answer (D42).
   const logged = () => {
     const by = new Map(PLAN.noPurchase.map((m) => [m, null]));
@@ -2312,11 +2342,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     h1: 'More', file: 'Record file', kept: 'The record file was last handed to your browser on {date}.',
     keptNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
     keep: 'Keep the record file', openFile: 'Open a record file', csv: 'Keep a spreadsheet copy (CSV)', del: 'Delete the record on this device',
-    keepBody: [
-      "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
-      "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app.",
-      'To use this record on another device, keep the record file and open it there.',
-    ],
     deleteBody: 'This deletes the whole record on this device, the plan included, and cannot be undone. Only a kept record file brings it back.',
     deleteYes: 'Delete the record', countryHead: 'Country', changeCountry: 'Change country',
     country: {
@@ -2363,27 +2388,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const p = (t, cls = '') => `<p${cls ? ` class="${cls}"` : ''}>${t}</p>`;
-  const day = (iso) => date(iso).replace(/ /g, '\u00a0'); // a no-break space inside every date (2b-settlement.md)
+  const day = date;
   const reviewed = () => day(COUNTRIES.pt.reviewed);
-  // Copied from the home region (sig, current's shape) and 2b-notes.md (trial, nextBuyDay); 2c hoists them into the shell.
-  const sig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
-  const trial = (more, fn) => { const keep = S.changes; S.changes = { ...keep, ...more }; try { return fn(); } finally { S.changes = keep; } };
-  const nextBuyDay = (d) => {
-    const t = today();
-    const [y, m] = [+t.slice(0, 4), +t.slice(5, 7)];
-    const [ny, nm] = +t.slice(8, 10) < d ? [y, m] : m === 12 ? [y + 1, 1] : [y, m + 1];
-    return `${ny}-${String(nm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  };
-  const keepPanel = () => {
-    let done = false;
-    const kept = () => {
-      if (!done) change('kept', { date: today(), time: '10:00', sig: sig() }); // Home's shape, so a keep here clears Home's line
-      done = true;
-    };
-    const d = panel({ heading: M.keep, body: M.keepBody.map((t) => p(t)).join(''), file: `proof-of-calm-record-${today()}.json` });
-    d.querySelector('.actions button:last-child').addEventListener('click', kept);
-    d.addEventListener('close', kept);
-  };
   let chosen = null; // the country picked on #country, kept across a rerender (the keep panel's Done)
 
   // More (D46): the record file, the country, the language, the plan, the two pages and About.
