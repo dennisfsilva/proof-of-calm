@@ -1454,6 +1454,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     changeHeading: 'Before and after this change', changeHeld: 'Days held: {before} becomes {after}.', changePutIn: 'Money put in: {before} becomes {after}.',
     changeHolding: "Out of Portugal's holding period from {before} becomes from {after}.", changeSale: 'The sale of {date} would be matched to other purchases.',
     save: 'Save changes', cancel: 'Cancel', different: 'Bought a different amount', otherDay: 'Bought on another day',
+    blocked: 'Removing this purchase would leave the sale of {date} at {place} without the units it sold, so the purchase stays.',
   };
   const FIRST = '2024-01-01'; // Home's: the first invented close
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -1471,6 +1472,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const field = (k, label, attrs, hint = '', extra = '') =>
     `<div class="field" id="w-${k}-f"><label for="w-${k}">${label}</label><input id="w-${k}" ${attrs} autocomplete="off" aria-describedby="${hint ? `w-${k}-hint ` : ''}w-${k}-err">${hint ? `<p class="hint" id="w-${k}-hint">${hint}</p>` : ''}<p class="err" id="w-${k}-err" hidden></p>${extra}</div>`;
   const link = (w, t) => `<p><button type="button" class="link" data-w="${w}">${t}</button></p>`;
+  // Record's check for Remove (D24), moves included: the first sale or move whose place holds fewer units than it took at
+  // the end of its day. A place's units fall only on such days, so no other day can be short first.
+  const short = () => {
+    const r = record();
+    return [...r.sales, ...r.moves.map((m) => ({ ...m, place: m.from }))].sort((x, y) => (x.date < y.date ? -1 : 1))
+      .find((s) => (holdingsAt(s.date)[s.place ?? '']?.[s.coin] ?? 0) < 0);
+  };
   let pending = null;
   // Home's and Record's ways in: the link or button pressed says the mode (add, the plan's month, or an opened purchase).
   document.addEventListener('click', (e) => {
@@ -1506,7 +1514,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       ${field('month', A.month, `type="month" min="${FIRST.slice(0, 7)}" max="${maxMonth}" value="${b?.approx ? b.date.slice(0, 7) : ''}"`, '', '<p class="hint" id="w-approx"></p>')}${plan ? '' : link('unsure', A.unsureDay)}
       ${b ? field('place', A.place, pl) : more}<div aria-live="polite"><p id="w-est"></p><p id="w-hold"></p><div id="w-diff"></div></div>
       ${pt ? `<div id="w-rule">${R.record?.ruleBlock?.() ?? ''}</div>` : ''}<div class="warn" id="w-twin" hidden></div>
-      <p><button type="submit" class="primary">${b ? A.save : A.submit}</button></p>${b ? `<p><button type="button" data-w="cancel">${A.cancel}</button></p>` : `<p>${A.notBuy}</p>`}</form></div>`;
+      <p><button type="submit" class="primary">${b ? A.save : A.submit}</button></p>${b ? `<p role="status" id="w-blocked"></p><p><button type="button" data-w="cancel">${A.cancel}</button></p>` : `<p>${A.notBuy}</p>`}</form></div>`;
     const root = main.firstChild;
     const q = (s) => root.querySelector(s);
     const ok = { large: false, twin: false };
@@ -1579,6 +1587,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     root.addEventListener('input', (e) => {
       if (e.target.id === 'w-coin' && e.target.value) for (const c of root.querySelectorAll('[data-coin]')) c.setAttribute('aria-pressed', 'false');
       [ok.large, ok.twin, q('#w-large').hidden, q('#w-twin').hidden] = [false, false, true, true];
+      if (b) q('#w-blocked').textContent = '';
       update();
     });
     root.addEventListener('click', (e) => {
@@ -1609,7 +1618,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const bad = Object.keys(d.err).find((k) => d.err[k] && q(`#w-${k}`));
       if (bad) return q(`#w-${bad}`).focus();
       if (b) {
-        S.changes = { ...S.changes, edited: diff(d).edited };
+        const { edited } = diff(d);
+        const s = trial({ edited }, short); // the change is refused while a sale or move would lose its units (D24)
+        if (s) {
+          q('#w-blocked').textContent = put(A.blocked, { date: date(s.date), place: s.place });
+          return;
+        }
+        S.changes = { ...S.changes, edited };
         return leave();
       }
       const known = ps.filter((x) => x.paid !== null).map((x) => x.paid).sort((x, y) => x - y);
