@@ -105,7 +105,7 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
 - N3.q33, S14, the same record's detail: `"nume_proc":"729896","tipo_sinal":"VERBAL"`
 - N3.q34, S12, a row: `"nume_proc":"777334","sinal":"O TEU LUGAR DE CALMA","data_pedido":"21-09-2026","clas_nice":"09 16 41","nord":9807679,"proc_moda":"05","tipo_sinal":"V"`
 - N3.q35, S15, the same record's detail: `"nume_proc":"777334","tipo_sinal":"VERBAL"`
-- N3.q36, S9, the count and the third row: `{"success":true,"totalCount":3,` and `"nume_proc":"18210859","sinal":"HOUSE OF NIRVANA RELAX CALM DOWN YOUR MIND, SMILE INSIDE AND BE HAPPY","data_pedido":"13-03-2020","clas_nice":"30 32"`
+- N3.q36, S9, the count and the remaining row: `{"success":true,"totalCount":3,` and `"nume_proc":"18210859","sinal":"HOUSE OF NIRVANA RELAX CALM DOWN YOUR MIND, SMILE INSIDE AND BE HAPPY","data_pedido":"13-03-2020","clas_nice":"30 32"`
 - N3.q37, S1, field 511: "NCL(12-2024) 09 Downloadable large language model (LLM) artificial intelligence software application"
 - N3.q38, S1, the EU refusal's entry: "450 Publication number and date 2025/17 Gaz, 08.05.2025 580 Date of notification 25.04.2025 Date of receipt by the International Bureau 15.04.2025"
 - N3.q39, S1, the limitation's entry, its end: "no guardan relación con el transporte o la industria automotriz. 580 Date of recording in the International Register 01.10.2025"
@@ -135,26 +135,33 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
    Both rows' `tipo_sinal` is "V" (N3.q25, N3.q28), and "V" in a row stands for "VERBAL" in the same
    record's detail (N3.q32 with N3.q33, N3.q34 with N3.q35), so both are word marks (inference: the
    pairs are national records; no EUTM detail was read). Their owners and status were not read:
-   INPI's detail failed for both (S17). That 9 and 42 are the classes of the product's app and web
-   app is this file's statement, not a register fact.
-4. Other CALM rows in 9, 41 or 42 (S10's 27 rows, listed by script from its saved answer):
-   wellness-type compounds (N3.q7), and compounds that are not: CALM DOT and WE PUT THE CALM IN DOT
-   COM in 9, 38 and 42, CALM SECURED in 9, 42 and 44, PLANMECA CALM in 9, CALM ICU in 35 and 42, KEEP
-   CALM AND CARRY ON in 9 and 14 (N3.q26), and CALM SEA in 35, 36 and 42 (N3.q27). CALMA (this
-   file's gloss: Spanish and Portuguese for calm, not a register fact) holds rows in 9, 41 and 42
-   (N3.q11), among them CALMA VILLAS BY CLOUD5BCN, filed 2026-12-04, in 35, 36, 41 and 43 (N3.q45).
+   INPI's detail failed for both (for 768481, S17; for 18267986, the Not read list's INPI entry).
+   That 9 and 42 are the classes of the product's app and web app is this file's statement, not a
+   register fact.
+4. Other CALM rows in 9, 41 or 42 (S10's 27 rows, listed by script from its saved answer). The rows
+   give only signs and classes; sorting them by kind is this file's reading of the signs, not a
+   register fact. Read so, some are wellness-type compounds (N3.q7), and some are not: CALM DOT
+   and WE PUT THE CALM IN DOT COM in 9, 38 and 42, CALM SECURED in 9, 42 and 44, PLANMECA CALM in 9,
+   CALM ICU in 35 and 42, KEEP CALM AND CARRY ON in 9 and 14 (N3.q26), and CALM SEA in 35, 36 and
+   42 (N3.q27). Neither group is exhaustive: S10 also holds, for example, KEEP CALM & WEAR SHIELD
+   KCWS in 9 and 10, CALM & DRAMA in 20 and 42 and YUYO CALM in 3, 5 and 42 (listed by script).
+   CALMA (this file's gloss: Spanish and Portuguese for calm, not a register fact) holds rows in 9,
+   41 and 42 (N3.q11), among them CALMA VILLAS BY CLOUD5BCN, filed 2026-12-04, in 35, 36, 41 and 43
+   (N3.q45).
    Among S10's 27 rows, none holds a word for record, ledger, crypto, bitcoin or hold (the same
    listing, read row by row; inference from the list).
-5. PROOF and "PROOF OF": EUTM application 019370556 is a row in classes 9 and 36 (N3.q8); INPI gives
-   its date as 22-05-2020, where the 2026-11-09 search read "received 2026-05-26"; which is right,
-   and its status, were not read. Proof of Asset 019295648 is a row in 9, 36, 41 and 42 (N3.q9).
+5. PROOF and "PROOF OF": PROOF 019370556 (an EUTM application in the 2026-11-09 file) is a row in
+   classes 9 and 36 (N3.q8); INPI gives its date as 22-05-2020, where the 2026-11-09 search read
+   "received 2026-05-26"; which is right, and its status, were not read. Proof of Asset 019295648 is
+   a row in 9, 36, 41 and 42 (N3.q9).
    Among the 146 PROOF rows in 9, 41 and 42, none pairs PROOF with a word for calm, peace, zen,
    serenity or quiet (S11, read row by row; inference from the list).
-6. Filed since 2026-11-09, in INPI's index: TALKING PROOF, 2026-11-11, classes 9 and 41 (N3.q10),
-   PROOF-BASED PRICING, 2026-12-11, classes 35 and 41 (N3.q44), and CALMA VILLAS BY CLOUD5BCN,
-   2026-12-04 (N3.q45; Reading 4); no CALM row in these classes is dated after 2026-11-09 (S10's
-   dates, checked by script). VERACAPT PROOF OF REAL CAPTURE, 2026-09-28, classes 9 and 42
-   (N3.q10), predates the earlier search and was not named by it.
+6. Filed since 2026-11-09, in INPI's index in classes 9, 41 or 42 (S10 to S12): TALKING PROOF,
+   2026-11-11, classes 9 and 41 (N3.q10), PROOF-BASED PRICING, 2026-12-11, classes 35 and 41
+   (N3.q44), and CALMA VILLAS BY CLOUD5BCN, 2026-12-04 (N3.q45; Reading 4); no CALM row in these
+   classes is dated after 2026-11-09 (S10's dates, checked by script). VERACAPT PROOF OF REAL
+   CAPTURE, 2026-09-28, classes 9 and 42 (N3.q10), predates the earlier search and was not named by
+   it.
 7. Rasa's CALM, IR 1817193, class 9 only (N3.q12), large language model software (field 511,
    N3.q37). Dates are as each entry gives them: an EU entry's "Opposition end date 28.02.2025", then
    a total provisional refusal for the EU, gazette date 08.05.2025 (N3.q13), received by the IB
@@ -185,11 +192,12 @@ Partly established. Established: no record in INPI's index holds "proof of calm"
 (N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of calm" (N3.q3, N3.q36); the earlier marks
 in 9, 41 and 42 are still indexed (N3.q4, N3.q5, N3.q27, N3.q29 to N3.q31); two CALM rows with
 `tipo_sinal` "V" were not named before, EUTM 768481 in 9 and EUTM 18267986 in 9 and 42 (N3.q25,
-N3.q6, N3.q28); CALM rows in 9, 41 or 42 include compounds that are not wellness-type (N3.q26);
-TALKING PROOF, PROOF-BASED PRICING and CALMA VILLAS BY CLOUD5BCN were filed since (N3.q10, N3.q44,
-N3.q45); EU statements of grant for CALM HEALTH and PROOF (N3.q17, N3.q20, N3.q40, N3.q41) and of
-the goods granted for IR 1865300 (N3.q22, N3.q43); for Rasa's CALM, a total provisional refusal for
-the EU and a limitation recorded 01.10.2025 (N3.q13 to N3.q15, N3.q38, N3.q39). Not established:
+N3.q6, N3.q28); other CALM rows in 9, 41 or 42 hold the signs and classes of N3.q7 and N3.q26
+(sorting them by kind is this file's reading: Reading 4); of the rows in 9, 41 or 42, TALKING PROOF,
+PROOF-BASED PRICING and CALMA VILLAS BY CLOUD5BCN were filed since (N3.q10, N3.q44, N3.q45); EU
+statements of grant for CALM HEALTH and PROOF (N3.q17, N3.q20, N3.q40, N3.q41) and of the goods
+granted for IR 1865300 (N3.q22, N3.q43); for Rasa's CALM, a total provisional refusal for the EU
+and a limitation recorded 01.10.2025 (N3.q13 to N3.q15, N3.q38, N3.q39). Not established:
 any EUTM's owner or status; the ground and outcome of the EU refusal of Rasa's CALM; PROOF OF ACT;
 international registrations designating the EU filed since 2026-11-09.
 
@@ -246,11 +254,11 @@ read.
 - Is EUTM 18267986, CALM in classes 9 and 42, a live earlier mark? For: it is an EUTM row in 9 and
   42 (N3.q6). Against: nothing read gives its status or owner; INPI's detail failed and EUIPO
   answered 403. Cautious default: treat it as a live word mark CALM in 9 and 42 until EUIPO's record
-  is read; its row's `tipo_sinal` "V" reads as word (N3.q28; Reading 3).
-- Is EUTM 768481, CALM in class 9, filed 1998-03-12, a live earlier mark? For: it is an EUTM word
-  row in 9 (N3.q25). Against: nothing read gives its status or owner; INPI's detail failed (S17).
-  Status unknown. Cautious default: treat it as a live word mark CALM in 9, as for 18267986, until
-  EUIPO's record is read.
+  is read; "word" is Reading 3's inference from its row's `tipo_sinal` "V" (N3.q28).
+- Is EUTM 768481, CALM in class 9, filed 1998-03-12, a live earlier mark? For: it is an EUTM row in
+  9 with `tipo_sinal` "V" (N3.q25), word by Reading 3's inference. Against: nothing read gives its
+  status or owner; INPI's detail failed (S17). Status unknown. Cautious default: treat it as a live
+  word mark CALM in 9, as for 18267986, until EUIPO's record is read.
 - On what ground was Rasa's CALM (IR 1817193) refused for the EU, and with what outcome? For a live
   mark: a limitation for the EU, recorded 01.10.2025, gazette date 05.03.2026 (N3.q14, N3.q15,
   N3.q39). Against: a total provisional refusal for the EU, gazette date 08.05.2025 (N3.q13,
@@ -262,11 +270,14 @@ read.
 - Madrid records outside the EU, and IRs designating the EU since 2026-11-09, were not searched
   (N3.q24). Cautious default: none is assumed absent; a search by hand in Madrid Monitor before the
   filing is the owner's step.
-- Whether any of these marks is "confusingly similar" to Proof of Calm is a judgment no register
-  states; no read here settles it, and confusion is not decided. Cautious default: treat the CALM
-  rows in 9, 41 or 42 (Calm.com's and Axiell's EUTMs, N3.q4 and N3.q5; EUTMs 768481 and 18267986)
-  and Rasa's CALM as possible conflicts, so the filing and the identity work do not assume the name
-  is clear of them.
+- Whether any mark this read found is "confusingly similar" to Proof of Calm is a judgment no
+  register states; no read here settles it, and confusion is not decided. Cautious default: treat
+  every mark this read found in classes 9, 41 or 42 as a possible conflict, so the filing and the
+  identity work assume the name clear of none of them. Among them, not a closed list: Calm.com's and
+  Axiell's CALM EUTMs (N3.q4, N3.q5); EUTMs 768481 and 18267986 (N3.q25, N3.q6); Rasa's CALM, IR
+  1817193 (N3.q12); CALM HEALTH, IR 1706522 (N3.q17, N3.q40); Likezero's COUNTERPARTY AGREEMENT
+  LANGUAGE MODEL (CALM), IR 1865300 (N3.q22, N3.q43); PROOF 019370556 (N3.q8); Proof of Asset
+  019295648 (N3.q9); PROOF, IR 1665984 (N3.q18, N3.q20); and the PROOF OF rows (N3.q30, N3.q31).
 
 ## What this read cannot show
 
