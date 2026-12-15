@@ -2047,34 +2047,45 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 
 // region:file
 (() => {
-  // The words: 2b-notes.md's file table as 2b-settlement.md settles it, and M3's page.file.* keys.
+  // The words: 2b-notes.md's file table as 2b-settlement.md settles it, M3's page.file.* keys, and 2c-strings.md's
+  // S53 to S62 as 2c-settlement.md settles them.
   const F = {
-    h1: 'Read a file', choose: "In the app, this opens your device's file chooser. This prototype offers three invented files:",
+    h1: 'Read a file', h1Record: 'Open a record file', choose: "In the app, this opens your device's file chooser. This prototype offers three invented files:",
     recordFile: 'In the app, this opens a record file you kept and reads it on this device. This prototype opens no record file.',
     notRecognised: 'This file is not a Kraken ledger or a Trade Republic transaction export, so it was not read. If you edited the file, export it again, then read the new file.',
     another: 'For another exchange, write down its purchases one by one with Write down a purchase.',
     read: 'Your {exchange} file, read on this device: {what}, {first} to {last}.', sales: ['1 sale', '{count} sales'],
     zone: "Each date is the day in this device's time zone, {zone}.", place: 'Place',
-    toWrite: 'To write down: {purchases}, {putIn} put in', already: 'Already in this record, not written down again: {count}',
-    exact: ['Exact units for 1 estimate', 'Exact units for {count} estimates'],
+    toWrite: 'To write down: {what}; {putIn} put in', toWriteSales: 'To write down: {what}',
+    already: 'Already in this record, not written down again: {count}',
+    exact: ['Exact units for 1 purchase with estimated units', 'Exact units for {count} purchases with estimated units'],
     exactRow: '{date}, {paid} of {coin}: {before} (estimated) becomes {after} from your {exchange} file (row {row})',
     exactRowWaiting: '{date}, {paid} of {coin}: units not yet estimated become {after} from your {exchange} file (row {row})',
     maybe: 'Possibly the same purchase: {count}', row: '{date}, {paid} of {coin} (row {row})',
     maybeRow: '{row}. This record has {paid2} of {coin} on that day at {place}.', maybeRowNoPlace: '{row}. This record has {paid2} of {coin} on that day.',
+    maybeRowApprox: '{row}. This record has {paid2} of {coin} in {month} (approximate date) at {place}.',
+    maybeRowApproxNoPlace: '{row}. This record has {paid2} of {coin} in {month} (approximate date).',
     maybeYes: 'Write it down too', maybeNo: 'Leave it out', replaceApprox: 'Replace the approximate date with {date}',
     changeHolding: "Out of Portugal's holding period from {before} becomes from {after}.", leftOut: 'Rows left out: {count}',
-    item: ['{label}: row {lines}.', '{label}: rows {lines}.'], costUnknown: 'Cost unknown',
+    item: ['{label}: row {lines}.', '{label}: rows {lines}.'], received: '{date}, {units}\u00a0{ticker} received at unknown cost (row {row})',
+    moved: 'Moved · {units}\u00a0{ticker} from {place} to {place2} on {date} (row {row})',
     group: {
       received: 'Coins received with no purchase, such as rewards or coins sent in', sent: 'Coins sent out',
       cash: 'Money with no coin, such as deposits, withdrawals, card payments, or interest',
       conversion: 'Coin-for-coin trades, which give no amount in euros', you: 'Left out by you',
     },
     receivedNext: 'Write them down with cost unknown', sentNext: 'If you sent them to your own wallet, write down a move.',
-    tradeNote: 'The record has no entry for a coin-for-coin trade.', leaveRow: 'Leave this row out', write: 'Write down {what}', cancel: 'Cancel',
-    sale: 'Sale · {units} {ticker} at {place} on {date} · {received} received',
-    done: 'Your {exchange} file was read on this device.', doneWritten: 'Written down: {what}, {first} to {last}.', donePut: '{putIn} put in',
-    doneAlready: 'Already in this record, not written down again: {count}.',
-    doneExact: ['Exact units from the file replaced 1 estimate.', 'Exact units from the file replaced {count} estimates.'], doneLeft: 'Rows left out: {count}.',
+    tradeNote: "The record has no entry for a coin-for-coin trade, so it does not count the units these rows took out and brought in. The units it holds of those coins can differ from your exchange's.",
+    leaveRow: 'Leave this row out', write: 'Write down {what}', cancel: 'Cancel',
+    sale: 'Sale · {units}\u00a0{ticker} at {place} on {date} · {received} received',
+    done: 'Your {exchange} file was read on this device.', doneWritten: 'Written down: {what}, {first} to {last}; {putIn} put in.',
+    doneWrittenSales: 'Written down: {what}, {first} to {last}.', doneAlready: 'Already in this record, not written down again: {count}.',
+    doneExact: ['Exact units from the file replaced the estimated units of 1 purchase.', 'Exact units from the file replaced the estimated units of {count} purchases.'],
+    doneLeft: 'Rows left out: {count}.',
+    placeShort: {
+      sale: 'Writing this row at {place} would leave the sale of {date} at {old} without the units it sold. Leave this row out, or change the Place field.',
+      move: 'Writing this row at {place} would leave the move of {date} from {old} without the units it moved. Leave this row out, or change the Place field.',
+    },
     planLogged: '{month} logged from your {exchange} file: {amount} on {date}.', undo: 'Undo',
     tooMany: 'The record shows {units} at {place} at the end of {date}. Write down the missing purchase or move first.',
   };
@@ -2109,7 +2120,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     });
 
   // Region state: the chosen file, the walker's row choices, the place, and the last write (its snapshot for Undo).
-  let st = { id: null, over: {}, approx: {}, place: null, done: null, mode: null };
+  let st = { id: null, over: {}, approx: {}, place: null, done: null, mode: null, open: [], focus: null };
   let [seen, pending] = [null, null];
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href="#file"]');
@@ -2125,7 +2136,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     for (const x of rowsOf(id)) {
       const same = (y) => y.coin === x.coin && y.date === x.date;
       const has = (ys) => ys.some((y) => same(y) && y.units === x.units);
-      let k = x.kind === 'c' || x.kind === 't' ? 'left' : x.kind === 's' ? (has(sales) ? 'already' : 'sales') : x.kind === 'o' ? (has(moves) ? 'already' : 'left') : null;
+      if (x.kind === 'o') x.move = moves.find((y) => same(y) && y.units === x.units);
+      let k = x.kind === 'c' || x.kind === 't' ? 'left' : x.kind === 's' ? (has(sales) ? 'already' : 'sales') : x.kind === 'o' ? (x.move ? 'already' : 'left') : null;
       const exact = purchases.find((y) => same(y) && y.paid === x.paid && /estimated|waiting/.test(y.source));
       const maybe = purchases.find((y) => y.coin === x.coin && (y.date === x.date || (y.approx && y.date.slice(0, 7) === x.date.slice(0, 7))));
       if (!k) x.hit = exact ?? maybe;
@@ -2136,15 +2148,19 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     }
     return c;
   };
+  // Rows left out, by hand included: the one count the preview and the summary after the write print.
+  const leftOut = (c) => c.left.length;
   const counts = (id) => {
     const [c, all] = [classify(id), rowsOf(id)];
     const n = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.length]));
     return { rows: all.length, purchases: all.filter((x) => x.kind === 'b').length, salesInFile: all.filter((x) => x.kind === 's').length,
       first: FILES[id].first, last: FILES[id].last, toWrite: n.write, sales: n.sales, putIn: c.write.reduce((t, x) => t + (x.paid ?? 0), 0),
-      already: n.already, exact: n.exact, maybe: n.maybe, leftOut: n.left };
+      already: n.already, exact: n.exact, maybe: n.maybe, leftOut: leftOut(c) };
   };
   const what = (ps, ss) => [ps !== null && countPurchases(ps), ss > 0 && two(ss, F.sales)].filter(Boolean).join(' and ');
 
+  // An exact row's edit of the estimated purchase it matches: the file's units, source, row and place.
+  const exactEdit = (edited, x, fl, place) => ({ ...edited?.[x.hit.id], units: x.units, source: fl.source, row: x.row, place });
   // What a write gives: added, edited and sales over S.changes; the owed plan month comes back as b27, bought.
   const build = (id, c) => {
     const [fl, ch, place] = [FILES[id], S.changes, st.place ?? FILES[id].name];
@@ -2155,7 +2171,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       if (owed && x.date === PLAN.last && x.coin === PLAN.coin) [plan, edited.b27] = [x, { ...src, paid: x.paid }];
       else added.push({ id: `f${fl.letter}${x.row}`, date: x.date, coin: x.coin, paid: x.paid, approx: false, note: null, ...src });
     }
-    for (const x of c.exact) edited[x.hit.id] = { ...edited[x.hit.id], units: x.units, source: fl.source, row: x.row, place };
+    for (const x of c.exact) edited[x.hit.id] = exactEdit(edited, x, fl, place);
     for (const x of c.maybe) if (st.approx[x.row] && x.hit.approx) edited[x.hit.id] = { ...edited[x.hit.id], date: x.date, approx: false };
     for (const x of c.sales) sales.push({ date: x.date, coin: x.coin, units: x.units, place, received: x.paid });
     const next = { ...ch };
@@ -2185,10 +2201,27 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     }
     return out;
   };
-  // Writing: one snapshot of S.changes, then the build, unless a sale would leave its place short.
+  // S62 for the exact rows kept: on a trial record that holds one row's edit, a purchase the file moves to another
+  // place must leave every written sale or move at its old place, from its day to today, with the units it took.
+  const placeShort = (id, c) => {
+    const [fl, place, out] = [FILES[id], st.place ?? FILES[id].name, {}];
+    for (const x of c.exact.filter((y) => y.hit.place !== place)) {
+      const old = x.hit.place;
+      const hit = trial({ edited: { ...S.changes.edited, [x.hit.id]: exactEdit(S.changes.edited, x, fl, place) } }, () => {
+        const { sales, moves } = record();
+        return [...sales.map((y) => ({ ...y, kind: 'sale', at: y.place })), ...moves.map((y) => ({ ...y, kind: 'move', at: y.from }))]
+          .filter((y) => y.at === old && y.coin === x.coin && y.date >= x.hit.date && y.date <= today())
+          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+          .find((y) => (holdingsAt(y.date)[old ?? '']?.[x.coin] ?? 0) < 0);
+      });
+      if (hit) out[x.row] = hit;
+    }
+    return out;
+  };
+  // Writing: one snapshot of S.changes, then the build, unless a sale or a place change would leave a place short.
   const write = (id) => {
     const c = classify(id);
-    if (!Object.keys(shortOf(id, c)).length) {
+    if (!Object.keys(shortOf(id, c)).length && !Object.keys(placeShort(id, c)).length) {
       const snap = JSON.parse(JSON.stringify(S.changes));
       const { next, plan } = build(id, c);
       Object.assign(S.changes, next);
@@ -2200,12 +2233,15 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   // The screens: the chooser, the preview with its counts, and the summary after writing.
   const rowText = (x, place) => {
     const o = { date: date(x.date), paid: x.paid === null ? units(x.units, x.coin) : money(x.paid), coin: COINS[x.coin], row: x.row };
-    if (x.kind === 's') return `${fill(F.sale, { units: units(x.units, x.coin).slice(0, -x.coin.length - 1), ticker: x.coin, place, date: o.date, received: money(x.paid) })} (row ${x.row})`;
-    return x.kind === 'b' ? fill(F.row, o) : `${date(x.date)}, ${units(x.units, x.coin)} (row ${x.row})${x.kind === 'r' ? ` · ${F.costUnknown}` : ''}`;
+    const u = { units: units(x.units ?? 0, x.coin).slice(0, -x.coin.length - 1), ticker: x.coin, date: o.date, row: x.row };
+    if (x.kind === 's') return `${fill(F.sale, { ...u, place, received: money(x.paid) })} (row ${x.row})`;
+    if (x.kind === 'r') return fill(F.received, u);
+    if (x.kind === 'o' && x.move) return fill(F.moved, { ...u, place: x.move.from ?? '', place2: x.move.to ?? '' });
+    return x.kind === 'b' ? fill(F.row, o) : `${date(x.date)}, ${units(x.units, x.coin)} (row ${x.row})`;
   };
   const li = (t, acts = '') => `<li>${esc(t)}${acts ? `<span class="actions">${acts}</span>` : ''}</li>`;
   const leave = (x) => bt('leave', F.leaveRow, ` data-row="${x.row}"`);
-  const box = (key, summary, items, open = '') => (items ? `<details data-count="${key}"${open}><summary>${esc(summary)}</summary>${items}</details>` : '');
+  const box = (key, summary, items, open = '') => (items ? `<details data-count="${key}"${open || (st.open.includes(key) ? ' open' : '')}><summary>${esc(summary)}</summary>${items}</details>` : '');
   const groups = (c) => {
     const by = (g) => c.left.filter((x) => !x.you && (g === 'cash' ? x.kind === 'c' : g === 'conversion' ? x.kind === 't' : g === 'received' ? x.kind === 'r' : x.kind === 'o'));
     const out = ['received', 'sent', 'cash', 'conversion', 'you'].map((g) => {
@@ -2221,21 +2257,26 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const place = st.place ?? fl.name;
     const ex = { exchange: fl.name };
     const ul = (xs) => (xs.length ? `<ul class="rows">${xs.join('')}</ul>` : '');
+    const [short, moved] = [shortOf(id, c), placeShort(id, c)];
+    const ids = [...Object.keys(short).map((r) => `file-short-${r}`), ...Object.keys(moved).map((r) => `file-place-${r}`)].join(' ');
     const exact = c.exact.map((x) => {
       const o = { ...ex, date: date(x.date), paid: money(x.paid), coin: COINS[x.coin], row: x.row, after: units(x.units, x.coin) };
-      return li(x.hit.units === null ? fill(F.exactRowWaiting, o) : fill(F.exactRow, { ...o, before: units3(x.hit.units, x.coin) }), leave(x));
+      const text = li(x.hit.units === null ? fill(F.exactRowWaiting, o) : fill(F.exactRow, { ...o, before: units3(x.hit.units, x.coin) }), leave(x));
+      const m = moved[x.row];
+      const why = m && fill(F.placeShort[m.kind], { place, date: date(m.date), old: x.hit.place ?? '' });
+      return m ? `${text.slice(0, -5)}<p id="file-place-${x.row}">${esc(why)}</p></li>` : text;
     });
     const maybe = c.maybe.map((x) => {
-      const o = { row: fill(F.row, { date: date(x.date), paid: money(x.paid), coin: COINS[x.coin], row: x.row }), paid2: money(x.hit.paid), coin: COINS[x.coin], place: x.hit.place };
+      const o = { row: fill(F.row, { date: date(x.date), paid: money(x.paid), coin: COINS[x.coin], row: x.row }), paid2: money(x.hit.paid), coin: COINS[x.coin], place: x.hit.place,
+        month: month(x.hit.date) };
+      const words = x.hit.approx ? [F.maybeRowApprox, F.maybeRowApproxNoPlace] : [F.maybeRow, F.maybeRowNoPlace];
       const tick = x.hit.approx
         ? `<label class="check"><input type="checkbox" data-f="approx" data-row="${x.row}"${st.approx[x.row] ? ' checked' : ''}>${esc(fill(F.replaceApprox, { date: date(x.date) }))}</label>${
             C().code === 'pt' ? p(esc(fill(F.changeHolding, { before: date(eligibleFrom(x.hit.date)), after: date(eligibleFrom(x.date)) }))) : ''}`
         : '';
-      return `${li(fill(x.hit.place ? F.maybeRow : F.maybeRowNoPlace, o), bt('yes', F.maybeYes, ` data-row="${x.row}"`) + bt('no', F.maybeNo, ` data-row="${x.row}"`)).slice(0, -5)}${tick}</li>`;
+      return `${li(fill(words[x.hit.place ? 0 : 1], o), bt('yes', F.maybeYes, ` data-row="${x.row}"`) + bt('no', F.maybeNo, ` data-row="${x.row}"`)).slice(0, -5)}${tick}</li>`;
     });
-    const sum = `${fill(F.toWrite, { purchases: countPurchases(n.toWrite), putIn: money(n.putIn) })}${n.sales ? `, and ${two(n.sales, F.sales)}` : ''}`;
-    const short = shortOf(id, c);
-    const ids = Object.keys(short).map((r) => `file-short-${r}`).join(' ');
+    const sum = fill(n.toWrite ? F.toWrite : F.toWriteSales, { what: what(n.toWrite || null, n.sales), putIn: money(n.putIn) });
     const sale = (x) => {
       const s = short[x.row];
       const why = s && `<p id="file-short-${x.row}">${esc(fill(F.tooMany, { units: units(s.u, x.coin), place, date: date(s.d) }))}</p>`;
@@ -2256,12 +2297,15 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const put = ps.reduce((t, x) => t + (x.paid ?? 0), 0);
     const parts = [
       fill(F.done, { exchange: fl.name }),
-      all.length && fill(F.doneWritten, { what: [what(ps.length || null, c.sales.length), ps.length && fill(F.donePut, { putIn: money(put) })].filter(Boolean).join(', '), first: date(all[0]), last: date(all.at(-1)) }),
+      all.length && fill(ps.length ? F.doneWritten : F.doneWrittenSales, { what: what(ps.length || null, c.sales.length), putIn: money(put), first: date(all[0]), last: date(all.at(-1)) }),
       c.already.length && fill(F.doneAlready, { count: c.already.length }), c.exact.length && two(c.exact.length, F.doneExact),
-      c.left.length && fill(F.doneLeft, { count: c.left.length }),
+      leftOut(c) && fill(F.doneLeft, { count: leftOut(c) }),
     ];
     const logged = plan && fill(F.planLogged, { month: month(PLAN.last), exchange: fl.name, amount: money(plan.paid), date: date(plan.date) });
-    return `${p(esc(parts.filter(Boolean).join(' ')))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>`;
+    // D57: the record file's line and its keep button, until the panel's Done keeps the file current.
+    const line = fileLine();
+    const keep = line && `${p(esc(line))}<p><button type="button" data-act="keep">${esc(T.keep)}</button></p>`;
+    return `${p(esc(parts.filter(Boolean).join(' ')))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>${keep}`;
   };
   const act = {
     choose: (b) => Object.assign(st, { id: b.dataset.file, done: null }),
@@ -2281,7 +2325,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   R.file = {
     counts,
     render(view, main) {
-      if (seen !== S.changes || !document.title.startsWith(`${F.h1} ·`)) st = { id: null, over: {}, approx: {}, place: null, done: null, mode: pending };
+      const h1 = st.mode === 'recordFile' ? F.h1Record : F.h1;
+      if (seen !== S.changes || !document.title.startsWith(`${h1} ·`)) st = { id: null, over: {}, approx: {}, place: null, done: null, mode: pending, open: [], focus: null };
       pending = null;
       seen = S.changes;
       const root = document.createElement('div');
@@ -2293,16 +2338,34 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         : st.done ? summary()
         : st.id === 'other' ? `${chooser}${p(esc(F.notRecognised))}${p(esc(F.another))}`
         : st.id ? preview(st.id) : chooser;
-      root.innerHTML = `${back()}<h1>${F.h1}</h1>${body}`;
+      root.innerHTML = `${back()}<h1>${st.mode === 'recordFile' ? F.h1Record : F.h1}</h1>${body}`;
+      // A choice in a section keeps every open section open and returns focus to the next choice in that section, or
+      // to its summary when none is left (2c-notes.md).
+      if (st.focus) {
+        const d = root.querySelector(`details[data-count="${st.focus.key}"]`);
+        const next = d && [...d.querySelectorAll(':scope > ul > li')][st.focus.at]?.querySelector('button');
+        (next ?? d?.querySelector('summary') ?? root.querySelector('summary, .primary'))?.focus();
+      }
+      st.focus = null;
+      const remember = (el) => {
+        const [d, item] = [el.closest('details[data-count]'), el.closest('li')];
+        st.open = [...root.querySelectorAll('details[open]')].map((x) => x.dataset.count);
+        st.focus = d && { key: d.dataset.count, at: item ? [...item.parentElement.children].indexOf(item) : -1 };
+      };
       root.addEventListener('click', (e) => {
+        if (e.target.closest('[data-act="keep"]')) return keepPanel();
         const b = e.target.closest('button[data-f]');
         if (!b || !act[b.dataset.f]) return;
+        remember(b);
         act[b.dataset.f](b);
         if (b.dataset.f !== 'write') rerender();
       });
       root.addEventListener('change', (e) => {
         if (e.target.dataset.f === 'approx') st.approx[e.target.dataset.row] = e.target.checked;
-        if (e.target.dataset.f === 'place') rerender(); // a changed place is checked as a sale is (D37)
+        if (e.target.dataset.f === 'place') {
+          remember(e.target);
+          rerender(); // a changed place is checked as a sale is (D37) and as an exact row's purchase is (S62)
+        }
       });
       root.addEventListener('input', (e) => {
         if (e.target.dataset.f === 'place') st.place = e.target.value;
