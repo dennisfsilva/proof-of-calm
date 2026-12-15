@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<!--
+  Proof of Calm: the clickable prototype of the reworked app (M4, the design check of 2026-12-15).
+  Open it in a desktop browser straight from the file; on a phone, open the owner's private artifact link.
+  It is a design document: nothing imports it, it stores nothing and it asks the network for nothing.
+  Prices and purchases are invented. The shell owns every line outside the region markers; a screen
+  writes only between its own markers (/* region:<name> */ in the style, // region:<name> in the script).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof of Calm: prototype of the reworked app</title>
+<meta name="claude:search" content="Clickable prototype of Proof of Calm's reworked app: Home, Record, Plan and More in five country states. Prices and purchases are invented.">
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+:root[data-theme='dark'] { color-scheme: dark; }
+:root[data-theme='light'] { color-scheme: light; }
+body { margin: 0; background: Canvas; color: CanvasText; padding-block-end: 4rem; }
+.col { box-sizing: border-box; max-inline-size: 40rem; margin-inline: auto; padding-inline: 1rem; }
+main { padding-block: 1rem 2rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; }
+a { color: LinkText; }
+:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+button, select, input, textarea { box-sizing: border-box; min-block-size: 2.75rem; max-inline-size: 100%; font: inherit; font-size: 1rem; }
+button { padding-inline: 1rem; border: 1px solid ButtonText; border-radius: 0.5rem; background: ButtonFace; color: ButtonText; }
+button.primary { border-color: CanvasText; background: CanvasText; color: Canvas; font-weight: 700; }
+select, input, textarea { padding-inline: 0.5rem; border: 1px solid CanvasText; border-radius: 0.25rem; background: Canvas; color: CanvasText; }
+a.back { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+table { inline-size: 100%; border-collapse: collapse; }
+th, td { padding: 0.25rem 0.5rem; border-block-end: 1px solid GrayText; text-align: start; vertical-align: top; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+dialog { box-sizing: border-box; inline-size: min(36rem, calc(100% - 2rem)); border: 1px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+dialog h2 { margin-block-start: 0; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+header { border-block-end: 1px solid GrayText; }
+header .col { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3rem; }
+.app { margin: 0; font-weight: 700; }
+#nav { position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 1; display: flex; border-block-start: 1px solid GrayText; background: Canvas; }
+#nav a { display: flex; flex: 1; align-items: center; justify-content: center; min-block-size: 3rem; border-block: 2px solid transparent; color: CanvasText; text-decoration: none; }
+#nav a[aria-current] { border-block-start-color: CanvasText; font-weight: 700; }
+@media (min-width: 48rem) {
+  body { padding-block-end: 0; }
+  #nav { position: static; gap: 1.5rem; border: 0; background: none; }
+  #nav a { flex: none; }
+  #nav a[aria-current] { border-block-start-color: transparent; border-block-end-color: CanvasText; }
+}
+.strip { border-block-end: 1px dashed CanvasText; background: ButtonFace; color: ButtonText; font-size: 0.875rem; }
+.strip summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; }
+.strip .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem 1rem; }
+.strip label { display: grid; gap: 0.25rem; }
+.strip select { inline-size: 100%; }
+.strip .reset { margin-block-end: 0.75rem; }
+.rule details summary { min-block-size: 2.75rem; cursor: pointer; }
+
+/* region:home */
+/* end region:home */
+
+/* region:longview */
+/* end region:longview */
+
+/* region:record */
+/* end region:record */
+
+/* region:write */
+/* end region:write */
+
+/* region:sale */
+/* end region:sale */
+
+/* region:move */
+/* end region:move */
+
+/* region:file */
+/* end region:file */
+
+/* region:plan */
+/* end region:plan */
+
+/* region:more */
+/* end region:more */
+</style>
+</head>
+<body>
+<aside class="strip" aria-label="Prototype state, not part of the app"><details class="col"></details></aside>
+<header><div class="col"><p class="app">Proof of Calm</p><nav id="nav" aria-label="Destinations"></nav></div></header>
+<main class="col"></main>
+<script>
+'use strict';
+// The shell's words (strings.md, Shell, as settled by counsel and brand), and Portugal's rule block (record.rule.*).
+const T = {
+  nav: { home: 'Home', record: 'Record', plan: 'Plan', more: 'More' },
+  back: { home: 'Back to Home', record: 'Back to Record', more: 'Back to More' },
+  docTitle: '{view} · Proof of Calm',
+  stubHeading: 'Built in a later branch',
+  stubBody: 'This screen of the prototype is built in a later branch.',
+  done: 'Done',
+  file: 'The app would now hand {file} to your browser. This prototype writes no file.',
+  sources: 'Sources',
+  sourcesName: "Sources for Portugal's holding rule",
+  sourcesNameOther: "Sources for {country}'s rule",
+  sourcesNote: 'In the app, each source opens in your browser. This prototype holds no links.',
+  summary: 'Prototype · {view} · {code}',
+  changed: '(with your changes)',
+  axis: { country: 'Country', record: 'Record', plan: 'Plan', day: 'Day', market: 'Market' },
+  planNote: 'A plan needs the 27-purchase record.',
+  today: 'Today in this prototype: {date}. Latest reference close: {last}.',
+  invented: 'Prices and purchases are invented.',
+  reset: 'Reset this state',
+  one: '1 purchase',
+  other: '{count} purchases',
+  meaning: "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax, under the conditions below.",
+  more: 'Show {count} more conditions',
+  computedFrom: 'Computed from your dates under {rule}; rule reviewed on {date}.',
+  rulePortugal: "Portugal's 365‑day rule (art. 10 n.º 22 CIRS)",
+};
+const OPT = {
+  country: { pt: 'Portugal', de: 'Germany (no holding dates)', fr: 'France (units only)', nl: 'the Netherlands (units only)', it: 'Italy (no holding period)', unset: 'Not chosen', other: 'Another country' },
+  record: { empty: 'Empty', one: 'One purchase', many: '27 purchases' },
+  plan: { off: 'Off', on: 'On', paused: 'Paused' },
+  day: { plain: 'Nothing to do', buyday: 'Buy day', late: 'Buy day passed', passing: 'A purchase leaves its holding period', newyear: 'First open of the year' },
+  market: { steady: 'Above what was put in', fallen: 'Far below what was put in' },
+};
+const AXES = Object.fromEntries(Object.entries(OPT).map(([k, o]) => [k, Object.keys(o)]));
+const S = { country: 'pt', record: 'many', plan: 'off', day: 'plain', market: 'steady', changes: {}, view: 'home', from: 'home' };
+const R = {};
+
+// Countries, from packages/content/jurisdictions (rule, sale order, conditions, the rule's source titles, review date).
+const cty = (code, name, locale, zone, rule, order, conditions = [], sources = []) =>
+  ({ code, name, locale, zone, rule, order, conditions, sources, reviewed: sources.length ? '2026-11-05' : null });
+const COUNTRIES = {
+  pt: cty('pt', 'Portugal', 'pt-PT', 'Europe/Lisbon', { kind: 'days', days: 365 }, 'fifo', [
+    'Tax-free only when the counterparty is tax-resident in the EU, the EEA, or a treaty jurisdiction (declared in Anexo G Q18B otherwise).',
+    'Exempt sales must still be declared (Anexo G1 Q7).',
+    'Whether the holding period carries across a crypto-to-crypto swap is unsettled. Proof of Calm treats a swap as a sale and a new purchase, so a new holding period starts for the coins received.',
+    'Loss of Portuguese tax residence counts as a disposal (art. 10 n.º 25 CIRS, numbered n.º 22 in 2023–2025 documents).',
+  ], ['Código do IRS, artigo 10.º', 'Código do IRS, artigo 43.º']),
+  de: cty('de', 'Germany', 'de-DE', 'Europe/Berlin', { kind: 'years', years: 1 }, null, [
+    'A swap or a purchase paid in crypto starts a new holding period for the coins received.',
+    "Gifts keep the giver's holding period.",
+  ], ['Einkommensteuergesetz (EStG), § 23']),
+  fr: cty('fr', 'France', 'fr-FR', 'Europe/Paris', { kind: 'none' }, null, [], ["Comment déclarer les plus ou moins-values sur cessions d'actifs numériques ?"]),
+  nl: cty('nl', 'the Netherlands', 'nl-NL', 'Europe/Amsterdam', { kind: 'none' }, null, [], ["Moet ik aangifte doen en belasting betalen over mijn crypto's?"]),
+  it: cty('it', 'Italy', 'it-IT', 'Europe/Rome', { kind: 'none' }, 'lifo', [], ['Circolare n. 30/E del 27 ottobre 2023: Trattamento fiscale delle cripto-attività']),
+  unset: cty('unset', null, 'en-GB', 'Europe/Lisbon', { kind: 'none' }, null),
+  other: cty('other', 'Another country', 'en-GB', 'Europe/Lisbon', { kind: 'none' }, null),
+};
+const C = () => COUNTRIES[S.changes.country || S.country];
+
+// Dates are YYYY-MM-DD strings; today comes from the state, never from the clock.
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dn = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
+const addDays = (iso, n) => new Date((dn(iso) + n) * 864e5).toISOString().slice(0, 10);
+const daysBetween = (a, b) => dn(b) - dn(a);
+const date = (iso) => `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1].slice(0, 3)} ${iso.slice(0, 4)}`;
+const month = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+const TODAY = { plain: '2026-12-15', buyday: '2026-12-15', late: '2026-12-22', passing: '2026-12-15', newyear: '2027-01-02' };
+const today = () => TODAY[S.day];
+const latestClose = () => addDays(today(), -1);
+const lastOpen = () => (S.day === 'passing' ? '2026-12-08' : null);
+
+// Invented closes in cents per whole coin: anchors on the first of the month, linear between, rounded to the cent.
+const COINS = { AVAX: 'Avalanche', BTC: 'Bitcoin', ADA: 'Cardano', ETH: 'Ethereum', LTC: 'Litecoin', DOT: 'Polkadot', SOL: 'Solana', XRP: 'XRP' };
+const ANCHORS = ['2024-01', '2024-04', '2024-07', '2024-10', '2025-01', '2025-04', '2025-07', '2025-10', '2026-01', '2026-04', '2026-07', '2026-10', '2026-12', '2027-02'];
+const CURVES = {
+  BTC: [40000, 60000, 58000, 60000, 92000, 80000, 100000, 105000, 88000, 84000, 92000, 90000, 94000, 96000],
+  ETH: [2100, 3200, 3100, 2400, 3200, 1600, 2300, 3700, 2900, 2600, 3000, 3300, 3100, 3200],
+};
+const FLAT = { AVAX: 3000, ADA: 60, LTC: 8000, DOT: 600, SOL: 15000, XRP: 200 };
+const rdiv = (a, b) => Number((2n * BigInt(a) + BigInt(b)) / (2n * BigInt(b))); // a / b, half up, for a >= 0 and b > 0
+const closeOf = (ticker, iso) => {
+  const curve = CURVES[ticker];
+  if (iso > latestClose() || iso < '2024-01-01' || !(curve || FLAT[ticker])) return null;
+  let c = FLAT[ticker];
+  if (curve) {
+    const i = ANCHORS.findLastIndex((m) => `${m}-01` <= iso);
+    const span = daysBetween(`${ANCHORS[i]}-01`, `${ANCHORS[i + 1]}-01`);
+    const d = daysBetween(`${ANCHORS[i]}-01`, iso);
+    c = rdiv(curve[i] * 100 * (span - d) + curve[i + 1] * 100 * d, span);
+  }
+  if (S.market === 'fallen' && iso >= '2026-11-15') c = rdiv(c * (58 - Math.min(daysBetween('2026-11-15', iso), 29)), 58);
+  return c;
+};
+
+// The fixture: units in hundred-millionths of a coin, money in cents, both safe integers.
+const PLAN = {
+  coin: 'BTC', amount: 10000, day: 15, place: 'Kraken', first: '2025-04-15', last: '2026-12-15', noPurchase: ['2026-10'],
+  sentence: 'I buy on the 15th and I do not check the price on other days.',
+  exit: { sellFrom: '2030-01-01', sellTo: '2030-12-31', outBy: '2031-06-30' }, set: '2024-01-03',
+};
+const KEPT = '2026-11-12';
+const P = (date, coin, paid, place, source, more = {}) => ({ date, coin, paid, place, source, approx: false, row: null, note: null, ...more });
+const base = () => {
+  if (S.record === 'one') return [P('2026-12-05', 'BTC', 10000, null, 'estimated', { id: 'b01' })];
+  if (S.record !== 'many') return [];
+  const list = [
+    P('2024-01-03', 'BTC', 50000, 'Kraken', 'kraken', { row: 14 }),
+    P('2024-03-31', 'ETH', 30000, 'Trade Republic', 'typed', { approx: true }),
+    P('2024-06-12', 'BTC', 40000, 'Trade Republic', 'tr', { row: 6 }),
+    P('2024-09-20', 'ETH', 25000, 'Kraken', 'kraken', { row: 31 }),
+    P('2024-11-28', 'BTC', null, 'Kraken', 'typed', { units: 500000, note: 'Kraken rewards' }),
+    P('2025-02-14', 'ETH', 20000, 'Trade Republic', 'estimated'),
+    P('2026-10-20', 'BTC', 30000, 'Trade Republic', 'tr', { row: 22 }),
+  ];
+  let row = 40;
+  for (let m = 3; m < 24; m++) {
+    const iso = `${2025 + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}-15`;
+    if (PLAN.noPurchase.includes(iso.slice(0, 7))) continue;
+    const file = iso < '2026-11-01';
+    list.push(P(iso, 'BTC', PLAN.amount, PLAN.place, file ? 'kraken' : 'estimated', { row: file ? row++ : null, plan: true }));
+  }
+  return list.sort((a, b) => (a.date < b.date ? -1 : 1)).map((p, i) => ({ ...p, id: `b${nn(i + 1)}` }));
+};
+const withUnits = (p) => {
+  const fee = p.source === 'kraken' || p.source === 'tr' ? p.paid - rdiv(p.paid * 995, 1000) : null;
+  if (p.units !== undefined) return { fee, ...p };
+  const close = closeOf(p.coin, p.date);
+  if (close === null) return { ...p, fee, source: 'waiting', units: null };
+  const k = p.source === 'estimated' ? 100000000n : 99500000n; // paid x 0.995 / close from a file or typed
+  return { fee, ...p, units: Number((BigInt(p.paid) * k) / BigInt(close)) };
+};
+const record = () => {
+  const ch = S.changes;
+  const owed = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && ch.answered !== 'bought';
+  let ps = ch.first && S.record !== 'many' ? [{ id: 'first', ...ch.first }] : base();
+  ps = ps.filter((p) => !(owed && p.date === PLAN.last) && !(ch.removed || []).includes(p.id));
+  ps = [...ps, ...(ch.added || [])].map((p) => withUnits({ ...p, ...ch.edited?.[p.id] }));
+  ps.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const many = S.record === 'many';
+  return {
+    purchases: ps.map((p, i) => ({ ...p, n: i + 1 })),
+    sales: [...(many ? [{ date: '2026-11-03', coin: 'BTC', units: 600000, place: 'Kraken', received: 52000 }] : []), ...(ch.sales || [])],
+    moves: [...(many ? [{ date: '2026-01-04', coin: 'BTC', units: 2000000, fee: 10000, from: 'Kraken', to: 'Ledger' }] : []), ...(ch.moves || [])],
+  };
+};
+
+// The model over the record: holding dates, holdings, money in and out, worth, and the matching of sales.
+const eligibleFrom = (iso) => (C().rule.kind === 'days' ? addDays(iso, C().rule.days) : null);
+const holdingsAt = (iso) => {
+  const { purchases, sales, moves } = record();
+  const h = {};
+  const add = (place, coin, u) => {
+    h[place ?? ''] = { ...h[place ?? ''], [coin]: (h[place ?? '']?.[coin] ?? 0) + u };
+  };
+  for (const p of purchases) if (p.date <= iso && p.units !== null) add(p.place, p.coin, p.units);
+  for (const s of sales) if (s.date <= iso) add(s.place, s.coin, -s.units);
+  for (const m of moves.filter((x) => x.date <= iso)) {
+    add(m.from, m.coin, -m.units);
+    add(m.to, m.coin, m.units - m.fee);
+  }
+  return h;
+};
+const putInBy = (iso) => record().purchases.reduce((t, p) => t + (p.date <= iso && p.paid !== null ? p.paid : 0), 0);
+const takenOutBy = (iso) => record().sales.reduce((t, s) => t + (s.date <= iso ? s.received : 0), 0);
+const worthOn = (iso) => {
+  const out = { cents: 0, estimated: 0, unknown: 0, waiting: 0, noClose: [] };
+  const total = {};
+  for (const at of Object.values(holdingsAt(iso))) for (const [t, u] of Object.entries(at)) total[t] = (total[t] ?? 0) + u;
+  for (const [t, u] of Object.entries(total)) {
+    const c = closeOf(t, iso);
+    if (u > 0 && c === null) out.noClose.push(t);
+    else if (u > 0) out.cents += Number((BigInt(u) * BigInt(c) + 50000000n) / 100000000n);
+  }
+  for (const p of record().purchases.filter((x) => x.date <= iso)) {
+    out.estimated += p.source === 'estimated' ? 1 : 0;
+    out.unknown += p.paid === null ? 1 : 0;
+    out.waiting += p.source === 'waiting' ? 1 : 0;
+  }
+  return out;
+};
+// Portugal: first in, first out per place; Italy: last in, first out across places. A move takes the oldest units
+// at its source in every country (the prototype's assumption); they keep their dates, and its fee comes off the last.
+const matched = () => {
+  const { purchases, sales, moves } = record();
+  const order = C().order;
+  const lots = purchases.filter((p) => p.units !== null).map(({ n, coin, date, place, units }) => ({ n, coin, date, place, units }));
+  const out = sales.map((s) => ({ ...s, from: [] }));
+  if (!order) return { order, sales: out, lots };
+  const take = (pool, want) =>
+    pool.flatMap((l) => {
+      const u = Math.min(l.units, want);
+      want -= u;
+      l.units -= u;
+      return u > 0 ? [{ lot: l, units: u }] : [];
+    });
+  const events = [...moves.map((m) => ({ ...m, move: true })), ...out].sort((a, b) => (a.date < b.date ? -1 : 1));
+  for (const e of events) {
+    const pool = lots.filter((l) => l.coin === e.coin && l.date <= e.date && l.units > 0);
+    if (e.move) {
+      const moved = take(pool.filter((l) => l.place === e.from), e.units).map((g) => ({ ...g.lot, place: e.to, units: g.units }));
+      if (moved.length) moved[moved.length - 1].units -= e.fee;
+      lots.push(...moved);
+      lots.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.n - b.n));
+    } else {
+      const own = order === 'fifo' ? pool.filter((l) => l.place === e.place) : pool.reverse();
+      e.from = take(own, e.units).map((g) => ({ n: g.lot.n, place: g.lot.place, units: g.units }));
+    }
+  }
+  return { order, sales: out, lots };
+};
+
+// Formats: money and units in the country's number locale, dates in en-GB ("5 Dec 2026"), no float arithmetic.
+const nf = (o) => new Intl.NumberFormat(C().locale, o);
+const dec = (int, places) => {
+  const s = String(Math.abs(int)).padStart(places + 1, '0');
+  return `${int < 0 ? '-' : ''}${s.slice(0, -places)}.${s.slice(-places)}`;
+};
+const money = (cents) => nf({ style: 'currency', currency: 'EUR' }).format(dec(cents, 2));
+const units = (int, ticker) => `${nf({ minimumFractionDigits: 8 }).format(dec(int, 8))} ${ticker}`;
+const units3 = (int, ticker) => `${nf({ maximumSignificantDigits: 3, roundingMode: 'trunc' }).format(dec(int, 8))} ${ticker}`;
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const plural = (n, one, other) => fill(n === 1 ? one : other, { count: n });
+const countPurchases = (n) => plural(n, T.one, T.other);
+const nn = (n) => String(n).padStart(2, '0');
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const $ = (s) => document.querySelector(s);
+
+// Portugal's rule block (D48) and the Sources panel: titles only, no links (D3).
+const computedFrom = () => (C().code === 'pt' ? fill(T.computedFrom, { rule: T.rulePortugal, date: date(C().reviewed) }) : '');
+const sourcesButton = () => {
+  if (!C().reviewed) return '';
+  const name = C().code === 'pt' ? T.sourcesName : fill(T.sourcesNameOther, { country: C().name }).replace("s's ", "s' ");
+  return `<button type="button" data-act="sources" aria-label="${esc(name)}">${T.sources}</button>`;
+};
+const ruleBlock = () => {
+  if (C().code !== 'pt') return '';
+  const [first, ...rest] = C().conditions;
+  const more = rest.map((c) => `<p>${esc(c)}</p>`).join('');
+  return `<div class="rule"><p>${esc(T.meaning)}</p><p>${esc(first)}</p><details><summary>${fill(T.more, { count: rest.length })}</summary>${more}</details><p>${esc(computedFrom())}</p>${sourcesButton()}</div>`;
+};
+const panel = ({ heading, body = '', file, actions = [] }) => {
+  const d = document.createElement('dialog');
+  d.setAttribute('aria-labelledby', 'panel-heading');
+  d.innerHTML = `<h2 id="panel-heading">${esc(heading)}</h2>${body}${file ? `<p>${esc(fill(T.file, { file }))}</p>` : ''}<p class="actions"></p>`;
+  for (const a of [...actions, { label: T.done }]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.label;
+    b.className = a.primary ? 'primary' : '';
+    b.addEventListener('click', () => {
+      d.close();
+      a.run?.();
+    });
+    d.querySelector('.actions').append(b);
+  }
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  return d;
+};
+const sourcesPanel = () =>
+  panel({ heading: T.sources, body: `<ul>${C().sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p>${esc(T.sourcesNote)}</p>` });
+
+// The router: plain #view names, each shown by its region or by the stub, under its destination (D1 to D4).
+const SUBS = { more: ['risk', 'how', 'country'], home: ['no-crypto'] };
+const views = () => [
+  'home', 'record', ...(C().code === 'pt' ? ['record-dates'] : []), 'record-places',
+  ...record().purchases.map((p) => `purchase-${nn(p.n)}`),
+  'write', 'sale', 'move', 'file', ...(S.plan === 'off' ? [] : ['plan']), 'more', 'risk', 'how', 'country', 'no-crypto',
+];
+const regionOf = (v) => (/^(record|purchase-)/.test(v) ? 'record' : [...SUBS.more, ...SUBS.home].includes(v) ? 'more' : v);
+const destOf = (v) => {
+  if (['home', 'record', 'plan', 'more'].includes(v)) return v;
+  if (v === 'write' || v === 'file') return S.from === 'record' ? 'record' : 'home';
+  return SUBS.more.includes(v) ? 'more' : SUBS.home.includes(v) ? 'home' : 'record';
+};
+const TITLES = { home: 'Home', record: 'Record', 'record-dates': 'By holding date', 'record-places': 'By place', plan: 'Plan', more: 'More' };
+const back = () => (destOf(S.view) === S.view ? '' : `<p><a class="back" href="#${destOf(S.view)}">${T.back[destOf(S.view)]}</a></p>`);
+const stub = (v, main) => {
+  const p = v.startsWith('purchase-') && record().purchases[+v.slice(9) - 1];
+  const title = p ? `Purchase of ${COINS[p.coin]} on ${date(p.date)}` : TITLES[v] || T.stubHeading;
+  const words = title === T.stubHeading ? '' : `<h2>${T.stubHeading}</h2>`;
+  main.innerHTML = `<section data-stub>${back()}<h1>${esc(title)}</h1>${words}<p>${T.stubBody}</p></section>`;
+};
+const show = (want, focus = true) => {
+  const list = views();
+  const v = list.includes(want) ? want : /^(record-dates|purchase-)/.test(want) ? 'record' : 'home';
+  if (v !== S.view) S.from = destOf(S.view);
+  S.view = v;
+  const main = $('main');
+  main.replaceChildren();
+  const r = R[regionOf(v)];
+  if (r && typeof r.render === 'function') r.render(v, main);
+  else stub(v, main);
+  const h1 = main.querySelector('h1');
+  h1.tabIndex = -1;
+  document.title = fill(T.docTitle, { view: h1.textContent });
+  const dest = destOf(v);
+  $('#nav').innerHTML = ['home', 'record', ...(S.plan === 'off' ? [] : ['plan']), 'more']
+    .map((d) => `<a href="#${d}"${d === dest ? ` aria-current="${d === v ? 'page' : 'true'}"` : ''}>${T.nav[d]}</a>`)
+    .join('');
+  syncStrip();
+  if (location.hash.slice(1) !== v) location.hash = v;
+  if (!focus) return;
+  h1.focus();
+  scrollTo(0, 0);
+};
+const go = (view) => show(view);
+const rerender = () => show(S.view, false);
+const change = (key, value) => {
+  if (value === undefined) delete S.changes[key];
+  else S.changes[key] = value;
+  rerender();
+};
+addEventListener('hashchange', () => location.hash.slice(1) !== S.view && show(location.hash.slice(1)));
+document.addEventListener('click', (e) => e.target.closest('[data-act="sources"]') && sourcesPanel());
+
+// The state strip: five selects, today and the latest close; a change of a select empties the walker's changes.
+const code = () => Object.keys(AXES).map((k) => S[k]).join('-');
+const setState = (st) => {
+  const next = Object.fromEntries(Object.keys(AXES).map((k) => [k, AXES[k].includes(st[k]) ? st[k] : S[k]]));
+  if (next.record !== 'many') next.plan = 'off';
+  if (Object.keys(AXES).some((k) => next[k] !== S[k])) S.changes = {};
+  Object.assign(S, next);
+};
+const syncStrip = () => {
+  for (const s of document.querySelectorAll('[data-axis]')) s.value = S[s.dataset.axis];
+  $('[data-axis="plan"]').disabled = S.record !== 'many';
+  $('#plan-note').hidden = S.record === 'many';
+  $('.strip summary').textContent = `${fill(T.summary, { view: S.view, code: code() })}${Object.keys(S.changes).length ? ` ${T.changed}` : ''}`;
+  $('.strip .today').textContent = fill(T.today, { date: date(today()), last: date(latestClose()) });
+};
+const strip = () => {
+  const field = (k) =>
+    `<label>${T.axis[k]}<select data-axis="${k}"${k === 'plan' ? ' aria-describedby="plan-note"' : ''}>${AXES[k]
+      .map((v) => `<option value="${v}">${esc(OPT[k][v])}</option>`)
+      .join('')}</select>${k === 'plan' ? `<span id="plan-note">${T.planNote}</span>` : ''}</label>`;
+  const d = $('.strip details');
+  d.innerHTML = `<summary></summary><div class="fields">${Object.keys(AXES).map(field).join('')}</div><p class="today"></p><p>${T.invented}</p><button type="button" class="reset">${T.reset}</button>`;
+  d.addEventListener('change', (e) => {
+    setState({ ...S, [e.target.dataset.axis]: e.target.value });
+    rerender();
+  });
+  d.querySelector('.reset').addEventListener('click', () => {
+    S.changes = {};
+    rerender();
+  });
+};
+// The shell's API for the screens' regions (names fixed by the design note), also reachable as proto.api.
+const api = {
+  ...{ R, S, go, rerender, change, COUNTRIES, C, today, latestClose, lastOpen, COINS, closeOf, record, PLAN, KEPT },
+  ...{ eligibleFrom, holdingsAt, putInBy, takenOutBy, worthOn, matched, ruleBlock, computedFrom, sourcesButton, back },
+  ...{ money, units, units3, date, month, plural, countPurchases, addDays, daysBetween, panel, esc },
+};
+const viewsFor = (st) => {
+  const keep = { ...S };
+  setState(st);
+  const list = views();
+  Object.assign(S, keep);
+  return list;
+};
+const proto = (v, st) => {
+  if (st) setState(st);
+  show(v);
+};
+window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, api };
+
+// region:home
+// end region:home
+
+// region:longview
+// end region:longview
+
+// region:record
+// end region:record
+
+// region:write
+// end region:write
+
+// region:sale
+// end region:sale
+
+// region:move
+// end region:move
+
+// region:file
+// end region:file
+
+// region:plan
+// end region:plan
+
+// region:more
+// end region:more
+
+strip();
+show(location.hash.slice(1) || 'home');
+</script>
+</body>
+</html>
