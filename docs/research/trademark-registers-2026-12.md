@@ -116,7 +116,7 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
    status and renewal were not read (EUIPO and TMview refused or did not answer).
 3. An EUTM row the 2026-11-09 search did not name: the sign CALM, number 18267986, dated 2020-07-06,
    classes 9 and 42 (N3.q6), the classes of the product's app and web app. Its owner, mark type and
-   status were not read: INPI's detail of it failed. It is the nearest row found in both classes.
+   status were not read: INPI's detail of it failed. Like Axiell's (N3.q5), it is CALM alone in 9 and 42.
 4. Other CALM rows in 9, 41 or 42 are wellness-type compounds (N3.q7) and CALMA, Spanish and
    Portuguese for calm, in 9, 41 and 42 (N3.q11). Among the 27 CALM rows in these classes, none
    holds a word for record, ledger, crypto, bitcoin or hold (S10, read row by row; inference from the
@@ -149,7 +149,7 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
 
 Partly established. Established: no record in INPI's index holds "proof of calm" or "proofofcalm"
 (N3.q1, N3.q2), and none in classes 9, 41 or 42 holds "of calm" (N3.q3); the earlier CALM EUTMs are
-still indexed (N3.q4, N3.q5); a word-type CALM row in 9 and 42 (EUTM 18267986) was not named before
+still indexed (N3.q4, N3.q5); a CALM row in 9 and 42 (EUTM 18267986) was not named before
 (N3.q6); TALKING PROOF was filed since (N3.q10); CALM HEALTH and PROOF (IRs) stand granted in the EU
 (N3.q17, N3.q20); Rasa's CALM carries a total provisional refusal and a later limitation for the EU
 (N3.q13 to N3.q15). Not established: any EUTM's owner or status; the outcome of the opposition to
