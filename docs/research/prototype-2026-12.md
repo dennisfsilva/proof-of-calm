@@ -201,9 +201,11 @@ between visits.
   Lisbon with no country.
 - **Matching.** Portugal: first in, first out per place. Italy: last in, first out across all
   places. Germany, France, the Netherlands, no country and another country: no matching; a sale or a
-  move changes place totals only. In Portugal a move also takes the oldest units at its source, and
-  moved units keep their dates. This order for moves is the prototype's assumption, not a reading of
-  Portuguese law.
+  move changes place totals only. In Portugal and Italy a move takes the oldest units at its source,
+  the moved units keep their dates, and the network fee comes off the newest moved purchase. Italy
+  matches across all places, so there this order decides only which purchase's units By place shows
+  where and which purchase the fee comes off; it moves no other unit of a sale's matching. This order
+  for moves is the prototype's assumption, not a reading of Portuguese or Italian law.
 
 ## 6. What was cut
 
