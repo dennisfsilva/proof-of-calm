@@ -56,8 +56,8 @@ header .col { display: flex; align-items: center; justify-content: space-between
 .home .lang { margin: 0; text-align: end; }
 .home .top { margin-block: 1rem; padding: 0.25rem 1rem; border: 1px solid CanvasText; border-radius: 0.5rem; }
 .home form { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.home form p, .home p:has(> .go:only-child, > button.link:only-child) { margin-block: 0; }
 .home .field { display: grid; gap: 0.25rem; }
-.home .field p { margin: 0; }
 .home label { font-weight: 700; }
 .home input { inline-size: 100%; }
 .home .hint { font-size: 0.875rem; }
@@ -669,7 +669,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const out = sales.length && put(H.takenOut[sales.length === 1 ? 0 : 1], { amount: money(sum(sales, (s) => s.received)), count: sales.length, date: date(sales[0].date), first: date(sales[0].date), last: date(sales.at(-1).date) });
     const tt = total(t);
     const waits = ps.filter((x) => x.source === 'waiting' && !(tt[x.coin] > 0)).map((x) => put(H.coinWait, { coin: COINS[x.coin], date: date(x.date) }));
-    const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a class="go" href="#record">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
+    const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a href="#record">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
       ...worth(lc).missing.map((c) => put(H.noClose, { coin: COINS[c], date: date(lc) }))];
     const chips = Object.entries(H.chips).map(([c, n]) => `<button type="button" data-act="country" data-code="${c}">${n}</button>`).join('');
     const country = S.country !== 'unset' ? ''
@@ -677,7 +677,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       : `<div class="country" role="group" aria-labelledby="h-country">${p(H.question).replace('<p', '<p id="h-country"')}<p class="actions">${chips}</p>${p(H.countryNote)}</div>`;
     const add = asked() ? `<p><a class="go" href="#write">${H.add}</a></p>` : `<p><button type="button" class="primary" data-act="write">${H.add}</button></p>`;
     const z = ps.at(-1);
-    const latest = ps.length > 1 && `${put(H.latest, { coin: COINS[z.coin], paid: z.paid === null ? units(z.units, z.coin) : money(z.paid), date: date(z.date) })} · <a class="go" href="#record">${put(H.all, { count: ps.length })}</a>`;
+    const latest = ps.length > 1 && `${put(H.latest, { coin: COINS[z.coin], paid: z.paid === null ? units(z.units, z.coin) : money(z.paid), date: date(z.date) })} · <a href="#record">${put(H.all, { count: ps.length })}</a>`;
     const file = !yearBlock() && fileLine();
     root.innerHTML = `<h1>${H.h1}</h1>${tops.filter(Boolean).join('')}${p(putIn)}${p(out)}${p(put(H.held, { coins: [...coinItems(tt, ps), ...waits].join(' · ') }))}
       ${p(sentence(lc))}${notes.filter(Boolean).map((n) => p(n)).join('')}${country}${add}<p><a class="go" href="#file">${H.read}</a></p><div class="lv"></div>
@@ -693,7 +693,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const field = (id, label, hint, attrs) =>
       `<div class="field" id="h-${id}-f"><label for="h-${id}">${label}</label><input id="h-${id}" ${attrs} aria-describedby="${hint ? `h-${id}-hint ` : ''}h-${id}-err">${hint ? `<p class="hint" id="h-${id}-hint">${hint}</p>` : ''}<p class="err" id="h-${id}-err" hidden></p></div>`;
     const opts = Object.entries(COINS).map(([id, name]) => `<option value="${put(H.coinOption, { name, id })}">`).join('');
-    root.innerHTML = `<p class="lang"><button type="button" class="link" data-act="lang" lang="pt">${H.lang}</button></p><h1>${H.title}</h1><p>${H.door} <a class="go" href="#risk">${H.risk}</a></p>
+    root.innerHTML = `<p class="lang"><button type="button" class="link" data-act="lang" lang="pt">${H.lang}</button></p><h1>${H.title}</h1><p>${H.door} <a href="#risk">${H.risk}</a></p>
       <form novalidate>${field('coin', H.coin, H.coinHint, 'list="h-coins" autocomplete="off"')}<datalist id="h-coins">${opts}</datalist>
       ${field('paid', H.paid, H.paidHint, 'inputmode="decimal" autocomplete="off"')}${field('units', H.units, H.unitsHint, 'inputmode="decimal" autocomplete="off"')}
       <p><button type="button" class="link" data-act="unknown">${H.unknownPaid}</button></p>${field('date', H.date, '', `type="date" min="${FIRST}" max="${today()}" value="${today()}"`)}
