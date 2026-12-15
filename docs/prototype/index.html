@@ -118,6 +118,16 @@ svg.long-view { display: block; inline-size: 100%; }
 /* end region:write */
 
 /* region:sale */
+.sm .fld { display: grid; gap: 0.25rem; margin-block: 1rem; }
+.sm .fld label, .sm .lbl { font-weight: 700; }
+.sm .opts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sm .opts input, .sm .opts select { flex: 1 1 12rem; min-inline-size: 0; }
+.sm button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px CanvasText; font-weight: 700; }
+.sm button:disabled { border-style: dashed; opacity: 0.6; cursor: not-allowed; }
+.sm .err { margin: 0; padding-inline-start: 0.5rem; border-inline-start: 3px solid CanvasText; font-weight: 700; }
+.sm .rows { padding-inline-start: 1.25rem; }
+.sm .rule { margin-block: 1rem; padding-inline: 1rem; border: 1px solid GrayText; border-radius: 0.5rem; }
+.sm summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; }
 /* end region:sale */
 
 /* region:move */
@@ -1422,6 +1432,183 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:write
 
 // region:sale
+(() => {
+  // Preview a sale (D33 to D37; 2b-notes.md and 2b-settlement.md) and the kit the move form shares (R.sale.kit).
+  const W = {
+    h1: 'Preview a sale', coin: 'Coin', units: 'Units sold', all: 'All', place: 'Place', date: 'Sale date', noPlace: 'No place given',
+    empty: 'No purchases are written down yet.', dateRange: 'Choose a date from {min} to {max}.',
+    tooMany: 'The record shows {units} at {place} at the end of {date}. Write down the missing purchase or move first.',
+    unitsBad: 'Type the units sold, more than 0, with no more decimal places than {places}.',
+    rowOut: "{date} · {units} · Out of Portugal's holding period on {saleDate}",
+    rowIn: "{date} · {units} · Inside Portugal's holding period on {saleDate}",
+    outInside: 'Out of the holding period on {saleDate}: {out}. Inside it on {saleDate}: {inside}.',
+    orderPt: "Matched first in, first out at {place} under Portugal's rule (art. 43 n.º 9 CIRS).",
+    rowIt: '{date} at {place} · {units} · {held}', heldOne: '{count} day held', heldOther: '{count} days held',
+    orderIt: "Matched last in, first out across all places under Italy's rule (Circolare 30/E §3.2.1).",
+    unknownIt: "Under Italy's rule, a cost without proof counts as zero (Circolare 30/E §3.2.1).",
+    beforeAfter: 'This sale takes {units} out of {place}: {before} there before it, {after} after.',
+    de: 'For Germany, Proof of Calm matches no sale to purchases and shows no holding dates.',
+    fr: "France computes a sale's result on the whole portfolio, so no purchase is matched to this sale.",
+    nl: 'The Netherlands taxes a deemed return on what you hold on 1 January, not each sale, so no purchase is matched to this sale.',
+    unset: 'No country chosen, so no purchase is matched to this sale.',
+    other: 'Proof of Calm has no rules for your country, so no purchase is matched to this sale.',
+    reviewed: 'Rule reviewed on {date}.', nothing: 'Nothing is sold here.', write: 'Write down this sale', cancel: 'Cancel',
+    received: 'Received (€)', receivedBad: 'Type the amount received in euros, more than 0.', receivedFr: 'Received: {received}, counted as taken out.',
+  };
+  const fl = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const p = (s, o) => `<p>${esc(o ? fl(s, o) : s)}</p>`;
+  const dt = (iso) => date(iso).replace(/ /g, ' '); // a no-break space inside every date (settlement)
+  // A typed amount in hundred-millionths (places 8) or cents (places 2), either separator; null when malformed.
+  const parse = (typed, places, zero = false) => {
+    const t = String(typed).replace(/[\s  ]/g, '');
+    const i = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+    const [w, f] = i < 0 ? [t, ''] : [t.slice(0, i).replace(/[.,]/g, ''), t.slice(i + 1)];
+    if (!/^\d*$/.test(w) || !/^\d*$/.test(f) || f.length > places || !(w + f)) return null;
+    const v = Number(BigInt(w) * 10n ** BigInt(places) + BigInt(f.padEnd(places, '0')));
+    return v > 0 || (zero && v === 0) ? v : null;
+  };
+  const trial = (more, fn) => {
+    const keep = S.changes;
+    S.changes = { ...keep, ...more };
+    try {
+      return fn();
+    } finally {
+      S.changes = keep;
+    }
+  };
+  const coinsOf = () => Object.keys(COINS).filter((k) => record().purchases.some((b) => b.coin === k));
+  const firstOf = (coin) => record().purchases.find((b) => b.coin === coin)?.date ?? today();
+  const heldAt = (coin, place, iso) => holdingsAt(iso)[place]?.[coin] ?? 0;
+  const placesAt = (coin, iso) => Object.entries(holdingsAt(iso)).flatMap(([pl, at]) => (at[coin] > 0 ? [pl] : []));
+  const name = (pl) => pl || W.noPlace;
+  // The refusals beside the fields (D37): a date out of range, more units than the place holds at the end of the day.
+  const badDate = (coin, iso) => (iso >= firstOf(coin) && iso <= today() ? '' : fl(W.dateRange, { min: dt(firstOf(coin)), max: dt(today()) }));
+  const tooMany = (coin, place, iso, u) => {
+    const h = heldAt(coin, place, iso);
+    return u > h ? fl(W.tooMany, { units: units(h, coin), place: name(place), date: dt(iso) }) : '';
+  };
+  const coinGroup = (cur) =>
+    `<div class="fld" role="group" aria-labelledby="sm-coin"><span class="lbl" id="sm-coin">${W.coin}</span><span class="opts">${coinsOf()
+      .map((k) => `<button type="button" data-coin="${k}" aria-pressed="${k === cur}">${esc(COINS[k])}</button>`)
+      .join('')}</span></div>`;
+  const field = (id, label, control, extra = '') =>
+    `<div class="fld"><label for="${id}">${esc(label)}</label><span class="opts">${control}${extra}</span><p class="err" id="${id}-err" hidden></p></div>`;
+  const input = (id, more = 'type="text" inputmode="decimal" autocomplete="off"') => `<input id="${id}" ${more} aria-describedby="${id}-err">`;
+  const pick = (sel, places, want) => {
+    const list = places.length ? places : [want];
+    sel.innerHTML = list.map((pl) => `<option value="${esc(pl)}">${esc(name(pl))}</option>`).join('');
+    sel.value = list.includes(want) ? want : list[0];
+  };
+  const err = (box, id, msg) => {
+    const e = box.querySelector(`#${id}-err`);
+    e.textContent = msg;
+    e.hidden = !msg;
+    box.querySelector(`#${id}`).setAttribute('aria-invalid', String(Boolean(msg)));
+  };
+  const head = (h1, main) => {
+    const box = document.createElement('section');
+    box.className = 'sm';
+    main.append(box);
+    box.innerHTML = `${back()}<h1>${h1}</h1>${record().purchases.length ? '' : p(W.empty)}`;
+    return record().purchases.length ? box : null;
+  };
+
+  // The preview (D33 to D36): the trial's matched purchases in Portugal and Italy, the place's units elsewhere.
+  const preview = (s) => {
+    const c = C();
+    const ps = record().purchases;
+    const from = trial({ sales: [...(S.changes.sales ?? []), s] }, () => matched()).sales.at(-1).from;
+    const o = { saleDate: dt(s.date), place: name(s.place ?? '') };
+    const rows = (xs) => `<ul class="rows">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const rev = `${p(W.reviewed, { date: dt(c.reviewed ?? '2026-11-05') })}<p>${sourcesButton()}</p>`;
+    let h = '';
+    if (c.order === 'fifo') {
+      const out = (g) => eligibleFrom(ps[g.n - 1].date) <= s.date;
+      const sum = (xs) => units(xs.reduce((t, g) => t + g.units, 0), s.coin);
+      h += rows(from.map((g) => fl(out(g) ? W.rowOut : W.rowIn, { ...o, date: dt(ps[g.n - 1].date), units: units(g.units, s.coin) })));
+      h += p(W.outInside, { ...o, out: sum(from.filter(out)), inside: sum(from.filter((g) => !out(g))) }) + p(W.orderPt, o);
+      h += R.record?.ruleBlock?.() ?? p(computedFrom());
+    } else if (c.order === 'lifo') {
+      const held = (g) => plural(daysBetween(ps[g.n - 1].date, s.date), W.heldOne, W.heldOther);
+      h += rows(from.map((g) => fl(W.rowIt, { date: dt(ps[g.n - 1].date), place: name(g.place ?? ''), units: units(g.units, s.coin), held: held(g) })));
+      h += p(W.orderIt) + p(W.unknownIt) + rev;
+    } else {
+      const before = heldAt(s.coin, s.place ?? '', s.date);
+      h += p(W.beforeAfter, { ...o, units: units(s.units, s.coin), before: units(before, s.coin), after: units(before - s.units, s.coin) });
+      h += p(W[c.code]) + (c.code === 'fr' || c.code === 'nl' ? rev : '');
+    }
+    return h + p(W.nothing);
+  };
+
+  const render = (v, main) => {
+    const box = head(W.h1, main);
+    if (!box) return;
+    const last = record().purchases.at(-1);
+    const ui = { coin: last.coin, all: false, asked: false, draft: null };
+    const allB = `<button type="button" data-all aria-pressed="false">${W.all}</button>`;
+    const fields = `${coinGroup(ui.coin)}${field('sm-u', W.units, input('sm-u'), allB)}${field('sm-pl', W.place, `<select id="sm-pl" aria-describedby="sm-pl-err"></select>`)}${field('sm-d', W.date, input('sm-d', `type="date" value="${today()}"`))}`;
+    const rcv = `<div class="rcv" hidden>${field('sm-r', W.received, input('sm-r'))}<p class="fr" hidden></p></div>`;
+    box.insertAdjacentHTML('beforeend', `<div class="form">${fields}</div><div class="pv" aria-live="polite"></div>${rcv}<p class="actions"><button type="button" class="primary" data-write>${W.write}</button><button type="button" data-cancel>${W.cancel}</button></p>`);
+    const q = (s) => box.querySelector(s);
+    const update = () => {
+      const d = q('#sm-d');
+      [d.min, d.max] = [firstOf(ui.coin), today()];
+      const dateErr = badDate(ui.coin, d.value);
+      const day = dateErr ? today() : d.value;
+      const sel = q('#sm-pl');
+      pick(sel, placesAt(ui.coin, day), sel.options.length ? sel.value : (last.place ?? ''));
+      if (ui.all) q('#sm-u').value = units(heldAt(ui.coin, sel.value, day), '').trim();
+      const typed = q('#sm-u').value.trim();
+      const u = parse(typed, 8);
+      const unitsErr = typed && u === null ? fl(W.unitsBad, { places: 8 }) : u && !dateErr ? tooMany(ui.coin, sel.value, day, u) : '';
+      err(box, 'sm-u', unitsErr);
+      err(box, 'sm-d', dateErr);
+      ui.draft = u && !unitsErr && !dateErr ? { date: day, coin: ui.coin, units: u, place: sel.value || null } : null;
+      q('.pv').innerHTML = ui.draft ? preview(ui.draft) : '';
+      q('[data-write]').disabled = !ui.draft;
+      const r = parse(q('#sm-r').value.trim(), 2);
+      const fr = q('.fr');
+      fr.hidden = !(r && (C().code === 'fr' || C().code === 'nl'));
+      fr.textContent = fr.hidden ? '' : fl(W.receivedFr, { received: money(r) });
+      if (r || !q('#sm-r').value.trim()) err(box, 'sm-r', '');
+    };
+    const write = () => {
+      const r = parse(q('#sm-r').value.trim(), 2);
+      if (!ui.asked || !r) {
+        if (ui.asked) err(box, 'sm-r', W.receivedBad);
+        ui.asked = true;
+        q('.rcv').hidden = false;
+        return q('#sm-r').focus();
+      }
+      change('sales', [...(S.changes.sales ?? []), { ...ui.draft, received: r }]);
+      go('record');
+    };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b?.dataset.coin) {
+        [ui.coin, ui.all] = [b.dataset.coin, false];
+        for (const x of box.querySelectorAll('[data-coin], [data-all]')) x.setAttribute('aria-pressed', String(x === b));
+        q('#sm-u').value = '';
+      } else if (b && 'all' in b.dataset) {
+        ui.all = !ui.all;
+        b.setAttribute('aria-pressed', String(ui.all));
+        if (!ui.all) q('#sm-u').value = '';
+      } else if (b && 'write' in b.dataset) return write();
+      else if (b && 'cancel' in b.dataset) return go('record');
+      else return;
+      update();
+    });
+    box.addEventListener('input', (e) => {
+      if (e.target.id === 'sm-u' && ui.all) {
+        ui.all = false;
+        q('[data-all]').setAttribute('aria-pressed', 'false');
+      }
+      update();
+    });
+    update();
+  };
+  R.sale = { render, kit: { fl, p, dt, parse, trial, firstOf, heldAt, placesAt, name, badDate, tooMany, coinGroup, field, input, pick, err, head } };
+})();
 // end region:sale
 
 // region:move
