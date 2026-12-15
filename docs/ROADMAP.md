@@ -4,7 +4,7 @@ Milestones, each with what "done" means and the tests that prove it. Nothing shi
 defect (`docs/RELEASE.md`). M0 to M2 stand as written. From M3 on the plan was rewritten on
 2026-12-07 under ADR-0060, ADR-0061 and ADR-0062, after a direction review found that nobody outside
 the owner's machine had used the product: a stateless public page first, a gate read on strangers'
-use, then the app reworked once around the record. The public launch is M4's last session.
+use, then the app reworked once around the record. The public launch is M4's session before its stage audit.
 
 The build session works milestone by milestone, in order, keeping every gate green and the documents
 current. The rule for adding anything and the stop at twice a topic's sessions are in
@@ -1022,7 +1022,7 @@ Re-ordered on 2026-12-15 at M4's start (#872): Schema v5's reader moves after th
 the walks and the visual identity, because it reads the data's shape, not its look, and must be in
 production one release before the writer (`docs/RELEASE.md`, Versioning), while the walks wait for
 five people over the holidays; a change the walks force on the data lands in the reader before the
-migration and the writer. The first share and the Show HN follow the stage audit's closing PR. Cut
+migration and the writer. Cut
 under the rule for adding anything (ADR-0061): the language switch on the door and offer pages
 (#866), the UK 451 page's restyle (#755), and Plan's "Why" edit unless the prototype keeps it.
 Folded: #850's site baselines into the baselines session's one render, and #414's questions into

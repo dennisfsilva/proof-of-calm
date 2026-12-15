@@ -37,7 +37,7 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       under `Unreleased` in `CHANGELOG.md`, in plain words (`docs/CONTENT-STYLE.md` §1 and §2), and
       the release PR gives that section its version and date (decided 2026-11-15).
 
-## Additional before the public launch (M4's last session)
+## Additional before the public launch (M4's launch session)
 
 Since 2026-12-14 the launch is the first share, and this list holds every paid or account item: no
 recurring cost comes before it (ADR-0064 decision 6). The session that prepares the launch puts this
