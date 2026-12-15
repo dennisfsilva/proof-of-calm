@@ -190,8 +190,8 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
 
 ## 6. Still open from the planning sessions
 
-- The EUTM filing in classes 9, 41 and 42 or a rename, the owner's question since the name read of
-  2026-12-15 (`docs/LEGAL.md` §9, Read on 2026-12-15); the TMview search was done on 2026-11-09
+- The owner's name question since the name read of 2026-12-15: the EU trade mark filed or a rename
+  decided (`docs/LEGAL.md` §9, Read on 2026-12-15); the TMview search was done on 2026-11-09
   (`docs/research/trademark-search.md`).
 - The answers to the letters to Kraken and Bitstamp (ADR-0036), drafted as
   `docs/research/letters/kraken.md` and `docs/research/letters/bitstamp.md`: sent on 2026-11-09,

@@ -27,9 +27,10 @@ Status: Accepted · Date: 2026-10-17 · Deciders: owner
 The decision stands. M4's name read under ADR-0062 (`docs/research/trademark-registers-2026-12.md`
 and `docs/research/trademark-oppositions-2026-12.md`, cited by quote id) found:
 
-- No record of "proof of calm" or "proofofcalm" in INPI Portugal's index, which holds EU, national
-  and international rows (N3.q1, N3.q2), and none holding "of calm" in classes 9, 41 or 42 (N3.q3,
-  N3.q36).
+- No record of "proof of calm" or "proofofcalm" in INPI Portugal's index (N3.q1, N3.q2), and none
+  holding "of calm" in classes 9, 41 or 42 (N3.q3, N3.q36). The index holds national, EU and
+  international rows (the registers file's method note). It is not EUIPO's register, and that the
+  two hold the same marks is an inference (that file's N3 Reading 1).
 - Earlier marks in 9, 41 or 42: the CALM EUTMs the 2026-11-09 search gave to Calm.com and Axiell,
   still rows in that index (N3.q4, N3.q5); two CALM EUTM rows not named before, 768481 and 18267986
   (N3.q25, N3.q6); Calm.com's CALM HEALTH with an EU statement of grant, gazette 15.06.2023 (N3.q16,
@@ -39,7 +40,8 @@ and `docs/research/trademark-oppositions-2026-12.md`, cited by quote id) found:
   N3.q39); the refusal's ground and outcome are not established.
 - At the US Board, 55 proceedings name Calm.com (N1.q1); none of its 14 oppositions reached a
   decision on the merits (an inference from the history entries, the oppositions file's N1 Reading).
-- Not established: any EUTM's owner or status, since EUIPO's registers refused every request;
+- Not established: any EUTM's owner or status, since EUIPO's registers did not answer or refused
+  every request;
   Calm.com's EU oppositions; confusion between Proof of Calm and any mark found.
 
 Each mark is a possible conflict, not decided, so the clause "A conflict supersedes this ADR before

@@ -28,8 +28,9 @@ The product is called **Proof of Calm** (ADR-0040). Before anything public ships
    start, a research read of the registers under ADR-0062; since 2026-12-14 nothing is shared under
    the name before M4's launch (ADR-0064, `docs/ROADMAP.md`). The read of 2026-12-15 found no record
    of "proof of calm" in INPI Portugal's index (N3.q1, `docs/research/trademark-registers-2026-12.md`),
-   and left CALM and PROOF marks in 9, 41 and 42 as possible conflicts, not decided; the filing or a
-   rename is now the owner's question (§9, Read on 2026-12-15).
+   which is not EUIPO's register (that file's N3 Reading 1). It left CALM and PROOF marks in 9, 41
+   and 42 as possible conflicts, not decided; the filing or a rename is now the owner's question (§9,
+   Read on 2026-12-15).
 3. Register every handle (`docs/GROWTH.md` §2.7): those found free on 2026-10-17 (YouTube, TikTok,
    Bluesky, the GitHub and npm organisations, and probably Telegram), and X, Instagram, Threads,
    LinkedIn and Reddit once checked by hand.
@@ -786,46 +787,58 @@ later read settles it, with both sides and the default the product follows until
 
 Read on 2026-12-15 under ADR-0062, for M4's name read (`docs/ROADMAP.md`, M4's Done when 1), in
 `docs/research/trademark-registers-2026-12.md` (quote ids N3 and N4) and
-`docs/research/trademark-oppositions-2026-12.md` (N1 and N2). No register states confusion and
-neither file decides it, so every mark below is a possible conflict, not decided: not §1 item 1's
-"identical or confusingly similar" finding, and not the conflict that supersedes ADR-0040. The name
-stays settled (the first block of this section); the defaults below change the identity work and the
-filing. Each item stays open until a later read settles it:
+`docs/research/trademark-oppositions-2026-12.md` (N1 and N2). No register states confusion, and
+neither file decides it. So every mark below is a possible conflict, not decided: it is not §1 item
+1's "identical or confusingly similar" finding, and not the conflict that supersedes ADR-0040. The
+name stays settled (the first block of this section); the defaults below change the identity work
+and the filing. Each item stays open until a later read settles it:
 
 - The owner's question: file the EU word mark "Proof of Calm" in classes 9, 41 and 42 (§1 item 2,
-  EUR 1,050 in official fees) under the owner's identity, or decide a rename. For filing: INPI
-  Portugal's index, which holds EU, national and international rows, has no record of "proof of
-  calm" or "proofofcalm" (N3.q1, N3.q2) and none holding "of calm" in 9, 41 or 42 (N3.q3, N3.q36);
-  the status of THE ART OF CALM, class 41, reads "Registered. The registration date is used to
-  determine when post-registration maintenance documents are due." (N1.q6) after Calm.com only asked
-  for time to oppose, and CALLM, class 42, registered the same way (data, the oppositions file's
-  table, row 15); none of Calm.com's 14 oppositions at the US Board reached a decision on the merits
-  (an inference from the history entries, N1's Reading). Against: Calm.com opposed SCHOOL OF CALM,
-  for "Meditation training; Education services, namely, providing on-line courses in the field of
-  meditation" (N1.q4), ending "BD DECISION: OPP SUSTAINED" (N1.q3); Calm.com's CALM HEALTH, in
-  classes 9, 41, 42 and 44 (N3.q16), holds a "Statement of grant of protection made under Rule
-  18ter(1), EM : 15.06.2023, 2023/22 Gaz" for the EU (N3.q17); and an EU opposition asks whether
-  "there exists a likelihood of confusion on the part of the public" (N2.q3), "appreciated globally"
-  (N2.q12). The register publishes the applicant's name and address
-  (`docs/research/trademark-filing.md`, The application and the register), and §1 item 2 has the
-  filing use §5's non-home address, which ADR-0064 decision 6 leaves to the launch's list: a filing
-  before the launch needs that address first, since the register publishes the address the filing
-  gives. Recommendation, from what the read found: file in the three classes once the hand reads of
-  the next item are done or waived and the non-home address is in place, since the read found no
-  record of the name and left every mark a possible conflict, not decided; a conflict a later read
-  finds, an identical or confusingly similar earlier mark (§1 item 1), makes a rename the
-  recommendation. Default until the owner answers: nothing is filed or paid; the name stays through
-  the prototype and its walks; the identity's wordmark work waits for the answer; nothing is indexed
-  or shared under the name (ADR-0064 decision 1); ADR-0040 is superseded only on the owner's rename.
-  The direction review's count of 53 proceedings and its sentence on an attorney (§3.8) are not
-  carried: the count read is "Number of results: 55" (N1.q1), of which 14 oppositions, 8 sustained,
-  4 dismissed after the applicant withdrew, 1 dismissed with prejudice (N1.q15) and 1 pending
-  (N1.q12; data copied by script, N1's Reading); and ADR-0062 hires no attorney.
-- The hand reads before the filing, one gate. EUIPO's registers refused every request of 2026-12-15:
-  eSearch plus reset the connection (the oppositions file) and gave no answer in 30 s (the registers
-  file); TMview's detail API answered HTTP 403 and its API answered the rendered search "Request
-  Rejected"; EUIPO's portal answered HTTP 403 (both files' Not read lists). So no EUTM's owner or
-  status is established, and neither are Calm.com's EU oppositions. Madrid Monitor is read by hand
+  EUR 1,050 in official fees) under the owner's identity, or decide a rename.
+  - If the owner files: EUR 1,050 is paid. §5's non-home address comes first, since the register
+    publishes the applicant's name and address (`docs/research/trademark-filing.md`, The application
+    and the register); ADR-0064 decision 6 leaves that address to the launch's list. The two hand
+    reads of the next item are done or waived. Then the identity's wordmark work starts.
+  - If the owner renames: a new ADR supersedes ADR-0040. The new name is read the same way before
+    anything uses it, and the wordmark work waits for it.
+  - Recommendation: file in the three classes once the hand reads are done or waived and the
+    non-home address is in place. No record of the name was found in INPI's index (N3.q1, N3.q2);
+    the marks found stay possible conflicts an opposition could raise (N2.q3). If a later read finds
+    an identical or confusingly similar earlier mark (§1 item 1), the recommendation becomes a
+    rename.
+  - Default until the owner answers: nothing is filed or paid; the name stays through the prototype
+    and its walks; the identity's wordmark work waits for the answer; nothing is indexed or shared
+    under the name (ADR-0064 decision 1); ADR-0040 is superseded only on the owner's rename. No
+    word, image or claim of meditation, mindfulness, breathing, sleep or wellness stands beside the
+    name, in the wordmark, the site or a store listing. That test writes out the oppositions file's
+    cautious default (calm not leaned on as meditation or wellness).
+  - For filing: INPI Portugal's index has no record of "proof of calm" or "proofofcalm" (N3.q1,
+    N3.q2) and none holding "of calm" in 9, 41 or 42 (N3.q3, N3.q36). Its rows are national marks,
+    EU trade marks and international registrations (the registers file's method note); its Reading 1
+    takes the international rows as those designating Portugal. The same Reading adds that INPI's
+    index of EUTMs is not EUIPO's register, and that the two hold the same marks is an inference,
+    not read.
+    THE ART OF CALM, class 41, reads "Registered. The registration date is used to determine when
+    post-registration maintenance documents are due." (N1.q6) after Calm.com only asked for time to
+    oppose; CALLM, class 42, registered the same way (data, the oppositions file's table, row 15).
+    None of Calm.com's 14 oppositions at the US Board reached a decision on the merits (an inference
+    from the history entries, N1's Reading).
+  - Against: Calm.com opposed SCHOOL OF CALM, for "Meditation training; Education services, namely,
+    providing on-line courses in the field of meditation" (N1.q4), ending, after a "NOTICE OF
+    DEFAULT" (N1.q2), "BD DECISION: OPP SUSTAINED" (N1.q3). Calm.com's CALM HEALTH, in classes 9,
+    41, 42 and 44 (N3.q16), holds a "Statement of grant of protection made under Rule 18ter(1), EM :
+    15.06.2023, 2023/22 Gaz" for the EU (N3.q17). An EU opposition asks whether "there exists a
+    likelihood of confusion on the part of the public" (N2.q3), "appreciated globally" (N2.q12).
+  - Not carried: the direction review's count of 53 proceedings and its sentence on an attorney
+    (§3.8). The count read is "Number of results: 55" (N1.q1), of which 14 oppositions, 8 sustained,
+    4 dismissed after the applicant withdrew, 1 dismissed with prejudice (N1.q15) and 1 pending
+    (N1.q12; data copied by script, N1's Reading); and ADR-0062 hires no attorney.
+- The hand reads before the filing, one gate. EUIPO's registers did not answer or refused every
+  request of 2026-12-15, as each file's Not read list records. In the oppositions file: eSearch plus
+  reset the connection, and TMview's detail API answered HTTP 403. In the registers file: eSearch
+  plus gave no answer in 30 s; TMview's API answered the rendered search "Request Rejected"; EUIPO's
+  portal redirected (HTTP 301) to a page that answered HTTP 403. So no EUTM's owner or status is
+  established, and neither are Calm.com's EU oppositions. Madrid Monitor is read by hand
   only, for both files' records: its terms count "(ii) automated queries." as unfair use (N3.q24),
   which arguably covers scripted GETs of record pages (the registers file's reading), and a read
   keeps one saved copy per record. Default: the filing waits for two reads by hand. ADR-0062 ends
@@ -841,15 +854,16 @@ filing. Each item stays open until a later read settles it:
   for the read.
 - Confusion between Proof of Calm and any mark found: not established. An opposition under Art.
   8(1)(b) needs identical or similar signs, identical or similar goods or services and, from both, a
-  likelihood of confusion (N2.q3), appreciated globally (N2.q12). Under Art. 8(5), for an earlier
-  mark with a reputation and whatever the goods, four conditions (N2.q4): "These conditions are
-  cumulative and failure to satisfy any one of them is sufficient to render that provision
-  inapplicable" (N2.q13). Both sides: the owner's question above. Default: every mark the read found
-  in classes 9, 41 or 42 is a possible conflict, a list that is not closed (among them the PROOF OF
-  rows, N3.q30 and N3.q31, PROOF 019370556, N3.q8, and Proof of Asset 019295648, N3.q9); the filing
-  and the identity work assume the name clear of none of them; the name is not used in a way that
-  leans on calm as meditation or wellness. Sorting the CALM rows by kind, wellness-type or not, is
-  the registers file's reading of the signs, not a register fact.
+  likelihood of confusion (N2.q3), appreciated globally (N2.q12). Under Art. 8(5), for a registered
+  earlier mark and whatever the goods, four cumulative conditions as N2's Reading counts them
+  (N2.q4), among them the earlier mark's reputation: "These conditions are cumulative and failure to
+  satisfy any one of them is sufficient to render that provision inapplicable" (N2.q13). Both sides:
+  the owner's question above. Default: every mark the read found in classes 9, 41 or 42 is a
+  possible conflict, a list that is not closed (among them the PROOF OF rows, N3.q30 and N3.q31,
+  PROOF 019370556, N3.q8, and Proof of Asset 019295648, N3.q9); the filing and the identity work
+  assume the name clear of none of them; nothing beside the name leans on calm as meditation or
+  wellness (the test in the owner's question's default). Sorting the CALM rows by kind,
+  wellness-type or not, is the registers file's reading of the signs, not a register fact.
 - The CALM EUTMs the 2026-11-09 search gave to Calm.com (013876941 and 013876974, classes 9, 16, 35
   and 41, filed 25-03-2015 on INPI's index, N3.q4) and to Axiell (009674706, classes 9, 35, 38, 41,
   42 and 45, N3.q5): live, and with which owners? For: still indexed with those classes. Against: no
@@ -882,8 +896,9 @@ filing. Each item stays open until a later read settles it:
   For an international registration designating the Union, those five years count from the EUIPO's
   publication under Art. 190(2) (N2.q16, N2.q17). For the defence: Calm.com's EUTMs were filed in
   2015 (N3.q4), so they may have been registered five years or more (an inference). Against: their
-  registration dates, on which Art. 47(2) depends, were not read, and that proof of use could not be
-  asked of CALM HEALTH against an application filed before 2028 is an inference (N2's Reading).
+  registration dates, on which Art. 47(2) depends, were not read. And N2's Reading infers, only if
+  the EUIPO's publication came no earlier than the receipt of 26.05.2023, that proof of use could not
+  be asked of CALM HEALTH in an opposition to an application filed or with priority before 2028.
   Default: the filing assumes no proof-of-use defence against any mark found.
 - National marks. INPI's national rows hold no "proof of calm" (N3.q1) and, by script with no quote,
   no CALM row in 9, 41 or 42 (N4.q1's note); they hold PROOF OF ATTENDANCE PROTOCOL, granted in
@@ -892,5 +907,8 @@ filing. Each item stays open until a later read settles it:
   9, 41), CALM of Pivot Panda SAS (FR; 36, 41, 43, 45), CALMA CAPITAL (DE; 35, 36, 41, 45),
   Calmsurance (DE; 35, 36, 41) and PROOF Holdings' German PROOF (9, 35, 41, 42, 45). They are
   carried as read on 2026-11-09, with no quote, not established. No national office but INPI was
-  read, and §1 item 1 asks for those of the launch countries. Default: treat them as possible
-  conflicts, as above.
+  read, and §1 item 1 asks for those of the launch countries. Default: treat these national marks as
+  possible conflicts, as above. Class 36, which §1 item 1 also names, is out of the read's scope (the
+  registers file's opening), and its class searches ran in 9, 41 and 42 only (S10 to S12). So a mark
+  in class 36 alone is not among its findings (an inference); PROOF 019370556, in 9 and 36, was
+  found through class 9 (N3.q8).
