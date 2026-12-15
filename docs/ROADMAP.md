@@ -935,8 +935,9 @@ choices (`docs/DOMAIN.md` §3.13) are decided in the import's session.
    navigation, its modules shown as explanations in context and as public pages. Templates, the
    required end date and the acknowledged plan-creation text leave the first run, and the
    acknowledgement is no longer asked (the stored field stays). Home shows the holding dates as a
-   count ("9 purchases past · 12 inside"), never a countdown; holding dates go into the calendar file
-   only when the person asks; every public page the app opens has a way back.
+   count ("Portugal's holding period: 9 purchases out of it, 12 inside it."), never a countdown;
+   holding dates go into the calendar file only when the person asks; every public page the app
+   opens has a way back.
 6. The fast path (coin, paid, date; units estimated and marked; "I do not know what I paid") with its
    checks (a future date, an amount over ten times the person's usual, a twin); today's import
    without the plan gate; the sale preview by the country's order; the record by holding date with
