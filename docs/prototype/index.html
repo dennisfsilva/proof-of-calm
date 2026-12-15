@@ -525,7 +525,11 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const nice = (max, s) => (s * 10 <= max / 3 ? nice(max, s * 10) : [s, 2 * s, 5 * s, 10 * s].find((k) => k * 3 >= max));
   const wrap = (text, n) =>
-    text.split(' ').reduce((ls, w) => (ls.length && `${ls.at(-1)} ${w}`.length <= n ? [...ls.slice(0, -1), `${ls.at(-1)} ${w}`] : [...ls, w]), []);
+    text.split(' ').reduce((ls, w) => {
+      if (ls.length && `${ls.at(-1)} ${w}`.length <= n) ls[ls.length - 1] += ` ${w}`;
+      else ls.push(w);
+      return ls;
+    }, []);
   // The SVG as markup at the figure's width: stepped put in (first, heaviest), worth, taken out (dotted), the goal (dashed).
   const paint = (fig, m) => {
     const W = Math.round(fig.clientWidth);
@@ -577,7 +581,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const chars = Math.max(14, Math.floor((W - PR - 10) / 6.2));
     const boxes = labels.map((l) => ({ ...l, ls: wrap(l.text, chars) })).map((l) => ({ ...l, h: l.ls.length * 15, top: l.at - 9 }));
     boxes.sort((p, q) => p.top - q.top);
-    boxes.forEach((l, i) => (l.top = Math.max(l.top, 2, i ? boxes[i - 1].top + boxes[i - 1].h + 2 : 2)));
+    for (let i = 0; i < boxes.length; i++) boxes[i].top = Math.max(boxes[i].top, 2, i ? boxes[i - 1].top + boxes[i - 1].h + 2 : 2);
     for (let i = boxes.length - 1, lim = H - 2; i >= 0; lim = boxes[i].top - 2, i--) boxes[i].top = Math.min(boxes[i].top, lim - boxes[i].h);
     for (const l of boxes) {
       const ts = l.ls.map((s, i) => `<tspan x="${PR + 10}" dy="${i ? 15 : 0}">${esc(s)}</tspan>`).join('');
