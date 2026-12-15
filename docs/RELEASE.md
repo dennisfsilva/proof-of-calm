@@ -48,8 +48,9 @@ list before the owner first, as the reminder the owner asked for.
 - [ ] The four legal texts (Terms, Privacy, Contact/Impressum, the Cookie-free statement's launch
       text) signed by the owner through the needs-owner PR that fills in the owner's identity, which
       only the owner merges; their visual baselines rendered after that merge.
-- [ ] The name cleared: the TMview search and, if it is clean, the EUTM filed in classes 9, 41 and 42
-      (`docs/LEGAL.md` §1), or the rename (ADR-0062), before indexing.
+- [ ] The name settled before indexing (ADR-0064 decision 6): the name read was done on 2026-12-15,
+      and the owner's question there, the EUTM filed in classes 9, 41 and 42 after the hand reads or
+      a rename, is answered (`docs/LEGAL.md` §9, Read on 2026-12-15).
 - [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005).
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
@@ -76,8 +77,9 @@ list before the owner first, as the reminder the owner asked for.
       seen.
 - [ ] The `PUBLIC_INDEXABLE` switch (ADR-0045, Deviations of 2026-11-15), the owner-approved PR that
       opens `/en/` to search, merged after brand's search polish of those pages (`docs/GROWTH.md` §4.1).
-      True before it is merged: the EU trade mark filed, the legal pages merged (#255), the daily
-      rebuild running, Vercel Pro in place (above), and a visitor walked through the public pages.
+      True before it is merged: the EU trade mark filed or the rename decided, the legal pages
+      merged (#255), the daily rebuild running, Vercel Pro in place (above), and a visitor walked
+      through the public pages.
 - [ ] The counted pages' robots.txt lines decided in the switch's PR. Their `Disallow:` lines
       (`COUNTED_PREFIXES` in `apps/web/lib/site/indexing.ts`, #833) keep crawlers from ever fetching
       those pages, so crawlers never see the pages' noindex (#838), and the indexable record page links
