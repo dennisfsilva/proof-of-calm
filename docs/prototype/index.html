@@ -1146,13 +1146,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 (() => {
   // Record, By holding date, By place and an opened purchase (D21 to D25, D38 to D40, D48 to D51, D65); strings.md, Record.
   const W = {
-    h1: 'Record', held: 'Held: {coins}', coin: '{coin} {units} {ticker}', coinEst: '{coin} {units} {ticker} (with estimated units)',
+    h1: 'Record', held: 'Held: {coins}', coin: '{coin} {units}\u00a0{ticker}', coinEst: '{coin} {units}\u00a0{ticker} (with estimated units)',
     heldTo: 'Time held is counted to {date}.', empty: 'No purchases are written down yet.', add: 'Write down a purchase',
-    file: 'Read a file', sale: 'Preview a sale', move: 'Write down a move', show: 'Show', byDate: 'By date', byPlace: 'By place',
+    file: 'Read a file', sale: 'Write down a sale', move: 'Write down a move', show: 'Show', byDate: 'By date', byPlace: 'By place',
     byHolding: 'By holding date', order: 'Order', newest: 'Newest first', oldest: 'Oldest first', coinF: 'Coin', allCoins: 'All coins',
-    toCheck: 'To check ({count})', all: 'All purchases', sold: 'Sold ({count})', undo: 'Undo',
+    toCheck: 'Show the {count} to check', all: 'Show all purchases', sold: 'Sold ({count})', undo: 'Undo',
     toCheckNote: "To check: purchases with estimated units, an unknown cost, or an approximate date. Your exchange's confirmation has the exact figures.",
-    removed: 'Removed: the purchase of {coin} on {date}.',
+    confirm: "Your exchange's confirmation has the exact figures.", removed: 'Removed: the purchase of {coin} on {date}.',
     meaning: "Under Portugal's rule, gains and losses on crypto held 365 days or more are excluded from tax, under the conditions below.",
     more: 'Show {count} more conditions',
     de: 'For Germany, the record shows days held, with no holding dates and no sale order.', deWhy: 'Why', deWhyName: 'Why Germany shows no holding dates',
@@ -1163,38 +1163,42 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     reviewed: 'Rule reviewed on {date}.', unmatched: 'No sale is matched to a purchase, so after a sale of a coin its lines show days since purchase.',
     unset: 'No country chosen: the record shows days held, with no holding dates and no sale order.', choose: 'Choose a country',
     other: 'Proof of Calm has no rules for your country, so the record shows days held, with no holding dates and no sale order.',
-    units: '{coin} · {units} {ticker}', unitsEst: '{coin} · {units} {ticker} (estimated)', partly: '{coin} · {units} of {bought} {ticker} held',
+    units: '{coin} · {units}\u00a0{ticker}', unitsEst: '{coin} · {units}\u00a0{ticker} (estimated)', partly: '{coin} · {units} of {bought}\u00a0{ticker} held',
     waiting: '{coin} · units estimated once the reference close of {date} is published',
     coinWait: '{coin}: units estimated once the reference close of {date} is published', // Home's settled home.held.coinWaiting
     paid: '{paid} paid on {date} · {place}', paidNoPlace: '{paid} paid on {date}', costUnknown: 'Cost unknown · {date} · {place}',
-    approx: '{date} (approximate date)', heldOne: '{count} day held', heldOther: '{count} days held', sinceOne: '{count} day since purchase',
-    sinceOther: '{count} days since purchase', heldUntil: '{held}, to {date}', holding: "Out of Portugal's holding period from {date}",
-    soldRow: '{units} {ticker} sold at {place} on {date}', nowAt: 'Now at {place}, moved on {date}.',
-    nowSplit: 'Now at {place}: {units} {ticker}; at {place2}: {units2} {ticker}.', openName: 'Open the purchase of {coin} on {date}',
-    saleLine: 'Sale · {units} {ticker} at {place} on {date} · {received} received',
-    salePt: "Matched first in, first out at {place} under Portugal's rule (art. 43 n.º 9 CIRS) to your purchases of {dates}.",
+    approx: '{date} (approximate date)', heldOne: '{count}\u00a0day held', heldOther: '{count}\u00a0days held', sinceOne: '{count}\u00a0day since purchase',
+    sinceOther: '{count}\u00a0days since purchase', heldUntil: '{held}, to {date}', holding: "Out of Portugal's holding period from {date}",
+    soldRow: '{units}\u00a0{ticker} sold at {place} on {date}', nowAt: 'Now at {place}, moved on {date}.',
+    nowSplit: 'Now at {place}: {units}\u00a0{ticker}; at {place2}: {units2}\u00a0{ticker}.', openName: 'Open the purchase of {coin} on {date}',
+    saleLine: 'Sale · {units}\u00a0{ticker} at {place} on {date} · {received} received',
+    salePt: "Matched first in, first out at {place} under Portugal's rule (art.\u00a043 n.º\u00a09 CIRS) to your purchases of {dates}.",
     saleIt: 'Matched last in, first out across all places to your purchases of {dates}.', saleNone: 'Not matched to purchases.',
-    moveLine: 'Moved · {units} {ticker} from {place} to {place2} on {date} · network fee {fee} {ticker}',
+    moveLine: 'Moved · {units}\u00a0{ticker} from {place} to {place2} on {date} · network fee {fee}\u00a0{ticker}',
+    moveFee: '{fee}\u00a0{ticker} of these units went to the network fee of the move on {date}.', // record.line.moveFee (2b-settlement.md)
     oH1: 'Purchase of {coin} on {date}', paidTyped: 'Paid: {paid} (typed by you)', paidFile: 'Paid: {paid} (from your {exchange} file)',
-    paidUnknown: 'Paid: cost unknown', uTyped: 'Units: {units} {ticker} (typed by you)', uKraken: 'Units: {units} {ticker} (from your Kraken file)',
-    uTr: 'Units: {units} {ticker} (from your Trade Republic file)', uEst: "Units: {units} {ticker} (estimated from the day's reference close)",
+    paidUnknown: 'Paid: cost unknown', uTyped: 'Units: {units}\u00a0{ticker} (typed by you)', uKraken: 'Units: {units}\u00a0{ticker} (from your Kraken file)',
+    uTr: 'Units: {units}\u00a0{ticker} (from your Trade Republic file)', uEst: "Units: {units}\u00a0{ticker} (estimated from the day's reference close)",
     uWait: 'Units: estimated once the reference close of {date} is published', close: 'Reference close of {date}: {close} per {ticker}.',
     fileRow: "From your {exchange} file, row {row}; its date is the day in this device's time zone, {zone}.", date: 'Purchase date: {date}',
     dateApprox: 'Purchase date: {date} (approximate date), the last day of {month}, as the day was not known.',
     place: 'Place: {place}', noPlace: 'Place: none given', note: 'Note: {note}', noNote: 'No note',
-    taken: '{units} {ticker} matched to the sale of {date} at {place}', moved: '{units} {ticker} moved from {place} to {place2} on {date}',
-    uLabel: 'Units bought', saveUnits: 'Save units', saveOf: ' of the purchase of {coin} on {date}',
-    uBad: 'Type the units bought, more than 0, with no more decimal places than {places}.', costLabel: 'Paid (€)', saveCost: 'Save the cost',
+    taken: '{units}\u00a0{ticker} matched to the sale of {date} at {place}', moved: '{units}\u00a0{ticker} moved from {place} to {place2} on {date}',
+    uLabel: 'Units bought', saveUnits: 'Save the units', saveOf: ' of the purchase of {coin} on {date}',
+    uBad: 'Type the units bought, more than 0, with no more decimal places than {places}.', costLabel: 'Paid (€)', saveCost: 'Save the amount paid',
     costBad: 'Type the amount paid in euros, more than 0.', noteLabel: 'Note', saveNote: 'Save the note', remove: 'Remove this purchase',
-    blocked: 'Removing this purchase would leave the sale of {date} at {place} without the units it sold, so the purchase stays.',
+    blocked: 'Removing this purchase would leave the sale of {date} at {place} without the units it sold, so the purchase stays. Change or remove the sale of {date} first.',
+    blockedMove: 'Removing this purchase would leave the move of {date} from {place} without the units it moved, so the purchase stays. Change or remove the move of {date} first.',
     dH1: 'By holding date', totalsOut: 'On {date}, out of the holding period: {coins}, in {purchases}.', totalsIn: 'Inside it: {coins}, in {purchases}.',
-    groupOut: 'Out of the holding period', groupMonth: 'From {month}', row: '{date} · {coin} · {units} {ticker} · {place}',
+    totalsInOnly: 'On {date}, inside the holding period: {coins}, in {purchases}.',
+    groupOut: 'Out of the holding period', groupMonth: 'From {month}', row: '{date} · {coin} · {units}\u00a0{ticker} · {place}',
     calendar: 'Add these holding dates to a calendar', calLead: 'Each event has no alarm. The first would read:',
     calPanel: 'The app would hand your browser a calendar file with one event on each holding date shown here. This prototype writes no file.',
-    calTitle: "Out of Portugal's holding period: {units} {ticker} bought on {date}",
+    calTitle: "Out of Portugal's holding period: {units}\u00a0{ticker} bought on {date}",
     pH1: 'By place', pHeading: 'Where your coins are at the end of {date}', pPlace: 'Place', pCoin: '{coin} ({ticker})', pNone: 'No place given',
-    pIntro: 'At the end of {date}, after the sales and moves dated on or before it, the record shows these units at each place.',
-    pOut: 'Out of the holding period: {units} {ticker}', pMoved: 'Moved coins keep the day they were bought.',
+    pIntro: 'Counted after the sales and moves dated on or before that day.',
+    pOut: 'Out of the holding period: {units}\u00a0{ticker}', pMoved: 'Moved coins keep the day they were bought.',
+    pIt: "Under Italy's rule, a sale is matched to the latest purchases at any place, but its units leave the place where it was sold. So a place can hold other units than its purchase lines show.",
     pDiffers: 'Where your exchange or wallet shows other units, this record may be missing a purchase, sale, or move. It may also be missing coins received as rewards, traded coin for coin, or paid as fees.',
   };
   const fl = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -1206,6 +1210,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const EX = { kraken: 'Kraken', tr: 'Trade Republic' };
   const ui = { order: 'newest', coin: '', check: false };
   let removed = null;
+  // Home's To check link (the shell marks it data-act="check") opens Record with this filter on (2b-integration item 2).
+  document.addEventListener(
+    'click',
+    (ev) => {
+      if (ev.target.closest?.('a[data-act="check"]')) ui.check = true;
+    },
+    true,
+  );
 
   // The record with its matching: units held and places per purchase, and the sales that took units from it.
   const model = () => {
@@ -1219,7 +1231,23 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       if (l.units > 0) at[l.n] = { ...at[l.n], [l.place ?? '']: (at[l.n]?.[l.place ?? ''] ?? 0) + l.units };
     }
     for (const s of m.sales) for (const g of s.from) taken[g.n] = [...(taken[g.n] ?? []), { units: g.units, s }];
-    return { ...rec, m, held, at, taken, t: today() };
+    return { ...rec, m, held, at, taken, fee: feeOf(rec.moves), t: today() };
+  };
+  // The purchase that paid a move's network fee: the last lot the move took at its source, as matched() takes it.
+  const feeOf = (moves) => {
+    const r = {};
+    for (const mv of C().order ? moves.filter((x) => x.fee > 0) : []) {
+      let want = mv.units;
+      let last = null;
+      for (const l of matched(addDays(mv.date, -1)).lots) {
+        if (want <= 0) break;
+        if (l.coin !== mv.coin || l.place !== mv.from || l.date > mv.date || l.units <= 0) continue;
+        want -= l.units;
+        last = l.n;
+      }
+      if (last !== null) r[last] = [...(r[last] ?? []), mv];
+    }
+    return r;
   };
   const toCheck = (b) => b.source === 'estimated' || b.source === 'waiting' || b.paid === null || b.approx;
   const gone = (b, mo) => Boolean(C().order) && mo.held[b.n] === 0;
@@ -1243,7 +1271,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (c === 'pt') return ruleBlock();
     if (c === 'de') return `<p>${esc(W.de)} <a href="#how" aria-label="${esc(W.deWhyName)}">${W.deWhy}</a></p>${un}`;
     if (c === 'it') return p(W.it) + p(W.itPlaces) + rev;
-    if (c === 'unset') return `<p>${esc(W.unset)} <a href="#home">${W.choose}</a></p>${un}`;
+    if (c === 'unset') return `<p>${esc(W.unset)} <a href="#country">${W.choose}</a></p>${un}`;
     return c === 'other' ? p(W.other) + un : p(W[c]) + rev + un;
   };
   const switcher = (v) => {
@@ -1268,6 +1296,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     rows.push(heldRow(b, mo));
     if (pt && !gone(b, mo)) rows.push(fl(W.holding, { date: date(eligibleFrom(b.date)) }));
     if (ord) for (const g of mo.taken[b.n] ?? []) rows.push(fl(W.soldRow, { ...o, units: num(g.units), place: g.s.place, date: date(g.s.date) }));
+    for (const mv of mo.fee[b.n] ?? []) rows.push(fl(W.moveFee, { ...o, fee: num(mv.fee), date: date(mv.date) }));
     const places = Object.entries(mo.at[b.n] ?? {});
     if (pt && places.some(([pl]) => pl !== (b.place ?? ''))) {
       const mv = mo.moves.find((m) => m.coin === b.coin && m.to === places[0][0] && m.date >= b.date);
@@ -1354,19 +1383,21 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const item = (rs, k) => {
       const u = sum(rs.filter((r) => r.b.coin === k).map((r) => r.u));
       const wait = rs.find((r) => r.b.coin === k && r.b.units === null);
-      return u > 0 || !wait ? fl(W.coin, { coin: COINS[k], units: num(u), ticker: k }) : fl(W.coinWait, { coin: COINS[k], date: date(wait.b.date) });
+      const est = rs.some((r) => r.b.coin === k && r.u > 0 && r.b.source === 'estimated'); // S5: a total that counts an estimate
+      if (u > 0 || !wait) return fl(est ? W.coinEst : W.coin, { coin: COINS[k], units: num(u, est), ticker: k });
+      return fl(W.coinWait, { coin: COINS[k], date: date(wait.b.date) });
     };
     const coins = (rs) => list(Object.keys(COINS).filter((k) => rs.some((r) => r.b.coin === k)).map((k) => item(rs, k)));
     h += ruleBlock();
     if (out.length) h += p(W.totalsOut, { date: date(mo.t), coins: coins(out), purchases: countPurchases(out.length) });
-    if (ins.length) h += p(W.totalsIn, { coins: coins(ins), purchases: countPurchases(ins.length) });
+    if (ins.length) h += p(out.length ? W.totalsIn : W.totalsInOnly, { date: date(mo.t), coins: coins(ins), purchases: countPurchases(ins.length) });
     const groups = [[W.groupOut, out], ...[...new Set(ins.map((r) => r.d.slice(0, 7)))].map((m) => [fl(W.groupMonth, { month: month(`${m}-01`) }), ins.filter((r) => r.d.startsWith(m))])];
     const row = ({ b, u, d }) => {
       const est = b.source === 'estimated';
       const place = list(Object.keys(mo.at[b.n] ?? { [b.place ?? '']: 0 }).filter(Boolean)); // where its units are now: moved units keep their dates
       const o = { date: date(b.date), coin: COINS[b.coin], units: num(u, est), ticker: est ? `${b.coin} (estimated)` : b.coin, place };
       const wait = b.units === null && fl(W.waiting, { coin: o.coin, date: o.date }); // in place of {coin} · {units} {ticker}
-      const words = fl((place ? W.row : W.row.replace(' · {place}', '')).replace('{coin} · {units} {ticker}', wait || '{coin} · {units} {ticker}'), o);
+      const words = fl((place ? W.row : W.row.replace(' · {place}', '')).replace('{coin} · {units}\u00a0{ticker}', wait || '{coin} · {units}\u00a0{ticker}'), o);
       return `<li class="line buy" data-n="${b.n}"><span>${esc(words)}</span><span>${esc(fl(W.holding, { date: date(d) }))}</span></li>`;
     };
     for (const [title, rs] of groups.filter((g) => g[1].length)) h += `<h2>${esc(title)}</h2><ul class="lines">${rs.map(row).join('')}</ul>`;
@@ -1395,12 +1426,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const cell = (pl, k) => {
       const u = hs[pl][k] ?? 0;
       const o = C().code === 'pt' && u > 0 && outAt(pl, k) > 0 ? `<span>${esc(fl(W.pOut, { units: num(outAt(pl, k)), ticker: k }))}</span>` : '';
-      return `<td>${u > 0 ? esc(`${num(u)} ${k}`) + o : ''}</td>`;
+      return `<td>${u > 0 ? esc(`${num(u)}\u00a0${k}`) + o : ''}</td>`;
     };
     const tr = (pl) => `<tr><th scope="row">${esc(pl || W.pNone)}</th>${coins.map((k) => cell(pl, k)).join('')}</tr>`;
     const th = coins.map((k) => `<th scope="col">${esc(fl(W.pCoin, { coin: COINS[k], ticker: k }))}</th>`).join('');
-    h += `<h2>${esc(fl(W.pHeading, { date: date(mo.t) }))}</h2>${p(W.pIntro, { date: date(mo.t) })}`;
-    box.innerHTML = `${h}<div class="wrap"><table><thead><tr><th scope="col">${W.pPlace}</th>${th}</tr></thead><tbody>${places.map(tr).join('')}</tbody></table></div>${p(W.pMoved)}${p(W.pDiffers)}`;
+    h += `<h2>${esc(fl(W.pHeading, { date: date(mo.t) }))}</h2>${p(W.pIntro)}`;
+    const under = { pt: p(computedFrom()), it: p(W.pIt) }[C().code] ?? ''; // S36 and S38: under the table
+    box.innerHTML = `${h}<div class="wrap"><table><thead><tr><th scope="col">${W.pPlace}</th>${th}</tr></thead><tbody>${places.map(tr).join('')}</tbody></table></div>${under}${p(W.pMoved)}${p(W.pDiffers)}`;
   };
 
   // An opened purchase (D24, D65): each figure with its source, the rule block once in Portugal, matched sales and moves,
@@ -1418,22 +1450,24 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (ex && b.row) facts.push(fl(W.fileRow, { exchange: ex, row: b.row, zone: C().zone }));
     facts.push(b.approx ? fl(W.dateApprox, { date: date(b.date), month: month(b.date) }) : fl(W.date, { date: date(b.date) }));
     facts.push(b.place ? fl(W.place, { place: b.place }) : W.noPlace, b.note ? fl(W.note, { note: b.note }) : W.noNote, heldRow(b, mo));
-    let h = `${back()}<h1>${esc(fl(W.oH1, { coin: o.coin, date: date(b.date) }))}</h1>${facts.map((f) => p(f)).join('')}`;
+    const field = (k, label, save, bad, value = '', hidden = '', lead = '') => {
+      const input = `<input id="rec-${k}" value="${esc(value)}"${k === 'note' ? '' : ' inputmode="decimal"'} autocomplete="off" aria-describedby="rec-${k}-bad">`;
+      return `<form class="edit" data-f="${k}" novalidate><label for="rec-${k}">${esc(label)}</label>${input}<p id="rec-${k}-bad" hidden>${esc(bad)}</p>${lead}<button type="submit">${esc(save)}${hidden}</button></form>`;
+    };
+    const of = `<span class="vh">${esc(fl(W.saveOf, { coin: o.coin, date: date(b.date) }))}</span>`;
+    const fx = facts.map((f) => p(f)); // the units field sits under the units fact, before the rule block (2b-integration item 5)
+    if (b.units === null || est) fx.splice(2, 0, field('units', W.uLabel, W.saveUnits, fl(W.uBad, { places: 8 }), '', of, p(W.confirm)));
+    let h = `${back()}<h1>${esc(fl(W.oH1, { coin: o.coin, date: date(b.date) }))}</h1>${fx.join('')}`;
     if (C().code === 'pt') h += p(W.holding, { date: date(eligibleFrom(b.date)) }) + ruleBlock();
     const after = [];
     if (C().order) for (const g of mo.taken[b.n] ?? []) after.push(fl(W.taken, { ...o, units: num(g.units), date: date(g.s.date), place: g.s.place }));
+    for (const mv of mo.fee[b.n] ?? []) after.push(fl(W.moveFee, { ...o, fee: num(mv.fee), date: date(mv.date) }));
     for (const m of C().order ? mo.moves.filter((x) => x.coin === b.coin && x.from === b.place && x.date >= b.date) : []) {
       const lots = mo.m.lots.filter((l) => l.coin === m.coin && l.place === m.to);
       const u = sum(lots.filter((l) => l.n === b.n).map((l) => l.units)) + (lots.at(-1)?.n === b.n ? m.fee : 0);
       if (u > 0) after.push(fl(W.moved, { ...o, units: num(u), place: m.from, place2: m.to, date: date(m.date) }));
     }
     h += after.map((a) => p(a)).join('');
-    const field = (k, label, save, bad, value = '', hidden = '') => {
-      const input = `<input id="rec-${k}" value="${esc(value)}"${k === 'note' ? '' : ' inputmode="decimal"'} autocomplete="off" aria-describedby="rec-${k}-bad">`;
-      return `<form class="edit" data-f="${k}" novalidate><label for="rec-${k}">${esc(label)}</label>${input}<p id="rec-${k}-bad" hidden>${esc(bad)}</p><button type="submit">${esc(save)}${hidden}</button></form>`;
-    };
-    const of = `<span class="vh">${esc(fl(W.saveOf, { coin: o.coin, date: date(b.date) }))}</span>`;
-    if (b.units === null || est) h += field('units', W.uLabel, W.saveUnits, fl(W.uBad, { places: 8 }), '', of);
     if (b.paid === null) h += field('cost', W.costLabel, W.saveCost, W.costBad);
     h += field('note', W.noteLabel, W.saveNote, '', b.note ?? '');
     box.innerHTML = `${h}<p><a href="#write" data-edit="${esc(b.id)}">Change the coin, amount, date, or place</a></p><div class="foot"><button type="button" data-r="remove">${W.remove}</button><p role="status" id="rec-blocked"></p></div>`;
@@ -1450,12 +1484,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const edit = (id, more) => change('edited', { ...S.changes.edited, [id]: { ...S.changes.edited?.[id], ...more } });
   const q = (sel) => document.querySelector(sel);
   const focusAgain = (sel) => (q(`main ${sel}`) || q('main h1')).focus();
-  // Remove is refused when, without this purchase, a sale's place would hold fewer units than it sold (D24).
+  // Remove is refused when, without this purchase, a sale's or a move's place would hold fewer units than it took (D24, S42).
   const blocking = (id) => {
     const keep = S.changes;
     S.changes = { ...keep, removed: [...(keep.removed ?? []), id] };
     try {
-      return record().sales.find((s) => (holdingsAt(s.date)[s.place]?.[s.coin] ?? 0) < 0);
+      const { sales, moves } = record();
+      const evs = [...sales, ...moves.map((m) => ({ ...m, place: m.from, move: true }))].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      return evs.find((s) => (holdingsAt(s.date)[s.place]?.[s.coin] ?? 0) < 0);
     } finally {
       S.changes = keep;
     }
@@ -1483,7 +1519,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       else if (k === 'remove') {
         const b = record().purchases.find((x) => x.id === box.dataset.id);
         const s = blocking(b.id);
-        if (s) q('#rec-blocked').textContent = fl(W.blocked, { date: date(s.date), place: s.place });
+        if (s) q('#rec-blocked').textContent = fl(s.move ? W.blockedMove : W.blocked, { date: date(s.date), place: s.place });
         if (s) return;
         removed = { id: b.id, coin: COINS[b.coin], date: date(b.date) };
         S.changes.removed = [...(S.changes.removed ?? []), b.id];
@@ -1538,8 +1574,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     twinYes: 'Write down a second one', twinNo: 'Do not write it down', change: 'Change the coin, amount, date, or place',
     changeHeading: 'Before and after this change', changeHeld: 'Days held: {before} becomes {after}.', changePutIn: 'Money put in: {before} becomes {after}.',
     changeHolding: "Out of Portugal's holding period from {before} becomes from {after}.", changeSale: 'The sale of {date} would be matched to other purchases.',
-    save: 'Save changes', cancel: 'Cancel', different: 'Bought a different amount', otherDay: 'Bought on another day',
-    blocked: 'Removing this purchase would leave the sale of {date} at {place} without the units it sold, so the purchase stays.',
+    save: 'Save the changes', cancel: 'Cancel', different: 'Bought a different amount', otherDay: 'Bought on another day',
+    blocked: 'This change would leave the sale of {date} at {place} without the units it sold, so the purchase stays as it was. Change the sale of {date} first, or keep this purchase as it was.',
+    blockedMove: 'This change would leave the move of {date} from {place} without the units it moved, so the purchase stays as it was. Change the move of {date} first, or keep this purchase as it was.',
   };
   const FIRST = '2024-01-01'; // Home's: the first invented close
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -1560,7 +1597,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   // the end of its day. A place's units fall only on such days, so no other day can be short first.
   const short = () => {
     const r = record();
-    return [...r.sales, ...r.moves.map((m) => ({ ...m, place: m.from }))].sort((x, y) => (x.date < y.date ? -1 : 1))
+    return [...r.sales, ...r.moves.map((m) => ({ ...m, place: m.from, move: true }))].sort((x, y) => (x.date < y.date ? -1 : 1))
       .find((s) => (holdingsAt(s.date)[s.place ?? '']?.[s.coin] ?? 0) < 0);
   };
   let pending = null;
@@ -1666,7 +1703,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       q(id).innerHTML = `<p>${esc(text)}</p><p class="actions"><button type="button" data-w="${id.slice(3)}-yes">${esc(yes)}</button><button type="button" data-w="${id.slice(3)}-no">${esc(no)}</button></p>`;
       q(id).hidden = false;
     };
-    const leave = () => go(b ? `purchase-${String(record().purchases.find((x) => x.id === b.id).n).padStart(2, '0')}` : S.from === 'record' ? 'record' : 'home');
+    const leave = () => go(b ? `purchase-${String(record().purchases.find((x) => x.id === b.id).n).padStart(2, '0')}` : ['record', 'plan'].includes(S.from) ? S.from : 'home'); // back where it began (2b-integration item 8)
 
     root.addEventListener('input', (e) => {
       if (e.target.id === 'w-coin' && e.target.value) for (const c of root.querySelectorAll('[data-coin]')) c.setAttribute('aria-pressed', 'false');
@@ -1705,7 +1742,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         const { edited } = diff(d);
         const s = trial({ edited }, short); // the change is refused while a sale or move would lose its units (D24)
         if (s) {
-          q('#w-blocked').textContent = put(A.blocked, { date: date(s.date), place: s.place });
+          q('#w-blocked').textContent = put(s.move ? A.blockedMove : A.blocked, { date: date(s.date), place: s.place });
           return;
         }
         S.changes = { ...S.changes, edited };
@@ -1735,15 +1772,17 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 (() => {
   // Preview a sale (D33 to D37; 2b-notes.md and 2b-settlement.md) and the kit the move form shares (R.sale.kit).
   const W = {
-    h1: 'Preview a sale', coin: 'Coin', units: 'Units sold', all: 'All', place: 'Place', date: 'Sale date', noPlace: 'No place given',
+    h1: 'Write down a sale', coin: 'Coin', units: 'Units sold', all: 'All units at this place', place: 'Place', date: 'Sale date', noPlace: 'No place given',
     empty: 'No purchases are written down yet.', dateRange: 'Choose a date from {min} to {max}.',
     tooMany: 'The record shows {units} at {place} at the end of {date}. Write down the missing purchase or move first.',
     unitsBad: 'Type the units sold, more than 0, with no more decimal places than {places}.',
     rowOut: "{date} · {units} · Out of Portugal's holding period on {saleDate}",
     rowIn: "{date} · {units} · Inside Portugal's holding period on {saleDate}",
     outInside: 'Out of the holding period on {saleDate}: {out}. Inside it on {saleDate}: {inside}.',
-    orderPt: "Matched first in, first out at {place} under Portugal's rule (art. 43 n.º 9 CIRS).",
-    rowIt: '{date} at {place} · {units} · {held}', heldOne: '{count} day held', heldOther: '{count} days held',
+    orderPt: "Matched first in, first out at {place} under Portugal's rule (art.\u00a043 n.º\u00a09 CIRS).",
+    rowIt: '{date} at {place} · {units} · {held}', heldOne: '{count}\u00a0day held', heldOther: '{count}\u00a0days held',
+    est: '{units} (estimated)', estSum: '{units} (with estimated units)', // S49 and S5
+    notIn: "Not in this preview: the purchase of {date}, whose units are estimated once that day's reference close is published.",
     orderIt: "Matched last in, first out across all places under Italy's rule (Circolare 30/E §3.2.1).",
     beforeAfter: 'This sale takes {units} out of {place}: {before} there before it, {after} after.',
     de: 'For Germany, Proof of Calm matches no sale to purchases and shows no holding dates.',
@@ -1751,7 +1790,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     nl: 'The Netherlands taxes a deemed return on what you hold on 1 January, not each sale, so no purchase is matched to this sale.',
     unset: 'No country chosen, so no purchase is matched to this sale.',
     other: 'Proof of Calm has no rules for your country, so no purchase is matched to this sale.',
-    reviewed: 'Rule reviewed on {date}.', nothing: 'Nothing is sold here.', write: 'Write down this sale', cancel: 'Cancel',
+    reviewed: 'Rule reviewed on {date}.', nothing: 'This writes it down. It does not sell.', write: 'Write down this sale', cancel: 'Cancel',
     received: 'Received (€)', receivedBad: 'Type the amount received in euros, more than 0.', receivedFr: 'Received: {received}, counted as taken out.',
   };
   const fl = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -1819,15 +1858,21 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const rows = (xs) => `<ul class="rows">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     const rev = `${p(W.reviewed, { date: dt(c.reviewed ?? '2026-11-05') })}<p>${sourcesButton()}</p>`;
     let h = '';
+    // S49 and S5: "(estimated)" after one purchase's own units, "(with estimated units)" after a total that counts them.
+    const isEst = (g) => ps[g.n - 1].source === 'estimated';
+    const eu = (g) => (isEst(g) ? fl(W.est, { units: units(g.units, s.coin) }) : units(g.units, s.coin));
+    // S48: a purchase still waiting for its day's close cannot be matched yet; say so under the rows.
+    const waits = ps.filter((b) => b.coin === s.coin && b.units === null && b.date <= s.date && (c.order === 'lifo' || (b.place ?? '') === (s.place ?? '')));
+    const notIn = waits.map((b) => p(W.notIn, { date: dt(b.date) })).join('');
     if (c.order === 'fifo') {
       const out = (g) => eligibleFrom(ps[g.n - 1].date) <= s.date;
-      const sum = (xs) => units(xs.reduce((t, g) => t + g.units, 0), s.coin);
-      h += rows(from.map((g) => fl(out(g) ? W.rowOut : W.rowIn, { ...o, date: dt(ps[g.n - 1].date), units: units(g.units, s.coin) })));
+      const sum = (xs) => fl(xs.some(isEst) ? W.estSum : '{units}', { units: units(xs.reduce((t, g) => t + g.units, 0), s.coin) });
+      h += rows(from.map((g) => fl(out(g) ? W.rowOut : W.rowIn, { ...o, date: dt(ps[g.n - 1].date), units: eu(g) }))) + notIn;
       h += p(W.outInside, { ...o, out: sum(from.filter(out)), inside: sum(from.filter((g) => !out(g))) }) + p(W.orderPt, o);
       h += R.record?.ruleBlock?.() ?? p(computedFrom());
     } else if (c.order === 'lifo') {
       const held = (g) => plural(daysBetween(ps[g.n - 1].date, s.date), W.heldOne, W.heldOther);
-      h += rows(from.map((g) => fl(W.rowIt, { date: dt(ps[g.n - 1].date), place: name(g.place ?? ''), units: units(g.units, s.coin), held: held(g) })));
+      h += rows(from.map((g) => fl(W.rowIt, { date: dt(ps[g.n - 1].date), place: name(g.place ?? ''), units: eu(g), held: held(g) }))) + notIn;
       h += p(W.orderIt) + rev;
     } else {
       const before = heldAt(s.coin, s.place ?? '', s.date);
@@ -1915,7 +1960,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   // Write down a move (D25, settlement 10): coin, units, from, to, date and network fee, then both places before and after.
   const W = {
     h1: 'Write down a move', units: 'Units moved', from: 'From', to: 'To', date: 'Move date', fee: 'Network fee ({ticker})',
-    unitsBad: 'Type the units sold, more than 0, with no more decimal places than {places}.', // sale.unitsInvalid, the nearest settled row
+    unitsBad: 'Type the units moved, more than 0, with no more decimal places than {places}.', // move.unitsInvalid (S51)
     samePlace: 'Choose another place to move to.', feeBad: 'Type the network fee in {ticker}, less than the units moved.',
     before: '{place}: {before} before this move, {after} after.', moved: 'Moved coins keep the day they were bought.',
     write: 'Write down this move', cancel: 'Cancel',
