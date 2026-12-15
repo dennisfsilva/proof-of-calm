@@ -795,10 +795,11 @@ and the filing. Each item stays open until a later read settles it:
 
 - The owner's question: file the EU word mark "Proof of Calm" in classes 9, 41 and 42 (§1 item 2,
   EUR 1,050 in official fees) under the owner's identity, or decide a rename.
-  - If the owner files: EUR 1,050 is paid. §5's non-home address comes first, since the register
-    publishes the applicant's name and address (`docs/research/trademark-filing.md`, The application
-    and the register); ADR-0064 decision 6 leaves that address to the launch's list. The two hand
-    reads of the next item are done or waived. Then the identity's wordmark work starts.
+  - If the owner files, in this order: §5's non-home address, since the register publishes the
+    applicant's name and address (`docs/research/trademark-filing.md`, The application and the
+    register; ADR-0064 decision 6 leaves that address to the launch's list); the two hand reads of
+    the next item, done or waived; the filing, which pays the EUR 1,050; then the identity's
+    wordmark work.
   - If the owner renames: a new ADR supersedes ADR-0040. The new name is read the same way before
     anything uses it, and the wordmark work waits for it.
   - Recommendation: file in the three classes once the hand reads are done or waived and the
@@ -810,8 +811,8 @@ and the filing. Each item stays open until a later read settles it:
     and its walks; the identity's wordmark work waits for the answer; nothing is indexed or shared
     under the name (ADR-0064 decision 1); ADR-0040 is superseded only on the owner's rename. No
     word, image or claim of meditation, mindfulness, breathing, sleep or wellness stands beside the
-    name, in the wordmark, the site or a store listing. That test writes out the oppositions file's
-    cautious default (calm not leaned on as meditation or wellness).
+    name, in the wordmark, the app, the site or a store listing. The test makes the oppositions
+    file's cautious default concrete (calm not leaned on as meditation or wellness).
   - For filing: INPI Portugal's index has no record of "proof of calm" or "proofofcalm" (N3.q1,
     N3.q2) and none holding "of calm" in 9, 41 or 42 (N3.q3, N3.q36). Its rows are national marks,
     EU trade marks and international registrations (the registers file's method note); its Reading 1
