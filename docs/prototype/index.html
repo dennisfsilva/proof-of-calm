@@ -2002,7 +2002,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const a = e.target.closest('a[href="#file"]');
     if (a) [seen, pending] = [null, a.textContent.trim() === 'Open a record file' ? 'recordFile' : null];
   }, true);
-  const planOpen = () => S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !S.changes.answered;
+  // The plan month is owed while b27 is out of the record and not removed: open, answered "No purchase", or held open
+  // by a pause or a stop. The file is the exchange's own record, so its row for the plan's coin and day settles it.
+  const owedMonth = () => S.record === 'many' && !(S.changes.removed ?? []).includes('b27') && !record().purchases.some((y) => y.id === 'b27');
   const classify = (id) => {
     const { purchases, sales, moves } = record();
     const o = st.over[id] ?? {};
@@ -2030,23 +2032,31 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const what = (ps, ss) => [ps !== null && countPurchases(ps), ss > 0 && two(ss, F.sales)].filter(Boolean).join(' and ');
 
-  // Writing: one snapshot of S.changes, then added, edited and sales; the open plan month comes back as b27, bought.
-  const write = (id) => {
-    const [fl, c, ch, place] = [FILES[id], classify(id), S.changes, st.place ?? FILES[id].name];
-    const snap = JSON.parse(JSON.stringify(ch));
-    const [added, edited, sales] = [[...(ch.added ?? [])], { ...ch.edited }, [...(ch.sales ?? [])]];
+  // What a write gives: added, edited and sales over S.changes; the owed plan month comes back as b27, bought.
+  const build = (id, c) => {
+    const [fl, ch, place] = [FILES[id], S.changes, st.place ?? FILES[id].name];
+    const [added, edited, sales, owed] = [[...(ch.added ?? [])], { ...ch.edited }, [...(ch.sales ?? [])], owedMonth()];
     let plan = null;
     for (const x of c.write) {
       const src = { units: x.units, source: x.paid === null ? 'typed' : fl.source, row: x.row, place };
-      if (planOpen() && x.date === PLAN.last && x.coin === PLAN.coin && x.paid === PLAN.amount) [plan, edited.b27] = [x, src];
+      if (owed && x.date === PLAN.last && x.coin === PLAN.coin) [plan, edited.b27] = [x, { ...src, paid: x.paid }];
       else added.push({ id: `f${fl.letter}${x.row}`, date: x.date, coin: x.coin, paid: x.paid, approx: false, note: null, ...src });
     }
     for (const x of c.exact) edited[x.hit.id] = { ...edited[x.hit.id], units: x.units, source: fl.source, row: x.row, place };
     for (const x of c.maybe) if (st.approx[x.row] && x.hit.approx) edited[x.hit.id] = { ...edited[x.hit.id], date: x.date, approx: false };
     for (const x of c.sales) sales.push({ date: x.date, coin: x.coin, units: x.units, place, received: x.paid });
-    for (const [k, v] of Object.entries({ added, sales })) if (v.length) ch[k] = v;
-    if (Object.keys(edited).length) ch.edited = edited;
-    if (plan) ch.answered = 'bought';
+    const next = { ...ch };
+    for (const [k, v] of Object.entries({ added, sales })) if (v.length) next[k] = v;
+    if (Object.keys(edited).length) next.edited = edited;
+    if (plan) next.answered = 'bought';
+    return { next, plan, base: (ch.sales ?? []).length };
+  };
+  // Writing: one snapshot of S.changes, then the build.
+  const write = (id) => {
+    const c = classify(id);
+    const snap = JSON.parse(JSON.stringify(S.changes));
+    const { next, plan } = build(id, c);
+    Object.assign(S.changes, next);
     st.done = { id, c, snap, plan };
     rerender();
   };
