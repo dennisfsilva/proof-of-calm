@@ -912,7 +912,7 @@ page.
 Estimate: 45 to 70 sessions at M2's process weight; a topic that reaches twice its line's number stops
 and reports (ADR-0061). M4's planner reads #755 first: an item whose screen the rework removes is
 closed with that reason, and the rest joins the session that touches its screen. The old M4's import
-choices (`docs/DOMAIN.md` §3.13) are decided in session 10.
+choices (`docs/DOMAIN.md` §3.13) are decided in the import's session.
 
 **Done when**
 
@@ -996,11 +996,11 @@ the owner.
 
 1. The name read · Done when 1 · legal (tier 2) · Proven by 1 · 1
 2. The prototype · Done when 2, built outside the app · nothing in the product changes · Proven by 2 · 3
-3. The walks and their changes · the five walks recorded, the blueprint's changes decided · none ·
+3. Schema v5: the reader · after the prototype's approval, reads v5 rows and v7 files, writes nothing
+   new, in production one release before the writer · storage and core (tier 2) · Proven by 4 · 4
+4. The walks and their changes · the five walks recorded, the blueprint's changes decided · none ·
    Proven by 2 · 1
-4. The visual identity · Done when 3 · ui (tier 1), the owner's approval · Proven by 3 · 5
-5. Schema v5: the reader · reads v5 rows and v7 files, writes nothing new, in production one release
-   before the writer · storage and core (tier 2) · Proven by 4 · 4
+5. The visual identity · Done when 3 · ui (tier 1), the owner's approval · Proven by 3 · 5
 6. Schema v5: the migration and the writer · storage and core (tier 2) · Proven by 4 · 4
 7. Off the plan · country, currency, coins and rule read off the plan by the 77 files that read them
    from it today · core and app (tier 2) · Proven by 4 to 6 · 6
@@ -1017,6 +1017,16 @@ the owner.
 17. The launch · `docs/RELEASE.md`'s launch list, put before the owner first as the reminder the owner
     asked for (ADR-0064 decision 6) · web and CI (tier 2) · Proven by 10 · 3
 18. Stage audit · all · all items · 2
+
+Re-ordered on 2026-12-15 at M4's start (#872): Schema v5's reader moves after the prototype, before
+the walks and the visual identity, because it reads the data's shape, not its look, and must be in
+production one release before the writer (`docs/RELEASE.md`, Versioning), while the walks wait for
+five people over the holidays; a change the walks force on the data lands in the reader before the
+migration and the writer. The first share and the Show HN follow the stage audit's closing PR. Cut
+under the rule for adding anything (ADR-0061): the language switch on the door and offer pages
+(#866), the UK 451 page's restyle (#755), and Plan's "Why" edit unless the prototype keeps it.
+Folded: #850's site baselines into the baselines session's one render, and #414's questions into
+the Portuguese session.
 
 ---
 
