@@ -1853,7 +1853,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const preview = (s) => {
     const c = C();
     const ps = record().purchases;
-    const from = trial({ sales: [...(S.changes.sales ?? []), s] }, () => matched()).sales.at(-1).from;
+    // The draft is found by its tag, not its place: the shell sorts sales by date.
+    const from = trial({ sales: [...(S.changes.sales ?? []), { ...s, draft: true }] }, () => matched()).sales.find((x) => x.draft).from;
     const o = { saleDate: dt(s.date), place: name(s.place ?? '') };
     const rows = (xs) => `<ul class="rows">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     const rev = `${p(W.reviewed, { date: dt(c.reviewed ?? '2026-11-05') })}<p>${sourcesButton()}</p>`;
