@@ -172,9 +172,9 @@ svg.long-view { display: block; inline-size: 100%; }
 .more button.link { min-block-size: 2.75rem; padding-inline: 0; border: 0; background: none; color: LinkText; text-decoration: underline; }
 .more ul.rows { margin: 1.5rem 0 0; padding: 0; list-style: none; }
 .more form { display: grid; gap: 0.75rem; margin-block: 1rem; }
-.more .field { display: grid; gap: 0.25rem; margin: 0; }
-.more .field label, .more legend { font-weight: 700; }
-.more .field input { inline-size: 100%; }
+.more .mfield { display: grid; gap: 0.25rem; margin: 0; }
+.more .mfield label, .more legend { font-weight: 700; }
+.more .mfield input { inline-size: 100%; }
 .more fieldset { margin: 0; padding: 0.5rem 1rem; border: 1px solid GrayText; border-radius: 0.5rem; }
 .more label.choice { display: flex; align-items: center; gap: 0.75rem; min-block-size: 2.75rem; }
 .more label.choice input { inline-size: 1.25rem; min-block-size: 1.25rem; margin: 0; }
@@ -2390,9 +2390,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const startForm = () => {
     const coins = Object.keys(COINS).filter((t) => record().purchases.some((x) => x.coin === t));
     return `<form class="start" id="m-start" hidden novalidate>
-      <p class="field"><label for="m-amount">${M.amount}</label><input id="m-amount" name="amount" inputmode="decimal" autocomplete="off"></p>
+      <p class="mfield"><label for="m-amount">${M.amount}</label><input id="m-amount" name="amount" inputmode="decimal" autocomplete="off"></p>
       <fieldset><legend>${M.coin}</legend><p class="actions">${coins.map((t) => `<button type="button" data-act="coin" data-coin="${t}" aria-pressed="false">${COINS[t]}</button>`).join('')}</p></fieldset>
-      <p class="field"><label for="m-day">${M.buyDay}</label><input id="m-day" name="day" type="number" min="1" max="28" inputmode="numeric"></p>
+      <p class="mfield"><label for="m-day">${M.buyDay}</label><input id="m-day" name="day" type="number" min="1" max="28" inputmode="numeric"></p>
       <label class="choice"><input type="checkbox" name="exchange">${M.exchangeBuys}</label>
       <p class="preview" aria-live="polite"></p><p><button type="submit" class="primary">${M.startYes}</button></p></form>`;
   };
