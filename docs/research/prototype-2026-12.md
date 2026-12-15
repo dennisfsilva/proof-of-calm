@@ -259,8 +259,9 @@ owner to confirm or overturn.
 7. **Germany on the public site.** `/en/countries/de` links the holding-date tool, which dates a
    German purchase, while the app shows no German dates (rule 6). Default: the app links neither; the
    site stays as built until the German question is read. The gap is a carry-over on #873.
-8. **Home's count wording.** RM 938 quotes "9 purchases past · 12 inside"; rule 10 gives "out of it,
-   … inside it". Default: "out of it"; the roadmap's example changes in the branch that builds Home.
+8. **Home's count wording.** RM 938 quoted "9 purchases past · 12 inside"; rule 10 gives "out of it,
+   … inside it". Default: "out of it"; the roadmap's example changed to it in the PR that built
+   Home (#902).
 9. **Coin-for-coin trades.** Default: no entry in M4; the file preview and By place say so (D63).
 10. **The move form.** Default: a minimal form in the branch that adds sales; if it grows too large,
     the move form takes a branch of its own.
