@@ -150,9 +150,24 @@ svg.long-view { display: block; inline-size: 100%; }
 /* end region:move */
 
 /* region:file */
+.file details { margin-block: 0.5rem; }
+.file summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; font-weight: 700; }
+.file .rows { padding-inline-start: 1.25rem; }
+.file .rows li { margin-block: 0.5rem; overflow-wrap: anywhere; }
+.file .rows .actions { margin-block-start: 0.25rem; }
+.file label { display: grid; gap: 0.25rem; font-weight: 700; }
+.file .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
+.file .check input { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
+.file .actions button, .file p > button { overflow-wrap: anywhere; }
 /* end region:file */
 
 /* region:plan */
+.plan .top { padding: 0.75rem; border: 1px solid CanvasText; border-radius: 0.25rem; }
+.plan .months { padding-inline-start: 1.25rem; }
+.plan .form { display: grid; gap: 0.75rem; }
+.plan .form label { display: grid; gap: 0.25rem; font-weight: 700; }
+.plan .form .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
+.plan .check input { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
 /* end region:plan */
 
 /* region:more */
@@ -2183,6 +2198,123 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:file
 
 // region:plan
+(() => {
+  // The words: 2b-notes.md's plan table as 2b-settlement.md settles it, and Home's question (strings.md, home.plan.*).
+  const W = {
+    h1: 'Plan', rule: 'Your rule: {amount} of {coin} on day {day} of each month, since {first}.',
+    paused: 'The plan is paused: Home asks no monthly question until you resume it.',
+    buyday: 'It is your buy day, {date}: {amount} of {coin}. Did you buy?', late: 'Your buy day was {date}: {amount} of {coin}. Did you buy?',
+    asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', none: 'No purchase this month',
+    thisMonth: '{month} logged: {amount} on {date}.', loggedNone: '{month} logged: no purchase.', next: 'Next buy day: {date}.',
+    progress: '{months} · {amount} put in through the plan since {first}', months: ['1 month logged', '{count} months logged'],
+    month: '{month} · {amount} on {date}', monthNone: '{month} · no purchase', notes: 'Your notes',
+    sentence: 'In your words, {date}: “{sentence}”', exit: 'Your exit note of {date}: selling from {from} until {to}, all sold by {by}.',
+    remove: 'Remove', change: 'Change', exitFrom: 'Selling from', exitTo: 'Selling until', exitBy: 'All sold by', saveNote: 'Save the note',
+    changePlan: 'Change the plan', pause: 'Pause', resume: 'Resume', stop: 'Stop', amount: 'Amount (€)', buyDay: 'Buy day (1 to 28)',
+    exchangeBuys: 'My exchange buys for me', preview: '{amount} of {coin} on day {day} of each month, from {date}.', saveChange: 'Save the change',
+    kept: 'This prototype does not change its invented plan. To see a plan in another state, use the strip above the page.',
+    stopConfirm: 'The plan stops today. Your purchases and {months} stay.', stopYes: 'Stop the plan', stopNo: 'Keep the plan',
+  };
+  const p = (t) => (t ? `<p>${esc(t)}</p>` : '');
+  const b = (act, t, cls = '') => `<button type="button" data-act="${act}"${cls}>${esc(t)}</button>`;
+  // The next buy day (2b-notes.md, shared figures; More holds the same lines): a buy day equal to today is not next.
+  const nextBuyDay = (d) => {
+    const t = today();
+    const [y, m] = [+t.slice(0, 4), +t.slice(5, 7)];
+    const [ny, nm] = +t.slice(8, 10) < d ? [y, m] : m === 12 ? [y + 1, 1] : [y, m + 1];
+    return `${ny}-${String(nm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  };
+  // The months logged from the plan's first month to this one: a plan purchase or a "no purchase" answer (D42).
+  const logged = () => {
+    const by = new Map(PLAN.noPurchase.map((m) => [m, null]));
+    if (S.changes.answered === 'none') by.set(PLAN.last.slice(0, 7), null);
+    for (const x of record().purchases.filter((y) => y.plan)) if (!by.get(x.date.slice(0, 7))) by.set(x.date.slice(0, 7), x);
+    const months = [...by].filter(([m]) => m >= PLAN.first.slice(0, 7) && m <= today().slice(0, 7)).sort(([a], [c]) => (a < c ? 1 : -1));
+    return { months, count: months.length, sum: months.reduce((t, [, x]) => t + (x?.paid ?? 0), 0) };
+  };
+  const monthsLogged = (n) => plural(n, ...W.months);
+  let [seen, editing, changing] = [null, false, false];
+
+  const notes = () => {
+    const pn = S.changes.planNotes ?? {};
+    const ex = pn.exit === undefined ? { ...PLAN.exit, set: PLAN.set } : pn.exit;
+    const sentence = pn.sentence === null ? '' : `${p(fill(W.sentence, { date: date(PLAN.set), sentence: PLAN.sentence }))}<p>${b('remove-sentence', W.remove)}</p>`;
+    const field = (k, label) => `<label>${label}<input type="date" data-k="${k}" value="${ex[k]}"></label>`;
+    const exit = !ex ? ''
+      : editing ? `<div class="form">${field('sellFrom', W.exitFrom)}${field('sellTo', W.exitTo)}${field('outBy', W.exitBy)}<p>${b('save-note', W.saveNote)}</p></div>`
+      : `${p(fill(W.exit, { date: date(ex.set), from: date(ex.sellFrom), to: date(ex.sellTo), by: date(ex.outBy) }))}<p class="actions">${b('edit-exit', W.change)}${b('remove-exit', W.remove)}</p>`;
+    return sentence || exit ? `<h2>${W.notes}</h2>${sentence}${exit}` : '';
+  };
+  const changeForm = () =>
+    `<div class="form"><label>${W.amount}<input data-k="amount" inputmode="decimal" value="100"></label><label>${W.buyDay}<input data-k="day" type="number" min="1" max="28" value="${PLAN.day}"></label>
+      <label class="check"><input type="checkbox">${W.exchangeBuys}</label><p class="preview" aria-live="polite"></p><p>${b('save-change', W.saveChange)}</p></div>`;
+  const preview = (root) => {
+    const [a, d] = ['amount', 'day'].map((k) => root.querySelector(`[data-k="${k}"]`).value.trim());
+    const cents = /^\d+([.,]\d{1,2})?$/.test(a) ? Math.round(Number(a.replace(',', '.')) * 100) : 0;
+    const ok = cents > 0 && /^\d+$/.test(d) && +d >= 1 && +d <= 28;
+    root.querySelector('.preview').textContent = ok ? fill(W.preview, { amount: money(cents), coin: COINS[PLAN.coin], day: +d, date: date(nextBuyDay(+d)) }) : '';
+  };
+
+  const act = {
+    planned: () => change('answered', 'bought'),
+    none: () => change('answered', 'none'),
+    write: () => go('write'),
+    'remove-sentence': () => change('planNotes', { ...S.changes.planNotes, sentence: null }),
+    'remove-exit': () => change('planNotes', { ...S.changes.planNotes, exit: null }),
+    'edit-exit': () => {
+      editing = true;
+      rerender();
+    },
+    'save-note': (root) => {
+      const v = Object.fromEntries([...root.querySelectorAll('.form [type="date"]')].map((i) => [i.dataset.k, i.value]));
+      if (Object.values(v).some((x) => !x)) return;
+      editing = false;
+      change('planNotes', { ...S.changes.planNotes, exit: { ...v, set: today() } });
+    },
+    'change-plan': () => {
+      changing = !changing;
+      rerender();
+    },
+    'save-change': () => panel({ heading: W.changePlan, body: p(W.kept) }),
+    pause: () => {
+      S.plan = S.plan === 'on' ? 'paused' : 'on';
+      rerender();
+    },
+    stop: () =>
+      panel({ heading: W.stop, body: p(fill(W.stopConfirm, { months: monthsLogged(logged().count) })), actions: [
+        { label: W.stopYes, run: () => { S.plan = 'off'; go('more'); } }, { label: W.stopNo },
+      ] }),
+  };
+  R.plan = {
+    render(view, main) {
+      if (seen !== S.changes || !document.title.startsWith(`${W.h1} ·`)) [editing, changing] = [false, false];
+      seen = S.changes;
+      const root = document.createElement('div');
+      root.className = 'plan';
+      main.append(root);
+      const o = { amount: money(PLAN.amount), coin: COINS[PLAN.coin], day: PLAN.day, first: date(PLAN.first), month: month(PLAN.last), date: date(PLAN.last) };
+      const l = logged();
+      const a = S.changes.answered;
+      const open = S.plan === 'on' && (S.day === 'buyday' || S.day === 'late') && !a;
+      const last = record().purchases.find((x) => x.plan && x.date.slice(0, 7) === PLAN.last.slice(0, 7));
+      const late = S.day === 'late' ? b('write', W.otherDay) : '';
+      const top = open
+        ? `<div class="top">${p(fill(S.day === 'late' ? W.late : W.buyday, o))}<p class="actions">${b('planned', W.asPlanned, ' class="primary"')}${b('write', W.different)}${late}${b('none', W.none)}</p></div>`
+        : p(a === 'none' ? fill(W.loggedNone, o) : last ? fill(W.thisMonth, { ...o, amount: money(last.paid), date: date(last.date) }) : '');
+      const rows = l.months.map(([m, x]) => `<li>${esc(x ? fill(W.month, { month: month(`${m}-01`), amount: money(x.paid), date: date(x.date) }) : fill(W.monthNone, { month: month(`${m}-01`) }))}</li>`);
+      root.innerHTML = `<h1>${W.h1}</h1>${p(fill(W.rule, o))}${S.plan === 'paused' ? p(W.paused) : ''}${top}
+        ${S.plan === 'on' ? p(fill(W.next, { date: date(nextBuyDay(PLAN.day)) })) : ''}${p(fill(W.progress, { months: monthsLogged(l.count), amount: money(l.sum), first: o.first }))}
+        <ul class="months">${rows.join('')}</ul>${notes()}
+        <p class="actions">${b('change-plan', W.changePlan, ` aria-expanded="${changing}"`)}${b('pause', S.plan === 'on' ? W.pause : W.resume)}${b('stop', W.stop)}</p>${changing ? changeForm() : ''}`;
+      if (changing) preview(root);
+      root.addEventListener('click', (e) => {
+        const t = e.target.closest('button[data-act]');
+        if (t && act[t.dataset.act]) act[t.dataset.act](root);
+      });
+      root.addEventListener('input', (e) => e.target.closest('.form') && root.querySelector('.preview') && preview(root));
+    },
+  };
+})();
 // end region:plan
 
 // region:more
