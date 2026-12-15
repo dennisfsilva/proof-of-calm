@@ -1571,7 +1571,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const xs = g === 'you' ? c.left.filter((x) => x.you) : by(g);
       if (!xs.length) return '';
       const next = { received: bt('received', F.receivedNext), sent: esc(F.sentNext), conversion: esc(F.tradeNote) }[g] ?? '';
-      return `<li>${esc(fill(two(xs.length, F.item), { label: F.group[g], lines: xs.map((x) => x.row).join(', ') }))}${next ? ` <span>${next}</span>` : ''}</li>`;
+      return `<li>${esc(fill(F.item[xs.length === 1 ? 0 : 1], { label: F.group[g], lines: xs.map((x) => x.row).join(', ') }))}${next ? ` <span>${next}</span>` : ''}</li>`;
     });
     return `<ul class="rows">${out.join('')}</ul>`;
   };
