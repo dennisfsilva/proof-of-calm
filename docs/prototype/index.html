@@ -1612,6 +1612,77 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 // end region:sale
 
 // region:move
+(() => {
+  // Write down a move (D25, settlement 10): coin, units, from, to, date and network fee, then both places before and after.
+  const W = {
+    h1: 'Write down a move', units: 'Units moved', from: 'From', to: 'To', date: 'Move date', fee: 'Network fee ({ticker})',
+    unitsBad: 'Type the units sold, more than 0, with no more decimal places than {places}.', // sale.unitsInvalid, the nearest settled row
+    samePlace: 'Choose another place to move to.', feeBad: 'Type the network fee in {ticker}, less than the units moved.',
+    before: '{place}: {before} before this move, {after} after.', moved: 'Moved coins keep the day they were bought.',
+    write: 'Write down this move', cancel: 'Cancel',
+  };
+  const render = (v, main) => {
+    const k = R.sale.kit;
+    const box = k.head(W.h1, main);
+    if (!box) return;
+    const rec = record();
+    const last = rec.purchases.at(-1);
+    const ui = { coin: last.coin, draft: null };
+    // The To field offers only the record's own places (settlement, counsel 2); a new place is typed.
+    const own = [...new Set([...rec.purchases.map((b) => b.place), ...rec.sales.map((s) => s.place), ...rec.moves.flatMap((m) => [m.from, m.to])])];
+    const list = `<datalist id="mv-places">${own.filter(Boolean).map((pl) => `<option value="${esc(pl)}"></option>`).join('')}</datalist>`;
+    const fields = [
+      k.coinGroup(ui.coin),
+      k.field('mv-u', W.units, k.input('mv-u')),
+      k.field('mv-f', W.from, `<select id="mv-f" aria-describedby="mv-f-err"></select>`),
+      k.field('mv-t', W.to, k.input('mv-t', 'type="text" list="mv-places" autocomplete="off"'), list),
+      k.field('mv-d', W.date, k.input('mv-d', `type="date" value="${today()}"`)),
+      k.field('mv-fee', W.fee, k.input('mv-fee')),
+    ];
+    box.insertAdjacentHTML('beforeend', `<div class="form">${fields.join('')}</div><div class="pv" aria-live="polite"></div><p class="actions"><button type="button" class="primary" data-write>${W.write}</button><button type="button" data-cancel>${W.cancel}</button></p>`);
+    const q = (s) => box.querySelector(s);
+    const update = () => {
+      const d = q('#mv-d');
+      [d.min, d.max] = [k.firstOf(ui.coin), today()];
+      const dateErr = k.badDate(ui.coin, d.value);
+      const day = dateErr ? today() : d.value;
+      const sel = q('#mv-f');
+      k.pick(sel, k.placesAt(ui.coin, day), sel.options.length ? sel.value : (last.place ?? ''));
+      q('label[for="mv-fee"]').textContent = k.fl(W.fee, { ticker: ui.coin });
+      const [typed, to, feeTyped] = ['#mv-u', '#mv-t', '#mv-fee'].map((s) => q(s).value.trim());
+      const u = k.parse(typed, 8);
+      const fee = feeTyped ? k.parse(feeTyped, 8, true) : 0;
+      const unitsErr = typed && u === null ? k.fl(W.unitsBad, { places: 8 }) : u && !dateErr ? k.tooMany(ui.coin, sel.value, day, u) : '';
+      const toErr = to && to === sel.value ? W.samePlace : '';
+      const feeErr = (feeTyped && fee === null) || (u && fee >= u) ? k.fl(W.feeBad, { ticker: ui.coin }) : '';
+      for (const [id, m] of [['mv-u', unitsErr], ['mv-t', toErr], ['mv-fee', feeErr], ['mv-d', dateErr]]) k.err(box, id, m);
+      const ok = u && to && !unitsErr && !toErr && !feeErr && !dateErr;
+      ui.draft = ok ? { date: day, coin: ui.coin, units: u, fee, from: sel.value || null, to } : null;
+      q('[data-write]').disabled = !ok;
+      if (!ok) {
+        q('.pv').innerHTML = '';
+        return;
+      }
+      const [b0, b1] = [holdingsAt(day), k.trial({ moves: [...(S.changes.moves ?? []), ui.draft] }, () => holdingsAt(day))];
+      const line = (pl) => k.p(W.before, { place: k.name(pl), before: units(b0[pl]?.[ui.coin] ?? 0, ui.coin), after: units(b1[pl]?.[ui.coin] ?? 0, ui.coin) });
+      q('.pv').innerHTML = line(sel.value) + line(to) + k.p(W.moved);
+    };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b?.dataset.coin) {
+        ui.coin = b.dataset.coin;
+        for (const x of box.querySelectorAll('[data-coin]')) x.setAttribute('aria-pressed', String(x === b));
+        update();
+      } else if (b && 'write' in b.dataset) {
+        change('moves', [...(S.changes.moves ?? []), ui.draft]);
+        go('record');
+      } else if (b && 'cancel' in b.dataset) go('record');
+    });
+    box.addEventListener('input', update);
+    update();
+  };
+  R.move = { render };
+})();
 // end region:move
 
 // region:file
