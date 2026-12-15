@@ -1707,11 +1707,18 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   const heldAt = (coin, place, iso) => holdingsAt(iso)[place]?.[coin] ?? 0;
   const placesAt = (coin, iso) => Object.entries(holdingsAt(iso)).flatMap(([pl, at]) => (at[coin] > 0 ? [pl] : []));
   const name = (pl) => pl || W.noPlace;
-  // The refusals beside the fields (D37): a date out of range, more units than the place holds at the end of the day.
+  // The refusals beside the fields (D37): a date out of range; units the place lacks. The trial record that holds the
+  // draft (`more`) must leave the place at zero or more at the end of every day from the draft's date to today, so a
+  // backdated draft cannot take units a later sale or move used (D24's rule); holdings change only on a dated line's
+  // day, so those days are the ones checked. The refusal names the day the place holds the fewest without the draft.
   const badDate = (coin, iso) => (iso >= firstOf(coin) && iso <= today() ? '' : fl(W.dateRange, { min: dt(firstOf(coin)), max: dt(today()) }));
-  const tooMany = (coin, place, iso, u) => {
-    const h = heldAt(coin, place, iso);
-    return u > h ? fl(W.tooMany, { units: units(h, coin), place: name(place), date: dt(iso) }) : '';
+  const tooMany = (coin, place, iso, more) => {
+    const { purchases, sales, moves } = record();
+    const on = [...purchases, ...sales, ...moves].filter((x) => x.coin === coin && x.date > iso && x.date <= today());
+    const days = [...new Set([iso, ...on.map((x) => x.date)])].sort();
+    if (!trial(more, () => days.some((d) => heldAt(coin, place, d) < 0))) return '';
+    const [d, h] = days.map((x) => [x, heldAt(coin, place, x)]).reduce((lo, x) => (x[1] < lo[1] ? x : lo));
+    return fl(W.tooMany, { units: units(h, coin), place: name(place), date: dt(d) });
   };
   const coinGroup = (cur) =>
     `<div class="fld" role="group" aria-labelledby="sm-coin"><span class="lbl" id="sm-coin">${W.coin}</span><span class="opts">${coinsOf()
@@ -1786,10 +1793,12 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       if (ui.all) q('#sm-u').value = units(heldAt(ui.coin, sel.value, day), '').trim();
       const typed = q('#sm-u').value.trim();
       const u = parse(typed, 8);
-      const unitsErr = typed && u === null ? fl(W.unitsBad, { places: 8 }) : u && !dateErr ? tooMany(ui.coin, sel.value, day, u) : '';
+      const next = { date: day, coin: ui.coin, units: u, place: sel.value || null };
+      const short = () => tooMany(ui.coin, sel.value, day, { sales: [...(S.changes.sales ?? []), next] });
+      const unitsErr = typed && u === null ? fl(W.unitsBad, { places: 8 }) : u && !dateErr ? short() : '';
       err(box, 'sm-u', unitsErr);
       err(box, 'sm-d', dateErr);
-      ui.draft = u && !unitsErr && !dateErr ? { date: day, coin: ui.coin, units: u, place: sel.value || null } : null;
+      ui.draft = u && !unitsErr && !dateErr ? next : null;
       q('.pv').innerHTML = ui.draft ? preview(ui.draft) : '';
       q('[data-write]').disabled = !ui.draft;
       const r = parse(q('#sm-r').value.trim(), 2);
@@ -1878,7 +1887,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const [typed, to, feeTyped] = ['#mv-u', '#mv-t', '#mv-fee'].map((s) => q(s).value.trim());
       const u = k.parse(typed, 8);
       const fee = feeTyped ? k.parse(feeTyped, 8, true) : 0;
-      const unitsErr = typed && u === null ? k.fl(W.unitsBad, { places: 8 }) : u && !dateErr ? k.tooMany(ui.coin, sel.value, day, u) : '';
+      // The check's trial holds the draft; while To is empty or From, its To is a name no place has (a trailing space).
+      const mv = { date: day, coin: ui.coin, units: u, fee: fee ?? 0, from: sel.value || null, to: to && to !== sel.value ? to : `${sel.value} ` };
+      const short = () => k.tooMany(ui.coin, sel.value, day, { moves: [...(S.changes.moves ?? []), mv] });
+      const unitsErr = typed && u === null ? k.fl(W.unitsBad, { places: 8 }) : u && !dateErr ? short() : '';
       const toErr = to && to === sel.value ? W.samePlace : '';
       const feeErr = (feeTyped && fee === null) || (u && fee >= u) ? k.fl(W.feeBad, { ticker: ui.coin }) : '';
       for (const [id, m] of [['mv-u', unitsErr], ['mv-t', toErr], ['mv-fee', feeErr], ['mv-d', dateErr]]) k.err(box, id, m);
