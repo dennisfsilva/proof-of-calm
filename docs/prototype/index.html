@@ -130,7 +130,7 @@ svg.long-view { display: block; inline-size: 100%; }
 .file .rows { padding-inline-start: 1.25rem; }
 .file .rows li { margin-block: 0.5rem; }
 .file .rows .actions { margin-block-start: 0.25rem; }
-.file .field { display: grid; gap: 0.25rem; font-weight: 700; }
+.file .file-place { display: grid; gap: 0.25rem; font-weight: 700; }
 .file .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
 .file .check input { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
 /* end region:file */
@@ -1635,7 +1635,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       return s ? `${li(rowText(x, place), leave(x)).slice(0, -5)}${why}</li>` : li(rowText(x, place), leave(x));
     };
     return `${p(esc(fill(F.read, { ...ex, what: what(n.purchases, n.salesInFile), first: date(fl.first), last: date(fl.last) })))}${p(esc(fill(F.zone, { zone: C().zone })))}
-      <p><label class="field">${F.place}<input data-f="place" value="${esc(place)}"></label></p>
+      <p><label class="file-place">${F.place}<input data-f="place" value="${esc(place)}"></label></p>
       ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map(sale)]), ids && ' open')}
       ${box('already', fill(F.already, { count: n.already }), n.already && ul(c.already.map((x) => li(rowText(x, place)))))}
       ${box('exact', two(n.exact, F.exact), n.exact && ul(exact))}${box('maybe', fill(F.maybe, { count: n.maybe }), n.maybe && ul(maybe))}
