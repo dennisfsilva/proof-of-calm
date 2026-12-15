@@ -34,8 +34,8 @@ and `docs/research/trademark-oppositions-2026-12.md`, cited by quote id) found:
   still rows in that index (N3.q4, N3.q5); two CALM EUTM rows not named before, 768481 and 18267986
   (N3.q25, N3.q6); Calm.com's CALM HEALTH with an EU statement of grant, gazette 15.06.2023 (N3.q16,
   N3.q17); PROOF, IR 1665984, granted for the EU in 41 and 42 "in the field of art" (N3.q18 to
-  N3.q20, N3.q42); IR 1865300, with an EU statement of the goods granted, gazette 29.01.2026 (N3.q22). Rasa's
-  CALM, class 9, has a total provisional refusal for the EU (N3.q13) and a limitation (N3.q14,
+  N3.q20, N3.q42); IR 1865300, with an EU statement of the goods granted, gazette 29.01.2026
+  (N3.q22). Rasa's CALM, class 9, has a total provisional refusal for the EU (N3.q13) and a limitation (N3.q14,
   N3.q39); the refusal's ground and outcome are not established.
 - At the US Board, 55 proceedings name Calm.com (N1.q1); none of its 14 oppositions reached a
   decision on the merits (an inference from the history entries, the oppositions file's N1 Reading).
