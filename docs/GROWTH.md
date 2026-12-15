@@ -192,7 +192,8 @@ landing page says so in one sentence. It loses a few sign-ups and keeps the wron
 
 ### 2.7 Brand protection
 
-- The EU trade mark, as the word mark in classes 9, 41 and 42 (`docs/LEGAL.md` §1).
+- The EU trade mark, as the word mark in classes 9, 41 and 42 (`docs/LEGAL.md` §1), or a rename:
+  the owner's question since the name read of 2026-12-15 (`docs/LEGAL.md` §9).
 - Handles checked on 2026-10-17: free on YouTube (@proofofcalm), TikTok (@proofofcalm), Bluesky
   (proofofcalm.bsky.social), GitHub (organisation proof-of-calm) and npm (organisation proofofcalm);
   probably free on Telegram; X, Instagram, Threads, LinkedIn and Reddit could not be checked
@@ -581,7 +582,7 @@ the build slips, channels are cut before quality is.
 | Exchanges add tax-free dates | The record across venues and after withdrawal; neutrality |
 | Germany ends the one-year rule | The record of coins bought before the cut-off; the German pages switch within a week |
 | A store rejects the app | The native features in §3.2; the web app keeps working |
-| The TMview search finds a conflict | ADR-0040 is superseded before launch; the plan does not change |
+| The name read finds a conflict | A rename before indexing supersedes ADR-0040; the plan does not change. The read of 2026-12-15 found possible conflicts, not decided, and left the filing or a rename to the owner (`docs/LEGAL.md` §9) |
 | Impersonation and scams | Reserved handles; the no-token line; reports, and a warning on the site |
 | A regulator questions the marketing | The copy review; software, never crypto-assets; the legal steps before Plus (`docs/LEGAL.md` §7) |
 | Safari deletes local data | The install hint, `persist()` and the backup banner (ADR-0019, ADR-0033) |
