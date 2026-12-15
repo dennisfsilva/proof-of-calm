@@ -661,17 +661,19 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 (() => {
   // Home's words (strings.md, Home, as settled by counsel and brand); the long view's are the longview region's.
   const H = {
-    lang: 'Português', langPanel: 'The app in Portuguese is written later in M4. This prototype is in English.',
+    lang: 'Português', langPanel: 'The app in Portuguese is not written yet. This prototype is in English.',
     title: 'A record of what you put into crypto and how long you have held it',
     door: 'Crypto can lose all its value. Proof of Calm writes down your purchases on this device; it gives no financial or tax advice and places no orders.',
     risk: 'Risk disclosure', coin: 'Coin', coinHint: "Type the coin's name or ticker", coinOption: '{name} ({id})', noCoin: 'Choose a coin from the list.',
     paid: 'Paid (€)', paidHint: 'The amount that left your account, fees included.', amount: 'Type the amount paid in euros, more than 0.',
     unknownPaid: 'I do not know what I paid', units: 'Units bought', unitsHint: "Type the units from your exchange's confirmation.", knownPaid: 'I know what I paid',
+    unitsErr: 'Type the units bought, more than 0, with no more decimal places than 8.',
     date: 'Purchase date', dateRange: 'Choose a date from {min} to {max}.', submit: 'Write down', read: 'Read a file',
     formats: 'A Kraken ledger (Ledgers) or a Trade Republic transaction export, as a CSV or ZIP file. The file is read on this device and never sent.',
     openFile: 'Open a record file', noCrypto: 'I do not own crypto', h1: 'Home',
     status: 'Written down: 1 purchase, {paid} put in on {date}.',
-    estimated: 'Its units, {units} {ticker}, are estimated from the reference close of {date}.',
+    statusUnknown: 'Written down: 1 purchase of {units}\u00a0{ticker} on {date}, at unknown cost.',
+    estimated: 'Its units, {units}\u00a0{ticker}, are estimated from the reference close of {date}.',
     waiting: 'Its units are estimated once the reference close of {date} is published. To have them now, type them on its line in Record.',
     costUnknown: 'Its cost is unknown, so it is left out of money put in and worth.',
     putIn: ['Put in {amount} on {date}', 'Put in {amount} by {count} purchases, {first} to {last}'],
@@ -681,17 +683,18 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     above: 'Worth {worth} on {date}, {amount} above the {putIn} put in by that day.',
     below: 'Worth {worth} on {date}, {amount} below the {putIn} put in by that day.',
     even: 'Worth {worth} on {date}, the same as the {putIn} put in by that day.',
-    outabove: 'Worth {worth} on {date}. With the {takenOut} taken out, that is {amount} above the {putIn} put in by that day.',
-    outbelow: 'Worth {worth} on {date}. With the {takenOut} taken out, that is {amount} below the {putIn} put in by that day.',
-    outeven: 'Worth {worth} on {date}. With the {takenOut} taken out, that is the same as the {putIn} put in by that day.',
+    outabove: 'Worth {worth} on {date}. Counting the {takenOut} taken out, that is {amount} above the {putIn} put in by that day.',
+    outbelow: 'Worth {worth} on {date}. Counting the {takenOut} taken out, that is {amount} below the {putIn} put in by that day.',
+    outeven: 'Worth {worth} on {date}. Counting the {takenOut} taken out, that is the same as the {putIn} put in by that day.',
     none: 'No worth yet: the reference closes end on {date}.',
     est: ['This worth counts 1 purchase with estimated units.', 'This worth counts {count} purchases with estimated units.'], toCheck: 'To check',
     unknown: ['Worth and money put in leave out 1 purchase of unknown cost.', 'Worth and money put in leave out {count} purchases of unknown cost.'],
     noClose: 'Worth leaves out {coin}: no reference close on {date}.',
     add: 'Write down a purchase', latest: 'Latest: {coin}, {paid} on {date}', all: 'All {count} purchases',
+    latestUnknown: 'Latest: {coin}, {units}\u00a0{ticker} on {date}, at unknown cost',
     question: 'Which country do you live in? Its rules decide which dates and which sale order this record shows.',
-    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'the Netherlands', pt: 'Portugal', other: 'Another country' },
-    countryNote: 'Residence, not language, decides tax.', countryDone: 'Country: {country}. Change it in More.',
+    chips: { fr: 'France', de: 'Germany', it: 'Italy', nl: 'The Netherlands', pt: 'Portugal', other: 'Another country' },
+    countryNote: "Choose the country you live in; the app's language does not change it.", countryDone: 'Country: {country}. Change it in More.',
     both: "Portugal's holding period: {out} out of it, {inside} inside it.",
     allOut: ["Portugal's holding period: 1 purchase out of it.", "Portugal's holding period: {count} purchases out of it."],
     allIn: ["Portugal's holding period: 1 purchase inside it.", "Portugal's holding period: {count} purchases inside it."],
@@ -699,11 +702,12 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     buyday: 'It is your buy day, {date}: {amount} of {coin}. Did you buy?', late: 'Your buy day was {date}: {amount} of {coin}. Did you buy?',
     asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', planNone: 'No purchase this month',
     logged: '{month} logged. Written down: 1 purchase, {amount} put in on {date}.', loggedNone: '{month} logged: no purchase.', undo: 'Undo',
-    passOne: "Your purchase of {date} left Portugal's holding period on {left}: {units} {ticker}.",
-    passMany: "{count} purchases left Portugal's holding period from {first} to {last}: {coins}.", what: 'What this means',
+    passOne: "Your purchase of {date} left Portugal's holding period on {left}: {units} {ticker}{mark}.",
+    passMany: "{count} purchases left Portugal's holding period from {first} to {last}: {coins}.", what: 'By holding date',
+    markOne: ' (estimated)', markTotal: ' (with estimated units)', // S5: after one purchase's own units, after a total
     year: '{year} in your record: {purchases}, {putIn} put in, {coins} bought; {sales}.',
     sales: ['1 sale, {takenOut} taken out', '{count} sales, {takenOut} taken out'], salesNone: 'no sales',
-    yearPt: "On {date}: {out} out of Portugal's holding period, {inside} inside it.", yearKeep: 'Keep the record file with all of {year} in it.', hide: 'Hide this',
+    yearKeep: 'Keep the record file with all of {year} in it.', hide: 'Hide this',
     stub: 'This screen of the prototype is built in a later branch.',
   };
   const put = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -761,9 +765,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const x = record().purchases.find((y) => y.plan && y.date.slice(0, 7) === PLAN.last.slice(0, 7));
       return `<div class="top">${p(put(H.logged, { ...o, ...(x && { date: date(x.date), ...(x.paid !== null && { amount: money(x.paid) }) }) }))}${p(x && unitsLine(x))}${undo}</div>`;
     }
-    const b = (act, t, cls = '') => `<button type="button" data-act="${act}"${cls}>${t}</button>`;
+    const b = (act, t) => `<button type="button" data-act="${act}">${t}</button>`; // one plain style: Write down a purchase is the primary (S22)
     const late = S.day === 'late' ? b('write', H.otherDay) : '';
-    const answers = `${b('planned', H.asPlanned, ' class="primary"')}${b('write', H.different)}${late}${b('none', H.planNone)}`;
+    const answers = `${b('planned', H.asPlanned)}${b('write', H.different)}${late}${b('none', H.planNone)}`;
     return `<div class="top">${p(put(S.day === 'late' ? H.late : H.buyday, o))}<p class="actions">${answers}</p></div>`;
   };
   const passingBlock = () => {
@@ -777,9 +781,9 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const est = ps.some((x) => x.source === 'estimated');
     const [f, z] = [ps[0], ps.at(-1)];
     const line = ps.length === 1
-      ? put(H.passOne, { date: date(f.date), left: date(eligibleFrom(f.date)), units: num(u[f.coin], f.coin, est), ticker: f.coin })
+      ? put(H.passOne, { date: date(f.date), left: date(eligibleFrom(f.date)), units: num(u[f.coin], f.coin, est), ticker: f.coin, mark: est ? H.markOne : '' })
       : put(H.passMany, { count: ps.length, first: date(eligibleFrom(f.date)), last: date(eligibleFrom(z.date)),
-          coins: Object.entries(u).map(([c, x]) => (est ? units3 : units)(x, c)).join(' · ') });
+          coins: Object.entries(u).map(([c, x]) => (est ? `${units3(x, c)}${H.markTotal}` : units(x, c))).join(' · ') });
     return `<div class="top passing">${p(line)}${p(computedFrom(), 'computed')}<p><a class="go" href="#record-dates">${H.what}</a></p></div>`;
   };
   const yearBlock = () => {
@@ -795,9 +799,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       year: y, purchases: countPurchases(ps.length), putIn: money(sum(ps, (x) => x.paid)), coins: list(coinItems(bought, ps)),
       sales: sales.length ? two(sales.length, H.sales, o) : H.salesNone,
     });
-    const pt = C().code === 'pt' ? put(H.yearPt, { date: date(end), ...((c) => ({ out: countPurchases(c.out), inside: countPurchases(c.inside) }))(counts(end)) }) : '';
     const hide = `<p><button type="button" class="link" data-act="hide">${H.hide}</button></p>`;
-    return `<div class="top">${p(head)}${p(sentence(end))}${p(pt)}${p(put(H.yearKeep, { year: y }))}<p>${keepButton}</p>${hide}</div>`;
+    return `<div class="top">${p(head)}${p(sentence(end))}${p(put(H.yearKeep, { year: y }))}<p>${keepButton}</p>${hide}</div>`;
   };
 
   // Home with purchases (D9, D10): the top, money in and out, held, worth, the country, the actions, the long view.
@@ -806,10 +809,13 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const wo = worthOn(lc);
     const known = ps.filter((x) => x.paid !== null);
     const sales = record().sales.filter((s) => s.date <= t);
+    const unknownFirst = fresh && ps.length === 1 && ps[0].paid === null; // S18: its units and "at unknown cost", never 0,00 €
+    if (unknownFirst) fresh = false;
     const tops = [fresh && ps.length === 1 && `<div class="top">${p(put(H.status, { paid: money(ps[0].paid ?? 0), date: date(ps[0].date) }))}${p(unitsLine(ps[0]))}</div>`,
       p(keptLine(), 'top'), asked() && planBlock(), passingBlock(), yearBlock()];
     fresh = false;
-    const putIn = ps.length === 1 ? put(H.putIn[0], { amount: money(ps[0].paid ?? 0), date: date(ps[0].date) })
+    if (unknownFirst) tops.unshift(`<div class="top">${p(put(H.statusUnknown, { units: num(ps[0].units, ps[0].coin), ticker: ps[0].coin, date: date(ps[0].date) }))}${p(unitsLine(ps[0]))}</div>`);
+    const putIn = ps.length === 1 ? ps[0].paid !== null && put(H.putIn[0], { amount: money(ps[0].paid), date: date(ps[0].date) }) // S19: no 0,00 €
       : put(H.putIn[1], { amount: money(sum(known, (x) => x.paid)), count: known.length, first: date(known[0]?.date ?? t), last: date(known.at(-1)?.date ?? t) });
     const out = sales.length && put(H.takenOut[sales.length === 1 ? 0 : 1], { amount: money(sum(sales, (s) => s.received)), count: sales.length, date: date(sales[0].date), first: date(sales[0].date), last: date(sales.at(-1).date) });
     const notes = [wo.estimated && `${two(wo.estimated, H.est)} <a href="#record" data-act="check">${H.toCheck}</a>`, wo.unknown && two(wo.unknown, H.unknown),
@@ -818,9 +824,11 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const country = S.country !== 'unset' ? ''
       : ch.country ? p(put(H.countryDone, { country: C().name }))
       : `<div class="country" role="group" aria-labelledby="h-country">${p(H.question).replace('<p', '<p id="h-country"')}<p class="actions">${chips}</p>${p(H.countryNote)}</div>`;
-    const add = asked() ? `<p><a class="go" href="#write">${H.add}</a></p>` : `<p><button type="button" class="primary" data-act="write">${H.add}</button></p>`;
+    const add = `<p><button type="button" class="primary" data-act="write">${H.add}</button></p>`; // the one primary, a plan question or not (S22)
     const z = ps.at(-1);
-    const latest = ps.length > 1 && `${put(H.latest, { coin: COINS[z.coin], paid: z.paid === null ? units(z.units, z.coin) : money(z.paid), date: date(z.date) })} · <a href="#record">${put(H.all, { count: ps.length })}</a>`;
+    const last = z.paid === null ? put(H.latestUnknown, { coin: COINS[z.coin], units: num(z.units, z.coin), ticker: z.coin, date: date(z.date) })
+      : put(H.latest, { coin: COINS[z.coin], paid: money(z.paid), date: date(z.date) });
+    const latest = ps.length > 1 && `${last} · <a href="#record">${put(H.all, { count: ps.length })}</a>`;
     const file = !yearBlock() && fileLine();
     root.innerHTML = `<h1>${H.h1}</h1>${tops.filter(Boolean).join('')}${p(putIn)}${p(out)}${p(put(H.held, { coins: held(t).map((h) => h.text).join(' · ') }))}
       ${p(sentence(lc))}${notes.filter(Boolean).map((n) => p(n)).join('')}${country}${add}<p><a class="go" href="#file">${H.read}</a></p><div class="lv"></div>
@@ -851,7 +859,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const dec = (s, places) => (/^\d{1,9}([.,]\d+)?$/.test(s) && (s.split(/[.,]/)[1] ?? '').length <= places
         ? Number(s.split(/[.,]/)[0]) * 10 ** places + Number((s.split(/[.,]/)[1] ?? '').padEnd(places, '0')) : 0);
       const [paid, got, day] = [dec(v('paid'), 2), dec(v('units'), 8), v('date')];
-      const errs = { coin: !coin && H.noCoin, paid: !unknown && !paid && H.amount, units: unknown && !got && H.unitsHint,
+      const errs = { coin: !coin && H.noCoin, paid: !unknown && !paid && H.amount, units: unknown && !got && H.unitsErr,
         date: !(/^\d{4}-\d\d-\d\d$/.test(day) && day >= FIRST && day <= today()) && put(H.dateRange, { min: date(FIRST), max: date(today()) }) };
       for (const [k, m] of Object.entries(errs)) {
         const el = root.querySelector(`#h-${k}-err`);
@@ -868,7 +876,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
 
   const act = {
-    lang: () => panel({ heading: H.lang, body: p(H.langPanel) }),
+    lang: () => panel({ heading: H.lang, body: p(H.langPanel) }).querySelector('h2').setAttribute('lang', 'pt'),
     unknown: (b, root) => {
       const f = root.querySelector('#h-paid-f');
       [f.hidden, root.querySelector('#h-units-f').hidden] = [!f.hidden, f.hidden];
@@ -899,8 +907,8 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 (() => {
   const L = {
     heading: 'Over time', show: 'Show', money: 'Money', units: 'Units', range: 'Range', year: '1 year', all: 'All',
-    putIn: 'Money put in', worth: "Worth of the units listed, at each day's reference close", takenOut: 'Money taken out',
-    held: '{coin} held', goalMoney: 'Goal: {goal} put in', goalUnits: 'Goal: {goal} {ticker}',
+    putIn: 'Money put in', worth: "Worth at each day's reference close", takenOut: 'Money taken out',
+    held: '{coin} held', goalMoney: 'Goal: {goal} put in', goalUnits: 'Goal: {goal}\u00a0{ticker}',
     name: 'Chart of money put in, money taken out, and worth, {first} to {last}. The table lists the same figures.',
     nameUnits: 'Chart of {coin} held, {first} to {last}. The table lists the same figures.',
     noUnits: 'The chart draws no worth line while a purchase has no units: type them on its line in Record.',
