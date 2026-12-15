@@ -538,11 +538,18 @@ const fileLine = () => {
   const n = record().purchases.filter((x) => x.date > KEPT || !/^b\d/.test(x.id)).length;
   return n === 1 ? fill(T.fileOne, { date: date(KEPT) }) : n ? fill(T.fileMany, { date: date(KEPT), purchases: countPurchases(n) }) : '';
 };
-const keepPanel = () => {
+// After Done, focus goes to the line that reports it (DESIGN.md §6): `to()` when the caller gives one, else the kept
+// line in main (Home's keptLine(), More's .kept), else its h1. Home and More pass their button, which the rerender removes.
+const keepPanel = (to) => {
   let done = false;
   const kept = () => {
-    if (!done) change('kept', { date: today(), sig: keptSig() });
+    if (done) return;
     done = true;
+    change('kept', { date: today(), sig: keptSig() });
+    const line = (typeof to === 'function' && to()) || [...document.querySelectorAll('main p')].find((x) => x.classList.contains('kept') || (keptLine() && x.textContent === keptLine()));
+    const el = line || $('main h1');
+    if (el.tabIndex < 0) el.tabIndex = -1;
+    el.focus();
   };
   const d = panel({ heading: T.keep, body: T.keepBody.map((t) => `<p>${esc(t)}</p>`).join(''), file: `proof-of-calm-record-${today()}.json` });
   d.querySelector('.actions button:last-child').addEventListener('click', kept);
@@ -2074,23 +2081,33 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       cash: 'Money with no coin, such as deposits, withdrawals, card payments, or interest',
       conversion: 'Coin-for-coin trades, which give no amount in euros', you: 'Left out by you',
     },
-    receivedNext: 'Write them down with cost unknown', sentNext: 'If you sent them to your own wallet, write down a move.',
+    receivedNext: 'Write them down at unknown cost', sentNext: 'If you sent them to your own wallet, write down a move.',
     tradeNote: "The record has no entry for a coin-for-coin trade, so it does not count the units these rows took out and brought in. The units it holds of those coins can differ from your exchange's.",
     leaveRow: 'Leave this row out', write: 'Write down {what}', cancel: 'Cancel',
     sale: 'Sale · {units}\u00a0{ticker} at {place} on {date} · {received} received',
     done: 'Your {exchange} file was read on this device.', doneWritten: 'Written down: {what}, {first} to {last}; {putIn} put in.',
-    doneWrittenSales: 'Written down: {what}, {first} to {last}.', doneAlready: 'Already in this record, not written down again: {count}.',
+    doneWrittenSales: 'Written down: {what}, {first} to {last}.', doneWrittenOn: 'Written down: {what}, on {first}; {putIn} put in.',
+    doneWrittenSalesOn: 'Written down: {what}, on {first}.', doneAlready: 'Already in this record, not written down again: {count}.',
     doneExact: ['Exact units from the file replaced the estimated units of 1 purchase.', 'Exact units from the file replaced the estimated units of {count} purchases.'],
     doneLeft: 'Rows left out: {count}.',
     placeShort: {
       sale: 'Writing this row at {place} would leave the sale of {date} at {old} without the units it sold. Leave this row out, or change the Place field.',
       move: 'Writing this row at {place} would leave the move of {date} from {old} without the units it moved. Leave this row out, or change the Place field.',
+      saleNoPlace: 'Writing this row at {place} would leave the sale of {date} without the units it sold. Leave this row out, or change the Place field.',
+      moveNoPlace: 'Writing this row at {place} would leave the move of {date} without the units it moved. Leave this row out, or change the Place field.',
+    },
+    // S44, the write's own words for the same edit, when a row lowers a purchase's units at its own place.
+    unitsShort: {
+      sale: 'This change would leave the sale of {date} at {place} without the units it sold, so the purchase stays as it was. Change the sale of {date} first, or keep this purchase as it was.',
+      move: 'This change would leave the move of {date} from {place} without the units it moved, so the purchase stays as it was. Change the move of {date} first, or keep this purchase as it was.',
     },
     planLogged: '{month} logged from your {exchange} file: {amount} on {date}.', undo: 'Undo',
     tooMany: 'The record shows {units} at {place} at the end of {date}. Write down the missing purchase or move first.',
   };
   const two = (n, [a, b]) => plural(n, a, b);
   const p = (t, cls = '') => (t ? `<p${cls ? ` class="${cls}"` : ''}>${t}</p>` : '');
+  // The line that reports an action's result takes focus after it (DESIGN.md §6, Focus after an action).
+  const LAND = (id) => `<p id="${id}" tabindex="-1"`;
   const bt = (act, label, extra = '') => `<button type="button" data-f="${act}"${extra}>${esc(label)}</button>`;
 
   // The invented files (settlement 9): [kind, date, coin, euros in cents, units]; b purchase, r received, s sale,
@@ -2201,31 +2218,37 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     }
     return out;
   };
-  // S62 for the exact rows kept: on a trial record that holds one row's edit, a purchase the file moves to another
-  // place must leave every written sale or move at its old place, from its day to today, with the units it took.
+  // S62 and S44 over the whole write, once its sales pass (D24): on a trial record that holds every row kept, the first
+  // sale or move whose place holds fewer units than it took at the end of its day is refused beside each exact row that
+  // took units from that place, by moving its purchase (S62) or by lowering its units (S44).
+  const firstShort = () => {
+    const { sales, moves } = record();
+    return [...sales.map((y) => ({ ...y, kind: 'sale', at: y.place ?? '' })), ...moves.map((y) => ({ ...y, kind: 'move', at: y.from ?? '' }))]
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      .find((y) => (holdingsAt(y.date)[y.at]?.[y.coin] ?? 0) < 0);
+  };
   const placeShort = (id, c) => {
-    const [fl, place, out] = [FILES[id], st.place ?? FILES[id].name, {}];
-    for (const x of c.exact.filter((y) => y.hit.place !== place)) {
-      const old = x.hit.place;
-      const hit = trial({ edited: { ...S.changes.edited, [x.hit.id]: exactEdit(S.changes.edited, x, fl, place) } }, () => {
-        const { sales, moves } = record();
-        return [...sales.map((y) => ({ ...y, kind: 'sale', at: y.place })), ...moves.map((y) => ({ ...y, kind: 'move', at: y.from }))]
-          .filter((y) => y.at === old && y.coin === x.coin && y.date >= x.hit.date && y.date <= today())
-          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-          .find((y) => (holdingsAt(y.date)[old ?? '']?.[x.coin] ?? 0) < 0);
-      });
-      if (hit) out[x.row] = hit;
-    }
+    const [place, out, hit] = [st.place ?? FILES[id].name, {}, trial(build(id, c).next, firstShort)];
+    if (!hit || JSON.stringify(hit) === JSON.stringify(firstShort())) return out; // short before the file: not the file's
+    const rows = c.exact.filter((x) => x.coin === hit.coin && x.hit.date <= hit.date);
+    const took = rows.filter((x) => (x.hit.place ?? '') === hit.at);
+    for (const x of took.length ? took : rows) out[x.row] = { ...hit, old: x.hit.place, moved: (x.hit.place ?? '') !== place };
     return out;
+  };
+  // The file's sales first (D37), then the whole write (S62, S44): the refusals the preview prints and the write obeys.
+  const refusals = (id, c) => {
+    const short = shortOf(id, c);
+    return { short, moved: Object.keys(short).length ? {} : placeShort(id, c) };
   };
   // Writing: one snapshot of S.changes, then the build, unless a sale or a place change would leave a place short.
   const write = (id) => {
     const c = classify(id);
-    if (!Object.keys(shortOf(id, c)).length && !Object.keys(placeShort(id, c)).length) {
+    const { short, moved } = refusals(id, c);
+    if (!Object.keys(short).length && !Object.keys(moved).length) {
       const snap = JSON.parse(JSON.stringify(S.changes));
       const { next, plan } = build(id, c);
       Object.assign(S.changes, next);
-      st.done = { id, c, snap, plan };
+      [st.done, st.land] = [{ id, c, snap, plan }, '#file-done'];
     }
     rerender();
   };
@@ -2257,13 +2280,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     const place = st.place ?? fl.name;
     const ex = { exchange: fl.name };
     const ul = (xs) => (xs.length ? `<ul class="rows">${xs.join('')}</ul>` : '');
-    const [short, moved] = [shortOf(id, c), placeShort(id, c)];
+    const { short, moved } = refusals(id, c);
     const ids = [...Object.keys(short).map((r) => `file-short-${r}`), ...Object.keys(moved).map((r) => `file-place-${r}`)].join(' ');
     const exact = c.exact.map((x) => {
       const o = { ...ex, date: date(x.date), paid: money(x.paid), coin: COINS[x.coin], row: x.row, after: units(x.units, x.coin) };
       const text = li(x.hit.units === null ? fill(F.exactRowWaiting, o) : fill(F.exactRow, { ...o, before: units3(x.hit.units, x.coin) }), leave(x));
       const m = moved[x.row];
-      const why = m && fill(F.placeShort[m.kind], { place, date: date(m.date), old: x.hit.place ?? '' });
+      const why = m && (m.moved ? fill(F.placeShort[m.old ? m.kind : `${m.kind}NoPlace`], { place, date: date(m.date), old: m.old })
+        : fill(F.unitsShort[m.kind], { date: date(m.date), place: m.at }));
       return m ? `${text.slice(0, -5)}<p id="file-place-${x.row}">${esc(why)}</p></li>` : text;
     });
     const maybe = c.maybe.map((x) => {
@@ -2276,28 +2300,34 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         : '';
       return `${li(fill(words[x.hit.place ? 0 : 1], o), bt('yes', F.maybeYes, ` data-row="${x.row}"`) + bt('no', F.maybeNo, ` data-row="${x.row}"`)).slice(0, -5)}${tick}</li>`;
     });
-    const sum = fill(n.toWrite ? F.toWrite : F.toWriteSales, { what: what(n.toWrite || null, n.sales), putIn: money(n.putIn) });
+    // Money put in counts only purchases with a known cost; with none, the words without it (counsel 1).
+    const sum = fill(c.write.some((x) => x.paid !== null) ? F.toWrite : F.toWriteSales, { what: what(n.toWrite || null, n.sales), putIn: money(n.putIn) });
     const sale = (x) => {
       const s = short[x.row];
       const why = s && `<p id="file-short-${x.row}">${esc(fill(F.tooMany, { units: units(s.u, x.coin), place, date: date(s.d) }))}</p>`;
       return s ? `${li(rowText(x, place), leave(x)).slice(0, -5)}${why}</li>` : li(rowText(x, place), leave(x));
     };
-    return `${p(esc(fill(F.read, { ...ex, what: what(n.purchases, n.salesInFile), first: date(fl.first), last: date(fl.last) })))}${p(esc(fill(F.zone, { zone: C().zone })))}
+    const read = p(esc(fill(F.read, { ...ex, what: what(n.purchases, n.salesInFile), first: date(fl.first), last: date(fl.last) }))).replace('<p', LAND('file-read'));
+    // A section that holds a refusal opens with it.
+    const [opS, opM] = [short, moved].map((o) => (Object.keys(o).length ? ' open' : ''));
+    return `${read}${p(esc(fill(F.zone, { zone: C().zone })))}
       <p><label class="file-place">${F.place}<input data-f="place" value="${esc(place)}"></label></p>
-      ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map(sale)]), ids && ' open')}
+      ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map(sale)]), opS)}
       ${box('already', fill(F.already, { count: n.already }), n.already && ul(c.already.map((x) => li(rowText(x, place)))))}
-      ${box('exact', two(n.exact, F.exact), n.exact && ul(exact))}${box('maybe', fill(F.maybe, { count: n.maybe }), n.maybe && ul(maybe))}
+      ${box('exact', two(n.exact, F.exact), n.exact && ul(exact), opM)}${box('maybe', fill(F.maybe, { count: n.maybe }), n.maybe && ul(maybe))}
       ${box('leftOut', fill(F.leftOut, { count: n.leftOut }), n.leftOut && groups(c))}
-      <p class="actions"><button type="button" class="primary" data-f="write"${ids && ` disabled aria-describedby="${ids}"`}>${esc(fill(F.write, { what: what(n.toWrite, n.sales) }))}</button>${bt('cancel', F.cancel)}</p>`;
+      <p class="actions"><button type="button" class="primary" data-f="write"${ids && ` disabled aria-describedby="${ids}"`}>${esc(fill(F.write, { what: what(n.toWrite || null, n.sales) }))}</button>${bt('cancel', F.cancel)}</p>`;
   };
   const summary = () => {
     const { id, c, plan } = st.done;
     const [fl, ps] = [FILES[id], c.write];
     const all = [...ps, ...c.sales].map((x) => x.date).sort();
     const put = ps.reduce((t, x) => t + (x.paid ?? 0), 0);
+    // Money put in only with a known cost (counsel 1); one date when every item shares it (brand 5).
+    const words = ps.some((x) => x.paid !== null) ? [F.doneWritten, F.doneWrittenOn] : [F.doneWrittenSales, F.doneWrittenSalesOn];
     const parts = [
       fill(F.done, { exchange: fl.name }),
-      all.length && fill(ps.length ? F.doneWritten : F.doneWrittenSales, { what: what(ps.length || null, c.sales.length), putIn: money(put), first: date(all[0]), last: date(all.at(-1)) }),
+      all.length && fill(words[all[0] === all.at(-1) ? 1 : 0], { what: what(ps.length || null, c.sales.length), putIn: money(put), first: date(all[0]), last: date(all.at(-1)) }),
       c.already.length && fill(F.doneAlready, { count: c.already.length }), c.exact.length && two(c.exact.length, F.doneExact),
       leftOut(c) && fill(F.doneLeft, { count: leftOut(c) }),
     ];
@@ -2305,10 +2335,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     // D57: the record file's line and its keep button, until the panel's Done keeps the file current.
     const line = fileLine();
     const keep = line && `${p(esc(line))}<p><button type="button" data-act="keep">${esc(T.keep)}</button></p>`;
-    return `${p(esc(parts.filter(Boolean).join(' ')))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>${keep}`;
+    return `${p(esc(parts.filter(Boolean).join(' '))).replace('<p', LAND('file-done'))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>${keep}`;
   };
   const act = {
-    choose: (b) => Object.assign(st, { id: b.dataset.file, done: null }),
+    choose: (b) => Object.assign(st, { id: b.dataset.file, done: null, land: '#file-read' }),
     leave: (b) => (st.over[st.id] = { ...st.over[st.id], [b.dataset.row]: 'out' }),
     no: (b) => (st.over[st.id] = { ...st.over[st.id], [b.dataset.row]: 'out' }),
     yes: (b) => (st.over[st.id] = { ...st.over[st.id], [b.dataset.row]: 'write' }),
@@ -2317,8 +2347,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     },
     cancel: () => (st.id = null),
     write: () => write(st.id),
+    // Undo puts back the record from before the write and keeps a keep stamp written after it (integration 3).
     undo: () => {
-      [S.changes, st.done] = [st.done.snap, null];
+      const kept = S.changes.kept;
+      [S.changes, st.done, st.land] = [kept ? { ...st.done.snap, kept } : st.done.snap, null, '[data-count="toWrite"] > summary'];
       seen = S.changes;
     },
   };
@@ -2336,7 +2368,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const chooser = `${p(esc(F.choose))}<p class="actions">${files.map(([k, n]) => bt('choose', n, ` data-file="${k}"`)).join('')}</p>`;
       const body = st.mode === 'recordFile' ? p(esc(F.recordFile))
         : st.done ? summary()
-        : st.id === 'other' ? `${chooser}${p(esc(F.notRecognised))}${p(esc(F.another))}`
+        : st.id === 'other' ? `${chooser}${p(esc(F.notRecognised)).replace('<p', LAND('file-read'))}${p(esc(F.another))}`
         : st.id ? preview(st.id) : chooser;
       root.innerHTML = `${back()}<h1>${st.mode === 'recordFile' ? F.h1Record : F.h1}</h1>${body}`;
       // A choice in a section keeps every open section open and returns focus to the next choice in that section, or
@@ -2346,14 +2378,16 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         const next = d && [...d.querySelectorAll(':scope > ul > li')][st.focus.at]?.querySelector('button');
         (next ?? d?.querySelector('summary') ?? root.querySelector('summary, .primary'))?.focus();
       }
-      st.focus = null;
+      // Choosing a file, Write and Undo: focus to the line or section that reports the result (DESIGN.md §6).
+      if (st.land) (root.querySelector(st.land) ?? root.querySelector('#file-read'))?.focus();
+      [st.focus, st.land] = [null, null];
       const remember = (el) => {
         const [d, item] = [el.closest('details[data-count]'), el.closest('li')];
         st.open = [...root.querySelectorAll('details[open]')].map((x) => x.dataset.count);
         st.focus = d && { key: d.dataset.count, at: item ? [...item.parentElement.children].indexOf(item) : -1 };
       };
       root.addEventListener('click', (e) => {
-        if (e.target.closest('[data-act="keep"]')) return keepPanel();
+        if (e.target.closest('[data-act="keep"]')) return keepPanel(() => $('#file-done'));
         const b = e.target.closest('button[data-f]');
         if (!b || !act[b.dataset.f]) return;
         remember(b);
