@@ -14,9 +14,11 @@ rework the app once, together with the visual redesign. The direction review's b
 clickable prototype of it, approved by the owner and walked by five people on the blueprint's tests,
 with the changes it forces recorded before the build. Nothing in `packages/` or `apps/` changes for it.
 
-Status on 2026-12-15: the design check is done and settled; the file is being built in parallel
-branches. The prototype is approved when the owner says so on #873 (Proven by 2); the five walks
-follow in their own session, and their outcomes go to #873 in a few words.
+Status on 2026-12-15: the design check is done and settled; every view of the file is built (session
+2, #873, and session 2b, #906), and session 2c's fixes follow, from counsel's and brand's reads of the
+whole file and a pre-walk of the five tests by simulated people (#906, #873). The prototype is
+approved when the owner says so on #873 (Proven by 2); the five walks follow in their own session,
+and their outcomes go to #873 in a few words.
 
 ## 2. Where it lives and how to open it
 
@@ -174,8 +176,7 @@ between visits.
 
 - **Views.** The hash carries a plain view name only: `home`, `record`, `record-dates` (Portugal
   only), `record-places`, `purchase-01` to `purchase-27`, `write`, `sale`, `move`, `file`, `plan`,
-  `more`, `risk`, `how`, `country` and `no-crypto`. An empty or unknown hash shows `home`. A view
-  whose part is not built yet shows a stub with its way back.
+  `more`, `risk`, `how`, `country` and `no-crypto`. An empty or unknown hash shows `home`.
 - **Five dimensions.** Country: unset, pt, de, fr, nl, it or other (default pt). Record: empty, one or
   many (default many). Plan: off, on or paused (default off; only with many). Day: plain, buyday,
   late, passing or newyear (default plain). Market: steady or fallen (default steady).
@@ -240,6 +241,20 @@ From the reconciliation:
 21. The lone fourth condition on a country change (D47; audit U5).
 22. Hiding amounts, a dated residence, lost coins and a coin-for-coin entry (section 4).
 23. Icons in the bar: left to the identity session (D1).
+
+From session 2b's build (#906):
+
+24. Starting or changing a plan for real (D43): Plan's "Change the plan" and the exit note's
+    "Change" open a panel saying the prototype does not change its invented plan, with no form;
+    More's start form shows its preview, and "Start the plan" opens the same panel. Pause, Resume,
+    Stop and Remove work.
+25. "Reading the file." (D30): the invented files are read at once.
+26. D44's "not in a file yet": only a plan that the exchange buys for shows it, and the fixture's
+    plan is not one.
+27. Opening a record file: a pointer line; merging or replacing a record is not decided.
+28. The risk disclosure's text, Terms, Privacy and Contact: pointer lines, since the built pages own
+    those texts.
+29. Trade Republic's other-assets line and door (not in D30 to D32).
 
 ## 7. Open questions, with the defaults taken
 
