@@ -1469,6 +1469,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     doneAlready: 'Already in this record, not written down again: {count}.',
     doneExact: ['Exact units from the file replaced 1 estimate.', 'Exact units from the file replaced {count} estimates.'], doneLeft: 'Rows left out: {count}.',
     planLogged: '{month} logged from your {exchange} file: {amount} on {date}.', undo: 'Undo',
+    tooMany: 'The record shows {units} at {place} at the end of {date}. Write down the missing purchase or move first.',
   };
   const two = (n, [a, b]) => plural(n, a, b);
   const p = (t, cls = '') => (t ? `<p${cls ? ` class="${cls}"` : ''}>${t}</p>` : '');
@@ -1556,13 +1557,36 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (plan) next.answered = 'bought';
     return { next, plan, base: (ch.sales ?? []).length };
   };
-  // Writing: one snapshot of S.changes, then the build.
+  // D37 for the file's sales: on a trial record that holds the write without that sale, the fewest units its place
+  // holds at the end of a day from the sale's date to today; a sale taking more is refused beside its row.
+  const shortOf = (id, c) => {
+    const [{ next, base }, place, keep, out] = [build(id, c), st.place ?? FILES[id].name, S.changes, {}];
+    try {
+      for (const [j, x] of c.sales.entries()) {
+        S.changes = { ...next, sales: next.sales.filter((_, k) => k !== base + j) };
+        const { purchases, sales, moves } = record();
+        const later = [...purchases, ...sales, ...moves].filter((y) => y.coin === x.coin && y.date > x.date && y.date <= today());
+        let low = null;
+        for (const d of [x.date, ...later.map((y) => y.date)].sort()) {
+          const u = holdingsAt(d)[place]?.[x.coin] ?? 0;
+          if (!low || u < low.u) low = { u, d };
+        }
+        if (x.units > low.u) out[x.row] = low;
+      }
+    } finally {
+      S.changes = keep;
+    }
+    return out;
+  };
+  // Writing: one snapshot of S.changes, then the build, unless a sale would leave its place short.
   const write = (id) => {
     const c = classify(id);
-    const snap = JSON.parse(JSON.stringify(S.changes));
-    const { next, plan } = build(id, c);
-    Object.assign(S.changes, next);
-    st.done = { id, c, snap, plan };
+    if (!Object.keys(shortOf(id, c)).length) {
+      const snap = JSON.parse(JSON.stringify(S.changes));
+      const { next, plan } = build(id, c);
+      Object.assign(S.changes, next);
+      st.done = { id, c, snap, plan };
+    }
     rerender();
   };
 
@@ -1574,7 +1598,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   const li = (t, acts = '') => `<li>${esc(t)}${acts ? `<span class="actions">${acts}</span>` : ''}</li>`;
   const leave = (x) => bt('leave', F.leaveRow, ` data-row="${x.row}"`);
-  const box = (key, summary, items) => (items ? `<details data-count="${key}"><summary>${esc(summary)}</summary>${items}</details>` : '');
+  const box = (key, summary, items, open = '') => (items ? `<details data-count="${key}"${open}><summary>${esc(summary)}</summary>${items}</details>` : '');
   const groups = (c) => {
     const by = (g) => c.left.filter((x) => !x.you && (g === 'cash' ? x.kind === 'c' : g === 'conversion' ? x.kind === 't' : g === 'received' ? x.kind === 'r' : x.kind === 'o'));
     const out = ['received', 'sent', 'cash', 'conversion', 'you'].map((g) => {
@@ -1603,13 +1627,20 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       return `${li(fill(x.hit.place ? F.maybeRow : F.maybeRowNoPlace, o), bt('yes', F.maybeYes, ` data-row="${x.row}"`) + bt('no', F.maybeNo, ` data-row="${x.row}"`)).slice(0, -5)}${tick}</li>`;
     });
     const sum = `${fill(F.toWrite, { purchases: countPurchases(n.toWrite), putIn: money(n.putIn) })}${n.sales ? `, and ${two(n.sales, F.sales)}` : ''}`;
+    const short = shortOf(id, c);
+    const ids = Object.keys(short).map((r) => `file-short-${r}`).join(' ');
+    const sale = (x) => {
+      const s = short[x.row];
+      const why = s && `<p id="file-short-${x.row}">${esc(fill(F.tooMany, { units: units(s.u, x.coin), place, date: date(s.d) }))}</p>`;
+      return s ? `${li(rowText(x, place), leave(x)).slice(0, -5)}${why}</li>` : li(rowText(x, place), leave(x));
+    };
     return `${p(esc(fill(F.read, { ...ex, what: what(n.purchases, n.salesInFile), first: date(fl.first), last: date(fl.last) })))}${p(esc(fill(F.zone, { zone: C().zone })))}
       <p><label class="field">${F.place}<input data-f="place" value="${esc(place)}"></label></p>
-      ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map((x) => li(rowText(x, place), leave(x)))]))}
+      ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map(sale)]), ids && ' open')}
       ${box('already', fill(F.already, { count: n.already }), n.already && ul(c.already.map((x) => li(rowText(x, place)))))}
       ${box('exact', two(n.exact, F.exact), n.exact && ul(exact))}${box('maybe', fill(F.maybe, { count: n.maybe }), n.maybe && ul(maybe))}
       ${box('leftOut', fill(F.leftOut, { count: n.leftOut }), n.leftOut && groups(c))}
-      <p class="actions"><button type="button" class="primary" data-f="write">${esc(fill(F.write, { what: what(n.toWrite, n.sales) }))}</button>${bt('cancel', F.cancel)}</p>`;
+      <p class="actions"><button type="button" class="primary" data-f="write"${ids && ` disabled aria-describedby="${ids}"`}>${esc(fill(F.write, { what: what(n.toWrite, n.sales) }))}</button>${bt('cancel', F.cancel)}</p>`;
   };
   const summary = () => {
     const { id, c, plan } = st.done;
@@ -1664,6 +1695,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       });
       root.addEventListener('change', (e) => {
         if (e.target.dataset.f === 'approx') st.approx[e.target.dataset.row] = e.target.checked;
+        if (e.target.dataset.f === 'place') rerender(); // a changed place is checked as a sale is (D37)
       });
       root.addEventListener('input', (e) => {
         if (e.target.dataset.f === 'place') st.place = e.target.value;
