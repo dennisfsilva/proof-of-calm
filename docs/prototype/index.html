@@ -124,24 +124,20 @@ svg.long-view { display: block; inline-size: 100%; }
 /* end region:move */
 
 /* region:file */
+.file { overflow-wrap: anywhere; }
 .file details { margin-block: 0.5rem; }
 .file summary { box-sizing: border-box; min-block-size: 2.75rem; padding-block: 0.6rem; cursor: pointer; font-weight: 700; }
 .file .rows { padding-inline-start: 1.25rem; }
-.file .rows li { margin-block: 0.5rem; overflow-wrap: anywhere; }
+.file .rows li { margin-block: 0.5rem; }
 .file .rows .actions { margin-block-start: 0.25rem; }
-.file label { display: grid; gap: 0.25rem; font-weight: 700; }
+.file .field { display: grid; gap: 0.25rem; font-weight: 700; }
 .file .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
 .file .check input { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
-.file .actions button, .file p > button { overflow-wrap: anywhere; }
 /* end region:file */
 
 /* region:plan */
 .plan .top { padding: 0.75rem; border: 1px solid CanvasText; border-radius: 0.25rem; }
 .plan .months { padding-inline-start: 1.25rem; }
-.plan .form { display: grid; gap: 0.75rem; }
-.plan .form label { display: grid; gap: 0.25rem; font-weight: 700; }
-.plan .form .check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
-.plan .check input { min-block-size: 0; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
 /* end region:plan */
 
 /* region:more */
@@ -1444,7 +1440,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
 
 // region:file
 (() => {
-  // The words: 2b-notes.md's file table as 2b-settlement.md settles it, M3's page.file.* keys, Home's record-file line.
+  // The words: 2b-notes.md's file table as 2b-settlement.md settles it, and M3's page.file.* keys.
   const F = {
     h1: 'Read a file', choose: "In the app, this opens your device's file chooser. This prototype offers three invented files:",
     recordFile: 'In the app, this opens a record file you kept and reads it on this device. This prototype opens no record file.',
@@ -1473,15 +1469,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     doneAlready: 'Already in this record, not written down again: {count}.',
     doneExact: ['Exact units from the file replaced 1 estimate.', 'Exact units from the file replaced {count} estimates.'], doneLeft: 'Rows left out: {count}.',
     planLogged: '{month} logged from your {exchange} file: {amount} on {date}.', undo: 'Undo',
-    fileNone: 'This record is only on this device, and Proof of Calm has no copy of it.',
-    fileMany: 'The record file was last handed to your browser on {date}. Written down after that: {purchases}.',
-    fileOne: 'The record file was last handed to your browser on {date}; 1 purchase was written down after that.',
-    fileChanged: 'The record file was last handed to your browser on {date}; the record changed after that.', keep: 'Keep the record file',
-    keepBody: [
-      "A browser can erase this record when it clears a site's data. Install the app, and keep a record file.",
-      "On an iPhone, the installed app keeps its own storage, apart from Safari's: restore the file from the installed app.",
-      'To use this record on another device, keep the record file and open it there.',
-    ],
   };
   const two = (n, [a, b]) => plural(n, a, b);
   const p = (t, cls = '') => (t ? `<p${cls ? ` class="${cls}"` : ''}>${t}</p>` : '');
@@ -1529,11 +1516,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const same = (y) => y.coin === x.coin && y.date === x.date;
       const has = (ys) => ys.some((y) => same(y) && y.units === x.units);
       let k = x.kind === 'c' || x.kind === 't' ? 'left' : x.kind === 's' ? (has(sales) ? 'already' : 'sales') : x.kind === 'o' ? (has(moves) ? 'already' : 'left') : null;
-      if (!k && has(purchases)) k = 'already';
-      else if (!k && x.kind === 'r') k = 'left';
-      else if (!k && (x.hit = purchases.find((y) => same(y) && y.paid === x.paid && /estimated|waiting/.test(y.source)))) k = 'exact';
-      else if (!k && (x.hit = purchases.find((y) => y.coin === x.coin && (y.date === x.date || (y.approx && y.date.slice(0, 7) === x.date.slice(0, 7)))))) k = 'maybe';
-      else if (!k) k = 'write';
+      const exact = purchases.find((y) => same(y) && y.paid === x.paid && /estimated|waiting/.test(y.source));
+      const maybe = purchases.find((y) => y.coin === x.coin && (y.date === x.date || (y.approx && y.date.slice(0, 7) === x.date.slice(0, 7))));
+      if (!k) x.hit = exact ?? maybe;
+      if (!k) k = has(purchases) ? 'already' : x.kind === 'r' ? 'left' : exact ? 'exact' : maybe ? 'maybe' : 'write';
       if (k !== 'already' && o[x.row]) k = o[x.row] === 'out' ? 'left' : x.kind === 's' ? 'sales' : 'write';
       x.you = o[x.row] === 'out';
       c[k].push(x);
@@ -1568,29 +1554,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (plan) ch.answered = 'bought';
     st.done = { id, c, snap, plan };
     rerender();
-  };
-
-  // The record-file line and its keep panel, copied from the home region (its sig() and current() included).
-  const sig = () => JSON.stringify({ ...S.changes, kept: undefined, yearHidden: undefined });
-  const fileLine = () => {
-    const k = S.changes.kept;
-    if (k?.sig === sig()) return '';
-    if (k) return fill(F.fileChanged, { date: date(k.date) });
-    if (S.record !== 'many') return F.fileNone;
-    const ch = S.changes;
-    if (ch.sales || ch.moves || ch.edited || ch.removed) return fill(F.fileChanged, { date: date(KEPT) });
-    const n = record().purchases.filter((x) => x.date > KEPT || !/^b\d/.test(x.id)).length;
-    return n === 1 ? fill(F.fileOne, { date: date(KEPT) }) : n ? fill(F.fileMany, { date: date(KEPT), purchases: countPurchases(n) }) : '';
-  };
-  const keepPanel = () => {
-    let done = false;
-    const kept = () => {
-      if (!done) change('kept', { date: today(), time: '10:00', sig: sig() }); // an invented time: the clock is never read
-      done = true;
-    };
-    const d = panel({ heading: F.keep, body: F.keepBody.map((t) => p(t)).join(''), file: `proof-of-calm-record-${today()}.json` });
-    d.querySelector('.actions button:last-child').addEventListener('click', kept);
-    d.addEventListener('close', kept);
   };
 
   // The screens: the chooser, the preview with its counts, and the summary after writing.
@@ -1631,7 +1594,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     });
     const sum = `${fill(F.toWrite, { purchases: countPurchases(n.toWrite), putIn: money(n.putIn) })}${n.sales ? `, and ${two(n.sales, F.sales)}` : ''}`;
     return `${p(esc(fill(F.read, { ...ex, what: what(n.purchases, n.salesInFile), first: date(fl.first), last: date(fl.last) })))}${p(esc(fill(F.zone, { zone: C().zone })))}
-      <p><label>${F.place}<input data-f="place" value="${esc(place)}"></label></p>
+      <p><label class="field">${F.place}<input data-f="place" value="${esc(place)}"></label></p>
       ${box('toWrite', sum, n.toWrite + n.sales && ul([...c.write.map((x) => li(rowText(x, place), leave(x))), ...c.sales.map((x) => li(rowText(x, place), leave(x)))]))}
       ${box('already', fill(F.already, { count: n.already }), n.already && ul(c.already.map((x) => li(rowText(x, place)))))}
       ${box('exact', two(n.exact, F.exact), n.exact && ul(exact))}${box('maybe', fill(F.maybe, { count: n.maybe }), n.maybe && ul(maybe))}
@@ -1650,8 +1613,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       c.left.length && fill(F.doneLeft, { count: c.left.length }),
     ];
     const logged = plan && fill(F.planLogged, { month: month(PLAN.last), exchange: fl.name, amount: money(plan.paid), date: date(plan.date) });
-    const line = fileLine();
-    return `${p(esc(parts.filter(Boolean).join(' ')))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>${line ? `<p class="file-line">${esc(line)} ${bt('keep', F.keep)}</p>` : ''}`;
+    return `${p(esc(parts.filter(Boolean).join(' ')))}${p(esc(logged || ''))}<p>${bt('undo', F.undo)}</p>`;
   };
   const act = {
     choose: (b) => Object.assign(st, { id: b.dataset.file, done: null }),
@@ -1667,7 +1629,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       [S.changes, st.done] = [st.done.snap, null];
       seen = S.changes;
     },
-    keep: keepPanel,
   };
   R.file = {
     counts,
@@ -1689,7 +1650,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
         const b = e.target.closest('button[data-f]');
         if (!b || !act[b.dataset.f]) return;
         act[b.dataset.f](b);
-        if (b.dataset.f !== 'write' && b.dataset.f !== 'keep') rerender();
+        if (b.dataset.f !== 'write') rerender();
       });
       root.addEventListener('change', (e) => {
         if (e.target.dataset.f === 'approx') st.approx[e.target.dataset.row] = e.target.checked;
@@ -1714,9 +1675,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     progress: '{months} · {amount} put in through the plan since {first}', months: ['1 month logged', '{count} months logged'],
     month: '{month} · {amount} on {date}', monthNone: '{month} · no purchase', notes: 'Your notes',
     sentence: 'In your words, {date}: “{sentence}”', exit: 'Your exit note of {date}: selling from {from} until {to}, all sold by {by}.',
-    remove: 'Remove', change: 'Change', exitFrom: 'Selling from', exitTo: 'Selling until', exitBy: 'All sold by', saveNote: 'Save the note',
-    changePlan: 'Change the plan', pause: 'Pause', resume: 'Resume', stop: 'Stop', amount: 'Amount (€)', buyDay: 'Buy day (1 to 28)',
-    exchangeBuys: 'My exchange buys for me', preview: '{amount} of {coin} on day {day} of each month, from {date}.', saveChange: 'Save the change',
+    remove: 'Remove', change: 'Change', changePlan: 'Change the plan', pause: 'Pause', resume: 'Resume', stop: 'Stop',
     kept: 'This prototype does not change its invented plan. To see a plan in another state, use the strip above the page.',
     stopConfirm: 'The plan stops today. Your purchases and {months} stay.', stopYes: 'Stop the plan', stopNo: 'Keep the plan',
   };
@@ -1738,49 +1697,22 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     return { months, count: months.length, sum: months.reduce((t, [, x]) => t + (x?.paid ?? 0), 0) };
   };
   const monthsLogged = (n) => plural(n, ...W.months);
-  let [seen, editing, changing] = [null, false, false];
-
+  // Your notes (D45); the budget's cuts: the exit note's Change and Change the plan open plan.kept, with no form.
   const notes = () => {
     const pn = S.changes.planNotes ?? {};
-    const ex = pn.exit === undefined ? { ...PLAN.exit, set: PLAN.set } : pn.exit;
+    const ex = PLAN.exit;
     const sentence = pn.sentence === null ? '' : `${p(fill(W.sentence, { date: date(PLAN.set), sentence: PLAN.sentence }))}<p>${b('remove-sentence', W.remove)}</p>`;
-    const field = (k, label) => `<label>${label}<input type="date" data-k="${k}" value="${ex[k]}"></label>`;
-    const exit = !ex ? ''
-      : editing ? `<div class="form">${field('sellFrom', W.exitFrom)}${field('sellTo', W.exitTo)}${field('outBy', W.exitBy)}<p>${b('save-note', W.saveNote)}</p></div>`
-      : `${p(fill(W.exit, { date: date(ex.set), from: date(ex.sellFrom), to: date(ex.sellTo), by: date(ex.outBy) }))}<p class="actions">${b('edit-exit', W.change)}${b('remove-exit', W.remove)}</p>`;
+    const exit = pn.exit === null ? ''
+      : `${p(fill(W.exit, { date: date(PLAN.set), from: date(ex.sellFrom), to: date(ex.sellTo), by: date(ex.outBy) }))}<p class="actions">${b('kept', W.change)}${b('remove-exit', W.remove)}</p>`;
     return sentence || exit ? `<h2>${W.notes}</h2>${sentence}${exit}` : '';
   };
-  const changeForm = () =>
-    `<div class="form"><label>${W.amount}<input data-k="amount" inputmode="decimal" value="100"></label><label>${W.buyDay}<input data-k="day" type="number" min="1" max="28" value="${PLAN.day}"></label>
-      <label class="check"><input type="checkbox">${W.exchangeBuys}</label><p class="preview" aria-live="polite"></p><p>${b('save-change', W.saveChange)}</p></div>`;
-  const preview = (root) => {
-    const [a, d] = ['amount', 'day'].map((k) => root.querySelector(`[data-k="${k}"]`).value.trim());
-    const cents = /^\d+([.,]\d{1,2})?$/.test(a) ? Math.round(Number(a.replace(',', '.')) * 100) : 0;
-    const ok = cents > 0 && /^\d+$/.test(d) && +d >= 1 && +d <= 28;
-    root.querySelector('.preview').textContent = ok ? fill(W.preview, { amount: money(cents), coin: COINS[PLAN.coin], day: +d, date: date(nextBuyDay(+d)) }) : '';
-  };
-
   const act = {
     planned: () => change('answered', 'bought'),
     none: () => change('answered', 'none'),
     write: () => go('write'),
     'remove-sentence': () => change('planNotes', { ...S.changes.planNotes, sentence: null }),
     'remove-exit': () => change('planNotes', { ...S.changes.planNotes, exit: null }),
-    'edit-exit': () => {
-      editing = true;
-      rerender();
-    },
-    'save-note': (root) => {
-      const v = Object.fromEntries([...root.querySelectorAll('.form [type="date"]')].map((i) => [i.dataset.k, i.value]));
-      if (Object.values(v).some((x) => !x)) return;
-      editing = false;
-      change('planNotes', { ...S.changes.planNotes, exit: { ...v, set: today() } });
-    },
-    'change-plan': () => {
-      changing = !changing;
-      rerender();
-    },
-    'save-change': () => panel({ heading: W.changePlan, body: p(W.kept) }),
+    kept: () => panel({ heading: W.changePlan, body: p(W.kept) }),
     pause: () => {
       S.plan = S.plan === 'on' ? 'paused' : 'on';
       rerender();
@@ -1792,8 +1724,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
   };
   R.plan = {
     render(view, main) {
-      if (seen !== S.changes || !document.title.startsWith(`${W.h1} ·`)) [editing, changing] = [false, false];
-      seen = S.changes;
       const root = document.createElement('div');
       root.className = 'plan';
       main.append(root);
@@ -1810,13 +1740,11 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       root.innerHTML = `<h1>${W.h1}</h1>${p(fill(W.rule, o))}${S.plan === 'paused' ? p(W.paused) : ''}${top}
         ${S.plan === 'on' ? p(fill(W.next, { date: date(nextBuyDay(PLAN.day)) })) : ''}${p(fill(W.progress, { months: monthsLogged(l.count), amount: money(l.sum), first: o.first }))}
         <ul class="months">${rows.join('')}</ul>${notes()}
-        <p class="actions">${b('change-plan', W.changePlan, ` aria-expanded="${changing}"`)}${b('pause', S.plan === 'on' ? W.pause : W.resume)}${b('stop', W.stop)}</p>${changing ? changeForm() : ''}`;
-      if (changing) preview(root);
+        <p class="actions">${b('kept', W.changePlan)}${b('pause', S.plan === 'on' ? W.pause : W.resume)}${b('stop', W.stop)}</p>`;
       root.addEventListener('click', (e) => {
         const t = e.target.closest('button[data-act]');
-        if (t && act[t.dataset.act]) act[t.dataset.act](root);
+        if (t && act[t.dataset.act]) act[t.dataset.act]();
       });
-      root.addEventListener('input', (e) => e.target.closest('.form') && root.querySelector('.preview') && preview(root));
     },
   };
 })();
