@@ -113,6 +113,8 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
 - N3.q41, S3, the EU grant's entry: "450 Publication number and date 2022/44 Gaz, 17.11.2022 Date of receipt by the International Bureau 03.11.2022"
 - N3.q42, S3, field 511, class 41: "41 Arranging and conducting of conferences, seminars, workshops, and symposia, online and in person, in the field of art; providing entertainment featuring podcasts in the field of art."
 - N3.q43, S4, the EU entry of N3.q22: "Goods and services for which protection of the mark is granted 09 Computer software platform for legal risk analysis, contract data and reporting;" and "42 Software as a service and computer programming in relation to comparing contractual terms;"
+- N3.q44, S11, a row: `"nume_proc":"19463446","sinal":"PROOF-BASED PRICING","data_pedido":"11-12-2026","clas_nice":"35 41"`
+- N3.q45, S12, a row: `"nume_proc":"19460401","sinal":"CALMA VILLAS BY CLOUD5BCN","data_pedido":"04-12-2026","clas_nice":"35 36 41 43"`
 
 ### Reading
 
@@ -140,18 +142,19 @@ Question (#872): EU-level marks near the name in 9, 41 and 42; earlier marks rea
    COM in 9, 38 and 42, CALM SECURED in 9, 42 and 44, PLANMECA CALM in 9, CALM ICU in 35 and 42, KEEP
    CALM AND CARRY ON in 9 and 14 (N3.q26), and CALM SEA in 35, 36 and 42 (N3.q27). CALMA (this
    file's gloss: Spanish and Portuguese for calm, not a register fact) holds rows in 9, 41 and 42
-   (N3.q11). Among
-   S10's 27 rows, none holds a word for record, ledger, crypto, bitcoin or hold (the same listing,
-   read row by row; inference from the list).
+   (N3.q11), among them CALMA VILLAS BY CLOUD5BCN, filed 2026-12-04, in 35, 36, 41 and 43 (N3.q45).
+   Among S10's 27 rows, none holds a word for record, ledger, crypto, bitcoin or hold (the same
+   listing, read row by row; inference from the list).
 5. PROOF and "PROOF OF": EUTM application 019370556 is a row in classes 9 and 36 (N3.q8); INPI gives
    its date as 22-05-2020, where the 2026-11-09 search read "received 2026-05-26"; which is right,
    and its status, were not read. Proof of Asset 019295648 is a row in 9, 36, 41 and 42 (N3.q9).
    Among the 146 PROOF rows in 9, 41 and 42, none pairs PROOF with a word for calm, peace, zen,
    serenity or quiet (S11, read row by row; inference from the list).
-6. Filed since 2026-11-09, in INPI's index: TALKING PROOF, 2026-11-11, classes 9 and 41 (N3.q10);
-   no CALM row in these classes is dated after 2026-11-09 (S10's dates, checked by script).
-   VERACAPT PROOF OF REAL CAPTURE, 2026-09-28, classes 9 and 42 (N3.q10), predates the earlier
-   search and was not named by it.
+6. Filed since 2026-11-09, in INPI's index: TALKING PROOF, 2026-11-11, classes 9 and 41 (N3.q10),
+   PROOF-BASED PRICING, 2026-12-11, classes 35 and 41 (N3.q44), and CALMA VILLAS BY CLOUD5BCN,
+   2026-12-04 (N3.q45; Reading 4); no CALM row in these classes is dated after 2026-11-09 (S10's
+   dates, checked by script). VERACAPT PROOF OF REAL CAPTURE, 2026-09-28, classes 9 and 42
+   (N3.q10), predates the earlier search and was not named by it.
 7. Rasa's CALM, IR 1817193, class 9 only (N3.q12), large language model software (field 511,
    N3.q37). Dates are as each entry gives them: an EU entry's "Opposition end date 28.02.2025", then
    a total provisional refusal for the EU, gazette date 08.05.2025 (N3.q13), received by the IB
@@ -183,12 +186,12 @@ Partly established. Established: no record in INPI's index holds "proof of calm"
 in 9, 41 and 42 are still indexed (N3.q4, N3.q5, N3.q27, N3.q29 to N3.q31); two CALM rows with
 `tipo_sinal` "V" were not named before, EUTM 768481 in 9 and EUTM 18267986 in 9 and 42 (N3.q25,
 N3.q6, N3.q28); CALM rows in 9, 41 or 42 include compounds that are not wellness-type (N3.q26);
-TALKING PROOF was filed since (N3.q10); EU statements of grant for CALM HEALTH and PROOF (N3.q17,
-N3.q20, N3.q40, N3.q41) and of the goods granted for IR 1865300 (N3.q22, N3.q43); for Rasa's CALM,
-a total provisional refusal for the EU and a limitation recorded 01.10.2025 (N3.q13 to N3.q15,
-N3.q38, N3.q39). Not established: any EUTM's owner or status; the ground and outcome of the EU
-refusal of Rasa's CALM; PROOF OF ACT; international registrations designating the EU filed since
-2026-11-09.
+TALKING PROOF, PROOF-BASED PRICING and CALMA VILLAS BY CLOUD5BCN were filed since (N3.q10, N3.q44,
+N3.q45); EU statements of grant for CALM HEALTH and PROOF (N3.q17, N3.q20, N3.q40, N3.q41) and of
+the goods granted for IR 1865300 (N3.q22, N3.q43); for Rasa's CALM, a total provisional refusal for
+the EU and a limitation recorded 01.10.2025 (N3.q13 to N3.q15, N3.q38, N3.q39). Not established:
+any EUTM's owner or status; the ground and outcome of the EU refusal of Rasa's CALM; PROOF OF ACT;
+international registrations designating the EU filed since 2026-11-09.
 
 ## N4: INPI Portugal's national records, and Madrid records outside the EU
 
