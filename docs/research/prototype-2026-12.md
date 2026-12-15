@@ -20,7 +20,7 @@ follow in their own session, and their outcomes go to #873 in a few words.
 
 ## 2. Where it lives and how to open it
 
-- The file: `docs/prototype/index.html` (planned: M4), one self-contained page with inline CSS and JS,
+- The file: `docs/prototype/index.html`, one self-contained page with inline CSS and JS,
   no library, no build, no network request and no storage of any kind.
 - On a desktop: open the file in a browser from the checkout.
 - On a phone: the owner's private claude.ai artifact of the same file, published in the prototype's
