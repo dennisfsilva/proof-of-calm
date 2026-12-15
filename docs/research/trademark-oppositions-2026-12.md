@@ -33,7 +33,7 @@ Not read: EUIPO eSearch plus, https://euipo.europa.eu/eSearch/ (connection reset
 - N1.q10, S7 97400730 (CALM HUMBLE AND PATIENT), class 009: "Downloadable computer application software for mobile phones, namely, software for displaying wellness and personal improvement information"
 - N1.q11, S7 98382353 (CALLM), class 042: "Providing temporary use of non-downloadable computer software for operating voice recognition"
 - N1.q12, S7 98832734 (LITTLE CALM CORNER), Status: "An opposition after publication is pending at the Trademark Trial and Appeal Board."
-- N1.q13, S8, the EU's entry: "Statement of grant of protection made under Rule 18ter(1), EM"
+- N1.q13, S8, the EU's second entry: "Statement of grant of protection made under Rule 18ter(1), EM : 15.06.2023, 2023/22 Gaz"
 - N1.q14, S8, class 42: "Software as a service (SAAS) services featuring software for"
 - N1.q15, S6 91298608 (against CALM MUSIC GURU), entry 17: "BD DECISION: OPP DISMISSED W/ PREJ"
 - N1.q16, S6 91298608, entry 16: "MOT TO AMEND APPLICATION"
@@ -41,6 +41,8 @@ Not read: EUIPO eSearch plus, https://euipo.europa.eu/eSearch/ (connection reset
 - N1.q18, S6 91298608, entries 7, 10, 12 and 14: "P MOT TO SUSP W/ CONSENT PEND SETTL NEGOTIATIONS"
 - N1.q19, S7 99445622 (ROOM FOR CALM), class 009: "Downloadable embroidery design patterns"
 - N1.q20, S7 99575562 (CALMCONNECT), class 041: "Providing online non-downloadable videos in the field of learning and education"
+- N1.q21, S8, the EU's first entry: "Ex Officio examination completed but opposition or observations by third parties still possible, under Rule 18bis(1), EM : 23.02.2023, 2023/6 Gaz"
+- N1.q22, S8, the same entry: "EM 450 Publication number and date 2023/6 Gaz, 23.02.2023 Opposition end date 10.05.2023"
 
 ### The 55 proceedings, one row per target application
 
@@ -95,7 +97,7 @@ Copied by script from S5 to S7, newest first. Opp. opposition, Canc. petition to
 - Data (the table, by script from S5 to S7): of the 20 targets with a request for time only, 14 registered, among them THE ART OF CALM in class 41 education (N1.q5, N1.q6) and CALLM in class 42 software (N1.q11).
 - "<word> of calm": SCHOOL OF CALM (class 41 meditation courses, N1.q4), opposed in 2021, the opposition sustained after default (N1.q2, N1.q3) and the application abandoned (table, row 31); THE ART OF CALM (class 41), time asked in 2023 and no opposition listed (data, S5), registered (N1.q5, N1.q6). ROOM FOR CALM (classes 9 and 26, among them embroidery patterns, N1.q19) registered after a request for time (table, row 3).
 - Software or education in 9, 41 or 42 in 2026: CALM IMPACT (a coaching app, N1.q7), opposed, then withdrawn by its applicant (N1.q8, N1.q9); CALMCONNECT (class 41 videos, N1.q20), time asked (table, row 2). Earlier: CALM HUMBLE AND PATIENT (a wellness app, N1.q10), opposed, the opposition sustained after the applicant withdrew and the application abandoned (data, S6 91287903; table, row 21).
-- CALM HEALTH holds protection in the EU (N1.q13) with class 42 software services (N1.q14); its record holds no opposition entry for the EU, and the statement of grant is dated 2023.
+- CALM HEALTH holds protection in the EU (N1.q13) with class 42 software services (N1.q14). Its record has two EU entries, data by script from S8's saved page: a Rule 18bis(1) notice published 23.02.2023 that opposition was still possible, with "Opposition end date 10.05.2023" (N1.q21, N1.q22), and the Rule 18ter(1) statement of grant, gazette 2023/22 of 15.06.2023 (N1.q13). The record shows no opposition filed and no refusal for the EU (data: no other entry names EM).
 - At the EUIPO: not established. The registers did not answer (Sources, Not read). S9 found no court case naming Calm.com, which is no proof that none exists.
 
 ### Answer
@@ -119,6 +121,8 @@ S1, each also in S2:
 - N2.q9, Art. 58(1)(a): "if, within a continuous period of five years, the trade mark has not been put to genuine use in the Union in connection with the goods or services in respect of which it is registered, and there are no proper reasons for non-use; however, no person may claim that the proprietor's rights in an EU trade mark should be revoked where, during the interval between expiry of the five-year period and filing of the application or counterclaim, genuine use of the trade mark has been started or resumed;"
 - N2.q15, Art. 58(1)(a), its last clause: "the commencement or resumption of use within a period of three months preceding the filing of the application or counterclaim … shall, however, be disregarded where preparations for the commencement or resumption occur only after the proprietor becomes aware that the application or counterclaim may be filed;"
 - N2.q10, Art. 49(1): "The applicant may at any time withdraw his EU trade mark application or restrict the list of goods or services contained therein."
+- N2.q16, Art. 203: "For the purposes of applying Article 18(1), Article 47(2), Article 58(1)(a) and Article 64(2), the date of publication pursuant to Article 190(2) shall take the place of the date of registration for the purpose of establishing the date as from which the mark which is the subject of an international registration designating the Union shall be put to genuine use in the Union."
+- N2.q17, Art. 190(2): "If no refusal of protection of an international registration designating the Union has been notified in accordance with Article 5(1) and (2) of the Madrid Protocol or if any such refusal has been withdrawn, the Office shall publish this fact, together with the number of the international registration and, where applicable, the date of publication of such registration in the Gazette published by the International Bureau."
 - N2.q11, S3: "A likelihood of confusion (including a likelihood of association) exists if there is a risk that the public might believe that the goods or services in question, under the assumption that they bear the marks in question, come from the same undertaking or, as the case may be, from economically linked undertakings."
 - N2.q12, S3: "likelihood of confusion must be appreciated globally, taking into account all the factors relevant to the circumstances of the case"
 - N2.q13, S4, of Article 8(5)'s conditions: "These conditions are cumulative and failure to satisfy any one of them is sufficient to render that provision inapplicable"
@@ -129,7 +133,7 @@ S1, each also in S2:
 - Art. 8(1)(b): the opponent shows identical or similar signs, identical or similar goods or services, and from both a likelihood of confusion where its mark is protected (N2.q1, N2.q3), read globally (N2.q11, N2.q12). The article's other ground, 8(1)(a), needs identical signs and goods (N2.q2); inference: PROOF OF CALM is not CALM, so it does not apply.
 - Art. 8(5), the exception to the goods' similarity: a similar sign, a reputation in the Union, and use without due cause that takes unfair advantage of or harms the earlier mark, whatever the goods (N2.q4); the conditions are cumulative (N2.q13, N2.q14).
 - The opposition runs three months from publication (N2.q5). On the applicant's request the opponent proves genuine use in the Union in the five years before the filing date, for the goods it relies on, or proper reasons for non-use, but only for a mark then registered five years or more; without proof the opposition fails, and partial use counts for that part (N2.q6; national marks, N2.q7). A refusal may cover some goods only (N2.q8); the applicant may restrict its list at any time (N2.q10). Revocation for non-use is a separate route, with exceptions for use resumed before the application and a three-month rule on that use (N2.q9, N2.q15).
-- The Calm.com EUTMs' registration dates were not read here (Sources, Not read); `docs/research/trademark-search.md` records them as renewed to 2035, unchecked by this read. CALM HEALTH's EU grant is dated 2023 (N1.q13); inference: proof of use could not be asked of it before 2028, and the rule that dates that period for an international registration was not read.
+- The Calm.com EUTMs' registration dates were not read here (Sources, Not read); `docs/research/trademark-search.md` records them as renewed to 2035, unchecked by this read. CALM HEALTH's EU statement of grant is in gazette 2023/22 of 15.06.2023 (N1.q13). For an international registration designating the Union, Art. 47(2)'s five years run from the EUIPO's publication under Art. 190(2), not from registration (N2.q16, N2.q17). The Madrid record does not show the date of that publication and the EUIPO's register was not read, so inference only, if that publication came no earlier than the grant: proof of use could not be asked of CALM HEALTH before 2028.
 
 ### Answer
 
