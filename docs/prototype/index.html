@@ -1173,7 +1173,6 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     other: 'Proof of Calm has no rules for your country, so the record shows days held, with no holding dates and no sale order.',
     units: '{coin} · {units}\u00a0{ticker}', unitsEst: '{coin} · {units}\u00a0{ticker} (estimated)', partly: '{coin} · {units} of {bought}\u00a0{ticker} held',
     waiting: '{coin} · units estimated once the reference close of {date} is published',
-    coinWait: '{coin}: units estimated once the reference close of {date} is published', // Home's settled home.held.coinWaiting
     paid: '{paid} paid on {date} · {place}', paidNoPlace: '{paid} paid on {date}', costUnknown: 'Cost unknown · {date} · {place}',
     approx: '{date} (approximate date)', heldOne: '{count}\u00a0day held', heldOther: '{count}\u00a0days held', sinceOne: '{count}\u00a0day since purchase',
     sinceOther: '{count}\u00a0days since purchase', heldUntil: '{held}, to {date}', holding: "Out of Portugal's holding period from {date}",
@@ -1394,7 +1393,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       const wait = rs.find((r) => r.b.coin === k && r.b.units === null);
       const est = rs.some((r) => r.b.coin === k && r.u > 0 && r.b.source === 'estimated'); // S5: a total that counts an estimate
       if (u > 0 || !wait) return fl(est ? W.coinEst : W.coin, { coin: COINS[k], units: num(u, est), ticker: k });
-      return fl(W.coinWait, { coin: COINS[k], date: date(wait.b.date) });
+      return fl(T.held.none, { coin: COINS[k], date: date(wait.b.date) });
     };
     const coins = (rs) => list(Object.keys(COINS).filter((k) => rs.some((r) => r.b.coin === k)).map((k) => item(rs, k)));
     h += ruleBlock();
