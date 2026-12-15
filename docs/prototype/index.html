@@ -628,7 +628,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     let out = '';
     let year = '';
     for (const it of items) {
-      if (it.date.slice(0, 4) !== year) out += `${year ? '</ul>' : ''}<h2>${(year = it.date.slice(0, 4))}</h2><ul class="lines">`;
+      if (it.date.slice(0, 4) !== year) {
+        out += `${year ? '</ul>' : ''}<h2>${it.date.slice(0, 4)}</h2><ul class="lines">`;
+        year = it.date.slice(0, 4);
+      }
       out += it.html;
     }
     if (year) out += '</ul>';
@@ -685,15 +688,14 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (out.length) h += p(W.totalsOut, { date: date(mo.t), coins: coins(out), purchases: countPurchases(out.length) });
     if (ins.length) h += p(W.totalsIn, { coins: coins(ins), purchases: countPurchases(ins.length) });
     const groups = [[W.groupOut, out], ...[...new Set(ins.map((r) => r.d.slice(0, 7)))].map((m) => [fl(W.groupMonth, { month: month(`${m}-01`) }), ins.filter((r) => r.d.startsWith(m))])];
-    for (const [title, rs] of groups.filter((g) => g[1].length)) {
-      const row = ({ b, u, d }) => {
-        const est = b.source === 'estimated';
-        const o = { date: date(b.date), coin: COINS[b.coin], units: num(u, est), ticker: est ? `${b.coin} (estimated)` : b.coin, place: b.place };
-        const words = fl(b.place ? W.row : W.row.replace(' · {place}', ''), o);
-        return `<li class="line buy" data-n="${b.n}"><span>${esc(words)}</span><span>${esc(fl(W.holding, { date: date(d) }))}</span></li>`;
-      };
-      h += `<h2>${esc(title)}</h2><ul class="lines">${rs.map(row).join('')}</ul>`;
-    }
+    const row = ({ b, u, d }) => {
+      const est = b.source === 'estimated';
+      const place = list(Object.keys(mo.at[b.n]).filter(Boolean)); // where its units are now: moved units keep their dates
+      const o = { date: date(b.date), coin: COINS[b.coin], units: num(u, est), ticker: est ? `${b.coin} (estimated)` : b.coin, place };
+      const words = fl(place ? W.row : W.row.replace(' · {place}', ''), o);
+      return `<li class="line buy" data-n="${b.n}"><span>${esc(words)}</span><span>${esc(fl(W.holding, { date: date(d) }))}</span></li>`;
+    };
+    for (const [title, rs] of groups.filter((g) => g[1].length)) h += `<h2>${esc(title)}</h2><ul class="lines">${rs.map(row).join('')}</ul>`;
     if (ins.length) h += `<p><button type="button" data-r="cal">${W.calendar}</button></p>`;
     box.innerHTML = h;
   };
@@ -752,8 +754,10 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       if (u > 0) after.push(fl(W.moved, { ...o, units: num(u), place: m.from, place2: m.to, date: date(m.date) }));
     }
     h += after.map((a) => p(a)).join('');
-    const field = (k, label, save, bad, value = '', hidden = '') =>
-      `<form class="edit" data-f="${k}" novalidate><label for="rec-${k}">${esc(label)}</label><input id="rec-${k}" value="${esc(value)}"${k === 'note' ? '' : ' inputmode="decimal"'} autocomplete="off" aria-describedby="rec-${k}-bad"><p id="rec-${k}-bad" hidden>${esc(bad)}</p><button type="submit">${esc(save)}${hidden}</button></form>`;
+    const field = (k, label, save, bad, value = '', hidden = '') => {
+      const input = `<input id="rec-${k}" value="${esc(value)}"${k === 'note' ? '' : ' inputmode="decimal"'} autocomplete="off" aria-describedby="rec-${k}-bad">`;
+      return `<form class="edit" data-f="${k}" novalidate><label for="rec-${k}">${esc(label)}</label>${input}<p id="rec-${k}-bad" hidden>${esc(bad)}</p><button type="submit">${esc(save)}${hidden}</button></form>`;
+    };
     const of = `<span class="vh">${esc(fl(W.saveOf, { coin: o.coin, date: date(b.date) }))}</span>`;
     if (b.units === null || est) h += field('units', W.uLabel, W.saveUnits, fl(W.uBad, { places: 8 }), '', of);
     if (b.paid === null) h += field('cost', W.costLabel, W.saveCost, W.costBad);
