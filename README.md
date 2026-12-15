@@ -15,4 +15,4 @@ reworks the app once (ADR-0064).
 - The history before 2026-11-08, with its issues and pull requests: the private
   dennisfsilva/proof-of-calm-archive (ADR-0051)
 
-Status (2026-12-14): M3 done. Tracker: #776. Next: /crew:next-checkpoint start M4
+Status (2026-12-15): M4 in progress. Tracker: #890. Next: /crew:next-checkpoint
