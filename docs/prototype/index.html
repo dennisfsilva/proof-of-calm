@@ -678,8 +678,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     costUnknown: 'Its cost is unknown, so it is left out of money put in and worth.',
     putIn: ['Put in {amount} on {date}', 'Put in {amount} by {count} purchases, {first} to {last}'],
     takenOut: ['Taken out {amount} by 1 sale, {date}', 'Taken out {amount} by {count} sales, {first} to {last}'],
-    held: 'Held: {coins}', coinItem: '{coin} {units} {ticker}', coinEst: '{coin} {units} {ticker} (with estimated units)',
-    coinWait: '{coin}: units estimated once the reference close of {date} is published',
+    held: 'Held: {coins}',
     above: 'Worth {worth} on {date}, {amount} above the {putIn} put in by that day.',
     below: 'Worth {worth} on {date}, {amount} below the {putIn} put in by that day.',
     even: 'Worth {worth} on {date}, the same as the {putIn} put in by that day.',
@@ -702,7 +701,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     buyday: 'It is your buy day, {date}: {amount} of {coin}. Did you buy?', late: 'Your buy day was {date}: {amount} of {coin}. Did you buy?',
     asPlanned: 'Bought as planned', different: 'Bought a different amount', otherDay: 'Bought on another day', planNone: 'No purchase this month',
     logged: '{month} logged. Written down: 1 purchase, {amount} put in on {date}.', loggedNone: '{month} logged: no purchase.', undo: 'Undo',
-    passOne: "Your purchase of {date} left Portugal's holding period on {left}: {units} {ticker}{mark}.",
+    passOne: "Your purchase of {date} left Portugal's holding period on {left}: {units}\u00a0{ticker}{mark}.",
     passMany: "{count} purchases left Portugal's holding period from {first} to {last}: {coins}.", what: 'By holding date',
     markOne: ' (estimated)', markTotal: ' (with estimated units)', // S5: after one purchase's own units, after a total
     year: '{year} in your record: {purchases}, {putIn} put in, {coins} bought; {sales}.',
@@ -744,7 +743,7 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
       .filter(([, u]) => u > 0)
       .map(([c, u]) => {
         const est = ps.some((x) => x.coin === c && x.source === 'estimated');
-        return put(est ? H.coinEst : H.coinItem, { coin: COINS[c], units: num(u, c, est), ticker: c });
+        return put(est ? T.held.est : T.held.item, { coin: COINS[c], units: num(u, c, est), ticker: c });
       });
   const unitsLine = (x) =>
     x.paid === null ? H.costUnknown
@@ -778,12 +777,12 @@ window.proto = { axes: AXES, viewsFor, go: proto, current: () => S.view, code, a
     if (!ps.length) return '';
     const u = {};
     for (const l of lots) if (ps.some((x) => x.n === l.n)) u[l.coin] = (u[l.coin] ?? 0) + l.units;
-    const est = ps.some((x) => x.source === 'estimated');
+    const est = (c) => ps.some((x) => x.coin === c && x.source === 'estimated'); // S5: per coin, as Record's By holding date
     const [f, z] = [ps[0], ps.at(-1)];
     const line = ps.length === 1
-      ? put(H.passOne, { date: date(f.date), left: date(eligibleFrom(f.date)), units: num(u[f.coin], f.coin, est), ticker: f.coin, mark: est ? H.markOne : '' })
+      ? put(H.passOne, { date: date(f.date), left: date(eligibleFrom(f.date)), units: num(u[f.coin], f.coin, est(f.coin)), ticker: f.coin, mark: est(f.coin) ? H.markOne : '' })
       : put(H.passMany, { count: ps.length, first: date(eligibleFrom(f.date)), last: date(eligibleFrom(z.date)),
-          coins: Object.entries(u).map(([c, x]) => (est ? `${units3(x, c)}${H.markTotal}` : units(x, c))).join(' · ') });
+          coins: Object.entries(u).map(([c, x]) => (est(c) ? `${units3(x, c)}${H.markTotal}` : units(x, c))).join(' · ') });
     return `<div class="top passing">${p(line)}${p(computedFrom(), 'computed')}<p><a class="go" href="#record-dates">${H.what}</a></p></div>`;
   };
   const yearBlock = () => {
