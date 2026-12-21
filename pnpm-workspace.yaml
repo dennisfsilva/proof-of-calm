@@ -15,14 +15,15 @@ minimumReleaseAgeExclude:
   - "@proofofcalm/*"
   # The time-boxed exemption of ADR-0025 (deviation of 2026-10-17) left on 2026-10-20, as dated.
 trustPolicy: no-downgrade
-trustPolicyExclude:                # exact versions only, each reviewed (ADR-0025 deviation of 2026-10-17)
-  - semver@6.3.1                   # 2023 release, required by @babel/core 7; later semver releases carry provenance, this one predates it
-  - semver@5.7.2                   # 2023 release, the fixed 5.x line (override below); predates provenance like 6.3.1
+# trustPolicyExclude emptied on 2026-12-21: semver 5.7.3 and 6.3.2 carry provenance (ADR-0025, Deviations of 2026-12-21)
 blockExoticSubdeps: true
 # Fixed releases of transitive development dependencies with known advisories (osv-scanner.toml has
 # the ones without a fix). Each stays in its major, so the API is the same.
 overrides:
-  semver@5.7.1: 5.7.2              # GHSA-c2qf-rxjj-qqgw
+  semver@5.7.1: 5.7.3              # GHSA-c2qf-rxjj-qqgw, GHSA-rfgr-cjwv-66j6
+  semver@5.7.2: 5.7.3              # GHSA-rfgr-cjwv-66j6
+  semver@6.3.1: 6.3.2              # GHSA-rfgr-cjwv-66j6
+  semver@7.8.5: 7.8.6              # GHSA-rfgr-cjwv-66j6
   "tmp@<0.2.6": 0.2.7              # GHSA-52f5-9888-hmc6, GHSA-ph9p-34f9-6g65
   body-parser@1.20.8: 1.20.9       # GHSA-27r3-jxmh-p828
   body-parser@2.3.0: 2.4.0         # GHSA-27r3-jxmh-p828
@@ -93,7 +94,7 @@ catalog:
   vitest: 5.0.5
   "@vitest/browser-playwright": 5.0.5
   "@vitest/coverage-v8": 5.0.5
-  vite: 8.3.4
+  vite: 8.3.8
   "@vitejs/plugin-react": 6.1.2   # React in Vite 8, for Storybook now and the hosts from ADR-0045 step 5 (added 2026-10-17)
   "@rolldown/plugin-babel": 0.2.4 # runs babel-plugin-react-compiler under Vite 8 (ADR-0045 §12; added 2026-10-17)
   "@babel/core": 7.29.7           # for the compiler plugin; 8.0.7 exists, 7.29 is what ADR-0045's spike proved
