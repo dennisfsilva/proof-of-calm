@@ -150,3 +150,12 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
 
 - **The 2026-10-18 correction on the content lints.** big.js strict mode is set in
   `packages/core/src/money/exact.ts` since #638, not in `packages/core/src/money/decimal.ts`.
+
+## Deviations recorded on 2026-12-21
+
+- **The trust-policy exemptions end.** OSV-Scanner turned `main` red from 2026-12-16 on two advisories:
+  GHSA-p4f5-76q4-ffq7 in `vite` 8.3.4 (fixed in 8.3.7) and GHSA-rfgr-cjwv-66j6 in `semver` 5.7.2, 6.3.1
+  and 7.8.5 (fixed in 5.7.3, 6.3.2 and 7.8.6, all published 2026-11-02). The catalog takes `vite`
+  8.3.8, the last 8.3 patch, which asks `rolldown` ~1.2.18 like 8.3.7; overrides pin the three
+  `semver` lines. The fixed `semver` releases carry provenance, so the two exemptions of the
+  2026-10-17 deviation (`semver@6.3.1`, `semver@5.7.2`) leave `trustPolicyExclude`, which is now empty.
