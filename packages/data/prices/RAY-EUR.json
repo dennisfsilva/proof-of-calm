@@ -1909,6 +1909,7 @@
     {"date":"2026-12-17","close":"1.113","sources":1,"only":"kraken"},
     {"date":"2026-12-18","close":"1.211","sources":1,"only":"kraken"},
     {"date":"2026-12-19","close":"1.211","sources":1,"only":"kraken"},
-    {"date":"2026-12-20","close":"1.181","sources":1,"only":"kraken"}
+    {"date":"2026-12-20","close":"1.181","sources":1,"only":"kraken"},
+    {"date":"2026-12-21","close":"1.127","sources":1,"only":"kraken"}
   ]
 }
