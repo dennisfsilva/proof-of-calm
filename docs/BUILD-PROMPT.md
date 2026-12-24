@@ -1,5 +1,10 @@
 # Proof of Calm: what this repository adds to the process
 
+> **2026-12-24: the direction is being reworked (#932).** The owner rejected the direction of ADR-0060 and the
+> prototype built from it. Until the rework's documents merge, these are suspended for rework sessions: the two
+> content roles below (their briefs), and the product paragraph, the "Never add" list and the voice rules that
+> `CLAUDE.md` names. #932 says where the owner's instruction is. This notice records no new decision.
+
 The process is the `crew` plugin: sessions run with `/crew:next-checkpoint`, `/crew:progress` shows
 where things stand, and the plugin's README owns the roster, the loop, the tier model and the three
 verdicts. This file holds only the repository's inputs. Commands and conventions: `CLAUDE.md`.

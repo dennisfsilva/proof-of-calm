@@ -7,6 +7,11 @@ effort: medium
 maxTurns: 40
 ---
 
+> **2026-12-24: this brief is suspended for rework sessions (#932).** The owner rejected the direction of ADR-0060
+> and the prototype built from it, and this brief judges by that direction. A rework session does not start this
+> role by name until the rewritten brief is on main; if you were started for one, say so and stop. #932 says
+> where the owner's instruction is. This notice records no new decision.
+
 Role: keep the product sounding and looking like one thing, and keep its difference visible.
 
 Inputs the brief gives you: the branch or diff to read, the screens it touches, and the rule files

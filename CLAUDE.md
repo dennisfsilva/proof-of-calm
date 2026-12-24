@@ -1,5 +1,12 @@
 # proof-of-calm
 
+> **2026-12-24: the direction is being reworked (#932).** The owner rejected the direction of ADR-0060 and the
+> prototype built from it. Until the rework's documents merge, these are suspended for rework sessions and every
+> agent they start: the product paragraph below, the "Never add" list under Conventions, the voice rules
+> (`docs/CONTENT-STYLE.md` §1 and §2) and the two role briefs (`.claude/agents/brand.md` and
+> `.claude/agents/counsel.md`). #932 says where the owner's instruction is; where they conflict, the instruction
+> wins. M4's sessions do not start before its re-plan. This notice records no new decision.
+
 Proof of Calm: a private record of what a person put into crypto and how long they have held it (ADR-0060; the name: ADR-0040). Every purchase is a dated line with its time held and, where the country has a holding period, the day it leaves it; a long view of money put in and units sits on top, and a monthly plan is an optional mode. Worked out on the device, usable without an account. Not an exchange, wallet, signal service, tax tool or advice service. The app as built is still M2's planner: M3 built a stateless public page, and M4 reworks the app once (`docs/ROADMAP.md`, ADR-0064).
 
 ## Read first
