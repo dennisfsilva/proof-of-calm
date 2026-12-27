@@ -37,24 +37,23 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       under `Unreleased` in `CHANGELOG.md`, in plain words (`docs/CONTENT-STYLE.md` §1 and §2), and
       the release PR gives that section its version and date (decided 2026-11-15).
 
-## Additional before the public launch
+## Before the first public page, by 2027-02-28
 
-Since 2026-12-27 there are two dates (ADR-0070): the public site by 2027-02-28 and the free app by
-2027-04-01. This list still holds every paid or account item, and what a public page needs falls due
-with the first date: the legal pages with the owner's identity and address, the mailbox, Vercel Pro,
-the WAF rule, L1, the daily rebuild and the `PUBLIC_INDEXABLE` switch. The session that prepares the
-public site puts those before the owner first. Where an item says "the first share", read the day the
-first public page opens; the door pages and the price page that some items name go with the page of M3
-(ADR-0068), and what those items check then holds for the pages that are counted in their place.
+The launch list, cut in two on 2026-12-27, because the public site opens before the app (ADR-0070). The pull request
+that opens the site holds this part ticked, and only the owner merges it. An item that names the record page, a door or
+the price page of M3 holds for the pages that are counted in their place.
 
-- [ ] Legal pages live and linked from the site's footer, onboarding and Settings → About: Terms,
-      Privacy, Risk disclosure, Cookie-free statement, Contact/Impressum (`docs/LEGAL.md` §5).
+- [ ] The legal pages in the new look and in both languages: Terms, Privacy, Risk, the Cookie-free statement, Contact.
+      Contact and Privacy one step from every page, Terms and Risk from About (`docs/LEGAL.md` §5).
 - [ ] The four legal texts (Terms, Privacy, Contact/Impressum, the Cookie-free statement's launch
       text) signed by the owner through the needs-owner PR that fills in the owner's identity, which
       only the owner merges; their visual baselines rendered after that merge.
 - [x] The owner's name question: answered. The name stays, no trade mark is filed for now, and the
       question comes back at the first revenue (ADR-0066 item 9, `docs/LEGAL.md` §9).
-- [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005).
+- [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005), with its spending alerts and without
+      Observability Plus (`docs/OWNER-SETUP.md` §3).
+- [ ] The contracts with the two processors that see a request, Vercel and Upstash, and a look at whether the logs the
+      owner can open show an internet address (#837, #859).
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
       (`docs/OWNER-SETUP.md` §4).
@@ -68,12 +67,9 @@ first public page opens; the door pages and the price page that some items name 
       the chart without a sentence on past performance, the address, the two questions on the price data.
 - [ ] The legal read of "Before you sell" done and clear, or the pricing page names the document alone
       (ADR-0068 item 3).
-- [ ] The início de atividade declared before the first payment (`docs/LEGAL.md` §9).
-- [ ] Portuguese (pt-PT) read by a native reader before the language picker shows it
-      (`docs/CONTENT-STYLE.md` §8). German stays hidden (ADR-0061).
+- [ ] The Portuguese of the public pages read by the owner (`docs/CONTENT-STYLE.md` §8, item 9).
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
       (`docs/CONTENT-OPS.md` §3).
-- [ ] The simulator, linked from Learn since 2026-12-01 (#680): its attribution text under every price and chart (ADR-0036).
 - [ ] Before the public pages under `/en/` and `/pt/` are indexed: a daily production rebuild in place, since they
       render at the build's UTC date (ADR-0045, Deviations of 2026-11-15). The mechanism: a Vercel
       deploy hook called once a day by a scheduled workflow, which fails when production does not
@@ -82,27 +78,54 @@ first public page opens; the door pages and the price page that some items name 
       notice until the owner stores the hook (`docs/OWNER-SETUP.md` §3). GitHub switches a public repository's schedule off after 60
       days without activity (GitHub's documentation, read 2026-11-19), so that failure has to be
       seen.
-- [ ] The `PUBLIC_INDEXABLE` switch (ADR-0045, Deviations of 2026-11-15), the owner-approved PR that
-      opens the public pages under `/pt/` and `/en/` to search by 2027-02-28 (ADR-0070), merged after
-      brand's search polish of those pages (`docs/GROWTH.md` §4.1). True before it is merged: the legal
-      pages merged (#255), the daily rebuild running, Vercel Pro in place (above), and a visitor walked
-      through the public pages.
-- [ ] The counted pages' robots.txt lines decided in the switch's PR. Their `Disallow:` lines
-      (`COUNTED_PREFIXES` in `apps/web/lib/site/indexing.ts`, #833) keep crawlers from ever fetching
-      those pages, so crawlers never see the pages' noindex (#838), and the indexable record page links
-      to the door, price and keep pages. Google's documentation (read 2026-12-10,
-      https://developers.google.com/search/docs/crawling-indexing/block-indexing): "For the noindex rule
-      to be effective, the page or resource must not be blocked by a robots.txt file, and it has to be
-      otherwise accessible to the crawler. If the page is blocked by a robots.txt file or the crawler
-      can't access the page, the crawler will never see the noindex rule, and the page can still appear
-      in search results, for example if other pages link to it." The PR takes one of two options: drop
-      the `Disallow:` lines and accept crawler visits in the counts, or keep them and add
-      `rel="nofollow"` to the record page's links to the door, price and keep pages.
+- [ ] The list of pages that search engines may see, merged by the owner (`PUBLIC_INDEXABLE` until M4 replaces the one
+      switch by a list; ADR-0045, Deviations of 2026-11-15). True before it is merged: every item above, brand's read of
+      titles and descriptions (`docs/GROWTH.md` §4.1), and a stranger's walk from a search result through the pages.
+- [ ] The two pages behind the answers to "Do you also hold shares or ETFs?" are closed to crawlers:
+      `Disallow` in robots.txt, and `rel="nofollow"` on the links to them. Crawlers never see a noindex on a page they
+      may not fetch (Google's documentation, read 2026-12-10,
+      https://developers.google.com/search/docs/crawling-indexing/block-indexing), so nothing else may link there (#833,
+      #838). Every other counted page is open to crawlers, and their visits are in the counts.
 - [ ] UK handling implemented as decided in ADR-0029 and tested; the two checks below run once
       from a UK vantage point against the production domain, because the e2e suite only injects
       Vercel's geolocation header (ADR-0045 Risks).
 - [ ] The explanatory page proven live: a request from a UK vantage point gets it with 451
       for `/`, `/today` and `/manifest.webmanifest`, and 200 for the legal pages and `security.txt`.
+- [ ] A request from the United Kingdom to a counted page answers 451 and adds nothing to the counts: checked on
+      production from a UK address (a VPN), since Vercel's documents (Routing Middleware, `vercel.json`'s routes, the
+      Build Output API) do not say whether Routing Middleware runs before the routes, and the UK block is a routes entry
+      with a `has` condition on `x-vercel-ip-country` (`apps/web/vercel.json`). If such a request is counted, the
+      counting middleware (`apps/web/middleware.ts`) skips requests whose `x-vercel-ip-country` is `GB`, with ADR-0063
+      and the Privacy text changed in the same pull request.
+- [ ] The WAF rate-limit rule set on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
+      row) and tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
+      Vercel), since it can prove a 429 only once the rule exists.
+- [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
+      the only build with the production values, so it compares them as well as the shapes
+      (`docs/SECURITY.md` §8).
+- [ ] The Risk page's seven official links (`apps/web/src/site/risk-links.ts`) read again: each
+      still opens and says what its label says; then their `READ` day there, which
+      the page shows as "Link checked", set to the day of that reading. Nothing else ages it.
+- [ ] Domain: HTTPS with HSTS, `www` redirect, apex serving the app, DNS CAA record.
+- [ ] Status and contact: a support email that is read; a way to report a security issue.
+- [ ] What is counted is what ADR-0070 item 7 names, by ADR-0063's method; the cookie-free statement is
+      true.
+- [ ] The preview checks run on the branch that opens the site (`CLAUDE.md`, the preview checklist).
+- [ ] Everything a page says is true on that day: nothing speaks of the app as if it were open, and nothing can be bought.
+
+## Before the free app opens, by 2027-04-01
+
+- [ ] The three deployments of the switch (ADR-0071 item 7) each looked at in production before the next was merged.
+- [ ] The owner's own record in the new app compared with the planner's, on the owner's own device: units, dates, and
+      Invested, which counts differently since ADR-0072. No file is handed to a session (decided on 2026-11-23).
+- [ ] The Portuguese of the app read by the owner.
+- [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
+      no screen reader has met before.
+- [ ] On the owner's iPhone, in an installed app: Back up produces a file, and the bottom bar clears the home indicator
+      (`docs/DESIGN.md` §7). An exchange's file can be chosen and imported in Safari.
+- [ ] The files of Export opened in Excel and in Numbers on a computer set to Portuguese, where a table splits at
+      semicolons.
+- [ ] A record of 10,000 entries used on a phone: opened, scrolled, added to.
 - [ ] An installed PWA opened once from a UK vantage point, so the installed-shell leakage that
       ADR-0029's Reading of 2026-11-05 accepts is measured, not assumed: note what the shell shows
       and what `/api/prices` answers.
@@ -112,28 +135,8 @@ first public page opens; the door pages and the price page that some items name 
 - [ ] Error reports, only if they come with the app; nothing sends them today (`docs/SECURITY.md` §11):
       the pages that say what leaves the device name them first (`docs/LEGAL.md` §2, line 6), and a test
       event that holds an email and an amount arrives with both redacted.
-- [ ] The WAF rate-limit rule set on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
-      row) and tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
-      Vercel), since it can prove a 429 only once the rule exists.
-- [ ] A request from the United Kingdom to a door page or the price page answers 451 and adds nothing
-      to the counts: checked on production from a UK address (a VPN), since Vercel's documents
-      (Routing Middleware, `vercel.json`'s routes, the Build Output API) do not say whether Routing
-      Middleware runs before the routes, and the UK block is a routes entry with a `has` condition on
-      `x-vercel-ip-country` (`apps/web/vercel.json`). If such a request is counted, the counting
-      middleware (`apps/web/middleware.ts`) skips requests whose `x-vercel-ip-country` is `GB` before
-      the first share, with ADR-0063 and the Privacy text changed in the same pull request.
-- [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
-      the only build with the production values, so it compares them as well as the shapes
-      (`docs/SECURITY.md` §8).
-- [ ] The Risk page's seven official links (`apps/web/src/site/risk-links.ts`) read again: each
-      still opens and says what its label says; then their `READ` day there, which
-      the page shows as "Link checked", set to the day of that reading. Nothing else ages it.
-- [ ] Domain: HTTPS with HSTS, `www` redirect, apex serving the app, DNS CAA record.
-- [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] The coin request address: `COIN_REQUEST_ADDRESS` in `packages/app/src/lib/contact.ts` set to an
       address that is read (ADR-0052); while it is null the coin editor shows the rule and no email link.
-- [ ] What is counted is what ADR-0070 item 7 names, by ADR-0063's method; the cookie-free statement is
-      true.
 - [ ] A rollback plan: the previous production deployment can be promoted in Vercel within minutes;
       IndexedDB schema changes are backward compatible for one release: rows of a later
       `schemaVersion` or `encVersion` are left in place, unread, by the previous build, which shows
@@ -150,15 +153,15 @@ first public page opens; the door pages and the price page that some items name 
       `VersionError` and shows its failure screen. Such a release says so in its PR, ships the
       reader of the new shape one release before the writer where it can, and is rolled forward,
       not back, once deployed.
-- [ ] The owner's own prototype export compared with the prototype on the owner's own device: Today's
-      lead, Portfolio's Invested and Value, whether the import reported adjustments, and one
-      purchase's holding date. No file is handed to a session (decided on 2026-11-23 on the owner's
-      delegation of 2026-11-18; not the owner's own review or signature).
-- [ ] On the owner's iPhone, in the same install of the web app (added on 2026-11-25): Start here's
-      JSON backup download produces a file in an installed iOS app, and the bottom bar clears the
-      home indicator (`docs/DESIGN.md` §7).
-- [x] Repository visibility decided (`docs/LEGAL.md` §9): public since 2026-11-08, from a fresh
-      history with no personal email address (ADR-0051). A licence is still the owner's choice.
+- [ ] `apps/web/public/.well-known/security.txt` renewed: its `Expires` of 2027-10-01 is six months away on 1 April.
+
+Gone from this list on 2026-12-27: the first prototype's export and the simulator's credit line, since both leave with
+the planner (`docs/UX.md` §12); the visibility of the repository, public since 2026-11-08 (ADR-0051), where a licence is
+still the owner's choice.
+
+## Before the first charge
+
+The table in `docs/LEGAL.md` §7, row by row. The start of activity is declared before the first payment.
 
 ## Additional before accounts
 
