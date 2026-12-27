@@ -1,6 +1,6 @@
 # ADR-0056: Exchange CSV import: Kraken's ledger first, then Trade Republic, on synthetic fixtures
 
-Status: Accepted; superseded in part by ADR-0067 (where the import's files are named) · Date: 2026-11-13 · Deciders: taken without the owner under the owner's rule for the unattended M2 run (decide and record; the owner confirms it at the end of M2), from the design check of the exchange import (a planner, three blind designers, a walk of twelve people, an audit of every reason, counsel and a reconciler; #15, 2026-11-13) · Amends ADR-0007 (the fixtures, the candidates) and ADR-0051 (no real export becomes a fixture), and reads ADR-0039's "same buy day"
+Status: Accepted; superseded in part by ADR-0067 (where the import's files are named); superseded in part by ADR-0072 (an amount never holds a fee) · Date: 2026-11-13 · Deciders: taken without the owner under the owner's rule for the unattended M2 run (decide and record; the owner confirms it at the end of M2), from the design check of the exchange import (a planner, three blind designers, a walk of twelve people, an audit of every reason, counsel and a reconciler; #15, 2026-11-13) · Amends ADR-0007 (the fixtures, the candidates) and ADR-0051 (no real export becomes a fixture), and reads ADR-0039's "same buy day"
 
 ## Context
 
@@ -293,3 +293,7 @@ The rules, worded in `docs/DOMAIN.md` §2.2 and §3.13:
   import reads. The names stay alphabetical and unlinked, with no logo, status word, comparison or reason to use one
   (ADR-0069). The fee rule stands for imports; a typed amount includes its fee (ADR-0067). The readers, the order rules,
   the ids and the synthetic fixtures stand.
+- 2026-12-27, the re-plan of the same day: that an amount never holds the fee is superseded by ADR-0072 for what a person
+  types; an imported purchase keeps both figures apart. Kept in the new app (`docs/UX.md` §12): the import's questions,
+  its reasons for what it leaves out, notes, and purchases whose cost nobody knows. Found by reading the code: a purchase
+  typed with estimated units is not recognised in the file and would be added twice. A failing test comes first.

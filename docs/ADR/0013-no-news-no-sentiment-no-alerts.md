@@ -58,3 +58,7 @@ None.
 - 2026-12-27: the price-change chips are superseded by ADR-0066, and the sentence written at setup ends with the set-up
   (ADR-0067). "Alerts" means price alerts: dates a person owns or sets are in (ADR-0065). No news, no sentiment index
   and no price alerts stand. The Red day page and Today's banners wait for the re-plan.
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the Red day page, its banner, the yearly review of the plan
+  and the yearly check of units are dropped. On a bad day Home is the same page with "less" in its sentence. A coin's
+  page shows the units at each place, and Help says what a difference to an exchange means. No news, no sentiment index
+  and no price alerts stand.

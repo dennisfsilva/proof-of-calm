@@ -51,3 +51,9 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
 - "flagged by the review job": no job runs the review; the run is manual (ADR-0037 Deviations). The
   content test fails on a cited fact reviewed more than twelve months ago, and the owner's review run
   reads its sources again (`docs/CONTENT-OPS.md` §3 and §7; #136).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the plain sentence for a country that gives long holding
+  no tax advantage is kept, on a purchase's and a coin's page, where the rule's date would stand. The simulator, which
+  the Consequences name, is dropped.

@@ -1,6 +1,6 @@
 # ADR-0033: PWA and offline
 
-Status: Accepted; `@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration superseded by ADR-0045 (a hand-written registration with the same update flow); superseded in part by ADR-0067 (when an Apple device is asked to install; push) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §3)
+Status: Accepted; `@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration superseded by ADR-0045 (a hand-written registration with the same update flow); superseded in part by ADR-0067 (when an Apple device is asked to install; push); superseded in part by ADR-0071 (the address an installed app opens on) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §3)
 
 ## Context
 
@@ -91,3 +91,6 @@ None.
   installed before the first purchase is typed, and the installed app, which starts empty, offers Restore. Push for
   reminders is not planned. The worker, the update flow, the manifest and persistence after the first saved purchase
   stand.
+- 2026-12-27, the re-plan of the same day: an installed app opens on `/app` from the second deployment of the switch, and
+  the manifest's `id` stays `/today` (ADR-0071). "A new version is ready" and "a screen did not load" are kept in the
+  new app (`docs/UX.md` §11).

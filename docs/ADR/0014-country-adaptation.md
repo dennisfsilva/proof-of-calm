@@ -104,3 +104,7 @@ line's wording for a person a country taxes by citizenship stays with counsel (#
   name confirms it, on an English device too, before any date shows under its rule. The label "tax-free from" is
   superseded by ADR-0069: a date is a computed fact with its rule. Sourced profiles, the tax-year export and "never
   computes a tax bill" stand.
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the tax-year file is kept, free, as a second choice inside
+  Export, in the shape of each country. The notice of a changed rule is kept as one dated line on Home. The country
+  cards are dropped, in the app and on the site; the profiles stay. A holding rule somebody had set for themself no
+  longer counts (ADR-0072).

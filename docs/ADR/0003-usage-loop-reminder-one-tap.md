@@ -61,3 +61,5 @@ None.
 - 2026-12-27: superseded in part by ADR-0067: Home opens on the record, not on one monthly action; the buy day belongs
   to an optional Plan; reminders are a calendar file, not email or push; leaving a form with something typed asks first.
   The estimate, marked until the exact figure is typed, the three-way fill and the calendar file stand.
+- 2026-12-27, the re-plan of the same day: skip, pause, "End buying" and the button "Bought as planned" are dropped with
+  the schedule they served (`docs/UX.md` §12). A new purchase opens filled in, so the buy day is still one tap and Save.

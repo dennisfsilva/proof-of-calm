@@ -1,6 +1,6 @@
 # ADR-0053: One currency per plan: a change of country asks before it relabels
 
-Status: Accepted · Date: 2026-11-09 · Deciders: the owner, from session 14's two blind designers and its walk along the defaults (#8, 2026-11-08); recorded by session 16 (#10)
+Status: Accepted; superseded in part by ADR-0072 (one currency per record; no display currency) · Date: 2026-11-09 · Deciders: the owner, from session 14's two blind designers and its walk along the defaults (#8, 2026-11-08); recorded by session 16 (#10)
 
 ## Context
 
@@ -152,3 +152,9 @@ the focus back to the button that asked; "Import in {file}" imports, and the kep
 the file's currency, nothing converted. The dialog stays open until the write lands, and the write's
 turn checks the question the dialog showed: a plan or entries changed in another tab refuse the
 import with `changed`. The words are `docs/CONTENT-STYLE.md` §3's (Import with no plan).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day: the one currency belongs to the record, which may have no plan, and the display
+  currency is dropped (ADR-0072). The question on a change of country is kept as decided here, only when the currencies
+  differ and something is recorded.

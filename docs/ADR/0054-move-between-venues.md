@@ -1,6 +1,6 @@
 # ADR-0054: A move between venues is one entry of kind `move`; its coin fee is the units sent less the units received
 
-Status: Accepted; "never from `to`" superseded in part by ADR-0055 for the fee · Date: 2026-11-09 · Deciders: the owner, from session 16's design check of the move (three blind designers, a walk along the app's defaults, an audit of every reason, a reconciler; #10, 2026-11-09)
+Status: Accepted; "never from `to`" superseded in part by ADR-0055 for the fee; superseded in part by ADR-0067 and ADR-0072 (what a network fee does to the average price) · Date: 2026-11-09 · Deciders: the owner, from session 16's design check of the move (three blind designers, a walk along the app's defaults, an audit of every reason, a reconciler; #10, 2026-11-09)
 
 ## Context
 
@@ -65,3 +65,10 @@ On one date purchases come first, then moves, then sales (the matching order of 
   question on client-side encryption before M3 sync. M3 decides it; this ADR does not.
 - Units per venue on Portfolio, the yearly review's link and suggested venues on a sale are later
   work; fees paid in another coin are out of scope.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day: "the average cost [does] not change" is superseded by ADR-0067 item 7 and
+  ADR-0072: the average price is Invested divided by the units still held, so it rises a little when a network fee takes
+  units. That Invested does not change by a move stands, and ADR-0072 says what happens when a fee takes a whole
+  purchase.

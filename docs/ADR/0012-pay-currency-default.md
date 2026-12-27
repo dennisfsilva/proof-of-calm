@@ -1,6 +1,6 @@
 # ADR-0012: Coin prices in the pay currency by default, USD as the toggle
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0072 (the second currency) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -32,3 +32,8 @@ separate FX source in v1.
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day: the second currency for prices is superseded by ADR-0072. Every figure is in
+  the record's one currency. That amounts are stored as typed and never converted stands.
