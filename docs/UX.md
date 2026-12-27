@@ -1,0 +1,384 @@
+# Screens and flows
+
+Every page of the public site and every screen of the app: what stands on it, what happens on it, and the rules they
+share. What the product is: `docs/PRODUCT.md`. How it speaks and looks: `docs/BRAND.md`. Why it is arranged so:
+ADR-0067.
+
+**The picture of each screen is in `docs/design-reference/`**, in both languages, by day and by night: its README says
+how to open one and lists what was corrected after the approval. This page says what a picture cannot: the reason, the
+rule, the state nobody drew. Where the two differ, the corrections in that README come first; anything else is settled
+with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
+
+**Not drawn yet**: the holding-date calculator as a page of its own, What to keep, the guide, the question under them,
+the legal pages in the new look, the page for the United Kingdom, and the smaller things that README lists. Each is
+shown to the owner rendered before it is built (ADR-0070 item 8).
+
+## 1. The map
+
+| | What is there |
+|---|---|
+| **The public site**, open to everyone and to search engines | Landing page · Pricing · The holding-date calculator · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
+| **The app**, no account | **Home · Holdings · Transactions · Plan**, and **Add** as a button: Purchase, Sale, Transfer, with Import a file beside them |
+| Behind the gear | Settings, with Help and About. On a computer the three stand at the foot of the sidebar |
+| One step from Home | The large chart · What the colours say · A month in short · A year in review |
+| One step from a list | A coin · A purchase · A sale or a transfer |
+| One step from Settings | Back up · Restore a backup · Move to another device · Import a file · Export |
+
+Four destinations, because each answers a question a person already has:
+
+| Destination | The question |
+|---|---|
+| Home | How do I stand, and how old is it all? |
+| Holdings | What do I have, where is it, and how old is each one? |
+| Transactions | What did I do, and when? |
+| Plan | What is coming? |
+
+There is no "More", and Learn is not a destination: an explanation stands where its question comes up, or is a public
+guide.
+
+## 2. What every screen shares
+
+1. **It opens with a sentence.** Where a figure leads, words say what it means. No screen opens with a table.
+2. **One thing is loud** and the rest is an ordinary page: `docs/BRAND.md` §4.
+3. **Nothing moves under a finger.** A sentence keeps the room its longest version needs, so that touching a stripe,
+   hiding the amounts or turning a switch never shifts what is below.
+4. **Every amount can be hidden** by one button in the corner of each page that has amounts, and on no other. Figures
+   become solid bars, "less" and "more" go too, and a screen reader hears that they are hidden.
+5. **One price a day.** Values use the last daily close. The screen says its date when that close is older than
+   yesterday. There is nothing to refresh.
+6. **An estimate says so**, in words, wherever it stands: "estimated", "about".
+7. **A rule is one plain sentence.** Its conditions, its source and the day it was checked are one tap behind it. The
+   words come from the country's profile (`docs/JURISDICTIONS.md`), never from the screen.
+8. **An arrow stands on every row that opens something**, and on no other.
+9. **Whatever was done can be undone** from the place that says it was done: a purchase, a sale, an import, a deletion,
+   a plan. Deleting asks once, where the button stood, and says what will be gone.
+10. **An error stands under its field** and says what to do. Nothing that was typed is lost by it.
+11. **Nothing interrupts.** No tour, no pop-up, no request for notifications, no "rate this app".
+12. **Two languages**, each complete. Figures and dates are written the way the person's country writes them.
+
+## 3. The public site
+
+Every page is finished HTML before any script runs, is drawn for a phone first, has its own address in each language,
+and ends with the same foot: "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.", Pricing,
+Help, About and risk, Contact, Privacy, and the other language. The law wants Contact and Privacy one step from every
+page (`docs/LEGAL.md` §5). The motto stands above the foot of the landing page, Pricing and About, and of no other page.
+
+### The landing page
+
+It shows the thing before it asks for anything. In order:
+
+| Part | What stands there | Why |
+|---|---|---|
+| First screen | "Every purchase has a birthday.", one sentence, **Start your record** ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has seen what is different |
+| See it on a hard day | The app itself, live, on sample data: three weeks, three years or eleven years. It opens on three years, on a day well down, and each sample names its day: "6 December 2026: three years in, and a third under." | It has to be good to open on that day, so that is the day it is shown on. A figure from the past says when it was true |
+| Try it with one date | A date goes in; the purchase's age, its next birthday and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The calculator, in the page. Nothing is sent or kept |
+| What it does and doesn't do | It keeps, It reads, It leaves out, It costs | The plain facts, and the wit about what is missing |
+| It stays with you | What stays on the device, what travels, what that asks of the reader | Said in full (`docs/LEGAL.md` §4) |
+| Who makes it | One person, no investors, no advertisers, and a link to About | No name here, by the owner's choice (ADR-0070) |
+| Yours starts with one | The button again; the sign-up for two emails a year | The sign-up opens only with its consent words, a link to the privacy notice and a place where addresses are kept. Until then the page stands without it |
+
+### The other pages
+
+- **Pricing.** What is free, what Plus holds, both parts of Plus shown on sample data, four fair questions. While
+  nothing can be bought it says so beside the price. "Before you sell" stays off the page until its legal read is clear
+  (`docs/PRODUCT.md` §6), and then says "At first in Portugal only".
+- **The holding-date calculator.** A page of its own, first in Portuguese, for somebody who typed the question into a
+  search engine. Its title is that question, «Quando é que a cripto faz 365 dias?», and never our name for the page. One
+  purchase date goes in, and the answer comes out with its rule, conditions and source. It ends in a button that starts
+  a record with that purchase.
+- **What to keep.** What a person needs from each exchange before the tax season, as a list one can tick, ending in the
+  import or in a first purchase.
+- **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. It never answers for a
+  reader's own case.
+- **One question** stands at the foot of these three in Portuguese: do you also hold shares or ETFs? Two links, Yes and
+  No, and nothing else is recorded (`docs/PRODUCT.md` §8).
+- **Help and About** are the same words in the app and on the site. About carries the two legal statements and who makes
+  it. The legal pages: `docs/LEGAL.md` §5.
+
+**From the site to the app.** On a computer or an Android phone the button opens the app's first screen. In Safari on an
+iPhone or iPad it opens the page that says how to install first (§5). Somebody who already has a record goes straight to
+Home. **The site is public before the app is ready** (`docs/PRODUCT.md` §7). Until then the button leads to what works
+that day, the calculator, and the page says when the app comes. It promises nothing that is not there.
+
+**From the United Kingdom** every address shows one plain page that says why, and the legal pages stay open (ADR-0029).
+
+## 4. The app
+
+### Home
+
+Top to bottom; on a computer the coins and the dates stand beside the chart.
+
+1. **Where you stand**: the value, large, and one sentence with the difference in euros and percent, what was invested,
+   over how many purchases and since when.
+2. **The strip**, the line that explains it, and "What the colours say".
+3. **What is due**, only on the day: "Today is your buy day: €100 of Bitcoin, as you planned. Bought it? Add the
+   purchase." On a birthday, one sentence above the line of the strip.
+4. **Value over time**: the chart, a line above it ("Less than you invested, since 14 November."), its ranges, and "Show
+   as a table".
+5. **What you hold**: each coin with its value and units, and under them, every day: "The units only move when you do."
+6. **Next dates**: the next buy day and the next birthday, with "Add to calendar".
+7. **Backup**: when the last one was made and how many entries came after it.
+8. **Looking back**: last month's page in the first week of a month, the year's in December and January.
+
+| State | What is different |
+|---|---|
+| Nothing yet | The first visit (§5) |
+| One purchase | "Your first purchase is worth …". One stripe fills the strip. Up to nine stripes carry their own words: the amount, the day, the coin |
+| Under a month old | A calendar of these weeks stands where the chart will: one row at first, a row more each Monday, each purchase on its day. "On 8 January the record is a month old, and its chart begins." A week of prices says very little |
+| A bad day | Nothing. The same page, with "less" in its sentence |
+| A birthday | The stripe takes its next shade once, in front of the person, in about a second |
+| Worth over eight times what was invested | The table by year of purchase stands open under the chart, because the early years can no longer be read in it |
+| Over 400 purchases | A stripe is a month. The line under the strip says so |
+| Some purchases sold whole | "… in the 182 purchases you still hold, of 205 made since November 2015." |
+
+### Holdings
+
+The total and its difference. Then each coin with its value, units, difference, what was invested, the average price,
+one coin at the last close, and how much is at each exchange or wallet. Then every purchase by year, the oldest first
+unless the person turns the order round. Over sixty rows, here and in Transactions, each year folds. A row leads with a
+band as long as the purchase has been held, notched at each year, and its age in words; then the date, what was paid,
+the units and, where a country counts days and the day is still ahead, that date. The age leads because it is the one
+thing no exchange shows.
+
+### A coin
+
+Home for one coin: its sentence, strip, chart, figures and purchases, and where a country has a rule, how many units
+have been held that long, with the rule's sentence.
+
+### A purchase
+
+- **The upper half is its stripe, seen from close by**: the shade fills the page, the age stands in it as large as it
+  fits, and the lower edge is a ruler with a notch for every year.
+- Then what it is worth today beside what was paid, the units (what was bought, and what a network fee took), that day's
+  price, where it was bought and where it is.
+- **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. A country
+  without a rule shows nothing there.
+- **On its birthdays**: each year's date and what it was worth that day.
+- A purchase sold in part says what the kept part is worth. One that was sold whole keeps its page and its shade: "held
+  for 1 year, 7 months. Bought … Sold …".
+
+### Transactions, a sale, a transfer
+
+Every entry by year, the newest first; a search over words, days, places and amounts; filters for the kind and the coin.
+Import and Export stand here. A sale says under its row which purchases it came from and how long they had been held. A
+long answer is cut at the newest 200 and says so. When an import leaves a question open ("On 5 March 2026 about 0.02 BTC
+left Kraken. Where did it go?"), it waits at the top until it is answered.
+
+A sale's page: units, day, place, what was paid for these units, what was received, the difference between the two, the
+price of one coin, each purchase it came from and, where a country has a rule, how many of the units had been held that
+long, with the rule's sentence. It works out no taxable gain and no tax. A transfer's page: from, to, the fee, and "A
+transfer is not a sale. Every purchase keeps its date and its shade."
+
+### Plan
+
+One line: "€100 of Bitcoin, on the 15th of every month." The next buy day, where, how many purchases so far. "A plan is
+a reminder you set for yourself. Nothing is ever bought for you." Beside it what is coming: the birthdays ahead and,
+where there is a rule, each purchase's date. Days stop at the 28th, so that every month has one. Without a plan the page
+says "No buy day. Not everyone needs one." and shows the dates all the same. There is no goal, no end date, no progress.
+
+### A month, a year
+
+**A month**: what was bought and sold, the strip with that month's purchases standing taller, figures at its end, whose
+birthday it was, how many come next month. A month without a purchase: "No purchase this month. Everything else got a
+month older." **A year**: the same, month by month, with the oldest purchase's age, and **a picture to show**: the
+year's strip, a count and the oldest age. No amounts and no coins are on it, and all stripes are equally wide, so that
+not even the proportions show, until the person turns that switch off. It is saved as a file; nothing is posted.
+
+### Settings
+
+**Your record**: when it was last backed up; Back up, Restore, Move, Import, Export; what the browser has promised ("The
+browser has agreed not to clear this by itself."); Delete everything on this device. **How it looks**: theme (as the
+device, day, night), language, country, hide amounts, the strip on Home, keyboard shortcuts on a computer. There is no
+setting for colours.
+
+## 5. The first visit
+
+1. **On an iPhone or iPad in Safari: install first.** "Safari may clear what a website keeps. The app on your Home
+   Screen keeps its own record, and it starts empty. So install it before you type anything." Three drawn steps, and "Go
+   on in Safari for now" for whoever is only looking.
+2. **An empty record that is already a good screen**: "Nothing here yet. Your first purchase starts the record.", a
+   hollow strip, and three ways in: **Add a purchase, Import a file, Restore a backup**. In the installed app Restore
+   comes second, because a person who installs may have a file.
+3. **The country is suggested and then confirmed.** "This device suggests Portugal. Yes, Portugal." The suggestion comes
+   from the device's time zone and languages (`docs/JURISDICTIONS.md` §3), never from its internet address. Until
+   somebody has answered, no date under a country's rule is shown anywhere; birthdays are. Rejected: taking the
+   suggestion silently, because a wrong country dates every purchase under the wrong rule.
+4. **"What it will look like"**: a sample record under the empty one, marked "Sample data, not yours.", to look at only.
+5. **The whole app on sample data**, from the landing page: a bar on top says so, everything can be changed, and "Start
+   your own" leaves it. The sample lives in memory. It never reaches the person's record, storage or backup.
+
+No tour, no set-up form, no questions about the person. Rejected: opening on sample data, because the first thing a
+person sees in their own app should be theirs.
+
+## 6. The flows
+
+### Add, edit, delete
+
+**A form is a sentence with blanks**: "I bought €100 of Bitcoin on 3 December 2026 at Trade Republic and got about
+0.0018 BTC." On a phone it is a page of its own that slides up, without the tab bar; on a computer a panel beside the
+record. All forms have one frame: the switch between Purchase, Sale and Transfer, the strip, one line under it, the
+blanks in one order (figure, coin, day, place, then what differs), and Save at the foot. So nothing moves when the kind
+changes, and Save is always in the same place, above the keyboard.
+
+| | Purchase | Sale | Transfer |
+|---|---|---|---|
+| The figure | What left the account, fees included | Units sold, or "All of it" | Units that arrived |
+| The coin | The coin of the page it was opened from | One that is held | One that is held |
+| The day | Today; no day that has not come | The same, not before the record begins | The same |
+| The place | Optional | Where it was sold, of the places that had it that day | From where, to where |
+| The rest | Units, estimated from that day's close until typed over | What was received, after fees | The network fee, optional |
+| The line below | "At the close of 2 December 2026. Type over it with the figure on your confirmation." | Which purchases it takes from, in the order the country's profile sets | "A transfer is not a sale. Every purchase keeps its date." |
+| The strip | A pale stripe opens where it will stand | The stripes it takes from get narrower | The ones that move stand up |
+
+- **A new purchase opens filled in**, so that a buy day is one tap and Save: amount, coin and place come from the plan
+  or, without one, from the last purchase. Opened from a coin or a purchase, it takes that coin. With amounts hidden the
+  amount starts empty, and in an empty record the place does too.
+- Units somebody typed or imported are never worked out again. Clearing the field brings the estimate back.
+- Changing the kind asks nothing and loses nothing. Leaving with something typed asks "Discard what you typed?", on
+  every way out: Close, a tap beside the panel, Escape, Back, closing the tab. A change to an old entry asks "Discard
+  your changes?"
+- **After Save, the same places again**: the sentence, whole; at most one warm line; Undo at the top; "Add another" and
+  "See this purchase" where Save was. Rejected: a message that flies in and vanishes with the only way back.
+- After the first purchase one line offers to ask the browser not to clear the record, and shows what it answers (§8).
+- An entry that a later one depends on cannot be taken away: "The sale of 14 August 2025 needs these units. Change or
+  delete that sale first."
+
+### Import
+
+1. **Choose a file**, or drop it. "The file is read on this device. It is not sent anywhere, and nothing is added before
+   you have seen it." Under it, where each exchange hides its export.
+2. **Look at it.** What file it is and its span; the strip with pale stripes for what it would add; the new purchases,
+   ticked, each of which can be left out; what is already there and what is left out, folded, each with its reason. When
+   coins left the exchange there is one question: to a wallet of mine, I sold it, I'll say later.
+3. **Add 9 purchases.** Then the count, the strip, and "Undo this import", which takes back the whole import and nothing
+   else.
+
+A wrong file says which one works. A file that brings nothing new says "Nothing was added twice." Files read today:
+Kraken's ledger and Trade Republic's transactions, and the page names no other.
+
+### Keep it safe: Export, Back up, Restore, Move
+
+- **Export** is a table for a spreadsheet or an accountant, by year, with its first rows shown before it is saved.
+- **Back up** makes one file with everything in the record, says what is in it and that anyone who has it can read it.
+  Then: "Now put it somewhere that is not this device."
+- **Restore** shows what is in the file beside what is here before anything changes. What was here is saved to a file
+  first, so there is a way back.
+- **Move to another device** is three steps: back up here, bring the file over, restore there. "After that there are two
+  records, and they do not follow each other."
+
+### Add to calendar
+
+One file for the calendar a person already uses: the buy day, the birthdays of the next twelve months and, not ticked at
+first, the days on which purchases turn 365 days old. It holds coins and dates and no amounts, because calendars are
+often kept online.
+
+## 7. The pictures
+
+**The strip** is described in `docs/BRAND.md` §5. On a screen it does one thing more: a finger, a pointer or the arrow
+keys raise a stripe, the sentence above turns into that purchase, and the line below offers to open it.
+
+**The chart** answers one question, how what is held has done against what was paid for it.
+
+- Value over time in the strip's shades, oldest at the bottom, in euros from zero. What was invested is a step line in
+  ink with its name on it. The highest day is marked with its date.
+- It opens on everything. Ranges: All, 5Y, 3Y, 1Y, 6M, 1M, and only those shorter than the record. The range is kept
+  from Home to a coin to the large chart. **It changes the picture, never the headline**, so nobody can choose a better
+  day.
+- A finger on it turns the sentence above into that day, and the stripes not bought yet step back.
+- About a year is drawn day by day, up to five and a half years week by week, more month by month, and it says which.
+- The large chart numbers the first purchase, the sales and the transfers, and tells them in words below. A table by
+  year of purchase holds the same facts for whoever does not read charts.
+- The source of the prices stands beside it (`packages/data/DATA-LICENSE.md`).
+- Left out: candles, a logarithmic axis, the day's change, a small line per coin, an average time held, a projection.
+
+**What the colours say** is the key: each shade a person's record has, how many purchases have it, and what was invested
+in them. "The colours say when. They never say how much it is worth."
+
+## 8. The data lives on the device, so the app takes care of it
+
+| Where | What can happen | What the app does |
+|---|---|---|
+| Safari on an iPhone or iPad | Safari may clear what a website keeps, and the installed app starts empty | Install first (§5). In Safari, one line says so and names the backup |
+| The app on the Home Screen | It keeps its own record | "Kept by the app on this iPhone." |
+| Every other browser | It may clear data when space runs out | Offers, after the first saved purchase, to ask the browser to keep it, and shows the answer, whichever it is |
+| Any device | It can be lost | Home and Settings say when the last backup was made and how much came after it. No nagging, no red dot |
+
+No text names a number of days after which a browser clears anything: Safari's own number counts days of using Safari,
+which nobody can check. Later, encrypted sync (ADR-0068).
+
+**Reasons to come back**, none of them a price: a birthday, the buy day, a month in short, a year in review. They wait
+in the app and in the person's own calendar. Later, two emails a year for those who asked. No push notifications.
+
+## 9. On a computer
+
+From 900 px the tab bar becomes a sidebar with the four destinations, Add, and Settings, Help and About at its foot.
+Home puts the coins and the dates beside the chart. Holdings and Transactions become dense tables; an open purchase has
+the others beside it. Forms are a panel, so that the record stays in sight while somebody types from an old statement.
+
+| Key | What it does | Key | What it does |
+|---|---|---|---|
+| 1 to 4 | The four destinations | J, K | The next older or newer purchase |
+| A | Add | ← → | Along the strip or the chart |
+| / | Search transactions | Esc | Close |
+| H | Hide or show amounts | ? | This list |
+
+Single keys can be turned off in Settings, which WCAG 2.1.4 asks for.
+
+## 10. For everyone
+
+WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond it:
+
+- **Nothing is said by colour alone.** A stripe's age is in words, in a gap or in a notch as well; less and more are
+  words and a sign.
+- Each stripe is a named thing for a screen reader: "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00." The
+  chart reads each day aloud and has its table.
+- Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
+- Whatever a finger can drag, a tap and the arrow keys can do.
+- At 320 px and with text at 200 % nothing scrolls sideways and nothing is cut.
+- With reduced motion nothing moves; the state after it is there at once.
+- The motto is marked as English on Portuguese pages.
+
+## 11. States that are easy to forget
+
+| State | What the person sees |
+|---|---|
+| Offline | Everything, with the last prices it has and their date |
+| Offline before any price has arrived | Units, days and what was invested; the value waits, in words |
+| The newest close is older than yesterday | The figure, and the date of its close |
+| A purchase from before the first close of its coin | Its units have to be typed; its value begins with the first close |
+| A coin of which only part has prices | What is missing is said beside the total, never left out silently |
+| Everything was sold | "Nothing is left to hold. Everything stays written down." Transactions keeps it all |
+| The browser refuses to store anything | It says so before anything is typed, and nothing pretends to be saved |
+| The app open in two tabs | Both show the same record |
+| A country whose rule is under review | Ages and birthdays; the rule's date is gone, and one line says why |
+| A country that gives long holding no advantage | One plain sentence (ADR-0011) |
+| A German purchase from 2027 on | Its date, marked as depending on a law not yet made |
+| 29 February | The birthday is on 28 February in other years. In Portugal the 365 days can end a day before the birthday, and the page says why |
+| Amounts of nine digits | The figure gets smaller and never leaves its place |
+
+## 12. To settle before it is built
+
+ADR-0067 lists all but the last with their reasons. Each is decided in the session that needs it first, and written
+here:
+
+- the language that stands at `/`, and how somebody who has the app gets there from the site without a cookie;
+- where the country, the currency and the coins live once a record may have no plan, and the new version of the backup;
+- how an entry says that its amount holds the fee, beside imported ones that keep the fee apart;
+- "Invested" and the average price for what is still held, in `docs/DOMAIN.md` and the golden files;
+- the first screen when a device names no usable time zone, and the list of all countries;
+- what the built app has and the new one does not show, one line each: kept and where, or dropped and why;
+- whether the planner of M2 can still be reached between the opening of the site and the new app. Until that is decided
+  it stays where it is, linked from nowhere and out of search.
+
+## 13. Rejected, with the reason
+
+| Idea | Why not |
+|---|---|
+| One timeline as the whole app | It is a notebook, and it does not answer how somebody stands |
+| A destination named after a tax rule | Empty or wrong in most countries |
+| Home built round a goal | It forces a goal on people and leans towards telling them to buy more |
+| Portfolio and Activity as names | The first promises advice on a mix, the second is what a feed is called. A quick test with people can still overrule this |
+| Adding in a window over the screen, on a phone | The window moved whenever the kind changed. The fault was in the forms, which now share a frame; a page gives them the whole height above the keyboard |
+| A range that also changes the headline | People would choose the range that flatters or frightens |
+| "Day 1,065", a countdown to a date | Nobody says an age in days, and a countdown is a finish line |
+| Prices that refresh | They bring people back for the wrong reason, and the source is one close a day |
