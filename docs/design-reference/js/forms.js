@@ -1,0 +1,300 @@
+/* The other sheets: a sale, a transfer, the plan, the calendar, the keys; what deleting asks; and the line that offers a way back.
+   Each form is a sentence with its blanks open, as Add purchase is. */
+const amt0 = (c, cents) => c.amt(c.f.money(cents, { round: cents % 100 === 0 }));
+const placeName = (c, p) => c.w.place(p);
+/** The place of a purchase may be left empty; its units are somewhere all the same, and can be sold and moved from there. */
+const unsaid = (p) => !p || p === 'null';
+/** Inside a sentence: at Kraken, at the hardware wallet · na Kraken, na carteira física. */
+const atPlace = (c, p) => (unsaid(p) ? c.t('at a place not written down', 'num sítio por escrever') : p === 'Hardware wallet' ? c.t('on the hardware wallet', 'na carteira física') : c.t(`at ${p}`, `na ${p}`));
+const toPlace = (c, p) => (p === 'Hardware wallet' ? c.t('to the hardware wallet', 'para a carteira física') : c.t(`to ${p}`, `para a ${p}`));
+const fromPlace = (c, p) => (unsaid(p) ? c.t('from a place not written down', 'de um sítio por escrever') : p === 'Hardware wallet' ? c.t('from the hardware wallet', 'da carteira física') : c.t(`from ${p}`, `da ${p}`));
+const rowById = (id) => POC.app.rows().find((r) => r.id === id);
+const plainUnits = (c, u) => c.f.units(u, '');
+
+/* ---------- one line at the foot of the window, with a way back. It stays until the second screen after it, or until it is put away ---------- */
+function toast(text, undo) {
+  $('.toast')?.remove();
+  const el = document.createElement('div'), c = shown;
+  el.className = 'toast';
+  el.dataset.left = 2;
+  el.innerHTML = `<p role="status"></p>${undo ? `<button type="button" class="link" data-undo>${c.t('Undo', 'Anular')}</button>` : ''}<button type="button" class="icon-btn" data-away aria-label="${c.w.close}">${icon('close', 20)}</button>`;
+  document.body.append(el);
+  $('p', el).textContent = text;
+  $('[data-undo]', el)?.addEventListener('click', () => { undo(); el.remove(); POC.app.draw(); toast(c.t('Undone. Your record is as it was.', 'Anulado. O registo está como estava.')); });
+  $('[data-away]', el).addEventListener('click', () => el.remove());
+}
+document.addEventListener('poc:drawn', (e) => { const el = $('.toast'); if (el && e.detail.includes('screen') && --el.dataset.left <= 0) el.remove(); });
+
+/* ---------- deleting asks once, where the button stood, and says what will be gone ---------- */
+function wireDelete(c, sheet, o) {
+  const host = $('.delete', sheet);
+  const ask = () => {
+    host.innerHTML = `<div class="ask-delete" role="group" aria-label="${c.t('Delete', 'Apagar')}"><p>${o.say}</p><p class="error" role="alert"></p><div class="pair"><button type="button" class="btn is-small" data-yes>${c.t('Delete', 'Apagar')}</button><button type="button" class="btn is-plain is-small" data-no>${c.t('Keep it', 'Manter')}</button></div></div>`;
+    $('[data-no]', host).focus();
+    host.scrollIntoView({ block: 'end' });
+  };
+  const rest = host.innerHTML;
+  host.addEventListener('click', (e) => {
+    if (e.target.closest('[data-delete]')) ask();
+    else if (e.target.closest('[data-no]')) { host.innerHTML = rest; $('button', host).focus(); }
+    else if (e.target.closest('[data-yes]')) {
+      const undo = POC.app.commit(({ gone }) => gone.add(o.id));
+      if (!undo) { $('.error', host).textContent = usedBy(c, rowById(o.id)); return; }
+      toast(o.gone, undo);
+      const back = c.trail?.findLast((x) => !['purchase', 'entry'].includes(x.screen)) ?? { screen: o.to, arg: '' };
+      free = true;
+      location.replace(c.M.held.length + c.M.sales.length > 1 ? c.href(back.screen, back.arg) : '#home');
+    }
+  });
+}
+/** Why a row cannot change: something later needs its units. */
+function usedBy(c, row) {
+  const later = POC.app.rows().filter((r) => r.type !== 'buy' && r.coin === row.coin && r.date >= row.date && r.id !== row.id).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  if (!later) return c.t('This does not add up with the rest of the record.', 'Isto não bate certo com o resto do registo.');
+  const day = c.f.date(later.date);
+  return later.type === 'sell' ? c.t(`The sale of ${day} needs these units. Change or delete that sale first.`, `A venda de ${day} precisa destas unidades. Muda ou apaga primeiro essa venda.`) : c.t(`The transfer of ${day} needs these units. Change or delete that transfer first.`, `A transferência de ${day} precisa destas unidades. Muda ou apaga primeiro essa transferência.`);
+}
+
+/* ---------- a sale, and a transfer ---------- */
+/** The coin of the page a form was opened from: a coin's own page, or one purchase. */
+const coinHere = (c) => { const { screen, arg } = c.from ?? {}; return screen === 'coin' ? (c.M.coins.some((k) => k.coin === arg) ? arg : '') : screen === 'purchase' ? c.M.purchases.find((p) => p.id === arg)?.coin ?? '' : ''; };
+const coinOut = (c) => (coinsHeld(c).includes(coinHere(c)) ? coinHere(c) : coinsHeld(c)[0]);
+const placesOf = (c, coin) => { const all = [...new Set(c.M.held.filter((p) => p.coin === coin).flatMap((p) => p.places))]; return [...all.filter(Boolean), ...(all.some((p) => !p) ? [''] : [])]; };
+const coinsHeld = (c) => c.M.coins.map((k) => k.coin);
+const dateField = (c, value) => `<div class="input"><input type="date" id="date" name="date" value="${value}" min="${c.M.since}" max="${c.M.today}" aria-describedby="e-date"></div>`;
+const unitsField = (c, id, value, coin, big = '') => `<label class="input ${big} is-hug" for="${id}"><input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="${c.t('0.00', '0,00')}" value="${value}" aria-describedby="e-${id}"><span class="unit" data-coin aria-hidden="true">${coin}</span></label>`;
+const euroField = (c, id, value) => { const i = `<input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="${c.t('0.00', '0,00')}" value="${value}" aria-describedby="e-${id}">`, s = '<span class="unit" aria-hidden="true">€</span>'; return `<label class="input is-hug" for="${id}">${c.lang === 'pt' ? i + s : s + i}</label>`; };
+const sheetTop = (c, title, back, act = '') => `<header class="sheet-top"><h1 class="title">${title}</h1>${act}<a class="icon-btn" href="${back}" data-close aria-label="${c.w.close}">${icon('close')}</a></header>`;
+/* ---------- one frame for every form ----------
+   What repeats stands at the same place on each of them, so that nothing but the words changes from one to the next: Close and the title;
+   on Add, the switch between the three kinds; the strip with one line under it; the blanks in one order (how much, of what, when, where,
+   and what came of it), each row as tall as the other; and Save at the foot of the page, whatever stands above it. tools/still.mjs measures it. */
+const addTitle = (c, kind) => `${c.w.add}<span class="vh"> ${{ purchase: c.t('purchase', 'compra'), sale: c.t('sale', 'venda'), transfer: c.t('transfer', 'transferência') }[kind]}</span>`;
+const dockHTML = (inner) => `<div class="dock">${inner}</div>`;
+const formHTML = (c, o) => `${sheetTop(c, o.title, o.back, o.kind ? `<a class="top-act" href="${c.href('import')}">${c.w.import}</a>` : '')}${o.kind ? kindsHTML(c, o.kind) : ''}
+  ${o.strip ? '<div class="strip-host is-shared"></div><div class="count" aria-live="polite"><p><b></b></p><p class="quiet"></p></div>' : ''}${o.lead ? `<p class="sheet-lead">${o.lead}</p>` : ''}
+  <form class="form" novalidate><div class="blanks">${o.rows.join('')}</div>${o.note}${o.del ? deleteHTML(c, o.del) : ''}${o.more ?? ''}${dockHTML(`<button class="btn" type="submit">${o.save}</button>`)}</form>`;
+/** The strip of a form is as tall as the window leaves room for. Without years under it, it takes their room too, so the blanks stay where they are. */
+const formStripH = (bare) => within(innerHeight - 780, 52, 84) + (bare ? 31 : 0);
+/** Once saved, the strip has more room, and the same after a purchase, a sale and a transfer. */
+const savedStripH = () => within(innerHeight - 684, 84, 160);
+function formStrip(c, sheet, list, height = formStripH) {
+  let bare = list.length < 10;
+  const strip = mountStrip($('.strip-host', sheet), { c, list, height: () => height(bare), labels: 19, quiet: true, typing: true, hollow: HOLLOW(c) });
+  /* while the stripes are few they carry their words, and nothing stands below them, however large the amount that is being typed */
+  if (bare && list.length && !strip.said) { bare = false; strip.draw(); } else if (bare) strip.bare();
+  return strip;
+}
+/* ---------- after Save: the same places again. Undo at the top, the next step where Save was, another one above it ---------- */
+function savedTop(c, sheet, undo) {
+  const top = $('.sheet-top', sheet), b = document.createElement('button');
+  sheet.classList.add('is-saved');
+  drafts.clear();
+  $('.title', top).textContent = c.t('Saved', 'Guardado');
+  $('.top-act', top)?.remove();
+  $('.kinds', sheet)?.remove();
+  $('.count', sheet)?.remove();
+  Object.assign(b, { type: 'button', className: 'top-act', textContent: c.t('Undo', 'Anular') });
+  b.dataset.back = '';
+  b.addEventListener('click', () => { undo(); own.arrived = null; $('[data-close]', sheet).click(); toast(c.t('Undone. Your record is as it was.', 'Anulado. O registo está como estava.')); });
+  $('.title', top).after(b);
+}
+const savedWays = (c, href, label) => dockHTML(`<button type="button" class="btn is-plain" data-again>${c.t('Add another', 'Adicionar outra')}</button><a class="btn" href="${href}">${label}</a>`);
+function wireSaved(done) {
+  $('[data-again]', done).addEventListener('click', () => { POC.app.draw(); scrollTo(0, 0); $('.kinds [aria-current]')?.focus({ preventScroll: true }); });
+  $('.dock a.btn', done).focus({ preventScroll: true });
+}
+const nothingToMove = (c, kind) => `${kindsHTML(c, kind)}<div class="form"><p class="nothing-say">${kind === 'sale' ? c.t('There is nothing to sell in this record yet. A purchase comes first.', 'Este registo ainda não tem nada que se possa vender. Primeiro, uma compra.') : c.t('There is nothing to move in this record yet. A purchase comes first.', 'Este registo ainda não tem nada para transferir. Primeiro, uma compra.')}</p>${dockHTML(`<a class="btn" href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a>`)}</div>`;
+
+function saleHTML(c, back) {
+  const row = c.arg ? rowById(c.arg) : null, sale = c.w.kinds.sale;
+  if (!row && c.M.empty) return sheetTop(c, addTitle(c, 'sale'), back) + nothingToMove(c, 'sale');
+  const coin = row?.coin ?? coinOut(c), place = row ? row.place ?? '' : placesOf(c, coin)[0];
+  return formHTML(c, {
+    title: row ? c.t('Edit sale', 'Editar venda') : addTitle(c, 'sale'), back, kind: row ? '' : 'sale', strip: true,
+    rows: [
+      blankHTML('sold', c.t('I sold', 'Vendi'), c.w.units, '', unitsField(c, 'sold', row ? plainUnits(c, row.units) : '', coin, 'is-big'), 'is-amount', errorHTML('sold')),
+      blankHTML('coin', c.t('of', 'de'), c.w.coin, '', pickHTML('coin', (row ? [row.coin] : coinsHeld(c)).map((k) => [k, POC.name[k]]), coin)),
+      blankHTML('date', c.t('on', 'a'), c.t('Date sold', 'Data da venda'), '', dateField(c, row?.date ?? c.M.today), '', errorHTML('date')),
+      blankHTML('place', c.t('at', 'na'), c.t('Where you sold it', 'Onde vendeste'), '', pickHTML('place', [...new Set([place, ...placesOf(c, coin)])].map((p) => [p, placeName(c, p)]), place)),
+      blankHTML('got', c.t('and got', 'e recebi'), c.t('Amount received', 'Montante recebido'), c.t('after fees', 'já sem comissões'), euroField(c, 'got', row ? c.f.money(row.cents).replace(/[€\s]/g, '') : ''), '', errorHTML('got')),
+    ],
+    note: '<p class="note is-from"></p>', save: row ? c.t('Save changes', 'Guardar alterações') : c.t('Save sale', 'Guardar venda'), del: row && c.t('Delete this sale', 'Apagar esta venda'),
+  });
+}
+function transferHTML(c, back) {
+  const row = c.arg ? rowById(c.arg) : null, title = row ? c.t('Edit transfer', 'Editar transferência') : addTitle(c, 'transfer');
+  if (!row && c.M.empty) return sheetTop(c, title, back) + nothingToMove(c, 'transfer');
+  const coin = row?.coin ?? coinOut(c), place = row ? row.place ?? '' : placesOf(c, coin).find((p) => p && p !== 'Hardware wallet') ?? placesOf(c, coin).at(-1);
+  return formHTML(c, {
+    title, back, kind: row ? '' : 'transfer', strip: true,
+    rows: [
+      blankHTML('sold', c.t('I moved', 'Passei'), c.t('Units that arrived', 'Unidades que chegaram'), '', unitsField(c, 'sold', row ? plainUnits(c, row.units) : '', coin, 'is-big'), 'is-amount', errorHTML('sold')),
+      blankHTML('coin', c.t('of', 'de'), c.w.coin, '', pickHTML('coin', (row ? [row.coin] : coinsHeld(c)).map((k) => [k, POC.name[k]]), coin)),
+      blankHTML('date', c.t('on', 'a'), c.t('Date moved', 'Data da transferência'), '', dateField(c, row?.date ?? c.M.today), '', errorHTML('date')),
+      blankHTML('place', c.t('from', 'da'), c.t('Where it was', 'Onde estava'), '', pickHTML('place', [...new Set([place, ...placesOf(c, coin)])].map((p) => [p, placeName(c, p)]), place)),
+      blankHTML('to', c.t('to', 'para a'), c.t('Where it is now', 'Onde está agora'), '', `<div class="input"><input id="to" name="to" list="tos" autocomplete="off" value="${placeName(c, row?.to ?? 'Hardware wallet')}" aria-describedby="e-to"></div><datalist id="tos">${['Hardware wallet', 'Kraken', 'Trade Republic'].map((x) => `<option value="${placeName(c, x)}">`).join('')}</datalist>`, '', errorHTML('to')),
+      blankHTML('fee', c.t('and paid', 'e paguei'), c.t('Network fee', 'Taxa de rede'), c.w.optional, unitsField(c, 'fee', row?.fee ? plainUnits(c, row.fee) : '', coin), 'is-fee', errorHTML('fee')),
+    ],
+    note: `<p class="note">${c.t('A transfer is not a sale. Every purchase keeps its date.', 'Uma transferência não é uma venda. Cada compra fica com a sua data.')}</p>`,
+    save: row ? c.t('Save changes', 'Guardar alterações') : c.t('Save transfer', 'Guardar transferência'), del: row && c.t('Delete this transfer', 'Apagar esta transferência'),
+  });
+}
+
+/** Both forms: what is there on that day, what is missing, the strip as it will be, and Save. */
+function mountOut(c, sheet) {
+  const kind = c.screen === 'sale' ? 'sell' : 'move', form = $('form', sheet), row = c.arg ? rowById(c.arg) : null;
+  if (!form) return [];
+  let done = false;
+  const el = (n) => form.elements[n], strip = formStrip(c, sheet, stripesOf(c.M), (bare) => (done ? savedStripH() : formStripH(bare)));
+  if (c.hidden && row) for (const k of ['sold', 'got', 'fee']) if (el(k)) el(k).value = '';
+  let tried = false;
+  const others = () => POC.app.rows().filter((r) => r.id !== row?.id);
+  const draft = () => {
+    const errors = {}, coin = el('coin').value, place = el('place').value || null, date = el('date').value, units = POC.app.toUnits(el('sold').value), day = isDay(date) && date <= c.M.today && date >= c.M.since;
+    const there = day ? POC.heldAt(others(), coin, place, date) : 0, fee = el('fee')?.value.trim() ? POC.app.toUnits(el('fee').value) : 0, got = el('got') ? POC.app.toCents(el('got').value) : null;
+    if (!isDay(date)) errors.date = c.t('Choose the day.', 'Escolhe o dia.');
+    else if (date > c.M.today) errors.date = c.t('That day has not come yet.', 'Esse dia ainda não chegou.');
+    else if (date < c.M.since) errors.date = c.t(`Your record begins on ${c.f.date(c.M.since)}.`, `O teu registo começa a ${c.f.date(c.M.since)}.`);
+    if (!units) errors.sold = c.t('Type the units, for example 0.0025.', 'Escreve as unidades, por exemplo 0,0025.');
+    else if (day && units + (fee || 0) > there) errors.sold = there ? c.t('That is more than was there on that day.', 'É mais do que lá havia nesse dia.') : c.t(`Nothing was ${atPlace(c, place)} on that day.`, `Nesse dia não havia nada ${atPlace(c, place)}.`);
+    if (fee === null) errors.fee = c.t('Type the fee in units, or leave it empty.', 'Escreve a taxa em unidades, ou deixa em branco.');
+    if (el('got') && !(got > 0)) errors.got = c.t('Type what you received, for example 100.', 'Escreve quanto recebeste, por exemplo 100.');
+    let to = el('to')?.value.trim() ?? null;
+    if (to !== null) { if (/^(hardware wallet|carteira física)$/i.test(to)) to = 'Hardware wallet'; if (!to) errors.to = c.t('Say where it is now.', 'Diz onde está agora.'); else if (to === place) errors.to = c.t('That is where it already was.', 'Era aí que já estava.'); }
+    const facts = { type: kind, date, coin, place, units, ...(kind === 'sell' ? { cents: got } : { to, fee: fee || 0 }) };
+    const change = ({ list, patch }) => { if (row) patch[row.id] = { ...patch[row.id], ...facts }; else list.push({ id: kind[0] + 'x' + (POC.app.saved().length + 1), isNew: true, ...facts }); };
+    /* the picture needs no amount of money: a sale without its price already makes the stripes narrower */
+    const next = units && !errors.date && !errors.sold && !errors.fee ? POC.app.attempt(({ list, patch }) => change({ list, patch }) ?? (kind === 'sell' && !got && (row ? (patch[row.id].cents = 0) : (list.at(-1).cents = 0)))) : null;
+    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = c.t('Something later in your record needs these units.', 'Há algo mais tarde no teu registo que precisa destas unidades.');
+    return { ok: !Object.keys(errors).length, errors, coin, place, date, units, there, change, next, day };
+  };
+  const show = () => {
+    const d = draft();
+    for (const e of $$('.error[id]', form)) { const k = e.id.slice(2); e.textContent = tried || (k === 'sold' && d.units) ? d.errors[k] ?? '' : ''; el(k)?.setAttribute('aria-invalid', !!e.textContent); }
+    for (const e of $$('[data-coin]', form)) e.textContent = d.coin;
+    /* one line under the strip, at the place where Add counts the purchases: what there is to take from */
+    const then = d.date === c.M.today ? '' : c.t(' on that day', ' nesse dia');
+    $('.count b', sheet).innerHTML = !d.day ? '' : d.there ? `${c.amt(c.f.units(d.there, d.coin))} ${atPlace(c, d.place)}${then}` : c.t(`Nothing ${atPlace(c, d.place)} on that day`, `Nada ${atPlace(c, d.place)} nesse dia`);
+    $('.count .quiet', sheet).innerHTML = d.day && d.there ? `<button type="button" class="link is-small is-in" data-all>${c.t('All of it', 'Tudo')}</button>` : '';
+    const from = $('.is-from', form);
+    if (from) { const s = d.next?.sales.find((x) => x.date === d.date && x.coin === d.coin && x.units === d.units); from.textContent = s ? (s.parts.length === 1 ? c.t('It comes out of one purchase, the oldest there.', 'Sai de uma compra, a mais antiga que lá está.') : c.t(`It comes out of ${s.parts.length} purchases, the oldest there first.`, `Sai de ${s.parts.length} compras, a começar pela mais antiga que lá está.`)) : c.t('A sale takes the oldest purchases there first.', 'Uma venda usa primeiro as compras mais antigas que lá estão.'); }
+    /* a sale makes the stripes it takes from narrower; a transfer changes none of them, so the ones that move stand up */
+    if (kind === 'sell') strip.set(stripesOf(d.next && !d.next.empty ? d.next : c.M));
+    else { const m = d.next?.moves.find((x) => x.date === d.date && x.coin === d.coin && x.units === d.units), on = new Set(m?.from.map((x) => x.p.id)); strip.set(stripesOf(c.M).map((x) => ({ ...x, up: on.has(x.id) || !!x.p.group?.some((p) => on.has(p.id)) }))); }
+    hugIn(form);
+    return d;
+  };
+  form.addEventListener('input', (e) => {
+    if (e.target.name === 'coin') { const list = placesOf(c, e.target.value); el('place').innerHTML = list.map((p) => `<option value="${p}">${placeName(c, p)}</option>`).join(''); }
+    show();
+  });
+  $('.count', sheet).addEventListener('click', (e) => { if (e.target.closest('[data-all]')) { const d = draft(), fee = el('fee')?.value.trim() ? POC.app.toUnits(el('fee').value) || 0 : 0; el('sold').value = plainUnits(c, Math.max(0, d.there - fee)); show(); el('sold').focus(); } });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    tried = true;
+    const d = show();
+    if (!d.ok) { el(Object.keys(d.errors)[0])?.focus(); return; }
+    const before = c.M, back = POC.app.commit(d.change), now = POC.app.model(), open = own.loose.get(c.person), answers = back && open && !row && d.coin === open.coin && d.date === open.date && d.units === open.units;
+    if (!back) return;
+    if (answers) own.loose.delete(c.person);
+    const undo = () => { back(); if (answers) own.loose.set(c.person, open); };
+    if (row) { toast(c.t('Changes saved.', 'Alterações guardadas.'), undo); POC.app.go('entry', row.id); return; }
+    done = true;
+    toastless(c, sheet, kind, now, before, undo);
+    strip.set(stripesOf(now));
+  });
+  inWords(c, $('#date', sheet));
+  document.fonts.ready.then(() => form.isConnected && hugIn(form));
+  if (row) wireDelete(c, sheet, { id: row.id, say: kind === 'sell' ? c.t('The purchases it came from get their units back.', 'As compras de onde saiu ficam outra vez com essas unidades.') : c.t('The units go back to where they were.', 'As unidades voltam para onde estavam.'), gone: kind === 'sell' ? c.t('Sale deleted.', 'Venda apagada.') : c.t('Transfer deleted.', 'Transferência apagada.'), to: 'transactions' });
+  show();
+  return strip;
+}
+/** After Save the same sentence, whole; for a sale, which purchases it came from. */
+function toastless(c, sheet, kind, now, before, undo) {
+  const id = POC.app.saved().at(-1).id, b = (x) => `<b>${x}</b>`, done = document.createElement('div');
+  const s = kind === 'sell' ? now.sales.find((x) => x.id === id) : now.moves.find((x) => x.id === id), day = c.f.date(s.date), units = c.amt(c.f.units(s.units, s.coin));
+  const say = kind === 'sell' ? c.t([`You sold ${b(units)}`, `on ${b(day)}`, `${atPlace(c, s.place)}`, `and got ${b(amt0(c, s.cents))}.`], [`Vendeste ${b(units)}`, `a ${b(day)}`, `${atPlace(c, s.place)}`, `e recebeste ${b(amt0(c, s.cents))}.`]) : c.t([`You moved ${b(units)}`, `on ${b(day)}`, `${fromPlace(c, s.place)}`, `${toPlace(c, s.to)}.`], [`Passaste ${b(units)}`, `a ${b(day)}`, `${fromPlace(c, s.place)}`, `${toPlace(c, s.to)}.`]);
+  savedTop(c, sheet, undo);
+  done.className = 'saved';
+  done.innerHTML = `<p class="saved-say" role="status">${say.map((x) => `<span>${x}</span>`).join(' ')}</p>
+    <p class="saved-warm">${kind === 'sell' ? (now.empty || !now.held.length ? c.t('Nothing is left to hold. Everything stays written down.', 'Já não tens nada, mas fica tudo escrito.') : c.t('Stripes get narrower with a sale. They never lose a shade.', 'Com uma venda as riscas ficam mais estreitas. Nunca perdem tom.')) : c.t('The strip stays as it was.', 'A faixa fica como estava.')}</p>
+    ${kind === 'sell' ? partsHTML(c, s) : ''}
+    ${savedWays(c, c.href('entry', id), kind === 'sell' ? c.t('See this sale', 'Ver esta venda') : c.t('See this transfer', 'Ver esta transferência'))}`;
+  $('form', sheet).replaceWith(done);
+  wireSaved(done);
+}
+/** Which purchases a sale came from, how long each had been held on that day, and how much of each. */
+function partsHTML(c, s, max = 6) {
+  const list = s.parts, far = Math.max(1, ...list.map((x) => exactYears(POC.age(x.p.date, s.date))));
+  const li = (x) => { const a = POC.age(x.p.date, s.date); return `<li><a class="row" href="${c.href('purchase', x.p.id)}"><span class="row-band">${bandHTML(a, (isSmall() ? 60 : 84) / far)}</span><span class="row-age">${Cap(c.f.time(x.p.date, s.date))}</span><span class="row-date">${c.t('bought', 'de')} ${c.f.date(x.p.date, { short: true })}</span><span class="row-paid t">${c.amt(c.f.units(x.units, s.coin))}</span>${opens}</a></li>`; };
+  return `<section class="came-from"><h2>${c.t('Where it came from', 'De onde saiu')}</h2><ul class="rows">${list.slice(0, list.length === max + 1 ? max + 1 : max).map(li).join('')}</ul>${list.length > max + 1 ? `<details><summary>${icon('down', 20)}${c.t(`${list.length - max} more`, `Mais ${list.length - max}`)}</summary><ul class="rows">${list.slice(max).map(li).join('')}</ul></details>` : ''}</section>`;
+}
+
+/* ---------- the plan: a reminder the person sets, and nothing else ---------- */
+function planeditHTML(c, back) {
+  const p = c.M.plan, coin = p?.coin ?? 'BTC';
+  return formHTML(c, {
+    title: p ? c.t('Change the plan', 'Mudar o plano') : c.t('Set a buy day', 'Escolher um dia de compra'), back, lead: c.t('A reminder for yourself, on the day you pick.', 'Um lembrete para ti, no dia que escolheres.'),
+    rows: [
+      blankHTML('euros', c.t('I buy', 'Compro'), c.t('Amount', 'Montante'), '', euroField(c, 'euros', p && !c.hidden ? String(p.euros) : '').replace('is-hug', 'is-big is-hug'), 'is-amount', errorHTML('euros')),
+      blankHTML('coin', c.t('of', 'de'), c.w.coin, '', pickHTML('coin', ['BTC', 'ETH'].map((k) => [k, POC.name[k]]), coin)),
+      blankHTML('day', c.t('on the', 'no dia'), c.t('Day of the month', 'Dia do mês'), '', pickHTML('day', Array.from({ length: 28 }, (_, i) => [i + 1, c.t(c.f.nth(i + 1), String(i + 1))]), p?.day ?? Math.min(28, +c.M.today.slice(8)))),
+      blankHTML('place', c.t('at', 'na'), c.t('Where', 'Onde'), c.w.optional, `<div class="input"><input id="place" name="place" autocomplete="off" value="${p?.place ?? ''}"></div>`),
+    ],
+    note: `<p class="note">${c.t('Days stop at the 28th, so that every month has one.', 'Os dias vão até 28, para que todos os meses o tenham.')}</p>`, save: c.t('Save plan', 'Guardar plano'),
+    more: p ? `<div class="delete"><button type="button" class="link is-small" data-stop>${c.t('Remove the plan', 'Retirar o plano')}</button></div>` : '',
+  });
+}
+function mountPlan(c, sheet) {
+  const form = $('form', sheet), el = (n) => form.elements[n];
+  form.addEventListener('input', () => hugIn(form));
+  document.fonts.ready.then(() => form.isConnected && hugIn(form));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cents = POC.app.toCents(el('euros').value);
+    if (!(cents > 0)) { $('#e-euros', form).textContent = c.t('Type the amount, for example 100.', 'Escreve o montante, por exemplo 100.'); el('euros').setAttribute('aria-invalid', true); el('euros').focus(); return; }
+    const undo = POC.app.setPlan({ coin: el('coin').value, euros: cents / 100, day: +el('day').value, place: el('place').value.trim() });
+    toast(c.t('Plan saved.', 'Plano guardado.'), undo);
+    POC.app.go('plan');
+  });
+  $('[data-stop]', form)?.addEventListener('click', () => { toast(c.t('Plan removed. Your purchases stay.', 'Plano retirado. As tuas compras ficam.'), POC.app.setPlan(null)); POC.app.go('plan'); });
+  return [];
+}
+
+/* ---------- dates for the person's own calendar ---------- */
+function calendarHTML(c, back) {
+  const { M } = c, year = POC.addYears(M.today, 1), turning = M.upcoming.filter((p) => p.next <= year), days = [...new Set(turning.map((p) => p.next))].length, young = M.held.filter((p) => !p.past365);
+  const box = (id, on, name, say) => `<li><label class="tickrow"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${name}</b><span class="quiet">${say}</span></span></label></li>`;
+  const list = [
+    M.plan && box('c-plan', true, c.t('Your buy day', 'O teu dia de compra'), c.t(`On the ${c.f.nth(M.plan.day)} of every month`, `No dia ${M.plan.day} de cada mês`)),
+    turning.length && box('c-turn', true, c.t('Birthdays', 'Aniversários'), c.t(`${c.w.purchases(turning.length)} on ${days === 1 ? 'one day' : days + ' days'}, in the next twelve months`, `${c.w.purchases(turning.length)} em ${days === 1 ? 'um dia' : days + ' dias'}, nos próximos doze meses`)),
+    c.rule && young.length && box('c-365', false, c.t('The day a purchase reaches 365 days', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} still to reach it, one date each`, `${c.w.purchases(young.length)} por lá chegar, uma data para cada`)),
+  ].filter(Boolean);
+  return `${sheetTop(c, c.t('Add to calendar', 'Adicionar ao calendário'), back)}
+    ${list.length ? `<p class="sheet-lead">${c.t('You get one file, and your calendar does the reminding.', 'Recebes um ficheiro, e quem te lembra é o teu calendário.')}</p>
+    <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>
+      <p class="note">${c.t('Calendars are often kept online. So the file has the coin and the date, and no amount.', 'Muitos calendários ficam guardados na internet. Por isso o ficheiro leva a moeda e a data, e nenhum montante.')}</p>
+      <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing"><p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p></div>`}`;
+}
+function mountCalendar(c, sheet) {
+  $('form', sheet)?.addEventListener('submit', (e) => { e.preventDefault(); toast(c.t('The file is in your downloads. Open it, and your calendar takes over.', 'O ficheiro está nas transferências. Abre-o, e o calendário trata do resto.')); $('[data-close]', sheet).click(); });
+  return [];
+}
+
+/* ---------- keys, for a desktop ---------- */
+const KEYS = (c) => [['1 – 4', c.t('Home, Holdings, Transactions, Plan', 'Início, Ativos, Transações, Plano')], ['A', c.w.add], ['/', c.t('Search transactions', 'Procurar nas transações')], ['H', c.t('Hide or show amounts', 'Ocultar ou mostrar valores')], ['J  K', c.t('The next older or newer purchase', 'A compra anterior ou a seguinte')], ['← →', c.t('Along the strip or the chart', 'Percorrer a faixa ou o gráfico')], ['Esc', c.t('Close', 'Fechar')], ['?', c.t('This list', 'Esta lista')]];
+const keysHTML = (c, back) => `${sheetTop(c, c.t('Keyboard shortcuts', 'Atalhos de teclado'), back)}<dl class="keys">${KEYS(c).map(([k, v]) => `<div><dt>${k.split('  ').map((x) => `<kbd>${x}</kbd>`).join(' ')}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="sheet-lead quiet">${c.t('You can turn them off in Settings.', 'Podes desligá-los nas Definições.')}</p>`;
+document.addEventListener('keydown', (e) => {
+  if (!own.keys || !shown || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select,textarea') || shown.screen === 'landing' || shown.screen === 'pricing') return;
+  const k = e.key.toLowerCase(), to = (s) => { e.preventDefault(); POC.app.go(s); };
+  if (isSheet(shown.screen)) return;
+  if ('1234'.includes(k)) to(NAV[+k - 1]);
+  else if (k === 'a') to('add');
+  else if (k === 'h') POC.app.set({ hide: shown.hidden ? '' : '1' });
+  else if (k === '?') to('keys');
+  else if (k === '/') { to('transactions'); setTimeout(() => $('#find')?.focus(), 60); }
+  else if ((k === 'j' || k === 'k') && shown.screen === 'purchase') { const list = shown.M.purchases, i = list.findIndex((p) => p.id === oneOf(shown).id) + (k === 'j' ? -1 : 1); if (list[i]) POC.app.go('purchase', list[i].id); }
+});
+
+const SHEETS = { add: [addHTML, mountAdd], edit: [addHTML, mountAdd], sale: [saleHTML, mountOut], transfer: [transferHTML, mountOut], planedit: [planeditHTML, mountPlan], calendar: [calendarHTML, mountCalendar], keys: [keysHTML, () => []] };

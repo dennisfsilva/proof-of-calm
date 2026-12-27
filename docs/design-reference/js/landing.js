@@ -1,0 +1,129 @@
+/* The public page. Its picture is the real eleven-year record; below it stand the app's own pieces, live. */
+const RAISED = 'p86';
+const demoOf = { new: ['Three weeks', 'Três semanas'], steady: ['Three years', 'Três anos'], long: ['Eleven years', 'Onze anos'] };
+/** The reader's own purchase is counted to their own today; the sample ends earlier. Whichever is later, so that a slow clock harms nobody. */
+const latest = (c) => { const real = new Date().toLocaleDateString('sv'); return real > c.M.today ? real : c.M.today; };
+const startHTML = (c) => `<a class="btn" href="${c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none'}">${c.w.start}</a>`;
+
+function landingHTML(c) {
+  return `<div class="land is-${c.lang}"><main>
+    <section class="land-first">${landTopHTML(c)}
+      <div class="land-say"><h1>${c.t('Every purchase <br>has a birthday.', 'Cada compra <br>faz anos.')}</h1>
+        <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
+          <div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a></div></div>
+      <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>
+      <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Yours starts with one.', 'Um exemplo. O teu começa com uma compra.')}</p></div></section>
+
+    <section class="land-hard" aria-labelledby="h-hard"><div class="land-text"><h2 id="h-hard">${c.t('See it on a hard day', 'Vê como fica num dia difícil')}</h2>
+        <p><span class="hard-say"></span> ${c.t('We chose a hard year for the sample on purpose.', 'Foi de propósito que escolhemos um ano difícil.')}</p>
+        <p>${c.t('The stripes know nothing of prices. On the worst day they look as they did on the best.', 'As riscas não querem saber de preços. No pior dia estão como no melhor.')}</p>
+        <div class="choice" role="group" aria-label="${c.t('Whose record', 'De quem é o registo')}">${Object.entries(demoOf).map(([k, v]) => `<button type="button" data-demo="${k}" aria-pressed="${own.demo === k}">${c.t(...v)}</button>`).join('')}</div>
+        <p class="land-open"></p></div>
+      <div class="demo"></div></section>
+
+    <section class="land-date" aria-labelledby="h-date"><div class="land-text"><h2 id="h-date">${c.t('Try it with one date', 'Experimenta com uma data')}</h2>
+        <p>${c.t('The day you bought is all it takes. This is how old that purchase is now.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}</p>
+        <div class="field-row"><label for="tried">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="tried" value="${own.tried}" min="2009-01-03" max="${latest(c)}" aria-describedby="e-tried"></div></div></div>
+      <div class="tried" aria-live="polite"></div></section>
+
+    <section class="land-plain" aria-labelledby="h-plain"><h2 id="h-plain">${c.t('What it does <br>and doesn’t do', 'O que faz <br>e o que não faz')}</h2>${pieceHTML(c)}<div class="plain-grid">
+        <div><h3>${c.t('It keeps', 'Guarda')}</h3><p>${c.t('Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you.', 'Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo.')}</p></div>
+        <div><h3>${c.t('It reads', 'Lê')}</h3><p>${c.w.reads}</p></div>
+        <div><h3>${c.t('It leaves out', 'Deixa de fora')}</h3><p>${c.t('Price alerts. Your phone has enough to say. News, market movers and rewards for opening it every day: they will find you anyway. And your exchange login, which is none of our business.', 'Alertas de preço. O teu telemóvel já fala que chegue. Notícias, as maiores subidas do dia e prémios por abrires a aplicação todos os dias: hão de encontrar-te na mesma. E o acesso à tua corretora, que não é da nossa conta.')}</p></div>
+        <div><h3>${c.t('It costs', 'Custa')}</h3><p>${c.t('Nothing.', 'Nada.')} ${c.w.freeRecord} ${c.w.plus} <a href="${c.href('pricing')}">${c.t('Pricing', 'Ver o preço')}</a></p></div></div></section>
+
+    ${privateHTML(c)}${makerHTML(c)}${endHTML(c)}${mailHTML(c)}
+  </main>${landFootHTML(c)}</div>`;
+}
+
+/** One purchase of each age from the sample record, as Holdings lists them: a real piece of the app beside the words. */
+function pieceHTML(c) {
+  const L = POC.model('long', 'ordinary'), pick = [11, 8, 6, 4, 2, 0].map((n) => L.held.find((p) => p.age.years === n && p.coin === 'BTC')).filter(Boolean);
+  return `<div class="sample-piece"><p class="piece-s">${c.w.sample}</p><ul class="rows">${pick.map((p) => `<li><span class="row"><span class="row-band">${bandHTML(p.age, 76 / 11.1)}</span><span class="row-age">${Cap(c.f.time(p.date, L.today))}</span><span class="row-date">${c.f.date(p.date, { short: true })}</span><span class="row-paid t">${c.f.money(p.paid)}</span></span></li>`).join('')}</ul></div>`;
+}
+
+function landing(c, page) {
+  page.innerHTML = landingHTML(c);
+  mountPublic(c, page);
+  const L = POC.model('long', 'ordinary'), words = $('.land-words', page), cl = { ...c, M: L };
+  /* its words first, so that the picture is read as purchases with dates and never as a chart of prices */
+  const wordsOf = (p) => `<span>${c.t('Each stripe is one purchase, <span class="piece">a shade deeper on every birthday.</span>', 'Cada risca é uma compra, <span class="piece">um tom mais escura a cada aniversário.</span>')}</span><b>${c.t(`This one is ${c.f.time(p.date, L.today)} old.`, `Esta tem ${c.f.time(p.date, L.today)}.`)}</b><span>${c.t(`${POC.name[p.coin]}, bought ${c.f.date(p.date)} for ${c.f.money(p.paid)}.`, `${POC.name[p.coin]}, ${c.f.money(p.paid)} a ${c.f.date(p.date)}.`)}</span>`, tell1 = (p) => { words.innerHTML = wordsOf(p); };
+  const raised = L.purchases.find((p) => p.id === RAISED);
+  const intro = () => tell1(raised);
+  intro();
+  /* room for the longest of these lines, so that the strip stands still under a finger */
+  const kinds = [...new Map(L.held.map((p) => [wordsOf(p).replace(/<[^>]+>/g, '').replace(/[a-zç]+/gi, (x) => x.length).replace(/\d/g, '8'), p])).values()];
+  const room = () => {
+    const probe = document.createElement('div');
+    probe.className = 'is-probe';
+    probe.innerHTML = kinds.map((p) => `<div class="land-words">${wordsOf(p)}</div>`).join('');
+    words.after(probe);
+    words.style.minHeight = Math.max(...[...probe.children].map((x) => x.offsetHeight)) + 'px';
+    probe.remove();
+  };
+  let stripH = 200;
+  const strip = mountStrip($('.land-strip .strip-host', page), { c: cl, list: stripesOf(L).map((s) => ({ ...s, turns: 0 })), raise: RAISED, labels: isWide() ? 25 : 21, year: isWide() ? 6 : undefined,
+    height: () => stripH,
+    follow: { label: c.t('The sample’s purchases, oldest first', 'As compras do exemplo, da mais antiga à mais recente'), say: (p) => `${POC.name[p.coin]}. ${c.f.time(p.date, L.today)}. ${c.f.date(p.date)}, ${c.f.money(p.paid)}.`, show: tell1, rest: intro } });
+  /* the first screen ends exactly where the window does: the strip takes what the words leave */
+  const tall = () => { room(); stripH = within(stripH + innerHeight - $('.land-first', page).offsetHeight, isWide() ? 190 : 140, isWide() ? 540 : 320); strip.draw(); };
+  tall();
+  document.fonts.ready.then(() => page.contains(strip.host) && tall());
+  addEventListener('resize', tall);
+  /* once: eleven years come in from the left, and then the one purchase that the words are about steps forward */
+  if (!still() && !own.played.has('landing')) {
+    own.played.add('landing');
+    const both = [strip.host, words], there = () => both.forEach((e) => e.classList.remove('is-coming'));
+    both.forEach((e) => e.classList.add('is-coming'));
+    $('.strip-touch', strip.host).animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 950, delay: 60, easing: 'cubic-bezier(.4,.05,.3,1)', fill: 'backwards' }).finished.then(there, there);
+  }
+
+  /* a hard day, with the app's own pieces */
+  let demo = null;
+  const hard = () => {
+    const M = POC.model(own.demo, 'down'), cd = { ...of(c, M), person: own.demo, day: 'down', hidden: false, amt: (x) => `<span class="amt">${x}</span>`, plain: (x) => x, rule: false }, young = isYoung(M), host = $('.demo', page);
+    demo?.destroy();
+    host.innerHTML = `<div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div>${young ? `<section class="mine"><h3>${Cap(monthsOf(cd, M))}</h3>${monthHTML(cd, M, true)}</section>` : `<div class="chart-host" data-chart="value"></div>${rangesHTML(cd, M)}`}</div>`;
+    demo = mountPicture(cd, M, host, { sample: true, stripHeight: () => (isWide() ? 104 : 96), labels: isWide() ? 20 : 19, chartHeight: () => (isWide() ? 252 : 206) });
+    $('.hard-say', page).textContent = { new: c.t('Three purchases in, and a third under.', 'Três compras, e já valem menos um terço do que custaram.'), steady: c.t('Three years in, and a third under.', 'Três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t('Eleven years in, on that same day.', 'Onze anos a comprar, nesse mesmo dia.') }[own.demo];
+    $('.land-open', page).innerHTML = `<a class="link" href="#home?person=${own.demo}&amp;day=down&amp;sample=1">${c.t('Open this record in the app', 'Abrir este registo na aplicação')}</a>`;
+    for (const b of $$('[data-demo]', page)) b.setAttribute('aria-pressed', b.dataset.demo === own.demo);
+  };
+  hard();
+  $('.land-hard .choice', page).addEventListener('click', (e) => { const b = e.target.closest('[data-demo]'); if (b) { own.demo = b.dataset.demo; hard(); } });
+
+  /* one date of the reader's own */
+  let rule = null, told = null, typing = 0, high = 0;
+  const input = $('#tried', page), out = $('.tried', page);
+  const tell = () => {
+    clearTimeout(typing);
+    const d = isDay(input.value) ? input.value : '', today = latest(c);
+    if (d === told) return;
+    told = d;
+    const no = !d ? c.t('Choose the day you bought.', 'Escolhe o dia em que compraste.') : d > today ? c.t('That day has not come yet.', 'Esse dia ainda não chegou.') : d < '2009-01-03' ? c.t('Bitcoin did not exist yet.', 'A Bitcoin ainda não existia.') : '';
+    input.setAttribute('aria-invalid', !!no);
+    /* no day, no answer: its place stays as tall as it was, empty, and says why, so that nothing below it moves */
+    if (no) { const h = out.offsetHeight; rule?.destroy(); rule = null; out.innerHTML = `<div style="min-height:${h}px"><p class="tried-none" id="e-tried">${no}</p></div>`; return; }
+    own.tried = d;
+    const age = POC.age(d, today), next = POC.addYears(d, age.years + 1), day365 = POC.addDays(d, 365);
+    rule?.destroy();
+    out.innerHTML = `<div class="field ${tone(age.years)}"><div class="field-in"><p class="lead">${age.days ? c.t('Held for', 'Contigo há') : c.t('Bought', 'Comprada')}</p>${bigAge(c, d, today, 'p')}<p class="under">${c.t(`Bought ${c.f.date(d)}`, `Comprada a ${c.f.date(d)}`)}</p></div><div class="ruler"></div></div>
+      ${facts([[c.t('Next birthday', 'Próximo aniversário'), `${c.f.date(next)}<small>${c.w.years(age.years + 1)}</small>`], ])}${c.rule ? ruleHTML(c, c.w.day365({ date: d, day365, past365: day365 <= today }), c.w.leapNote({ date: d, day365 })) : ''}`;
+    rule = ruler($('.ruler', out), age);
+    hold();
+  };
+  const hold = () => { high = Math.max(high, out.offsetHeight); out.style.minHeight = high + 'px'; }, anew = () => { high = 0; out.style.minHeight = ''; hold(); };
+  tell();
+  const wide = onResize(out, anew);
+  document.fonts.ready.then(() => out.isConnected && anew());
+  /* between two digits a typed date is for a moment empty, or in the year 2, 20 and 201: that is no answer yet, and the next key gets time */
+  let digit = false;
+  input.addEventListener('keydown', (e) => { digit = /^\d$/.test(e.key); });
+  const heard = () => { clearTimeout(typing); if (digit && !(isDay(input.value) && input.value >= '1000')) typing = setTimeout(tell, 900); else tell(); };
+  input.addEventListener('input', heard);
+  input.addEventListener('change', heard);
+  input.addEventListener('blur', tell);
+  inWords(c, input);
+
+  return [strip, { destroy: () => { clearTimeout(typing); wide(); demo?.destroy(); rule?.destroy(); removeEventListener('resize', tall); } }];
+}

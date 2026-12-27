@@ -6,6 +6,8 @@
     // (ADR-0005, Deviations).
     "catalog": "error"
   },
+  // The approved mock-up: a page opened by hand, which nothing imports (docs/design-reference/README.md).
+  "ignore": ["docs/design-reference/**"],
   "workspaces": {
     "apps/web": {
       // The document, the prerender entry, the function and its Vercel entry, the worker (esbuild builds it

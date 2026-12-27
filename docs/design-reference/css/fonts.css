@@ -1,0 +1,15 @@
+/* Besley, and Source Sans 3 under the name Reference Sans: fonts/README.md says why and where from. */
+@font-face {
+  font-family: 'Besley';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: block;
+  src: url(../fonts/besley-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Reference Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url(../fonts/reference-sans-latin.woff2) format('woff2');
+}
