@@ -23,6 +23,7 @@
       "**/packages/app/src/features/settings/components/tax-year-export*",
       "**/packages/app/src/features/settings/fixtures/tax-year-*",
       "**/packages/core/test/tax-year/**",
+      "docs/design-reference/**",
       "docs/LEGAL.md",
       "docs/BRAND.md",
       "docs/PRODUCT.md",

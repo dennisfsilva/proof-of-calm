@@ -37,9 +37,9 @@ docs:
 # The public record page (M3)
 
 > 2026-12-27: this file describes the page as built. The public site of `docs/UX.md` takes its place
-> (ADR-0067), and the counted doors and the price page go with it (ADR-0068). The rules below on
-> what leaves the device, storage, the CSP and the script budget hold for every new island that
-> handles a person's purchases.
+> (ADR-0067), and the counted doors and the price page go with it (ADR-0068). The page is frozen: only a
+> defect is mended in it. New pages and islands follow `site.md`, and this file is deleted with the page
+> (`docs/ROADMAP.md` M4).
 
 The stateless page where a person types purchases or reads an exchange file and sees the record on
 the device: its island `apps/web/src/site/islands/record.ts` (the long view drawn by

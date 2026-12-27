@@ -5,18 +5,17 @@ place, what was invested against what it is worth, how long each one has been he
 year older. The record stays on your own device, with no account. One price a day, no news, no price
 alerts. For people in Portugal first, in European Portuguese and English.
 
-The app as built is still the planner of M2 and the public page of M3. The rework builds the design system
-first, then the public site, then the app (ADR-0070).
+What runs is still the planner of M2 and the public page of M3. The rework builds the design system
+first, then the public site (by 28 February 2027), then the free app (by 1 April 2027), as ADR-0070 orders it.
 
 - What it is, how it speaks and looks, its screens: `docs/PRODUCT.md`, `docs/BRAND.md`, `docs/UX.md`; the
   approved screens: `docs/design-reference/README.md`
 - Working in this repository: `CLAUDE.md`
-- What comes when: `docs/PRODUCT.md` §7; the milestones and their sessions: `docs/ROADMAP.md`, whose M4 and M5
-  `/crew:roadmap` writes again
+- What comes when: `docs/PRODUCT.md` §7; the milestones, their sessions and weeks: `docs/ROADMAP.md`
 - The rules every session follows: `docs/BUILD-PROMPT.md`
 - Decisions: `docs/ADR/`
 - Owner steps: `docs/OWNER-SETUP.md`
 - The history before 2026-11-08, with its issues and pull requests: the private
   dennisfsilva/proof-of-calm-archive (ADR-0051)
 
-Status (2026-12-27): M4 in progress. Tracker: #890. Next: /crew:roadmap
+Status (2026-12-27): M4 in progress. Tracker: #890. Next: /crew:next-checkpoint

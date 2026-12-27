@@ -14,12 +14,16 @@ docs:
   - path: docs/ADR/0019-persistence.md
   - path: docs/ADR/0020-ui-state.md
   - path: docs/ADR/0054-move-between-venues.md
+  - path: docs/ADR/0071-new-app-beside-the-planner.md
+    sections: items 6 to 8 (the trial database, the three deployments, going back)
+  - path: docs/ADR/0072-a-record-without-a-plan.md
+    sections: items 1 to 8 (what is stored)
 ---
 
 # Storage and the store (packages/app)
 
 The idb adapter (rows, migrations, quarantine, outbox, history cache) and the Zustand stores.
-A defect here loses a person's plan; this is the tier-2 part of `packages/app`.
+A defect here loses a person's record; this is the tier-2 part of `packages/app`.
 
 Rules and the tool that checks each:
 
@@ -33,6 +37,10 @@ Rules and the tool that checks each:
   the fields it does not read (reads forward, reads back and rewrites; `idb-store.test.ts`). Removing
   a field from such a record needs an explicit delete (a numbered migration or a write that drops
   the key), because the merged write keeps every key it does not know.
+- On trial the new app opens a database of its own name and never the planner's (ADR-0071 item 6). The
+  database's version does not rise: the record's row takes the next payload version (ADR-0072 item 1),
+  and the planner's writer stays at the version it has.
+- Taking the plan away and deleting the record are two different writes (ADR-0072, Consequences).
 - One transaction per write: the rows (stamped with the one local device id and no outbox copy
   before sync, which comes later, ADR-0068 item 6, ADR-0019 Readings 2026-11-24), then the snapshot, then the cross-tab channel (`docs/ARCHITECTURE.md`, data flow). The domain store writes whole entities.
 - Export and import stay round-trip exact (`docs/DOMAIN.md` §3.13); the prototype import follows §7.

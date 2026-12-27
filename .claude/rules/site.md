@@ -1,0 +1,63 @@
+---
+paths:
+  - "**/apps/web/src/site/**"
+  - "**/apps/web/lib/site/**"
+  - "**/apps/web/lib/counts/**"
+  - "**/apps/web/middleware.ts"
+  - "**/apps/web/messages/**"
+tier: 2
+security: true
+proof: the request tests of every address the branch touches (status, noindex, canonical, the other language, sitemap) and its pages on desktop and iphone in both languages, with the run id
+docs:
+  - path: docs/UX.md
+    sections: §3 (the public site); §12 (what is settled)
+  - path: docs/design-reference/README.md
+  - path: docs/BRAND.md
+    sections: §2 and §3 (the voice, the words); §5 (the strip)
+  - path: docs/LEGAL.md
+    sections: §4 to §6 (where legal words stand, the pages, the questions for new words); §9 (what is open before the first public page)
+  - path: docs/GROWTH.md
+    sections: §2 (what people are told, the addresses); §6 (what is counted)
+  - path: docs/ADR/0070-the-season-and-the-order-of-building.md
+  - path: docs/ADR/0063-measurement-record.md
+  - path: docs/ADR/0045-host-vite-spa.md
+    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
+  - path: docs/ENGINEERING.md
+    sections: §4 (the islands' script budgets)
+---
+
+# The public site (apps/web)
+
+Prerendered pages, each with at most one small script (an island), in Portuguese and English. Tier 2 because a page
+states the law, shows dates a person may act on, is counted, and is seen by everybody.
+
+Rules and the tool that checks each:
+
+- **One table of pages**, `apps/web/lib/site/pages.ts`: name, address in each language, open to search or not, counted
+  or not, its island. Head, foot, sitemaps, header rules, the middleware's matcher and the tests read it (`indexing.test.ts`,
+  `vercel-config.test.ts`, `links.test.ts`). An address never changes once its page is open.
+- Addresses have no slash at the end (`trailingSlash` is false), so a rule written for "/en/" misses "/en"; and
+  `Disallow` in robots.txt matches by beginning, so "/en/price" covers "/en/pricing" as well (request tests).
+- Every page of `docs/UX.md` §3 exists in both languages and names the other one both ways; the two pages behind the
+  answers about shares and ETFs are Portuguese only. Nobody is redirected by address or browser.
+- **The page is whole before any script runs.** An island holds no React and no words: the words stand in the markup, where
+  the word lint reads them (`apps/web/scripts/bundle-islands.test.ts`, `pnpm validate:content`).
+- No `style` attribute in the markup: the policy drops it. Widths and shades are SVG attributes and classes
+  (`apps/web/e2e/csp.spec.ts`).
+- Nothing typed on a page leaves the device: not in a request, not in an address but behind the `#`. No page asks for a
+  price; samples carry their closes from the build (the page's e2e request log).
+- Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. A
+  sample's day is fixed in its data; the daily rebuild must not move it.
+- What a page says is true on the day it is read: of the app, the price, the counts. A new count or a new thing kept in the
+  browser changes the Privacy or Cookie-free page in the same pull request (`docs/SECURITY.md` §2, `docs/LEGAL.md` §5).
+- No page links to the planner of M2 or offers to install it (ADR-0071).
+- A page is opened to search only by a pull request that the owner merges (`docs/BUILD-PROMPT.md`).
+
+Security checklist: the reviewer applies it (headers and CSP, input at the boundary, what is counted).
+
+Empirical gate (named in the PR's Proof section): the request tests above and the page's e2e on desktop and iphone in both
+languages, with scripts and without, green in the branch's CI run, with its id.
+
+Escape hatch: a CSP relaxation follows `web.md`'s.
+
+Review: tier 2 (reviewer with the security checklist, then a refuter over every finding), plus counsel and brand on words.

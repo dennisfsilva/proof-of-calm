@@ -1,10 +1,11 @@
 # Proof of Calm: what this repository adds to the process
 
 **The direction** is in `docs/PRODUCT.md`, `docs/BRAND.md` and `docs/UX.md`, drawn screen by screen in
-`docs/design-reference/README.md` and decided in ADR-0065 to ADR-0070. The owner approved the direction
+`docs/design-reference/README.md` and decided in ADR-0065 to ADR-0072. The owner approved the direction
 on 2026-12-25 and the screens on 2026-12-27; where a session decided something, the record's Deciders
 line says so. These records supersede ADR-0060 and ADR-0064, and ADR-0061's order and its rule for
-adding anything.
+adding anything. What gets built when, and what holds in every session of the running milestone:
+`docs/ROADMAP.md`, "From M4 on".
 
 The process is the `crew` plugin: sessions run with `/crew:next-checkpoint`, `/crew:progress` shows
 where things stand, and the plugin's README owns the roster, the loop, the tier model and the three
@@ -26,7 +27,10 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   what is still in doubt after that is left out.
 - The stop rule (ADR-0061): each session line of `docs/ROADMAP.md` ends with its estimated number of
   sessions; a topic that reaches twice that number stops, and its session reports in the info box and
-  waits for the owner. M3 stops at 20 sessions.
+  waits for the owner.
+- What the approved reference does not draw is drawn there first, in both languages, and shown to the owner.
+  The pull request that brings it is labelled `needs-owner`. After three days without an answer the session
+  builds it as drawn and says so on the tracker; nothing opens to people before the owner has said yes.
 - Brief lessons: `docs/BRIEF-LESSONS.md`, 376 lessons, 324 of them from M1 and M2. The planner
   searches it for each branch's paths and kind of change and quotes the lessons that match in the
   design note; a new lesson goes there.
@@ -38,8 +42,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - Storage and migrations, import and export, the record file: a forward read test and a rollback read
   test, by name.
 - Money and dates (the core, jurisdictions, templates, facts): the golden fixtures, and a dated source.
-- The public record page (`.claude/rules/record-page.md`): its e2e on desktop and iphone (no input in
-  any request, a reload keeps the record, the record file restores in the app) and its script budget.
+- The public site (`.claude/rules/site.md`): the request tests of every address the branch touches (status,
+  noindex, canonical, the other language, the sitemap), its pages on desktop and iphone in both languages
+  with scripts and without, no input in any request, and the script budget of its island.
+- The record page of M3 (`.claude/rules/record-page.md`), until it leaves: its e2e on desktop and iphone (no
+  input in any request, a reload keeps the record, the record file restores in the app).
 - Legal texts and legal research (`.claude/rules/legal.md`): ADR-0062's verification table.
 - Flows and screens: the evaluator on the two projects in `.claude/crew.json`, light and dark.
 
@@ -48,8 +55,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - Adding or updating visual baselines: their own PR, labelled `needs-owner`, never merged by a
   session; deleting a baseline that no longer matches goes in the PR that changes the screen. The
   delegation of 2026-11-18 for compared baselines ended with M2.
-- Merging the PR that makes the landing page the home page (ADR-0067) and the `PUBLIC_INDEXABLE`
-  switch.
+- Merging the PR that makes the landing page the home page (ADR-0067), any PR that adds a page to those
+  search engines may see (`PUBLIC_INDEXABLE` as built), and the PR that opens the app (ADR-0071).
 - Repository visibility, spending money, creating accounts or third-party resources, making anything
   public, anything under the owner's legal identity (filings, registrations, applications,
   signatures). Draft such items and continue with the rest. What falls due when: the table
@@ -61,9 +68,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   protection redirects the worker's script fetch there (`tools/lighthouse/vercel.ts` strips it from the
   other pages for every URL but the production origin); production and the local run assert it on
   every page.
-- The app as built is still M2's planner; its look, copy and navigation change in the sessions
-  `/crew:roadmap` writes (ADR-0066, ADR-0067). Until then a session changes no app string unless a
-  defect needs it.
+- What runs is still M2's planner and M3's page. The planner is frozen until the new app takes its place:
+  only a defect that can lose or change a record is mended there (ADR-0071).
 - German is set aside (ADR-0061): hidden, nothing new translated; a check that fails a German file
   because the English changed is fixed by deleting the German text.
 - The public site opens to people and to search engines by 2027-02-28, the free app by 2027-04-01

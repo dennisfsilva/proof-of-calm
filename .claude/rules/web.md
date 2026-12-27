@@ -13,6 +13,7 @@ docs:
     sections: "The API, the hosts and the store wrapper"
   - path: docs/ENGINEERING.md
     sections: §2 (Tests and content reviews)
+  - path: docs/ADR/0071-new-app-beside-the-planner.md
   - path: docs/ADR/0029-uk-visitors.md
   - path: docs/ADR/0032-repository-architecture.md
   - path: docs/ADR/0045-host-vite-spa.md
@@ -49,11 +50,14 @@ Rules and the tool that checks each:
 - Budgets: `apps/web/lighthouserc.json` holds the thresholds and the script budget on Today, run
   over `tools/serve/vercel-local.ts`; `lighthouse-vercel` measures production's deployment by itself
   and a preview at its branch URL only by dispatch.
-- The shell is one page: an app route is an `APP_ROUTES` entry in `packages/app`, rewritten to
-  `/app` by `vercel.json`, never a file in the host; a screen that breaks `pnpm build:export` fails
-  the PR.
+- Each app has one document (ADR-0071 item 2): the new one's is `app.html`, served for `/app` and
+  everything under it; the planner's becomes a second file, served for its seven routes, until the
+  switch. A screen is a route in `packages/app`, rewritten to its document by `vercel.json`, never a
+  file in the host; a screen that breaks `pnpm build:export` fails the PR.
 - The e2e suite (`pnpm test:e2e`) runs against the production build served by
   `tools/serve/vercel-local.ts`, or against a deployment with `BASE_URL` and the bypass secret.
+
+The site's pages, their addresses and the counts have rules of their own: `site.md`.
 
 Security checklist: the reviewer applies it to this path (secrets, input validation at the boundary,
 CSP and headers, auth and tokens, dependencies, CI permissions).

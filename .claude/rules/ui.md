@@ -11,6 +11,9 @@ docs:
   - path: docs/DESIGN.md
     sections: §3 to §5 for the tokens and type as built; §6 to §8 for spacing, layout and the component inventory; §10 for the checks
   - path: docs/ADR/0022-charts.md
+  - path: docs/ADR/0066-time-kept-the-strip-and-the-voice.md
+  - path: docs/ADR/0071-new-app-beside-the-planner.md
+    sections: item 3 (the approved look by default, the planner's frozen in one block)
   - path: docs/ADR/0043-class-names-joined-not-merged.md
   - path: docs/ADR/0045-host-vite-spa.md
     sections: §14 (the toast)
@@ -20,8 +23,8 @@ docs:
 
 Tokens, components and charts. The look is decided in `docs/BRAND.md` and drawn in the approved
 reference (`docs/design-reference/README.md`). `docs/DESIGN.md` owns every colour, type size,
-spacing step and radius as built, until the design system replaces them; a component carries none of
-them as literals.
+spacing step and radius as built; a component carries none of them as literals. Until the planner
+leaves there are two looks: the approved one by default, the planner's under `data-look="planner"`.
 
 Rules and the tool that checks each:
 
@@ -38,7 +41,14 @@ Rules and the tool that checks each:
 - shadcn sources are copied from the CLI's dry run and restyled on the tokens (the command is in
   `CLAUDE.md`); `packages/ui` imports `packages/core` types only, never `packages/app` or content
   (dependency-cruiser, `pnpm lint:deps`).
-- Charts follow ADR-0022: the maths lives in `packages/core`, the component only draws.
+- Colour says how long something has been held, and nothing else: no colour for a coin, a gain or a
+  loss (ADR-0066). Every picture can be read without it (reviewed; the contrast test on the tokens).
+- `packages/core` turns a record into stripes, bands and days (ADR-0022); where they stand in pixels
+  is a pure function in `packages/ui/src/lib`, and the component only draws. The public site draws
+  the same pictures without React and without a `style` attribute, so server markup carries neither
+  a measured width nor one (`packages/ui/src/lib/server-html.test.tsx`).
+- A shared component that needs more than other tokens for the new look becomes a new file; the old
+  one stays for the planner and leaves with it (ADR-0071 item 3).
 
 Empirical gate (named in the PR's Proof section): `pnpm storybook:test` green on the changed stories;
 a screen-level change also shows the two evaluator projects from `.claude/crew.json`.
