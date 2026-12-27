@@ -654,7 +654,7 @@ and the owner's steps take longer than that.
 | 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages, the calculator |
 | 8 Feb | 8, 9 | Read the Portuguese of the tools; merge the guide | The tools, whole in both languages |
 | 15 Feb | 9, 10 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
-| 22 Feb | 10, 11, 12 | Merge the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
+| 22 Feb | 10, 11, 12 | Merge the landing page as the home page and the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
 | 1 Mar | 12, 13 | Ask two or three creators | The first visit, Home |
 | 8 Mar | 13, 14 | Move the repository to an organization, if that is still wanted | The forms, Transactions, Holdings |
 | 15 Mar | 15, 16 | Read the Portuguese of the app | Everything but the switch |
@@ -1054,8 +1054,8 @@ accessibility.
    report and the privacy notice's words · web and content (tier 2), copy (counsel, brand) · Proven by 4, 5, 7 · 4
 9. The landing page · the samples worked out at build time, the live part, Pricing, Help and About · web (tier 2), copy
    (counsel, brand) · Proven by 4 · 4
-10. The site, checked and opened · `/`; the old pages out; Playwright raised, the planner's pictures out and the site's
-    made once; a stranger's walk; the launch list · web and CI (tier 2) · Proven by 6, 8 · 3
+10. The site, checked and opened · `/`; the old pages out, with their counts; Playwright raised, the planner's pictures
+    out and the site's made once; a stranger's walk; the launch list · web and CI (tier 2) · Proven by 6, 8 · 3
 11. The record without a plan · the core and the store on the record, beside what the planner calls; the record's row and
     the backup's version 7, on the trial database; the daily closes, their count and its words in the privacy notice ·
     core and storage (tier 2), web (tier 2), copy (counsel) · Proven by 7, 9, 11 · 4

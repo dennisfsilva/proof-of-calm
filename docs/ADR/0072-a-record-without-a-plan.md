@@ -28,8 +28,9 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 
 1. **One row for the record**, in the `plans` store under the same key, payload version 5. It holds the country with the
    version of its rules that the person last saw, the currency, the coins in use with their price ids, the plan or
-   none, what an older plan held (item 5), and the stamps. The database's version does not rise. Loading rewrites
-   nothing; the row becomes version 5 with the first change. The schema is `docs/DOMAIN.md` §2.1's.
+   none, what an older plan held (item 5), what an import asked and nobody has answered yet (item 8), and the stamps.
+   The database's version does not rise. Loading and looking rewrite nothing; the row becomes version 5 with the first
+   change. The schema is `docs/DOMAIN.md` §2.1's.
 2. **The country is empty until the person has confirmed it.** Until then no date under a rule is shown, and a sale
    takes the oldest purchases first, over all places, which its page says. Once confirmed, the profile alone decides the
    rule, the order and whether places count apart. If that moves a figure, the line that confirms the country says so.
@@ -53,7 +54,9 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
    `importId('poc-page-1|plan|' + createdAt)` (`packages/core/src/export/page-file.ts`). Any other row or backup
    keeps that country, since the planner's set-up asked.
 8. **Entries keep their version and their shape.** A new preference gets a new key and never a new value under an old
-   one, because the build before refuses the whole row over a value it does not know.
+   one, because the build before refuses the whole row over a value it does not know. **"I'll say later"**, about coins
+   that left an exchange, is no preference: the coin, the units, the day and the place stand in the record's row, so
+   that a backup carries the question to another device. It goes with the answer, or with the undo of its import.
 
 ### What a purchase cost
 

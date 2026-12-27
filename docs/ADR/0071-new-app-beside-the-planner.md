@@ -79,8 +79,9 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
   are the owner and whoever found the page by themselves.
 - The icons, the link's picture and the manifest are single files, so the planner carries the new mark as soon as it
   is made.
-- What somebody types during the trial stays in the trial. Back up and Restore carry it over, and the trial's database
-  is deleted by the third deployment, after the owner was told.
+- What somebody types during the trial stays in the trial. Only a backup saved before the first deployment carries it
+  over, because after it no screen opens the trial's database. The owner is told in time; the third deployment deletes
+  that database.
 - The new look's pictures are committed twice in all: the site's before it opens, the app's before it opens. Until
   then a pull request shows its screens, and the evaluator reads them.
 - `apps/mobile` follows with the second deployment. No store app is published (ADR-0070 item 4).
