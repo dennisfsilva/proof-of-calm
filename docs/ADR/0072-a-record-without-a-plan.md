@@ -39,16 +39,19 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 4. **Any number of coins** of the catalogue. The limit of twenty was the plan's.
 5. **The plan is one coin, one amount, a day from the 1st to the 28th, and a place if the person names one.** Taking it
    away leaves the record's row. An old plan becomes that when one coin alone has a share, its monthly amount is above
-   zero, and it is still buying on the day it is read: not ended, its last buy day not past, no pause open. Every other
-   old plan becomes none, and Plan offers to set a new one; several coins are not guessed at. **The old plan stays whole
-   inside the row** and in every backup, the person's own sentence included. No screen shows it.
+   zero, and it is still buying on the day it is read: not ended, its last buy day not past, no pause that covers that
+   day, and none without an end still to come. Every other old plan becomes none, and Plan offers to set a new one;
+   several coins are not guessed at. **The old plan stays whole inside the row** and in every backup, the person's own
+   sentence included. No screen shows it.
 6. **A holding rule somebody had set for themself no longer counts** (`docs/DOMAIN.md` §2.1). The profile's rule does:
    a rule of one's own beside a country's name would state the law wrongly. Where a date changes, one line says so once.
 7. **The backup's version 7** holds the record and its entries. Files of versions 2 to 6 are read through the same
-   function as an old row, which is given the day, and M3's record files open as a record without a plan. One of those
-   that names the generic country opens with the country empty, so that the person is asked: M3's page wrote the same for
-   "another country" and for no answer. Such a file is known by its plan's id, which the page derived from a fixed text
-   (`packages/core/src/export/page-file.ts`). A planner's row or backup keeps that country, since its set-up asked.
+   function as an old row, which is given the day, and M3's record files open as a record without a plan. If the
+   country in one is the generic one, it opens empty, so that the person is asked: M3's page wrote the same for "another
+   country" and for no answer. Such a plan is known wherever it stands, in the file, in a planner's row it was restored
+   into or in a backup of that row, because its id was worked out from the instant it was made:
+   `importId('poc-page-1|plan|' + createdAt)` (`packages/core/src/export/page-file.ts`). Any other row or backup
+   keeps that country, since the planner's set-up asked.
 8. **Entries keep their version and their shape.** A new preference gets a new key and never a new value under an old
    one, because the build before refuses the whole row over a value it does not know.
 
@@ -56,11 +59,11 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 
 9. **Paid is the amount plus the fee stored beside it, if there is one. What a sale brought in is its amount less that
    fee.** A person types what left the account or, for a sale, what arrived after fees; it is stored as the amount, with
-   no fee. An imported entry keeps both figures as its file has them. No table says that a purchase had no fee: it says
-   "paid, fees included".
-10. **Editing an imported purchase or sale shows that one figure.** Left as it is, both stored figures stay. Changed, the
-    fee stays and the amount takes the difference. A purchase's new figure that is not above its fee becomes the amount,
-    and the fee goes.
+   no fee. An entry that an import or the planner stored with a fee of its own keeps both figures. No table says that a
+   purchase had no fee: it says "paid, fees included".
+10. **Editing a purchase or a sale that has a fee of its own shows that one figure.** Left as it is, both stored
+    figures stay. Changed, the fee stays and the amount takes the difference. A purchase's new figure that is not above
+    its fee becomes the amount, and the fee goes.
 11. **An estimate is an entry whose units came from a day's close**, marked by the source it has today (`one-tap`).
     Typing units ends it, and clearing them brings it back. The units are worked out from the close as published and
     rounded towards zero. One that is stored is never worked out again when a later close arrives.
@@ -70,16 +73,20 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 ### What the figures count
 
 13. **Invested is what was paid for the units still held.** From each purchase it used, a sale takes the part of the
-    cost still in it that its units are of the units still in it at that moment. The running total is rounded to the
-    cent, never the parts, so the parts add up to the whole, and nothing that follows a sale changes its figure. Where no
-    network fee came before, this is the split of the tax-year file. What the sale brought in stands with the sale.
+    cost still in it that its units are of the units still in it at that moment. What has left a purchase is added up
+    exactly and shown rounded, half to even, to the cent, or to the paid figure's own last digit when it has more. A
+    sale's figure is the difference between two such totals. So the parts add up to the whole, and nothing that follows
+    a sale changes its figure. For a purchase without a fee of its own, and with no network fee before the sale, this is
+    the split of the tax-year file. What the sale brought in stands with the sale.
 14. **A network fee takes units and no cost.** What was paid stays with the units that remain, so a transfer leaves
     Invested alone, and a later sale of them carries it whole. One unit was bought for €100 and half of it sold, which
     took €50; a transfer then pays 0.1 units as its fee, and €50 stands behind the 0.4 units left. When a fee takes the
-    last units of a purchase, its cost passes to the next purchase of known cost that the transfer moved; without one, to
-    the oldest of that coin still held whose cost is known; without that, it leaves Invested and stands with the
-    transfer. Units that no purchase covered come off the oldest ones left, as built: a sale's with their share of the
-    cost, a fee's without.
+    last units of a purchase, what was paid for it, less what has left it as shown, passes to the next purchase of known
+    cost that the transfer moved; without one, to the oldest of that coin still held whose cost is known; without that,
+    it leaves Invested, and the total names it. **Units that no purchase covered on their day carry no cost either, a
+    sale's like a fee's.** They come off the oldest units left at the end, as built, and what was paid for those stays
+    in the record in the same way. One unit was bought for €100, two were sold, and three were bought later for €600:
+    the sale took €100 and always will have, and €600 stands behind the two units left.
 15. **The average price is Invested divided by the units held** whose cost is known. It is the price at which value
     equals what was invested, so it rises a little after a network fee.
 16. **The tax-year file keeps its own arithmetic** (ADR-0014), which follows a country's law and not this screen. Its
@@ -93,10 +100,11 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
     close of every coin and the date of each. That request is counted (ADR-0070 item 7). While the newest close on the
     device is older than yesterday's, it asks again, at most once an hour, at an address that is not counted: the closes
     are published in the morning, and whoever opens the app before that would otherwise keep an old price all day. The
-    device keeps the closes in the store it has for prices, under keys of their own, with the day of the last counted
-    request; each coin's series of closes, once a chart has needed it, stands beside them. The limit of 24 hours is
-    CoinGecko's and does not hold for them. Delete everything clears them. The worker keeps no copy. The landing page
-    and every sample carry their own closes and never ask.
+    device keeps the closes in its `prices` store, under keys of their own, with the day of the last counted request;
+    each coin's series of closes, once a chart has needed it, stands beside them, and never in `history`, which the
+    planner clears of whatever is older than 24 hours. That limit is CoinGecko's and does not hold for them. Delete
+    everything clears them all, so a device that is emptied and opened again on the same day counts twice; that is
+    accepted. The worker keeps no copy. The landing page and every sample carry their own closes and never ask.
 
 ## Consequences
 

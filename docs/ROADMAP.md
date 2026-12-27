@@ -658,7 +658,7 @@ and the owner's steps take longer than that.
 | 1 Mar | 12, 13 | Ask two or three creators | The first visit, Home |
 | 8 Mar | 13, 14 | Move the repository to an organization, if that is still wanted | The forms, Transactions, Holdings |
 | 15 Mar | 15, 16 | Read the Portuguese of the app | Everything but the switch |
-| 22 Mar | 17, 18 | Own phone and own record; merge the app's pictures | The switch, the audit |
+| 22 Mar | 17, 18 | First, own record in `/app` beside the planner's: the switch waits for it. Then own phone; merge the app's pictures | The switch, the audit |
 | 29 Mar | 18 | Merge the opening | **1 April, a Thursday: the free app is open** |
 | Apr to Jun | M5 | The launch on Hacker News; the legal form, a merchant's yes and the price-data answer before a sale | **30 June, a Wednesday: the read** |
 
@@ -993,15 +993,17 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 - 8: the list ticked in the pull request that opens the site, which only the owner merges.
 - 9: forward and rollback read tests for every version, with the build before kept frozen
   (`packages/core/test/previous-build.ts`); a new row read through the planner's own services and still in its place
-  afterwards; property tests of the round trip with and without a plan;
-  `packages/core/test/fixtures/page-record-v1.json`, and the same file with the generic country.
+  afterwards; property tests of the round trip with and without a plan; the record files M3's page wrote (`pageBackup`
+  on `packages/core/test/fixtures/page-record-v1.json`), for Portugal and for the generic country, read as a file and
+  as the row the planner made of one.
 - 10: a Playwright flow for each screen and state on the seven projects; the evaluator against the reference, on the
   projects of `.claude/crew.json`, by day and by night; counsel and brand; the second sitting; the owner's merge of the
   app's pictures.
 - 11: the failing test for a purchase the import adds twice, then its fix; a browser test that lists every request the
   app makes; one that finds the device's storage unchanged after a visit to the sample.
-- 12: a browser test that starts from the planner's database and its installed worker, offline before the update, online
-  while it waits, and offline after it; a request test for each old address; `pnpm lint:dead`.
+- 12: a browser test that starts from the planner's database and an installed worker, once from before the two documents
+  and once from the trial: offline before the update, online while it waits, and offline after it; a request test for
+  each old address; `pnpm lint:dead`.
 - 13: axe on every page; a measured run at 10,000 entries with sales and transfers among them; the owner's pass with
   VoiceOver on an iPhone and TalkBack on an Android phone; Lighthouse on `/app` and on the landing page.
 - 14: `docs/RELEASE.md` ticked in the pull request that opens the app; the audit's report on its issue.
@@ -1019,7 +1021,8 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
 | | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, the guide in February. Until then what follows is built, and no page that prints them opens | the owner |
 | The second sitting, 21 February | An hour with the app's missing states | the owner |
-| The free app, 1 April | The checks on the owner's own phone with their own record; the merges of the pictures and of the opening | the owner |
+| The second of the switch's three deployments, about 22 March | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
+| The free app, 1 April | The checks on the owner's own phone; the merges of the pictures and of the opening | the owner |
 
 **If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Of the app,
 these may come after 1 April, the first to wait first: the keys on a computer, the year's picture, a month, the calendar
@@ -1031,9 +1034,9 @@ accessibility.
 1. The name read · done, with 1b · legal · ADR-0062's table · 2
 2. The prototype · done, with 2b and 2c; refused, and replaced by the reference · none · none · 3
 3. What cannot wait · the site's missing pages and a second hard day for the sample drawn into the reference; the
-   dependency advisories; the reads the first public page needs; Portugal's words and Germany's mark in the profiles;
-   Lighthouse's new version and the budgets measured again; dates that have passed · CI and content (tier 2) · Proven by
-   4, 5 · 5
+   dependency advisories; the reads the first public page needs, and the letters to the exchanges and the merchants
+   drafted for the owner; Portugal's words and Germany's mark in the profiles; Lighthouse's new version and the budgets
+   measured again; dates that have passed · CI and content (tier 2) · Proven by 4, 5 · 5
 4. The look in code · the tokens, the two typefaces, the mark and its files, the controls; the planner's look frozen;
    the two documents of ADR-0071, each with its scripts, its budget and its place in the worker · ui (tier 1), web
    (tier 2) · Proven by 1 · 4
@@ -1068,9 +1071,9 @@ accessibility.
     file · import and storage (tier 2) · Proven by 9 to 11 · 5
 16. Plan, a month, a year, Settings, Help and About, the computer · with the year's picture, the keys, the change of
     country · app (tier 1), core (tier 2) · Proven by 10 · 4
-17. The switch · the three deployments of ADR-0071, each looked at in production; the planner and its content out;
-    `docs/RELEASE.md`'s lines for every release rewritten for the new app · storage and web (tier 2) · Proven by 9,
-    12 · 3
+17. The switch · the three deployments of ADR-0071, each looked at in production, the first by the owner as well, with
+    their own record, before the second is merged; the planner and its content out; `docs/RELEASE.md`'s lines for every
+    release rewritten for the new app · storage and web (tier 2) · Proven by 9, 12 · 3
 18. The app, checked and opened; stage audit · the app's pictures made once; 10,000 entries; the screen reader pass; the
     launch list; the audit of every item; then the opening, which only the owner merges · all · Proven by 13, 14 · 3
 

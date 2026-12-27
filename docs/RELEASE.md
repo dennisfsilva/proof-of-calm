@@ -122,7 +122,9 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] "Dates for Germany" (`docs/LEGAL.md` §9) put before the owner, before the new app shows one to anybody. Without a
       word its default stands: the dates are shown, with the mark for purchases from 2027 on.
 - [ ] The owner's own record in the new app compared with the planner's, on the owner's own device: units, dates, and
-      Invested, which counts differently since ADR-0072. No file is handed to a session (decided on 2026-11-23).
+      Invested, which counts differently since ADR-0072. Done after the first deployment, before anything was saved in
+      `/app` and before the second one merged: later the planner no longer shows the record. No file is handed to a
+      session (decided on 2026-11-23).
 - [ ] The Portuguese of the app read by the owner.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
       no screen reader has met before.
