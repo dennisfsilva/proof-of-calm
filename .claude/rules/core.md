@@ -17,6 +17,8 @@ docs:
   - path: docs/ADR/0054-move-between-venues.md
   - path: docs/ADR/0055-move-fee-at-destination.md
   - path: docs/ADR/0056-exchange-csv-import.md
+  - path: docs/ADR/0067-public-site-and-four-destinations.md
+    sections: item 7 (what Invested and the average price count on the new screens)
 ---
 
 # packages/core

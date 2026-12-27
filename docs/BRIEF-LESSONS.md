@@ -7,6 +7,11 @@ instead of at every orient. The planner searches this file for each branch's pat
 change and quotes the lessons that match in the design note; a new lesson is added here, never to
 the build prompt.
 
+> 2026-12-27: a lesson that names the counted doors, the price page's three offers, gate 1, the
+> questions of `docs/LEGAL.md` §6 or the ten rules of `docs/CONTENT-STYLE.md` §1 speaks of the
+> direction of its day. Where one differs from `docs/PRODUCT.md`, `docs/BRAND.md`, `docs/UX.md` or
+> ADR-0069, those win; what it says about method holds.
+
 - Briefs for content copied from a document name CONTENT-STYLE §1 and §4 and "a value holds only the
   quotable fact" up front.
 - A brief that edits one list in a shared JSON file names that list's key.

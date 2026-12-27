@@ -9,7 +9,7 @@ by lint (ADR-0025), not by memory. Decision record for the shape: ADR-0032.
 proof-of-calm/
 ├── apps/
 │   ├── web/                  Vite host for the web and the PWA (ADR-0045): the app shell, the one API function, `vercel.json`, the service worker, the prerendered site pages, e2e
-│   └── mobile/               Vite static-export host for the Capacitor wrapper, hash location (skeleton from M0; the Capacitor project waits with the store apps, frozen by ADR-0060)
+│   └── mobile/               Vite static-export host for the Capacitor wrapper, hash location (skeleton from M0; the Capacitor project waits with the store apps, ADR-0070 item 4)
 ├── packages/
 │   ├── app/                  the product: feature folders, ports and adapters, messages (host-agnostic React)
 │   ├── core/                 pure domain logic (docs/DOMAIN.md); no framework, no I/O, no clock
@@ -43,7 +43,7 @@ Thin hosts, fat packages: a host's `src/main.tsx` composes the services over the
 | `packages/app` | `features/*`, `lib/*` (ports, adapters with the api-client and the web platform, store, i18n, countries, format, errors, brand, pwa, theme, navigation; the auth client (planned: M5)), `messages/*` | `packages/core`, `packages/ui`, `packages/content`, `packages/data`, React, `use-intl`, `wouter`, `zustand`, `idb`, `zod` (`zod/mini`), `lucide-react` (icons), `@supabase/supabase-js` | `next/*`, `server-only`, anything in `apps/*`; features import other features only through their `index.ts`; `lib` never imports `features` |
 | `packages/config` | shared configuration: the TypeScript bases, the dependency-cruiser rules, the Vite host factory (`packages/config/vite`: the host table, the Learn modules' MDX pipeline with the front-matter transform, the closed-body check and the metadata module (ADR-0048), the boot script and its hash, the font preload, the message precompiler, the client-never-imports-server guard, the reference closes' copy while `PUBLISH.display` is on, the web host's chunk report that `tools/size/today.ts` reads; not a host plugin, `renderOnly`, which skips the plays of packages/app's pt-PT and German story projects) | dev dependencies only; the boot script is inlined into the hosts' documents (`apps/web/app.html`, `apps/mobile/index.html`) at build time | runtime code that a bundle imports |
 | `apps/web` | `app.html` (the shell), `src/main.tsx`, `src/chunk-reload.ts`, `src/site/*` (the prerendered legal, offline and 404 pages, `/` as the English record page, and the public Learn, country, holding-date, record and keep pages under `/en/`, the record and keep pages and the four legal pages also under `/pt/` in pt-PT, the six door pages and the three offer pages in both; the holding-date tool's, the record page's and the keep page's islands in `src/site/islands/`), `src/shell-navigation.ts` (the worker's navigation lists), `server/api.ts` (the one function: `/api/prices`, `/api/history/<coin>`, `/api/csp-report`), `api/index.mjs`, `middleware.ts` (the counting middleware over `lib/counts/`, ADR-0063), `vercel.json` written by `scripts/vercel-config.ts` (headers, the hashed CSP, the UK route, rewrites), `src/sw.ts` with the stamped prices copy it keeps (`src/prices-copy.ts`) and the kill switch `public/serwist/sw.js`, `lib/pwa/manifest.ts`, `public/.well-known` (`security.txt`; the app-link files wait with the store apps, frozen by ADR-0060), e2e tests, Lighthouse config | everything above | business logic of its own |
-| `apps/mobile` | `index.html`, `src/main.tsx` with the hash location, `scripts/check-export.ts`, Capacitor config and native projects, with the store apps that ADR-0060 froze | everything above except `server/`, `vercel.json` and the service worker | server-only APIs |
+| `apps/mobile` | `index.html`, `src/main.tsx` with the hash location, `scripts/check-export.ts`, Capacitor config and native projects, with the store apps, which wait for a legal entity and a reason to be native (ADR-0070 item 4) | everything above except `server/`, `vercel.json` and the service worker | server-only APIs |
 
 Direction of dependencies, strictly downward:
 
@@ -58,8 +58,7 @@ Product code (the hosts' `src`, `lib`, `server` and `api`, and every package's `
 
 ## Inside `packages/app`
 
-The layout the product builds toward. On 2026-11-02 `packages/app/src/features` holds the shell, Today, the Log, Plan, Portfolio, Settings with its four tabs, onboarding's two paths and Learn's module index, module view, and "Why?" sheet;
-every other folder and item below carries the milestone that builds it.
+The layout as built; the destinations of the rework (Home, Holdings, Transactions, Plan) and the public site are in `docs/UX.md` (ADR-0067). On 2026-11-02 `packages/app/src/features` holds the shell, Today, the Log, Plan, Portfolio, Settings with its four tabs, onboarding's two paths and Learn's module index, module view, and "Why?" sheet; every other folder and item below carries the milestone that builds it.
 
 ```
 packages/app/src/
@@ -116,7 +115,7 @@ Rules that keep the wrapper a packaging step (ADR-0002, ADR-0032):
    `Link`.
 4. The `Platform` port (`packages/app/src/lib/ports`, its web adapter `packages/app/src/lib/adapters/web-platform.ts`; ADR-0032 named the folder lib/platform) abstracts share, download, storage persistence, the page reload and the installed display mode, with no notification method yet (ADR-0032 plans one); the service worker registers only when not native.
 5. `apps/mobile` builds in CI from M0 (`pnpm build:export`); a screen that breaks the export fails the PR.
-6. Universal Links and App Links files go in `apps/web/public/.well-known` with the store apps, which ADR-0060 froze.
+6. Universal Links and App Links files go in `apps/web/public/.well-known` with the store apps (ADR-0070 item 4).
 
 Plan B (ADR-0005) was triggered by ADR-0045 and carried out in M1's sessions 2 and 3: both hosts are Vite single-page apps with wouter behind `lib/navigation` (hash location in `apps/mobile`); the Next packages left the catalog on 2026-10-20 (ADR-0045, migration step 6, and ADR-0005's deviation of that date).
 
@@ -157,7 +156,7 @@ Content and data are data. Nothing in them decides behaviour; the core and the s
 ## Data flow for the monthly loop (reference)
 
 ```
-reminder (ics / email / push) → opens /today
+reminder (ics) → opens /today
   shell: today = clock.today(); snapshot = domainStore; prices = priceSource.latest(plan.payCurrency) when shouldFetchPrices (a Result; kept with fetchedAt as snapshot.prices)
   core:  action = leadAction(actionsNow(plan, entries, today), phaseOf(plan, today))
   UI:    the action, coin chips (plannedParts), "Bought as planned"

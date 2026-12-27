@@ -37,20 +37,23 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       under `Unreleased` in `CHANGELOG.md`, in plain words (`docs/CONTENT-STYLE.md` §1 and §2), and
       the release PR gives that section its version and date (decided 2026-11-15).
 
-## Additional before the public launch (M4's launch session)
+## Additional before the public launch
 
-Since 2026-12-14 the launch is the first share, and this list holds every paid or account item: no
-recurring cost comes before it (ADR-0064 decision 6). The session that prepares the launch puts this
-list before the owner first, as the reminder the owner asked for.
+Since 2026-12-27 there are two dates (ADR-0070): the public site by 2027-02-28 and the free app by
+2027-04-01. This list still holds every paid or account item, and what a public page needs falls due
+with the first date: the legal pages with the owner's identity and address, the mailbox, Vercel Pro,
+the WAF rule, L1, the daily rebuild and the `PUBLIC_INDEXABLE` switch. The session that prepares the
+public site puts those before the owner first. Where an item says "the first share", read the day the
+first public page opens; the door pages and the price page that some items name go with the page of M3
+(ADR-0068), and what those items check then holds for the pages that are counted in their place.
 
 - [ ] Legal pages live and linked from the site's footer, onboarding and Settings → About: Terms,
       Privacy, Risk disclosure, Cookie-free statement, Contact/Impressum (`docs/LEGAL.md` §5).
 - [ ] The four legal texts (Terms, Privacy, Contact/Impressum, the Cookie-free statement's launch
       text) signed by the owner through the needs-owner PR that fills in the owner's identity, which
       only the owner merges; their visual baselines rendered after that merge.
-- [ ] The owner's name question answered before indexing (ADR-0064 decision 6): the EU trade mark
-      filed or a rename decided. The question, the gate before a filing and the default are in
-      `docs/LEGAL.md` §9 (Read on 2026-12-15).
+- [x] The owner's name question: answered. The name stays, no trade mark is filed for now, and the
+      question comes back at the first revenue (ADR-0066 item 9, `docs/LEGAL.md` §9).
 - [ ] Vercel Pro in place, since the free tier forbids commercial use (ADR-0005).
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
@@ -59,11 +62,15 @@ list before the owner first, as the reminder the owner asked for.
       (`docs/LEGAL.md` §5's Contact row).
 - [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
       Settled on 2026-12-11).
-- [ ] L1 (`docs/LEGAL.md` §9) put before the owner again if M4 changed what is counted, since the
-      owner's weighing of 2026-12-11 was made for M3's page (ADR-0064).
+- [ ] L1 (`docs/LEGAL.md` §9) put before the owner again: ADR-0070 item 7 changes what is counted,
+      and the owner's weighing of 2026-12-11 was made for M3's page.
+- [ ] The rest of `docs/LEGAL.md` §9, "To weigh before the first public page", put before the owner:
+      the chart without a sentence on past performance, the address, the two questions on the price data.
+- [ ] The legal read of "Before you sell" done and clear, or the pricing page names the document alone
+      (ADR-0068 item 3).
 - [ ] The início de atividade declared before the first payment (`docs/LEGAL.md` §9).
-- [ ] Portuguese (pt-PT) and German (de) read by native readers before the language picker shows
-      them (`docs/CONTENT-STYLE.md` §8).
+- [ ] Portuguese (pt-PT) read by a native reader before the language picker shows it
+      (`docs/CONTENT-STYLE.md` §8). German stays hidden (ADR-0061).
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
       (`docs/CONTENT-OPS.md` §3).
 - [ ] The simulator, linked from Learn since 2026-12-01 (#680): its attribution text under every price and chart (ADR-0036).
@@ -76,9 +83,9 @@ list before the owner first, as the reminder the owner asked for.
       days without activity (GitHub's documentation, read 2026-11-19), so that failure has to be
       seen.
 - [ ] The `PUBLIC_INDEXABLE` switch (ADR-0045, Deviations of 2026-11-15), the owner-approved PR that
-      opens `/en/` to search, merged after brand's search polish of those pages (`docs/GROWTH.md` §4.1).
-      True before it is merged: the EU trade mark filed or the rename decided, the legal pages
-      merged (#255), the daily rebuild running, Vercel Pro in place (above), and a visitor walked
+      opens the public pages under `/pt/` and `/en/` to search by 2027-02-28 (ADR-0070), merged after
+      brand's search polish of those pages (`docs/GROWTH.md` §4.1). True before it is merged: the legal
+      pages merged (#255), the daily rebuild running, Vercel Pro in place (above), and a visitor walked
       through the public pages.
 - [ ] The counted pages' robots.txt lines decided in the switch's PR. Their `Disallow:` lines
       (`COUNTED_PREFIXES` in `apps/web/lib/site/indexing.ts`, #833) keep crawlers from ever fetching
@@ -102,8 +109,9 @@ list before the owner first, as the reminder the owner asked for.
 - [ ] The service-worker kill switch `apps/web/public/serwist/sw.js` (ADR-0045 §5) removed: the
       Next-era registrations it unregisters are gone once every pre-launch install has opened the
       app again; the launch is that line.
-- [ ] Error monitoring receiving events from the preview with PII scrubbing verified (send a test event
-      containing an email and an amount; confirm they are redacted).
+- [ ] Error reports, only if they come with the app; nothing sends them today (`docs/SECURITY.md` §11):
+      the pages that say what leaves the device name them first (`docs/LEGAL.md` §2, line 6), and a test
+      event that holds an email and an amount arrives with both redacted.
 - [ ] The WAF rate-limit rule set on the API and the counted paths (`docs/SECURITY.md` §2, the request-floods
       row) and tested with a load script (429 at the edge). The script is written with the WAF rule (`docs/OWNER-SETUP.md`,
       Vercel), since it can prove a 429 only once the rule exists.
@@ -124,7 +132,8 @@ list before the owner first, as the reminder the owner asked for.
 - [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] The coin request address: `COIN_REQUEST_ADDRESS` in `packages/app/src/lib/contact.ts` set to an
       address that is read (ADR-0052); while it is null the coin editor shows the rule and no email link.
-- [ ] Measurement implemented exactly as in ADR-0063; the cookie-free statement is true.
+- [ ] What is counted is what ADR-0070 item 7 names, by ADR-0063's method; the cookie-free statement is
+      true.
 - [ ] A rollback plan: the previous production deployment can be promoted in Vercel within minutes;
       IndexedDB schema changes are backward compatible for one release: rows of a later
       `schemaVersion` or `encVersion` are left in place, unread, by the previous build, which shows
@@ -151,11 +160,16 @@ list before the owner first, as the reminder the owner asked for.
 - [x] Repository visibility decided (`docs/LEGAL.md` §9): public since 2026-11-08, from a fresh
       history with no personal email address (ADR-0051). A licence is still the owner's choice.
 
-## Additional before accounts (an M5 candidate)
+## Additional before accounts
+
+There are no accounts, and none is decided. Backups, RLS and account deletion wait for the day sync is
+(`docs/PRODUCT.md` §6). The reminder job is void, since no monthly email is sent (ADR-0067), and the
+store listings wait for the store apps (ADR-0070 item 4).
 
 The first two moved here from the launch list on 2026-11-15, following `docs/ROADMAP.md`'s cuts
 from M2 of 2026-10-30: there is no server data before accounts, and the milestone that sends the first email picks the
-mail provider (ADR-0026); since 2026-12-07 both are M5 candidates.
+mail provider (ADR-0026). Since 2026-12-27 the email item below is due earlier: before the list of
+two emails a year opens on the public site (ADR-0067 item 9).
 
 - [ ] Backups configured; a restore drill performed and logged in `docs/SECURITY.md`.
 - [ ] Email domain authenticated (SPF, DKIM, DMARC) as soon as the provider is picked, so the domain
@@ -170,7 +184,7 @@ mail provider (ADR-0026); since 2026-12-07 both are M5 candidates.
 1. Merge the release PR (version bump, changelog); Vercel deploys the merge to production.
 2. Tag `vX.Y.Z` on that commit; the tag marks the release and deploys nothing.
 3. Smoke test production: open Today, log and delete an entry, export, offline check.
-4. Watch error monitoring for one hour.
+4. Watch the runtime logs for one hour, and the error reports once the app sends any.
 5. Note anything learned in the document that owns it or a new ADR; `CHANGELOG.md` holds only
    what users see.
 

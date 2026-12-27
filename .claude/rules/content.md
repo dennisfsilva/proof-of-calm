@@ -7,10 +7,12 @@ proof: golden fixtures for the holding rules and a dated source on every fact
 docs:
   - path: docs/JURISDICTIONS.md
     sections: §1 (the honesty rule); §2 (the data model); §6 (rule changes and reviews); §7 for the country touched
+  - path: docs/BRAND.md
+    sections: §2 (the voice); §3 (one word for each thing)
   - path: docs/CONTENT-STYLE.md
-    sections: §1 (the ten rules); §2 (the ban list); §4 (numbers and dates, a template's {date:<field>}); §5 to §7 for modules, templates and emails; §9 for Portuguese
+    sections: §1 (the mechanics); §2 (the ban list); §4 (numbers and dates, a template's {date:<field>}); §5 to §7 for modules, templates and emails; §9 for Portuguese
   - path: docs/LEGAL.md
-    sections: §3 to §6 (the information side, disclaimer placement, the pages, the legal half of the copy review)
+    sections: §2 (the seven hard lines); §4 to §6 (where legal words stand, the pages, the questions for new words)
   - path: docs/DOMAIN.md
     sections: §4 (country profile); §5 (templates)
   - path: docs/ADR/0009-templates-not-recommendations.md
@@ -33,15 +35,17 @@ Rules and the tool that checks each:
 - Every rule and every cited number has a source with `publisher`, `url`, `accessed` and
   `lastReviewed`; a card more than twelve months past `nextReviewDue` becomes "under review"
   (`docs/JURISDICTIONS.md` §1 and §6; the schema enforces the fields).
-- Copy follows the ten rules and the ban list; the banned-words lint runs over every file in EN, DE
-  and PT with the allow-list in `style/banned.json`, one reason per phrase (`pnpm validate:content`).
+- Copy follows the voice of `docs/BRAND.md`, the mechanics of `docs/CONTENT-STYLE.md` and the ban
+  list; the banned-words lint runs over every file in EN, DE and PT with the allow-list in
+  `style/banned.json`, one reason per phrase (`pnpm validate:content`).
 - Templates are starting points with the risk label first, never a recommendation; no ranking, no
   provider named or linked (ADR-0009; `docs/LEGAL.md` §3). Cards stay under 60 words (the validator).
 - A holding rule is one of `none`, `days`, `years` with its effect; the core computes the dates, the
   content never states a computed date (`docs/JURISDICTIONS.md` §2 and §5).
 
-Roles: the `counsel` and `brand` agents in `.claude/agents/` review every change here
-(`roles.copy` in `.claude/crew.json`); counsel's perimeter breach blocks the merge.
+Roles: the `counsel` and `brand` agents in `.claude/agents/` read changes here (`roles.copy` in
+`.claude/crew.json`). Counsel blocks only on one of the seven lines or on letting the United Kingdom
+in (`docs/LEGAL.md` §6); brand proposes.
 
 Empirical gate (named in the PR's Proof section): the core's golden fixtures for the holding rules
 of the country touched, and the validator's output showing every source dated.

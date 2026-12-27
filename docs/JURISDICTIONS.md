@@ -1,5 +1,9 @@
 # Jurisdictions: the country content model
 
+> 2026-12-27: ADR-0069 replaces ADR-0047 on where legal words stand. Beside a computed date stands
+> the rule in one plain sentence, with its conditions and its source one tap away, and no legal line.
+> The surfaces named below describe the app as built.
+
 How Proof of Calm knows a country's holding rule, tax year, formats and the short jurisdiction card, and
 how that knowledge stays honest. Everything here is general information, never advice, and the app
 says so wherever the holding rule's computed date is shown (once per jurisdiction on a screen, and
@@ -11,14 +15,14 @@ in the card's date line; `docs/LEGAL.md` §4, ADR-0047). Decision record: ADR-00
 - The app never claims a benefit the country does not give. With no holding exemption, the hold phase
   is still a hold, "tax-free from" disappears, the sellable-now line disappears, and the card says
   every sale is a taxable event.
-- The app never computes a tax bill. It flags holding status per lot (a date computed from the
-  user's own entries and the rule, with no rate and no amount; on the public holding-date page the
-  entry is a purchase date a visitor types, which the page neither sends nor keeps beyond what
-  `docs/LEGAL.md` §4 states) and offers a tax-year
-  export. The
-  German line's wording is pending the StBerG check (`docs/BENCHMARK.md` §4); until answered it stays
-  as §7.7 and `docs/CONTENT-STYLE.md` §3 write it. Counsel's question 14 (`docs/LEGAL.md` §6) checks
-  every change to copy and exports against this rule.
+- The app never computes a tax bill. It flags holding status per lot (a date computed from the user's
+  own entries and the rule, with no rate and no amount; on the public holding-date page the entry is
+  a purchase date a visitor types, which the page neither sends nor keeps beyond what `docs/LEGAL.md`
+  §4 states) and offers a tax-year export. The German line does not wait for the StBerG check
+  (`docs/BENCHMARK.md` §4), which is the owner's to weigh (`docs/LEGAL.md` §9). What it says is
+  decided in ADR-0065 item 4: dates for purchases up to 2026-12-31 under § 23 EStG as in force, later
+  ones marked as depending on a law not yet made; the profile does not carry that distinction yet.
+  Counsel reads copy and exports against the hard lines (ADR-0069).
 - Every card shows its `lastReviewed` date and links to its sources. A card more than twelve months
   past `nextReviewDue` is under review: it keeps its title, shows neither its rule's words nor its
   Sources, and its date line takes the under-review form (`docs/LEGAL.md` §4 owns the words). On
@@ -499,7 +503,7 @@ is why entries carry an optional venue label.
 | Taxable events | sale-to-fiat: yes when 1 year or less between acquisition and sale; tax-free after more than 1 year · crypto-to-crypto: yes (a disposal at market value and a new acquisition; a new holding period starts for the coin received) · crypto-to-stablecoin: yes (same) · spending: yes · own-wallet transfer: no (keep records so the holding period can be traced) · gift: no income tax; Schenkungsteuer may apply; the recipient steps into the giver's acquisition date and cost (§ 23(1) sentence 3) · staking/lending: yes, § 22 no. 3 income at receipt (Freigrenze EUR 256); passive staking or lending does **not** extend the holding period to 10 years (BMF 2022 and 2025) |
 | Rates | personal progressive scale § 32a EStG for 2026: 0 % to EUR 12 348; 14 % rising to 42 % at EUR 69 879; 45 % from EUR 277 826; plus Solidaritätszuschlag 5.5 % of the income tax above EUR 20 350 (single) / 40 700 (joint) with a sliding zone; plus church tax 8–9 % where applicable (validFrom 2026-01-01) · proposed from 2027 for new acquisitions only: 25 % plus Soli (26.375 %) (draft, see pending) |
 | Allowances | **Freigrenze EUR 1000 per calendar year** on the total of all § 23 gains (crypto plus other private sales): at EUR 1000 or more the entire amount is taxable (a cliff, not an allowance); in force since assessment year 2024 (previously EUR 600) · Freigrenze EUR 256 per year for § 22 no. 3 income · the Sparer-Pauschbetrag does not apply to § 23 gains today |
-| Holding rule | `{ kind: 'years', years: 1, effect: 'exempt' }` (the in-app "tax-free from" line: wording pending the StBerG check, `docs/BENCHMARK.md` §4) — taxable only when "der Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als ein Jahr beträgt"; the day of acquisition is excluded and the period ends on the corresponding calendar day 1 year later (§ 108 AO with §§ 187–188 BGB): bought 2026-03-15 → a sale on 2027-03-15 is still inside the year; from 2027-03-16 it is tax-free. "365 days" is wrong in leap years; the core's `years` rule (anniversary plus 1 day) is right |
+| Holding rule | `{ kind: 'years', years: 1, effect: 'exempt' }` (the in-app "tax-free from" line: what it may say is in §1) — taxable only when "der Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als ein Jahr beträgt"; the day of acquisition is excluded and the period ends on the corresponding calendar day 1 year later (§ 108 AO with §§ 187–188 BGB): bought 2026-03-15 → a sale on 2027-03-15 is still inside the year; from 2027-03-16 it is tax-free. "365 days" is wrong in leap years; the core's `years` rule (anniversary plus 1 day) is right |
 | Holding-rule conditions | "A swap or a purchase paid in crypto starts a new holding period for the coins received." · "Gifts keep the giver's holding period." |
 | Lot rule | `fifo`, `lotScope: per-venue` — "walletbezogene Betrachtung"; the BMF accepts FIFO or individual identification elected per wallet and per crypto-asset, applied consistently; average cost as the fallback (medium-high) |
 | Losses | only against § 23 gains (not salary or capital income); carry-back 1 year, carry-forward unlimited within § 23; § 22 no. 3 losses only against § 22 no. 3 income |

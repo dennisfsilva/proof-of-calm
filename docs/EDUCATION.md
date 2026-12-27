@@ -1,5 +1,11 @@
 # Education: the Learn modules, the simulator and the Red day page
 
+> 2026-12-27: this document describes Learn as built. In the reworked app Learn is not a
+> destination: its modules become short explanations where a question comes up, and public guides
+> (ADR-0067 item 12, `docs/UX.md`). Until the re-plan gives each one a place, the modules, the
+> simulator and the Red day page stay. The limit of 7 does not bind the public site's guides. Voice:
+> `docs/BRAND.md`.
+
 7 modules at launch and no more. Each is one idea, under 400 words, one chart only where it earns
 its place, one caveat, a reading time in whole minutes (the formula: `docs/CONTENT-STYLE.md` §5) and a
 "last reviewed" date. Modules are MDX files in `packages/content/learn/` with front

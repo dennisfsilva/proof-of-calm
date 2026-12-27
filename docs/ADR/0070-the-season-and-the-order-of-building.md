@@ -84,3 +84,10 @@ Status: Accepted · Date: 2026-12-27 · Deciders: owner (the calendar and the ch
 
 None on the order. The session recommended showing the two best looks to five to eight people who hold crypto
 before choosing; the owner chose without it, and the sitting stays open and free of charge (ADR-0066).
+
+## Readings
+
+- 2026-12-27, item 3: "all of that" is what ADR-0064 had left out: paid hosting, an identity with its address, and a
+  mailbox. The legal form is a step of the same two months because the sale in May waits for it. It does not hold up
+  the public site: on the legal pages the owner is a private person until the product can take a payment
+  (`docs/LEGAL.md` §9, Settled, 2026-12-11).

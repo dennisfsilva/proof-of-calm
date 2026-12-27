@@ -5,6 +5,8 @@ tier: 2
 security: true
 proof: a dispatch run of the branch's workflow, with the run id
 docs:
+  - path: docs/UX.md
+    sections: §3 (the public site) when `src/site` is touched
   - path: docs/SECURITY.md
     sections: §4 (headers and CSP); §2 (the API routes' abuse rows) when a handler or the store changes; §8 (secrets) when an env var is touched
   - path: docs/ARCHITECTURE.md

@@ -5,8 +5,11 @@ tier: 1
 security: false
 proof: story tests with axe at 360 and 1280 px, light and dark
 docs:
+  - path: docs/BRAND.md
+    sections: §4 (the identity); §5 (the strip); §6 (how delight is rationed)
+  - path: docs/design-reference/README.md
   - path: docs/DESIGN.md
-    sections: §1 to §5 for tokens and type; §6 to §8 for spacing, layout and the component inventory; §10 for the checks
+    sections: §3 to §5 for the tokens and type as built; §6 to §8 for spacing, layout and the component inventory; §10 for the checks
   - path: docs/ADR/0022-charts.md
   - path: docs/ADR/0043-class-names-joined-not-merged.md
   - path: docs/ADR/0045-host-vite-spa.md
@@ -15,8 +18,10 @@ docs:
 
 # packages/ui
 
-Tokens, components and charts. `docs/DESIGN.md` owns every colour, type size, spacing step and
-radius; a component carries none of them as literals.
+Tokens, components and charts. The look is decided in `docs/BRAND.md` and drawn in the approved
+reference (`docs/design-reference/README.md`). `docs/DESIGN.md` owns every colour, type size,
+spacing step and radius as built, until the design system replaces them; a component carries none of
+them as literals.
 
 Rules and the tool that checks each:
 

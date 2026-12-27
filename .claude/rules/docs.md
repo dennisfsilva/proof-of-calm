@@ -33,7 +33,7 @@ Rules and the tool that checks each:
   part above the heading with `origin/main`).
 - `docs/ADR/README.md` lists every ADR with the first word of its `Status:` line (`pnpm lint:docs`).
 - Voice: plain words, no filler, no emoji, no exclamation marks, numbers with a unit and a date,
-  imperative instructions for Claude (`docs/CONTENT-STYLE.md` §1 for the product's copy).
+  imperative instructions for Claude (`docs/BRAND.md` §2 for the product's own voice).
 - A doc changes in the PR that changes the behaviour it describes, never in a follow-up.
 
 Empirical gate: `pnpm lint:docs` exits 0 (it prints only its summary line).

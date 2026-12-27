@@ -5,10 +5,21 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 (monitoring), ADR-0037 (jobs). Tool specifics and the current limits are in
 `docs/research/stack-backend-security.md`.
 
+> 2026-12-27: there are no accounts, no sync and no email reminders, neither in the app as built nor in
+> the plan (`docs/PRODUCT.md` §4 to §6), and the app sends no error reports. What this page says of
+> accounts and sync is a design kept for the day sync is decided, and of error reports for the app's
+> launch at the earliest; the reminder email is not coming (ADR-0067). That is: in §1 the monitoring of
+> item 2, the session and sign-out of item 5, and items 3 and 6; in §2 the rows on sign-in, sync, backups
+> and reminder email; in §3 the rows on an account and on error events; §5 to §7; Supabase in §8; §10;
+> Sentry in §11; §12. One thing in it has changed already: sync is encrypted on the device from its first
+> release (ADR-0068 item 6), not in a second version. The rest is as built, except what is not in place
+> yet: the WAF rule of §2 and its load script (`docs/OWNER-SETUP.md` §3), CodeQL and Renovate (§9), a
+> mailbox behind §13, and any record that the spending alerts and the uptime check of §11 are on.
+
 ## 1. Principles
 
 1. **Hold less.** No keys, no funds, no exchange credentials, no profile, no analytics identifiers.
-   The account stores the plan, its log, an email and what reminders need.
+   An account, if there is ever one, stores the plan, its log, an email and what reminders need.
 2. **No third-party code in the page.** A hashed CSP (`'strict-dynamic'` and the SHA-256 of the app
    shell's two inline scripts) and no external script origins; monitoring
    is a bundled first-party SDK tunnelled through our own route; analytics, if any, is server-side
@@ -21,8 +32,8 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
    other `localStorage` keys hold device preferences, read before the first paint and validated,
    with a default on any other value: `poc.appearance` (the theme mirror, ADR-0045 §3) and
    `poc.language` (the UI language, ADR-0023's deviation of 2026-11-15).
-6. **Design for client-side encryption now, ship it in v2** (ADR-0030): opaque payloads, minimal
-   plaintext metadata, per-row key ids.
+6. **Sync, if it comes, is encrypted on the device from its first release** (ADR-0068 item 6; the
+   design is ADR-0030's): opaque payloads, minimal plaintext metadata, per-row key ids.
 7. **Humans publish content.** The review agent only opens pull requests (ADR-0015).
 
 ## 2. Threat model (STRIDE) for accounts, sync and reminders
@@ -36,7 +47,7 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 | Session fixation / replay | attacker sets a session before the victim signs in | Auth library rotates on sign-in; refresh tokens rotated and reuse-detected; bearer tokens, no cookies (ADR-0032); HTTPS only. | library guarantees + e2e sign-in/out |
 | Email enumeration | "this email is not registered" | Identical response for known and unknown addresses; rate limits per IP and per email. | integration |
 | Abuse of `/api/prices` | scraping our cached prices at volume | CDN caching (`s-maxage=600, stale-while-revalidate`) so most hits never reach a function; the WAF rule of the request-floods row below; one upstream call per TTL regardless of load; only allow-listed coin ids and currencies; one more parameter, the literal `v=2`, which adds each price's CoinGecko id from the catalogue and reaches no upstream (any other value answers as without it); no pass-through of upstream URLs; spending alerts. | load script in CI (smoke), 429 at the edge, upstream counter ≤ 1 per TTL |
-| Abuse of `/api/history/:coin` | scraping daily closes, or varying the URL to reach the function and spend upstream credits | CDN caching (`public, s-maxage=` what is left of the copy's day, ADR-0036) so most hits never reach a function; canonical URLs only: no query, or exactly `?currency=` and an upper-case allow-listed code; anything else (letter case, repeats, other parameters, an empty value) gets a 400 with `no-store` from the function, never reaches the upstream and creates no cached entry, and the function load from varied URLs is bounded by the WAF rule of the request-floods row below; only allow-listed coin ids and currencies; one upstream call per coin and currency per day per instance through the shared cache until the Runtime Cache store lands (then once across instances); a 60 s pause per key after an upstream failure (502, no body). Worst case against the CoinGecko Demo plan of ADR-0036 (10,000 credits a month; ADR-0036 owns the plan): 101 coins × 4 currencies × 30 days = 12,120 calls a month per instance (the catalogue of the review of 2026-11-30, retired coins included, since `COINS` is the allow-list), beside about 4,320 for `/api/prices` (one call per 10 minutes), about 16,440 in all, past the Demo plan's 10,000 at full use; several warm instances multiply the first figure until the Runtime Cache store lands, so that store comes before traffic spreads across instances. When the credits run out, `/api/prices` serves its last good copy (under 24 hours old) and this route answers 502, and the charts offer to load the closes again; the paid plan is the owner's launch item (#519; ADR-0052's Consequences). | handler tests: canonical URLs, the allow-lists, one upstream call per key per TTL, the pause after a failure; the preview checklist's request checks; 429 at the edge |
+| Abuse of `/api/history/:coin` | scraping daily closes, or varying the URL to reach the function and spend upstream credits | CDN caching (`public, s-maxage=` what is left of the copy's day, ADR-0036) so most hits never reach a function; canonical URLs only: no query, or exactly `?currency=` and an upper-case allow-listed code; anything else (letter case, repeats, other parameters, an empty value) gets a 400 with `no-store` from the function, never reaches the upstream and creates no cached entry, and the function load from varied URLs is bounded by the WAF rule of the request-floods row below; only allow-listed coin ids and currencies; one upstream call per coin and currency per day per instance through the shared cache until the Runtime Cache store lands (then once across instances); a 60 s pause per key after an upstream failure (502, no body). Worst case against the CoinGecko Demo plan of ADR-0036 (10,000 credits a month; ADR-0036 owns the plan): 101 coins × 4 currencies × 30 days = 12,120 calls a month per instance (the catalogue of the review of 2026-11-30, retired coins included, since `COINS` is the allow-list), beside about 4,320 for `/api/prices` (one call per 10 minutes), about 16,440 in all, past the Demo plan's 10,000 at full use; several warm instances multiply the first figure until the Runtime Cache store lands, so that store comes before traffic spreads across instances. When the credits run out, `/api/prices` serves its last good copy (under 24 hours old) and this route answers 502, and the charts offer to load the closes again; no paid plan is bought for it, since both routes leave with the old screens and every value then uses the last daily close (ADR-0036 and ADR-0052, Corrections recorded on 2026-12-27). | handler tests: canonical URLs, the allow-lists, one upstream call per key per TTL, the pause after a failure; the preview checklist's request checks; 429 at the edge |
 | Abuse of `/api/csp-report` | posting invented violations, each with a new blocked origin, to grow the day's counts without end or bury the real reports | `POST` with the content type application/csp-report or application/reports+json only, at most 16,384 bytes a request (413 past it) and 20 violations read from a batch; only the directive (at most 40 characters, else `unknown`) and the blocked origin, keyword or scheme are kept, and an origin or scheme longer than 253 characters (a DNS name's limit) counts as `other`, so a field is at most 294 characters; a UTC day keeps at most 500 distinct fields (`MAX_FIELDS` in `apps/web/lib/csp-report/report.ts`), under 150 KB of names, and a new field past them counts under the one field `other`, in both stores; the memory store's hash expires as Upstash's does, 24 months after its last increment; with Upstash at most three commands a violation and never a read of the whole hash; the WAF rule of the request-floods row below bounds the requests at launch. | handler tests: the field cap, the long origin and scheme, the field length, the size and batch bounds; store tests: the cap in both stores, the memory hash's expiry |
 | Request floods on the API and the counted paths | a script looping on `/api/*`, or on a path the measurement record counts to inflate it (the door, price and keep pages, `/data/p/<COIN>-EUR.json`; `apps/web/lib/counts/fields.ts`, ADR-0063) | one Vercel WAF rate-limit rule per IP, the one rule Hobby offers, a design that stands on Pro (keyed by IP or JA4, a window of 10 s to 10 min; `docs/research/measurement-2026-12.md` §9, V2), over the API and the counted paths together: 120 requests per 60 s → 429 at the edge (ADR-0005). The firewall reads the address to secure the site; the count reads none (the middleware reads the method, the path and the clock), so a flood from many addresses still counts, and the weekly report is read against that (`docs/research/measurement-2026-12.md` §9). The counts' store is written in Vercel's production environment only, one HINCRBY a request (two on a day's new field), with no retry. | count and store tests: the fields, the production-only store, no retry; 429 at the edge |
 | Abuse of auth and sync routes | OTP request floods, sync write floods | Supabase's own limits plus an Upstash fixed window of 5 OTP requests per email per hour (fail closed) and 60 sync calls per user per minute (fail open with a 500 ms timeout); payload caps (1 MB, 500 rows). | integration |
@@ -121,7 +132,8 @@ No `unsafe-eval` and no `unsafe-inline` anywhere: the policy is the static one i
 which the e2e suite runs against through `tools/serve/vercel-local.ts` (`vite`'s dev server sends
 no CSP); no third-party origins
 in `script-src` ever: the Vercel Analytics script, Sentry's loader script, BotID and Turnstile widgets
-are therefore not used; Sentry, from M4's launch, is a bundled first-party SDK tunnelled through our own function (§11, ADR-0045 §13).
+are therefore not used; Sentry, if it comes with the app's launch, is a bundled first-party SDK tunnelled through our own function (§11, ADR-0045 §13),
+and the pages that say what leaves the device name its reports first (`docs/LEGAL.md` §2, line 6).
 No `dangerouslySetInnerHTML` anywhere; no sanitiser runs, because Learn modules compile to React at build (§2's XSS row).
 Violations go to `/api/csp-report` (the directive and the blocked origin, keyword or scheme only, never a path or a query, counted per UTC day for 24 months (§3), within the bounds of §2's `/api/csp-report` row). The e2e suite
 asserts zero CSP violations on every page; the release checklist runs the CSP Evaluator.
@@ -242,11 +254,11 @@ from an allow-listed host and wrote into the gitignored .content-review/pdf fold
 
 ## 11. Monitoring and incident response
 
-Sentry (EU region) collecting no user info, bodies, query strings, headers or cookies, with
-`beforeSend` and `beforeBreadcrumb` scrubbing of emails, amounts, coin lists and sign-in codes,
-Session Replay disabled (ADR-0027), tunnelled same-origin through our own function (the SDK for the
-Vite host is chosen at M4's launch, ADR-0045 §13); Vercel and Supabase spending alerts; uptime check on `/`
-and `/api/prices`.
+Nothing sends error reports today. If they come with the app's launch: Sentry (EU region) collecting no
+user info, bodies, query strings, headers or cookies, with `beforeSend` and `beforeBreadcrumb` scrubbing
+of emails, amounts, coin lists and sign-in codes, Session Replay disabled (ADR-0027), tunnelled
+same-origin through our own function (the SDK for the Vite host is chosen before the app's launch,
+ADR-0045 §13); Vercel and Supabase spending alerts; uptime check on `/` and `/api/prices`.
 
 Incident response for a solo builder: (1) stop the bleeding (rotate keys, disable the route, roll
 back), (2) measure (which users, which data, which window), (3) notify: users within 72 hours when

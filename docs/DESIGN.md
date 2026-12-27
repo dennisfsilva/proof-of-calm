@@ -1,11 +1,20 @@
 # Proof of Calm design system
 
-The single description of how the product looks and behaves visually. The tokens below are
-implemented once, in `packages/ui/src/styles/tokens.css`, and consumed by every host and by
-Storybook; a component that hardcodes a colour, size or font is a bug. Research with sources:
+> 2026-12-27: the identity in this document is superseded (ADR-0066). The look is decided in
+> `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. §1, §2,
+> the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of §6, the
+> navigation of §7 and the mark of §9 describe the app as built until the design system replaces
+> them; they are no guide for new work. What is no matter of look holds for new work too: how numbers
+> are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
+> colours: colour says how long a purchase has been held, and no longer which coin it is (ADR-0066).
+
+How the app as built looks and behaves visually. The tokens below are implemented once, in
+`packages/ui/src/styles/tokens.css`, and consumed by every host and by Storybook; a component that
+hardcodes a colour, size or font is a bug. Research with sources:
 `docs/research/brand-content-education.md` (typography measured on the font binaries; every colour
 pair computed for WCAG 2.2 and APCA; coin colours run through the dataviz validator). Decisions:
-ADR-0005 (toolkit), ADR-0022 (charts). Voice and copy: `docs/CONTENT-STYLE.md`.
+ADR-0005 (toolkit), ADR-0022 (charts). Voice: `docs/BRAND.md`; the mechanics of copy:
+`docs/CONTENT-STYLE.md`.
 
 ## 1. Name and mark
 
@@ -19,10 +28,11 @@ the dot steps one twelfth clockwise on buy day. Not an infinity sign, not an arr
 
 ## 2. Principles
 
-Warm paper in light, matte charcoal in dark. One accent for "now". Coin colours as the only other
-colour. Tabular numerals wherever a number can change or align. No decoration, no gradients, no
-illustration, no shadows except on overlays. Colour never carries meaning alone: a sign, a label or
-a shape always accompanies it.
+Of the app as built; for new work `docs/BRAND.md` decides (ADR-0066). Warm paper in light, matte
+charcoal in dark. One accent for "now". Coin colours as the only other colour. Tabular numerals
+wherever a number can change or align. No decoration, no gradients, no illustration, no shadows
+except on overlays. Colour never carries meaning alone: a sign, a label or a shape always
+accompanies it.
 
 ## 3. Colour tokens (OKLCH, hex fallback)
 
