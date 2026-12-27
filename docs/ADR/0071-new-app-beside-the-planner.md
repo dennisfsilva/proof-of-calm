@@ -58,7 +58,8 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
       for one of its own sets it aside as damaged.
    2. **The addresses.** The planner's addresses lead to their counterparts under `/app`. This happens on the device, so
       that an installed app that opens `/today` without a connection arrives as well, once the new version has taken
-      over on that device. Until then the old worker answers with the planner, at `/app` too. The manifest starts at
+      over on that device. Until then the old worker answers with the build it came with: the planner at the planner's
+      addresses and, if it is older than the two documents, at `/app` too. The manifest starts at
       `/app`; its `id` stays `/today`, because that is how an installed app is known.
    3. **The planner goes**: its code, words, content and tests.
 

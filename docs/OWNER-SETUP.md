@@ -10,7 +10,7 @@ Since 2026-12-27 the calendar in `docs/PRODUCT.md` §7 sets the days. By the thi
 
 | What waits | The owner's step | Where it is described |
 |---|---|---|
-| The landing page's sample, in the first week of January | The question to Kraken and Bitstamp whether they allow it, sent from the owner's address; a session drafts it. Without an answer the page shows an earlier day | `docs/LEGAL.md` §9 |
+| The landing page's sample, in the first week of January | The question to Kraken and Bitstamp whether they allow it, sent from the owner's address; a session drafts it. Without an answer the page shows an earlier day | `docs/LEGAL.md` §9 and `docs/ROADMAP.md` M4, Gates |
 | The site's pages that no approved screen shows, by 2027-01-24 | An hour with them, rendered, in both languages | `docs/ROADMAP.md` M4, the first sitting |
 | The app's states that no approved screen shows, by 2027-02-21 | The same | `docs/ROADMAP.md` M4, the second sitting |
 | The first public page, by 2027-02-28 | An address that is not a home. A session first reads whether a forwarding address is enough | `docs/LEGAL.md` §5 and §9 |
@@ -24,9 +24,10 @@ Since 2026-12-27 the calendar in `docs/PRODUCT.md` §7 sets the days. By the thi
 | | The merges only the owner makes: the rule's words in the country profiles (January) and the guide (February), the landing page as the home page, the list of pages search engines may see, new baselines | `docs/BUILD-PROMPT.md`, Only the owner |
 | | A sentence to the merchants of record, Kraken and Bitstamp for the sale in May: their answers take the longest, and asking costs nothing | `docs/LEGAL.md` §7 |
 | The field for two emails a year | The email provider, its sending domain, and where the addresses are kept | §6, §4 and `docs/LEGAL.md` §9 |
+| The switch from the planner to the new app, about 2027-03-22 | A look at their own record in `/app` beside the planner's, before saving anything there. The switch waits for it | `docs/ROADMAP.md` M4, Gates |
 | The free app, by 2027-04-01 | The checks on the owner's own devices; the read of the app's Portuguese; whether it shows German dates; the merges of its pictures and of its opening | `docs/RELEASE.md` |
 | The move of the repository to an organization, if it is still wanted | Its day: after Vercel Pro is in place, since the free plan cannot build from an organization, and between the two openings, before the launch on Hacker News | `docs/research/replan-facts-2026-12.md` |
-| The first sale, about May 2027 | An hour with what no approved screen shows of Plus and of the email field, before it is built; the legal form and the start of activity; invoices and VAT, with the accountant; a merchant of record's yes in writing; the price-data answer for a paid product; the complaints book | `docs/LEGAL.md` §7 |
+| The first sale, about May 2027 | An hour with what no approved screen shows of Plus and of the email field, before it is built; the legal form and the start of activity; invoices and VAT, with the accountant; a merchant of record's yes in writing; the price-data answer for a paid product; the complaints book | `docs/LEGAL.md` §7 and `docs/ROADMAP.md` M5, Gates |
 
 Nothing recurring is paid for before the public site needs it (ADR-0070 item 3). The list to tick is in
 `docs/RELEASE.md`.
