@@ -364,11 +364,14 @@ here:
 - the language that stands at `/`, and how somebody who has the app gets there from the site without a cookie;
 - where the country, the currency and the coins live once a record may have no plan, and the new version of the backup;
 - how an entry says that its amount holds the fee, beside imported ones that keep the fee apart;
-- "Invested" and the average price for what is still held, in `docs/DOMAIN.md` and the golden files;
+- "Invested" and the average price for what is still held, in `docs/DOMAIN.md` §3.6, the core and what the golden tests
+  compare; the golden files keep the prototype's own figures;
 - the first screen when a device names no usable time zone, and the list of all countries;
-- what the built app has and the new one does not show, one line each: kept and where, or dropped and why;
+- what the built app has and the new one does not show, one line each: kept and where, or dropped and why. The re-plan
+  writes these, each with an entry in the ADR that the thing comes from;
 - whether the planner of M2 can still be reached between the opening of the site and the new app. Until that is decided
-  it stays where it is, linked from nowhere and out of search.
+  it stays at its address and out of search, and no page of the new site links to it or installs it, as today's pages
+  do.
 
 ## 13. Rejected, with the reason
 

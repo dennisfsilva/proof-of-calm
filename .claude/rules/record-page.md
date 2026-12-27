@@ -7,12 +7,13 @@ tier: 2
 security: true
 proof: the page's e2e specs on desktop and iphone (no request carries an input, a reload keeps the record, the record file restores in the app) and its Lighthouse script budget, with the run id
 docs:
-  - path: docs/ADR/0060-record-first-plan-optional.md
-  - path: docs/ADR/0061-replan-from-m3.md
+  - path: docs/ADR/0067-public-site-and-four-destinations.md
+  - path: docs/ADR/0069-seven-hard-lines.md
+  - path: docs/ADR/0070-the-season-and-the-order-of-building.md
+  - path: docs/UX.md
+    sections: §3 (the public site)
   - path: docs/ROADMAP.md
     sections: M3 (the Done when items the branch serves)
-  - path: docs/research/direction-review-2026-12.md
-    sections: §3.3 (law) and §6 (the blueprint and its review's fixes)
   - path: docs/research/holding-date-tool.md
     sections: §5 (the island pattern's decisions)
   - path: docs/ADR/0045-host-vite-spa.md
@@ -24,14 +25,21 @@ docs:
   - path: docs/ENGINEERING.md
     sections: §4 (the record and keep islands' script budgets and their rule, the lazy chunk's budget, and the file read's caps)
   - path: docs/LEGAL.md
-    sections: §3 to §6 (§6 is the checklist the page's copy answers)
+    sections: §2 (the hard lines); §4 (the sentences of the page as built)
+  - path: docs/BRAND.md
+    sections: §2 and §3 (the voice, the words)
   - path: docs/CONTENT-STYLE.md
-    sections: §1, §2 and §8
+    sections: §2 (the refused words)
   - path: docs/DOMAIN.md
     sections: §3.11 (the page's record, the coins it lists, its kept stamp, its long view, its file read and the keep page's record file) and §3.13 (the backup format the record file uses)
 ---
 
 # The public record page (M3)
+
+> 2026-12-27: this file describes the page as built. The public site of `docs/UX.md` takes its place
+> (ADR-0067), and the counted doors and the price page go with it (ADR-0068). The rules below on
+> what leaves the device, storage, the CSP and the script budget hold for every new island that
+> handles a person's purchases.
 
 The stateless page where a person types purchases or reads an exchange file and sees the record on
 the device: its island `apps/web/src/site/islands/record.ts` (the long view drawn by
@@ -61,8 +69,9 @@ Rules and the tool that checks each:
   banned-words lint and the formatting layer hold (`pnpm validate:content`; the page's tests).
 - No native select: WebKit refuses one under the hashed CSP; chips and one search field
   (`apps/web/e2e/record.spec.ts`'s CSP violation listener on the iphone project; `apps/web/e2e/csp.spec.ts` runs on desktop only).
-- Dates come from the core's holding functions, never from the page's own arithmetic; a country shows
-  a date only with its reviewed meaning sentence, and Germany shows none (`docs/ROADMAP.md` M3).
+- Dates come from the core's holding functions, never from the page's own arithmetic; a country shows a date
+  only with its reviewed meaning sentence. Germany shows none on the page as built (`docs/ROADMAP.md` M3); the
+  pages that replace it show its dates (ADR-0065 item 4).
 - The record file is today's backup format and restores in the app with the same purchases: a
   forward read test in `packages/core` and the page's e2e.
 - The page lists no coin of `NOT_LISTED`, and the keep page still writes a purchase of one into the record file

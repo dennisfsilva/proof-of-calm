@@ -13,11 +13,11 @@ plugin (ADR-0046).
 | `UX.md` | Every page of the public site and every screen of the app: the map, the rules they share, the first visit, the flows and their states, the pictures, the desktop layout, accessibility (ADR-0067). The pictures are in `design-reference/` |
 | `BUILD-PROMPT.md` | What this repository adds to the process: the commands and limits it declares, the rule for adding anything and the stop rule, the high-risk classes and their gates, what only the owner does, the known gaps, the milestone report |
 | `BRIEF-LESSONS.md` | The brief lessons of M1 to M3, moved from `BUILD-PROMPT.md` on 2026-12-07; the planner searches it per branch |
-| `ROADMAP.md` | Milestones M0–M5 and gate 1 with acceptance criteria, the tests that prove them, the sessions and the weeks; M3 to M5 rewritten on 2026-12-07 (ADR-0061), re-ordered on 2026-12-14 (ADR-0064) |
+| `ROADMAP.md` | Milestones M0–M5 and gate 1 with acceptance criteria, the tests that prove them, the sessions and the weeks; M3 to M5 rewritten on 2026-12-07 (ADR-0061); M4 and M5 wait for the re-plan on the new direction (ADR-0070) |
 | `DOMAIN.md` | The behavioural specification of `packages/core`, extracted from the first prototype, the dca-plan planner, and extended |
 | `ARCHITECTURE.md` | Repository layout, package boundaries, the dependency rule, feature folders, naming |
 | `ENGINEERING.md` | Code design principles with examples, what must have a test per layer and what a test of content data may assert, the responsiveness regime, the budgets |
-| `DESIGN.md` | The brand system: tokens in OKLCH, type, spacing, radius, motion, chart palette, components |
+| `DESIGN.md` | The app as built: tokens in OKLCH, type, spacing, radius, motion, chart palette, components. The look itself is `BRAND.md`'s |
 | `CONTENT-STYLE.md` | The mechanics of the words: numbers, dates and units, the refused words, how new copy is read, and the Portuguese (pt-PT) and German (de-DE) grammar and nouns; its microcopy table describes the app as built. The voice is in `BRAND.md` |
 | `EDUCATION.md` | The seven Learn modules, the simulator, the Red day page, with sourced facts |
 | `JURISDICTIONS.md` | The country content model, suggestion logic, tax years, and the country facts with sources |

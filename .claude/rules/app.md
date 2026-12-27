@@ -5,6 +5,11 @@ tier: 1
 security: false
 proof: the evaluator on the changed flows
 docs:
+  - path: docs/UX.md
+    sections: §2 (what every screen shares) and the part for the screen or flow touched
+  - path: docs/BRAND.md
+    sections: §2 and §3 (the voice, the words); §5 (the strip)
+  - path: docs/design-reference/README.md
   - path: docs/ARCHITECTURE.md
     sections: Packages and their boundaries; Inside packages/app; the wrapper rules under The API, the hosts and the store wrapper
   - path: docs/ENGINEERING.md
@@ -38,7 +43,8 @@ Rules and the tool that checks each:
   are banned elsewhere (ESLint `no-restricted-syntax`, `pnpm lint`). Numeric input follows ADR-0034.
 - Copy: messages are `feature.screen.element` keys in the feature's `messages/` folder, merged with
   `pnpm --filter @proofofcalm/tools messages` (a test fails when the merged file is stale); the
-  banned-words lint runs on them (`pnpm validate:content`); the rules are in `docs/CONTENT-STYLE.md`.
+  banned-words lint runs on them (`pnpm validate:content`); the voice and the words are in
+  `docs/BRAND.md`, the mechanics in `docs/CONTENT-STYLE.md`.
 - Every stateful component has a test beside it and a story; the flow it belongs to has an e2e test
   on the viewport matrix (`docs/ENGINEERING.md` §2).
 

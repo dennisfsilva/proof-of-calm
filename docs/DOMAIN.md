@@ -1,5 +1,14 @@
 # Proof of Calm domain model
 
+> 2026-12-27: this is the app as built, and its arithmetic stands. Two parts are not built: the reminder
+> email of §3.12, which is not coming, and the sync that the rows of §3.15 are made for, which nobody has
+> decided. ADR-0067 changes six things, each in the pull request of the session that needs it: what
+> "Invested" and the average price count (§3.6); every price, which is then a daily close and never a live
+> one (§3.4, §3.11, §6); the chart's ranges (§2.3, §3.11); where the country, the currency and the coins
+> live once a record may have no plan (§2.1); how an entry says that its amount holds the fee (§2.2); and
+> the backup's new version (§3.13). The screens and words named below are the old app's; the new ones are
+> in `docs/UX.md` and `docs/BRAND.md` §3.
+
 This is the behavioural specification of `packages/core`. It was extracted from the working prototype
 (`P:\dev\repos\dca-plan\DCA-Plan.html`, 1,908 lines, the file dated 2026-10-16) and extended with the
 features decided for v1. Where this document and the prototype disagree, this document wins; the
@@ -402,6 +411,14 @@ in: the end wins over a pause, as on the Plan screen, and an ended plan can be n
 (`buying-over`; §6, "Resume" and "Pause").
 
 ### 3.6 Portfolio — `portfolio(plan, entries, prices?, context?)`
+
+> 2026-12-27: as built. On the new screens "Invested" is what was paid, fees included, for what is still
+> held: a sale takes its share out, and what it brought in stands with the sale. The average price is
+> Invested divided by the units still held (ADR-0067 item 7). The session that builds those screens
+> changes this section, its last paragraph on fees included, together with the core and with what the
+> golden tests compare (`packages/core/test/golden/golden.test.ts`,
+> `apps/web/e2e/prototype-golden.spec.ts`). The golden files stay as they are, the prototype's own
+> figures, and §12 gets a row for the difference.
 
 Port of `portfolio()`, per coin over non-deleted entries, for the plan's coins in order and then any
 other coin that has entries:
@@ -1163,8 +1180,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   {split}." with a monthly amount of 0 and the equal split the person never set, and "Buying ended on" that date;
   Settings' coins tab shows the split for editing. No screen compares holdings with the split: Today's "Planned split"
   chips show only beside a buy that `actionsNow` returns, which an ended plan has none of, and Portfolio's allocation
-  is by value or by amount invested, never by the plan's split. M4 makes the plan optional (ADR-0060;
-  `docs/ROADMAP.md`, M4 item 4), and its reader keeps no plan for a record that has none (planned: M4).
+  is by value or by amount invested, never by the plan's split. The app's rework makes the plan optional
+  (ADR-0067 item 8), and its reader keeps no plan for a record that has none (planned: M4).
 - Import of an exchange's export (decided 2026-11-13, ADR-0056): `readExchangeFile(text)` recognises the
   file and reads it into `{ exchange, rows, first, last, movements, leftOut, cancelled }`, or refuses it with an
   `ExchangeFileError`. It reads Kraken's ledger and Trade Republic's transaction export (the next item names how

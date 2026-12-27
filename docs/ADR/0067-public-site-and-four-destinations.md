@@ -102,3 +102,11 @@ Status: Accepted · Date: 2026-12-27 · Deciders: owner (the structure, the name
 The session had recommended naming the maker on the landing page, since European authorities call a professional
 site without credible contact details a warning sign. The owner chose: the landing page says that one person
 makes it and links to About, and About names the maker. The plan follows (ADR-0070).
+
+## Readings
+
+- 2026-12-27, Consequences, "That text and the golden files change with the code": the golden files hold the first
+  prototype's own results and stay as they are. What changes with the code is what the golden tests compare with them,
+  and `docs/DOMAIN.md` §12 gets a row for the difference.
+- 2026-12-27, Consequences, "with an entry in its ADR": the ADR that the kept or dropped thing comes from (ADR-0009
+  for the templates, for example), and not a record of the re-plan's own.

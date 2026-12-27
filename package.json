@@ -2,7 +2,7 @@
   "name": "proof-of-calm",
   "version": "0.0.0",
   "private": true,
-  "description": "A calm, noise-free crypto DCA planner and educator. Monorepo: apps/web, apps/mobile, packages/app, packages/core, packages/ui, packages/content, packages/data, packages/config.",
+  "description": "A private long-view tracker for crypto that people buy to hold. Monorepo: apps/web, apps/mobile, packages/app, packages/core, packages/ui, packages/content, packages/data, packages/config.",
   "license": "UNLICENSED",
   "packageManager": "pnpm@12.14.0",
   "engines": {

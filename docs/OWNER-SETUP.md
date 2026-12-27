@@ -4,6 +4,27 @@ Steps that need the owner's accounts or decisions. The build session prepares ev
 repository and lists here what only the owner can do. Each item says why it matters and what the
 default is until it is done. Checked on 2026-10-17.
 
+## What falls due when
+
+Since 2026-12-27 the calendar in `docs/PRODUCT.md` §7 sets the days. By the thing that waits for it:
+
+| What waits | The owner's step | Where it is described |
+|---|---|---|
+| The first public page, by 2027-02-28 | An address that is not a home. A session first reads whether a forwarding address is enough | `docs/LEGAL.md` §5 and §9 |
+| | A mailbox at the domain that somebody reads | §4 |
+| | Vercel Pro with its spending alerts, the WAF rule and the deploy hook | §3, and `docs/SECURITY.md` §11 for the alerts |
+| | The name, the address and the tax number in the legal texts, and the signature under them | `docs/LEGAL.md` §5 |
+| | The points to weigh, and the question to Kraken and Bitstamp about the landing page's sample | `docs/LEGAL.md` §9 |
+| | The read of the Portuguese pages, and the first run of `/review-content` | `docs/CONTENT-STYLE.md` §8, item 9, and `docs/CONTENT-OPS.md` §3 |
+| | Google Search Console and Bing Webmaster Tools, and the CAA record | §4 |
+| | The merges only the owner makes: the landing page as the home page, `PUBLIC_INDEXABLE`, new baselines | `docs/BUILD-PROMPT.md`, Only the owner |
+| The field for two emails a year | The email provider, its sending domain, and where the addresses are kept | §6, §4 and `docs/LEGAL.md` §9 |
+| The free app, by 2027-04-01 | The checks on the owner's own devices | `docs/RELEASE.md` |
+| The first sale, about May 2027 | The legal form and the start of activity; invoices and VAT, with the accountant; a merchant of record's yes in writing; the price-data answer for a paid product; the complaints book | `docs/LEGAL.md` §7 |
+
+Nothing recurring is paid for before the public site needs it (ADR-0070 item 3). The list to tick is in
+`docs/RELEASE.md`.
+
 ## 1. GitHub: branch protection and Actions minutes
 
 Done on 2026-10-17: the repository stayed private, on GitHub Pro (monthly), until the visibility
@@ -72,13 +93,12 @@ dashboard's Framework Preset, Build Command and Output Directory
 read 2026-10-30), so the project settings need no change);
 `main` goes to production and every other branch to a preview.
 
-- Not done yet: the upgrade to Pro, before M4's launch, the first share (ADR-0064 decision 4, the
-  owner's re-plan of 2026-12-14, which replaced the decision of 2026-12-11 to upgrade before M3's
-  share; ADR-0061, Readings recorded on 2026-12-11, hold the terms read that day, and ADR-0064 the
-  price in euros and the billing terms read on 2026-12-14). Until then the project stays on Hobby,
-  nobody is sent to the site and it stays unindexed. It is an item of `docs/RELEASE.md`'s launch list.
-  Leave Vercel's Observability Plus add-on off: with it Vercel keeps runtime logs for 30 days, and the
-  Privacy page says up to 1 day (`docs/LEGAL.md` §9, L2).
+- Not done yet: the upgrade to Pro, due the day the public site opens, by 2027-02-28 (ADR-0070 item 3,
+  which replaces ADR-0064 decision 4; ADR-0061, Readings recorded on 2026-12-11, hold the terms read
+  that day, and ADR-0064 the price in euros and the billing terms read on 2026-12-14). Until then the
+  project stays on Hobby, nobody is sent to the site and it stays unindexed. It is an item of
+  `docs/RELEASE.md`'s launch list. Leave Vercel's Observability Plus add-on off: with it Vercel keeps
+  runtime logs for 30 days, and the Privacy page says up to 1 day (`docs/LEGAL.md` §9, L2).
 - Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
   row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
@@ -158,17 +178,16 @@ reach `.app` addresses over HTTPS only (the ending is on the HSTS preload list),
 page Spaceship served before did not offer; Vercel issues the certificates. Spaceship's form refuses
 a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not delivered.
 
-- The mail records went in at M0 so the domain ages before the first email, an M5 candidate since 2026-12-07 (`docs/ROADMAP.md`
-  M0). The apex sends no mail, so it says so; the sending subdomain `mail.proofofcalm.com` gets its
-  own SPF, DKIM and a `p=none` DMARC record from the mail provider before the first email (ADR-0026,
-  `docs/RELEASE.md`). Add `rua=mailto:<address>` to the DMARC record once a mailbox exists for
-  aggregate reports.
+- The mail records went in at M0 so the domain ages before the first email (`docs/ROADMAP.md` M0). The apex sends no
+  mail, so it says so; the sending subdomain `mail.proofofcalm.com` gets its own SPF, DKIM and a `p=none` DMARC record
+  from the mail provider before the first email (ADR-0026, `docs/RELEASE.md`). Add `rua=mailto:<address>` to the DMARC
+  record once a mailbox exists for aggregate reports.
 - `security@proofofcalm.com` is already published: it is the `Contact` of the live `security.txt`,
   and the contact page promises an acknowledgement within 72 hours. Until it has a mailbox, which
-  needs an MX record (above), reports sent to it are not delivered. The mailbox comes at M4's launch
-  with the other paid items of `docs/RELEASE.md`'s launch list. Until then the contact page's promise
-  to acknowledge a report within 72 hours has no mailbox behind it; the owner accepted that on
-  2026-12-14 (ADR-0064 decision 5).
+  needs an MX record (above), reports sent to it are not delivered. The mailbox comes with the public
+  site, by 2027-02-28 (ADR-0070 item 3), since who runs the site and how to reach them is due from
+  the first public page (ADR-0069, line 7). Until then the contact page's promise to acknowledge a
+  report within 72 hours has no mailbox behind it; the owner accepted that on 2026-12-14.
 - Before launch: a CAA record for the certificate authority Vercel uses (Let's Encrypt issued the
   certificate of 2026-10-17), and `security@`, `privacy@` and a contact address that are read
   (`docs/LEGAL.md` §5, `docs/RELEASE.md`).
@@ -190,8 +209,8 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
 
 ## 6. Still open from the planning sessions
 
-- The owner's name question since the name read of 2026-12-15: the EU trade mark filed or a rename
-  decided (`docs/LEGAL.md` §9, Read on 2026-12-15); the TMview search was done on 2026-11-09
+- The owner's name question is answered: the name stays, no trade mark is filed for now, and it
+  comes back at the first revenue (ADR-0066 item 9). The TMview search was done on 2026-11-09
   (`docs/research/trademark-search.md`).
 - The answers to the letters to Kraken and Bitstamp (ADR-0036), drafted as
   `docs/research/letters/kraken.md` and `docs/research/letters/bitstamp.md`: sent on 2026-11-09,
@@ -212,4 +231,5 @@ a null MX (`MX 0 .`), so the domain has no MX record and mail sent to it is not 
   and Pull requests read and write, and expires on 2027-12-10: renew it by then. It is saved as
   `DATA_PR_TOKEN` in the private repository's Actions secrets, and auto-merge was turned on for this
   repository the same day, on the owner's yes (`tools/data/daily.md`, The data pull request).
-- The email provider's final pick in M5, if its email reminder is chosen (ADR-0026); the `Mailer` port makes it a one-file change.
+- The email provider's pick (ADR-0026), before the list of two emails a year opens on the public site (ADR-0067 item 9);
+  the `Mailer` port makes it a one-file change.

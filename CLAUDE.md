@@ -1,17 +1,11 @@
 # proof-of-calm
 
-> **2026-12-24: the direction is being reworked (#932).** The owner rejected the direction of ADR-0060 and the
-> prototype built from it. Until the rework's documents merge, these are suspended for rework sessions and every
-> agent they start: the product paragraph below, the "Never add" list under Conventions, the voice rules
-> (`docs/CONTENT-STYLE.md` §1 and §2) and the two role briefs (`.claude/agents/brand.md` and
-> `.claude/agents/counsel.md`). #932 says where the owner's instruction is; where they conflict, the instruction
-> wins. M4's sessions do not start before its re-plan. This notice records no new decision.
-
-Proof of Calm: a private record of what a person put into crypto and how long they have held it (ADR-0060; the name: ADR-0040). Every purchase is a dated line with its time held and, where the country has a holding period, the day it leaves it; a long view of money put in and units sits on top, and a monthly plan is an optional mode. Worked out on the device, usable without an account. Not an exchange, wallet, signal service, tax tool or advice service. The app as built is still M2's planner: M3 built a stateless public page, and M4 reworks the app once (`docs/ROADMAP.md`, ADR-0064).
+Proof of Calm: a private long-view tracker for crypto that people buy to hold (ADR-0065; the name: ADR-0040). Every purchase in one place: what was invested against what it is worth, how long each one has been held, and the day it turns a year older. The record stays on the person's own device, with no account. For people in Portugal first, in European Portuguese and English. Not an exchange, a broker, a wallet or an adviser. The app as built is still M2's planner and M3's public page; `/crew:roadmap` plans the rework: the design system, then the public site, then the app (`docs/PRODUCT.md` §7, ADR-0070).
 
 ## Read first
 
 - The tracker issue named in the README status line; sessions run with `/crew:next-checkpoint` and `/crew:progress` shows where things stand.
+- `docs/PRODUCT.md` (what it is, for whom, what is in and out, the offer), `docs/BRAND.md` (the voice, the words, the look) and `docs/UX.md` (every screen and flow), drawn in `docs/design-reference/`: before any decision on scope, words or a screen.
 - `docs/BUILD-PROMPT.md`: what this repository adds to the process (tiers, empirical gates, owner-only items, the rule for adding anything and the stop rule).
 - The rules file of the path you touch (`.claude/rules/`); it names the documents and ADR sections to read. The map of every document: `docs/README.md`.
 - The repository's limits (subjectMax, branchMax, prLines) are also in `.claude/crew.json` for the tools; this file owns their values.
@@ -61,11 +55,14 @@ All commands from the repo root.
 - Money and units are decimals (strings in storage). `number` for an amount is a bug.
 - Dates are `YYYY-MM-DD` strings in the user's calendar; instants are ISO with offset; one in-house date module.
 - Validate at every boundary with zod (`zod/mini` in client code); infer types from schemas; never write a type twice.
-- Copy: `docs/CONTENT-STYLE.md` (voice, the ban list) and `docs/LEGAL.md` §6 (the legal half); the banned-words lint runs on messages and content.
+- Copy: `docs/BRAND.md` (the voice, one word for each thing), `docs/CONTENT-STYLE.md` (numbers, dates, grammar, the refused words) and `docs/LEGAL.md` §2 and §6 (the hard lines); the banned-words lint runs on messages and content.
 - Every bug: failing test first, then the fix, in the same PR. Docs change in the PR that changes the behaviour.
 - Never edit generated files (the merged messages, the golden fixtures, the icons, the country rules files); regenerate them with the commands above.
 - Small PRs (100 to 300 changed non-test lines); conventional commit subjects of at most 100 characters (`pnpm lint:commits`); branch names lowercase and at most 34 characters (a preview is measured and checked at Vercel's branch URL, which longer names would truncate); `main` takes changes only through pull requests with the required checks green, merged by rebase.
 - Secrets only in `apps/web/.env.local` (gitignored) and Vercel; `.env.example` documents the shape; `server-only` on anything that reads one.
 - No new runtime dependency without a sentence on why and what it weighs (brotli); prefer the platform. No `any`.
-- Never add news, sentiment, alerts, affiliate links, exchange links, streaks, badges, social features or chat (ADR-0013, ADR-0010, `docs/LEGAL.md` §3); multiple portfolios (not in v1); NFTs, staking, DeFi or leverage; a questionnaire that selects templates; a third-party script, a cookie that needs consent or an analytics SDK (ADR-0028).
-- Never place, schedule or transmit orders, ask for or store exchange API keys, or ask for wallet addresses or extended public keys (ADR-0039).
+- **What the law forbids is seven lines, all in `docs/LEGAL.md` §2 (ADR-0069)**: no recommendation made for a person, built from their data or picked by a questionnaire; no look of an exchange, a broker, a wallet or an adviser, so no custody and never an order placed, scheduled or sent (ADR-0039); nothing false and no promised return; a date or a figure is a computed fact with its rule, and nobody's own tax question is answered; no promised tax result; what is said about privacy is true and complete; what is owed is there on its day. Where the law leaves a question open, do what established tools on that market do openly, state the rule and its limits on the screen, and bring it to the owner as a risk to weigh.
+- **The privacy promise**: no third-party script, no cookie that needs consent, no analytics SDK (ADR-0028); no exchange login or key, no wallet address or extended public key (ADR-0039).
+- **Left out by choice** (`docs/PRODUCT.md` §4): news, a sentiment gauge, price alerts, market movers, an intraday view, a leaderboard or a social feed, streaks, points and levels, the celebration of a purchase, a chat. In, and not to be mistaken for these: a reminder the person sets, a purchase's birthday with its shade and its line, a picture the person chooses to show.
+- **Scope**: one record for one person; no NFTs, staking, DeFi or leverage; no affiliate link at launch and never an exchange's; no subscription at launch (ADR-0068).
+- Everything else is a judgement made for the product. Propose it rendered: the owner sees a change of look, order or words before a document records it (ADR-0070 item 8).

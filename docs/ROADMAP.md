@@ -1,15 +1,17 @@
 # Proof of Calm roadmap
 
-Milestones, each with what "done" means and the tests that prove it. Nothing ships with a known
-defect (`docs/RELEASE.md`). M0 to M2 stand as written. From M3 on the plan was rewritten on
-2026-12-07 under ADR-0060, ADR-0061 and ADR-0062, after a direction review found that nobody outside
-the owner's machine had used the product: a stateless public page first, a gate read on strangers'
-use, then the app reworked once around the record. The public launch is M4's session before its stage audit.
+Milestones, each with what "done" means and the tests that prove it. Nothing ships with a known defect
+(`docs/RELEASE.md`). M0 to M2 stand as written. From M3 on the plan was rewritten on 2026-12-07 under
+ADR-0060, ADR-0061 and ADR-0062, after a direction review found that nobody outside the owner's machine had
+used the product: a stateless public page first, a gate read on strangers' use, then the app reworked once
+around the record. That plan was replaced on 2026-12-27 (ADR-0065 to ADR-0070): the public site opens by
+2027-02-28 and the free app by 2027-04-01, and `/crew:roadmap` writes M4 and M5 again.
 
 The build session works milestone by milestone, in order, keeping every gate green and the documents
-current. The rule for adding anything and the stop at twice a topic's sessions are in
-`docs/BUILD-PROMPT.md` (ADR-0061); until 2026-12-07 the rule read: it removes a tap from the monthly
-loop, prevents a costly mistake (tax, data loss, a missed month), or answers "where am I" faster.
+current. The rule for adding anything (ADR-0070 item 9) and the stop at twice a topic's sessions
+(ADR-0061) are in `docs/BUILD-PROMPT.md`; until 2026-12-07 the rule read: it removes a tap from the
+monthly loop, prevents a costly mistake (tax, data loss, a missed month), or answers "where am I"
+faster.
 
 ---
 
@@ -634,6 +636,12 @@ entry's source: `docs/DOMAIN.md` §2.2), so no export tells an estimated cost by
 
 ## From M3 on: the order, the weeks and the gates code cannot speed up
 
+> 2026-12-27: superseded by ADR-0070. The public site is open to search engines by 2027-02-28, the
+> free app by 2027-04-01, Plus from about May 2027 if the owner's gates are clear, and the read that
+> decides what follows is on 2027-06-30 (`docs/PRODUCT.md` §7 and §8). Gate 1 further down is
+> history; its numbers stay because `tools/counts/report.ts` is tested against them. No door's count
+> opens or closes anything. `/crew:roadmap` writes the order again.
+
 Rewritten on 2026-12-07 by the re-plan under ADR-0060, ADR-0061 and ADR-0062, from the direction
 review (`docs/research/direction-review-2026-12.md`) and the research on the owner's aim
 (`docs/research/revenue-ceiling-2026-12.md`). M3 to M5 as they read before that day are in this
@@ -664,6 +672,10 @@ recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds ev
 ---
 
 ## M3 — The front door: a stateless public page
+
+> 2026-12-27: done, and history. The page this milestone built stays online until the public site of
+> `docs/UX.md` §3 takes its place (ADR-0070 item 3). Its rules of the copy (item 1 below) were replaced by
+> ADR-0066 and ADR-0069.
 
 Planned on 2026-12-07 (ADR-0060 items 2 to 4, ADR-0061). One public page, in English and Portuguese,
 where a person types purchases or reads a Kraken or Trade Republic file and sees the record and its
@@ -897,6 +909,13 @@ decision.
 
 ## M4 — The record: the app reworked once, with the visual redesign
 
+> 2026-12-27: not to be run as written. The owner refused this milestone's prototype on 2026-12-24
+> and approved a new direction and design on 2026-12-27 (#932; ADR-0065 to ADR-0070,
+> `docs/PRODUCT.md`, `docs/BRAND.md`, `docs/UX.md`). `/crew:roadmap` writes its Done when and its
+> sessions again, in this order: the design system, the public site by 2027-02-28, the app by
+> 2027-04-01. Until then no open session below (#874 to #889) starts, and nothing below is a
+> requirement.
+
 Starts after M3's stage audit, on the owner's `/crew:next-checkpoint start M4`, without gate 1
 (ADR-0064). The app becomes what
 ADR-0060 item 1 describes: the record first (every purchase a dated line with its time held and,
@@ -1035,6 +1054,12 @@ the Portuguese session.
 
 ## M5 — Return and the paid offer
 
+> 2026-12-27: superseded by ADR-0068 and ADR-0070. The offer is decided: the record is free, and
+> Plus is bought once at about EUR 39, from about May 2027 if the owner's gates are clear. No count
+> chooses what this milestone holds; `/crew:roadmap` writes it again. What "Fixed now" asks before
+> any charge still holds, but for CoinGecko's paid plan: every value uses the last daily close, so
+> CoinGecko leaves with the old screens (ADR-0036, Corrections recorded on 2026-12-27).
+
 Chosen at its start: after gate 1's read, four weeks after M4's launch (ADR-0064), the owner runs
 `/crew:roadmap` with gate 1's ranking and the
 ping's month-two return, and that re-plan writes M5's Done when, Proven by and sessions from the
@@ -1082,9 +1107,8 @@ Updated on 2026-12-07 for the re-plan.
 - Dependency updates weekly with the full gate.
 - Accessibility audit before M4's launch and yearly (manual screen-reader pass on iOS VoiceOver and
   Android TalkBack, in addition to automated checks).
-- Growth: the site is shared by hand from M4's launch (ADR-0064); the channels and the rules for marketing
-  (`docs/GROWTH.md` §4, §2.8 and §5) apply to every share; every piece of marketing passes the copy
-  review in `docs/CONTENT-STYLE.md` §8.
+- Growth: the channels, their order and the dates are in `docs/GROWTH.md` and ADR-0070; marketing copy
+  follows `docs/BRAND.md`, `docs/GROWTH.md` §2.8 and the hard lines (ADR-0069).
 - The figures validator's remaining rules (decided 2026-11-17, #349): the module facts rule
   (`figure-fact`; not CONTENT-STYLE §4's R7, the count join), whose closed list of date and money
   shapes starts from designer A's with designer B's refusals (the judge's comment on #349); the
