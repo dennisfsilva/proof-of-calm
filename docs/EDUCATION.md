@@ -1,10 +1,19 @@
 # Education: the Learn modules, the simulator and the Red day page
 
-> 2026-12-27: this document describes Learn as built. In the reworked app Learn is not a
-> destination: its modules become short explanations where a question comes up, and public guides
-> (ADR-0067 item 12, `docs/UX.md`). Until the re-plan gives each one a place, the modules, the
-> simulator and the Red day page stay. The limit of 7 does not bind the public site's guides. Voice:
-> `docs/BRAND.md`.
+> 2026-12-27: this document describes Learn as built. It leaves with the planner (ADR-0071), and so does this
+> document but for §9, the sources, which the public pages cite. The limit of 7 does not bind the public site's guides.
+> Voice: `docs/BRAND.md`. Where each text goes:
+>
+> | Text | Its place in the new product |
+> |---|---|
+> | Start here | Help and About say what the product is and what it is not. The text on averaging and on holding goes: the plan is a reminder now, not a strategy |
+> | Risk honestly | The Risk page, in both languages |
+> | Cycles | Goes. It explained the sell window |
+> | Taxes where you live | The guide to Portugal's rule, and "Conditions and source" on a purchase's page, from the country's profile |
+> | Noise | Goes. The landing page says in one line what the product leaves out |
+> | When the market drops | Goes with the Red day page. The falls it dates stand on the Risk page |
+> | Simulator | Goes (`docs/UX.md` §12) |
+> | The country cards | Go. The profiles stay (ADR-0031) |
 
 7 modules at launch and no more. Each is one idea, under 400 words, one chart only where it earns
 its place, one caveat, a reading time in whole minutes (the formula: `docs/CONTENT-STYLE.md` §5) and a

@@ -1105,7 +1105,7 @@ writes no file, and the page says so.
   changes the plan's skips, so the buy counts as `taken`. It also differs when the shorter export holds an entry the whole
   file lacks, or when the joins pass 20 coins (decided 2026-12-01). The rule holds for a month an exchange
   import filled with several monthly buys of a coin (§3.13 step 5): a monthly buy another device imported
-  comes in by importing the exchange file here, under the same id, and sync (an M5 candidate) replaces two-device
+  comes in by importing the exchange file here, under the same id, and sync, if it comes, replaces two-device
   merges. It adds and never deletes, so a
   deleted entry in the file is ignored (`added + skipped + deleted + taken`, plus the counts in `other` below, is the
   count of the file's live entries, the count Settings' file line names; a replace counts each of the file's entries as `added` and the other three as 0,
@@ -1180,8 +1180,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   {split}." with a monthly amount of 0 and the equal split the person never set, and "Buying ended on" that date;
   Settings' coins tab shows the split for editing. No screen compares holdings with the split: Today's "Planned split"
   chips show only beside a buy that `actionsNow` returns, which an ended plan has none of, and Portfolio's allocation
-  is by value or by amount invested, never by the plan's split. The app's rework makes the plan optional
-  (ADR-0067 item 8), and its reader keeps no plan for a record that has none (planned: M4).
+  is by value or by amount invested, never by the plan's split. The new app's record may have no plan: such a file opens
+  as one without (ADR-0072 item 7; planned: M4).
 - Import of an exchange's export (decided 2026-11-13, ADR-0056): `readExchangeFile(text)` recognises the
   file and reads it into `{ exchange, rows, first, last, movements, leftOut, cancelled }`, or refuses it with an
   `ExchangeFileError`. It reads Kraken's ledger and Trade Republic's transaction export (the next item names how
@@ -1567,7 +1567,7 @@ list does not hold its ticker; the file's entries of that ticker are then added 
      due dates and their skips and pauses are the plan's alone (`slotStatuses` over no entries); of the
      Log, only the one-tap estimates' dates move a date's month. The one tap is dated the tap day, so a late buy tapped
      within 3 days keeps its month. A tombstoned estimate keeps its date (`deleteEntries`), so a later
-     import dates the same purchases alike until sync purges the tombstone (an M5 candidate). A purchase within the
+     import dates the same purchases alike until sync, if it comes, purges the tombstone. A purchase within the
      first month's reach before `firstBuy` is the first month's monthly buy, and Invested counts it
      (§3.10). A sale is a `sell` and a receipt `held` at amount `'0'` with no fee.
 

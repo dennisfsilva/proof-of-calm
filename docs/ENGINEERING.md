@@ -95,7 +95,7 @@ since sessions are renumbered when one is inserted.
 | Layer | What must have a test | Where |
 |---|---|---|
 | Core unit | every exported function, every error code; 100 % statements and branches | `packages/core/src/**/*.test.ts` |
-| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, sync convergence (M5, if chosen) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
+| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, sync convergence (if sync comes) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
 | Core golden | the prototype's outputs on the same data | `packages/core/test/golden/` |
 | Data | every schema of the price history and the publish switch; 100 % statements and branches | `packages/data/src/**/*.test.ts` |
 | Content | every data file validates; front matter complete; banned words absent | `packages/content/src/**/*.test.ts` |

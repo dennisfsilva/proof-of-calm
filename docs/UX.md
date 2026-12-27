@@ -10,8 +10,9 @@ rule, the state nobody drew. Where the two differ, the corrections in that READM
 with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
 
 **Not drawn yet**: the holding-date calculator as a page of its own, What to keep, the guide, the question under them,
-the legal pages in the new look, the page for the United Kingdom, and the smaller things that README lists. Each is
-shown to the owner rendered before it is built (ADR-0070 item 8).
+the legal pages in the new look, the page for the United Kingdom, the smaller things that README lists, and what §12
+keeps from the app as built. Each is shown to the owner rendered before it is built (ADR-0070 item 8), in two sittings:
+the site's by 24 January 2027, the app's by 21 February (`docs/ROADMAP.md` M4).
 
 ## 1. The map
 
@@ -35,6 +36,13 @@ Four destinations, because each answers a question a person already has:
 
 There is no "More", and Learn is not a destination: an explanation stands where its question comes up, or is a public
 guide.
+
+**The app's addresses.** Home is `/app`, and everything else stands under it (ADR-0071): `/app/holdings` and a coin
+under it, `/app/transactions`, `/app/plan`, `/app/add` with the kind, one address for each purchase, sale and
+transfer, `/app/chart`, `/app/colours`, a month and a year by their date, `/app/settings`, `/app/help`, `/app/about`,
+and one for each task that keeps the record safe. `/app/sample` is the whole app on sample data. What somebody typed is
+never part of an address: the calculator hands its date over behind the `#`, which no browser sends. The public site's
+addresses: `docs/GROWTH.md` §2.6.
 
 ## 2. What every screen shares
 
@@ -70,7 +78,7 @@ It shows the thing before it asks for anything. In order:
 | Part | What stands there | Why |
 |---|---|---|
 | First screen | "Every purchase has a birthday.", one sentence, **Start your record** ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has seen what is different |
-| See it on a hard day | The app itself, live, on sample data: three weeks, three years or eleven years. It opens on three years, on a day well down, and each sample names its day: "6 December 2026: three years in, and a third under." | It has to be good to open on that day, so that is the day it is shown on. A figure from the past says when it was true |
+| See it on a hard day | The app's own pictures, live, on sample data, worked out by the app's own code when the page is built, so that the page asks for no prices: three weeks, three years or eleven years. It opens on three years, on a day well down, and each sample names its day: "6 December 2026: three years in, and a third under." | It has to be good to open on that day, so that is the day it is shown on. A figure from the past says when it was true |
 | Try it with one date | A date goes in; the purchase's age, its next birthday and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The calculator, in the page. Nothing is sent or kept |
 | What it does and doesn't do | It keeps, It reads, It leaves out, It costs | The plain facts, and the wit about what is missing |
 | It stays with you | What stays on the device, what travels, what that asks of the reader | Said in full (`docs/LEGAL.md` §4) |
@@ -355,23 +363,60 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 | A German purchase from 2027 on | Its date, marked as depending on a law not yet made |
 | 29 February | The birthday is on 28 February in other years. In Portugal the 365 days can end a day before the birthday, and the page says why |
 | Amounts of nine digits | The figure gets smaller and never leaves its place |
+| The record was saved by a newer version of the app | One page says so, with Reload. Nothing is written over it |
+| Some rows cannot be read | They are set aside and kept. One line says how many, and leads to Restore |
+| The record cannot be opened | It says so and offers to try again. An empty record is never shown in its place |
+| A screen does not load after an update | One line, with Reload |
+| A new version is ready | One line, with Reload. It never reloads by itself while something is being typed |
+| A purchase whose cost nobody knows | Its units and its age. It stands outside "Invested", and the total says how many units that leaves out |
+| The rule of the person's country changed | One dated line on Home, once |
 
-## 12. To settle before it is built
+## 12. Settled on 2026-12-27, before the building
 
-ADR-0067 lists all but the last with their reasons. Each is decided in the session that needs it first, and written
-here:
+The re-plan answered what ADR-0067 had left open. A choice of look or words among these is still shown to the owner
+rendered.
 
-- the language that stands at `/`, and how somebody who has the app gets there from the site without a cookie;
-- where the country, the currency and the coins live once a record may have no plan, and the new version of the backup;
-- how an entry says that its amount holds the fee, beside imported ones that keep the fee apart;
-- "Invested" and the average price for what is still held, in `docs/DOMAIN.md` §3.6, the core and what the golden tests
-  compare; the golden files keep the prototype's own figures;
-- the first screen when a device names no usable time zone, and the list of all countries;
-- what the built app has and the new one does not show, one line each: kept and where, or dropped and why. The re-plan
-  writes these, each with an entry in the ADR that the thing comes from;
-- whether the planner of M2 can still be reached between the opening of the site and the new app. Until that is decided
-  it stays at its address and out of search, and no page of the new site links to it or installs it, as today's pages
-  do.
+| The question | The answer |
+|---|---|
+| Which language stands at `/` | The English landing page, in place, with `/en` as its proper address. The other language is one link away, and nobody is sent anywhere |
+| How somebody with a record gets to it from the site | With the button everybody uses: `/app` opens on the record when there is one. No cookie, no mark on the device |
+| Where the country, the currency and the coins live without a plan; how an amount holds its fee; what "Invested" and the average count | ADR-0072 |
+| Whether the planner of M2 can still be reached | Yes, unlinked, until the new app takes its place (ADR-0071) |
+| A device that suggests no country | The question stands with no suggestion, and the list opens at once: the countries whose rule has been read, then "Another country", which means no rule's date and asks which of the four currencies the amounts are in. The United Kingdom is not on the list while the site is shut there |
+
+**Kept from the app as built, though no approved screen shows it.** Each is drawn for the owner first.
+
+| What | Where it stands | From |
+|---|---|---|
+| The tax-year file, free, in the shape of each country | A second choice inside Export | ADR-0014 |
+| A purchase whose cost nobody knows | A quiet choice in Purchase: "I don't know what I paid" | ADR-0056 |
+| "Add missing entries only" | A second choice in Restore, when there are entries on both sides | ADR-0019 |
+| The five safety states | §11 | ADR-0019, ADR-0033 |
+| Notes, and a fee kept apart | "Add a note", folded, in every form; both on the entry's page and in Export | ADR-0056 |
+| The notice when a country's rule changes | One dated line on Home, once | ADR-0014 |
+| The question about the currency when the country changes | Under the country, only when the currencies differ and something is recorded | ADR-0053 |
+| The sentence for a country that gives long holding no advantage | On a purchase's and a coin's page, where the rule's date would be | ADR-0011 |
+| "Missing a coin?" | The last line of the search for a coin | ADR-0052 |
+| The import's own questions: is this one you already have, which place is this, why was that left out | In the import's second step | ADR-0056 |
+| The Risk page's sentence on what the product is not, and its link to ESMA's register | The Risk page | ADR-0047 |
+
+**Dropped.** What a person stored stays in their record and in every backup (ADR-0072), except where nothing was stored.
+
+| What | Why | From |
+|---|---|---|
+| Templates, the first run, the acknowledged text | A plan is a reminder now, not a strategy | ADR-0009, ADR-0047 |
+| The end date, the sell window, End buying, skip and pause, "Bought as planned" | They served a schedule that could be missed. Nothing can be missed any more | ADR-0003, ADR-0009 |
+| A plan over several coins | The approved plan is one coin; two purchases say the same | ADR-0072 |
+| A holding rule of one's own | Beside a country's name it would state the law wrongly | ADR-0072 |
+| The yearly check of units and the yearly review of the plan | A coin's page shows the units at each place. Help says what a difference means | ADR-0013, ADR-0039 |
+| The simulator | It shows what might have been, and no one's record | ADR-0011, ADR-0048 |
+| The Red day page and its banner | A bad day has nothing to announce (§4) | ADR-0013 |
+| Learn's page and its "Why?" sheets | `docs/EDUCATION.md` says where each text goes | ADR-0048 |
+| The country cards, in the app and on the site | The rule stands where its date does, with its source; the guide covers Portugal. The profiles stay | ADR-0014, ADR-0031 |
+| The allocation bar, and a coin's price with the average drawn in it | Three pictures and no more (ADR-0066) | ADR-0022 |
+| Prices in a second currency, live prices, the change of a day | One close a day, in one currency | ADR-0012, ADR-0067 |
+| Importing the first prototype's file, and pasting a backup as text | The prototype was the owner's own, and its reader stays in the core for the tests. A file does what the paste did | `docs/DOMAIN.md` §7 |
+| German screens | German is set aside; a device set to German opens in English | ADR-0061 |
 
 ## 13. Rejected, with the reason
 

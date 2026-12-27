@@ -111,7 +111,7 @@ Content-Security-Policy:
   style-src 'self' 'sha256-<the UK page's style>';   # a hash per inline style; never 'unsafe-inline' in script-src
   img-src 'self' data: blob:;
   font-src 'self';
-  connect-src 'self';                          # sync (M5, if chosen) adds https:// and wss://<project-ref>.supabase.co; everything else is same-origin
+  connect-src 'self';                          # sync, if it ever comes, adds https:// and wss://<project-ref>.supabase.co; everything else is same-origin
   worker-src 'self' blob:;
   manifest-src 'self';
   frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none';
@@ -156,7 +156,7 @@ data is pushed as the first sync.
 
 ## 6. Row-level security and its tests
 
-Tables (M5, if sync is chosen): `plans`, `entries`, `devices`, `reminder_prefs`, `reminder_sends`, `user_keys`
+Written for a sync that no milestone holds (ADR-0068 item 6). Tables: `plans`, `entries`, `devices`, `reminder_prefs`, `reminder_sends`, `user_keys`
 (reserved). Every user table: `user_id uuid not null default auth.uid() references
 auth.users on delete cascade`, RLS enabled, four policies `to authenticated` with `user_id =
 auth.uid()` and `with check` on writes, no grant to `anon`, indexes on `(user_id, seq)`; functions
@@ -164,7 +164,7 @@ auth.uid()` and `with check` on writes, no grant to `anon`, indexes on `(user_id
 with pgTAP through `supabase test db` and with Vitest against the local stack on every migration:
 for each table and operation, user A cannot read, update or delete user B's rows, cannot insert with
 B's `user_id`, anon sees nothing; the secret key is never used from `apps/web` except the cron
-route. Migrations live in `supabase/migrations` (planned: M5) and are applied in CI to a fresh
+route. Migrations live in a folder of their own and are applied in CI to a fresh
 database before the tests; `supabase db push` deploys them.
 
 ## 7. Sync protocol security (ADR-0021)

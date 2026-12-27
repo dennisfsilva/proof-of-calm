@@ -7,7 +7,7 @@ This page owns those facts. The voice, the words and the look are in `docs/BRAND
 
 **State on 2026-12-27.** This page describes what is being built. What runs today is the planner of M2 and the public
 record page of M3; the documents that say "as built" describe those. The approved screens are in
-`docs/design-reference/`, and the re-plan (`/crew:roadmap`) puts the work in order.
+`docs/design-reference/`, and `docs/ROADMAP.md` puts the work in order.
 
 ## 1. What it is
 

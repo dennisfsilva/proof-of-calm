@@ -51,11 +51,14 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
 ### 2.6 Addresses
 
 - proofofcalm.com is the one address; proofofcalm.app redirects to it for good (ADR-0040, `docs/OWNER-SETUP.md` §4).
-- Every public page has its own address in each language, under `/en/` and `/pt/`, tied together with `hreflang`, and
-  `/en/` as the `x-default`. What stands at `/` is open (ADR-0067).
+- Every public page has its own address in each language, under `/en` and `/pt`, tied together with `hreflang`, and
+  `/en` as the `x-default`. The rest of the address is a word of the page's own language. All of them stand in one table,
+  and none changes once its page is open: a search engine that knows an address is slow to learn another. The English
+  legal pages keep the addresses they have.
+- `/` shows the English landing page, whose proper address is `/en` (`docs/UX.md` §12).
 - Nobody is sent to a language or a country by their internet address or their browser. A link offers the other
   language.
-- The app's screens keep their own paths and stay out of search engines.
+- The app stands under `/app` (ADR-0071) and stays out of search engines.
 
 ### 2.7 The name, protected
 
