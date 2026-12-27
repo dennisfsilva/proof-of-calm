@@ -38,8 +38,11 @@ Rules and the tool that checks each:
   a field from such a record needs an explicit delete (a numbered migration or a write that drops
   the key), because the merged write keeps every key it does not know.
 - On trial the new app opens a database of its own name and never the planner's (ADR-0071 item 6). The
-  database's version does not rise: the record's row takes the next payload version (ADR-0072 item 1),
-  and the planner's writer stays at the version it has.
+  database's version does not rise: the record's row takes the next payload version (ADR-0072 item 1).
+- Until the planner is deleted its store is made with row versions of its own, for reading as for
+  writing (plans 4, entries 4; its backup reader 6), and never with the shared constant: a build that
+  takes the new row for one of its own sets it aside as damaged (ADR-0071 item 7). A test loads a new
+  row through the planner's services and finds it still in its place.
 - Taking the plan away and deleting the record are two different writes (ADR-0072, Consequences).
 - One transaction per write: the rows (stamped with the one local device id and no outbox copy
   before sync, which comes later, ADR-0068 item 6, ADR-0019 Readings 2026-11-24), then the snapshot, then the cross-tab channel (`docs/ARCHITECTURE.md`, data flow). The domain store writes whole entities.

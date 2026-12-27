@@ -67,6 +67,8 @@ the price page of M3 holds for the pages that are counted in their place.
       the chart without a sentence on past performance, the address, the two questions on the price data.
 - [ ] The legal read of "Before you sell" done and clear, or the pricing page names the document alone
       (ADR-0068 item 3).
+- [ ] The figures of the June read (`docs/PRODUCT.md` §8) confirmed or changed by the owner. Without a word they stand,
+      and nobody can change them after this day.
 - [ ] The Portuguese of the public pages read by the owner (`docs/CONTENT-STYLE.md` §8, item 9).
 - [ ] The owner's first `/review-content` run made, the review pipeline's one manual run
       (`docs/CONTENT-OPS.md` §3).
@@ -115,7 +117,10 @@ the price page of M3 holds for the pages that are counted in their place.
 
 ## Before the free app opens, by 2027-04-01
 
-- [ ] The three deployments of the switch (ADR-0071 item 7) each looked at in production before the next was merged.
+- [ ] The three deployments of the switch (ADR-0071 item 7) each looked at in production before the next was merged. The
+      opening is none of them: it is the pull request that holds this list.
+- [ ] "Dates for Germany" (`docs/LEGAL.md` §9) put before the owner, before the new app shows one to anybody. Without a
+      word its default stands: the dates are shown, with the mark for purchases from 2027 on.
 - [ ] The owner's own record in the new app compared with the planner's, on the owner's own device: units, dates, and
       Invested, which counts differently since ADR-0072. No file is handed to a session (decided on 2026-11-23).
 - [ ] The Portuguese of the app read by the owner.

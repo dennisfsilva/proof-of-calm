@@ -647,13 +647,13 @@ and the owner's steps take longer than that.
 | Week of | Sessions of M4 | The owner's desk | By its end |
 |---|---|---|---|
 | 28 Dec 2026 | 3 | Read this plan. Choose an address that is not a home, and a mailbox | The site's missing pages are drawn |
-| 4 Jan 2027 | 3, 4 | The content reviews due on 1 and 15 January | The rule's words are right; the shades and the type stand |
-| 11 Jan | 4, 5 | **The first sitting, by 24 January**: the site's missing pages, the icon, the words before the app opens | The mark and the controls |
+| 4 Jan 2027 | 3, 4 | The content reviews due on 1 and 15 January; merge the rule's words; send Kraken and Bitstamp the question about the sample | The rule's words are right; the shades and the type stand |
+| 11 Jan | 4, 5 | **The first sitting, by 24 January**: the site's missing pages, the icon, the words before the app opens, a second hard day for the sample | The mark and the controls |
 | 18 Jan | 5, 6 | Join the forum and the subreddit | The strip and the chart |
-| 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the question to Kraken and Bitstamp | The site's frame |
+| 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open | The app's missing states are drawn; the site's frame |
 | 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages, the calculator |
-| 8 Feb | 8, 9 | Read the Portuguese of the tools | The tools, whole in both languages |
-| 15 Feb | 9, 10, 11 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
+| 8 Feb | 8, 9 | Read the Portuguese of the tools; merge the guide | The tools, whole in both languages |
+| 15 Feb | 9, 10 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
 | 22 Feb | 10, 11, 12 | Merge the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
 | 1 Mar | 12, 13 | Ask two or three creators | The first visit, Home |
 | 8 Mar | 13, 14 | Move the repository to an organization, if that is still wanted | The forms, Transactions, Holdings |
@@ -972,7 +972,7 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 
 - 1: `pnpm storybook:test` at 360 and 1280 px, by day and by night, with axe; a contrast test over every pair of tokens
   that meet on a screen; the planner's 364 committed pictures, unchanged in CI on the pull request that brings the
-  tokens.
+  tokens; a test that finds no module of one app among the scripts the other's document loads.
 - 2: unit tests on records worked by hand (none, one, nine, sixty and over 400 purchases, a sale, a transfer with a
   fee); story plays by touch, pointer and arrow keys; a server render that holds the words and no style attribute.
 - 3: property tests: for any record the parts add up to the whole to the cent, and no figure depends on the order in
@@ -981,23 +981,27 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 - 4: Playwright on the seven projects in both languages, with scripts and without; the links test, with Contact and
   Privacy one step from every page; counsel and brand on every copy branch; the first sitting; the owner's read of the
   Portuguese.
-- 5: ADR-0062's verification table for each read; `pnpm validate:content`; no review date in the past.
+- 5: ADR-0062's verification table for each read; the five profiles whose review falls due on 1 January (Germany, France,
+  Italy, the Netherlands, the United States) read again; a test, added with them, that fails for any profile on offer
+  whose next review falls before 1 April 2027 (`pnpm validate:content` by itself allows twelve months).
 - 6: for each address in the one table of pages, a request test of its status, noindex header and meta, canonical, the
   other language's address both ways, and the sitemap; a 404 for each address that left; the `preview-checks` run on the
   branch that opens them; `lighthouse-vercel` on `main`.
-- 7: request tests of the counting middleware (a page counts once, nothing else counts); the report's tests; a test
-  that finds every count in the privacy notice.
+- 7: request tests of the counting middleware (a page counts once, nothing else counts; of the app's requests for the
+  closes the day's first counts and its hourly repeat never); a browser test that the landing page and the sample ask
+  for no closes; the report's tests; a test that finds every count in the privacy notice.
 - 8: the list ticked in the pull request that opens the site, which only the owner merges.
 - 9: forward and rollback read tests for every version, with the build before kept frozen
-  (`packages/core/test/previous-build.ts`); property tests of the round trip with and without a plan;
-  `packages/core/test/fixtures/page-record-v1.json`.
+  (`packages/core/test/previous-build.ts`); a new row read through the planner's own services and still in its place
+  afterwards; property tests of the round trip with and without a plan;
+  `packages/core/test/fixtures/page-record-v1.json`, and the same file with the generic country.
 - 10: a Playwright flow for each screen and state on the seven projects; the evaluator against the reference, on the
   projects of `.claude/crew.json`, by day and by night; counsel and brand; the second sitting; the owner's merge of the
   app's pictures.
 - 11: the failing test for a purchase the import adds twice, then its fix; a browser test that lists every request the
   app makes; one that finds the device's storage unchanged after a visit to the sample.
-- 12: a browser test that starts from the planner's database and its installed worker; a request test for each old
-  address; `pnpm lint:dead`.
+- 12: a browser test that starts from the planner's database and its installed worker, offline before the update, online
+  while it waits, and offline after it; a request test for each old address; `pnpm lint:dead`.
 - 13: axe on every page; a measured run at 10,000 entries with sales and transfers among them; the owner's pass with
   VoiceOver on an iPhone and TalkBack on an Android phone; Lighthouse on `/app` and on the landing page.
 - 14: `docs/RELEASE.md` ticked in the pull request that opens the app; the audit's report on its issue.
@@ -1012,7 +1016,8 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | The first sitting, 24 January | An hour with the site's missing pages. Without it they stay closed | the owner |
 | The first public page, 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
 | | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
-| | An answer from Kraken and Bitstamp on the landing page's sample. Without one, the sample ends on 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
+| | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
+| | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, the guide in February. Until then what follows is built, and no page that prints them opens | the owner |
 | The second sitting, 21 February | An hour with the app's missing states | the owner |
 | The free app, 1 April | The checks on the owner's own phone with their own record; the merges of the pictures and of the opening | the owner |
 
@@ -1025,44 +1030,56 @@ accessibility.
 
 1. The name read · done, with 1b · legal · ADR-0062's table · 2
 2. The prototype · done, with 2b and 2c; refused, and replaced by the reference · none · none · 3
-3. What cannot wait · the site's missing pages drawn into the reference; the dependency advisories; the reads the first
-   public page needs; Portugal's words and Germany's mark in the profiles; Lighthouse's new version and the budgets
-   measured again; dates that have passed · CI and content (tier 2) · Proven by 4, 5 · 5
+3. What cannot wait · the site's missing pages and a second hard day for the sample drawn into the reference; the
+   dependency advisories; the reads the first public page needs; Portugal's words and Germany's mark in the profiles;
+   Lighthouse's new version and the budgets measured again; dates that have passed · CI and content (tier 2) · Proven by
+   4, 5 · 5
 4. The look in code · the tokens, the two typefaces, the mark and its files, the controls; the planner's look frozen;
-   the two documents of ADR-0071 · ui (tier 1), web (tier 2) · Proven by 1 · 4
-5. Ages, what is still held, and the strip · the core's ages, birthdays, leap note and remaining cost; the strip and the
-   band from geometry to touch; hidden amounts · core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
+   the two documents of ADR-0071, each with its scripts, its budget and its place in the worker · ui (tier 1), web
+   (tier 2) · Proven by 1 · 4
+5. Ages, what is still held, and the strip · the core's ages, birthdays, leap note and remaining cost, in functions
+   beside the planner's, which do not change (ADR-0072); the strip and the band from geometry to touch; hidden amounts ·
+   core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
 6. The chart and the first weeks · value and invested by day, the split by age, "since", the highest day; the chart with
-   its ranges and table; the calendar · core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
+   its ranges and table; the calendar; the app's missing states drawn into the reference · core (tier 2), ui (tier 1) ·
+   Proven by 2, 3 · 4
 7. The site's frame and its legal pages · one table of pages with their addresses; head, header and foot; the language
    pairs; search opened page by page; Terms, Privacy, Risk, Cookies and Contact in the new look, and the UK, the
-   offline and the not-found page · web (tier 2), copy (counsel, brand) · Proven by 4, 6 · 4
+   offline and the not-found page; the daily rebuild's check moved to the Risk page, which stays · web (tier 2), copy
+   (counsel, brand) · Proven by 4, 6 · 4
 8. The tools and the counts · the calculator, What to keep, the guide, the question under them; the middleware, the
    report and the privacy notice's words · web and content (tier 2), copy (counsel, brand) · Proven by 4, 5, 7 · 4
 9. The landing page · the samples worked out at build time, the live part, Pricing, Help and About · web (tier 2), copy
    (counsel, brand) · Proven by 4 · 4
-10. The site, checked and opened · `/`; the old pages out; Playwright raised, the site's pictures made once; a stranger's
-    walk; the launch list · web and CI (tier 2) · Proven by 6, 8 · 3
-11. The record without a plan · the app's missing states drawn into the reference; the core and the store off the plan;
-    the record's row and the backup's version 7, on the trial database; the daily closes · core and storage (tier 2) ·
-    Proven by 9, 11 · 5
+10. The site, checked and opened · `/`; the old pages out; Playwright raised, the planner's pictures out and the site's
+    made once; a stranger's walk; the launch list · web and CI (tier 2) · Proven by 6, 8 · 3
+11. The record without a plan · the core and the store on the record, beside what the planner calls; the record's row and
+    the backup's version 7, on the trial database; the daily closes, their count and its words in the privacy notice ·
+    core and storage (tier 2), web (tier 2), copy (counsel) · Proven by 7, 9, 11 · 4
 12. The app's frame, the first visit and Home · the bar and the sidebar, the sample, the country, installing on an Apple
-    device, Home in every state · app (tier 1), web (tier 2) · Proven by 10 · 5
+    device; Home from the record; the states of `docs/UX.md` §11 that belong to the frame and to Home: offline, two tabs,
+    a store that refuses, the five safety states, a changed rule, old or missing closes · app (tier 1), web (tier 2) ·
+    Proven by 10 · 5
 13. Add, edit, delete; Transactions · the forms and their one frame, estimates, a sale, a transfer, undo, search and
     filters · app and core (tier 2) · Proven by 10, 11 · 4
-14. Holdings, a coin, a purchase, the large chart · with the rule and its conditions, and the colours' key · app
-    (tier 1) · Proven by 10 · 3
+14. Holdings, a coin, a purchase, the large chart · with the rule, its conditions and its states (under review, none, no
+    advantage, Germany from 2027, 29 February), and the colours' key · app (tier 1) · Proven by 10 · 3
 15. In and out · Import with its review and undo, Export with the tax-year file, Back up, Restore, Move, the calendar
     file · import and storage (tier 2) · Proven by 9 to 11 · 5
 16. Plan, a month, a year, Settings, Help and About, the computer · with the year's picture, the keys, the change of
     country · app (tier 1), core (tier 2) · Proven by 10 · 4
-17. The switch · the three deployments of ADR-0071; the planner, its content and its pictures out · storage and web
-    (tier 2) · Proven by 9, 12 · 3
+17. The switch · the three deployments of ADR-0071, each looked at in production; the planner and its content out;
+    `docs/RELEASE.md`'s lines for every release rewritten for the new app · storage and web (tier 2) · Proven by 9,
+    12 · 3
 18. The app, checked and opened; stage audit · the app's pictures made once; 10,000 entries; the screen reader pass; the
-    launch list; the audit of every item · all · Proven by 13, 14 · 3
+    launch list; the audit of every item; then the opening, which only the owner merges · all · Proven by 13, 14 · 3
 
-Session 10 ends when everything but the owner's merges is done, and 11 starts then: it needs no screen that waits. What
-each session has to settle, with the traps found in the code, is in its issue.
+Session 10 ends when everything but the owner's merges is done, and 11 starts then: it needs no screen that waits. Home
+and the first visit open things that later sessions build. Session 12 leaves out what does not work yet, and 13, 15 and
+16 each connect what they build (the forms; Import, Restore, the backup's date and the calendar; the buy day, a month, a
+year) to Home, to the first visit and to the sample, and prove it there. A state of `docs/UX.md` §11 belongs to the
+session that builds the screen it shows on. What each session has to settle, with the traps found in the code, is in its
+issue.
 
 ---
 
@@ -1115,12 +1132,15 @@ done, and Kraken and Bitstamp have said whether the free part still counts as no
 
 **Gates outside the code**, each the owner's: the legal form and the start of activity; a merchant of record's yes in
 writing; Kraken's and Bitstamp's terms for a paid product; the complaints book; an accountant for invoices and VAT; the
-email provider. Asking early costs nothing: the questions to the merchants and the exchanges can go out in January.
+email provider. Asking early costs nothing: the questions to the merchants and the exchanges can go out in January. One
+more is an hour, a third sitting before session 3 starts: the year as a document, "Before you sell", the purchase with
+its licence and the email field have no approved screen, and session 2 draws them (`docs/BUILD-PROMPT.md`, Inputs).
 
 **Sessions** (name · scope · risks and tier · proof · sessions estimated)
 
 1. The season's watch · what people report, the guide each month, the counts each week · any path · Proven by 1, 2 · 4
-2. The reads before a charge · the paid terms, withdrawal, invoices, what a merchant takes over · legal · Proven by 4 · 2
+2. The reads before a charge · the paid terms, withdrawal, invoices, what a merchant takes over; what sessions 3 to 6
+   need, drawn into the reference · legal · Proven by 4 · 2
 3. A year as a document · core and app (tier 2), copy (counsel, brand) · Proven by 5 · 3
 4. Before you sell · only after a clear read · core and app (tier 2), copy (counsel, brand) · Proven by 6 · 3
 5. The purchase · after the merchant's yes; a licence the device checks by itself, with no account · web and app
