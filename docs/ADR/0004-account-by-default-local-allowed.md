@@ -1,6 +1,6 @@
 # ADR-0004: Account by default, local allowed
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0067 (an account by default) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -49,3 +49,9 @@ tests (offline, export, import, persistence request), not a degraded fallback.
 - 2026-10-27: M1's local durability line has no dismiss and gives way to the Backup needed
   banner, so exactly one of the two shows once entries exist; the 90-day dismiss belongs to the
   account-era line (M3).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "Account by default" and the email asked for at the end of onboarding are superseded by ADR-0067: the app
+  opens with no account and no set-up form. Sync comes later, for a yearly fee (ADR-0068). Local use as a first-class
+  path, no password, no profile, and deletion and export from the first day accounts exist stand.

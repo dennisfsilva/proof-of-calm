@@ -1,6 +1,6 @@
 # ADR-0006: Prices through a server-side cache; historical closes bundled as static data
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); source of the history changed by the planning session after research
+Status: Accepted; superseded in part by ADR-0067 (live prices) · Date: 2026-10-16 · Deciders: owner (before the session); source of the history changed by the planning session after research
 
 ## Context
 
@@ -57,3 +57,9 @@ The planning session kept the decision's shape and changed its source. Shipping 
   credit, #676).
 - 2026-12-02, the simulator's credit: on converted values, in a plan's USD, GBP or CHF, the line now
   carries the FX part (ADR-0036's Reading of 2026-12-02 on the simulator in the plan's currency, #694).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: live prices in the app are superseded by ADR-0067: every value uses the last daily reference close, so the
+  live route and its cache end when the reworked screens replace today's. The reference closes, their sources, the ECB's
+  rates and a credit for each source stand.

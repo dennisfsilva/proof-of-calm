@@ -1,6 +1,6 @@
 # ADR-0020: UI state management
 
-Status: Accepted · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §2 and §6)
+Status: Accepted; superseded in part by ADR-0067 (silent drafts; the remembered chart range) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §2 and §6)
 
 ## Context
 
@@ -85,3 +85,9 @@ None.
   `packages/app/src/features/today/components/primary-action.tsx`). The React Compiler runs through
   `reactCompilerPreset()` in `packages/config/vite/host-config.ts` (ADR-0045), not
   `reactCompiler: true`.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: two points are superseded by ADR-0067: leaving a form with something typed asks before it is discarded,
+  where this record kept a silent draft, and the value chart opens on everything, not on the range chosen last. The two
+  stores, writes only through actions and derived views computed by the core stand.

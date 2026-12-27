@@ -1,6 +1,6 @@
 # ADR-0047: Disclosures at decision points
 
-Status: Accepted; superseded in part by ADR-0060 (the acknowledged plan-creation text and where the disclosures sit) · Date: 2026-10-19 · Deciders: the process session, on the owner's delegation
+Status: Accepted; superseded in part by ADR-0060 (the acknowledged plan-creation text and where the disclosures sit); superseded in part by ADR-0069 (the placements, the word budgets, the acknowledgement) · Date: 2026-10-19 · Deciders: the process session, on the owner's delegation
 
 Supersedes the placement list of ADR-0011 (the eight places of `docs/LEGAL.md` §4 as written on
 2026-10-16) and nothing else: ADR-0011's principle, honesty as part of the design, stands. The
@@ -143,3 +143,10 @@ None.
   financial supervisor, and no investor-compensation or deposit-protection scheme covers
   crypto-assets", since the business is registered with authorities that are not financial
   supervisors (the commercial register, the tax authority); `docs/LEGAL.md` §5 owns the words.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the four placements, the word budgets, the acknowledgement and the "computed from your dates" line are
+  superseded by ADR-0069: one statement of what the service is, one of the risk, and the rule with its source where a
+  date rests on it. The ban on status words and no modal or checkbox stand; the link to ESMA's register stands until
+  the re-plan gives it a place or drops it (ADR-0067, Consequences).

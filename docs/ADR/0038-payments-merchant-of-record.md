@@ -1,6 +1,6 @@
 # ADR-0038: Payments: merchant of record (M5; constraints recorded now)
 
-Status: Accepted; its CSV-import finding settled by ADR-0039 (all CSV import in the free core) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/legal-regime.md` §6)
+Status: Accepted; its CSV-import finding settled by ADR-0039 (all CSV import in the free core); superseded in part by ADR-0068 (charging without a merchant of record) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/legal-regime.md` §6)
 
 ## Context
 
@@ -33,3 +33,9 @@ ADR-0010 fixed: payments only in M5, through a merchant of record so EU VAT and 
 ## Disagreement
 
 None on the merchant-of-record decision itself; the named candidates changed because two of them forbid the product.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: fallback 2, charging without a merchant of record, is superseded by ADR-0068: nothing is charged before a
+  merchant's written yes. The description sent to providers follows ADR-0065. The comparison dates from 2026-10-16 and
+  is read again before the application. The preconditions before the first charge stand.

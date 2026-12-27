@@ -1,6 +1,6 @@
 # ADR-0062: Legal and trade-mark questions are answered by research on primary sources, not by a hired lawyer or attorney
 
-Status: Accepted · Date: 2026-12-07 · Deciders: owner (2026-12-07) · Amends ADR-0060 (its consequence that leaves spending on a lawyer and an IP attorney to the owner, the lawyer's answer it names before a paid pack at the sale, and item 10's lawyer's read before a German page, which becomes a research read) and `docs/LEGAL.md` §7 item 9
+Status: Accepted; superseded in part by ADR-0066 and ADR-0069 (the filing; the cautious default) · Date: 2026-12-07 · Deciders: owner (2026-12-07) · Amends ADR-0060 (its consequence that leaves spending on a lawyer and an IP attorney to the owner, the lawyer's answer it names before a paid pack at the sale, and item 10's lawyer's read before a German page, which becomes a research read) and `docs/LEGAL.md` §7 item 9
 
 ## Context
 
@@ -76,3 +76,9 @@ None on the choice. The planning session records the method's limit: research ca
 accurately and can be checked, but no method makes a reading certain where an office or a court has
 not yet read a question, so the verification table shows what was read and the defaults keep the
 product on the safe side of what was not.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: item 4's cautious default is superseded by ADR-0069: an open question follows what established tools on
+  that market do openly, states the rule and its limits, and goes to the owner as a risk. The default stays for a hard
+  line or a criminal matter. No trade mark is filed for now (ADR-0066). The method stands.

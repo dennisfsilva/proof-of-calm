@@ -1,6 +1,6 @@
 # ADR-0010: Free core forever; "Proof of Calm Plus" later, through a merchant of record
 
-Status: Accepted; superseded in part by ADR-0060 (the Plus tier's contents and price, and "free core forever" as a published promise) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0039 (CSV import moves to the free core)
+Status: Accepted; superseded in part by ADR-0060 (the Plus tier's contents and price, and "free core forever" as a published promise); superseded in part by ADR-0068 (what Plus holds, its price and its date) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0039 (CSV import moves to the free core)
 
 ## Context
 
@@ -38,3 +38,9 @@ Option 3. Payments arrive in M5, after there are users. The provider choice and 
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: what the paid tier holds, its price and its date are superseded by ADR-0068: Plus is bought once for about
+  EUR 39, on sale from about May 2027, with no subscription at launch. A merchant of record, no advertising, a free core
+  that is not crippled, and entitlements outside the core stand.

@@ -1,6 +1,6 @@
 # ADR-0037: Scheduled jobs
 
-Status: Accepted · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §10–11)
+Status: Accepted; superseded in part by ADR-0067 (the reminder job) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §10–11)
 
 ## Context
 
@@ -71,3 +71,8 @@ None.
   review; a change between one and two sources on a published day never reaches `main`. Every
   refresh before the token exists is by hand (the entry above, D7). The secrets in the
   Consequences are to gain `DATA_PR_TOKEN`, held in the private repository once it exists.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the reminder job is superseded by ADR-0067: no monthly email is sent, so its schedule, its table and its
+  sender are not built. The daily price append, the review run by hand, and jobs that are safe to run twice stand.

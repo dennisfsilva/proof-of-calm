@@ -1,6 +1,6 @@
 # ADR-0045: The hosts move to a Vite single-page app with wouter (ADR-0005's plan B)
 
-Status: Accepted · Date: 2026-10-17 · Deciders: owner (the router, the service worker registration and the toast, 2026-10-17, chosen for bundle size); build session on the owner's delegation (the rest) · Supersedes: the Next.js hosts of ADR-0005 (its plan B is triggered), its "React Router" wording and its Base UI toast; in part ADR-0021 (the sync endpoints as route handlers), ADR-0023 (next-intl), ADR-0024 (the Next Storybook framework and the brotli proxy in front of `next start`), ADR-0025 (the Next lint and knip plugins), ADR-0027 (the Next SDK), ADR-0028 (counting in route handlers and server actions), ADR-0029 (the proxy as the mechanism), ADR-0032 (the Next hosts and `proxy.ts`), ADR-0033 (`@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration), ADR-0035 (session handling in `proxy.ts`), ADR-0036 (Next's Data Cache)
+Status: Accepted; superseded in part by ADR-0067 and ADR-0070 (which pages search engines see) · Date: 2026-10-17 · Deciders: owner (the router, the service worker registration and the toast, 2026-10-17, chosen for bundle size); build session on the owner's delegation (the rest) · Supersedes: the Next.js hosts of ADR-0005 (its plan B is triggered), its "React Router" wording and its Base UI toast; in part ADR-0021 (the sync endpoints as route handlers), ADR-0023 (next-intl), ADR-0024 (the Next Storybook framework and the brotli proxy in front of `next start`), ADR-0025 (the Next lint and knip plugins), ADR-0027 (the Next SDK), ADR-0028 (counting in route handlers and server actions), ADR-0029 (the proxy as the mechanism), ADR-0032 (the Next hosts and `proxy.ts`), ADR-0033 (`@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration), ADR-0035 (session handling in `proxy.ts`), ADR-0036 (Next's Data Cache)
 
 ## Context
 
@@ -1938,3 +1938,10 @@ D8) once `PUBLISH.display` is on.
   On a site page rendered in pt-PT, Home leads to `/pt/record`, since `/` is the English record page alone; English
   pages, and German ones (set aside by ADR-0061), keep `/`. The rule is the `HOME` map in
   `apps/web/src/site/layout.tsx`, proved by the footer block of `apps/web/src/site/record-pt.test.ts`.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: two Deviations are superseded by ADR-0067 and ADR-0070 from the day the landing page is built, and
+  describe the site as it is until then: `/` as the English record page outside every search index (2026-12-11), and
+  counted pages kept out of search (2026-12-10). The landing page and the tool pages will be public and open to search
+  engines. The host, the prerender, the islands, the headers, the UK route and the worker stand.
