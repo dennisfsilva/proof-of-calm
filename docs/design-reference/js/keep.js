@@ -9,14 +9,14 @@ function keepOf(c) {
   }
   return kept0.get(key);
 }
-const entries = (c, n) => c.t(`${c.w.number(n)} ${n === 1 ? 'entry' : 'entries'}`, `${{ 1: 'uma', 2: 'duas' }[n] ?? c.w.number(n)} ${n === 1 ? 'entrada' : 'entradas'}`);
+const entries = (c, n) => c.t(`${c.w.number(n)} ${n === 1 ? 'entry' : 'entries'}`, `${{ 1: 'um', 2: 'dois' }[n] ?? c.w.number(n)} ${n === 1 ? 'movimento' : 'movimentos'}`);
 const sinceBackup = (c) => { const b = keepOf(c).backup; return b ? Math.max(0, POC.app.rows().filter((r) => r.date <= c.M.today).length - b.n) : 0; };
-/** The state of the backup, in one or two short sentences. */
-function backupSays(c) {
+/** The state of the backup, in one or two short sentences. Plain: without the line for care, beside a deletion. */
+function backupSays(c, plain) {
   const b = keepOf(c).backup, n = sinceBackup(c);
   if (c.M.empty) return [c.t('Nothing to back up yet.', 'Ainda não há nada para copiar.'), ''];
   if (!b) return [c.t('No backup yet.', 'Ainda sem cópia de segurança.'), c.t('This device has the only copy.', 'Este dispositivo tem o único exemplar.')];
-  if (b.date === c.M.today) return n ? [c.t('Backed up today.', 'Cópia feita hoje.'), c.t(`${Cap(entries(c, n))} since.`, `Desde então, ${entries(c, n)}.`)] : [c.t('Backed up today.', 'Cópia feita hoje.'), c.t('Everything is in it.', 'Está lá tudo.')];
+  if (b.date === c.M.today) return n ? [c.t('Backed up today.', 'Cópia feita hoje.'), c.t(`${Cap(entries(c, n))} since.`, `Desde então, ${entries(c, n)}.`)] : [c.t('Backed up today.', 'Cópia feita hoje.'), plain ? '' : c.t('A minute well spent.', 'Um minuto bem empregue.')];
   return [c.t(`Last backup ${c.f.date(b.date)}.`, `Última cópia a ${c.f.date(b.date)}.`), n ? c.t(`${Cap(entries(c, n))} since.`, `Desde então, ${entries(c, n)}.`) : c.t('Nothing has changed since.', 'Desde então nada mudou.')];
 }
 const backHTML = (c) => { if (c.sample) return ''; const [a, b] = backupSays(c); return `<section class="kept" aria-labelledby="h-kept"><h2 id="h-kept">${c.t('Backup', 'Cópia de segurança')}</h2><p>${a} <span class="quiet">${b}</span></p><a class="link is-small" href="${c.href('backup')}">${c.w.backUp}</a></section>`; };
@@ -29,8 +29,8 @@ const nowRows = (c) => POC.app.rows().filter((r) => r.date <= c.M.today);
 function backupHTML(c) {
   const k = keepOf(c), [a, b] = backupSays(c), just = c.arg === 'done';
   if (c.M.empty) return `<div class="calm"><p>${c.t('Nothing to back up yet. Your first purchase starts the record.', 'Ainda não há nada para copiar. A tua primeira compra começa o registo.')}</p><a class="btn" href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a></div>`;
-  return `<div class="calm">${stateHTML(a, just ? c.t('It is in your downloads.', 'Está nas tuas transferências.') : b, !!k.backup)}
-    ${just ? `<p class="lead-p">${c.t('Now put it somewhere that is not this device: a USB stick, another computer, a folder you trust.', 'Agora guarda-a num sítio que não seja este dispositivo: uma pen, outro computador, uma pasta em que confies.')}</p>` : `<p class="lead-p">${c.t('A backup is one file with everything in your record. If this device is lost or its browser is cleared, the file brings it all back.', 'A cópia de segurança é um só ficheiro com tudo o que está no teu registo. Se perderes este dispositivo ou limpares o navegador, o ficheiro traz tudo de volta.')}</p>`}
+  return `<div class="calm">${stateHTML(a, just ? c.t('It is in your downloads.', 'Está nos ficheiros descarregados.') : b, !!k.backup)}
+    ${just ? `<p class="lead-p">${c.t('Now put it somewhere that is not this device: a USB stick, another computer, a folder you trust.', 'Agora guarda-a num sítio que não seja este dispositivo: uma pen, outro computador, uma pasta em que confies.')}</p>` : `<p class="lead-p">${c.t('A backup is one file with everything in your record. If this device is lost or its browser is cleared, the file brings it all back.', 'A cópia de segurança é um só ficheiro com tudo o que está no teu registo. Se este dispositivo se perder ou o navegador for limpo, o ficheiro traz tudo de volta.')}</p>`}
     <div class="in-file"><p>${recordCounts(c, nowRows(c))}</p>${fileName(c)}</div>
     <button type="button" class="btn${just ? ' is-plain' : ''}" data-do="backup">${just ? c.t('Save it again', 'Guardar outra vez') : c.t('Back up now', 'Fazer a cópia agora')}</button>
     <p class="quiet">${c.t('Anyone who has the file can read it. Look after it as you would a bank statement.', 'Quem tiver o ficheiro consegue lê-lo. Cuida dele como de um extrato do banco.')}</p>
@@ -68,7 +68,7 @@ function exportHTML(c) {
   const kind = (r) => ({ buy: c.w.bought, sell: c.w.sold, move: c.w.moved })[r.type];
   return `<div class="calm is-wide"><p class="lead-p">${c.t('Every purchase, sale and transfer as a table, for a spreadsheet or for whoever does your accounts.', 'Todas as compras, vendas e transferências numa tabela, para uma folha de cálculo ou para quem te trata das contas.')}</p>
     <div class="field-row"><label for="export-year">${c.t('Which years', 'Que anos')}</label>${pickHTML('export-year', [['', c.t('All of them', 'Todos')], ...years.map((y) => [y, y])], on)}</div>
-    <div class="paper"><table class="t"><caption class="vh">${c.t('The first rows of the file', 'As primeiras linhas do ficheiro')}</caption><thead><tr>${c.t(['Date', 'Entry', 'Coin', 'Units', 'EUR'], ['Data', 'Entrada', 'Moeda', 'Unidades', 'EUR']).map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 5).map((r) => `<tr><td>${r.date}</td><td>${kind(r)}</td><td>${r.coin}</td><td>${c.amt(c.f.units(r.units, ''))}</td><td>${r.cents ? c.amt(c.f.money(r.cents).replace(/[€\s]/g, '')) : ''}</td></tr>`).join('')}</tbody></table>${rows.length > 5 ? `<p class="quiet">${c.t(`and ${rows.length - 5} more rows, with the place, the price and the days held`, `e mais ${rows.length - 5} linhas, com o sítio, o preço e os dias em carteira`)}</p>` : ''}</div>
+    <div class="paper"><table class="t"><caption class="vh">${c.t('The first rows of the file', 'As primeiras linhas do ficheiro')}</caption><thead><tr>${c.t(['Date', 'Entry', 'Coin', 'Units', 'EUR'], ['Data', 'Tipo', 'Moeda', 'Unidades', 'EUR']).map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 5).map((r) => `<tr><td>${r.date}</td><td>${kind(r)}</td><td>${r.coin}</td><td>${c.amt(c.f.units(r.units, ''))}</td><td>${r.cents ? c.amt(c.f.money(r.cents).replace(/[€\s]/g, '')) : ''}</td></tr>`).join('')}</tbody></table>${rows.length > 5 ? `<p class="quiet">${c.t(`and ${rows.length - 5} more rows, with the place, the price and the days held`, `e mais ${rows.length - 5} linhas, com o sítio, o preço e a idade em dias`)}</p>` : ''}</div>
     <button type="button" class="btn" data-do="export">${c.t(`Export ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`, `Exportar ${rows.length} ${rows.length === 1 ? 'linha' : 'linhas'}`)}</button>
     <p class="quiet">${c.t('A table is for reading elsewhere. To bring your record back one day, make a backup.', 'Uma tabela serve para ler noutro lado. Para um dia recuperares o registo, faz uma cópia de segurança.')}</p></div>`;
 }
@@ -158,7 +158,7 @@ document.addEventListener('click', (e) => {
   }
   if (what === 'import-open') { own.went = 'later'; POC.app.go('import', 'review'); }
   if (what === 'import-undo') { own.imported?.undo(); own.imported = null; own.loose.delete(c.person); POC.app.go('home'); toast(c.t('Import undone. Your record is as it was.', 'Importação anulada. O registo está como estava.')); }
-  if (what === 'export') toast(c.t('The table is in your downloads.', 'A tabela está nas tuas transferências.'));
-  if (what === 'picture') toast(c.t('The picture is in your downloads.', 'A imagem está nas tuas transferências.'));
+  if (what === 'export') toast(c.t('The table is in your downloads.', 'A tabela está nos ficheiros descarregados.'));
+  if (what === 'picture') toast(c.t('The picture is in your downloads.', 'A imagem está nos ficheiros descarregados.'));
 });
 document.addEventListener('change', (e) => { if (e.target.id === 'export-year') { own.exportYear = e.target.value; repaint('#export-year'); } });

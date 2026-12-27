@@ -22,7 +22,7 @@ function landingHTML(c) {
       <div class="demo"></div></section>
 
     <section class="land-date" aria-labelledby="h-date"><div class="land-text"><h2 id="h-date">${c.t('Try it with one date', 'Experimenta com uma data')}</h2>
-        <p>${c.t('The day you bought is all it takes. This is how old that purchase is now.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}</p>
+        <p>${c.t('The day you bought is all it takes. This is how old that purchase is now.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}${c.rule ? c.t(' In Portugal, the tax rule counts the days too.', ' Em Portugal, o IRS também conta os dias.') : ''}</p>
         <div class="field-row"><label for="tried">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="tried" value="${own.tried}" min="2009-01-03" max="${latest(c)}" aria-describedby="e-tried"></div></div></div>
       <div class="tried" aria-live="polite"></div></section>
 
@@ -85,7 +85,7 @@ function landing(c, page) {
     demo?.destroy();
     host.innerHTML = `<div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div>${young ? `<section class="mine"><h3>${Cap(monthsOf(cd, M))}</h3>${monthHTML(cd, M, true)}</section>` : `<div class="chart-host" data-chart="value"></div>${rangesHTML(cd, M)}`}</div>`;
     demo = mountPicture(cd, M, host, { sample: true, stripHeight: () => (isWide() ? 104 : 96), labels: isWide() ? 20 : 19, chartHeight: () => (isWide() ? 252 : 206) });
-    $('.hard-say', page).textContent = { new: c.t('Three purchases in, and a third under.', 'Três compras, e já valem menos um terço do que custaram.'), steady: c.t('Three years in, and a third under.', 'Três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t('Eleven years in, on that same day.', 'Onze anos a comprar, nesse mesmo dia.') }[own.demo];
+    $('.hard-say', page).textContent = `${c.f.date(M.today)}${{ new: c.t(': three purchases in, and a third under.', ': três compras, e já valem menos um terço do que custaram.'), steady: c.t(': three years in, and a third under.', ': três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t(', the same day: eleven years in.', ', o mesmo dia: onze anos a comprar.') }[own.demo]}`;
     $('.land-open', page).innerHTML = `<a class="link" href="#home?person=${own.demo}&amp;day=down&amp;sample=1">${c.t('Open this record in the app', 'Abrir este registo na aplicação')}</a>`;
     for (const b of $$('[data-demo]', page)) b.setAttribute('aria-pressed', b.dataset.demo === own.demo);
   };

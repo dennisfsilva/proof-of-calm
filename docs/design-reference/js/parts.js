@@ -120,7 +120,7 @@ function dayLine(c, M, flat) {
   const b = M.birthdays, link = (text) => (flat ? text : `<a href="${c.href('purchase', b[0].id)}" data-open="${b[0].id}">${text}</a>`);
   if (!b.length) return '';
   if (M.purchases.length === 1) return `<p class="is-day">${c.t(`${link('Your purchase')} turns ${c.w.number(b[0].turns)} today.`, `${link('A tua compra')} faz hoje ${c.w.years(b[0].turns)}.`)}</p>`;
-  return `<p class="is-day">${b.length === 1 ? c.t(`${link('One of your purchases')} turns ${c.w.number(b[0].turns)} today.`, `${link('Uma das tuas compras')} faz hoje ${c.w.years(b[0].turns)}.`) : c.t(`${Cap(count(c, b.length))} purchases have a birthday today.`, `${Cap(count(c, b.length))} compras fazem anos hoje.`)}</p>`;
+  return `<p class="is-day">${b.length === 1 ? c.t(`${link(`Your purchase of ${nw(c.f.date(b[0].date))}`)} ${nw(`turns ${c.w.number(b[0].turns)} today.`)}`, `${link(`A tua compra de ${nw(c.f.date(b[0].date))}`)} ${nw(`faz hoje ${c.w.years(b[0].turns)}.`)}`) : c.t(`${Cap(count(c, b.length))} purchases have a birthday today.`, `${Cap(count(c, b.length))} compras fazem anos hoje.`)}</p>`;
 }
 const keyHTML = (c, flat) => `<p class="key">${c.M.held.length > CROWD ? c.t('A stripe for each month: wider for more money, deeper for longer held.', 'Uma risca por mês: mais dinheiro, mais larga; mais tempo, mais escura.') : c.t('A stripe for each purchase: wider for more money, deeper for longer held.', 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.')}${flat ? '' : ` <a href="${c.href('marks')}">${c.t('What the colours say', 'O que dizem as cores')}</a>`}</p>`;
 /** The line keeps the height it has at rest, whatever a finger puts into it. */
@@ -166,13 +166,13 @@ function inWords(c, input, short = false) {
 const aheadHTML = (c, day, text, href, id = '') => `<li><a class="ahead" href="${href}"${id ? ` data-open="${id}"` : ''}><b class="nw">${day}</b><span>${text}</span>${icon('next', 20, 2)}</a></li>`;
 const coinsHTML = (c, M) => `<section class="coins" aria-labelledby="h-coins"><h2 id="h-coins">${c.t('What you hold', 'O que tens')}</h2>
   <ul>${M.coins.map((k) => `<li><a class="coin" href="${c.href('coin', k.coin)}"><span class="coin-name">${POC.name[k.coin]}</span><span class="coin-value t">${c.amt(c.f.money(k.value))}</span><span class="coin-units t">${c.amt(c.f.units(k.units, k.coin))}</span>${icon('next', 20, 2)}</a></li>`).join('')}</ul>
-  ${M.value < M.invested ? `<p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p>` : ''}</section>`;
+  <p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p></section>`;
 
 /* ---------- what is due ---------- */
 const planAmount = (c, M) => c.amt(c.f.money(M.plan.euros * 100, { round: true }));
 function dueHTML(c, M) {
   if (!M.plan?.due) return '';
-  const all = c.w.buyDay(planAmount(c, M), POC.name[M.plan.coin]), ask = c.t('Bought it?', 'Já compraste?'), cut = all.lastIndexOf(c.t('Add the purchase.', 'Adiciona a compra.'));
+  const all = c.w.buyDay(planAmount(c, M), POC.name[M.plan.coin]), ask = c.t('Bought it?', 'Se já compraste,'), cut = all.lastIndexOf(c.t('Add the purchase.', 'adiciona a compra.'));
   return `<section class="due"><p>${all.slice(0, cut).replace(ask, nw(ask))}<a class="ask" href="${c.href('add')}">${all.slice(cut)}</a></p></section>`;
 }
 const nextBuyDay = (M) => { let d = M.today.slice(0, 8) + String(M.plan.day).padStart(2, '0'); if (d <= M.today) d = POC.addMonths(d, 1); return d; };

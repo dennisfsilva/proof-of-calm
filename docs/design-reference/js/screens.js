@@ -52,7 +52,7 @@ function railHTML(c, p) {
   const title = only ? c.t(`${c.w.purchases(all.length)} of ${POC.name[only]}`, `${c.w.purchases(all.length)} de ${POC.name[only]}`) : c.w.purchases(all.length);
   return `<nav class="rail" aria-label="${title}"><p class="rail-h">${title}</p><ul>${(own.order === 'new' ? [...all].reverse() : all).map(row).join('')}</ul></nav>`;
 }
-const ruleHTML = (c, day = '', leap = '') => `<div class="rule">${day ? `<p class="rule-day">${day}</p>` : ''}<p>${c.w.rule.plain}</p><details><summary>${icon('down', 20)}${c.w.rule.more}</summary>${leap ? `<p>${leap}</p>` : ''}<p>${c.w.rule.full}</p><p>${c.w.rule.order}</p></details></div>`;
+const ruleHTML = (c, day = '', leap = '') => `<div class="rule">${day ? `<p class="rule-day">${day}</p>` : ''}<p>${c.w.rule.plain}</p><details><summary>${icon('down', 20)}${c.w.rule.more}</summary>${[leap, ...c.w.rule.full].filter(Boolean).map((x) => `<p>${x}</p>`).join('')}</details></div>`;
 
 /** What it is worth beside what was paid for it: of a purchase that is held, of the part that was kept, or of one that was sold. */
 function worthOf(c, p, sold) {
@@ -201,7 +201,7 @@ function drawSheet(c, page) {
   const known = c.from.screen in VIEWS ? c.from.screen : { edit: 'purchase', sale: c.arg ? 'entry' : 'home', transfer: c.arg ? 'entry' : 'home', planedit: 'plan', calendar: 'plan' }[c.screen] ?? 'home';
   const under = viewOf(c, known), arg = under === c.from.screen ? c.from.arg : ['purchase', 'entry'].includes(under) ? c.arg : '', cb = { ...c, screen: under, arg }, [html, mount] = SHEETS[c.screen], masked = c.hidden && (c.screen === 'edit' || (['sale', 'transfer'].includes(c.screen) && c.arg)); // nothing is changed blind
   const close = c.href(under, arg), small = ['calendar', 'keys'].includes(c.screen);
-  page.innerHTML = `${htmlOf(cb, under, { behind: true })}<a class="scrim" href="${close}" data-close tabindex="-1" aria-hidden="true" aria-label="${c.w.close}"></a><main class="sheet ${small ? 'is-small' : 'is-page'}"><div class="sheet-in">${masked ? `${sheetTop(c, c.w.edit, close)}<div class="form"><p class="nothing-say">${c.t('Amounts are hidden. Show them to change this entry.', 'Os valores estão ocultos. Mostra-os para mudar esta entrada.')}</p>${dockHTML(`<button type="button" class="btn" data-act="hide">${icon('eye', 20, 2)}${c.w.show}</button>`)}</div>` : html(c, close)}</div></main>`;
+  page.innerHTML = `${htmlOf(cb, under, { behind: true })}<a class="scrim" href="${close}" data-close tabindex="-1" aria-hidden="true" aria-label="${c.w.close}"></a><main class="sheet ${small ? 'is-small' : 'is-page'}"><div class="sheet-in">${masked ? `${sheetTop(c, c.w.edit, close)}<div class="form"><p class="nothing-say">${c.t('Amounts are hidden. Show them to change this entry.', 'Os valores estão ocultos. Mostra-os para mudar este movimento.')}</p>${dockHTML(`<button type="button" class="btn" data-act="hide">${icon('eye', 20, 2)}${c.w.show}</button>`)}</div>` : html(c, close)}</div></main>`;
   const layer = $('.app.is-behind', page), parts = [VIEWS[under].mount?.(cb, layer, { behind: true }), masked ? [] : mount(c, $('.sheet', page))];
   layer.scrollTop = kept.get(under) ?? 0;
   return parts.flat();

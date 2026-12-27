@@ -1,5 +1,13 @@
 # Benchmark: how comparable products disclose risk, and the minimum the law asks of this one
 
+> 2026-12-27: the law was read again on 2026-12-24 (`docs/research/legal-rework-2026-12.md`), and ADR-0069 replaces
+> ADR-0047: seven hard lines, and every other open question goes to the owner as a risk. Where §4 says that a line stays
+> unchanged until a question is answered, or §5 says how counsel and brand use this file, ADR-0069 and the two role
+> briefs win. §3 was drawn for ADR-0047, and three of the patterns it says to copy hold for no new screen: the sentence
+> pair at the commitment point, the "computed from your dates" line for each country, and the label under a past figure
+> (its date and its source stay). The one acknowledgement at plan creation, which §3 still allows, and the budgets of
+> words are gone too. What stands in their place is `docs/LEGAL.md` §4, and for the landing page's chart its §9.
+
 A living document. §1 is what the competitors do (read on 2026-10-19), §2 the legal minimum for a
 custody-free planner established in Portugal, §3 the patterns to copy and to avoid, §4 the open
 questions with their state, §5 how the counsel and brand roles use the file. The decision it feeds is

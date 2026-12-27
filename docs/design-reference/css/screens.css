@@ -332,7 +332,8 @@ html:has(.dock), .sheet { scroll-padding: 70px 0 96px; }
   .form .input { font-size: 16px; }
   .y-m { font-size: 16px; }
   .h-units { font-size: 14px; }
-  .facts dd .amt.is-units[data-hidden] { width: 7em; }
+  .facts > div { gap: 8px; }
+  .facts dd .amt.is-units[data-hidden] { width: 6.6em; }
   .places li { font-size: 14px; }
   .tx { grid-template-columns: 48px minmax(0, 1fr) auto 12px; column-gap: 8px; }
   .tx-w, .tx-u { font-size: 13.5px; }

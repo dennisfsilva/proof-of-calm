@@ -1,64 +1,59 @@
-# Content style: voice, microcopy, banned words, the copy review
+# Content style: the mechanics of copy, the ban list, the words as built, the copy review
 
-How Proof of Calm talks. Short, specific, never patronising; no filler, no emoji, no exclamation marks,
-no "crypto bro" register; numbers get a unit and a date; nothing that reads like advice. The rules
-below are enforced by the banned-words lint on message files, content, templates and emails, and by
-the human copy review before release. Sources for the rules: GOV.UK style guide, the 18F content
-guide, Monzo's tone of voice, Mailchimp's content style guide, Apple's HIG writing guidance, Stripe's
-documentation conventions (`docs/research/brand-content-education.md` §5). The legal half of the
-banned list and the regulator phrasings: `docs/LEGAL.md` §4 and §6. Number typography:
-`docs/DESIGN.md` §5.
+How Proof of Calm speaks is decided in `docs/BRAND.md` (ADR-0066): the voice and its dial, one word for each thing, and
+examples in both languages. This file holds what can be checked without taste: how numbers and dates are written, the
+words the lint refuses, the microcopy of the app as built, the grammar of Portuguese and German, and the copy review.
+Where the two differ, `docs/BRAND.md` wins. The hard lines of the law are in `docs/LEGAL.md` §2; number typography is in
+`docs/DESIGN.md` §5. Sources for the rules: GOV.UK style guide, the 18F content guide, Monzo's tone of voice, Mailchimp's
+content style guide, Apple's HIG writing guidance, Stripe's documentation conventions
+(`docs/research/brand-content-education.md` §5).
 
 ## 1. Ten rules
 
+The mechanics of a sentence, in every language. On 2026-12-27 rules 2, 3, 5 and 6 were cut to what is mechanical, and the
+register that stood below them went (ADR-0066); the numbers stay, because code cites them.
+
 1. **Every number is a numeral with its unit, and every date has a day, month and year.** `€100 on
    16 Oct 2026`, never "a hundred euros last month". Any number that can change (a price, a balance,
-   a rule) carries its date.
-2. **Say what it is, not what it means for the brand.** No storytelling, no grandiose claims, no
-   "we believe".
-3. **No filler, metaphors or idioms.** Banned helper words: deliver, empower, leverage, key, robust,
-   streamline, seamless, powerful, journey, unlock, boost.
+   a rule) carries its date. An age is said in words where one purchase is the subject: `turns one`.
+2. **Say what it is, not what it means for the brand.** No grandiose claims, no "we believe".
+3. **No filler.** Banned helper words: deliver, empower, leverage, key, robust,
+   streamline, seamless, powerful, journey, unlock, boost. One picture is the product's own, a purchase and its
+   birthdays; no other metaphor, and no idiom that does not survive into the other language.
 4. **Short sentences, one idea each, active voice.** Check any sentence over 25 words. Paragraphs of
    at most five sentences. The passive only to avoid blame in an error.
-5. **Never patronise, never make light of money.** Serious is not formal; no jokes; no wit in
-   operational messages, ever.
-6. **No exclamation marks, no interjections, no "please", no "oops".**
-7. **Buttons are verbs; labels say what happens.** `Bought as planned`, `Skip October`, `Export CSV log`;
-   never "Click here", "Let's go", "Got it".
+5. **Never patronise.** How much warmth and wit a place takes is the dial of `docs/BRAND.md` §2: none near money, a
+   loss, an error or tax.
+6. **No exclamation marks, no emoji, no "please", no "oops".**
+7. **Buttons are verbs; labels say what happens.** `Add purchase`, `Import a file`, `Back up`;
+   never "Click here", "Let's go", "Got it". The names of things: `docs/BRAND.md` §3.
 8. **Errors sit next to the problem, name the fix, and do not say "we".** `Choose a date on or after
    the first buy`, not "Oops, we couldn't save that".
 9. **Sentence case everywhere; "cannot", not "can't"; other contractions allowed; serial comma.**
    English lists take it in every English UI locale, en-GB's included (`BTC, ETH, and SOL`), since
    `lib/format` builds English lists with the `en-US` rule; other languages keep their own.
-10. **Write for the stressed reader and the skimmer.** Lead with the point; the fall page is for
-    someone whose portfolio fell 30 % this week.
-
-Register: plain, exact and dry (ADR-0060 item 6); a careful friend who happens to be an accountant
-and a developer, precise, calm and on the user's side. At the moments the app leaves silent
-today (a first record, a month written down, a purchase leaving its holding period where
-`docs/LEGAL.md` §4 shows a holding-status date, a bad week, a finished import, the year's end),
-the product says what happened and what it means, with its numbers and dates, and stops there
-(`docs/research/direction-review-2026-12.md` §3.8 and §5). It never praises: no congratulation, no
-"well done", and a holding date is a fact with both its sides, never a reward (§2's praise row). It
-never hedges twice: one caveat on a claim, where the claim needs it; any line `docs/LEGAL.md` §4
-owns, such as the door line or the computed-from line, is never counted as a hedge. It is not
-cheerful, urgent, clever or reassuring. It never tells anyone what, when or where to buy, hold
-or sell.
+10. **Write for the stressed reader and the skimmer.** Lead with the point; most people who open the app on a bad
+    day are down on what they paid.
 
 ## 2. Advice-shaped language: the ban list
 
-Banned in UI strings, content, templates, emails and marketing. The table names the English words;
-the lint holds each language's own rows (English in `advice.en`, where every word of the praise row
+Banned in UI strings, content, templates, emails and marketing. The list holds four things: what a hard line of the
+law rules out (a recommendation, a promise, a claim of status: `docs/LEGAL.md` §2), hype, pressure, and urging or
+comfort about the future. **Praise of a person's care is not on it** since 2026-12-27 (`docs/BRAND.md` §2, ADR-0066). A
+lint cannot tell a good sentence from a dull one: that is the copy review (§8).
+
+The table names the English words;
+the lint holds each language's own rows (English in `advice.en`, where every word of the row of urging
 stands, read against this table by `packages/content/src/style/banned-praise.test.ts`; the
 Portuguese and German rows below) and runs them together over every text, so a pattern refuses its word in any language: the Portuguese `garant` row refuses the German
 `Keine Garantie für Kursgewinne`, as the guarantee row bans in every language. A per-phrase
-allow-list holds proper names of taxes such as "imposta di bollo" or "box 3":
+allow-list holds proper names of taxes such as "imposta di bollo" or "box 3", and approved lines that need a refused word:
 
 | Banned | Why | Write instead |
 |---|---|---|
 | recommend, recommended, recommendation | advice | `default`, `a starting point`, state the choice and its consequence |
 | you should, should buy/hold/sell, must buy, we suggest, our pick, tip | advice | `you can`, `if you want X, do Y`, `the default is`, `one option is` |
-| safe, safer, secure investment | nothing here is | describe the risk; for custody `in your control`, `harder to lose` |
+| safe, safer, secure investment | nothing here is | describe the risk; for custody `in your control`, `harder to lose`; `Keeping it safe`, Help's heading over backups, is on the allow-list |
 | guaranteed, guarantee | false | the number, its date, and `so far` |
 | wealth, build wealth, get rich | aspirational register | `savings`, `money`, `holdings` |
 | returns, profits, gains, yield, passive income, earn (as promises) | implies expectation | `outcome`, `value today against cost`, dated past tense: `ended at 1.89× cost` |
@@ -70,9 +65,9 @@ allow-list holds proper names of taxes such as "imposta di bollo" or "box 3":
 | inflation hedge, digital gold, store of value (as fact) | contested claims | attribute or omit |
 | cheap, undervalued, discount, free (as a lure) | advice, hype | plain statements with a number and a date |
 | outperform, beat the market, beat inflation, comparisons with savings accounts or pensions | advice-shaped | omit |
-| congratulations, well done, great job, great work, nice work, keep it up, you did it, streak, badge, level up, crush, win, wins, winning, don't worry, no need to worry, nothing to worry, you're on track, peace of mind | praise, gamification and reassurance (§1's register); the lint refuses `keep it up` everywhere but before "to date", and `you did it` only with no letter or digit before or after it across spaces alone, so §8's review reads every other use (`Yes you did it`) | what happened, with its number and date: `Written down: 1 purchase, 100,00 € put in on 5 Dec 2026.` (ADR-0013, ADR-0060 item 6) |
+| keep it up, stay the course, hang in there, stick with it, trust the process, don't panic, diamond hands, streak, badge, level up, crush, win, wins, winning, don't worry, no need to worry, nothing to worry, you're on track, peace of mind | urging what comes next, gamification, and comfort about the future (`docs/BRAND.md` §2); the lint refuses `keep it up` everywhere but before "to date" | the fact, then at most one warm line about care or time: `Backed up today. A minute well spent.` |
 | any second-person imperative about buying or holding | advice | the user's rule in their words: `your rule: €100 on the 1st` |
-| regulated, licensed, authorised, MiCA-compliant, approved by (any claim of status) | raises demand and false confidence (`docs/BENCHMARK.md` §3) | nothing; the Risk page's negative statement is the only one (`docs/LEGAL.md` §5) |
+| regulated, licensed, authorised, MiCA-compliant, approved by (any claim of status) | raises demand and false confidence (`docs/BENCHMARK.md` §3) | nothing; what the service is not is said once, in the words of `docs/LEGAL.md` §4 and §5 |
 
 The patterns of the lint (EN, DE and PT), the filler words of §1 in English, German and Portuguese, the
 regulators a status claim names and the allow-list with a reason per phrase live in
@@ -97,7 +92,7 @@ with a capital where a clause opens. So `Keep a spare copy of your Bitcoin plan`
 avoids those words beside an asset name (`a second copy`, `pause`), and `money you can spare` passes
 in a line that names none.
 
-The Portuguese rows (decided 2026-11-15; the voice is §9):
+The Portuguese rows (decided 2026-11-15; since 2026-12-27 they hold the forms of "tu" beside the formal ones, §9):
 
 - Every row above has its Portuguese form, except the words of the next bullet: `recomendamos`;
   every form of `dever` the list holds (`deve`, `devem`, `deves`, `devemos`, `devo`, `devia`,
@@ -107,32 +102,34 @@ The Portuguese rows (decided 2026-11-15; the voice is §9):
   `manter`, `deter`, `investir`, `acumular`, `reforçar`, `adquirir` or `apostar`, bare or with `-lo`,
   `-la`, `-los` or `-las` (`Deve comprá-las`), but not before `guardar` (`Deve guardar a chave
   privada`); `aconselho`, `aconselhamos`, `aconselha-se`, a form of `aconselhar` with a pronoun after
-  its hyphen (`aconselho-o`), `aconselhável`, `sugiro`; `tem de`, `tem que`, `têm de`, `têm que`,
-  `precisa de`, `precisam de`, `vale a pena`, `convém`, `é melhor` and `é preferível` right before
+  its hyphen (`aconselho-o`), `aconselhável`, `sugiro`; `tem de`, `tem que`, `tens de`, `tens que`, `têm de`, `têm que`,
+  `precisa de`, `precisas de`, `precisam de`, `vale a pena`, `convém`, `é melhor` and `é preferível` right before
   the same nine infinitives with the same pronouns, or before `guardar`, which the earlier rule
   refused there (`Convém reforçar a posição`, `É melhor manter as suas bitcoins`, `Precisa de
   guardar as moedas`); `sugerimos`,
   `a nossa escolha`, `dica`, `seguro`, `garantia`, `garanta`, `riqueza`, `ficar rico`,
-  `rendimento passivo`, `ganhe dinheiro`, `retorno esperado`, `preço-alvo`, `projetado`, `projeção`,
+  `rendimento passivo`, `ganhe dinheiro`, `ganha dinheiro`, `retorno esperado`, `preço-alvo`, `projetado`, `projeção`,
   `vai subir`, `recuperará`, `há de subir`, `vai voltar a subir`, `deverá subir`,
   `de certeza que vai`, `disparar` in every form (`disparou`, `dispararam`, `disparado`,
   `disparando`; `disparidade` passes), `melhores moedas`, `rumo à lua`, `compre na queda`,
-  `aproveitar as quedas`, `acumule sats`, `tendência de alta`, `não perca esta oportunidade`,
-  `não deixe passar`, `não fique de fora`, `a não perder`, `imperdível`, `última hora`,
+  `aproveitar as quedas`, `acumule sats`, `acumula sats`, `tendência de alta`,
+  `não perca esta oportunidade`, `não percas esta oportunidade`, `não deixe passar`, `não deixes passar`,
+  `não fique de fora`, `não fiques de fora`, `a não perder`, `imperdível`, `última hora`,
   `agora é a altura`, `é altura de`, `é hora de`, `está na altura de` and `está na hora de` before
   `comprar`, `vender` or `manter` (`O preço da bitcoin caiu. É altura de comprar.`), every word that
   begins `arrepend` (`Se mantiver as suas bitcoins até 2030, não se vai arrepender`), `oportunidade`, `simplesmente`, `sem esforço`, `ouro digital`,
   `proteção contra a inflação`, `reserva de valor`, `subvalorizada`, `bater o mercado`,
-  `vencer a inflação`, `parabéns`, `crachá`, `emblema`, `medalha`, `subir de nível`, `regulado`,
+  `vencer a inflação`, `crachá`, `emblema`, `medalha`, `subir de nível`, `regulado`,
   `licenciado`, `autorizado`, `supervisionado`, `aprovado por`, `em conformidade com o MiCA`,
   `cumpre o MiCA`; `registado`, `registrado`, `inscrito` or `supervisionado`, in any gender and
   number, then `no`, `na`, `pelo`, `pela`, `por`, `junto do`, `perante o` or `com o` (or their
   plurals) and a regulator of the list's `regulators`, by its initials or its full name, or
   `regulador` (`Registada na CMVM`, `Inscrita junto do Banco de Portugal`); `alertas de preço` and
-  `sem alertas`. Portuguese holds the praise row's praise (`muito bem`, `bom trabalho`,
-  `continue assim`) and its reassurance, which §1's register rules out (`não se preocupe`,
-  `fique descansado`, `paz de espírito`, `bom caminho`), in its own words, and adds a row the
-  English list has no word for: the pronoun `você` (§9). The filler
+  `sem alertas`. Portuguese holds the row of urging in its own words (`continue assim`,
+  `continua assim`, `mantém o rumo`, `aguenta firme`, `confia no processo`, `não entres em pânico`, `mãos de diamante`)
+  and its comfort (`não se preocupe`, `não te preocupes`, `fique descansado`, `fica descansado`, `paz de espírito`,
+  `bom caminho`), and adds a row the English list has no word for: the pronoun `você` (§9). `parabéns`, `muito bem` and
+  `bom trabalho` pass since 2026-12-27. The filler
   words: `jornada`, `poderoso`, `desbloquear`, `potenciar`, `alavancar`, `robusto`, `pontos-chave`
   and their kin, `por favor` and `lamentamos` (§1.6, §1.8).
 - Words with an everyday sense the copy needs stay off the list, as their English counterparts do:
@@ -194,7 +191,8 @@ The Portuguese rows (decided 2026-11-15; the voice is §9):
   2. `venda` passes as the noun after the words the lint lists (`uma`, `cada`, `de`, `da`, `na`,
      `à`, `pela`, `após`, `sua`, `última` and their kin), after `compra e` or `compras e`, or after
      an `a` that opens the sentence or a clause (not after a comma) or follows a preposition, `e` or
-     `ou` (`Após a venda de ETH`).
+     `ou` (`Após a venda de ETH`). The title of a row in Transactions passes too, as long as it stands
+     alone: `Compra de Bitcoin`, `Venda de Ether`, `Compra de {coin}` (`docs/BRAND.md` §2).
   3. In a sentence that names an asset (item 1's names and placeholders), where the sentence or a
      clause opens (after a comma, colon, semicolon, bracket, quote, dash or
      bullet), with only `já`, `agora`, `hoje`, `também`, `sempre`, `só`, `apenas`, `então`, `depois` or
@@ -462,14 +460,18 @@ The German rows (decided 2026-11-23; the voice is §10):
   with its reason, and so is the Portuguese text of `docs/LEGAL.md` §5's fixed scams sentence
   (`legal.risk.scams.p1`).
 
-A negation does not lift a ban; say what the app does instead. "No alerts" is still `alert`: write
-`no price notifications`, then what the app shows in their place (one line on Today, once per fall).
+A negation does not lift a ban; say what the app does instead. `Sem alertas` is refused as `alertas de preço` is. There
+is one exception, the landing page's list of what the product leaves out, which names the things themselves (`Price
+alerts. Your phone has enough to say.`): each of its lines that needs a refused word is on the allow-list as a whole
+line, so the word stays refused everywhere else.
 
-Allowed vocabulary: template, starting point, a rule some people follow, the plan you set, your rule,
-data not advice, historically / in the 2013–2022 cycles (dated), what happened, drawdown, volatility,
-you decide, you can change this, record, log, schedule, the asset you chose.
+What to call things: `docs/BRAND.md` §3. History is always dated: `in the 2013–2022 cycles`, never `historically` alone.
 
 ## 3. Microcopy library
+
+> 2026-12-27: these are the words of the app **as built**, kept because its code and tests cite them. They go screen by
+> screen as the rework builds. Copy none of them into a new screen: new words come from `docs/BRAND.md` and from the
+> approved screens (`docs/design-reference/README.md`). §5 to §7 describe the app as built too.
 
 Sentence case, no exclamation marks, numbers with a unit and a date, verbs on buttons.
 
@@ -979,70 +981,61 @@ date the text needs that no plan holds (the Cycle plan's second and last thirds)
 Minimal by design (ADR-0026): the sign-in code and the click-to-confirm link; the reminder says it is
 the buy day and links to Today; no amounts, no coin names, no market words; no disclosure sentence
 (`docs/LEGAL.md` §4: there is nothing in the email to disclaim); reminders carry the one-click
-unsubscribe header; nothing is ever sent that was not asked for.
+unsubscribe header; nothing is ever sent that was not asked for. The list of two emails a year that the public site
+offers (ADR-0067 item 9) is a second kind: what is new, and nothing else, in the voice of `docs/BRAND.md`.
 
-## 8. The copy review (the gate before release)
+## 8. The copy review
 
-1. Run the banned-words lint; zero findings, allow-list entries justified.
-2. Read every new string aloud once; cut filler; one idea per sentence.
+For every pull request that changes words a person reads, and once over everything before a release. One question comes
+first, because a review that can only take away ends in silence.
+
+1. **Would a person want to read this?** Read every new string aloud once, where it stands on the rendered screen.
+   Findings are: dull; reads like a legal note; an invented name for a known thing; a sentence nobody would miss; a
+   Portuguese line that was thought in English. The measure is `docs/BRAND.md` §2 and §7.
+2. The banned-words lint has no finding, and every allow-list entry has its reason.
 3. Every number has a unit and a date; every date has a year. `pnpm validate:content` passes a law
    citation joined to a percentage (`art. 33.1 to 28%`, refused by §4), so read every citation
    beside a percentage.
-4. Buttons are verbs; errors name the fix; nothing says "we" in an error.
-5. No sentence tells anyone what, when or where to buy, hold or sell; no sentence hedges twice (one
-   caveat on a claim; the lint has no row for it, so read it by hand; any line `docs/LEGAL.md` §4
-   owns, such as the door line or the computed-from line, is never counted as a hedge); templates
-   and reminders are mechanical. Read by hand what the lint passes (§2), such as a sentence with
+4. Buttons are verbs; errors name the fix; nothing says "we" in an error; one word for one thing (`docs/BRAND.md` §3).
+5. **The hard lines** (`docs/LEGAL.md` §2). Above all: nothing tells this person what, when or where to buy, hold or
+   sell, no date or figure is a verdict on their case, and what is said about the product is true. Read by hand what
+   the lint passes (§2), such as a sentence with
    `{sold}`, `{fee}`, `{log}` or `{file}` filled with units, an ICU branch whose verb follows a
    figure or a date (the lint refuses a listed verb only where it opens the branch), and, in English
    and German, a sentence whose verb does not open it.
-6. No exclamation marks, emoji, interjections, "please", "easy", "just"; no praise or reassurance,
-   including the kinds the lint has no row for (§2's praise row lists the ones it refuses); each
-   moment of §1's list says what happened, with its number and date.
-7. Risk warnings are where `docs/LEGAL.md` §4 puts them and read as sentences, not as footers.
-8. History is dated and windowed; forecasts are absent; "past performance" line present where
-   required.
-9. German and Portuguese strings reviewed by a native reader for the same rules (from M2, before
-   the launch; ADR-0041). The read, decided on 2026-11-23 on the owner's delegation of 2026-11-18
-   (not the owner's own review or signature): one native reader per language, who lives or grew up
-   in the country of the variant. The reader gets one capture of every screen and the list of named
-   questions (#414 for pt-PT), with a page that states the register and what is fixed (§9). Every
-   answer that is applied passes the banned-words lint, brand's read and, for a legal or risk text,
-   counsel's read. A changed term is recorded in §9 for pt-PT and in §10 for German. The word it
-   replaces joins the `RETIRED` list of both one-word tests (`packages/content/src/one-word.test.ts`,
-   `packages/app/src/lib/i18n/one-word.test.ts`). German's strings so far (`docs/ROADMAP.md`, M2's German item) stay hidden until the native
-   reader's read. The public record page's Portuguese is read by the owner before it is shared
-   (`docs/ROADMAP.md`, M3's Done when 1); the app's native read above (#414) stands unchanged until M4 reworks
-   the app.
-10. Template names signed off by the owner (`docs/LEGAL.md` §6: a human sign-off). The pt-PT names
-    stand as built on the owner's delegation of 2026-11-18 (recorded on 2026-11-23, not the owner's
-    own review). Before launch the owner signs them off after the native reader's read (#414);
-    German's names stay hidden with its strings (item 9).
-11. The balance step, for every new or moved disclosure (ADR-0047): what decision does this line
-    protect; is a warning already on this path (then it is a repeat and goes); one competitor
-    comparison from `docs/BENCHMARK.md` §1 (who does this best, in how many words); the screen is
-    within the budgets of `docs/LEGAL.md` §4. What a disclosure is and what is a status instead:
-    `docs/LEGAL.md` §4.
-
-The three recurring failures of the benchmark, checked per screen by the brand role
-(`docs/BENCHMARK.md` §3):
-
-| Failure | Found at | The check |
-|---|---|---|
-| A hindsight profit figure without a label | Relai's blog, Swan's homepage, dcaBTC | every historic or simulated figure carries its dates, its source and the past-performance line where `docs/LEGAL.md` §4 places it |
-| A warning repeated on one path | Bitpanda's nine sentences, Kraken's block | at most one disclosure per decision point; none elsewhere on the path |
-| A rule stated without a computed date or a source and last-checked date | marketing pages that omit the rule; FAQs without a date | a holding rule shows the computed date; a card shows its reviewed date and sources |
+6. **The dial** (`docs/BRAND.md` §2). No wit near money, a loss, an error or tax. Praise is for care only, and seldom.
+   Nothing urges what comes next, and nothing comforts about the future.
+7. **A sentence that warns, limits or disclaims stands only where `docs/LEGAL.md` §4 puts it**: once for what the
+   service is and is not, once for the risk, and a rule beside the date that rests on it. Anywhere else it goes. One
+   doubt on a claim, where the fact is in doubt, and never two.
+8. History is dated and windowed; forecasts are absent.
+9. Portuguese is read by a native reader before it is shared (ADR-0041); the owner reads the public pages'. The app as
+   built waits for its rework before its own read (#414): its reader gets one capture of every screen, the list of
+   named questions and a page that states the voice and what is fixed (§9). An applied answer passes the banned-words lint. A
+   changed term is recorded in §9 for pt-PT and in §10 for German, and the word it replaces joins the `RETIRED` list of
+   both one-word tests (`packages/content/src/one-word.test.ts`, `packages/app/src/lib/i18n/one-word.test.ts`).
+   German's strings stay hidden until a native read is bought (ADR-0061 item 4).
+10. Template names, as built, are signed off by the owner before the app that shows them is shared (#414); the approved
+    screens have no templates (ADR-0067 item 8).
+11. **Two roles read, and neither is a gate on taste.** Counsel (`.claude/agents/counsel.md`) reads for the seven hard
+    lines and blocks only on one of them, or where the United Kingdom would get in. Brand (`.claude/agents/brand.md`)
+    reads for clarity, voice and life, proposes and never blocks. It cannot render a page, so it is handed the screens as
+    image files.
 
 ## 9. Portuguese (pt-PT)
 
 The ten rules of §1 and the ban list of §2 hold in Portuguese; this section adds what the language
-needs (decided 2026-11-15). The native reader's review is §8 item 9.
+needs (decided 2026-11-15). The native reader's review is §8 item 9. The voice is `docs/BRAND.md` §2, and on 2026-12-27
+it changed three things: the form of address, the article of the product's name and the capital of a coin. Those three
+bullets say both what holds for every new word and what the app as built still does.
 
 - **European Portuguese, AO1990 spelling.** `ação`, `receção`, `ótimo`, `direção`; `facto` and
   `contacto` keep their pt-PT form. Months and weekdays in lower case: `1 de março de 2027`.
-- **Formal address in third-person verb forms, without the pronoun "você".** `Pode alterar isto a
-  qualquer momento`, `Escolha uma data a partir da primeira compra`; never `Você pode` (the lint
-  refuses `você`), never `tu`. The possessive (`o seu`, `a sua`) only where it removes doubt:
+- **"Tu" in the app and on the landing page; impersonal where tax, law or a price is the subject** (the owner's choice
+  from samples, 2026-12-25): `Se já compraste, adiciona a compra.`, and on Pricing `Basta escrever uma quantidade para
+  ver de que compras sairia`. Never `Você pode` (the lint refuses `você`). One screen never mixes the forms. **As
+  built**, the app and the public page of M3 still use the formal address in third-person verb forms, `Pode alterar
+  isto a qualquer momento`, and the bullets below quote it. The possessive (`o seu`, `a sua`) only where it removes doubt:
   `o plano` and `os movimentos`, never `o seu plano`; `a sua chave privada`, where whose key it is
   matters.
 - **Buttons, labels and headings in the infinitive or an impersonal form**, the pt-PT app convention:
@@ -1069,9 +1062,10 @@ needs (decided 2026-11-15). The native reader's review is §8 item 9.
   `obrigado`, `caro utilizador` or `Atenção:` (the lint refuses the first two). `Escolha uma data a
   partir da primeira compra`, never `Não conseguimos guardar`.
 - **The asset and the name.** `a bitcoin` for the unit (`a bitcoin caiu mais de 75%`,
-  `as bitcoins`), `Bitcoin` for the network (`a rede Bitcoin`); the product's name takes the feminine article (`a Proof of Calm`) and stays in
-  English (ADR-0040). Never echo the name as reassurance: no `calma` or `tranquilidade` in copy
-  about the market or the plan.
+  `as bitcoins`), `Bitcoin` for the network (`a rede Bitcoin`), as built; new words keep the capital everywhere, with the same feminine
+  article: `A Bitcoin de 15 de dezembro de 2025 faz um ano`, `100 € de Bitcoin`. The product's name stays in English
+  (ADR-0040) and is masculine in new words, `o Proof of Calm`; the app as built says `a Proof of Calm`. Never echo the
+  name as reassurance: no `calma` or `tranquilidade` in copy about the market or the plan.
 - **The other coins take the feminine article too**, read as `a moeda`, as `a bitcoin` does:
   `a Ethereum`, `a Solana`, `a Chainlink` (`A Solana caiu`). The unit ether keeps the
   masculine: `o ether`.
@@ -1168,6 +1162,12 @@ needs (decided 2026-11-15). The native reader's review is §8 item 9.
   2026-11-25). The parenthetical official term is such a technical term: the glossary prescribes it,
   as `docs/JURISDICTIONS.md` §2 reads the exemption for a source's publisher (D4, #502, decided
   2026-11-25).
+
+> 2026-12-27: the table that follows holds the words of the app and the pages **as built**, whose strings and tests
+> follow it. A new screen takes its words from `docs/BRAND.md` §3 and, for what that page does not name, from the
+> approved screens (`docs/design-reference/README.md`). Only a word that neither of them holds still comes from here.
+> Both differ from this table in more than the names of the screens: a network's fee is «taxa de rede», the average is
+> «preço médio», and the button that deletes says «Apagar».
 
 The product's nouns, one Portuguese word each, in every string, the site pages and the Learn modules:
 
