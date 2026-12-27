@@ -4,8 +4,8 @@ Milestones, each with what "done" means and the tests that prove it. Nothing shi
 (`docs/RELEASE.md`). M0 to M2 stand as written. From M3 on the plan was rewritten on 2026-12-07 under
 ADR-0060, ADR-0061 and ADR-0062, after a direction review found that nobody outside the owner's machine had
 used the product: a stateless public page first, a gate read on strangers' use, then the app reworked once
-around the record. That plan was replaced on 2026-12-27 (ADR-0065 to ADR-0070): the public site opens by
-2027-02-28 and the free app by 2027-04-01, and `/crew:roadmap` writes M4 and M5 again.
+around the record. M3 was built from that plan and stands as written. M4 and M5 were written again on
+2026-12-27 (ADR-0065 to ADR-0072): the public site opens by 2027-02-28, the free app by 2027-04-01.
 
 The build session works milestone by milestone, in order, keeping every gate green and the documents
 current. The rule for adding anything (ADR-0070 item 9) and the stop at twice a topic's sessions
@@ -634,40 +634,48 @@ entry's source: `docs/DOMAIN.md` §2.2), so no export tells an estimated cost by
 
 ---
 
-## From M3 on: the order, the weeks and the gates code cannot speed up
+## From M4 on: the order, the weeks and what code cannot speed up
 
-> 2026-12-27: superseded by ADR-0070. The public site is open to search engines by 2027-02-28, the
-> free app by 2027-04-01, Plus from about May 2027 if the owner's gates are clear, and the read that
-> decides what follows is on 2027-06-30 (`docs/PRODUCT.md` §7 and §8). Gate 1 further down is
-> history; its numbers stay because `tools/counts/report.ts` is tested against them. No door's count
-> opens or closes anything. `/crew:roadmap` writes the order again.
+Written again on 2026-12-27 under ADR-0065 to ADR-0072, after the owner approved a new direction and every screen
+(#932). M3 stands as written. The plan that stood here before, with the old M4 and M5, is in this file's history at
+commit 8c4980678, and nothing in it is a requirement any more.
 
-Rewritten on 2026-12-07 by the re-plan under ADR-0060, ADR-0061 and ADR-0062, from the direction
-review (`docs/research/direction-review-2026-12.md`) and the research on the owner's aim
-(`docs/research/revenue-ceiling-2026-12.md`). M3 to M5 as they read before that day are in this
-file's history at commit dbfd5d46d. Where their items went: accounts, sync, email reminders and the
-paid tier are M5 candidates; the store apps, new countries and languages, new Learn modules and more
-exchange readers stay frozen (ADR-0060 item 11) until a door's count or a later decision opens them;
-the old M4's two import choices wait for M4's rework, which decides whether they survive the plan
-becoming optional.
+**The order** (ADR-0070 item 2): the look, the public site, the app, one sale, the read. The order and the dates are the
+commitment. The weeks say what has to be done by when, not how fast a session works: M2 ran 151 sessions in five weeks,
+and the owner's steps take longer than that.
 
-The weeks are estimates; the order is the commitment. The owner's steps set the pace more than the
-sessions do: M2 ran 151 sessions in five weeks.
-
-Re-ordered on 2026-12-14 by ADR-0064, the owner's choice: nothing is shared before M4's launch, M3
-closes without the four weeks, M4 starts without gate 1, and gate 1 reads the launched app. No
-recurring cost comes before the launch; `docs/RELEASE.md`'s launch list holds every paid item.
-
-| Week of | Sessions | The owner's desk | Gate |
+| Week of | Sessions of M4 | The owner's desk | By its end |
 |---|---|---|---|
-| 7 Dec 2026 | the re-plan; M3 sessions 1 to 7, done by 12 Dec | #255's read and merge; the Upstash database; the data token (ADR-0059); the spike's iPhone row; the trust block's two lines; the page's Portuguese read; the landing's merge | the counts durable |
-| 14 Dec | ADR-0064's re-plan; M3's stage audit, without gate 1 | the legal pages' Portuguese read (#861); the audit's closing PR, then `/crew:next-checkpoint start M4` | M3 closed |
-| Dec 2026 to Apr 2027 | M4, 45 to 70 sessions | the name read's outcome and the trade-mark filing; the prototype's and the identity's approvals; five walks of the prototype; the baselines | |
-| about May | M4's launch | `docs/RELEASE.md`'s launch list, put before the owner by the session that prepares the launch (Vercel Pro, the WAF rule, the mailbox, the address, the identity fields); the first share; the Show HN | M4's launch |
-| four weeks after the launch | fixes only | share by hand, about 20 hours; the counts each week | gate 1 |
-| four more weeks, on a first miss | the headline once, then fixes | four more weeks of sharing | gate 1, read again |
-| after gate 1 | M5's re-plan from the counts | the legal entity; a payment provider's approval; the three price-data steps (ADR-0036) | |
-| 30 Jun 2027 | | business or hobby, in writing, against the aim (ADR-0061) | |
+| 28 Dec 2026 | 3 | Read this plan. Choose an address that is not a home, and a mailbox | The site's missing pages are drawn |
+| 4 Jan 2027 | 3, 4 | The content reviews due on 1 and 15 January | The rule's words are right; the shades and the type stand |
+| 11 Jan | 4, 5 | **The first sitting, by 24 January**: the site's missing pages, the icon, the words before the app opens | The mark and the controls |
+| 18 Jan | 5, 6 | Join the forum and the subreddit | The strip and the chart |
+| 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the question to Kraken and Bitstamp | The site's frame |
+| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages, the calculator |
+| 8 Feb | 8, 9 | Read the Portuguese of the tools | The tools, whole in both languages |
+| 15 Feb | 9, 10, 11 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
+| 22 Feb | 10, 11, 12 | Merge the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
+| 1 Mar | 12, 13 | Ask two or three creators | The first visit, Home |
+| 8 Mar | 13, 14 | Move the repository to an organization, if that is still wanted | The forms, Transactions, Holdings |
+| 15 Mar | 15, 16 | Read the Portuguese of the app | Everything but the switch |
+| 22 Mar | 17, 18 | Own phone and own record; merge the app's pictures | The switch, the audit |
+| 29 Mar | 18 | Merge the opening | **1 April, a Thursday: the free app is open** |
+| Apr to Jun | M5 | The launch on Hacker News; the legal form, a merchant's yes and the price-data answer before a sale | **30 June, a Wednesday: the read** |
+
+**What holds in every session of M4:**
+
+1. **The reference decides** look, order and words (`docs/design-reference/README.md`). What it does not draw is drawn
+   there first, read by one fresh reader who is asked only whether a person would want it (ADR-0070 item 8), and shown
+   to the owner in one of the two sittings. If three days pass without an answer, the session builds it as drawn and
+   says so on the tracker; it opens only with the owner's yes.
+2. **English and Portuguese arrive together**, in the same pull request, the Portuguese written and not translated. Both
+   content roles read them.
+3. **No new code imports the planner's**, and nothing is added to the planner (ADR-0071).
+4. **No screen does arithmetic.** Every figure and every date comes from `packages/core`.
+5. **Pictures are committed twice**, the site's in session 10 and the app's in session 18. Until then a pull request
+   shows its screens, and the evaluator compares them with the reference.
+6. **A pull request that only deletes** may pass the line limit of `CLAUDE.md`; it says what it deletes and why nothing
+   needs it.
 
 ---
 
@@ -878,6 +886,9 @@ the first share). Since ADR-0064 (2026-12-14) the first share is M4's launch: an
 
 ## Gate 1 — four weeks of the page with strangers
 
+> 2026-12-27: history (ADR-0070). Its numbers stand here only because the weekly report is tested against them; M4's
+> session 8 changes the report and takes this section out.
+
 Placed here until 2026-12-14; since ADR-0064 it is read four weeks after M4's launch, whose first
 share starts the weeks, not in M3's stage audit. The owner writes the first share's date in the gate
 issue (#852), which session 7 opened labelled `needs-owner` and which stays open for this read.
@@ -907,211 +918,230 @@ decision.
 
 ---
 
-## M4 — The record: the app reworked once, with the visual redesign
+## M4 — The look, the public site and the free app
 
-> 2026-12-27: not to be run as written. The owner refused this milestone's prototype on 2026-12-24
-> and approved a new direction and design on 2026-12-27 (#932; ADR-0065 to ADR-0070,
-> `docs/PRODUCT.md`, `docs/BRAND.md`, `docs/UX.md`). `/crew:roadmap` writes its Done when and its
-> sessions again, in this order: the design system, the public site by 2027-02-28, the app by
-> 2027-04-01. Until then no open session below (#874 to #889) starts, and nothing below is a
-> requirement.
+Started on 2026-12-14. Sessions 1 to 2c ran under the plan of 2026-12-07: they read the name on the registers (ADR-0040,
+`docs/LEGAL.md` §9) and built a prototype, which the owner refused on 2026-12-24. Written again on 2026-12-27 (#932).
 
-Starts after M3's stage audit, on the owner's `/crew:next-checkpoint start M4`, without gate 1
-(ADR-0064). The app becomes what
-ADR-0060 item 1 describes: the record first (every purchase a dated line with its time held and,
-where the country has a holding period, the day it leaves it, stated as a fact with both its sides),
-the long view on top (money put in and units, a goal the person may set, worth as a second line), and
-the plan as an optional mode; built once, together with the visual redesign, from a prototype the
-owner approved. The design is the direction review's blueprint as its adversarial review corrected it
-(`docs/research/direction-review-2026-12.md` §6): no deadline and no consolation on Home, no
-denominator on months logged, nothing unconfirmed written, Germany's dates off, no date row where a
-country has no holding period, France and the Netherlands in units only, and a way back from every
-page.
+A stranger in Portugal finds a page that answers their question, sees what the product is without giving anything, and
+can keep their own record from 1 April. It is built from the approved screens (`docs/design-reference/`), beside the
+planner and not out of it (ADR-0071), on a record that may have no plan (ADR-0072).
 
-Estimate: 45 to 70 sessions at M2's process weight; a topic that reaches twice its line's number stops
-and reports (ADR-0061). M4's planner reads #755 first: an item whose screen the rework removes is
-closed with that reason, and the rest joins the session that touches its screen. The old M4's import
-choices (`docs/DOMAIN.md` §3.13) are decided in the import's session.
+Estimate: 62 sessions, besides the five already run. A topic that reaches twice its number stops and reports (ADR-0061).
 
 **Done when**
 
-1. The name is read under ADR-0062 on the trade-mark registers (the CALM mark owner's oppositions, the
-   marks near "Proof of Calm" in classes 9, 41 and 42), each record quoted and fetched again, before
-   the identity work; ADR-0040 gets a Reading; the owner files the EU trade mark or decides a rename.
-2. A clickable prototype of the blueprint (Home, Record, Plan while a plan is on, More; the fast path;
-   Read a file; the sale preview; the record by holding date; the states of Portugal, of Germany with
-   its dates off, of France and the Netherlands in units, and of Italy with no holding period),
-   approved by the owner and walked by five people on the blueprint's tests; the changes it forces are
-   recorded before the build.
-3. The visual identity on the approved structure replaces `docs/DESIGN.md`'s brand system: built on the
-   dated line and the stepped put-in line, with the charts as its signature and restraint elsewhere;
-   its tokens in `packages/ui`; approved by the owner.
-4. Schema v5 and backup v7: the plan optional, no end date, marks for estimated units and for an
-   assumed day, the goal field; country, currency, coins and rule read off the plan by every reader;
-   the reader in production one release before the writer (`docs/RELEASE.md`, Versioning).
-5. Home, Record and Plan as three routes, Plan in the bar only while a plan is on, and More (the
-   record file, the country, the plan switch, Risk, How this works, About). Learn leaves the
-   navigation, its modules shown as explanations in context and as public pages. Templates, the
-   required end date and the acknowledged plan-creation text leave the first run, and the
-   acknowledgement is no longer asked (the stored field stays). Home shows the holding dates as a
-   count ("Portugal's holding period: 9 purchases out of it, 12 inside it."), never a countdown;
-   holding dates go into the calendar file only when the person asks; every public page the app
-   opens has a way back.
-6. The fast path (coin, paid, date; units estimated and marked; "I do not know what I paid") with its
-   checks (a future date, an amount over ten times the person's usual, a twin); today's import
-   without the plan gate; the sale preview by the country's order; the record by holding date with
-   the by-place table; the record-file line; worth from the published reference closes. The review's
-   constraints hold: Germany shows no holding dates and its sale preview asserts no order through M4,
-   since the StBerG question waits while German is set aside (ADR-0061, ADR-0062); France and the
-   Netherlands show units only where a sale is attributed; a country with no holding period shows no
-   date row; a monthly backfill, if the plan offers one, is a preview the person confirms, or the
-   file, and nothing unconfirmed is written.
-7. The words at the moments, in the rewritten voice: the first record ("Written down: 1 purchase"),
-   a month logged ("21 months logged", never a denominator), a purchase leaving its holding period,
-   the standing gap sentence under Worth in a falling market with no banner and no trigger, a late
-   month, an import finished, the year's end, keeping the record safe.
-8. The opt-in anonymous monthly ping as the measurement record designs it, off until the person
-   switches it on; the Privacy text says so.
-9. The app's visual baselines (518 on 2026-12-07) are rendered again once, here, and reviewed by the
-   owner; M3 changes none of the app's screens (a legal page's baselines change with its own text),
-   and none change again after.
-10. A quiet launch in English and Portuguese: the reworked app in pt-PT, read by the owner; German
-    still hidden (ADR-0061); `docs/RELEASE.md`'s launch list met, Vercel Pro included; one Show HN.
-    The launch is the first share (ADR-0064).
+*The look*
+
+1. The approved look stands in `packages/ui`: the shades, the type, the spacing, the mark, buttons, rows, fields and
+   folds, by day and by night, each in Storybook. The planner still looks as it did.
+2. The strip, the band of one purchase, the chart with its table, and the calendar of the first weeks are drawn from
+   pure functions that the app and the site share. Each can be read without colour, with a finger, a pointer or the
+   keyboard, and stands on the page before any script has run.
+3. The core knows what those pictures show: ages, birthdays, a rule's day, what is still held and what was paid for it,
+   and value beside invested day by day, only from published closes (ADR-0072).
+
+*The public site*
+
+4. Every page of `docs/UX.md` §3 stands in Portuguese and in English, in the words the owner saw. None says anything
+   that is not true that day. Until the app opens, its buttons lead to the calculator.
+5. What is said about a country's rule is what the law says, with its source and the day it was read: Portugal's in the
+   words of `docs/LEGAL.md` §4, Germany's mark for purchases from 2027, and every profile whose review falls due before
+   1 April.
+6. Search engines see the pages on the list the owner merged, in both languages, and nothing else. M3's page with its
+   doors and prices, and the old Learn, country and holding-date pages, are gone.
+7. What is counted is what ADR-0070 item 7 names. The privacy notice names every count, and the weekly report prints
+   them with the month's average.
+8. On the first public day, everything `docs/RELEASE.md` asks of a public page is done, the owner's steps included.
+
+*The app*
+
+9. A record needs no plan. Whatever an earlier version wrote opens whole: rows, backups of versions 2 to 6, and the
+   record files of M3's page.
+10. Every screen, flow and state of `docs/UX.md` §4 to §9, §11 and §12 works in both languages, on a phone and on a
+    computer, as drawn.
+11. Nothing is lost and nothing is invented. Every act can be undone, an import adds nothing twice, an estimate says it
+    is one, a day without a close is said and never filled, and the sample touches nothing of a person's own.
+12. There is one app, at `/app`. The planner's addresses lead to it, an installed planner opens it with its record, and
+    the planner's code, words and pictures are gone.
+13. It holds for everybody: 320 px wide, text at 200 %, by keyboard, by screen reader, without motion, offline, with
+    10,000 entries, and within the budgets of `docs/ENGINEERING.md` §4.
+14. The free app is open by 1 April 2027, after an audit that left nothing known to be broken.
 
 **Proven by**
 
-- 1: ADR-0062's verification table; the Reading in ADR-0040.
-- 2: the owner's approval on the prototype's issue; the five walks' outcomes in a few words.
-- 3: `pnpm storybook:test` on the new tokens at 360 and 1280 px, light and dark, with axe; the
-  owner's approval.
-- 4: forward and rollback read tests for every version touched; a migration test from the previous
-  release's database fixture; a backup v6 file, M3's record file among them, read by the v7 reader;
-  the core's property tests and golden fixtures, which change only with `tools/golden/states.ts`.
-- 5 to 7: Playwright flows on the seven projects for each route and state, the review's constraints
-  among them on the states that carry them (a German, a French, a Dutch and an Italian record, a
-  falling-market fixture, the backfill preview, the calendar file, Home's holding-date count, a public
-  page opened from More and its way back); core tests for Germany's sale
-  preview; the evaluator on the two projects of `.claude/crew.json`, light and dark; counsel and
-  brand on every copy branch.
-- 8: request tests (nothing sent while off; the payload exactly the install month and the months
-  opened) and the Privacy text read by counsel.
-- 9: the owner's merge of the baselines PR.
-- 10: `docs/RELEASE.md`'s checklist ticked in the release PR; Lighthouse at its budgets on the new
-  screens.
+- 1: `pnpm storybook:test` at 360 and 1280 px, by day and by night, with axe; a contrast test over every pair of tokens
+  that meet on a screen; the planner's 364 committed pictures, unchanged in CI on the pull request that brings the
+  tokens.
+- 2: unit tests on records worked by hand (none, one, nine, sixty and over 400 purchases, a sale, a transfer with a
+  fee); story plays by touch, pointer and arrow keys; a server render that holds the words and no style attribute.
+- 3: property tests: for any record the parts add up to the whole to the cent, and no figure depends on the order in
+  which entries were stored; tables for 29 February, for the 365th day that comes before a birthday and for 12 January
+  2018, which has no close; the golden tests as ADR-0072 changes them.
+- 4: Playwright on the seven projects in both languages, with scripts and without; the links test, with Contact and
+  Privacy one step from every page; counsel and brand on every copy branch; the first sitting; the owner's read of the
+  Portuguese.
+- 5: ADR-0062's verification table for each read; `pnpm validate:content`; no review date in the past.
+- 6: for each address in the one table of pages, a request test of its status, noindex header and meta, canonical, the
+  other language's address both ways, and the sitemap; a 404 for each address that left; the `preview-checks` run on the
+  branch that opens them; `lighthouse-vercel` on `main`.
+- 7: request tests of the counting middleware (a page counts once, nothing else counts); the report's tests; a test
+  that finds every count in the privacy notice.
+- 8: the list ticked in the pull request that opens the site, which only the owner merges.
+- 9: forward and rollback read tests for every version, with the build before kept frozen
+  (`packages/core/test/previous-build.ts`); property tests of the round trip with and without a plan;
+  `packages/core/test/fixtures/page-record-v1.json`.
+- 10: a Playwright flow for each screen and state on the seven projects; the evaluator against the reference, on the
+  projects of `.claude/crew.json`, by day and by night; counsel and brand; the second sitting; the owner's merge of the
+  app's pictures.
+- 11: the failing test for a purchase the import adds twice, then its fix; a browser test that lists every request the
+  app makes; one that finds the device's storage unchanged after a visit to the sample.
+- 12: a browser test that starts from the planner's database and its installed worker; a request test for each old
+  address; `pnpm lint:dead`.
+- 13: axe on every page; a measured run at 10,000 entries with sales and transfers among them; the owner's pass with
+  VoiceOver on an iPhone and TalkBack on an Android phone; Lighthouse on `/app` and on the landing page.
+- 14: `docs/RELEASE.md` ticked in the pull request that opens the app; the audit's report on its issue.
 
-**Not in M4**: accounts and sync; email; the paid offer; year documents; more exchange readers and
-the generic CSV; other assets; a Bitcoin address or a Bitpanda key; the German page; store apps; the
-UK; goal milestones; renaming or merging places; merging two record files.
+**Not in M4**: Plus, "Before you sell", the year as a document, anything that takes money; the two emails and their
+field; sync and accounts; a third file reader; other assets; store apps; German screens; the United Kingdom; the ping.
 
-**Gates outside the code**: none before its start (ADR-0064); the name read's outcome, then the EU trade-mark filing
-(EUR 1,050, the owner's identity) before indexing, or the owner's rename, with the identity's
-wordmark work after the answer (the question, the gate before a filing and the default:
-`docs/LEGAL.md` §9, Read on 2026-12-15); the owner's approvals of
-the prototype, the identity and the baselines; five people walking the prototype; the owner's read of
-the Portuguese; at the launch, every paid or account item of `docs/RELEASE.md`'s launch list
-(Vercel Pro, the mailbox, the non-home address, the identity fields; ADR-0064 decision 6), the WAF rule (`docs/OWNER-SETUP.md`), the daily
-rebuild's deploy hook, the `PUBLIC_INDEXABLE` switch merged by the owner, and the Show HN posted by
-the owner.
+**Gates outside the code**
+
+| Before | What | Who |
+|---|---|---|
+| The first sitting, 24 January | An hour with the site's missing pages. Without it they stay closed | the owner |
+| The first public page, 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
+| | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
+| | An answer from Kraken and Bitstamp on the landing page's sample. Without one, the sample ends on 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
+| The second sitting, 21 February | An hour with the app's missing states | the owner |
+| The free app, 1 April | The checks on the owner's own phone with their own record; the merges of the pictures and of the opening | the owner |
+
+**If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Of the app,
+these may come after 1 April, the first to wait first: the keys on a computer, the year's picture, a month, the calendar
+file, a year, the tax-year file. Never: backup and restore, export, undoing an import, the safety states, Portuguese,
+accessibility.
 
 **Sessions** (name · scope · risks and tier · proof · sessions estimated)
 
-1. The name read · Done when 1 · legal (tier 2) · Proven by 1 · 1
-2. The prototype · Done when 2, built outside the app · nothing in the product changes · Proven by 2 · 3
-3. Schema v5: the reader · after the prototype's approval, reads v5 rows and v7 files, writes nothing
-   new, in production one release before the writer · storage and core (tier 2) · Proven by 4 · 4
-4. The walks and their changes · the five walks recorded, the blueprint's changes decided · none ·
-   Proven by 2 · 1
-5. The visual identity · Done when 3 · ui (tier 1), the owner's approval · Proven by 3 · 5
-6. Schema v5: the migration and the writer · storage and core (tier 2) · Proven by 4 · 4
-7. Off the plan · country, currency, coins and rule read off the plan by the 77 files that read them
-   from it today · core and app (tier 2) · Proven by 4 to 6 · 6
-8. The navigation · Home, Record, Plan and More; Learn out of the bar; templates and the
-   acknowledgement out of the first run · app (tier 1), routes (web, tier 2) · Proven by 5 · 6
-9. The fast path and its checks · app and core (tier 2) · Proven by 6 · 3
-10. The import without the plan gate · import (tier 2) · Proven by 6 · 3
-11. The sale preview and the record by holding date · core and app (tier 2) · Proven by 6 · 4
-12. The record-file line and worth from the reference closes · app (tier 1) · Proven by 6 · 2
-13. The words at the moments · copy (counsel, brand) · Proven by 7 · 4
-14. The ping · web and app (tier 2) · Proven by 8 · 2
-15. The baselines, once · the owner's review · Proven by 9 · 2
-16. Portuguese for the reworked app · copy (counsel, brand) · Proven by 10 · 4
-17. The launch · `docs/RELEASE.md`'s launch list, put before the owner first as the reminder the owner
-    asked for (ADR-0064 decision 6) · web and CI (tier 2) · Proven by 10 · 3
-18. Stage audit · all · all items · 2
+1. The name read · done, with 1b · legal · ADR-0062's table · 2
+2. The prototype · done, with 2b and 2c; refused, and replaced by the reference · none · none · 3
+3. What cannot wait · the site's missing pages drawn into the reference; the dependency advisories; the reads the first
+   public page needs; Portugal's words and Germany's mark in the profiles; Lighthouse's new version and the budgets
+   measured again; dates that have passed · CI and content (tier 2) · Proven by 4, 5 · 5
+4. The look in code · the tokens, the two typefaces, the mark and its files, the controls; the planner's look frozen;
+   the two documents of ADR-0071 · ui (tier 1), web (tier 2) · Proven by 1 · 4
+5. Ages, what is still held, and the strip · the core's ages, birthdays, leap note and remaining cost; the strip and the
+   band from geometry to touch; hidden amounts · core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
+6. The chart and the first weeks · value and invested by day, the split by age, "since", the highest day; the chart with
+   its ranges and table; the calendar · core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
+7. The site's frame and its legal pages · one table of pages with their addresses; head, header and foot; the language
+   pairs; search opened page by page; Terms, Privacy, Risk, Cookies and Contact in the new look, and the UK, the
+   offline and the not-found page · web (tier 2), copy (counsel, brand) · Proven by 4, 6 · 4
+8. The tools and the counts · the calculator, What to keep, the guide, the question under them; the middleware, the
+   report and the privacy notice's words · web and content (tier 2), copy (counsel, brand) · Proven by 4, 5, 7 · 4
+9. The landing page · the samples worked out at build time, the live part, Pricing, Help and About · web (tier 2), copy
+   (counsel, brand) · Proven by 4 · 4
+10. The site, checked and opened · `/`; the old pages out; Playwright raised, the site's pictures made once; a stranger's
+    walk; the launch list · web and CI (tier 2) · Proven by 6, 8 · 3
+11. The record without a plan · the app's missing states drawn into the reference; the core and the store off the plan;
+    the record's row and the backup's version 7, on the trial database; the daily closes · core and storage (tier 2) ·
+    Proven by 9, 11 · 5
+12. The app's frame, the first visit and Home · the bar and the sidebar, the sample, the country, installing on an Apple
+    device, Home in every state · app (tier 1), web (tier 2) · Proven by 10 · 5
+13. Add, edit, delete; Transactions · the forms and their one frame, estimates, a sale, a transfer, undo, search and
+    filters · app and core (tier 2) · Proven by 10, 11 · 4
+14. Holdings, a coin, a purchase, the large chart · with the rule and its conditions, and the colours' key · app
+    (tier 1) · Proven by 10 · 3
+15. In and out · Import with its review and undo, Export with the tax-year file, Back up, Restore, Move, the calendar
+    file · import and storage (tier 2) · Proven by 9 to 11 · 5
+16. Plan, a month, a year, Settings, Help and About, the computer · with the year's picture, the keys, the change of
+    country · app (tier 1), core (tier 2) · Proven by 10 · 4
+17. The switch · the three deployments of ADR-0071; the planner, its content and its pictures out · storage and web
+    (tier 2) · Proven by 9, 12 · 3
+18. The app, checked and opened; stage audit · the app's pictures made once; 10,000 entries; the screen reader pass; the
+    launch list; the audit of every item · all · Proven by 13, 14 · 3
 
-Re-ordered on 2026-12-15 at M4's start (#872): Schema v5's reader moves after the prototype, before
-the walks and the visual identity, because it reads the data's shape, not its look, and must be in
-production one release before the writer (`docs/RELEASE.md`, Versioning), while the walks wait for
-five people over the holidays; a change the walks force on the data lands in the reader before the
-migration and the writer. Cut
-under the rule for adding anything (ADR-0061): the language switch on the door and offer pages
-(#866), the UK 451 page's restyle (#755), and Plan's "Why" edit unless the prototype keeps it.
-Folded: #850's site baselines into the baselines session's one render, and #414's questions into
-the Portuguese session.
+Session 10 ends when everything but the owner's merges is done, and 11 starts then: it needs no screen that waits. What
+each session has to settle, with the traps found in the code, is in its issue.
 
 ---
 
-## M5 — Return and the paid offer
+## M5 — The season, Plus and the read
 
-> 2026-12-27: superseded by ADR-0068 and ADR-0070. The offer is decided: the record is free, and
-> Plus is bought once at about EUR 39, from about May 2027 if the owner's gates are clear. No count
-> chooses what this milestone holds; `/crew:roadmap` writes it again. What "Fixed now" asks before
-> any charge still holds, but for CoinGecko's paid plan: every value uses the last daily close, so
-> CoinGecko leaves with the old screens (ADR-0036, Corrections recorded on 2026-12-27).
+Written on 2026-12-27 (ADR-0068, ADR-0070). Starts after M4's stage audit, on the owner's
+`/crew:next-checkpoint start M5`. Portugal's filing season runs from 1 April to 30 June 2027. The site and the app are
+open; this milestone looks after the people who come, puts one thing on sale if every gate is clear, and ends with a
+decision. The read happens on its day whatever else is done.
 
-Chosen at its start: after gate 1's read, four weeks after M4's launch (ADR-0064), the owner runs
-`/crew:roadmap` with gate 1's ranking and the
-ping's month-two return, and that re-plan writes M5's Done when, Proven by and sessions from the
-candidates below. Nothing here is built before it.
+Estimate: 22 sessions.
 
-Candidates, each built only if the counts put it first:
+**Done when**
 
-- The offer that won the price page (ADR-0060 item 9): a EUR 29 yearly pass with a free core, the
-  whole app paid after 60 days at EUR 29 to 79 a year, or EUR 79 once; the record and its export stay
-  free.
-- Year documents a person can hand to an accountant; the year's figures for a tax return only after a
-  new record supersedes ADR-0014's "never computes a tax bill in v1" for that country, with ADR-0062's
-  read first.
-- Encrypted backup and sync (ADR-0021, ADR-0030; sign-in per ADR-0035), designed again for the
-  record's model.
-- An opt-in email reminder (ADR-0026).
-- Whichever door outranked the next file reader: a Bitcoin address read from the device; a Bitpanda
-  read-only key kept on the device (ADR-0039 as ADR-0060 amended it); the exchange that "my exchange
-  is" ranked first; the other assets of a Trade Republic file; a projection on the person's own
-  assumptions, after its own record (ADR-0061). Building the address or the key reopens ADR-0039 and
-  `docs/LEGAL.md` §5's fixed sentence on what Proof of Calm never asks for, before any copy.
+1. Nobody who keeps a record waits in silence: each defect somebody reports is answered within two working days, and
+   mended with a failing test first. The guide has been read again in April, May and June, and says when.
+2. Every week's counts stand in one issue, and June's average is worked out as `docs/PRODUCT.md` §8 says.
+3. The one launch on Hacker News is made, on a day the owner chose, or the owner has written down why not.
+4. The reads that `docs/LEGAL.md` §7 asks for before a charge are done, and each open point has its default.
+5. A year of the record can be saved as a document, in both languages, made on the device, with no value from the price
+   data in it.
+6. "Before you sell" stands for Portugal, if its read was clear. If not, Plus is the document, and the owner has said
+   what that costs.
+7. Plus can be bought once, at one final price with tax, with everything `docs/LEGAL.md` §7 asks of a shop. It opens
+   without an account, works offline, and can be given back. If a gate is still shut on 30 June, the pricing page says
+   that nothing can be bought, and this point closes with that reason.
+8. The field for the two emails is open, or the owner has chosen no provider and the page stands without it.
+9. On 30 June the read is written down: stop, one more season with one thing changed, go on, or widen. So is whether
+   this is a business or a hobby.
 
-**Fixed now**: no payment code before the legal entity, a payment provider's written approval
-(ADR-0038), the paid terms and the pre-contract information from ADR-0062's reads (`docs/LEGAL.md`
-§7), and ADR-0036's three price-data steps (CoinGecko's paid plan; Kraken's review of a paid tier;
-Bitstamp's signed agreement, or its closes taken out).
+**Proven by**
 
-**Not in M5** until a later decision: store apps, new countries and languages, the German page,
-multiple portfolios, anything ADR-0013 or ADR-0039 refuses.
+- 1: the reports' issues with their dates; the guide's dated lines.
+- 2: `tools/counts/report.ts` and the issue.
+- 3: the link, or the owner's line.
+- 4: ADR-0062's verification tables; counsel.
+- 5, 6: core tests on records worked by hand; a test that finds no price and no estimate's euros in either; Playwright on
+  the seven projects; counsel and brand.
+- 7: a purchase, a withdrawal and a refund in the merchant's test mode and one real one by the owner; a browser test
+  offline and on a second device; `docs/LEGAL.md` §7 ticked row by row.
+- 8: request tests of the sign-up and the way out; the privacy notice read by counsel.
+- 9: the read's issue, closed by the owner.
 
-**Gates outside the code**: the legal entity (`docs/LEGAL.md` §7); applying to a payment provider, the
-owner's act, which applying earlier only answers earlier; the price-data letters and the paid
-CoinGecko plan (money); the electronic complaints book.
+**Not in M5**: a subscription, sync, a statement for the tax annexes, more countries, shares and ETFs, store apps, any
+paid link. The read may open one of them; none is prepared before it.
+
+**Fixed**: no code that takes money before a merchant of record has said yes in writing, the reads of session 2 are
+done, and Kraken and Bitstamp have said whether the free part still counts as non-commercial beside a paid one
+(ADR-0036, ADR-0068).
+
+**Gates outside the code**, each the owner's: the legal form and the start of activity; a merchant of record's yes in
+writing; Kraken's and Bitstamp's terms for a paid product; the complaints book; an accountant for invoices and VAT; the
+email provider. Asking early costs nothing: the questions to the merchants and the exchanges can go out in January.
+
+**Sessions** (name · scope · risks and tier · proof · sessions estimated)
+
+1. The season's watch · what people report, the guide each month, the counts each week · any path · Proven by 1, 2 · 4
+2. The reads before a charge · the paid terms, withdrawal, invoices, what a merchant takes over · legal · Proven by 4 · 2
+3. A year as a document · core and app (tier 2), copy (counsel, brand) · Proven by 5 · 3
+4. Before you sell · only after a clear read · core and app (tier 2), copy (counsel, brand) · Proven by 6 · 3
+5. The purchase · after the merchant's yes; a licence the device checks by itself, with no account · web and app
+   (tier 2) · Proven by 7 · 5
+6. The two emails · after the owner has chosen a provider · web (tier 2) · Proven by 8 · 2
+7. The read of 30 June · the figures put beside the table, the owner decides · none · Proven by 9 · 1
+8. Stage audit · all · all items · 2
+
+A session whose gate is shut is passed over, and the tracker says which gate. Sessions 1 and 7 wait for nothing.
 
 ---
 
 ## Parallel tracks (continuous)
 
-Updated on 2026-12-07 for the re-plan.
+Updated on 2026-12-27.
 
-- Content review cadence: quarterly for the jurisdictions and the modules' facts, with a second pass
-  on the jurisdictions on 15 January; a module that cites a fact last reviewed more than twelve
-  months ago fails the content test (`docs/CONTENT-OPS.md` §2, §7). The owner's first real run is due
-  with the reminder issue of 2027-01-01.
-- Dependency updates weekly with the full gate.
-- Accessibility audit before M4's launch and yearly (manual screen-reader pass on iOS VoiceOver and
-  Android TalkBack, in addition to automated checks).
-- Growth: the channels, their order and the dates are in `docs/GROWTH.md` and ADR-0070; marketing copy
-  follows `docs/BRAND.md`, `docs/GROWTH.md` §2.8 and the hard lines (ADR-0069).
-- The figures validator's remaining rules (decided 2026-11-17, #349): the module facts rule
-  (`figure-fact`; not CONTENT-STYLE §4's R7, the count join), whose closed list of date and money
-  shapes starts from designer A's with designer B's refusals (the judge's comment on #349); the
-  template pins' removal, with D13's mutation table; `number-group`'s open shapes; a module's joins and
-  blocks checked like a profile's. They wait until M4 has decided which Learn texts stay (ADR-0060
-  item 5).
+- **Content**: every country profile quarterly, with a second pass on 15 January, after the budget laws; the guide each
+  month of the season; a cited fact older than twelve months fails the content test (`docs/CONTENT-OPS.md` §2 and §7).
+  The owner's first real run is due on 1 January 2027.
+- **Dependencies** weekly, with the full gate. A red OSV scan on `main` is mended within the week.
+- **Accessibility**: a pass by hand with VoiceOver and TalkBack before the app opens, and yearly.
+- **Growth**: the channels, their order and the dates are in `docs/GROWTH.md`; what marketing may say, in its §2.8.
+- **Closed**: the figures validator's remaining rules (#349). The modules and the templates they would have checked
+  leave with the planner; the rules that exist read the guide and the profiles.
