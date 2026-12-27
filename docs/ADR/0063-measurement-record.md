@@ -124,3 +124,6 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-27: the doors, the alternating price page, and gate 1's numbers and report (items 1, 2, 4 and 5) are
   superseded by ADR-0070, which names what is counted instead; the ping (item 6) waits. Counting at the server by path
   and UTC day, with no identifier, cookie or script, the store and the 24 months stand.
+- 2026-12-27, the re-plan of the same day: the app's request for the day's closes is counted once a day (UTC). A second
+  request, at most once an hour while the newest close on the device is older than yesterday's, goes to an address that is
+  not counted (ADR-0072 item 18).

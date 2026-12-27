@@ -1,6 +1,6 @@
 # ADR-0045: The hosts move to a Vite single-page app with wouter (ADR-0005's plan B)
 
-Status: Accepted; superseded in part by ADR-0067 and ADR-0070 (which pages search engines see) · Date: 2026-10-17 · Deciders: owner (the router, the service worker registration and the toast, 2026-10-17, chosen for bundle size); build session on the owner's delegation (the rest) · Supersedes: the Next.js hosts of ADR-0005 (its plan B is triggered), its "React Router" wording and its Base UI toast; in part ADR-0021 (the sync endpoints as route handlers), ADR-0023 (next-intl), ADR-0024 (the Next Storybook framework and the brotli proxy in front of `next start`), ADR-0025 (the Next lint and knip plugins), ADR-0027 (the Next SDK), ADR-0028 (counting in route handlers and server actions), ADR-0029 (the proxy as the mechanism), ADR-0032 (the Next hosts and `proxy.ts`), ADR-0033 (`@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration), ADR-0035 (session handling in `proxy.ts`), ADR-0036 (Next's Data Cache)
+Status: Accepted; superseded in part by ADR-0067 and ADR-0070 (which pages search engines see); superseded in part by ADR-0071 (one document for every app route) · Date: 2026-10-17 · Deciders: owner (the router, the service worker registration and the toast, 2026-10-17, chosen for bundle size); build session on the owner's delegation (the rest) · Supersedes: the Next.js hosts of ADR-0005 (its plan B is triggered), its "React Router" wording and its Base UI toast; in part ADR-0021 (the sync endpoints as route handlers), ADR-0023 (next-intl), ADR-0024 (the Next Storybook framework and the brotli proxy in front of `next start`), ADR-0025 (the Next lint and knip plugins), ADR-0027 (the Next SDK), ADR-0028 (counting in route handlers and server actions), ADR-0029 (the proxy as the mechanism), ADR-0032 (the Next hosts and `proxy.ts`), ADR-0033 (`@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration), ADR-0035 (session handling in `proxy.ts`), ADR-0036 (Next's Data Cache)
 
 ## Context
 
@@ -1945,3 +1945,6 @@ D8) once `PUBLISH.display` is on.
   describe the site as it is until then: `/` as the English record page outside every search index (2026-12-11), and
   counted pages kept out of search (2026-12-10). The landing page and the tool pages will be public and open to search
   engines. The host, the prerender, the islands, the headers, the UK route and the worker stand.
+- 2026-12-27, the re-plan of the same day: one document for every app route is superseded by ADR-0071 until the switch.
+  The new app has `app.html` at `/app`, the planner `planner.html` at its old addresses. What stands at `/` from the
+  opening of the site is the English landing page, in place, with `/en` as its canonical address (`docs/UX.md` §12).

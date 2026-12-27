@@ -147,3 +147,5 @@ read again for this record.
 - 2026-12-27: items 1 and 2, the doors and the hosting, and item 7, the rule for adding anything, are superseded by
   ADR-0070, where item 3's ping waits. German set aside, the stop at twice the planned sessions and the rigour stand.
   Item 8's date, 30 June 2027, now reads figures written beforehand.
+- 2026-12-27, the re-plan of the same day: no German screen is built in the new app, and a device set to German opens it
+  in English. The German country profile stays: a country is not a language.

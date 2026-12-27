@@ -150,3 +150,6 @@ None.
   superseded by ADR-0069: one statement of what the service is, one of the risk, and the rule with its source where a
   date rests on it. The ban on status words and no modal or checkbox stand; the link to ESMA's register stands until
   the re-plan gives it a place or drops it (ADR-0067, Consequences).
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the Risk page keeps its sentence on what the product is not
+  and the link to ESMA's register. The acknowledgement leaves with the set-up; what a person acknowledged stays in their
+  record (ADR-0072).

@@ -220,3 +220,5 @@ same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md
 - 2026-12-27: the price route's allow-list and CoinGecko's Basic plan "before launch" are superseded by ADR-0067: every
   value uses the daily reference close, and every coin of the catalogue has one. The catalogue's rule, its review and
   its start dates stand.
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): "Missing a coin?" is kept, as the last line of the search
+  for a coin.

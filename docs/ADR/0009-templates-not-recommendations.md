@@ -109,3 +109,5 @@ about 2029) and that its explanation must say so in the first sentence.
 - 2026-12-27: the Reading of 2026-11-23, no coin, percentage or value chart in the product's own example images, is
   superseded by ADR-0067 for the landing page and its demo, which the owner approved on 2026-12-27; counsel's read was
   suspended for the rework. It holds for store listings, posts and the manifest's screenshots. Never personalise, never rank and the word ban stand.
+- 2026-12-27, the re-plan of the same day: the four templates, their first run and the sell window are dropped
+  (`docs/UX.md` §12). Their files leave with the planner (ADR-0071). An old plan stays whole in its record (ADR-0072).

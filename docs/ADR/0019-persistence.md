@@ -335,3 +335,10 @@ The decision stands; these are the choices its text left open, made while implem
 ## Disagreement
 
 The front-end research recommended Dexie; the session chose `idb` because the dataset is tiny, the sync design already needs an outbox and row shape of its own, and the 27 kB difference is the margin between the restated budget and the owner's original figure. Dexie remains the fallback if the in-memory design proves wrong in M1.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §11 and §12): the states for data of a newer version, for rows
+  set aside and for a record that cannot be opened are kept in the new app, and so is "Add missing entries only", as a
+  second choice in Restore. The `plans` store holds the record's row, which may have no plan (ADR-0072), and the
+  database's version stays 1. On trial, the new app uses a database of its own (ADR-0071).

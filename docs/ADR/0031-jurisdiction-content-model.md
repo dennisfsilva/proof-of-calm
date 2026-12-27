@@ -79,3 +79,9 @@ The decision stands; these are the choices its text left open, made while writin
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the profile's page, the country card, is dropped. The
+  profile stays the one source of a country's rule, its conditions, its sources and the order in which a sale takes
+  purchases; what it needs for the sentences of `docs/LEGAL.md` §4 is added to it.

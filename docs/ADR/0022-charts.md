@@ -94,3 +94,5 @@ None.
 - 2026-12-27: "each coin has a fixed colour" and the list of charts are superseded by ADR-0066: colour says how long a
   purchase has been held, in twelve shades by day and twelve by night, and a fall is never red. Custom SVG, one axis,
   the table with the same values, touch, keyboard and reduced motion stand.
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the allocation bar, and a coin's price with the average
+  drawn in it, are dropped. The charts of the planner stay as built until it leaves (ADR-0071).

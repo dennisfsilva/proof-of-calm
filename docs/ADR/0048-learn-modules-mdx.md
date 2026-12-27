@@ -1,6 +1,6 @@
 # ADR-0048: Learn modules are MDX compiled at build, with flat front matter
 
-Status: Accepted · Date: 2026-10-30 · Deciders: the build session, on the owner's delegation
+Status: Accepted; superseded in part by ADR-0067 (Learn as a part of the app) · Date: 2026-10-30 · Deciders: the build session, on the owner's delegation
 
 ## Context
 
@@ -262,3 +262,9 @@ Recorded on 2026-11-15, when the site's half of the rendering points landed in `
 - 2026-11-18: `pageOf` keeps a heading's, paragraph's or code block's decoded text from before it drops the
   default-ignorable code points in `written`, and sets it only when it dropped one. R7 reads a count, its gap and its
   noun from `written` (`docs/CONTENT-STYLE.md` §4 R7).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): Learn's page, its "Why?" sheets and the simulator leave with
+  the planner (ADR-0071). `docs/EDUCATION.md` names the place of each module's text. The compile step leaves with the
+  last module, unless the guide is written as one.
