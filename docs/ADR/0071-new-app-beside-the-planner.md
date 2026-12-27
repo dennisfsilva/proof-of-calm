@@ -32,8 +32,11 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 1. **The address is `/app`** from the first day and for good: Home is `/app`, everything else stands under it
    (`docs/UX.md` §1). The planner keeps its addresses until the switch.
 2. **Each app has its own document**, its own entry, scripts, font preload and budget. The new one is `app.html`, the
-   file the host already serves at `/app`; the planner's becomes `planner.html`. Origin, service worker, headers, UK
-   rule and API function are shared. The site's pages take their stylesheet and fonts from the new one.
+   file the host already serves at `/app`; the planner's becomes `planner.html`. Neither loads a module from the other's
+   folders, and a test proves it: as built, the chunk rule puts everything that two documents import into one file
+   (`packages/config/vite/chunk-groups.ts`), so it changes, or each document is built by itself. Origin, service worker,
+   headers, UK rule and API function are shared, and the worker answers each app's addresses with that app's document.
+   The new site's pages take their stylesheet and fonts from the new one; M3's take the planner's until they leave.
 3. **The approved look is the default** in `packages/ui`: for the new app, the public site and Storybook. The planner's
    look, M3's pages included, is kept as it is in one block that only its documents and stories switch on
    (`data-look="planner"`). A shared component that needs more than other tokens becomes a new file, and the old file
@@ -50,11 +53,17 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 7. **The switch is three deployments**, each in production and looked at before the next one merges:
    1. **The record.** `/app` opens the real database and reads every shape ever written there. The planner still
       stands at its addresses; over a record that `/app` has saved it shows the screen it has for data from a newer
-      version, and touches nothing.
+      version, and touches nothing. That holds only while its store keeps row versions of its own, for reading as for
+      writing (plans 4, entries 4; its backup reader 6): both apps share that code, and a build that takes the new row
+      for one of its own sets it aside as damaged.
    2. **The addresses.** The planner's addresses lead to their counterparts under `/app`. This happens on the device, so
-      that an installed app that opens `/today` without a connection arrives as well. The manifest starts at `/app`; its
-      `id` stays `/today`, because that is how an installed app is known.
-   3. **The opening.** The planner's code, words, content and tests are deleted. Then the site's buttons lead to `/app`.
+      that an installed app that opens `/today` without a connection arrives as well, once the new version has taken
+      over on that device. Until then the old worker answers with the planner, at `/app` too. The manifest starts at
+      `/app`; its `id` stays `/today`, because that is how an installed app is known.
+   3. **The planner goes**: its code, words, content and tests.
+
+   **The opening comes after these and is none of them.** The site's buttons lead to `/app` once the app has been checked
+   and audited, by a pull request of its own that only the owner merges.
 8. **Going back** means promoting the deployment before. From the second on, that one reads all that the new app has
    written.
 
@@ -63,7 +72,7 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 - `docs/RELEASE.md` asks that a reader of a new stored shape is in production one release before anything writes it.
   Here both reach the real database with the first deployment, while nobody is led to `/app`. The rule is kept for
   everyone who is: the second deployment leads people there, and the one before it already reads what they write.
-- If the app is not ready on 1 April, nothing has to be undone. The planner stands, and the site's buttons still lead to
+- If the app is not ready on 1 April, the opening waits and nothing has to be undone: the site's buttons still lead to
   the calculator.
 - For about ten weeks the host builds two apps, and the worker of an installed planner is larger. The people it reaches
   are the owner and whoever found the page by themselves.
