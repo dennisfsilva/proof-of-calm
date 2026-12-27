@@ -1,6 +1,6 @@
 # ADR-0034: Forms, validation and numeric input
 
-Status: Accepted · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §9)
+Status: Accepted; superseded in part by ADR-0067 (silent drafts) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §9)
 
 ## Context
 
@@ -147,3 +147,8 @@ The decision stands; these are the choices its text left open, made while implem
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "every form keeps a draft … returning restores it" is superseded by ADR-0067: leaving a form with something
+  typed asks before it is discarded. One schema per form, the numeric input, the dates and the three-way fill stand.

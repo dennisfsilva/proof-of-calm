@@ -1,6 +1,6 @@
 # ADR-0041: Position and launch plan
 
-Status: Accepted; superseded in part by ADR-0060 (the position, the first people and the release order) · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0002 (the store apps may ship before accounts), ADR-0007 (CSV import for the launch exchanges in M2, not M4) and ADR-0008 (Portuguese and German at the launch, not in M3)
+Status: Accepted; superseded by ADR-0065, ADR-0068 and ADR-0070 · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0002 (the store apps may ship before accounts), ADR-0007 (CSV import for the launch exchanges in M2, not M4) and ADR-0008 (Portuguese and German at the launch, not in M3)
 
 ## Context
 
@@ -48,3 +48,9 @@ Option 3, as written in `docs/GROWTH.md` §2 and §3.
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: superseded as a whole: the category, the position and the first people by ADR-0065, the release order and
+  the channels by ADR-0070, the price by ADR-0068. What it changed in ADR-0002, ADR-0007 and ADR-0008 is history.
+  Marketing still promotes the software and never a crypto-asset.

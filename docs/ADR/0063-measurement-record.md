@@ -1,6 +1,6 @@
 # ADR-0063: The measurement record: path counts at the server per UTC day, and an opt-in monthly ping
 
-Status: Accepted · Date: 2026-12-08 · Deciders: session 4b on the owner's delegation for the unattended M3 run (#784; decisions taken without the owner are listed there for the owner to confirm) · Supersedes in part ADR-0028 (`events_daily` and its five events, the Analytics port's event list, Plausible behind an in-app toggle as the future path)
+Status: Accepted; superseded in part by ADR-0070 (what is counted; gate 1's numbers and report) · Date: 2026-12-08 · Deciders: session 4b on the owner's delegation for the unattended M3 run (#784; decisions taken without the owner are listed there for the owner to confirm) · Supersedes in part ADR-0028 (`events_daily` and its five events, the Analytics port's event list, Plausible behind an in-app toggle as the future path)
 
 ## Context
 
@@ -118,3 +118,9 @@ which the path counts share a store with; Sentry for errors.
   it; until then the counts hold the owner's own visits and stray requests. The host's retention
   sentence from Pro's runtime-log period stands, written for the launch setup, and is true from the
   day Pro is on (ADR-0064 decision 5).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the doors, the alternating price page, and gate 1's numbers and report (items 1, 2, 4 and 5) are
+  superseded by ADR-0070, which names what is counted instead; the ping (item 6) waits. Counting at the server by path
+  and UTC day, with no identifier, cookie or script, the store and the 24 months stand.

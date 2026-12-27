@@ -1,6 +1,6 @@
 # ADR-0052: The coin catalogue follows a published rule
 
-Status: Accepted · Date: 2026-11-09 · Deciders: the owner, from session 14's analysis (#8)
+Status: Accepted; superseded in part by ADR-0067 (the price route's allow-list, the paid price plan before launch) · Date: 2026-11-09 · Deciders: the owner, from session 14's analysis (#8)
 
 ## Context
 
@@ -214,3 +214,9 @@ same ticker, which is how LIT happened. The rule and the counts: `docs/DOMAIN.md
 - The simulator's line "No reference closes for {coin} yet" still keeps "yet": a USD-only coin shows
   it until the first refresh after this Reading writes its days, and every catalogue coin still has a
   pair the daily job reads.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the price route's allow-list and CoinGecko's Basic plan "before launch" are superseded by ADR-0067: every
+  value uses the daily reference close, and every coin of the catalogue has one. The catalogue's rule, its review and
+  its start dates stand.

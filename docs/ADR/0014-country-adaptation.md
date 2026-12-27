@@ -1,6 +1,6 @@
 # ADR-0014: Country adaptation: profiles, cards, holding rules, tax-year export
 
-Status: Accepted; the currency a country change re-derives superseded in part by ADR-0053 · Date: 2026-10-16 · Deciders: owner (before the session); detailed by the planning session
+Status: Accepted; the currency a country change re-derives superseded in part by ADR-0053; superseded in part by ADR-0067 and ADR-0069 (the country chosen in a set-up; the label "tax-free from") · Date: 2026-10-16 · Deciders: owner (before the session); detailed by the planning session
 
 ## Context
 
@@ -97,3 +97,10 @@ comment) go to #21: a first language without a region, a late `en-US`, and `engl
 which only Portugal's profile sets. The Decision's "suggested language" among what the profile sets
 is not built: the UI language follows the device (ADR-0008, Deviations of 2026-11-18). The residence
 line's wording for a person a country taxes by citizenship stays with counsel (#21).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: choosing the country in onboarding is superseded by ADR-0067: the device suggests it and one tap on its
+  name confirms it, on an English device too, before any date shows under its rule. The label "tax-free from" is
+  superseded by ADR-0069: a date is a computed fact with its rule. Sourced profiles, the tax-year export and "never
+  computes a tax bill" stand.

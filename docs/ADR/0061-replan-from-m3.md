@@ -1,6 +1,6 @@
 # ADR-0061: The re-plan from M3 on: two more counted doors, the test's hosting, German set aside, and a stop at twice the planned sessions
 
-Status: Accepted · Date: 2026-12-07 · Deciders: owner (the answers of 2026-12-07 to the re-plan's questions), planning session (the `/crew:roadmap` re-plan under ADR-0060) · Amends ADR-0060 (item 4's doors) and ADR-0046 (a stop rule for the sessions)
+Status: Accepted; superseded in part by ADR-0070 (items 1 to 3 and 7) · Date: 2026-12-07 · Deciders: owner (the answers of 2026-12-07 to the re-plan's questions), planning session (the `/crew:roadmap` re-plan under ADR-0060) · Amends ADR-0060 (item 4's doors) and ADR-0046 (a stop rule for the sessions)
 
 ## Context
 
@@ -141,3 +141,9 @@ read again for this record.
   once Pro is on; until then nobody is sent to the site and it stays unindexed.
 - **The test's hosting and the first share** (ADR-0064 decisions 1 to 3). The counted doors and the
   price page wait unshared until M4's launch; gate 1 reads them four weeks after it.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: items 1 and 2, the doors and the hosting, and item 7, the rule for adding anything, are superseded by
+  ADR-0070, where item 3's ping waits. German set aside, the stop at twice the planned sessions and the rigour stand.
+  Item 8's date, 30 June 2027, now reads figures written beforehand.

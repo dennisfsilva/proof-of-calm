@@ -1,6 +1,6 @@
 # ADR-0050: The CoinGecko credit is unlinked, at 14 px or larger
 
-Status: Accepted · Date: 2026-11-06 · Deciders: the build session, on the owner's delegation (#350)
+Status: Accepted; superseded in part by ADR-0067 (live prices) · Date: 2026-11-06 · Deciders: the build session, on the owner's delegation (#350)
 
 ## Context
 
@@ -60,3 +60,9 @@ None.
   past-performance line under it, and each holdings row chart's credit line, with the value block's
   label beside them; it deleted the Today, Portfolio and Plan baselines that made stale, and #549
   added them re-rendered. The Context's `text-13` describes the app before that day.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: superseded in part by ADR-0067: once every value uses the daily reference close, the app shows no
+  CoinGecko price and this credit has nothing to stand beside. It holds, unlinked and at 14 px, while any screen still
+  shows one. The reference closes keep their own credit (ADR-0036).

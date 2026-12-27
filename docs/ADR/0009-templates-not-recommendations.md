@@ -1,6 +1,6 @@
 # ADR-0009: Templates, not recommendations
 
-Status: Accepted; superseded in part by ADR-0060 (templates leave the first run) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0060 (templates leave the first run); superseded in part by ADR-0067 (its Reading on example images, for the landing page) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -103,3 +103,9 @@ about 2029) and that its explanation must say so in the first sentence.
     venues, so the listing's words carry that difference (`docs/GROWTH.md` §2.1 and §4.6).
   - A change (named coins under conditions, for the store listings) is the owner's own decision with
     counsel's read, as a new dated entry here, before the store listings are made.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the Reading of 2026-11-23, no coin, percentage or value chart in the product's own example images, is
+  superseded by ADR-0067 for the landing page and its demo, which the owner approved on 2026-12-27; counsel's read was
+  suspended for the rework. It holds for store listings, posts and the manifest's screenshots. Never personalise, never rank and the word ban stand.

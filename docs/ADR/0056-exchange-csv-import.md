@@ -1,6 +1,6 @@
 # ADR-0056: Exchange CSV import: Kraken's ledger first, then Trade Republic, on synthetic fixtures
 
-Status: Accepted · Date: 2026-11-13 · Deciders: taken without the owner under the owner's rule for the unattended M2 run (decide and record; the owner confirms it at the end of M2), from the design check of the exchange import (a planner, three blind designers, a walk of twelve people, an audit of every reason, counsel and a reconciler; #15, 2026-11-13) · Amends ADR-0007 (the fixtures, the candidates) and ADR-0051 (no real export becomes a fixture), and reads ADR-0039's "same buy day"
+Status: Accepted; superseded in part by ADR-0067 (where the import's files are named) · Date: 2026-11-13 · Deciders: taken without the owner under the owner's rule for the unattended M2 run (decide and record; the owner confirms it at the end of M2), from the design check of the exchange import (a planner, three blind designers, a walk of twelve people, an audit of every reason, counsel and a reconciler; #15, 2026-11-13) · Amends ADR-0007 (the fixtures, the candidates) and ADR-0051 (no real export becomes a fixture), and reads ADR-0039's "same buy day"
 
 ## Context
 
@@ -286,3 +286,10 @@ The rules, worded in `docs/DOMAIN.md` §2.2 and §3.13:
   as the reading above has it for a ticker. An entry an earlier import stored under such a coin keeps it,
   counts as imported, and later rows of the code add none; the person deletes it in the Log
   (`docs/DOMAIN.md` §3.13). No stored shape changes. The rest stands.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "nowhere else" is superseded by ADR-0067: the landing page, Pricing, Settings and Help name the files the
+  import reads. The names stay alphabetical and unlinked, with no logo, status word, comparison or reason to use one
+  (ADR-0069). The fee rule stands for imports; a typed amount includes its fee (ADR-0067). The readers, the order rules,
+  the ids and the synthetic fixtures stand.

@@ -1,6 +1,6 @@
 # ADR-0008: EU-first, worldwide-ready; i18n wired from day one
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0041 (pt-PT and German ship with the launch in M2, not in M3)
+Status: Accepted; superseded in part by ADR-0065 (German next, more languages by demand) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0041 (pt-PT and German ship with the launch in M2, not in M3)
 
 ## Context
 
@@ -85,3 +85,9 @@ person's own browser or device, never the country's or the page's: ADR-0034's Re
 holds what each engine does. Its value is `YYYY-MM-DD` whatever it shows, and the Log and every
 holding line show the saved date with the month's name (ADR-0023). Not taken: writing the picked
 date out beside the field, which adds a line to a form meant to take under a minute.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: German as the next language and languages "more by demand" are superseded by ADR-0065: Portuguese and
+  English are the only languages, and Portugal comes first. Every string outside the code, one formatting layer, sourced
+  content per country and the interface language taken from the device stand.

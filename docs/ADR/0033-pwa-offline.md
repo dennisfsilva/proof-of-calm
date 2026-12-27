@@ -1,6 +1,6 @@
 # ADR-0033: PWA and offline
 
-Status: Accepted; `@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration superseded by ADR-0045 (a hand-written registration with the same update flow) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §3)
+Status: Accepted; `@serwist/turbopack`, `app/manifest.ts` and the `@serwist/window` registration superseded by ADR-0045 (a hand-written registration with the same update flow); superseded in part by ADR-0067 (when an Apple device is asked to install; push) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §3)
 
 ## Context
 
@@ -84,3 +84,10 @@ The decision stands; these are the choices its text left open, made while implem
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the iOS hint "once entries exist" is superseded by ADR-0067: on an Apple device the app asks to be
+  installed before the first purchase is typed, and the installed app, which starts empty, offers Restore. Push for
+  reminders is not planned. The worker, the update flow, the manifest and persistence after the first saved purchase
+  stand.

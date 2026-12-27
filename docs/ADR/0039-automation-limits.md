@@ -1,6 +1,6 @@
 # ADR-0039: Automation limits: no orders, no exchange keys, no address watching; CSV import in the free core
 
-Status: Accepted; its "same buy day" read by ADR-0056 as the same month's buy, of at least half the estimate; its condition for reopening connections amended by ADR-0060 (the counted doors of the public page) · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0007 and ADR-0010
+Status: Accepted; its "same buy day" read by ADR-0056 as the same month's buy, of at least half the estimate; its condition for reopening connections amended by ADR-0060 (the counted doors of the public page); superseded in part by ADR-0068 and ADR-0070 (what Plus keeps; the doors as the condition for connections) · Date: 2026-10-17 · Deciders: owner (2026-10-17); recorded by the growth session · Amends ADR-0007 and ADR-0010
 
 ## Context
 
@@ -114,3 +114,9 @@ was wrong on 2026-10-18, with the fact and where it can be checked.
   money for the subscription, so the Risk page states the promise as never asking for a seed
   phrase, a private key, an exchange's API key or login, or for coins or money to buy them (`docs/LEGAL.md` §5);
   the keys promise the decision counts on is unchanged.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: what Plus keeps is superseded by ADR-0068. The condition that ADR-0060 set for reopening connections, its
+  door counts, ends with the doors (ADR-0070), and this record's own condition applies again. No orders, no exchange
+  keys, no wallet addresses and free import of exchange files stand.

@@ -1,6 +1,6 @@
 # ADR-0001: Rewrite from scratch in a monorepo; the prototype's logic becomes `packages/core`
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0067 (the UX reference) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -42,3 +42,9 @@ golden tests that compare outputs on the same data; its UI is a reference, not a
 ## Disagreement
 
 None. The planning session agrees that the seam between maths and shell is worth the rewrite.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "The prototype stays the UX reference" is superseded by ADR-0067: every screen follows the approved design
+  reference (`docs/design-reference/`). The rule that a feature must serve the monthly loop ended with ADR-0061 item 7.
+  The rewrite, the monorepo and the golden tests stand.

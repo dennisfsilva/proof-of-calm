@@ -1,6 +1,6 @@
 # ADR-0022: Charts
 
-Status: Accepted · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §7; chart design method: the dataviz skill's validator and mark specs)
+Status: Accepted; superseded in part by ADR-0066 (a colour for each coin; the list of charts) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-frontend.md` §7; chart design method: the dataviz skill's validator and mark specs)
 
 ## Context
 
@@ -88,3 +88,9 @@ None.
   `/pt/record` at 125 % text. The ticks write `createAxisDateFormatter` (`1 mar. 2025`; `docs/CONTENT-STYLE.md`
   §4), which only the record island imports, so the app's Today bundle does not carry it, and the figcaption keeps
   the full dates (`apps/web/e2e/record-axis.spec.ts`).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "each coin has a fixed colour" and the list of charts are superseded by ADR-0066: colour says how long a
+  purchase has been held, in twelve shades by day and twelve by night, and a fall is never red. Custom SVG, one axis,
+  the table with the same values, touch, keyboard and reduced motion stand.

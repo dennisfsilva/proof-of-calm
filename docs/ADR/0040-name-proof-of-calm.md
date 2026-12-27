@@ -1,6 +1,6 @@
 # ADR-0040: The name is Proof of Calm
 
-Status: Accepted · Date: 2026-10-17 · Deciders: owner
+Status: Accepted; superseded in part by ADR-0066 (when the name is filed as a trade mark) · Date: 2026-10-17 · Deciders: owner
 
 ## Decision
 
@@ -48,3 +48,9 @@ Each mark is a possible conflict, not decided, so the clause "A conflict superse
 launch" is not met. This ADR is superseded only if the owner decides a rename. The filing or the
 rename is the owner's question in `docs/LEGAL.md` §9 (Read on 2026-12-15), with both sides and the
 default until the owner answers.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the trade-mark filing "before anything public ships" is superseded by ADR-0066: nothing is filed for now,
+  and the question returns at the first revenue. The wordmark follows the approved reference. The possible conflicts in
+  the Reading of 2026-12-15 stay open. The name, the domains, the packages and the file names stand.

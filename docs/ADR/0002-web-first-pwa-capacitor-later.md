@@ -1,6 +1,6 @@
 # ADR-0002: Web first as an installable PWA; store apps via Capacitor in M3; no React Native or Expo
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0041 (the store apps may ship before accounts and sync)
+Status: Accepted; superseded in part by ADR-0067 and ADR-0070 (installing first; when store apps come) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session · Amended by ADR-0041 (the store apps may ship before accounts and sync)
 
 ## Context
 
@@ -42,3 +42,9 @@ reliance on third-party cookies, no dependence on image optimisation for app scr
 None. The session notes one risk for the record: Apple's review of crypto-adjacent apps is
 unpredictable even for non-custodial tools; the honest description ("planner and educator, no
 trading, no custody") is the mitigation, and the web app does not depend on store approval.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: store apps "when accounts and reminders exist" is superseded by ADR-0070: they come only with a legal
+  entity and features that need a native app. On an Apple device the app asks to be installed before anything is typed
+  (ADR-0067). The installable web app first, Capacitor as the wrapper and the static export in CI stand.

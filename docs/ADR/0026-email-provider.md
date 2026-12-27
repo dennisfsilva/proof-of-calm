@@ -1,6 +1,6 @@
 # ADR-0026: Email provider
 
-Status: Accepted; its reason restated by ADR-0044 (no promise that data stays in the EU; email stored in the EU stays the better default) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §7, `docs/research/legal-regime.md` §3.2)
+Status: Accepted; its reason restated by ADR-0044 (no promise that data stays in the EU; email stored in the EU stays the better default); superseded in part by ADR-0067 (the reminder by email) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §7, `docs/research/legal-regime.md` §3.2)
 
 ## Context
 
@@ -50,3 +50,9 @@ were wrong on 2026-10-18, each with the fact and where it can be checked.
 
 - **Decision, the reminder says "It is your plan day".** The reminder's words now say buy day, as
   every screen and the calendar event do; `docs/CONTENT-STYLE.md` §3 and §7 own them.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the monthly reminder by email is superseded by ADR-0067: the buy day goes into the person's own calendar,
+  and email is an optional list of two emails a year. The provider, minimal content and one-click unsubscribing stand.
+  Where addresses are kept and how consent is recorded need a decision before the sign-up goes live.

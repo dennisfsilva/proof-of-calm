@@ -1,6 +1,6 @@
 # ADR-0013: No news, no sentiment, no alerts; the Red day page instead
 
-Status: Accepted · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0065, ADR-0066 and ADR-0067 (what "alerts" means; the price-change chips; the sentence written at set-up) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -52,3 +52,9 @@ None.
   (`reviewAsked`, `docs/DOMAIN.md` §3.12): asking "Is it still right?" in a fall invites the change of plan
   this ADR keeps away. Its `Later` is a 30-day snooze (`REVIEW_SNOOZE_DAYS`) and never counts as a
   review; only `Mark as reviewed` on `/plan/review` counts as one (`docs/DOMAIN.md` §3.12).
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the price-change chips are superseded by ADR-0066, and the sentence written at setup ends with the set-up
+  (ADR-0067). "Alerts" means price alerts: dates a person owns or sets are in (ADR-0065). No news, no sentiment index
+  and no price alerts stand. The Red day page and Today's banners wait for the re-plan.

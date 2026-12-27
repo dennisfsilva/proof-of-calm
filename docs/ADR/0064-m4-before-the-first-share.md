@@ -1,6 +1,6 @@
 # ADR-0064: M4 before the first share: gate 1 read after the launch, Hobby until then, and no recurring cost before it
 
-Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 2026-12-14) · Supersedes in part ADR-0060 (item 2's "only after strangers have used it" and item 3's timing, four weeks after the page is live) · Replaces ADR-0061's Reading of 2026-12-11 on decision 2 (Pro before the first share), returning to decision 2's Pro at M4's launch · Moves ADR-0063's gate 1 read to after M4's launch
+Status: Accepted; superseded by ADR-0070 · Date: 2026-12-14 · Deciders: owner (session 7's window, 2026-12-14) · Supersedes in part ADR-0060 (item 2's "only after strangers have used it" and item 3's timing, four weeks after the page is live) · Replaces ADR-0061's Reading of 2026-12-11 on decision 2 (Pro before the first share), returning to decision 2's Pro at M4's launch · Moves ADR-0063's gate 1 read to after M4's launch
 
 ## Context
 
@@ -97,3 +97,9 @@ Status: Accepted · Date: 2026-12-14 · Deciders: owner (session 7's window, 202
 The session recommended "This page, once my list is done": the four-week test first, at about EUR 23
 to 46 of Pro, so the owner would learn whether strangers want the page before M4's 45 to 70
 sessions. The owner chose the whole app first, and the plan follows.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: superseded as a whole by ADR-0070: the landing page and the Portuguese tool pages are public by 28
+  February 2027, the free app by 1 April. Until the first public page, item 5's facts still describe the site: Hobby, no
+  processor contract, visible placeholders. The costs stay as read.

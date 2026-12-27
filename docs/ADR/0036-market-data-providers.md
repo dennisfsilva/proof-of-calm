@@ -1,6 +1,6 @@
 # ADR-0036: Market data providers and licensing
 
-Status: Accepted; Next's Data Cache superseded by Vercel's Runtime Cache (ADR-0045); the credit's link superseded by ADR-0050; the four coins of the reference closes and the hand-picked allow-list superseded by ADR-0052 · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/market-data-competitors.md` §1–2, `docs/research/stack-backend-security.md` §14)
+Status: Accepted; Next's Data Cache superseded by Vercel's Runtime Cache (ADR-0045); the credit's link superseded by ADR-0050; the four coins of the reference closes and the hand-picked allow-list superseded by ADR-0052; superseded in part by ADR-0067 (live prices and recent charts) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/market-data-competitors.md` §1–2, `docs/research/stack-backend-security.md` §14)
 
 ## Context
 
@@ -885,3 +885,9 @@ the "Reading of 2026-12-03: a published day keeps its sources". The owner answer
 ## Disagreement
 
 None beyond the source change recorded in ADR-0006.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: the rows for live prices and recent charts are superseded by ADR-0067: every value uses the last daily
+  reference close, so CoinGecko leaves with today's screens. The reference closes, their licences, their credits and
+  every Reading on Kraken and Bitstamp stand, the conditions before a paid tier included.

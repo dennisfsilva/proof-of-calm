@@ -1,6 +1,6 @@
 # ADR-0003: The usage loop is reminder → one tap → done
 
-Status: Accepted; superseded in part by ADR-0060 (the monthly tap is one mode of the product, not its one loop) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
+Status: Accepted; superseded in part by ADR-0060 (the monthly tap is one mode of the product, not its one loop); superseded in part by ADR-0067 (the home screen; reminders by email and push) · Date: 2026-10-16 · Deciders: owner (before the session); recorded by the planning session
 
 ## Context
 
@@ -55,3 +55,9 @@ implementing it on 2026-10-17 (`packages/app/src/lib/adapters/ics.ts`, RFC 5545)
 ## Disagreement
 
 None.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: superseded in part by ADR-0067: Home opens on the record, not on one monthly action; the buy day belongs
+  to an optional Plan; reminders are a calendar file, not email or push; leaving a form with something typed asks first.
+  The estimate, marked until the exact figure is typed, the three-way fill and the calendar file stand.

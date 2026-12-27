@@ -1,6 +1,6 @@
 # ADR-0060: The record first, the plan optional, and a public tool before any rebuild
 
-Status: Accepted · Date: 2026-12-07 · Deciders: owner (2026-12-07), on the direction review of 2026-12-06 and 2026-12-07 · Supersedes in part ADR-0003 (the monthly tap as the product's one loop), ADR-0009 (templates in the first run), ADR-0010 (the Plus tier's contents and price, and "free core forever" as a published promise), ADR-0041 (the position, the first people and the release order) and ADR-0047 (the acknowledged plan-creation text and where the disclosures sit) · Amends ADR-0039 (the condition for reopening connections) · Leaves ADR-0013 as it stands
+Status: Accepted; superseded by ADR-0065 to ADR-0070 · Date: 2026-12-07 · Deciders: owner (2026-12-07), on the direction review of 2026-12-06 and 2026-12-07 · Supersedes in part ADR-0003 (the monthly tap as the product's one loop), ADR-0009 (templates in the first run), ADR-0010 (the Plus tier's contents and price, and "free core forever" as a published promise), ADR-0041 (the position, the first people and the release order) and ADR-0047 (the acknowledged plan-creation text and where the disclosures sit) · Amends ADR-0039 (the condition for reopening connections) · Leaves ADR-0013 as it stands
 
 ## Context
 
@@ -170,3 +170,9 @@ None. The review's red team argued for testing a wider product alongside; item 4
   after the page is live" read as history: M4 starts after M3's stage audit without gate 1, and gate 1 reads the
   same three counts and thresholds four weeks after M4's launch, with item 3's rules on a first and a second
   miss. Item 4's ranking still chooses what M5 holds.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: superseded as a whole: items 1 and 10 by ADR-0065; 6 by ADR-0066; 5, 8 and the destinations of 2 by
+  ADR-0067; 9 by ADR-0068; 7 by ADR-0069; 3, 4, 11 and the order in 2 by ADR-0070. What this record superseded stays
+  superseded, and the record and its export stay free.

@@ -1,6 +1,6 @@
 # ADR-0030: Client-side encryption of synced plans: v2, with the schema fixed in v1
 
-Status: Accepted · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §3)
+Status: Accepted; superseded in part by ADR-0068 (encryption belongs to the first release of sync) · Date: 2026-10-16 · Deciders: planning session (research: `docs/research/stack-backend-security.md` §3)
 
 ## Context
 
@@ -35,3 +35,9 @@ Primitive for v2: WebCrypto AES-GCM-256, fresh 96-bit IV per row, AAD = `table |
 ## Disagreement
 
 None. The brief asked for the timing to be decided.
+
+## Corrections recorded on 2026-12-27
+
+- 2026-12-27: "E2E in v2" is superseded by ADR-0068: sync is sold as encrypted, so encryption on the device belongs to
+  its first release, and no release stores a readable payload. The opaque payload, the columns, the key table and the
+  primitives stand.
