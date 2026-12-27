@@ -350,7 +350,6 @@ describe('findBanned in Portuguese (docs/CONTENT-STYLE.md §2 and §9)', () => {
       'Bater o mercado e vencer a inflação.',
       ['advice: Bater o mercado', 'advice: vencer a inflação'],
     ],
-    ['congratulations', 'Parabéns pelo registo.', ['advice: Parabéns']],
     [
       'approved by, MiCA-compliant',
       'Aprovado pela CMVM, em conformidade com o MiCA.',
@@ -526,11 +525,37 @@ describe('findBanned in Portuguese: advice, forecasts, urgency, status and the v
       ['advice: Crachás', 'advice: emblemas', 'advice: medalhas', 'advice: subir de nível'],
     ],
     [
-      'praise',
-      'Muito bem. Bom trabalho, continue assim.',
-      ['advice: Muito bem', 'advice: Bom trabalho', 'advice: continue assim'],
+      'urging',
+      'Continue assim. Continua assim, mantém o rumo.',
+      ['advice: Continue assim', 'advice: Continua assim', 'advice: mantém o rumo'],
+    ],
+    [
+      'urging',
+      'Aguenta firme: não entres em pânico, confia no processo. Mãos de diamante.',
+      [
+        'advice: Aguenta firme',
+        'advice: não entres em pânico',
+        'advice: confia no processo',
+        'advice: Mãos de diamante',
+      ],
     ],
     ['reassurance', 'Não se preocupe, fique descansado.', ['advice: Não se preocupe', 'advice: fique descansado']],
+    ['reassurance', 'Não te preocupes, fica descansado.', ['advice: Não te preocupes', 'advice: fica descansado']],
+    [
+      'must buy, in the form of tu',
+      'Tens de vender. Precisas de comprar.',
+      ['advice: Tens de vender', 'advice: Precisas de comprar'],
+    ],
+    [
+      'do not miss, in the form of tu',
+      'Não percas esta ocasião. Não deixes passar, não fiques de fora.',
+      ['advice: Não percas esta ocasião', 'advice: Não deixes passar', 'advice: não fiques de fora'],
+    ],
+    [
+      'earn money, in the form of tu',
+      'Ganha dinheiro. Acumula sats.',
+      ['advice: Ganha dinheiro', 'advice: Acumula sats'],
+    ],
     [
       'reassurance',
       'Fique tranquila: paz de espírito, no bom caminho.',

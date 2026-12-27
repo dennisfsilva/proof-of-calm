@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { findBanned } from './banned.ts';
 
-// The English praise and reassurance rows of `advice.en` (ADR-0060 item 6: never praise; docs/CONTENT-STYLE.md §1
-// and §2's praise row). Each row refuses its example, the row of the style guide and the lint cannot part, and the
-// strings the public page plans pass.
+// The English rows of `advice.en` for urging, gamification and comfort about the future (docs/BRAND.md §2;
+// docs/CONTENT-STYLE.md §2's row of urging). Each row refuses its example, the row of the style guide and the lint
+// cannot part, and praise of a person's care passes since 2026-12-27 (ADR-0066), as do the approved lines.
 
 const rules = (text: string) => findBanned(text).map((finding) => `${finding.rule}: ${finding.match}`);
 
@@ -14,12 +14,12 @@ beforeAll(() => {
   findBanned('warm');
 }, 60_000);
 
-/** The English words of docs/CONTENT-STYLE.md §2's praise row: its first cell, split at the commas. */
-function praiseRow(): string[] {
+/** The English words of docs/CONTENT-STYLE.md §2's row of urging: its first cell, split at the commas. */
+function urgingRow(): string[] {
   const guide = readFileSync(new URL('../../../../docs/CONTENT-STYLE.md', import.meta.url), 'utf8');
   const section = guide.slice(guide.indexOf('## 2. '), guide.indexOf('## 3. '));
-  const row = section.split('\n').find((line) => /^\|[^|]+\|\s*praise\b/u.test(line));
-  if (row === undefined) throw new Error('docs/CONTENT-STYLE.md §2 has no praise row');
+  const row = section.split('\n').find((line) => /^\|[^|]+\|\s*urging\b/u.test(line));
+  if (row === undefined) throw new Error('docs/CONTENT-STYLE.md §2 has no row of urging');
   const first = row.split('|')[1] ?? '';
   return first
     .split(',')
@@ -27,18 +27,14 @@ function praiseRow(): string[] {
     .filter((word) => word !== '');
 }
 
-describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
+describe('the English rows of urging, gamification and comfort (docs/CONTENT-STYLE.md §2)', () => {
   it.each<[string, string, string[]]>([
-    [
-      'congratulation',
-      'Congratulations on your first purchase. Congratulate yourself.',
-      ['advice: Congratulations', 'advice: Congratulate'],
-    ],
-    ['well done', 'Well done.', ['advice: Well done']],
-    ['great job', 'Great job. Great work.', ['advice: Great job', 'advice: Great work']],
-    ['nice work', 'Nice work.', ['advice: Nice work']],
     ['keep it up', 'Keep it up. Keep it up!', ['advice: Keep it up', 'advice: Keep it up']],
-    ['you did it', 'You did it. You did it!', ['advice: You did it', 'advice: You did it']],
+    ['stay the course', 'Stay the course.', ['advice: Stay the course']],
+    ['hang in there', 'Hang in there. Stick with it.', ['advice: Hang in there', 'advice: Stick with it']],
+    ['trust the process', 'Trust the process.', ['advice: Trust the process']],
+    ['don’t panic', "Don’t panic. Don't panic.", ['advice: Don’t panic', "advice: Don't panic"]],
+    ['diamond hands', 'Diamond hands.', ['advice: Diamond hands']],
     ['streak', 'A 3-month streak. Two streaks.', ['advice: streak', 'advice: streaks']],
     ['badge', 'A badge for it. Badges.', ['advice: badge', 'advice: Badges']],
     ['level up', 'Level up. Levelup.', ['advice: Level up', 'advice: Levelup']],
@@ -65,20 +61,8 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     expect(rules('Level-up. Level‑up.')).toEqual(['advice: Level-up', 'advice: Level‑up']);
   });
 
-  // `you did it` is refused with no letter or digit before or after it across spaces alone. `keep it up` is
-  // refused everywhere but before "to date" (docs/CONTENT-STYLE.md §2's praise row).
+  // `keep it up` is refused everywhere but before "to date" (docs/CONTENT-STYLE.md §2's row of urging).
   it.each<[string, string]>([
-    ['You did it.', 'You did it'],
-    ['You did it!', 'You did it'],
-    ['You did it: 12 months written down.', 'You did it'],
-    ['You did it, 12 months in a row.', 'You did it'],
-    ['You did it — a full year.', 'You did it'],
-    ['You did it – a full year.', 'You did it'],
-    ['You did it - a full year.', 'You did it'],
-    ['Twelve months written down. You did it', 'You did it'],
-    ['Twelve months written down. You did it\n\nThe next purchase is on 5 Jan.', 'You did it'],
-    ['Yes, you did it.', 'you did it'],
-    ['“You did it.”', 'You did it'],
     ['Keep it up.', 'Keep it up'],
     ['Keep it up!', 'Keep it up'],
     ['Keep it up: 12 months.', 'Keep it up'],
@@ -93,17 +77,10 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     expect(rules(text)).toEqual([`advice: ${match}`]);
   });
 
-  it('passes the plain sentences that hold the words of `keep it up` and `you did it`', () => {
+  it('passes the plain sentences that hold the words of `keep it up`', () => {
     for (const copy of [
       'Save a record file now and then to keep it up to date.',
       'Keep it up to date: save the file after each purchase.',
-      'You did it on 5 Nov.',
-      'Check the day you did it, then save.',
-      'Write down the day you did it.',
-      'Change the date if you did it.',
-      'Note when you did it: the date and the amount.',
-      'Write down the day you did it — then save.',
-      'Write down the day you did it',
       'keep it up to date',
       'Keep it up to date.',
       'Keep it up-to-date.',
@@ -113,8 +90,73 @@ describe('the English praise rows (docs/CONTENT-STYLE.md §2)', () => {
     }
   });
 
-  it('refuses every English word of the style guide’s praise row, so the document and the lint cannot part', () => {
-    const words = praiseRow();
+  it('passes praise of a person’s care, in English and in Portuguese (ADR-0066)', () => {
+    for (const copy of [
+      'Well done.',
+      'Congratulations, every purchase is in.',
+      'Great job. Great work. Nice work.',
+      'You did it: the whole year is in the record.',
+      'Parabéns.',
+      'Muito bem.',
+      'Bom trabalho.',
+    ]) {
+      expect(rules(copy), copy).toEqual([]);
+    }
+  });
+
+  // docs/BRAND.md §2 and the approved screens (docs/design-reference/README.md).
+  it('passes the approved lines of the voice', () => {
+    for (const copy of [
+      'Every purchase has a birthday.',
+      'Backed up today. All of it, well kept.',
+      'One stripe, all yours.',
+      'No purchase this month. Everything else got a month older.',
+      'A year without a purchase is a year the others got older.',
+      'Today is your buy day: €100 of Bitcoin, as you planned. Bought it? Add the purchase.',
+      'Price alerts. Your phone has enough to say.',
+      'Keeping it safe',
+      'Cada compra faz anos.',
+      'Uma risca, toda tua.',
+      'Hoje é o teu dia de compra: 100 € de Bitcoin, como planeaste. Se já compraste, adiciona a compra.',
+      'Alertas de preço. O teu telemóvel já fala que chegue.',
+      'Uma corretora, uma carteira ou um consultor. Não guarda moedas, não compra nem vende por ti, e nunca te diz se o deves fazer.',
+    ]) {
+      expect(rules(copy), copy).toEqual([]);
+    }
+  });
+
+  it('passes the title of a row in Transactions, and refuses the order one word away', () => {
+    for (const title of ['Compra de Bitcoin', 'Venda de Ether', 'Venda de BTC', 'Compra de {coin}'])
+      expect(rules(title), title).toEqual([]);
+    for (const order of [
+      'Compra Bitcoin',
+      'Venda Ether',
+      'Compra de imediato Bitcoin',
+      'Venda de uma vez as suas bitcoins',
+      'Venda de BTC antes de março',
+      'Faça já a sua compra de Bitcoin',
+    ])
+      expect(rules(order), order).toHaveLength(1);
+  });
+
+  // The product says "tu" since 2026-12-27, so each of these rows holds its forms beside the formal ones.
+  it('refuses the "tu" forms of the Portuguese rows on dips, riches and urging', () => {
+    for (const text of [
+      'Compra na queda',
+      'Compras na queda',
+      'Fica rico',
+      'Ficas rica',
+      'Constrói património',
+      'Constróis património',
+      'Continua assim',
+      'Continuas assim',
+      'Continuem assim',
+    ])
+      expect(rules(`${text}.`), text).toEqual([`advice: ${text}`]);
+  });
+
+  it('refuses every English word of the style guide’s row, so the document and the lint cannot part', () => {
+    const words = urgingRow();
     expect(words.length).toBeGreaterThanOrEqual(15);
     for (const word of words) expect(rules(word), word).toEqual([`advice: ${word}`]);
   });

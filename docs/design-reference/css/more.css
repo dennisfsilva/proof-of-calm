@@ -164,7 +164,7 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 .about .motto { font-size: 25px; line-height: 1.2; }
 .about-grid { display: grid; gap: 26px; }
 .about-grid p { margin-top: 5px; text-wrap: pretty; }
-.about-ways { display: flex; gap: 24px; }
+.about-ways { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 
 /* ---------- looking back ---------- */
 .back { padding: var(--start) 0 0; }
@@ -251,6 +251,7 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 .sheet-like > .quiet { padding-top: 10px; border-top: 1px solid var(--rule); }
 .doc { background: var(--ground); border: 1px solid var(--rule2); padding: 24px 20px 14px; box-shadow: 0 10px 30px rgb(36 18 47 / 0.1); overflow-x: auto; }
 .doc-h { font: 650 24px/1.2 var(--serif); letter-spacing: -0.016em; }
+.doc .demo-tag { margin-bottom: 10px; }
 .doc table { margin-top: 14px; font-size: 13.5px; }
 .doc-f { margin-top: 26px; font-size: 13px; color: var(--ink2); }
 .price-ask > div { margin-top: 14px; }

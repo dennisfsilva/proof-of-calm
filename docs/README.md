@@ -14,12 +14,13 @@ files in `.claude/rules/`; the process itself is the crew plugin (ADR-0046).
 | `ARCHITECTURE.md` | Repository layout, package boundaries, the dependency rule, feature folders, naming |
 | `ENGINEERING.md` | Code design principles with examples, what must have a test per layer and what a test of content data may assert, the responsiveness regime, the budgets |
 | `DESIGN.md` | The brand system: tokens in OKLCH, type, spacing, radius, motion, chart palette, components |
-| `CONTENT-STYLE.md` | Voice and tone, microcopy, the banned-words list, the copy-review checklist, and the Portuguese (pt-PT) and German (de-DE) voice and nouns |
+| `BRAND.md` | The idea, the voice with examples in English and Portuguese, one word for each thing, the identity, the strip, and how words and screens are judged (ADR-0066) |
+| `CONTENT-STYLE.md` | The mechanics of the words: numbers, dates and units, the refused words, how new copy is read, and the Portuguese (pt-PT) and German (de-DE) grammar and nouns; its microcopy table describes the app as built. The voice is in `BRAND.md` |
 | `EDUCATION.md` | The seven Learn modules, the simulator, the Red day page, with sourced facts |
 | `JURISDICTIONS.md` | The country content model, suggestion logic, tax years, and the country facts with sources |
 | `CONTENT-OPS.md` | The "agent drafts, human publishes" pipeline: schedule, sources per country, PR template, guard rails |
 | `content-review-log.md` | What each owner's review found wrong in the drafts, by kind of mistake |
-| `LEGAL.md` | Legal pages and their outlines, disclaimer placement, UK handling, what must happen before charging money |
+| `LEGAL.md` | The seven hard lines that come from law, where legal words stand, the pages the site owes, the questions for new words, what comes before the first charge, and what is open with the owner (ADR-0069) |
 | `BENCHMARK.md` | The competitor benchmark for disclosures, the regulatory minimum for this product, the patterns to copy and avoid, the open questions; the counsel and brand roles read it |
 | `SECURITY.md` | Security baseline, threat model for sync, RLS testing, CSP, secrets, backups and the restore drill |
 | `RELEASE.md` | The release checklist |

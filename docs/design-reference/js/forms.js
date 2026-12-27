@@ -157,7 +157,7 @@ function mountOut(c, sheet) {
     else if (date > c.M.today) errors.date = c.t('That day has not come yet.', 'Esse dia ainda não chegou.');
     else if (date < c.M.since) errors.date = c.t(`Your record begins on ${c.f.date(c.M.since)}.`, `O teu registo começa a ${c.f.date(c.M.since)}.`);
     if (!units) errors.sold = c.t('Type the units, for example 0.0025.', 'Escreve as unidades, por exemplo 0,0025.');
-    else if (day && units + (fee || 0) > there) errors.sold = there ? c.t('That is more than was there on that day.', 'É mais do que lá havia nesse dia.') : c.t(`Nothing was ${atPlace(c, place)} on that day.`, `Nesse dia não havia nada ${atPlace(c, place)}.`);
+    else if (day && units + (fee || 0) > there) errors.sold = there ? (c.hidden ? c.t('That is more than was there on that day.', 'É mais do que lá havia nesse dia.') : c.t(`Only ${c.f.units(there, coin)} was ${atPlace(c, place)} on that day.`, `Nesse dia só havia ${c.f.units(there, coin)} ${atPlace(c, place)}.`)) : c.t(`Nothing was ${atPlace(c, place)} on that day.`, `Nesse dia não havia nada ${atPlace(c, place)}.`);
     if (fee === null) errors.fee = c.t('Type the fee in units, or leave it empty.', 'Escreve a taxa em unidades, ou deixa em branco.');
     if (el('got') && !(got > 0)) errors.got = c.t('Type what you received, for example 100.', 'Escreve quanto recebeste, por exemplo 100.');
     let to = el('to')?.value.trim() ?? null;
@@ -178,7 +178,7 @@ function mountOut(c, sheet) {
     $('.count b', sheet).innerHTML = !d.day ? '' : d.there ? `${c.amt(c.f.units(d.there, d.coin))} ${atPlace(c, d.place)}${then}` : c.t(`Nothing ${atPlace(c, d.place)} on that day`, `Nada ${atPlace(c, d.place)} nesse dia`);
     $('.count .quiet', sheet).innerHTML = d.day && d.there ? `<button type="button" class="link is-small is-in" data-all>${c.t('All of it', 'Tudo')}</button>` : '';
     const from = $('.is-from', form);
-    if (from) { const s = d.next?.sales.find((x) => x.date === d.date && x.coin === d.coin && x.units === d.units); from.textContent = s ? (s.parts.length === 1 ? c.t('It comes out of one purchase, the oldest there.', 'Sai de uma compra, a mais antiga que lá está.') : c.t(`It comes out of ${s.parts.length} purchases, the oldest there first.`, `Sai de ${s.parts.length} compras, a começar pela mais antiga que lá está.`)) : c.t('A sale takes the oldest purchases there first.', 'Uma venda usa primeiro as compras mais antigas que lá estão.'); }
+    if (from) { const s = d.next?.sales.find((x) => x.date === d.date && x.coin === d.coin && x.units === d.units); from.textContent = s ? (s.parts.length === 1 ? c.t('It comes out of one purchase, the oldest there.', 'Sai de uma compra, a mais antiga que lá está.') : c.t(`It comes out of ${s.parts.length} purchases, the oldest there first.`, `Sai de ${s.parts.length} compras, a começar pela mais antiga que lá está.`)) : c.t('A sale takes the oldest purchases there first.', 'Numa venda saem primeiro as compras mais antigas que lá estão.'); }
     /* a sale makes the stripes it takes from narrower; a transfer changes none of them, so the ones that move stand up */
     if (kind === 'sell') strip.set(stripesOf(d.next && !d.next.empty ? d.next : c.M));
     else { const m = d.next?.moves.find((x) => x.date === d.date && x.coin === d.coin && x.units === d.units), on = new Set(m?.from.map((x) => x.p.id)); strip.set(stripesOf(c.M).map((x) => ({ ...x, up: on.has(x.id) || !!x.p.group?.some((p) => on.has(p.id)) }))); }
@@ -268,8 +268,8 @@ function calendarHTML(c, back) {
   const box = (id, on, name, say) => `<li><label class="tickrow"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${name}</b><span class="quiet">${say}</span></span></label></li>`;
   const list = [
     M.plan && box('c-plan', true, c.t('Your buy day', 'O teu dia de compra'), c.t(`On the ${c.f.nth(M.plan.day)} of every month`, `No dia ${M.plan.day} de cada mês`)),
-    turning.length && box('c-turn', true, c.t('Birthdays', 'Aniversários'), c.t(`${c.w.purchases(turning.length)} on ${days === 1 ? 'one day' : days + ' days'}, in the next twelve months`, `${c.w.purchases(turning.length)} em ${days === 1 ? 'um dia' : days + ' dias'}, nos próximos doze meses`)),
-    c.rule && young.length && box('c-365', false, c.t('The day a purchase reaches 365 days', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} still to reach it, one date each`, `${c.w.purchases(young.length)} por lá chegar, uma data para cada`)),
+    turning.length && box('c-turn', true, c.t('Birthdays', 'Aniversários'), c.t(`${days === 1 ? 'One date' : days + ' dates'} in the next twelve months, for ${c.w.purchases(turning.length)}`, `${days === 1 ? 'Uma data' : days + ' datas'} nos próximos doze meses, para ${c.w.purchases(turning.length)}`)),
+    c.rule && young.length && box('c-365', false, c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
   ].filter(Boolean);
   return `${sheetTop(c, c.t('Add to calendar', 'Adicionar ao calendário'), back)}
     ${list.length ? `<p class="sheet-lead">${c.t('You get one file, and your calendar does the reminding.', 'Recebes um ficheiro, e quem te lembra é o teu calendário.')}</p>
@@ -278,7 +278,7 @@ function calendarHTML(c, back) {
       <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing"><p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p></div>`}`;
 }
 function mountCalendar(c, sheet) {
-  $('form', sheet)?.addEventListener('submit', (e) => { e.preventDefault(); toast(c.t('The file is in your downloads. Open it, and your calendar takes over.', 'O ficheiro está nas transferências. Abre-o, e o calendário trata do resto.')); $('[data-close]', sheet).click(); });
+  $('form', sheet)?.addEventListener('submit', (e) => { e.preventDefault(); toast(c.t('The file is in your downloads. Open it, and your calendar takes over.', 'O ficheiro foi descarregado. Abre-o, e o calendário trata do resto.')); $('[data-close]', sheet).click(); });
   return [];
 }
 

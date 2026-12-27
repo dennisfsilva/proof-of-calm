@@ -73,7 +73,12 @@ const LIGHT_VERB = new RegExp(
   'iu',
 );
 
+// The title of a row in Transactions, whole: "Compra de Bitcoin", "Venda de {coin}". With "tu", "Compra Bitcoin" is an
+// order and "de" makes it the noun (docs/BRAND.md §2). One more word and the rule reads on ("Venda de imediato …").
+const ROW_TITLE = /^\s*(?:Compra|Venda)\s+de\s+(?:\{\p{L}+\}|\p{Lu}[\p{L}\p{N}]*)\s*$/u;
+
 export function hasPortugueseDirective(sentence: string): boolean {
+  if (ROW_TITLE.test(sentence)) return false;
   for (const match of sentence.matchAll(FORMS)) {
     const noun = match[0].toLowerCase() === 'venda' && NOUN_BEFORE.test(sentence.slice(0, match.index));
     if (!noun) return true;
