@@ -19,6 +19,7 @@ docs:
   - path: docs/ADR/0056-exchange-csv-import.md
   - path: docs/ADR/0067-public-site-and-four-destinations.md
     sections: item 7 (what Invested and the average price count on the new screens)
+  - path: docs/ADR/0072-a-record-without-a-plan.md
 ---
 
 # packages/core

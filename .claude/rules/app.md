@@ -19,8 +19,10 @@ docs:
   - path: docs/ADR/0034-forms-validation-numeric-input.md
   - path: docs/ADR/0045-host-vite-spa.md
     sections: §8 (i18n and per-route messages) and §9 (routes, lazy screens, the navigation adapter)
-  - path: docs/ADR/0048-learn-modules-mdx.md
   - path: docs/ADR/0056-exchange-csv-import.md
+  - path: docs/ADR/0067-public-site-and-four-destinations.md
+  - path: docs/ADR/0071-new-app-beside-the-planner.md
+  - path: docs/ADR/0072-a-record-without-a-plan.md
 ---
 
 # packages/app
@@ -29,6 +31,11 @@ The product: `features/*`, `lib/*`, `messages/`. Host-agnostic React; the hosts 
 
 Rules and the tool that checks each:
 
+- The new app and the planner stand side by side until the switch (ADR-0071). The planner's nine folders
+  (`shell`, `onboarding`, `today`, `log`, `portfolio`, `plan`, `learn`, `settings`, `record`) take only a
+  mend for a defect that can lose or change a record. New folders import none of them and are imported
+  by none (dependency-cruiser, `pnpm lint:deps`).
+- No screen does arithmetic: every figure, date and age comes from `packages/core` (reviewed).
 - Dependency rule: `features` → `lib` → `packages/{core,ui,content,data}`; `lib` never imports
   `features`; a feature imports another only through its `index.ts` (dependency-cruiser, `pnpm lint:deps`).
 - Nothing imports `next/*`, `server-only` or the web host's server code (dependency-cruiser; the
