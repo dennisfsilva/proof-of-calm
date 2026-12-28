@@ -1,1 +1,40 @@
-/* ---------- the legal pages and the service pages (js/legal.js) ---------- */
+/* ---------- the legal pages, and the pages a person lands on by accident ----------
+   Nothing here is loud: they live from type, space and order. The frame and the long text are css/site.css's. */
+
+/* the five names stand under the date on every legal page: one row on a phone, a column beside the text on a computer */
+.is-legal .site-aside { margin-top: 10px; }
+.siblings ul { display: flex; flex-wrap: wrap; gap: 0 clamp(10px, 4vw, 20px); }
+.siblings .link { font-size: 16px; font-weight: 500; }
+.siblings .is-here { color: var(--ink); font-weight: 650; text-decoration: none; }
+.is-legal .site-index { margin-top: 12px; }
+.is-legal .site-body > .text > section:first-child > h2 { margin-top: 0; }
+
+/* a row's name can be a whole sentence here, so it is not as heavy as in a table of figures */
+.is-legal .is-stack tbody th { font-weight: 600; }
+
+/* the dated falls: four short columns that fit a phone as they are */
+.text .falls th, .text .falls td { padding: 9px 10px 10px 0; }
+.text .falls td:nth-child(2), .text .falls thead th:nth-child(2) { text-align: right; padding-right: 22px; }
+.text .falls tr > :last-child { padding-right: 0; }
+.text .falls td b { font-weight: 650; }
+.text .falls .is-again th { border-top-color: transparent; }
+
+/* who provides it: one line a field */
+.legal-fields { border-bottom: 1px solid var(--rule); }
+.legal-fields > div { display: grid; grid-template-columns: minmax(7.5em, 2fr) 5fr; gap: 0 16px; padding: 10px 0 11px; border-top: 1px solid var(--rule); }
+.legal-fields dt { color: var(--ink2); }
+.is-legal .blank-name { overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+@media (max-width: 371px) {
+  .text table.falls { font-size: 14.5px; }
+  .text .falls th, .text .falls td { padding-right: 6px; }
+  .text .falls tr > :last-child { padding-right: 0; }
+  .text .falls td:nth-child(2), .text .falls thead th:nth-child(2) { padding-right: 12px; }
+}
+@media (min-width: 900px) {
+  .is-legal .site-aside { margin: 44px 64px 0 0; }
+  .siblings ul { display: block; border-top: 1px solid var(--rule); padding-top: 8px; }
+  .siblings li { line-height: 0; }
+  .siblings .link { min-height: 38px; font-size: 16.5px; line-height: 1.3; }
+  .is-legal .site-index:not(:has(~ .site-aside)) { grid-row: 4; margin-top: 30px; }
+}
