@@ -102,7 +102,7 @@
 /* ---------- About and Help before the app opens: in the frame of the site ---------- */
 .is-about .about-ways { margin-top: 14px; }
 /* the opening day's button on the landing page: its styles are the calendar's, in css/tools.css */
-.land-end .calendar { margin-top: 14px; }
+.land-end .calendar-file { margin-top: 14px; }
 .is-help .help { padding: 0; max-width: 40em; }
 .is-help .site-aside p, .is-about .site-aside section p { margin-top: 5px; }
 @media (min-width: 900px) {
