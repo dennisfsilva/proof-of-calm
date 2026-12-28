@@ -151,7 +151,6 @@ one sentence about what is counted.
 |---|---|---|
 | Landing page, under the chart of the hard day: the credit, chosen by the days shown (`packages/data/DATA-LICENSE.md`, Credit) | "Reference closes derived from Kraken and Bitstamp public data, or Kraken’s own close where it is the only one"; for a record that ends before 26 November 2026, "Reference closes: Kraken’s own daily closes, from Kraken public data" | «Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único»; «Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken» |
 | Landing page and About, at the end of "What leaves this device" | "The answers to one question about shares and ETFs, at the end of three pages in Portuguese, are counted in the same way." | «As respostas a uma pergunta sobre ações e ETFs, no fim de três páginas em português, são contadas da mesma maneira.» |
-| About, two more links at its end | "Terms", "Risk" | «Termos», «Risco» |
 | Landing page, the second hard day | "21 November 2026: almost three years in, and 11 % under."; "21 November 2026, the same day: almost eleven years in." | «21 de novembro de 2026: quase três anos a comprar, e tudo vale menos 11 % do que custou.»; «21 de novembro de 2026, o mesmo dia: quase onze anos a comprar.» |
 
 **New words on pages that were approved, only before the app opens**
