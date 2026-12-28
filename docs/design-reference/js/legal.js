@@ -55,9 +55,8 @@ function legalPage(c, page) {
     index: words.index ? sections.map((s) => [s.id, c.t(...s.h)]) : null,
     body: `<div class="text">${sections.map((s) => `<section><h2 id="${s.id}">${c.t(...s.h)}</h2>${s.body.map((x) => legalBlockHTML(c, x)).join('')}</section>`).join('')}</div>`,
     aside: siblingsHTML(c),
+    asideFirst: true,
   });
-  /* the names stand before the index, for the eye and for the keyboard */
-  $('.site-date', page).after($('.site-aside', page));
   return [];
 }
 
@@ -71,9 +70,8 @@ const ukHTML = (c) => `<div class="site is-${c.lang} is-service"><header class="
 /** c.screen says which one: uk, offline or notfound. */
 function servicePage(c, page) {
   if (c.screen === 'uk') { page.innerHTML = ukHTML(c); return []; }
-  const words = LEGAL[c.screen], open = c.app !== 'soon';
-  const body = c.screen === 'notfound' ? waysHTML(c, legalNow(c, words.ways), c.t('Ways on', 'Por onde seguir'))
-    : `<div class="text">${words.body.map((x) => legalBlockHTML(c, x)).join('')}</div><p class="service-go">${open ? `<a class="btn is-plain" href="${c.href('home')}">${c.t(...words.app)}</a>` : ''}<a class="${open ? 'link' : 'btn is-plain'}" href="${c.href('offline')}">${c.t(...words.again)}</a></p>`;
+  const words = LEGAL[c.screen];
+  const body = c.screen === 'notfound' ? waysHTML(c, words.ways, c.t('Ways on', 'Por onde seguir')) : `<p class="service-go"><a class="btn" href="${c.href('home')}">${c.t(...words.app)}</a></p>`;
   page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body });
   return [];
 }
