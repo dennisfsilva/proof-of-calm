@@ -64,7 +64,43 @@ function iconsPage(c, page) {
 }
 
 /* ---------- the picture a link shows ---------- */
+/**
+ * 1200 × 630, one stripe of a real strip opened as it opens in the app, with the sentence in it. The opened stripe stands in the middle 630,
+ * so an app that cuts the picture to a square cuts stripes away and no word.
+ * who: the sample record; id: the purchase that opens; open: its width; wide: the width the strip is laid out at. A strip wider than the
+ * picture is moved so that the opened stripe stands in the middle.
+ * To make the files: open #share?lang=en and #share?lang=pt by day, wait for the fonts, give the .og in .og-host[data-file] a --k of 1
+ * and its host a width of 1200 px, and take it.
+ */
+const LINK_PICTURES = {
+  site: { file: 'og', who: 'long', id: 'p130', open: 600, wide: 1200, year: 7, notches: true, say: ['Every<br>purchase has<br>a birthday.', 'Cada<br>compra<br>faz anos.'], size: [80, 108],
+    alt: ['Eleven years of purchases as stripes, dark at the left and light at the right. One stands open and says: Every purchase has a birthday.', 'Onze anos de compras em riscas, escuras à esquerda e claras à direita. Uma está aberta e diz: Cada compra faz anos.'], title: ['Proof of Calm', 'Proof of Calm'],
+    what: ['A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.'] },
+  /* laid out wider than the picture, so that the day a purchase turns a year old, where one shade ends and the next begins, stands in the middle */
+  calculator: { file: 'og-365', who: 'steady', id: 'p16', open: 600, wide: 2280, year: 9, notches: false, say: ['When does<br>crypto turn<br>365 days old?', 'Quando é que<br>a cripto faz<br>365 dias?'], size: [80, 78],
+    alt: ['Purchases as stripes. One of the last twelve months stands open and asks: When does crypto turn 365 days old?', 'Compras em riscas. Uma dos últimos doze meses está aberta e pergunta: Quando é que a cripto faz 365 dias?'], title: ['When does crypto turn 365 days old?', 'Quando é que a cripto faz 365 dias?'],
+    what: ['Enter the day of a purchase and see the day it turns 365 days old.', 'Escreve o dia de uma compra e vê em que dia faz 365 dias.'] },
+};
+function mountOg(c, host, o) {
+  const M = POC.model(o.who, 'ordinary'), list = stripesOf(M).map((s) => ({ ...s, turns: 0, min: s.id === o.id ? o.open : undefined })), p = M.held.find((q) => q.id === o.id);
+  host.innerHTML = `<div class="og" lang="${c.lang}"><div class="strip-host" style="width:${o.wide}px"></div></div>`;
+  const og = host.firstChild, strip = mountStrip($('.strip-host', og), { c: { ...c, M }, list, height: 630, labels: 0, year: o.year }), k = strip.cellOf(o.id), left = o.wide > 1200 ? 600 - (k.x0 + k.x1) / 2 : 0, x = k.x0 + left, per = (k.x1 - k.x0) / exactYears(p.age);
+  $('.strip-host', og).style.left = `${n2(left)}px`;
+  const cuts = o.notches ? Array.from({ length: p.age.years }, (_, i) => `<i class="cut${(i + 1) % 5 ? '' : ' is-five'}" style="left:${n2((i + 1) * per)}px"><b>${i + 1}</b></i>`).join('') : '';
+  og.insertAdjacentHTML('beforeend', `<div class="og-open ${tone(p.age.years)}" style="left:${n2(x)}px;width:${n2(k.x1 - k.x0)}px"><p class="og-say" style="font-size:${c.t(...o.size)}px">${c.t(...o.say)}</p><p class="og-name">${monoSVG(48)}Proof of Calm</p>${cuts}</div>`);
+  const fit = () => og.style.setProperty('--k', host.clientWidth / 1200);
+  fit();
+  const unwatch = onResize(host, fit);
+  return { destroy() { unwatch(); strip.destroy(); } };
+}
 function sharePage(c, page) {
-  page.innerHTML = sitePageHTML(c, { cls: 'is-share', title: c.t('What a link shows', 'O que mostra uma ligação') });
-  return [];
+  const pic = (key, more = '') => `<div class="og-host" data-og="${key}" role="img" aria-label="${c.t(...LINK_PICTURES[key].alt)}"${more}></div>`;
+  const chat = (key, night) => `<figure><div class="chat${night ? ' is-night' : ''}"><div class="bubble">${pic(key)}<p><b>${c.t(...LINK_PICTURES[key].title)}</b><span>${c.t(...LINK_PICTURES[key].what)}</span><small>proofofcalm.com</small></p></div></div><figcaption>${night ? c.t('In a chat, by night', 'Numa conversa, de noite') : c.t('In a chat, by day', 'Numa conversa, de dia')}</figcaption></figure>`;
+  const part = (key, title, say) => `<section class="link-show" aria-labelledby="h-${key}"><h2 id="h-${key}">${title}</h2><p>${say}</p>${pic(key, ` data-file="${LINK_PICTURES[key].file}-${c.lang}"`)}
+    <div class="seen">${chat(key, false)}${chat(key, true)}<figure><div class="square">${pic(key)}</div><figcaption>${c.t('Cut to a square', 'Cortada em quadrado')}</figcaption></figure></div></section>`;
+  page.innerHTML = sitePageHTML(c, { cls: 'is-share', title: c.t('What a link shows', 'O que mostra uma ligação'),
+    lead: c.t('One stripe opens and says the sentence. The picture speaks the language of the page that is shared.', 'Uma risca abre-se e diz a frase. A imagem fala a língua da página partilhada.'),
+    date: c.t('A page to review. It is not part of the site.', 'Uma página para rever. Não faz parte do site.'),
+    body: part('site', c.t('The site', 'O site'), c.t('For every page but the calculator.', 'Para todas as páginas menos a calculadora.')) + part('calculator', c.t('The calculator', 'A calculadora'), c.t('Its title is a question people pass on.', 'O título é uma pergunta que as pessoas passam umas às outras.')) });
+  return $$('.og-host', page).map((h) => mountOg(c, h, LINK_PICTURES[h.dataset.og]));
 }
