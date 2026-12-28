@@ -145,14 +145,63 @@ function keepList(c, page) {
 }
 
 /* ---------- the guide ---------- */
+/** What was read for it on RULE_READ: docs/research/legal-rework-2026-12.md, topic 1. */
+const AT = 'https://info.portaldasfinancas.gov.pt/pt/';
+const sourcesOf = (c) => [
+  [AT + 'informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx', c.t('IRS Code (CIRS), article 10: what is a gain, and what is left out', 'Código do IRS, artigo 10.º: o que é uma mais-valia e o que fica de fora')],
+  [AT + 'informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs43.aspx', c.t('IRS Code, article 43: which purchases a sale takes', 'Código do IRS, artigo 43.º: que compras saem numa venda')],
+  [AT + 'informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs72.aspx', c.t('IRS Code, article 72: the rate', 'Código do IRS, artigo 72.º: a taxa')],
+  [AT + 'apoio_contribuinte/modelos_formularios/irs/Documents/Mod_3_anexo_G1.pdf', c.t('Modelo\u00a03, Anexo\u00a0G1, with its instructions', 'Modelo\u00a03, Anexo\u00a0G1, com as instruções')],
+  [AT + 'informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_29052.pdf', c.t(`Ruling 29052, ${c.f.date('2025-12-04')}`, `Informação vinculativa 29052, ${c.f.date('2025-12-04')}`)],
+  [AT + 'informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf', c.t(`Ruling 28969, ${c.f.date('2025-10-31')}`, `Informação vinculativa 28969, ${c.f.date('2025-10-31')}`)],
+];
+/** The one section written whole. The rule in its approved words is c.w.rule (docs/LEGAL.md §4); its last paragraph on the sale loses the sentence about our own record. */
+function days365HTML(c) {
+  const [conditions, declared, outside, order] = c.w.rule.full, s = sourcesOf(c), h = (en, pt) => `<h3>${c.t(en, pt)}</h3>`, a = (i, words) => `<a href="${s[i][0]}">${words}</a>`;
+  return `<p>${c.w.rule.plain}</p>
+    <blockquote lang="pt-PT">«São excluídos os ganhos obtidos, bem como as perdas incorridas, […] detidos por um período igual ou superior a 365 dias.»</blockquote>
+    <p>${c.t(`${a(0, 'IRS Code, article 10(22)')}: gains, and losses too, are left out when the crypto was held for 365 days or more.`, `${a(0, 'Código do IRS, artigo 10.º, n.º\u00a022')}.`)}</p>
+    ${h('The conditions', 'As condições')}<p>${conditions}</p><p>${outside}</p>
+    ${h('A sale that is not taxed is still declared', 'Uma venda sem IRS também se declara')}<p>${declared}</p>
+    ${h('How the days are counted', 'Como se contam os dias')}${countHTML(c)}
+    <p>${c.t(`For any other day, there is ${to(c, 'calculator', 'the 365-day calculator')}.`, `Para qualquer outro dia, há ${to(c, 'calculator', 'a calculadora dos 365 dias')}.`)}</p>
+    ${h('Purchases from before 2023', 'Compras anteriores a 2023')}<p>${c.t(`The rule began on ${c.f.date('2023-01-01')}, and the time held before that day counts (${a(4, 'ruling 29052')}).`, `A regra começou a ${c.f.date('2023-01-01')}, e o tempo de detenção anterior a esse dia também conta (${a(4, 'informação vinculativa 29052')}).`)}</p>
+    ${h('Several purchases, one sale', 'Várias compras, uma venda')}<p>${order.split(/ (?=The record treats|O registo trata)/)[0]}</p>
+    ${h('A swap just before the sale', 'Uma troca mesmo antes da venda')}<p>${c.t(`On ${c.f.date('2025-10-31')} the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax (${a(5, 'ruling 28969')}). It answers that case, and no other.`, `A ${c.f.date('2025-10-31')} a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação (${a(5, 'informação vinculativa 28969')}). Responde a esse caso, e a mais nenhum.`)}</p>`;
+}
+/** Every heading of the finished guide, in the order a reader needs them: [id, heading, its text, or in square brackets what it will answer]. */
+const guideParts = (c) => {
+  const later = (en, pt) => `<p><span class="blank-name">[${c.t('To be written in February, with its sources', 'A escrever em fevereiro, com as fontes')}: ${c.t(en, pt)}]</span></p>`;
+  return [
+    ['g-days', c.t('The 365 days', 'Os 365 dias'), days365HTML(c)],
+    ['g-rate', c.t('What is taxed, and at what rate', 'O que paga IRS, e a que taxa'), later('gains before 365 days, the 28% rate, and the choice to add them to other income', 'os ganhos antes dos 365 dias, a taxa de 28 % e a opção pelo englobamento')],
+    ['g-sale', c.t('What counts as a sale', 'O que conta como venda'), later('selling for euros, paying with crypto, and moving coins between one’s own places', 'vender por euros, pagar com cripto e transferir entre sítios próprios')],
+    ['g-swap', c.t('Swapping one coin for another', 'Trocar uma moeda por outra'), later('why the tax waits, and what happens to the cost and to the days', 'porque é que o imposto fica para depois, e o que acontece ao custo e aos dias')],
+    ['g-order', c.t('Which purchases a sale takes', 'Que compras saem numa venda'), later('the oldest first, at each exchange, with an example', 'as mais antigas primeiro, em cada corretora, com um exemplo')],
+    ['g-loss', c.t('Losses', 'Perdas'), later('against which gains they count, and for how many years', 'a que ganhos se abatem, e durante quantos anos')],
+    ['g-form', c.t('What is declared, and in which annex', 'O que se declara, e em que anexo'), later('Anexo\u00a0G, Anexo\u00a0G1 and Anexo\u00a0J, and the days of the filing season', 'Anexo\u00a0G, Anexo\u00a0G1 e Anexo\u00a0J, e os dias da entrega')],
+    ['g-other', c.t('Staking, rewards, and gifts', 'Staking, recompensas e ofertas'), later('coins that were not bought', 'as moedas que não foram compradas')],
+    ['g-move', c.t('Moving abroad', 'Ir viver para fora'), later('what losing tax residence in Portugal does', 'o que faz a perda da residência fiscal em Portugal')],
+    ['g-open', c.t('What the law does not say', 'O que a lei não diz'), later('the open questions, each with what was read', 'as perguntas em aberto, cada uma com o que se leu')],
+    ['g-from', c.t('Sources', 'Fontes'), `<ul class="sources">${sourcesOf(c).map(([url, name]) => `<li><a href="${url}">${name}</a></li>`).join('')}</ul><p>${c.t(`All read on ${c.f.date(RULE_READ)}, on the site of the tax authority, in Portuguese.`, `Todas lidas a ${c.f.date(RULE_READ)}, no Portal das Finanças.`)}</p>`],
+  ];
+};
 function guide(c, page) {
-  page.innerHTML = sitePageHTML(c, { cls: 'is-guide', title: c.t('How Portugal taxes crypto', 'Como a cripto paga IRS em Portugal') });
+  const parts = guideParts(c);
+  page.innerHTML = sitePageHTML(c, { cls: 'is-guide', title: c.t('Is crypto taxed in Portugal?', 'A cripto paga IRS em Portugal?'), date: readOn(c), index: parts.map(([id, name]) => [id, name]),
+    lead: c.t('Yes, when it is sold at a gain before it turns 365 days old. From then on the gain is not taxed, with conditions.', 'Sim, quando é vendida com ganho antes de fazer 365 dias. A partir daí o ganho não paga IRS, com condições.'),
+    body: `<div class="text"><p>${c.t('This is general information about the law, not an answer to anybody’s own case. That question is for a certified accountant (contabilista certificado) or the tax authority (Autoridade Tributária e Aduaneira).', 'Isto é informação geral sobre a lei, não a resposta a um caso concreto. Essa pergunta é para um contabilista certificado ou para a Autoridade Tributária e Aduaneira.')}</p>
+      ${parts.map(([id, name, text]) => `<section aria-labelledby="${id}"><h2 id="${id}">${name}</h2>${text}</section>`).join('')}</div>
+      <div class="guide-end">${nextHTML(c.t(`Before the tax return: ${to(c, 'keep', 'what to keep')} from each exchange, and ${to(c, 'calculator', 'the calculator')} for the day of each purchase.`, `Antes da declaração: ${to(c, 'keep', 'o que guardar')} de cada corretora, e ${to(c, 'calculator', 'a calculadora')} para o dia de cada compra.`))}</div>${askedHTML(c)}` });
   return [];
 }
 
 /* ---------- the two answers ---------- */
-/** c.arg says which answer it was: yes or no. */
+/** c.arg says which answer it was: yes or no. The question stands on the Portuguese pages only, so its answers are Portuguese whatever the site speaks. */
 function answerPage(c, page) {
-  page.innerHTML = sitePageHTML(c, { cls: 'is-answer', title: c.t('Thank you', 'Obrigado') });
+  const p = { ...c, lang: 'pt', t: (_, pt) => pt, w: POC.words.pt };
+  page.innerHTML = sitePageHTML(p, { cls: 'is-answer', title: 'Obrigado', lead: `Contámos um ${c.arg === 'no' ? 'não' : 'sim'}, sem saber de quem é. Ajuda a decidir se o registo passa um dia a aceitar também ações e ETFs.`,
+    body: `<nav class="answer-back" aria-label="Voltar">${toolsOf(p).map(([screen, name]) => `<a href="${c.href(screen)}"><span>${name}</span>${icon('next', 18)}</a>`).join('')}</nav>` });
+  page.firstElementChild.lang = 'pt-PT';
   return [];
 }
