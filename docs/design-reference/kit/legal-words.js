@@ -30,7 +30,7 @@ POC.legalWords = {
         ['{name}, {legalForm}, {address}, provides Proof of Calm. [[contact|Contact]] has every way to write.', '{name}, {legalForm}, {address}, fornece o Proof of Calm. A página [[contact|Contacto]] tem todas as formas de escrever.'],
       ] },
       { id: 'what', h: ['What it is and is not', 'O que é e o que não é'], body: [
-        ['Proof of Calm is software for keeping a record of the crypto a person buys to hold.', 'O Proof of Calm é um software para guardar o registo da cripto que se compra para guardar.'],
+        ['Proof of Calm is software for keeping a record of the crypto a person buys to hold.', 'O Proof of Calm é um software para manter o registo da cripto que se compra para guardar.'],
         { soon: ['The app is not open yet. Until it opens, the site has a calculator, a list of what to keep, a guide to tax in Portugal, and these pages.', 'A aplicação ainda não abriu. Até abrir, o site tem uma calculadora, uma lista do que guardar, um guia do IRS e estas páginas.'] },
         { open: ['In the app you write down each purchase, sale, and transfer, or read them from an exchange’s file. It shows what you invested, what that is worth at the last daily close, how long you have held each purchase, and the day it turns a year older. In Portugal it also shows the day each purchase turns 365 days old, with the rule and its source.', 'Na aplicação escreve-se cada compra, venda e transferência, ou lê-se o ficheiro de uma corretora. A aplicação mostra quanto foi investido, quanto vale ao último preço de fecho, há quanto tempo se tem cada compra e o dia em que ela faz mais um ano. Em Portugal mostra também o dia em que cada compra faz 365 dias, com a regra e a fonte.'] },
         { open: ['Units that are not typed or read from a file are worked out from the close of the day of the purchase, and marked as an estimate.', 'As unidades que não forem escritas nem lidas de um ficheiro são calculadas com o preço de fecho do dia da compra e ficam marcadas como estimativa.'] },
@@ -157,7 +157,7 @@ POC.legalWords = {
     lead: ['Most crypto-assets are highly volatile; you could lose all the money you put in.', 'A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.'],
     index: true,
     sections: [
-      { id: 'falls', h: ['How far they have fallen', 'Quanto já caíram'], body: [
+      { id: 'falls', h: ['How far coins have fallen', 'Quanto já caíram as moedas'], body: [
         ['Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero.', 'Cada linha é uma queda, de um máximo até ao preço mais baixo que veio depois. As quedas desde os últimos máximos ainda não estão na tabela. As quedas mais fundas até agora não são um limite: uma moeda pode cair ainda mais, até zero.'],
         { falls: true },
         ['Use only money you will not need for years.', 'Só se deve usar dinheiro que não faça falta durante anos.'],
@@ -259,7 +259,7 @@ POC.legalWords = {
       ] },
       { id: 'provider', h: ['Who provides it', 'Quem o fornece'], body: [
         { fields: [['name', ['Name', 'Nome']], ['legalForm', ['Legal form', 'Forma jurídica']], ['address', ['Address', 'Morada']], ['email', ['Email', 'Email']], ['nif', ['Tax number', 'Número fiscal']], ['vat', ['VAT number', 'Número de IVA']], ['register', ['Commercial register', 'Registo comercial']], ['manager', ['Manager', 'Gerente']]] },
-        ['Keeping a record needs no authorisation, so no authority supervises it.', 'Guardar um registo não precisa de autorização, por isso nenhuma autoridade o supervisiona.'],
+        ['Keeping a record needs no authorisation, so there is no authority to name here.', 'Guardar um registo não precisa de autorização, por isso não há aqui nenhuma autoridade a indicar.'],
       ] },
       { id: 'privacy', h: ['Your data', 'Os teus dados'], body: [
         ['Questions about your data go to {privacyEmail}. [[privacy|Privacy]] says what Proof of Calm processes, and why.', 'Se tens uma pergunta sobre os teus dados, escreve para {privacyEmail}. A página [[privacy|Privacidade]] diz o que o Proof of Calm trata, e porquê.'],
