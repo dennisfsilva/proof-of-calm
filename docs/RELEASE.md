@@ -57,14 +57,15 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
       (`docs/OWNER-SETUP.md` §4).
-- [ ] An address that is not the owner's home: a domiciliation or coworking address
-      (`docs/LEGAL.md` §5's Contact row).
+- [ ] An address that is not the owner's home, of a kind that `docs/LEGAL.md` §9 grades as enough (its §5's Contact
+      row).
 - [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
       Settled on 2026-12-11).
 - [ ] L1 (`docs/LEGAL.md` §9) put before the owner again: ADR-0070 item 7 changes what is counted,
       and the owner's weighing of 2026-12-11 was made for M3's page.
 - [ ] The rest of `docs/LEGAL.md` §9, "To weigh before the first public page", put before the owner:
-      the chart without a sentence on past performance, the address, the two questions on the price data.
+      the chart without a sentence on past performance, the address, a second quick way to be reached, the two
+      questions on the price data.
 - [ ] The legal read of "Before you sell" done and clear, or the pricing page names the document alone
       (ADR-0068 item 3).
 - [ ] The figures of the June read (`docs/PRODUCT.md` §8) confirmed or changed by the owner. Without a word they stand,
