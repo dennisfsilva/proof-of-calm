@@ -91,6 +91,14 @@ export const RuleSourcesSchema = z.strictObject({
   reporting: SourceKeySchema,
 });
 
+/** The holding rule in words: the sentence a screen shows, its conditions a paragraph each, and the day they were
+ * last checked, from which a screen writes its own line (docs/JURISDICTIONS.md §2). */
+export const HoldingRuleWordsSchema = z.strictObject({
+  sentence: short(160),
+  conditions: z.array(short(400)).check(z.minLength(1)),
+  checked: CalendarDateSchema,
+});
+
 export const CountryProfileSchema = z.strictObject({
   schemaVersion: z.literal(1),
   code: CountryCodeSchema,
@@ -107,6 +115,7 @@ export const CountryProfileSchema = z.strictObject({
   holdingRule: HoldingRuleSchema,
   holdingRuleOverrides: z.array(HoldingRuleOverrideSchema),
   holdingRuleConditions: z.array(short(240)),
+  holdingRuleWords: z.exactOptional(HoldingRuleWordsSchema),
   lotRule: z.enum(['fifo', 'lifo', 'average', 'pooled', 'specific', 'unspecified']),
   lotScope: z.enum(['global', 'per-venue']),
   lotRuleNote: short(240),

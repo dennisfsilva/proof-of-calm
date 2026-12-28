@@ -17,6 +17,8 @@ export const TRANSLATABLE: Readonly<Record<ContentKind, readonly string[]>> = {
     'filingNote',
     'lotRuleNote',
     'holdingRuleConditions.*',
+    'holdingRuleWords.sentence',
+    'holdingRuleWords.conditions.*',
     'card.classification',
     'card.holdingRuleText',
     'card.lotRuleText',

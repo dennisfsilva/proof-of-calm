@@ -213,6 +213,29 @@ describe('validateContent: jurisdictions (docs/JURISDICTIONS.md §2)', () => {
     ]);
   });
 
+  it('lints the holding rule’s sentence and its conditions', () => {
+    const holdingRuleWords = {
+      sentence: 'A safe bet after a year.',
+      conditions: ['The gain goes in the return.', 'We recommend an accountant after 365 days.'],
+      checked: '2026-10-16',
+    };
+    expect(codes([file(pt, profile({ holdingRuleWords }))])).toEqual([
+      banned('advice', 'holdingRuleWords.sentence', 'safe'),
+      banned('advice', 'holdingRuleWords.conditions.1', 'recommend'),
+      expect.stringMatching(/^figure-join: holdingRuleWords\.conditions\.1: /),
+    ]);
+  });
+
+  // The tax-year file's header copies `holdingRuleConditions` and nothing of the words (docs/DOMAIN.md §3.13).
+  it('allows a semicolon in the holding rule’s words, which no file’s header copies', () => {
+    const text = 'Only where the buyer lives in the EU; a swap is not a sale.';
+    const holdingRuleWords = { sentence: text, conditions: [text], checked: '2026-10-16' };
+    expect(codes([file(pt, profile({ holdingRuleWords }))])).toEqual([]);
+    expect(codes([file(pt, profile({ holdingRuleConditions: [text] }))])).toEqual([
+      expect.stringMatching(/^header-semicolon: /),
+    ]);
+  });
+
   it('wants https sources on the country’s allow-list, a secondary source never the only one', () => {
     const sources = [
       keyed('pt-cirs', 'http://info.portaldasfinancas.gov.pt/x'),

@@ -73,6 +73,23 @@ describe('applyOverlay', () => {
     );
   });
 
+  it('translates the holding rule’s sentence and its conditions, and keeps the day they were checked', () => {
+    const holdingRuleWords = {
+      sentence: 'Free of tax.',
+      conditions: ['In the EU.', 'Declared.'],
+      checked: '2026-10-16',
+    };
+    const translated = { sentence: 'Livre de imposto.', conditions: ['Na UE.', 'Declarada.'] };
+    const base = { ...english, holdingRuleWords };
+    expect(applyOverlay(base, { holdingRuleWords: { ...translated, checked: '2030-01-01' } }, 'jurisdiction')).toEqual({
+      ...english,
+      holdingRuleWords: { ...translated, checked: '2026-10-16' },
+    });
+    expect(codes({ holdingRuleWords: translated }, base)).toEqual([]);
+    expect(codes({ holdingRuleWords: { checked: '2030-01-01' } }, base)).toEqual(['overlay-not-translatable']);
+    expect(codes({ holdingRuleWords: { conditions: ['Na UE.'] } }, base)).toEqual(['overlay-array-length']);
+  });
+
   it('answers the English value itself for an absent or empty overlay', () => {
     expect(applyOverlay(english, undefined, 'jurisdiction')).toEqual(english);
     expect(applyOverlay(english, {}, 'jurisdiction')).toEqual(english);

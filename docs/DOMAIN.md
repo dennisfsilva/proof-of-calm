@@ -1935,6 +1935,7 @@ type CountryProfile = {
   holdingRule: HoldingRule;                          // the default for new plans in this country
   holdingRuleOverrides: Array<{ acquiredFrom: CalendarDate; rule: HoldingRule; note: string }>;   // enacted rules that depend on the acquisition date; empty until built (docs/JURISDICTIONS.md §2)
   holdingRuleConditions: string[];                   // sentences the app cannot verify; where they show: docs/JURISDICTIONS.md §2
+  holdingRuleSentence?: string;                      // the rule in one sentence, the profile's holdingRuleWords.sentence; absent where it has none
   lotRule: 'fifo' | 'lifo' | 'average' | 'pooled' | 'specific' | 'unspecified';
   lotScope: 'global' | 'per-venue';
   card: JurisdictionCard;                            // short, sourced, dated (schema in docs/JURISDICTIONS.md)

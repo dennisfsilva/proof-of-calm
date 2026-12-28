@@ -146,6 +146,7 @@ export function countryRules(profile: CountryProfile): CountryRules {
       acquiredFrom: asDate(override.acquiredFrom),
     })),
     holdingRuleConditions: profile.holdingRuleConditions,
+    ...(profile.holdingRuleWords === undefined ? {} : { holdingRuleSentence: profile.holdingRuleWords.sentence }),
     lotRule: profile.lotRule,
     lotScope: profile.lotScope,
     status: {

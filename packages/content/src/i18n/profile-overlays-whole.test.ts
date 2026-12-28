@@ -59,4 +59,13 @@ describe('the profile overlays', () => {
     expect(missingTexts(englishOf('DE'), overlay)).toEqual(['name', 'holdingRuleConditions.1', 'card.rates.2.note']);
     expect(missingTexts({ status: { version: '1', changeNotice: 'x' } }, {})).toEqual(['status.changeNotice']);
   });
+
+  it('wants the holding rule’s sentence and each of its conditions, never the day they were checked', () => {
+    const profile = { holdingRuleWords: { sentence: 'x', conditions: ['y', 'z'], checked: '2026-10-16' } };
+    const sentence = 'holdingRuleWords.sentence';
+    const second = 'holdingRuleWords.conditions.1';
+    expect(missingTexts(profile, {})).toEqual([sentence, 'holdingRuleWords.conditions.0', second]);
+    expect(missingTexts(profile, { holdingRuleWords: { conditions: ['y', null] } })).toEqual([sentence, second]);
+    expect(missingTexts(profile, { holdingRuleWords: { sentence: 'x', conditions: ['y', 'z'] } })).toEqual([]);
+  });
 });

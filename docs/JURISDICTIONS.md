@@ -138,6 +138,11 @@ export const CountryProfileSchema = z.object({
   holdingRule: HoldingRuleSchema,
   holdingRuleOverrides: z.array(HoldingRuleOverrideSchema),   // empty until the core applies them everywhere (below)
   holdingRuleConditions: z.array(z.string().max(240)),        // conditions the app cannot verify, shown beside the first holding-status date on the surfaces docs/LEGAL.md §4 names: Portugal's EU/EEA counterparty rule, the swap question. List a condition that can deny the date first; the rest wait behind the control (docs/CONTENT-STYLE.md §3). The country card in Learn lists every condition in a plain list
+  holdingRuleWords: z.object({            // the rule in words, as docs/LEGAL.md §4 approves them; absent where a country has none yet
+    sentence: z.string().max(160),        // the core takes this one as `holdingRuleSentence` (docs/DOMAIN.md §4)
+    conditions: z.array(z.string().max(400)).min(1),   // one paragraph each
+    checked: CalendarDate,                // the day the words were last checked; the line that says so is the screen's, never a text here
+  }).optional(),
   lotRule: z.enum(['fifo', 'lifo', 'average', 'pooled', 'specific', 'unspecified']),
   lotScope: z.enum(['global', 'per-venue']),                  // Portugal: FIFO per platform; Germany and the US: per wallet or account
   lotRuleNote: z.string().max(240),       // the matching rules that modify it: UK same-day and 30-day rules; Ireland 4-week rules; US per-wallet identification
@@ -174,12 +179,13 @@ the joiner of `numberFormatLocale` between number and sign (`percent-joiner`, `d
 §4); a profile text the app shows joins a numeral to its unit with an ordinary hyphen
 (`number-unit-hyphen`, `docs/CONTENT-STYLE.md` §4); the name, the lot-rule note, a holding-rule condition
 or the URL of the lot or holding rule's source holds a `;`
-(`header-semicolon`, `docs/DOMAIN.md` §3.13); a locale tag is malformed, which is reported rather than thrown (`locale-tag`). The gate is `pnpm validate:content`
+(`header-semicolon`, `docs/DOMAIN.md` §3.13; `holdingRuleWords` may hold one, since the tax-year file does not copy it); a locale tag is malformed, which is reported rather than thrown (`locale-tag`). The gate is `pnpm validate:content`
 (`packages/content/scripts/validate.ts`), which also lints every UI message file.
 
 A profile in Portuguese or German is its English file under a sparse translation in
 `packages/content/i18n/<language>/jurisdictions/` (ADR-0057): only the prose the app shows is translated
-(the name, the filing note, the lot-rule note, the conditions of the holding rule, the card's texts, each
+(the name, the filing note, the lot-rule note, the conditions of the holding rule, the sentence and the
+conditions of its words, the card's texts, each
 holding rule override's note, the pending changes' titles and summaries, the change notice); every code,
 number, date, rule and source stays the English file's. Each translated text carries the same number
 values as the English text (`overlay-number-mismatch`) and takes the checks above, with the percent joiner of the number

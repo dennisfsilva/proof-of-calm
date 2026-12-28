@@ -36,7 +36,7 @@ export const sourceTitles = (profile: CountryProfile): [string, string, string][
 
 /** Every string of a profile that the app shows but its source titles (`sourceTitles`). */
 export function profileTexts(profile: CountryProfile): [string, string][] {
-  const card = profile.card;
+  const { card, holdingRuleWords: words } = profile;
   const list = (prefix: string, texts: readonly string[]) =>
     texts.map((text, index): [string, string] => [`${prefix}.${index}`, text]);
   return [
@@ -52,6 +52,12 @@ export function profileTexts(profile: CountryProfile): [string, string][] {
     ...list('card.reporting', card.reporting),
     ...list('card.caveats', card.caveats),
     ...list('holdingRuleConditions', profile.holdingRuleConditions),
+    ...(words === undefined
+      ? []
+      : [
+          ['holdingRuleWords.sentence', words.sentence] as [string, string],
+          ...list('holdingRuleWords.conditions', words.conditions),
+        ]),
     ...card.taxableEvents.map((event, index): [string, string] => [`card.taxableEvents.${index}.note`, event.note]),
     ...card.rates.flatMap((rate, index): [string, string][] => [
       [`card.rates.${index}.label`, rate.label],
