@@ -31,7 +31,7 @@
 .go-on b { display: block; font: 650 20px/1.25 var(--serif); letter-spacing: -0.012em; }
 .go-on span { display: block; margin-top: 2px; line-height: 1.4; color: var(--ink2); }
 @media (hover: hover) { .go-on a:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; } }
-.service-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 26px; }
+.service-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
 
 @media (max-width: 371px) {
   .text table.falls { font-size: 14.5px; }
