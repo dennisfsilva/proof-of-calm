@@ -55,7 +55,7 @@
 .og { position: absolute; left: 0; top: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--ground); color: var(--ink); transform: scale(var(--k, 1)); transform-origin: 0 0; }
 .og .strip-host { position: absolute; top: -14px; }
 .og-open { position: absolute; top: 0; height: 630px; padding: 44px 36px; background: var(--s); color: var(--o); box-shadow: 0 0 0 5px var(--ground); }
-.og-say { font-family: var(--serif); font-weight: 650; line-height: 1.07; letter-spacing: -0.034em; margin: -0.1em 0 0 -0.03em; white-space: nowrap; }
+.og-say { font-family: var(--serif); font-weight: 650; line-height: 1.12; letter-spacing: -0.034em; margin: -0.125em 0 0 -0.03em; white-space: nowrap; }
 .og-name { position: absolute; left: 36px; bottom: 44px; display: flex; align-items: center; gap: 15px; font: 650 40px/1 var(--serif); letter-spacing: -0.012em; }
 .og-open:has(.cut) .og-name { bottom: 128px; }
 .og .cut { position: absolute; bottom: 0; width: 5px; height: 40px; margin-left: -2.5px; background: currentColor; font-style: normal; }
