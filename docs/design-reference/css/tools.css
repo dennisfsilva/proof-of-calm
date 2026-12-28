@@ -15,7 +15,8 @@
 /* one question, apart from the tool above it */
 .asked { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .asked h2 { font: 650 20px/1.25 var(--serif); letter-spacing: -0.01em; }
-.asked p { display: flex; gap: 10px; margin-top: 12px; }
+.asked p { margin-top: 6px; max-width: 34em; text-wrap: pretty; }
+.asked .asked-ways { display: flex; gap: 10px; margin-top: 16px; }
 .asked .btn { min-width: 104px; }
 
 /* ---------- the calculator: title, rule, day and answer stand together in the first screen of a phone ---------- */
@@ -75,9 +76,6 @@
 
 /* ---------- the two answers: a Portuguese page whatever the site speaks, so it offers no other language ---------- */
 .is-answer .lang { display: none; }
-.answer-back { margin-top: 28px; border-bottom: 1px solid var(--rule); }
-.answer-back a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; border-top: 1px solid var(--rule); font-weight: 600; text-decoration: none; }
-@media (hover: hover) { .answer-back a:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; } }
 
 @media (min-width: 900px) {
   .is-keep .site-body { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
