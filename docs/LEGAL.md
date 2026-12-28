@@ -235,11 +235,12 @@ New screens copy none of this (ADR-0067, ADR-0069).
 ### Due with the first public page
 
 On the day the first page of the new site is open to everyone (ADR-0070), the site says who runs it, one step away from
-every page: full name, a geographic address, an email address that somebody reads, the tax number and any entry in a
-public register (D1.q1, D1.q2). The privacy notice stands beside it (H6.q1). That a free site already owes this is a
-reading of D1.q3, and it is the one followed. About gives a first name only; that is the voice of the product and does
-not meet this duty, so the Contact page carries the rest. The foot of every public page links Contact and Privacy, and
-About links them with Terms and Risk. The owner fills the fields in and signs the texts. No session writes them.
+every page: full name, a geographic address (§9 says of which kind), an email address that somebody reads, the tax
+number and any entry in a public register (D1.q1, D1.q2). The privacy notice stands beside it (H6.q1). That a free site
+already owes this is a reading of D1.q3, and it is the one followed. About gives a first name only; that is the voice of
+the product and does not meet this duty, so the Contact page carries the rest. The foot of every public page links
+Contact and Privacy, and About links them with Terms and Risk. The owner fills the fields in and signs the texts. No
+session writes them.
 
 ### The pages
 
@@ -386,7 +387,7 @@ is read again under ADR-0062 when the shop is built.
 | A merchant of record's yes in writing, for a crypto record with "Before you sell" in it. None says in public that it takes one: Paddle and Stripe judge case by case, Polar, Dodo, Creem and Gumroad exclude it or something near it, and Lemon Squeezy closes on 31 March 2027 (D3) | the owner |
 | The price data in a product with a paid part: Kraken's and Bitstamp's answers (ADR-0068, ADR-0036) | the owner |
 | A clear read of "Before you sell" as a paid thing, which is due earlier, before the pricing page is public (§9); and one on the paid terms | a session |
-| Before the order: the seller's name, address, telephone number and email; how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
+| Before the order: the seller's name, address, telephone number and email, and the address the business is managed from if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11 of `docs/research/legal-address-2026-12.md`); how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
 | The button: "Order with obligation to pay", «Encomenda com obrigação de pagar» (D2.q4) | the shop |
 | A way to see and correct what was entered before ordering, and an acknowledgement at once, which falls away if Plus opens at once (D2.q11) | the shop |
 | A confirmation the buyer can keep, within five days and before Plus opens (D2.q10) | the shop |
@@ -405,7 +406,8 @@ is read again under ADR-0062 when the shop is built.
   self-assessment, CE marking, with reporting duties from 11 September 2026). A store release needs a legal entity first
   (ADR-0070); plan it with this in mind. `security.txt` and the disclosure policy already cover two of its requirements.
 - **Impressum**: DDG § 5 does not formally bind a provider established in Portugal (country of origin), but Decreto-Lei
-  n.º 7/2004, art. 10, asks for the same items, so one block satisfies both.
+  n.º 7/2004, art. 10, asks for much the same items, so one block is written for both. German courts are stricter on the
+  address (§9).
 - **Where data goes, for the privacy notice**: Vercel's primary processing is in the US with functions pinned to
   Frankfurt and a global network. Not in use today: Supabase contracts from Singapore (standard contractual clauses;
   metadata and support outside the region), and Sentry's EU region keeps events in Frankfurt and account metadata in the
@@ -443,14 +445,23 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   measurement. The owner weighed this on 2026-12-11 for M3's page. ADR-0070 changes what is counted (the app's one
   request a day for prices, and a link for each answer to one question), so it comes back. If a later read puts the
   count inside the rule, it stops.
-- **The address.** Which address is the one "at which the service provider is established" (D1.q1)? Read on 2026-12-28
-  (`docs/research/legal-address-2026-12.md`): it need not be a home and may be rented, but it is the place where the
-  work on the site is done. Clearly enough: a rented desk or office where the owner regularly works on it. Probably
-  enough: a business address with a virtual office, if the owner also works there and its staff may accept registered and
-  court mail in the owner's name. Probably not: the same address for mail alone, or a forwarding address. Not: a post
-  office box. The risk that stays: no Portuguese ruling or guidance was found, so the grades are readings of EU texts,
-  of Portuguese rules on other matters and of German rulings, which do not bind here. The owner weighs it when choosing;
-  the fine for a missing item is in D2.q14. If the work there stops, the address on the site changes with it.
+- **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
+  2026-12-28 (`docs/research/legal-address-2026-12.md`) it need not be a home and may be rented, but it is a place where
+  the owner works on the site and can be found in person. The grades are our own. Clearly enough: a rented desk or
+  office that is the main place of that work. Probably enough: the same desk, used regularly, while more of the work is
+  done at home; or a virtual office (a business address sold mainly for mail) with a desk that is used in the same way.
+  Probably not: an address for mail alone, or for forwarding. Not: a post office box. For taking it more widely: the
+  EU's court says of invoices that "address" covers a letterbox too (A8), and no Portuguese ruling or guidance on
+  websites was found. Against: this rule adds "established", Portugal asks for a real establishment, and among several
+  places its law takes the centre of the activity, though for another purpose (A21). The default: the site states a
+  rented place where the owner works on it, and never an address that only takes in or forwards mail. The fine for a
+  missing item is EUR 2,500 to 50,000 for a natural person, negligence included (D2.q14). If the owner stops working
+  there, the site needs another address.
+- **A second quick way to be reached.** Does a site that sells nothing owe one beside the email? For: the EU's court
+  asks for it "before the conclusion of a contract"; a form that is answered can do, and it need not be a telephone
+  number (A6 of the same read). Against: there is no contract to buy anything yet, and Portugal's list names the address
+  and the email only (A10). The default until the first sale: the email, and no form. From then on a telephone number is
+  due in any case (§7).
 - **Two questions on the price data**, for the owner to put to Kraken and Bitstamp: whether the sample on the landing
   page is covered by what they allowed, and, before the first sale, whether the free part still counts as non-commercial
   beside a paid one (ADR-0068). Until the second is answered, nothing paid shows a value from that data.
