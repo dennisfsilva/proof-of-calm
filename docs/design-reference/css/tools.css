@@ -6,7 +6,7 @@
 .tool-soon + .tool-next { margin-top: 12px; }
 
 /* a calendar file: its button, and the line that changes in its place */
-.calendar-file .btn { width: 100%; }
+.calendar-file .btn { width: 100%; padding-right: 12px; padding-left: 12px; }
 .calendar-file .quiet { display: grid; margin-top: 8px; }
 .calendar-file .quiet span { grid-area: 1 / 1; text-wrap: pretty; }
 .calendar-file:not(.is-saved) .quiet span + span, .calendar-file.is-saved .quiet span:first-child { visibility: hidden; }
@@ -44,8 +44,11 @@
 .calc-do .quiet { margin-top: 8px; }
 .calc-count { margin-top: 44px; }
 .calc-end { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.calc-end .calendar-file { margin-top: 16px; }
-.calc-end .calendar-file + .tool-next { margin-top: 28px; }
+:is(.calc-end, .keep-end) .calendar-file { margin-top: 16px; }
+:is(.calc-end, .keep-end) .calendar-file + .tool-next { margin-top: 28px; }
+/* under an answer the opening day is a link, and its small line stands closer */
+.calc-end .calendar-file:has(.link) { margin-top: 6px; }
+.calc-end .calendar-file .link + .quiet { margin-top: 0; }
 
 /* ---------- What to keep ---------- */
 .keep-warm { display: block; margin-top: 10px; }
@@ -93,13 +96,16 @@
   .is-calculator .site-lead { margin-top: 26px; font-size: 25px; line-height: 1.34; }
   .is-calculator .site-body { display: contents; }
   .calc-ask { grid-area: 2 / 1 / span 2; margin-top: 32px; padding-right: 64px; }
+  .calc-ask .quiet { margin-right: -48px; }
   .calc-rule { grid-area: 3 / 2; margin-top: 4px; }
   .calc-rule details p { max-width: 42em; }
   .calc-out { grid-area: 4 / 2; margin-top: 20px; }
-  .calc-count { grid-area: 4 / 1 / span 4; margin-top: 20px; padding-right: 64px; }
+  /* 32 above the day, 107 for it, 56 between: the same distance whatever the length of the rule beside it, its fold open or not */
+  .calc-count { grid-area: 2 / 1 / span 6; margin-top: 195px; padding-right: 64px; }
   .calc-count.text h2 { font-size: 26px; }
   .calc-count.text { font-size: 17px; }
   .calc-end { grid-area: 5 / 2; }
+  .calc-end .tool-next { max-width: 30em; }
   .is-calculator .asked { grid-area: 6 / 2; }
   .calc-out .field, .calc-none { --pad: 32px; margin: 0; }
   .calc-out .field-in { padding-top: 24px; padding-bottom: 30px; }
