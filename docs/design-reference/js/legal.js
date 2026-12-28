@@ -37,8 +37,8 @@ function legalBlockHTML(c, entry) {
   if (x.falls) return fallsHTML(c);
   if (x.links) return `<ul>${x.links.map(([url, name]) => `<li><a href="${url[c.lang] ?? url}" rel="noopener">${c.t(...name)}</a></li>`).join('')}</ul>`;
   if (x.checked) return `<p class="sources">${c.t(...LEGAL.risk.checked[x.many ? 1 : 0]).replace('{on}', c.f.date(x.checked))}</p>`;
-  /* a field the owner leaves empty shows no line */
-  if (x.fields) return `<dl class="legal-fields">${x.fields.filter(([key]) => LEGAL.blanks[key]).map(([key, name]) => `<div><dt>${c.t(...name)}</dt><dd>${legalSay(c, [`{${key}}`, `{${key}}`])}</dd></div>`).join('')}</dl>`;
+  /* a field the owner leaves empty shows no line; one that brings its own words is not a blank */
+  if (x.fields) return `<dl class="legal-fields">${x.fields.filter(([key, , says]) => says || LEGAL.blanks[key]).map(([key, name, says]) => `<div><dt>${c.t(...name)}</dt><dd>${legalSay(c, says ?? [`{${key}}`, `{${key}}`])}</dd></div>`).join('')}</dl>`;
   return '';
 }
 /** The five names in one order at one place on every legal page; the page being read is no link. */
@@ -46,14 +46,16 @@ const siblingsHTML = (c) => `<nav class="siblings" aria-label="${c.t(...LEGAL.si
 
 /** c.screen says which one: terms, privacy, risk, cookies or contact. */
 function legalPage(c, page) {
-  const words = LEGAL[c.screen], sections = words.sections.filter((s) => !s.at || s.at === c.app);
+  const words = LEGAL[c.screen], sections = words.sections.filter((s) => !s.at || s.at === c.app), version = legalSay(c, LEGAL.version);
+  /* somebody who comes to write is not met by a date, so on Contact it ends the page */
+  const last = c.screen === 'contact';
   page.innerHTML = sitePageHTML(c, {
     cls: 'is-legal',
     title: c.t(...LEGAL.names[c.screen]),
     lead: legalSay(c, legalNow(c, words.lead)),
-    date: legalSay(c, LEGAL.version),
+    date: last ? '' : version,
     index: words.index ? sections.map((s) => [s.id, c.t(...s.h)]) : null,
-    body: `<div class="text">${sections.map((s) => `<section><h2 id="${s.id}">${c.t(...s.h)}</h2>${s.body.map((x) => legalBlockHTML(c, x)).join('')}</section>`).join('')}</div>`,
+    body: `<div class="text">${sections.map((s) => `<section><h2 id="${s.id}">${c.t(...s.h)}</h2>${s.body.map((x) => legalBlockHTML(c, x)).join('')}</section>`).join('')}${last ? `<p class="sources legal-version">${version}</p>` : ''}</div>`,
     aside: siblingsHTML(c),
     asideFirst: true,
   });
@@ -62,16 +64,18 @@ function legalPage(c, page) {
 
 /** The ways on from a page that is not the one somebody wanted: a name, and what is there. */
 const waysHTML = (c, list, label) => `<nav class="go-on" aria-label="${label}"><ul>${list.map(([to, name, what]) => `<li><a href="${c.href(to)}"><b>${c.t(...(name ?? LEGAL.names[to]))}</b><span>${c.t(...what)}</span></a></li>`).join('')}</ul></nav>`;
+/** The foot of the two pages whose reader can follow no link to the rest of the site: the page is not for them, or there is no connection. */
+const shortFootHTML = (c) => `<footer class="land-last"><p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></footer>`;
 /** The page shown in the United Kingdom has a header and a foot of its own: nothing on it leads to a tool, Pricing or the app (ADR-0029). */
 const ukHTML = (c) => `<div class="site is-${c.lang} is-service"><header class="land-top"><span class="brand">${mark(30)}Proof of Calm</span><nav aria-label="${c.t('Language', 'Língua')}">${langHTML(c)}</nav></header>
   <main class="site-main"><h1>${c.t(...LEGAL.uk.title)}</h1><p class="site-lead">${c.t(...LEGAL.uk.lead)}</p><div class="site-body">${waysHTML(c, LEGAL.uk.ways, c.t(...LEGAL.siblings))}</div></main>
-  <footer class="land-last"><p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></footer></div>`;
+  ${shortFootHTML(c)}</div>`;
 
 /** c.screen says which one: uk, offline or notfound. */
 function servicePage(c, page) {
   if (c.screen === 'uk') { page.innerHTML = ukHTML(c); return []; }
   const words = LEGAL[c.screen];
   const body = c.screen === 'notfound' ? waysHTML(c, words.ways, c.t('Ways on', 'Por onde seguir')) : `<p class="service-go"><a class="btn" href="${c.href('home')}">${c.t(...words.app)}</a></p>`;
-  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body });
+  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body, foot: c.screen === 'offline' ? shortFootHTML(c) : undefined });
   return [];
 }

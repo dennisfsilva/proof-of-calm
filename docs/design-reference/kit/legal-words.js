@@ -17,7 +17,7 @@ POC.legalWords = {
     date: ['date', 'data'], name: ['name', 'nome'], legalForm: ['legal form', 'forma jurídica'], address: ['address', 'morada'], email: ['email', 'email'], nif: ['tax number', 'número fiscal'],
     privacyEmail: ['privacy email', 'email de privacidade'], dsaEmail: ['email for the Digital Services Act', 'email para o Regulamento dos Serviços Digitais'],
     mailHost: ['mail host, its country, and how long it keeps its mail logs', 'fornecedor de email, o país e o tempo durante o qual conserva os registos'],
-    stores: ['here follows, word for word, today’s list of what the app keeps, each kind of thing with its reason and its time', 'aqui segue, palavra por palavra, a lista de hoje do que a aplicação guarda, cada coisa com a razão e o prazo'],
+    stores: ['here follows today’s list of what the earlier version keeps, each thing with its reason and for how long', 'aqui segue a lista de hoje do que a versão anterior guarda, cada coisa com a razão e o prazo'],
     /* VAT number, register entry and manager are optional: a page shows no line for a field that is empty */
     vat: null, register: null, manager: null,
   },
@@ -79,6 +79,7 @@ POC.legalWords = {
         ['Two versions of the app can be reached before it opens by whoever knows their address: the earlier one at /today, and the new one, on trial, at /app.', 'Antes da abertura, quem souber o endereço chega a duas versões da aplicação: a anterior, em /today, e a nova, em teste, em /app.'],
         ['In the earlier version of the app, the latest prices and the price history come from CoinGecko’s API, which is the property of CoinGecko.', 'Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.'],
         ['CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.', 'A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.'],
+        ['Both keep a record on the device, and the earlier one a plan as well. Proof of Calm holds no copy of either. These prices too can be late, incomplete, or wrong.', 'As duas guardam um registo no dispositivo, e a anterior também um plano. O Proof of Calm não tem nenhuma cópia. Também estes preços podem estar atrasados, incompletos ou errados.'],
       ] },
     ],
   },
@@ -92,7 +93,7 @@ POC.legalWords = {
         { table: { head: [['What', 'O quê'], ['Who receives it', 'Quem o recebe'], ['Kept for', 'Durante quanto tempo']], rows: [
           [['Each request for a page or a file, with your internet address and your browser’s name', 'Cada pedido de uma página ou de um ficheiro, com o endereço IP e o nome do navegador'], ['Vercel, the host', 'A Vercel, que aloja o site'], ['Up to 1 day in its runtime logs', 'Até 1 dia nos registos de execução']],
           [['That a main page of the site was opened, or that Yes or No was chosen at its one question', 'Que uma página principal do site foi aberta, ou que se escolheu «Sim» ou «Não» na única pergunta que o site faz'], ['Proof of Calm, as one number a day', 'O Proof of Calm, como um número por dia'], ['24 months', '24 meses']],
-          { soon: [['A request for prices from one of the two versions before the opening: at most a coin and a currency', 'Um pedido de preços de uma das duas versões anteriores à abertura: no máximo, uma moeda e uma divisa'], ['Proof of Calm, which counts the price files as one number a day', 'O Proof of Calm, que conta os ficheiros de preços como um número por dia'], ['24 months', '24 meses']] },
+          { soon: [['A request for prices from one of the two versions before the opening: at most a coin and a currency', 'Um pedido de preços de uma das duas versões anteriores à abertura: no máximo, uma moeda e uma divisa'], ['Proof of Calm, which keeps no record of it', 'O Proof of Calm, que não o regista'], ['Not kept, beyond the host’s logs above', 'Não é conservado, além dos registos de quem aloja o site']] },
           { open: [['The day’s first request for the latest prices', 'O primeiro pedido do dia dos últimos preços'], ['Proof of Calm, as one number a day', 'O Proof of Calm, como um número por dia'], ['24 months', '24 meses']] },
           [['A report, when your browser blocks something on a page', 'Um relatório, quando o navegador bloqueia algo numa página'], ['Proof of Calm, as one number a day', 'O Proof of Calm, como um número por dia'], ['24 months', '24 meses']],
           [['An email, if you write one', 'Um email, se alguém o escrever'], ['Proof of Calm and its mail host', 'O Proof of Calm e o fornecedor de email'], ['24 to 37 months', '24 a 37 meses']],
@@ -116,11 +117,11 @@ POC.legalWords = {
       ] },
       { id: 'counts', h: ['What is counted', 'O que é contado'], body: [
         ['Proof of Calm counts how often these pages are opened, in each language:', 'O Proof of Calm conta quantas vezes estas páginas são abertas, em cada língua:'],
-        { list: [['the landing page', 'a página inicial'], ['Pricing', 'Preço'], ['the 365-day calculator', 'a calculadora dos 365 dias'], ['What to keep', 'O que guardar'], ['the guide to tax in Portugal', 'o guia do IRS']] },
+        { list: [['the front page', 'a página inicial'], ['Pricing', 'Preço'], ['the 365-day calculator', 'a calculadora dos 365 dias'], ['What to keep', 'O que guardar'], ['the guide to tax in Portugal', 'o guia do IRS']] },
         ['On the Portuguese pages, one question asks whether you also hold shares or ETFs. Yes and No are links, and Proof of Calm counts how often each is opened.', 'Nas páginas em português, há uma pergunta sobre ter também ações ou ETFs. O «Sim» e o «Não» são ligações, e o Proof of Calm conta quantas vezes cada uma é aberta.'],
         { open: ['It also counts how many devices the app is opened on each day. The day’s first request for the newest prices adds one.', 'Conta também em quantos dispositivos a aplicação é aberta por dia. O primeiro pedido do dia dos últimos preços soma um.'] },
         ['Every count is one number a day, kept for 24 months. It is made without cookies. It reads the request’s method, its path, and the day in UTC, and nothing else: no internet address, no header, no cookie, and nothing about you.', 'Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Lê o método do pedido, o caminho e o dia em UTC, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem fez o pedido.'],
-        ['Counting adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.', 'A contagem não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.'],
+        ['Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.', 'Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.'],
         ['When your browser blocks something on a page under the site’s security rules, it sends a report. Proof of Calm keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name.', 'Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O Proof of Calm conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador.'],
       ] },
       { id: 'hosting', h: ['The host: Vercel', 'O alojamento: Vercel'], body: [
@@ -146,7 +147,7 @@ POC.legalWords = {
       /* leaves with the switch (ADR-0071) */
       { at: 'soon', id: 'versions', h: ['The versions before the opening', 'As versões anteriores à abertura'], body: [
         ['Two versions of the app can be reached before it opens by whoever knows their address: the earlier one at /today, and the new one, on trial, at /app. What is typed into them stays in the browser and is not sent.', 'Antes da abertura, quem souber o endereço chega a duas versões da aplicação: a anterior, em /today, e a nova, em teste, em /app. O que lá se escreve fica no navegador e não é enviado.'],
-        ['Both ask Proof of Calm for prices. A request names at most a coin and a currency. It carries no identifier that Proof of Calm sets, and none of the entries: no amount, units, date, or row of a file. The requests for price files are counted together, as one number a day, and never which coin.', 'As duas pedem preços ao Proof of Calm. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo Proof of Calm nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. Os pedidos de ficheiros de preços são contados em conjunto, como um número por dia, sem registar a moeda.'],
+        ['Both ask Proof of Calm for prices. A request names at most a coin and a currency. It carries no identifier that Proof of Calm sets, and none of the entries: no amount, units, date, or row of a file.', 'As duas pedem preços ao Proof of Calm. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo Proof of Calm nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro.'],
         ['The latest prices and the price history of the earlier version come from CoinGecko. Only Proof of Calm’s server asks CoinGecko for them, so CoinGecko receives nothing about you.', 'Os preços mais recentes e o histórico de preços da versão anterior vêm da CoinGecko. Só o servidor do Proof of Calm lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.'],
         ['What they keep in the browser is on the page [[cookies|Cookies]].', 'O que guardam no navegador está na página [[cookies|Cookies]].'],
       ] },
@@ -154,13 +155,12 @@ POC.legalWords = {
   },
 
   risk: {
-    lead: ['Most crypto-assets are highly volatile; you could lose all the money you put in.', 'A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.'],
+    lead: ['Most crypto-assets are highly volatile; you could lose all the money you put in.', 'A maioria dos criptoativos é muito volátil; pode <span class="nw">perder-se</span> todo o dinheiro investido.'],
     index: true,
     sections: [
       { id: 'falls', h: ['How far coins have fallen', 'Quanto já caíram as moedas'], body: [
         ['Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero.', 'Cada linha é uma queda, de um máximo até ao preço mais baixo que veio depois. As quedas desde os últimos máximos ainda não estão na tabela. As quedas mais fundas até agora não são um limite: uma moeda pode cair ainda mais, até zero.'],
         { falls: true },
-        ['Use only money you will not need for years.', 'Só se deve usar dinheiro que não faça falta durante anos.'],
       ] },
       { id: 'software', h: ['What Proof\u00a0of\u00a0Calm does not do', 'O que o Proof\u00a0of\u00a0Calm não faz'], body: [
         ['Proof of Calm is software for a record of the crypto you bought and how long you have held it. What you buy is your own choice.', 'O Proof of Calm é um software para o registo da cripto que se comprou e de há quanto tempo se tem. O que se compra é escolha de cada pessoa.'],
@@ -219,7 +219,7 @@ POC.legalWords = {
     lead: ['No advertising or analytics cookies, no third-party scripts, and no fingerprinting.', 'Sem cookies de publicidade ou análise, sem scripts de terceiros e sem recolher a impressão digital do dispositivo (fingerprinting).'],
     sections: [
       { id: 'keeps', h: ['What your browser keeps', 'O que o navegador guarda'], body: [
-        { soon: ['The pages of this site store nothing of their own in your browser. As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself.', 'As páginas deste site não guardam nada de seu no navegador. Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador as apaga.'] },
+        { soon: ['The pages of this site store nothing of their own in your browser. As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself.', 'As páginas deste site não guardam dados próprios no navegador. Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as.'] },
         { open: ['The app works without an account, so what it needs is kept in your browser, on this device. None of it is sent.', 'A aplicação funciona sem conta, por isso o que lhe faz falta fica no navegador, neste dispositivo. Nada disto é enviado.'] },
         { open: { table: { head: [['What', 'O quê'], ['Why', 'Para quê'], ['Kept until', 'Até quando']], rows: [
           [['Your record: purchases, sales, transfers, your plan, your country, and your currency', 'O registo: compras, vendas, transferências, o plano, o país e a divisa'], ['So that it is there when you come back', 'Para lá estar da próxima vez'], ['You delete it', 'Ser apagado nas Definições']],
@@ -227,12 +227,13 @@ POC.legalWords = {
           [['The days of the last backup and the last change', 'Os dias da última cópia de segurança e da última alteração'], ['So that the app can say what came after the backup', 'Para a aplicação dizer o que veio depois da cópia'], ['You delete the record', 'O registo ser apagado']],
           [['Which entries you deleted, and stored data that could not be read', 'Que movimentos foram apagados, e dados guardados que não se conseguiram ler'], ['So that an import does not bring an entry back, and a fault erases nothing', 'Para que uma importação não os traga de volta e uma falha não apague nada'], ['You delete the record', 'O registo ser apagado']],
           [['Prices and exchange rates', 'Preços e taxas de câmbio'], ['So that the app shows a value without a connection', 'Para a aplicação mostrar um valor sem ligação'], ['Newer ones arrive', 'Chegarem outros mais recentes']],
-          [['The app’s own files, and the page shown without a connection', 'Os ficheiros da própria aplicação, e a página que aparece sem ligação'], ['So that it opens without a connection', 'Para abrir sem ligação'], ['The next version arrives', 'Chegar a versão seguinte']],
+          [['The day the app last asked for prices', 'O dia em que a aplicação pediu preços pela última vez'], ['So that it asks once a day, and is counted once', 'Para pedir uma vez por dia e ser contada uma só vez'], ['You delete the record', 'O registo ser apagado']],
+          [['The app’s own files, the page shown without a connection, and the pages of this site you opened, for up to 7 days', 'Os ficheiros da própria aplicação, a página que aparece sem ligação e as páginas deste site que foram abertas, até 7\u00a0dias'], ['So that it opens without a connection', 'Para abrir sem ligação'], ['The next version arrives', 'Chegar a versão seguinte']],
           [['What you typed into a form and did not save', 'O que foi escrito num formulário e não foi guardado'], ['So that it is there if the page reloads', 'Para não se perder se a página recarregar'], ['The tab closes', 'Fechar o separador']],
         ] } } },
         { open: ['Clearing this site’s data in your browser deletes all of it, the record too.', 'Apagar os dados deste site no navegador apaga tudo isto, o registo incluído.'] },
       ] },
-      { id: 'counted', h: ['How opens are counted', 'Como se conta'], body: [
+      { id: 'counted', h: ['How we count how often a page is opened', 'Como se conta quantas vezes uma página é aberta'], body: [
         ['Proof of Calm counts at its server how often its main pages are opened. Counting adds no script, cookie, or identifier to your browser. Each count is one number a day, with nothing about you.', 'O Proof of Calm conta, no servidor, quantas vezes as páginas principais são abertas. A contagem não acrescenta nenhum script, cookie ou identificador ao navegador. Cada contagem é um número por dia, sem nada sobre quem abriu a página.'],
         ['[[privacy|Privacy]] names every page and every number that is counted.', 'A página [[privacy|Privacidade]] diz tudo o que é contado.'],
       ] },
@@ -242,7 +243,7 @@ POC.legalWords = {
       ] },
       /* leaves with the switch (ADR-0071). Its list may not be shorter than today's (docs/LEGAL.md §5): legal.cookies.stores* in apps/web/messages */
       { at: 'soon', id: 'versions', h: ['The versions before the opening', 'As versões anteriores à abertura'], body: [
-        ['Two versions of the app can be reached before it opens by whoever knows their address: the earlier one at /today, and the new one, on trial, at /app. Each keeps what is typed into it, its settings, prices and its own files in the browser, so that it works without a connection, until that is deleted there.', 'Antes da abertura, quem souber o endereço chega a duas versões da aplicação: a anterior, em /today, e a nova, em teste, em /app. Cada uma guarda no navegador o que lá se escreve, as definições, os preços e os seus ficheiros, para funcionar sem ligação, até isso ser apagado lá.'],
+        ['Two versions of the app can be reached before it opens by whoever knows their address: the earlier one at /today, and the new one, on trial, at /app. Each keeps what is typed into it, its settings, prices and its own files in the browser, so that it works without a connection. What is typed into the trial is deleted when the trial ends; only a backup saved before then can be carried into the app. How long the earlier version keeps each thing is in the list below.', 'Antes da abertura, quem souber o endereço chega a duas versões da aplicação: a anterior, em /today, e a nova, em teste, em /app. Cada uma guarda no navegador o que lá se escreve, as definições, os preços e os seus ficheiros, para funcionar sem ligação. O que se escreve na versão em teste é apagado quando o teste acabar; só uma cópia de segurança guardada antes disso pode passar para a aplicação. O tempo durante o qual a versão anterior guarda cada coisa está na lista abaixo.'],
         ['{stores}', '{stores}'],
       ] },
     ],
@@ -255,18 +256,17 @@ POC.legalWords = {
         ['A question, a mistake you found, something that does not work. We cannot answer questions about your own taxes: an accountant or your tax authority can.', 'Uma dúvida, um erro que encontraste, alguma coisa que não funciona. Sobre os teus impostos não podemos responder: isso é com um contabilista ou com a Autoridade Tributária.'],
       ] },
       { id: 'messages', h: ['Is a message really from Proof\u00a0of\u00a0Calm?', 'Uma mensagem é mesmo do Proof\u00a0of\u00a0Calm?'], body: [
-        ['We answer by email only, from proofofcalm.com. No token, no airdrop, no direct messages. We never ask for your seed phrase, keys, logins, coins or money. If a message does, it is not from us: do not answer it.', 'Só respondemos por email, de proofofcalm.com. Não há token, não há airdrop, não há mensagens diretas. Nunca pedimos a frase de recuperação, chaves, acessos, moedas ou dinheiro. Se a mensagem pede, não é nossa: não respondas.'],
+        ['We answer by email only, from proofofcalm.com. No token, no airdrop, no direct messages. We never ask for your seed phrase, keys, logins, coins, or money to buy them. If a message does, it is not from us: do not answer it.', 'Só respondemos por email, de proofofcalm.com. Não há token, não há airdrop, não há mensagens diretas. Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar. Se a mensagem pede, não é nossa: não respondas.'],
       ] },
-      { id: 'provider', h: ['Who provides it', 'Quem o fornece'], body: [
-        { fields: [['name', ['Name', 'Nome']], ['legalForm', ['Legal form', 'Forma jurídica']], ['address', ['Address', 'Morada']], ['email', ['Email', 'Email']], ['nif', ['Tax number', 'Número fiscal']], ['vat', ['VAT number', 'Número de IVA']], ['register', ['Commercial register', 'Registo comercial']], ['manager', ['Manager', 'Gerente']]] },
-        ['Keeping a record needs no authorisation, so there is no authority to name here.', 'Guardar um registo não precisa de autorização, por isso não há aqui nenhuma autoridade a indicar.'],
+      { id: 'provider', h: ['Who makes it', 'Quem o faz'], body: [
+        { fields: [['name', ['Name', 'Nome']], ['legalForm', ['Legal form', 'Forma jurídica']], ['address', ['Address', 'Morada']], ['email', ['Email', 'Email']], ['nif', ['Tax number', 'Número fiscal']], ['vat', ['VAT number', 'Número de IVA']], ['register', ['Commercial register', 'Registo comercial']], ['manager', ['Manager', 'Gerente']], ['authorisation', ['Authorisation', 'Autorização'], ['None is needed to keep a record', 'Não é precisa para guardar um registo']]] },
       ] },
       { id: 'privacy', h: ['Your data', 'Os teus dados'], body: [
         ['Questions about your data go to {privacyEmail}. [[privacy|Privacy]] says what Proof of Calm processes, and why.', 'Se tens uma pergunta sobre os teus dados, escreve para {privacyEmail}. A página [[privacy|Privacidade]] diz o que o Proof of Calm trata, e porquê.'],
       ] },
       { id: 'security', h: ['Security', 'Segurança'], body: [
-        ['Report a security issue to the address in <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. You get an acknowledgement within 72 hours.', 'Se encontraste um problema de segurança, escreve para o endereço que está em <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. Em 72 horas confirmamos que a mensagem chegou.'],
-        ['Good-faith research does not lead to legal action when it accesses no data beyond what proves the issue, does not disrupt the service, and is not made public before a fix. Credit on request.', 'A investigação de boa-fé não dá origem a ação judicial quando não acede a dados além dos que provam o problema, não perturba o serviço e não é tornada pública antes de uma correção. Reconhecimento a pedido.'],
+        ['Report a security issue to the address in <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. We confirm within 72 hours that it arrived.', 'Se encontraste um problema de segurança, escreve para o endereço que está em <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. Em 72 horas confirmamos que a mensagem chegou.'],
+        ['If you looked in good faith, touched only the data that proves the issue, did not disrupt the service and kept the issue private until the fix, we take no legal action. If you like, we say that you found it.', 'Se procuraste de boa-fé, só acedeste aos dados que provam o problema, não perturbaste o serviço e não falaste do problema em público antes da correção, não avançamos com nenhuma ação judicial. Se quiseres, dizemos que foste tu que o encontraste.'],
       ] },
       { id: 'dsa', h: ['Digital Services Act', 'Regulamento dos Serviços Digitais'], body: [
         ['Authorities, the European Commission, and users can reach Proof of Calm about the Digital Services Act at {dsaEmail}, in Portuguese or English.', 'As autoridades, a Comissão Europeia e os utilizadores podem contactar o Proof of Calm sobre o Regulamento dos Serviços Digitais através de {dsaEmail}, em português ou em inglês.'],
@@ -289,7 +289,7 @@ POC.legalWords = {
   /* a page of the app: only a device that has the app keeps it, since no page of the site registers a service worker. So it has one state. */
   offline: {
     title: ['No connection', 'Sem ligação'],
-    lead: ['This device is offline. The record works all the same: open the app.', 'Este dispositivo está sem internet. O registo funciona na mesma: abre a aplicação.'],
+    lead: ['This device is offline. The record works all the same.', 'Este dispositivo está sem internet. O\u00a0registo funciona na mesma.'],
     app: ['Open the app', 'Abrir a aplicação'],
   },
   notfound: {
@@ -299,7 +299,7 @@ POC.legalWords = {
       ['calculator', ['The 365-day calculator', 'A calculadora dos 365 dias'], ['The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias']],
       ['keep', ['What to keep', 'O que guardar'], ['The files and dates to ask each exchange for', 'Os ficheiros e as datas a pedir a cada corretora']],
       ['guide', ['The guide to tax in Portugal', 'O guia do IRS'], ['What the law says, with its sources', 'O que diz a lei, com as fontes']],
-      ['landing', ['The front page', 'A primeira página'], ['What Proof of Calm is', 'O que é o Proof of Calm']],
+      ['landing', ['The front page', 'A página inicial'], ['What Proof of Calm is', 'O que é o Proof of Calm']],
     ],
   },
 };
