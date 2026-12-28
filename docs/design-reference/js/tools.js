@@ -12,6 +12,13 @@ const to = (c, screen, words) => `<a href="${c.href(screen)}">${words}</a>`;
 /** One question at the foot of the three tools, in Portuguese only (docs/PRODUCT.md, section 8). Two links and nothing else. */
 const askedHTML = (c) => (c.lang === 'pt' ? `<section class="asked" aria-labelledby="h-asked"><h2 id="h-asked">Também tens ações ou ETFs?</h2><p><a class="btn is-plain" href="${c.href('answer', 'yes')}">Sim</a><a class="btn is-plain" href="${c.href('answer', 'no')}">Não</a></p></section>` : '');
 
+/* ---------- a small calendar file, made on the device ---------- */
+/** A button that saves one, and the line under it. Both things the line says hold its place from the start, so nothing below moves. */
+const calendarHTML = (c, save, before, cls = '') => `<div class="calendar"><button type="button" class="btn${cls}" data-calendar>${save}</button><p class="quiet" role="status"><span>${before}</span><span>${c.t('File saved. Open it to add it to your calendar.', 'Ficheiro guardado. Abre-o para o juntares ao teu calendário.')}</span></p></div>`;
+/** The day the app opens, for whoever would like to know it that day. In soon only; the landing page has it too. */
+const openingDayHTML = (c) => calendarHTML(c, c.t('Add 1 April to a calendar', 'Pôr o 1 de abril no calendário'), c.t('A small file. No email.', 'Um ficheiro pequeno. Sem email.'), ' is-plain');
+document.addEventListener('click', (e) => e.target.closest?.('[data-calendar]')?.closest('.calendar').classList.add('is-saved'));
+
 /* ---------- the calculator ---------- */
 const FIRST_DAY = '2009-01-03';
 /** How the days are counted (docs/DOMAIN.md, section 8). Both examples were checked with addDays of packages/core. */

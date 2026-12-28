@@ -5,6 +5,13 @@
 .tool-next a { font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
 .tool-soon + .tool-next { margin-top: 12px; }
 
+/* a calendar file: its button, and the line that changes in its place */
+.calendar .btn { width: 100%; }
+.calendar .quiet { display: grid; margin-top: 8px; }
+.calendar .quiet span { grid-area: 1 / 1; text-wrap: pretty; }
+.calendar:not(.is-saved) .quiet span + span, .calendar.is-saved .quiet span:first-child { visibility: hidden; }
+@media (min-width: 900px) { .calendar .btn { width: auto; min-width: 280px; } }
+
 /* one question, apart from the tool above it */
 .asked { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .asked h2 { font: 650 20px/1.25 var(--serif); letter-spacing: -0.01em; }
