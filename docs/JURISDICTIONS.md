@@ -156,7 +156,8 @@ export const CountryProfileSchema = z.object({
     confidence: Confidence,
     version: z.number().int().positive(),  // bumped on every substantive change; the app compares it with the plan's stored version
     changedOn: CalendarDate,               // the day the country's rule changed, from the source; not the day this file changed;
-                                           // for `XX`, which states no country's rule, the day the profile's text changed
+                                           // for a correction of our own (§6), where no rule changed, and for `XX`, which states
+                                           // no country's rule, the day the profile's text changed
     changeNotice: z.string().max(240).nullable(),   // "Portugal updated its rule for 2027. Review your plan."
     lastReviewed: CalendarDate,
     nextReviewDue: CalendarDate,
