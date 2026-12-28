@@ -140,4 +140,4 @@ describe('scripts/validate.ts on a copy of the files it reads', () => {
       restore();
     }
   });
-}, 30_000);
+});
