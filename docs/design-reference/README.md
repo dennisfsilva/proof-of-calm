@@ -138,7 +138,7 @@ approved.
 | Pricing before the app opens: "Before you sell" is absent, the day stands where the button was, and "Why is it free, then?" is the first question and open | `#pricing?app=soon` |
 | Help and About before the app opens: pages of the site, without the app's navigation. About says the opening day in its first lines, and who makes it before anything else | `#help?app=soon`, `#about?app=soon` |
 | The calculator, before a day is chosen: the rule stands above the field | `#calculator`, `#calculator?app=soon` |
-| Its answers: the 365th day ahead, already past, for a purchase not made yet, and across a leap year. The answer is in a phone's first screen. The calendar button is dark while the 365th day is ahead and outlined when only a birthday is left; two days that fall together are said once | `#calculator/young`, `#calculator/past`, `#calculator/ahead`, `#calculator/leap` |
+| Its answers: the 365th day ahead, already past, for a purchase not made yet, and across a leap year. The answer is in a phone's first screen. Two days that fall together are said once. The button puts the days into a calendar, dark while the 365th day is ahead and outlined when only a birthday is left; once the app is open, it starts a record instead | `#calculator/young?app=soon`, `#calculator/past?app=soon`, `#calculator/ahead?app=soon`, `#calculator/leap?app=soon` |
 | What to keep: for Kraken and Trade Republic, where the file is; the print button before the list, which prints on two sheets | `#keep` |
 | The guide: each subject once, and the 365 days written | `#guide` |
 | The question about shares and ETFs, under the three tools in Portuguese, and its two answers, which lead on to the landing page | `#calculator?lang=pt`, `#answer/yes?lang=pt`, `#answer/no?lang=pt` |
@@ -207,8 +207,9 @@ Each has a default, which counts until the owner says otherwise.
    the first screen. Default: both stay.
 2. The second hard day. It stands ready if the exchanges do not allow 6 December. The purchase of 21 November 2024 turns two
    on that day, so the sample of three years also says so: a birthday and a fall on one screen. Default: 6 December stays.
-3. The calendar files: one with a purchase's days, from the calculator, and one with the day of the opening, from the end of
-   the landing page. No approved screen of the site had one. Default: both stay.
+3. The calendar files, both only before the opening: one with a purchase's days, from the calculator, and one with the day of
+   the opening, from the end of the landing page and of the calculator. No approved screen of the site had one. Default: both
+   stay.
 4. What stands on the landing page, Pricing, Help and About before the app opens, and that nothing there leads into the app.
    Default: as drawn.
 5. "Tu" on the calculator, on What to keep and on Contact. `docs/BRAND.md` §2 allows it in the app and on the landing page
