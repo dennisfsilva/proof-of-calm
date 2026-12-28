@@ -214,6 +214,17 @@ describe('country rules and templates', () => {
     expect(CountryRulesSchema.safeParse({ ...portugal, lotRule: 'hifo' }).success).toBe(false);
   });
 
+  it('keeps the holding rule’s sentence where there is one, and refuses one that is no text', () => {
+    const holdingRuleSentence = 'Gains on coins held for 365 days are free of tax.';
+    expect(CountryRulesSchema.parse({ ...portugal, holdingRuleSentence }).holdingRuleSentence).toBe(
+      holdingRuleSentence,
+    );
+    expect('holdingRuleSentence' in CountryRulesSchema.parse(portugal)).toBe(false);
+    for (const refused of [365, null, undefined]) {
+      expect(CountryRulesSchema.safeParse({ ...portugal, holdingRuleSentence: refused }).success).toBe(false);
+    }
+  });
+
   it('reads a template', () => {
     const template = {
       id: 'btc-only-hold',

@@ -391,6 +391,17 @@ describe('countryRules (docs/DOMAIN.md §4)', () => {
     expect('englishConfidence' in rules).toBe(false);
   });
 
+  it('passes the holding rule’s sentence on and nothing else of its words, and leaves the key out without them', () => {
+    const holdingRuleWords = {
+      sentence: 'Gains on coins held for 365 days are free of tax.',
+      conditions: ['Only where the buyer lives in the EU.'],
+      checked: '2026-10-16',
+    };
+    const worded = CountryProfileSchema.parse({ ...FIXTURE, holdingRuleWords });
+    expect(countryRules(worded)).toEqual({ ...FIXTURE_RULES, holdingRuleSentence: holdingRuleWords.sentence });
+    expect('holdingRuleSentence' in countryRules(FIXTURE)).toBe(false);
+  });
+
   it('the generic profile carries the rules of docs/JURISDICTIONS.md \u00a72', () => {
     expect(countryRules(profile('XX'))).toMatchObject({
       currency: 'EUR',

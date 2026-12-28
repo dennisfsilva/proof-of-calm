@@ -40,6 +40,8 @@ export const CountryRulesSchema = z.looseObject({
   holdingRule: HoldingRuleSchema,
   holdingRuleOverrides: z.array(HoldingRuleOverrideSchema),
   holdingRuleConditions: z.array(z.string()),
+  /** docs/JURISDICTIONS.md §2: the profile's `holdingRuleWords.sentence`, absent where it holds no words yet. */
+  holdingRuleSentence: z.exactOptional(z.string()),
   lotRule: LotRuleSchema,
   lotScope: LotScopeSchema,
   status: z.looseObject({

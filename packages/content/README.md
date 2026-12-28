@@ -36,7 +36,8 @@ module's once `LEARN_TRANSLATIONS` lists it, and the facts' never, since their l
 `pnpm validate:content` (`scripts/validate.ts` over `src/validate.ts`) checks every file against its
 schema and the rules of `docs/JURISDICTIONS.md` §2: owner review, review dates, sources on the
 allow-list, the 60-word card, and the banned words in everything the app shows (the card, the
-taxable-event notes, the rates, the holding-rule override notes, the pending changes; source titles
+taxable-event notes, the rates, the holding rule's conditions, its words where the profile holds them
+(`holdingRuleWords`) and its override notes, the pending changes; source titles
 are quoted as published), each literal percentage with the number locale's joiner (`percent-joiner`)
 and its decimal separator (`decimal-separator`, D8, #292; `docs/CONTENT-STYLE.md` §4), each money figure on a comma-decimal page grouped as that page writes it (`number-group`, `docs/CONTENT-STYLE.md` §4), each currency code and form name joined to its figure by U+00A0 on every page, and in a profile a law's name to its number, a figure to its unit and a date's parts (`figure-join`), each dash or hyphen between two digits or inside a law number with a word joiner after it (`range-join`), each citation's brackets with a word joiner between them (`citation-join`; all three `src/join-validate.ts`, read in an en, pt, es, fr or it source title too, and in an nl one for the code and form joins only, `docs/CONTENT-STYLE.md` §4), U+2011 in a source title of any language (`range-join`), no `;` in a profile text the tax-year header copies, English or overlay (`header-semicolon`, #298), and each locale tag well formed (`locale-tag`), as `docs/JURISDICTIONS.md` §2 says. It refuses an ordinary
 hyphen between a numeral and its unit in text a screen shows (`number-unit-hyphen`; which text:
