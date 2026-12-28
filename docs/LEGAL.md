@@ -443,10 +443,14 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   measurement. The owner weighed this on 2026-12-11 for M3's page. ADR-0070 changes what is counted (the app's one
   request a day for prices, and a link for each answer to one question), so it comes back. If a later read puts the
   count inside the rule, it stops.
-- **The address.** Is a business or forwarding address the one "at which the service provider is established" (D1.q1)?
-  Neither read settled it. Against: Directive 2000/31/EC speaks of "a fixed establishment for an indefinite period"
-  (Art. 2(c)) and of "the place where it pursues its economic activity" (recital 19). The plan is an address that is not
-  a home. It needs a read of its own first.
+- **The address.** Which address is the one "at which the service provider is established" (D1.q1)? Read on 2026-12-28
+  (`docs/research/legal-address-2026-12.md`): it need not be a home and may be rented, but it is the place where the
+  work on the site is done. Clearly enough: a rented desk or office where the owner regularly works on it. Probably
+  enough: a business address with a virtual office, if the owner also works there and its staff may accept registered and
+  court mail in the owner's name. Probably not: the same address for mail alone, or a forwarding address. Not: a post
+  office box. The risk that stays: no Portuguese ruling or guidance was found, so the grades are readings of EU texts,
+  of Portuguese rules on other matters and of German rulings, which do not bind here. The owner weighs it when choosing;
+  the fine for a missing item is in D2.q14. If the work there stops, the address on the site changes with it.
 - **Two questions on the price data**, for the owner to put to Kraken and Bitstamp: whether the sample on the landing
   page is covered by what they allowed, and, before the first sale, whether the free part still counts as non-commercial
   beside a paid one (ADR-0068). Until the second is answered, nothing paid shows a value from that data.

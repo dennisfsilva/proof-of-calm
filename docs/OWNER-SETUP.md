@@ -13,7 +13,7 @@ Since 2026-12-27 the calendar in `docs/PRODUCT.md` §7 sets the days. By the thi
 | The landing page's sample, in the first week of January | The question to Kraken and Bitstamp whether they allow it, sent from the owner's address; a session drafts it. Without an answer the page shows an earlier day | `docs/LEGAL.md` §9 and `docs/ROADMAP.md` M4, Gates |
 | The site's pages that no approved screen shows, by 2027-01-24 | An hour with them, rendered, in both languages | `docs/ROADMAP.md` M4, the first sitting |
 | The app's states that no approved screen shows, by 2027-02-21 | The same | `docs/ROADMAP.md` M4, the second sitting |
-| The first public page, by 2027-02-28 | An address that is not a home. A session first reads whether a forwarding address is enough | `docs/LEGAL.md` §5 and §9 |
+| The first public page, by 2027-02-28 | An address that is not a home: a rented desk or office with a full street address, in your own name, where you regularly work on the site and where staff may sign for registered and court mail for you. Do not take a post office box, or an address that only receives, scans or forwards mail | `docs/LEGAL.md` §5 and §9 |
 | | A mailbox at the domain that somebody reads | §4 |
 | | Vercel Pro with its spending alerts, the WAF rule and the deploy hook | §3, and `docs/SECURITY.md` §11 for the alerts |
 | | The name, the address and the tax number in the legal texts, and the signature under them | `docs/LEGAL.md` §5 |
