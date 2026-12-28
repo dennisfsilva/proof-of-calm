@@ -93,8 +93,54 @@ function calculator(c, page) {
 }
 
 /* ---------- What to keep ---------- */
+/** The list: [heading, [[what, why], ...]]. The reasons are facts of docs/JURISDICTIONS.md §7.6 and packages/content/jurisdictions/pt.json; each group names its own. */
+const keepGroups = (c) => [
+  /* lotRuleText (oldest first, separately at each platform); reporting (Anexo G Quadro 18A asks for the country of the counterparty);
+     who that is on an order book: "Not established", docs/research/legal-rework-2026-12.md, row 16 */
+  [c.t('From each exchange', 'De cada corretora'), [
+    [c.t('The whole history, from the first day', 'O histórico completo, desde o primeiro dia'), c.t('A sale takes the oldest purchases first, so the early years count too.', 'Uma venda leva primeiro as compras mais antigas: os primeiros anos também contam.')],
+    [c.t('As a CSV file, if there is one', 'Em ficheiro CSV, se houver'), c.t('A program can read it. A PDF or a screenshot has to be copied by hand.', 'Um programa consegue lê-lo. Um PDF ou uma captura de ecrã têm de ser copiados à mão.')],
+    [c.t('Also from exchanges no longer used', 'Também das corretoras que já não se usam'), c.t('And before an account is closed: afterwards there may be no way in.', 'E antes de fechar uma conta: depois pode não haver como entrar.')],
+    [c.t('The name and country of the company behind it', 'O nome e o país da empresa'), c.t('The tax return asks for the country of the other side of a sale. No text we read says who that is on an exchange.', 'A declaração pede o país da outra parte numa venda. Nenhum texto que lemos diz quem é essa parte numa corretora.')],
+  ]],
+  /* holdingRuleText; allowances (fees); lotRuleText */
+  [c.t('For each purchase', 'De cada compra'), [
+    [c.t('The day', 'O dia'), c.t('The 365 days are counted from it.', 'É a partir dele que se contam os 365 dias.')],
+    [c.t('What was paid, in euros', 'O que foi pago, em euros'), c.t('A gain or a loss is measured against it.', 'É com esse valor que se calcula o ganho ou a perda.')],
+    [c.t('The fee', 'A comissão'), c.t('It can be deducted when it was necessary and really paid.', 'Pode abater-se quando foi necessária e efetivamente suportada.')],
+    [c.t('The units', 'As unidades'), c.t('A sale may take only part of a purchase.', 'Uma venda pode levar só uma parte da compra.')],
+    [c.t('The exchange or the wallet', 'A corretora ou a carteira'), c.t('At each exchange the oldest go first, separately from the others.', 'Em cada corretora saem primeiro as mais antigas, em separado das outras.')],
+  ]],
+  /* holdingRuleConditions (an exempt sale is declared, Anexo G1); card.taxableEvents, spending */
+  [c.t('For each sale', 'De cada venda'), [
+    [c.t('The day, the euros received, the fee, the units, and the place', 'O dia, os euros recebidos, a comissão, as unidades e o sítio'), c.t('Also after 365 days: a sale that is not taxed is still declared, in Anexo\u00a0G1.', 'Também depois dos 365 dias: uma venda que não paga IRS declara-se na mesma, no Anexo\u00a0G1.')],
+    [c.t('Whatever was paid for with crypto', 'O que foi pago com cripto'), c.t('Paying with crypto is taxed like a sale. Keep the day and the value in euros.', 'Pagar com cripto conta como uma venda. Guardar o dia e o valor em euros.')],
+  ]],
+  /* card.taxableEvents, own-wallet-transfer */
+  [c.t('For each transfer to a wallet or another exchange', 'De cada transferência para uma carteira ou outra corretora'), [
+    [c.t('The day, the units, and from where to where', 'O dia, as unidades, de onde e para onde'), c.t('Between places of the same person it is not a sale. Without a note, it looks like one.', 'Entre sítios da mesma pessoa não é uma venda. Sem registo, parece uma.')],
+    [c.t('The network fee', 'A taxa de rede'), c.t('It is often paid in coins, so fewer arrive than left.', 'Muitas vezes paga-se em moedas: chegam menos do que saíram.')],
+  ]],
+  /* card.taxableEvents, crypto-to-crypto; holdingRuleConditions (the days before a swap are unsettled) */
+  [c.t('For each swap of one coin for another', 'De cada troca de uma moeda por outra'), [
+    [c.t('What went out and what came in, with the units', 'O que saiu e o que entrou, com as unidades'), c.t('As a rule no tax is due that day: the coin received takes over the cost of the one given.', 'Em regra não se paga IRS nesse dia: a moeda recebida fica com o custo da que foi entregue.')],
+    [c.t('The day and the value in euros', 'O dia e o valor em euros'), c.t('The law does not say whether the days before the swap still count.', 'A lei não diz se os dias anteriores à troca continuam a contar.')],
+  ]],
+  /* card.taxableEvents, staking-or-airdrop */
+  [c.t('For coins that were not bought', 'De moedas que não foram compradas'), [
+    [c.t('The day, the units, the value in euros, and where they came from', 'O dia, as unidades, o valor em euros e a origem'), c.t('Staking, rewards, and gifts have rules of their own.', 'Staking, recompensas e ofertas têm regras próprias.')],
+  ]],
+];
 function keepList(c, page) {
-  page.innerHTML = sitePageHTML(c, { cls: 'is-keep', title: c.t('What to keep', 'O que guardar') });
+  const row = ([what, why], id) => `<li><label class="tickrow" for="${id}"><input type="checkbox" id="${id}" autocomplete="off"><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${what}</b><span class="quiet">${why}</span></span></label></li>`;
+  const ends = c.app === 'open'
+    ? `<p class="tool-soon">${c.t('With the files saved, a record can begin with them.', 'Com os ficheiros guardados, o registo pode começar por eles.')}</p><p class="keep-go"><a class="btn" href="${c.href('import')}">${c.t('Import a file', 'Importar um ficheiro')}</a><a class="btn is-plain" href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a></p>`
+    : `<p class="tool-soon">${c.t(`The app opens on ${c.f.date(APP_DAY)}. It will read the files that Kraken and Trade Republic export. From anywhere else, the day and what was paid are enough to begin.`, `A aplicação abre a ${c.f.date(APP_DAY)}. Vai ler os ficheiros que a Kraken e a Trade Republic exportam. Dos outros sítios, bastam o dia e o que foi pago para começar.`)}</p>`;
+  page.innerHTML = sitePageHTML(c, { cls: 'is-keep', title: c.t('What to keep for crypto tax', 'O que guardar para o IRS da cripto'), date: readOn(c),
+    lead: c.t('First, a file with the whole history from each exchange. Most of the rest of this list is already in it.', 'Primeiro, um ficheiro com o histórico completo de cada corretora. Quase tudo o resto desta lista já vem nele.'),
+    body: `${keepGroups(c).map(([name, rows], i) => `<section class="keep-group" aria-labelledby="k-${i}"><h2 id="k-${i}">${name}</h2><ul class="ticks">${rows.map((r, j) => row(r, `k-${i}-${j}`)).join('')}</ul></section>`).join('')}
+      <p class="keep-note quiet">${c.t('The ticks are not saved: they last until this page is closed. The list also prints, on two sheets.', 'As marcas não ficam guardadas: duram até esta página ser fechada. A lista também se imprime, em duas folhas.')}</p>
+      <div class="keep-end">${ends}${nextHTML(c.t(`${to(c, 'calculator', 'The calculator')} tells the day each purchase turns 365 days old, and ${to(c, 'guide', 'the guide')} what is taxed and what is declared.`, `${to(c, 'calculator', 'A calculadora')} diz o dia em que cada compra faz 365 dias, e ${to(c, 'guide', 'o guia')} o que paga IRS e o que se declara.`))}</div>${askedHTML(c)}` });
   return [];
 }
 

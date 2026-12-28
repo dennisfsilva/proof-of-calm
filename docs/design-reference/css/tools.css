@@ -33,7 +33,30 @@
 .calc-count { margin-top: 40px; }
 .calc-end { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
 
+/* ---------- What to keep ---------- */
+.keep-group + .keep-group { margin-top: 40px; }
+.keep-group h2 { font: 650 24px/1.18 var(--serif); letter-spacing: -0.018em; text-wrap: balance; }
+.keep-group .ticks { margin-top: 12px; border-bottom: 1px solid var(--rule); }
+.keep-group .tickrow b { font-size: 18px; line-height: 1.35; }
+.keep-group .tickrow .quiet { margin-top: 2px; max-width: 36em; text-wrap: pretty; }
+.keep-note { margin-top: 20px; max-width: 36em; text-wrap: pretty; }
+.keep-end { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.keep-go { display: grid; gap: 10px; margin-top: 18px; }
+.keep-go + .tool-next { margin-top: 28px; }
+
+/* ---------- the guide ---------- */
+.is-guide blockquote { margin: 0; padding-left: 18px; border-left: 3px solid var(--rule2); font-family: var(--serif); max-width: var(--measure); text-wrap: pretty; }
+.is-guide blockquote + p { color: var(--ink2); font-size: 0.92em; }
+.guide-end { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+
 @media (min-width: 900px) {
+  .is-keep .site-body { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .is-keep .site-body > * { grid-column: 2; }
+  .is-keep .keep-group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .keep-group h2 { padding: 9px 64px 0 0; font-size: 26px; }
+  .keep-group .ticks { margin-top: 0; }
+  .keep-go { grid-template-columns: auto auto; justify-content: start; }
+  .keep-go .btn { min-width: 220px; }
   .tool-next, .tool-soon { font-size: 22px; }
   .is-calculator .site-body { grid-column: 1 / -1; margin-top: 44px; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto 1fr; }
   .calc-ask { grid-area: 1 / 1; padding-right: 64px; }
@@ -49,4 +72,26 @@
   .calc-do .btn { width: auto; min-width: 280px; }
   .calc-do .quiet { min-height: 1.45em; }
   .asked { grid-column: 2; }
+}
+
+/* the list on paper: black on white whatever the screen wears, and only the list */
+@media print {
+  .is-keep :is(.land-top nav, .keep-note, .keep-end, .asked), .is-keep .land-last { display: none; }
+  .is-keep, .is-keep * { color: #000; }
+  .is-keep .site-main { display: block; padding: 0; }
+  .is-keep .land-top { padding: 0 0 14px; }
+  .is-keep h1 { font-size: 26pt; }
+  .is-keep .site-lead { margin-top: 8px; font-size: 13pt; }
+  .is-keep .site-date { margin-top: 6px; font-size: 10pt; }
+  .is-keep .site-body { display: block; margin-top: 18px; }
+  .is-keep .keep-group { display: block; margin-top: 18px; }
+  .keep-group h2 { padding: 0; font-size: 14pt; break-after: avoid; }
+  .keep-group .ticks { margin-top: 6px; border-color: #999; }
+  .keep-group .tickrow { padding: 6px 0 7px; border-color: #999; break-inside: avoid; }
+  .keep-group .tickrow b { font-size: 11pt; }
+  .keep-group .tickrow .quiet { margin-top: 0; font-size: 10pt; line-height: 1.35; }
+  .keep-group .tickrow .quiet { max-width: none; }
+  .keep-group .tick-box { width: 16px; height: 16px; margin-top: 2px; border-color: #000; background: none; }
+  .keep-group .tickrow input:not(:checked) + .tick-box svg { visibility: hidden; }
+  .keep-group .tickrow input:checked + .tick-box { background: none; border-color: #000; }
 }
