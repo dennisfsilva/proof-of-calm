@@ -1,0 +1,89 @@
+/* ---------- every page of the site but the landing page and Pricing ----------
+   One frame (sitePageHTML in js/public.js) and the type of long text. On a phone everything stands in one column, in the order of the
+   HTML: title, lead, date, index, body, aside. On a computer the title runs over both columns, as on the landing page the words stand in
+   the wide right one, and the left one holds what belongs beside them: the date, the index of a long page, the aside. So the title, the lead,
+   the date line and the first section stand at the same place on every sibling. */
+.site { --measure: 29.5em; min-height: 100vh; display: flex; flex-direction: column; }
+.site-main { flex: 1; align-content: start; padding: 26px var(--pad) 0; }
+.site-main > * { min-width: 0; }
+.site h1 { font: 650 min(40px, 10vw)/1.05 var(--serif); letter-spacing: -0.032em; margin-left: -0.02em; text-wrap: balance; }
+.site-lead { font: 400 20px/1.4 var(--serif); letter-spacing: -0.012em; margin-top: 16px; text-wrap: pretty; }
+.site-date { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--ink2); }
+.site-body { margin-top: 34px; }
+.site-aside { margin-top: 44px; }
+
+/* the index of a long page: a fold on a phone, open beside the text on a computer */
+.site-index { margin-top: 26px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.site-index summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; font-weight: 600; }
+.site-index summary::-webkit-details-marker { display: none; }
+.site-index summary svg { margin-left: auto; flex: none; transition: transform 0.16s var(--ease); }
+.site-index[open] summary svg { transform: rotate(180deg); }
+.site-index ol { padding-bottom: 8px; }
+.site-index li a { display: flex; align-items: center; min-height: 44px; padding: 5px 0; line-height: 1.3; text-decoration: none; text-wrap: pretty; }
+@media (hover: hover) { .site-index li a:hover, .site-index summary:hover span { text-decoration: underline; text-decoration-thickness: 1.5px; } }
+
+/* ---------- long text: put class="text" round it ---------- */
+.text { font-size: 17.5px; line-height: 1.52; overflow-wrap: break-word; }
+/* 60 to 72 characters a line; a table may use the whole column */
+.text :is(p, ul, ol, h2, h3) { max-width: var(--measure); }
+.text :is(h2, h3) { max-width: 23em; }
+.text > * + * { margin-top: 14px; }
+.text h2 { font: 650 26px/1.16 var(--serif); letter-spacing: -0.02em; text-wrap: balance; scroll-margin-top: 20px; }
+.text h3 { font: 650 19px/1.28 var(--serif); letter-spacing: -0.01em; text-wrap: balance; scroll-margin-top: 20px; }
+.text > * + h2, .text > section + section { margin-top: 44px; }
+.text > * + h3 { margin-top: 28px; }
+.text h2 + *, .text h3 + * { margin-top: 8px; }
+.text section > * + * { margin-top: 14px; }
+.text section > * + h3 { margin-top: 28px; }
+.text section > h2 + *, .text section > h3 + * { margin-top: 8px; }
+.text p, .text li { text-wrap: pretty; }
+.text ul, .text ol { padding-left: 1.25em; }
+.text ul { list-style: disc; }
+.text ol { list-style: decimal; }
+.text li + li { margin-top: 7px; }
+.text li::marker { color: var(--ink3); font-variant-numeric: tabular-nums; }
+.text a:not(.link, .btn) { text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); }
+@media (hover: hover) { .text a:not(.link, .btn):hover { text-decoration-color: currentColor; } }
+.text table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; font-variant-numeric: lining-nums tabular-nums; }
+.text * + table, .text section > * + table { margin-top: 22px; }
+.text th, .text td { padding: 10px 16px 11px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--rule); }
+.text th:last-child, .text td:last-child { padding-right: 0; }
+.text thead th { border-top: 0; padding-top: 0; font-weight: 600; font-size: 15px; color: var(--ink2); }
+.text tbody th { font-weight: 650; }
+/* where a statement comes from: small and quiet, at the end of its section or of the page */
+.text .sources { font-size: 15px; line-height: 1.45; color: var(--ink2); }
+.text .sources li + li { margin-top: 5px; }
+.text .sources a { overflow-wrap: anywhere; }
+/* on a phone a table of three columns or more becomes one block a row; each cell says its column in data-th */
+@media (max-width: 599px) {
+  .text table.is-stack, .text .is-stack tbody, .text .is-stack tr, .text .is-stack td, .text .is-stack tbody th { display: block; }
+  .text .is-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .text .is-stack tr { padding: 12px 0 13px; border-top: 1px solid var(--rule); }
+  .text .is-stack td, .text .is-stack tbody th { padding: 0; border: 0; }
+  .text .is-stack td + td, .text .is-stack th + td { margin-top: 4px; }
+  .text .is-stack td[data-th]::before { content: attr(data-th) ': '; color: var(--ink2); }
+}
+
+
+@media (min-width: 900px) {
+  .site { --pad: 56px; }
+  .site-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; padding: 34px var(--pad) 0; align-items: start; }
+  .site h1 { grid-area: 1 / 1 / auto / -1; font-size: 60px; line-height: 1; }
+  .site-lead { grid-area: 2 / 2; margin-top: 26px; font-size: 25px; line-height: 1.34; max-width: 27em; }
+  .site-date { grid-area: 2 / 1; margin-top: 34px; padding-right: 48px; font-size: 16px; }
+  .site-body { grid-area: 3 / 2 / span 2; margin-top: 44px; }
+  .site-index { grid-area: 3 / 1; margin: 46px 64px 0 0; border: 0; }
+  .site-index:not(:has(~ .site-aside)) { grid-row: 3 / span 2; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+  .site-index summary { min-height: 0; padding-bottom: 6px; font-size: 16px; color: var(--ink2); }
+  .site-index[open] summary svg { display: none; }
+  .site-index li a { min-height: 38px; }
+  .site-aside { grid-area: 3 / 1; margin: 44px 64px 0 0; }
+  .site-index ~ .site-aside { grid-row: 4; margin-top: 32px; }
+  .text { font-size: 18px; line-height: 1.55; }
+  .text h2 { font-size: 32px; }
+  .text h3 { font-size: 21px; }
+  .text > * + h2, .text > section + section { margin-top: 60px; }
+  .text > * + h3, .text section > * + h3 { margin-top: 34px; }
+}
+.last-ways { display: grid; gap: 2px; }
+@media (min-width: 900px) { .last-ways { justify-items: end; } .last-in:has(.last-ways) { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 48px; } }

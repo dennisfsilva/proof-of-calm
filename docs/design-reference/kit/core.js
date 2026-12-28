@@ -5,6 +5,9 @@
 (function (root) {
   'use strict';
   const D = root.POC_DATA;
+  /* the second hard day, in case the exchanges do not allow the first (kit/data.js stays as it is); the record of three weeks keeps its own day */
+  for (const k of ['steady', 'long']) D.people[k].days.down2 = { today: '2026-11-21', buyDay: false };
+  D.people.new.days.down2 = D.people.new.days.down;
   const U = 1e8;
   const DAY = 86400000;
   const t = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
@@ -125,7 +128,7 @@
   }
 
   /** A record that nobody has written in yet: the first visit. Its days are those of the three-year record. */
-  const NONE = { label: { en: 'An empty record', pt: 'Um registo vazio' }, says: { en: 'Nothing in it yet', pt: 'Ainda sem nada' }, plan: null, ledgers: { main: [] }, days: { birthday: { today: '2026-12-15' }, ordinary: { today: '2026-12-03' }, down: { today: '2026-12-06' } } };
+  const NONE = { label: { en: 'An empty record', pt: 'Um registo vazio' }, says: { en: 'Nothing in it yet', pt: 'Ainda sem nada' }, plan: null, ledgers: { main: [] }, days: { birthday: { today: '2026-12-15' }, ordinary: { today: '2026-12-03' }, down: { today: '2026-12-06' }, down2: { today: '2026-11-21' } } };
 
   /** Somebody with more than a thousand purchases: Bitcoin every Monday since November 2015, Ether every Thursday since 2018. */
   const MANY = (() => {

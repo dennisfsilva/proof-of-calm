@@ -193,6 +193,10 @@ const htmlOf = (c, name, o = {}) => { const V = VIEWS[name]; return frameHTML(c,
 const SCREENS = {
   landing: (c, page) => landing(c, page),
   pricing(c, page) { page.innerHTML = pricingHTML(c); mountPublic(c, page); return []; },
+  calculator, guide, keep: keepList, answer: answerPage,
+  terms: legalPage, privacy: legalPage, risk: legalPage, cookies: legalPage, contact: legalPage,
+  uk: servicePage, offline: servicePage, notfound: servicePage,
+  icons: iconsPage, share: sharePage,
   install(c, page) { page.innerHTML = `<div class="app is-alone" data-at="install"><div class="page"><header class="top"><a class="brand" href="${c.href('landing')}">${mark(28)}Proof of Calm</a></header><main>${installHTML(c)}</main></div></div>`; return []; },
   strip(c, page) { page.innerHTML = galleryHTML(c); return $$('.ruler', page).map((r) => ruler(r, JSON.parse(r.dataset.age))); },
 };

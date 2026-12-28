@@ -2,8 +2,36 @@
    In Portuguese the pricing page speaks to nobody in particular. */
 const langHTML = (c) => (c.lang === 'pt' ? '<button type="button" class="link is-small lang" data-act="lang:en" lang="en">English</button>' : '<button type="button" class="link is-small lang" data-act="lang:pt" lang="pt">Português</button>');
 const landTopHTML = (c, at = '') => `<header class="land-top"><a class="brand" href="${c.href('landing')}">${mark(30)}Proof of Calm</a><nav aria-label="${c.t('This site', 'Este site')}"><a class="link is-small" href="${c.href('pricing')}"${at === 'pricing' ? ' aria-current="page"' : ''}>${c.t('Pricing', 'Preço')}</a><a class="link is-small is-help" href="${c.href('help')}">${c.w.help}</a>${langHTML(c)}</nav></header>`;
-const landFootHTML = (c) => `<footer class="land-last"><div class="last-in"><div><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></div>
-  <nav aria-label="${c.t('More pages', 'Mais páginas')}"><a class="link" href="${c.href('pricing')}">${c.t('Pricing', 'Preço')}</a><a class="link" href="${c.href('help')}">${c.w.help}</a><a class="link" href="${c.href('about')}">${c.t('About and risk', 'Sobre e risco')}</a><a class="link" href="${c.href('about')}">${c.t('Contact', 'Contacto')}</a><a class="link" href="${c.href('about')}">${c.t('Privacy', 'Privacidade')}</a>${langHTML(c)}</nav></div></footer>`;
+/** The three pages of the site that work without a record, by the names links give them. */
+const toolsOf = (c) => [['calculator', c.t('The 365-day calculator', 'A calculadora dos 365 dias')], ['keep', c.t('What to keep', 'O que guardar')], ['guide', c.t('The guide to tax in Portugal', 'O guia do IRS')]];
+/** The motto stands above the foot of the landing page, Pricing and About only. The three tools stand in the foot of the pages that were drawn after the approval, and of every page while there is no app to open. */
+const landFootHTML = (c, { motto = true, tools = c.app === 'soon' } = {}) => { const more = `<nav aria-label="${c.t('More pages', 'Mais páginas')}"><a class="link" href="${c.href('pricing')}">${c.t('Pricing', 'Preço')}</a><a class="link" href="${c.href('help')}">${c.w.help}</a><a class="link" href="${c.href('about')}">${c.t('About and risk', 'Sobre e risco')}</a><a class="link" href="${c.href('contact')}">${c.t('Contact', 'Contacto')}</a><a class="link" href="${c.href('privacy')}">${c.t('Privacy', 'Privacidade')}</a>${langHTML(c)}</nav>`;
+  return `<footer class="land-last"><div class="last-in"><div>${motto ? `<p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p>` : ''}<p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></div>
+  ${tools ? `<div class="last-ways"><nav class="is-tools" aria-label="${c.t('Three tools', 'Três ferramentas')}">${toolsOf(c).map(([to, name]) => `<a class="link" href="${c.href(to)}">${name}</a>`).join('')}</nav>${more}</div>` : more}</div></footer>`; };
+
+/* ---------- the frame of every page of the site but the landing page and Pricing ---------- */
+/** The index of a long page: [[id, heading], ...]. The headings carry these ids. It is closed on a phone; on a computer it stands open beside the text. */
+const siteIndexHTML = (c, list) => `<details class="site-index"${isWide() ? ' open' : ''}><summary><span>${c.t('On this page', 'Nesta página')}</span>${icon('down', 20)}</summary><nav aria-label="${c.t('On this page', 'Nesta página')}"><ol>${list.map(([id, name]) => `<li><a href="#${id}" data-to="${id}">${name}</a></li>`).join('')}</ol></nav></details>`;
+/**
+ * The whole page as a string. title, lead and date are words; body and aside are HTML; everything but the title may be left out.
+ * index: [[id, heading], ...] for a long page. Long text in body or aside stands in <div class="text"> (its type: css/site.css).
+ * cls names the page for its own styles.
+ */
+function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, body = '', aside = '' }) {
+  return `<div class="site is-${c.lang}${cls ? ' ' + cls : ''}">${landTopHTML(c)}<main class="site-main"><h1>${title}</h1>${lead ? `<p class="site-lead">${lead}</p>` : ''}${date ? `<p class="site-date">${date}</p>` : ''}
+    ${index ? siteIndexHTML(c, index) : ''}<div class="site-body">${body}</div>${aside ? `<aside class="site-aside">${aside}</aside>` : ''}</main>${landFootHTML(c, { motto: false, tools: true })}</div>`;
+}
+/* the address of this mock-up is the screen, so a link to a place on the page moves there by hand */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[data-to]'), to = a && document.getElementById(a.dataset.to);
+  if (!to) return;
+  e.preventDefault();
+  to.setAttribute('tabindex', '-1');
+  to.focus({ preventScroll: true });
+  to.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
+});
+/* the app's one-letter shortcuts are not for the pages of the site, as they were never for the landing page */
+{ let keys = own.keys; Object.defineProperty(own, 'keys', { get: () => keys && !POC.app.PUBLIC.includes(shown?.screen), set: (v) => { keys = v; } }); }
 
 const privateHTML = (c) => `<section class="land-private" aria-labelledby="h-private"><h2 id="h-private">${c.t('It stays with you', 'Fica contigo')}</h2><div class="private-in"><p class="big-p">${c.t('Your record stays in this browser and is never sent to us.', 'O teu registo fica neste navegador e nunca nos é enviado.')}</p>
     <ul class="travels"><li><b>${c.t('What leaves this device', 'O que sai deste dispositivo')}</b><p>${leavesHTML(c)}</p></li>
