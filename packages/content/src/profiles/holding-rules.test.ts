@@ -42,8 +42,7 @@ const ROWS: Readonly<Record<string, Rules>> = {
 
 const WHAT_TO_DO =
   "A country's holding or lot rule differs from its row in holding-rules.test.ts. Read the rule's source again; if the " +
-  "rule did change, change the row and the profile in one session's pull request and raise the profile's status.version " +
-  '(docs/CONTENT-OPS.md §8 step 4)';
+  "rule did change, a session changes the row and the profile in one pull request, as docs/CONTENT-OPS.md §8 step 4 says.";
 
 /** What differs between the profiles and the rows, one line per field, country without a row or row without a file. */
 function drift(profiles: readonly CountryProfile[]): string[] {

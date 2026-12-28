@@ -384,9 +384,10 @@ the archive's next quarterly file is published. The private store is never cited
    one; push the flip after it merges. One pin is never removed, whatever the notes ask: a row of
    `packages/content/src/profiles/holding-rules.test.ts`. When a review changes a country's holding or
    lot rule, the session reads the source again and brings the rule to main together with its row, in
-   one pull request that you merge: the profile's changed texts as the review wrote them, and the
-   `status` fields above. The review's branch reverts nothing, passes once that is on main, and its
-   flip leaves `status` as main then has it. For the tie of
+   one pull request that you merge: the rule and the texts that state it, exactly as the review wrote
+   them, and nothing in `status`, which stays for the flip. Main takes rebase merges only, and a
+   `status` changed on both sides conflicts. The review's branch reverts nothing and passes once that
+   is on main. For the tie of
    a fact's value to its `docs/EDUCATION.md` §9 row, the session pull request that comes before the flip
    keeps the tie and adds the fact's old and new value, as you read them in the diff, to
    `unlogged` in `packages/content/src/facts.test.ts`; the agent's branch cannot change that file,
