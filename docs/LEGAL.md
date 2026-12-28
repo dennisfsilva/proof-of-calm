@@ -388,7 +388,7 @@ is read again under ADR-0062 when the shop is built.
 | A merchant of record's yes in writing, for a crypto record with "Before you sell" in it. None says in public that it takes one: Paddle and Stripe judge case by case, Polar, Dodo, Creem and Gumroad exclude it or something near it, and Lemon Squeezy closes on 31 March 2027 (D3) | the owner |
 | The price data in a product with a paid part: Kraken's and Bitstamp's answers (ADR-0068, ADR-0036) | the owner |
 | A clear read of "Before you sell" as a paid thing, which is due earlier, before the pricing page is public (§9); and one on the paid terms | a session |
-| Before the order: the seller's name, address, telephone number and email, and the address of the seller's place of business, where a buyer can complain, if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11; whether that can be a home the business is managed from is open, A7); how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
+| Before the order: the seller's name, address, telephone number and email, and the address of the seller's place of business, where a buyer can complain, if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11). The decree's word for that place means retail premises, and the Commission reads the directive's as the place a business is managed from (A7), so whether it can be a home is open; how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
 | The button: "Order with obligation to pay", «Encomenda com obrigação de pagar» (D2.q4) | the shop |
 | A way to see and correct what was entered before ordering, and an acknowledgement at once, which falls away if Plus opens at once (D2.q11) | the shop |
 | A confirmation the buyer can keep, within five days and before Plus opens (D2.q10) | the shop |
@@ -444,26 +444,30 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   adds nothing to the device and changes no answer; it never keeps which coin a price file was for; the notice names
   every count and never says that the law exempts it. The next text to read is the CNPD's guidance on audience
   measurement. The owner weighed this on 2026-12-11 for M3's page. ADR-0070 changes what is counted (the app's one
-  request a day for prices, and a link for each answer to one question), so it comes back. ADR-0072 item 18 also keeps
-  the day of the last counted request on the device, and that day decides whether the next request is counted: for this
-  count the words "it adds nothing to the device" do not hold. The day can be taken from the time of the last request
-  instead, which the app needs anyway so as not to ask too often; whether that is enough belongs to the same question,
-  before it is built. If a later read puts the count inside the rule, it stops.
+  request a day for prices, and a link for each answer to one question), so it comes back. ADR-0072 item 18 would also
+  have kept the day of the last counted request on the device. Kept only to count, that is storing for our own purpose,
+  which our reading does not find strictly necessary (L1.q1 to L1.q3; §2, line 6). So the default is to keep no day for
+  the count, and the ADR is corrected: the app takes the day from the time of its last answered request, which it needs
+  anyway so as not to ask too often. Whether that time may also decide what is counted is open, and is weighed before it
+  is built. If a later read puts the count inside the rule, it stops.
 - **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
-  2026-12-28 (`docs/research/legal-address-2026-12.md`) it need not be a home and may be rented, but it is a place where
-  the owner works on the site and can be reached. The grades are our own. Clearly enough: a rented office, or a desk of
-  one's own in a shared one, that is the main place of that work. Open: the same desk while more of the work is done at
-  home. Among several places the texts take the one the site is run from (A2, A4, A7, A21), so they lean to the home,
-  and none says how much use of a desk is enough. A virtual office (a business address sold mainly for mail) is worth
-  what the desk there is used for. Probably not: an address for mail alone, or for forwarding. Not: a post office box.
-  For taking it more widely: the EU's court says of invoices that "address" covers a letterbox too (A8). Against: "a
-  mere letter box does not constitute an establishment" (A4), this rule adds "established", and Portugal asks for a real
+  2026-12-28 (`docs/research/legal-address-2026-12.md`) it is a place where the owner works on the site and can be
+  reached. A home counts when the site is run from it; not using it is the owner's choice. A rented place can count too.
+  The grades are our own. Clearly enough: a rented office, or a desk of one's own in a shared one, that is the main
+  place of that work. That a desk counts like an office is our own step: no text read speaks of shared desks. Open: the
+  same desk while more of the work is done at home. Among several places the texts take the one the site is run from
+  (A2, A4, A7, A21), so they lean to the home, and none says how much use of a desk is enough. A virtual office (a
+  business address sold mainly for mail): with a desk of one's own there, the same; with a workplace one may only use,
+  at best probably enough. Probably not: an address for mail alone, or for forwarding. Not: a post office box. For
+  taking it more widely: the EU's court says of invoices that "address" covers a letterbox too (A8). Against: "a mere
+  letter box does not constitute an establishment" (A4), this rule adds "established", and Portugal asks for a real
   establishment (A21). No Portuguese ruling or guidance was found, but the courts' database and the site of ANACOM, the
-  supervisor, could not be searched; a written answer from ANACOM could settle it. The default: the site states a rented
-  place where the owner works on it, for most of that work if they can, and never an address that only takes in or
-  forwards mail. The fine for a missing item is EUR 2,500 to 50,000 for a natural person, negligence included (D2.q14);
-  whether an address of the wrong kind counts as a missing one is not known. If the owner stops working there, the site
-  needs another address.
+  supervisor, could not be searched. A written answer from ANACOM could settle it: the question is drafted, the owner
+  decides whether to send it, and nothing waits for the answer. The default: a rented place where the owner works on the
+  site, for most of that work if they can, and no address that only takes in or forwards mail unless the owner has
+  weighed that risk. The fine for a missing item is EUR 2,500 to 50,000 for a natural person, negligence included
+  (D2.q14); whether an address of the wrong kind counts as a missing one is not known. If the owner stops working there,
+  the site needs another address.
 - **A second quick way to be reached.** Does a site that sells nothing owe one beside the email? For: the EU's court
   takes it from the rule itself and asks for it "before the conclusion of a contract" (A6). It need not be a telephone
   number: a form can do where it is answered quickly, within 30 to 60 minutes in that case, and another way that is not

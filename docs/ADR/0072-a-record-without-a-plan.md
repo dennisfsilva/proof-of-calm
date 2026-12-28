@@ -129,3 +129,12 @@ Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the 
 
 None. The storage report of 2026-12-27 proposed a plan that holds a list of coins, so that an old one could be carried
 over whole. The approved screen draws one coin, so a list would have asked for a screen nobody has seen.
+
+## Corrections recorded on 2026-12-28
+
+- **Item 18, what the device keeps.** Not "the day of the last counted request". A day kept only so that the server can
+  count is storing for our own purpose (`docs/LEGAL.md` §9, L1). The app keeps the time of its last answered request for
+  closes, which it needs anyway to ask at most once an hour, and a request is the day's first when that time lies on an
+  earlier day (UTC). A request that got no answer leaves the time as it was, so the next one is still the first. Whether
+  this time may also decide which of the two addresses is asked is weighed in §9 before the session that builds the
+  request.
