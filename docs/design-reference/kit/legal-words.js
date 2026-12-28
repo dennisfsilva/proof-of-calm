@@ -247,7 +247,7 @@ POC.legalWords = {
         ['Questions about your data go to {privacyEmail}. [[privacy|Privacy]] says what Proof of Calm processes, and why.', 'O endereço para perguntas sobre dados pessoais é {privacyEmail}. A página [[privacy|Privacidade]] diz o que o Proof of Calm trata, e porquê.'],
       ] },
       { id: 'security', h: ['Security', 'Segurança'], body: [
-        ['Report a security issue to the address in <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. You get an acknowledgement within 72 hours.', 'Um problema de segurança comunica-se ao endereço indicado em <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. A confirmação de receção chega no prazo de 72 horas.'],
+        ['Report a security issue to the address in <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. You get an acknowledgement within 72 hours.', 'O endereço para comunicar um problema de segurança está em <<https://proofofcalm.com/.well-known/security.txt|security.txt>>. A confirmação de receção chega no prazo de 72 horas.'],
         ['Good-faith research does not lead to legal action when it accesses no data beyond what proves the issue, does not disrupt the service, and is not made public before a fix. Credit on request.', 'A investigação de boa-fé não dá origem a ação judicial quando não acede a dados além dos que provam o problema, não perturba o serviço e não é tornada pública antes de uma correção. Reconhecimento a pedido.'],
       ] },
       { id: 'dsa', h: ['Digital Services Act', 'Regulamento dos Serviços Digitais'], body: [
