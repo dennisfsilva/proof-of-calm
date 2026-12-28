@@ -5,12 +5,18 @@ const demoOf = { new: ['Three weeks', 'Três semanas'], steady: ['Three years', 
 const latest = (c) => { const real = new Date().toLocaleDateString('sv'); return real > c.M.today ? real : c.M.today; };
 const startHTML = (c) => `<a class="btn" href="${c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none'}">${c.w.start}</a>`;
 
+/** The credit of the closes, word for word from packages/data/DATA-LICENSE.md ("Credit") and, in Portuguese, from the messages of the learn feature. Kraken's own closes stand alone until 25 November 2026; Bitstamp's join on the 26th. No amount here is converted, so the ECB's rates are not named. */
+const creditOf = (c, M) => (M.asOf >= '2026-11-26'
+  ? c.t('Reference closes derived from Kraken and Bitstamp public data, or Kraken\u2019s own close where it is the only one', 'Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único')
+  : c.t('Reference closes: Kraken\u2019s own daily closes, from Kraken public data', 'Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken'));
+
 function landingHTML(c) {
+  const soon = c.app === 'soon';
   return `<div class="land is-${c.lang}"><main>
     <section class="land-first">${landTopHTML(c)}
       <div class="land-say"><h1>${c.t('Every purchase <br>has a birthday.', 'Cada compra <br>faz anos.')}</h1>
         <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
-          <div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a></div></div>
+          ${soon ? `<div class="land-go"><a class="btn" href="${c.href('calculator')}">${c.t('See when yours is', 'Ver quando a tua faz')}</a><p class="quiet">${c.t('One date is all it takes. Nothing is sent.', 'Basta uma data. Nada é enviado.')}</p></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
       <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>
       <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Yours starts with one.', 'Um exemplo. O teu começa com uma compra.')}</p></div></section>
 
@@ -26,14 +32,14 @@ function landingHTML(c) {
         <div class="field-row"><label for="tried">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="tried" value="${own.tried}" min="2009-01-03" max="${latest(c)}" aria-describedby="e-tried"></div></div></div>
       <div class="tried" aria-live="polite"></div></section>
 
-    <section class="land-plain" aria-labelledby="h-plain"><h2 id="h-plain">${c.t('What it does <br>and doesn’t do', 'O que faz <br>e o que não faz')}</h2>${pieceHTML(c)}<div class="plain-grid">
-        <div><h3>${c.t('It keeps', 'Guarda')}</h3><p>${c.t('Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you.', 'Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo.')}</p></div>
-        <div><h3>${c.t('It reads', 'Lê')}</h3><p>${c.w.reads}</p></div>
-        <div><h3>${c.t('It leaves out', 'Deixa de fora')}</h3><p>${c.t('Price alerts. Your phone has enough to say. News, market movers and rewards for opening it every day: they will find you anyway. And your exchange login, which is none of our business.', 'Alertas de preço. O teu telemóvel já fala que chegue. Notícias, as maiores subidas do dia e prémios por abrires a aplicação todos os dias: hão de encontrar-te na mesma. E o acesso à tua corretora, que não é da nossa conta.')}</p></div>
-        <div><h3>${c.t('It costs', 'Custa')}</h3><p>${c.t('Nothing.', 'Nada.')} ${c.w.freeRecord} ${c.w.plus} <a href="${c.href('pricing')}">${c.t('Pricing', 'Ver o preço')}</a></p></div></div></section>
+    <section class="land-plain" aria-labelledby="h-plain"><h2 id="h-plain">${soon ? c.t('What it will do <br>and what it won’t', 'O que vai fazer <br>e o que não vai') : c.t('What it does <br>and doesn’t do', 'O que faz <br>e o que não faz')}</h2>${pieceHTML(c)}<div class="plain-grid">
+        <div><h3>${soon ? c.t('It will keep', 'Vai guardar') : c.t('It keeps', 'Guarda')}</h3><p>${c.t('Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you.', 'Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo.')}</p></div>
+        <div><h3>${soon ? c.t('It will read', 'Vai ler') : c.t('It reads', 'Lê')}</h3><p>${soon ? c.t('At first, the files you can export from Kraken and Trade Republic. The rest you will type in: what you paid and the day are enough to begin.', 'De início, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto vais escrever tu: para começar, basta o que pagaste e o dia.') : c.w.reads}</p></div>
+        <div><h3>${soon ? c.t('It will leave out', 'Vai deixar de fora') : c.t('It leaves out', 'Deixa de fora')}</h3><p>${c.t('Price alerts. Your phone has enough to say. News, market movers and rewards for opening it every day: they will find you anyway. And your exchange login, which is none of our business.', 'Alertas de preço. O teu telemóvel já fala que chegue. Notícias, as maiores subidas do dia e prémios por abrires a aplicação todos os dias: hão de encontrar-te na mesma. E o acesso à tua corretora, que não é da nossa conta.')}</p></div>
+        <div><h3>${soon ? c.t('It will cost', 'Vai custar') : c.t('It costs', 'Custa')}</h3><p>${c.t('Nothing.', 'Nada.')} ${soon ? c.t('The record itself will be free.', 'O registo em si vai ser grátis.') : c.w.freeRecord} ${c.w.plus} <a href="${c.href('pricing')}">${c.t('Pricing', 'Ver o preço')}</a></p></div></div></section>
 
-    ${privateHTML(c)}${makerHTML(c)}${endHTML(c)}${mailHTML(c)}
-  </main>${landFootHTML(c)}</div>`;
+    ${privateHTML(c)}${makerHTML(c)}${soon ? soonEndHTML(c) : endHTML(c) + mailHTML(c)}
+  </main>${landFootHTML(c, { tools: false })}</div>`;
 }
 
 /** One purchase of each age from the sample record, as Holdings lists them: a real piece of the app beside the words. */
@@ -80,13 +86,14 @@ function landing(c, page) {
 
   /* a hard day, with the app's own pieces */
   let demo = null;
+  const day = c.day === 'down2' ? 'down2' : 'down';
   const hard = () => {
-    const M = POC.model(own.demo, 'down'), cd = { ...of(c, M), person: own.demo, day: 'down', hidden: false, amt: (x) => `<span class="amt">${x}</span>`, plain: (x) => x, rule: false }, young = isYoung(M), host = $('.demo', page);
+    const M = POC.model(own.demo, day), cd = { ...of(c, M), person: own.demo, day, hidden: false, amt: (x) => `<span class="amt">${x}</span>`, plain: (x) => x, rule: false }, young = isYoung(M), host = $('.demo', page);
     demo?.destroy();
-    host.innerHTML = `<div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div>${young ? `<section class="mine"><h3>${Cap(monthsOf(cd, M))}</h3>${monthHTML(cd, M, true)}</section>` : `<div class="chart-host" data-chart="value"></div>${rangesHTML(cd, M)}`}</div>`;
+    host.innerHTML = `<div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div>${young ? `<section class="mine"><h3>${Cap(monthsOf(cd, M))}</h3>${monthHTML(cd, M, true)}</section>` : `<div class="chart-host" data-chart="value"></div>${rangesHTML(cd, M)}`}<p class="credit">${creditOf(c, M)}</p></div>`;
     demo = mountPicture(cd, M, host, { sample: true, stripHeight: () => (isWide() ? 104 : 96), labels: isWide() ? 20 : 19, chartHeight: () => (isWide() ? 252 : 206) });
-    $('.hard-say', page).textContent = `${c.f.date(M.today)}${{ new: c.t(': three purchases in, and a third under.', ': três compras, e já valem menos um terço do que custaram.'), steady: c.t(': three years in, and a third under.', ': três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t(', the same day: eleven years in.', ', o mesmo dia: onze anos a comprar.') }[own.demo]}`;
-    $('.land-open', page).innerHTML = `<a class="link" href="#home?person=${own.demo}&amp;day=down&amp;sample=1">${c.t('Open this record in the app', 'Abrir este registo na aplicação')}</a>`;
+    $('.hard-say', page).textContent = `${c.f.date(M.today)}${{ new: c.t(': three purchases in, and a third under.', ': três compras, e já valem menos um terço do que custaram.'), ...(day === 'down2' ? { steady: c.t(': almost three years in, and 11\u00a0% under.', ': quase três anos a comprar, e tudo vale menos 11\u00a0% do que custou.'), long: c.t(', the same day: almost eleven years in.', ', o mesmo dia: quase onze anos a comprar.') } : { steady: c.t(': three years in, and a third under.', ': três anos a comprar, e tudo vale menos um terço do que custou.'), long: c.t(', the same day: eleven years in.', ', o mesmo dia: onze anos a comprar.') }) }[own.demo]}`;
+    if (c.app !== 'soon') $('.land-open', page).innerHTML = `<a class="link" href="#home?person=${own.demo}&amp;day=${day}&amp;sample=1">${c.t('Open this record in the app', 'Abrir este registo na aplicação')}</a>`;
     for (const b of $$('[data-demo]', page)) b.setAttribute('aria-pressed', b.dataset.demo === own.demo);
   };
   hard();
