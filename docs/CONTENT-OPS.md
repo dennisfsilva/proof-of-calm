@@ -95,6 +95,8 @@ owns the pipeline around them and its security model.
    closing report, and say in both that `verify` fails on `pnpm test` until the owner removes that
    assertion in a pull request of its own (`docs/ENGINEERING.md` §2): one changed to your new
    value would fail on main, where the data still holds the old one."
+   One such pin stays and its value changes on main first: a row of the holding-rule table (§8
+   step 4).
    A translated module (`i18n/<locale>/learn/*.mdx`) is the skill's translation item too, but the
    agent edits none: the finish and CI's guard refuse its path (`DATA_PATHS` holds no translated
    module), and the guard stays so. An English change that draws `overlay-number-mismatch` or that
@@ -379,11 +381,12 @@ the archive's next quarterly file is published. The private store is never cited
    constant's line with every assertion that reads it, and the app, web and end-to-end tests only
    CI runs, not only the line a failure prints (Vitest prints a test's first failing assertion
    alone), since one changed to the new value fails on main, where the data still holds the old
-   one; push the flip after it merges. A row of
-   `packages/content/src/profiles/holding-rules.test.ts` is never removed: a review that changes a
-   country's holding or lot rule turns that test red, and the agent's branch cannot change the test, so
-   revert the rule there with the text that states it. A session then reads the source again and changes
-   the profile, its `status.version` and the row in one pull request to main. For the tie of
+   one; push the flip after it merges. One pin is never removed, whatever the notes ask: a row of
+   `packages/content/src/profiles/holding-rules.test.ts`. When a review changes a country's holding or
+   lot rule, the session reads the source again and brings the rule to main together with its row, in
+   one pull request that you merge: the profile's changed texts as the review wrote them, and the
+   `status` fields above. The review's branch reverts nothing, passes once that is on main, and its
+   flip leaves `status` as main then has it. For the tie of
    a fact's value to its `docs/EDUCATION.md` §9 row, the session pull request that comes before the flip
    keeps the tie and adds the fact's old and new value, as you read them in the diff, to
    `unlogged` in `packages/content/src/facts.test.ts`; the agent's branch cannot change that file,
