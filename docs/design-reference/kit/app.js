@@ -11,16 +11,19 @@
   if (/^Apple/.test(root.navigator.vendor)) Object.defineProperty(doc, 'startViewTransition', { value: undefined, configurable: true });
   const CHOICES = {
     person: ['new', 'steady', 'long', 'many', 'none'],
-    day: ['birthday', 'ordinary', 'down'],
+    day: ['birthday', 'ordinary', 'down', 'down2'],
     country: ['pt', 'ie'],
     lang: ['en', 'pt'],
     theme: ['auto', 'light', 'dark'],
     hide: ['', '1'],
     device: ['other', 'iphone', 'installed'],
     sample: ['', '1'],
+    app: ['open', 'soon'],
   };
-  const SCREENS = ['landing', 'first', 'home', 'holdings', 'purchase', 'chart', 'marks', 'add', 'transactions', 'plan', 'settings', 'strip', 'coin', 'entry', 'edit', 'sale', 'transfer', 'planedit', 'calendar', 'import', 'export', 'backup', 'restore', 'move', 'install', 'help', 'about', 'keys', 'month', 'year', 'pricing'];
-  const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', screen: 'landing', arg: '' };
+  const SCREENS = ['landing', 'first', 'home', 'holdings', 'purchase', 'chart', 'marks', 'add', 'transactions', 'plan', 'settings', 'strip', 'coin', 'entry', 'edit', 'sale', 'transfer', 'planedit', 'calendar', 'import', 'export', 'backup', 'restore', 'move', 'install', 'help', 'about', 'keys', 'month', 'year', 'pricing', 'calculator', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
+  /** The pages of the site, which anyone can open without a record. Nobody's sample is being looked at there, and the app's keys are not theirs. */
+  const PUBLIC = ['landing', 'pricing', 'calculator', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
+  const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', app: 'open', screen: 'landing', arg: '' };
   const extra = { new: [], steady: [], long: [], many: [], none: [] };
   /* what was changed or deleted in the page, and a plan that was set in it, for each person */
   const over = Object.fromEntries(Object.keys(extra).map((k) => [k, { patch: {}, gone: new Set(), plan: undefined }]));
@@ -167,7 +170,7 @@
   function settle() {
     const was = { screen: state.screen, person: state.person, sample: state.sample };
     if (state.screen === 'first') state.person = 'none';
-    if (['first', 'landing', 'pricing', 'install'].includes(state.screen)) state.sample = '';
+    if (['first', 'install', ...PUBLIC].includes(state.screen)) state.sample = '';
     if (state.person === 'none' && (state.screen === 'first' || state.screen === 'home')) state.screen = extra.none.length ? 'home' : 'first';
     return Object.keys(was).filter((k) => was[k] !== state[k]);
   }
@@ -305,11 +308,12 @@
   });
   const LABELS = {
     person: ['Person', { new: 'A week in', steady: 'Three years', long: 'Eleven years', many: 'Over a thousand purchases', none: 'An empty record' }],
-    day: ['Day', { birthday: 'A purchase turns a year', ordinary: 'An ordinary day', down: 'A day well down' }],
+    day: ['Day', { birthday: 'A purchase turns a year', ordinary: 'An ordinary day', down: 'A day well down', down2: 'The second hard day' }],
     country: ['Country', { pt: 'Portugal (365 days)', ie: 'Ireland (no rule)' }],
     lang: ['Language', { en: 'English', pt: 'Português' }],
     device: ['Device', { other: 'A computer or Android', iphone: 'iPhone, in Safari', installed: 'iPhone, installed' }],
     sample: ['Whose data', { '': 'Their own', 1: 'A sample, being looked at' }],
+    app: ['The app', { open: 'Open, from 1 April 2027', soon: 'Not open yet: 28 February to 31 March' }],
     theme: ['Theme', { auto: 'As the device', light: 'Day', dark: 'Night' }],
   };
   let panel = null;
@@ -320,7 +324,7 @@
     host.setAttribute('data-mockup-switch', '');
     const shadow = host.attachShadow({ mode: 'open' });
     const row = (k) => `<label>${LABELS[k][0]}<select data-k="${k}">${Object.entries(LABELS[k][1]).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`;
-    const names = { landing: 'Landing page', first: 'First visit', home: 'Home', holdings: 'Holdings', purchase: 'One purchase', chart: 'The chart, large', marks: 'The marks', coin: 'One coin', transactions: 'Transactions', plan: 'Plan', add: 'Add purchase', sale: 'Add sale', transfer: 'Add transfer', import: 'Import', backup: 'Back up', restore: 'Restore', move: 'Move to another device', export: 'Export', install: 'Install first', calendar: 'Add to calendar', month: 'A month in short', year: 'A year in review', settings: 'Settings', help: 'Help', about: 'About', pricing: 'Pricing' };
+    const names = { landing: 'Landing page', first: 'First visit', home: 'Home', holdings: 'Holdings', purchase: 'One purchase', chart: 'The chart, large', marks: 'The marks', coin: 'One coin', transactions: 'Transactions', plan: 'Plan', add: 'Add purchase', sale: 'Add sale', transfer: 'Add transfer', import: 'Import', backup: 'Back up', restore: 'Restore', move: 'Move to another device', export: 'Export', install: 'Install first', calendar: 'Add to calendar', month: 'A month in short', year: 'A year in review', settings: 'Settings', help: 'Help', about: 'About', pricing: 'Pricing', calculator: 'The calculator', keep: 'What to keep', guide: 'The guide', answer: 'After the question', terms: 'Terms', privacy: 'Privacy', risk: 'Risk', cookies: 'Cookies', contact: 'Contact', uk: 'From the United Kingdom', offline: 'Without a connection', notfound: 'Page not found', icons: 'The icons', share: 'What a link shows' };
     shadow.innerHTML = `<style>
       :host{all:initial}
       details{position:fixed;right:0;top:38%;z-index:2147483000;font:13px/1.35 system-ui,sans-serif;color:#fff}
@@ -391,6 +395,7 @@
     commit,
     setPlan,
     draw: () => draw(['saved']),
+    PUBLIC,
     toCents,
     toUnits,
     model,
