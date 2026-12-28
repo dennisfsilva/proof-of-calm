@@ -79,7 +79,7 @@ const LINK_PICTURES = {
   /* laid out wider than the picture, so that the day a purchase turns a year old, where one shade ends and the next begins, stands in the middle */
   calculator: { file: 'og-365', who: 'steady', id: 'p16', open: 600, wide: 2280, year: 9, notches: false, say: ['When does<br>crypto turn<br>365 days old?', 'Quando é que<br>a cripto faz<br>365 dias?'], size: [80, 78],
     alt: ['Purchases as stripes. One of the last twelve months stands open and asks: When does crypto turn 365 days old?', 'Compras em riscas. Uma dos últimos doze meses está aberta e pergunta: Quando é que a cripto faz 365 dias?'], title: ['When does crypto turn 365 days old?', 'Quando é que a cripto faz 365 dias?'],
-    what: ['In Portugal, 365 days matter for tax. Enter the day you bought and see the day it gets there.', 'Em Portugal, os 365 dias contam para o IRS. Escreve o dia em que compraste e vê em que dia os faz.'] },
+    what: ['In Portugal, 365 days matter for tax. Enter the day you bought and see when.', 'Em Portugal, os 365 dias contam para o IRS. Escreve o dia em que compraste e vê quando.'] },
 };
 function mountOg(c, host, o) {
   const M = POC.model(o.who, 'ordinary'), list = stripesOf(M).map((s) => ({ ...s, turns: 0, min: s.id === o.id ? o.open : undefined })), p = M.held.find((q) => q.id === o.id);
