@@ -3,7 +3,6 @@
    The calculator, What to keep and the question at the foot say "tu"; the guide explains the law and speaks to nobody in particular. */
 
 const APP_DAY = '2027-04-01', RULE_READ = '2026-12-24';
-const readOn = (c) => c.t(`Rule read on ${c.f.date(RULE_READ)}`, `Regra lida a ${c.f.date(RULE_READ)}`);
 /** The way into a record, for the end of a tool. An iPhone keeps a record only for a page on its Home Screen, so there it starts with that. */
 const startAt = (c) => (c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none');
 /** What articles 10 and 43 leave open about a swap; it stands in the list and in the guide. */
@@ -158,43 +157,45 @@ const sourcesOf = (c) => [
   [AT + 'informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_29052.pdf', c.t(`Ruling 29052, ${c.f.date('2025-12-04')}`, `Informação vinculativa 29052, ${c.f.date('2025-12-04')}`)],
   [AT + 'informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf', c.t(`Ruling 28969, ${c.f.date('2025-10-31')}`, `Informação vinculativa 28969, ${c.f.date('2025-10-31')}`)],
 ];
-/** The one section written whole. The rule in its approved words is c.w.rule (docs/LEGAL.md §4); its last paragraph on the sale loses the sentence about our own record. */
-function days365HTML(c) {
-  const [conditions, declared, outside, order] = c.w.rule.full, s = sourcesOf(c), h = (en, pt) => `<h3>${c.t(en, pt)}</h3>`, a = (i, words) => `<a href="${s[i][0]}">${words}</a>`;
-  return `<p>${c.w.rule.plain}</p>
-    <blockquote lang="pt-PT">«São excluídos os ganhos obtidos, bem como as perdas incorridas, […] detidos por um período igual ou superior a 365 dias.»</blockquote>
-    <p>${c.t(`${a(0, 'IRS Code, article 10(22)')}: gains, and losses too, are left out when the crypto was held for 365 days or more.`, `${a(0, 'Código do IRS, artigo 10.º, n.º\u00a022')}.`)}</p>
-    ${h('The conditions', 'As condições')}<p>${conditions}</p><p>${outside}</p>
-    ${h('A sale that is not taxed is still declared', 'Uma venda sem IRS também se declara')}<p>${declared}</p>
-    ${h('How the days are counted', 'Como se contam os dias')}${countHTML(c)}
-    <p>${c.t(`For any other day, there is ${to(c, 'calculator', 'the 365-day calculator')}.`, `Para qualquer outro dia, há ${to(c, 'calculator', 'a calculadora dos 365 dias')}.`)}</p>
-    ${h('Purchases from before 2023', 'Compras anteriores a 2023')}<p>${c.t(`The rule began on ${c.f.date('2023-01-01')}, and the time held before that day counts (${a(4, 'ruling 29052')}).`, `A regra começou a ${c.f.date('2023-01-01')}, e o tempo de detenção anterior a esse dia também conta (${a(4, 'informação vinculativa 29052')}).`)}</p>
-    ${h('Several purchases, one sale', 'Várias compras, uma venda')}<p>${order.split(/ (?=The record treats|O registo trata)/)[0]}</p>
-    ${h('A swap just before the sale', 'Uma troca mesmo antes da venda')}<p>${c.t(`On ${c.f.date('2025-10-31')} the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax (${a(5, 'ruling 28969')}). It answers that case, and no other.`, `A ${c.f.date('2025-10-31')} a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação (${a(5, 'informação vinculativa 28969')}). Responde a esse caso, e a mais nenhum.`)}</p>`;
-}
-/** Every heading of the finished guide, in the order a reader needs them: [id, heading, its text, or in square brackets what it will answer]. */
+/** Every heading of the finished guide, in the order a reader needs them: [id, heading, its text, the questions under it as [id, heading, text]].
+    Each subject stands once. What is written stands first; in square brackets, what February still adds. The rule in its approved words is
+    c.w.rule (docs/LEGAL.md §4), of which each paragraph goes to the section it belongs to; what our own record does with it stays out. */
 const guideParts = (c) => {
   const later = (en, pt) => `<p><span class="blank-name">[${c.t('To be written in February, with its sources', 'A escrever em fevereiro, com as fontes')}: ${c.t(en, pt)}]</span></p>`;
+  const s = sourcesOf(c), a = (i, words) => `<a href="${s[i][0]}">${words}</a>`, h = (words) => `<h3>${words}</h3>`;
+  const [, declared, outside, order] = c.w.rule.full, [securities, leaving] = outside.split(/ (?=Losing tax|Perder a residência)/), [oldest] = order.split(/ (?=Articles 10|Os artigos 10)/);
+  const days = `<p>${c.w.rule.plain}</p>
+    <blockquote lang="pt-PT">«São excluídos os ganhos obtidos, bem como as perdas incorridas, […] detidos por um período igual ou superior a 365 dias.»</blockquote>
+    <p>${c.t(`${a(0, 'IRS Code, article 10(22)')}: gains, and losses too, are left out when the crypto was held for 365 days or more.`, `${a(0, 'Código do IRS, artigo 10.º, n.º\u00a022')}.`)}</p>
+    ${h(c.t('The conditions', 'As condições'))}<p>${c.t('The rule holds when seller and buyer are both tax residents of the EU, the EEA or a country that has a tax treaty or an agreement to exchange tax information with Portugal (article\u00a010(22) and\u00a0(24)). On an exchange, the texts we read do not say who the other side is.', 'A regra vale quando quem vende e quem compra são residentes fiscais na UE, no EEE ou num país com convenção fiscal ou acordo de troca de informações fiscais com Portugal (artigo\u00a010.º, n.ºs\u00a022\u00a0e\u00a024). Numa corretora, os textos que lemos não dizem quem é a outra parte.')}</p><p>${securities}</p>
+    ${h(countHead(c))}${countHTML(c)}
+    <p>${c.t(`For any other day, there is ${to(c, 'calculator', 'the 365-day calculator')}.`, `Para qualquer outro dia, há ${to(c, 'calculator', 'a calculadora dos 365 dias')}.`)}</p>
+    ${h(c.t('Purchases from before 2023', 'Compras anteriores a 2023'))}<p>${c.t(`The rule began on ${c.f.date('2023-01-01')}, and the time held before that day counts (${a(4, 'ruling 29052')}).`, `A regra começou a ${c.f.date('2023-01-01')}, e o tempo de detenção anterior a esse dia também conta (${a(4, 'informação vinculativa 29052')}).`)}</p>`;
+  const swap = `<p>${daysBeforeSwap(c)}</p>
+    <p>${c.t(`On ${c.f.date('2025-10-31')} the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax (${a(5, 'ruling 28969')}). It answers that case, and no other.`, `A ${c.f.date('2025-10-31')} a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação (${a(5, 'informação vinculativa 28969')}). Responde a esse caso, e a mais nenhum.`)}</p>`;
   return [
-    ['g-days', c.t('The 365 days', 'Os 365 dias'), days365HTML(c)],
+    ['g-days', c.t('The 365 days', 'Os 365 dias'), days],
+    ['g-form', c.t('What is declared, and where', 'O que se declara, e onde'), `<p>${declared.replace('Anexo G1', 'Anexo\u00a0G1')}</p>${later('Anexo\u00a0G, Anexo\u00a0G1 and Anexo\u00a0J, and the days of the filing season', 'Anexo\u00a0G, Anexo\u00a0G1 e Anexo\u00a0J, e os dias da entrega')}`, [
+      ['g-only', c.t('I only bought and never sold', 'Só comprei, nunca vendi'), later('whether anything is declared in a year without a sale', 'se há alguma coisa a declarar num ano sem vendas')],
+      ['g-never', c.t('I have never declared', 'Nunca declarei'), later('how an earlier year is put right, and until when', 'como se corrige um ano anterior, e até quando')]]],
     ['g-rate', c.t('What is taxed, and at what rate', 'O que paga IRS, e a que taxa'), later('gains before 365 days, the 28% rate, and the choice to add them to other income', 'os ganhos antes dos 365 dias, a taxa de 28 % e a opção pelo englobamento')],
     ['g-sale', c.t('What counts as a sale', 'O que conta como venda'), later('selling for euros, paying with crypto, and moving coins between one’s own places', 'vender por euros, pagar com cripto e transferir entre sítios próprios')],
-    ['g-swap', c.t('Swapping one coin for another', 'Trocar uma moeda por outra'), later('why the tax waits, and what happens to the cost and to the days', 'porque é que o imposto fica para depois, e o que acontece ao custo e aos dias')],
-    ['g-order', c.t('Which purchases a sale takes', 'Que compras saem numa venda'), later('the oldest first, at each exchange, with an example', 'as mais antigas primeiro, em cada corretora, com um exemplo')],
+    ['g-swap', c.t('Swapping one coin for another', 'Trocar uma moeda por outra'), swap + later('why the tax waits, and what happens to the cost', 'porque é que o imposto fica para depois, e o que acontece ao custo')],
+    ['g-order', c.t('Which purchases a sale takes', 'Que compras saem numa venda'), `<p>${oldest} ${c.t('Articles 10 and 43 do not mention a wallet of your own.', 'Os artigos 10.º e 43.º não falam de carteiras próprias.')}</p>${later('an example with two exchanges', 'um exemplo com duas corretoras')}`],
     ['g-loss', c.t('Losses', 'Perdas'), later('against which gains they count, and for how many years', 'a que ganhos se abatem, e durante quantos anos')],
-    ['g-form', c.t('What is declared, and in which annex', 'O que se declara, e em que anexo'), later('Anexo\u00a0G, Anexo\u00a0G1 and Anexo\u00a0J, and the days of the filing season', 'Anexo\u00a0G, Anexo\u00a0G1 e Anexo\u00a0J, e os dias da entrega')],
     ['g-other', c.t('Staking, rewards, and gifts', 'Staking, recompensas e ofertas'), later('coins that were not bought', 'as moedas que não foram compradas')],
-    ['g-move', c.t('Moving abroad', 'Ir viver para fora'), later('what losing tax residence in Portugal does', 'o que faz a perda da residência fiscal em Portugal')],
-    ['g-open', c.t('What the law does not say', 'O que a lei não diz'), later('the open questions, each with what was read', 'as perguntas em aberto, cada uma com o que se leu')],
-    ['g-from', c.t('Sources', 'Fontes'), `<ul class="sources">${sourcesOf(c).map(([url, name]) => `<li><a href="${url}">${name}</a></li>`).join('')}</ul><p>${c.t(`All read on ${c.f.date(RULE_READ)}, on the site of the tax authority, in Portuguese.`, `Todas lidas a ${c.f.date(RULE_READ)}, no Portal das Finanças.`)}</p>`],
+    ['g-move', c.t('Moving abroad', 'Ir viver para fora'), `<p>${leaving.replace(/\(no\.\s25\)/, '(article\u00a010(25))').replace(/\(n\.º\s25\)/, '(artigo\u00a010.º, n.º\u00a025)')}</p>${later('on which day, at what value, and what is declared', 'em que dia, por que valor, e o que se declara')}`],
+    ['g-open', c.t('What the texts we read do not say', 'O que os textos que lemos não dizem'), later('the open questions, each with what was read', 'as perguntas em aberto, cada uma com o que se leu')],
+    ['g-from', c.t('Sources', 'Fontes'), `<ul class="sources">${s.map(([url, name]) => `<li><a href="${url}">${name}</a></li>`).join('')}</ul><p>${c.t(`All read on ${c.f.date(RULE_READ)}, on the site of the tax authority, in Portuguese.`, `Todas lidas a ${c.f.date(RULE_READ)}, no Portal das Finanças.`)}</p>`],
   ];
 };
 function guide(c, page) {
   const parts = guideParts(c);
-  page.innerHTML = sitePageHTML(c, { cls: 'is-guide', title: c.t('Is crypto taxed in Portugal?', 'A cripto paga IRS em Portugal?'), date: readOn(c), index: parts.map(([id, name]) => [id, name]),
+  page.innerHTML = sitePageHTML(c, { cls: 'is-guide', title: c.t('Is crypto taxed in Portugal?', 'A cripto paga IRS em Portugal?'), index: parts.flatMap(([id, name, , under = []]) => [[id, name], ...under]),
+    date: c.t(`Rule checked on ${c.f.date(RULE_READ)}`, `Regra verificada a ${c.f.date(RULE_READ)}`),
     lead: c.t('Yes, when it is sold at a gain before it turns 365 days old. From then on the gain is not taxed, with conditions.', 'Sim, quando é vendida com ganho antes de fazer 365 dias. A partir daí o ganho não paga IRS, com condições.'),
-    body: `<div class="text"><p>${c.t('This is general information about the law, not an answer to anybody’s own case. That question is for a certified accountant (contabilista certificado) or the tax authority (Autoridade Tributária e Aduaneira).', 'Isto é informação geral sobre a lei, não a resposta a um caso concreto. Essa pergunta é para um contabilista certificado ou para a Autoridade Tributária e Aduaneira.')}</p>
-      ${parts.map(([id, name, text]) => `<section aria-labelledby="${id}"><h2 id="${id}">${name}</h2>${text}</section>`).join('')}</div>
+    body: `<div class="text"><p>${c.t('This explains the law in general. Your own case is for a certified accountant (contabilista certificado) or the tax authority (Autoridade Tributária e Aduaneira).', 'Isto explica a lei em geral. Um caso concreto é com um contabilista certificado ou com a Autoridade Tributária e Aduaneira.')}</p>
+      ${parts.map(([id, name, text, under = []]) => `<section aria-labelledby="${id}"><h2 id="${id}">${name}</h2>${text}${under.map(([i, q, t]) => `<h3 id="${i}">${q}</h3>${t}`).join('')}</section>`).join('')}</div>
       <div class="guide-end">${nextHTML(c.t(`Before the tax return: ${to(c, 'keep', 'what to keep')} from each exchange, and ${to(c, 'calculator', 'the calculator')} for the day of each purchase.`, `Antes da declaração: ${to(c, 'keep', 'o que guardar')} de cada corretora, e ${to(c, 'calculator', 'a calculadora')} para o dia de cada compra.`))}</div>${askedHTML(c)}` });
   return [];
 }
