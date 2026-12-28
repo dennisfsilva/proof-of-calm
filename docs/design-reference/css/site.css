@@ -101,11 +101,15 @@
 
 /* ---------- About and Help before the app opens: in the frame of the site ---------- */
 .is-about .about-ways { margin-top: 14px; }
+/* the opening day's button on the landing page: its styles are the calendar's, in css/tools.css */
+.land-end .calendar { margin-top: 14px; }
 .is-help .help { padding: 0; max-width: 40em; }
 .is-help .site-aside p, .is-about .site-aside section p { margin-top: 5px; }
 @media (min-width: 900px) {
   .is-about .site-lead, .is-help .site-lead { min-height: 0; }
-  .is-about .about-grid { gap: 34px 48px; }
+  /* columns and not rows, so that a short section leaves no hole beside a long one */
+  .is-about .about-grid { display: block; columns: 2; column-gap: 48px; }
+  .is-about .about-grid section { break-inside: avoid; padding-bottom: 34px; }
   .is-about h2, .is-help h2 { font-size: 22px; }
 }
 
