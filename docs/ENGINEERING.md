@@ -118,7 +118,11 @@ review can change: the fields no source states (each profile's `code`, `locales`
 `numberFormatLocale`, `dateFormatLocale` and `englishConfidence`, and the generic profile's rules),
 what code computes from them, and relations that hold in every file the validator accepts. Any other
 value is the review's to change and the owner's to read (`docs/CONTENT-OPS.md` §8), so code that
-reads it is tested on a literal fixture. The rest lives elsewhere:
+reads it is tested on a literal fixture. One table is the exception:
+`packages/content/src/profiles/holding-rules.test.ts` pins every country's `holdingRule`,
+`holdingRuleOverrides`, `lotRule` and `lotScope`, because a changed rule moves every date the product
+shows, so it takes two hands: the profile and its row (`docs/CONTENT-OPS.md` §8 step 4). The rest lives
+elsewhere:
 
 - code: the core's and the loaders' tests, on literal fixtures;
 - a rule that holds for every file: the validator;
@@ -139,7 +143,7 @@ fact's value, or a fall no template carries, passes through its `unlogged` or `u
 and LINK) also fails `templates.test.ts`, whose pins go only with D13's mutation table
 (`docs/research/review-safe-figures.md`, Amendment 7).
 
-The screenshots are the one exception: a review that changes what a screen shows fails its visual
+The screenshots are an exception too: a review that changes what a screen shows fails its visual
 baselines. Deleting a baseline that no longer matches goes in the review's PR; adding or updating
 one waits for the owner's review (`CLAUDE.md`, Visual snapshots).
 
