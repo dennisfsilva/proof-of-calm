@@ -344,3 +344,9 @@ generated rules files of each language.
   German file's text, `Portugal` and `28%` (#742). A Learn module joins the same rule: each English
   module under `packages/content/learn/` has its file in every overlay language, and no translation
   lacks its English module (`packages/content/src/i18n/module-translations.test.ts`).
+- **2026-12-28.** The entry of 2026-11-25 says of unmarked English on a German screen that "the gap
+  holds only offline before the chunk was fetched". For Portugal it now holds online too: its German
+  file is deleted (ADR-0061 item 4), because the holding rule's words would have to be translated into
+  a language that is set aside. `packages/content/rules/de/pt.json` equals the English file, so a
+  German screen shows Portugal's change notice in English. German stays out of production's picker, so
+  nobody meets it.

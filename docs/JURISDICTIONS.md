@@ -138,9 +138,9 @@ export const CountryProfileSchema = z.object({
   holdingRule: HoldingRuleSchema,
   holdingRuleOverrides: z.array(HoldingRuleOverrideSchema),   // empty until the core applies them everywhere (below)
   holdingRuleConditions: z.array(z.string().max(240)),        // conditions the app cannot verify, shown beside the first holding-status date on the surfaces docs/LEGAL.md §4 names: Portugal's EU/EEA counterparty rule, the swap question. List a condition that can deny the date first; the rest wait behind the control (docs/CONTENT-STYLE.md §3). The country card in Learn lists every condition in a plain list
-  holdingRuleWords: z.object({            // the rule in words, as docs/LEGAL.md §4 approves them; absent where a country has none yet
+  holdingRuleWords: z.object({            // the sentence and the conditions docs/LEGAL.md §4 approves, copied whole; not the card's `holdingRuleText`. Absent where a country has none yet
     sentence: z.string().max(160),        // the core takes this one as `holdingRuleSentence` (docs/DOMAIN.md §4)
-    conditions: z.array(z.string().max(400)).min(1),   // one paragraph each
+    conditions: z.array(z.string().max(400)).min(1),   // the paragraphs behind "Conditions and source" on the new screens, one each; `holdingRuleConditions` stays as it is for the app as built. A ruling that §4 mentions without approved words is not entered
     checked: CalendarDate,                // the day the words were last checked; the line that says so is the screen's, never a text here
   }).optional(),
   lotRule: z.enum(['fifo', 'lifo', 'average', 'pooled', 'specific', 'unspecified']),
