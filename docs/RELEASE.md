@@ -57,8 +57,8 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] One mailbox at the domain for contact, privacy and DSA mail, with its mail host's phrase in the
       owner's `mailHost` field (`docs/LEGAL.md` §5); it also receives `security@proofofcalm.com`
       (`docs/OWNER-SETUP.md` §4).
-- [ ] An address that is not the owner's home, of a kind that `docs/LEGAL.md` §9 grades as enough (its §5's Contact
-      row).
+- [ ] An address that is not the owner's home: one that `docs/LEGAL.md` §9 grades as clearly enough, or another one that
+      the owner chose after weighing the risk named there (its §5's Contact row).
 - [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
       Settled on 2026-12-11).
 - [ ] L1 (`docs/LEGAL.md` §9) put before the owner again: ADR-0070 item 7 changes what is counted,

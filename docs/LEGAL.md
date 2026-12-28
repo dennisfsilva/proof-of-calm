@@ -6,8 +6,9 @@ decision behind it is ADR-0069.
 
 **Evidence.** `docs/research/legal-rework-2026-12.md` holds the quotes behind §2, §5 and §7, with their addresses, the
 days they were read and the verification table: ids such as H1.q3, D2.q4 and T1.q1 are in it. Ids with R are in
-`docs/research/legal-reads-2026-12.md`, with L in `docs/research/legal-measurement-2026-12.md`, with N in the two
-trade-mark files of 2026-12-15. Older background: `docs/research/legal-regime.md` and `docs/BENCHMARK.md`.
+`docs/research/legal-reads-2026-12.md`, with L in `docs/research/legal-measurement-2026-12.md`, with A in
+`docs/research/legal-address-2026-12.md`, with N in the two trade-mark files of 2026-12-15. Older background:
+`docs/research/legal-regime.md` and `docs/BENCHMARK.md`.
 
 **"As built".** The app and the public page that exist today (M2 and M3) were built under older rules. A passage marked
 "as built" records their words, because code, tests and other documents point here for them. It binds nobody who builds
@@ -387,7 +388,7 @@ is read again under ADR-0062 when the shop is built.
 | A merchant of record's yes in writing, for a crypto record with "Before you sell" in it. None says in public that it takes one: Paddle and Stripe judge case by case, Polar, Dodo, Creem and Gumroad exclude it or something near it, and Lemon Squeezy closes on 31 March 2027 (D3) | the owner |
 | The price data in a product with a paid part: Kraken's and Bitstamp's answers (ADR-0068, ADR-0036) | the owner |
 | A clear read of "Before you sell" as a paid thing, which is due earlier, before the pricing page is public (§9); and one on the paid terms | a session |
-| Before the order: the seller's name, address, telephone number and email, and the address the business is managed from if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11 of `docs/research/legal-address-2026-12.md`); how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
+| Before the order: the seller's name, address, telephone number and email, and the address of the seller's place of business, where a buyer can complain, if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11; whether that can be a home the business is managed from is open, A7); how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
 | The button: "Order with obligation to pay", «Encomenda com obrigação de pagar» (D2.q4) | the shop |
 | A way to see and correct what was entered before ordering, and an acknowledgement at once, which falls away if Plus opens at once (D2.q11) | the shop |
 | A confirmation the buyer can keep, within five days and before Plus opens (D2.q10) | the shop |
@@ -407,7 +408,7 @@ is read again under ADR-0062 when the shop is built.
   (ADR-0070); plan it with this in mind. `security.txt` and the disclosure policy already cover two of its requirements.
 - **Impressum**: DDG § 5 does not formally bind a provider established in Portugal (country of origin), but Decreto-Lei
   n.º 7/2004, art. 10, asks for much the same items, so one block is written for both. German courts are stricter on the
-  address (§9).
+  address (A17 to A20).
 - **Where data goes, for the privacy notice**: Vercel's primary processing is in the US with functions pinned to
   Frankfurt and a global network. Not in use today: Supabase contracts from Singapore (standard contractual clauses;
   metadata and support outside the region), and Sentry's EU region keeps events in Frankfurt and account metadata in the
@@ -443,25 +444,33 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   adds nothing to the device and changes no answer; it never keeps which coin a price file was for; the notice names
   every count and never says that the law exempts it. The next text to read is the CNPD's guidance on audience
   measurement. The owner weighed this on 2026-12-11 for M3's page. ADR-0070 changes what is counted (the app's one
-  request a day for prices, and a link for each answer to one question), so it comes back. If a later read puts the
-  count inside the rule, it stops.
+  request a day for prices, and a link for each answer to one question), so it comes back. ADR-0072 item 18 also keeps
+  the day of the last counted request on the device, and that day decides whether the next request is counted: for this
+  count the words "it adds nothing to the device" do not hold. The day can be taken from the time of the last request
+  instead, which the app needs anyway so as not to ask too often; whether that is enough belongs to the same question,
+  before it is built. If a later read puts the count inside the rule, it stops.
 - **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
   2026-12-28 (`docs/research/legal-address-2026-12.md`) it need not be a home and may be rented, but it is a place where
-  the owner works on the site and can be found in person. The grades are our own. Clearly enough: a rented desk or
-  office that is the main place of that work. Probably enough: the same desk, used regularly, while more of the work is
-  done at home; or a virtual office (a business address sold mainly for mail) with a desk that is used in the same way.
-  Probably not: an address for mail alone, or for forwarding. Not: a post office box. For taking it more widely: the
-  EU's court says of invoices that "address" covers a letterbox too (A8), and no Portuguese ruling or guidance on
-  websites was found. Against: this rule adds "established", Portugal asks for a real establishment, and among several
-  places its law takes the centre of the activity, though for another purpose (A21). The default: the site states a
-  rented place where the owner works on it, and never an address that only takes in or forwards mail. The fine for a
-  missing item is EUR 2,500 to 50,000 for a natural person, negligence included (D2.q14). If the owner stops working
-  there, the site needs another address.
+  the owner works on the site and can be reached. The grades are our own. Clearly enough: a rented office, or a desk of
+  one's own in a shared one, that is the main place of that work. Open: the same desk while more of the work is done at
+  home. Among several places the texts take the one the site is run from (A2, A4, A7, A21), so they lean to the home,
+  and none says how much use of a desk is enough. A virtual office (a business address sold mainly for mail) is worth
+  what the desk there is used for. Probably not: an address for mail alone, or for forwarding. Not: a post office box.
+  For taking it more widely: the EU's court says of invoices that "address" covers a letterbox too (A8). Against: "a
+  mere letter box does not constitute an establishment" (A4), this rule adds "established", and Portugal asks for a real
+  establishment (A21). No Portuguese ruling or guidance was found, but the courts' database and the site of ANACOM, the
+  supervisor, could not be searched; a written answer from ANACOM could settle it. The default: the site states a rented
+  place where the owner works on it, for most of that work if they can, and never an address that only takes in or
+  forwards mail. The fine for a missing item is EUR 2,500 to 50,000 for a natural person, negligence included (D2.q14);
+  whether an address of the wrong kind counts as a missing one is not known. If the owner stops working there, the site
+  needs another address.
 - **A second quick way to be reached.** Does a site that sells nothing owe one beside the email? For: the EU's court
-  asks for it "before the conclusion of a contract"; a form that is answered can do, and it need not be a telephone
-  number (A6 of the same read). Against: there is no contract to buy anything yet, and Portugal's list names the address
-  and the email only (A10). The default until the first sale: the email, and no form. From then on a telephone number is
-  due in any case (§7).
+  takes it from the rule itself and asks for it "before the conclusion of a contract" (A6). It need not be a telephone
+  number: a form can do where it is answered quickly, within 30 to 60 minutes in that case, and another way that is not
+  electronic is given on request. Against: there is no contract to buy anything yet, and Portugal's list, an open one,
+  names the address and the email (A10). The default until the first sale, less cautious than the research: the email,
+  and no form, because one person cannot answer a form that fast. From then on a telephone number is due in any case
+  (§7).
 - **Two questions on the price data**, for the owner to put to Kraken and Bitstamp: whether the sample on the landing
   page is covered by what they allowed, and, before the first sale, whether the free part still counts as non-commercial
   beside a paid one (ADR-0068). Until the second is answered, nothing paid shows a value from that data.
