@@ -286,7 +286,7 @@ POC.legalWords = {
       ['contact', null, ['How to write, and to whom', 'Como escrever, e a quem']],
     ],
   },
-  /* a page of the app: only a device that has the app keeps it, since no page of the site registers a service worker. So it has one state. */
+  /* a page of the app: only the app keeps files on a device, so only a device that has the app can show it. So it has one state. */
   offline: {
     title: ['No connection', 'Sem ligação'],
     lead: ['This device is offline. The record works all the same.', 'Este dispositivo está sem internet. O\u00a0registo funciona na mesma.'],
