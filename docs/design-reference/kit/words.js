@@ -64,7 +64,7 @@
       startSmall: w('No account. Stays on this device. Free.', 'Sem conta. Fica neste dispositivo. Grátis.'),
       tryIt: w('See it with sample data', 'Ver com dados de exemplo'),
       freeRecord: w('The record itself is free.', 'O registo em si é grátis.'),
-      plus: w('Later there will be one thing to buy, once: Plus, about €39.', 'Mais tarde haverá uma só coisa para comprar, uma única vez: o Plus, cerca de 39 €.'),
+      plus: w('Later there may be one thing to buy, once: Plus, about €39.', 'Mais tarde poderá haver uma só coisa para comprar, uma única vez: o Plus, cerca de 39 €.'),
       reads: w('For now, the files you can export from Kraken and Trade Republic. The rest you type in: what you paid and the day are enough to begin.', 'Por agora, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto escreves tu: para começar, basta o que pagaste e o dia.'),
 
       /* ---- Portugal only: never on a screen when c.rule is false ---- */

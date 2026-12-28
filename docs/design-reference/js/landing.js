@@ -5,9 +5,9 @@ const demoOf = { new: ['Three weeks', 'Três semanas'], steady: ['Three years', 
 const latest = (c) => { const real = new Date().toLocaleDateString('sv'); return real > c.M.today ? real : c.M.today; };
 const startHTML = (c) => `<a class="btn" href="${c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none'}">${c.w.start}</a>`;
 
-/** The credit of the closes, word for word from packages/data/DATA-LICENSE.md ("Credit") and, in Portuguese, from the messages of the learn feature. Kraken's own closes stand alone until 25 November 2026; Bitstamp's join on the 26th. No amount here is converted, so the ECB's rates are not named. */
-const creditOf = (c, M) => (M.asOf >= '2026-11-26'
-  ? c.t('Reference closes derived from Kraken and Bitstamp public data, or Kraken\u2019s own close where it is the only one', 'Fechos de referência derivados de dados públicos da Kraken e da Bitstamp, ou o fecho da própria Kraken quando é o único')
+/** The credit of the closes, word for word from packages/data/DATA-LICENSE.md ("Credit") and, in Portuguese, from the messages of the learn feature. Kraken's own closes stand alone in the published files until 26 November 2026; Bitstamp's join on the 27th. No amount here is converted, so the ECB's rates are not named. */
+const creditOf = (c, M) => (M.asOf >= '2026-11-27'
+  ? c.t('Reference closes derived from Kraken and Bitstamp public data, or Kraken\u2019s own close where it is the only one', 'Fechos de referência, de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse')
   : c.t('Reference closes: Kraken\u2019s own daily closes, from Kraken public data', 'Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken'));
 
 function landingHTML(c) {
@@ -16,12 +16,12 @@ function landingHTML(c) {
     <section class="land-first">${landTopHTML(c)}
       <div class="land-say"><h1>${c.t('Every purchase <br>has a birthday.', 'Cada compra <br>faz anos.')}</h1>
         <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
-          ${soon ? `<div class="land-go"><a class="btn" href="${c.href('calculator')}">${c.t('See when yours is', 'Ver quando a tua faz')}</a><p class="quiet">${c.t('One date is all it takes. Nothing is sent.', 'Basta uma data. Nada é enviado.')}</p></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
+          ${soon ? `<div class="land-go"><a class="btn" href="${c.href('calculator')}">${c.t('See when yours is', 'Ver quando a tua faz anos')}</a></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
       <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>
       <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Yours starts with one.', 'Um exemplo. O teu começa com uma compra.')}</p></div></section>
 
     <section class="land-hard" aria-labelledby="h-hard"><div class="land-text"><h2 id="h-hard">${c.t('See it on a hard day', 'Vê como fica num dia difícil')}</h2>
-        <p><span class="hard-say"></span> ${c.t('We chose a hard year for the sample on purpose.', 'Foi de propósito que escolhemos um ano difícil.')}</p>
+        <p><span class="hard-say"></span> ${c.t('We chose a hard year for the sample on purpose.', 'Foi de propósito que escolhemos um ano difícil para o exemplo.')}</p>
         <p>${c.t('The stripes know nothing of prices. On the worst day they look as they did on the best.', 'As riscas não querem saber de preços. No pior dia estão como no melhor.')}</p>
         <div class="choice" role="group" aria-label="${c.t('Whose record', 'De quem é o registo')}">${Object.entries(demoOf).map(([k, v]) => `<button type="button" data-demo="${k}" aria-pressed="${own.demo === k}">${c.t(...v)}</button>`).join('')}</div>
         <p class="land-open"></p></div>
