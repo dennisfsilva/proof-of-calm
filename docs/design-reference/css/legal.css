@@ -25,6 +25,9 @@
 .legal-fields dt { color: var(--ink2); }
 .is-legal .blank-name { overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
+/* on Contact the version ends the page */
+.text > .legal-version { margin-top: 44px; }
+
 /* the ways on: a name and what is there, one a row */
 .go-on ul { border-bottom: 1px solid var(--rule); }
 .go-on a { display: block; padding: 14px 0 15px; border-top: 1px solid var(--rule); text-decoration: none; }

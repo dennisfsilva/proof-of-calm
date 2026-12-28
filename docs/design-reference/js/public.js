@@ -15,21 +15,21 @@ const siteIndexHTML = (c, list) => `<details class="site-index"${isWide() ? ' op
 /**
  * The whole page as a string. title, lead and date are words; body and aside are HTML; everything but the title may be left out.
  * index: [[id, heading], ...] for a long page. motto: true on About only (docs/UX.md §3). Long text in body or aside stands in <div class="text"> (its type: css/site.css).
- * cls names the page for its own styles. asideFirst: true puts the aside before the index and the body, for the eye on a phone and for the keyboard everywhere.
+ * foot: only where the usual one does not fit. cls names the page for its own styles. asideFirst: true puts the aside before the index and the body, for the eye on a phone and for the keyboard everywhere.
  */
-function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, body = '', aside = '', asideFirst = false, motto = false }) {
+function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, body = '', aside = '', asideFirst = false, motto = false, foot = landFootHTML(c, { motto, tools: true }) }) {
   const beside = aside ? `<aside class="site-aside">${aside}</aside>` : '';
   return `<div class="site is-${c.lang}${cls ? ' ' + cls : ''}">${landTopHTML(c)}<main class="site-main"><h1>${title}</h1>${lead ? `<p class="site-lead">${lead}</p>` : ''}${date ? `<p class="site-date">${date}</p>` : ''}
-    ${asideFirst ? beside : ''}${index ? siteIndexHTML(c, index) : ''}<div class="site-body">${body}</div>${asideFirst ? '' : beside}</main>${landFootHTML(c, { motto, tools: true })}</div>`;
+    ${asideFirst ? beside : ''}${index ? siteIndexHTML(c, index) : ''}<div class="site-body">${body}</div>${asideFirst ? '' : beside}</main>${foot}</div>`;
 }
-/* the address of this mock-up is the screen, so a link to a place on the page moves there by hand */
+/* the address of this mock-up is the screen, so a link to a place on the page moves there by hand. A link to a field names in data-top what comes to the top with it. */
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[data-to]'), to = a && document.getElementById(a.dataset.to);
   if (!to) return;
   e.preventDefault();
-  to.setAttribute('tabindex', '-1');
+  if (to.tabIndex < 0) to.setAttribute('tabindex', '-1');
   to.focus({ preventScroll: true });
-  to.scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
+  (document.getElementById(a.dataset.top) ?? to).scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
 });
 /* the app's one-letter shortcuts are not for the pages of the site, as they were never for the landing page */
 { let keys = own.keys; Object.defineProperty(own, 'keys', { get: () => keys && shown?.app !== 'soon' && !POC.app.PUBLIC.includes(shown?.screen), set: (v) => { keys = v; } }); }
@@ -84,7 +84,7 @@ function pricingHTML(c) {
           <ul class="rows">${w.parts.slice(0, 4).map((x) => { const a = POC.age(x.p.date, M.today); return `<li><div class="row"><span class="row-band">${bandHTML(a, 84 / 11)}</span><span class="row-age">${Cap(c.f.time(x.p.date, M.today))}</span><span class="row-date">${c.f.date(x.p.date, { short: true })}</span><span class="row-paid t">${c.f.units(x.units, 'BTC')}</span></div></li>`; }).join('')}</ul>${w.parts.length > 4 ? `<p class="quiet">${c.t(`and ${w.parts.length - 4} more`, `e mais ${w.parts.length - 4}`)}</p>` : ''}
           ${c.rule ? ruleHTML(c, turned === w.parts.length ? c.t(`All ${c.w.purchases(turned)} have turned 365 days old.`, `As ${c.w.purchases(turned)} já fizeram 365 dias.`) : c.t(`${turned} of the ${c.w.purchases(w.parts.length)} have turned 365 days old.`, `${turned} das ${c.w.purchases(w.parts.length)} já fizeram 365 dias.`)) : ''}</div></div>`}
       <div class="specimen"><div><h3>${c.t('A year as a document', 'Um ano em documento')}</h3><p>${c.t('What happened in one year, line by line, on clean pages: for a folder, a bank or an accountant. Units that are only an estimate are left out.', 'O que aconteceu num ano, linha a linha, em páginas limpas: para uma pasta, um banco ou um contabilista. As unidades que são só uma estimativa ficam de fora.')}</p></div>
-        <div class="doc"><p class="demo-tag">${c.w.sample}</p><p class="doc-h">${c.t(`Record of ${y}`, `Registo de ${y}`)}</p><p class="quiet">${c.t(`${of25.length} entries, 1 January to 31 December`, `${of25.length} movimentos, de 1 de janeiro a 31 de dezembro`)}</p><table class="t"><thead><tr>${c.t(['Date', 'Entry', 'Units', 'EUR'], ['Data', 'Tipo', 'Unidades', 'EUR']).map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${of25.slice(0, 7).map((r) => `<tr><td>${r.date}</td><td>${{ buy: cs.w.bought, sell: cs.w.sold, move: cs.w.moved }[r.type]}</td><td>${c.f.units(r.units, r.coin, 6)}</td><td>${r.cents ? c.f.money(r.cents).replace(/[€\s]/g, '') : ''}</td></tr>`).join('')}</tbody></table><p class="doc-f">Proof of Calm · 1 / 2</p></div></div></section>
+        <div class="doc"><p class="demo-tag">${c.w.sample}</p><p class="doc-h">${c.t(`Record of ${y}`, `Registo de ${y}`)}</p><p class="quiet">${c.t(`${of25.length} entries, 1\u00a0January to 31\u00a0December`, `${of25.length} movimentos, de\u00a01\u00a0de\u00a0janeiro a 31\u00a0de\u00a0dezembro`)}</p><table class="t"><thead><tr>${c.t(['Date', 'Entry', 'Units', 'EUR'], ['Data', 'Tipo', 'Unidades', 'EUR']).map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${of25.slice(0, 7).map((r) => `<tr><td>${r.date}</td><td>${{ buy: cs.w.bought, sell: cs.w.sold, move: cs.w.moved }[r.type]}</td><td>${c.f.units(r.units, r.coin, 6)}</td><td>${r.cents ? c.f.money(r.cents).replace(/[€\s]/g, '') : ''}</td></tr>`).join('')}</tbody></table><p class="doc-f">Proof of Calm · 1 / 2</p></div></div></section>
 
     <section class="price-ask" aria-labelledby="h-ask"><h2 id="h-ask">${c.t('Fair questions', 'É justo perguntar')}</h2><div>${[
       ...(soon ? [why] : []),

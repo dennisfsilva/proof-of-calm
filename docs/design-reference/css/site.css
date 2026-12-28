@@ -103,8 +103,10 @@
 .is-about .about-ways { margin-top: 14px; }
 /* the opening day's button on the landing page: its styles are the calendar's, in css/tools.css */
 .land-end .calendar-file { margin-top: 14px; }
-.is-help .help { padding: 0; max-width: 40em; }
+.is-help .help { padding: 0; max-width: none; }
+.is-help .fold p { max-width: 40em; }
 .is-help .site-aside p, .is-about .site-aside section p { margin-top: 5px; }
+.is-about .about-grid p + p { margin-top: 10px; }
 @media (min-width: 900px) {
   .is-about .site-lead, .is-help .site-lead { min-height: 0; }
   /* columns and not rows, so that a short section leaves no hole beside a long one */
