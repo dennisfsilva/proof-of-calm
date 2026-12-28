@@ -8,6 +8,8 @@
 .land-go .btn { width: 100%; }
 .land-go .quiet { margin-top: 8px; }
 .is-try { margin-top: 0; }
+/* before the app opens: the day it does stands where the way to the sample stands later, in a line of the same height */
+.land-when { display: flex; flex-wrap: wrap; gap: 0 0.28em; align-content: center; min-height: 44px; padding: 8px 0 3px; line-height: 1.38; font-weight: 500; }
 .land-strip { position: relative; margin-top: 8px; }
 .land-strip > .is-probe { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none; }
 .land-words { padding: 0 var(--pad) 5px; font-size: 16px; line-height: 22px; display: grid; align-content: end; }
@@ -28,6 +30,8 @@
 .land-text .choice { margin-top: 20px; }
 .land-text .land-open { margin-top: 4px; }
 .land-hard .demo { margin-top: 4px; }
+.land-open:empty { display: none; }
+.credit { margin-top: 14px; padding: 0 var(--pad); font-size: 14px; line-height: 1.4; color: var(--ink2); text-wrap: balance; }
 .land-hard .mine { margin: 16px var(--pad) 0; }
 .land-hard .mine h3 { font: 650 20px/1.25 var(--serif); letter-spacing: -0.01em; }
 @media (max-width: 371px) { .land-text .choice button { padding: 0 6px; font-size: 15px; } }
