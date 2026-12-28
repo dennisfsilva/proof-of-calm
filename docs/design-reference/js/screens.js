@@ -211,6 +211,8 @@ function drawSheet(c, page) {
   return parts.flat();
 }
 function draw(c, page) {
+  /* before the app opens these two are pages of the site: there is no app round them yet */
+  if (c.app === 'soon' && (c.screen === 'help' || c.screen === 'about')) { page.innerHTML = c.screen === 'help' ? helpHTML(c) : aboutHTML(c); return []; }
   if (SCREENS[c.screen]) return SCREENS[c.screen](c, page);
   if (isSheet(c.screen)) return drawSheet(c, page);
   const name = viewOf(c);

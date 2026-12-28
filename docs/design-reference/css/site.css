@@ -85,5 +85,30 @@
   .text > * + h2, .text > section + section { margin-top: 60px; }
   .text > * + h3, .text section > * + h3 { margin-top: 34px; }
 }
+/* ---------- before the app opens: the end of the landing page, and the foot of the free card on Pricing ---------- */
+.end-when, .opens { font: 650 22px/1.25 var(--serif); letter-spacing: -0.014em; text-wrap: balance; }
+.end-when { padding-top: 20px; }
+.opens { margin-top: auto; padding-top: 6px; font-size: 19px; }
+.land .land-end h2 { margin-top: 24px; font: 600 16px/1.4 var(--sans); letter-spacing: 0; color: var(--ink2); }
+.end-ways { display: grid; gap: 10px; margin-top: 2px; }
+.end-ways .link { font-weight: 650; font-size: 18px; }
+.end-ways p { max-width: 32em; text-wrap: pretty; }
+
+/* Plus has one thing in it then, so the free card sets its list in two columns and the two end together */
+@media (min-width: 1100px) {
+  .offers.is-soon .offer:first-child .has { grid-template-columns: 1fr 1fr; gap: 9px 28px; }
+}
+
+/* ---------- About and Help before the app opens: in the frame of the site ---------- */
+.is-about .about-ways { margin-top: 14px; }
+.is-help .help { padding: 0; max-width: 40em; }
+.is-help .site-aside p, .is-about .site-aside section p { margin-top: 5px; }
+@media (min-width: 900px) {
+  .is-about .site-lead, .is-help .site-lead { min-height: 0; }
+  .is-about .about-grid { gap: 34px 48px; }
+  .is-about h2, .is-help h2 { font-size: 22px; }
+}
+
+/* ---------- the three tools in the foot, above the pages that every site has ---------- */
 .last-ways { display: grid; gap: 2px; }
 @media (min-width: 900px) { .last-ways { justify-items: end; } .last-in:has(.last-ways) { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 48px; } }
