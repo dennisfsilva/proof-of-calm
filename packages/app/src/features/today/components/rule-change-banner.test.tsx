@@ -157,14 +157,15 @@ describe('RuleChangeBanner', () => {
     });
   });
 
-  // The notice is the German rules file's own sentence (26i's evaluator saw Portugal's English one on a German screen).
-  it('a German screen with a PT rule change shows the German sentence, with no lang="en"', async () => {
-    const rules = await loadRules('PT', 'de');
+  // The notice is the translated rules file's own sentence, not the English file's.
+  it('a pt-PT screen with a PT rule change shows the Portuguese sentence, with no lang="en"', async () => {
+    const rules = await loadRules('PT', 'pt-PT');
     const notice = rules?.status.changeNotice;
-    if (rules === null || notice == null) throw new Error('no German PT notice');
+    if (rules === null || notice == null) throw new Error('no Portuguese PT notice');
     expect(notice).not.toBe(PORTUGAL.status.changeNotice);
-    await mount({ rules, changeNotice: notice, locale: 'de' });
-    const escaped = notice.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    await mount({ rules, changeNotice: notice, locale: 'pt-PT' });
+    // The query reads the page's text with each no-break space as a plain one, so the notice is read the same way.
+    const escaped = notice.replace(/\s+/gu, ' ').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
     expect(await screen.findByText(new RegExp(`: ${escaped}$`, 'u'))).toBeDefined();
     expect(document.body.querySelector('[lang="en"]')).toBeNull();
   });
