@@ -1,1 +1,69 @@
-/* ---------- the icons and the picture a link shows (js/brand.js) ---------- */
+/* ---------- the icons, and the picture a link shows (js/brand.js): two pages for the owner's eye ----------
+   Both stand on the frame of the site's pages and use its whole width on a computer. Greys and grounds of a phone, a browser or a chat are
+   theirs and not ours; they are here so that our own pieces can be judged among them. */
+
+/* a file has no night: an icon and a link's picture keep the values of the day (tokens.css, the light :root) */
+.is-icons, .is-share { --day-i1: #2e143c; --day-i2: #884373; --day-i3: #bd736a; --day-i4: #f0a267; }
+.og {
+  --ground: #ffffff; --ink: #24122f;
+  --a0: #d77f39; --a1: #bd736a; --a2: #a15c74; --a3: #884373; --a4: #76366b; --a5: #642963;
+  --a6: #58245c; --a7: #4c1f54; --a8: #411a4c; --a9: #371744; --a10: #2e143c; --a11: #261034;
+  --o0: #24122f; --o1: #24122f; --o2: #ffffff; --o3: #ffffff; --o4: #ffffff; --o5: #ffffff;
+  --o6: #ffffff; --o7: #ffffff; --o8: #ffffff; --o9: #ffffff; --o10: #ffffff; --o11: #ffffff;
+}
+
+.show + .show, .link-show + .link-show { margin-top: 56px; }
+.is-icons h2, .is-share h2 { font: 650 26px/1.16 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+.show-say p, .link-show > p { margin-top: 8px; font-size: 17.5px; line-height: 1.5; max-width: 29.5em; text-wrap: pretty; }
+.show-in { margin-top: 20px; }
+.is-icons figcaption, .is-share figcaption { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--ink2); }
+/* the panels run from edge to edge of a phone, as the strip does */
+.bleed { display: grid; margin: 0 calc(-1 * var(--pad)); }
+
+/* one colour */
+.ink-panel { padding: 26px var(--pad); background: #ffffff; color: #24122f; }
+.ink-panel.is-night { background: #1c1422; color: #fbeadf; }
+.ladder { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 20px; }
+.ladder span { display: grid; gap: 8px; justify-items: start; }
+.ladder small { font-size: 13px; line-height: 1; opacity: 0.72; font-variant-numeric: tabular-nums; }
+
+.uses { display: grid; gap: 28px; }
+.themed > div { display: flex; gap: 16px; }
+.pinned > div { display: flex; align-items: flex-end; height: 44px; padding: 0 8px; background: #dfe1e5; border-radius: 7px 7px 0 0; overflow: hidden; }
+.pinned i { display: grid; place-items: center; width: 40px; height: 36px; color: #24122f; }
+.pinned i.is-on { background: #ffffff; border-radius: 7px 7px 0 0; }
+.pinned b { width: 16px; height: 16px; border-radius: 4px; background: #a9adb4; }
+.pinned .is-wide { display: flex; gap: 9px; width: 150px; padding-left: 10px; }
+.pinned u { width: 84px; height: 7px; border-radius: 4px; background: #a9adb4; }
+.stamped > div { display: flex; align-items: center; gap: 14px; padding: 24px; background: #ffffff; color: #000000; border: 1px solid #d5d2d8; font: 650 27px/1 var(--serif); letter-spacing: -0.012em; }
+
+/* a phone's first screen */
+.phone-wall { padding: 26px var(--pad) 22px; background: #e8eaed; color: #202124; }
+.phone-wall.is-night { background: #17191c; color: #f1f3f4; }
+.phone-wall ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px 0; max-width: 460px; margin: 0 auto; }
+.phone-wall li { display: grid; gap: 7px; justify-items: center; font-size: 12.5px; line-height: 1.2; text-align: center; }
+.is-phone ul { grid-template-columns: repeat(4, 1fr); max-width: 350px; }
+.is-phone i, .is-apple { width: 60px; height: 60px; border-radius: 13.4px; background: #c3c6cb; }
+.is-phone .is-apple { background: none; }
+.is-phone.is-night i { background: #3a3d42; }
+.is-phone li:not(:has(span))::after { content: ''; width: 38px; height: 7px; margin: 4px 0; border-radius: 4px; background: #c3c6cb; }
+.is-phone.is-night li:not(:has(span))::after { background: #3a3d42; }
+.is-phone span { white-space: nowrap; }
+
+@media (max-width: 359px) {
+  .phone-wall:not(.is-phone) ul { grid-template-columns: repeat(3, 1fr); }
+  .stamped > div { padding: 24px 18px; font-size: 24px; white-space: nowrap; }
+}
+
+@media (min-width: 900px) {
+  .is-icons .site-body, .is-share .site-body { grid-column: 1 / -1; margin-top: 64px; }
+  .show { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .show-say { padding-right: 64px; }
+  .show-in { margin-top: 4px; }
+  .show + .show { margin-top: 84px; }
+  .is-icons h2, .is-share h2 { font-size: 32px; }
+  .bleed { margin: 0; }
+  .bleed.is-two { grid-template-columns: 1fr 1fr; }
+  .ink-panel, .phone-wall { padding: 32px; }
+  .uses { grid-template-columns: auto 1fr; gap: 36px 48px; }
+}
