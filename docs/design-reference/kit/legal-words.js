@@ -255,4 +255,35 @@ POC.legalWords = {
       ] },
     ],
   },
+
+  /* the three pages a person lands on by accident: a title, a sentence, and the ways on, each [page, name, what is there] */
+  uk: {
+    title: ['Not available in the United Kingdom', 'Indisponível no Reino Unido'],
+    lead: ['The United Kingdom has its own rules on how crypto may be promoted, and Proof of Calm is not set up to meet them, so it is not offered there.', 'O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o Proof of Calm não está preparado para as cumprir, por isso não está disponível lá.'],
+    ways: [
+      ['terms', null, ['What Proof of Calm is, and who provides it', 'O que é o Proof of Calm, e quem o fornece']],
+      ['privacy', null, ['What leaves your device, and who receives it', 'O que sai do dispositivo, e quem o recebe']],
+      ['risk', null, ['What can go wrong with crypto', 'O que pode correr mal com a cripto']],
+      ['cookies', null, ['What your browser keeps', 'O que o navegador guarda']],
+      ['contact', null, ['How to write, and to whom', 'Como escrever, e a quem']],
+    ],
+  },
+  offline: {
+    title: ['No connection', 'Sem ligação'],
+    lead: ['This page could not be loaded, because this device has no connection to the internet right now.', 'Não foi possível abrir esta página, porque este dispositivo está sem ligação à internet.'],
+    body: [
+      { soon: ['A page of this site that is already open keeps working, the calculator too. This one can be loaded as soon as the connection is back.', 'Uma página deste site que já esteja aberta continua a funcionar, a calculadora incluída. Esta pode abrir-se assim que a ligação voltar.'] },
+      { open: ['The app works without one. Your record is on this device, with the last prices it has and their date. This page can be loaded as soon as the connection is back.', 'A aplicação funciona sem ligação. O registo está neste dispositivo, com os últimos preços que tem e a data deles. Esta página pode abrir-se assim que a ligação voltar.'] },
+    ],
+    again: ['Try again', 'Tentar de novo'],
+    app: ['Open the app', 'Abrir a aplicação'],
+  },
+  notfound: {
+    title: ['Page not found', 'Página não encontrada'],
+    lead: ['There is no page at this address. It may have been typed wrong, or the page may have moved.', 'Não há nenhuma página neste endereço. Pode ter sido mal escrito, ou a página pode ter mudado de sítio.'],
+    ways: {
+      soon: [['landing', ['The first page', 'A página inicial'], ['What Proof of Calm is, and when it opens', 'O que é o Proof of Calm, e quando abre']], ['calculator', ['The 365-day calculator', 'A calculadora dos 365 dias'], ['The day a purchase has been held for 365 days', 'O dia em que uma compra completa 365 dias']], ['guide', ['The guide to tax in Portugal', 'O guia do IRS'], ['What the law says, with its sources', 'O que diz a lei, com as fontes']]],
+      open: [['landing', ['The first page', 'A página inicial'], ['What Proof of Calm is', 'O que é o Proof of Calm']], ['home', ['Your record', 'O registo'], ['The app, with what is on this device', 'A aplicação, com o que está neste dispositivo']], ['help', ['Help', 'Ajuda'], ['Answers, and how to write', 'Respostas, e como escrever']]],
+    },
+  },
 };

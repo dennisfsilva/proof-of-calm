@@ -61,8 +61,19 @@ function legalPage(c, page) {
   return [];
 }
 
+/** The ways on from a page that is not the one somebody wanted: a name, and what is there. */
+const waysHTML = (c, list, label) => `<nav class="go-on" aria-label="${label}"><ul>${list.map(([to, name, what]) => `<li><a href="${c.href(to)}"><b>${c.t(...(name ?? LEGAL.names[to]))}</b><span>${c.t(...what)}</span></a></li>`).join('')}</ul></nav>`;
+/** The page shown in the United Kingdom has a header and a foot of its own: nothing on it leads to a tool, Pricing or the app (ADR-0029). */
+const ukHTML = (c) => `<div class="site is-${c.lang} is-service"><header class="land-top"><span class="brand">${mark(30)}Proof of Calm</span><nav aria-label="${c.t('Language', 'Língua')}">${langHTML(c)}</nav></header>
+  <main class="site-main"><h1>${c.t(...LEGAL.uk.title)}</h1><p class="site-lead">${c.t(...LEGAL.uk.lead)}</p><div class="site-body">${waysHTML(c, LEGAL.uk.ways, c.t(...LEGAL.siblings))}</div></main>
+  <footer class="land-last"><p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></footer></div>`;
+
 /** c.screen says which one: uk, offline or notfound. */
 function servicePage(c, page) {
-  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: { uk: c.t('Not in the United Kingdom', 'No Reino Unido, não'), offline: c.t('No connection', 'Sem ligação'), notfound: c.t('Page not found', 'Página não encontrada') }[c.screen] });
+  if (c.screen === 'uk') { page.innerHTML = ukHTML(c); return []; }
+  const words = LEGAL[c.screen], open = c.app !== 'soon';
+  const body = c.screen === 'notfound' ? waysHTML(c, legalNow(c, words.ways), c.t('Ways on', 'Por onde seguir'))
+    : `<div class="text">${words.body.map((x) => legalBlockHTML(c, x)).join('')}</div><p class="service-go">${open ? `<a class="btn is-plain" href="${c.href('home')}">${c.t(...words.app)}</a>` : ''}<a class="${open ? 'link' : 'btn is-plain'}" href="${c.href('offline')}">${c.t(...words.again)}</a></p>`;
+  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body });
   return [];
 }
