@@ -66,8 +66,10 @@ function legalPage(c, page) {
 const waysHTML = (c, list, label) => `<nav class="go-on" aria-label="${label}"><ul>${list.map(([to, name, what]) => `<li><a href="${c.href(to)}"><b>${c.t(...(name ?? LEGAL.names[to]))}</b><span>${c.t(...what)}</span></a></li>`).join('')}</ul></nav>`;
 /** The foot of the two pages whose reader can follow no link to the rest of the site: the page is not for them, or there is no connection. */
 const shortFootHTML = (c) => `<footer class="land-last"><p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></footer>`;
+/** The top of the same two pages: the mark and the name, which lead nowhere. ways: what stands across from them. */
+const shortTopHTML = (ways = '') => `<header class="land-top"><span class="brand">${mark(30)}Proof of Calm</span>${ways}</header>`;
 /** The page shown in the United Kingdom has a header and a foot of its own: nothing on it leads to a tool, Pricing or the app (ADR-0029). */
-const ukHTML = (c) => `<div class="site is-${c.lang} is-service"><header class="land-top"><span class="brand">${mark(30)}Proof of Calm</span><nav aria-label="${c.t('Language', 'Língua')}">${langHTML(c)}</nav></header>
+const ukHTML = (c) => `<div class="site is-${c.lang} is-service">${shortTopHTML(`<nav aria-label="${c.t('Language', 'Língua')}">${langHTML(c)}</nav>`)}
   <main class="site-main"><h1>${c.t(...LEGAL.uk.title)}</h1><p class="site-lead">${c.t(...LEGAL.uk.lead)}</p><div class="site-body">${waysHTML(c, LEGAL.uk.ways, c.t(...LEGAL.siblings))}</div></main>
   ${shortFootHTML(c)}</div>`;
 
@@ -76,6 +78,7 @@ function servicePage(c, page) {
   if (c.screen === 'uk') { page.innerHTML = ukHTML(c); return []; }
   const words = LEGAL[c.screen];
   const body = c.screen === 'notfound' ? waysHTML(c, words.ways, c.t('Ways on', 'Por onde seguir')) : `<p class="service-go"><a class="btn" href="${c.href('home')}">${c.t(...words.app)}</a></p>`;
-  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body, foot: c.screen === 'offline' ? shortFootHTML(c) : undefined });
+  const alone = c.screen === 'offline' ? { top: shortTopHTML(), foot: shortFootHTML(c) } : {};
+  page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body, ...alone });
   return [];
 }

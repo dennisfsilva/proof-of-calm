@@ -149,8 +149,8 @@ approved, but for one line on the import screen, in the same table.
 | The picture a link shows, for the site and for the calculator | `#share` |
 
 There is one page for a device without a connection, before and after the opening: only the app keeps files on a device, so
-only a device that has the app can show it. Its foot is the short one of the page for the United Kingdom, since the links of
-the usual foot need a connection.
+only a device that has the app can show it. Its header is the mark and the name alone, and its foot the short one of the page
+for the United Kingdom, since the links of the usual two need a connection.
 
 **New words on pages that were approved, before and after the opening**
 
@@ -239,8 +239,8 @@ Each has a default, which counts until the owner says otherwise.
   public record page (`storesTab`): that page leaves before the site opens.
 - The count of price requests on Privacy before the opening. The page says that such a request is not recorded. On the day the
   trial's first request of the day is counted, the row of the open state goes in, and its sentence on devices with it.
-- "The day the app last asked for prices" on Cookies, after the opening. Whether keeping that day on the device needs consent
-  is open (`docs/LEGAL.md` §9, the counts at the server).
+- "When the app last asked for prices" on Cookies, after the opening. The app keeps that time so as not to ask too often.
+  Whether it may also decide what is counted is open (`docs/LEGAL.md` §9, the counts at the server).
 - "Authorisation" on Contact, a row of its table. `docs/LEGAL.md` §5 still quotes the sentence that stood there before and
   follows with the page.
 - The empty date field of the calculator and of the landing page. On a Portuguese phone it shows the phone's own pattern. The

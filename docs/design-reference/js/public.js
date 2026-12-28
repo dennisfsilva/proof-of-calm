@@ -15,11 +15,11 @@ const siteIndexHTML = (c, list) => `<details class="site-index"${isWide() ? ' op
 /**
  * The whole page as a string. title, lead and date are words; body and aside are HTML; everything but the title may be left out.
  * index: [[id, heading], ...] for a long page. motto: true on About only (docs/UX.md §3). Long text in body or aside stands in <div class="text"> (its type: css/site.css).
- * foot: only where the usual one does not fit. cls names the page for its own styles. asideFirst: true puts the aside before the index and the body, for the eye on a phone and for the keyboard everywhere.
+ * top and foot: only where the usual ones do not fit. cls names the page for its own styles. asideFirst: true puts the aside before the index and the body, for the eye on a phone and for the keyboard everywhere.
  */
-function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, body = '', aside = '', asideFirst = false, motto = false, foot = landFootHTML(c, { motto, tools: true }) }) {
+function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, body = '', aside = '', asideFirst = false, motto = false, top = landTopHTML(c), foot = landFootHTML(c, { motto, tools: true }) }) {
   const beside = aside ? `<aside class="site-aside">${aside}</aside>` : '';
-  return `<div class="site is-${c.lang}${cls ? ' ' + cls : ''}">${landTopHTML(c)}<main class="site-main"><h1>${title}</h1>${lead ? `<p class="site-lead">${lead}</p>` : ''}${date ? `<p class="site-date">${date}</p>` : ''}
+  return `<div class="site is-${c.lang}${cls ? ' ' + cls : ''}">${top}<main class="site-main"><h1>${title}</h1>${lead ? `<p class="site-lead">${lead}</p>` : ''}${date ? `<p class="site-date">${date}</p>` : ''}
     ${asideFirst ? beside : ''}${index ? siteIndexHTML(c, index) : ''}<div class="site-body">${body}</div>${asideFirst ? '' : beside}</main>${foot}</div>`;
 }
 /* the address of this mock-up is the screen, so a link to a place on the page moves there by hand. A link to a field names in data-top what comes to the top with it. */
