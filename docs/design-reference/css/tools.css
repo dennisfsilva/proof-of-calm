@@ -1,1 +1,52 @@
-/* ---------- the calculator, What to keep, the guide and the answers to the question (js/tools.js) ---------- */
+/* ---------- the tools of the site: the calculator, What to keep, the guide, one question and its answers ---------- */
+
+/* the last line of a tool: the way to the other two */
+.tool-next, .tool-soon { font: 400 20px/1.4 var(--serif); letter-spacing: -0.012em; max-width: 27em; text-wrap: pretty; }
+.tool-next a { font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
+.tool-soon + .tool-next { margin-top: 12px; }
+
+/* one question, apart from the tool above it */
+.asked { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.asked h2 { font: 650 20px/1.25 var(--serif); letter-spacing: -0.01em; }
+.asked p { display: flex; gap: 10px; margin-top: 12px; }
+.asked .btn { min-width: 104px; }
+
+/* ---------- the calculator ---------- */
+.is-calculator .site-body { margin-top: 26px; }
+.calc-ask .quiet { margin-top: 8px; }
+.calc-out { display: flex; flex-direction: column; margin-top: 20px; }
+.calc-out .field { margin: 0 calc(var(--pad) * -1); min-height: 268px; }
+.calc-out .field-in { padding-top: 20px; }
+.calc-out .facts { padding-top: 6px; }
+.calc-out .is-leap { margin-top: 6px; }
+.turn-day { font: 650 min(76px, calc(100cqi * 1.62 / var(--n)))/1 var(--serif); letter-spacing: -0.036em; margin: 4px 0 2px -0.035em; font-variant-numeric: lining-nums; }
+.turn-day span { display: block; white-space: nowrap; }
+.calc-out .facts > div:first-child { border-top: 0; }
+.calc-out .is-none { border-bottom: 1px solid var(--rule); }
+.calc-out:has(.calc-none) + .rule { border-top-color: transparent; }
+/* no day yet: the place of the answer, as pale as the first stripe of a new record and as tall as the field that comes */
+.calc-none { min-height: var(--field, 268px); margin: 0 calc(var(--pad) * -1); padding: 20px var(--pad); background: var(--tint); font: 650 26px/1.2 var(--serif); letter-spacing: -0.018em; text-wrap: balance; }
+.calc-out.is-probe { position: absolute; visibility: hidden; margin: 0; }
+.calc-do { padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+.calc-do .btn { width: 100%; }
+.calc-do .quiet { min-height: 2.9em; margin-top: 8px; text-wrap: pretty; }
+.calc-count { margin-top: 40px; }
+.calc-end { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+
+@media (min-width: 900px) {
+  .tool-next, .tool-soon { font-size: 22px; }
+  .is-calculator .site-body { grid-column: 1 / -1; margin-top: 44px; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto 1fr; }
+  .calc-ask { grid-area: 1 / 1; padding-right: 64px; }
+  .calc-count { grid-area: 2 / 1 / span 2; margin-top: 44px; padding-right: 64px; }
+  .calc-count.text h2 { font-size: 26px; }
+  .calc-count.text { font-size: 17px; }
+  .calc-main { grid-area: 1 / 2 / span 2; }
+  .calc-end { grid-area: 3 / 2; }
+  .calc-out { margin-top: 0; }
+  .calc-out .field, .calc-none { --pad: 32px; margin: 0; }
+  .calc-out .field { min-height: 330px; }
+  .turn-day { font-size: min(104px, calc(100cqi * 1.62 / var(--n))); }
+  .calc-do .btn { width: auto; min-width: 280px; }
+  .calc-do .quiet { min-height: 1.45em; }
+  .asked { grid-column: 2; }
+}
