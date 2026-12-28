@@ -11,7 +11,7 @@ const daysBeforeSwap = (c) => c.t('Articles 10 and 43 do not say whether the day
 const nextHTML = (words) => `<p class="tool-next">${words}</p>`;
 const to = (c, screen, words) => `<a href="${c.href(screen)}">${words}</a>`;
 /** One question at the foot of the three tools, in Portuguese only (docs/PRODUCT.md, section 8). What it is for, and two links. */
-const askedHTML = (c) => (c.lang === 'pt' ? `<section class="asked" aria-labelledby="h-asked"><h2 id="h-asked">Também tens ações ou ETFs?</h2><p>É para decidirmos se o registo as aceita um dia. Contamos o sim ou o não, sem saber de quem é.</p><p class="asked-ways"><a class="btn is-plain" href="${c.href('answer', 'yes')}">Sim</a><a class="btn is-plain" href="${c.href('answer', 'no')}">Não</a></p></section>` : '');
+const askedHTML = (c) => (c.lang === 'pt' ? `<section class="asked" aria-labelledby="h-asked"><h2 id="h-asked">Também tens ações ou ETFs?</h2><p>É para decidirmos se, um dia, o registo também serve para isso. Contamos o sim ou o não, sem saber de quem é.</p><p class="asked-ways"><a class="btn is-plain" href="${c.href('answer', 'yes')}">Sim</a><a class="btn is-plain" href="${c.href('answer', 'no')}">Não</a></p></section>` : '');
 
 /* ---------- a small calendar file, made on the device ---------- */
 /** A button that saves one, and the line under it. Both things the line says hold its place from the start, so nothing below moves. */

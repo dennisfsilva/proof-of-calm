@@ -138,7 +138,7 @@ approved.
 | Pricing before the app opens: "Before you sell" is absent, the day stands where the button was, and "Why is it free, then?" is the first question and open | `#pricing?app=soon` |
 | Help and About before the app opens: pages of the site, without the app's navigation. About says the opening day in its first lines, and who makes it before anything else | `#help?app=soon`, `#about?app=soon` |
 | The calculator, before a day is chosen: the rule stands above the field | `#calculator`, `#calculator?app=soon` |
-| Its answers: the 365th day ahead, already past, for a purchase not made yet, and across a leap year. The answer is in a phone's first screen. Two days that fall together are said once. The button puts the days into a calendar, dark while the 365th day is ahead and outlined when only a birthday is left; once the app is open, it starts a record instead | `#calculator/young?app=soon`, `#calculator/past?app=soon`, `#calculator/ahead?app=soon`, `#calculator/leap?app=soon` |
+| Its answers: the 365th day ahead, already past, for a purchase not made yet, and across a leap year. The answer is in a phone's first screen. Two days that fall together are said once. The button offers one day for the calendar: the 365th while it is ahead, on a dark button, and the next birthday once it is past, on an outlined one. Only when a 29 February puts the 365th day a day before the first birthday, and both are ahead, does it offer the two; once the app is open, it starts a record instead | `#calculator/young?app=soon`, `#calculator/past?app=soon`, `#calculator/ahead?app=soon`, `#calculator/leap?app=soon` |
 | What to keep: for Kraken and Trade Republic, where the file is; the print button before the list, which prints on two sheets | `#keep` |
 | The guide: each subject once, and the 365 days written | `#guide` |
 | The question about shares and ETFs, under the three tools in Portuguese, and its two answers, which lead on to the landing page | `#calculator?lang=pt`, `#answer/yes?lang=pt`, `#answer/no?lang=pt` |
@@ -157,7 +157,7 @@ device, so only a device that already has the app can show it.
 |---|---|---|---|
 | Landing page, the hard days | As it was | «Foi de propósito que escolhemos um ano difícil para o exemplo.» | Without «para o exemplo» |
 | Landing page, the second hard day | "21 November 2026: almost three years in, and 11 % under."; "21 November 2026, the same day: almost eleven years in." | «21 de novembro de 2026: quase três anos a comprar, e tudo vale menos 11 % do que custou.»; «21 de novembro de 2026, o mesmo dia: quase onze anos a comprar.» | Nothing stood there |
-| Landing page, under the chart: the credit, chosen by the days shown (`packages/data/DATA-LICENSE.md`, Credit) | "Reference closes derived from Kraken and Bitstamp public data, or Kraken’s own close where it is the only one"; for a record that ends before 27 November 2026, "Reference closes: Kraken’s own daily closes, from Kraken public data" | «Fechos de referência, de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse»; «Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken» | Nothing stood there |
+| Landing page, under the chart: the credit, chosen by the days shown (`packages/data/DATA-LICENSE.md`, Credit) | "Reference closes derived from Kraken and Bitstamp public data, or Kraken’s own close where it is the only one"; for a record that ends before 27 November 2026, "Reference closes: Kraken’s own daily closes, from Kraken public data" | «Fechos de referência derivados de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse que vale»; «Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken» | Nothing stood there |
 | Landing page, under "It costs" | "Later there may be one thing to buy, once: Plus, about €39." | «Mais tarde poderá haver uma só coisa para comprar, uma única vez: o Plus, cerca de 39 €.» | "there will be", «haverá», which promised a sale without a day |
 | Pricing, under the title | "One day there may be one thing to buy, once." | «Um dia poderá haver uma só coisa para comprar, uma única vez.» | "there will be", «haverá» |
 | Pricing, what is free | "Every purchase, sale and transfer" | «Todas as compras, vendas e transferências» | ", without a limit", «, sem limite»: a record has a largest size (`docs/DOMAIN.md`) |
@@ -207,9 +207,9 @@ Each has a default, which counts until the owner says otherwise.
    the first screen. Default: both stay.
 2. The second hard day. It stands ready if the exchanges do not allow 6 December. The purchase of 21 November 2024 turns two
    on that day, so the sample of three years also says so: a birthday and a fall on one screen. Default: 6 December stays.
-3. The calendar files, both only before the opening: one with a purchase's days, from the calculator, and one with the day of
-   the opening, from the end of the landing page and of the calculator. No approved screen of the site had one. Default: both
-   stay.
+3. The calendar files, both only before the opening: one with a purchase's next day, from the calculator, and one with the day
+   of the opening, on a button of its own, from the end of the landing page and of the calculator. No approved screen of the site
+   had one. Default: both stay.
 4. What stands on the landing page, Pricing, Help and About before the app opens, and that nothing there leads into the app.
    Default: as drawn.
 5. "Tu" on the calculator, on What to keep and on Contact. `docs/BRAND.md` §2 allows it in the app and on the landing page
