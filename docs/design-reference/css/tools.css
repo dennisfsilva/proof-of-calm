@@ -47,12 +47,20 @@
 .calc-end .calendar-file + .tool-next { margin-top: 28px; }
 
 /* ---------- What to keep ---------- */
+.keep-warm { display: block; margin-top: 10px; }
+/* said before the list, because the ticks are lost: how to leave with it */
+.keep-first { display: grid; gap: 14px; margin-bottom: 40px; }
+.keep-first p { max-width: 34em; text-wrap: pretty; }
 .keep-group + .keep-group { margin-top: 40px; }
 .keep-group h2 { font: 650 24px/1.18 var(--serif); letter-spacing: -0.018em; text-wrap: balance; }
 .keep-group .ticks { margin-top: 12px; border-bottom: 1px solid var(--rule); }
 .keep-group .tickrow b { font-size: 18px; line-height: 1.35; }
 .keep-group .tickrow .quiet { margin-top: 2px; max-width: 36em; text-wrap: pretty; }
-.keep-note { margin-top: 20px; max-width: 36em; text-wrap: pretty; }
+/* where the file is, under the words of its item and in line with them */
+.keep-group .how { margin: 2px 0 20px; padding-left: 38px; font-size: 16px; }
+.keep-group .how h3 { font-size: 16px; font-weight: 650; }
+.keep-group .how dl > div:last-child { border-bottom: 1px solid var(--rule); }
+.keep-group .how p { margin-top: 11px; color: var(--ink2); max-width: 36em; text-wrap: pretty; }
 .keep-end { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .keep-go { display: grid; gap: 10px; margin-top: 18px; }
 .keep-go + .tool-next { margin-top: 28px; }
@@ -73,6 +81,7 @@
   .is-keep .site-body { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
   .is-keep .site-body > * { grid-column: 2; }
   .is-keep .keep-group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  .keep-first { grid-template-columns: 1fr auto; align-items: center; gap: 32px; }
   .keep-group h2 { padding: 9px 64px 0 0; font-size: 26px; }
   .keep-group .ticks { margin-top: 0; }
   .keep-go { grid-template-columns: auto auto; justify-content: start; }
@@ -102,21 +111,26 @@
 
 /* the list on paper: black on white whatever the screen wears, and only the list */
 @media print {
-  .is-keep :is(.land-top nav, .keep-note, .keep-end, .asked), .is-keep .land-last { display: none; }
-  .is-keep, .is-keep * { color: #000; }
+  .is-keep :is(.land-top nav, .keep-first, .keep-end, .asked), .is-keep .land-last { display: none; }
+  .is-keep, .is-keep * { color: #000 !important; }
   .is-keep .site-main { display: block; padding: 0; }
   .is-keep .land-top { padding: 0 0 14px; }
   .is-keep h1 { font-size: 26pt; }
   .is-keep .site-lead { margin-top: 8px; font-size: 13pt; }
   .is-keep .site-date { margin-top: 6px; font-size: 10pt; }
   .is-keep .site-body { display: block; margin-top: 18px; }
-  .is-keep .keep-group { display: block; margin-top: 18px; }
+  .is-keep .keep-group { display: block; margin-top: 18px; break-inside: avoid; }
   .keep-group h2 { padding: 0; font-size: 14pt; break-after: avoid; }
   .keep-group .ticks { margin-top: 6px; border-color: #999; }
   .keep-group .tickrow { padding: 6px 0 7px; border-color: #999; break-inside: avoid; }
   .keep-group .tickrow b { font-size: 11pt; }
   .keep-group .tickrow .quiet { margin-top: 0; font-size: 10pt; line-height: 1.35; }
   .keep-group .tickrow .quiet { max-width: none; }
+  .keep-group .how { margin: 0 0 8px; padding-left: 30px; font-size: 10pt; break-inside: avoid; }
+  .keep-group .how h3 { font-size: 10pt; }
+  .keep-group .how dl { margin-top: 2px; }
+  .keep-group .how dl > div { grid-template-columns: 110px 1fr; padding: 3px 0; border-color: #999; }
+  .keep-group .how p { margin-top: 4px; max-width: none; }
   .keep-group .tick-box { width: 16px; height: 16px; margin-top: 2px; border-color: #000; background: none; }
   .keep-group .tickrow input:not(:checked) + .tick-box svg { visibility: hidden; }
   .keep-group .tickrow input:checked + .tick-box { background: none; border-color: #000; }
