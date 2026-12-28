@@ -68,6 +68,8 @@
 /* ---------- the guide ---------- */
 .is-guide .text > p + section { margin-top: 36px; }
 .is-guide blockquote { margin: 16px 0 0; padding-left: 18px; border-left: 3px solid var(--rule2); font-family: var(--serif); max-width: var(--measure); text-wrap: pretty; }
+/* the two questions under "What is declared" are found in the index too, one step in */
+.is-guide .site-index :is([data-to="g-only"], [data-to="g-never"]) { padding-left: 18px; }
 .is-guide blockquote + p { color: var(--ink2); font-size: 0.92em; }
 .guide-end { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
 
