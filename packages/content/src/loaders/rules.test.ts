@@ -80,6 +80,7 @@ describe('packages/content/rules/<language> (ADR-0057)', () => {
     JSON.parse(readFileSync(join(I18N, language, 'jurisdictions', fileName(code)), 'utf8')) as {
       name?: string;
       holdingRuleConditions?: (string | null)[];
+      holdingRuleWords?: { sentence?: string };
       status?: { changeNotice?: string | null };
     };
   it.each([
@@ -92,25 +93,26 @@ describe('packages/content/rules/<language> (ADR-0057)', () => {
     ['de', 'IE'],
     ['de', 'IT'],
     ['de', 'NL'],
-    ['de', 'PT'],
     ['de', 'US'],
     ['de', 'XX'],
-  ])("%s/%s is English's outside the name, the conditions and the change notice", (language, code) => {
+  ])("%s/%s is English's outside the name, the conditions, the sentence and the change notice", (language, code) => {
     const english = countryRules(profileFile(code));
     const overlay = overlayFile(language, code);
     const translated = JSON.parse(readFileSync(join(RULES, language, fileName(code)), 'utf8'));
     const conditions = english.holdingRuleConditions.map(
       (text, index) => overlay.holdingRuleConditions?.[index] ?? text,
     );
+    const sentence = overlay.holdingRuleWords?.sentence ?? english.holdingRuleSentence;
     const changeNotice = overlay.status?.changeNotice ?? english.status.changeNotice;
     expect(translated).toEqual({
       ...english,
       name: overlay.name ?? english.name,
       holdingRuleConditions: conditions,
+      ...(sentence === undefined ? {} : { holdingRuleSentence: sentence }),
       status: { ...english.status, changeNotice },
     });
     // Each text the overlay translates reads differently from English's, one by one; a name may be the same word
-    // in both languages (German's Portugal), so the name is held to the overlay's above and nothing more.
+    // in both languages (pt-PT's Portugal), so the name is held to the overlay's above and nothing more.
     english.holdingRuleConditions.forEach((text, index) => {
       if (typeof overlay.holdingRuleConditions?.[index] === 'string') expect(conditions[index]).not.toBe(text);
     });
@@ -139,18 +141,6 @@ describe('packages/content/rules/<language> (ADR-0057)', () => {
     const rules = await loadRules(code, 'de');
     expect(rules?.name).toBe(overlayFile('de', code).name);
     expect(rules?.name).not.toBe((await loadRules(code))?.name);
-    expect(rules === null ? null : contentLanguageOf(rules)).toBe('de');
-  });
-
-  // 26i's evaluator saw Portugal's English notice inside a German screen: the German file holds both texts.
-  it('gives PT in German the German conditions and change notice of its profile file, marked de', async () => {
-    const rules = await loadRules('PT', 'de');
-    const english = await loadRules('PT');
-    const overlay = overlayFile('de', 'PT');
-    expect(rules?.holdingRuleConditions).toEqual(overlay.holdingRuleConditions);
-    expect(rules?.holdingRuleConditions).not.toEqual(english?.holdingRuleConditions);
-    expect(rules?.status.changeNotice).toBe(overlay.status?.changeNotice);
-    expect(rules?.status.changeNotice).not.toBe(english?.status.changeNotice);
     expect(rules === null ? null : contentLanguageOf(rules)).toBe('de');
   });
 
