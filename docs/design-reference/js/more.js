@@ -193,7 +193,7 @@ function helpHTML(c) {
   return soon ? sitePageHTML(c, { cls: 'is-help', title: c.w.help, lead: c.t(`How the record will work when the app opens on <span class="nw">${c.f.date('2027-04-01')}.</span>`, `Como vai funcionar o registo quando a aplicação abrir, a <span class="nw">${c.f.date('2027-04-01')}.</span>`), body: list + '</div>', aside: end }) : `${list}\n    ${end}</div>`;
 }
 function aboutHTML(c) {
-  const soon = c.app === 'soon', maker = `<section><h2>${c.t('Who makes it', 'Quem o faz')}</h2><p>${c.t('I’m <span class="blank-name">[name]</span>, and I make Proof of Calm by myself.', 'Sou <span class="blank-name">[nome]</span>. O Proof of Calm é feito só por mim.')}</p><p><span class="blank-name">[${c.t('address', 'morada')}]</span></p></section>`;
+  const soon = c.app === 'soon', maker = `<section><h2>${c.t('Who makes it', 'Quem o faz')}</h2><p>${c.t('I’m <span class="blank-name">[name]</span>, and I make Proof of Calm by myself.', 'Sou <span class="blank-name">[nome]</span>. O Proof of Calm é feito só por mim.')}</p><p><span class="blank-name">[email]</span></p></section>`;
   const ways = (list) => list.map(([to, ...x]) => `<a class="link" href="${c.href(to)}">${c.t(...x)}</a>`).join(''), legal = [['terms', 'Terms', 'Termos'], ['risk', 'Risk', 'Risco']];
   const what = c.t('A private record of the crypto you bought: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compraste: quanto pagaste, quanto vale e há quanto tempo a tens.');
   const grid = `<div class="about-grid">${soon ? '' : `<section><h2>${c.t('What it is', 'O que é')}</h2><p>${what}</p></section>`}

@@ -167,7 +167,7 @@ for the United Kingdom, since the links of the usual two need a connection.
 | Help, "Which price is used?" | "The last daily close, in the currency of your record." | «O último fecho diário, na divisa do teu registo.» | "in euros", «em euros» |
 | Help, "What happens when I sell?" | As it was | «Uma venda tira unidades primeiro das compras mais antigas, no sítio onde vendeste.» | Without «primeiro» |
 | Import, where the file is at Kraken: Kraken itself says up to a week | "It can take from a few minutes to a week." | «Pode demorar de uns minutos a uma semana.» | "It can take a few minutes.", «Pode demorar uns minutos.» |
-| Help and About, two blanks | "[email]" on Help | «[email]» on Help, «[morada]» on About | "[address]", «[endereço]» |
+| Help and About, the address to write to | "[email]" | «[email]» | "[address]", «[endereço]» |
 | Landing page and About, at the end of "What leaves this device" | "The answers to one question about shares and ETFs, at the end of three pages in Portuguese, are counted in the same way." | «As respostas a uma pergunta sobre ações e ETFs, no fim de três páginas em português, são contadas da mesma maneira.» | Nothing stood there |
 
 The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages of their own; they led to About before.
