@@ -14,10 +14,10 @@ const askedHTML = (c) => (c.lang === 'pt' ? `<section class="asked" aria-labelle
 
 /* ---------- a small calendar file, made on the device ---------- */
 /** A button that saves one, and the line under it. Both things the line says hold its place from the start, so nothing below moves. */
-const calendarHTML = (c, save, before, cls = '') => `<div class="calendar"><button type="button" class="btn${cls}" data-calendar>${save}</button><p class="quiet" role="status"><span>${before}</span><span>${c.t('File saved. Open it to add it to your calendar.', 'Ficheiro guardado. Abre-o para o juntares ao teu calendário.')}</span></p></div>`;
+const calendarFileHTML = (c, save, before, cls = '') => `<div class="calendar-file"><button type="button" class="btn${cls}" data-calendar-file>${save}</button><p class="quiet" role="status"><span>${before}</span><span>${c.t('File saved. Open it to add it to your calendar.', 'Ficheiro guardado. Abre-o para o juntares ao teu calendário.')}</span></p></div>`;
 /** The day the app opens, for whoever would like to know it that day. In soon only; the landing page has it too. */
-const openingDayHTML = (c) => calendarHTML(c, c.t('Add 1 April to a calendar', 'Pôr o 1 de abril no calendário'), c.t('A small file. No email.', 'Um ficheiro pequeno. Sem email.'), ' is-plain');
-document.addEventListener('click', (e) => e.target.closest?.('[data-calendar]')?.closest('.calendar').classList.add('is-saved'));
+const openingDayHTML = (c) => calendarFileHTML(c, c.t('Add 1 April to a calendar', 'Pôr o 1 de abril no calendário'), c.t('A small file. No email.', 'Um ficheiro pequeno. Sem email.'), ' is-plain');
+document.addEventListener('click', (e) => e.target.closest?.('[data-calendar-file]')?.closest('.calendar-file').classList.add('is-saved'));
 
 /* ---------- the calculator ---------- */
 const FIRST_DAY = '2009-01-03';
