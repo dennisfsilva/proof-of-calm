@@ -29,13 +29,13 @@ test('the service worker controls Today after a reload, holds the shell and answ
     const found: string[] = [];
     for (const name of await caches.keys()) {
       const keys = await (await caches.open(name)).keys();
-      for (const path of ['/app', '/~offline']) {
+      for (const path of ['/planner', '/~offline']) {
         if (keys.some((key) => new URL(key.url).pathname === path)) found.push(path);
       }
     }
     return [...new Set(found)].sort();
   });
-  expect(precached).toEqual(['/app', '/~offline']);
+  expect(precached).toEqual(['/planner', '/~offline']);
 
   await context.setOffline(true);
   await page.goto('/today');
