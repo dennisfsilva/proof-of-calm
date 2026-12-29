@@ -446,6 +446,26 @@ passes, its navigation adapter; `packages/ui` imports no router.
 
 ## 8. Component inventory (shadcn on Base UI, restyled; `packages/ui`)
 
+**The approved look** has parts of its own, in new files beside the planner's (ADR-0071 item 3). No screen uses them
+yet. Each one's stories show it in every state built, in light and dark.
+
+- **ActionButton**: solid (ink, `press` under a pointer) or plain (clear with an ink border, `wash` under a pointer),
+  `min-h-action` high with `text-lead` at 600, or `size="small"`, 44 px high with `text-body`. Pressed, it shrinks
+  to 0.98. A long label takes a second line inside it. `actionClasses` gives a plain anchor the same look, for a page
+  without a script.
+- **TextLink**: a link on a line of its own, 44 px high, at 600, with a faint underline that is full under a pointer;
+  `quiet` is `text-small` at 500 in `ink-2`.
+- **IconButton**: one icon in a 44 px square, `wash` under a pointer, 0.94 pressed. Its `aria-label` is required.
+- **Choice**: one of a few, as toggle buttons with exactly one pressed, never radio buttons. The arrows move the focus,
+  Enter or Space chooses, and pressing the chosen one keeps it. The focus ring lies 5 px inside the option, in
+  `on-ink` on the chosen one, because the group cuts its corners.
+- **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
+
+**None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
+not built here and belongs to the change that builds the import.
+
+The rest of this section is the planner's.
+
 Button (primary: `accent` fill with `on-accent` text; secondary: outline in `line-2`; ghost; link;
 destructive: `negative`), Input (text and numeric with `inputmode="decimal"`, date), Select,
 Segmented control (range selector, currency toggle, the entry sheet's choice of kinds), Coin chip (swatch dot + ticker + amount),
