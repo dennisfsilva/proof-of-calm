@@ -19,7 +19,7 @@ Pinned in `pnpm-workspace.yaml`; decided in ADR-0005, ADR-0016 to ADR-0045 and A
 All commands from the repo root.
 
 - Install: `pnpm install --frozen-lockfile` (install scripts are off except the `allowBuilds` list in `pnpm-workspace.yaml`)
-- Dev server: `pnpm dev` (apps/web on http://localhost:3000)
+- Dev server: `pnpm dev` (apps/web on http://localhost:3000; the planner at `/planner`)
 - Storybook: `pnpm storybook` (packages/ui on http://localhost:6006 and packages/app on http://localhost:6007; theme, motion and text-size toolbars, and in packages/app a language toolbar (English, pt-PT or German), the seven viewports); static build: `pnpm storybook:build`
 - Typecheck: `pnpm typecheck` (apps/web also checks the service worker against `apps/web/tsconfig.sw.json`)
 - Lint, format, the dependency rule, the styling lint (no hex colours, px font sizes, font families or removed outlines outside `packages/ui/src/styles`), the docs lint and the size lint: `pnpm lint` (fix formatting: `pnpm lint:fix`); on their own: `pnpm lint:docs` (paths, commands, ADR numbers and owned literals in the documents), `pnpm lint:size` (source files over 400 lines); dead code: `pnpm lint:dead`
@@ -44,7 +44,7 @@ All commands from the repo root.
 
 ## Structure
 
-- `apps/web`: the Vite host (ADR-0045; the shell `apps/web/app.html`, the one API function `apps/web/server/api.ts`, the counting middleware `apps/web/middleware.ts`, `apps/web/vercel.json` with the headers, the hashed CSP and the UK route, the service worker `apps/web/src/sw.ts`, the prerendered site pages `apps/web/src/site`, e2e). `apps/mobile`: the Vite static-export host for Capacitor (hash location). The build served as Vercel would: `node tools/serve/vercel-local.ts`.
+- `apps/web`: the Vite host (ADR-0045; the planner's document `apps/web/planner.html`, the one API function `apps/web/server/api.ts`, the counting middleware `apps/web/middleware.ts`, `apps/web/vercel.json` with the headers, the hashed CSP and the UK route, the service worker `apps/web/src/sw.ts`, the prerendered site pages `apps/web/src/site`, e2e). `apps/mobile`: the Vite static-export host for Capacitor (hash location). The build served as Vercel would: `node tools/serve/vercel-local.ts`.
 - `packages/app`: the product (features, lib, messages). `packages/core`: pure domain logic, 100 % coverage. `packages/ui`: tokens, components, charts, Storybook. `packages/content`: jurisdictions, templates, facts, banned words. `packages/data`: the price history's schemas and publish switch, and the reference closes in EUR (`packages/data/prices`).
 - `packages/config`: TypeScript bases, the dependency-cruiser rules and the hosts' Vite factory with its plugins (`packages/config/vite`). `tools/`: repository scripts. `docs/`: specs, standards, ADRs, research. The package map, what each owns and the dependency rule: `docs/ARCHITECTURE.md`. Standards: `docs/ENGINEERING.md`.
 
