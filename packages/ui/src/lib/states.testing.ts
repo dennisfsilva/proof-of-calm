@@ -17,6 +17,28 @@ export function showStates(): () => void {
   return () => style.remove();
 }
 
+/**
+ * A story's `beforeEach`: the page's rules for a pointer that can hover do not apply while the story is up, as under a
+ * finger. The browser's touch emulation is no way to do this. Switched off again it leaves the pointer of the machine
+ * and not the one its flags gave it, so on a machine without a mouse every later story in that browser lost its hover.
+ */
+export function underAFinger(): () => void {
+  const asked = [...document.styleSheets].flatMap((sheet) => hoverRules(sheet.cssRules));
+  const before = asked.map((rule) => rule.media.mediaText);
+  for (const rule of asked) rule.media.mediaText = 'not all';
+  return () => {
+    for (const [at, rule] of asked.entries()) rule.media.mediaText = before[at] ?? '';
+  };
+}
+
+/** Every `@media (hover: hover)`, at any depth. */
+function hoverRules(rules: CSSRuleList): CSSMediaRule[] {
+  return [...rules].flatMap((rule) => {
+    const inner = rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule ? hoverRules(rule.cssRules) : [];
+    return rule instanceof CSSMediaRule && /hover:\s*hover/.test(rule.media.mediaText) ? [rule, ...inner] : inner;
+  });
+}
+
 /** A colour token of the look and theme on screen, written as a computed style writes it. */
 export function token(name: `--${string}`): string {
   const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
