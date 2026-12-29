@@ -105,12 +105,12 @@ A promise, kept in code and checked by tests (ADR-0028, ADR-0039, `docs/SECURITY
 - the record lives on the device; nobody else has a copy, and so nobody else can bring it back;
 - no account, no cookie that needs consent, no third-party script, no analytics kit, no exchange login, no wallet
   address;
-- three things reach the server: the app's requests for prices (once a day the newest close of every coin, and a coin's
-  own history when it is first needed; never an amount), the requests for public pages, and a short report when a
-  browser blocks something on a page (what it blocked, and nothing else);
+- three things reach the server: the app's requests for prices (the newest close of every coin, at most once an hour
+  until it has yesterday's, and a coin's own history when it is first needed; never an amount), the requests for public
+  pages, and a short report when a browser blocks something on a page (what it blocked, and nothing else);
 - counted, by day and with nothing that says who it was: how often each of the main public pages is opened, the answers
-  to one question (§8), and how often the small daily file is asked for, which tells on how many devices the app was
-  opened;
+  to one question (§8), and how often the small daily file is sent with yesterday's close in it, which tells on about
+  how many devices the app was opened;
 - the host receives the internet address of every request, as every website's does. The landing page and About say what
   matters of this in three sentences, and the privacy notice says all of it;
 - a file that is imported is read on the device and goes nowhere.
@@ -136,10 +136,10 @@ device, the words change in the same pull request.
 - **On sale from about May 2027, and not before all of this is true**: a legal form that can invoice, an address, a
   merchant of record's yes in writing, the price-data answer, and a read of the law on the seller's duties (ADR-0068).
   Until then the pricing page says "Not on sale yet. Nothing here can be bought today."
-- **One read is due earlier, before the pricing page is public**: whether "Before you sell", paid and built on one
-  person's record, comes near legal consultation in Portugal, which it is an offence even to advertise there
-  (`docs/LEGAL.md` §9). Until it is clear, Pricing names the document alone. If the answer is no, Plus is the document,
-  and the owner decides again what it costs.
+- **One question is weighed before the pricing page is public**: whether "Before you sell", paid and built on one
+  person's record, comes near legal consultation in Portugal, which it is an offence even to advertise there. The read
+  of 29 December 2026 left it open (`docs/LEGAL.md` §9). Until the owner has weighed it, Pricing names the document
+  alone. If the answer is no, Plus is the document, and the owner decides again what it costs.
 - **"What is free stays free, and nothing that was typed in is ever locked away."** From the day that sentence is public
   it is a promise a person may rely on. Nobody charges for the record itself after that.
 
@@ -177,9 +177,10 @@ open, and nobody can after that**: a target moved in June tells nobody anything.
 **The one figure that decides: opens a day.** When it is opened, the app asks for one small file with the newest close
 of every coin, and once it has yesterday's close it does not ask again that day. The landing page and every sample carry
 their own prices and never ask. The server counts a request when the file it sends back already holds yesterday's close
-(ADR-0072 item 18, its corrections of 2026-12-29). So the count is the number of devices on which the app was opened
-that day once the closes were out, in the morning, with no idea whose they are. Read: the average of June, less the
-owner's own and without any day that had no new closes.
+(ADR-0072 item 18, its corrections of 2026-12-29). The closes come out in the morning. So the count is the number of
+devices on which the app was opened that day after they were out, with no idea whose they are, and a device opened only
+before that is missed. Read: the average of June, less the owner's own. A day on which the closes reached `main` after
+12:00 UTC, or not at all, is left out; the repository's history holds the hour.
 
 | June's average | The answer | What it means |
 |---|---|---|
