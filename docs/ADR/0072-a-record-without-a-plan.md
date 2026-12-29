@@ -158,3 +158,5 @@ over whole. The approved screen draws one coin, so a list would have asked for a
 - **Consent.** An address picked by a time the device keeps would need it, on our own reading
   (`docs/research/legal-counts-2026-12.md`, question 2). Whether counting a request that a script sends needs it at all
   stays open in `docs/LEGAL.md` §9 (L1).
+- **Consequences, the second request's words.** There is no second request. `docs/PRODUCT.md` §5 and §8 say the new rule
+  since this day; the privacy notice gets its words in the pull request that builds the request.

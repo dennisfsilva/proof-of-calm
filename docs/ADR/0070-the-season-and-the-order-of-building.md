@@ -91,3 +91,6 @@ before choosing; the owner chose without it, and the sitting stays open and free
   mailbox. The legal form is a step of the same two months because the sale in May waits for it. It does not hold up
   the public site: on the legal pages the owner is a private person until the product can take a payment
   (`docs/LEGAL.md` §9, Settled, 2026-12-11).
+- 2026-12-29, item 7: the app's "one request a day" is now a request answered with yesterday's close. The app may ask
+  more than once a day, and the count shows on about how many devices it was opened after the closes were out (ADR-0072
+  item 18, its corrections of 2026-12-29).
