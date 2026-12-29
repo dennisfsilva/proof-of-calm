@@ -1,0 +1,52 @@
+import { clamp } from './chart-geometry';
+import { SERVER_FRAME, type StripFrame } from './strip-shapes';
+import type { Measure } from './strip-years';
+
+// What the browser measures of a strip, for strip-shapes.ts. A token's value comes back as it was written, clamp()
+// and rem included, so what a token does to a part is measured and no token is read.
+
+const styleOf = (root: Element, part: string) =>
+  getComputedStyle(root.querySelector(`[data-slot="strip-${part}"]`) ?? root);
+
+const px = (length: string) => Number(length.replace('px', ''));
+
+/** By a canvas: WebKit's getComputedTextLength leaves the letter spacing out. */
+function measureIn(weight: string, family: string): Measure {
+  const canvas = document.createElement('canvas').getContext('2d');
+  if (!canvas) return SERVER_FRAME.measure.year;
+  return (text, size) => {
+    canvas.font = `${weight} ${size}px ${family}`;
+    return canvas.measureText(text).width;
+  };
+}
+
+/** Null while the strip has no width: in a closed part of the page, and in jsdom. */
+export function measureStrip(root: Element): StripFrame | null {
+  const picture = styleOf(root, 'picture');
+  const width = px(picture.width);
+  if (!(width > 0)) return null;
+  return {
+    box: { width, dots: clamp(Math.round(devicePixelRatio), 1, 3), yearGap: px(picture.columnGap) },
+    side: px(styleOf(root, 'line').paddingLeft),
+    year: px(picture.fontSize),
+    measured: true,
+    measure: { year: measureIn(picture.fontWeight, picture.fontFamily) },
+  };
+}
+
+/** Calls `redraw` when the width, the text size or a typeface changes; returns what ends it. */
+export function watchStrip(root: Element, redraw: () => void): () => void {
+  let watching = true;
+  const again = () => {
+    if (watching) redraw();
+  };
+  const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(again);
+  size?.observe(root);
+  document.fonts?.ready.then(again);
+  document.fonts?.addEventListener('loadingdone', again);
+  return () => {
+    watching = false;
+    size?.disconnect();
+    document.fonts?.removeEventListener('loadingdone', again);
+  };
+}

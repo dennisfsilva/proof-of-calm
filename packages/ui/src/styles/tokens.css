@@ -110,6 +110,12 @@
   --stack-xl: 2.5rem;
   --pad: 1.25rem; /* the page's side */
 
+  /* The strip (docs/DESIGN.md §8); a place with other measures sets them on it by a class. */
+  --strip-height: 106px;
+  --strip-gap: 3.5px; /* before a new year */
+  --strip-year: 1.3125rem;
+  --strip-rise: 14px; /* a raised stripe's; RISE in src/lib/strip-shapes.ts holds it too */
+
   /* Touch (docs/DESIGN.md §6) */
   --target: 2.75rem; /* 44 px */
   --target-gap: 0.5rem; /* 8 px between adjacent targets */
@@ -239,6 +245,9 @@
 @media (width >= 56.25rem) {
   :root {
     --pad: 2.25rem;
+    --strip-height: 124px;
+    --strip-gap: 5px;
+    --strip-year: 1.4375rem;
     --type-figure: 4.625rem;
     --type-figure-leading: 1.08;
     --type-age: 6.5rem;
