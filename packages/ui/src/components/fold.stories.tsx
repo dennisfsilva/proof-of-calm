@@ -163,10 +163,11 @@ const Years = () => (
   </table>
 );
 
-// Under the chart: the quiet one, with a table that keeps its own look.
+// Under the chart: the quiet one, with a table that keeps its own look. It stands clear of the page's corner: a test
+// has no margin there, and Chromium in CI may rest a pointer on it, under which the quiet one is in ink.
 export const SmallAndQuiet: Story = {
   render: () => (
-    <div lang="pt-PT">
+    <div lang="pt-PT" className="p-stack-md">
       <Fold shape="small" quiet title="Ver em tabela">
         <Years />
       </Fold>
