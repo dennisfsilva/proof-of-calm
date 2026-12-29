@@ -216,14 +216,18 @@ export const LargeText: Story = {
   ),
   play: async ({ canvas }) => {
     const groups = ['De quem é o registo', 'O que adicionar'].map((name) => canvas.getByRole('group', { name }));
-    // At 100 % each stands in one row, as drawn.
-    for (const [size, high] of [
-      ['100%', [1, 1]],
-      ['200%', [2, 3]],
+    // At 100 % each stands in one row, as drawn. At 200 % both wrap; into how many rows hangs on the platform, whose
+    // letters differ in width by a fraction of a pixel.
+    for (const [size, wraps] of [
+      ['100%', false],
+      ['200%', true],
     ] as const) {
       document.documentElement.style.fontSize = size;
       await expect(groups.map(cut), size).toEqual([[], []]);
-      await expect(groups.map(rows), size).toEqual(high);
+      await expect(
+        groups.map((group) => rows(group) > 1),
+        size,
+      ).toEqual([wraps, wraps]);
       await expect(groups.map(narrow), size).toEqual([[], []]);
     }
   },
