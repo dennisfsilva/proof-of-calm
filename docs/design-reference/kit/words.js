@@ -58,7 +58,7 @@
       kept: w('Kept on this device. No account.', 'Guardado neste dispositivo. Sem conta.'),
 
       /* ---- the public page ---- */
-      start: w('Start your record', 'Começar o registo'),
+      start: w('Start your record', 'Registar a primeira compra'),
       startSmall: w('No account. Stays on this device. Free.', 'Sem conta. Fica neste dispositivo. Grátis.'),
       tryIt: w('See it with sample data', 'Ver com dados de exemplo'),
       freeRecord: w('The record itself is free.', 'O registo em si é grátis.'),

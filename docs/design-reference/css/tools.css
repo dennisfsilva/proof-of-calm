@@ -1,6 +1,6 @@
-/* ---------- the tools of the site: the calculator, What to keep, the guide, one question and its answers ---------- */
+/* ---------- the tools of the site: What to keep, the guide, one question and its answers ---------- */
 
-/* the last line of a tool: the way to the other two */
+/* the last line of a tool: the way on */
 .tool-next, .tool-soon { font: 400 20px/1.4 var(--serif); letter-spacing: -0.012em; max-width: 27em; text-wrap: pretty; }
 .tool-next a { white-space: nowrap; font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
 .tool-soon + .tool-next { margin-top: 12px; }
@@ -19,37 +19,6 @@
 .asked .asked-ways { display: flex; gap: 10px; margin-top: 16px; }
 .asked .btn { min-width: 104px; }
 
-/* ---------- the calculator: title, rule, day and answer stand together in the first screen of a phone ---------- */
-.is-calculator .site-main { padding-top: 14px; }
-.is-calculator h1 { font-size: min(32px, 8.2vw); }
-.is-calculator .site-lead { margin-top: 12px; font-size: 18.5px; line-height: 1.35; }
-.is-calculator .site-body { margin-top: 0; }
-.calc-rule { padding: 0; border: 0; }
-.calc-rule details[open] { padding-bottom: 8px; }
-.calc-ask { margin-top: 10px; }
-.calc-ask .quiet { margin-top: 7px; }
-.calc-out { margin-top: 16px; }
-.calc-out .field { margin: 0 calc(var(--pad) * -1); }
-.calc-out .field-in { padding-top: 18px; padding-bottom: 24px; }
-.calc-out .field-in:has(+ .ruler) { padding-bottom: 0; }
-.field .is-more { margin-top: 2px; text-wrap: balance; }
-.calc-out .facts { padding-top: 6px; border-bottom: 1px solid var(--rule); }
-.calc-out .facts > div:first-child { border-top: 0; }
-.turn-day { font: 650 min(76px, calc(100cqi * 1.62 / var(--n)))/1.05 var(--serif); letter-spacing: -0.036em; margin: 4px 0 2px -0.035em; font-variant-numeric: lining-nums; }
-.turn-day span { display: block; white-space: nowrap; }
-/* no day yet: a low place, as pale as the first stripe of a new record. It grows when an answer comes, below the box the person is looking at */
-.calc-none { display: flex; align-items: center; min-height: 120px; margin: 0 calc(var(--pad) * -1); padding: 20px var(--pad); background: var(--tint); font: 650 23px/1.22 var(--serif); letter-spacing: -0.016em; text-wrap: balance; }
-.calc-do { padding-top: 16px; }
-.calc-do .btn { width: 100%; }
-.calc-do .quiet { margin-top: 8px; }
-.calc-count { margin-top: 44px; }
-.calc-end { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--rule); }
-:is(.calc-end, .keep-end) .calendar-file { margin-top: 16px; }
-:is(.calc-end, .keep-end) .calendar-file + .tool-next { margin-top: 28px; }
-/* under an answer the opening day is a link, and its small line stands closer */
-.calc-end .calendar-file:has(.link) { margin-top: 6px; }
-.calc-end .calendar-file .link + .quiet { margin-top: 0; }
-
 /* ---------- What to keep ---------- */
 .keep-warm { display: block; margin-top: 10px; }
 /* said before the list, because the ticks are lost: how to leave with it */
@@ -66,6 +35,8 @@
 .keep-group .how dl > div:last-child { border-bottom: 1px solid var(--rule); }
 .keep-group .how p { margin-top: 11px; color: var(--ink2); max-width: 36em; text-wrap: pretty; }
 .keep-end { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.keep-end .calendar-file { margin-top: 16px; }
+.keep-end .calendar-file + .tool-next { margin-top: 28px; }
 .keep-go { display: grid; gap: 10px; margin-top: 18px; }
 .keep-go + .tool-next { margin-top: 28px; }
 
@@ -90,28 +61,6 @@
   .keep-go { grid-template-columns: auto auto; justify-content: start; }
   .keep-go .btn { min-width: 220px; }
   .tool-next, .tool-soon { font-size: 22px; }
-  /* the day is asked beside the rule and the answer stands under it, so the parts of the body join the grid of the page */
-  .is-calculator .site-main { grid-template-rows: auto auto auto auto auto auto 1fr; padding-top: 34px; }
-  .is-calculator h1 { font-size: 60px; }
-  .is-calculator .site-lead { margin-top: 26px; font-size: 25px; line-height: 1.34; }
-  .is-calculator .site-body { display: contents; }
-  .calc-ask { grid-area: 2 / 1 / span 2; margin-top: 32px; padding-right: 64px; }
-  .calc-ask .quiet { margin-right: -48px; }
-  .calc-rule { grid-area: 3 / 2; margin-top: 4px; }
-  .calc-rule details p { max-width: 42em; }
-  .calc-out { grid-area: 4 / 2; margin-top: 20px; }
-  /* 32 above the day, 107 for it, 56 between: the same distance whatever the length of the rule beside it, its fold open or not */
-  .calc-count { grid-area: 2 / 1 / span 6; margin-top: 195px; padding-right: 64px; }
-  .calc-count.text h2 { font-size: 26px; }
-  .calc-count.text { font-size: 17px; }
-  .calc-end { grid-area: 5 / 2; }
-  .calc-end .tool-next { max-width: 30em; }
-  .is-calculator .asked { grid-area: 6 / 2; }
-  .calc-out .field, .calc-none { --pad: 32px; margin: 0; }
-  .calc-out .field-in { padding-top: 24px; padding-bottom: 30px; }
-  .calc-none { min-height: 150px; font-size: 27px; }
-  .turn-day { font-size: min(104px, calc(100cqi * 1.62 / var(--n))); }
-  .calc-do .btn { width: auto; min-width: 280px; }
   .asked { grid-column: 2; }
 }
 

@@ -55,8 +55,8 @@ How much warmth and wit a place can take. In trouble, wit reads as contempt.
 | Home, Holdings, Transactions, the forms | a word or two | "The units only move when you do." |
 | An empty screen, Help, Settings | a little | "Figures turn into bars, for when somebody looks over your shoulder." |
 | The month and the year | a little | "No purchase this month. Everything else got a month older." |
-| Pricing | a word or two, never beside the price | "The record is free. All of it, for as long as you like. One day there will be one thing to buy, once." |
-| The calculator, the checklist, the guides | a word or two, never beside the rule | none is drawn yet |
+| Pricing | a word or two, never beside the price | "The record is free. All of it, for as long as you like. One day there may be one thing to buy, once." |
+| The checklist, the guide | a word or two, never beside the rule | "It is a chore once. After that you only add the latest year." |
 | The two emails a year | a little | none is written yet |
 | The landing page | the most | "Price alerts. Your phone has enough to say." |
 
@@ -85,7 +85,7 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 | A wrong file | This file could not be read. Your record has not changed. | Não foi possível ler este ficheiro. O teu registo não mudou. |
 | The rule | In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted. | Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater. |
 | Privacy | The app asks our server for the price of your coins, and never says how much you have. | A aplicação pergunta ao nosso servidor o preço das tuas moedas, e nunca lhe diz quanto tens. |
-| Pricing | The record is free. All of it, for as long as you like. One day there will be one thing to buy, once. | O registo é grátis. Todo, e sem prazo. Um dia haverá uma só coisa para comprar, uma única vez. |
+| Pricing | The record is free. All of it, for as long as you like. One day there may be one thing to buy, once. | O registo é grátis. Todo, e sem prazo. Um dia poderá haver uma só coisa para comprar, uma única vez. |
 
 ### How to write one
 
@@ -99,8 +99,9 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 ### Portuguese
 
 - European Portuguese, written natively. **"Tu" in the app and on the landing page; impersonal wherever tax, law or a
-  price is the subject** («Basta escrever uma quantidade para ver de que compras sairia»). Never "você". The owner chose
-  the form from samples.
+  price is the subject** («Basta escrever uma quantidade para ver de que compras sairia»). What to keep, Contact and the
+  question about shares say "tu" for what the person does («O que pagaste, em euros») and stay impersonal for the rule
+  («Pode abater-se, se foi necessária»). Never "você". The owner chose the form from samples.
 - Controls stand in the infinitive: «Adicionar uma compra», «Guardar compra», «Importar um ficheiro».
 - The product's name is masculine: «o Proof of Calm».
 - With "tu", a bare «Compra Bitcoin» is an order to buy. A row of the record says «Compra de Bitcoin», «Venda de Ether».
@@ -132,7 +133,6 @@ One word for one thing, in labels, sentences and documents. A familiar word alwa
 | A rule's date | "turns 365 days old on …" | «faz 365 dias a …» | "reaches", which makes a goal of it; tax-free, unlocked, eligible |
 | The picture | the strip, a stripe, a shade | a faixa, uma risca, um tom | bar chart, timeline |
 | The monthly reminder | Plan; your buy day | Plano; o teu dia de compra | strategy, recurring buy |
-| The public page that works a date out | the question a person types, such as "When is it 365 days old?" | «Quando é que a cripto faz 365 dias?» | "holding-date calculator", which is only our name for it |
 | Where | exchange, wallet, hardware wallet; "where you bought it" | corretora, carteira, carteira física; «onde compraste» | venue, platform, place as a label |
 | Keeping it | Back up; Restore a backup; Move to another device | Cópia de segurança; Restaurar uma cópia; Mudar de dispositivo | save file, record file, sync |
 | In and out | Import a file; Export | Importar um ficheiro; Exportar | connect; download |
@@ -179,7 +179,8 @@ deeper for every full year held. It always fills the width.
 - **It never stands without its line**: "A stripe for each purchase: wider for more money, deeper for longer held." «Uma
   risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.» A judge who had seen nothing before (an AI
   agent) took width for time and colour for profit, until the line said otherwise. It is part of the picture and is
-  never shortened or hidden.
+  never shortened or hidden. One exception: the picture a link shows, where the line and the years would be too small to
+  read.
 - **Years are always said twice**: by a gap where a new calendar year begins, with the year's name under it, or by a
   notch on a purchase's own band. The shades from the fourth year on are too close for an eye to tell apart.
 - **It answers to a finger, a pointer and the arrow keys**: the stripe rises, and the purchase is named.

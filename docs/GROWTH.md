@@ -26,7 +26,7 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
 | When | What | Who |
 |---|---|---|
 | January 2027 | Join the forum and the subreddit as the maker, read their rules, ask the moderators before showing anything | the owner |
-| by 28 February | The landing page and the three Portuguese pages, public and open to search | sessions, once what `docs/PRODUCT.md` §7 names beside that day is settled |
+| by 28 February | The landing page, What to keep and the guide, public and open to search | sessions, once what `docs/PRODUCT.md` §7 names beside that day is settled |
 | March | Two or three creators are asked, with a page that is worth showing | the owner |
 | 1 April | The free app | sessions |
 | April to June | The guide read again each month and dated; what people ask becomes general answers in it | sessions, with the owner's yes |
@@ -104,18 +104,18 @@ In this order: the owner's time goes to the first one that still needs it.
 
 ### 4.1 Search and AI answers
 
-- **Three pages in Portuguese first, each also in English**: on which day each purchase turns 365 days old (the
-  calculator, on hold: `docs/UX.md` §3), what to keep for the tax return (a list one can tick), and one long guide. The
-  first two end in starting a record; the guide exists to be quoted.
-- **Written to be cited**: the answer in the first sentence with its date and source, facts in tables, one page for each
-  question. No page exists only to rank.
+- **Two pages in Portuguese first, each also in English**: what to keep for the tax return, a list one can tick, which
+  ends in starting a record; and one long guide, which exists to be quoted. On which day a purchase turns 365 days old
+  stands in the guide's first part. A calculator for it was drawn and dropped (ADR-0074).
+- **Written to be cited**: the answer in the first sentence with its date and source, facts in tables, one heading for
+  each question. No page exists only to rank.
 - **Words people type**, to be tested, since no volumes are known: «criptomoedas 365 dias», «mais-valias criptoativos
   IRS», «declarar cripto IRS».
 - **Technical**: finished HTML, a sitemap for each language, `hreflang`, the budgets of `docs/ENGINEERING.md`, a page
   rebuilt daily because it shows dates. Every crawler is allowed, the AI ones too. The switch is `PUBLIC_INDEXABLE`
   (`docs/RELEASE.md`). Google Search Console and Bing Webmaster Tools need the owner's accounts (`docs/OWNER-SETUP.md`
   §4).
-- Later, and only if these three bring people: more questions, as pages of the same kind.
+- Later, and only if these two bring people: more questions, as pages of the same kind.
 
 ### 4.2 The forum and the subreddit
 
@@ -148,7 +148,7 @@ with a provider, a consent text and its lines in the privacy notice (`docs/LEGAL
 ### 4.6 App stores, later
 
 Only with a legal entity and with features that need a native app (ADR-0070 item 4). A listing's pictures show the
-strip, a purchase's page and the holding-date calculator, on sample data that is named as such. No UK storefront
+strip and a purchase's page, on sample data that is named as such. No UK storefront
 (ADR-0029).
 
 ## 5. What it does not do, and why
@@ -158,7 +158,7 @@ strip, a purchase's page and the holding-date calculator, on sample data that is
 | Paid advertising | A sale leaves about EUR 29.50, and few clicks become people who keep a record. Google also asks exchanges and wallets for a licence before they advertise in the EU and does not say where a record falls |
 | Affiliate links, paid placements, a revenue share | None at launch, and never an exchange's (`docs/PRODUCT.md` §6) |
 | Referral rewards, giveaways, countdowns, "limited" offers | Pressure, and a poor way to meet people who want calm |
-| More calculators in English | Exchanges and tax vendors own those searches |
+| Calculators in English | Exchanges and tax vendors own those searches |
 | Product Hunt | Small, unreliable, and the wrong people |
 | Germany | Its rule may end, the field is full, and nobody here can judge the copy |
 | A post when prices move | It is what everybody else does |
@@ -171,7 +171,7 @@ By ADR-0063's method: at the server, by path and day, with no identifier, no coo
 
 | Count | What it tells | What it cannot tell |
 |---|---|---|
-| Opens of the landing page, Pricing, each tool and the guide, in each language | Whether a page is found, and which one | People from search engines: a trend, never a verdict |
+| Opens of the landing page, Pricing, What to keep and the guide, in each language | Whether a page is found, and which one | People from search engines: a trend, never a verdict |
 | Requests for the day's closes that are answered with yesterday's close | On about how many devices the app was opened that day after the closes were out (`docs/PRODUCT.md` §8). It is read, and nothing is built to push it up | Who, how often, or with what in it |
 | Opens of the two links under "Do you also hold shares or ETFs?" | Whether the record should widen | Who answered twice |
 | Clicks and search terms, from the owner's search consoles | What people looked for | What they did next |

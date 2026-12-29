@@ -2,12 +2,12 @@
    In Portuguese the pricing page speaks to nobody in particular. */
 const langHTML = (c) => (c.lang === 'pt' ? '<button type="button" class="link is-small lang" data-act="lang:en" lang="en">English</button>' : '<button type="button" class="link is-small lang" data-act="lang:pt" lang="pt">Português</button>');
 const landTopHTML = (c, at = '') => `<header class="land-top"><a class="brand" href="${c.href('landing')}">${mark(30)}Proof of Calm</a><nav aria-label="${c.t('This site', 'Este site')}"><a class="link is-small" href="${c.href('pricing')}"${at === 'pricing' ? ' aria-current="page"' : ''}>${c.t('Pricing', 'Preço')}</a><a class="link is-small is-help" href="${c.href('help')}">${c.w.help}</a>${langHTML(c)}</nav></header>`;
-/** The three pages of the site that work without a record, by the names links give them. */
-const toolsOf = (c) => [['calculator', c.t('The 365-day calculator', 'A calculadora dos 365 dias')], ['keep', c.t('What to keep', 'O que guardar')], ['guide', c.t('The guide to tax in Portugal', 'O guia do IRS')]];
-/** The motto stands above the foot of the landing page, Pricing and About only. The three tools stand in the foot of the pages that were drawn after the approval, and of every page while there is no app to open; there Risk has a link of its own, since it has a page of its own. */
+/** The two pages of the site that work without a record, by the names links give them. */
+const toolsOf = (c) => [['keep', c.t('What to keep', 'O que guardar')], ['guide', c.t('The guide to tax in Portugal', 'O guia do IRS')]];
+/** The motto stands above the foot of the landing page, Pricing and About only. The two tools stand in the foot of the pages that were drawn after the approval, and of every page while there is no app to open; there Risk has a link of its own, since it has a page of its own. */
 const landFootHTML = (c, { motto = true, tools = c.app === 'soon' } = {}) => { const apart = tools || c.app === 'soon', more = `<nav aria-label="${c.t('More pages', 'Mais páginas')}"><a class="link" href="${c.href('pricing')}">${c.t('Pricing', 'Preço')}</a><a class="link" href="${c.href('help')}">${c.w.help}</a><a class="link" href="${c.href('about')}">${apart ? c.t('About', 'Sobre') : c.t('About and risk', 'Sobre e risco')}</a>${apart ? `<a class="link" href="${c.href('risk')}">${c.t('Risk', 'Risco')}</a>` : ''}<a class="link" href="${c.href('contact')}">${c.t('Contact', 'Contacto')}</a><a class="link" href="${c.href('privacy')}">${c.t('Privacy', 'Privacidade')}</a>${langHTML(c)}</nav>`;
   return `<footer class="land-last"><div class="last-in"><div>${motto ? `<p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p>` : ''}<p class="quiet">${c.t('Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.', 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.')}</p></div>
-  ${tools ? `<div class="last-ways"><nav class="is-tools" aria-label="${c.t('Three tools', 'Três ferramentas')}">${toolsOf(c).map(([to, name]) => `<a class="link" href="${c.href(to)}">${name}</a>`).join('')}</nav>${more}</div>` : more}</div></footer>`; };
+  ${tools ? `<div class="last-ways"><nav class="is-tools" aria-label="${c.t('For the tax return', 'Para o IRS')}">${toolsOf(c).map(([to, name]) => `<a class="link" href="${c.href(to)}">${name}</a>`).join('')}</nav>${more}</div>` : more}</div></footer>`; };
 
 /* ---------- the frame of every page of the site but the landing page and Pricing ---------- */
 /** The index of a long page: [[id, heading], ...]. The headings carry these ids. It is closed on a phone; on a computer it stands open beside the text. */
@@ -22,8 +22,10 @@ function sitePageHTML(c, { cls = '', title, lead = '', date = '', index = null, 
   return `<div class="site is-${c.lang}${cls ? ' ' + cls : ''}">${top}<main class="site-main"><h1>${title}</h1>${lead ? `<p class="site-lead">${lead}</p>` : ''}${date ? `<p class="site-date">${date}</p>` : ''}
     ${asideFirst ? beside : ''}${index ? siteIndexHTML(c, index) : ''}<div class="site-body">${body}</div>${asideFirst ? '' : beside}</main>${foot}</div>`;
 }
-/* the address of this mock-up is the screen, so a link to a place on the page moves there by hand. A link to a field names in data-top what comes to the top with it. */
+/* the address of this mock-up is the screen, so a link to a place on the page moves there by hand. A link to a field names in data-top what comes to the top with it, and a link to a place on another page names it in data-then. */
 document.addEventListener('click', (e) => {
+  const then = e.target.closest?.('a[data-then]')?.dataset.then;
+  if (then && !e.ctrlKey && !e.metaKey && !e.shiftKey) document.addEventListener('poc:drawn', () => document.getElementById(then)?.scrollIntoView(), { once: true });
   const a = e.target.closest?.('a[data-to]'), to = a && document.getElementById(a.dataset.to);
   if (!to) return;
   e.preventDefault();
@@ -38,7 +40,6 @@ document.addEventListener('click', (e) => {
 /** The day the app opens. The wink about 1 April stands once on the whole site, on the first screen; everywhere else stands only this. */
 const opensHTML = (c) => c.t(`The app opens on <span class="nw">${c.f.date('2027-04-01')}.</span>`, `A aplicação abre a <span class="nw">${c.f.date('2027-04-01')}.</span>`);
 const soonEndHTML = (c) => `<section class="land-end is-soon"><p class="end-say">${c.t('Yours starts <br>with one.', 'O teu começa <br>com uma compra.')}</p><div class="end-in"><p class="end-when">${opensHTML(c)}</p>${openingDayHTML(c)}<h2>${c.t('What already works', 'O que já funciona')}</h2><ul class="end-ways">${toolsOf(c).map(([to, name], i) => `<li><a class="link" href="${c.href(to)}">${name}</a><p>${[
-  c.t('Give it the day you bought, and it tells you when that purchase turns 365 days old.', 'Dás-lhe o dia em que compraste e ela diz-te quando essa compra faz 365 dias.'),
   c.t('The files and dates from each exchange, before you need them, as a list you can tick.', 'Os ficheiros e as datas de cada corretora, antes que façam falta, numa lista para ires marcando.'),
   c.t('How Portugal taxes crypto, with the sources.', 'Como a cripto paga IRS em Portugal, com as fontes.')][i]}</p></li>`).join('')}</ul></div></section>`;
 

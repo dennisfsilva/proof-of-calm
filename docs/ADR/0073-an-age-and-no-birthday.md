@@ -67,3 +67,10 @@ The counts, how they were made and what they cannot say: `docs/research/age-not-
   plainer than the one before.
 - **What would change it**: five people who own crypto see both headlines, and three of them can say what the product is
   after the old one and not after the new one. The owner may ask them before the site opens. Nothing waits for it.
+
+## Corrections recorded on 2026-12-29
+
+- **Item 6, the button from the opening.** In Portuguese it is «Registar a primeira compra». The session recommended it,
+  and the owner took it the same day, after seeing it drawn beside «Começar o registo». The session's reason: that one
+  stands right above «Sem conta» and can be read as opening an account. In English it stays "Start your record".
+- **"Not decided here".** The owner decided the same day: the calculator gets no page of its own (ADR-0074).

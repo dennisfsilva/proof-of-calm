@@ -12,7 +12,7 @@
   --o6: #ffffff; --o7: #ffffff; --o8: #ffffff; --o9: #ffffff; --o10: #ffffff; --o11: #ffffff;
 }
 
-.show + .show, .link-show + .link-show { margin-top: 56px; }
+.show + .show { margin-top: 56px; }
 .is-icons h2, .is-share h2 { font: 650 26px/1.16 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 .show-say p, .link-show > p { margin-top: 8px; font-size: 17.5px; line-height: 1.5; max-width: 29.5em; text-wrap: pretty; }
 .show-in { margin-top: 20px; }
@@ -56,8 +56,7 @@
 .og .strip-host { position: absolute; top: -14px; }
 .og-open { position: absolute; top: 0; height: 630px; padding: 44px 36px; background: var(--s); color: var(--o); box-shadow: 0 0 0 5px var(--ground); }
 .og-say { font-family: var(--serif); font-weight: 650; line-height: 1.12; letter-spacing: -0.034em; margin: -0.125em 0 0 -0.03em; white-space: nowrap; }
-.og-name { position: absolute; left: 36px; bottom: 44px; display: flex; align-items: center; gap: 15px; font: 650 40px/1 var(--serif); letter-spacing: -0.012em; }
-.og-open:has(.cut) .og-name { bottom: 128px; }
+.og-name { position: absolute; left: 36px; bottom: 128px; display: flex; align-items: center; gap: 15px; font: 650 40px/1 var(--serif); letter-spacing: -0.012em; }
 .og .cut { position: absolute; bottom: 0; width: 5px; height: 40px; margin-left: -2.5px; background: currentColor; font-style: normal; }
 .og .cut.is-five { height: 58px; }
 .og .cut b { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); font: 650 32px/1 var(--serif); }
@@ -87,7 +86,6 @@
   .show-say { padding-right: 64px; }
   .show-in { margin-top: 4px; }
   .show + .show { margin-top: 84px; }
-  .link-show + .link-show { margin-top: 96px; }
   .is-icons h2, .is-share h2 { font-size: 32px; }
   .bleed { margin: 0; }
   .bleed.is-two { grid-template-columns: 1fr 1fr; }

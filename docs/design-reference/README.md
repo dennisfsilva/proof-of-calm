@@ -3,8 +3,8 @@
 Every main screen and state of the app and of the public pages, in the look the owner chose ("The strip"), in English
 and European Portuguese, by day and by night. The owner approved it whole on 2026-12-27 (#932). It replaces the
 prototype of December 2026, which the owner had refused on sight. What was drawn on 28 December 2026 was approved on
-the 29th, but for the calculator's page, which is on hold: "Drawn on 28 December 2026, for the site", below. What changed
-on 29 December follows from the owner's choice and has a section of its own.
+the 29th: "Drawn on 28 December 2026, for the site", below. What changed on 29 December follows from the owner's choices
+and has two sections of its own.
 
 It is a working mock-up and not part of the product: nothing imports it and no build reads it.
 
@@ -18,7 +18,7 @@ Open `index.html` in a browser. There is no server and no build step. The addres
 | Part | Values |
 |---|---|
 | Screen, public pages | `landing`, `pricing` |
-| Screen, the three tools of the site | `calculator`, `keep` (what to keep), `guide`, `answer/yes` and `answer/no` (after the question under the tools, in Portuguese only) |
+| Screen, the two tools of the site | `keep` (what to keep), `guide`, `answer/yes` and `answer/no` (after the question under the tools, in Portuguese only) |
 | Screen, the legal pages | `terms`, `privacy`, `risk`, `cookies`, `contact` |
 | Screen, pages nobody looks for | `uk` (shown in the United Kingdom), `offline`, `notfound` |
 | Screen, the brand | `icons` (the mark in one colour, and cut to a shape), `share` (the picture a link shows), `strip` (a stripe at each age) |
@@ -45,14 +45,14 @@ A picture of one screen, from the repository's root with an absolute file addres
 | `css/tokens.css` | The twelve shades of time held by day and by night, ink, ground, type, spacing, buttons and links |
 | `css/frame.css`, `parts.css`, `screens.css`, `landing.css`, `more.css` | The frame, the shared pieces, the screens, the public pages |
 | `css/site.css` | The frame of every other page of the site, and the type of long text |
-| `css/tools.css`, `legal.css`, `brand.css` | The three tools; the legal pages and the pages nobody looks for; the brand's pictures |
+| `css/tools.css`, `legal.css`, `brand.css` | The two tools; the legal pages and the pages nobody looks for; the brand's pictures |
 | `js/strip.js`, `js/chart.js` | The strip and the one chart |
 | `js/parts.js` | The sentence that says where one stands, rows, dates, the first weeks' calendar, hiding amounts |
 | `js/home.js`, `screens.js`, `more.js`, `back.js` | Home; first visit, Holdings, a purchase, the chart; a coin, an entry, Transactions, Plan, Settings, Help, About; the month and the year |
 | `js/add.js`, `js/forms.js` | Add purchase; the frame every form shares, sale, transfer, edit, plan, calendar |
 | `js/keep.js` | Import with its review, export, backup, restore, another device, install first |
 | `js/landing.js`, `js/public.js` | The landing page; pricing, the foot, the frame of the other pages (`sitePageHTML`) and what stands while there is no app |
-| `js/tools.js`, `js/legal.js`, `js/brand.js` | The calculator, What to keep, the guide, the question and its answers; the legal pages, the United Kingdom, offline, not found; the brand's pictures |
+| `js/tools.js`, `js/legal.js`, `js/brand.js` | What to keep, the guide, the question and its answers; the legal pages, the United Kingdom, offline, not found; the brand's pictures |
 | `kit/legal-words.js` | The words of the legal pages, in both languages |
 | `kit/words.js` | The words several screens share, in both languages. A screen's own words stand in its file as `c.t(English, Portuguese)` |
 | `kit/app.js`, `core.js`, `charts.js`, `data.js` | State and address, a small engine, chart geometry, the invented records |
@@ -105,7 +105,7 @@ its order or its look, but for one shade.
 | Units past the rule's day, in Portuguese | «Com 365 dias ou mais» | «Há 365 dias ou mais», which also means "more than 365 days ago" |
 | A month with no purchase | "No purchase this month. Everything else got a month older." «Um mês sem compras. Tudo o resto ficou um mês mais velho.» | "You bought nothing. That is a month too." |
 | Plan without a day | "Not everyone needs one." «Nem toda a gente precisa de um.» | Nothing stood there |
-| The calculator on the landing page | "In Portugal, the tax rule counts the days too." «Em Portugal, o IRS também conta os dias.» | Nothing said why an age matters |
+| The field for one date, on the landing page | "In Portugal, the tax rule counts the days too." «Em Portugal, o IRS também conta os dias.» | Nothing said why an age matters |
 | "It reads", on the landing page | "For now, the files you can export from Kraken and Trade Republic. The rest you type in: what you paid and the day are enough to begin." «Por agora, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto escreves tu: para começar, basta o que pagaste e o dia.» | "Import reads the export files of Kraken and Trade Republic today. Anything else you type in, one purchase at a time." |
 | The questions on Pricing | «É justo perguntar»; «E se eu nunca comprar o Plus?»; «Dá para ter o registo em dois dispositivos?»; «o que foi escrito nunca fica bloqueado»; «Basta escrever uma quantidade para ver de que compras sairia, e a idade de cada uma.» | Stiffer lines with the same meaning |
 | Hide amounts | "Figures turn into bars, for when somebody looks over your shoulder." | "Figures become solid bars, for a look over your shoulder." |
@@ -150,37 +150,53 @@ no notch changed, and every yearly line is still there.
 | The row of stripes by age (`#strip`) | "A shade deeper." «Já escureceu um tom.», "Two shades deeper." «Já escureceu dois tons.» | "Held one year today." «Faz hoje um ano.» |
 | Terms, what the app shows | It ends with how long each purchase has been held | "… and the day it turns a year older" |
 
+## Decided later on 29 December 2026: the button in April, and no calculator
+
+The owner answered the two questions that were still open: what the button says in Portuguese from 1 April (ADR-0073, its
+corrections), and whether the 365-day calculator gets a page of its own (ADR-0074). The other lines follow from those two
+answers; the owner's yes to the pull request that brings them is the yes to them.
+
+| Where | Now | Before |
+|---|---|---|
+| Landing page and Pricing, the button from the opening | «Registar a primeira compra». In English it stays "Start your record" | «Começar o registo» |
+| The calculator: its page, the picture its link showed and its calendar file with the 365th day | Gone. The landing page keeps "Try it with one date", and the guide says how the days are counted | Drawn on 28 December |
+| Landing page, before the opening | Under the answer to one date stands no further line. "What already works" has two entries | A line that led to the calculator; three entries |
+| What to keep, its last line | "What is taxed and what is declared is in the guide to tax in Portugal." «O que paga IRS e o que se declara está no guia do IRS.» | It named the calculator and the guide |
+| The guide, after its two dates worked out | "For any other purchase, type its date on the front page." «Para qualquer outra compra, basta escrever a data na página inicial.» The link leads to the field | "For any other day, there is the 365-day calculator." «Para qualquer outro dia, há a calculadora dos 365 dias.» |
+| The guide, its last line | "Before the tax return: what to keep from each exchange." «Antes da declaração: o que guardar de cada corretora.» | It named the calculator as well |
+| Terms, before the opening | "Until it opens, the site has a list of what to keep, a guide to tax in Portugal, and these pages." «Até lá, o site tem uma lista do que guardar, um guia do IRS e estas páginas.» | "… a calculator, …", «… uma calculadora, …» |
+| Privacy, what stays on the device | "The date you type on the front page is used inside the page and is not sent." «A data que se escreve na página inicial é usada dentro da própria página e não é enviada.» | "What you type into the calculator is worked out inside the page and is not sent." «O que se escreve na calculadora é calculado dentro da própria página e não é enviado.» |
+| Privacy, the pages that are counted; the page not found, the ways on | The calculator is not among them | It was |
+| The foot, the name a screen reader gives the two links | "For the tax return" «Para o IRS» | "Three tools" «Três ferramentas» |
+| "What leaves this device", on the landing page and on About | The question stands "at the end of two pages in Portuguese", «no fim de duas páginas em português» | "three pages", «três páginas» |
+
 ## Drawn on 28 December 2026, for the site
 
 The owner approved this section on 29 December 2026, with the defaults of its nine points (#949). Left out of that yes
-are the calculator's page, on hold below, and what stands under "What is not final". It draws what the site needs and
-the first approved screens did not show: the pages behind the foot, the three tools, and the weeks in which the site is
-open and the app is not (`app=soon`). Without `app=soon` in the address, the approved pages keep their look and their
-order. Some of their words changed after four people read them through: every line that differs stands in the first
-table of words below. Home and every other screen of the app are as approved, but for one line on the import screen, in
-the same table, and for what changed on 29 December, above.
-
-**On hold since 29 December 2026**, by the owner's word (#949): the calculator's page. No default counts for it. It still
-names a purchase's next birthday, which nothing else here does. If the page stays, it is drawn again without it (ADR-0073).
+is what stands under "What is not final". A page for the 365-day calculator was drawn as well. It was dropped the same
+day (ADR-0074), and its rows are gone from this section. It draws what the site needs and the first approved screens did
+not show: the pages behind the foot, the two tools, and the weeks in which the site is open and the app is not
+(`app=soon`). Without `app=soon` in the address, the approved pages keep their look and their order. Some of their words
+changed after four AI agents had read them through: every line that differs stands in the first table of words below. Home
+and every other screen of the app are as approved, but for one line on the import screen, in the same table, and for what
+changed on 29 December, above.
 
 **Pages and states**
 
 | What | Address |
 |---|---|
-| The landing page before the app opens: on a phone, the first screen holds the headline, one sentence, one button, the opening day and the strip. The button leads down the same page to the sample record, "See it on a hard day" (ADR-0073). Under the answer of "Try it with one date", a line leads to the calculator | `#landing?app=soon` |
+| The landing page before the app opens: on a phone, the first screen holds the headline, one sentence, one button, the opening day and the strip. The button leads down the same page to the sample record, "See it on a hard day" (ADR-0073) | `#landing?app=soon` |
 | The second hard day, for the three years and the eleven | `#landing?day=down2` |
 | Pricing before the app opens: "Before you sell" is absent, the day stands where the button was, and "Why is it free, then?" is the first question and open | `#pricing?app=soon` |
 | Help and About before the app opens: pages of the site, without the app's navigation. About says the opening day in its first lines, and who makes it before anything else | `#help?app=soon`, `#about?app=soon` |
-| The calculator, before a day is chosen: the rule stands above the field | `#calculator`, `#calculator?app=soon` |
-| Its answers: the 365th day ahead, already past, for a purchase not made yet, and across a leap year. The answer is in a phone's first screen. Two days that fall together are said once. The button offers one day for the calendar: the 365th while it is ahead, on a dark button, and the next birthday once it is past, on an outlined one. Only when a 29 February puts the 365th day a day before the first birthday, and both are ahead, does it offer the two; once the app is open, it starts a record instead. Before the opening, the calendar file for 1 April is a button while no day is chosen and a text link under an answer | `#calculator/young?app=soon`, `#calculator/past?app=soon`, `#calculator/ahead?app=soon`, `#calculator/leap?app=soon` |
 | What to keep: for Kraken and Trade Republic, where the file is; the print button before the list, which prints on two sheets. Before the opening it ends with the opening day and its calendar button, which does not print | `#keep`, `#keep?app=soon` |
 | The guide: each subject once, and the 365 days written. Whether the day of purchase itself counts stands under "What the texts we read do not say" | `#guide` |
-| The question about shares and ETFs, under the three tools in Portuguese, and its two answers, which lead on to the landing page. It says why we ask, and that the yes or the no is counted without knowing whose it is | `#calculator?lang=pt`, `#answer/yes?lang=pt`, `#answer/no?lang=pt` |
+| The question about shares and ETFs, under the two tools in Portuguese, and its two answers, which lead on to the landing page. It says why we ask, and that the yes or the no is counted without knowing whose it is | `#keep?lang=pt`, `#answer/yes?lang=pt`, `#answer/no?lang=pt` |
 | The legal pages. Contact opens with how to write and ends with the date of its version; the others begin with that date | `#terms`, `#privacy`, `#risk`, `#cookies`, `#contact` |
 | Three of them before the app opens, each with a last section, "The versions before the opening" (ADR-0071) | `#terms?app=soon`, `#privacy?app=soon`, `#cookies?app=soon` |
 | In the United Kingdom, without a connection, an address that does not exist | `#uk`, `#offline`, `#notfound` |
 | The mark in one colour, and the icon cut to a shape | `#icons` |
-| The picture a link shows, for the site and for the calculator | `#share` |
+| The picture a link shows | `#share` |
 
 There is one page for a device without a connection, before and after the opening: only the app keeps files on a device, so
 only a device that has the app can show it. Its header is the mark and the name alone, and its foot the short one of the page
@@ -201,7 +217,7 @@ for the United Kingdom, since the links of the usual two need a connection.
 | Help, "What happens when I sell?" | As it was | «Uma venda tira unidades primeiro das compras mais antigas, no sítio onde vendeste.» | Without «primeiro» |
 | Import, where the file is at Kraken: Kraken itself says up to a week | "It can take from a few minutes to a week." | «Pode demorar de uns minutos a uma semana.» | "It can take a few minutes.", «Pode demorar uns minutos.» |
 | Help and About, the address to write to | "[email]" | «[email]» | "[address]", «[endereço]» |
-| Landing page and About, at the end of "What leaves this device" | "The answers to one question about shares and ETFs, at the end of three pages in Portuguese, are counted in the same way." | «As respostas a uma pergunta sobre ações e ETFs, no fim de três páginas em português, são contadas da mesma maneira.» | Nothing stood there |
+| Landing page and About, at the end of "What leaves this device" | "The answers to one question about shares and ETFs, at the end of two pages in Portuguese, are counted in the same way." | «As respostas a uma pergunta sobre ações e ETFs, no fim de duas páginas em português, são contadas da mesma maneira.» | Nothing stood there |
 
 The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages of their own; they led to About before.
 
@@ -210,7 +226,6 @@ The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages o
 | Where | English | Portuguese |
 |---|---|---|
 | Landing page, the button | "See a sample" | «Ver um exemplo» |
-| Landing page, under the answer of "Try it with one date" | "To put the day into your calendar, there is the 365-day calculator." | «Para pôr o dia no calendário, há a calculadora dos 365 dias.» |
 | Under it, once on the whole site | "The app opens on 1 April 2027. No joke." | «A aplicação abre a 1 de abril de 2027. E não é mentira.» |
 | The plain section, its title | "What it will do and what it won’t" | «O que vai fazer e o que não vai» |
 | Its four headings | "It will keep", "It will read", "It will leave out", "It will cost" | «Vai guardar», «Vai ler», «Vai deixar de fora», «Vai custar» |
@@ -221,11 +236,10 @@ The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages o
 | "What that will ask of you" «O que isso te vai pedir» | "A backup now and then. We will have no copy, so we could never give yours back." | «Uma cópia de segurança de vez em quando. Não vamos ter nenhuma, por isso nunca te poderíamos devolver a tua.» |
 | "Who makes it" | "No investors, no advertisers and no token, so nobody needs you to open it more often." | «Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes.» |
 | The end of the landing page, under "Yours starts with one." | "The app opens on 1 April 2027."; the button "Add 1 April to a calendar"; "A small file. No email." | «A aplicação abre a 1 de abril de 2027.»; «Pôr o 1 de abril no calendário»; «Um ficheiro pequeno. Sem email.» |
-| Then the three tools, their heading | "What already works" | «O que já funciona» |
-| There, the calculator | "Give it the day you bought, and it tells you when that purchase turns 365 days old." | «Dás-lhe o dia em que compraste e ela diz-te quando essa compra faz 365 dias.» |
+| Then the two tools, their heading | "What already works" | «O que já funciona» |
 | There, What to keep | "The files and dates from each exchange, before you need them, as a list you can tick." | «Os ficheiros e as datas de cada corretora, antes que façam falta, numa lista para ires marcando.» |
 | There, the guide | "How Portugal taxes crypto, with the sources." | «Como a cripto paga IRS em Portugal, com as fontes.» |
-| The names of the three tools, there and in the foot | "The 365-day calculator", "What to keep", "The guide to tax in Portugal" | «A calculadora dos 365 dias», «O que guardar», «O guia do IRS» |
+| The names of the two tools, there and in the foot | "What to keep", "The guide to tax in Portugal" | «O que guardar», «O guia do IRS» |
 | The foot | "About", "Risk", two links | «Sobre», «Risco» |
 | Pricing, in place of the button, and the end of About's first lines | "The app opens on 1 April 2027." | «A aplicação abre a 1 de abril de 2027.» |
 | Pricing, the first line under Plus | "Any year of the record, as a document" | «Qualquer ano do registo, em documento» |
@@ -238,22 +252,22 @@ and the count of devices.
 
 **What the owner was asked for**
 
-Each had a default, and on 29 December 2026 the owner said yes to all of them as they stand here.
+Each had a default, and on 29 December 2026 the owner said yes to all of them. Points 3, 5 and 7 have since lost their
+words on the calculator (ADR-0074).
 
 1. The day of the app's opening, 1 April 2027, and its wink. It is the day of lies in Portugal, and the wink is said once, on
    the first screen. Default: both stay.
 2. The second hard day. It stands ready if the exchanges do not allow 6 December. Default: 6 December stays.
-3. The calendar files, both only before the opening: one with a purchase's next day, from the calculator (on hold with
-   its page, so no default counts for this one), and one with the day of the opening, 1 April, from the end of the
-   landing page, of the calculator and of What to keep. No approved screen of the site had one. Default: the second stays.
+3. The calendar file with the day of the opening, 1 April, from the end of the landing page and of What to keep, only
+   before the opening. No approved screen of the site had one. Default: it stays.
 4. What stands on the landing page, Pricing, Help and About before the app opens, and that nothing there leads into the app.
    The first button of the landing page is settled (ADR-0073). Default: as drawn.
-5. "Tu" on What to keep and on Contact, and on the calculator if its page stays. `docs/BRAND.md` §2 allows it in the app
-   and on the landing page and asks for the impersonal form where tax is the subject. Default: "tu" for what the person
-   does, the impersonal form for the rule, and `docs/BRAND.md` follows once the owner agrees.
+5. "Tu" on What to keep and on Contact. `docs/BRAND.md` §2 allows it in the app and on the landing page and asks for the
+   impersonal form where tax is the subject. Default: "tu" for what the person does, the impersonal form for the rule,
+   and `docs/BRAND.md` follows once the owner agrees.
 6. "No token" on the landing page. It is drawn for the weeks before the opening. Default: it leaves with them, and the
    approved words return. Should it stay?
-7. The foot. Before the opening it carries the three tools, and "Risk" by itself, on every page of the site. After it, the
+7. The foot. Before the opening it carries the two tools, and "Risk" by itself, on every page of the site. After it, the
    approved foot of the landing page and of Pricing has neither. Default: the approved foot returns.
 8. The picture of a link shows the strip without its line and without the years of its stripes, since a preview is too small
    for them. `docs/BRAND.md` §5 says the strip never stands without its line. Default: as drawn, with an exception written
@@ -277,14 +291,17 @@ Each had a default, and on 29 December 2026 the owner said yes to all of them as
   does not decide what is counted: the server does, from its own file (ADR-0072, Corrections recorded on 2026-12-29).
 - "Authorisation" on Contact, a row of its table. `docs/LEGAL.md` §5 still quotes the sentence that stood there before and
   follows with the page.
-- The empty date field of the calculator and of the landing page. On a Portuguese phone it shows the phone's own pattern. The
-  build checks it once on such a phone.
+- The empty date field of the landing page. On a Portuguese phone it shows the phone's own pattern. The build checks it
+  once on such a phone.
 - The falls on Risk. The table lacks the falls since the last highs, and the page says so (#593).
 - The guide. The part on the 365 days is written. Nine other parts and two questions, "I only bought and never sold" «Só
   comprei, nunca vendi» and "I have never declared" «Nunca declarei», stand over a marked blank. Figures and sources come
   with the owner's merge.
 - "What leaves this device" speaks of the question under the Portuguese pages. The sentence goes on a page on the day the
   question does, and not before.
+- "On how many devices the app is opened each day", on the landing page and on About. Privacy has said "roughly" since 29
+  December, because a device that is opened only before the day's closes are out is missed. Whether the short sentence
+  says so too is settled with the legal texts.
 - The field for two emails on the approved landing page. It stays out until its open point in `docs/LEGAL.md` §9 is settled.
 - The ages on the landing page. They are the sample's, on 3 December 2026. The built page works them out for the visitor's
   day, or names the day they are true for.

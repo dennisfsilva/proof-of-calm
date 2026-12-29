@@ -115,6 +115,6 @@
   .is-about h2, .is-help h2 { font-size: 22px; }
 }
 
-/* ---------- the three tools in the foot, above the pages that every site has ---------- */
+/* ---------- the two tools in the foot, above the pages that every site has ---------- */
 .last-ways { display: grid; gap: 2px; }
 @media (min-width: 900px) { .last-ways { justify-items: end; } .last-in:has(.last-ways) { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 48px; } }

@@ -20,9 +20,9 @@
     sample: ['', '1'],
     app: ['open', 'soon'],
   };
-  const SCREENS = ['landing', 'first', 'home', 'holdings', 'purchase', 'chart', 'marks', 'add', 'transactions', 'plan', 'settings', 'strip', 'coin', 'entry', 'edit', 'sale', 'transfer', 'planedit', 'calendar', 'import', 'export', 'backup', 'restore', 'move', 'install', 'help', 'about', 'keys', 'month', 'year', 'pricing', 'calculator', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
+  const SCREENS = ['landing', 'first', 'home', 'holdings', 'purchase', 'chart', 'marks', 'add', 'transactions', 'plan', 'settings', 'strip', 'coin', 'entry', 'edit', 'sale', 'transfer', 'planedit', 'calendar', 'import', 'export', 'backup', 'restore', 'move', 'install', 'help', 'about', 'keys', 'month', 'year', 'pricing', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
   /** The pages of the site, which anyone can open without a record. Nobody's sample is being looked at there, and the app's keys are not theirs. */
-  const PUBLIC = ['landing', 'pricing', 'calculator', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
+  const PUBLIC = ['landing', 'pricing', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
   const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', app: 'open', screen: 'landing', arg: '' };
   const extra = { new: [], steady: [], monthly: [], long: [], many: [], none: [] };
   /* what was changed or deleted in the page, and a plan that was set in it, for each person */
@@ -324,7 +324,7 @@
     host.setAttribute('data-mockup-switch', '');
     const shadow = host.attachShadow({ mode: 'open' });
     const row = (k) => `<label>${LABELS[k][0]}<select data-k="${k}">${Object.entries(LABELS[k][1]).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`;
-    const names = { landing: 'Landing page', first: 'First visit', home: 'Home', holdings: 'Holdings', purchase: 'One purchase', chart: 'The chart, large', marks: 'The marks', coin: 'One coin', transactions: 'Transactions', plan: 'Plan', add: 'Add purchase', sale: 'Add sale', transfer: 'Add transfer', import: 'Import', backup: 'Back up', restore: 'Restore', move: 'Move to another device', export: 'Export', install: 'Install first', calendar: 'Add to calendar', month: 'A month in short', year: 'A year in review', settings: 'Settings', help: 'Help', about: 'About', pricing: 'Pricing', calculator: 'The calculator', keep: 'What to keep', guide: 'The guide', answer: 'After the question', terms: 'Terms', privacy: 'Privacy', risk: 'Risk', cookies: 'Cookies', contact: 'Contact', uk: 'From the United Kingdom', offline: 'Without a connection', notfound: 'Page not found', icons: 'The icons', share: 'What a link shows' };
+    const names = { landing: 'Landing page', first: 'First visit', home: 'Home', holdings: 'Holdings', purchase: 'One purchase', chart: 'The chart, large', marks: 'The marks', coin: 'One coin', transactions: 'Transactions', plan: 'Plan', add: 'Add purchase', sale: 'Add sale', transfer: 'Add transfer', import: 'Import', backup: 'Back up', restore: 'Restore', move: 'Move to another device', export: 'Export', install: 'Install first', calendar: 'Add to calendar', month: 'A month in short', year: 'A year in review', settings: 'Settings', help: 'Help', about: 'About', pricing: 'Pricing', keep: 'What to keep', guide: 'The guide', answer: 'After the question', terms: 'Terms', privacy: 'Privacy', risk: 'Risk', cookies: 'Cookies', contact: 'Contact', uk: 'From the United Kingdom', offline: 'Without a connection', notfound: 'Page not found', icons: 'The icons', share: 'What a link shows' };
     shadow.innerHTML = `<style>
       :host{all:initial}
       details{position:fixed;right:0;top:38%;z-index:2147483000;font:13px/1.35 system-ui,sans-serif;color:#fff}
