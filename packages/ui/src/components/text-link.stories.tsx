@@ -50,7 +50,8 @@ export const States: Story = {
       await expect([drawn.fontSize, drawn.fontWeight]).toEqual(quiet ? ['15px', '500'] : ['16.5px', '600']);
       await expect([drawn.textDecorationLine, drawn.textDecorationThickness]).toEqual(['underline', '1.5px']);
       await expect(drawn.textDecorationColor).toMatch(/ \/ 0\.42\)$/);
-      await expect(getComputedStyle(hover).textDecorationColor).toBe(getComputedStyle(hover).color);
+      const { color, textDecorationColor } = getComputedStyle(hover);
+      await expect([color, textDecorationColor]).toEqual([token('--ink'), token('--ink')]);
       await expect(getComputedStyle(focused).outlineStyle).toBe('solid');
     }
   },
