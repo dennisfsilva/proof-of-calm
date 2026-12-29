@@ -14,4 +14,4 @@ it('starts as documented and refuses a size that is not a number with its usage 
   expect(result.stderr).not.toContain('ERR_MODULE_NOT_FOUND');
   expect(result.stderr).toContain('usage: review.ts');
   expect(result.status).toBe(1);
-}, 30_000);
+});

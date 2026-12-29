@@ -113,7 +113,7 @@ const report = (...args: string[]) =>
   });
 
 describe('the entry', () => {
-  it('prints only lines of its closed set and never a close', { timeout: 30_000 }, async () => {
+  it('prints only lines of its closed set and never a close', async () => {
     const store = mkdtempSync(join(tmpdir(), 'report-entry-'));
     try {
       await writeStore(store, 'kraken', 'BTC-EUR', rows(['2020-01-01', '73519.86420'], ['2020-01-02', '73519.86420']));
@@ -143,7 +143,7 @@ describe('the entry', () => {
       ['--store', join(tmpdir(), 'report-no-such-folder-73519')],
       '--store is not a folder',
     ],
-  ])('refuses %s', { timeout: 30_000 }, (_, args, reason) => {
+  ])('refuses %s', (_, args, reason) => {
     const result = report(...args);
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe(`report refused: ${reason}\n`);

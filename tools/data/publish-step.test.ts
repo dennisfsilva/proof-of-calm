@@ -171,8 +171,7 @@ const head = (bare: string) => {
   }
 };
 
-// Load (2026-12-03): each case runs about 25 git processes; 3 × 30 s as the commit step's test allows.
-describe('the propose step', { timeout: 90_000 }, () => {
+describe('the propose step', () => {
   it('ends quietly when the artefact equals the checkout', () => {
     const { url, ws, sha } = repositories();
     const run = publish(ws, { REMOTE: url, SHA: sha });
@@ -341,7 +340,7 @@ describe('the propose step', { timeout: 90_000 }, () => {
   });
 });
 
-describe('the stray-name refusal', { timeout: 30_000 }, () => {
+describe('the stray-name refusal', () => {
   const strays = (ws: string) =>
     spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', STRAYS], { cwd: ws, env, encoding: 'utf8' });
 

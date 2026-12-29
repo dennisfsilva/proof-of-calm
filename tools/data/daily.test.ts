@@ -152,12 +152,9 @@ const file = (exchange: Exchange, pair: string) => join(store, 'closes', exchang
 
 // Each case runs the whole job over every pair, and its time is the store's writes in the temporary folder: nothing
 // waits for real (the pacers' sleeps and the tries' timeouts only move the fake clock). Alone the slowest case took
-// 191 ms in three runs (the second-run case; the across-midnight one 180 ms, both run the job twice). Under the load
-// of `pnpm check`'s turbo step (six forced runs of `turbo run typecheck lint test validate`, 2026-11-27) the same
-// cases took up to 5.4 s at Vitest's 5,000 ms default, which timed out 3 and then 2 of them in the first three runs, and
-// up to 10,897 ms (the across-midnight case; others 7,065 and 5,083 ms) in the three runs at a 60 s timeout.
-// docs/BUILD-PROMPT.md's rule keeps the worst under a third of the timeout: 10,897 ms is under 15 s, a third of 45 s.
-describe('runDaily', { timeout: 45_000 }, () => {
+// 191 ms in three runs (the second-run case; the across-midnight one 180 ms, both run the job twice), and up to
+// 10,897 ms under the load of `pnpm check`'s turbo step (2026-11-27); one passed 45 s on a busier day (2026-12-29).
+describe('runDaily', () => {
   it('fills every pair, Bitstamp first, then Kraken, and prints one line per exchange and quote', async () => {
     const { clean, out, err } = await run(exchanges().io);
     expect(err).toEqual([]);
@@ -452,7 +449,7 @@ describe('runDaily', { timeout: 45_000 }, () => {
 });
 
 // The day guard and the marks (daily.md, Where it runs): each exchange is read at most once a UTC day per pair.
-describe('the day guard', { timeout: 45_000 }, () => {
+describe('the day guard', () => {
   const seed = (exchange: Exchange, date: CalendarDate) => {
     mkdirSync(join(store, 'closes', exchange), { recursive: true });
     writeFileSync(file(exchange, 'BTC-EUR'), `date,close\n${date},1\n`);
@@ -708,20 +705,20 @@ describe('the entry', () => {
     ['an unknown flag', ['--store', '.', '--since', '2026-01-01']],
     ['a positional', ['--store', '.', 'extra']],
     ['a --today that is not a date', ['--store', '.', '--today', '2026-02-30']],
-  ])('refuses %s with the usage line', { timeout: 30_000 }, (_, args) => {
+  ])('refuses %s with the usage line', (_, args) => {
     const result = daily(...args);
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe('daily refused: usage\n');
     expect(result.status).toBe(1);
   });
 
-  it('refuses a store inside this repository', { timeout: 30_000 }, () => {
+  it('refuses a store inside this repository', () => {
     const result = daily('--store', join(root, 'node_modules', '.daily-store'), '--dry');
     expect(result.stderr).toBe('daily refused: --store is inside this repository\n');
     expect(result.status).toBe(1);
   });
 
-  it('refuses a store that is not a folder', { timeout: 30_000 }, () => {
+  it('refuses a store that is not a folder', () => {
     const path = join(store, 'file');
     writeFileSync(path, '');
     const result = daily('--store', path, '--dry', '--today', TODAY);

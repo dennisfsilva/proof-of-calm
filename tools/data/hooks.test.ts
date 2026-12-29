@@ -10,14 +10,14 @@ const run = (...args: string[]) =>
     timeout: 20_000,
   });
 
-it('runs the store and packages/core under plain node, extensionless imports and all', { timeout: 30_000 }, () => {
+it('runs the store and packages/core under plain node, extensionless imports and all', () => {
   const result = run();
   expect(result.stderr).toBe('');
   expect(result.status).toBe(0);
   expect(result.stdout).toBe('rows 2\n');
 });
 
-it('still fails on a module that does not exist', { timeout: 30_000 }, () => {
+it('still fails on a module that does not exist', () => {
   const result = run('missing');
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain('ERR_MODULE_NOT_FOUND');

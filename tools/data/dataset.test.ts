@@ -635,7 +635,7 @@ describe('the entry', () => {
     expect(closed(printed)).toBe(true);
   });
 
-  it('refuses a missing committed coin file on stderr with exit 1, dry or real', { timeout: 30_000 }, async () => {
+  it('refuses a missing committed coin file on stderr with exit 1, dry or real', async () => {
     const out = join(temp, 'out');
     const silent = { out: () => {}, err: () => {} };
     expect(await main(['--store', store, '--out', out], silent, { repository: false, krakenOnly: true })).toBe(0);
@@ -650,7 +650,7 @@ describe('the entry', () => {
     expect(listed(out).map((name) => readFileSync(join(out, name), 'utf8'))).toEqual(before);
   });
 
-  it('prints only lines of its closed set and never a close', { timeout: 30_000 }, () => {
+  it('prints only lines of its closed set and never a close', () => {
     const result = dataset('--store', store, '--out', join(temp, 'out'));
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
@@ -675,7 +675,7 @@ describe('the entry', () => {
       () => ['--store', store, '--out', join(root, 'node_modules', '.dataset-out')],
       '--out is inside this repository',
     ],
-  ])('refuses %s', { timeout: 30_000 }, (_, args, reason) => {
+  ])('refuses %s', (_, args, reason) => {
     const result = dataset(...args());
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe(`dataset refused: ${reason}\n`);

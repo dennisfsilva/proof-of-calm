@@ -102,7 +102,7 @@ beforeAll(() => {
   });
   const report = JSON.parse(result.stdout) as { summary: { violations: Violation[] } };
   violations = report.summary.violations.filter((v) => RULES.has(v.rule.name));
-}, 30_000);
+});
 
 afterAll(() => {
   rmSync(tree, { recursive: true, force: true });

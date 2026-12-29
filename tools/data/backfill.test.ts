@@ -50,7 +50,7 @@ function expectNoClose(result: ReturnType<typeof run>) {
   }
 }
 
-it('writes each pair found to its store file and prints counts only', { timeout: 30_000 }, async () => {
+it('writes each pair found to its store file and prints counts only', async () => {
   const full = await archive('full', {
     XBTEUR: daily([
       [DAY[0], CLOSES[0]],
@@ -76,9 +76,7 @@ it('writes each pair found to its store file and prints counts only', { timeout:
   expectNoClose(result);
 });
 
-it('adds the later days of a second --dir and counts a revised day without taking it', {
-  timeout: 30_000,
-}, async () => {
+it('adds the later days of a second --dir and counts a revised day without taking it', async () => {
   const full = await archive('full', {
     XBTEUR: daily([
       [DAY[0], CLOSES[0]],
@@ -99,7 +97,7 @@ it('adds the later days of a second --dir and counts a revised day without takin
   expectNoClose(result);
 });
 
-it('writes nothing with --dry and still counts', { timeout: 30_000 }, async () => {
+it('writes nothing with --dry and still counts', async () => {
   const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
   const result = run('--source', 'kraken-bulk', '--dir', full, '--store', store, '--dry');
   expect(result.stderr).toBe('');
@@ -111,7 +109,7 @@ it('writes nothing with --dry and still counts', { timeout: 30_000 }, async () =
   expectNoClose(result);
 });
 
-it('fails a malformed file whole, names the pair and a reason, and keeps the others', { timeout: 30_000 }, async () => {
+it('fails a malformed file whole, names the pair and a reason, and keeps the others', async () => {
   const full = await archive('full', {
     XBTEUR: daily([
       [DAY[0], CLOSES[0]],
@@ -130,7 +128,7 @@ it('fails a malformed file whole, names the pair and a reason, and keeps the oth
   expectNoClose(result);
 });
 
-it('refuses a usage it does not know with one closed line', { timeout: 30_000 }, () => {
+it('refuses a usage it does not know with one closed line', () => {
   const args = ['--source', 'kraken-bulk', '--dir', root, '--store', join(root, 'tools'), '--dry'];
   const result = run(...args, '--extra', CLOSES[0]);
   expect(result.status).toBe(1);
@@ -141,7 +139,7 @@ it('refuses a usage it does not know with one closed line', { timeout: 30_000 },
   expectNoClose(result);
 });
 
-it('stops on a malformed store file with the store refusal only', { timeout: 30_000 }, async () => {
+it('stops on a malformed store file with the store refusal only', async () => {
   const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
   await mkdir(join(store, 'closes', 'kraken'), { recursive: true });
   await writeFile(join(store, 'closes', 'kraken', 'BTC-EUR.csv'), `date,close\n2020-01-01,${CLOSES[3]},x\n`, 'utf8');
@@ -152,7 +150,7 @@ it('stops on a malformed store file with the store refusal only', { timeout: 30_
   expectNoClose(result);
 });
 
-it('refuses a store inside this repository', { timeout: 30_000 }, async () => {
+it('refuses a store inside this repository', async () => {
   const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
   // --dry, so a broken guard would print counts instead of writing into packages/data.
   const result = run('--source', 'kraken-bulk', '--dir', full, '--store', join(root, 'packages', 'data'), '--dry');
@@ -163,7 +161,7 @@ it('refuses a store inside this repository', { timeout: 30_000 }, async () => {
 
 // A junction on Windows (no admin rights needed), a directory symlink on Linux, pointing at a fresh
 // folder under the repository's gitignored node_modules, so the working tree stays clean.
-it('refuses a store reached through a link into this repository', { timeout: 60_000 }, async () => {
+it('refuses a store reached through a link into this repository', async () => {
   const target = await mkdtemp(join(root, 'node_modules', '.backfill-'));
   try {
     await mkdir(join(target, 'sub'));
@@ -186,38 +184,32 @@ it('refuses a store reached through a link into this repository', { timeout: 60_
 });
 
 // realpath leaves a loopback UNC path as it is, so only the shared guard's identity check refuses it.
-it.runIf(process.platform === 'win32')(
-  'refuses a store reached through the loopback admin share',
-  {
-    timeout: 60_000,
-  },
-  async (context) => {
-    const { root: drive } = parse(root);
-    const share = `\\\\localhost\\${drive.slice(0, 1)}$\\`;
-    if (!existsSync(share)) context.skip();
-    const target = await mkdtemp(join(root, 'node_modules', '.backfill-'));
-    try {
-      const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
-      const unc = share + target.slice(drive.length);
-      for (const below of [unc, join(unc, 'not', 'yet')]) {
-        const result = run('--source', 'kraken-bulk', '--dir', full, '--store', below);
-        expect(result.status).toBe(1);
-        expect(result.stdout).toBe('');
-        expect(result.stderr).toBe('kraken-bulk refused: --store is inside this repository\n');
-      }
-      expect(await readdir(target)).toEqual([]);
-    } finally {
-      await rm(target, { recursive: true, force: true });
+it.runIf(process.platform === 'win32')('refuses a store reached through the loopback admin share', async (context) => {
+  const { root: drive } = parse(root);
+  const share = `\\\\localhost\\${drive.slice(0, 1)}$\\`;
+  if (!existsSync(share)) context.skip();
+  const target = await mkdtemp(join(root, 'node_modules', '.backfill-'));
+  try {
+    const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
+    const unc = share + target.slice(drive.length);
+    for (const below of [unc, join(unc, 'not', 'yet')]) {
+      const result = run('--source', 'kraken-bulk', '--dir', full, '--store', below);
+      expect(result.status).toBe(1);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toBe('kraken-bulk refused: --store is inside this repository\n');
     }
-  },
-);
+    expect(await readdir(target)).toEqual([]);
+  } finally {
+    await rm(target, { recursive: true, force: true });
+  }
+});
 
 // A folder named like the repository with a suffix, beside its main working tree (a linked worktree may
 // sit inside that tree, where the guard refuses): the guard lets it through, so the next
 // check speaks. The suffix is one no clone could carry (a store's clone sits beside the repository as
 // <name>-closes), the folder must be absent before the run, and --dry writes nothing even if it
 // appeared in between, so the test can never merge into a real folder.
-it('lets a store beside the repository past the guard', { timeout: 30_000 }, async () => {
+it('lets a store beside the repository past the guard', async () => {
   const full = await archive('full', { XBTEUR: daily([[DAY[0], CLOSES[0]]]) });
   const common = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root });
   const beside = `${dirname(common.stdout.toString().trim())}-backfill-guard-probe`;

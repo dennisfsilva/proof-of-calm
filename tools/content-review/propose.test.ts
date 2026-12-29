@@ -150,14 +150,14 @@ function fakeGh(): { dir: string; env: Record<string, string> } {
   if (fakeBin === '') {
     fakeBin = mkdtempSync(join(tmpdir(), 'propose-gh-'));
     writeFileSync(join(fakeBin, process.platform === 'win32' ? 'gh.cjs' : 'gh'), FAKE_GH, { mode: 0o755 });
-    // A new copy runs once here, so its first-run scan falls in beforeAll's minute, not in a test.
+    // A new copy runs once here, so its first-run scan falls in beforeAll, not in a test.
     if (process.platform === 'win32' && placeExe() !== 'reused') execFileSync(join(EXE_DIR, 'gh.exe'), ['-e', '0']);
   }
   const preload = join(fakeBin, 'gh.cjs').replace(/\\/g, '/');
   if (process.platform !== 'win32') return { dir: fakeBin, env: {} };
   return { dir: EXE_DIR, env: { NODE_OPTIONS: `--require ${preload}` } };
 }
-beforeAll(() => void fakeGh(), 120_000);
+beforeAll(() => void fakeGh());
 afterAll(() => {
   if (fakeBin !== '') rmSync(fakeBin, { recursive: true, force: true });
 });
@@ -202,8 +202,7 @@ const PR1 = 'https://github.com/o/r/pull/1';
 const LEAVE = 'to start another review, run git switch --detach origin/main';
 const REFUSED = 'finish: refused; nothing committed or pushed';
 
-// Load (2026-11-27): worst 18,265 ms in nine forced pnpm check runs; seen past 30 s on busier ones, so 3 × 30 s.
-describe('propose', { timeout: 90_000 }, () => {
+describe('propose', () => {
   it('parseRaw lists modes, deletions and binaries', () => {
     const raw = [
       `:100644 100644 1111111 2222222 M\0${FACTS}\0`,

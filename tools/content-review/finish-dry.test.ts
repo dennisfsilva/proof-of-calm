@@ -77,7 +77,7 @@ it('finish --dry accepts a pending change with a null effectiveFrom and prints n
   expect(lines).toEqual(['finish --dry: accepted, 1 paths; the body is in .content-review/body.md']);
   expect(status).toBe(0);
   expect(body).toMatch(/^## Pending changes noticed\n\n- .*; proposed, no effective date yet; \[/m);
-}, 30_000);
+});
 
 // The wiring of the removed-row refusal (check.ts, reviewerProblems' cycles branch): the cycles file loses its
 // SOL row under agent-draft. Deleting removedRows from that branch fails this test, since the finish then
@@ -96,4 +96,4 @@ it('finish --dry refuses a cycles file that lost a chart row and names the coin'
   expect(lines).toContain(`${CYCLES}: a SOL row removed; the draft names the removal and the owner deletes it`);
   expect(lines.at(-1)).toMatch(/^finish: refused, \d+ problems; nothing committed, the index as found$/);
   expect(status).toBe(1);
-}, 30_000);
+});
