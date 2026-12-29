@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, userEvent, within } from 'storybook/test';
-import { showStates, token } from '#lib/states.testing';
+import { showStates, token, underAFinger } from '#lib/states.testing';
 import { ActionButton } from './action-button';
 import { TextField, type TextFieldProps } from './text-field';
 
@@ -194,9 +194,8 @@ const marked = (field: HTMLElement) => {
   return borderColor === token('--ink') && outlineStyle === 'solid' && outlineColor === token('--ink');
 };
 
-// Only the test runner has real keys and a finger, so an open Storybook leaves the next two stories out (`!dev`).
-
-// The day, the month, the year and the browser's calendar button are a stop each, all inside the one field.
+// The day, the month, the year and the browser's calendar button are a stop each, all inside the one field. Only the
+// test runner has real keys, so an open Storybook leaves this story out (`!dev`).
 export const TabbedThrough: Story = {
   tags: ['!dev'],
   render: () => (
@@ -222,23 +221,16 @@ export const TabbedThrough: Story = {
 };
 
 export const UnderAFinger: Story = {
-  tags: ['!dev'],
+  beforeEach: underAFinger,
   render: () => <DayField id="bought" />,
   play: async ({ canvas }) => {
-    const { cdp } = await import('vitest/browser');
     const field = canvas.getByLabelText('The day you bought');
-    await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    try {
-      await expect(matchMedia('(hover: none)').matches).toBe(true);
-      await userEvent.clear(field);
-      await userEvent.type(field, '2021-05-19');
-      await expect(field).toHaveFocus();
-      await expect(marked(field)).toBe(true);
-      await expect(wordsOf(field)).toHaveTextContent('19 May 2021');
-      await expect(seen(wordsOf(field))).toBe(true);
-    } finally {
-      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: false });
-    }
+    await userEvent.clear(field);
+    await userEvent.type(field, '2021-05-19');
+    await expect(field).toHaveFocus();
+    await expect(marked(field)).toBe(true);
+    await expect(wordsOf(field)).toHaveTextContent('19 May 2021');
+    await expect(seen(wordsOf(field))).toBe(true);
   },
 };
 
