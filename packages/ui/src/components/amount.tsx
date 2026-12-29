@@ -27,14 +27,12 @@ function Amount({ children, units = false }: { children: string; units?: boolean
       <span className="sr-only">{word}</span>
       {/* One width for every amount, since a measured one would tell how large it is. */}
       <span aria-hidden="true" className="whitespace-nowrap">
-        <svg
-          aria-hidden="true"
-          width={units ? '6.6em' : '4.6em'}
-          height="0.74em"
-          className="inline-block max-w-full align-[-0.02em]"
-        >
-          <rect width="100%" height="100%" rx="1.5" fill="currentColor" />
-        </svg>
+        {/* The width is a span's: a row that lacks room squeezes a picture, however wide it says it is. */}
+        <span className={cn('inline-block max-w-full align-[-0.02em]', units ? 'w-[6.6em]' : 'w-[4.6em]')}>
+          <svg aria-hidden="true" width="100%" height="0.74em" className="block">
+            <rect width="100%" height="100%" rx="1.5" fill="currentColor" />
+          </svg>
+        </span>
         {JOINER}
       </span>
     </>
@@ -58,7 +56,8 @@ function Steady({ say, className }: SteadyProps) {
     </span>
   );
   return (
-    <span className={cn('wrap-break-word grid grid-cols-[minmax(0,1fr)]', className)}>
+    // A column of 100 %, since `1fr` tells a row that the words may get as narrow as it likes.
+    <span className={cn('wrap-break-word grid grid-cols-[100%]', className)}>
       <span className={LAYER}>{say(state === 'hidden')}</span>
       {state === 'shown' && unseen('hidden')}
       {unseen('room')}

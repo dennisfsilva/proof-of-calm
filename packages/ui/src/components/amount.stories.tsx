@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
 import { expect, userEvent } from 'storybook/test';
+import { cn } from '#lib/utils';
 import { ActionButton } from './action-button';
 import { Amount, AmountsHidden, Steady } from './amount';
 import { Row } from './row';
@@ -129,7 +130,22 @@ const Page = ({ hidden, children }: { hidden: boolean; children?: ReactNode }) =
 );
 
 const SEEN = { visibilityProperty: true };
-const bars = (inside: Element) => [...inside.querySelectorAll('svg')].filter((bar) => bar.checkVisibility(SEEN));
+const bars = (inside: Element) =>
+  [...inside.querySelectorAll('svg:has(rect)')].filter((bar) => bar.checkVisibility(SEEN));
+
+/** The pieces of text and the bars that are drawn, without the word that is only read out. */
+const drawn = (inside: Element) => {
+  const walk = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
+  const boxes = bars(inside).map((bar) => bar.getBoundingClientRect());
+  while (walk.nextNode()) {
+    const parent = walk.currentNode.parentElement as Element;
+    if (!parent.checkVisibility(SEEN) || parent.closest('.sr-only')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walk.currentNode);
+    boxes.push(...range.getClientRects());
+  }
+  return boxes;
+};
 
 export const Shown: Story = {
   render: () => <Page hidden={false} />,
@@ -154,7 +170,7 @@ export const Hidden: Story = {
     // The large sum's bar, at 34 px: 4.6 by 0.74 of that, 0.02 below the baseline, in the colour of the words.
     const [first] = drawn as [SVGSVGElement];
     const { width, height } = first.getBoundingClientRect();
-    const { fontSize, verticalAlign, color } = getComputedStyle(first);
+    const { fontSize, verticalAlign, color } = getComputedStyle(first.parentElement as Element);
     await expect([fontSize, verticalAlign]).toEqual(['34px', '-0.68px']);
     await expect(width).toBeCloseTo(156.4, 1);
     await expect(height).toBeCloseTo(25.16, 1);
@@ -233,32 +249,39 @@ export const InARow: Story = {
   },
 };
 
-/** Every sentence and every long amount, in paragraphs that fill their column and in some that are as wide as their words. */
-const Everything = ({ hidden }: { hidden: boolean }) => (
-  <div data-column={hidden ? 'hidden' : 'shown'} className="w-60">
-    {['flex flex-col gap-stack-sm', 'flex flex-col items-start gap-stack-sm pt-stack-lg'].map((parent) => (
-      <div key={parent} className={parent}>
-        {ALL.map(([lang, className, say], index) => (
-          <AmountsHidden key={String(index)} hidden={hidden} word={WORD[lang]}>
-            <p lang={lang} className={className}>
-              <Steady say={say} />
-            </p>
-          </AmountsHidden>
-        ))}
+type InState = (hidden: boolean) => ReactNode;
+
+/** The same page twice, with its amounts shown and hidden, in columns of one width. */
+const BothStates = ({ page }: { page: InState }) => (
+  <div className="flex flex-wrap items-start gap-stack-lg">
+    {[false, true].map((hidden) => (
+      <div key={String(hidden)} data-column className="w-60 shrink-0">
+        {page(hidden)}
       </div>
     ))}
   </div>
 );
 
-const BothStates = () => (
-  <div className="flex flex-wrap items-start gap-stack-lg">
-    <Everything hidden={false} />
-    <Everything hidden />
-  </div>
-);
+/**
+ * Every sentence and every long amount, in paragraphs that fill their column and in some that are as wide as their
+ * words. These need `max-w-full`, as plain text does, or an amount wider than the column runs out of it.
+ */
+const everything: InState = (hidden) =>
+  ['', 'max-w-full'].map((narrow) => (
+    <div key={narrow} className={cn('flex flex-col gap-stack-sm', narrow && 'items-start pt-stack-lg')}>
+      {ALL.map(([lang, className, say], index) => (
+        <AmountsHidden key={String(index)} hidden={hidden} word={WORD[lang]}>
+          <p lang={lang} className={cn(className, narrow)}>
+            <Steady say={say} />
+          </p>
+        </AmountsHidden>
+      ))}
+    </div>
+  ));
 
+type Columns = [shown: HTMLElement, hidden: HTMLElement];
 const columns = (canvasElement: HTMLElement) =>
-  [...canvasElement.querySelectorAll<HTMLElement>('[data-column]')] as [HTMLElement, HTMLElement];
+  [...canvasElement.querySelectorAll<HTMLElement>('[data-column]')] as Columns;
 
 /** The play sets the size, since the preview's text-size toolbar sets its own when the story mounts. */
 const setTextSize = (size: '200%' | '') => {
@@ -266,56 +289,49 @@ const setTextSize = (size: '200%' | '') => {
 };
 const resetTextSize = () => () => setTextSize('');
 
-/** The sentences that are not equally high in both states, at every width from 240 to 700 px. */
-const unequal = async (canvasElement: HTMLElement) => {
+/** What is wrong in the two columns, at every width from 240 to 700 px. */
+const atEveryWidth = async (canvasElement: HTMLElement, wrong: (both: Columns) => string[]) => {
   await document.fonts.ready;
   const both = columns(canvasElement);
-  const heights = (column: HTMLElement) =>
-    [...column.querySelectorAll('p')].map((sentence) => sentence.getBoundingClientRect().height);
   const found: string[] = [];
   for (let width = 240; width <= 700; width++) {
     for (const column of both) column.style.width = `${width}px`;
-    const [shown, hidden] = both.map(heights) as [number[], number[]];
-    for (const [at, height] of shown.entries())
-      if (Math.abs(height - (hidden[at] ?? 0)) > 0.5) found.push(`${at} at ${width}: ${height}, ${hidden[at]}`);
+    found.push(...wrong(both).map((what) => `${width} px: ${what}`));
   }
   for (const column of both) column.style.width = '';
   return found;
 };
 
+/** The paragraphs and rows that are not equally high in both states. */
+const unequal = (both: Columns) => {
+  const [shown, hidden] = both.map((column) =>
+    [...column.querySelectorAll('p, li, dl > div')].map((part) => part.getBoundingClientRect().height),
+  ) as [number[], number[]];
+  return shown.flatMap((height, at) =>
+    Math.abs(height - (hidden[at] ?? 0)) > 0.5 ? [`part ${at} is ${height} and ${hidden[at]} high`] : [],
+  );
+};
+
 export const EquallyHigh: Story = {
-  render: BothStates,
+  render: () => <BothStates page={everything} />,
   play: async ({ canvasElement }) => {
-    await expect(await unequal(canvasElement)).toEqual([]);
+    await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
   },
 };
 
 export const EquallyHighInLargeText: Story = {
   beforeEach: resetTextSize,
-  render: BothStates,
+  render: () => <BothStates page={everything} />,
   play: async ({ canvasElement }) => {
     setTextSize('200%');
-    await expect(await unequal(canvasElement)).toEqual([]);
+    await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
   },
-};
-
-/** The pieces of text and the bars that are drawn, without the word that is only read out. */
-const drawn = (inside: Element) => {
-  const walk = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
-  const boxes = [...inside.querySelectorAll('svg')].flatMap((bar) => [...bar.getClientRects()]);
-  while (walk.nextNode()) {
-    if (walk.currentNode.parentElement?.closest('.sr-only')) continue;
-    const range = document.createRange();
-    range.selectNodeContents(walk.currentNode);
-    boxes.push(...range.getClientRects());
-  }
-  return boxes;
 };
 
 // The list of a 320 px phone with text at 200 %: an amount wider than its line breaks, and a bar gets narrower.
 export const LargeText: Story = {
   beforeEach: resetTextSize,
-  render: BothStates,
+  render: () => <BothStates page={everything} />,
   play: async ({ canvasElement }) => {
     setTextSize('200%');
     for (const column of columns(canvasElement)) {
@@ -327,6 +343,55 @@ export const LargeText: Story = {
       }
       await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
     }
+  },
+};
+
+const FACT = { en: 'Purchases held 365 days or more', 'pt-PT': 'Compras com 365 dias ou mais' };
+const FACTS: [lang: Lang, amount: string, units?: boolean][] = [
+  ['en', '€1.11'],
+  ['en', '€123,456,789.00'],
+  ['en', '1250.03791560 LINK', true],
+  ['pt-PT', '1,11 €'],
+  ['pt-PT', '123 456 789,00 €'],
+  ['pt-PT', '1250,03791560 LINK', true],
+];
+
+const facts: InState = (hidden) => (
+  <dl>
+    {FACTS.map(([lang, amount, units = false]) => (
+      <AmountsHidden key={amount} hidden={hidden} word={WORD[lang]}>
+        <div lang={lang} className="flex justify-between gap-2">
+          <dt>{FACT[lang]}</dt>
+          <dd className="text-right font-strong">
+            <Steady say={() => <Sum units={units}>{amount}</Sum>} />
+          </dd>
+        </div>
+      </AmountsHidden>
+    ))}
+  </dl>
+);
+
+// A row that does not wrap squeezes what it can. An amount keeps its line there, and a bar its width, which would tell
+// something about the amount if it changed.
+export const ListOfFacts: Story = {
+  beforeEach: resetTextSize,
+  render: () => <BothStates page={facts} />,
+  play: async ({ canvasElement }) => {
+    const values = (column: HTMLElement) => [...column.querySelectorAll('dd')];
+    const inPieces = ([shown]: Columns) =>
+      values(shown).flatMap((value) => (drawn(value).length > 1 ? [`${value.textContent} in pieces`] : []));
+    const uneven = ([, hidden]: Columns) => {
+      const wide = values(hidden).map((value) => {
+        const [bar] = bars(value) as [Element];
+        return (bar.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(bar).fontSize)).toFixed(1);
+      });
+      return wide.join() === '4.6,4.6,6.6,4.6,4.6,6.6' ? [] : [`bars of ${wide} em`];
+    };
+    await expect(
+      await atEveryWidth(canvasElement, (both) => [...inPieces(both), ...unequal(both), ...uneven(both)]),
+    ).toEqual([]);
+    setTextSize('200%');
+    await expect(await atEveryWidth(canvasElement, (both) => [...unequal(both), ...uneven(both)])).toEqual([]);
   },
 };
 
@@ -344,7 +409,7 @@ export const FullStop: Story = {
     const sentence = canvasElement.querySelector('p') as HTMLElement;
     const last = bars(sentence).at(-1) as Element;
     // Safari breaks the line here without the word joiner, and Chromium does not.
-    await expect(last.nextSibling?.textContent?.charCodeAt(0)).toBe(0x2060);
+    await expect(last.parentElement?.nextSibling?.textContent?.charCodeAt(0)).toBe(0x2060);
     const words = last.closest('b')?.nextSibling as ChildNode;
     await expect(words.textContent).toBe('.');
     const stop = document.createRange();
