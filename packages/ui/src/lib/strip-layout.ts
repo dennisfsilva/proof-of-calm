@@ -13,14 +13,8 @@ export type StripeShape = {
 /** `dots`: device pixels per CSS pixel, a whole number from 1 to 3. `yearGap`: 3.5 on a phone, 5 from 900 px. */
 export type StripBox = { readonly width: number; readonly dots: number; readonly yearGap: number };
 
-/**
- * `x0` and `x1` stand on device pixels. `width` is the stripe's own before that, so equal stripes get equal seams, and
- * one without a share has 0.
- */
-export type Cell = {
-  readonly id: string;
-  readonly year: number;
-  readonly years: number;
+/** `x0` and `x1` stand on device pixels. `width` is the stripe's own before that, so equal stripes get equal seams. */
+export type Cell = StripeShape & {
   readonly x0: number;
   readonly x1: number;
   readonly width: number;
@@ -48,7 +42,7 @@ export function layStripes(stripes: readonly StripeShape[], box: StripBox): Stri
     const width = sum === 0 ? 0 : (share / sum) * room;
     const x0 = edge(x);
     x += width;
-    return { id, year, years, x0, x1: edge(x), width };
+    return { id, year, years, share, x0, x1: edge(x), width };
   });
   return { cells, gap };
 }
@@ -135,7 +129,7 @@ export function stripeAt(layout: StripLayout, x: number): number {
   let found = layout.cells.length === 0 ? -1 : 0;
   let before: Cell | undefined;
   layout.cells.forEach((cell, index) => {
-    if (cell.width === 0) return;
+    if (cell.share <= 0) return;
     const start = before?.year === cell.year ? cell.x0 : cell.x0 - layout.gap / 2;
     if (before === undefined || x >= start) found = index;
     before = cell;

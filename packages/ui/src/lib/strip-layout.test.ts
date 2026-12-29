@@ -330,15 +330,34 @@ describe('stripeAt', () => {
     expect(stripeAt(layStripes(stripes([0, 0]), PHONE), 10)).toBe(0);
   });
 
-  it('finds a stripe at every point, and each drawn stripe at its middle', () => {
+  it('knows a share by itself, not by a width', () => {
+    const at = (shares: readonly number[], width: number) => {
+      const layout = layStripes(stripes(shares, [2024, 2025, 2026]), { ...PHONE, width });
+      return [-5, 5].map((x) => stripeAt(layout, x));
+    };
+    expect(at([0, 1], 0)).toEqual([1, 1]);
+    expect(at([1, 1], 0)).toEqual([0, 1]);
+    // The one gap takes the whole pixel.
+    expect(at([0, 1, 1], 1)).toEqual([1, 2]);
+  });
+
+  it('finds a stripe at every point, one with a share if there is any, whatever the width', () => {
+    for (const { list, box } of randomStrips(100)) {
+      const hasShares = list.some(({ share }) => share > 0);
+      for (const width of [box.width, 0, 0.3, 1, 4]) {
+        const layout = layStripes(list, { ...box, width });
+        for (let x = -7.3; x <= width + 7.3; x += 7.3) {
+          const found = list[stripeAt(layout, x)];
+          expect(found).toBeDefined();
+          expect((found?.share ?? 0) > 0).toBe(hasShares);
+        }
+      }
+    }
+  });
+
+  it('finds each drawn stripe at its middle', () => {
     for (const { list, box } of randomStrips(100)) {
       const layout = layStripes(list, box);
-      const hasShares = list.some(({ share }) => share > 0);
-      for (let x = 0; x <= box.width; x += 7.3) {
-        const found = list[stripeAt(layout, x)];
-        expect(found).toBeDefined();
-        expect((found?.share ?? 0) > 0).toBe(hasShares);
-      }
       layout.cells.forEach(({ x0, x1 }, index) => {
         if (x1 > x0) expect(stripeAt(layout, (x0 + x1) / 2)).toBe(index);
       });
