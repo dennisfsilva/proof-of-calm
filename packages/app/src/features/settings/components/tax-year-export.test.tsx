@@ -3,7 +3,7 @@ import { CountryProfileSchema, countryRules, loadProfile } from '@proofofcalm/co
 import { type CalendarDate, type CountryCode, type Entry, type Plan, textCell } from '@proofofcalm/core';
 import { aMove } from '@proofofcalm/core/testing';
 import type { DatasetIndex } from '@proofofcalm/data';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from 'storybook/test';
 import { createTranslator } from 'use-intl/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -57,6 +57,10 @@ vi.mock('@proofofcalm/data', async (original) => ({
   ...(await original<typeof import('@proofofcalm/data')>()),
   PUBLISH: publish,
 }));
+
+// The component makes two import() calls, which outlast the 1 s of a findBy under load (docs/ENGINEERING.md §2); each
+// vi.waitFor below takes the same 15 s, and a case 60 s.
+configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(() => {
   cleanup();
@@ -150,7 +154,7 @@ async function savedFile(platform: ReturnType<typeof recordingPlatform>, year?: 
     await user.click(await screen.findByRole('option', { name: year }));
   }
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Export tax-year CSV' })));
-  await vi.waitFor(() => expect(platform.calls.downloads).toHaveLength(1));
+  await vi.waitFor(() => expect(platform.calls.downloads).toHaveLength(1), { timeout: 15_000 });
   return platform.calls.downloads[0] as { name: string; content: string; type: string };
 }
 
@@ -205,7 +209,7 @@ const LATER_SALE = extra(1, 'sell', '2026-10-10', '100', '0.002');
 const BEFORE_YEAR = extra(2, 'extra', '2025-12-05', '100', '0.002');
 const YEAR_ENDED = Date.UTC(2027, 0, 15, 10);
 
-describe('TaxYearExport', () => {
+describe('TaxYearExport', { timeout: 60_000 }, () => {
   it('lists the tax years newest first, GB as 2026 to 2027', async () => {
     await mount(withPlan({ country: 'GB' as Plan['country'], payCurrency: 'GBP' }));
     expect(await options()).toEqual(['2026 to 2027 (still running)', '2025 to 2026']);
@@ -794,7 +798,7 @@ describe('TaxYearExport', () => {
 // D11 (docs/DOMAIN.md §3.13): for France and the Netherlands, while the switch is on, one line under the button says
 // how far the reference closes of the log's coins reach and which coins have none; nothing while the index loads or
 // after it fails, and nothing for a per-lot country. Synthetic indexes: no exchange's dates.
-describe('TaxYearExport with the reference closes line', () => {
+describe('TaxYearExport with the reference closes line', { timeout: 60_000 }, () => {
   const indexOf =
     (lasts: Readonly<Record<string, string>>): NonNullable<NonNullable<Loaders>['loadIndex']> =>
     async () => ({
@@ -938,7 +942,7 @@ describe('TaxYearExport with the reference closes line', () => {
     const read = vi.fn(loadIndex);
     await mount(french, { loaders: { loadIndex: read } });
     await yearSelect();
-    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce(), { timeout: 15_000 });
     await act(async () => {});
     expect(line()).toBeNull();
   });
