@@ -18,8 +18,7 @@ const englishOf = (code: string) => read(`packages/content/jurisdictions/${code.
 const overlayOf = (code: string) => read(`packages/content/i18n/de/jurisdictions/${code.toLowerCase()}.json`);
 const CODES = COUNTRY_CODES.filter((code) => PROFILE_OVERLAYS.de[code] !== undefined);
 
-// Load (2026-11-27): worst 4,565 ms in three forced pnpm check runs; 15 s keeps it under a third.
-describe('the German profile overlays', { timeout: 15_000 }, () => {
+describe('the German profile overlays', () => {
   it('start with Germany’s', () => {
     expect(CODES).toContain('DE');
   });
