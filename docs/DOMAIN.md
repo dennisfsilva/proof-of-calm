@@ -678,6 +678,14 @@ before it, less those after it is matched too; other groups' lots it takes are l
 rule, and a stored sale dated after the draft takes nothing from it. The warnings are listed in draft order. Never
 blocks the save.
 
+`matchUnits(entries, coin, scope, lotRule)` (`packages/core/src/portfolio/matching.ts`) gives the same result as
+`matchLots` and is the one for the new screens (planned: M4); `matchLots` stays for the planner until it leaves
+(ADR-0071). `matchLots` goes through every purchase for each sale and move, so its work grows with the square of the
+entries. `matchUnits` keeps the pieces that still hold units sorted by venue (`OpenPieces`) and compares only the first
+of each venue, or the last under `lifo`. `looks` counts the pieces it has looked at: a test holds it under 40 per entry
+at 10,000 entries, a figure that is the same on every machine. Two things still cost more: a record with very many
+venues, since each is asked, and a move that sends every purchase back and forth, since `takes` names each of them.
+
 ### 3.8 Sell tranches — `sellTranches(plan)`
 
 Port of `sellTranches()`; only when `sellWindow` exists:
