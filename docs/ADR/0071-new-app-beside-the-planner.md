@@ -90,3 +90,11 @@ Status: Accepted; superseded in part by ADR-0073 (where the site's button leads 
 
 The notes for the re-plan (#932, 2026-12-27) had one pull request change all tokens and every picture rendered again
 once. That was written before the pictures were counted by app. The aim, no picture read twice, is kept.
+
+## Readings recorded on 2026-12-29
+
+- Item 2, as built: each document is built by itself, in a Vite pass of its own (`apps/web/scripts/build.ts`), and
+  `tools/size/documents.ts` is the test that neither loads a module of the other. The worker holds both documents, so
+  an installed planner downloads about 74 kB more, once (measured as sent: the page, its stylesheet and its two
+  typefaces).
+- Item 4: the dependency rule between the two apps' folders comes with the new app's first folder (#883).

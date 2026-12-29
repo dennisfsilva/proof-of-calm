@@ -154,10 +154,11 @@ One word for one thing, in labels, sentences and documents. A familiar word alwa
   owns the values, and for each shade the ink that can be read on it.
 - **Colour is an age and nothing else.** Never a gain or a loss, never a coin, never a button, a link or a status. A
   fall is said by sign, words and position. An error is said in words, in ink, with a stronger border.
-- **Type.** Besley for headlines, for money and for the sentence that says where one stands. Source Sans 3 for the rest.
-  Both have open licences and come from the product's own server. Lining figures everywhere, tabular ones in columns.
-  Body text is 16.5 px and nothing is under 12.5 px. On a phone the figure that leads a page is 55 px, and the age that
-  leads a purchase's page up to 92 px.
+- **Type.** Besley for headlines, for a sum that stands by itself and for the sentence that says where one stands.
+  Source Sans 3 for the rest, a sum in a row or a column included. Both have open licences and come from the
+  product's own server. Lining figures everywhere, tabular ones in columns. Body text is 16.5 px and nothing
+  is under 12.5 px. On a phone the figure that leads a page is 55 px, and the age that leads a purchase's page up to
+  92 px.
 - **Shape.** Corners of 7 px, hairlines between rows, no card around every group, a shadow only under a thing that lies
   on top of another. Controls are at least 44 px high, main buttons 52.
 - **The mark** is four stripes in a rounded square, dark and wide at the left, light and narrow at the right, with the

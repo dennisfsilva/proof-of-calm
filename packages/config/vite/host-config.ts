@@ -19,7 +19,7 @@ export type HostConfigOptions = {
   host: Host;
   /** The host package's directory, where its document lives. */
   root: string;
-  /** Which of the web host's documents this pass builds (ADR-0071 item 1); the planner's by default. */
+  /** Which of the web host's documents this pass builds (ADR-0071 item 2); the planner's by default. */
   document?: WebDocument;
   /** `parseModule` from `@proofofcalm/content/modules`, which the host imports (ADR-0048, Deviations). */
   parseModule: ParseModule;
@@ -62,7 +62,7 @@ const PLANNER = {
 } as const satisfies DocumentBuild;
 
 // The web host's documents, one pass each: Rolldown never copies a module, so two documents in one pass
-// would share chunks and the planner's would change with the new app's (ADR-0071 item 1). The files are named
+// would share chunks and the planner's would change with the new app's (ADR-0071 item 2). The files are named
 // here because a package does not import from an app; `apps/web/vite.config.ts` stops when they differ from
 // its own table. The reports are what `tools/size` reads (`docs/ENGINEERING.md` §4).
 const WEB_DOCUMENTS: Record<WebDocument, DocumentBuild> = {

@@ -1,5 +1,5 @@
 // The web host's build, Vercel's `buildCommand` (ADR-0045 §1), in order: the client build, one pass
-// for each document of lib/documents.ts (ADR-0071 item 1), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
+// for each document of lib/documents.ts (ADR-0071 item 2), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
 // HTML file per site page, §6), the manifest, the worker (§5) and the API bundle (§2). Plain node runs
 // this file, so it imports only modules node can load as they are.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

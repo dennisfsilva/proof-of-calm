@@ -20,8 +20,8 @@ and email. Decisions: ADR-0021 (sync), ADR-0030 (encryption timing), ADR-0035 (a
 
 1. **Hold less.** No keys, no funds, no exchange credentials, no profile, no analytics identifiers.
    An account, if there is ever one, stores the plan, its log, an email and what reminders need.
-2. **No third-party code in the page.** A hashed CSP (`'strict-dynamic'` and the SHA-256 of the app
-   shell's two inline scripts) and no external script origins; monitoring
+2. **No third-party code in the page.** A hashed CSP (`'strict-dynamic'` and the SHA-256 of the
+   two inline scripts that both apps' documents carry) and no external script origins; monitoring
    is a bundled first-party SDK tunnelled through our own route; analytics, if any, is server-side
    counting (ADR-0063).
 3. **The database enforces ownership.** Row-level security on every table, tested, with the service
@@ -84,9 +84,10 @@ The CSP, its `Reporting-Endpoints` header and the other headers are static (ADR-
 `apps/web/scripts/vercel-config.ts` writes them into `apps/web/vercel.json` from
 `apps/web/lib/security/csp.ts` and `apps/web/lib/security/headers.ts`, and
 `apps/web/lib/vercel-config.test.ts` fails when the committed file differs from the code. The policy
-is hashed, not nonced: `script-src` names `'self'`, `'strict-dynamic'` and the SHA-256 of the app
-shell's two inline scripts (the theme before paint, `packages/app/src/lib/theme`, and the boot
-script, `packages/config/vite/boot.ts`); `style-src` names the hash of the UK page's inline style.
+is hashed, not nonced: `script-src` names `'self'`, `'strict-dynamic'` and the SHA-256 of the
+two inline scripts that both apps' documents carry (the theme before paint, `packages/app/src/lib/theme`,
+and the boot script, `packages/config/vite/boot.ts`; `apps/web/scripts/build.ts` checks each document);
+`style-src` names the hash of the UK page's inline style.
 Base UI's inline style elements are off: the ui `Select` wraps its root in
 `CSPProvider disableStyleElements` (`packages/ui/src/components/select.tsx`), and the one rule they carried, for
 `.base-ui-disable-scrollbar`, is in `packages/ui/src/styles/globals.css`; a Base UI part that renders

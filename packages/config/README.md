@@ -28,7 +28,7 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     the host's `import.meta.env.VITE_API_BASE` and `VITE_SERVICE_WORKER`, the languages flag
     `__POC_LANGUAGES__` (`listed` only on the web host with `VERCEL_ENV` `preview` or `development`, read from
     `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`index.html` in the
-    wrapper). On the web host `document` says which of its two documents the pass builds (ADR-0071 item 1), and with it
+    wrapper). On the web host `document` says which of its two documents the pass builds (ADR-0071 item 2), and with it
     four things: `planner` (the default) is `planner.html`, the font `calm-sans-latin`, the entry chunk `today` with
     the features `shell` and `today`, and the report `chunk-report.json`; `app` is `app.html`, the font
     `besley-latin`, the entry chunk `home` with no feature yet, and the report `chunk-report-app.json`. `parseModule` is the host's import from
@@ -81,8 +81,8 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     becomes the inline boot script `BOOT_SCRIPT` with the entry URL in `data-entry`; its fixed text
     has the fixed hash `BOOT_SCRIPT_HASH` that the CSP carries (`sha256()` computes such a hash). An
     inline script the source document does not hold fails the build (§3).
-  - `fontPreloadPlugin({ file })`: the preload link of the text font, its hashed name read from the
-    bundle (§7).
+  - `fontPreloadPlugin({ file })`: the preload link of the one font the document names (the planner's
+    text font, the new app's Besley), its hashed name read from the bundle (§7).
   - `precompileMessagesPlugin()`: every imported `messages/**/*.json` compiled with `icu-minify` and
     `use-intl/format-message` aliased to its format-only entry, so the ICU parser leaves the bundle (§8).
   - `clientNeverImportsServer()`: the client build fails in `resolveId` when a server module is
@@ -102,12 +102,14 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     that re-exports it and wraps `testStory` with `withoutPlay`, so each story renders and runs axe
     with its play function and its meta's skipped (`docs/ENGINEERING.md` §2). Its test fails by name
     when a Storybook upgrade moves that module or drops `testStory`.
-  - `chunkGroups()` (`packages/config/vite/chunk-groups.ts`): not a plugin; the code-splitting
-    options, one group that keeps the modules Today's entry imports statically in its chunk, entering
-    another feature's modules only for the names Today imports (`docs/ENGINEERING.md` §4).
-  - `chunkReport({ file })`: web host only; writes every chunk's brotli size at quality 3 and its
-    share of code outside `node_modules` to `node_modules/.cache/chunk-report.json`, which
-    `tools/size/today.ts` reads (`docs/ENGINEERING.md` §4).
+  - `chunkGroups({ name, features })` (`packages/config/vite/chunk-groups.ts`): not a plugin; the
+    code-splitting options, one group, `name`, that keeps the modules the document's entry imports
+    statically in its chunk, entering the modules of a feature outside `features` only for the names the
+    entry imports; Today's by default (`docs/ENGINEERING.md` §4).
+  - `chunkReport({ file })`: web host only, once per document; writes every chunk's brotli size at
+    quality 3 and its share of code outside `node_modules` to `file` under `node_modules/.cache`:
+    `chunk-report.json` for the planner, which `tools/size/today.ts` reads, and `chunk-report-app.json`
+    for the new app; `tools/size/documents.ts` reads both (`docs/ENGINEERING.md` §4).
 
 Run: `pnpm --filter @proofofcalm/config test` (the guard tests run a real `vite build` on a fixture
 under a temporary directory) and `pnpm --filter @proofofcalm/config typecheck`; both run under

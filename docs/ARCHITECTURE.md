@@ -8,7 +8,7 @@ by lint (ADR-0025), not by memory. Decision record for the shape: ADR-0032.
 ```
 proof-of-calm/
 ├── apps/
-│   ├── web/                  Vite host for the web and the PWA (ADR-0045): the app shell, the one API function, `vercel.json`, the service worker, the prerendered site pages, e2e
+│   ├── web/                  Vite host for the web and the PWA (ADR-0045): the planner's document and the new app's, the one API function, `vercel.json`, the service worker, the prerendered site pages, e2e
 │   └── mobile/               Vite static-export host for the Capacitor wrapper, hash location (skeleton from M0; the Capacitor project waits with the store apps, ADR-0070 item 4)
 ├── packages/
 │   ├── app/                  the product: feature folders, ports and adapters, messages (host-agnostic React)
@@ -30,7 +30,7 @@ proof-of-calm/
 └── README.md
 ```
 
-Thin hosts, fat packages: a host's `src/main.tsx` composes the services over the browser's adapters (`lib/services/browser.ts`), mounts `features/shell`'s `AppShell` around the route table under its location (the browser's in `apps/web`, which also hands the shell the service-worker registration; the hash in `apps/mobile`) and adds nothing else; the routes come from `lib/navigation`'s `APP_ROUTES`. Everything a user sees or does is in `packages/app`; everything the domain computes is in `packages/core`.
+Thin hosts, fat packages: a host's `src/main.tsx` composes the services over the browser's adapters (`lib/services/browser.ts`), mounts `features/shell`'s `AppShell` around the route table under its location (the browser's in `apps/web`, which also hands the shell the service-worker registration; the hash in `apps/mobile`) and adds nothing else; the routes come from `lib/navigation`'s `APP_ROUTES`. Everything a user sees or does is in `packages/app`; everything the domain computes is in `packages/core`. One exception until the new app is built: `apps/web/app.html` holds its own few words in both languages, and its entry, `apps/web/src/next.ts`, loads only its stylesheet (ADR-0071).
 
 ## Packages and their boundaries
 

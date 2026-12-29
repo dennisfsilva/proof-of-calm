@@ -61,7 +61,7 @@ describe('createHostConfig', () => {
     });
   });
 
-  // The web host builds one document per pass (ADR-0071 item 1); the planner is the default until it leaves.
+  // The web host builds one document per pass (ADR-0071 item 2); the planner is the default until it leaves.
   describe("the web host's documents", () => {
     /** What a pass makes: its input, the font it preloads, its entry chunk's name and the report it writes. */
     function pass(document?: HostConfigOptions['document']) {
