@@ -209,7 +209,8 @@ either. The page could fail that test by its words alone, with a harmless tool b
   and to go on while accepting that the act may be the crime counts as intent (BS23). So a written record that the risk
   was seen, this file included, would not help.
 - **The fine for advertising**: EUR 500 to 2,500 for a person and EUR 1,250 to 5,000 for a company, more for a repeat
-  offender (BS28), and whoever represents a company answers for it too (art. 12.º, n.º 4). The same page is also evidence that the act is offered as a profession (BS24 for a website read so).
+  offender (BS28), and whoever represents a company answers for it too (art. 12.º, n.º 4). The same page is also
+  evidence that the act is offered as a profession (BS24 for a website read so).
 - **Damages**: fault is presumed (BS28), and the two orders may sue as well (art. 15.º, n.º 2).
 
 ## Not established
