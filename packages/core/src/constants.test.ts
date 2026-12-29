@@ -19,6 +19,7 @@ import {
   RED_DAY,
   REVIEW_INTERVAL_MONTHS,
   REVIEW_SNOOZE_DAYS,
+  STRIPE_CROWD,
   TOMBSTONE_TTL_DAYS,
   UNDO_WINDOW_MS,
   VENUE_MAX_LENGTH,
@@ -34,6 +35,7 @@ describe('constants', () => {
     expect(VENUE_MAX_LENGTH).toBe(40);
     expect(LOG_PAGE).toBe(12);
     expect(LOG_WINDOW).toBe(100);
+    expect(STRIPE_CROWD).toBe(400);
     expect(UNDO_WINDOW_MS).toBe(8000);
     expect(TOMBSTONE_TTL_DAYS).toBe(90);
     expect(RED_DAY).toEqual({ sevenDay: '-10', fromHigh90: '-30', episodeClearDays: 7, coverDays: 7, keptDays: 365 });
