@@ -473,6 +473,11 @@ yet. Each one's stories show it in every state built, in light and dark.
   does. With text at 200 % and two fields side by side on a phone, a long month is wider than its place, so there the
   caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
+- **Row**: one item of a list, for a purchase, a coin or a sample. A `title` and a `value` in `text-body` at 650,
+  `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line over the whole width, and a `lead` for
+  a picture, 84 px wide and 56 px on a viewport of up to 371 px. With an `href` the row is one link with a chevron: its
+  title is underlined under a pointer, and `wash` runs 10 px past both sides while it is pressed. Without one it has
+  neither. A sum that does not fit beside its words goes below them. The caller owns the list.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
