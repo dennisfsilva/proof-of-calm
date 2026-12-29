@@ -51,7 +51,7 @@ describe('the UK block (ADR-0029)', () => {
   });
 
   it('sets the body in the system part of the text stack, since the page loads no font (docs/DESIGN.md §5)', () => {
-    const tokens = readFileSync(new URL('../../../../packages/ui/src/styles/tokens.css', import.meta.url), 'utf8');
+    const tokens = readFileSync(new URL('../../../../packages/ui/src/styles/planner.css', import.meta.url), 'utf8');
     const stack = /--typeface-text:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
     const families = stack.split(',').map((family) => family.trim());
     expect(families.slice(0, 2)).toEqual(['"Calm Sans"', '"Calm Sans Fallback"']);

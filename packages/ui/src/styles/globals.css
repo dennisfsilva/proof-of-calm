@@ -1,10 +1,11 @@
 /*
  * The stylesheet every host and Storybook imports (docs/DESIGN.md): Tailwind, the enter and exit
- * animations shadcn's components use, the tokens, the theme and the base layer.
+ * animations shadcn's components use, the tokens, the planner's look over them, the theme and the base layer.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./tokens.css";
+@import "./planner.css";
 @import "./theme.css";
 
 /* Components are scanned from this package wherever the stylesheet is compiled. */

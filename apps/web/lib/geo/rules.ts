@@ -10,7 +10,7 @@ export const BLOCKED_COUNTRIES = ['GB'] as const;
 export const BLOCKED_STATUS = 451;
 
 /**
- * The system part of `--typeface-text` (packages/ui/src/styles/tokens.css): the page loads no font file,
+ * The system part of `--typeface-text` (packages/ui/src/styles/planner.css): the page loads no font file,
  * so Calm Sans and its fallback face, both declared by the app's stylesheet, are left out.
  * uk-block.test.ts holds the two equal.
  */

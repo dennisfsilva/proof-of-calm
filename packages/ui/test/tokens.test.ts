@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contrast, deltaE, hexToLinear, oklchToLinear } from './colour';
 import { merge, parseColour, readScopes, resolve } from './tokens';
 
-// docs/DESIGN.md §10: a test over tokens.css recomputes the contrast table of §3 and fails on a
+// docs/DESIGN.md §10: a test over planner.css recomputes the contrast table of §3 and fails on a
 // regression. The table was computed from the OKLCH values, which is what browsers render; the hex
 // fallbacks must say the same colour and must pass WCAG on their own.
 
@@ -48,7 +48,7 @@ const onEverySurface = (theme: Map<string, string>, text: string) =>
 /** Rounds as the document does, so 5.388 meets a documented 5.39 and 5.384 does not. */
 const at = (value: number, decimals: number) => Math.round(value * 10 ** decimals) / 10 ** decimals;
 
-describe('tokens.css structure (docs/DESIGN.md §3)', () => {
+describe('planner.css structure (docs/DESIGN.md §3)', () => {
   it('declares every theme colour in hex and in OKLCH, in light and in both dark scopes', () => {
     for (const name of THEME_COLOURS) {
       expect(parseColour(scopes.lightHex.get(name) ?? '')?.kind, `light hex ${name}`).toBe('hex');
