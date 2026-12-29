@@ -14,9 +14,11 @@ export type YearNames = {
 
 type Year = { readonly year: number; readonly x0: number; x1: number };
 
+/** The years in which something has a share: the others have no place in the strip. */
 function yearsOf(cells: readonly Cell[]): Year[] {
   const years: Year[] = [];
-  for (const { year, x0, x1 } of cells) {
+  for (const { year, x0, x1, width } of cells) {
+    if (width === 0) continue;
     const last = years.at(-1);
     if (last?.year === year) last.x1 = x1;
     else years.push({ year, x0, x1 });

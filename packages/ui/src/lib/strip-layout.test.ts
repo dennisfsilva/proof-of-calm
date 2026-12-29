@@ -69,6 +69,52 @@ describe('layStripes', () => {
     ]);
   });
 
+  it('leaves a gap only for a year in which something has a share', () => {
+    const laid = (shares: readonly number[], years: readonly number[]) => {
+      const { cells, gap } = layStripes(stripes(shares, years), PHONE);
+      return { gap, cells: cells.map(({ x0, x1 }) => [x0, x1]) };
+    };
+    expect(laid([1, 0], [2024, 2025])).toEqual({
+      gap: 0,
+      cells: [
+        [0, 390],
+        [390, 390],
+      ],
+    });
+    expect(laid([0, 1], [2024, 2025])).toEqual({
+      gap: 0,
+      cells: [
+        [0, 0],
+        [0, 390],
+      ],
+    });
+    expect(laid([1, 0, 1], [2023, 2024, 2025])).toEqual({
+      gap: 3.5,
+      cells: [
+        [0, 193],
+        [193, 193],
+        [197, 390],
+      ],
+    });
+    // In a year that has others, it stands after that year's gap.
+    expect(laid([1, 0, 1], [2024, 2025, 2025])).toEqual({
+      gap: 3.5,
+      cells: [
+        [0, 193],
+        [197, 197],
+        [197, 390],
+      ],
+    });
+  });
+
+  it('fills the strip from end to end with the stripes that have a share', () => {
+    for (const { list, box } of randomStrips(300)) {
+      const cells = layStripes(list, box).cells.filter((_, index) => (list[index]?.share ?? 0) > 0);
+      if (cells.length === 0) continue;
+      expect([cells[0]?.x0, cells.at(-1)?.x1]).toEqual([0, box.width]);
+    }
+  });
+
   it('never overlaps a stripe and never leaves the strip, whatever its width', () => {
     for (const { list, box } of randomStrips(100)) {
       for (const width of [box.width, box.width + 0.7, 0]) {
@@ -276,10 +322,23 @@ describe('stripeAt', () => {
     expect(stripeAt(layStripes(stripes([0.5, 0, 0.5]), PHONE), 195)).toBe(2);
   });
 
+  it('passes over stripes without a share', () => {
+    const between = layStripes(stripes([1, 0, 1], [2023, 2024, 2025]), PHONE);
+    expect([195.2, 195.3].map((x) => stripeAt(between, x))).toEqual([0, 2]);
+    const inside = layStripes(stripes([0, 1, 0]), PHONE);
+    expect([-5, 999].map((x) => stripeAt(inside, x))).toEqual([1, 1]);
+    expect(stripeAt(layStripes(stripes([0, 0]), PHONE), 10)).toBe(0);
+  });
+
   it('finds a stripe at every point, and each drawn stripe at its middle', () => {
     for (const { list, box } of randomStrips(100)) {
       const layout = layStripes(list, box);
-      for (let x = 0; x <= box.width; x += 7.3) expect(layout.cells[stripeAt(layout, x)]).toBeDefined();
+      const hasShares = list.some(({ share }) => share > 0);
+      for (let x = 0; x <= box.width; x += 7.3) {
+        const found = list[stripeAt(layout, x)];
+        expect(found).toBeDefined();
+        expect((found?.share ?? 0) > 0).toBe(hasShares);
+      }
       layout.cells.forEach(({ x0, x1 }, index) => {
         if (x1 > x0) expect(stripeAt(layout, (x0 + x1) / 2)).toBe(index);
       });
