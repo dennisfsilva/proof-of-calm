@@ -25,9 +25,9 @@ const COINS_JSON = '/repo/packages/content/coins.json';
 const report: ChunkReport = {
   chunks: [
     chunk({
-      fileName: 'assets/app.js',
+      fileName: 'assets/planner.js',
       isEntry: true,
-      facade: '/repo/apps/web/app.html',
+      facade: '/repo/apps/web/planner.html',
       imports: ['assets/react.js', 'assets/coin-chip.js'],
       dynamicImports: ['assets/log.js', 'assets/log-messages.js', 'assets/today.js'],
       brotli: 1000,
@@ -63,7 +63,7 @@ describe('todayAppBytes', () => {
   it("counts the entry's static imports, Today's lazy chunk with its imports and its messages, nothing else", () => {
     const result = todayAppBytes(report, TODAY);
     expect(result.chunks).toEqual([
-      'assets/app.js',
+      'assets/planner.js',
       'assets/react.js',
       'assets/coin-chip.js',
       'assets/zod.js',
@@ -72,7 +72,7 @@ describe('todayAppBytes', () => {
       'assets/today-messages.js',
     ]);
     expect(result.bytes).toBe(500 + 75 + 100 + 25 + 30);
-    expect(result.top[0]).toEqual({ id: '/repo/apps/web/app.html', bytes: 500 });
+    expect(result.top[0]).toEqual({ id: '/repo/apps/web/planner.html', bytes: 500 });
     expect(result.top.map((item) => item.bytes)).toEqual([500, 100, 75, 30, 25]);
     expect(result.profile).toBeNull();
   });
@@ -104,7 +104,7 @@ describe('todayAppBytes', () => {
   it('counts the largest country rules file the countries chunk imports dynamically, not the profile', () => {
     const result = todayAppBytes(withRules(), TODAY);
     expect(result.chunks).toEqual([
-      'assets/app.js',
+      'assets/planner.js',
       'assets/react.js',
       'assets/coin-chip.js',
       'assets/zod.js',
@@ -147,8 +147,16 @@ describe('todayAppBytes', () => {
     expect(result.profile).toEqual({ id: PT, of: 3 });
   });
 
-  it('refuses a report without the app.html entry', () => {
-    expect(() => todayAppBytes({ chunks: report.chunks.slice(1) }, TODAY)).toThrow(/app\.html/);
+  it('refuses a report without the planner.html entry', () => {
+    expect(() => todayAppBytes({ chunks: report.chunks.slice(1) }, TODAY)).toThrow(/planner\.html/);
+  });
+
+  // app.html is the new app's document (ADR-0071 item 2): counted here, Today's budget would silently hold another app.
+  it('refuses a report whose entry is app.html', () => {
+    const [entry, ...others] = report.chunks;
+    if (entry === undefined) throw new Error('the fixture has no entry');
+    const chunks = [{ ...entry, facade: '/repo/apps/web/app.html' }, ...others];
+    expect(() => todayAppBytes({ chunks }, TODAY)).toThrow('the chunk report has no planner.html entry');
   });
 
   // ENGINEERING §4: the catalogue grows to about 100 coins; red-day takes it on demand, never in Today's chunks.
@@ -188,20 +196,24 @@ describe('readReport', () => {
     [
       'a chunk with size for brotli',
       { chunks: [{ ...entry, brotli: undefined, size: 1000 }] },
-      'chunk assets/app.js: brotli is not a finite number of at least 0',
+      'chunk assets/planner.js: brotli is not a finite number of at least 0',
     ],
-    ['a negative brotli', { chunks: [{ ...entry, brotli: -1 }] }, 'chunk assets/app.js: brotli is not'],
+    ['a negative brotli', { chunks: [{ ...entry, brotli: -1 }] }, 'chunk assets/planner.js: brotli is not'],
     [
       'a chunk without appShare',
       { chunks: [{ ...entry, appShare: undefined }] },
-      'chunk assets/app.js: appShare is not a number from 0 to 1',
+      'chunk assets/planner.js: appShare is not a number from 0 to 1',
     ],
-    ['an appShare over 1', { chunks: [{ ...entry, appShare: 1.5 }] }, 'chunk assets/app.js: appShare is not'],
-    ['imports that are not strings', { chunks: [{ ...entry, imports: [1] }] }, 'chunk assets/app.js: imports is not'],
+    ['an appShare over 1', { chunks: [{ ...entry, appShare: 1.5 }] }, 'chunk assets/planner.js: appShare is not'],
+    [
+      'imports that are not strings',
+      { chunks: [{ ...entry, imports: [1] }] },
+      'chunk assets/planner.js: imports is not',
+    ],
     [
       'a chunk without its modules',
       { chunks: [{ ...entry, modules: undefined }] },
-      'chunk assets/app.js: modules is not an array of strings',
+      'chunk assets/planner.js: modules is not an array of strings',
     ],
   ])('refuses %s', (_, value, message) => {
     expect(() => readReport(value)).toThrow(message);
@@ -226,9 +238,9 @@ describe('node tools/size/today.ts', () => {
   const run = (bytes: number, flags: string[] = [], modules: string[] = []) => {
     const file = join(dir, `report-${bytes}-${modules.length}.json`);
     const entry = chunk({
-      fileName: 'assets/app.js',
+      fileName: 'assets/planner.js',
       isEntry: true,
-      facade: '/repo/apps/web/app.html',
+      facade: '/repo/apps/web/planner.html',
       brotli: bytes,
       modules,
     });
@@ -253,7 +265,7 @@ describe('node tools/size/today.ts', () => {
     const result = run(LIMIT + 1);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('46,081 bytes brotli of 46,080');
-    expect(result.stderr).toContain('/repo/apps/web/app.html: 46,081 bytes');
+    expect(result.stderr).toContain('/repo/apps/web/planner.html: 46,081 bytes');
   });
 
   it('exits 0 over the limit with --warn', () => {
@@ -265,26 +277,26 @@ describe('node tools/size/today.ts', () => {
   it('exits 2 on a report whose chunk has size instead of brotli, naming the chunk and the field', () => {
     const file = join(dir, 'renamed.json');
     const { brotli: _, ...entry } = chunk({
-      fileName: 'assets/app.js',
+      fileName: 'assets/planner.js',
       isEntry: true,
-      facade: '/repo/apps/web/app.html',
+      facade: '/repo/apps/web/planner.html',
     });
     writeFileSync(file, JSON.stringify({ chunks: [{ ...entry, size: 1000 }] }));
     const result = spawnSync(process.execPath, [script, file], { encoding: 'utf8' });
     expect(result.status).toBe(2);
     expect(result.stdout).toBe('');
-    expect(result.stderr.trim()).toBe(`${file}: chunk assets/app.js: brotli is not a finite number of at least 0`);
+    expect(result.stderr.trim()).toBe(`${file}: chunk assets/planner.js: brotli is not a finite number of at least 0`);
   });
 
   it.each([{ flags: [] }, { flags: ['--warn'] }])(
-    'exits 2 with one line on a report without the app.html entry, flags $flags',
+    'exits 2 with one line on a report without the planner.html entry, flags $flags',
     ({ flags }) => {
       const file = join(dir, 'no-entry.json');
       writeFileSync(file, JSON.stringify({ chunks: [] }));
       const result = spawnSync(process.execPath, [script, file, ...flags], { encoding: 'utf8' });
       expect(result.status).toBe(2);
       expect(result.stdout).toBe('');
-      expect(result.stderr.trim()).toBe(`${file}: the chunk report has no app.html entry`);
+      expect(result.stderr.trim()).toBe(`${file}: the chunk report has no planner.html entry`);
     },
   );
 
