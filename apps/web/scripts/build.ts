@@ -1,5 +1,5 @@
-// The web host's build, Vercel's `buildCommand` (ADR-0045 §1), in order: the client build (`vite build`,
-// input planner.html), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
+// The web host's build, Vercel's `buildCommand` (ADR-0045 §1), in order: the client build, one pass
+// for each document of lib/documents.ts (ADR-0071 item 1), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
 // HTML file per site page, §6), the manifest, the worker (§5) and the API bundle (§2). Plain node runs
 // this file, so it imports only modules node can load as they are.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,8 @@ import { pathToFileURL } from 'node:url';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import { build } from 'vite';
-import { DOCUMENTS } from '../lib/documents.ts';
+import { DOCUMENTS, type DocumentName } from '../lib/documents.ts';
+import { webConfig } from '../vite.config.ts';
 import { bundleApi } from './bundle-api.ts';
 import { bundleIslands, type IslandsResult } from './bundle-islands.ts';
 import { bundleWorker } from './bundle-worker.ts';
@@ -74,11 +75,18 @@ function checkSitePage(name: string, html: string, entries: IslandsResult['entri
     throw new Error(`${name}.html boots another module than its island ${island}`);
 }
 
-await step('client', async () => {
-  await build({ root, configFile, logLevel: 'warn' });
-  const { file } = DOCUMENTS.planner;
-  checkDocument(file, readFileSync(join(dist, file), 'utf8'));
-});
+// The planner's pass comes first: it empties dist/ and copies public/ into it, and the next one adds to it.
+const passes = Object.keys(DOCUMENTS) as DocumentName[];
+for (const document of passes) {
+  const first = document === passes[0];
+  await step(`client ${document}`, async () => {
+    const config = webConfig(document);
+    const output = { emptyOutDir: first, copyPublicDir: first };
+    await build({ ...config, configFile: false, logLevel: 'warn', build: { ...config.build, ...output } });
+    const { file } = DOCUMENTS[document];
+    checkDocument(file, readFileSync(join(dist, file), 'utf8'));
+  });
+}
 
 // Between the client build, which empties dist/, and the prerender, which writes each island's URL into its page.
 const islands = await step('islands', () => bundleIslands(root));

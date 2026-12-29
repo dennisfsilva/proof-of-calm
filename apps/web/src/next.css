@@ -1,0 +1,7 @@
+/*
+ * The new app's stylesheet (ADR-0071): the shared sheet of packages/ui, the approved look's faces and
+ * its document as a Tailwind source.
+ */
+@import "@proofofcalm/ui/globals.css";
+@import "@proofofcalm/ui/styles/faces.css";
+@source "../app.html";
