@@ -14,6 +14,7 @@ export * from './charts/ticks';
 export * from './charts/underwater';
 export * from './constants';
 export * from './country/suggest';
+export * from './dates/age';
 export * from './dates/calendar';
 export * from './export/backup';
 export * from './export/csv';
