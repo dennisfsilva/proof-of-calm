@@ -377,7 +377,8 @@ the archive's next quarterly file is published. The private store is never cited
    partial review the agent leaves those `accessed` dates as they were and gives the read day in
    the change row (the skill's §4 step 1); revert one it set, or review the whole file. Bump `status.version`,
    set `changedOn` and write `changeNotice` when a rule changed in substance; a bump that corrects our
-   own file also writes a `changeNotice` that says so (`docs/JURISDICTIONS.md` §6). When `verify`
+   own file also writes a `changeNotice` that says so and sets `changedOn` to the day the text
+   changed (`docs/JURISDICTIONS.md` §2 and §6). When `verify`
    fails on `pnpm test`, or an end-to-end spec other than a screenshot (below) fails in CI, because
    a test asserts a value the review changed other than `reviewedBy`, have every assertion that
    pins the old value removed in a session pull request to main first; the notes name each, a
@@ -419,7 +420,8 @@ the archive's next quarterly file is published. The private store is never cited
    The note's path sets the route. A JSON translation's change goes in a commit on the agent's
    branch before merging. After the change, run `pnpm --filter @proofofcalm/content rules` and
    commit each file it changes under `packages/content/rules/<locale>/` with it. A change to a
-   field the rules file carries (`holdingRuleConditions`, `changeNotice`) makes it stale, and
+   field the rules file carries (`holdingRuleConditions`, `holdingRuleWords.sentence`,
+   `changeNotice`) makes it stale, and
    `packages/content/src/loaders/rules.test.ts` then keeps `verify` red. The guard accepts the JSON
    translation and its locale's rules files (§3). A translated module's change
    (`i18n/<locale>/learn/*.mdx`) goes in a pull request of your own after the review merges, since

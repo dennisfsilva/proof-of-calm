@@ -350,3 +350,11 @@ generated rules files of each language.
   a language that is set aside. `packages/content/rules/de/pt.json` equals the English file, so a
   German screen shows Portugal's change notice in English. German stays out of production's picker, so
   nobody meets it.
+- **2026-12-29.** The entry of 2026-12-28 ends "so nobody meets it" and names only the change notice.
+  Production offers no German, but a preview deployment does (`PREVIEW_LANGUAGES`,
+  `packages/app/src/lib/i18n/language.ts`), and a German device meets it there, online as well.
+  Portugal's change notice, on Today and in the plan's review, is a German date before an English
+  text, and a German tax-year file for Portugal has English profile lines
+  (`packages/app/src/features/settings/tax-year.ts`). The Decision's list of translatable paths also
+  gains two: the sentence and the conditions of a profile's `holdingRuleWords`
+  (`packages/content/src/i18n/overlay.ts`). The day they were checked stays the English file's.

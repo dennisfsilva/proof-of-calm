@@ -1860,7 +1860,8 @@ list does not hold its ticker; the file's entries of that ticker are then added 
   `loadProfile(code, 'de')`) come the same way from the profile's German overlay where one exists (since
   2026-11-25; the translated profiles: `packages/content/i18n/de/README.md`). The German file's offline mix
   (English profile lines among German words when the profile chunk fails) is accepted while German is hidden from
-  production's language picker (`packages/app/src/lib/i18n/language.ts`).
+  production's language picker (`packages/app/src/lib/i18n/language.ts`). For Portugal, whose German file is deleted
+  (ADR-0057, the entry of 2026-12-28), the mix holds online too.
 - `snapshotValue(plan, entries, histories, date)`: the portfolio value at the end of a calendar date (decided
   2026-11-08): the units of the live entries dated on or before `date` (sales subtract; a negative holding counts
   as none, as in `valueSeries`, §3.11), each coin priced at the close dated exactly `date`, the price at 00:00 UTC
