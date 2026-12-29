@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BTC, date, ETH, id, instant, money, units } from '../../test/builders';
+import { aMove, anEntry, BTC, date, ETH, id, instant, money, units } from '../../test/builders';
 import { STRIPE_CROWD } from '../constants';
 import { addDays } from '../dates/calendar';
+import { heldRecord } from './held';
 import { ageLine, purchaseStrip, type StripeSource } from './stripes';
 
 const TODAY = date('2026-12-10');
@@ -23,7 +24,7 @@ const daily = (count: number) =>
 
 describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
   it('is empty without purchases', () => {
-    expect(purchaseStrip([], TODAY)).toEqual({ stripes: [], monthly: false });
+    expect(purchaseStrip([], TODAY)).toEqual({ stripes: [], monthly: false, withoutWidth: 0 });
   });
 
   it('gives each purchase a stripe, the oldest first, as wide as its share of the costs', () => {
@@ -47,6 +48,7 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
         expect.objectContaining({ id: newest.id, coin: 'BTC', year: 2026, years: 0, cost: '50', share: '0.25' }),
       ],
       monthly: false,
+      withoutWidth: 0,
     });
   });
 
@@ -80,6 +82,48 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
     expect(shares([bought('2026-01-01', null), bought('2026-01-02', null)])).toEqual(['0.5', '0.5']);
   });
 
+  it('counts the purchases that have no width beside others that do', () => {
+    const first = bought('2026-01-01', '100');
+    const others = [bought('2026-01-02', null), bought('2026-01-03', '0')];
+    const last = bought('2026-01-04', '300');
+    const all = purchaseStrip([first, ...others, last], TODAY);
+    expect(all.stripes.map((stripe) => stripe.share)).toEqual(['0.25', '0', '0', '0.75']);
+    expect(all.withoutWidth).toBe(2);
+    expect(ageLine([first, ...others, last], TODAY)).toMatchObject({ count: 4 });
+    expect(purchaseStrip([...others, last], TODAY).withoutWidth).toBe(2);
+    expect(purchaseStrip(others, TODAY).withoutWidth).toBe(0);
+  });
+
+  it('counts a purchase dated after today as one from today', () => {
+    const [older, later] = [bought('2024-01-03', '100'), bought('2027-05-01', '300')];
+    const { stripes } = purchaseStrip([later, older], TODAY);
+    expect(stripes).toMatchObject([
+      { id: older.id, years: 2, share: '0.25' },
+      { id: later.id, years: 0, cost: '300', share: '0.75' },
+    ]);
+    expect(ageLine([later, older], TODAY)).toMatchObject({ kind: 'aged', count: 2, oldest: { years: 2, months: 11 } });
+    expect(ageLine([later], TODAY)).toEqual({ kind: 'today', count: 1 });
+  });
+
+  it('shows a strip after a sale and a transfer that paid a fee', () => {
+    const other = { slot: null, venue: 'K' };
+    const entries = [
+      anEntry({ ...other, kind: 'extra', amount: money('100'), units: units('1') }),
+      anEntry({ ...other, kind: 'sell', date: date('2026-01-02'), units: units('0.5') }),
+      aMove({ date: date('2026-01-03'), units: units('0.5'), received: units('0.4'), venue: 'K', to: 'W' }),
+      anEntry({ ...other, kind: 'extra', date: date('2026-01-04'), amount: money('150'), units: units('1') }),
+    ];
+    const { coins } = heldRecord(entries, { lotScope: 'per-venue', lotRule: 'fifo' }, 'EUR');
+    const { stripes } = purchaseStrip(
+      coins.flatMap((coin) => coin.purchases),
+      TODAY,
+    );
+    expect(stripes.map((stripe) => [stripe.cost, stripe.share])).toEqual([
+      ['50', '0.25'],
+      ['150', '0.75'],
+    ]);
+  });
+
   it(`keeps a stripe for each of ${STRIPE_CROWD} purchases`, () => {
     const strip = purchaseStrip(daily(STRIPE_CROWD), TODAY);
     expect(strip.monthly).toBe(false);
@@ -105,12 +149,23 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
     expect(stripes.at(-1)).toMatchObject({ coin: null, cost: '50', unknown: 2 });
     expect(stripes.at(-2)).toMatchObject({ coin: 'BTC', unknown: 0 });
   });
+
+  it('counts every purchase of a month without a width, and none of a month that has one', () => {
+    const mixed = [bought('2025-03-03'), bought('2025-03-04', null)];
+    const hidden = [bought('2025-05-03', null), bought('2025-05-04', '0')];
+    const { stripes, withoutWidth } = purchaseStrip([...mixed, ...hidden, ...daily(STRIPE_CROWD)], TODAY);
+    expect(stripes.slice(-2)).toMatchObject([
+      { cost: '50', unknown: 1 },
+      { cost: '0', unknown: 1 },
+    ]);
+    expect(withoutWidth).toBe(2);
+  });
 });
 
 describe('purchases with nothing left (docs/DOMAIN.md §3.16)', () => {
   it('leave no stripe and nothing to say when all are sold', () => {
     const purchases = [sold('2024-01-01'), sold('2025-01-01')];
-    expect(purchaseStrip(purchases, TODAY)).toEqual({ stripes: [], monthly: false });
+    expect(purchaseStrip(purchases, TODAY)).toEqual({ stripes: [], monthly: false, withoutWidth: 0 });
     expect(ageLine(purchases, TODAY)).toEqual({ kind: 'none' });
   });
 
