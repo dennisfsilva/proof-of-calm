@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { showStates, token } from '#lib/states.testing';
+import { cn } from '#lib/utils';
 import { Fold } from './fold';
 
 const meta = {
@@ -279,8 +280,22 @@ const clear = (summary: HTMLElement) => {
   );
 };
 
+/** How many lines a title takes, and which of its words stand in two pieces. */
+const linesOf = (summary: HTMLElement) => {
+  const words = part(summary.querySelector('span')).firstChild as Text;
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  const lines = new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size;
+  const pieces = [...words.data.matchAll(/\S+/g)].flatMap(({ 0: word, index }) => {
+    range.setStart(words, index);
+    range.setEnd(words, index + word.length);
+    return range.getClientRects().length > 1 ? [word] : [];
+  });
+  return { lines, pieces };
+};
+
 // A line fills its place and a small one is as wide as its words, whatever the parent does with its children. A long
-// title breaks beside the arrow.
+// title breaks beside the arrow, and a short one stays on one line where it has the room.
 export const Parents: Story = {
   render: () => (
     <div lang="pt-PT" className="flex flex-col gap-stack-lg">
@@ -303,6 +318,8 @@ export const Parents: Story = {
       const line = opener(here, LONG);
       const small = opener(here, 'Condições e fonte');
       await expect([clear(line), clear(small)], place).toEqual([true, true]);
+      await expect([linesOf(line).pieces, linesOf(small).pieces], place).toEqual([[], []]);
+      if (place !== 'in a row') await expect(linesOf(small).lines, place).toBe(1);
       // As far from the left side of its place as from the right one.
       const [filled, room] = [box(foldOf(line)), box(section)];
       if (place !== 'in a row') await expect(filled.left - room.left, place).toBeCloseTo(room.right - filled.right, 0);
@@ -312,7 +329,7 @@ export const Parents: Story = {
   },
 };
 
-// The narrowest phone's column with text at 200 %.
+// The narrowest phone's column with text at 200 %, and two cards in it that are narrower still.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
   beforeEach: () => () => {
@@ -327,14 +344,20 @@ export const LargeText: Story = {
       <Fold shape="small" title="Condições e fonte" open>
         <p>Verificado a 24 de dezembro de 2026.</p>
       </Fold>
+      {['', 'flex flex-col items-start'].map((layout) => (
+        <div key={layout} data-testid="card" className={cn('w-[180px] bg-wash p-stack-md', layout)}>
+          <Fold shape="small" title="Condições e fonte" />
+        </div>
+      ))}
     </div>
   ),
   play: async ({ canvas }) => {
     const column = canvas.getByTestId('column');
     for (const size of ['100%', '200%']) {
       document.documentElement.style.fontSize = size;
-      await expect([...column.querySelectorAll('summary')].map(clear), size).toEqual([true, true, true]);
-      await expect(column.scrollWidth, size).toBeLessThanOrEqual(column.clientWidth);
+      await expect([...column.querySelectorAll('summary')].map(clear), size).toEqual([true, true, true, true, true]);
+      for (const place of [column, ...canvas.getAllByTestId('card')])
+        await expect(place.scrollWidth, size).toBeLessThanOrEqual(place.clientWidth);
     }
   },
 };
