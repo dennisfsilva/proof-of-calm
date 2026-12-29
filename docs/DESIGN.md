@@ -496,9 +496,9 @@ yet. Each one's stories show it in every state built, in light and dark.
 - **AgeRuler**: the same band at the foot of the purchase's own page, 78 px high and as wide as its place, its right end
   today. Its notches are 3 px wide and 22 px deep, 34 at five years and 46 at ten, and the newest never stands past
   93.75 % of the width. Each year's number stands 8 px above its notch, in Besley at `text-small` and 600. Multiples of
-  five always show. The others show at any width up to six years, from 20 rem of width up to twelve, and from 32 rem
-  beyond that, so they also go when the text grows. A screen reader hears nothing of either: the age stands beside them
-  in words.
+  five always show. The others always show up to four years, and beyond that from a width of 1.5625 rem (25 px) for each
+  year and one more, so they also go when the text grows. From 24 years on the limit stays at 39.0625 rem. A screen
+  reader hears nothing of either: the age stands beside them in words.
 - **Row**: one item of a list, for a purchase, a coin or a sample. A `title` and a `value` in `text-body` at 650,
   `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line below both, from the title's left edge
   to the value's right one, and a `lead` for a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px
