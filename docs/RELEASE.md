@@ -64,8 +64,8 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] L1 (`docs/LEGAL.md` §9) put before the owner again: ADR-0070 item 7 changes what is counted,
       and the owner's weighing of 2026-12-11 was made for M3's page.
 - [ ] The rest of `docs/LEGAL.md` §9, "To weigh before the first public page", put before the owner:
-      the chart without a sentence on past performance, the address, a second quick way to be reached, the two
-      questions on the price data.
+      the chart without a sentence on past performance, the dates for Portugal (weighed together with "Before
+      you sell"), the address, a second quick way to be reached, the two questions on the price data.
 - [ ] The legal read of "Before you sell" done and clear, or the pricing page names the document alone
       (ADR-0068 item 3).
 - [ ] The figures of the June read (`docs/PRODUCT.md` §8) confirmed or changed by the owner. Without a word they stand,

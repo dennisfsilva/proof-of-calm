@@ -190,8 +190,9 @@ before that is missed. Read: the average of June, less the owner's own. A day on
 | 10 a day or more | **Go on** | Between a hundred and three hundred people keep a record. The next season is planned |
 | 10 a day or more, and at least half of 100 or more answers say yes | **Widen** | The people who came also hold shares or ETFs, and a record without them is half a record |
 
-- **It counts devices that come back, and it is no target.** A device counts once a day, however often it is opened.
-  Nothing is built to raise the number for one person: the reasons to come back are those of §3, and they stay few.
+- **It counts devices that come back, and it is no target.** A device counts once a day at most, however often it is
+  opened. Nothing is built to raise the number for one person: the reasons to come back are those of §3, and they stay
+  few.
 - **How opens become people**: a person who keeps a record opens it between once a month, which is what ADR-0068 reckons
   with, and three times (a buy day, a purchase, a look). So 10 a day is between a hundred and three hundred people, and
   3 a day between thirty and ninety. The old gate drew its line at thirty (150 records, one in five kept). This is an
