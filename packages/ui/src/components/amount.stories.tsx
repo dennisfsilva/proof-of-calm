@@ -84,21 +84,22 @@ const SAID = 'font-serif text-lead text-pretty';
 const SOLD = 'font-serif text-head text-pretty';
 
 /** Every sentence with the drawing's amounts, with the longest and with the shortest, and the longest amounts alone. */
-const ALL: [lang: Lang, className: string, say: Say][] = [
-  ['en', SAID, HOME],
-  ['pt-PT', SAID, INICIO],
-  ['en', SOLD, SALE],
-  ['pt-PT', SOLD, VENDA],
-  ['en', SAID, home.en('€123,456,789.00', '−10.0 %', '€123,456,789.00')],
-  ['pt-PT', SAID, home.pt('123 456 789,00 €', '−10,0 %', '123 456 789,00 €')],
-  ['en', SOLD, sale.en('1250.03791560 LINK', '€123,456,789.00')],
-  ['pt-PT', SOLD, sale.pt('1250,03791560 LINK', '123 456 789,00 €')],
-  ['en', SOLD, sale.en('1 SOL', '€1.11')],
-  ['pt-PT', SOLD, sale.pt('1 SOL', '1,11 €')],
-  ['en', 'font-strong text-body', () => <Sum>€123,456,789.00</Sum>],
-  ['pt-PT', 'font-strong text-body', () => <Sum>123 456 789,00 €</Sum>],
+const ALL: [lang: Lang, className: string, words: ReactNode][] = [
+  ['en', SAID, <Steady say={HOME} />],
+  ['pt-PT', SAID, <Steady say={INICIO} />],
+  ['en', SOLD, <Steady say={SALE} />],
+  ['pt-PT', SOLD, <Steady say={VENDA} />],
+  ['en', SAID, <Steady say={home.en('€123,456,789.00', '−10.0 %', '€123,456,789.00')} />],
+  ['pt-PT', SAID, <Steady say={home.pt('123 456 789,00 €', '−10,0 %', '123 456 789,00 €')} />],
+  ['en', SOLD, <Steady say={sale.en('1250.03791560 LINK', '€123,456,789.00')} />],
+  ['pt-PT', SOLD, <Steady say={sale.pt('1250,03791560 LINK', '123 456 789,00 €')} />],
+  ['en', SOLD, <Steady say={sale.en('1 SOL', '€1.11')} />],
+  ['pt-PT', SOLD, <Steady say={sale.pt('1 SOL', '1,11 €')} />],
+  ['en', 'font-strong text-body', <Sum>€123,456,789.00</Sum>],
+  ['pt-PT', 'font-strong text-body', <Sum>123 456 789,00 €</Sum>],
   // As a row has it, with a space that may break.
-  ['pt-PT', 'text-small', () => <Amount units>1250,03791560 LINK</Amount>],
+  ['pt-PT', 'text-small', <Amount units>1250,03791560 LINK</Amount>],
+  ['en', 'font-serif font-strong text-display', <Sum>€123,456,789.00</Sum>],
 ];
 
 /** What no hidden page may hold, in the invisible layers either: every amount of this file has a figure from 1 to 9. */
@@ -133,6 +134,12 @@ const SEEN = { visibilityProperty: true };
 const bars = (inside: Element) =>
   [...inside.querySelectorAll('svg:has(rect)')].filter((bar) => bar.checkVisibility(SEEN));
 
+/** How wide a bar is, in em: it is 0.74 em high. */
+const ems = (bar: Element) => {
+  const { width, height } = bar.getBoundingClientRect();
+  return Math.round((width / height) * 7.4) / 10;
+};
+
 /** The pieces of text and the bars that are drawn, without the word that is only read out. */
 const drawn = (inside: Element) => {
   const walk = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
@@ -147,12 +154,28 @@ const drawn = (inside: Element) => {
   return boxes;
 };
 
+/** The large sum starts at the left of its paragraph, which is one line high, in either state. */
+const largeInItsPlace = async (canvasElement: HTMLElement) => {
+  const paragraph = canvasElement.querySelector('.text-display') as HTMLElement;
+  const { left, height } = paragraph.getBoundingClientRect();
+  await expect(height).toBeCloseTo(37.4, 1);
+  await expect(drawn(paragraph)[0]?.left).toBeCloseTo(left, 0);
+};
+
 export const Shown: Story = {
-  render: () => <Page hidden={false} />,
+  render: () => (
+    <>
+      <Page hidden={false} />
+      <p>
+        <Sum>€5,132.84</Sum>
+      </p>
+    </>
+  ),
   play: async ({ canvas, canvasElement }) => {
-    // The figure stands in its paragraph as text, with nothing around it.
-    await expect(canvas.getByText('€5,576.20').tagName).toBe('P');
+    await largeInItsPlace(canvasElement);
     await expect(bars(canvasElement)).toEqual([]);
+    // Outside an `AmountsHidden` a figure is text in its paragraph, with nothing around it.
+    await expect(canvas.getByText('€5,132.84').tagName).toBe('P');
   },
 };
 
@@ -166,19 +189,18 @@ export const Hidden: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.textContent).not.toMatch(FIGURE);
-    const drawn = bars(canvasElement);
+    await largeInItsPlace(canvasElement);
+    const all = bars(canvasElement);
     // The large sum's bar, at 34 px: 4.6 by 0.74 of that, 0.02 below the baseline, in the colour of the words.
-    const [first] = drawn as [SVGSVGElement];
+    const [first] = all as [SVGSVGElement];
     const { width, height } = first.getBoundingClientRect();
     const { fontSize, verticalAlign, color } = getComputedStyle(first.parentElement as Element);
     await expect([fontSize, verticalAlign]).toEqual(['34px', '-0.68px']);
     await expect(width).toBeCloseTo(156.4, 1);
     await expect(height).toBeCloseTo(25.16, 1);
     await expect(getComputedStyle(first.firstElementChild as Element).fill).toBe(color);
-    // Euros, euros, then the units and the sum of the sale: only what is counted decides the shape.
-    const shape = (bar: Element) => bar.getBoundingClientRect().width / bar.getBoundingClientRect().height;
-    const wide = drawn.map((bar) => Math.round((shape(bar) / shape(first)) * 100));
-    await expect(wide).toEqual([100, 100, 143, 100]);
+    // Euros, euros, then the units and the sum of the sale.
+    await expect(all.map(ems)).toEqual([4.6, 4.6, 6.6, 4.6]);
   },
 };
 
@@ -219,36 +241,6 @@ export const Sentence: Story = {
   },
 };
 
-export const InARow: Story = {
-  render: () => (
-    <ul>
-      {[true, false].map((hidden) => (
-        <AmountsHidden key={String(hidden)} hidden={hidden} word={WORD.en}>
-          <Row
-            href="#purchase"
-            title="2 years, 11 months"
-            under="3 Jan 2024"
-            value={<Amount>€1,500.00</Amount>}
-            valueUnder={<Amount units>0.03791560 BTC</Amount>}
-          />
-        </AmountsHidden>
-      ))}
-    </ul>
-  ),
-  play: async ({ canvas }) => {
-    const [hidden, shown] = canvas.getAllByRole('link') as [HTMLElement, HTMLElement];
-    await expect(hidden).toHaveAccessibleName('2 years, 11 months hidden 3 Jan 2024 hidden');
-    await expect(shown).toHaveAccessibleName('2 years, 11 months €1,500.00 3 Jan 2024 0.03791560 BTC');
-    await expect(hidden.textContent).not.toMatch(FIGURE);
-    await expect(hidden.getBoundingClientRect().height).toBe(shown.getBoundingClientRect().height);
-    // Both bars end where the sums end.
-    const ends = bars(hidden).map((bar) => Math.round(bar.getBoundingClientRect().right));
-    await expect(ends.slice(0, 2)).toEqual(
-      ['€1,500.00', '0.03791560 BTC'].map((sum) => Math.round(canvas.getByText(sum).getBoundingClientRect().right)),
-    );
-  },
-};
-
 type InState = (hidden: boolean) => ReactNode;
 
 /** The same page twice, with its amounts shown and hidden, in columns of one width. */
@@ -269,10 +261,10 @@ const BothStates = ({ page }: { page: InState }) => (
 const everything: InState = (hidden) =>
   ['', 'max-w-full'].map((narrow) => (
     <div key={narrow} className={cn('flex flex-col gap-stack-sm', narrow && 'items-start pt-stack-lg')}>
-      {ALL.map(([lang, className, say], index) => (
+      {ALL.map(([lang, className, words], index) => (
         <AmountsHidden key={String(index)} hidden={hidden} word={WORD[lang]}>
           <p lang={lang} className={cn(className, narrow)}>
-            <Steady say={say} />
+            {words}
           </p>
         </AmountsHidden>
       ))}
@@ -346,6 +338,44 @@ export const LargeText: Story = {
   },
 };
 
+/** The row of a purchase, with its amounts and with the shortest ones, which are narrower than a bar. */
+const ROWS: [lang: Lang, held: string, day: string, sum: string, units: string][] = [
+  ['en', '2 years, 11 months', '3 Jan 2024', '€1,500.00', '0.03791560 BTC'],
+  ['en', '2 years, 11 months', '3 Jan 2024', '€50.00', '1 SOL'],
+  ['pt-PT', '2 anos e 11 meses', '3 jan. 2024', '50,00 €', '1 SOL'],
+];
+
+const rows: InState = (hidden) => (
+  <ul>
+    {ROWS.map(([lang, held, day, sum, units]) => (
+      <AmountsHidden key={sum} hidden={hidden} word={WORD[lang]}>
+        <Row href="#purchase" title={held} under={day} value={<Sum>{sum}</Sum>} valueUnder={<Amount>{units}</Amount>} />
+      </AmountsHidden>
+    ))}
+  </ul>
+);
+
+export const InARow: Story = {
+  beforeEach: resetTextSize,
+  render: () => <BothStates page={rows} />,
+  play: async ({ canvas, canvasElement }) => {
+    const links = canvas.getAllByRole('link');
+    const [shown, hidden] = [links[0], links[ROWS.length]] as [HTMLElement, HTMLElement];
+    await expect(shown).toHaveAccessibleName('2 years, 11 months €1,500.00 3 Jan 2024 0.03791560 BTC');
+    await expect(hidden).toHaveAccessibleName('2 years, 11 months hidden 3 Jan 2024 hidden');
+    await expect(hidden.textContent).not.toMatch(FIGURE);
+    // A figure and its bar end at the right of their line.
+    for (const value of canvasElement.querySelectorAll('.nums')) {
+      const line = value.parentElement as Element;
+      const ends = Math.max(...drawn(value).map((box) => box.right));
+      await expect(ends).toBeCloseTo(line.getBoundingClientRect().right, 0);
+    }
+    await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
+    setTextSize('200%');
+    await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
+  },
+};
+
 const FACT = { en: 'Purchases held 365 days or more', 'pt-PT': 'Compras com 365 dias ou mais' };
 const FACTS: [lang: Lang, amount: string, units?: boolean][] = [
   ['en', '€1.11'],
@@ -363,7 +393,7 @@ const facts: InState = (hidden) => (
         <div lang={lang} className="flex justify-between gap-2">
           <dt>{FACT[lang]}</dt>
           <dd className="text-right font-strong">
-            <Steady say={() => <Sum units={units}>{amount}</Sum>} />
+            <Sum units={units}>{amount}</Sum>
           </dd>
         </div>
       </AmountsHidden>
@@ -381,10 +411,7 @@ export const ListOfFacts: Story = {
     const inPieces = ([shown]: Columns) =>
       values(shown).flatMap((value) => (drawn(value).length > 1 ? [`${value.textContent} in pieces`] : []));
     const uneven = ([, hidden]: Columns) => {
-      const wide = values(hidden).map((value) => {
-        const [bar] = bars(value) as [Element];
-        return (bar.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(bar).fontSize)).toFixed(1);
-      });
+      const wide = values(hidden).flatMap((value) => bars(value).map(ems));
       return wide.join() === '4.6,4.6,6.6,4.6,4.6,6.6' ? [] : [`bars of ${wide} em`];
     };
     await expect(
@@ -436,11 +463,7 @@ function Switched() {
           <Steady say={SALE} />
         </p>
         <ul>
-          <Row
-            title="Bitcoin"
-            value={<Steady say={() => <Sum>€5,132.84</Sum>} />}
-            under={<Amount units>0.09454935 BTC</Amount>}
-          />
+          <Row title="Bitcoin" value={<Sum>€5,132.84</Sum>} under={<Amount units>0.09454935 BTC</Amount>} />
           <Row title="Ether" />
         </ul>
       </Page>
