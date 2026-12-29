@@ -50,7 +50,8 @@ never part of an address. The public site's addresses: `docs/GROWTH.md` §2.6.
 3. **Nothing moves under a finger.** A sentence keeps the room its longest version needs, so that touching a stripe,
    hiding the amounts or turning a switch never shifts what is below.
 4. **Every amount can be hidden** by one button in the corner of each page that has amounts, and on no other. Figures
-   become solid bars, "less", "more" and the percentage go too, and a screen reader hears that they are hidden.
+   become solid bars. In a sentence, "less", "more" and the percentage disappear. A screen reader hears that the
+   amounts are hidden.
 5. **One price a day.** Values use the last daily close. The screen says its date when that close is older than
    yesterday. There is nothing to refresh.
 6. **An estimate says so**, in words, wherever it stands: "estimated", "about".
