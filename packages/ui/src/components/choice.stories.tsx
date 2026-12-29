@@ -28,7 +28,7 @@ const chosen = (group: HTMLElement) =>
 /** The group's box inside its border: what lies outside is cut. */
 const inside = (group: HTMLElement) => {
   const { left, right, top, bottom } = group.getBoundingClientRect();
-  const edge = Number.parseFloat(getComputedStyle(group).borderTopWidth);
+  const edge = group.clientTop;
   return { left: left + edge, right: right - edge, top: top + edge, bottom: bottom - edge };
 };
 
@@ -133,9 +133,8 @@ export const States: Story = {
     const lines = within(group)
       .getAllByRole('button')
       .map((option) => {
-        const { borderLeftStyle, borderLeftWidth } = getComputedStyle(option);
-        const inner = option.getBoundingClientRect().left + Number.parseFloat(borderLeftWidth);
-        return borderLeftStyle === 'solid' && inner > edge + 0.1;
+        const inner = option.getBoundingClientRect().left + option.clientLeft;
+        return option.clientLeft > 0 && inner > edge + 0.1;
       });
     await expect(lines).toEqual([false, true, true]);
     // Focused, an option keeps square corners, so the chosen one's ink keeps its shape.
