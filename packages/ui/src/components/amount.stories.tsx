@@ -1,0 +1,403 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { type ReactNode, useState } from 'react';
+import { expect, userEvent } from 'storybook/test';
+import { ActionButton } from './action-button';
+import { Amount, AmountsHidden, Steady } from './amount';
+import { Row } from './row';
+
+// The sentences are the approved drawing's: Home's (docs/design-reference/js/parts.js) and a sale's (js/more.js).
+
+type Lang = 'en' | 'pt-PT';
+type Say = (hidden: boolean) => ReactNode;
+
+const WORD = { en: 'hidden', 'pt-PT': 'oculto' };
+
+/** The formatter holds an amount together with no-break spaces. */
+const joined = (amount: string) => amount.replaceAll(' ', String.fromCharCode(0xa0));
+const Sum = ({ children, units = false }: { children: string; units?: boolean }) => (
+  <Amount units={units}>{joined(children)}</Amount>
+);
+const Bold = ({ children }: { children: ReactNode }) => <b className="font-strong">{children}</b>;
+
+const home = {
+  en:
+    (diff: string, percent: string, invested: string): Say =>
+    (hidden) =>
+      hidden ? (
+        <>
+          You have invested <Sum>{invested}</Sum> over 27 purchases since January 2024.
+        </>
+      ) : (
+        <>
+          <Bold>
+            <Sum>{diff}</Sum> less
+          </Bold>{' '}
+          (<Sum>{percent}</Sum>) than the <Sum>{invested}</Sum> you have invested over 27 purchases since January 2024.
+        </>
+      ),
+  pt:
+    (diff: string, percent: string, invested: string): Say =>
+    (hidden) =>
+      hidden ? (
+        <>
+          Investiste <Sum>{invested}</Sum> em 27 compras desde janeiro de 2024.
+        </>
+      ) : (
+        <>
+          São{' '}
+          <Bold>
+            <Sum>{diff}</Sum> a menos
+          </Bold>{' '}
+          (<Sum>{percent}</Sum>) do que os <Sum>{invested}</Sum> que investiste em 27 compras desde janeiro de 2024.
+        </>
+      ),
+};
+
+const saleOf =
+  (sold: string, got: string) =>
+  (units: string, sum: string): Say =>
+  () => (
+    <>
+      {sold}{' '}
+      <Bold>
+        <Sum units>{units}</Sum>
+      </Bold>{' '}
+      {got}{' '}
+      <Bold>
+        <Sum>{sum}</Sum>
+      </Bold>
+      .
+    </>
+  );
+const sale = {
+  en: saleOf('You sold', 'on 14 August 2025, at Kraken, and got'),
+  pt: saleOf('Vendeste', 'a 14 de agosto de 2025, na Kraken, e recebeste'),
+};
+
+const HOME = home.en('€618.94', '−10.0 %', '€6,195.14');
+const INICIO = home.pt('618,94 €', '−10,0 %', '6195,14 €');
+const SALE = sale.en('0.15000000 ETH', '€584.47');
+const VENDA = sale.pt('0,15000000 ETH', '584,47 €');
+
+const SAID = 'font-serif text-lead text-pretty';
+const SOLD = 'font-serif text-head text-pretty';
+
+/** Every sentence with the drawing's amounts, with the longest and with the shortest, and the longest amounts alone. */
+const ALL: [lang: Lang, className: string, say: Say][] = [
+  ['en', SAID, HOME],
+  ['pt-PT', SAID, INICIO],
+  ['en', SOLD, SALE],
+  ['pt-PT', SOLD, VENDA],
+  ['en', SAID, home.en('€123,456,789.00', '−10.0 %', '€123,456,789.00')],
+  ['pt-PT', SAID, home.pt('123 456 789,00 €', '−10,0 %', '123 456 789,00 €')],
+  ['en', SOLD, sale.en('1250.03791560 LINK', '€123,456,789.00')],
+  ['pt-PT', SOLD, sale.pt('1250,03791560 LINK', '123 456 789,00 €')],
+  ['en', SOLD, sale.en('1 SOL', '€1.11')],
+  ['pt-PT', SOLD, sale.pt('1 SOL', '1,11 €')],
+  ['en', 'font-strong text-body', () => <Sum>€123,456,789.00</Sum>],
+  ['pt-PT', 'font-strong text-body', () => <Sum>123 456 789,00 €</Sum>],
+  // As a row has it, with a space that may break.
+  ['pt-PT', 'text-small', () => <Amount units>1250,03791560 LINK</Amount>],
+];
+
+/** What no hidden page may hold, in the invisible layers either: every amount of this file has a figure from 1 to 9. */
+const FIGURE = /[1-9][\d.,\s]*[.,]\d|\d[.,]\d*[1-9]/;
+
+const meta = {
+  title: 'Components/Amount',
+  component: Amount,
+  args: { children: '€5,576.20' },
+} satisfies Meta<typeof Amount>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The top of Home. */
+const Page = ({ hidden, children }: { hidden: boolean; children?: ReactNode }) => (
+  <AmountsHidden hidden={hidden} word={WORD.en}>
+    <div className="flex flex-col gap-stack-sm">
+      <p>Your crypto is worth</p>
+      <p className="font-serif font-strong text-display">
+        <Sum>€5,576.20</Sum>
+      </p>
+      <p className={SAID}>
+        <Steady say={HOME} />
+      </p>
+      {children}
+    </div>
+  </AmountsHidden>
+);
+
+const SEEN = { visibilityProperty: true };
+const bars = (inside: Element) => [...inside.querySelectorAll('svg')].filter((bar) => bar.checkVisibility(SEEN));
+
+export const Shown: Story = {
+  render: () => <Page hidden={false} />,
+  play: async ({ canvas, canvasElement }) => {
+    // The figure stands in its paragraph as text, with nothing around it.
+    await expect(canvas.getByText('€5,576.20').tagName).toBe('P');
+    await expect(bars(canvasElement)).toEqual([]);
+  },
+};
+
+export const Hidden: Story = {
+  render: () => (
+    <Page hidden>
+      <p className={SOLD}>
+        <Steady say={SALE} />
+      </p>
+    </Page>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.textContent).not.toMatch(FIGURE);
+    const drawn = bars(canvasElement);
+    // The large sum's bar, at 34 px: 4.6 by 0.74 of that, 0.02 below the baseline, in the colour of the words.
+    const [first] = drawn as [SVGSVGElement];
+    const { width, height } = first.getBoundingClientRect();
+    const { fontSize, verticalAlign, color } = getComputedStyle(first);
+    await expect([fontSize, verticalAlign]).toEqual(['34px', '-0.68px']);
+    await expect(width).toBeCloseTo(156.4, 1);
+    await expect(height).toBeCloseTo(25.16, 1);
+    await expect(getComputedStyle(first.firstElementChild as Element).fill).toBe(color);
+    // Euros, euros, then the units and the sum of the sale: only what is counted decides the shape.
+    const shape = (bar: Element) => bar.getBoundingClientRect().width / bar.getBoundingClientRect().height;
+    const wide = drawn.map((bar) => Math.round((shape(bar) / shape(first)) * 100));
+    await expect(wide).toEqual([100, 100, 143, 100]);
+  },
+};
+
+/** What a screen reader hears, with plain spaces. */
+const readOut = (element: Element) => {
+  const heard = element.cloneNode(true) as Element;
+  for (const part of heard.querySelectorAll('[aria-hidden]')) part.remove();
+  return heard.textContent?.replace(/\s/g, ' ');
+};
+
+export const Sentence: Story = {
+  render: () => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-stack-lg">
+      {(
+        [
+          ['en', HOME],
+          ['pt-PT', INICIO],
+        ] as const
+      ).flatMap(([lang, say]) =>
+        [false, true].map((hidden) => (
+          <AmountsHidden key={`${lang} ${hidden}`} hidden={hidden} word={WORD[lang]}>
+            <p lang={lang} className={SAID}>
+              <Steady say={say} />
+            </p>
+          </AmountsHidden>
+        )),
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const read = [...canvasElement.querySelectorAll('p')].map((sentence) => readOut(sentence));
+    await expect(read).toEqual([
+      '€618.94 less (−10.0 %) than the €6,195.14 you have invested over 27 purchases since January 2024.',
+      'You have invested hidden over 27 purchases since January 2024.',
+      'São 618,94 € a menos (−10,0 %) do que os 6195,14 € que investiste em 27 compras desde janeiro de 2024.',
+      'Investiste oculto em 27 compras desde janeiro de 2024.',
+    ]);
+  },
+};
+
+export const InARow: Story = {
+  render: () => (
+    <ul>
+      {[true, false].map((hidden) => (
+        <AmountsHidden key={String(hidden)} hidden={hidden} word={WORD.en}>
+          <Row
+            href="#purchase"
+            title="2 years, 11 months"
+            under="3 Jan 2024"
+            value={<Amount>€1,500.00</Amount>}
+            valueUnder={<Amount units>0.03791560 BTC</Amount>}
+          />
+        </AmountsHidden>
+      ))}
+    </ul>
+  ),
+  play: async ({ canvas }) => {
+    const [hidden, shown] = canvas.getAllByRole('link') as [HTMLElement, HTMLElement];
+    await expect(hidden).toHaveAccessibleName('2 years, 11 months hidden 3 Jan 2024 hidden');
+    await expect(shown).toHaveAccessibleName('2 years, 11 months €1,500.00 3 Jan 2024 0.03791560 BTC');
+    await expect(hidden.textContent).not.toMatch(FIGURE);
+    await expect(hidden.getBoundingClientRect().height).toBe(shown.getBoundingClientRect().height);
+    // Both bars end where the sums end.
+    const ends = bars(hidden).map((bar) => Math.round(bar.getBoundingClientRect().right));
+    await expect(ends.slice(0, 2)).toEqual(
+      ['€1,500.00', '0.03791560 BTC'].map((sum) => Math.round(canvas.getByText(sum).getBoundingClientRect().right)),
+    );
+  },
+};
+
+/** Every sentence and every long amount, in paragraphs that fill their column and in some that are as wide as their words. */
+const Everything = ({ hidden }: { hidden: boolean }) => (
+  <div data-column={hidden ? 'hidden' : 'shown'} className="w-60">
+    {['flex flex-col gap-stack-sm', 'flex flex-col items-start gap-stack-sm pt-stack-lg'].map((parent) => (
+      <div key={parent} className={parent}>
+        {ALL.map(([lang, className, say], index) => (
+          <AmountsHidden key={String(index)} hidden={hidden} word={WORD[lang]}>
+            <p lang={lang} className={className}>
+              <Steady say={say} />
+            </p>
+          </AmountsHidden>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+const BothStates = () => (
+  <div className="flex flex-wrap items-start gap-stack-lg">
+    <Everything hidden={false} />
+    <Everything hidden />
+  </div>
+);
+
+const columns = (canvasElement: HTMLElement) =>
+  [...canvasElement.querySelectorAll<HTMLElement>('[data-column]')] as [HTMLElement, HTMLElement];
+
+/** The play sets the size, since the preview's text-size toolbar sets its own when the story mounts. */
+const setTextSize = (size: '200%' | '') => {
+  document.documentElement.style.fontSize = size;
+};
+const resetTextSize = () => () => setTextSize('');
+
+/** The sentences that are not equally high in both states, at every width from 240 to 700 px. */
+const unequal = async (canvasElement: HTMLElement) => {
+  await document.fonts.ready;
+  const both = columns(canvasElement);
+  const heights = (column: HTMLElement) =>
+    [...column.querySelectorAll('p')].map((sentence) => sentence.getBoundingClientRect().height);
+  const found: string[] = [];
+  for (let width = 240; width <= 700; width++) {
+    for (const column of both) column.style.width = `${width}px`;
+    const [shown, hidden] = both.map(heights) as [number[], number[]];
+    for (const [at, height] of shown.entries())
+      if (Math.abs(height - (hidden[at] ?? 0)) > 0.5) found.push(`${at} at ${width}: ${height}, ${hidden[at]}`);
+  }
+  for (const column of both) column.style.width = '';
+  return found;
+};
+
+export const EquallyHigh: Story = {
+  render: BothStates,
+  play: async ({ canvasElement }) => {
+    await expect(await unequal(canvasElement)).toEqual([]);
+  },
+};
+
+export const EquallyHighInLargeText: Story = {
+  beforeEach: resetTextSize,
+  render: BothStates,
+  play: async ({ canvasElement }) => {
+    setTextSize('200%');
+    await expect(await unequal(canvasElement)).toEqual([]);
+  },
+};
+
+/** The pieces of text and the bars that are drawn, without the word that is only read out. */
+const drawn = (inside: Element) => {
+  const walk = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT);
+  const boxes = [...inside.querySelectorAll('svg')].flatMap((bar) => [...bar.getClientRects()]);
+  while (walk.nextNode()) {
+    if (walk.currentNode.parentElement?.closest('.sr-only')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walk.currentNode);
+    boxes.push(...range.getClientRects());
+  }
+  return boxes;
+};
+
+// The list of a 320 px phone with text at 200 %: an amount wider than its line breaks, and a bar gets narrower.
+export const LargeText: Story = {
+  beforeEach: resetTextSize,
+  render: BothStates,
+  play: async ({ canvasElement }) => {
+    setTextSize('200%');
+    for (const column of columns(canvasElement)) {
+      column.style.width = '240px';
+      for (const sentence of column.querySelectorAll('p')) {
+        const room = column.getBoundingClientRect();
+        const out = drawn(sentence).filter((box) => box.left < room.left - 0.5 || box.right > room.right + 0.5);
+        await expect(out, sentence.textContent ?? '').toEqual([]);
+      }
+      await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
+    }
+  },
+};
+
+// A browser may break a line on either side of a picture, before a full stop too. `text-pretty` would keep the stop in
+// company by itself, so this sentence goes without it.
+export const FullStop: Story = {
+  render: () => (
+    <AmountsHidden hidden word={WORD.en}>
+      <p className="font-serif text-head">
+        <Steady say={SALE} />
+      </p>
+    </AmountsHidden>
+  ),
+  play: async ({ canvasElement }) => {
+    const sentence = canvasElement.querySelector('p') as HTMLElement;
+    const last = bars(sentence).at(-1) as Element;
+    // Safari breaks the line here without the word joiner, and Chromium does not.
+    await expect(last.nextSibling?.textContent?.charCodeAt(0)).toBe(0x2060);
+    const words = last.closest('b')?.nextSibling as ChildNode;
+    await expect(words.textContent).toBe('.');
+    const stop = document.createRange();
+    stop.selectNodeContents(words);
+    const alone: number[] = [];
+    for (let width = 240; width <= 700; width++) {
+      sentence.style.width = `${width}px`;
+      if (stop.getBoundingClientRect().left < last.getBoundingClientRect().right - 1) alone.push(width);
+    }
+    sentence.style.width = '';
+    await expect(alone).toEqual([]);
+  },
+};
+
+function Switched() {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-stack-md">
+      <ActionButton size="small" onClick={() => setHidden(!hidden)}>
+        {hidden ? 'Show amounts' : 'Hide amounts'}
+      </ActionButton>
+      <Page hidden={hidden}>
+        <p className={SOLD}>
+          <Steady say={SALE} />
+        </p>
+        <ul>
+          <Row
+            title="Bitcoin"
+            value={<Steady say={() => <Sum>€5,132.84</Sum>} />}
+            under={<Amount units>0.09454935 BTC</Amount>}
+          />
+          <Row title="Ether" />
+        </ul>
+      </Page>
+    </div>
+  );
+}
+
+export const Switch: Story = {
+  render: () => <Switched />,
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
+    const places = () =>
+      [...canvasElement.querySelectorAll('p, li')].map((part) => {
+        const { top, bottom } = part.getBoundingClientRect();
+        return [top, bottom];
+      });
+    const before = places();
+    await userEvent.click(canvas.getByRole('button', { name: 'Hide amounts' }));
+    await expect(canvasElement.textContent).not.toMatch(FIGURE);
+    await expect(places()).toEqual(before);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show amounts' }));
+    canvas.getByText('€5,576.20');
+    await expect(places()).toEqual(before);
+  },
+};
