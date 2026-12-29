@@ -100,6 +100,10 @@ Rules:
   `<head>` sets `data-theme` before paint from the stored preference, falling back to the system. The
   offline page, which the worker serves in place of the app, carries the same script; the other site
   pages carry none and follow the system theme (ADR-0045 §3 and its deviation of 2026-10-19).
+- The planner's look stands in a block of its own, `packages/ui/src/styles/planner.css`, which every document of the
+  planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3). Each selector there is
+  one attribute heavier than its twin in `tokens.css`, so the block wins by day, by night and by choice, and
+  `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026.
 
 ## 4. Coin colours and the chart palette
 
@@ -712,10 +716,10 @@ no coin: four narrow images and one wide, in `apps/web/public/screenshots/`, nam
 ## 10. Checks that enforce this document
 
 - Lighthouse accessibility 100 and axe clean on every page and story.
-- A unit test over `tokens.css` recomputes the contrast table in §3 and fails on regression
+- A unit test over `planner.css` recomputes the contrast table in §3 and fails on regression
   (`packages/ui/test/tokens.test.ts`, from the OKLCH values; the hex fallbacks must name the same colour
   and pass WCAG on their own).
-- The palette validator runs in CI when `tokens.css` changes (light against `background`, dark
+- The palette validator runs in CI when `planner.css` changes (light against `background`, dark
   against `surface`, all pairs), with the dark band exception asserted explicitly
   (`packages/ui/test/palette.test.ts`, which also asserts the results recorded in §4).
 - Visual snapshots per screen, viewport and theme (`docs/ENGINEERING.md` §2).
