@@ -1,7 +1,7 @@
 /*
  * The approved look's families (docs/BRAND.md §4, Type; src/fonts/README.md): Besley, and Calm Text, which
- * is Source Sans 3 under a name we may use. Only Storybook imports this sheet: fonts.css holds the planner's
- * families, and a face added there would enter the precache of every installed planner.
+ * is Source Sans 3 under a name we may use. The new app's document and Storybook import this sheet, the planner
+ * does not: fonts.css holds its families.
  */
 @font-face {
   font-family: "Besley";

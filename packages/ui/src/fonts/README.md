@@ -140,6 +140,6 @@ the cut file and not the source, whose default weight is 200 and narrower (it wo
 ### Where they are used
 
 `src/styles/faces.css` declares both, and Besley a second time for U+202F and U+2192 only, from Calm Text's
-file, so the two signs cost no byte. Only this package's Storybook imports it
-(`packages/ui/.storybook/preview.tsx`). `test/faces.test.ts` holds the declarations, the four values, the
+file, so the two signs cost no byte. The new app's document (`apps/web/src/next.css`) and this package's
+Storybook (`packages/ui/.storybook/preview.tsx`) import it; the planner does not. `test/faces.test.ts` holds the declarations, the four values, the
 sizes and the names inside the files.
