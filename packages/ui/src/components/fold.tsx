@@ -20,7 +20,8 @@ type FoldProps = Omit<WithClassName<ComponentProps<'details'>>, 'title'> & {
 // WebKit draws its own triangle whatever the list style says.
 const SUMMARY = 'cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden';
 const LINE = 'group/summary flex min-h-action gap-3 py-2 leading-[1.3]';
-const SMALL = '-ml-1 flex min-h-target w-fit gap-1 rounded-control pr-2 text-small';
+// It begins 4 px to the left of its place, so it may be that much wider than the place.
+const SMALL = '-ml-1 flex min-h-target w-fit max-w-[calc(100%+--spacing(1))] gap-1 rounded-control pr-2 text-small';
 
 function Fold({ title, aside, shape = 'line', quiet = false, className, children, ...props }: FoldProps) {
   const line = shape === 'line';
@@ -37,7 +38,9 @@ function Fold({ title, aside, shape = 'line', quiet = false, className, children
       data-slot="fold"
       className={cn(
         '[&>p]:text-ink-2',
-        line ? 'w-full border-line border-t [&>p]:text-pretty [&>p]:pr-8 [&>p]:pb-3' : '[&>p]:pb-2.5 [&>p]:text-small',
+        line
+          ? 'w-full border-line border-t [&>p]:text-pretty [&>p]:pr-8 [&>p]:pb-3'
+          : 'max-w-full [&>p]:pb-2.5 [&>p]:text-small',
         className,
       )}
       {...props}
