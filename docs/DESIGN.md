@@ -459,6 +459,16 @@ yet. Each one's stories show it in every state built, in light and dark.
 - **TextLink**: a link on a line of its own, 44 px high, at 600, with a faint underline that is full under a pointer;
   `quiet` is `text-small` at 500 in `ink-2`, and its words turn `ink` under a pointer.
 - **IconButton**: one icon in a 44 px square, `wash` under a pointer, 0.94 pressed. Its `aria-label` is required.
+- **Amount**: one sum, number of units or percentage, as the formatter wrote it. Inside an `AmountsHidden` that hides
+  them, a solid bar in the colour of the words stands in its place, 4.6 em wide, or 6.6 em for units, whatever the
+  amount, and never wider than its line. The page then holds no figure, and a screen reader hears the word that
+  `AmountsHidden` was given.
+- **Steady**: words with amounts in them, which take the same room whether these are hidden or not, so nothing below
+  moves. Under the words lie two invisible layers that nothing reads out: the hidden words, and the shown ones with
+  every digit as a 0. Zeros leave no figure in the page, and 0 is the widest digit in both typefaces, so they never take
+  fewer lines than the amounts. The caller gives the words for either state and leaves "less", "more" and the percentage
+  out of the hidden ones. Every figure that comes from an amount stands in an `Amount`; a count or a date does not. An
+  amount that may break over two lines alone, as in a narrow row, has a `Steady` of its own.
 - **Choice**: one of a few, as toggle buttons with exactly one pressed, never radio buttons. The arrows move the focus,
   Enter or Space chooses, and pressing the chosen one keeps it. It fills its column. The options share one
   row, and a label of two words takes a second line inside its option. Options go to a further row, with one line

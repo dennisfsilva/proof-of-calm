@@ -14,6 +14,7 @@ import { Timeline } from '../charts/timeline';
 import { ActionButton } from '../components/action-button';
 import { AgeBand } from '../components/age-band';
 import { AgeRuler } from '../components/age-ruler';
+import { Amount, AmountsHidden, Steady } from '../components/amount';
 import { AppHeader } from '../components/app-header';
 import { Banner, BannerContent, BannerTitle } from '../components/banner';
 import { Button } from '../components/button';
@@ -395,5 +396,50 @@ describe('server HTML carries no style attribute (docs/SECURITY.md §4)', () => 
   it('records where Base UI itself puts one: the switch and the select', () => {
     expect(html(<SwitchPrimitive.Root aria-label="Raw" />)).toMatch(STYLE);
     expect(html(<SelectPrimitive.Root defaultValue="EUR" />)).toMatch(STYLE);
+  });
+});
+
+// A hidden amount leaves the page: what the server sends holds no figure either, the invisible layers included.
+describe('hidden amounts (docs/DESIGN.md §8)', () => {
+  const FIGURES = ['5,576.20', '618.94', '6,195.14', '10.0'];
+  const page = (hidden: boolean) =>
+    html(
+      <AmountsHidden hidden={hidden} word="hidden">
+        <p>
+          <Amount>€5,576.20</Amount>
+        </p>
+        <p>
+          <Steady
+            say={(hidden) =>
+              hidden ? (
+                <>
+                  You have invested <Amount>€6,195.14</Amount>
+                </>
+              ) : (
+                <>
+                  <Amount>€618.94</Amount> less (<Amount>−10.0 %</Amount>) than the <Amount>€6,195.14</Amount>
+                </>
+              )
+            }
+          />
+        </p>
+      </AmountsHidden>,
+    );
+
+  it('holds the word and none of the figures while hidden', () => {
+    const hidden = page(true);
+    expect(hidden).toContain('hidden</span>');
+    expect(FIGURES.filter((figure) => hidden.includes(figure))).toEqual([]);
+    expect(hidden).not.toMatch(STYLE);
+  });
+
+  it('holds each figure once while shown, outside what is not read out', () => {
+    const shown = page(false);
+    const read = shown.slice(0, shown.indexOf('aria-hidden'));
+    for (const figure of FIGURES) {
+      expect(shown.split(figure), figure).toHaveLength(2);
+      expect(read, figure).toContain(figure);
+    }
+    expect(shown).not.toMatch(STYLE);
   });
 });
