@@ -115,9 +115,23 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
     ]);
   });
 
+  it('passes over a purchase the fee only took from, though it is still held elsewhere', () => {
+    const all = held(buy('100', '2'), send('1', '1'), buy('30', '0.1'), buy('50', '1'), send('2.1', '1', 'K', 'X'));
+    expect(figures(all).held).toEqual([
+      ['1', '100'],
+      ['1', '80'],
+    ]);
+  });
+
   it('names it outside when no purchase held has a known cost, and no later one fetches it back', () => {
     const all = held(buy('30', '0.1'), buy(null, '1'), send('1.1', '1'), buy('50', '1'));
     expect(all).toMatchObject({ outside: '30', invested: '50' });
+  });
+
+  it('adds up what stands outside from two transfers', () => {
+    const first = [buy('30', '0.1'), buy(null, '1'), send('1.1', '1')];
+    const second = [buy('20', '0.1', 'O'), buy(null, '1', 'O'), send('1.1', '1', 'O')];
+    expect(held(...first, ...second)).toMatchObject({ outside: '50', invested: '0' });
   });
 
   it('adds what arrives between two sales to what is still there', () => {
@@ -297,7 +311,9 @@ describe('heldRecord (docs/DOMAIN.md §3.17)', () => {
     ]);
   });
 
-  it('is empty without entries', () => {
+  it('is empty without entries, or with deleted ones only', () => {
+    const deleted = { ...buy('7', '1'), deletedAt: instant('2026-02-01T09:00:00+00:00') };
+    expect(heldRecord([deleted], PER_VENUE, 'EUR').coins).toEqual([]);
     expect(heldRecord([], DEFAULT_HOLDING_CONTEXT, 'EUR')).toEqual({ coins: [], invested: '0', outside: '0' });
   });
 });
