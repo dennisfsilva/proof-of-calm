@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // The wiring of the fixture API (apps/web/lighthouse/api.ts): the server Lighthouse CI starts loads the
@@ -16,6 +16,23 @@ const rc = read('../lighthouserc.json') as {
 const { scripts } = read('../package.json') as { scripts: Record<string, string> };
 
 const option = (command: string, name: string) => command.match(new RegExp(`--${name}[= ](\\S+)`))?.[1];
+
+// The audits and categories LHCI can assert are those of the Lighthouse it brings, found from @lhci/cli since
+// lighthouse is no dependency of ours. An audit's path in the default config ends with its id.
+const lighthouseNames = async (): Promise<Set<string>> => {
+  const lhci = createRequire(createRequire(import.meta.url).resolve('@lhci/cli/package.json'));
+  const file = pathToFileURL(lhci.resolve('lighthouse/core/config/default-config.js')).href;
+  const { default: config } = (await import(/* @vite-ignore */ file)) as {
+    default: { audits: string[]; categories: Record<string, unknown> };
+  };
+  return new Set([
+    ...config.audits.map((path) => path.slice(path.lastIndexOf('/') + 1)),
+    ...Object.keys(config.categories).map((category) => `categories:${category}`),
+  ]);
+};
+// `resource-summary:script:size` reads a property of the audit `resource-summary`.
+const unknownTo = (names: Set<string>, asserted: string[]): string[] =>
+  asserted.filter((key) => !names.has(key.startsWith('categories:') ? key : (key.split(':')[0] ?? '')));
 
 describe('the Lighthouse wiring (apps/web/lighthouserc.json, apps/web/package.json)', () => {
   it('starts the local server on the bundle lighthouse:api writes', () => {
@@ -91,6 +108,16 @@ describe('the Lighthouse wiring (apps/web/lighthouserc.json, apps/web/package.js
       ];
     expect(budget('://[^/]+/$')).toEqual(['error', { maxNumericValue: 30720 }]);
     expect(budget('://[^/]+/$')).toEqual(budget('/en/record$'));
+  });
+
+  // A Lighthouse upgrade that renames or drops an audit fails here, not in the first run on main.
+  it('asserts only audits and categories the installed Lighthouse has', async () => {
+    const names = await lighthouseNames();
+    const asserted = rc.ci.assert.assertMatrix.flatMap(({ assertions }) => Object.keys(assertions));
+    expect(asserted.length).toBeGreaterThan(0);
+    expect(unknownTo(names, asserted)).toEqual([]);
+    const madeUp = ['made-up-audit', 'made-up-audit:script:size', 'categories:made-up'];
+    expect(unknownTo(names, madeUp)).toEqual(madeUp);
   });
 
   it('bundles lighthouse/api.ts in lighthouse:api', () => {
