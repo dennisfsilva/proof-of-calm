@@ -42,7 +42,15 @@ const ROWS: Readonly<Record<string, Rules>> = {
 
 const WHAT_TO_DO =
   "A country's holding or lot rule differs from its row in holding-rules.test.ts. Read the rule's source again; if the " +
-  'rule did change, a session changes the row and the profile in one pull request, as docs/CONTENT-OPS.md §8 step 4 says.';
+  'rule did change, a session changes the row, the rule and every text that states it, the sentence of holdingRuleWords ' +
+  'among them, in one pull request, as docs/CONTENT-OPS.md §8 step 4 says.';
+
+/** A rule counted in days and a sentence in words that does not say that number (a translation repeats English's). */
+function unsaidDays({ code, holdingRule: rule, holdingRuleWords: words }: CountryProfile): string[] {
+  if (rule.kind !== 'days' || words === undefined) return [];
+  const said = (words.sentence.match(/\d[\d,]*/g) ?? []).map((figure) => Number(figure.replaceAll(',', '')));
+  return said.includes(rule.days) ? [] : [`${code} holdingRuleWords: the sentence does not say ${rule.days}`];
+}
 
 /** What differs between the profiles and the rows, one line per field, country without a row or row without a file. */
 function drift(profiles: readonly CountryProfile[]): string[] {
@@ -51,10 +59,11 @@ function drift(profiles: readonly CountryProfile[]): string[] {
     ...profiles.flatMap((profile) => {
       const row = ROWS[profile.code];
       if (row === undefined) return [`${profile.code}: no row`];
-      return FIELDS.filter((field) => !isDeepStrictEqual(profile[field], row[field])).map(
+      const moved = FIELDS.filter((field) => !isDeepStrictEqual(profile[field], row[field])).map(
         (field) =>
           `${profile.code} ${field}: the row has ${JSON.stringify(row[field])}, the profile ${JSON.stringify(profile[field])}`,
       );
+      return [...moved, ...unsaidDays(profile)];
     }),
     ...Object.keys(ROWS)
       .filter((code) => !codes.has(code))
@@ -72,8 +81,9 @@ describe('the holding and lot rules, by country', () => {
     expect(drift(profiles), WHAT_TO_DO).toEqual([]);
   });
 
-  // On copies whose rules come from the rows, so a review that changes a live rule fails the test above alone.
-  const copies = profiles.map((profile) => ({ ...profile, ...ROWS[profile.code] }));
+  // On copies whose rules come from the rows and that hold no words, so a review that changes a live rule or a
+  // sentence fails the test above alone.
+  const copies = profiles.map(({ holdingRuleWords, ...profile }) => ({ ...profile, ...ROWS[profile.code] }));
   const changed = (code: string, change: Partial<CountryProfile>) =>
     copies.map((profile) => (profile.code === code ? { ...profile, ...change } : profile));
 
@@ -92,6 +102,29 @@ describe('the holding and lot rules, by country', () => {
     ['lotScope', { lotScope: 'global' }, 'PT lotScope: the row has "per-venue", the profile "global"'],
   ])("a changed %s in a copy of Portugal's profile fails", (_field, change, line) => {
     expect(drift(changed('PT', change))).toEqual([line]);
+  });
+
+  const saying = (sentence: string) => ({
+    holdingRuleWords: { sentence, conditions: ['x'], checked: '2026-12-24' },
+  });
+
+  it('a rule whose days change fails with its row and with the sentence it left behind', () => {
+    const words = saying('A gain on crypto held for 365 days or more is not taxed.');
+    expect(drift(changed('PT', words))).toEqual([]);
+    expect(drift(changed('PT', { ...words, holdingRule: { kind: 'days', days: 366, effect: 'exempt' } }))).toEqual([
+      'PT holdingRule: the row has {"kind":"days","days":365,"effect":"exempt"}, the profile {"kind":"days","days":366,"effect":"exempt"}',
+      'PT holdingRuleWords: the sentence does not say 366',
+    ]);
+  });
+
+  it.each(['3650 days', '1,365 days', 'a year'])('a sentence that says "%s" does not say 365', (text) => {
+    expect(drift(changed('PT', saying(`Held for ${text}.`)))).toEqual([
+      'PT holdingRuleWords: the sentence does not say 365',
+    ]);
+  });
+
+  it.each(['DE', 'FR'])("%s's rule is not counted in days, so its sentence owes no number", (code) => {
+    expect(drift(changed(code, saying('No number here.')))).toEqual([]);
   });
 
   it('a country without a row fails, and a row without a profile', () => {

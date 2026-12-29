@@ -435,7 +435,7 @@ describe('closedBodyProblems: pnpm validate:content refuses what the build refus
       }
       expect(missed).toEqual([]);
       expect(refused).toHaveLength(106);
-    }, 60_000);
+    });
 
     // D4 §7 item 2 named the English imperative whose asset follows a wrap: b:R7 in a module, a:O1 in an overlay.
     it("passes b:R7 in English, the gap carried over, and refuses a:O1 now in a translation's body too", async () => {
@@ -485,7 +485,7 @@ describe('closedBodyProblems: pnpm validate:content refuses what the build refus
       expect(counted).toEqual([]);
       const twoLines = `${D4_ROWS.find(([id]) => id === 'b:E4')?.[1]}\n`;
       expect(await asTranslation(twoLines)).toHaveLength(2);
-    }, 60_000);
+    });
 
     // A greedy pairing took the first block finding a source finding matched. A source finding that matched only a
     // block finding already taken stayed unpaired and was reported twice.
@@ -533,7 +533,7 @@ describe('closedBodyProblems: pnpm validate:content refuses what the build refus
         }
         expect(counted).toEqual([]);
         expect(rows.length).toBeGreaterThan(0);
-      }, 30_000);
+      });
     });
   });
 
