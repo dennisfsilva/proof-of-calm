@@ -486,7 +486,7 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     sent back is an access (CN9), and each purpose needs its own exemption (CN11). So, by our choice, the app asks at
     one address, and the server counts a request when the file it sends back already holds yesterday's close. The server
     knows that from its own file. What the device keeps decides only whether it has to ask, which the prices need. A
-    device then counts once a day at most, bar rare cases, and one that was opened only before the closes were out is
+    device then counts once a day at most, rare cases aside, and one that was opened only before the closes were out is
     missed (ADR-0072, corrections of 2026-12-29).
   - What would change that: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
     directive that the Council of the EU proposes, with an exception for a service's own totals, once it is law and a
