@@ -165,7 +165,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       const html = renderSitePage(name, assets, data);
       // A page under /pt/ takes pt-PT from its prefix (record-pt.test.ts).
       const lang = name.startsWith('pt/') ? 'pt-PT' : 'en';
-      expect(html.startsWith(`<!doctype html>\n<html lang="${lang}">`)).toBe(true);
+      expect(html.startsWith(`<!doctype html>\n<html lang="${lang}"`)).toBe(true);
       // The offline page replaces the app for a session that may have chosen a theme (ADR-0045, the
       // deviation of 2026-10-19); every other site page follows the system theme and carries no script.
       expect(html.match(/<script/gi) ?? []).toHaveLength(name === '~offline' ? 1 : 0);
@@ -355,6 +355,17 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     const on = (today: string) => renderSitePage('~offline', assets, { ...data, today: today as CalendarDate });
     expect(on('2026-11-25')).toBe(on('2026-11-26'));
     expect(on('2026-11-25')).not.toContain('build-date');
+  });
+
+  // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
+  // it. The UK page loads no stylesheet, so it asks for none.
+  it('every site page but the UK page asks for the planner’s look', () => {
+    const asks = sitePages(data).filter((name) =>
+      /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
+    );
+    expect(asks).toEqual(sitePages(data).filter((name) => name !== 'not-available'));
+    expect(asks.length).toBeGreaterThan(0);
+    expect(renderSitePage('not-available', assets, data)).not.toContain('data-look');
   });
 
   it('writes the not-available page as the UK block defines it', () => {

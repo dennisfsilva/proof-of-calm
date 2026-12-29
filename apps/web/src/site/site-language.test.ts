@@ -195,7 +195,7 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
 
   it.each(COVERED)(`%s is in ${language}, its English parts marked`, (name) => {
     const html = unescaped(renderSitePage(name, ASSETS, data, language));
-    expect(html).toContain(`<html lang="${language}">`);
+    expect(html).toContain(`<html lang="${language}"`);
     // The owner's placeholders are notes to the owner, gone once the file is filled: their words are no page's copy.
     const translatedText = outsideEnglish(html.slice(html.indexOf('<html'))).replace(/\[Owner: [^\]]*\]/g, '');
     expect(translatedOnly.filter((part) => holds(translatedText, part))).toEqual([]);
@@ -248,7 +248,7 @@ describe('a site page in English', () => {
     (name: SitePage) => {
       const html = renderSitePage(name, ASSETS, data);
       expect(renderSitePage(name, ASSETS, data, 'en')).toBe(html);
-      expect(html).toContain('<html lang="en">');
+      expect(html).toContain('<html lang="en"');
       expect(html.replace(TWIN, '')).not.toContain('pt-PT');
     },
   );

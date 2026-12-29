@@ -111,7 +111,7 @@ describe('the door and offer pages', () => {
       ]) {
         const html = renderSitePage(name, [], data);
         expect(html).not.toMatch(/<script|<form|<input|<select|<textarea/);
-        expect(html).toContain(`<html lang="${language}">`);
+        expect(html).toContain(`<html lang="${language}"`);
         expect(html).toContain(`<link rel="canonical" href="https://`);
       }
     });

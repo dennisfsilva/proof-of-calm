@@ -366,7 +366,7 @@ export function renderSitePage(
   const { title, description, body, themeScript = false, canonical, indexable = false, island } = rendered;
   return [
     '<!doctype html>',
-    `<html lang="${language}">`,
+    `<html lang="${language}" data-look="planner">`,
     '<head>',
     pageHead({
       title,
