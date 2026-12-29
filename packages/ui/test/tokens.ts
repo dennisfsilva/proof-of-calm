@@ -78,6 +78,76 @@ export function readScopes(css = readFileSync(TOKENS_CSS, 'utf8')): Scopes {
   };
 }
 
+/** What a page brings to the token stylesheets: the attributes of its `<html>`, the system's settings and its width. */
+export type Context = {
+  look?: 'planner';
+  theme?: 'light' | 'dark';
+  system: 'light' | 'dark';
+  width: number;
+  /** The in-app setting, `data-motion` on `<html>`. */
+  motion?: 'reduce';
+  /** The system's setting. */
+  systemMotion?: 'reduce';
+  oklch: boolean;
+  tabBar?: boolean;
+};
+
+const CONDITIONS = new Map<string, (context: Context) => boolean>([
+  ['@media (prefers-color-scheme: dark)', ({ system }) => system === 'dark'],
+  ['@media (prefers-reduced-motion: reduce)', ({ systemMotion }) => systemMotion === 'reduce'],
+  ['@media (width >= 37.5rem)', ({ width }) => width >= 600],
+  ['@media (width < 48rem)', ({ width }) => width < 768],
+  ['@supports (color: oklch(0 0 0))', ({ oklch }) => oklch],
+]);
+
+// What may follow `:root` in a selector. Each part weighs what one attribute weighs, `:not()` and `:has()`
+// included, since they take the weight of what they hold.
+const SELECTOR_PARTS = new Map<string, (context: Context) => boolean>([
+  ['[data-look="planner"]', ({ look }) => look === 'planner'],
+  ['[data-theme="dark"]', ({ theme }) => theme === 'dark'],
+  [':not([data-theme="light"])', ({ theme }) => theme !== 'light'],
+  ['[data-motion="reduce"]', ({ motion }) => motion === 'reduce'],
+  [':has([data-slot="tab-bar"])', ({ tabBar }) => tabBar === true],
+]);
+
+function matchSelector(selector: string, context: Context): { matches: boolean; weight: number } {
+  const compound = /^:root((?:\[[^\]]+\]|:(?:not|has)\(\[[^\]]+\]\))*)$/.exec(selector);
+  const parts = compound?.[1]?.match(/\[[^\]]+\]|:(?:not|has)\(\[[^\]]+\]\)/g) ?? [];
+  const tests = parts.map((part) => SELECTOR_PARTS.get(part));
+  if (compound === null || tests.includes(undefined))
+    throw new Error(`a selector the cascade does not know: ${selector}`);
+  return { matches: tests.every((test) => test?.(context)), weight: 1 + parts.length };
+}
+
+/**
+ * The value each custom property of `:root` takes in a context, `var()` left as it is written. As in a browser, the
+ * heavier selector wins, and of two that weigh the same the later one.
+ */
+export function cascade(css: string, context: Context): Map<string, string> {
+  const winners = new Map<string, { value: string; weight: number }>();
+  const visit = (blocks: readonly Block[], applies: boolean) => {
+    for (const { prelude, declarations, children } of blocks) {
+      if (prelude.startsWith('@')) {
+        const condition = CONDITIONS.get(prelude);
+        if (condition === undefined || declarations.size > 0)
+          throw new Error(`a rule the cascade does not know: ${prelude}`);
+        visit(children, applies && condition(context));
+        continue;
+      }
+      if (children.length > 0) throw new Error(`a nested rule in ${prelude}`);
+      const { matches, weight } = matchSelector(prelude, context);
+      if (!applies || !matches) continue;
+      for (const [name, value] of declarations) {
+        if (value.includes('!')) throw new Error(`${name} is important in ${prelude}`);
+        if (weight >= (winners.get(name)?.weight ?? 0))
+          winners.set(name, { value: value.replace(/\s+/g, ' '), weight });
+      }
+    }
+  };
+  visit(parseBlocks(css), true);
+  return new Map([...winners].map(([name, { value }]) => [name, value]));
+}
+
 /** What a theme computes to: later maps win, as later rules do in the cascade. */
 export const merge = (...maps: Map<string, string>[]) => new Map(maps.flatMap((map) => [...map]));
 
