@@ -30,7 +30,10 @@ type TextFieldProps = Omit<WithClassName<ComponentProps<'input'>>, 'id'> & {
   note?: ReactNode;
   /** Marks the field as wrong, and is read out while it stands. */
   error?: ReactNode;
-  /** With `type="date"` only: the day in words, shown over the browser's own way to write it. */
+  /**
+   * With `type="date"` only: the day in words, shown over the browser's own way to write it. A page without React
+   * leaves it out, and its script writes the words at load and at each change.
+   */
   words?: string;
 };
 
