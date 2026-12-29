@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, userEvent, within } from 'storybook/test';
-import { token } from '#lib/states.testing';
+import { showStates, token } from '#lib/states.testing';
 import { ActionButton } from './action-button';
 import { TextField, type TextFieldProps } from './text-field';
 
-// The words are the drawing's (docs/design-reference/js): the calculator's day, and the blanks of Add purchase.
+// The words are the approved drawing's: the front page's day, a note drawn for the calculator, and the blanks of Add
+// purchase.
 const DAY = {
   en: { label: 'The day you bought', note: 'The date stays on this device. It is not sent.' },
   pt: { label: 'O dia em que compraste', note: 'A data fica neste dispositivo. Não é enviada.' },
@@ -242,33 +243,38 @@ export const UnderAFinger: Story = {
 };
 
 export const States: Story = {
+  beforeEach: showStates,
   render: () => (
     <div className="flex max-w-90 flex-col gap-stack-lg">
       <DayField id="rest" aria-label="At rest" />
+      <DayField id="focused" aria-label="Focused" data-shown="focus-within" />
       <DayField id="wrong" aria-label="Wrong" error="That day has not come yet." />
     </div>
   ),
   play: async ({ canvas }) => {
     const rest = canvas.getByLabelText('At rest');
+    const focused = canvas.getByLabelText('Focused');
     const wrong = canvas.getByLabelText('Wrong');
-    const heights = () => [rest, wrong].map((field) => field.getBoundingClientRect().height);
+    const heights = () => [rest, focused, wrong].map((field) => field.getBoundingClientRect().height);
     const height = rest.getBoundingClientRect().height;
 
     await expect(getComputedStyle(rest).borderColor).toBe(token('--line-2'));
     await expect(getComputedStyle(rest).backgroundColor).toBe(token('--background'));
     await expect(getComputedStyle(rest).outlineStyle).toBe('none');
     await expect(getComputedStyle(rest).boxShadow).toBe('none');
+    await expect(marked(focused)).toBe(true);
+    await expect(seen(wordsOf(focused))).toBe(!matchMedia('(hover: hover)').matches);
     // An error is a stronger border in ink, and no other colour (docs/BRAND.md §4).
     await expect(getComputedStyle(wrong).borderColor).toBe(token('--ink'));
     await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
     await expect(getComputedStyle(wrong).outlineStyle).toBe('none');
     await expect(getComputedStyle(errorOf(wrong)).color).toBe(token('--ink'));
     // No state moves the words or the box.
-    await expect(heights()).toEqual([height, height]);
+    await expect(heights()).toEqual([height, height, height]);
     for (const field of [rest, wrong]) {
       field.focus();
       await expect(marked(field), field.id).toBe(true);
-      await expect(heights(), field.id).toEqual([height, height]);
+      await expect(heights(), field.id).toEqual([height, height, height]);
     }
     await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
     wrong.blur();
