@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { getManifest } from '@serwist/build';
-import type { PrecacheEntry, SerwistOptions } from 'serwist';
+import type { SerwistOptions } from 'serwist';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENTS } from '../lib/documents';
 import { PRECACHE } from './bundle-worker';
@@ -43,7 +43,7 @@ const manifest = async (globPatterns: string[]) => {
 const urls = async (globPatterns: string[]) => (await manifest(globPatterns)).map((entry) => entry.url).sort();
 
 /** Starts src/sw.ts on a precache list, as a browser does before it installs, and returns what it asked of Serwist. */
-async function startWorker(entries: PrecacheEntry[]): Promise<SerwistOptions> {
+async function startWorker(entries: Awaited<ReturnType<typeof manifest>>): Promise<SerwistOptions> {
   const asked: SerwistOptions[] = [];
   vi.stubGlobal('self', { __SW_MANIFEST: entries, addEventListener: () => {} });
   vi.stubGlobal('location', new URL('https://example.test/sw.js'));
@@ -80,10 +80,7 @@ describe('the worker’s precache (ADR-0045 §5)', () => {
   it('every address the worker falls back to is in the precache', async () => {
     const entries = await manifest(PRECACHE.globPatterns);
     const { precacheOptions, fallbacks } = await startWorker(entries);
-    const fallsBackTo = [
-      precacheOptions?.navigateFallback,
-      ...(fallbacks?.entries ?? []).map((entry) => (typeof entry.url === 'string' ? entry.url : entry.url.url)),
-    ];
+    const fallsBackTo = [precacheOptions?.navigateFallback, ...(fallbacks?.entries ?? []).map((entry) => entry.url)];
     expect(fallsBackTo).toEqual([DOCUMENTS.planner.path, '/~offline']);
     const precached = entries.map((entry) => entry.url);
     for (const address of fallsBackTo) expect(precached).toContain(address);
