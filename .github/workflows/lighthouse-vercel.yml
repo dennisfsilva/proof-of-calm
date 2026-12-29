@@ -29,7 +29,7 @@
 # specs against the deployment with the protection-bypass header, and apps/web/e2e/deployment.spec.ts
 # for the lines only a deployment can answer (Vercel's 404 and the clean-URL 308, the function seeing
 # the requested path on every /api route, the CDN bound, what deployment protection does to the worker).
-# The UK route and the worker's control of Today stay local. By hand only: the specs post CSP reports
+# The UK route and the tests tagged @worker stay out. By hand only: the specs post CSP reports
 # and call the price API, so they never run by themselves against a deployment, production least of
 # all. Run it before the switch merges and whenever vercel.json, the function or the worker changes:
 #   gh workflow run lighthouse-vercel.yml --ref <branch> -f url=<deployment URL> -f sha=<commit SHA> -f checks=true
@@ -323,11 +323,12 @@ jobs:
       # country.spec.ts through "prices" in a title, and offline.spec.ts waits for a worker that
       # deployment protection never lets install (run 40585126489, 2026-10-27). A new request-level spec
       # joins the list by name. uk-block stays out (GB is not observable from outside the UK, ADR-0045
-      # Risk 3) and matrix too (viewport layout, local and in CI); the worker's "controls Today" test stays local because the bypass header never reaches
-      # the worker's script fetch, while deployment.spec.ts records what the preview does. The list
-      # reporter prints no request header; Playwright's HTML report and the trace it keeps of a failed
-      # test hold every request header, the bypass among them, so this job writes no report and uploads
-      # nothing: a trace dies with the runner.
+      # Risk 3) and matrix too (viewport layout, local and in CI). A test tagged @worker needs an
+      # installed worker and runs locally and in CI only: the bypass header never reaches the worker's
+      # script fetch, while deployment.spec.ts records what the preview does. A new test in these specs
+      # that waits for the worker takes the tag. The list reporter prints no request header; Playwright's
+      # HTML report and the trace it keeps of a failed test hold every request header, the bypass among
+      # them, so this job writes no report and uploads nothing: a trace dies with the runner.
       - name: The request-level specs against the deployment
         env:
           BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
@@ -335,7 +336,7 @@ jobs:
           if [ -z "$BYPASS" ]; then echo "VERCEL_AUTOMATION_BYPASS_SECRET is not set"; exit 1; fi
           BASE_URL="$DEPLOYMENT_URL" VERCEL_AUTOMATION_BYPASS_SECRET="$BYPASS" \
             pnpm --filter @proofofcalm/web test:e2e --project=desktop --reporter=list \
-            "e2e/(csp|csp-report|prices|site|pwa|deployment)\.spec\.ts" --grep-invert "controls Today"
+            "e2e/(csp|csp-report|prices|site|pwa|deployment)\.spec\.ts" --grep-invert "@worker"
       - name: Report the result on the commit
         if: ${{ !cancelled() }}
         env:
