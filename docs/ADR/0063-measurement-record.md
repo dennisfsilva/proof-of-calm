@@ -127,3 +127,9 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-27, the re-plan of the same day: the app's request for the day's closes is counted once a day (UTC). A second
   request, at most once an hour while the newest close on the device is older than yesterday's, goes to an address that is
   not counted (ADR-0072 item 18).
+
+## Corrections recorded on 2026-12-29
+
+- 2026-12-29: the second address in the last entry of 2026-12-27 is dropped. The app asks for the day's closes at one
+  address, and the server counts a request only when the file it answers with already holds yesterday's close (ADR-0072
+  item 18, its corrections of 2026-12-29).

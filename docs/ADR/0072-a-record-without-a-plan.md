@@ -138,3 +138,16 @@ over whole. The approved screen draws one coin, so a list would have asked for a
   earlier day (UTC). A request that got no answer leaves the time as it was, so the next one is still the first. Whether
   this time may also decide which of the two addresses is asked is weighed in §9 before the session that builds the
   request.
+
+## Corrections recorded on 2026-12-29
+
+- **Item 18, one address and what is counted.** This answers what the entry of 2026-12-28 left open: the app asks at one
+  address and not at two. It asks when it is opened and its newest close is older than yesterday's, at most once an
+  hour, and it stops for that day (UTC) once it has yesterday's close. The time it keeps serves only that hour. The
+  server counts a request only when the file it answers with already holds yesterday's close. It knows that from its own
+  file and the day, and of the request it reads the method and the path and nothing more. So a device counts once a day
+  at most, but for rare cases such as an answer lost on the way or a device that was emptied. Two things are missed: a
+  device opened only before that day's closes were out, in the morning; and a whole day on which they came late or not
+  at all. A day without new closes is left out of the average (`docs/PRODUCT.md` §8). An address picked by a time the
+  device keeps would need consent, on our own reading (`docs/research/legal-counts-2026-12.md`, question 2). Whether
+  counting a request that a script sends needs consent at all stays open in `docs/LEGAL.md` §9 (L1).
