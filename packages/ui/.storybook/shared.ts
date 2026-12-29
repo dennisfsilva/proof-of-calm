@@ -35,20 +35,25 @@ export const TESTED_VIEWPORTS = ['android-small', 'desktop'] as const satisfies 
 type Theme = 'light' | 'dark';
 type Motion = 'full' | 'reduce';
 type TextZoom = '100' | '125';
+/** A story names its look in `parameters.look`: the approved one by default, the planner's until it leaves. */
+type Look = 'approved' | 'planner';
 
 /**
  * Applies the globals the way the app does: data-theme and data-motion on <html> (docs/DESIGN.md §3
- * and §6), and the root font size the zoom-125 project injects (ADR-0024).
+ * and §6), and the root font size the zoom-125 project injects (ADR-0024). The planner's look is the
+ * `data-look` its documents carry (ADR-0071 item 3); it is set before axe reads the page.
  */
 function Frame({
   theme,
   motion,
   textZoom,
+  look,
   children,
 }: {
   theme: Theme;
   motion: Motion;
   textZoom: TextZoom;
+  look: Look;
   children: ReactNode;
 }) {
   useLayoutEffect(() => {
@@ -56,7 +61,9 @@ function Frame({
     root.dataset.theme = theme;
     root.dataset.motion = motion;
     root.style.fontSize = textZoom === '125' ? '125%' : '';
-  }, [theme, motion, textZoom]);
+    if (look === 'planner') root.dataset.look = look;
+    else delete root.dataset.look;
+  }, [theme, motion, textZoom, look]);
   return children;
 }
 
@@ -65,6 +72,7 @@ export const withGlobals: Decorator = (Story, context) =>
     theme: context.globals.theme === 'dark' ? 'dark' : 'light',
     motion: context.globals.motion === 'reduce' ? 'reduce' : 'full',
     textZoom: context.globals.textZoom === '125' ? '125' : '100',
+    look: context.parameters.look === 'planner' ? 'planner' : 'approved',
     children: createElement(Story),
   });
 

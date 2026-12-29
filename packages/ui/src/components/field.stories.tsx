@@ -6,6 +6,7 @@ import { Input } from './input';
 const meta = {
   title: 'Components/Field',
   component: Field,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Field>;
 
 export default meta;

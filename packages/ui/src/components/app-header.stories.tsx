@@ -6,7 +6,7 @@ import { AppHeader } from './app-header';
 const meta = {
   title: 'Components/App header',
   component: AppHeader,
-  parameters: { layout: 'fullscreen' },
+  parameters: { look: 'planner', layout: 'fullscreen' },
   args: {
     brand: { href: '#today', label: 'Proof of Calm' },
     navigation: {

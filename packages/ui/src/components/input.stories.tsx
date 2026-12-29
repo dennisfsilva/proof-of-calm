@@ -6,6 +6,7 @@ import { DateInput, Input, NumericInput } from './input';
 const meta = {
   title: 'Components/Input',
   component: Input,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Input>;
 
 export default meta;

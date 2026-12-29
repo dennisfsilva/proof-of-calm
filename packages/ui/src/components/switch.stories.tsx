@@ -6,6 +6,7 @@ import { Switch } from './switch';
 const meta = {
   title: 'Components/Switch',
   component: Switch,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Switch>;
 
 export default meta;

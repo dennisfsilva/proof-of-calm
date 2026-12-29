@@ -4,6 +4,7 @@ import { Sparkline } from './sparkline';
 const meta = {
   title: 'Charts/Sparkline',
   component: Sparkline,
+  parameters: { look: 'planner' },
   args: {
     viewBox: { width: 100, height: 30 },
     path: 'M0 24 L10 22 L20 25 L30 19 L40 21 L50 15 L60 17 L70 12 L80 14 L90 8 L100 10',

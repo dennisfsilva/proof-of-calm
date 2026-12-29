@@ -6,6 +6,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 const meta = {
   title: 'Components/Empty state',
   component: Empty,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Empty>;
 
 export default meta;

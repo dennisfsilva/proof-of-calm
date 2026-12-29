@@ -58,6 +58,7 @@ function Toasts({ closeLabel }: { closeLabel: string }) {
 const meta = {
   title: 'Components/Toast',
   component: Toasts,
+  parameters: { look: 'planner' },
   args: { closeLabel: 'Dismiss' },
 } satisfies Meta<typeof Toasts>;
 

@@ -5,6 +5,7 @@ import { RadioCard, RadioGroup } from './radio-group';
 const meta = {
   title: 'Components/Radio group',
   component: RadioGroup,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof RadioGroup>;
 
 export default meta;

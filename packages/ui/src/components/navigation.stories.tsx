@@ -30,6 +30,7 @@ const gaps = (links: readonly Element[]) =>
 const meta = {
   title: 'Components/Navigation',
   component: TabBar,
+  parameters: { look: 'planner' },
   args: { label: 'Main', items, link: StoryLink },
 } satisfies Meta<typeof TabBar>;
 

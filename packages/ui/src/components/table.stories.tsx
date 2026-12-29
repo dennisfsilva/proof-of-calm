@@ -16,6 +16,7 @@ import {
 const meta = {
   title: 'Components/Table',
   component: Table,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Table>;
 
 export default meta;

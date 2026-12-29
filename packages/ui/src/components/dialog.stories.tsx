@@ -15,6 +15,7 @@ import {
 const meta = {
   title: 'Components/Dialog',
   component: Dialog,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Dialog>;
 
 export default meta;

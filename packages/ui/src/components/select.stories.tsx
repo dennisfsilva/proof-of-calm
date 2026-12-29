@@ -71,6 +71,7 @@ async function opensInView(trigger: HTMLElement, shown: number) {
 const meta = {
   title: 'Components/Select',
   component: Select,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Select>;
 
 export default meta;

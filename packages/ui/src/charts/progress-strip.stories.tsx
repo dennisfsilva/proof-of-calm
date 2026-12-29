@@ -39,6 +39,7 @@ const table = {
 const meta = {
   title: 'Charts/Progress strip',
   component: ProgressStrip,
+  parameters: { look: 'planner' },
   args: {
     strip: withWindow,
     phases,

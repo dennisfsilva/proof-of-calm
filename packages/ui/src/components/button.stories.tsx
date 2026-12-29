@@ -6,6 +6,7 @@ import { Button } from './button';
 const meta = {
   title: 'Components/Button',
   component: Button,
+  parameters: { look: 'planner' },
   args: { children: 'Bought as planned' },
 } satisfies Meta<typeof Button>;
 

@@ -59,6 +59,7 @@ const table = (rows: readonly TimelineMilestone[]): TimelineProps['table'] => ({
 const meta = {
   title: 'Charts/Timeline',
   component: Timeline,
+  parameters: { look: 'planner' },
   args: {
     phases,
     today: 0.142287,

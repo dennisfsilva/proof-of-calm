@@ -139,6 +139,8 @@ const preview: Preview = {
   },
   parameters: {
     layout: 'fullscreen',
+    // Every screen here is the planner's, so every story has its look (ADR-0071 item 3).
+    look: 'planner',
     viewport: { options: VIEWPORTS },
     // Every story fails its test on an axe violation (docs/ENGINEERING.md §2).
     a11y: { test: 'error' },
