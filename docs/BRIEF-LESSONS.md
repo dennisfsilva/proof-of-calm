@@ -1,6 +1,6 @@
 # Brief lessons
 
-What M1, M2 and M3 taught about briefing builders, reviewers and research agents in this repository,
+What M1 to M4 taught about briefing builders, reviewers and research agents in this repository,
 one lesson per bullet, most with the PR or session that taught it. M1's and M2's were moved
 verbatim from `docs/BUILD-PROMPT.md` on 2026-12-07 (ADR-0061), so a session reads them per branch
 instead of at every orient. The planner searches this file for each branch's paths and kind of
@@ -1694,3 +1694,24 @@ the build prompt.
   those files fails on the other branches' rows: brief each builder to list such failures and leave
   them, and take the gated trial of all the wave's branches as the only clean run (#914 to #917;
   session 2c, #912, 2026-12-15).
+- Playwright's `context.setOffline(true)` does not reach a service worker that took over by an update:
+  the page is offline and the worker still fetches. A walk that needs the app offline after an update
+  stops the server instead (#958, #961; session 4, #875, 2026-12-29).
+- Sentences that stand in a story or on a page under construction come from `docs/BRAND.md` or from the
+  drawing, never from the builder: say in the brief which ones. The first version of the type steps'
+  stories made them up and had to be written again (#959; session 4, #875, 2026-12-29).
+- Try a layout that was measured in a parent that stretches its children also in one that does not:
+  Choice passed eighteen measured cases and then broke in a column that gave it no width (#962;
+  session 4, #875, 2026-12-29).
+- A story about wrapping asserts what a person needs (it wraps, no word is cut, every option is wide
+  enough), not the number of rows: the same story made three rows in Chromium on Windows and two in
+  CI's, by a fraction of a pixel (#962; session 4, #875, 2026-12-29).
+- Vercel's plan allows 100 deployments a day, and every push of every branch takes one: a builder
+  pushes once, at the hand-back, and the session looks whether its last merge was deployed, since the
+  refused status is not a required check (session 4, #875, 2026-12-29).
+- Measure what a change adds to a download as the server sends it, not as the files lie on the disk:
+  119 kB of new files were 74 kB on the way (#961; session 4, #875, 2026-12-29).
+- Run the integration read and the documents read on a local trial merge of the branches that are still
+  open: they found twenty untrue sentences while a branch could still take them, and after the last
+  merge those would have needed a pull request of their own (#960 to #962; session 4, #875,
+  2026-12-29).
