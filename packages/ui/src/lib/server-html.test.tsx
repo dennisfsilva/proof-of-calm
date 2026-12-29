@@ -29,6 +29,7 @@ import { DateInput, Input, NumericInput } from '../components/input';
 import { Mark } from '../components/mark';
 import { TabBar, TopNav } from '../components/navigation';
 import { RadioCard, RadioGroup } from '../components/radio-group';
+import { Row } from '../components/row';
 import { SegmentedControl } from '../components/segmented-control';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../components/sheet';
 import { Switch } from '../components/switch';
@@ -232,6 +233,21 @@ const ratio = (value: string) => value as Ratio;
 
 /** The rest of the inventory, so that no component, old or new, slips a style attribute in. */
 const inventory: [string, ReactNode][] = [
+  [
+    'Rows with and without a link',
+    <ul key="rows">
+      <Row
+        href="/purchase"
+        lead={<span className="bg-age-2" />}
+        title="2 years, 11 months"
+        under="3 Jan 2024"
+        value="€1,500.00"
+        valueUnder="0.03791560 BTC"
+        last="365 days: 2 Jan 2025"
+      />
+      <Row title="11 years" under="23 Nov 2015" value="€50.00" />
+    </ul>,
+  ],
   [
     'Banner',
     <Banner key="banner">
