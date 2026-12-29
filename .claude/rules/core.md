@@ -18,8 +18,9 @@ docs:
   - path: docs/ADR/0055-move-fee-at-destination.md
   - path: docs/ADR/0056-exchange-csv-import.md
   - path: docs/ADR/0067-public-site-and-four-destinations.md
-    sections: item 7 (what Invested and the average price count on the new screens)
+    sections: item 7 (money on the new screens; the exact rule for its figures is ADR-0072)
   - path: docs/ADR/0072-a-record-without-a-plan.md
+    sections: the whole document; items 9 and 12 to 16 with the corrections are the exact rule for what Invested and the average price count
   - path: docs/ADR/0073-an-age-and-no-birthday.md
 ---
 
