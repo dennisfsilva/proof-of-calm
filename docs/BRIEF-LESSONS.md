@@ -1720,6 +1720,10 @@ the build prompt.
   gave it. On Windows, with a mouse, every run and two reviews were green; in CI, without one, the
   hover stories of four other parts failed. Show the condition by the page's own rules, as
   `underAFinger` in `packages/ui/src/lib/states.testing.ts` does (#965; session 4, #875, 2026-12-29).
+- A control whose look at rest is checked stands clear of the page's corner in its story. A test renders
+  a story there without a margin, and Chromium on CI's Linux may rest a pointer at 0,0 by itself, which
+  hovers one frame later: a check that failed in two of four setups in CI and never on Windows. A pointer
+  put there by hand shows such a story in seconds (#967; session 4, #875, 2026-12-29).
 - The brief for a part that shows amounts names the longest one it must hold and the narrowest place:
   a phone of 320 px leaves a list 280 px, and 240 px with text at 200 %, because the page's side grows
   with the text. Two reviews in a row found an amount that no story had drawn, last
