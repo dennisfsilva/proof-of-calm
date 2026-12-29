@@ -2,8 +2,9 @@
 
 Every main screen and state of the app and of the public pages, in the look the owner chose ("The strip"), in English
 and European Portuguese, by day and by night. The owner approved it whole on 2026-12-27 (#932). It replaces the
-prototype of December 2026, which the owner had refused on sight. What was drawn after that day is not approved: it stands
-in "Drawn on 28 December 2026, waiting for the owner", below.
+prototype of December 2026, which the owner had refused on sight. What was drawn on 28 December 2026 was approved on
+the 29th, but for the calculator's page, which is on hold: "Drawn on 28 December 2026, for the site", below. What changed
+on 29 December follows from the owner's choice and has a section of its own.
 
 It is a working mock-up and not part of the product: nothing imports it and no build reads it.
 
@@ -20,13 +21,13 @@ Open `index.html` in a browser. There is no server and no build step. The addres
 | Screen, the three tools of the site | `calculator`, `keep` (what to keep), `guide`, `answer/yes` and `answer/no` (after the question under the tools, in Portuguese only) |
 | Screen, the legal pages | `terms`, `privacy`, `risk`, `cookies`, `contact` |
 | Screen, pages nobody looks for | `uk` (shown in the United Kingdom), `offline`, `notfound` |
-| Screen, the brand | `icons` (the mark in one colour, and cut to a shape), `share` (the picture a link shows) |
+| Screen, the brand | `icons` (the mark in one colour, and cut to a shape), `share` (the picture a link shows), `strip` (a stripe at each age) |
 | Screen, first visit | `first`, `install` |
 | Screen, the record | `home`, `chart`, `marks` (what the colours say), `holdings`, `coin/BTC`, `purchase/p1`, `transactions`, `entry/s1`, `month`, `year` |
 | Screen, forms | `add`, `sale`, `transfer`, `edit/p1`, `plan`, `planedit`, `calendar` |
 | Screen, keeping | `import`, `export`, `backup`, `restore`, `move`, `settings`, `help`, `about`, `keys` |
-| `person` | `none` (an empty record), `new` (a week in), `steady` (three years), `long` (eleven years), `many` (over a thousand purchases) |
-| `day` | `ordinary`, `birthday` (a purchase turns a year, and it is the buy day), `down` (a day well down), `down2` (a second one, 21 November 2026, for the landing page) |
+| `person` | `none` (an empty record), `new` (a week in), `steady` (three years), `monthly` (on the 15th of every month, for almost four years), `long` (eleven years), `many` (over a thousand purchases) |
+| `day` | `ordinary`, `birthday` (a purchase gets a year older, and it is the buy day), `down` (a day well down), `down2` (a second one, 21 November 2026, for the landing page) |
 | `app` | `open` (from 1 April 2027), `soon` (28 February to 31 March 2027: the site is open and the app is not). It changes `landing`, `pricing`, `help`, `about` and the pages of the site |
 | `country` | `pt`, `ie` (a country without a holding rule) |
 | `lang`, `theme` | `en`, `pt`; `auto`, `light`, `dark` |
@@ -97,8 +98,6 @@ its order or its look, but for one shade.
 | Where | Now | Before |
 |---|---|---|
 | The date of a rule | "Turns 365 days old on …" | "Reaches 365 days on …" |
-| Plan | "Next to turn 365 days old" «As próximas a fazer 365 dias»; "11 purchases younger than that" «11 compras com menos de 365 dias» | "Reaching 365 days", "still to reach it": a date is no goal |
-| A birthday on Home | "Your purchase of 15 December 2025 turns one today." «A tua compra de 15 de dezembro de 2025 faz hoje um ano.» | "One of your purchases turns one today." |
 | The buy day | «Se já compraste, adiciona a compra.» | «Já compraste? Adiciona a compra.» |
 | A line of Transactions | «movimento» | «entrada», which reads as money coming in |
 | A row of the record | «Compra de Bitcoin», «Venda de Ether», «Transferência» | «Compra Bitcoin», which with "tu" is an order to buy |
@@ -108,9 +107,7 @@ its order or its look, but for one shade.
 | Plan without a day | "Not everyone needs one." «Nem toda a gente precisa de um.» | Nothing stood there |
 | The calculator on the landing page | "In Portugal, the tax rule counts the days too." «Em Portugal, o IRS também conta os dias.» | Nothing said why an age matters |
 | "It reads", on the landing page | "For now, the files you can export from Kraken and Trade Republic. The rest you type in: what you paid and the day are enough to begin." «Por agora, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto escreves tu: para começar, basta o que pagaste e o dia.» | "Import reads the export files of Kraken and Trade Republic today. Anything else you type in, one purchase at a time." |
-| What is free, on Pricing | "Every birthday and, in Portugal, the day each purchase turns 365 days old" «Todos os aniversários, e o dia em que cada compra faz 365 dias» | "The day each purchase reaches 365 days" |
 | The questions on Pricing | «É justo perguntar»; «E se eu nunca comprar o Plus?»; «Dá para ter o registo em dois dispositivos?»; «o que foi escrito nunca fica bloqueado»; «Basta escrever uma quantidade para ver de que compras sairia, e a idade de cada uma.» | Stiffer lines with the same meaning |
-| Birthdays for the calendar | "18 dates in the next twelve months, for 27 purchases" «18 datas nos próximos doze meses, para 27 compras» | "27 purchases on 18 days in the next twelve months" |
 | Hide amounts | "Figures turn into bars, for when somebody looks over your shoulder." | "Figures become solid bars, for a look over your shoulder." |
 | Home, under what is held | "The units only move when you do." every day | Only on a day below what was invested |
 | About | «não compra nem vende por ti, e nunca te diz se o deves fazer»; «a exportação foi feita a pensar nele» | «não dá ordens»; «serve para lhe entregar» |
@@ -121,19 +118,56 @@ its order or its look, but for one shade.
 **Two things for the hand and the eye.** The foot of every public page and About link Contact and Privacy. The newest shade by day is `#d77f39` and was `#d88039`: 2.97 to 1 on white became 3 to 1,
 which a picture needs.
 
-## Drawn on 28 December 2026, waiting for the owner
+## Changed on 29 December 2026: an age, and no birthday
 
-Nothing in this section is approved. It draws what the site needs and the approved screens did not show: the pages behind
-the foot, the three tools, and the weeks in which the site is open and the app is not (`app=soon`). Without `app=soon` in
-the address, the approved pages keep their look and their order. Some of their words changed after four people read them
-through: every line that differs stands in the first table of words below. Home and every other screen of the app are as
-approved, but for one line on the import screen, in the same table.
+The owner asked what birthdays mean for somebody who buys on the same day of every month, saw Home, Plan and the landing
+page drawn both ways, and chose the age without the days (ADR-0073). The other screens follow from that choice; the
+owner's yes to the pull request that brings them is the yes to them. The sample `person=monthly` shows the case. Four
+rows of the list above went: three spoke of birthdays, and one of a list of dates that Plan no longer has. No shade and
+no notch changed, and every yearly line is still there.
+
+| Where | Now | Before |
+|---|---|---|
+| Landing page, the headline, and the picture a link shows | "Your crypto, purchase by purchase." «A tua cripto, compra a compra.» It takes three lines on a phone. There the stripes give up 20 to 57 px of their height and may now be 120 px at their least (before: 140), so that the motto still ends on a first screen of 360 × 780 px. On a computer it stays on two lines, and for that its type is smaller in windows up to 1535 px (in Portuguese 1433): at 1280 px it is 62 px in English and 79 in Portuguese; before, 84 and 96. From 900 to 1010 px (in Portuguese 946) it takes three there too | "Every purchase has a birthday." «Cada compra faz anos.» |
+| Landing page, above the strip | "Each stripe is one purchase, a shade deeper for every year held." «Cada risca é uma compra e escurece um tom a cada ano que passa.» | "… on every birthday", «… a cada aniversário» |
+| Landing page, the button until the app opens | "See a sample" «Ver um exemplo», which leads down to "See it on a hard day" | "See when yours is" «Ver quando a tua faz anos», which led to the one date |
+| Landing page, the answer to one date | The age and, for Portugal, the 365th day | The next birthday as well |
+| Home, under the strip, every day | "The oldest purchase is 2 years, 11 months old. 15 of the 27 are at least a year old." «A compra mais antiga tem 2 anos e 11 meses. 15 das 27 já fizeram um ano.» The second half stands only when more than one, and not all, are at least a year old | Only on a birthday: "Your purchase of 15 December 2025 turns one today." |
+| The same with one purchase, and on the day it was bought | "Your purchase is 7 days old." «A tua compra tem 7 dias.»; "Your purchase is from today." «A tua compra é de hoje.»; for several, "All of them are from today." «São todas de hoje.» | Nothing stood there |
+| Home, the dates | "Next buy day" «Próximo dia de compra», for somebody who has a plan | "Next dates", the next birthday among them |
+| Home, the strip | On the day a purchase is a year older, nothing moves | On a birthday the stripe took its next shade in front of the person |
+| Plan, where there is a rule | "365 days" «365 dias»: "Purchases held 365 days or more", "15 of 27"; "Next to turn 365 days old" (it names the 365 days again, because the buy day above it often has the same date), its date; the rule under them. «Compras com 365 dias ou mais», «15 de 27»; «A próxima a fazê-los». That date stands only while a purchase is younger than 365 days | "Birthdays ahead" and "Next to turn 365 days old", two lists of dates |
+| A purchase's page, on the day itself | As on any other day: "Bitcoin, held for" «Bitcoin, contigo há», and the date in its line | "Bitcoin. Held one year today." «Bitcoin. Faz hoje um ano.»; "today" «hoje» in its line |
+| A purchase's page, the list | "Year by year" «Ano a ano», over the values "value that day" «valor à data» | "On its birthdays" «Nos aniversários»; "it was worth" «valia» |
+| The note for a 29 February in between | "A day before a full year: …" «Um dia antes de fazer um ano: …» | "A day before its first birthday: …" |
+| A month | What was bought and sold, the strip, the figures, and under the strip "27 purchases held on 30 November 2026. The oldest was 2 years, 10 months old." «A 30 de novembro de 2026 tinhas 27 compras. A mais antiga tinha 2 anos e 10 meses.»; one new purchase "stands taller", «A nova está mais alta.» | The birthdays of the month and of the next as well, and no age; «27 compras contigo a 30 de novembro de 2026.»; "The new ones", «As novas», for one too |
+| A year | "Nine purchases turned a year old in 2026." «Em 2026, nove compras fizeram um ano.»; in the first year, "None of them is a year old yet." «Ainda nenhuma fez um ano.» | The birthdays of the year, and how many of them were a first one |
+| A year with no purchase, in Portuguese | «Um ano sem compras novas. As que já tinhas ficaram um ano mais velhas.» | «Um ano sem compras é um ano em que as outras fizeram anos.» |
+| Add to calendar | The buy day and, in Portugal, the day each purchase turns 365 days old, which is ticked at first only when there is no buy day. With neither: "No dates to add for now." «Por agora, não há datas para o calendário.», and the button "Set a buy day" «Escolher um dia de compra». An empty record in Portugal keeps its old sentence | The birthdays of the next twelve months as well |
+| Help, why the stripes get darker | "A purchase takes a deeper shade for every year you hold it, up to eleven." «Uma compra escurece um tom a cada ano que passa, até aos onze.» | "… on every birthday, up to eleven years." «… em cada aniversário, até aos onze anos.» |
+| "What the colours say" «O que dizem as cores» | "… and a shade deeper for every year held." «… Quanto mais pagaste, mais larga é. A cada ano que passa, escurece um tom.» | "… and a shade deeper on every birthday." «… e um tom mais escura a cada aniversário.» |
+| Pricing, what is free | "In Portugal, the day each purchase turns 365 days old" «Em Portugal, o dia em que cada compra faz 365 dias»; in a country without a rule, "A plan with your own buy day" «Um plano com dia de compra à escolha» | "Every birthday and, in Portugal, …"; "Every birthday, and your own buy day" |
+| The row of stripes by age (`#strip`) | "A shade deeper." «Já escureceu um tom.», "Two shades deeper." «Já escureceu dois tons.» | "Held one year today." «Faz hoje um ano.» |
+| Terms, what the app shows | It ends with how long each purchase has been held | "… and the day it turns a year older" |
+
+## Drawn on 28 December 2026, for the site
+
+The owner approved this section on 29 December 2026, with the defaults of its nine points (#949). Left out of that yes
+are the calculator's page, on hold below, and what stands under "What is not final". It draws what the site needs and
+the first approved screens did not show: the pages behind the foot, the three tools, and the weeks in which the site is
+open and the app is not (`app=soon`). Without `app=soon` in the address, the approved pages keep their look and their
+order. Some of their words changed after four people read them through: every line that differs stands in the first
+table of words below. Home and every other screen of the app are as approved, but for one line on the import screen, in
+the same table, and for what changed on 29 December, above.
+
+**On hold since 29 December 2026**, by the owner's word (#949): the calculator's page. No default counts for it. It still
+names a purchase's next birthday, which nothing else here does. If the page stays, it is drawn again without it (ADR-0073).
 
 **Pages and states**
 
 | What | Address |
 |---|---|
-| The landing page before the app opens: on a phone, the first screen holds the headline, one sentence, one button, the opening day and the strip. The button leads down the same page to "Try it with one date", with the date field in view and focused, and a line under that answer leads to the calculator | `#landing?app=soon` |
+| The landing page before the app opens: on a phone, the first screen holds the headline, one sentence, one button, the opening day and the strip. The button leads down the same page to the sample record, "See it on a hard day" (ADR-0073). Under the answer of "Try it with one date", a line leads to the calculator | `#landing?app=soon` |
 | The second hard day, for the three years and the eleven | `#landing?day=down2` |
 | Pricing before the app opens: "Before you sell" is absent, the day stands where the button was, and "Why is it free, then?" is the first question and open | `#pricing?app=soon` |
 | Help and About before the app opens: pages of the site, without the app's navigation. About says the opening day in its first lines, and who makes it before anything else | `#help?app=soon`, `#about?app=soon` |
@@ -162,7 +196,6 @@ for the United Kingdom, since the links of the usual two need a connection.
 | Landing page, under "It costs" | "Later there may be one thing to buy, once: Plus, about €39." | «Mais tarde poderá haver uma só coisa para comprar, uma única vez: o Plus, cerca de 39 €.» | "there will be", «haverá», which promised a sale without a day |
 | Pricing, under the title | "One day there may be one thing to buy, once." | «Um dia poderá haver uma só coisa para comprar, uma única vez.» | "there will be", «haverá» |
 | Pricing, what is free | "Every purchase, sale and transfer" | «Todas as compras, vendas e transferências» | ", without a limit", «, sem limite»: a record has a largest size (`docs/DOMAIN.md`) |
-| Pricing, what is free | As it was | «Todos os aniversários e, em Portugal, o dia em que cada compra faz 365 dias» | Without «em Portugal» |
 | Help, "Do I need every purchase?" | "The day and what you paid are enough: …"; "If that day has no price, you type the units." | «Bastam o dia e o que pagaste: …»; «Se esse dia não tiver preço, escreves tu as unidades.» | "The day is enough", «Basta o dia», which left out the amount |
 | Help, "Which price is used?" | "The last daily close, in the currency of your record." | «O último fecho diário, na divisa do teu registo.» | "in euros", «em euros» |
 | Help, "What happens when I sell?" | As it was | «Uma venda tira unidades primeiro das compras mais antigas, no sítio onde vendeste.» | Without «primeiro» |
@@ -176,7 +209,7 @@ The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages o
 
 | Where | English | Portuguese |
 |---|---|---|
-| Landing page, the button | "See when yours is" | «Ver quando a tua faz anos» |
+| Landing page, the button | "See a sample" | «Ver um exemplo» |
 | Landing page, under the answer of "Try it with one date" | "To put the day into your calendar, there is the 365-day calculator." | «Para pôr o dia no calendário, há a calculadora dos 365 dias.» |
 | Under it, once on the whole site | "The app opens on 1 April 2027. No joke." | «A aplicação abre a 1 de abril de 2027. E não é mentira.» |
 | The plain section, its title | "What it will do and what it won’t" | «O que vai fazer e o que não vai» |
@@ -189,7 +222,7 @@ The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages o
 | "Who makes it" | "No investors, no advertisers and no token, so nobody needs you to open it more often." | «Sem investidores, sem anunciantes e sem token, por isso ninguém precisa que o abras mais vezes.» |
 | The end of the landing page, under "Yours starts with one." | "The app opens on 1 April 2027."; the button "Add 1 April to a calendar"; "A small file. No email." | «A aplicação abre a 1 de abril de 2027.»; «Pôr o 1 de abril no calendário»; «Um ficheiro pequeno. Sem email.» |
 | Then the three tools, their heading | "What already works" | «O que já funciona» |
-| There, the calculator | "One date in, two days out: the next birthday, and the day it turns 365 days old." | «Dás-lhe uma data e ela diz-te dois dias: o do próximo aniversário e o dos 365 dias.» |
+| There, the calculator | "Give it the day you bought, and it tells you when that purchase turns 365 days old." | «Dás-lhe o dia em que compraste e ela diz-te quando essa compra faz 365 dias.» |
 | There, What to keep | "The files and dates from each exchange, before you need them, as a list you can tick." | «Os ficheiros e as datas de cada corretora, antes que façam falta, numa lista para ires marcando.» |
 | There, the guide | "How Portugal taxes crypto, with the sources." | «Como a cripto paga IRS em Portugal, com as fontes.» |
 | The names of the three tools, there and in the foot | "The 365-day calculator", "What to keep", "The guide to tax in Portugal" | «A calculadora dos 365 dias», «O que guardar», «O guia do IRS» |
@@ -203,23 +236,21 @@ The links Terms, Risk, Contact, Privacy and "The privacy notice" lead to pages o
 Before the app opens these are not there: "See it with sample data", "Open this record in the app", the field for two emails
 and the count of devices.
 
-**What the owner is asked for**
+**What the owner was asked for**
 
-Each has a default, which counts until the owner says otherwise.
+Each had a default, and on 29 December 2026 the owner said yes to all of them as they stand here.
 
 1. The day of the app's opening, 1 April 2027, and its wink. It is the day of lies in Portugal, and the wink is said once, on
    the first screen. Default: both stay.
-2. The second hard day. It stands ready if the exchanges do not allow 6 December. The purchase of 21 November 2024 turns two
-   on that day, so the sample of three years also says so: a birthday and a fall on one screen. Default: 6 December stays.
-3. The calendar files, both only before the opening: one with a purchase's next day, from the calculator, and one with the day
-   of the opening, 1 April, from the end of the landing page, of the calculator and of What to keep. No approved screen of the
-   site had one. Default: both stay.
+2. The second hard day. It stands ready if the exchanges do not allow 6 December. Default: 6 December stays.
+3. The calendar files, both only before the opening: one with a purchase's next day, from the calculator (on hold with
+   its page, so no default counts for this one), and one with the day of the opening, 1 April, from the end of the
+   landing page, of the calculator and of What to keep. No approved screen of the site had one. Default: the second stays.
 4. What stands on the landing page, Pricing, Help and About before the app opens, and that nothing there leads into the app.
-   The first button of the landing page leads to "Try it with one date" on the same page, which answers with the birthday the
-   button speaks of; the calculator is one line further. Default: as drawn.
-5. "Tu" on the calculator, on What to keep and on Contact. `docs/BRAND.md` §2 allows it in the app and on the landing page
-   and asks for the impersonal form where tax is the subject. Default: "tu" for what the person does, the impersonal form for
-   the rule, and `docs/BRAND.md` follows once the owner agrees.
+   The first button of the landing page is settled (ADR-0073). Default: as drawn.
+5. "Tu" on What to keep and on Contact, and on the calculator if its page stays. `docs/BRAND.md` §2 allows it in the app
+   and on the landing page and asks for the impersonal form where tax is the subject. Default: "tu" for what the person
+   does, the impersonal form for the rule, and `docs/BRAND.md` follows once the owner agrees.
 6. "No token" on the landing page. It is drawn for the weeks before the opening. Default: it leaves with them, and the
    approved words return. Should it stay?
 7. The foot. Before the opening it carries the three tools, and "Risk" by itself, on every page of the site. After it, the

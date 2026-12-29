@@ -51,8 +51,6 @@
       lessOrMore: (diff) => (diff < 0 ? w('less', 'a menos') : w('more', 'a mais')),
       closeOf: (d) => w(`At the close of ${date(d)}.`, `Ao fecho de ${date(d)}.`),
       since: (d) => w(`since ${f.month(d, 'en')} ${d.slice(0, 4)}`, `desde ${f.month(d, 'pt')} de ${d.slice(0, 4)}`),
-      /** On the day itself, one line. n is whole years. */
-      yearsToday: (n) => w(`Held ${years(n)} today.`, `Faz hoje ${years(n)}.`),
       soldPart: (units, d, a) => w(`You sold ${units} of it on ${date(d)}, after ${lasted(d, a)}. The rest is still held.`, `Vendeste ${units} desta compra a ${date(d)}, ao fim de ${lasted(d, a)}. O resto continua contigo.`),
       buyDay: (amount, coin) => w(`Today is your buy day: ${amount} of ${coin}, as you planned. Bought it? Add the purchase.`, `Hoje é o teu dia de compra: ${amount} de ${coin}, como planeaste. Se já compraste, adiciona a compra.`),
       empty: w('Nothing here yet. Your first purchase starts the record.', 'Ainda não há nada aqui. A tua primeira compra começa o registo.'),
@@ -68,8 +66,8 @@
       reads: w('For now, the files you can export from Kraken and Trade Republic. The rest you type in: what you paid and the day are enough to begin.', 'Por agora, os ficheiros que a Kraken e a Trade Republic te deixam exportar. O resto escreves tu: para começar, basta o que pagaste e o dia.'),
 
       /* ---- Portugal only: never on a screen when c.rule is false ---- */
-      /** says why the 365th day and the first birthday are not the same day, when a 29 February lies between them; else '' */
-      leapNote: (p) => { const y = leapYear(p.day365); return y ? w(`A day before its first birthday: ${leap(y, p)}.`, `Um dia antes de fazer um ano: ${leap(y, p)}.`) : ''; },
+      /** says why the 365th day comes a day before the purchase is a year old, when a 29 February lies between; else '' */
+      leapNote: (p) => { const y = leapYear(p.day365); return y ? w(`A day before a full year: ${leap(y, p)}.`, `Um dia antes de fazer um ano: ${leap(y, p)}.`) : ''; },
       day365: (p) => {
         const end = '.';
         return (p.past365 ? w(`Turned 365 days old on ${date(p.day365)}`, `Fez 365 dias a ${date(p.day365)}`) : w(`Turns 365 days old on ${date(p.day365)}`, `Faz 365 dias a ${date(p.day365)}`)) + end;

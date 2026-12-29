@@ -27,7 +27,7 @@ const countHead = (c) => c.t('How we count the days', 'Como contamos os dias');
 const countHTML = (c) => {
   const d = c.f.date;
   return `<p>${c.t('We count the day after the purchase as day 1, and every day of the calendar after it, weekends and holidays too.', 'Contamos o dia a seguir à compra como dia 1, e todos os dias do calendário a partir daí, fins de semana e feriados incluídos.')} ${c.t(`Bought on ${d('2026-03-01')}, a purchase turns 365 days old on ${d('2027-03-01')}.`, `Uma compra de ${d('2026-03-01')} faz 365 dias a ${d('2027-03-01')}.`)}</p>
-    <p>${c.t('With a 29 February in between, a purchase turns 365 days old one day before its first birthday:', 'Com um 29 de fevereiro pelo meio, a compra faz 365 dias um dia antes do primeiro aniversário:')} ${c.t(`one of ${d('2024-01-03')} did so on ${d('2025-01-02')}.`, `a de ${d('2024-01-03')} fez 365 dias a ${d('2025-01-02')}.`)}</p>`;
+    <p>${c.t('With a 29 February in between, a purchase turns 365 days old one day before it is a year old:', 'Com um 29 de fevereiro pelo meio, a compra faz 365 dias um dia antes de fazer um ano:')} ${c.t(`one of ${d('2024-01-03')} did so on ${d('2025-01-02')}.`, `a de ${d('2024-01-03')} fez 365 dias a ${d('2025-01-02')}.`)}</p>`;
 };
 /** The purchase an address stands for, on whatever day it is opened. */
 function sampleDay(arg, today) {

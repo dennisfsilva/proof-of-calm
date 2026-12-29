@@ -108,7 +108,7 @@ const oneAloud = (c, p) => p.group ? `${c.f.month(p.date)} ${p.date.slice(0, 4)}
 /** The same words for another record than the one that is open: a sample has its own today. */
 const of = (c, M) => (M === c.M ? c : { ...c, M, f: { ...c.f, time: (from, to) => c.f.time(from, to ?? M.today) } });
 
-/* ---------- under the strip: what it is, and on a birthday whose it is ---------- */
+/* ---------- under the strip: how old the purchases are, and what the strip is ---------- */
 /** Every purchase ever made, and how many of them are left once some were sold: 205 purchases since November 2015, 182 still held. */
 const countOf = (c, M) => {
   const made = `${c.w.purchases(M.purchases.length)} ${nw(isYoung(M) ? c.t('since', 'desde') + ' ' + c.f.date(M.since) : c.w.since(M.since))}`, left = c.f.count(M.held.length);
@@ -116,11 +116,15 @@ const countOf = (c, M) => {
 };
 /** Numbers in words, for purchases: in Portuguese a purchase is a she. */
 const count = (c, n) => (c.lang === 'pt' ? { 1: 'uma', 2: 'duas' }[n] : 0) || c.w.number(n);
-function dayLine(c, M, flat) {
-  const b = M.birthdays, link = (text) => (flat ? text : `<a href="${c.href('purchase', b[0].id)}" data-open="${b[0].id}">${text}</a>`);
-  if (!b.length) return '';
-  if (M.purchases.length === 1) return `<p class="is-day">${c.t(`${link('Your purchase')} turns ${c.w.number(b[0].turns)} today.`, `${link('A tua compra')} faz hoje ${c.w.years(b[0].turns)}.`)}</p>`;
-  return `<p class="is-day">${b.length === 1 ? c.t(`${link(`Your purchase of ${nw(c.f.date(b[0].date))}`)} ${nw(`turns ${c.w.number(b[0].turns)} today.`)}`, `${link(`A tua compra de ${nw(c.f.date(b[0].date))}`)} ${nw(`faz hoje ${c.w.years(b[0].turns)}.`)}`) : c.t(`${Cap(count(c, b.length))} purchases have a birthday today.`, `${Cap(count(c, b.length))} compras fazem anos hoje.`)}</p>`;
+/** How long the purchases have been held, one sentence that stands there every day. Its second half needs some, and not all, to be a year old. */
+function ageLine(c, M) {
+  const { held: all } = M, [first] = all;
+  if (!first) return '';
+  const age = c.f.time(first.date, M.today), one = all.length === 1, grown = all.filter((p) => p.age.years > 0).length;
+  const oldest = first.date === M.today ? (one ? c.t('Your purchase is from today.', 'A tua compra é de hoje.') : c.t('All of them are from today.', 'São todas de hoje.'))
+    : one ? c.t(`Your purchase is ${age} old.`, `A tua compra tem ${age}.`) : c.t(`The oldest purchase is ${age} old.`, `A compra mais antiga tem ${age}.`);
+  const some = grown > 1 && grown < all.length ? c.t(` ${nw(`${c.f.count(grown)} of the ${c.f.count(all.length)}`)} are at least a year old.`, ` ${nw(`${c.f.count(grown)} das ${c.f.count(all.length)}`)} já fizeram um ano.`) : '';
+  return `<p class="is-day">${oldest}${some}</p>`;
 }
 const keyHTML = (c, flat) => `<p class="key">${c.M.held.length > CROWD ? c.t('A stripe for each month: wider for more money, deeper for longer held.', 'Uma risca por mês: mais dinheiro, mais larga; mais tempo, mais escura.') : c.t('A stripe for each purchase: wider for more money, deeper for longer held.', 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.')}${flat ? '' : ` <a href="${c.href('marks')}">${c.t('What the colours say', 'O que dizem as cores')}</a>`}</p>`;
 /** The line keeps the height it has at rest, whatever a finger puts into it. */
@@ -176,23 +180,10 @@ function dueHTML(c, M) {
   return `<section class="due"><p>${all.slice(0, cut).replace(ask, nw(ask))}<a class="ask" href="${c.href('add')}">${all.slice(cut)}</a></p></section>`;
 }
 const nextBuyDay = (M) => { let d = M.today.slice(0, 8) + String(M.plan.day).padStart(2, '0'); if (d <= M.today) d = POC.addMonths(d, 1); return d; };
-/** What a birthday ahead is, in one sentence, the same on Home and on Plan. */
-function birthdaySays(c, ps) {
-  const [p] = ps, most = Math.max(...ps.map((x) => x.nextYears));
-  return ps.length === 1 ? c.t(`The ${POC.name[p.coin]} of ${nw(c.f.date(p.date))} ${nw(`turns ${c.w.number(most)}.`)}`, `${p.coin === 'BTC' ? 'A' : 'O'} ${POC.name[p.coin]} de ${nw(c.f.date(p.date))} ${nw(`faz ${c.w.years(most)}.`)}`)
-    : c.t(`${Cap(count(c, ps.length))} purchases. The oldest ${nw(`turns ${c.w.number(most)}.`)}`, `${Cap(count(c, ps.length))} compras. A mais antiga ${nw(`faz ${c.w.years(most)}.`)}`);
-}
 function datesHTML(c, M) {
-  const list = [];
-  if (M.plan) list.push([nextBuyDay(M), c.href('plan'), '', c.t(`Buy day: ${planAmount(c, M)} ${nw(`of ${POC.name[M.plan.coin]}.`)}`, `Dia de compra: ${planAmount(c, M)} ${nw(`de ${POC.name[M.plan.coin]}.`)}`)]);
-  /* the next birthday, in every country: that is the day a stripe gets darker */
-  const [first] = M.upcoming, turn = first ? M.upcoming.filter((p) => p.next === first.next).sort((a, b) => (a.date < b.date ? -1 : 1)) : [];
-  if (first) {
-    list.push([first.next, c.href('purchase', turn[0].id), turn[0].id, birthdaySays(c, turn)]);
-  }
-  if (!list.length) return '';
-  list.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  return `<section class="dates" aria-labelledby="h-dates"><h2 id="h-dates">${c.t('Next dates', 'Próximas datas')}</h2><ul>${list.map(([d, href, id, t]) => aheadHTML(c, c.f.date(d, { short: true, noYear: d.slice(0, 4) === M.today.slice(0, 4) }), t, href, id)).join('')}</ul><a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a></section>`;
+  if (!M.plan) return '';
+  const d = nextBuyDay(M);
+  return `<section class="dates" aria-labelledby="h-dates"><h2 id="h-dates">${c.t('Next buy day', 'Próximo dia de compra')}</h2><ul>${aheadHTML(c, c.f.date(d, { short: true, noYear: d.slice(0, 4) === M.today.slice(0, 4) }), c.t(`${planAmount(c, M)} ${nw(`of ${POC.name[M.plan.coin]}.`)}`, `${planAmount(c, M)} ${nw(`de ${POC.name[M.plan.coin]}.`)}`), c.href('plan'), '')}</ul><a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a></section>`;
 }
 
 /* ---------- by year of purchase: for a long record the better picture ---------- */
@@ -214,8 +205,8 @@ const rangesHTML = (c, M, on = 'all') => { const list = rangesOf(M); return list
 function mountPicture(c0, M, root, o = {}) {
   const c = of(c0, M), flat = !!o.sample;
   const say = $('.say', root), line = $('.line', root), at = $('.strip-host', root), where = $('.chart-host', root), parts = [];
-  /* at rest the line under the strip explains the strip; without a strip only a birthday is left of it */
-  const under = () => { if (line) line.innerHTML = dayLine(c, M, flat) + (at ? keyHTML(c, flat) : ''); };
+  /* at rest the line under the strip says how old the purchases are and explains the strip; without a strip only the age is left of it */
+  const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? keyHTML(c, flat) : ''); };
   const rest = () => { say.innerHTML = sayHTML(standing(c, M, flat)); under(); };
   const fit = () => { roomIn(say, c, M, flat, !!where); if (line) holdLine(line); };
   rest();
@@ -224,7 +215,7 @@ function mountPicture(c0, M, root, o = {}) {
   parts.push({ destroy: onResize(say, () => { chart?.clear(); strip?.clear(); fit(); }) });
   let strip = null, chart = null;
   if (at) {
-    strip = mountStrip(at, { c, list: stripesOf(M), height: o.stripHeight ?? (() => (isWide() ? within(innerHeight * 0.155, 124, 180) : 106)), labels: o.labels ?? (isWide() ? 23 : 21), play: o.play, raise: o.raise,
+    strip = mountStrip(at, { c, list: stripesOf(M), height: o.stripHeight ?? (() => (isWide() ? within(innerHeight * 0.155, 124, 180) : 106)), labels: o.labels ?? (isWide() ? 23 : 21), raise: o.raise,
       follow: { label: c.t('Your purchases, oldest first', 'As tuas compras, da mais antiga à mais recente'), link: line, say: (p) => oneAloud(c, p),
         show: (p) => { chart?.clear(); lightDay(root, p); say.innerHTML = sayHTML(thisOne(c, p)); if (line && !flat) line.innerHTML = openLine(c, p); },
         rest: () => { lightDay(root, null); rest(); }, open: flat ? null : (p) => (p.group ? openMonth(p.date.slice(0, 7)) : openPurchase(p.id)) } });

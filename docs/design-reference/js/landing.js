@@ -14,9 +14,9 @@ function landingHTML(c) {
   const soon = c.app === 'soon';
   return `<div class="land is-${c.lang}"><main>
     <section class="land-first">${landTopHTML(c)}
-      <div class="land-say"><h1>${c.t('Every purchase <br>has a birthday.', 'Cada compra <br>faz anos.')}</h1>
+      <div class="land-say"><h1>${c.t('Your crypto, <br>purchase by purchase.', 'A tua cripto, <br>compra a compra.')}</h1>
         <div class="land-do"><p class="land-lead">${c.t('A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.')}</p>
-          ${soon ? `<div class="land-go"><a class="btn" href="#tried" data-to="tried" data-top="h-date">${c.t('See when yours is', 'Ver quando a tua faz anos')}</a></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
+          ${soon ? `<div class="land-go"><a class="btn" href="#h-hard" data-to="h-hard">${c.t('See a sample', 'Ver um exemplo')}</a></div><p class="land-when">${opensHTML(c)} <span class="nw">${c.t('No joke.', 'E não é mentira.')}</span></p>` : `<div class="land-go">${startHTML(c)}<p class="quiet">${c.w.startSmall}</p></div><a class="link is-try" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a>`}</div></div>
       <figure class="land-strip"><figcaption class="land-words"></figcaption><div class="strip-host"></div></figure>
       <div class="land-foot"><p class="motto" lang="en">Proof of work. <span class="nw">Proof of stake.</span> <span class="nw">Proof of calm.</span></p><p class="land-sample">${c.t('A sample. Yours starts with one.', 'Um exemplo. O teu começa com uma compra.')}</p></div></section>
 
@@ -30,7 +30,7 @@ function landingHTML(c) {
     <section class="land-date" aria-labelledby="h-date"><div class="land-text"><h2 id="h-date">${c.t('Try it with one date', 'Experimenta com uma data')}</h2>
         <p>${c.t('The day you bought is all it takes. This is how old that purchase is now.', 'Basta o dia em que compraste para saberes a idade dessa compra.')}${c.rule ? c.t(' In Portugal, the tax rule counts the days too.', ' Em Portugal, o IRS também conta os dias.') : ''}</p>
         <div class="field-row"><label for="tried">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="tried" value="${own.tried}" min="2009-01-03" max="${latest(c)}" aria-describedby="e-tried"></div></div></div>
-      <div class="tried" aria-live="polite"></div>${soon ? `<p class="tried-more">${c.t('To put the day into your calendar, there is', 'Para pôr o dia no calendário, há')} <a href="${c.href('calculator')}">${c.t('the 365-day calculator', 'a calculadora dos 365 dias')}</a>.</p>` : ''}</section>
+      <div class="tried" aria-live="polite"></div>${soon && c.rule ? `<p class="tried-more">${c.t('To put the day into your calendar, there is', 'Para pôr o dia no calendário, há')} <a href="${c.href('calculator')}">${c.t('the 365-day calculator', 'a calculadora dos 365 dias')}</a>.</p>` : ''}</section>
 
     <section class="land-plain" aria-labelledby="h-plain"><h2 id="h-plain">${soon ? c.t('What it will do <br>and what it won’t', 'O que vai fazer <br>e o que não vai') : c.t('What it does <br>and doesn’t do', 'O que faz <br>e o que não faz')}</h2>${pieceHTML(c)}<div class="plain-grid">
         <div><h3>${soon ? c.t('It will keep', 'Vai guardar') : c.t('It keeps', 'Guarda')}</h3><p>${c.t('Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you.', 'Todas as compras, vendas e transferências, com a data, o preço e o sítio onde estão. Tudo no teu dispositivo, e tudo num ficheiro que podes levar contigo.')}</p></div>
@@ -53,7 +53,7 @@ function landing(c, page) {
   mountPublic(c, page);
   const L = POC.model('long', 'ordinary'), words = $('.land-words', page), cl = { ...c, M: L };
   /* its words first, so that the picture is read as purchases with dates and never as a chart of prices */
-  const wordsOf = (p) => `<span>${c.t('Each stripe is one purchase, <span class="piece">a shade deeper on every birthday.</span>', 'Cada risca é uma compra, <span class="piece">um tom mais escura a cada aniversário.</span>')}</span><b>${c.t(`This one is ${c.f.time(p.date, L.today)} old.`, `Esta tem ${c.f.time(p.date, L.today)}.`)}</b><span>${c.t(`${POC.name[p.coin]}, bought ${c.f.date(p.date)} for ${c.f.money(p.paid)}.`, `${POC.name[p.coin]}, ${c.f.money(p.paid)} a ${c.f.date(p.date)}.`)}</span>`, tell1 = (p) => { words.innerHTML = wordsOf(p); };
+  const wordsOf = (p) => `<span>${c.t('Each stripe is one purchase, <span class="piece">a shade deeper for every year held.</span>', 'Cada risca é uma compra <span class="piece">e escurece um tom a cada ano que passa.</span>')}</span><b>${c.t(`This one is ${c.f.time(p.date, L.today)} old.`, `Esta tem ${c.f.time(p.date, L.today)}.`)}</b><span>${c.t(`${POC.name[p.coin]}, bought ${c.f.date(p.date)} for ${c.f.money(p.paid)}.`, `${POC.name[p.coin]}, ${c.f.money(p.paid)} a ${c.f.date(p.date)}.`)}</span>`, tell1 = (p) => { words.innerHTML = wordsOf(p); };
   const raised = L.purchases.find((p) => p.id === RAISED);
   const intro = () => tell1(raised);
   intro();
@@ -68,11 +68,11 @@ function landing(c, page) {
     probe.remove();
   };
   let stripH = 200;
-  const strip = mountStrip($('.land-strip .strip-host', page), { c: cl, list: stripesOf(L).map((s) => ({ ...s, turns: 0 })), raise: RAISED, labels: isWide() ? 25 : 21, year: isWide() ? 6 : undefined,
+  const strip = mountStrip($('.land-strip .strip-host', page), { c: cl, list: stripesOf(L), raise: RAISED, labels: isWide() ? 25 : 21, year: isWide() ? 6 : undefined,
     height: () => stripH,
     follow: { label: c.t('The sample’s purchases, oldest first', 'As compras do exemplo, da mais antiga à mais recente'), say: (p) => `${POC.name[p.coin]}. ${c.f.time(p.date, L.today)}. ${c.f.date(p.date)}, ${c.f.money(p.paid)}.`, show: tell1, rest: intro } });
   /* the first screen ends exactly where the window does: the strip takes what the words leave */
-  const tall = () => { room(); stripH = within(stripH + innerHeight - $('.land-first', page).offsetHeight, isWide() ? 190 : 140, isWide() ? 540 : 320); strip.draw(); };
+  const tall = () => { room(); stripH = within(stripH + innerHeight - $('.land-first', page).offsetHeight, isWide() ? 190 : 120, isWide() ? 540 : 320); strip.draw(); };
   tall();
   document.fonts.ready.then(() => page.contains(strip.host) && tall());
   addEventListener('resize', tall);
@@ -112,10 +112,10 @@ function landing(c, page) {
     /* no day, no answer: its place stays as tall as it was, empty, and says why, so that nothing below it moves */
     if (no) { const h = out.offsetHeight; rule?.destroy(); rule = null; out.innerHTML = `<div style="min-height:${h}px"><p class="tried-none" id="e-tried">${no}</p></div>`; return; }
     own.tried = d;
-    const age = POC.age(d, today), next = POC.addYears(d, age.years + 1), day365 = POC.addDays(d, 365);
+    const age = POC.age(d, today), day365 = POC.addDays(d, 365);
     rule?.destroy();
     out.innerHTML = `<div class="field ${tone(age.years)}"><div class="field-in"><p class="lead">${age.days ? c.t('Held for', 'Contigo há') : c.t('Bought', 'Comprada')}</p>${bigAge(c, d, today, 'p')}<p class="under">${c.t(`Bought ${c.f.date(d)}`, `Comprada a ${c.f.date(d)}`)}</p></div><div class="ruler"></div></div>
-      ${facts([[c.t('Next birthday', 'Próximo aniversário'), `${c.f.date(next)}<small>${c.w.years(age.years + 1)}</small>`], ])}${c.rule ? ruleHTML(c, c.w.day365({ date: d, day365, past365: day365 <= today }), c.w.leapNote({ date: d, day365 })) : ''}`;
+      ${c.rule ? ruleHTML(c, c.w.day365({ date: d, day365, past365: day365 <= today }), c.w.leapNote({ date: d, day365 })) : ''}`;
     rule = ruler($('.ruler', out), age);
     hold();
   };
