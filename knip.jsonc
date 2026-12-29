@@ -15,7 +15,8 @@
       // them (ADR-0045 §1, §2, §5, §6).
       "entry": [
         "planner.html",
-        "app.html",
+        // The new app's entry: scripts/build.ts gives its document to Vite, and knip reads the default configuration.
+        "src/next.ts",
         "src/site/render.tsx",
         "server/api.ts",
         "api/index.mjs",
