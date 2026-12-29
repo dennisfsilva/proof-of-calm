@@ -16,10 +16,10 @@ test('the worker and the kill switch are served for the whole origin', async ({ 
   expect(await (await request.get('/serwist/sw.js')).text()).toContain('unregister()');
 });
 
-test('the service worker controls Today after a reload, holds the shell and answers Today offline', async ({
-  page,
-  context,
-}) => {
+// @worker: needs an installed worker, which a protected preview refuses, so it runs locally and in CI, not on a preview.
+test('the service worker controls Today after a reload, holds the shell and answers Today offline', {
+  tag: '@worker',
+}, async ({ page, context }) => {
   await page.goto('/today');
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(new URL(scope).pathname).toBe('/');
@@ -44,10 +44,9 @@ test('the service worker controls Today after a reload, holds the shell and answ
 });
 
 // Each app opens from its own precached document (ADR-0071 item 2), whichever address below it is asked for.
-test("offline, /today opens the planner and /app and /app/holdings open the new app's document", async ({
-  page,
-  context,
-}) => {
+test("offline, /today opens the planner and /app and /app/holdings open the new app's document", {
+  tag: '@worker',
+}, async ({ page, context }) => {
   await page.goto('/today');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
