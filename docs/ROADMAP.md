@@ -988,8 +988,9 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
   other language's address both ways, and the sitemap; a 404 for each address that left; the `preview-checks` run on the
   branch that opens them; `lighthouse-vercel` on `main`.
 - 7: request tests of the counting middleware (a page counts once, nothing else counts; of the app's requests for the
-  closes the day's first counts and its hourly repeat never); a browser test that the landing page and the sample ask
-  for no closes; the report's tests; a test that finds every count in the privacy notice.
+  closes, one answered with yesterday's close counts and one answered before it was out does not); a browser test that
+  the landing page and the sample ask for no closes; the report's tests; a test that finds every count in the privacy
+  notice.
 - 8: the list ticked in the pull request that opens the site, which only the owner merges.
 - 9: forward and rollback read tests for every version, with the build before kept frozen
   (`packages/core/test/previous-build.ts`); a new row read through the planner's own services and still in its place

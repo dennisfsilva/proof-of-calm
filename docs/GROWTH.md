@@ -172,7 +172,7 @@ By ADR-0063's method: at the server, by path and day, with no identifier, no coo
 | Count | What it tells | What it cannot tell |
 |---|---|---|
 | Opens of the landing page, Pricing, each tool and the guide, in each language | Whether a page is found, and which one | People from search engines: a trend, never a verdict |
-| Requests for the day's closes | On how many devices the app was opened that day (`docs/PRODUCT.md` §8). It is read, and nothing is built to push it up | Who, how often, or with what in it |
+| Requests for the day's closes that are answered with yesterday's close | On about how many devices the app was opened that day after the closes were out (`docs/PRODUCT.md` §8). It is read, and nothing is built to push it up | Who, how often, or with what in it |
 | Opens of the two links under "Do you also hold shares or ETFs?" | Whether the record should widen | Who answered twice |
 | Clicks and search terms, from the owner's search consoles | What people looked for | What they did next |
 | Sign-ups for the two emails; sales | Interest that lasts, and money | – |
