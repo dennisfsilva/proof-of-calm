@@ -462,6 +462,15 @@ yet. Each one's stories show it in every state built, in light and dark.
   row, and a label of two words takes a second line inside its option. Options go to a further row, with one line
   between neighbours, only when their longest words do not fit side by side or an option would be under 44 px wide.
   The focus ring lies 5 px inside the option, in `on-ink` on the chosen one, because the group cuts its corners.
+- **TextField**: one field for a text, an amount or a date: the label, the box, the error, then the note. The box is
+  `min-h-action` high with `text-body`, and its border turns `ink` with a line round it while it has the focus. Its
+  `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The error's place is always in the markup,
+  hidden while empty, and `aria-invalid` alone draws a wrong field, with a thicker `ink` border and no other colour; so
+  a page without React needs only to write the words and set that attribute. Over a date stands the day in words, which
+  the caller writes; the browser's own field shows while it is empty, and while it has the focus where a pointer can
+  hover. The words leave the browser's calendar button free, but not in a window under 372 px, where they need the
+  place. They wrap and the box grows with them. In a cell of about 136 px with text at 200 % a long month is wider than
+  its place, so there the caller passes a short day.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
