@@ -462,28 +462,32 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   (`docs/research/legal-counts-2026-12.md`). The CNPD has no guidance on it that we could find: its note of 25 June 2021
   covers cookies placed on the device (CN4), and its guideline on cookies was not approved (CN5).
   - The opens of a page, by its own path: on our own reading no access, so no consent. Against an access: it usually
-    means that somebody sends the device instructions (L1.q6), and the count sends none; and an address becomes a tracker
-    when an identifier is added to it (CN10), and none is. Two German authorities have said that what a request
-    necessarily sends is no access (CN17, CN18). That binds nobody here, and the first has since left the sentence out.
-    For an access: the rule covers any information, whoever started the exchange (L1.q4, L1.q5); "the tracking of
-    resource identifiers" is among the examples (L1.q8); and Germany's federal authority lets a request pass without
-    consent only while it serves nothing but showing the page (CN20).
-  - Open, and leaning to no consent: the two links that answer one question, because their pages exist only to be counted
-    (CN10); and the requests a script sends, because a script is a form of instruction (CN7). Those are the public page's
-    for a coin's closes, counted today, and the app's one request a day for prices, from its opening.
+    means that somebody sends the device instructions (L1.q6), and the count sends none; and an address becomes a
+    tracker when an identifier is added to it (CN10), and none is. Two German authorities have said that what a request
+    necessarily sends is no access (CN17, CN18), and the first has since left the sentence out. Germany's federal
+    authority says that the rule does not reach an analysis of only what had to arrive in the server's logs (CN23). None
+    of this binds anybody here. For an access: the rule covers any information, whoever started the exchange (L1.q4,
+    L1.q5); "the tracking of resource identifiers" is among the examples (L1.q8); and the same federal authority lets a
+    request pass without consent only while it serves nothing but showing the page (CN20).
+  - Open, and leaning to no consent: the two links that answer one question, because their pages exist only to be
+    counted (CN10); and the requests a script sends, because a script is a form of instruction (CN7). Those are the
+    public page's for a coin's closes, counted today, and the app's for the day's prices, from its opening.
   - If we are wrong: no exception covers a count for ourselves (CN11, CN19). It would be an administrative offence and
-    not a crime, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company (CN22), and the
-    count would stop.
-  - Until it is settled, the default: a count reads the method, the path and the UTC day and nothing else, no address,
-    header, cookie or query. It adds nothing to the device. The one answer it changes is the price page's, by the date
-    alone (ADR-0063 decision 2). It never keeps which coin a price file was for. The notice names every count and never
-    says that the law exempts it. If a later read puts the count inside the rule, it stops.
+    not a crime, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company, and half of
+    that for negligence (CN22). The count would stop.
+  - Until it is settled, the default: a count reads the method, the path and the UTC day and nothing else of the
+    request, no address, header, cookie or query. It adds nothing to the device. The one answer it changes is the price
+    page's, by the date alone (ADR-0063 decision 2). It never keeps which coin a price file was for. The notice names
+    every count and never says that the law exempts it. If a later read puts the count inside the rule, it stops.
   - The app keeps no day for the count. ADR-0072 item 18 would have kept one, only to count, which our reading does not
     find strictly necessary (L1.q1 to L1.q3; §2, line 6), and the ADR is corrected. The app keeps the time of its last
     answered request, so as not to ask too often. That this is strictly necessary is our reading, and open (CN2, CN11).
     May that time also decide what is counted? On our own reading, not without consent: what is worked out from it and
-    sent back is an access (CN9), and each purpose needs its own exemption (CN11). So, by our choice, the app asks at one
-    address, and either every request there is counted or none. The figure is then requests and not devices.
+    sent back is an access (CN9), and each purpose needs its own exemption (CN11). So, by our choice, the app asks at
+    one address, and the server counts a request when the file it sends back already holds yesterday's close. The server
+    knows that from its own file. What the device keeps decides only whether it has to ask, which the prices need. A
+    device then counts once a day at most, bar rare cases, and one that was opened only before the closes were out is
+    missed (ADR-0072, corrections of 2026-12-29).
   - What would change that: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
     directive that the Council of the EU proposes, with an exception for a service's own totals, once it is law and a
     Portuguese act brings it in (CN15).
