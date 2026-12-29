@@ -101,6 +101,9 @@ these the subset kept only ID 0): `Source Sans 3` became `Calm Text` and `Source
 The source's records also said ExtraLight, its lightest weight, which the cut no longer has: the family
 is plain `Calm Text` and the unique ID says `Calm Text-Regular`. Saved as WOFF2 with fontTools' `TTFont`.
 
+Made again, both files hold the same tables; only the time and the checksum in `head` differ, which moves
+the compressed size by some bytes (33,004 and 28,804 on a second run).
+
 ### What fontTools reports
 
 | | `besley-latin.woff2` | `calm-text-latin.woff2` |
@@ -124,7 +127,8 @@ other figure 0.61 em; at 400 all ten are 0.55 em. The proportional figures all f
 when Calm Text arrives. They were computed with fontTools from `calm-text-latin.woff2` at 400 and Arial 7.07:
 
 - The average width of a letter is the mean advance over `aaabcdeeeefghiijklmnnoopqrrssttuvwxyz` and six
-  spaces, the common letters repeated: 429.814 of 1,000 units in Calm Text, 934.512 of 2,048 in Arial.
+  spaces, the common letters repeated (the sample next/font uses for a local font): 429.814 of 1,000 units
+  in Calm Text, 934.512 of 2,048 in Arial.
 - `size-adjust` = (429.814 / 1,000) / (934.512 / 2,048) = 94.19 %.
 - Calm Text's `hhea` table has an ascent of 1,024, a descent of 400 and a line gap of 0, per 1,000 units.
   Each is divided by `size-adjust`: `ascent-override` 108.71 %, `descent-override` 42.47 %,
