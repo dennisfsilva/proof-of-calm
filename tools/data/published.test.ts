@@ -1,6 +1,7 @@
 // The published-days check (README.md, The published-days check, owns the rule and its exception). The
 // comparison on file maps, the script on a scratch repository, and ci.yml's step that runs it, run with bash
-// as the runner runs it. The git and bash cases take under 1 s each here; 15 s leaves room for a slower runner.
+// as the runner runs it. A start of git can take 1 to 2 s on a busy computer, and a case makes dozens: the limit is
+// the package's (tools/vitest.config.ts), since one on a describe would override it.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -285,7 +286,7 @@ const run = (repo: string, ...args: string[]) => {
   return { status: result.status, out: `${result.stdout}${result.stderr}`.trim().split('\n') };
 };
 
-describe('published.ts', { timeout: 15_000 }, () => {
+describe('published.ts', () => {
   it('compares a base commit with the working tree: refused, then passing', () => {
     const { repo, base } = repository();
     put(repo, `${PRICES}/BTC-EUR.json`, coin('BTC', BTC.slice(1)));
@@ -324,7 +325,7 @@ describe('published.ts', { timeout: 15_000 }, () => {
 
 // One repository for the describe: the folder committed, then committed emptied; each case re-adds it in the
 // working tree. The emptying commit is in the file's log with the all-zero id, which every case skips as no version.
-describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
+describe('published.ts on a re-entry', () => {
   let home: string;
   let repo: string;
   let emptied: string;
@@ -364,7 +365,7 @@ describe('published.ts on a re-entry', { timeout: 15_000 }, () => {
   });
 });
 
-describe('published.ts on a missing version', { timeout: 15_000 }, () => {
+describe('published.ts on a missing version', () => {
   it('refuses a version that git log lists and the object store lacks', () => {
     const { repo } = repository();
     const blob = git(repo, 'rev-parse', `HEAD:${PRICES}/BTC-EUR.json`);
@@ -408,7 +409,7 @@ const dated = (count: number) =>
 const versionsOf = (repo: string) =>
   readHistory('HEAD', PRICES, ['BTC-EUR.json'], { cwd: repo, env }).get('BTC-EUR.json') ?? [];
 
-describe('published.ts across pull requests', { timeout: 15_000 }, () => {
+describe('published.ts across pull requests', () => {
   it('refuses a re-entry whose first part the base already holds, with and without the check’s start', () => {
     for (const start of [[GUARD], []]) {
       const repo = imported([...start, PUBLISHED, EXIT, coinFile(BTC.slice(1))]);
@@ -498,7 +499,7 @@ const rebased = (repo: string, main: string, fork: string) => {
 };
 const PASSED = [ONE_CHANGES, 'published: 2 coins, 6 days kept, 0 revised, 1 added'];
 
-describe('published.ts on the commits a pull request adds', { timeout: 15_000 }, () => {
+describe('published.ts on the commits a pull request adds', () => {
   it('refuses two commits that change the folder on the merge ref and passes one beside a commit outside it', () => {
     const two = pullRequest([ADD_BTC, ADD_SOL]);
     mergeRef(two.repo, two.main);
@@ -539,7 +540,7 @@ const STEP = 'Published days keep their sources';
 const stepText = new RegExp(String.raw`- name: ${STEP}\n((?: {8}.*\n)+)`).exec(verifyJob)?.[1] ?? '';
 const runText = (/ {8}run: \|\n((?: {10}.*\n)+)/.exec(stepText)?.[1] ?? '').replaceAll(/^ {10}/gm, '');
 
-describe("ci.yml's step", { timeout: 15_000 }, () => {
+describe("ci.yml's step", () => {
   it('runs in verify on both events, after the content guard and before pnpm', () => {
     expect(stepText).not.toBe('');
     expect(stepText).not.toMatch(/^ {8}if:/m);
