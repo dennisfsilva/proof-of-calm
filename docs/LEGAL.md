@@ -536,7 +536,10 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   information names public bodies only (H4.q7). The default: the rule is applied only to the dates, units and amounts a
   person entered, and to units the record worked out from a day's closing price and marks as an estimate, the same way
   for everyone, with its conditions and source a tap away; the product never says what the person owes, may claim or
-  should do, never answers a question about their case, and never offers tax or legal advice (H4.q6).
+  should do, never answers a question about their case, and never offers tax or legal advice (H4.q6). Read again beside
+  "Before you sell" on 29 December 2026 (`docs/research/legal-before-you-sell-2026-12.md`): both rest on the same
+  reading, that a date by one published rule for everyone is not consultation. That the dates are free does not settle
+  it (BS11).
 - **The email list.** It needs prior and express consent (D1.q5), the sender's name and a way out in each mail, its
   lines in the privacy notice, and a decision on where addresses are kept. Open as well: whether an address given for it
   brings the free record under Directive (EU) 2019/770 (H5.q5), whose recital 24 names "a name and email address" given
