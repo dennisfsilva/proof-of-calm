@@ -3,7 +3,7 @@
 > 2026-12-27: this is the app as built, and its arithmetic stands. Two parts are not built: the reminder
 > email of §3.12, which is not coming, and the sync that the rows of §3.15 are made for, which nobody has
 > decided. ADR-0067 changes six things, each in the pull request of the session that needs it: what
-> "Invested" and the average price count (Invested is built, in §3.17, beside the planner's in §3.6);
+> "Invested" and the average price count (built, in §3.17 and §3.18, beside the planner's in §3.6);
 > every price, which is then a daily close and never a live one (§3.4, §3.11, §6); the chart's ranges
 > (§2.3, §3.11); where the country, the currency and the coins live once a record may have no plan (§2.1);
 > how an entry says that its amount holds the fee (§2.2); and the backup's new version (§3.13). The
@@ -416,9 +416,8 @@ in: the end wins over a pause, as on the Plan screen, and an ended plan can be n
 ### 3.6 Portfolio — `portfolio(plan, entries, prices?, context?)`
 
 > 2026-12-29: these are the planner's figures, and they stay until it leaves (ADR-0072, Consequences). What
-> the new screens call Invested, and what the units of a sale had cost, is §3.17. Their average price is
-> Invested divided by the units held whose cost is known (ADR-0072 item 15); no function gives it yet. The
-> golden files stay as they are. Once the planner is gone, the golden tests
+> the new screens call Invested, and what the units of a sale had cost, is §3.17. Their average price, value
+> and difference are §3.18. The golden files stay as they are. Once the planner is gone, the golden tests
 > (`packages/core/test/golden/golden.test.ts`, `apps/web/e2e/prototype-golden.spec.ts`) compare the
 > prototype's figures with a sum over all purchases.
 
@@ -2007,6 +2006,46 @@ cost; nothing is below zero; units and places are those of `heldLots`; the order
 sale's figures are the same when the record is cut after its day; without fees and uncovered units the parts are
 those of `cumulativeShares`.
 
+### 3.18 What it is worth — `recordWorth`, `purchaseWorth`, `purchaseYears` (ADR-0072)
+
+The figures the new screens show beside those of §3.17: for the record and each coin, for a purchase, and for
+each full year of a purchase. The planner's are in §3.6.
+
+- **`value` counts every unit held, and `difference` and `percent` only those whose cost is known.** So `value`
+  less `invested` is not the difference when `unknownUnits` is above 0.
+- **Rounding.** A value is units times price, half to even at the currency's minor unit. `difference` is the
+  rounded value of the units of known cost less `invested`, and is not rounded again: a cost with three decimals
+  keeps them. `percent` is `difference` in percent of what was paid, at four places, and `null` when nothing was
+  paid.
+- `average` is `invested` divided by the units of known cost, half to even at ten significant figures and never
+  fewer than ten decimals. It is `null` when no such unit is held.
+- Closes in another currency than the one asked for count as none.
+- Without a price, `value`, `difference` and `percent` are `null`. A coin or a purchase with nothing left has the
+  value 0 with or without one, and no `average`, `difference` or `percent`.
+- **In all**, the coins' rounded values and their differences are added up, so the rows give the total to the
+  cent. A coin held without a price is left out and stands in `missing`; one with nothing left never does.
+  `against` is what was paid for the coins that count, and `percent` is of that.
+- When something is held and none of it has a price, `value` and `difference` are `null` and `against` is 0,
+  even beside a coin that is sold out. When nothing is held, `value` is 0.
+- **`purchaseYears`** has a line for each full year up to today (`fullYears`, §8), with the units still held of
+  the purchase at the end of that day. What left on the day itself is off, and units no purchase covered are off
+  from the start (§3.17). The list ends when no units are left, so a purchase sold whole on the day a year is
+  completed has no line for that year; its shade still counts it.
+- A year's value takes the close of that day and no neighbour. Without one it is `null`, and `pending` says
+  whether it may still come: the coin has closes, and the newest is older than the day.
+
+Examples, with Bitcoin at €45,886.13:
+
+| Entries | Figures |
+|---|---|
+| €1,500 for 0.03791560; €99.995 for 0.00123457; €50 and a fee of €0.25 for 0.00111111 | Invested is €1,650.245 and the value €1,847.43. The difference is €197.185, 11.9488 %. |
+| €100 for 0.002; 0.001 at a cost nobody knows | The value is €137.66. The difference is −€8.23, from the €91.77 that the first 0.002 are worth. |
+| €100 for 0.002; €200 for 0.1 ETH without a price | The value in all is €91.77, `against` €100, and `missing` names ETH. |
+
+Property tests: the coins' values and differences add up to those in all; when every cost and every price is
+known, the value less the difference is `invested`; the order of storage changes nothing; a purchase's units
+never grow from one year to the next; without uncovered units, no later entry changes a completed year.
+
 ---
 
 ## 4. Country profile (consumed by the core, authored in `packages/content`)
@@ -2325,6 +2364,7 @@ randomness, no clock, no React, no i18n strings (it returns codes and data), no 
 | missed month nags forever | skip with a note, pause, end buying | the rule in the brief |
 | `stripLine()` counted every purchase, whatever its date, in the invested figure and its share of the plan's total | the Plan's totals count an extra buy only from `firstBuy` on; Portfolio and Today count every purchase (§3.10) | coins held before the plan, recorded as an extra buy dated before it, would count against the plan's total and could show a new plan as fully invested on its first day (decided 2026-11-05); since 2026-11-06 such coins are `held` (§2.2), which the totals leave out whatever its date |
 | Invested counted every purchase ever made, sold ones too, without fees | on the new screens Invested is what was paid, fees included, for the units still held (§3.17); the planner keeps the prototype's figure (§3.6) | Invested stands beside the value of what is still held, and the average price is the price at which the two are equal; ADR-0067 item 7, ADR-0072 items 9, 13 and 15 |
+| no total value while a coin held has no price | on the new screens the total counts the coins that have a price and names those it leaves out, and it is compared only with what was paid for the coins it counts (§3.18); the planner has none, as before (§3.6) | one coin without a price does not hide what the others are worth |
 | confirm-to-delete | soft delete with undo | fewer taps, honest history |
 | hard error when the window opens before eligibility | warning the user can accept | some countries have no rule; the user may know better |
 | 72-slot silent cap | 240-slot validated cap | no silent truncation |
