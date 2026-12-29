@@ -14,7 +14,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const box = (part: Element) => part.getBoundingClientRect();
-const rulers = (canvasElement: HTMLElement) => [...canvasElement.querySelectorAll('[data-slot="age-ruler"]')];
+const rulers = (canvasElement: HTMLElement) => [
+  ...canvasElement.querySelectorAll<HTMLElement>('[data-slot="age-ruler"]'),
+];
 const notches = (ruler: Element) => [...ruler.querySelectorAll<SVGRectElement>('g > rect')];
 const numbers = (ruler: Element) => [...ruler.querySelectorAll('text')].filter((text) => text.checkVisibility());
 const shown = (ruler: Element) => numbers(ruler).map((text) => Number(text.textContent));
@@ -105,41 +107,51 @@ export const Ages: Story = {
   },
 };
 
-const WIDTHS = ['w-[312px]', 'w-[320px]', 'w-[390px]', 'w-[504px]', 'w-[512px]', 'w-[1280px]'] as const;
-const FULL = [6, 7, 12, 13, 17];
 const FIVES = (years: number) => count(years).filter((year) => year % 5 === 0);
 
-// Up to six years every number shows, up to twelve from 20 rem, and beyond that from 32 rem: with text twice as large,
-// from twice the width. The fives always do.
+const EXAMPLES: [years: number, width: number, text: number, numbers: number[]][] = [
+  [7, 390, 125, count(7)],
+  [13, 360, 100, count(13)],
+  [13, 349, 100, [5, 10]],
+  [17, 390, 100, [5, 10, 15]],
+  [6, 320, 200, [5]],
+  [4, 320, 200, count(4)],
+];
+
+// Every number shows from 25 px a year on, and twice that with text twice as large. Up to four years they always do,
+// and the fives do at any age.
 export const Numbers: Story = {
-  beforeEach: () => () => {
-    document.documentElement.style.fontSize = '';
-  },
   render: () => (
-    <div className="grid gap-stack-lg overflow-x-clip">
-      {WIDTHS.flatMap((width) =>
-        FULL.map((years) => (
-          // The day before a full year, when they stand closest.
-          <AgeRuler key={`${width} ${years}`} age={{ years, sinceYear: 364 }} className={width} />
-        )),
-      )}
+    <div className="grid gap-stack-lg">
+      {/* The day before a full year, when they stand closest. */}
+      {count(25).map((years) => (
+        <AgeRuler key={years} age={{ years, sinceYear: 364 }} />
+      ))}
     </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    for (const [size, rem] of [
-      ['100%', 16],
-      ['200%', 32],
-    ] as const) {
-      document.documentElement.style.fontSize = size;
-      for (const ruler of rulers(canvasElement)) {
-        const years = notches(ruler).length;
-        const { width } = box(ruler);
-        const name = `${years} years on ${width} px at ${size}`;
-        const from = years <= 6 ? 0 : years <= 12 ? 20 * rem : 32 * rem;
-        await expect(shown(ruler), name).toEqual(width >= from ? count(years) : FIVES(years));
-        await expect(crowded(ruler), name).toEqual([]);
+    const all = rulers(canvasElement);
+    const wrong: string[] = [];
+    const look = (years: number, width: number, text: number, wanted: number[]) => {
+      const ruler = all[years - 1] as HTMLElement;
+      document.documentElement.style.fontSize = `${text}%`;
+      ruler.style.width = `${width}px`;
+      const name = `${years} years on ${width} px at ${text} %`;
+      if (shown(ruler).join() !== wanted.join()) wrong.push(`${name}: ${shown(ruler)}`);
+      if (crowded(ruler).length > 0) wrong.push(`${name}: ${crowded(ruler)} crowded`);
+      ruler.style.width = '';
+      document.documentElement.style.fontSize = '';
+    };
+    for (const example of EXAMPLES) look(...example);
+    for (const text of [100, 125, 200]) {
+      for (const years of count(25)) {
+        // The last limit holds for more than 24 years too.
+        const limit = ((Math.min(years, 24) + 1) * 25 * text) / 100;
+        look(years, Math.floor(limit) - 1, text, years <= 4 ? count(years) : FIVES(years));
+        look(years, Math.ceil(limit) + 1, text, count(years));
       }
     }
+    await expect(wrong).toEqual([]);
   },
 };
