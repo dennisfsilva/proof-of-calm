@@ -22,8 +22,8 @@ docs:
 
 # apps/web
 
-The web host on Vite (ADR-0045): the planner's document `planner.html`, the one API function `server/api.ts`
-(loaded by `api/index.mjs`), the counting middleware `middleware.ts` over `lib/counts` (ADR-0063),
+The web host on Vite (ADR-0045): the planner's document `planner.html`, the new app's `app.html`,
+the one API function `server/api.ts` (loaded by `api/index.mjs`), the counting middleware `middleware.ts` over `lib/counts` (ADR-0063),
 `vercel.json` with the security headers, the hashed CSP, the UK route
 and the rewrites, the service worker `src/sw.ts`, the prerendered site pages `src/site`, e2e tests
 and the Lighthouse config. No business logic of its own.
@@ -51,8 +51,9 @@ Rules and the tool that checks each:
   over `tools/serve/vercel-local.ts`; `lighthouse-vercel` measures production's deployment by itself
   and a preview at its branch URL only by dispatch.
 - Each app has one document (ADR-0071 item 2), its file and address named in `lib/documents.ts`: the
-  planner's is `planner.html`, served for its seven routes until the switch; the new app's will be
-  `app.html`, served for `/app` and everything under it (planned: M4). A screen is a
+  planner's is `planner.html`, served for its seven routes until the switch; the new app's is
+  `app.html`, served for `/app` and everything under it, and `node tools/size/documents.ts` fails CI when
+  either loads a module of the other. A screen is a
   route in `packages/app`, rewritten to its document by `vercel.json`, never a file in the host; a
   screen that breaks `pnpm build:export` fails the PR.
 - The e2e suite (`pnpm test:e2e`) runs against the production build served by

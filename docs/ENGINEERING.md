@@ -182,7 +182,10 @@ platform without one.
 - Today page total script transfer ≤ 160 kB brotli as served (Lighthouse CI assertion
   `resource-summary:script:size ≤ 163840` bytes), of which application code ≤ 45 kB brotli
   (46,080 bytes): `node tools/size/today.ts`, in ci.yml's e2e-build job at error (its method:
-  `tools/README.md`). The shell boots on the plan's country's generated rules file, under 1 kB
+  `tools/README.md`). `node tools/size/documents.ts` runs after it, at error too: neither app loads a
+  module of the other in any chunk, a lazy one included (ADR-0071 item 4), and the new app's start, the
+  application code of the `app.html` entry and its static imports, stays within the same 46,080 bytes
+  until it has a budget of its own (planned: M4). The shell boots on the plan's country's generated rules file, under 1 kB
   brotli (the measurement: ADR-0049), never on the profile with its card text. The coin catalogue
   (`packages/content/coins.json`, about 100 coins under ADR-0052) stays out of Today's chunks:
   today.ts fails, naming the module, when the catalogue or a module of packages/content that imports
