@@ -1,8 +1,9 @@
 /*
- * Tailwind's theme, made of the tokens in tokens.css (docs/DESIGN.md §3). Tailwind's own palette,
+ * Tailwind's theme, made of the tokens in tokens.css and planner.css (docs/DESIGN.md §3). Tailwind's own palette,
  * radii, shadows, fonts, type scale and easings are cleared, so a utility can only name a token and a
  * raw colour such as `bg-red-500` does not exist. shadcn's names are mapped too, so a restyled
- * component keeps its vocabulary; `primary` is the accent fill with on-accent text.
+ * component keeps its vocabulary; `primary` is the accent fill with on-accent text. A name that only the
+ * planner's look declares, shadcn's fills and the numbered steps among them, leaves with it.
  */
 @theme inline {
   --color-*: initial;
@@ -55,7 +56,41 @@
   --color-coin-steel: var(--coin-steel);
   --color-coin-other: var(--coin-other);
 
+  /* The approved look's names */
+  --color-wash: var(--wash);
+  --color-on-ink: var(--on-ink);
+  --color-press: var(--press);
+  --color-age-0: var(--age-0);
+  --color-age-1: var(--age-1);
+  --color-age-2: var(--age-2);
+  --color-age-3: var(--age-3);
+  --color-age-4: var(--age-4);
+  --color-age-5: var(--age-5);
+  --color-age-6: var(--age-6);
+  --color-age-7: var(--age-7);
+  --color-age-8: var(--age-8);
+  --color-age-9: var(--age-9);
+  --color-age-10: var(--age-10);
+  --color-age-11: var(--age-11);
+  --color-on-age-0: var(--on-age-0);
+  --color-on-age-1: var(--on-age-1);
+  --color-on-age-2: var(--on-age-2);
+  --color-on-age-3: var(--on-age-3);
+  --color-on-age-4: var(--on-age-4);
+  --color-on-age-5: var(--on-age-5);
+  --color-on-age-6: var(--on-age-6);
+  --color-on-age-7: var(--on-age-7);
+  --color-on-age-8: var(--on-age-8);
+  --color-on-age-9: var(--on-age-9);
+  --color-on-age-10: var(--on-age-10);
+  --color-on-age-11: var(--on-age-11);
+  --color-mark-1: var(--mark-1);
+  --color-mark-2: var(--mark-2);
+  --color-mark-3: var(--mark-3);
+  --color-mark-4: var(--mark-4);
+
   --radius-*: initial;
+  --radius-control: var(--corner);
   --radius-sm: var(--corner-sm);
   --radius-md: var(--corner-md);
   --radius-lg: var(--corner-lg);
@@ -88,13 +123,44 @@
   --text-32--line-height: var(--type-32-leading);
   --text-40: var(--type-40);
   --text-40--line-height: var(--type-40-leading);
+  --text-fine: var(--type-fine);
+  --text-fine--line-height: var(--type-fine-leading);
+  --text-fine--letter-spacing: var(--type-fine-tracking);
+  --text-small: var(--type-small);
+  --text-small--line-height: var(--type-small-leading);
+  --text-small--letter-spacing: var(--type-small-tracking);
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--type-body-leading);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: var(--type-lead-leading);
+  --text-lead--letter-spacing: var(--type-lead-tracking);
+  --text-title: var(--type-title);
+  --text-title--line-height: var(--type-title-leading);
+  --text-title--letter-spacing: var(--type-title-tracking);
+  --text-head: var(--type-head);
+  --text-head--line-height: var(--type-head-leading);
+  --text-head--letter-spacing: var(--type-head-tracking);
+  --text-display: var(--type-display);
+  --text-display--line-height: var(--type-display-leading);
+  --text-display--letter-spacing: var(--type-display-tracking);
+  --text-hero: var(--type-hero);
+  --text-hero--line-height: var(--type-hero-leading);
+  --text-hero--letter-spacing: var(--type-hero-tracking);
+  --text-figure: var(--type-figure);
+  --text-figure--line-height: var(--type-figure-leading);
+  --text-figure--letter-spacing: var(--type-figure-tracking);
+  --text-age: var(--type-age);
+  --text-age--line-height: var(--type-age-leading);
+  --text-age--letter-spacing: var(--type-age-tracking);
 
-  /* The families are set in the block below; Plex is loaded from 400 to 600, so there is no bold. */
+  /* The families are set in the block below; no face is loaded to 700, so there is no bold. */
   --font-*: initial;
   --font-weight-*: initial;
   --font-weight-normal: var(--weight-regular);
   --font-weight-medium: var(--weight-medium);
   --font-weight-semibold: var(--weight-semibold);
+  --font-weight-strong: var(--weight-strong);
 
   --tracking-*: initial;
   --tracking-heading: var(--heading-tracking);
@@ -119,6 +185,8 @@
   --spacing-target-gap: var(--target-gap);
   --spacing-row: var(--row);
   --spacing-chart-hit: var(--chart-hit);
+  --spacing-pad: var(--pad);
+  --spacing-action: var(--action);
 
   --container-reading: var(--measure-reading);
   --container-table: var(--measure-table);
@@ -126,14 +194,10 @@
 
 /*
  * Not inline: utilities read var(--font-sans), so a host that sets --font-sans on <html> takes over
- * from the stacks in tokens.css without another rule.
+ * from the look's stacks without another rule.
  */
 @theme {
   --font-sans: var(--typeface-text);
   --font-mono: var(--typeface-mono);
-}
-
-/* shadcn's base radius, for any vendor class that still reads it. */
-:root {
-  --radius: var(--corner-lg);
+  --font-serif: var(--typeface-serif);
 }

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { type Context, cascade } from './tokens';
+import { contrast } from './colour';
+import { type Context, cascade, resolve } from './tokens';
 
 // The approved look (docs/BRAND.md §4) as src/styles/tokens.css holds it, and the base layer both looks share.
 
@@ -18,6 +19,96 @@ const settle = (value: string, tokens: Map<string, string>): string =>
     const held = tokens.get(name);
     return held === undefined ? written : settle(held, tokens);
   });
+
+const LOOKS = {
+  day: cascade(sheets, { system: 'light', width: 360, oklch: true }),
+  night: cascade(sheets, { system: 'dark', width: 360, oklch: true }),
+};
+const SHADES = Array.from({ length: 12 }, (_, years) => years);
+const GROUNDS = ['--background', '--surface', '--wash'];
+
+describe.each(['day', 'night'] as const)('every pair that meets on a screen, by %s', (time) => {
+  const missing = (least: number, pairs: (readonly [over: string, under: string])[]) =>
+    pairs
+      .filter(([over, under]) => contrast(resolve(LOOKS[time], over), resolve(LOOKS[time], under)) < least)
+      .map((pair) => pair.join(' on '));
+
+  it('text reaches 4.5:1 and a line that must be seen 3:1', () => {
+    const inks = ['--ink', '--ink-2', '--ink-3'].flatMap((ink) => GROUNDS.map((ground) => [ink, ground] as const));
+    expect(missing(4.5, inks)).toEqual([]);
+    expect(
+      missing(
+        3,
+        GROUNDS.map((ground) => ['--line-2', ground] as const),
+      ),
+    ).toEqual([]);
+    const filled = [
+      ['--on-ink', '--ink'],
+      ['--on-ink', '--press'],
+      ['--ink', '--selection'],
+    ] as const;
+    expect(missing(4.5, [...filled])).toEqual([]);
+  });
+
+  it('a shade carries its ink at 4.5:1 and stands out from the page at 3:1', () => {
+    expect(
+      missing(
+        4.5,
+        SHADES.map((years) => [`--on-age-${years}`, `--age-${years}`] as const),
+      ),
+    ).toEqual([]);
+    expect(
+      missing(
+        3,
+        SHADES.map((years) => [`--age-${years}`, '--background'] as const),
+      ),
+    ).toEqual([]);
+  });
+
+  // The pairs that miss 3:1, so that nobody puts a stripe there unknowingly.
+  it('the strip lies on the ground', () => {
+    const elsewhere = ['--surface', '--wash'].flatMap((ground) =>
+      SHADES.map((years) => [`--age-${years}`, ground] as const),
+    );
+    const night = [
+      '--age-10 on --surface',
+      '--age-11 on --surface',
+      '--age-9 on --wash',
+      '--age-10 on --wash',
+      '--age-11 on --wash',
+    ];
+    expect(missing(3, elsewhere)).toEqual(time === 'day' ? ['--age-0 on --wash'] : night);
+  });
+});
+
+describe('the approved look’s tokens', () => {
+  it('both dark blocks are equal', () => {
+    const chosen = cascade(sheets, { theme: 'dark', system: 'light', width: 360, oklch: true });
+    expect(chosen).toEqual(LOOKS.night);
+    expect(cascade(sheets, { theme: 'light', system: 'dark', width: 360, oklch: true })).toEqual(LOOKS.day);
+  });
+
+  it('no type step is under 12.5 px, and each of the ten has its leading and its tracking', () => {
+    for (const width of [360, 900]) {
+      const tokens = cascade(sheets, { system: 'light', width, oklch: true });
+      const steps = [...tokens].filter(([name]) => /^--type-[a-z]+$/.test(name));
+      expect(steps).toHaveLength(10);
+      for (const [name, size] of steps) {
+        expect(size, name).toMatch(/^[\d.]+rem$/);
+        expect(Number.parseFloat(size) * 16, name).toBeGreaterThanOrEqual(12.5);
+        expect([`${name}-leading`, `${name}-tracking`].filter((part) => !tokens.has(part))).toEqual([]);
+      }
+    }
+  });
+
+  it('holds no colour of the planner’s, and theme.css names no token that neither look declares', () => {
+    const planners = /^--(?:coin-.+|(?:on-)?accent|positive|negative|surface-\d|overlay.*)$/;
+    expect([...LOOKS.day.keys()].filter((name) => planners.test(name))).toEqual([]);
+    const all = cascade(sheets, { look: 'planner', system: 'light', width: 360, oklch: true });
+    const named = [...theme.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1] ?? '');
+    expect(named.filter((name) => !all.has(name))).toEqual([]);
+  });
+});
 
 describe('a planner page’s base layer resolves to what it did (ADR-0071 item 3)', () => {
   // What globals.css set from a token on 29 December 2026, read with the tokens of that day.

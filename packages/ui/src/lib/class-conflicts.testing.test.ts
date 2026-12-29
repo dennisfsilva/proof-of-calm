@@ -28,6 +28,20 @@ describe('classConflicts', () => {
     expect(classConflicts('max-w-reading max-w-table')).toEqual(['max-w-reading']);
   });
 
+  it('knows the approved look’s names', () => {
+    expect(classConflicts('text-title text-ink font-serif font-strong')).toEqual([]);
+    expect(classConflicts('text-title text-body')).toEqual(['text-title']);
+    expect(classConflicts('font-strong font-medium')).toEqual(['font-strong']);
+    expect(classConflicts('rounded-control rounded-full')).toEqual(['rounded-control']);
+    expect(classConflicts('px-pad px-4 min-h-action min-h-target')).toEqual(['px-pad', 'min-h-action']);
+  });
+
+  it('reports tabular figures in Besley, whose zero is out of line above weight 400', () => {
+    expect(classConflicts('font-serif nums')).toEqual(['nums']);
+    expect(classConflicts('font-sans nums')).toEqual([]);
+    expect(classConflicts('font-mono nums')).toEqual([]);
+  });
+
   it('leaves variants, repeated classes and classes it does not know alone', () => {
     expect(classConflicts('px-4 md:px-6 px-4 lucide lucide-check')).toEqual([]);
     expect(classConflicts('  ')).toEqual([]);
