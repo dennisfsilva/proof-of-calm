@@ -15,11 +15,18 @@ type Story = StoryObj<typeof meta>;
 
 const box = (part: Element) => part.getBoundingClientRect();
 const rulers = (canvasElement: HTMLElement) => [...canvasElement.querySelectorAll('[data-slot="age-ruler"]')];
-const notches = (ruler: Element) => [...ruler.querySelectorAll('g > rect')];
+const notches = (ruler: Element) => [...ruler.querySelectorAll<SVGRectElement>('g > rect')];
 const numbers = (ruler: Element) => [...ruler.querySelectorAll('text')].filter((text) => text.checkVisibility());
 const shown = (ruler: Element) => numbers(ruler).map((text) => Number(text.textContent));
 const count = (years: number) => Array.from({ length: years }, (_, index) => index + 1);
 const middle = (part: Element) => (box(part).left + box(part).right) / 2;
+
+// A number and its notch are compared in the picture's own units: Chromium rounds the width of a text's box up to a
+// whole pixel, which puts the middle of the box up to half a pixel to the right of the number's.
+const numberMiddle = (text: SVGTextElement) =>
+  (text.getStartPositionOfChar(0).x + text.getEndPositionOfChar(text.getNumberOfChars() - 1).x) / 2;
+const notchMiddle = ({ x, width, transform }: SVGRectElement) =>
+  x.baseVal.value + width.baseVal.value / 2 + (transform.baseVal[0]?.matrix.e ?? 0);
 
 /** The numbers that touch the next one or leave the ruler: empty when all is well. */
 const crowded = (ruler: Element) => {
@@ -54,6 +61,7 @@ export const Ages: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    await document.fonts.ready;
     for (const [index, ruler] of rulers(canvasElement).entries()) {
       const age = AGES[index] as (typeof AGES)[number];
       const { years } = age;
@@ -80,7 +88,7 @@ export const Ages: Story = {
         const number = ruler.querySelectorAll('text')[at] as SVGTextElement;
         await expect(number).toHaveTextContent(String(year));
         await expect(number.y.baseVal[0]?.value).toBe(78 - deep - 8);
-        if (number.checkVisibility()) await expect(middle(number)).toBeCloseTo(middle(cut), 0);
+        if (number.checkVisibility()) await expect(numberMiddle(number)).toBeCloseTo(notchMiddle(cut), 2);
         // Forced colours would write it in their own ink, on a shade that stays.
         const { fill, fontSize, fontWeight, forcedColorAdjust } = getComputedStyle(number) as CSSStyleDeclaration & {
           forcedColorAdjust: string;
@@ -117,6 +125,7 @@ export const Numbers: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    await document.fonts.ready;
     for (const [size, rem] of [
       ['100%', 16],
       ['200%', 32],
