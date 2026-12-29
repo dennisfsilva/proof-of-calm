@@ -9,7 +9,7 @@ afterEach(() => {
   process.env.NODE_ENV = before;
 });
 
-// Each case starts a Vite module runner, which on a busy computer took more than the 10 s these cases had.
+// Each case starts a Vite module runner; on a busy computer one took more than the 10 s it had (2026-12-29).
 describe('the build’s site day', () => {
   // Plain node runs the build with NODE_ENV unset; Vite's module runner sets it to `development` then, and the
   // client build after it came out a development one that never registers the worker (src/main.tsx).
