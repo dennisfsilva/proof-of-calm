@@ -150,8 +150,8 @@ One word for one thing, in labels, sentences and documents. A familiar word alwa
 - **Ground and ink.** White by day, plum black by night, one dark ink and two quieter ones. Buttons are ink. There is no
   accent colour, because colour already means something here.
 - **The twelve shades** are the whole years a purchase has been held: under a year, one, two and so on to eleven and
-  more. By day from apricot to aubergine, by night from pale apricot to mauve. `docs/design-reference/css/tokens.css`
-  owns the values, and for each shade the ink that can be read on it, until the design system takes them over.
+  more. By day from apricot to aubergine, by night from pale apricot to mauve. `packages/ui/src/styles/tokens.css`
+  owns the values, and for each shade the ink that can be read on it.
 - **Colour is an age and nothing else.** Never a gain or a loss, never a coin, never a button, a link or a status. A
   fall is said by sign, words and position. An error is said in words, in ink, with a stronger border.
 - **Type.** Besley for headlines, for money and for the sentence that says where one stands. Source Sans 3 for the rest.
