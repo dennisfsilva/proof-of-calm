@@ -318,6 +318,44 @@ export const Parents: Story = {
   },
 };
 
+/**
+ * How far from the box's right edge the browser's calendar begins: one em wide, inside the padding and the border. Its
+ * button is 2 px wider on each side, and the browser's own digits end where the button begins.
+ */
+const calendarOf = (field: HTMLElement) => {
+  const { paddingRight, borderRightWidth, fontSize } = getComputedStyle(field);
+  return [paddingRight, borderRightWidth, fontSize].reduce((sum, length) => sum + Number(length.replace('px', '')), 0);
+};
+
+// Two fields side by side on a phone of 390 px, 171 px each. A short day stays whole at every text size, with the calendar free and
+// none of the browser's digits between the two. A further field takes both columns by its `className`.
+export const SideBySide: Story = {
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div data-testid="row" lang="pt-PT" className="grid w-[352px] grid-cols-2 gap-[10px]">
+      <TextField id="bought" type="date" label="Dia" defaultValue="2026-12-03" words="3 dez. 2026" />
+      <TextField id="paid" label="Valor pago" />
+      <TextField id="where" label="Onde compraste" className="col-span-2" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByLabelText('Dia');
+    for (const size of ['100%', '150%', '200%']) {
+      document.documentElement.style.fontSize = size;
+      await expect(whole(field), size).toBe(true);
+      // In a window under 372 px the words need the calendar's place.
+      if (window.innerWidth < 372) continue;
+      const free = field.getBoundingClientRect().right - wordsOf(field).getBoundingClientRect().right;
+      await expect(free, size).toBeGreaterThanOrEqual(calendarOf(field));
+      if (size !== '100%') await expect(free, size).toBeLessThanOrEqual(calendarOf(field) + 4);
+    }
+    const { width } = canvas.getByTestId('row').getBoundingClientRect();
+    await expect(canvas.getByLabelText('Onde compraste').getBoundingClientRect().width).toBeCloseTo(width, 1);
+  },
+};
+
 // The narrowest phone's column with text at 200 %: the box grows with the day, which goes on a further line, whole.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.

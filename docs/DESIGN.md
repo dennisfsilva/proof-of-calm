@@ -469,8 +469,9 @@ yet. Each one's stories show it in every state built, in light and dark.
   a page without React needs only to write the words and set that attribute. Over a date stands the day in words, which
   the caller writes; the browser's own field shows while it is empty, and while it has the focus where a pointer can
   hover. The words leave the browser's calendar button free, but not in a window under 372 px, where they need the
-  place. They wrap and the box grows with them. In a cell of about 136 px with text at 200 % a long month is wider than
-  its place, so there the caller passes a short day.
+  place. They wrap and the box grows with them, and the room for the button grows with large text only as the button
+  does. With text at 200 % and two fields side by side on a phone, a long month is wider than its place, so there the
+  caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
