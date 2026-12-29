@@ -147,6 +147,8 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
       { source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' },
       { source: `/(${appRoutes})`, destination: DOCUMENTS.planner.path },
       { source: `/(${appRoutes})/(.*)`, destination: DOCUMENTS.planner.path },
+      // The new app beside the planner: its own path answers with its file, and everything below it is rewritten.
+      { source: `${DOCUMENTS.app.path}/(.*)`, destination: DOCUMENTS.app.path },
     ],
   };
 }

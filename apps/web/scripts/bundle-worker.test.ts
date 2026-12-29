@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { getManifest } from '@serwist/build';
-import type { SerwistOptions } from 'serwist';
+import type { Serwist, SerwistOptions } from 'serwist';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENTS } from '../lib/documents';
 import { PRECACHE } from './bundle-worker';
@@ -42,9 +42,11 @@ const manifest = async (globPatterns: string[]) => {
 };
 const urls = async (globPatterns: string[]) => (await manifest(globPatterns)).map((entry) => entry.url).sort();
 
-/** Starts src/sw.ts on a precache list, as a browser does before it installs, and returns what it asked of Serwist. */
-async function startWorker(entries: Awaited<ReturnType<typeof manifest>>): Promise<SerwistOptions> {
-  const asked: SerwistOptions[] = [];
+type Started = { options: SerwistOptions; serwist: Serwist };
+
+/** Starts src/sw.ts on a precache list, as a browser does before it installs: its Serwist, and what it asked of it. */
+async function startWorker(entries: Awaited<ReturnType<typeof manifest>>): Promise<Started> {
+  const started: Started[] = [];
   vi.stubGlobal('self', { __SW_MANIFEST: entries, addEventListener: () => {} });
   vi.stubGlobal('location', new URL('https://example.test/sw.js'));
   vi.stubGlobal('__APP_ROUTES__', APP_ROUTES);
@@ -55,7 +57,7 @@ async function startWorker(entries: Awaited<ReturnType<typeof manifest>>): Promi
     class Recorded extends serwist.Serwist {
       constructor(options: SerwistOptions = {}) {
         super(options);
-        asked.push(options);
+        started.push({ options, serwist: this });
       }
     }
     return { ...serwist, Serwist: Recorded };
@@ -63,9 +65,32 @@ async function startWorker(entries: Awaited<ReturnType<typeof manifest>>): Promi
   // A path in a variable: tsconfig.sw.json checks the worker with the webworker library, this file's configuration not.
   const worker: string = '../src/sw.ts';
   await import(/* @vite-ignore */ worker);
-  const [options] = asked;
-  if (options === undefined) throw new Error('src/sw.ts made no Serwist');
-  return options;
+  const [worked] = started;
+  if (worked === undefined) throw new Error('src/sw.ts made no Serwist');
+  return worked;
+}
+
+/**
+ * The precached address the worker answers a navigation from, by the first of its runtime routes that takes it, or
+ * null when that route is none of the precache's. Serwist's own check runs, so an address outside the precache throws.
+ */
+async function boundTo({ options, serwist }: Started, path: string, mode = 'navigate'): Promise<string | null> {
+  const url = new URL(path, 'https://example.test');
+  const request = { url: url.href, mode, destination: 'document' };
+  const route = options.runtimeCaching?.find(
+    ({ matcher }) => typeof matcher === 'function' && matcher({ sameOrigin: true, url, request } as never),
+  );
+  if (typeof route?.handler !== 'function') return null;
+  const bind = serwist.createHandlerBoundToUrl.bind(serwist);
+  const bound: string[] = [];
+  const spy = vi.spyOn(serwist, 'createHandlerBoundToUrl').mockImplementation((address) => {
+    bind(address);
+    bound.push(address);
+    return async () => new Response();
+  });
+  await route.handler({ url, request } as never);
+  spy.mockRestore();
+  return bound.join();
 }
 
 describe('the worker’s precache (ADR-0045 §5)', () => {
@@ -79,11 +104,24 @@ describe('the worker’s precache (ADR-0045 §5)', () => {
   // its old build.
   it('every address the worker falls back to is in the precache', async () => {
     const entries = await manifest(PRECACHE.globPatterns);
-    const { precacheOptions, fallbacks } = await startWorker(entries);
-    const fallsBackTo = [precacheOptions?.navigateFallback, ...(fallbacks?.entries ?? []).map((entry) => entry.url)];
-    expect(fallsBackTo).toEqual([DOCUMENTS.planner.path, '/~offline']);
+    const worker = await startWorker(entries);
+    const { precacheOptions, fallbacks } = worker.options;
+    const fallsBackTo = [
+      precacheOptions?.navigateFallback,
+      await boundTo(worker, '/app/holdings'),
+      ...(fallbacks?.entries ?? []).map((entry) => entry.url),
+    ];
+    expect(fallsBackTo).toEqual([DOCUMENTS.planner.path, DOCUMENTS.app.path, '/~offline']);
     const precached = entries.map((entry) => entry.url);
     for (const address of fallsBackTo) expect(precached).toContain(address);
+  });
+
+  it('answers a navigation to the new app from its document, and no other request and no other page', async () => {
+    const worker = await startWorker(await manifest(PRECACHE.globPatterns));
+    for (const path of ['/app', '/app/', '/app/holdings', '/app/holdings?x=1'])
+      expect(await boundTo(worker, path), path).toBe(DOCUMENTS.app.path);
+    for (const path of ['/apple', '/terms', '/en/record']) expect(await boundTo(worker, path), path).toBeNull();
+    expect(await boundTo(worker, '/app/holdings', 'cors')).toBeNull();
   });
 
   it('a worker whose document is not precached does not start', async () => {

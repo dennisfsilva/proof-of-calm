@@ -149,6 +149,10 @@
     {
       "source": "/(today|portfolio|log|plan|settings|learn|onboarding)/(.*)",
       "destination": "/planner"
+    },
+    {
+      "source": "/app/(.*)",
+      "destination": "/app"
     }
   ]
 }
