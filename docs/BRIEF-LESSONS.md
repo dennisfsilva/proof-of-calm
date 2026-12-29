@@ -1715,3 +1715,21 @@ the build prompt.
   open: they found twenty untrue sentences while a branch could still take them, and after the last
   merge those would have needed a pull request of their own (#960 to #962; session 4, #875,
   2026-12-29).
+- A story leaves the browser as it found it, and the browser's own emulation does not: when touch
+  emulation is switched off again, Chromium takes the machine's pointer and not the one its flags
+  gave it. On Windows, with a mouse, every run and two reviews were green; in CI, without one, the
+  hover stories of four other parts failed. Show the condition by the page's own rules, as
+  `underAFinger` in `packages/ui/src/lib/states.testing.ts` does (#965; session 4, #875, 2026-12-29).
+- The brief for a part that shows amounts names the longest one it must hold and the narrowest place:
+  a phone of 320 px leaves a list 280 px, and 240 px with text at 200 %, because the page's side grows
+  with the text. Two reviews in a row found an amount that no story had drawn, last
+  `1250,03791560 LINK` (#967; session 4, #875, 2026-12-29).
+- Ask the builder to break each behaviour on purpose, one at a time, and to name the story that fails:
+  three behaviours of a field with ten green stories were held by none of them (#965; session 4, #875,
+  2026-12-29).
+- A date field is four stops of the Tab key inside one input in Chromium, and on its calendar button
+  only `:focus-within` matches, not `:focus`: the brief says so, and a story presses the real key, with
+  `userEvent` from `vitest/browser` (#965; session 4, #875, 2026-12-29).
+- A mend for large text or a narrow place is compared with the version before at 100 % too, over many
+  widths, and looked at: a small fold kept inside its card at 200 % began to wrap at 100 % in the next
+  parent, and its story allowed two lines (#967; session 4, #875, 2026-12-29).
