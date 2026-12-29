@@ -54,6 +54,22 @@ const pieces = (row: HTMLElement) => {
   return found;
 };
 
+/** The words that stand in two pieces. A no-break space holds a number and its code together as one word. */
+const broken = (row: HTMLElement) => {
+  const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  while (walk.nextNode()) {
+    const node = walk.currentNode;
+    for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^ \n]+/g)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      if (range.getClientRects().length > 1) found.push(`${word} in pieces`);
+    }
+  }
+  return found;
+};
+
 const NEAR = 0.5;
 const contains = (outer: Box, inner: Box) =>
   inner.left >= outer.left - NEAR &&
@@ -80,7 +96,7 @@ const trouble = (row: HTMLElement) => {
       .map((other) => `${one.words} over ${other.words}`),
   );
   const drawn = [...row.querySelectorAll('*')].filter((part) => !contains(room, part.getBoundingClientRect()));
-  return [...out, ...over, ...drawn.map((part) => part.tagName)];
+  return [...out, ...over, ...broken(row), ...drawn.map((part) => part.tagName)];
 };
 
 const List = ({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) => (
@@ -296,14 +312,15 @@ export const Parents: Story = {
   },
 };
 
-// The narrowest phone's list with text at 200 %: what does not fit side by side goes below, whole.
+// The list of a 320 px phone. The page's sides grow with the text, so it is 280 px wide, and 240 px with text at 200 %:
+// what does not fit side by side goes below, whole.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
   beforeEach: () => () => {
     document.documentElement.style.fontSize = '';
   },
   render: () => (
-    <div lang="pt-PT" className="w-[280px]">
+    <div lang="pt-PT" className="w-[calc(320px-2.5rem)]">
       <List label="Compras">
         <Row {...COMPRA} />
         <Row href="#btc" title="Bitcoin" value={<>5132,84&nbsp;€</>} under={<>0,09454935&nbsp;BTC</>} />
@@ -312,8 +329,12 @@ export const LargeText: Story = {
   ),
   play: async ({ canvas }) => {
     const list = canvas.getByRole('list');
-    for (const size of ['100%', '200%']) {
+    for (const [size, width] of [
+      ['100%', 280],
+      ['200%', 240],
+    ] as const) {
       document.documentElement.style.fontSize = size;
+      await expect(list.getBoundingClientRect().width, size).toBe(width);
       await expect(within(list).getAllByRole('link').map(trouble), size).toEqual([[], []]);
       await expect(list.scrollWidth, size).toBeLessThanOrEqual(list.clientWidth);
     }

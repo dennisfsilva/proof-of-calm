@@ -3,9 +3,9 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '#lib/utils';
 
 // One row of a list (docs/DESIGN.md §8): a purchase, a coin, or a sample that opens nothing. It is an `<li>`, and the
-// caller owns the list. With an address the whole row is one link. The lead keeps its width in pixels, since it is a
-// picture and large text needs the room; the words give way instead. A sum that does not fit beside its words goes
-// below them, and words that do not fit beside the lead go below it.
+// caller owns the list. With an address the whole row is one link. The lead and the chevron keep their width in pixels,
+// since they are pictures and large text needs the room. A sum that does not fit beside its words goes below them, and
+// words that do not fit beside the lead go below it.
 
 type RowProps = Pick<ComponentProps<'a'>, 'href' | 'onClick'> & {
   title: ReactNode;
@@ -55,12 +55,12 @@ function Row({ title, under, value, valueUnder, last, lead, href, onClick, class
         {/* 18 px high, without the 4 px that are empty at its right. The colour stands around it, since a picture
             keeps a colour of its own in forced colours. */}
         {opens && (
-          <span className="ml-3 text-ink-2 max-[372px]:ml-2">
+          <span className="ml-[12px] text-ink-2 max-[372px]:ml-[8px]">
             <ChevronRightIcon
               aria-hidden
               strokeWidth={2}
               preserveAspectRatio="xMinYMid slice"
-              className="h-4.5 w-3.5"
+              className="h-[18px] w-[14px]"
             />
           </span>
         )}
