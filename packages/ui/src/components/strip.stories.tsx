@@ -129,6 +129,14 @@ export const Sixty: Story = {
         await expect(bottom).toBeGreaterThanOrEqual(box(slot(strip, 'picture')).bottom);
       }
       await apart(strip);
+      await expect(measureStrip(strip)).toMatchObject({
+        box: { width: box(strip).width, yearGap: wide ? 5 : 3.5 },
+        side: wide ? 36 : 20,
+        year: wide ? 23 : 21,
+      });
+      const [first] = strip.querySelectorAll<SVGTextElement>(':scope > svg > text');
+      const text = box(strip.querySelector('p') as Element).left;
+      await expect(Math.abs(ends(first as SVGTextElement)[0] - text)).toBeLessThan(2);
 
       const under = () => box(slot(strip, 'line')).top - box(strip).top;
       strip.style.width = '390px';
@@ -323,6 +331,16 @@ export const RoomOnTheServer: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const frame = measureStrip(strips(canvasElement)[0] as HTMLElement);
+    // Large, so that a wrong weight or typeface shows by more than a machine's own rounding.
+    const written = document.createElement('span');
+    written.className = 'absolute font-semibold font-serif';
+    written.style.fontSize = '500px';
+    written.textContent = '2024';
+    canvasElement.append(written);
+    const { width } = box(written);
+    written.remove();
+    await expect(Math.abs((frame?.measure.year('2024', 500) ?? 0) - width)).toBeLessThan(5);
+
     for (let year = 2009; year <= 2050; year++) {
       for (const name of [String(year), `’${String(year).slice(2)}`]) {
         const real = frame?.measure.year(name, 21) ?? Number.NaN;
