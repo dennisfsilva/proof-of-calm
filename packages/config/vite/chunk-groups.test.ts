@@ -1,6 +1,6 @@
 import type { Rolldown } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { chunkGroups, noChunkCycles, walksInto } from './chunk-groups.ts';
+import { chunkGroups, type EntryChunk, noChunkCycles, walksInto } from './chunk-groups.ts';
 
 const ROOT = '/repo';
 const REACT_DOM = `${ROOT}/node_modules/.pnpm/react-dom@19.3.1/node_modules/react-dom/cjs/react-dom-client.production.js`;
@@ -24,6 +24,12 @@ describe('walksInto', () => {
 
   it("a lazy screen's module, and another feature's barrel, stop the walk", () => {
     for (const id of [PORTFOLIO, LEARN, HOLDING, PORTFOLIO.replaceAll('/', '\\')]) expect(walksInto(id)).toBe(false);
+  });
+
+  it("the features are the document's own: with none, the shell and Today stop the walk like any other", () => {
+    for (const id of [SHELL, TODAY, PORTFOLIO]) expect(walksInto(id, [])).toBe(false);
+    for (const id of [REACT_DOM, ZOD, BUTTON]) expect(walksInto(id, [])).toBe(true);
+    expect(walksInto(PORTFOLIO, ['portfolio'])).toBe(true);
   });
 });
 
@@ -49,8 +55,8 @@ function contextOf(graph: Record<string, string[]>, sources: Record<string, Sour
 }
 
 /** What the group's `name` function gives each module, `null` where it leaves one to automatic splitting. */
-function names(ctx: Rolldown.ChunkingContext, ids: string[]) {
-  const [group, ...rest] = chunkGroups().groups ?? [];
+function names(ctx: Rolldown.ChunkingContext, ids: string[], entry?: EntryChunk) {
+  const [group, ...rest] = chunkGroups(entry).groups ?? [];
   if (!group || rest.length > 0) throw new Error('expected one group');
   const name = group.name;
   if (typeof name !== 'function') throw new Error('expected a name function');
@@ -91,6 +97,23 @@ describe('chunkGroups', () => {
       [BUTTON]: 'today',
       [REACT_DOM]: 'today',
       [ZOD]: 'today',
+    });
+  });
+
+  it("another document's group has its own name and takes no feature that document did not name", () => {
+    const home = { name: 'home', features: [] };
+    expect(chunkGroups(home).groups).toMatchObject([{ debugName: 'home', tags: ['$initial'] }]);
+    const ctx = contextOf(graph, {
+      ...sources,
+      [ENTRY]: { exports: [], code: "import { createRoot } from 'react-dom/client';" },
+      [SHELL]: { exports: ['Shell'], code: '' },
+    });
+    expect(names(ctx, [ENTRY, REACT_DOM, SHELL, TODAY, ZOD], home)).toEqual({
+      [ENTRY]: 'home',
+      [REACT_DOM]: 'home',
+      [SHELL]: null,
+      [TODAY]: null,
+      [ZOD]: null,
     });
   });
 

@@ -1,18 +1,22 @@
-import { resolve } from 'node:path';
-import type { PluginOption } from 'vite';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import type { Plugin, PluginOption } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { createHostConfig } from './host-config.ts';
+import { createHostConfig, type HostConfigOptions } from './host-config.ts';
 
-/** The names of the plugins in a config, nested arrays flattened (the React plugin returns several). */
-function pluginNames(plugins: PluginOption[] | undefined): string[] {
-  const names: string[] = [];
+/** The plugins in a config, nested arrays flattened (the React plugin returns several). */
+function pluginsOf(plugins: PluginOption[] | undefined): Plugin[] {
+  const found: Plugin[] = [];
   const visit = (option: PluginOption): void => {
     if (Array.isArray(option)) for (const inner of option) visit(inner);
-    else if (option && typeof option === 'object' && 'name' in option) names.push(option.name);
+    else if (option && typeof option === 'object' && 'name' in option) found.push(option);
   };
   for (const option of plugins ?? []) visit(option);
-  return names;
+  return found;
 }
+
+const pluginNames = (plugins: PluginOption[] | undefined): string[] => pluginsOf(plugins).map(({ name }) => name);
 
 const OWN = [
   'poc:precompile-messages',
@@ -54,6 +58,82 @@ describe('createHostConfig', () => {
       'import.meta.env.VITE_API_BASE': '"https://proofofcalm.com"',
       'import.meta.env.VITE_SERVICE_WORKER': '"off"',
       __POC_LANGUAGES__: '"visible"',
+    });
+  });
+
+  // The web host builds one document per pass (ADR-0071 item 1); the planner is the default until it leaves.
+  describe("the web host's documents", () => {
+    /** What a pass makes: its input, the font it preloads, its entry chunk's name and the report it writes. */
+    function pass(document?: HostConfigOptions['document']) {
+      const root = mkdtempSync(join(tmpdir(), 'poc-host-config-'));
+      try {
+        const config = createHostConfig({
+          host: 'web',
+          root,
+          parseModule,
+          prices,
+          env: {},
+          ...(document && { document }),
+        });
+        const plugin = (name: string) => pluginsOf(config.plugins).find((each) => each.name === name);
+        const { input, output } = config.build?.rolldownOptions ?? {};
+        if (!output || Array.isArray(output)) throw new Error('expected one output');
+        const { codeSplitting, chunkFileNames } = output;
+        if (typeof codeSplitting !== 'object' || typeof chunkFileNames !== 'function') throw new Error('expected both');
+        const named = (name: string) =>
+          chunkFileNames({ name, isEntry: false, isDynamicEntry: false, facadeModuleId: null } as Parameters<
+            typeof chunkFileNames
+          >[0]).includes('[name]');
+        // The preload plugin names its font when the bundle does not hold it, and the report plugin writes its file.
+        const preload = plugin('poc:font-preload')?.transformIndexHtml as { handler: (...args: unknown[]) => unknown };
+        let font = '';
+        try {
+          preload.handler('', { bundle: {} });
+        } catch (error) {
+          font = /^(\S+)\.woff2 is not in the bundle/.exec(String((error as Error).message))?.[1] ?? '';
+        }
+        const report = plugin('poc:chunk-report')?.generateBundle as { handler: (...args: unknown[]) => void };
+        report.handler({}, {});
+        return {
+          input:
+            input === resolve(root, 'planner.html')
+              ? 'planner.html'
+              : input === resolve(root, 'app.html') && 'app.html',
+          font,
+          groups: codeSplitting.groups?.map((group) => group.debugName),
+          named: ['today', 'home'].filter(named),
+          reports: readdirSync(join(root, 'node_modules/.cache')),
+        };
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    }
+
+    it("the planner's: planner.html, the planner's text font, Today's chunk and chunk-report.json", () => {
+      const planner = {
+        input: 'planner.html',
+        font: 'calm-sans-latin',
+        groups: ['today'],
+        named: ['today'],
+        reports: ['chunk-report.json'],
+      };
+      expect(pass('planner')).toEqual(planner);
+      expect(pass(), 'the default').toEqual(planner);
+    });
+
+    it("the new app's: app.html, Besley, Home's chunk and chunk-report-app.json", () => {
+      expect(pass('app')).toEqual({
+        input: 'app.html',
+        font: 'besley-latin',
+        groups: ['home'],
+        named: ['home'],
+        reports: ['chunk-report-app.json'],
+      });
+    });
+
+    it('the mobile host has one document and takes no other', () => {
+      const options = { host: 'mobile', root: '/repo/apps/mobile', parseModule, prices } as const;
+      expect(() => createHostConfig({ ...options, document: 'app' })).toThrow(/web host/);
     });
   });
 
