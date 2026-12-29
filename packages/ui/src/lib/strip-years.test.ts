@@ -26,8 +26,8 @@ describe('yearNames', () => {
     expect(yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, measure })).toEqual({
       size: 21,
       names: [
-        { text: '2024', x: 20 },
-        { text: '2025', x: 197 },
+        { text: '2024', x: 20, from: 0 },
+        { text: '2025', x: 197, from: 197 },
       ],
       ticks: [{ x: 194.5, named: true }],
     });
@@ -41,12 +41,12 @@ describe('yearNames', () => {
   };
 
   it('names no year in which nothing has a share, and gives it no tick', () => {
-    expect(under([1, 0], 2024)).toEqual({ names: [{ text: '2024', x: 20 }], ticks: [] });
-    expect(under([0, 1], 2024)).toEqual({ names: [{ text: '2025', x: 20 }], ticks: [] });
+    expect(under([1, 0], 2024)).toEqual({ names: [{ text: '2024', x: 20, from: 0 }], ticks: [] });
+    expect(under([0, 1], 2024)).toEqual({ names: [{ text: '2025', x: 20, from: 0 }], ticks: [] });
     expect(under([1, 0, 1], 2023)).toEqual({
       names: [
-        { text: '2023', x: 20 },
-        { text: '2025', x: 197 },
+        { text: '2023', x: 20, from: 0 },
+        { text: '2025', x: 197, from: 197 },
       ],
       ticks: [{ x: 194.5, named: true }],
     });
@@ -97,6 +97,7 @@ describe('yearNames', () => {
     expect(x(60)).toBe(204);
     // 42 px of name and 5 of edge in 40 px of stripe.
     expect(x(40)).toBeCloseTo(243.5 - 5 - 42);
+    expect(named([200, 40]).names[1]?.from).toBe(204);
     for (let last = 38; last < 48; last += 0.1) expect(named([200, last], 21.7).size).toBe(21.7);
     // Too far for size 21, so the smaller one is used.
     expect(named([200, 36]).size).toBeCloseTo(16.38);
@@ -111,7 +112,7 @@ describe('yearNames', () => {
   });
 
   it('names a strip of one year, and nothing in an empty one', () => {
-    expect(named([200])).toEqual({ size: 21, names: [{ text: '2020', x: 20 }], ticks: [] });
+    expect(named([200])).toEqual({ size: 21, names: [{ text: '2020', x: 20, from: 0 }], ticks: [] });
     expect(yearNames(layStripes([], BOX), BOX, { size: 21, side: 20, measure })).toEqual({
       size: 21,
       names: [],

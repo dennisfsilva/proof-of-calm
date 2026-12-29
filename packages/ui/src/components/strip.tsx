@@ -77,7 +77,11 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
         )}
       </div>
       {!bare && picture.years.length > 0 && (
-        <svg width="100%" aria-hidden="true" className={cn('block h-[calc(1.28em+7px)] fill-current', YEARS)}>
+        <svg
+          width="100%"
+          aria-hidden="true"
+          className={cn('block h-[calc(1.28em+7px)] fill-current *:tracking-[-0.015em]', YEARS)}
+        >
           {drawAll(picture.years)}
         </svg>
       )}
