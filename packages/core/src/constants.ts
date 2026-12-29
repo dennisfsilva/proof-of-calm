@@ -72,6 +72,9 @@ export const LOG_PAGE = 12;
  */
 export const LOG_WINDOW = 100;
 
+/** Above this many purchases a stripe is a month: one for each would be thinner than a line (docs/DOMAIN.md §3.16). */
+export const STRIPE_CROWD = 400;
+
 /** How long a deleted entry can be restored from the toast. */
 export const UNDO_WINDOW_MS = 8000;
 

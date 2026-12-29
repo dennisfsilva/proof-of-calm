@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { BTC, date, ETH, id, instant, money } from '../../test/builders';
+import { STRIPE_CROWD } from '../constants';
+import { addDays } from '../dates/calendar';
+import { ageLine, purchaseStrip, type StripeSource } from './stripes';
+
+const TODAY = date('2026-12-10');
+
+const bought = (day: string, invested: string | null = '50', overrides: Partial<StripeSource> = {}): StripeSource => ({
+  id: id(),
+  coin: BTC.id,
+  date: date(day),
+  createdAt: instant('2026-01-01T09:00:00+00:00'),
+  invested: invested === null ? null : money(invested),
+  ...overrides,
+});
+/** One purchase a day from 1 January 2023, so none of them falls in March 2025. */
+const daily = (count: number) =>
+  Array.from({ length: count }, (_, index) => bought(addDays(date('2023-01-01'), index), '10'));
+
+describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
+  it('is empty without purchases', () => {
+    expect(purchaseStrip([], TODAY)).toEqual({ stripes: [], monthly: false });
+  });
+
+  it('gives each purchase a stripe, the oldest first, as wide as its share of the costs', () => {
+    const newest = bought('2026-12-10');
+    const oldest = bought('2024-12-10', '100.00', { coin: ETH.id });
+    const middle = bought('2024-12-11');
+    expect(purchaseStrip([newest, oldest, middle], TODAY)).toEqual({
+      stripes: [
+        {
+          id: oldest.id,
+          purchases: [oldest.id],
+          coin: 'ETH',
+          date: '2024-12-10',
+          year: 2024,
+          years: 2,
+          cost: '100',
+          unknown: 0,
+          share: '0.5',
+        },
+        expect.objectContaining({ id: middle.id, coin: 'BTC', year: 2024, years: 1, cost: '50', share: '0.25' }),
+        expect.objectContaining({ id: newest.id, coin: 'BTC', year: 2026, years: 0, cost: '50', share: '0.25' }),
+      ],
+      monthly: false,
+    });
+  });
+
+  it('orders the purchases of one day by the moment they were recorded, then by id', () => {
+    const later = bought('2026-01-01', '50', { createdAt: instant('2026-01-01T09:30:00+00:00') });
+    const earlier = bought('2026-01-01', '50', { createdAt: instant('2026-01-01T10:00:00+01:00') });
+    const tied = bought('2026-01-01', '50', { createdAt: earlier.createdAt });
+    const strip = purchaseStrip([later, tied, earlier], TODAY);
+    expect(strip.stripes.map((stripe) => stripe.id)).toEqual([earlier.id, tied.id, later.id]);
+  });
+
+  it('rounds a share half to even at 12 places', () => {
+    const strip = purchaseStrip([bought('2026-01-01', '1'), bought('2026-01-02', '2')], TODAY);
+    expect(strip.stripes.map((stripe) => stripe.share)).toEqual(['0.333333333333', '0.666666666667']);
+  });
+
+  it.each([
+    ['nobody knows', null, 1],
+    ['is 0', '0', 0],
+  ])('keeps a purchase whose cost %s, without a width', (_what, invested, unknown) => {
+    const held = [bought('2026-01-01', '50'), bought('2026-01-02', invested), bought('2026-01-03', '150')];
+    const { stripes } = purchaseStrip(held, TODAY);
+    expect(stripes.map((stripe) => stripe.share)).toEqual(['0.25', '0', '0.75']);
+    expect(stripes[1]).toMatchObject({ cost: '0', unknown });
+    expect(ageLine(held, TODAY)).toMatchObject({ count: 3 });
+  });
+
+  it('shares the width equally when no purchase has a cost above 0', () => {
+    const shares = (held: StripeSource[]) => purchaseStrip(held, TODAY).stripes.map((stripe) => stripe.share);
+    expect(shares([bought('2026-01-01', '0')])).toEqual(['1']);
+    expect(shares([bought('2026-01-01', null), bought('2026-01-02', null)])).toEqual(['0.5', '0.5']);
+  });
+
+  it(`keeps a stripe for each of ${STRIPE_CROWD} purchases`, () => {
+    const strip = purchaseStrip(daily(STRIPE_CROWD), TODAY);
+    expect(strip.monthly).toBe(false);
+    expect(strip.stripes).toHaveLength(400);
+  });
+
+  it('above that makes a stripe a month, parted where the full years differ', () => {
+    const march = [bought('2025-03-03'), bought('2025-03-10'), bought('2025-03-20')];
+    const [third, tenth, twentieth] = march.map((purchase) => purchase.id);
+    const strip = purchaseStrip([...march, ...daily(STRIPE_CROWD - 2)], date('2026-03-10'));
+    expect(strip.monthly).toBe(true);
+    // 398 days from 1 January 2023 reach 2 February 2024: 14 months, March 2023 in two as well.
+    expect(strip.stripes).toHaveLength(17);
+    expect(strip.stripes.slice(-2)).toEqual([
+      expect.objectContaining({ id: third, purchases: [third, tenth], date: '2025-03-03', years: 1, cost: '100' }),
+      expect.objectContaining({ id: twentieth, purchases: [twentieth], date: '2025-03-20', years: 0, cost: '50' }),
+    ]);
+  });
+
+  it("names a month's coin only when it holds one, and counts its unknown costs", () => {
+    const mixed = [bought('2025-03-03'), bought('2025-03-04', null, { coin: ETH.id }), bought('2025-03-05', null)];
+    const { stripes } = purchaseStrip([...mixed, ...daily(STRIPE_CROWD)], TODAY);
+    expect(stripes.at(-1)).toMatchObject({ coin: null, cost: '50', unknown: 2 });
+    expect(stripes.at(-2)).toMatchObject({ coin: 'BTC', unknown: 0 });
+  });
+});
+
+describe('ageLine (docs/DOMAIN.md §3.16)', () => {
+  const line = (...days: string[]) =>
+    ageLine(
+      days.map((day) => ({ date: date(day) })),
+      TODAY,
+    );
+
+  it('says nothing without purchases', () => {
+    expect(line()).toEqual({ kind: 'none' });
+  });
+
+  it('says that all are from today when the oldest is', () => {
+    expect(line('2026-12-10')).toEqual({ kind: 'today', count: 1 });
+    expect(line('2026-12-10', '2026-12-10')).toEqual({ kind: 'today', count: 2 });
+  });
+
+  it("gives the oldest purchase's age, whatever the order", () => {
+    expect(line('2026-12-03')).toEqual({
+      kind: 'aged',
+      count: 1,
+      oldest: { years: 0, months: 0, days: 7, sinceYear: 7, total: 7 },
+      aYearOld: null,
+    });
+    expect(line('2026-12-10', '2026-12-03', '2026-12-09')).toMatchObject({ count: 3, oldest: { days: 7 } });
+  });
+
+  it('counts those a year old only when they are more than one and not all', () => {
+    expect(line('2024-01-01', '2025-12-10', '2025-12-11')).toMatchObject({ count: 3, aYearOld: 2 });
+    expect(line('2024-01-01', '2025-12-09', '2025-12-10')).toMatchObject({ count: 3, aYearOld: null });
+    expect(line('2025-12-10', '2025-12-11', '2025-12-12')).toMatchObject({ count: 3, aYearOld: null });
+  });
+
+  it('counts full years and not 365 days', () => {
+    const held = ['2023-02-27', '2023-02-28', '2023-03-01'].map((day) => ({ date: date(day) }));
+    expect(ageLine(held, date('2024-02-29'))).toMatchObject({ count: 3, aYearOld: 2 });
+  });
+});

@@ -1931,6 +1931,28 @@ pixel at one decimal place, the prototype's precision.
   which are both the last-writer-wins fold of the writes received and, per row, the write with the
   latest moment by an independent oracle.
 
+### 3.16 Ages and the strip — `purchaseStrip(held, today)`, `ageLine(held, today)` (ADR-0073)
+
+`strip` (§3.10) is the planner's and shows a plan's phases. `purchaseStrip` turns the purchases still held
+into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
+
+- The purchases come in any order and are sorted by `compareEntries`: date, `createdAt`, id.
+- Every purchase gets a stripe with its cost, its calendar year and its full years. A purchase with a cost
+  of 0 or a cost nobody knows has `cost` 0 and `share` 0; only the second counts in `unknown`.
+- `share` is the stripe's cost over the sum of the costs, half-even at 12 places. When no cost is above 0,
+  all shares are equal.
+- Above `STRIPE_CROWD` purchases, those of one month with the same full years become one stripe
+  (`monthly`). It has the id and the date of its first purchase, their known costs and their `unknown`
+  added up, and no coin when they are of several.
+- `ageLine` is what the line under the strip says. It counts every purchase held, with or without a cost:
+  `none`; `today` when the oldest is from today; else `aged`, with the oldest one's age and `aYearOld`, how
+  many have a full year, which is `null` unless they are more than one and not all.
+- The line counts full years. A country's rule counts its own days (§3.7), so under a rule of 365 days the
+  two can differ by a day (`leapYearBefore`, §8).
+
+Property tests: the stripes hold each purchase exactly once; the known costs and the unknown ones add up;
+the order of the purchases changes nothing.
+
 ---
 
 ## 4. Country profile (consumed by the core, authored in `packages/content`)
@@ -2189,6 +2211,7 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
 | `IMPORT_REMEDY_MAX_MOVEMENTS` | 400 movements | an exchange import's preview checks no line that asks for a change in a larger file, neither a row of `looks recorded already`, the starting line nor the estimate line (§3.13, "Lines that ask for a change"): past it no line asks for a change, the estimate line, which shows only when its check passes, goes too, and nothing says the checks were skipped, while the lines the plan gives alone still show at any size (`packages/core/src/import/exchange/plan-remedy-start.test.ts` pins the bound). The preview runs the checks once per pinned preview, memoised (`packages/app/src/features/settings/components/exchange-import.tsx`), never on every render: it pins the plan, the Log and today when the file is read, when a choice changes or when a refusal pins it again, so another tab's write, a plan change or a new day reach the snapshot, not the checks: about 27 plans at 12 rows and 6 more for the estimate rows. Every figure below was measured on a desktop only. Before the estimate line, on a desktop without coverage, two coins and a Log typed by hand every month, the checks took 505 to 557 ms at 520 movements (five years weekly, or 260 days daily; one plan 24 to 30 ms), 659 to 666 ms at 600, 976 to 981 ms at 730, 2,364 to 2,370 ms at 1,460 and 7 to 9 s at 3,652 (five years daily), and the starting line's check added about 35 ms. With the estimate line, on the same desktop without coverage, three runs of three calls (measured 2026-11-14), four states, each built at exactly the movement count named, two coins: (1) the hand-only Log: a weekly file from 1 Nov 2021 and a hand monthly buy of each coin on each month's first purchase date (92 entries at 400), `looks recorded already` at its cap of 12 rows in two orders, no estimate or starting check: 359 to 365 ms at 400 movements, 394 to 398 ms at 420, 423 to 424 ms at 440 and 515 to 518 ms at 520; (2) the lump state: (1) with a starting amount of 1,000 bought in the first week and a hand row of lumps dated 12 Nov 2021 in place of November's buys, 11 rows of `looks recorded already` and the starting line's one lump row in two orders: 359 to 365 ms at 400, 396 to 397 ms at 420, 423 to 424 ms at 440 and 509 to 513 ms at 520; (3) the late state: the plan's first months (40 at 400), five fills of each coin a month, every other month tapped and bought on its 19th, the months between typed by hand on their 1st, 12 rows of `looks recorded already` and the estimate rows at `IMPORT_ESTIMATE_CHECKS` (6): 169 to 170 ms at 400, 179 to 183 ms at 420, 189 to 190 ms at 440 and 227 to 232 ms at 520; (4) the worst state: a starting amount bought on 1 Nov 2021 and the plan's last 24 months with up to 11 dates each of both coins, taken date by date across the months up to the bound (8 or 9 dates a month at 400 and 420, 9 or 10 at 440, 10 or 11 at 520), every other month tapped on its 10th and bought from its 17th, the months between and every earlier month but the first typed by hand on their 1st, and a hand row of lumps (120 entries): `looks recorded already` at its cap of 12 rows in two orders, the estimate rows at their cap of 6 once, and the starting line's one lump row in two orders: 599 to 600 ms at 400, 632 to 633 ms at 420, 655 to 660 ms at 440, 781 to 783 ms at 520, and 939 to 942 ms at 520 with 12 estimate rows checked. So 400 is the largest round figure that keeps every measured state at about 600 ms or under on the desktop that measured it; a phone is several times slower, about 1.5 to 3 s by that factor. The starting line checks up to `IMPORT_RECORDED_CHECKS` rows of lumps, but every measured state holds one, so a Log of more lump rows that fail is not measured |
 | `LOG_PAGE` | 12 | Log "show all" threshold |
 | `LOG_WINDOW` | 100 | Log transactions shown at a time after "show all" |
+| `STRIPE_CROWD` | 400 | purchases with a stripe of their own; above it a stripe is a month (§3.16) |
 | `UNDO_WINDOW_MS` | 8000 | every toast but the update prompt, which has none: the Undos (a delete, a skip, End buying, Delete everything), the one tap's Edit, and the save and failure toasts |
 | `TOMBSTONE_TTL_DAYS` | 90 | sync purge |
 | `RED_DAY.sevenDay` | −10 % | §3.11 |
