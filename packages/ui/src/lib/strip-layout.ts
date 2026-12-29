@@ -53,17 +53,20 @@ export type StripDrawing = {
   readonly solid: readonly Bar[];
   /** The same at 0.6. */
   readonly soft: readonly Bar[];
-  /** At 0.17: thin seams, and every second stripe where none fits. */
+  /** At 0.17: thin seams, and where none fits a whole stripe, unless the one before it is faint. */
   readonly faint: readonly Bar[];
 };
 
 /** A stripe that cost nothing, or too little for one device pixel, is not drawn and is nobody's neighbour. */
 const isDrawn = (cell: Cell) => cell.x1 > cell.x0;
 
+/** From this width in px a stripe is wide, and keeps an edge beside a thin one. */
+const WIDE = 5;
+
 /** The seams of stripes from `from` px wide. */
 const SEAMS = [
   { from: 16, width: 2, kind: 'solid' },
-  { from: 5, width: 1.3, kind: 'solid' },
+  { from: WIDE, width: 1.3, kind: 'solid' },
   { from: 2.6, width: 0.7, kind: 'soft' },
 ] as const;
 
@@ -72,8 +75,7 @@ function seamBetween(left: Cell, right: Cell, dots: number) {
   const thin = Math.min(left.width, right.width);
   const seam = SEAMS.find(({ from }) => thin >= from);
   if (seam !== undefined) return { kind: seam.kind, width: Math.max(1, Math.round(seam.width * dots)) / dots };
-  // A wide stripe beside a thin one keeps its edge.
-  if (Math.max(left.width, right.width) >= 5) return { kind: 'soft', width: 1 / dots } as const;
+  if (Math.max(left.width, right.width) >= WIDE) return { kind: 'soft', width: 1 / dots } as const;
   return thin * dots >= 3 ? ({ kind: 'faint', width: 1 / dots } as const) : undefined;
 }
 
@@ -81,20 +83,22 @@ export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
   const runs: { x: number; width: number; years: number }[] = [];
   const seams = { solid: [] as Bar[], soft: [] as Bar[], faint: [] as Bar[] };
   let before: Cell | undefined;
-  layout.cells.filter(isDrawn).forEach((cell, index) => {
+  let isFaint = false;
+  for (const cell of layout.cells.filter(isDrawn)) {
     const run = runs.at(-1);
     const sameYear = before?.year === cell.year;
     if (run !== undefined && sameYear && run.years === cell.years) run.width = cell.x1 - run.x;
     else runs.push({ x: cell.x0, width: cell.x1 - cell.x0, years: cell.years });
     const seam = before !== undefined && sameYear ? seamBetween(before, cell, dots) : undefined;
     if (before !== undefined && seam !== undefined) {
-      seams[seam.kind].push({ x: before.x1 - seam.width, width: seam.width });
+      // From the left stripe, but never from a thin one beside a wide one: the line could cover it.
+      const x = seam.kind === 'soft' && cell.width >= WIDE ? cell.x0 : before.x1 - seam.width;
+      seams[seam.kind].push({ x, width: seam.width });
     }
-    if (index % 2 === 1 && seamBetween(cell, cell, dots) === undefined) {
-      seams.faint.push({ x: cell.x0, width: cell.x1 - cell.x0 });
-    }
+    isFaint = sameYear && seam === undefined && !isFaint;
+    if (isFaint) seams.faint.push({ x: cell.x0, width: cell.x1 - cell.x0 });
     before = cell;
-  });
+  }
   return { runs, ...seams };
 }
 

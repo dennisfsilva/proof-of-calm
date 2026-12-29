@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { randomStrips } from './strip.testing';
 import {
+  type Cell,
   drawStripes,
   layStripes,
   raisedBar,
@@ -148,10 +149,62 @@ describe('drawStripes', () => {
     }
   });
 
-  it('keeps the edge of a wide stripe beside a thin one', () => {
-    const { soft, faint } = drawStripes(layStripes(stripes([98, 2]), { ...PHONE, width: 100 }), 1);
-    expect(soft).toEqual([{ x: 97, width: 1 }]);
-    expect(faint).toEqual([{ x: 98, width: 2 }]);
+  it('parts narrow stripes of uneven widths, where no line fits, by one fainter than the last', () => {
+    expect(drawStripes(layStripes(stripes([2, 4, 2, 4, 2, 4]), { ...PHONE, width: 18 }), 1)).toEqual({
+      runs: [{ x: 0, width: 18, years: 0 }],
+      solid: [],
+      soft: [],
+      faint: [
+        { x: 2, width: 4 },
+        { x: 8, width: 4 },
+        { x: 14, width: 4 },
+      ],
+    });
+  });
+
+  it('starts plain in each year and after each line', () => {
+    const faintAt = (list: readonly StripeShape[], width: number) =>
+      drawStripes(layStripes(list, { width, dots: 1, yearGap: 1 }), 1).faint.map(({ x }) => x);
+    // Three of 2 px in each year, the second year from x 7.
+    expect(faintAt(equal(6, 3), 13)).toEqual([2, 9]);
+    // The wide one has a line at each side; the thin ones before and after it start again.
+    expect(faintAt(stripes([2, 2, 90, 2, 2, 2]), 100)).toEqual([2, 96]);
+  });
+
+  it('cuts the soft line beside a thin stripe from the wide one, at either side', () => {
+    const marks = (shares: readonly number[]) => {
+      const { solid, soft, faint } = drawStripes(layStripes(stripes(shares), { ...PHONE, width: 100 }), 1);
+      expect([solid, faint]).toEqual([[], []]);
+      return soft;
+    };
+    expect(marks([98, 2])).toEqual([{ x: 97, width: 1 }]);
+    expect(marks([2, 98])).toEqual([{ x: 2, width: 1 }]);
+    expect(marks([3, 97])).toEqual([{ x: 3, width: 1 }]);
+    expect(marks([49, 1, 50])).toEqual([
+      { x: 48, width: 1 },
+      { x: 50, width: 1 },
+    ]);
+  });
+
+  it('puts a mark between any two stripes of one year', () => {
+    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    for (const { list, box } of randomStrips(100)) {
+      const layout = layStripes(list, box);
+      const { solid, soft, faint } = drawStripes(layout, box.dots);
+      const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
+      const isFaint = ({ x0, x1 }: Cell) => faint.some(({ x, width }) => x === x0 && near(width, x1 - x0));
+      const lines = [
+        ...solid,
+        ...soft,
+        ...faint.filter(({ x, width }) => !drawn.some((cell) => cell.x0 === x && near(width, cell.x1 - x))),
+      ];
+      drawn.slice(1).forEach((cell, index) => {
+        const before = drawn[index];
+        if (before?.year !== cell.year) return;
+        const line = lines.some(({ x, width }) => near(x, cell.x0) || near(x + width, cell.x0));
+        expect(line || isFaint(before) !== isFaint(cell)).toBe(true);
+      });
+    }
   });
 
   it('passes over a stripe without a width', () => {
