@@ -138,8 +138,9 @@ device, the words change in the same pull request.
   Until then the pricing page says "Not on sale yet. Nothing here can be bought today."
 - **One question is weighed before the pricing page is public**: whether "Before you sell", paid and built on one
   person's record, comes near legal consultation in Portugal, which it is an offence even to advertise there. The read
-  of 29 December 2026 left it open (`docs/LEGAL.md` §9). Until the owner has weighed it, Pricing names the document
-  alone. If the answer is no, Plus is the document, and the owner decides again what it costs.
+  of 29 December 2026 left it open (`docs/LEGAL.md` §9). Until it is settled, or the owner's yes to the risk stands in
+  ADR-0068, Pricing names the document alone. If the answer is no, Plus is the document, and the owner decides again
+  what it costs.
 - **"What is free stays free, and nothing that was typed in is ever locked away."** From the day that sentence is public
   it is a promise a person may rely on. Nobody charges for the record itself after that.
 
@@ -180,7 +181,7 @@ their own prices and never ask. The server counts a request when the file it sen
 (ADR-0072 item 18, its corrections of 2026-12-29). The closes come out in the morning. So the count is the number of
 devices on which the app was opened that day after they were out, with no idea whose they are, and a device opened only
 before that is missed. Read: the average of June, less the owner's own. A day on which the closes reached `main` after
-12:00 UTC, or not at all, is left out; the repository's history holds the hour.
+12:00 UTC, or not at all, is left out; the hour is that of the merge, which the repository's history holds.
 
 | June's average | The answer | What it means |
 |---|---|---|

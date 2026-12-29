@@ -452,10 +452,24 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   - What would settle it: a Portuguese ruling, or an act that says where software stands. An opinion of the bar or an
     answer of the consumer authority would tell us more about the risk and would not settle it.
   - What the owner decides: to leave it out, which needs no step, and Plus is the document alone for now; or to sell it
-    and name it on Pricing, and take the risk above. If it comes, by our choice: nothing is worked out until the person
-    types an amount; the result stops at units and days and names no tax effect; the rule and its limits stand beside
-    it; nobody answers a question about one person's result; and no word on the page says advice or consultation. This
-    lowers the risk and does not remove it.
+    and name it on Pricing, and take the risk above. A yes is written into ADR-0068 item 3 first, as an exception to
+    ADR-0069's cautious default, and until then nothing changes on Pricing. Leaving it out does not settle the free
+    dates: they rest on the same reading and are weighed with it (the next item). If it comes, by our choice: nothing is
+    worked out until the person types an amount; the result stops at units and days and names no tax effect; the rule
+    and its limits stand beside it; nobody answers a question about one person's result; and no word on the page says
+    advice or consultation. This lowers the risk and does not remove it.
+- **Dates for Portugal (R3).** Is a computed date, with the line that names its rule, legal consultation (R3.q9, H4.q1)?
+  Against: the law speaks of advising somebody (H4.q1). The date names no right and no duty, and the rule beside it is
+  said in the same general words to everyone. Two things do not help this side: that the dates are free changes nothing
+  (BS11), and that the person asks for them speaks for consultation (H4.q1). For: the words "interpretação e aplicação
+  de normas jurídicas", and the exception for general information names public bodies only (H4.q7). The default: the
+  rule is applied only to the dates, units and amounts a person entered, and to units the record worked out from a day's
+  closing price and marks as an estimate, the same way for everyone, with its conditions and source a tap away; the
+  product never says what the person owes, may claim or should do, never answers a question about their case, and never
+  offers tax or legal advice (H4.q6). Read again beside "Before you sell" on 29 December 2026
+  (`docs/research/legal-before-you-sell-2026-12.md`): both rest on the same reading, that a date by one published rule
+  for everyone is not consultation. If that reading is wrong, the same crime could reach the dates. So the owner weighs
+  them together with "Before you sell", before the first public page.
 - **The landing page's chart has no sentence on past performance.** For leaving it out: the rules that ask for one bind
   investment firms and crypto providers (R8.q1 to R8.q8), and this product is neither. Against: leaving out something an
   average person needs in order to decide can mislead (R2.q8), so can the way a true fact is shown (H3.q1), and no text
@@ -480,8 +494,8 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     question: their pages exist only to be counted, as a tracking pixel usually does (CN10). The second are the requests
     that a script sends: a script is a form of instruction (CN7). Today that is the public page's request for a coin's
     closes, which is counted; from the app's opening it is also the app's request for the day's prices. Why we lean to
-    no: an answer page is opened by the person's own click, and nothing is added to its address (CN10). A script's
-    request goes out for the prices alone, and the count takes nothing more from the device.
+    no consent being needed: an answer page is opened by the person's own click, and nothing is added to its address
+    (CN10). A script's request goes out for the prices alone, and the count takes nothing more from the device.
   - If we are wrong: today's rule has no exception for our own figures (CN11, CN19). It would be an administrative
     offence and not a crime. The fine is EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company, and
     half of that for negligence; whether it is still negligence to go on after weighing the risk is open. Not following
@@ -498,15 +512,16 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     It keeps no day only to count, and that time does not decide what is counted: on our own reading both would need
     consent (L1.q1 to L1.q3, CN9, CN11; §2, line 6). So a device counts once a day at most, rare cases aside, and one
     that was opened only before the closes were out is missed (ADR-0072, corrections of 2026-12-29). That what the app
-    keeps then needs no consent is our own reading too. Against it: a device counts once only because it keeps a close
-    and then stops asking, so an authority could see in that close a mark for "counted today" (CN8, CN9, CN11). The
-    privacy notice must say that the number stands for devices.
+    keeps then needs no consent is our own reading too. Against it: the close that a device keeps is the only thing that
+    stops it from asking, and from being counted, again that day. So an authority could see in that close a mark for
+    "counted today" (CN8, CN9, CN11). The privacy notice must say that the number stands for devices.
   - What would settle it: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
     directive that the Council of the EU proposes, with an exception for a service's own totals, once it is law and a
     Portuguese act brings it in (CN15).
   - What the owner decides: whether the two kinds of request in doubt are counted while this is open. Yes: the default
-    above stands, with the risk of the fine. No: they are not counted. Page opens still are, but we do without the
-    figure of 30 June and without the answers on shares and ETFs.
+    above stands, with the risk of the fine. No: they are not counted, and we do without the figure of 30 June and the
+    answers on shares and ETFs. Page opens are still counted, on our own reading and with the smaller risk that it is
+    wrong.
 - **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
   2026-12-28 (`docs/research/legal-address-2026-12.md`) it is a place where the owner works on the site and can be
   reached. A home counts when the site is run from it; not using it is the owner's choice. A rented place can count too.
@@ -546,17 +561,6 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   `docs/BENCHMARK.md` §4). The default: dates shown, no answers, and nothing paid that works on a German case. The date
   is the first day after the year, which is the day after the anniversary; purchases from 2027 on carry a mark that a
   draft law may end the rule for them. Before a new screen shows a German date.
-- **Dates for Portugal (R3).** Is a computed date, with the line that names its rule, legal consultation (R3.q9, H4.q1)?
-  Against: the law speaks of advising somebody (H4.q1), and a date with its rule names no right and no duty. That the
-  dates are free does not help this side (BS11), and that the person asks speaks for the other one (H4.q1). For: the
-  words "interpretação e aplicação de normas jurídicas", and the exception for general information names public bodies
-  only (H4.q7). The default: the rule is applied only to the dates, units and amounts a person entered, and to units the
-  record worked out from a day's closing price and marks as an estimate, the same way for everyone, with its conditions
-  and source a tap away; the product never says what the person owes, may claim or should do, never answers a question
-  about their case, and never offers tax or legal advice (H4.q6). Read again beside "Before you sell" on 29 December
-  2026 (`docs/research/legal-before-you-sell-2026-12.md`): both rest on the same reading, that a date by one published
-  rule for everyone is not consultation. If that reading is wrong, the same crime could reach the dates, so the owner
-  weighs the two together.
 - **The email list.** It needs prior and express consent (D1.q5), the sender's name and a way out in each mail, its
   lines in the privacy notice, and a decision on where addresses are kept. Open as well: whether an address given for it
   brings the free record under Directive (EU) 2019/770 (H5.q5), whose recital 24 names "a name and email address" given
