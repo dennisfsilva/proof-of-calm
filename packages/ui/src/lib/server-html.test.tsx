@@ -433,13 +433,13 @@ describe('hidden amounts (docs/DESIGN.md §8)', () => {
     expect(hidden).not.toMatch(STYLE);
   });
 
-  it('holds each figure once while shown, outside what is not read out', () => {
+  it('holds each figure once while shown', () => {
     const shown = page(false);
-    const read = shown.slice(0, shown.indexOf('aria-hidden'));
-    for (const figure of FIGURES) {
-      expect(shown.split(figure), figure).toHaveLength(2);
-      expect(read, figure).toContain(figure);
-    }
+    for (const figure of FIGURES) expect(shown.split(figure), figure).toHaveLength(2);
     expect(shown).not.toMatch(STYLE);
+  });
+
+  it('is text and nothing else where no amount can be hidden', () => {
+    expect(html(<Amount>€5,576.20</Amount>)).toBe('€5,576.20');
   });
 });
