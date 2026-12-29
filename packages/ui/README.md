@@ -14,12 +14,14 @@ types only (the dependency rule enforces it), and it holds no copy: every label 
   Storybook import it). The only place colours, sizes and families may be written. A document asks for the
   planner's look with `data-look="planner"` on `<html>`, a story with `parameters: { look: 'planner' }`
   (`packages/ui/.storybook/shared.ts`); every story of `packages/app` has it from its preview.
-- `src/foundations/`: the stories of the approved look's shades and type steps.
+- `src/foundations/`: the stories of the approved look's shades, type steps and spacing steps.
 - `src/fonts/`: the self-hosted subsets and how they were made.
-- `src/components/`, `src/charts/`, `src/lib/`: the components, the SVG charts and their helpers, each
-  with stories beside it, and a stateful component with its component test (Testing Library in jsdom,
-  chosen per file); `test/`: the approved look's contrast and base layer, the contrast and palette tests over
-  `planner.css`, the test that holds the planner's look to what it was, and the test that keeps the Storybook configuration in the typecheck.
+- `src/components/`, `src/charts/`, `src/lib/`: the components (the approved look's beside the planner's;
+  `docs/DESIGN.md` §8 says which are whose), the SVG charts and their helpers, each with stories beside it,
+  and a stateful component with its component test (Testing Library in jsdom, chosen per file); `test/`: the
+  approved look's contrast and base layer, the contrast and palette tests over `planner.css`, the test that
+  holds the planner's look to what it was, the test that holds `planner-sources.css` to the files the
+  planner's stories import, and the test that keeps the Storybook configuration in the typecheck.
 - Links render through the `link` component the app passes (its navigation adapter); nothing here
   imports a router. `src/lib/server-html.test.tsx` renders the components on the server and fails on
   any style attribute, which the CSP would block (`docs/SECURITY.md` §4).

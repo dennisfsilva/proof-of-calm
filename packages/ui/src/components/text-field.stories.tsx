@@ -6,8 +6,7 @@ import { showStates, token, underAFinger } from '#lib/states.testing';
 import { ActionButton } from './action-button';
 import { TextField, type TextFieldProps } from './text-field';
 
-// The words are the approved drawing's: the front page's day, a note drawn for the calculator, and the blanks of Add
-// purchase.
+// The words are the approved drawing's, the front page's day and the blanks of Add purchase; the note is an example.
 const DAY = {
   en: { label: 'The day you bought', note: 'The date stays on this device. It is not sent.' },
   pt: { label: 'O dia em que compraste', note: 'A data fica neste dispositivo. Não é enviada.' },

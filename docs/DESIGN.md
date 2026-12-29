@@ -215,8 +215,8 @@ The number typography below holds for both looks; the rest of this section is th
 5. Number and unit are joined by a no-break space where the locale uses one; group separators are
    whatever CLDR gives (pt-PT groups only from five digits: `1234,56 €`, `12 345,67 €`).
 6. Currency symbol placement follows the locale (`12 345,67 €` pt-PT, `12.345,67 €` de-DE,
-   `€12,345.67` en-IE, `€ 12.345,67` nl-BE); crypto codes after the number with a no-break space:
-   `0.01234567 BTC`; fiat codes only when several currencies appear.
+   `€12,345.67` en-IE, `€ 12.345,67` nl-BE); crypto codes after the number with a no-break space, and
+   with a plain one in a Row (§8): `0.01234567 BTC`; fiat codes only when several currencies appear.
 7. Fixed decimals per asset in tables (BTC 8, ETH 6, SOL and LINK 4), trimmed in prose. A coin
    entering the catalogue takes the fewest decimals, 0 to 8, at which one unit of the last digit is
    worth at most 0.01 of the quote at the review's price (ADR-0052, S5); a listed coin keeps its own.
@@ -242,7 +242,7 @@ values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 9
 (7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a focus ring
 2.5 px wide, with corners of 3 px on an element that has none of its own (`--focus-corner`), and one easing in and
 out, `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
-2 px below are the planner's, whose ring adds no corners.
+2 px below are the planner's, whose ring adds no corners. Storybook shows the steps under Foundations/Spacing.
 
 - **Spacing** (4 px base): 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Aliases: `inset-sm` 12,
   `inset` 16, `inset-lg` 24 (card padding); `stack-xs` 4 to `stack-xl` 40 (vertical rhythm);
@@ -401,8 +401,8 @@ out, `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the e
   with the text); in-app reduced motion is `data-motion="reduce"` on
   `<html>`, beside `data-theme`.
 - **Touch targets**: 44 × 44 CSS px for every interactive element (WCAG 2.5.5 and Apple's 44 pt;
-  4 px under Material's 48 dp), 8 px between adjacent targets, 48 px list rows, icon buttons padded
-  to 44, inline text links exempt, and so is "Why?" inside a sentence (on a line of its own it keeps
+  4 px under Material's 48 dp), 8 px between adjacent targets, 48 px list rows (the approved
+  look's Row: at least 44 px, §8), icon buttons padded to 44, inline text links exempt, and so is "Why?" inside a sentence (on a line of its own it keeps
   the 44 px height); chart hit areas ≥ 24 px around a 2 px line.
 
 ## 7. Layout
@@ -465,32 +465,39 @@ yet. Each one's stories show it in every state built, in light and dark.
   between neighbours, only when their longest words do not fit side by side or an option would be under 44 px wide.
   The focus ring lies 5 px inside the option, in `on-ink` on the chosen one, because the group cuts its corners.
 - **TextField**: one field for a text, an amount or a date: the label, the box, the error, then the note. The box is
-  `min-h-action` high with `text-body`, and its border turns `ink` with a line round it while it has the focus. Its
-  `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The error's place is always in the markup,
-  hidden while empty, and `aria-invalid` alone draws a wrong field, with a thicker `ink` border and no other colour; so
-  a page without React needs only to write the words and set that attribute. Over a date stands the day in words, which
-  the caller writes; the browser's own field shows while it is empty, and while it has the focus where a pointer can
-  hover. The words leave the browser's calendar button free, but not in a window under 372 px, where they need the
-  place. They wrap and the box grows with them, and the room for the button grows with large text only as the button
-  does. With text at 200 % and two fields side by side on a phone, a long month is wider than its place, so there the
-  caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
+  `min-h-action` high with `text-body`, and while it has the focus its border turns `ink` with a line of 1.5 px close
+  round it, in place of the ring of §6. Its `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The
+  error's place is always in the markup, hidden while empty, and `aria-invalid` alone draws a wrong field, with a
+  thicker `ink` border and no other colour; so a page without React needs only to write the words and set that
+  attribute. Over a date stands the day in words, which the caller writes; the browser's own field shows while it is
+  empty, and while it has the focus where a pointer can hover. On a page without React the server leaves the words
+  empty and the script writes them, at load and at each change: words from the server would stay when somebody changes
+  the day before the script runs. The words leave the browser's calendar button free, but not in a window under 372 px,
+  where they need the place. They wrap and the box grows with them, and the room for the button grows with large text
+  only as the button does. With text at 200 % and two fields side by side on a phone, a long month is wider than its
+  place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 - **Row**: one item of a list, for a purchase, a coin or a sample. A `title` and a `value` in `text-body` at 650,
-  `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line over the whole width, and a `lead` for
-  a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px wide and the title and the value are in
-  `text-small` too. With an `href` the row is one link, at least 44 px high, with a chevron: its title is underlined
-  under a pointer, and `wash` runs 10 px past both sides while it is pressed. Without one it has neither. The lead and
-  the chevron keep their size when the text grows. A sum that does not fit beside its words goes below them. The caller
-  joins units and their code with a plain space, not the no-break space of §5: units wider than a whole line then break
-  before the code and not inside it, and units that fit on a line stay on one. The caller owns the list.
+  `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line below both, from the title's left edge
+  to the value's right one, and a `lead` for a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px
+  wide and the title and the value are in `text-small` too. With an `href` the row is one link, at least 44 px high,
+  with a chevron: its title is underlined under a pointer, and `wash` runs 10 px past both sides while it is pressed.
+  Without one it has none of these. The lead keeps its width and the chevron its size when the text grows. A sum that
+  does not fit beside its words goes below them. The caller joins units and their code with a plain space, not the
+  no-break space of §5: units wider than a whole line then break before the code and not inside it, and units that fit
+  on a line stay on one. The caller owns the list.
 - **Fold**: what stands one tap away, on the browser's own `<details>`, so it opens without a script. `line` fills its
-  place, 52 px high with a `line` on top, its title at 600, a count beside it if there is one, and the chevron at the
-  right. `small` is 44 px high and as wide as its words, with the chevron before them; `quiet` sets it at 500 in
-  `ink-2`. The chevron turns half round. Paragraphs directly inside take the drawn text, in `ink-2`; a table or a list
-  keeps its own look.
+  place, at least 52 px high with a `line` on top, its title at 600, and at the right a count, if there is one, and the
+  chevron. `small` is at least 44 px high and as wide as its words, with the chevron before them; `quiet` sets it at 500
+  in `ink-2`. Under a pointer the title of `line` is underlined, and the words of `quiet` turn `ink`. The chevron turns
+  half round. Paragraphs directly inside take the drawn text, in `ink-2`; a table or a list keeps its own look, the
+  space below it included.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
+
+**The forms' own fields are not built here either.** Add purchase and the forms like it draw a value in Besley at 600
+and the amount at 32 px and 650, with a unit or a picker in the box; that belongs to the change that builds them.
 
 The rest of this section is the planner's.
 

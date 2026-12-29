@@ -164,7 +164,7 @@ const sums = (row: HTMLElement) => {
   });
 };
 
-// The third line runs beside the lead over the whole width, and the sums stand where they stand without it.
+// The third line runs beside the lead to the sums' right edge, and the sums stand where they stand without it.
 export const Portuguese: Story = {
   args: COMPRA,
   render: ({ last, ...args }) => (

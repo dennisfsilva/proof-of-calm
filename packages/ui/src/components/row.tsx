@@ -15,7 +15,7 @@ type RowProps = Pick<ComponentProps<'a'>, 'href' | 'onClick'> & {
   value?: ReactNode;
   /** At the right of `under`. */
   valueUnder?: ReactNode;
-  /** A third line over the whole width, in the style of `under`. */
+  /** A third line, from the title's left edge to the value's right one, in the style of `under`. */
   last?: ReactNode;
   /** A picture at the left, 84 px wide and 56 px on the smallest phones. Colour in it is an age. */
   lead?: ReactNode;
