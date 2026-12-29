@@ -174,10 +174,12 @@ On 30 June 2027 three questions get one answer: does it stop, go on, or widen to
 **proposed on 2026-12-27 by the session that wrote this page. The owner can change them until the first public page is
 open, and nobody can after that**: a target moved in June tells nobody anything.
 
-**The one figure that decides: opens a day.** The first time it is opened on a day, the app asks for one small file with
-the newest close of every coin, and not again that day. The landing page and every sample carry their own prices and
-never ask. So the number of those requests is the number of devices on which the app was opened that day, with no idea
-whose they are. Read: the average of June, less the owner's own.
+**The one figure that decides: opens a day.** When it is opened, the app asks for one small file with the newest close
+of every coin, and once it has yesterday's close it does not ask again that day. The landing page and every sample carry
+their own prices and never ask. The server counts a request when the file it sends back already holds yesterday's close
+(ADR-0072 item 18, its corrections of 2026-12-29). So the count is the number of devices on which the app was opened
+that day once the closes were out, in the morning, with no idea whose they are. Read: the average of June, less the
+owner's own and without any day that had no new closes.
 
 | June's average | The answer | What it means |
 |---|---|---|
