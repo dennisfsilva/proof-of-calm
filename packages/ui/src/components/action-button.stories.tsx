@@ -93,31 +93,79 @@ export const Anchor: Story = {
   },
 };
 
-// Two to a row on the narrowest phone: a label takes a second line inside its button.
+// Two share a row while each label fits in two lines. Where one does not, they stand one above the other.
+const Pair = () => (
+  <div
+    lang="pt-PT"
+    data-testid="pair"
+    className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.25rem),1fr))] gap-2.5"
+  >
+    <ActionButton>Adicionar uma compra</ActionButton>
+    <ActionButton variant="plain">Importar um ficheiro</ActionButton>
+  </div>
+);
+const pairsOf = (canvas: ReturnType<typeof within>): HTMLElement[][] =>
+  canvas.getAllByTestId('pair').map((pair: HTMLElement) => within(pair).getAllByRole('button'));
+
+/** A label's lines, whether they stand inside the button, how high it is, and how far above its middle they stand. */
+const labelOf = (button: HTMLElement) => {
+  const words = document.createRange();
+  words.selectNodeContents(button);
+  const [label, box] = [words.getBoundingClientRect(), button.getBoundingClientRect()];
+  const lines = new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size;
+  const inside =
+    label.left >= box.left && label.right <= box.right && label.top >= box.top && label.bottom <= box.bottom;
+  const up = Math.round(box.bottom - label.bottom - (label.top - box.top));
+  return { lines, inside, high: Math.round(box.height), up };
+};
+
+// On a small phone a label takes a second line inside its button.
 export const Portuguese: Story = {
   render: () => (
     <div lang="pt-PT" className="flex max-w-80 flex-col gap-stack-md">
       <ActionButton>Guardar compra</ActionButton>
-      <div className="grid grid-cols-2 gap-2.5">
-        <ActionButton>Adicionar uma compra</ActionButton>
-        <ActionButton variant="plain">Importar um ficheiro</ActionButton>
-      </div>
+      <Pair />
     </div>
   ),
   play: async ({ canvas }) => {
     await document.fonts.ready;
     await expect(canvas.getByRole('button', { name: 'Guardar compra' })).toBeVisible();
-    for (const name of ['Adicionar uma compra', 'Importar um ficheiro']) {
-      const button = canvas.getByRole('button', { name });
-      const words = document.createRange();
-      words.selectNodeContents(button);
-      const lines = new Set([...words.getClientRects()].map((line) => Math.round(line.top)));
-      await expect(lines.size).toBe(2);
-      const [label, box] = [words.getBoundingClientRect(), button.getBoundingClientRect()];
-      await expect(label.top).toBeGreaterThanOrEqual(box.top);
-      await expect(label.bottom).toBeLessThanOrEqual(box.bottom);
-      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
-    }
+    await expect(pairsOf(canvas).flat().map(labelOf)).toEqual([
+      { lines: 2, inside: true, high: 52, up: 1 },
+      { lines: 2, inside: true, high: 52, up: 1 },
+    ]);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+// The columns of phones of 360 and 320 px, whose sides grow with the text.
+export const LargeText: Story = {
+  // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      {['w-[calc(360px-2.5rem)]', 'w-[calc(320px-2.5rem)]'].map((column) => (
+        <div key={column} className={column}>
+          <Pair />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const pairs = pairsOf(canvas);
+    const inOneRow = () =>
+      pairs.map((pair) => new Set(pair.map((button) => button.getBoundingClientRect().top)).size === 1);
+    // The bottom pixel does not grow with the text.
+    const inPlace = () => pairs.flat().every((button) => labelOf(button).inside && labelOf(button).up === 1);
+    for (const [size, rows] of [
+      ['100%', [true, false]],
+      ['200%', [false, false]],
+    ] as const) {
+      document.documentElement.style.fontSize = size;
+      await expect([inOneRow(), inPlace()], size).toEqual([rows, true]);
+    }
   },
 };
