@@ -432,24 +432,30 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   (`docs/research/legal-before-you-sell-2026-12.md`) and still open: no Portuguese law, ruling or opinion was found that
   speaks of software that computes on one person's record.
   - For a computation: one published rule is applied alike to everyone, and the result is units and days, not a right or
-    a duty. The Supreme Court once held a company's paid tax work valid (BS5), and the bar's opinions cannot widen what
-    is reserved (BS21).
-  - For consultation: the person asks, and a legal rule is applied to that person's own purchases. The bar draws its line
-    there (BS9, BS10, BS18), and it calls a tax opinion consultation (BS19).
-  - What does not decide it: the price. The definition does not name one, and giving the thing away would not settle it
-    (BS11). A tool on this market sells such a test openly (O1.q4), which measures the risk and is no defence.
-  - If we sell it and are wrong: giving it is a crime, with up to one year in prison or a fine of up to 120 days. It
-    needs a complaint, which the bar or the solicitors' order can file as well as the person harmed. Advertising it is
-    an offence of its own: EUR 500 to 2,500 for a person, EUR 1,250 to 5,000 for a company. In a claim for damages the
-    fault is presumed (H4.q5, H4.q6, BS2, BS28).
+    a duty. The bar's opinions cannot widen what is reserved (BS21). The Supreme Court once held a company's contract
+    for paid tax work valid. But that was before the law defined consultation, and the same ruling says that work of a
+    legal nature by others is forbidden (BS4, BS5).
+  - For consultation: the person asks, and a legal rule is applied to that person's own purchases. The bar draws its
+    line there (BS9, BS10, BS18), and it calls a tax opinion consultation (BS19).
+  - The price does not decide it. The definition does not name one (H4.q1), and giving the thing away would not settle
+    it (BS11). But paid work more easily counts as the professional activity that the law asks for (H4.q2, BS7). On our
+    reading a price also makes a complaint more likely (BS17). A tool on this market sells such a test openly (O1.q4).
+    That says something about the risk and would not protect us.
+  - If we sell it and are wrong: giving it is a crime, with up to one year in prison or a fine of up to 120 days (BS28).
+    The court sets a day of fine between EUR 5 and EUR 500, by the person's means, so 120 days are EUR 600 to 60,000
+    (BS29). It needs a complaint, which the bar or the solicitors' order can file as well as the person harmed (BS2). It
+    also needs intent, and whoever sees that it may be the crime and goes on, accepting that, has intent (BS23). So
+    having weighed the risk in writing, as here, would not help us. Advertising it is an offence of its own: EUR 500 to
+    2,500 for a person, EUR 1,250 to 5,000 for a company. In a claim for damages the fault is presumed (BS28).
   - Until it is settled: the far side is a crime, so the cautious default holds (ADR-0069). It is neither sold nor named
-    on Pricing, and the page names the document alone (ADR-0068 item 3).
-  - What would change that: a Portuguese ruling, or an act that says where software stands. An opinion of the bar or an
-    answer of the consumer authority would measure the risk and not settle it. Or the owner weighs this read and takes
-    the risk.
-  - If it comes, by our choice: the person asks; the result stops at units and days and names no tax effect; the rule and
-    its limits stand beside it; nobody answers a question about one person's result; and no word on the page says advice
-    or consultation. This lowers the risk and does not remove it.
+    on Pricing, which names the document alone (ADR-0068 item 3).
+  - What would settle it: a Portuguese ruling, or an act that says where software stands. An opinion of the bar or an
+    answer of the consumer authority would tell us more about the risk and would not settle it.
+  - What the owner decides: to leave it out, which needs no step, and Plus is the document alone for now; or to sell it
+    and name it on Pricing, and take the risk above. If it comes, by our choice: nothing is worked out until the person
+    types an amount; the result stops at units and days and names no tax effect; the rule and its limits stand beside
+    it; nobody answers a question about one person's result; and no word on the page says advice or consultation. This
+    lowers the risk and does not remove it.
 - **The landing page's chart has no sentence on past performance.** For leaving it out: the rules that ask for one bind
   investment firms and crypto providers (R8.q1 to R8.q8), and this product is neither. Against: leaving out something an
   average person needs in order to decide can mislead (R2.q8), so can the way a true fact is shown (H3.q1), and no text
@@ -531,15 +537,16 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   is the first day after the year, which is the day after the anniversary; purchases from 2027 on carry a mark that a
   draft law may end the rule for them. Before a new screen shows a German date.
 - **Dates for Portugal (R3).** Is a computed date, with the line that names its rule, legal consultation (R3.q9, H4.q1)?
-  Against: that is advice given at another person's request, in the interest of others and as a professional activity
-  (H4.q1, H4.q2). For: the words "interpretação e aplicação de normas jurídicas", and the exception for general
-  information names public bodies only (H4.q7). The default: the rule is applied only to the dates, units and amounts a
-  person entered, and to units the record worked out from a day's closing price and marks as an estimate, the same way
-  for everyone, with its conditions and source a tap away; the product never says what the person owes, may claim or
-  should do, never answers a question about their case, and never offers tax or legal advice (H4.q6). Read again beside
-  "Before you sell" on 29 December 2026 (`docs/research/legal-before-you-sell-2026-12.md`): both rest on the same
-  reading, that a date by one published rule for everyone is not consultation. That the dates are free does not settle
-  it (BS11).
+  Against: the law speaks of advising somebody (H4.q1), and a date with its rule names no right and no duty. That the
+  dates are free does not help this side (BS11), and that the person asks speaks for the other one (H4.q1). For: the
+  words "interpretação e aplicação de normas jurídicas", and the exception for general information names public bodies
+  only (H4.q7). The default: the rule is applied only to the dates, units and amounts a person entered, and to units the
+  record worked out from a day's closing price and marks as an estimate, the same way for everyone, with its conditions
+  and source a tap away; the product never says what the person owes, may claim or should do, never answers a question
+  about their case, and never offers tax or legal advice (H4.q6). Read again beside "Before you sell" on 29 December
+  2026 (`docs/research/legal-before-you-sell-2026-12.md`): both rest on the same reading, that a date by one published
+  rule for everyone is not consultation. If that reading is wrong, the same crime could reach the dates, so the owner
+  weighs the two together.
 - **The email list.** It needs prior and express consent (D1.q5), the sender's name and a way out in each mail, its
   lines in the privacy notice, and a decision on where addresses are kept. Open as well: whether an address given for it
   brings the free record under Directive (EU) 2019/770 (H5.q5), whose recital 24 names "a name and email address" given
