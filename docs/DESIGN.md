@@ -462,7 +462,9 @@ yet. Each one's stories show it in every state built, in light and dark.
 - **Amount**: one sum, number of units or percentage, as the formatter wrote it. Inside an `AmountsHidden` that hides
   them, a solid bar in the colour of the words stands in its place. The page then holds no figure, and a screen reader
   hears the word that `AmountsHidden` was given. A bar is 4.6 em wide whatever the amount, or 6.6 em with `units`, for a
-  number of units in a list of facts, and never wider than its line. An amount alone keeps its own room.
+  number of units in a list of facts, and never wider than its line. An amount alone keeps its own room. A short one is
+  then as wide as a bar, so a row that holds an amount beside a label wraps, as `Row` does: large text puts the amount
+  below its label and not outside the row.
 - **Steady**: words with amounts in them, which take the same room whether these are hidden or not, so nothing below
   moves. Under the words lie two invisible layers that nothing reads out: the hidden words, and the shown ones with
   every digit as a 0. Zeros leave no figure in the page, and 0 is the widest digit in both typefaces, so they never take

@@ -154,6 +154,12 @@ const drawn = (inside: Element) => {
   return boxes;
 };
 
+/** What is drawn past the left or the right side of `box`. */
+const outside = (inside: Element, box: Element) => {
+  const { left, right } = box.getBoundingClientRect();
+  return drawn(inside).filter((piece) => piece.left < left - 0.5 || piece.right > right + 0.5);
+};
+
 /** The large sum starts at the left of its paragraph, which is one line high, in either state. */
 const largeInItsPlace = async (canvasElement: HTMLElement) => {
   const paragraph = canvasElement.querySelector('.text-display') as HTMLElement;
@@ -329,9 +335,7 @@ export const LargeText: Story = {
     for (const column of columns(canvasElement)) {
       column.style.width = '240px';
       for (const sentence of column.querySelectorAll('p')) {
-        const room = column.getBoundingClientRect();
-        const out = drawn(sentence).filter((box) => box.left < room.left - 0.5 || box.right > room.right + 0.5);
-        await expect(out, sentence.textContent ?? '').toEqual([]);
+        await expect(outside(sentence, column), sentence.textContent ?? '').toEqual([]);
       }
       await expect(column.scrollWidth).toBeLessThanOrEqual(column.clientWidth);
     }
@@ -355,6 +359,15 @@ const rows: InState = (hidden) => (
   </ul>
 );
 
+/** A figure and its bar end at the right of their line. */
+const atTheRight = async (values: Iterable<Element>) => {
+  for (const value of values) {
+    const line = value.parentElement as Element;
+    const ends = Math.max(...drawn(value).map((box) => box.right));
+    await expect(ends).toBeCloseTo(line.getBoundingClientRect().right, 0);
+  }
+};
+
 export const InARow: Story = {
   beforeEach: resetTextSize,
   render: () => <BothStates page={rows} />,
@@ -364,12 +377,7 @@ export const InARow: Story = {
     await expect(shown).toHaveAccessibleName('2 years, 11 months €1,500.00 3 Jan 2024 0.03791560 BTC');
     await expect(hidden).toHaveAccessibleName('2 years, 11 months hidden 3 Jan 2024 hidden');
     await expect(hidden.textContent).not.toMatch(FIGURE);
-    // A figure and its bar end at the right of their line.
-    for (const value of canvasElement.querySelectorAll('.nums')) {
-      const line = value.parentElement as Element;
-      const ends = Math.max(...drawn(value).map((box) => box.right));
-      await expect(ends).toBeCloseTo(line.getBoundingClientRect().right, 0);
-    }
+    await atTheRight(canvasElement.querySelectorAll('.nums'));
     await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
     setTextSize('200%');
     await expect(await atEveryWidth(canvasElement, unequal)).toEqual([]);
@@ -386,13 +394,13 @@ const FACTS: [lang: Lang, amount: string, units?: boolean][] = [
   ['pt-PT', '1250,03791560 LINK', true],
 ];
 
-const facts: InState = (hidden) => (
+const facts = (hidden: boolean, wraps: boolean) => (
   <dl>
     {FACTS.map(([lang, amount, units = false]) => (
       <AmountsHidden key={amount} hidden={hidden} word={WORD[lang]}>
-        <div lang={lang} className="flex justify-between gap-2">
-          <dt>{FACT[lang]}</dt>
-          <dd className="text-right font-strong">
+        <div lang={lang} className={wraps ? 'flex flex-wrap gap-x-2' : 'flex justify-between gap-2'}>
+          <dt className={cn(wraps && 'min-w-0')}>{FACT[lang]}</dt>
+          <dd className={cn('text-right font-strong', wraps && 'ml-auto min-w-0')}>
             <Sum units={units}>{amount}</Sum>
           </dd>
         </div>
@@ -401,24 +409,48 @@ const facts: InState = (hidden) => (
   </dl>
 );
 
-// A row that does not wrap squeezes what it can. An amount keeps its line there, and a bar its width, which would tell
-// something about the amount if it changed.
+const values = (column: HTMLElement) => [...column.querySelectorAll('dd')];
+
+/** The amounts that do not stand on one line. */
+const inPieces = ([shown]: Columns) =>
+  values(shown).flatMap((value) => (drawn(value).length > 1 ? [`${value.textContent} in pieces`] : []));
+
+/** The bars, when one of them has another width than its kind. */
+const uneven = ([, hidden]: Columns) => {
+  const wide = values(hidden).flatMap((value) => bars(value).map(ems));
+  return wide.join() === '4.6,4.6,6.6,4.6,4.6,6.6' ? [] : [`bars of ${wide} em`];
+};
+
+/** The rows with words, a figure or a bar outside them. */
+const pushedOut = (both: Columns) =>
+  both.flatMap((column) =>
+    [...column.querySelectorAll('dl > div')].flatMap((row, at) =>
+      outside(row, row).length > 0 ? [`row ${at} does not hold what is in it`] : [],
+    ),
+  );
+
+// How a list of facts is built. Its rows wrap, as `Row` does: an amount that lacks room beside its label goes below it,
+// and stays inside the row in large text too.
 export const ListOfFacts: Story = {
   beforeEach: resetTextSize,
-  render: () => <BothStates page={facts} />,
+  render: () => <BothStates page={(hidden) => facts(hidden, true)} />,
   play: async ({ canvasElement }) => {
-    const values = (column: HTMLElement) => [...column.querySelectorAll('dd')];
-    const inPieces = ([shown]: Columns) =>
-      values(shown).flatMap((value) => (drawn(value).length > 1 ? [`${value.textContent} in pieces`] : []));
-    const uneven = ([, hidden]: Columns) => {
-      const wide = values(hidden).flatMap((value) => bars(value).map(ems));
-      return wide.join() === '4.6,4.6,6.6,4.6,4.6,6.6' ? [] : [`bars of ${wide} em`];
-    };
+    await atTheRight(values(canvasElement));
+    const wrong = (both: Columns) => [...pushedOut(both), ...unequal(both), ...uneven(both)];
+    await expect(await atEveryWidth(canvasElement, (both) => [...wrong(both), ...inPieces(both)])).toEqual([]);
+    setTextSize('200%');
+    await expect(await atEveryWidth(canvasElement, wrong)).toEqual([]);
+  },
+};
+
+// What the component holds by itself. A row that does not wrap squeezes what it can: an amount keeps its line there,
+// and a bar its width, which would tell something about the amount if it changed.
+export const RowsThatDoNotWrap: Story = {
+  render: () => <BothStates page={(hidden) => facts(hidden, false)} />,
+  play: async ({ canvasElement }) => {
     await expect(
       await atEveryWidth(canvasElement, (both) => [...inPieces(both), ...unequal(both), ...uneven(both)]),
     ).toEqual([]);
-    setTextSize('200%');
-    await expect(await atEveryWidth(canvasElement, (both) => [...unequal(both), ...uneven(both)])).toEqual([]);
   },
 };
 
