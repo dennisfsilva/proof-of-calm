@@ -180,12 +180,13 @@ describe('turbo inputs', () => {
     expect(hashedFiles('@proofofcalm/content', 'test')).toEqual(expect.arrayContaining(read));
   });
 
-  // A cache hit restores the outputs only: without the report among them, tools/size/today.ts would
-  // measure the last real build's chunks against a dist from the cache.
-  it("cache the web build's chunk report with its dist", () => {
+  // A cache hit restores the outputs only: without the reports among them, tools/size/today.ts and documents.ts
+  // would measure the last real build's chunks against a dist from the cache.
+  it("cache the web build's chunk reports, one per document, with its dist", () => {
     const { outputs } = plan('@proofofcalm/web', 'build');
     expect(outputs).toContain('dist/**');
     expect(outputs).toContain('node_modules/.cache/chunk-report.json');
+    expect(outputs).toContain('node_modules/.cache/chunk-report-app.json');
   });
 
   // The web build renders the public pages at SITE_TODAY (apps/web/scripts/site-today.ts). Under strict

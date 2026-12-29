@@ -7,7 +7,7 @@ the deployment URL as its third argument, takes the URLs and the seed from `apps
 sets every warn to error, and keeps `errors-in-console` on the four seeded screens and the public Learn page at the production
 origin `https://proofofcalm.com` only, where no deployment protection is in the way), the styling
 lint (`lint/styles.ts`), message merging (`messages/merge.ts`), the secret scan of client bundles
-(`scan/secrets.ts`), Today's application code (`size/today.ts`), the `security.txt` check (`security-txt/check.ts`), the weekly report of the counts (`counts/report.ts`) and the local servers
+(`scan/secrets.ts`), Today's application code (`size/today.ts`), the two apps kept apart (`size/documents.ts`), the `security.txt` check (`security-txt/check.ts`), the weekly report of the counts (`counts/report.ts`) and the local servers
 (`serve/`). Content validation is `packages/content/scripts/validate.ts`. The reference-close
 pipeline (`tools/data/`, ADR-0036): its private store, pairs, readers, daily job, backfill, reference computation, store report, dataset writer, ECB rates writer and published-days check (`tools/data/published.ts`), `tools/data/README.md`.
 The coin catalogue's quarterly review (`catalogue/review.ts`, ADR-0052): its sources (`catalogue/sources.ts`),
@@ -116,8 +116,15 @@ Today chunk, its English messages (no other language's today chunk) and the larg
 `docs/ENGINEERING.md` §4 unless `--warn`, and exits 1 too, naming each module, when a counted chunk's app modules hold
 the coin catalogue or a module that imports it (the same section); a missing report, one without the plugin's fields or without
 the `planner.html` entry exits 2 with one line, also with `--warn`.
-The root `turbo.json` lists the report among the build's outputs, so a cache hit restores it with the
-`dist` it describes; it stays out of `dist`, which is deployed.
+The root `turbo.json` lists the reports among the build's outputs, so a cache hit restores them with the
+`dist` they describe; they stay out of `dist`, which is deployed.
+
+`size/documents.ts` (`node tools/size/documents.ts [planner report] [app report]`, the step after it) reads
+both reports, one per document of the web host, and prints a line for each. It exits 1, naming each module,
+when any chunk of one app holds a module of the other: the planner's are the nine feature folders it lists
+and `apps/web/src/main.tsx`, the new app's every other feature folder and `apps/web/src/next.*`. It exits 1
+too when the new app's start is over the limit of `docs/ENGINEERING.md` §4, and 2 with one line on a missing
+report or one that is not its document's.
 
 `serve/vercel-local.ts` is the local stand-in for Vercel (ADR-0045 §11 and its deviations): it serves a
 static build through its `vercel.json`, runs the API function from its bundle and compresses as Vercel
