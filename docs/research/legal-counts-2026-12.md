@@ -37,11 +37,12 @@ not mention a count that uses no cookie.
 **Question 1.** On our reading, no: counting a page request by its own path is not an access to the device, so it needs
 no consent under this rule and the count does not have to stop. No Portuguese or EU text found says this in so many
 words. Two German texts do (CN17, CN18). They bind nobody in Portugal, both are older than the EDPB's version 2.0, and
-the German conference left its paragraph out of the version in force without giving a reason. A third, on the page of
-Germany's federal authority, goes another way: it treats what a request carries as an access that needs no consent only
-while it serves nothing but showing the page the person asked for (CN20). The less sure part is a request that a script
-sends: the public page's for a coin's closes, which is counted today, and the app's for the day's prices, from April.
-The two answer links are less sure as well.
+the German conference left its paragraph out of the version in force without giving a reason. Germany's federal
+authority stands on both sides. It treats what a request carries from the device as an access that needs consent, unless
+it serves only to show the page the person asked for (CN20). It also says that the device rule does not reach an
+analysis that uses only what necessarily arrived in the server's logs (CN23). The less sure part is a request that a
+script sends: the public page's for a coin's closes, which is counted today, and the app's for the day's prices, from
+April. The two answer links are less sure as well.
 
 **Question 2.** On our reading, no, not without consent. Storing the time and using it to ask less often serves what the
 person asked for, on our reading; that step is open. Using it to choose between an address that is counted and one that
@@ -50,7 +51,7 @@ exception covers it.
 
 | What is counted | Is consent needed? | Grade | Main passages |
 |---|---|---|---|
-| Opens of a page, by its own path | No | Our own reading | CN7, CN10, CN12, CN17, CN18 against CN8, CN20 |
+| Opens of a page, by its own path | No | Our own reading | CN7, CN10, CN12, CN17, CN18, CN23 against CN8, CN20 |
 | Opens of the two answer pages, each a page of its own, with nothing added to the link | Leans to no | Open | CN10 on both sides, CN12, CN17 |
 | The public page's requests for a coin's closes, sent by its script and counted without the coin | Leans to no | Open | CN1, CN7 against CN9, CN11 |
 | The app's requests for prices, all at one address, each one counted | Leans to no | Open | CN1, CN7 against CN9, CN11 |
@@ -61,11 +62,12 @@ exception covers it.
 
 All passages were read on 29 December 2026. CN1 to CN16 were read by one agent, fetched again by a second, and corrected
 after that. CN17 to CN19 and CN21 were named by the second and fetched again by the agent that made the corrections.
-CN20 and CN22 were read by that last agent only. Each quote is word for word, checked by a script against a saved copy.
-CN3, CN14, CN16, CN21, CN22, the last quote of CN15 and the second of CN19 are parts of sentences. Four things were
-taken out of the copies before the check: the numbers of footnotes that stand against a word, the hyphens at line ends,
-the numbers of lines, and the page foot with its footnotes where a sentence runs over a page. "In English" and "Reading"
-are this file's own words, not the source's.
+That agent added CN20 and CN22, and a third fetched both again on the same day. The third named CN23, and a fourth
+fetched it again before it was written here. Each quote is word for word, checked by a script against a saved copy. CN3,
+CN14, CN16, CN21, CN22 but for its n.º 5, the last quote of CN15 and the second of CN19 are parts of sentences. Four
+things were taken out of the copies before the check: the numbers of footnotes that stand against a word, the hyphens at
+line ends, the numbers of lines, and the page foot with its footnotes where a sentence runs over a page. "In English"
+and "Reading" are this file's own words, not the source's.
 
 ### The rule
 
@@ -105,22 +107,42 @@ https://files.diariodarepublica.pt/1s/2022/08/15700/0000200137.pdf
 
 In English: articles 7 and 10 of Lei n.º 41/2004 are given the following wording.
 
-Reading: this is the latest act that the consolidated text at the Lisbon public prosecutor's office lists as changing
-Lei n.º 41/2004, and it leaves art. 5.º alone. That list is a secondary source. No later change was found.
+Reading: this act leaves art. 5.º alone, and no later change was found. The journal's own [list of
+changes](https://diariodarepublica.pt/dr/analise-juridica/modificacoes/lei/41-2004-480710) names two acts, this one and
+Lei n.º 46/2012. The journal's [consolidated
+text](https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2004-106523049) shows arts 5.º and 14.º as last changed
+by Lei n.º 46/2012, in force since 30 August 2012. It says of itself that it has no legal value. Both pages open only in
+a browser that runs their scripts.
 
-**CN22. Lei n.º 41/2004, art. 14.º, n.º 1, opening words and point e), as republished in the same place as CN2.** Read by
-one agent only.
+**CN22. Lei n.º 41/2004, as republished in the same place as CN2: art. 14.º, n.º 1, opening words and point e)
+(p. 4824), and n.º 5 (p. 4825); art. 13.º-F, n.º 1, last part (p. 4824); art. 15.º-C, parts of n.os 3 and 4 (p. 4825).**
 
 > 1 — Constitui contraordenação punível com a coima mínima de € 1500 e máxima de € 25 000, quando praticada por pessoas
 > singulares, e com coima mínima de € 5000 e máxima de € 5 000 000, quando praticada por pessoas coletivas:
 
 > e) A inobservância das condições de armazenamento e acesso à informação previstas no artigo 5.º;
 
-In English: not keeping to the conditions of article 5 for storing and accessing information is an administrative
-offence, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company.
+> 5 — A negligência e a tentativa são puníveis, sendo os limites mínimos e máximos da coima reduzidos a metade.
 
-Reading: this is an administrative offence and not a crime. The CNPD opens the case and sets the fine (art. 15.º, n.º 1).
-The republished text is of 2012, and the later act that was found leaves this article alone too (CN3).
+> devem notificar o infrator desse facto e dar-lhe a possibilidade de num prazo não inferior a 10 dias se pronunciar e,
+> se for caso disso, pôr fim ao incumprimento.
+
+> podendo o montante diário situar-se entre € 500 e € 100 000.
+
+> não podendo ultrapassar o montante máximo de € 3 000 000 nem a duração máxima de 30 dias.
+
+In English: not keeping to the conditions of article 5 for storing and accessing information is an administrative
+offence, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a legal person, such as a
+company or an association. Negligence and attempt are punished too, with both limits halved. The authorities have to
+notify the offender and give at least 10 days to answer and, where it applies, to stop. A daily payment can be set
+between EUR 500 and 100,000, for at most 30 days and EUR 3,000,000.
+
+Reading: this is an administrative offence and not a crime. Halved, the limits are EUR 750 to 12,500 for a person and
+EUR 2,500 to 2,500,000 for a legal person. The CNPD opens the case and sets the fine, and it can give a reprimand
+(art. 15.º, n.º 1). The notice does not rule out a fine, since it stands beside the other sanctions (art. 13.º-F, n.º 1,
+opening words). The CNPD can order the offender to stop (art. 13.º-F, n.º 2), and the daily payment is for an order that
+is not followed (art. 15.º-C, n.os 1 and 2). The republished text is of 2012, and the later act that was found leaves
+these articles alone too (CN3).
 
 ### The Portuguese authority
 
@@ -355,8 +377,9 @@ In English: only a targeted access falls under the German rule. The server has s
 and does not reach for information. The information was sent without the provider doing anything, so the rule does not
 cover it.
 
-**CN20. Germany's federal authority (BfDI), the page on the analysis of log files, three sentences in a row, two in a row
-and one.** Read by one agent only: the second reader's request was refused with the error 403.
+**CN20. Germany's federal authority (BfDI), the page on the analysis of log files, three sentences in a row, two in a
+row and one.** The page has no date. Its wording was changed after 7 February 2026, the day of the Internet Archive's
+copy, and it cites the EDPB's revised guidelines. So it is later than version 2.0 of these, unlike CN17 and CN18.
 https://www.bfdi.bund.de/DE/Buerger/Inhalte/Telemedien/LogFile_Analyse.html
 
 > Diese Übermittlung von auf den Endeinrichtungen der Nutzenden befindlichen Daten ist nur dann nicht als
@@ -374,15 +397,39 @@ https://www.bfdi.bund.de/DE/Buerger/Inhalte/Telemedien/LogFile_Analyse.html
 > Bei weiteren Verarbeitungen der Daten aus den Logfiles, wie beispielsweise die Verarbeitung zum Zwecke „Optimierung der
 > Webseite“ liegt regelmäßig eine Veränderung des Zwecks vor.
 
-In English: what a request carries from the device is no access that needs consent only if it serves nothing but showing
-the page the person expressly asked for. If the provider delivers only that page, no consent is needed, and the EDPB's
-revised guidelines ask for none either. It is different where the sending does not serve that, as with analysis tools or
+In English: what a request carries from the device is an access that needs consent, unless it serves only to show the
+page the person expressly asked for (§ 25(2) no. 2 TDDDG, the German form of the second exception in CN1). If the
+provider delivers only that page, no consent is needed, and the EDPB's revised guidelines ask for none either. It is
+different where the sending does not serve that and is not technically necessary for it, as with analysis tools or
 counting pixels. To process the log files further, for example to improve the site, is regularly a change of purpose.
 
-Reading: this cuts both ways. Against us: it treats a request as an access and lets it pass by the exception, and it puts
-analysis tools and counting pixels outside. For us: no such tool or pixel is used here, a page's request goes out only to
-show the page, and the later use of what arrived is treated as a new purpose under the rules on personal data, not as a
-new access to the device.
+Reading: this cuts both ways. Against us: it treats a request as an access and lets it pass by the exception, and it
+puts analysis tools and counting pixels outside that exception, so they need consent. For us: no such tool or pixel is
+used here, a page's request goes out only to show the page, and the later use of what arrived is treated as a new
+purpose under the rules on personal data, not as a new access to the device. The same authority says that last point
+outright in CN23.
+
+**CN23. The same authority (BfDI), the page on the analysis tool Matomo, one sentence and two in a row.** The page has
+no date. The last sentence is not in the Internet Archive's copy of 26 August 2025, so it is newer than that.
+https://www.bfdi.bund.de/DE/Fachthemen/Inhalte/Telemedien/Matomo.html
+
+> Diese Daten waren zuvor in der Endeinrichtung vorgehalten, so dass deren Übertragung an den Webserver im Regelfall als
+> Zugriff im Sinne des § 25 Abs. 1 TDDDG zu werten ist.
+
+> Es liegt demnach eine Lösung vor, welche ohne die oben dargestellten, zusätzlichen Speicherungen in der und Zugriffe
+> auf die Endeinrichtung Analysen ermöglicht. Der Anwendungsbereich des TDDDG ist bei ausschließlicher Nutzung der
+> notwendigerweise angefallenen Daten aus den Serverlogs entsprechend nicht eröffnet.
+
+In English: these data, the internet address and what the header holds among them, were in the device before, so sending
+them to the web server is as a rule an access. But there is a way to analyse without the further storing and accesses
+described above: where only the data that necessarily arrived in the server's logs is used, the TDDDG, the German act
+with the device rule, does not apply.
+
+Reading: of the texts read, this is the closest to our count, and it is for us. The first sending is an access that the
+exception covers, and the later use of what arrived is a matter for the rules on personal data alone. It has limits. It
+speaks of data that arise only to supply the website, and the same page says that sending data in order to use an
+analysis tool is not covered by the exception. So it does not help a request that is sent only to be counted. It is
+addressed to the bodies this authority supervises, and it binds nobody here.
 
 **CN21. The French authority (CNIL), recommendation on tracking pixels in e-mails, 12 March 2026, p. 3, part of a
 sentence.** https://www.cnil.fr/sites/default/files/2026-04/recommandation-pixels_de_suivi.pdf
@@ -475,8 +522,10 @@ Everything in this section is our own reading.
   The person opens the page, the browser asks for it, and the request is the same with the count or without it.
 - The pixel's request "would otherwise not have occurred", and the tracked link carries something "not relevant in terms of
   resource identification" (CN10). A page's own path is only what is needed to find the page.
-- The German authorities describe adding one to a page's counter as the plain form of counting, and set it apart from tools
-  that collect more about people (CN12). Two of them say that what a request necessarily sends is no access (CN17, CN18).
+- The German authorities describe adding one to a page's counter as the plain form of counting, and set it apart from
+  tools that collect more about people (CN12). Two of them say that what a request necessarily sends is no access (CN17,
+  CN18). A third says that the device rule does not reach an analysis that uses only what necessarily arrived in the
+  server's logs (CN23).
 
 **Against.**
 
@@ -492,8 +541,9 @@ Everything in this section is our own reading.
   "In the same manner".
 - "Stored information" is wide: "information already existing on the terminal equipment, regardless of the source or nature
   of this information" (paragraph 39).
-- One authority treats what any request carries as an access that passes only by the exception (CN20), and another calls
-  the collecting of what a pixel's request carries a reading on the device (CN21). Neither speaks of a page's own path.
+- One authority treats what any request carries as an access that passes only by the exception (CN20, CN23), although it
+  is for us on the later use of what arrived (CN23). Another calls the collecting of what a pixel's request carries a
+  reading on the device (CN21). Neither speaks of a page's own path.
 - If the count were an access, no exception would save it. Counting for the owner is not what the visitor asked for (CN11),
   today's rule has no exception for a service's own audience figures (CN19), and the CNPD is strict on analytics (CN4). So
   all of it rests on the first step.
@@ -517,13 +567,14 @@ carrying that over is our inference. All of this holds only while nothing more i
 the answer, and the device keeps no note of it.
 
 **The requests a script sends, for a coin's closes and for the day's prices.** These are open, and here are both sides. A
-script sends them, which is the EDPB's form of an instruction (CN7), and the server that receives need not be the one that
-instructs (paragraph 42). Whether the app's request is sent depends on what the device already holds. For the prices
-themselves the request is strictly necessary for a service the person asked for, on our reading (CN1, CN2). Against
-counting it: information used for two purposes is exempt only if both are (CN11), and that a request came at all tells
-the server a little about what the device holds (CN9). For counting it: the request goes out for the prices alone, at the
-same address and at the same moment as it would without a count. Nothing further is taken from the device, and the number
-is made at the server from what arrived. We find the second side stronger. No text read decides it.
+script sends them, which is the EDPB's form of an instruction (CN7), and the server that receives need not be the one
+that instructs (paragraph 42). Whether the app's request is sent depends on what the device already holds. For the
+prices themselves the request is strictly necessary for a service the person asked for, on our reading (CN1, CN2).
+Against counting it: information used for two purposes is exempt only if both are (CN11), and that a request came at all
+tells the server a little about what the device holds (CN9). For counting it: the request goes out for the prices alone,
+at the same address and at the same moment as it would without a count. Nothing further is taken from the device, and
+the number is made at the server from what arrived. CN23 is on this side too, if fetching the prices is part of
+supplying the service; that step is ours. We find the second side stronger. No text read decides it.
 
 Until it is settled, the default of `docs/LEGAL.md` §9 fits: count by the method, the path and the UTC day and nothing
 else, tell of the count in the privacy notice, and never say that the law exempts it. The app's part is not built yet.
@@ -569,10 +620,15 @@ authority's guidance (CN6). None of this is Portuguese law today.
 
 ### What it would cost to be wrong
 
-If a count were an access without consent, it would be an administrative offence and not a crime: EUR 1,500 to 25,000 for
-a person and EUR 5,000 to 5,000,000 for a company (CN22). The CNPD could also order that it stops, and then the figures
-end. No case was found in which it, or another authority read here, fined a site for counting requests at its own server
-by their path. That none was found is not proof that there is none.
+If a count were an access without consent, it would be an administrative offence and not a crime: EUR 1,500 to 25,000
+for a person and EUR 5,000 to 5,000,000 for a legal person, with both limits halved for negligence (CN22). Whether a
+count that goes on after its risk was weighed in writing would still be negligence is open. The CNPD would have to send
+a notice first, with at least 10 days to answer and to stop, and that does not rule out a fine. It could also order that
+the count stops, and then the figures end. If an order is not followed, a daily payment of EUR 500 to 100,000 can come
+on top, for at most 30 days and EUR 3,000,000 (CN22).
+
+No case was found in which the CNPD, or another authority read here, fined a site for counting requests at its own
+server by their path. That none was found is not proof that there is none.
 
 ## Not established
 
@@ -603,10 +659,9 @@ by their path. That none was found is not proof that there is none.
   judiciary's council gave no results without running its scripts. A web search found no ruling on this question.
 - **The EU's own courts:** no ruling on a count at the server was found. Neither this search nor the one of the earlier
   read was exhaustive.
-- **Lei n.º 41/2004 as in force today.** The journal's own consolidated text could not be read, since its page runs on
-  scripts. That art. 5.º has stood unchanged since 2012 rests on CN2, CN3 and a secondary consolidated text.
-- **CN20 and CN22 have been read by one agent only.** The answer does not rest on them: the first stands among the points
-  against, the second says what a mistake would cost.
+- **Every act since 2022, one by one: not read.** That arts 5.º and 14.º of Lei n.º 41/2004 stand as they were
+  republished in 2012 rests on the journal's list of changes and on its consolidated text, which has no legal value
+  (CN3).
 - **The Council's pages** (CN15) were read as text and not by eye.
 - Whether the counts touch the GDPR was not asked here.
 
@@ -635,8 +690,9 @@ If a later read puts the count inside the rule, the count stops (`docs/LEGAL.md`
 
 ## The second read
 
-ADR-0062 asks that a second agent fetches each source again. All reads are of 29 December 2026. The second agent compared
-every quote with its own fresh copy by a script.
+ADR-0062 asks that a second agent fetches each source again. All reads are of 29 December 2026. The second agent
+compared every quote with its own fresh copy by a script. CN20 and CN22 had their second read later that day, by another
+agent and in the same way, and CN23 came out of it.
 
 ### The verification table
 
@@ -659,8 +715,9 @@ every quote with its own fresh copy by a script.
 | CN15 | The Council would exempt them in the directive | The Council's document | The same | Found. The operative words, and that a Portuguese act is needed, were left out |
 | CN16 | The proposal is not adopted | The Parliament's file | The same | Found and read otherwise: two committees had given opinions |
 | CN17, CN18, CN19, CN21 | What a request necessarily sends; no such exception today; a pixel in an e-mail | Named by the second agent, from its own copies | Fetched again and checked by the agent that made the corrections | Found |
-| CN20 | A request is an access that passes only by the exception | By the agent that made the corrections | The second agent's request was refused with the error 403 | Not read a second time |
-| CN22 | What a breach of art. 5.º costs | By the agent that made the corrections, in the text of CN2 | None | Not read a second time |
+| CN20 | A request is an access that passes only by the exception | By the agent that made the corrections | The same page, by a third agent. The error 403 that had stopped the second did not come back | Found and read the same way. The English left out half of the test, and what the same authority says of server logs was missing (CN23) |
+| CN22 | What a breach of art. 5.º costs | By the agent that made the corrections, in the text of CN2 | The same, and the journal's consolidated text, by the third agent | Found and read the same way. The halved limits, the notice and the daily payment were left out |
+| CN23 | An analysis that uses only what necessarily arrived in the server's logs is outside the device rule | Named by the third agent, from its own copy | Fetched again and checked by a fourth, which wrote it here | Found and read the same way. The page's sentence that the sending itself is as a rule an access was added |
 
 ### The corrections made after it
 
@@ -679,3 +736,6 @@ every quote with its own fresh copy by a script.
 - What it would cost to be wrong has its own heading, with the fine (CN22).
 - What the CNPD said in July 2026 about guidance it was asked for is told with its words.
 - "What this adds" credits paragraph 44 to the earlier read that holds it.
+- After the second read of CN20 and CN22: the federal authority stands on both sides (CN20, CN23); the English of CN20
+  has the whole test; the cost has the halved limits, the notice and the daily payment (CN22); and the journal's own
+  consolidated text was read, so CN3 no longer rests on a secondary source.
