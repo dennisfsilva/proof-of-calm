@@ -1952,7 +1952,7 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
 - Above `STRIPE_CROWD` purchases, those of one month with the same full years become one stripe
   (`monthly`). It has the id and the date of its first purchase, their known costs and their `unknown`
   added up, and no coin when they are of several.
-- `withoutWidth` counts the purchases of the stripes whose `cost` is 0, for the line under the strip. A
+- `withoutWidth` counts the purchases of the stripes with `share` 0, for the line under the strip. A
   purchase without a cost in a month's stripe that has a width is not counted, since that stripe can be seen.
   When no cost is above 0 every stripe has a width, and it is 0.
 - `ageLine` is what the line under the strip says. It counts every purchase held, with or without a cost:

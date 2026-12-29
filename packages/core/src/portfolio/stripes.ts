@@ -86,7 +86,7 @@ export function purchaseStrip(purchases: readonly StripeSource[], today: Calenda
       share: isZero(total) ? ratio('1' as Ratio, String(found.length) as Ratio) : ratio(cost, total),
     };
   });
-  const flat = isZero(total) ? [] : stripes.filter(({ cost }) => isZero(cost));
+  const flat = stripes.filter(({ share }) => isZero(share));
   return { stripes, monthly, withoutWidth: flat.flatMap(({ purchases }) => purchases).length };
 }
 
