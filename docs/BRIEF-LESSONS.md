@@ -1737,3 +1737,31 @@ the build prompt.
 - A mend for large text or a narrow place is compared with the version before at 100 % too, over many
   widths, and looked at: a small fold kept inside its card at 200 % began to wrap at 100 % in the next
   parent, and its story allowed two lines (#967; session 4, #875, 2026-12-29).
+- A rule taken from a drawing is tried with uneven data before it becomes a design note. The approved
+  drawing's people buy the same amount every month; with purchases of €25 to €200, one pair of
+  neighbouring stripes in five had nothing between them, and a year of bonuses left a gap at the strip's
+  end (#971; session 5, #876, 2026-12-29).
+- A test asks for a state directly and not through a figure that usually goes with it. "Has no cost" was
+  read from a width of 0, and before a page is measured every stripe has that width (#971; session 5,
+  #876, 2026-12-29).
+- A mend of a layout is measured in Chromium and WebKit before it goes into a brief, and the script goes
+  with it. The obvious one for an amount in a tight row, `1fr` with `min-width: 0`, worked in WebKit only
+  (session 5, #876, 2026-12-29).
+- A part that always keeps the room of its longer state is also tried with the shortest content: the bar
+  for a hidden amount is wider than `€1.11`, so a row that fitted as plain text pushed the shown figure
+  69 px out at 200 % (session 5, #876, 2026-12-29).
+- A list of facts, like any row with an amount beside a label, wraps from its first story on
+  (`docs/DESIGN.md` §8, **Amount**; session 5, #876, 2026-12-29).
+- The design note of a money branch gives its cases worked by hand and names a model written apart from
+  the code. The model found the one fault of `held.ts` while it was built, in the digits of two costs
+  passed on together, and the model the reviewer wrote for themself then found none in 60,000 records
+  (#973; session 5, #876, 2026-12-29).
+- A type does not accept what its function must not be given. `purchaseStrip` said "still held" in a
+  comment and took a sold purchase without complaint, since the core's purchases fit its type; each
+  branch was right alone, and only the integration read, which handed the one's result to the other, saw
+  a full strip for somebody who had sold everything (#975; session 5, #876, 2026-12-29).
+- A story that measures text waits for `document.fonts.ready`, and compares an SVG text by its own
+  geometry (`getStartPositionOfChar`, `getEndPositionOfChar`) and never by its box: Chromium rounds the
+  width of that box up to a whole pixel. A comparison with half a pixel to spare passed on Windows and in
+  one run of CI and failed in the next, on a branch that did not touch it (#976; session 5, #876,
+  2026-12-29).
