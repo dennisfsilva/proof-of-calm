@@ -10,7 +10,8 @@ before building either.
 Other products show what crypto did today. This one shows what a person did, and when. How long something has been held
 is the one number that only goes up, and the record is the proof of it.
 
-- **The headline**: "Every purchase has a birthday." «Cada compra faz anos.»
+- **The headline**: "Your crypto, purchase by purchase." «A tua cripto, compra a compra.» It says what the product
+  keeps, and the strip under it shows the age (ADR-0073).
 - **The sentence under it**: "A private record of the crypto you buy: what you paid, what it is worth, and how long you
   have held it." «Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.»
 - **The motto**: "Proof of work. Proof of stake. Proof of calm." It stands on the landing page, under the strip and at
@@ -20,8 +21,9 @@ is the one number that only goes up, and the record is the proof of it.
   price a day, nothing that blinks, and a picture that looks the same on the worst day as on the best.
 
 Rejected: calm as the headline, which others in this market say already and which tells nobody what the thing does;
-every cue of a meditation app (breathing, sleep, wellness, soft mist), which is a different product and a trade-mark
-risk (`docs/LEGAL.md` §9).
+"Every purchase has a birthday.", the headline until 29 December 2026, which is easy to remember and does not say what
+the thing is; every cue of a meditation app (breathing, sleep, wellness, soft mist), which is a different product and a
+trade-mark risk (`docs/LEGAL.md` §9).
 
 ## 2. The voice
 
@@ -32,7 +34,7 @@ Plain and human, with short words and verbs that do something. Serious about mon
 
 | It does | It never does |
 |---|---|
-| Marks time: "Your purchase of 15 December 2025 turns one today." | Praise holding: "You held through it all." |
+| Says how long: "The oldest purchase is 2 years, 11 months old." | Praise holding: "You held through it all." |
 | Praises care, seldom: "Backed up today. A minute well spent." | Praise a purchase or an amount: "Great buy." |
 | Says a bad day in figures and words: "€2,063.40 less (−33.3 %) than the €6,195.14 you have invested." | Comfort with the future: "It always comes back." |
 | Says what it cannot do: "We have no copy, so we could never give yours back." | Urge what comes next: "Keep it up." "Stay the course." |
@@ -40,8 +42,8 @@ Plain and human, with short words and verbs that do something. Serious about mon
 
 The last three rows are law and not taste. Comfort about the future is a false claim about a price, and a push made for
 one person is where regulated advice begins (`docs/LEGAL.md` §2, lines 3 and 1). The first two are taste, and they can
-be argued with, except beside the mark of a birthday, where praise of a purchase, a sale or holding stays out
-(`docs/LEGAL.md` §9).
+be argued with, except beside a purchase's age, its shade and its yearly lines, where praise of a purchase, a sale or
+holding stays out (`docs/LEGAL.md` §9).
 
 ### The dial
 
@@ -75,11 +77,11 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 |---|---|---|
 | Home, where one stands | Your crypto is worth €5,576.20, €618.94 less (−10.0 %) than the €6,195.14 you have invested over 27 purchases since January 2024. | A tua cripto vale 5576,20 €. São 618,94 € a menos (−10,0 %) do que os 6195,14 € que investiste em 27 compras desde janeiro de 2024. |
 | The buy day | Today is your buy day: €100 of Bitcoin, as you planned. Bought it? Add the purchase. | Hoje é o teu dia de compra: 100 € de Bitcoin, como planeaste. Se já compraste, adiciona a compra. |
-| A birthday | Your purchase of 15 December 2025 turns one today. | A tua compra de 15 de dezembro de 2025 faz hoje um ano. |
+| Under the strip, every day | The oldest purchase is 2 years, 11 months old. 15 of the 27 are at least a year old. | A compra mais antiga tem 2 anos e 11 meses. 15 das 27 já fizeram um ano. |
 | The first purchase, saved | One stripe, all yours. | Uma risca, toda tua. |
 | A backup | It is in your downloads. Now put it somewhere that is not this device. | Está nos ficheiros descarregados. Agora guarda-a num sítio que não seja este dispositivo. |
 | After a sale | Stripes get narrower with a sale. They never lose a shade. | Com uma venda as riscas ficam mais estreitas. Nunca perdem tom. |
-| A year with no purchase | A year without a purchase is a year the others got older. | Um ano sem compras é um ano em que as outras fizeram anos. |
+| A year with no purchase | A year without a purchase is a year the others got older. | Um ano sem compras novas. As que já tinhas ficaram um ano mais velhas. |
 | A wrong file | This file could not be read. Your record has not changed. | Não foi possível ler este ficheiro. O teu registo não mudou. |
 | The rule | In Portugal, a gain on crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted. | Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS, e as perdas também não se podem abater. |
 | Privacy | The app asks our server for the price of your coins, and never says how much you have. | A aplicação pergunta ao nosso servidor o preço das tuas moedas, e nunca lhe diz quanto tens. |
@@ -102,9 +104,9 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 - Controls stand in the infinitive: «Adicionar uma compra», «Guardar compra», «Importar um ficheiro».
 - The product's name is masculine: «o Proof of Calm».
 - With "tu", a bare «Compra Bitcoin» is an order to buy. A row of the record says «Compra de Bitcoin», «Venda de Ether».
-- Coins keep their capital. Bitcoin is feminine («A Bitcoin de 15 de dezembro de 2025 faz um ano»), Ether masculine («O
-  Ether de março faz dois anos»).
-- What English says with "held", Portuguese says as people do: «contigo há 2 anos», «faz três anos».
+- Coins keep their capital. Bitcoin is feminine («A Bitcoin de 15 de dezembro de 2025 já fez um ano»), Ether masculine
+  («O Ether de março tem dois anos»).
+- What English says with "held", Portuguese says as people do: «contigo há 2 anos», «tem 2 anos».
 - How numbers, dates, coins and controls are written: `docs/CONTENT-STYLE.md` §4 and §9.
 
 ## 3. The words
@@ -125,8 +127,8 @@ One word for one thing, in labels, sentences and documents. A familiar word alwa
 | What an exchange charges; what a network takes | fees; network fee | comissões; taxa de rede | «comissão de rede» |
 | The day's price | the last close | o último fecho | live price |
 | A figure worked out and not typed | estimated, "about" | estimado, «cerca de» | the sign ≈ |
-| How long | held for 2 years, 11 months | contigo há 2 anos e 11 meses | Day 1,065; HODL |
-| Each full year | birthday; "turns three" | aniversário; «faz três anos» | milestone, streak, badge, level |
+| How long | held for 2 years, 11 months; "2 years, 11 months old" | contigo há 2 anos e 11 meses; «tem 2 anos e 11 meses» | Day 1,065; HODL |
+| A full year | "a year old"; "turned a year old in 2026" | «já fez um ano»; «em 2026 fez um ano» | birthday, «aniversário», «faz anos»; milestone, streak, badge, level |
 | A rule's date | "turns 365 days old on …" | «faz 365 dias a …» | "reaches", which makes a goal of it; tax-free, unlocked, eligible |
 | The picture | the strip, a stripe, a shade | a faixa, uma risca, um tom | bar chart, timeline |
 | The monthly reminder | Plan; your buy day | Plano; o teu dia de compra | strategy, recurring buy |
@@ -160,9 +162,8 @@ One word for one thing, in labels, sentences and documents. A familiar word alwa
   on top of another. Controls are at least 44 px high, main buttons 52.
 - **The mark** is four stripes in a rounded square, dark and wide at the left, light and narrow at the right, with the
   last one wide enough to be seen at 16 px. It is settled.
-- **Motion** happens once and because of something the person did or a day that came: a stripe opens while a purchase is
-  typed, fills on Save and takes its next shade on its birthday, each in about a second. Nothing loops, and with reduced
-  motion nothing moves.
+- **Motion** happens once and because of something the person did: a stripe opens while a purchase is typed and fills on
+  Save, each in about a second. Nothing loops, and with reduced motion nothing moves.
 
 There is no setting for colours and no other set to buy. The shades are a key that the line under the strip, Help and
 the shared picture explain, so a second key would break the first. Whoever wants no colour takes the strip off Home in
@@ -171,7 +172,7 @@ Settings.
 ## 5. The signature: the strip
 
 A stripe for every purchase a person still holds, the oldest at the left, as wide as what was paid for it and a shade
-deeper on every birthday. It always fills the width.
+deeper for every full year held. It always fills the width.
 
 - **It holds no price.** A bad day does not change it. That is the product's whole argument in one picture.
 - **It never stands without its line**: "A stripe for each purchase: wider for more money, deeper for longer held." «Uma
@@ -190,11 +191,12 @@ deeper on every birthday. It always fills the width.
 - **It is the key to the chart**, which shows the value over time in the same shades, with what was invested as a step
   line in ink. The chart and the calendar of the first weeks are described with the screens.
 
-### The marks of a birthday
+### What a full year leaves
 
-On each anniversary of a purchase, in every country: its next shade, a notch on its band, and a dated line that says
-what it was worth that day. Home says one sentence ("Your purchase of 15 December 2025 turns one today.") and the stripe
-changes its shade once, in front of the person who opens the app that day. A sale takes none of it away.
+For each full year a purchase is held, in every country: its next shade, a notch on its band, and a dated line on its
+own page that says what it was worth that day. No screen announces the day or shows when the next one is (ADR-0073): the
+shade is there when the app is next opened. Where a country has a rule, Plan and the calendar file show the rule's own
+date, which is another fact. A sale takes none of it away.
 
 A mark states that time has passed. It is no tax result, no praise and no target: the date of a country's rule stands
 beside it as a separate fact, a date ahead is only a date, and neither the person nor the record ever gets a mark, a
@@ -209,7 +211,6 @@ to a price, an amount or how often somebody opens the app.
 |---|---|
 | The first purchase | It fills the whole strip: "One stripe, all yours." |
 | A purchase saved | Its pale stripe fills with colour from the ground up |
-| A birthday | The stripe takes its next shade |
 | A month, a year | Two quiet pages: what was bought, how old it all is, what was worth remembering |
 | The picture to share | The year's strip with a count and the oldest age. No amounts, no coins, and nobody sees it unless it is shown |
 
@@ -233,6 +234,7 @@ Experiments by regulators tie several of these to more trading (`docs/research/p
 | Green and red | An alarm on every bad day, and like every other finance app |
 | "The letter": Home as a page to read, one ink | The most trusted of six and the least remembered. The fallback if people cannot read the strip (ADR-0066) |
 | Ranks by colour for a person | A sale would take the highest rank first, and a next level leans towards advice |
+| A birthday for every purchase: a line on the day, a list of the days ahead | Whoever buys on the same day of every month would meet one on every buy day, and after a few years several at once. Whoever has few purchases would hardly ever meet one (ADR-0073) |
 | Colour themes, free or paid | A second key breaks the first, and a set somebody needs in order to see may not cost money |
 | "Day 1,065" as the large figure | Nobody counts their life in days. Years and months are how people say an age |
 | Holdings named "Portfolio", the record named "Record" | The first promises advice on a mix of assets; the second was refused with the old prototype |

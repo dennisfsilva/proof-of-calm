@@ -12,7 +12,7 @@ record page of M3; the documents that say "as built" describe those. The approve
 ## 1. What it is
 
 **A private long-view tracker for crypto that people buy to hold.** Every purchase in one place: what was invested
-against what it is worth, how long each one has been held, and the day it turns a year older.
+against what it is worth, and how long each one has been held.
 
 - **A tracker by structure**, so that a stranger knows at a glance what it is: Home, Holdings, Transactions, Plan.
 - **Time is its signature.** Other tools lead with the day's change. This one shows how long each purchase has been
@@ -32,10 +32,10 @@ Never claimed, because it is not true:
 
 **First, a person in Portugal who buys crypto to keep it.** They put in a little money most months, or now and then, at
 one or two exchanges. Some have moved coins to a wallet of their own. They seldom sell. They look when something reminds
-them, and once a year somebody asks for dates they never wrote down. "É a 1ª entrada que conta para os 365 dias?", one
-of them asked in a forum about buying every month. Most hold little: 54 % of the euro area's holders had under EUR 1,000
-in November 2024. They read Portuguese or English. This picture comes from surveys, forums and reviews. No holder has
-been asked yet.
+them, and once a year somebody asks for dates they never wrote down. Which purchase the 365 days count from is a known
+question: "É a 1ª entrada que conta para os 365 dias?" is a chapter of its own in a video on crypto tax that a
+Portuguese forum links to. Most hold little: 54 % of the euro area's holders had under EUR 1,000 in November 2024. They
+read Portuguese or English. This picture comes from surveys, forums and reviews. No holder has been asked yet.
 
 **English serves everyone else.** Two languages, and no third until a new decision.
 
@@ -44,7 +44,7 @@ been asked yet.
 | Portugal | Everything, with the 365-day rule, its conditions and its source |
 | Germany | The record, and dates under § 23 EStG for purchases up to 31 December 2026. A later purchase shows its date marked as depending on a law not yet made. Not a launch market |
 | Another country whose holding rule has been read | The record, with that rule |
-| A country without such a rule | The record with its birthdays, and no rule's date anywhere |
+| A country without such a rule | The record with the age of every purchase, and no rule's date anywhere |
 | The United Kingdom | One plain page and the legal pages (ADR-0029). Being wrong there is a crime, so it stays shut until it is read |
 
 The rules themselves: `docs/JURISDICTIONS.md`.
@@ -66,15 +66,15 @@ missing, so that they find out before they begin.
 | "I have a new phone." | Not to lose anything | Back up, Restore, Move to another device |
 | "It is December." | A look back worth having | A month in short, a year in review, and a picture to show that holds no amounts |
 
-The reason to come back is a date or an act of one's own, and never the price: a birthday, the buy day, a purchase just
-made, the end of a month or a year.
+The reason to come back is a date or an act of one's own, and never the price: the buy day, a purchase just made, the end
+of a month or a year.
 
 ## 4. What is in, and what is out
 
 **In, and free**: every purchase, sale and transfer without a limit; the strip, the chart and the table; the age of each
-purchase, its birthdays and its rule's date; import, export and backup; a plan, which is a reminder the person sets; a
-month in short and a year in review; a theme, two languages, and a switch that hides every amount. All of it offline and
-without an account.
+purchase, its lines year by year and its rule's date; import, export and backup; a plan, which is a reminder the person
+sets; a month in short and a year in review; a theme, two languages, and a switch that hides every amount. All of it
+offline and without an account.
 
 **Out, by choice.** The law asks for almost none of this. It is what the product thinks of its trade:
 
@@ -83,6 +83,7 @@ without an account.
 | News, a sentiment gauge, market movers | They are about other people's money, and they are everywhere already |
 | Price alerts, an intraday view, a live price | "Your phone has enough to say." When Israel stopped its retirement funds from leading with short-term returns, trading fell by about 30 % |
 | Points, levels, streaks, collectibles, leaderboards, a social feed, a party for a purchase | Regulators' experiments tie several of them to more trading, and none of them keeps a better record. A level to reach, or a reward for holding on, would also push one person to hold (`docs/LEGAL.md` §2, line 1) |
+| A birthday for each purchase: a line on the day, a list of the days ahead | Whoever buys on the same day of every month would read the same line every month (ADR-0073) |
 | A chat | Somebody would ask it about their taxes or their next purchase, and it may answer neither (`docs/LEGAL.md` §2) |
 | A forecast, a goal with a finish line | The first is a guess. The second makes holding a target, and it is the person's business |
 | Exchange logins and keys, wallet addresses | None of our business, and nothing to steal |
@@ -160,7 +161,7 @@ the figures of §8 say more.
 | By | What | Who can hold it up |
 |---|---|---|
 | January and February 2027 | For the public site: an address that is not a home, a mailbox that works, the paid hosting plan. For the sale in May: the legal form, which does not hold up the site (`docs/LEGAL.md` §7) | the owner alone |
-| **28 February 2027** | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the pages that are tools (the holding-date calculator, what to keep, one sourced guide) | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
+| **28 February 2027** | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the pages that are tools (what to keep, one sourced guide and, if the owner keeps it, the holding-date calculator: `docs/UX.md` §3) | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
 | **1 April 2027** | The free app. Portugal's filing season runs from 1 April to 30 June | |
 | 31 May 2027 | Exchanges' first reports under the European rules reach the tax authority | |
 | about May 2027 | Plus, if everything in §6 is true | the owner, a merchant, Kraken and Bitstamp |

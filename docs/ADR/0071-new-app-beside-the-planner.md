@@ -1,6 +1,6 @@
 # ADR-0071: The new app is built beside the planner and takes its place in one switch
 
-Status: Accepted · Date: 2026-12-27 · Deciders: the re-plan's session, on the owner's instruction to plan M4 and M5 again (#932) · Supersedes in part ADR-0045 (one document for every app route) and ADR-0033 (the address an installed app opens on)
+Status: Accepted; superseded in part by ADR-0073 (where the site's button leads until the app opens) · Date: 2026-12-27 · Deciders: the re-plan's session, on the owner's instruction to plan M4 and M5 again (#932) · Supersedes in part ADR-0045 (one document for every app route) and ADR-0033 (the address an installed app opens on)
 
 ## Context
 

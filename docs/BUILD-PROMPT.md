@@ -1,11 +1,11 @@
 # Proof of Calm: what this repository adds to the process
 
 **The direction** is in `docs/PRODUCT.md`, `docs/BRAND.md` and `docs/UX.md`, drawn screen by screen in
-`docs/design-reference/README.md` and decided in ADR-0065 to ADR-0072. The owner approved the direction
-on 2026-12-25 and the screens on 2026-12-27; where a session decided something, the record's Deciders
-line says so. These records supersede ADR-0060 and ADR-0064, and ADR-0061's order and its rule for
-adding anything. What gets built when, and what holds in every session of the running milestone:
-`docs/ROADMAP.md`, "From M4 on".
+`docs/design-reference/README.md` and decided in ADR-0065 to ADR-0073. The owner approved the direction
+on 2026-12-25 and the screens on 2026-12-27, and took the birthdays out on 2026-12-29 (ADR-0073); where a
+session decided something, the record's Deciders line says so. These records supersede ADR-0060 and
+ADR-0064, and ADR-0061's order and its rule for adding anything. What gets built when, and what holds in
+every session of the running milestone: `docs/ROADMAP.md`, "From M4 on".
 
 The process is the `crew` plugin: sessions run with `/crew:next-checkpoint`, `/crew:progress` shows
 where things stand, and the plugin's README owns the roster, the loop, the tier model and the three

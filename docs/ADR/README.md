@@ -21,9 +21,11 @@ re-plan that followed it the same day, with the owner's answers. ADR-0063 record
 record of 2026-12-08, decided on the owner's delegation for the unattended M3 run. ADR-0064
 records the owner's re-plan of 2026-12-14: M4 before the first share, gate 1 read after M4's launch.
 ADR-0065 to ADR-0070 record the rework of December 2026 (#932), which the owner approved on screen on 2026-12-27:
-the product, its picture and voice, its structure, its offer, the legal lines and the calendar. They replace
-ADR-0041, ADR-0060 and ADR-0064. Start with them. ADR-0071 and ADR-0072 record what the re-plan of the same day decided on top of
-them: how the new app is built beside the planner, and what a record without a plan stores and counts.
+the product, its picture and voice, its structure, its offer, the legal lines and the calendar. They replace ADR-0041,
+ADR-0060 and ADR-0064. Start with them. ADR-0071 and ADR-0072 record what the re-plan of the same day decided on top of
+them: how the new app is built beside the planner, and what a record without a plan stores and counts. ADR-0073 records
+the owner's decision of 2026-12-29: a purchase has an age and no birthday, and the landing page says what the product
+keeps.
 
 The "Applies to" column names the paths or packages a change must read the ADR for; the rules files
 in `.claude/rules/` list them per path.
@@ -94,14 +96,15 @@ in `.claude/rules/` list them per path.
 | 0062 | Legal and trade-mark questions are answered by research on primary sources, not by a hired lawyer or attorney | Accepted; superseded in part by 0066 and 0069 (the filing; the cautious default) | `docs/LEGAL.md`, `docs/BENCHMARK.md`; the legal and trade-mark research files; `.claude/rules/legal.md` |
 | 0063 | The measurement record: path counts at the server per UTC day, and an opt-in monthly ping | Accepted; gate 1's read moved after M4's launch by 0064 (its Reading of 2026-12-14); superseded in part by 0070 (what is counted; gate 1's numbers and report) | `apps/web` (the counted paths, the counts' store; the ping's route, M4); the site pages (the doors, the price page, the keep page); `docs/LEGAL.md` (the Privacy text, the cookie-free statement); `packages/app` features: settings (the ping's switch, M4) |
 | 0064 | M4 before the first share: gate 1 read after the launch, Hobby until then, and no recurring cost before it | Accepted; superseded by 0070 | `docs/ROADMAP.md` (M3's close, Gate 1, M4); `docs/RELEASE.md`'s launch list; `docs/LEGAL.md` §5 and §9; `docs/OWNER-SETUP.md` §3 |
-| 0065 | A private long-view tracker for crypto bought to hold, Portugal first | Accepted | the product's scope; the countries whose dates are shown; `packages/app` features |
-| 0066 | Time, kept: the strip, the marks and the voice | Accepted | `packages/ui` (tokens, charts); every piece of copy; the site pages; `docs/design-reference/` |
-| 0067 | A public site, and an app of four destinations that opens without an account | Accepted | the site pages; `packages/app` features; `packages/app/src/lib/navigation`; the prices a screen shows |
+| 0065 | A private long-view tracker for crypto bought to hold, Portugal first | Accepted; superseded in part by 0073 (the day a purchase turns a year older, as part of what the product is) | the product's scope; the countries whose dates are shown; `packages/app` features |
+| 0066 | Time, kept: the strip, the marks and the voice | Accepted; superseded in part by 0073 (a purchase's birthday as a word, a day and a moment) | `packages/ui` (tokens, charts); every piece of copy; the site pages; `docs/design-reference/` |
+| 0067 | A public site, and an app of four destinations that opens without an account | Accepted; superseded in part by 0073 (a birthday as a reason to come back and in the calendar file) | the site pages; `packages/app` features; `packages/app/src/lib/navigation`; the prices a screen shows |
 | 0068 | The record is free, and Plus is bought once | Accepted | the pricing page; `packages/app` features: Before you sell, the year as a document; what is free |
 | 0069 | Seven hard lines from the law, and every other question goes to the owner as a risk | Accepted | `docs/LEGAL.md`; `.claude/rules/legal.md`; the counsel role; every piece of copy |
 | 0070 | Public pages by the end of February, the free app by April, and a read on 30 June 2027 | Accepted | `docs/ROADMAP.md` from M4 on; `docs/GROWTH.md`; `docs/RELEASE.md`; `docs/OWNER-SETUP.md`; the counts |
-| 0071 | The new app is built beside the planner and takes its place in one switch | Accepted | `packages/app/src/features` and `packages/app/src/lib/navigation`; `apps/web` (the documents, the worker, the manifest, `vercel.json`); `packages/ui` (the two looks); the trial database |
+| 0071 | The new app is built beside the planner and takes its place in one switch | Accepted; superseded in part by 0073 (where the site's button leads until the app opens) | `packages/app/src/features` and `packages/app/src/lib/navigation`; `apps/web` (the documents, the worker, the manifest, `vercel.json`); `packages/ui` (the two looks); the trial database |
 | 0072 | A record without a plan: what it stores and what its figures count | Accepted | `packages/core` (schema, portfolio, actions, export, import); `packages/app/src/lib/adapters` and `packages/app/src/lib/store`; every screen that shows Invested, an average price or an estimate; the daily closes |
+| 0073 | A purchase has an age, and no birthday | Accepted | every piece of copy on time held; the landing page; `packages/core` (ages); `packages/app` features: Home, a purchase, Plan, a month and a year, the calendar file; `docs/design-reference/` |
 
 Template:
 

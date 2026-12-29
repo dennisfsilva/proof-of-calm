@@ -12,6 +12,7 @@ docs:
     sections: §3 to §5 for the tokens and type as built; §6 to §8 for spacing, layout and the component inventory; §10 for the checks
   - path: docs/ADR/0022-charts.md
   - path: docs/ADR/0066-time-kept-the-strip-and-the-voice.md
+  - path: docs/ADR/0073-an-age-and-no-birthday.md
   - path: docs/ADR/0071-new-app-beside-the-planner.md
     sections: item 3 (the approved look by default, the planner's frozen in one block)
   - path: docs/ADR/0043-class-names-joined-not-merged.md
