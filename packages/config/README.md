@@ -27,7 +27,7 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     the figures: `docs/ENGINEERING.md` §4), and keeps `<name>-<hash>.js` for the rest,
     the host's `import.meta.env.VITE_API_BASE` and `VITE_SERVICE_WORKER`, the languages flag
     `__POC_LANGUAGES__` (`listed` only on the web host with `VERCEL_ENV` `preview` or `development`, read from
-    `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`app.html` on the
+    `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`planner.html` on the
     web, `index.html` in the wrapper). `parseModule` is the host's import from
     `@proofofcalm/content/modules` (ADR-0048, Deviations).
   - `learnPlugins({ dir, parseModule, elements })` (ADR-0048): three plugins, in order. The front-matter

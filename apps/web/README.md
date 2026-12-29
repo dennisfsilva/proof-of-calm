@@ -1,6 +1,6 @@
 # apps/web
 
-The Proof of Calm application on Vite (ADR-0045): the app document (`app.html`) and its entry
+The Proof of Calm application on Vite (ADR-0045): the planner's document (`planner.html`, named in `lib/documents.ts`; ADR-0071) and its entry
 (`src/main.tsx`: the services over the browser's adapters, `packages/app`'s shell under the browser
 location, the service-worker registration handed to the shell), the
 prerendered site pages (`src/site`), the one API function (`server/api.ts`, loaded by `api/index.mjs`), the counting middleware
