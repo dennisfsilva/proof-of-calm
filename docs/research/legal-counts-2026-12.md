@@ -16,7 +16,9 @@ coin's closes. It keeps that a file was asked for, never which coin (ADR-0063 de
 
 Two more are to come. The two links, Yes and No, that answer one question are to be counted from the first day of the
 public site, planned for 28 February 2027 (ADR-0070 item 7). The app's request for the day's prices is to be counted
-from the app's opening, planned for 1 April 2027 (ADR-0072 item 18 with its entry of 2026-12-28).
+from the app's opening, planned for 1 April 2027 (ADR-0072 item 18 with its entries of 2026-12-28 and 2026-12-29). For
+that one the server also looks at a file of its own: it counts only when the file it sends back already holds
+yesterday's close.
 
 ## The questions
 
@@ -55,6 +57,7 @@ exception covers it.
 | Opens of the two answer pages, each a page of its own, with nothing added to the link | Leans to no | Open | CN10 on both sides, CN12, CN17 |
 | The public page's requests for a coin's closes, sent by its script and counted without the coin | Leans to no | Open | CN1, CN7 against CN9, CN11 |
 | The app's requests for prices, all at one address, each one counted | Leans to no | Open | CN1, CN7 against CN9, CN11 |
+| The app's requests at one address, counted when the file sent back already holds yesterday's close | Leans to no | Open | CN1, CN7 against CN9, CN11 |
 | Keeping the time of the last answered request, to ask less often | Leans to no | Open | CN1, CN2, CN11 |
 | The app's requests at two addresses, where the kept time picks the one that is counted | Yes | Our own reading | CN7, CN9, CN11, CN19 |
 
@@ -577,7 +580,7 @@ the number is made at the server from what arrived. CN23 is on this side too, if
 supplying the service; that step is ours. We find the second side stronger. No text read decides it.
 
 Until it is settled, the default of `docs/LEGAL.md` §9 fits: count by the method, the path and the UTC day and nothing
-else, tell of the count in the privacy notice, and never say that the law exempts it. The app's part is not built yet.
+else of the request, tell of the count in the privacy notice, and never say that the law exempts it. The app's part is not built yet.
 The public page's part runs until that page goes, which is planned for 28 February 2027, so it is the owner's to weigh
 now.
 
@@ -612,6 +615,22 @@ authority's guidance (CN6). None of this is Portuguese law today.
 
 **What would avoid the question.** These are choices for the session that builds the request, not findings:
 
+- One address for every request, and the server counts one only when the file it sends back already holds yesterday's
+  close. This is the default since 29 December 2026 (ADR-0072, corrections of that day), and that it avoids the question
+  is our own reading. The app asks when it is opened and its newest close is older than yesterday's, at most once an
+  hour, and it stops for that day (UTC) once it has yesterday's close. The server knows from its own file and the day
+  whether to count, and it reads nothing more of the request than the method and the path. The device does exactly what
+  it does when every request is counted; only the server's choice differs. So what is left is the open part of question
+  1, as in the next choice.
+  The number is then devices: each counts once a day at most, but for rare cases such as an answer lost on the way, a
+  second browser, deleted data or a wrong clock. It misses a device that was opened only before that day's closes were
+  out, and a whole day on which they came late or not at all. It holds on three conditions: the app asks only as the
+  prices need, never so that the count comes out right; the app and the server test for the same close on the same day;
+  and the privacy notice says that the number stands for devices.
+  The strongest objection: the number means devices only because each one keeps a close and stops asking, so every
+  counted request says that this device did not have yesterday's close until then, and an authority that looks at the
+  purpose could see in the kept close a mark for "counted today", and in this choice the two addresses moved to the
+  server (CN8, CN9, CN11).
 - One address for every request, and each request counted. The number is then requests and not devices: an app that is
   opened before the morning's closes are published asks more than once that day (ADR-0072 item 18). It can be read as a
   trend, as the page opens are. What is left is the open part of question 1.
