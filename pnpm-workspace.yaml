@@ -18,13 +18,11 @@ trustPolicy: no-downgrade
 # trustPolicyExclude emptied on 2026-12-21: semver 5.7.3 and 6.3.2 carry provenance (ADR-0025, Deviations of 2026-12-21)
 blockExoticSubdeps: true
 # Fixed releases of transitive development dependencies with known advisories (osv-scanner.toml has
-# the ones without a fix). Each stays in its major, so the API is the same.
+# the ones without a fix). Each stays in its major, so the API is the same, but chromium-bidi: it goes
+# back to the last release with provenance, for trustPolicy above and not for an advisory.
 overrides:
-  semver@5.7.1: 5.7.3              # GHSA-c2qf-rxjj-qqgw, GHSA-rfgr-cjwv-66j6
-  semver@5.7.2: 5.7.3              # GHSA-rfgr-cjwv-66j6
   semver@6.3.1: 6.3.2              # GHSA-rfgr-cjwv-66j6
   semver@7.8.5: 7.8.6              # GHSA-rfgr-cjwv-66j6
-  "tmp@<0.2.6": 0.2.7              # GHSA-52f5-9888-hmc6, GHSA-ph9p-34f9-6g65
   body-parser@1.20.8: 1.20.9       # GHSA-27r3-jxmh-p828
   body-parser@2.3.0: 2.4.0         # GHSA-27r3-jxmh-p828
   fast-uri@3.1.8: 3.1.9            # GHSA-333x-w4r6-6crp, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h
@@ -37,6 +35,7 @@ overrides:
   glob@13.0.6: 13.0.7              # GHSA-3g3m-2fjr-6pw4; Storybook's docgen plugin 0.7.0 asks ^13
   parse5@8.0.1: 8.1.1              # GHSA-wp8c-jm64-5g84
   postcss-selector-parser@7.1.6: 7.1.8 # GHSA-67xj-gfww-g738
+  chromium-bidi@157.0.8090-0: 17.0.2 # no provenance since 157, and no run loads it (ADR-0025, 2026-12-29)
 strictDepBuilds: true
 allowBuilds:                       # a map since pnpm 11 (https://pnpm.io/settings/build)
   esbuild: true
@@ -115,5 +114,5 @@ catalog:
   "@storybook/react-vite": 10.6.2  # replaces @storybook/nextjs-vite, which left with its last user (ADR-0045 step 2)
   "@storybook/addon-vitest": 10.6.2
   "@storybook/addon-a11y": 10.6.2
-  "@lhci/cli": 0.15.1
+  "@lhci/cli": 0.18.0
   date-fns: 4.4.0                 # dev-only oracle for date property tests (ADR-0018)
