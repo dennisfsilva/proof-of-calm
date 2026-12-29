@@ -1,0 +1,147 @@
+// The strip's geometry (docs/BRAND.md §5): where each stripe, gap and seam stands, what lies under a finger and where a
+// key leads. No React and no DOM, so the app, the server and the public site's script all draw the same strip.
+import { clamp } from './chart-geometry';
+
+/** A purchase still held: its calendar year, its age in full years, and its part of what was paid. */
+export type StripeShape = {
+  readonly id: string;
+  readonly year: number;
+  readonly years: number;
+  readonly share: number;
+};
+
+/** `dots`: device pixels per CSS pixel, a whole number from 1 to 3. `yearGap`: 3.5 on a phone, 5 from 900 px. */
+export type StripBox = { readonly width: number; readonly dots: number; readonly yearGap: number };
+
+/** `x0` and `x1` stand on device pixels. `width` is the stripe's own before that, so equal stripes get equal seams. */
+export type Cell = {
+  readonly id: string;
+  readonly year: number;
+  readonly years: number;
+  readonly x0: number;
+  readonly x1: number;
+  readonly width: number;
+};
+
+export type StripLayout = { readonly cells: readonly Cell[]; readonly gap: number };
+
+export function layStripes(stripes: readonly StripeShape[], box: StripBox): StripLayout {
+  const turns = stripes.filter((stripe, index) => index > 0 && stripe.year !== stripes[index - 1]?.year).length;
+  const gap = turns === 0 ? 0 : clamp((box.width * 0.12) / turns, 1, box.yearGap);
+  const room = Math.max(0, box.width - gap * turns);
+  const sum = stripes.reduce((total, stripe) => total + stripe.share, 0);
+  // A width between two device pixels, or one too small for its gaps, still holds every stripe.
+  const end = Math.floor(box.width * box.dots);
+  const edge = (x: number) => Math.min(Math.round(x * box.dots), end) / box.dots;
+  let x = 0;
+  const cells = stripes.map(({ id, year, years, share }, index) => {
+    if (index > 0 && year !== stripes[index - 1]?.year) x += gap;
+    const width = sum === 0 ? 0 : (share / sum) * room;
+    const x0 = edge(x);
+    x += width;
+    return { id, year, years, x0, x1: edge(x), width };
+  });
+  return { cells, gap };
+}
+
+export type Bar = { readonly x: number; readonly width: number };
+
+export type StripDrawing = {
+  /** Neighbours of one year and one shade, as one block. */
+  readonly runs: readonly (Bar & { readonly years: number })[];
+  /** Seams in the ground's colour. */
+  readonly solid: readonly Bar[];
+  /** The same at 0.6. */
+  readonly soft: readonly Bar[];
+  /** At 0.17: thin seams, and every second stripe where none fits. */
+  readonly faint: readonly Bar[];
+};
+
+/** A stripe that cost nothing, or too little for one device pixel, is not drawn and is nobody's neighbour. */
+const isDrawn = (cell: Cell) => cell.x1 > cell.x0;
+
+/** The seams of stripes from `from` px wide. */
+const SEAMS = [
+  { from: 16, width: 2, kind: 'solid' },
+  { from: 5, width: 1.3, kind: 'solid' },
+  { from: 2.6, width: 0.7, kind: 'soft' },
+] as const;
+
+/** What parts two stripes of one year; undefined where they are thinner than a line can be. */
+function seamBetween(left: Cell, right: Cell, dots: number) {
+  const thin = Math.min(left.width, right.width);
+  const seam = SEAMS.find(({ from }) => thin >= from);
+  if (seam !== undefined) return { kind: seam.kind, width: Math.max(1, Math.round(seam.width * dots)) / dots };
+  // A wide stripe beside a thin one keeps its edge.
+  if (Math.max(left.width, right.width) >= 5) return { kind: 'soft', width: 1 / dots } as const;
+  return thin * dots >= 3 ? ({ kind: 'faint', width: 1 / dots } as const) : undefined;
+}
+
+export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
+  const runs: { x: number; width: number; years: number }[] = [];
+  const seams = { solid: [] as Bar[], soft: [] as Bar[], faint: [] as Bar[] };
+  let before: Cell | undefined;
+  layout.cells.filter(isDrawn).forEach((cell, index) => {
+    const run = runs.at(-1);
+    const sameYear = before?.year === cell.year;
+    if (run !== undefined && sameYear && run.years === cell.years) run.width = cell.x1 - run.x;
+    else runs.push({ x: cell.x0, width: cell.x1 - cell.x0, years: cell.years });
+    const seam = before !== undefined && sameYear ? seamBetween(before, cell, dots) : undefined;
+    if (before !== undefined && seam !== undefined) {
+      seams[seam.kind].push({ x: before.x1 - seam.width, width: seam.width });
+    }
+    if (index % 2 === 1 && seamBetween(cell, cell, dots) === undefined) {
+      seams.faint.push({ x: cell.x0, width: cell.x1 - cell.x0 });
+    }
+    before = cell;
+  });
+  return { runs, ...seams };
+}
+
+/** The least width of a raised stripe, in px. */
+const RAISED = 5;
+
+/** The raised stripe: at least 5 px wide, inside the strip, with 2 px of ground at each side when it was thinner. */
+export function raisedBar(layout: StripLayout, index: number, box: StripBox): Bar & { readonly edge: 0 | 2 } {
+  const cell = layout.cells[index];
+  if (cell === undefined) throw new RangeError(`No stripe ${index} in a strip of ${layout.cells.length}`);
+  const next = layout.cells.slice(index + 1).find(isDrawn);
+  const seam = next?.year === cell.year ? seamBetween(cell, next, box.dots) : undefined;
+  const cut = seam?.kind === 'solid' ? seam.width : 0;
+  // In whole device pixels, so a stripe of 5 px at 3 dots is not a hair under 5.
+  const own = Math.max(1, Math.round((cell.x1 - cell.x0 - cut) * box.dots)) / box.dots;
+  const width = Math.max(own, RAISED);
+  return { x: clamp(cell.x0 - (width - own) / 2, 0, box.width - width), width, edge: own < RAISED ? 2 : 0 };
+}
+
+/**
+ * The stripe under `x`; the first left of all, the last right of all; -1 in an empty strip. Where the year changes, half
+ * the gap belongs to each side.
+ */
+export function stripeAt(layout: StripLayout, x: number): number {
+  let found = layout.cells.length === 0 ? -1 : 0;
+  layout.cells.forEach((cell, index) => {
+    const turn = index > 0 && layout.cells[index - 1]?.year !== cell.year;
+    if (x >= cell.x0 - (turn ? layout.gap / 2 : 0)) found = index;
+  });
+  return found;
+}
+
+const STEPS: Readonly<Record<string, number>> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  PageUp: -10,
+  PageDown: 10,
+  Home: Number.NEGATIVE_INFINITY,
+  End: Number.POSITIVE_INFINITY,
+};
+
+/**
+ * Where a key leads from `from` (null: nothing chosen yet, so it comes from beyond the newest); null for a key that is
+ * not the strip's.
+ */
+export function stripeByKey(key: string, from: number | null, count: number): number | null {
+  const step = STEPS[key];
+  if (step === undefined || count === 0) return null;
+  return clamp((from ?? count) + step, 0, count - 1);
+}
