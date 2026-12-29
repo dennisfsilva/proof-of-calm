@@ -41,9 +41,10 @@ const ROWS: Readonly<Record<string, Rules>> = {
 };
 
 const WHAT_TO_DO =
-  "A country's holding or lot rule differs from its row in holding-rules.test.ts. Read the rule's source again; if the " +
-  'rule did change, a session changes the row, the rule and every text that states it, the sentence of holdingRuleWords ' +
-  'among them, in one pull request, as docs/CONTENT-OPS.md §8 step 4 says.';
+  "A country's holding or lot rule differs from its row in holding-rules.test.ts, or the sentence of its " +
+  "holdingRuleWords does not say the rule's number of days; the lines below say which. Read the rule's source again. If " +
+  'the sentence alone is wrong, correct the sentence. If the rule did change, a session changes the row, the rule and ' +
+  'every text that states it, that sentence among them, in one pull request, as docs/CONTENT-OPS.md §8 step 4 says.';
 
 /** A rule counted in days and a sentence in words that does not say that number (a translation repeats English's). */
 function unsaidDays({ code, holdingRule: rule, holdingRuleWords: words }: CountryProfile): string[] {
