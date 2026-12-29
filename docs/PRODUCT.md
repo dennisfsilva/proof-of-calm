@@ -71,7 +71,7 @@ of a month or a year.
 
 ## 4. What is in, and what is out
 
-**In, and free**: every purchase, sale and transfer without a limit; the strip, the chart and the table; the age of each
+**In, and free**: every purchase, sale and transfer; the strip, the chart and the table; the age of each
 purchase, its lines year by year and its rule's date; import, export and backup; a plan, which is a reminder the person
 sets; a month in short and a year in review; a theme, two languages, and a switch that hides every amount. All of it
 offline and without an account.
@@ -161,7 +161,7 @@ the figures of §8 say more.
 | By | What | Who can hold it up |
 |---|---|---|
 | January and February 2027 | For the public site: an address that is not a home, a mailbox that works, the paid hosting plan. For the sale in May: the legal form, which does not hold up the site (`docs/LEGAL.md` §7) | the owner alone |
-| **28 February 2027** | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the pages that are tools (what to keep, one sourced guide and, if the owner keeps it, the holding-date calculator: `docs/UX.md` §3) | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
+| **28 February 2027** | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the two pages that are tools, what to keep and one sourced guide | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
 | **1 April 2027** | The free app. Portugal's filing season runs from 1 April to 30 June | |
 | 31 May 2027 | Exchanges' first reports under the European rules reach the tax authority | |
 | about May 2027 | Plus, if everything in §6 is true | the owner, a merchant, Kraken and Bitstamp |

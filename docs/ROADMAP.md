@@ -648,10 +648,10 @@ and the owner's steps take longer than that.
 |---|---|---|---|
 | 28 Dec 2026 | 3 | Read this plan. Choose an address that is not a home, and a mailbox | The site's missing pages are drawn |
 | 4 Jan 2027 | 3, 4 | The content reviews due on 1 and 15 January; merge the rule's words; send Kraken and Bitstamp the question about the sample | The rule's words are right; the shades and the type stand |
-| 11 Jan | 4, 5 | **The first sitting, by 24 January**: the site's missing pages, the icon, the words before the app opens, a second hard day for the sample | The mark and the controls |
+| 11 Jan | 4, 5 | The first sitting, planned for these weeks, was held on 29 December 2026 (#949) | The mark and the controls |
 | 18 Jan | 5, 6 | Join the forum and the subreddit | The strip and the chart |
 | 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open | The app's missing states are drawn; the site's frame |
-| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages; the calculator, if the owner keeps its page |
+| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages |
 | 8 Feb | 8, 9 | Read the Portuguese of the tools; merge the guide | The tools, whole in both languages |
 | 15 Feb | 9, 10 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
 | 22 Feb | 10, 11, 12 | Merge the landing page as the home page and the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
@@ -1017,7 +1017,7 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 
 | Before | What | Who |
 |---|---|---|
-| The first sitting, 24 January | An hour with the site's missing pages. Without it they stay closed | the owner |
+| The first sitting, held on 29 December 2026 (#949) | The site's missing pages are approved as drawn, but for what `docs/design-reference/README.md` calls not final | the owner |
 | The first public page, 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
 | | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
 | | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
@@ -1026,10 +1026,10 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | The second of the switch's three deployments, about 22 March | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
 | The free app, 1 April | The checks on the owner's own phone; the merges of the pictures and of the opening | the owner |
 
-**If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Of the app,
-these may come after 1 April, the first to wait first: the keys on a computer, the year's picture, a month, the calendar
-file, a year, the tax-year file. Never: backup and restore, export, undoing an import, the safety states, Portuguese,
-accessibility.
+**If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Until it
+does, the guide and Privacy stand without their sentence on the date typed on the front page. Of the app, these may come
+after 1 April, the first to wait first: the keys on a computer, the year's picture, a month, the calendar file, a year,
+the tax-year file. Never: backup and restore, export, undoing an import, the safety states, Portuguese, accessibility.
 
 **Sessions** (name · scope · risks and tier · proof · sessions estimated)
 
@@ -1052,8 +1052,8 @@ accessibility.
    pairs; search opened page by page; Terms, Privacy, Risk, Cookies and Contact in the new look, and the UK, the
    offline and the not-found page; the daily rebuild's check moved to the Risk page, which stays · web (tier 2), copy
    (counsel, brand) · Proven by 4, 6 · 4
-8. The tools and the counts · the calculator if the owner keeps its page (on hold, `docs/UX.md` §3), What to keep, the
-   guide, the question under them; the middleware, the report and the privacy notice's words · web and content (tier 2),
+8. The tools and the counts · What to keep, the guide, the question under them, and no calculator (ADR-0074); the
+   middleware, the report and the privacy notice's words · web and content (tier 2),
    copy (counsel, brand) · Proven by 4, 5, 7 · 4
 9. The landing page · the samples worked out at build time, the live part, Pricing, Help and About · web (tier 2), copy
    (counsel, brand) · Proven by 4 · 4

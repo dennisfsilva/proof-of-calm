@@ -9,16 +9,16 @@ how to open one and lists what was corrected after the approval. This page says 
 rule, the state nobody drew. Where the two differ, the corrections in that README come first; anything else is settled
 with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
 
-**Not drawn yet**: the holding-date calculator as a page of its own, What to keep, the guide, the question under them,
-the legal pages in the new look, the page for the United Kingdom, the smaller things that README lists, and what §12
-keeps from the app as built. Each is shown to the owner rendered before it is built (ADR-0070 item 8), in two sittings:
-the site's by 24 January 2027, the app's by 21 February (`docs/ROADMAP.md` M4).
+**Not drawn yet**: the smaller things that README lists, and what §12 keeps from the app as built. Each is shown to the
+owner rendered before it is built (ADR-0070 item 8), by 21 February 2027 (`docs/ROADMAP.md` M4). What the public site
+still lacked was drawn on 28 December 2026, and the owner approved it on the 29th (#949), but for what that README calls
+not final.
 
 ## 1. The map
 
 | | What is there |
 |---|---|
-| **The public site**, open to everyone and to search engines | Landing page · Pricing · The holding-date calculator · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
+| **The public site**, open to everyone and to search engines | Landing page · Pricing · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
 | **The app**, no account | **Home · Holdings · Transactions · Plan**, and **Add** as a button: Purchase, Sale, Transfer, with Import a file beside them |
 | Behind the gear | Settings, with Help and About. On a computer the three stand at the foot of the sidebar |
 | One step from Home | The large chart · What the colours say · A month in short · A year in review |
@@ -41,8 +41,7 @@ guide.
 under it, `/app/transactions`, `/app/plan`, `/app/add` with the kind, one address for each purchase, sale and
 transfer, `/app/chart`, `/app/colours`, a month and a year by their date, `/app/settings`, `/app/help`, `/app/about`,
 and one for each task that keeps the record safe. `/app/sample` is the whole app on sample data. What somebody typed is
-never part of an address: the calculator hands its date over behind the `#`, which no browser sends. The public site's
-addresses: `docs/GROWTH.md` §2.6.
+never part of an address. The public site's addresses: `docs/GROWTH.md` §2.6.
 
 ## 2. What every screen shares
 
@@ -67,8 +66,11 @@ addresses: `docs/GROWTH.md` §2.6.
 ## 3. The public site
 
 Every page is finished HTML before any script runs, is drawn for a phone first, has its own address in each language,
-and ends with the same foot: "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.", Pricing,
-Help, About and risk, Contact, Privacy, and the other language. The law wants Contact and Privacy one step from every
+and ends with a foot: "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.", What to keep,
+the guide, Pricing, Help, About, Risk, Contact, Privacy, and the other language. Until the app opens, the landing page
+has the two tools just above its foot and not in it. From the opening, the landing page and Pricing have the foot that
+was approved first: without the two tools, and with "About and risk" as one link. The page for the United Kingdom and
+the one without a connection end with the first sentence alone. The law wants Contact and Privacy one step from every
 page (`docs/LEGAL.md` §5). The motto stands above the foot of the landing page, Pricing and About, and of no other page.
 
 ### The landing page
@@ -77,9 +79,9 @@ It shows the thing before it asks for anything. In order:
 
 | Part | What stands there | Why |
 |---|---|---|
-| First screen | "Your crypto, purchase by purchase.", one sentence, **Start your record** ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has read what it is and seen what is different |
+| First screen | "Your crypto, purchase by purchase.", one sentence, **Start your record** «Registar a primeira compra» ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has read what it is and seen what is different. The Portuguese button names what one does there. The words before it, «Começar o registo», stood right above «Sem conta» and could be read as opening an account (ADR-0073) |
 | See it on a hard day | The app's own pictures, live, on sample data, worked out by the app's own code when the page is built, so that the page asks for no prices: three weeks, three years or eleven years. It opens on three years, on a day well down, and each sample names its day: "6 December 2026: three years in, and a third under." | It has to be good to open on that day, so that is the day it is shown on. A figure from the past says when it was true |
-| Try it with one date | A date goes in; the purchase's age and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The calculator, in the page. Nothing is sent or kept |
+| Try it with one date | A date goes in; the purchase's age and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The one thing on the page that is about the reader. Nothing is sent or kept. It has no page of its own (ADR-0074) |
 | What it does and doesn't do | It keeps, It reads, It leaves out, It costs | The plain facts, and the wit about what is missing |
 | It stays with you | What stays on the device, what travels, what that asks of the reader | Said in full (`docs/LEGAL.md` §4) |
 | Who makes it | One person, no investors, no advertisers, and a link to About | No name here, by the owner's choice (ADR-0070) |
@@ -90,16 +92,11 @@ It shows the thing before it asks for anything. In order:
 - **Pricing.** What is free, what Plus holds, both parts of Plus shown on sample data, four fair questions. While
   nothing can be bought it says so beside the price. "Before you sell" stays off the page until its legal read is clear
   (`docs/PRODUCT.md` §6), and then says "At first in Portugal only".
-- **The holding-date calculator.** A page of its own, first in Portuguese, for somebody who typed the question into a
-  search engine. Its title is that question, «Quando é que a cripto faz 365 dias?», and never our name for the page. One
-  purchase date goes in, and the answer comes out with its rule, conditions and source. It ends in a button that starts
-  a record with that purchase. **On hold since 29 December 2026**: whether it gets a page of its own is for the owner to
-  say (#949, ADR-0073).
 - **What to keep.** What a person needs from each exchange before the tax season, as a list one can tick, ending in the
   import or in a first purchase.
-- **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. It never answers for a
-  reader's own case.
-- **One question** stands at the foot of these three in Portuguese: do you also hold shares or ETFs? Two links, Yes and
+- **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. Its first part says
+  on which day a purchase turns 365 days old, with two dates worked out. It never answers for a reader's own case.
+- **One question** stands at the foot of these two in Portuguese: do you also hold shares or ETFs? Two links, Yes and
   No, and nothing else is recorded (`docs/PRODUCT.md` §8).
 - **Help and About** are the same words in the app and on the site. About carries the two legal statements and who makes
   it. The legal pages: `docs/LEGAL.md` §5.
@@ -405,7 +402,6 @@ rendered.
 | The sentence for a country that gives long holding no advantage | On a purchase's and a coin's page, where the rule's date would be | ADR-0011 |
 | "Missing a coin?" | The last line of the search for a coin | ADR-0052 |
 | The import's own questions: is this one you already have, which place is this, why was that left out | In the import's second step | ADR-0056 |
-| The Risk page's sentence on what the product is not, and its link to ESMA's register | The Risk page | ADR-0047 |
 
 **Dropped.** What a person stored stays in their record and in every backup (ADR-0072), except where nothing was stored.
 
@@ -436,5 +432,6 @@ rendered.
 | Adding in a window over the screen, on a phone | The window moved whenever the kind changed. The fault was in the forms, which now share a frame; a page gives them the whole height above the keyboard |
 | A range that also changes the headline | People would choose the range that flatters or frightens |
 | Birthdays: a line on the day, a list of the days ahead, dates for the calendar | Whoever buys on the same day of every month would read the same line every month (ADR-0073) |
+| A page for the 365-day calculator | For one purchase the answer is the same date a year later, at most a day off. For many it is one date at a time (ADR-0074) |
 | "Day 1,065", a countdown to a date | Nobody says an age in days, and a countdown is a finish line |
 | Prices that refresh | They bring people back for the wrong reason, and the source is one close a day |

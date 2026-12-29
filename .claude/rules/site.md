@@ -20,6 +20,7 @@ docs:
     sections: §2 (what people are told, the addresses); §6 (what is counted)
   - path: docs/ADR/0070-the-season-and-the-order-of-building.md
   - path: docs/ADR/0073-an-age-and-no-birthday.md
+  - path: docs/ADR/0074-no-page-for-the-calculator.md
   - path: docs/ADR/0063-measurement-record.md
   - path: docs/ADR/0045-host-vite-spa.md
     sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
@@ -45,8 +46,9 @@ Rules and the tool that checks each:
   the word lint reads them (`apps/web/scripts/bundle-islands.test.ts`, `pnpm validate:content`).
 - No `style` attribute in the markup: the policy drops it. Widths and shades are SVG attributes and classes
   (`apps/web/e2e/csp.spec.ts`).
-- Nothing typed on a page leaves the device: not in a request, not in an address but behind the `#`. No page asks for a
-  price; samples carry their closes from the build (the page's e2e request log).
+- Nothing typed on a page leaves the device: not in a request, not in an address (the old `/en/holding-date` keeps its
+  date behind the `#` until it leaves). No page asks for a price; samples carry their closes from the build (the page's
+  e2e request log).
 - Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. A
   sample's day is fixed in its data; the daily rebuild must not move it.
 - What a page says is true on the day it is read: of the app, the price, the counts. A new count or a new thing kept in the

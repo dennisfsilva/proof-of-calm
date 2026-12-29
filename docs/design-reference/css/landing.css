@@ -45,8 +45,6 @@
 .tried .field-in { padding-top: 22px; }
 .tried .facts, .tried .rule { margin: 0 var(--pad); }
 .tried .facts { padding-top: 6px; }
-/* before the app opens: the way from the answer to the day in a calendar */
-.tried-more { padding: 18px var(--pad) 0; text-wrap: pretty; }
 .land-date h2 { scroll-margin-top: 24px; }
 .plain-grid { display: grid; gap: 24px; padding: 20px var(--pad) 0; }
 .land-plain h2 { padding: 0 var(--pad); }
@@ -82,7 +80,6 @@
   .tried { --pad: 0px; }
   .tried .field, .tried-none { --pad: 32px; }
   .tried .field, .tried-none { min-height: 330px; }
-  .tried-more { grid-column: 2; padding: 18px 0 0; }
   .land-plain { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding: 104px var(--pad) 0 0; }
   .land-plain h2 { text-wrap: balance; }
   .plain-grid { grid-template-columns: 1fr 1fr; gap: 36px 48px; padding: 8px 0 0; }

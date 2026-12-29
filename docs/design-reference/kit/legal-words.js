@@ -31,7 +31,7 @@ POC.legalWords = {
       ] },
       { id: 'what', h: ['What it is and is not', 'O que é e o que não é'], body: [
         ['Proof of Calm is software for keeping a record of the crypto a person buys to hold.', 'O Proof of Calm é um software para manter o registo da cripto que se compra para guardar.'],
-        { soon: ['The app is not open yet. Until it opens, the site has a calculator, a list of what to keep, a guide to tax in Portugal, and these pages.', 'A aplicação ainda não abriu. Até abrir, o site tem uma calculadora, uma lista do que guardar, um guia do IRS e estas páginas.'] },
+        { soon: ['The app is not open yet. Until it opens, the site has a list of what to keep, a guide to tax in Portugal, and these pages.', 'A aplicação ainda não abriu. Até lá, o site tem uma lista do que guardar, um guia do IRS e estas páginas.'] },
         { open: ['In the app you write down each purchase, sale, and transfer, or read them from an exchange’s file. It shows what you invested, what that is worth at the last daily close, and how long you have held each purchase. In Portugal it also shows the day each purchase turns 365 days old, with the rule and its source.', 'Na aplicação escreve-se cada compra, venda e transferência, ou lê-se o ficheiro de uma corretora. A aplicação mostra quanto foi investido, quanto vale ao último preço de fecho e há quanto tempo se tem cada compra. Em Portugal mostra também o dia em que cada compra faz 365 dias, com a regra e a fonte.'] },
         { open: ['Units that are not typed or read from a file are worked out from the close of the day of the purchase, and marked as an estimate.', 'As unidades que não forem escritas nem lidas de um ficheiro são calculadas com o preço de fecho do dia da compra e ficam marcadas como estimativa.'] },
         { open: ['It can also hold a plan that you set: one coin, one amount, and one day of the month, as a reminder. It buys nothing.', 'Pode guardar também um plano: uma moeda, um montante e um dia do mês, definidos por quem o usa, como lembrete. Não compra nada.'] },
@@ -105,8 +105,8 @@ POC.legalWords = {
         ['{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to {privacyEmail} about your data.', '{name}, {legalForm}, {address}, é o responsável pelo tratamento dos dados pessoais descritos neste aviso. O endereço para falar destes dados é {privacyEmail}.'],
       ] },
       { id: 'device', h: ['What stays on your device', 'O que fica no dispositivo'], body: [
-        { soon: ['What you type into the calculator is worked out inside the page and is not sent.', 'O que se escreve na calculadora é calculado dentro da própria página e não é enviado.'] },
-        { open: ['Your purchases, sales, transfers, plan, and settings stay in your browser on this device. A file you import is read on this device and never sent. What you type into the calculator is worked out inside the page and is not sent either.', 'As compras, as vendas, as transferências, o plano e as definições ficam no navegador, neste dispositivo. Um ficheiro importado é lido aqui e nunca é enviado. O que se escreve na calculadora é calculado dentro da própria página e também não é enviado.'] },
+        { soon: ['The date you type on the front page is used inside the page and is not sent.', 'A data que se escreve na página inicial é usada dentro da própria página e não é enviada.'] },
+        { open: ['Your purchases, sales, transfers, plan, and settings stay in your browser on this device. A file you import is read on this device and never sent. The date you type on the front page is used inside the page and is not sent either.', 'As compras, as vendas, as transferências, o plano e as definições ficam no navegador, neste dispositivo. Um ficheiro importado é lido aqui e nunca é enviado. A data que se escreve na página inicial é usada dentro da própria página e também não é enviada.'] },
         { fixed: 'scams' },
         ['What the browser itself keeps, and why, is on the page [[cookies|Cookies]].', 'O que o próprio navegador guarda, e porquê, está na página [[cookies|Cookies]].'],
       ] },
@@ -117,7 +117,7 @@ POC.legalWords = {
       ] },
       { id: 'counts', h: ['What is counted', 'O que é contado'], body: [
         ['Proof of Calm counts how often these pages are opened, in each language:', 'O Proof of Calm conta quantas vezes estas páginas são abertas, em cada língua:'],
-        { list: [['the front page', 'a página inicial'], ['Pricing', 'Preço'], ['the 365-day calculator', 'a calculadora dos 365 dias'], ['What to keep', 'O que guardar'], ['the guide to tax in Portugal', 'o guia do IRS']] },
+        { list: [['the front page', 'a página inicial'], ['Pricing', 'Preço'], ['What to keep', 'O que guardar'], ['the guide to tax in Portugal', 'o guia do IRS']] },
         ['On the Portuguese pages, one question asks whether you also hold shares or ETFs. Yes and No are links, and Proof of Calm counts how often each is opened.', 'Nas páginas em português, há uma pergunta sobre ter também ações ou ETFs. O «Sim» e o «Não» são ligações, e o Proof of Calm conta quantas vezes cada uma é aberta.'],
         { open: ['It also counts roughly how many devices the app is opened on each day. A request for the newest prices adds one when the answer already holds yesterday’s close.', 'Conta também em quantos dispositivos, aproximadamente, a aplicação é aberta por dia. Um pedido dos últimos preços soma um quando a resposta já traz o fecho de ontem.'] },
         ['Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.', 'Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.'],
@@ -296,7 +296,6 @@ POC.legalWords = {
     title: ['Nothing here', 'Aqui não há nada'],
     lead: ['The address may have a typo, or the page has moved.', 'O endereço pode ter uma gralha, ou a página mudou de sítio.'],
     ways: [
-      ['calculator', ['The 365-day calculator', 'A calculadora dos 365 dias'], ['The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias']],
       ['keep', ['What to keep', 'O que guardar'], ['The files and dates to ask each exchange for', 'Os ficheiros e as datas a pedir a cada corretora']],
       ['guide', ['The guide to tax in Portugal', 'O guia do IRS'], ['What the law says, with its sources', 'O que diz a lei, com as fontes']],
       ['landing', ['The front page', 'A página inicial'], ['What Proof of Calm is', 'O que é o Proof of Calm']],

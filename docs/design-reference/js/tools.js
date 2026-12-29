@@ -1,27 +1,22 @@
-/* The pages of the site that are tools: the calculator, What to keep, the guide, and the two answers to one question.
+/* The pages of the site that are tools: What to keep and the guide. Then the two answers to one question.
    Each is (c, page) => [] or a list of things to destroy. The frame round them: sitePageHTML in js/public.js.
-   The calculator, What to keep and the question at the foot say "tu"; the guide explains the law and speaks to nobody in particular. */
+   What to keep and the question at the foot say "tu"; the guide explains the law and speaks to nobody in particular. */
 
 const APP_DAY = '2027-04-01', RULE_READ = '2026-12-24';
-/** The way into a record, for the end of a tool. An iPhone keeps a record only for a page on its Home Screen, so there it starts with that. */
-const startAt = (c) => (c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none');
 /** What articles 10 and 43 leave open about a swap; it stands in the list and in the guide. */
 const daysBeforeSwap = (c) => c.t('Articles 10 and 43 do not say whether the days before the swap still count.', 'Os artigos 10.º e 43.º não dizem se os dias anteriores à troca continuam a contar.');
-/** The last line of each tool: where a reader goes next, with the other two in it. */
+/** The last line of each tool: where a reader goes next. */
 const nextHTML = (words) => `<p class="tool-next">${words}</p>`;
-const to = (c, screen, words) => `<a href="${c.href(screen)}">${words}</a>`;
-/** One question at the foot of the three tools, in Portuguese only (docs/PRODUCT.md, section 8). What it is for, and two links. */
+const to = (c, screen, words, then = '') => `<a href="${c.href(screen)}"${then && ` data-then="${then}"`}>${words}</a>`;
+/** One question at the foot of the two tools, in Portuguese only (docs/PRODUCT.md, section 8). What it is for, and two links. */
 const askedHTML = (c) => (c.lang === 'pt' ? `<section class="asked" aria-labelledby="h-asked"><h2 id="h-asked">Também tens ações ou ETFs?</h2><p>Perguntamos para decidir se o registo há de aceitar também ações e ETFs. Contamos o sim ou o não, sem saber de quem é.</p><p class="asked-ways"><a class="btn is-plain" href="${c.href('answer', 'yes')}">Sim</a><a class="btn is-plain" href="${c.href('answer', 'no')}">Não</a></p></section>` : '');
 
-/* ---------- a small calendar file, made on the device ---------- */
-/** A button that saves one, and the line under it. Both things the line says hold its place from the start, so nothing below moves. */
-const calendarFileHTML = (c, save, before, cls = '') => `<div class="calendar-file"><button type="button" class="btn${cls}" data-calendar-file>${save}</button><p class="quiet" role="status"><span>${before}</span><span>${c.t('File saved. Open it to add it to your calendar.', 'Ficheiro guardado. Abre-o para o juntares ao teu calendário.')}</span></p></div>`;
-/** The day the app opens, for whoever would like to know it that day. In soon only; the landing page has it too. */
-const openingDayHTML = (c) => calendarFileHTML(c, c.t('Add 1 April to a calendar', 'Pôr o 1 de abril no calendário'), c.t('A small file. No email.', 'Um ficheiro pequeno. Sem email.'), ' is-plain');
+/* ---------- the day the app opens, as a small calendar file made on the device ---------- */
+/** For whoever would like to know it that day: a button that saves the file, and the line under it. Both things the line says hold its place from the start, so nothing below moves. In soon only; the landing page has it too. */
+const openingDayHTML = (c) => `<div class="calendar-file"><button type="button" class="btn is-plain" data-calendar-file>${c.t('Add 1 April to a calendar', 'Pôr o 1 de abril no calendário')}</button><p class="quiet" role="status"><span>${c.t('A small file. No email.', 'Um ficheiro pequeno. Sem email.')}</span><span>${c.t('File saved. Open it to add it to your calendar.', 'Ficheiro guardado. Abre-o para o juntares ao teu calendário.')}</span></p></div>`;
 document.addEventListener('click', (e) => e.target.closest?.('[data-calendar-file]')?.closest('.calendar-file').classList.add('is-saved'));
 
-/* ---------- the calculator ---------- */
-const FIRST_DAY = '2009-01-03';
+/* ---------- how the days are counted ---------- */
 /** How we count (docs/DOMAIN.md, section 8). Both examples were checked with addDays of packages/core. The heading says "we": no text that was read owns this way of counting. */
 const countHead = (c) => c.t('How we count the days', 'Como contamos os dias');
 const countHTML = (c) => {
@@ -29,65 +24,6 @@ const countHTML = (c) => {
   return `<p>${c.t('We count the day after the purchase as day 1, and every day of the calendar after it, weekends and holidays too.', 'Contamos o dia a seguir à compra como dia 1, e todos os dias do calendário a partir daí, fins de semana e feriados incluídos.')} ${c.t(`Bought on ${d('2026-03-01')}, a purchase turns 365 days old on ${d('2027-03-01')}.`, `Uma compra de ${d('2026-03-01')} faz 365 dias a ${d('2027-03-01')}.`)}</p>
     <p>${c.t('With a 29 February in between, a purchase turns 365 days old one day before it is a year old:', 'Com um 29 de fevereiro pelo meio, a compra faz 365 dias um dia antes de fazer um ano:')} ${c.t(`one of ${d('2024-01-03')} did so on ${d('2025-01-02')}.`, `a de ${d('2024-01-03')} fez 365 dias a ${d('2025-01-02')}.`)}</p>`;
 };
-/** The purchase an address stands for, on whatever day it is opened. */
-function sampleDay(arg, today) {
-  const plain = (d) => { while (POC.addYears(d, 1) !== POC.addDays(d, 365)) d = POC.addMonths(d, -1); return d; };
-  return { young: () => POC.addDays(today, -100), past: () => plain(POC.addMonths(today, -35)), ahead: () => POC.addDays(today, 60), leap: () => '2024-01-03' }[arg]?.() ?? '';
-}
-/** What one date gets: its field, its next birthday where that is another day, and the days that are still to come. The day that was typed stands in the box above and is not said again, unless it is still ahead. */
-function answerOf(c, d, today) {
-  const day = POC.addDays(d, 365), age = d < today ? POC.age(d, today) : { years: 0, rest: 0, days: 0 }, next = POC.addYears(d, d > today ? 1 : age.years + 1);
-  const year = day.slice(0, 4), head = c.f.date(day).slice(0, c.t(-5, -8)), foot = c.t(year, 'de ' + year), leap = c.w.leapNote({ date: d, day365: day, past365: day <= today });
-  const lead = day < today ? c.t('Turned 365 days old on', 'Fez 365 dias a') : day === today ? c.t('Turns 365 days old today', 'Faz 365 dias hoje') : c.t('Turns 365 days old on', 'Faz 365 dias a');
-  const bought = d > today ? c.t(`If you buy on ${c.f.date(d)}.`, `Se comprares a ${c.f.date(d)}.`) : d === today ? c.t('You bought it today.', 'Compraste hoje.') : c.t(`You bought it ${c.f.time(d, today)} ago.`, `Compraste há ${c.f.time(d, today)}.`);
-  const more = leap || (day >= today && POC.addYears(d, 1) === day ? c.t('It is its first birthday too.', 'É também o primeiro aniversário.') : '');
-  const left = [...new Set([day, next])].filter((x) => x > today);
-  const save = left.length > 1 ? c.t('Add both days to a calendar', 'Pôr os dois dias no calendário') : left[0] === day ? c.t('Add the day to a calendar', 'Pôr o dia no calendário') : c.t('Add the birthday to a calendar', 'Pôr o aniversário no calendário');
-  return { age, html: `<div class="field ${tone(age.years)}"><div class="field-in"><p class="lead">${lead}</p><p class="turn-day" style="--n:${head.length}"><span>${head}</span> <span>${foot}</span></p><p class="under">${bought}</p>${more ? `<p class="under is-more">${more}</p>` : ''}</div>${age.years ? '<div class="ruler"></div>' : ''}</div>
-    ${next === day ? '' : facts([[age.years ? c.t('Next birthday', 'Próximo aniversário') : c.t('First birthday', 'Primeiro aniversário'), `${c.f.date(next)}<small>${c.w.years(age.years + 1)}</small>`]])}
-    <div class="calc-do">${c.app === 'soon' ? calendarFileHTML(c, save, c.t('Your calendar will remember it for you.', 'O calendário lembra-se por ti.'), day > today ? '' : ' is-plain') : `<a class="btn" href="${startAt(c)}">${c.t('Start a record with this purchase', 'Começar um registo com esta compra')}</a><p class="quiet">${c.w.startSmall}</p>`}</div>` };
-}
-function calculator(c, page) {
-  const today = latest(c), end = POC.addYears(today, 1), start = sampleDay(c.arg, today);
-  /* the rule stands first, in its approved words (docs/LEGAL.md §4), and nowhere else on the page; its fold names the day it was checked */
-  page.innerHTML = sitePageHTML(c, { cls: 'is-calculator', title: c.t('When does crypto turn 365 days old?', 'Quando é que a cripto faz 365 dias?'), lead: c.w.rule.plain,
-    body: `<div class="rule calc-rule"><details><summary>${icon('down', 20)}${c.w.rule.more}</summary>${c.w.rule.full.map((x) => `<p>${x}</p>`).join('')}</details></div>
-      <div class="calc-ask"><div class="field-row"><label for="bought">${c.t('The day you bought', 'O dia em que compraste')}</label><div class="input"><input type="date" id="bought" min="${FIRST_DAY}" max="${end}" value="${start}" aria-describedby="e-bought"></div></div><p class="quiet">${c.t('The date stays on this device. It is not sent.', 'A data fica neste dispositivo. Não é enviada.')}</p></div>
-      <div class="calc-out" aria-live="polite"></div>
-      <section class="calc-count text" aria-labelledby="h-count"><h2 id="h-count">${countHead(c)}</h2>${countHTML(c)}<p>${c.t('Portugal’s IRS Code says “365 days or more”. The texts we read do not say whether the day of purchase itself counts.', 'O Código do IRS diz «igual ou superior a 365 dias». Os textos que lemos não dizem se o próprio dia da compra conta.')}</p></section>
-      <div class="calc-end">${c.app === 'soon' ? `<p class="tool-soon">${c.t(`The app opens on ${c.f.date(APP_DAY)}. It will keep these days for you, purchase by purchase.`, `A aplicação abre a ${c.f.date(APP_DAY)}. Vai guardar estes dias por ti, compra a compra.`)}</p>${openingDayHTML(c)}` : ''}
-      ${nextHTML(c.t(`And when you sell? That is in ${to(c, 'guide', 'the guide to tax in Portugal')}. To prepare the tax return, there is the list ${to(c, 'keep', 'What to keep')}.`, `E quando vendes? Isso está no ${to(c, 'guide', 'guia do IRS')}. Para preparar a declaração, há a lista ${to(c, 'keep', 'O que guardar')}.`))}</div>${askedHTML(c)}` });
-  const input = $('#bought', page), out = $('.calc-out', page), opening = $('.calc-end [data-calendar-file]', page);
-  let edge = null, told = null, typing = 0;
-  const tell = () => {
-    clearTimeout(typing);
-    const d = isDay(input.value) ? input.value : '';
-    if (d === told) return;
-    told = d;
-    edge?.destroy();
-    edge = null;
-    const no = !d ? '' : d < FIRST_DAY ? c.t(`Bitcoin did not exist yet. It began on ${c.f.date(FIRST_DAY)}.`, `A Bitcoin ainda não existia. Começou a ${c.f.date(FIRST_DAY)}.`) : d > end ? c.t(`A day up to ${c.f.date(end)} can be answered here.`, `Aqui cabem dias até ${c.f.date(end)}.`) : '';
-    input.setAttribute('aria-invalid', !!no);
-    /* under an answer the useful button is the answer's own, so the opening day steps back to a link */
-    opening?.setAttribute('class', !d || no ? 'btn is-plain' : 'link');
-    if (!d || no) {
-      out.innerHTML = `<p class="calc-none" id="e-bought">${no || c.t('Pick the day, and the answer appears here.', 'Escolhe o dia, e a resposta aparece aqui.')}</p>`;
-      return;
-    }
-    const a = answerOf(c, d, today), notches = (out.innerHTML = a.html, $('.ruler', out));
-    if (notches) edge = ruler(notches, a.age);
-  };
-  tell();
-  /* between two digits a typed date is for a moment empty, or in the year 2, 20 and 201: that is no answer yet */
-  let digit = false;
-  input.addEventListener('keydown', (e) => { digit = /^\d$/.test(e.key); });
-  const heard = () => { clearTimeout(typing); if (digit && !(isDay(input.value) && input.value >= '1000')) typing = setTimeout(tell, 900); else tell(); };
-  input.addEventListener('input', heard);
-  input.addEventListener('change', heard);
-  input.addEventListener('blur', tell);
-  inWords(c, input);
-  return [{ destroy: () => { clearTimeout(typing); edge?.destroy(); } }];
-}
 
 /* ---------- What to keep ---------- */
 /** The day everything on the list but the 365-day rule was checked (docs/JURISDICTIONS.md §7.6). */
@@ -141,7 +77,7 @@ function keepList(c, page) {
     date: c.t(`The 365-day rule was checked on ${c.f.date(RULE_READ)}, the other tax rules on ${c.f.date(LIST_READ)}.`, `A regra dos 365 dias foi verificada a ${c.f.date(RULE_READ)}, as outras regras do IRS a ${c.f.date(LIST_READ)}.`),
     body: `<div class="keep-first"><p>${c.t('The ticks go when you close the page. To keep the list, print it: two sheets.', 'As marcas desaparecem quando fechas a página. Para ficares com a lista, imprime-a: são duas folhas.')}</p><button type="button" class="btn is-plain" data-print>${c.t('Print the list', 'Imprimir a lista')}</button></div>
       ${keepGroups(c).map(([name, rows], i) => `<section class="keep-group" aria-labelledby="k-${i}"><h2 id="k-${i}">${name}</h2><ul class="ticks">${rows.map((r, j) => row(r, `k-${i}-${j}`)).join('')}</ul></section>`).join('')}
-      <div class="keep-end">${ends}${nextHTML(c.t(`${to(c, 'calculator', 'The calculator')} tells you the day each purchase turns 365 days old, and ${to(c, 'guide', 'the guide')} what is taxed and what is declared.`, `${to(c, 'calculator', 'A calculadora')} diz-te o dia em que cada compra faz 365 dias, e ${to(c, 'guide', 'o guia')} o que paga IRS e o que se declara.`))}</div>${askedHTML(c)}` });
+      <div class="keep-end">${ends}${nextHTML(c.t(`What is taxed and what is declared is in ${to(c, 'guide', 'the guide to tax in Portugal')}.`, `O que paga IRS e o que se declara está no ${to(c, 'guide', 'guia do IRS')}.`))}</div>${askedHTML(c)}` });
   $('[data-print]', page).addEventListener('click', () => window.print());
   return [];
 }
@@ -169,7 +105,7 @@ const guideParts = (c) => {
     <p>${c.t(`${a(0, 'IRS Code, article 10(22)')}: gains, and losses too, are left out when the crypto was held for 365 days or more.`, `${a(0, 'Código do IRS, artigo 10.º, n.º\u00a022')}.`)}</p>
     ${h(c.t('The conditions', 'As condições'))}<p>${c.t('The rule holds when seller and buyer are both tax residents of the EU, the EEA or a country that has a tax treaty or an agreement to exchange tax information with Portugal (article\u00a010(22) and\u00a0(24)). On an exchange, the texts we read do not say who the other side is.', 'A regra vale quando quem vende e quem compra são residentes fiscais na UE, no EEE ou num país com convenção fiscal ou acordo de troca de informações fiscais com Portugal (artigo\u00a010.º, n.ºs\u00a022\u00a0e\u00a024). Numa corretora, os textos que lemos não dizem quem é a outra parte.')}</p><p>${securities}</p>
     ${h(countHead(c))}${countHTML(c)}
-    <p>${c.t(`For any other day, there is ${to(c, 'calculator', 'the 365-day calculator')}.`, `Para qualquer outro dia, há ${to(c, 'calculator', 'a calculadora dos 365 dias')}.`)}</p>
+    <p>${c.t(`For any other purchase, type its date on ${to(c, 'landing', 'the front page', 'h-date')}.`, `Para qualquer outra compra, basta escrever a data na ${to(c, 'landing', 'página inicial', 'h-date')}.`)}</p>
     ${h(c.t('Purchases from before 2023', 'Compras anteriores a 2023'))}<p>${c.t(`The rule began on ${c.f.date('2023-01-01')}, and the time held before that day counts (${a(4, 'ruling 29052')}).`, `A regra começou a ${c.f.date('2023-01-01')}, e o tempo em que a cripto já estava guardada antes desse dia também conta (${a(4, 'informação vinculativa 29052')}).`)}</p>`;
   const swap = `<p>${daysBeforeSwap(c)}</p>
     <p>${c.t(`On ${c.f.date('2025-10-31')} the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax (${a(5, 'ruling 28969')}). It answers that case, and no other.`, `A ${c.f.date('2025-10-31')} a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação (${a(5, 'informação vinculativa 28969')}). Responde a esse caso, e a mais nenhum.`)}</p>`;
@@ -196,7 +132,7 @@ function guide(c, page) {
     lead: c.t('Yes, when it is sold at a gain before it turns 365 days old. From then on the gain is not taxed, with conditions.', 'Sim, quando é vendida com ganho antes de fazer 365 dias. A partir daí o ganho não paga IRS, com condições.'),
     body: `<div class="text"><p>${c.t('This explains the law in general. Your own case is for a certified accountant (contabilista certificado) or the tax authority (Autoridade Tributária e Aduaneira).', 'Isto explica a lei em geral. Um caso concreto é com um contabilista certificado ou com a Autoridade Tributária e Aduaneira.')}</p>
       ${parts.map(([id, name, text, under = []]) => `<section aria-labelledby="${id}"><h2 id="${id}">${name}</h2>${text}${under.map(([i, q, t]) => `<h3 id="${i}">${q}</h3>${t}`).join('')}</section>`).join('')}</div>
-      <div class="guide-end">${nextHTML(c.t(`Before the tax return: ${to(c, 'keep', 'what to keep')} from each exchange, and ${to(c, 'calculator', 'the calculator')} for the day of each purchase.`, `Antes da declaração: ${to(c, 'keep', 'o que guardar')} de cada corretora, e ${to(c, 'calculator', 'a calculadora')} para o dia de cada compra.`))}</div>${askedHTML(c)}` });
+      <div class="guide-end">${nextHTML(c.t(`Before the tax return: ${to(c, 'keep', 'what to keep')} from each exchange.`, `Antes da declaração: ${to(c, 'keep', 'o que guardar')} de cada corretora.`))}</div>${askedHTML(c)}` });
   return [];
 }
 
