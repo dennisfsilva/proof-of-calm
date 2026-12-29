@@ -24,6 +24,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../componen
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../components/dialog';
 import { Empty, EmptyHeader, EmptyTitle } from '../components/empty';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../components/field';
+import { Fold } from '../components/fold';
 import { IconButton } from '../components/icon-button';
 import { DateInput, Input, NumericInput } from '../components/input';
 import { Mark } from '../components/mark';
@@ -247,6 +248,20 @@ const inventory: [string, ReactNode][] = [
       />
       <Row title="11 years" under="23 Nov 2015" value="€50.00" />
     </ul>,
+  ],
+  [
+    'Folds of both shapes, open and closed',
+    <div key="folds">
+      {[true, false].map((open) => (
+        <div key={String(open)}>
+          <Fold title="Already in your record" aside="36" open={open}>
+            <p>Same day, coin, amount and units.</p>
+          </Fold>
+          <Fold shape="small" title="Conditions and source" open={open} />
+          <Fold shape="small" quiet title="Show as a table" open={open} />
+        </div>
+      ))}
+    </div>,
   ],
   [
     'Banner',
