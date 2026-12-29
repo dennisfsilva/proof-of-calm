@@ -228,6 +228,29 @@ export const Coins: Story = {
   },
 };
 
+// A title and a value alone are lower than a finger needs: the link keeps the target's height around them.
+export const OneLine: Story = {
+  render: () => (
+    <List label="Coins">
+      <Row href="#btc" title="Bitcoin" value="€5,132.84" />
+      <Row href="#purchase" lead={TWO_YEARS} title="2 years" value="€50.00" />
+    </List>
+  ),
+  play: async ({ canvas }) => {
+    const middle = (part: Element) => {
+      const { top, bottom } = part.getBoundingClientRect();
+      return (top + bottom) / 2;
+    };
+    for (const row of canvas.getAllByRole('link')) {
+      await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      const parts = [/^Bitcoin|^2 years/, /^€/].map((words) => within(row).getByText(words));
+      for (const part of [...parts, ...row.querySelectorAll('.bg-age-2')])
+        await expect(middle(part)).toBeCloseTo(middle(row), 1);
+      await expect(trouble(row)).toEqual([]);
+    }
+  },
+};
+
 // The landing page's sample opens nothing: no link, no arrow and nothing that looks as if it could be pressed.
 export const WithoutALink: Story = {
   render: () => (
