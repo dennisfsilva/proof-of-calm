@@ -1,6 +1,6 @@
 // Today's application code against its budget (docs/ENGINEERING.md §4: 45 kB brotli), measured from
 // the chunk report the web build writes (packages/config/vite/chunk-report-plugin.ts). Today loads the
-// app.html entry and its static imports; a lazy Today route would add its chunk, the chunk's static
+// planner.html entry and its static imports; a lazy Today route would add its chunk, the chunk's static
 // imports and the messages it awaits (ADR-0045 §8, §9). The shell boots after the plan's country's
 // generated rules file arrives (ADR-0049), one lazy chunk per country: the largest counts, so the budget
 // holds for every country. The profile with its card text is lazy too and is not Today's; it counts only
@@ -42,7 +42,7 @@ export const CATALOGUE =
 /** A country's generated rules file of packages/content, as its lazy chunk's facade names it. */
 const RULES = /[\\/]content[\\/]rules[\\/][^\\/]+\.json$/;
 
-const ENTRY = /(^|[\\/])app\.html$/;
+const ENTRY = /(^|[\\/])planner\.html$/;
 const DEFAULT_REPORT = 'apps/web/node_modules/.cache/chunk-report.json';
 
 const isStrings = (value: unknown): boolean => Array.isArray(value) && value.every((item) => typeof item === 'string');
@@ -75,7 +75,7 @@ export function readReport(value: unknown): ChunkReport {
 export function todayAppBytes(report: ChunkReport, today: RegExp): TodayBytes {
   const byName = new Map(report.chunks.map((chunk) => [chunk.fileName, chunk]));
   const entry = report.chunks.find((chunk) => chunk.isEntry && chunk.facade !== null && ENTRY.test(chunk.facade));
-  if (entry === undefined) throw new Error('the chunk report has no app.html entry');
+  if (entry === undefined) throw new Error('the chunk report has no planner.html entry');
   const seen = new Map<string, ChunkReport['chunks'][number]>();
   const profiles = new Set<string>();
   const add = (fileName: string): void => {
