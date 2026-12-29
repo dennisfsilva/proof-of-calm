@@ -483,6 +483,36 @@ export const FullStop: Story = {
   },
 };
 
+// The word that is only read out stands outside the flow. Without a place of its own it would make the page as long as
+// the list, though the list scrolls in its box.
+export const InAScrollingBox: Story = {
+  render: () => (
+    <AmountsHidden hidden word={WORD.en}>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls has to be reached by keyboard */}
+      <section aria-label="Purchases" tabIndex={0} className="h-[200px] overflow-y-auto">
+        <div>
+          {Array.from({ length: 100 }, (_, index) => (
+            <p key={String(index)} className={SAID}>
+              <Steady say={HOME} />
+            </p>
+          ))}
+        </div>
+      </section>
+    </AmountsHidden>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector('section') as HTMLElement;
+    const sentences = box.firstElementChild as HTMLElement;
+    const page = () => document.documentElement.scrollHeight;
+    await expect(box.scrollHeight).toBeGreaterThan(2000);
+    const height = page();
+    sentences.hidden = true;
+    const without = page();
+    sentences.hidden = false;
+    await expect(height).toBe(without);
+  },
+};
+
 function Switched() {
   const [hidden, setHidden] = useState(false);
   return (

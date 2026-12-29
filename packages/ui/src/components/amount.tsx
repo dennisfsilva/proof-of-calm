@@ -66,8 +66,9 @@ function Steady({ say, className }: SteadyProps) {
     </span>
   );
   return (
-    // A column of 100 %, since `1fr` tells a row that the words may get as narrow as it likes.
-    <span className={cn('wrap-break-word grid grid-cols-[100%]', className)}>
+    // A column of 100 %, since `1fr` tells a row that the words may get as narrow as it likes. `relative` keeps the word
+    // that is only read out in a box that scrolls: it would make the page longer.
+    <span className={cn('wrap-break-word relative grid grid-cols-[100%]', className)}>
       {layer(state)}
       {state === 'shown' && layer('hidden')}
       {layer('room')}
