@@ -166,8 +166,8 @@ the build prompt.
   times slower (#181). A brief asks for the worst time over several seeds under the full suite with
   coverage. It sets the run count and the timeout so that six times that worst stays under a third
   of the timeout. The core's default timeout is Vitest's 5 s; the content package's is 120 s since
-  2026-12-28 (`packages/content/vitest.config.ts`), and the tools package's is 120 s, hooks included,
-  since 2026-12-29 (`tools/vitest.config.ts`).
+  2026-12-28 (`packages/content/vitest.config.ts`), and the tools package's and `apps/web`'s are
+  120 s, hooks included, since 2026-12-29 (`tools/vitest.config.ts`, `apps/web/vitest.config.ts`).
 - A guard that limits what an agent's branch may change is checked against every required check that
   branch must pass. Session 18b's content review guard refused the baseline deletion that the
   required e2e-visual check needs after any change to text a screen shows; the integration read found

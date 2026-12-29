@@ -28,7 +28,7 @@ console.log(JSON.stringify({
 `;
 
 describe('the server bundles (ADR-0045 §2)', () => {
-  it('build the counting middleware into a module plain node imports and runs', { timeout: 30_000 }, async () => {
+  it('build the counting middleware into a module plain node imports and runs', async () => {
     await bundleApi(resolve(import.meta.dirname, '..'), out);
     const probe = spawnSync(
       process.execPath,

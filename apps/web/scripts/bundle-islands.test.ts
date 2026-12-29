@@ -11,7 +11,7 @@ let result: IslandsResult;
 
 beforeAll(async () => {
   result = await bundleIslands(root, out);
-}, 20_000);
+});
 
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
