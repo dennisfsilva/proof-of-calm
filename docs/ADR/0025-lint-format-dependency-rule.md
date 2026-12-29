@@ -159,3 +159,28 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   8.3.8, the last 8.3 patch, which asks `rolldown` ~1.2.18 like 8.3.7; overrides pin the three
   `semver` lines. The fixed `semver` releases carry provenance, so the two exemptions of the
   2026-10-17 deviation (`semver@6.3.1`, `semver@5.7.2`) leave `trustPolicyExclude`, which is now empty.
+
+## Deviations recorded on 2026-12-29
+
+- **Lighthouse CI 0.18.0 clears six accepted advisories.** `@lhci/cli` 0.15.1 to 0.18.0 brings Lighthouse
+  13.9.0 (#874; the measurement: ADR-0024, Deviations recorded on 2026-12-29). `extract-zip`, `uuid` and
+  `basic-ftp` 5 leave the lockfile (`basic-ftp` is 6.2.8, past the last fix), and so do the entries
+  GHSA-7pqw-9j4j-h8q3, GHSA-jmr9-qjv8-65gv, GHSA-c475-qrg2-pj4r, GHSA-r4jh-29pc-gfqr, GHSA-5pm8-86m8-9m6r and
+  GHSA-w5hq-g745-h8pq of `osv-scanner.toml`. The overrides of `tmp` and of the `semver` 5 line go too: nothing
+  asks for either any more. The last sentence of the 2026-10-17 deviation on known advisories no longer
+  holds: Lighthouse 13.9.0 still brings Puppeteer's browser downloader, but that one unpacks without
+  `extract-zip`. The end date there, 2027-01-31, has been 2027-03-31 since 2026-12-14, and stays so for
+  the five entries left.
+- **`chromium-bidi` is held at 17.0.2 by an override, not exempted.** `trustPolicy: no-downgrade` refused the
+  upgrade: `puppeteer-core` 26.3.0 pins `chromium-bidi` 157.0.8090-0, which carries no provenance, while the
+  releases up to 17.0.2 do. Its source moved to Chromium, and since 157 the releases come from
+  `chrome-devtools-npm`, an account of Google's among the package's maintainers; `puppeteer-core`, which has
+  provenance, asks for exactly this one. So a takeover is unlikely, but a release that lost its provenance is
+  the case the guard is for, unlike the exemptions of 2026-10-17, whose releases were older than provenance. So
+  the policy stays as it is, `trustPolicyExclude` stays empty, and the override's key names the exact version:
+  the next upgrade that brings another release without provenance is refused again, and somebody looks.
+  The pair is safe here because nothing loads it: `puppeteer-core` imports `chromium-bidi` only for the protocol
+  webDriverBiDi, and Chrome is driven over CDP. A module hook on 2026-12-29 saw Lighthouse and a headless
+  Chrome resolve nothing of it over CDP, and saw it at once with BiDi asked for. The price: 17.0.2 asks
+  `zod` ^3.24.1, so GHSA-mrhx-c7xc-m3w5 stays accepted. The override leaves when `puppeteer-core` pins a
+  release with provenance, or is decided again the day a run of ours needs BiDi.
