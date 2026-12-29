@@ -61,10 +61,11 @@ exception covers it.
 
 All passages were read on 29 December 2026. CN1 to CN16 were read by one agent, fetched again by a second, and corrected
 after that. CN17 to CN19 and CN21 were named by the second and fetched again by the agent that made the corrections.
-CN20 and CN22 were read by that last agent only. Each quote is word for word, checked by a script against a saved copy. CN3, CN14, CN16, CN21, CN22, the last quote of CN15 and the second of CN19 are
-parts of sentences. Four things were taken out of the copies before the check: the numbers of footnotes that stand
-against a word, the hyphens at line ends, the numbers of lines, and the page foot with its footnotes where a sentence
-runs over a page. "In English" and "Reading" are this file's own words, not the source's.
+CN20 and CN22 were read by that last agent only. Each quote is word for word, checked by a script against a saved copy.
+CN3, CN14, CN16, CN21, CN22, the last quote of CN15 and the second of CN19 are parts of sentences. Four things were
+taken out of the copies before the check: the numbers of footnotes that stand against a word, the hyphens at line ends,
+the numbers of lines, and the page foot with its footnotes where a sentence runs over a page. "In English" and "Reading"
+are this file's own words, not the source's.
 
 ### The rule
 
