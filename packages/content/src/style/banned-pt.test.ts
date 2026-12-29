@@ -1641,6 +1641,47 @@ describe('§2’s Portuguese claims', () => {
     }
   });
 
+  // The landing page's headline (docs/BRAND.md §1): there «compra a compra» is "purchase by purchase", as «passo a
+  // passo» is "step by step".
+  it('passes the headline "A tua cripto, compra a compra." as a sentence of its own', () => {
+    for (const copy of [
+      'A tua cripto, compra a compra.',
+      'A tua cripto, compra a compra',
+      '«A tua cripto, compra a compra.»',
+      '“A tua cripto, compra a compra”',
+      'A tua cripto, compra a compra. Um registo privado da cripto que compras.',
+    ])
+      expect(findBanned(copy), copy).toEqual([]);
+  });
+
+  it('refuses "compra a compra" with one word more, and every order beside it', () => {
+    for (const copy of [
+      'Guarda a tua cripto, compra a compra.',
+      'Compra a tua cripto, compra a compra.',
+      'Não vendas a tua cripto, compra a compra.',
+      'Toda a tua cripto, compra a compra.',
+      'A tua cripto, compra a compra, compra mais.',
+      'A tua cripto, compra a compra, e vende tudo.',
+      'A tua cripto, compra a compra, por isso compra mais.',
+      'A tua cripto, compra a compra (e compra mais).',
+      'A tua cripto, compra a compra: vende tudo.',
+      'A tua cripto, compra a compra e vende.',
+      'A tua cripto, compra a compra de hoje.',
+      'A tua cripto, compra a compra {period, select, today {de hoje} other {do mês}}.',
+      'A tua cripto, compra a compra. Vende tudo, Bitcoin também.',
+      'Compra a compra {amount} de {coin} todos os meses.',
+      'Compra a compra €100 de BTC',
+      'Compra a compra, e vende BTC',
+      'A tua cripto, compra a moeda.',
+      'A tua cripto, compra a comprar.',
+      'A tua cripto, compra.',
+    ])
+      expect(
+        findBanned(copy).map((finding) => finding.rule),
+        copy,
+      ).toContain('imperative');
+  });
+
   it('refuses "realize" before a sale noun and passes it without one', () => {
     expect(findBanned('Realize a venda das suas bitcoins.')).not.toEqual([]);
     expect(findBanned('Realize os seus ganhos em BTC.')).toEqual([]);

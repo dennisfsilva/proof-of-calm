@@ -77,8 +77,12 @@ const LIGHT_VERB = new RegExp(
 // order and "de" makes it the noun (docs/BRAND.md §2). One more word and the rule reads on ("Venda de imediato …").
 const ROW_TITLE = /^\s*(?:Compra|Venda)\s+de\s+(?:\{\p{L}+\}|\p{Lu}[\p{L}\p{N}]*)\s*$/u;
 
+// The landing page's headline, whole (docs/BRAND.md §1): there "compra a compra" is the noun twice, "purchase by purchase",
+// as "passo a passo" is "step by step". One more word and the rule reads on ("Guarda a tua cripto, compra a compra").
+const HEADLINE = /^\s*[«“"]?A tua cripto, compra a compra[»”"]?\s*$/u;
+
 export function hasPortugueseDirective(sentence: string): boolean {
-  if (ROW_TITLE.test(sentence)) return false;
+  if (ROW_TITLE.test(sentence) || HEADLINE.test(sentence)) return false;
   for (const match of sentence.matchAll(FORMS)) {
     const noun = match[0].toLowerCase() === 'venda' && NOUN_BEFORE.test(sentence.slice(0, match.index));
     if (!noun) return true;

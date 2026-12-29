@@ -107,7 +107,7 @@ describe('the English rows of urging, gamification and comfort (docs/CONTENT-STY
   // docs/BRAND.md §2 and the approved screens (docs/design-reference/README.md).
   it('passes the approved lines of the voice', () => {
     for (const copy of [
-      'Every purchase has a birthday.',
+      'Your crypto, purchase by purchase.',
       'Backed up today. All of it, well kept.',
       'One stripe, all yours.',
       'No purchase this month. Everything else got a month older.',
@@ -115,7 +115,7 @@ describe('the English rows of urging, gamification and comfort (docs/CONTENT-STY
       'Today is your buy day: €100 of Bitcoin, as you planned. Bought it? Add the purchase.',
       'Price alerts. Your phone has enough to say.',
       'Keeping it safe',
-      'Cada compra faz anos.',
+      'A tua cripto, compra a compra.',
       'Uma risca, toda tua.',
       'Hoje é o teu dia de compra: 100 € de Bitcoin, como planeaste. Se já compraste, adiciona a compra.',
       'Alertas de preço. O teu telemóvel já fala que chegue.',
