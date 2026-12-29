@@ -53,7 +53,8 @@ Rules and the tool that checks each:
 - Each app has one document (ADR-0071 item 2), its file and address named in `lib/documents.ts`: the
   planner's is `planner.html`, served for its seven routes until the switch; the new app's will be
   `app.html`, served for `/app` and everything under it (planned: M4). A screen is a
-  route in `packages/app`, rewritten to its document by `vercel.json`, never a file in the host; a screen that breaks `pnpm build:export` fails the PR.
+  route in `packages/app`, rewritten to its document by `vercel.json`, never a file in the host; a
+  screen that breaks `pnpm build:export` fails the PR.
 - The e2e suite (`pnpm test:e2e`) runs against the production build served by
   `tools/serve/vercel-local.ts`, or against a deployment with `BASE_URL` and the bypass secret.
 
