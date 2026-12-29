@@ -153,8 +153,8 @@ over whole. The approved screen draws one coin, so a list would have asked for a
   kept close would serve the count, and that needs consent on our own reading.
 - **What is missed.** A device opened only before yesterday's close was out, and every open of a day on which it never
   came. A day on which the closes reached `main` after 12:00 UTC, or not at all, is left out of the average
-  (`docs/PRODUCT.md` §8). Since 17 December 2026 they have reached it between 06:37 and 08:31 UTC
-  (`git log -- packages/data/prices`).
+  (`docs/PRODUCT.md` §8). The hour is that of the merge, not the one at which the commit was written:
+  `git log --format=%cd -- packages/data/prices`. Since 17 December 2026 it has been between 06:37 and 08:31 UTC.
 - **Consent.** An address picked by a time the device keeps would need it, on our own reading
   (`docs/research/legal-counts-2026-12.md`, question 2). Whether counting a request that a script sends needs it at all
   stays open in `docs/LEGAL.md` §9 (L1).

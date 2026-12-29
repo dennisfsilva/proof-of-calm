@@ -623,10 +623,11 @@ authority's guidance (CN6). None of this is Portuguese law today.
   it does when every request is counted; only the server's choice differs. So what is left is the open part of question
   1, as in the next choice.
   The number is then devices: each counts once a day at most, but for rare cases such as an answer lost on the way, a
-  second browser, deleted data or a wrong clock. It misses a device that was opened only before that day's closes were
-  out, and a whole day on which they came late or not at all. It holds on three conditions: the app asks only as the
-  prices need, never so that the count comes out right; the app and the server test for the same close on the same day;
-  and the privacy notice says that the number stands for devices.
+  second browser, deleted data or a wrong clock. It misses a device that was opened only before yesterday's close was
+  out, and every open of a day on which it never came. A day on which it came after 12:00 UTC, or not at all, is left
+  out of the average (`docs/PRODUCT.md` §8). It holds on three conditions: the app asks only as the prices need, never
+  so that the count comes out right; the app and the server test for the same close on the same day; and the privacy
+  notice says that the number stands for devices.
   The strongest objection: the number means devices only because each one keeps a close and stops asking, so every
   counted request says that this device did not have yesterday's close until then, and an authority that looks at the
   purpose could see in the kept close a mark for "counted today", and in this choice the two addresses moved to the
