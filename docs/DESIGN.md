@@ -239,7 +239,9 @@ The number typography below holds for both looks; the rest of this section is th
 
 **The approved look** shares the 4 px base, the stacks, the durations, the targets and the measures below, and has
 values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px), one corner `rounded-control`
-(7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a focus ring
+(7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a strip
+106 px high, 124 px from 900 px (`--strip-height`), with a gap before a new year (`--strip-gap`: 3.5 px, then 5 px),
+its years' names (`--strip-year`: 21 px, then 23 px) and the room of a raised stripe (`--strip-rise`: 14 px), a focus ring
 2.5 px wide, with corners of 3 px on an element that has none of its own (`--focus-corner`), and one easing in and
 out, `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
 2 px below are the planner's, whose ring adds no corners. Storybook shows the steps under Foundations/Spacing.
@@ -488,6 +490,16 @@ yet. Each one's stories show it in every state built, in light and dark.
   only as the button does. With text at 200 % and two fields side by side on a phone, a long month is wider than its
   place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
+- **Strip**: the purchases still held, one stripe each, the oldest at the left, always with the `line` that explains it.
+  The picture is `--strip-height` high with `--strip-rise` kept free above it, where a `raised` stripe goes; that one is
+  at least 5 px wide. From below it holds the stripes in their shades, the seams (solid, at 60 % and at 17 % of the
+  ground's colour) and the raised stripe, which is always there and out of sight until it is raised. The years stand
+  under it in a row of their own, which a `bare` strip leaves out. Ticks are 1.5 px wide, 7 px long with a name and 5
+  without. An empty strip is the first shade at 26 % with its `hollow` words over it, and it grows when they wrap. A
+  script changes neither height. The server draws for 320 px and writes places and widths as parts of the width, so its
+  picture fits any page; the browser measures before the first paint and draws in px. At 200 % text two years' names
+  drawn by the server can overlap until a script has run. The picture is hidden from a screen reader. Where everything
+  stands is in `packages/ui/src/lib`: `strip-layout.ts`, `strip-years.ts` and `strip-shapes.ts`.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over

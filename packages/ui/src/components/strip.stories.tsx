@@ -52,6 +52,7 @@ const line = (age: string, key: string) => (
 );
 const EACH = 'A stripe for each purchase: wider for more money, deeper for longer held.';
 const CADA = 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.';
+const UNEVEN_LINE = line('The oldest purchase is 3 years, 10 months old. 6 of the 11 are at least a year old.', EACH);
 
 const meta = {
   title: 'Components/Strip',
@@ -152,6 +153,7 @@ export const LargeText: Story = {
     await waitFor(() => expect(height()).toBeGreaterThan(before * 1.5));
     await waitFor(() => apart(strip));
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    document.documentElement.style.fontSize = '';
   },
 };
 
@@ -191,6 +193,7 @@ export const Hollow: Story = {
       }
       await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     }
+    document.documentElement.style.fontSize = '';
   },
 };
 
@@ -198,7 +201,7 @@ export const Hollow: Story = {
 export const Uneven: Story = {
   args: {
     stripes: UNEVEN,
-    line: line('The oldest purchase is 3 years, 10 months old. 6 of the 11 are at least a year old.', EACH),
+    line: UNEVEN_LINE,
   },
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
@@ -207,7 +210,7 @@ export const Uneven: Story = {
 };
 
 export const Raised: Story = {
-  args: { stripes: UNEVEN, raised: '2025-04-02' },
+  args: { stripes: UNEVEN, line: UNEVEN_LINE, raised: '2025-04-02' },
   play: async ({ canvasElement }) => {
     const [strip] = strips(canvasElement) as [HTMLElement];
     await waitFor(() => expect(drawn(strip)).toBe(true));

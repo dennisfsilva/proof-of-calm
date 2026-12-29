@@ -36,6 +36,7 @@ import { RadioCard, RadioGroup } from '../components/radio-group';
 import { Row } from '../components/row';
 import { SegmentedControl } from '../components/segmented-control';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../components/sheet';
+import { Strip } from '../components/strip';
 import { Switch } from '../components/switch';
 import { Table, TableBody, TableCell, TableExpandableRow, TableGroupHeader } from '../components/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs';
@@ -106,6 +107,16 @@ const components: [string, ReactNode][] = [
     />,
   ],
   ['Mark', <Mark key="mark" size={32} />],
+  ...[0, 1, 9, 60].map((count): [string, ReactNode] => [
+    `Strip of ${count}`,
+    <Strip
+      key={count}
+      stripes={Array.from({ length: count }, (_, at) => ({ id: `${at}`, year: 2022 + (at % 5), years: 0, share: 1 }))}
+      line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
+      raised="0"
+      hollow="Your first one fills all of this."
+    />,
+  ]),
   [
     'AppHeader',
     <AppHeader
