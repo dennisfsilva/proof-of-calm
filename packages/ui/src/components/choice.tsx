@@ -50,7 +50,7 @@ function Choice<Value extends string>({
           key={option.value}
           value={option.value}
           data-slot="choice-option"
-          className="-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] w-min flex-auto cursor-pointer border-ink border-t-[1.25px] border-l-[1.25px] px-2.5 py-1 font-medium text-body text-ink not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
+          className="-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] w-min flex-auto cursor-pointer border-ink border-t-[1.25px] border-l-[1.25px] px-2.5 py-1 font-medium text-body text-ink rounded-none not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
         >
           {option.label}
         </Toggle>

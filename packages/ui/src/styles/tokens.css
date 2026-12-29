@@ -136,6 +136,7 @@
   /* Focus (docs/DESIGN.md §6) */
   --focus-width: 2.5px;
   --focus-offset: 2px;
+  --focus-corner: 3px; /* what has no corners of its own */
 }
 
 @media (prefers-color-scheme: dark) {

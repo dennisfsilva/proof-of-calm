@@ -52,7 +52,8 @@ export const States: Story = {
       await expect(drawn.textDecorationColor).toMatch(/ \/ 0\.42\)$/);
       const { color, textDecorationColor } = getComputedStyle(hover);
       await expect([color, textDecorationColor]).toEqual([token('--ink'), token('--ink')]);
-      await expect(getComputedStyle(focused).outlineStyle).toBe('solid');
+      const ring = getComputedStyle(focused);
+      await expect([ring.outlineStyle, ring.borderRadius]).toEqual(['solid', '3px']);
     }
   },
 };

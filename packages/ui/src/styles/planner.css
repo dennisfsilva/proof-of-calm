@@ -104,6 +104,7 @@
   /* Focus (docs/DESIGN.md §6) */
   --focus-width: 2px;
   --focus-offset: 2px;
+  --focus-corner: 0;
 
   /* Charts (docs/DESIGN.md §4, ADR-0022): 2 px lines, markers of at least 8 px, the heights of the marks */
   --chart-line: 2px;

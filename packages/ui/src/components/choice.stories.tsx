@@ -138,6 +138,8 @@ export const States: Story = {
         return borderLeftStyle === 'solid' && inner > edge + 0.1;
       });
     await expect(lines).toEqual([false, true, true]);
+    // Focused, an option keeps square corners, so the chosen one's ink keeps its shape.
+    await expect(drawn('With the focus ring').map((style) => style.borderRadius)).toEqual(['0px', '0px']);
   },
 };
 
