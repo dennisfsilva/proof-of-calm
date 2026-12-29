@@ -176,15 +176,22 @@ export const Portuguese: Story = {
       await expect(box(/^365 dias/).right).toBeCloseTo(box(/BTC$/).right, 0);
       await expect(box(/^365 dias/).top).toBeGreaterThanOrEqual(box(/BTC$/).bottom - NEAR);
     }
-    // The page of a small phone leaves a list 320 px: every pair stands side by side there.
-    if (window.innerWidth > 371) return;
-    const row = within(canvas.getByRole('list', { name: 'w-[320px]' })).getAllByRole('link')[0] as HTMLElement;
-    const middle = (words: RegExp) => {
-      const { top, bottom } = within(row).getByText(words).getBoundingClientRect();
-      return (top + bottom) / 2;
-    };
-    await expect(middle(/^1500,00/)).toBeCloseTo(middle(/^2 anos/), 0);
-    await expect(middle(/BTC$/)).toBeCloseTo(middle(/^15 jan/), 0);
+    // Phones of 360 and 320 px leave a list 320 and 280 px: every pair stands side by side there.
+    if (window.innerWidth > 371) {
+      const size = (words: RegExp) => getComputedStyle(canvas.getAllByText(words)[0] as Element).fontSize;
+      await expect([size(/^2 anos/), size(/^1500,00/), size(/^15 jan/)]).toEqual(['16.5px', '16.5px', '15px']);
+      return;
+    }
+    for (const list of canvas.getAllByRole('list')) {
+      const row = within(list).getAllByRole('link')[0] as HTMLElement;
+      const middle = (words: RegExp) => {
+        const { top, bottom } = within(row).getByText(words).getBoundingClientRect();
+        return (top + bottom) / 2;
+      };
+      const name = list.getAttribute('aria-label') ?? '';
+      await expect(middle(/^1500,00/), name).toBeCloseTo(middle(/^2 anos/), 0);
+      await expect(middle(/BTC$/), name).toBeCloseTo(middle(/^15 jan/), 0);
+    }
   },
 };
 

@@ -22,7 +22,9 @@ type RowProps = Pick<ComponentProps<'a'>, 'href' | 'onClick'> & {
   className?: string;
 };
 
-const ROW = 'flex flex-wrap gap-x-3 border-line border-t pt-2.5 pb-2.75 text-body max-[372px]:gap-x-2';
+// The smaller step keeps '2 anos e 11 meses' and its sum on one line in the 280 px that a 320 px phone leaves a list.
+const ROW =
+  'flex flex-wrap gap-x-3 border-line border-t pt-2.5 pb-2.75 text-body max-[372px]:gap-x-2 max-[372px]:text-small';
 // The wash of a pressed row runs 10 px past both sides, as drawn; a shadow moves nothing.
 const LINK = 'group/row no-underline active:bg-wash active:shadow-[-10px_0_0_var(--wash),10px_0_0_var(--wash)]';
 const SMALL = 'text-ink-2 text-small';
