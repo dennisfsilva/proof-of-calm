@@ -8,7 +8,7 @@ decision behind it is ADR-0069.
 days they were read and the verification table: ids such as H1.q3, D2.q4 and T1.q1 are in it. Ids with R are in
 `docs/research/legal-reads-2026-12.md`, with L in `docs/research/legal-measurement-2026-12.md`, with A in
 `docs/research/legal-address-2026-12.md`, with N in the two trade-mark files of 2026-12-15. Older background:
-`docs/research/legal-regime.md` and `docs/BENCHMARK.md`.
+`docs/research/legal-regime.md`, which the file with the A ids corrects on the address, and `docs/BENCHMARK.md`.
 
 **"As built".** The app and the public page that exist today (M2 and M3) were built under older rules. A passage marked
 "as built" records their words, because code, tests and other documents point here for them. It binds nobody who builds
@@ -27,9 +27,9 @@ The product is called **Proof of Calm** (ADR-0040). Before anything public ships
    financial service, and the search of 2026-11-09 (`docs/research/trademark-search.md`) found CALM registered in class
    36 and a pending PROOF in 9 and 36; the owner can add it at filing for EUR 150, and after filing a class needs a new
    application, since a filed list can be restricted but not extended (Regulation (EU) 2017/1001 art. 49). No clearance
-   opinion is bought. The filing publishes the applicant's name and address, so it uses the non-home address of §5's
-   Contact row. The filing's facts and the two-step route through a national application are in
-   `docs/research/trademark-filing.md`. Item 1's class list stays as history of the search. From 2026-12-07
+   opinion is bought. The filing publishes the applicant's name and address, so it uses the address
+   the site states, which by §9's default is not the owner's home. The filing's facts and the two-step route through a
+   national application are in `docs/research/trademark-filing.md`. Item 1's class list stays as history of the search. From 2026-12-07
    the filing waited for a read of the registers under ADR-0062, and from 2026-12-14 to 2026-12-27 nothing was to be
    shared under the name before M4's launch (ADR-0064, which ADR-0070 replaced). That read, of 2026-12-15, found no
    record of "proof of calm" in INPI Portugal's index (N3.q1, `docs/research/trademark-registers-2026-12.md`), which is

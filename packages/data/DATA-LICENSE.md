@@ -38,8 +38,8 @@ date is a day in UTC, from 00:00 to 24:00.
   a coin it lists in US dollars only its daily USD closes, from the coin's first day with a USD close
   on Kraken that a rate covers, before its first EUR close on Kraken if Kraken lists it in euros
   later; index.json gives each coin's first and last day.
-- Bitstamp: its public API, from its close of 26 Nov 2026, which the pipeline's first run read on
-  27 Nov 2026; no older Bitstamp close is used.
+- Bitstamp: its public API, from its close of 27 Nov 2026; no published day rests on an
+  older Bitstamp close.
 
 ## Credit
 

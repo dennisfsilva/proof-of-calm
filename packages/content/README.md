@@ -19,7 +19,7 @@ of it. Specifications: `docs/JURISDICTIONS.md`, `docs/EDUCATION.md`, `docs/CONTE
 | `jurisdictions/us.json` | country profile (M2) | `docs/JURISDICTIONS.md` §7.5 and the research file |
 | `jurisdictions/xx.json` | the generic profile for every other country | `docs/JURISDICTIONS.md` §2 |
 | `rules/<code>.json` | generated: the core's `CountryRules` of each profile, what the shell boots on (ADR-0049); never edited | `pnpm --filter @proofofcalm/content rules` (`scripts/rules.ts`); a test fails while one is stale |
-| `rules/<language>/<code>.json` | generated: the same rules over each profile's translation, one folder per content language with profiles under `i18n/<language>/jurisdictions/` (`pt-PT` and `de` today), with no `locales.json` of its own (ADR-0057); never edited | `pnpm --filter @proofofcalm/content rules` (`scripts/rules.ts`); a test fails while one is stale |
+| `rules/<language>/<code>.json` | generated: the same rules over each profile's translation, or over its English text where it has none, as Portugal's in German, one folder per content language with profiles under `i18n/<language>/jurisdictions/` (`pt-PT` and `de` today), with no `locales.json` of its own (ADR-0057); never edited | `pnpm --filter @proofofcalm/content rules` (`scripts/rules.ts`); a test fails while one is stale |
 | `rules/locales.json` | generated: every profile's locales by code, shipped statically in the app's entry chunk as the fallback when a rules file fails to load (ADR-0049, Deviations of 2026-11-15); never edited | `pnpm --filter @proofofcalm/content rules` (`scripts/rules.ts`); a test fails while it is stale |
 | `templates/*.json` | the four starting points | `docs/DOMAIN.md` §5, ADR-0009 |
 | `cycles/drawdowns.json` | the completed cycles' maximum drawdowns per coin, each recomputed from its source | `docs/EDUCATION.md` §2, §6 and §9 |
@@ -253,6 +253,7 @@ Three decisions shape them:
 Adding a profile in M2: its JSON file, a line in `COUNTRY_CODES` and `FILES` in
 `src/loaders/countries.ts` (a test fails while a file has no loader), a line in `RULES` and, for each
 overlay language (`pt-PT` and `de` today), in `TRANSLATED` in `src/loaders/rules.ts`, and its rules files from `pnpm --filter @proofofcalm/content rules` (a test
-fails while the file is missing or stale), its domains in `sources.allow.json`. The app's
+fails while the file is missing or stale), its domains in `sources.allow.json`, and its row, written by hand, in
+`src/profiles/holding-rules.test.ts` (a test fails without it). The app's
 `packages/app/src/features/learn/components/country-section.test.tsx` keeps its three-profile harness:
 `countryChoices`' test proves every profile's position in the picker.
