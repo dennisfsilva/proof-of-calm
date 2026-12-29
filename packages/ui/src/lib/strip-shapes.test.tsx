@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { randomStrips } from './strip.testing';
+import type { StripeShape } from './strip-layout';
+import { raisedShapes, SERVER_FRAME, type Shape, type StripFrame, stripPicture } from './strip-shapes';
+import type { Measure } from './strip-years';
+
+const half: Measure = (text, size) => (text.length * size) / 2;
+
+const frame = (width: number, more: Partial<StripFrame> = {}): StripFrame => ({
+  box: { width, dots: 1, yearGap: width < 900 ? 3.5 : 5 },
+  side: 20,
+  year: 21,
+  measured: true,
+  measure: { year: half },
+  ...more,
+});
+
+const stripes = (list: readonly Partial<StripeShape>[]): StripeShape[] =>
+  list.map((stripe, index) => ({ id: `p${index}`, year: 2026, years: 0, share: 1 / list.length, ...stripe }));
+
+const flat = (shapes: readonly Shape[]): Shape[] =>
+  shapes.flatMap((shape) => [shape, ...(typeof shape.inside === 'object' ? flat(shape.inside) : [])]);
+const texts = (shapes: readonly Shape[]) =>
+  flat(shapes).flatMap(({ inside }) => (typeof inside === 'string' ? inside : []));
+const runs = (shapes: readonly Shape[]) => shapes.filter(({ tag }) => tag === 'rect');
+const seams = (shapes: readonly Shape[]) => shapes.filter(({ tag }) => tag === 'g');
+
+/** Where an attribute's place lies on a page this wide. */
+const px = (place: string | number | undefined, width: number) =>
+  typeof place === 'string' ? (Number(place.replace('%', '')) / 100) * width : Number(place);
+
+const em = (name: Shape | undefined) => Number(String(name?.attrs['font-size']).replace('em', ''));
+
+const TWO_YEARS = stripes([{ year: 2025, years: 1 }, {}, {}]);
+
+describe('stripPicture', () => {
+  it('draws a run in its shade, from under the room of a raised stripe to past the edge', () => {
+    const { stripes: shapes } = stripPicture(TWO_YEARS, frame(390));
+    expect(runs(shapes).map(({ attrs }) => attrs)).toEqual([
+      { x: 0, width: 129, y: 14, height: '100%', class: 'fill-age-1' },
+      { x: 132, width: 258, y: 14, height: '100%', class: 'fill-age-0' },
+    ]);
+  });
+
+  it('draws the seams over the runs, in the ground’s colour and by their strength', () => {
+    const uneven = stripes([
+      { share: 100 },
+      { share: 100 },
+      { share: 3 },
+      { share: 3 },
+      { share: 0.6 },
+      { share: 0.6 },
+    ]);
+    const shapes = stripPicture(uneven, frame(207.2)).stripes;
+    expect(shapes.map(({ tag }) => tag)).toEqual(['rect', 'g', 'g', 'g']);
+    expect(seams(shapes).map(({ attrs }) => attrs)).toEqual(
+      [1, 0.6, 0.17].map((opacity) => ({ class: 'fill-background', opacity })),
+    );
+  });
+
+  it('names the years at the side and at their stripes, with a tick before each but the first', () => {
+    expect(stripPicture(TWO_YEARS, frame(390)).years).toEqual([
+      { tag: 'rect', attrs: { x: 130, width: 1.5, height: 7, opacity: 1 } },
+      { tag: 'text', attrs: { x: 20, y: '1em', dy: 6, 'font-size': '1em' }, inside: '2025' },
+      { tag: 'text', attrs: { x: 132, y: '1em', dy: 6, 'font-size': '1em' }, inside: '2026' },
+    ]);
+  });
+
+  it('writes smaller names in parts of the row’s own size, and a tick without a name short and pale', () => {
+    const { years } = stripPicture(
+      stripes([
+        { year: 2024, share: 3 },
+        { year: 2025, share: 37 },
+        { year: 2026, share: 60 },
+      ]),
+      frame(107),
+    );
+    expect(years.filter(({ tag }) => tag === 'rect').map(({ attrs }) => [attrs.height, attrs.opacity])).toEqual([
+      [5, 0.4],
+      [7, 1],
+      [7, 1],
+    ]);
+    const [name] = years.filter(({ tag }) => tag === 'text');
+    expect(em(name)).toBeCloseTo(16.38 / 21, 5);
+  });
+
+  it('has no shape for no purchase, and none for a stripe without a share', () => {
+    expect(stripPicture([], frame(390))).toMatchObject({ stripes: [], years: [] });
+    const { stripes: shapes, years } = stripPicture(
+      stripes([{ share: 1 }, { share: 0, year: 2020, years: 6 }]),
+      frame(390),
+    );
+    expect(flat(shapes)).toHaveLength(1);
+    expect(texts(years)).toEqual(['2026']);
+  });
+});
+
+describe('the server’s picture', () => {
+  const strips = randomStrips(200);
+
+  it('gives every run a part of the width, each from where the one before it ends', () => {
+    for (const { list } of strips) {
+      const shapes = runs(stripPicture(list, SERVER_FRAME).stripes);
+      let end = 0;
+      for (const { attrs } of shapes) {
+        expect(attrs.x).toMatch(/^[\d.]+%$/);
+        expect(attrs.width).toMatch(/^[\d.]+%$/);
+        expect(px(attrs.x, 100)).toBeGreaterThanOrEqual(end - 1e-9);
+        end = px(attrs.x, 100) + px(attrs.width, 100);
+      }
+      expect(end).toBeLessThanOrEqual(100 + 1e-9);
+    }
+  });
+
+  it('keeps a seam’s px and its place between two stripes on a wider page', () => {
+    const { layout, stripes: shapes } = stripPicture(stripes([{}, {}]), SERVER_FRAME);
+    const [seam] = flat(seams(shapes)).filter(({ tag }) => tag === 'rect');
+    expect(layout.cells[1]?.x0).toBe(160);
+    expect(seam?.attrs).toMatchObject({ x: '50%', width: 2, transform: 'translate(-2)' });
+  });
+
+  it('widens a pale stripe with the page, and keeps the px of an edge that starts a wide stripe', () => {
+    const crowd = stripPicture(stripes(Array.from({ length: 400 }, () => ({}))), SERVER_FRAME);
+    const [faint] = seams(crowd.stripes);
+    expect(faint?.attrs.opacity).toBe(0.17);
+    for (const { attrs } of flat(faint?.inside as Shape[])) expect(attrs.width).toMatch(/%$/);
+
+    const edge = stripPicture(stripes([{ share: 0.002 }, { share: 0.998 }]), SERVER_FRAME);
+    const [soft] = flat(seams(edge.stripes)[0]?.inside as Shape[]);
+    expect(soft?.attrs).toMatchObject({ width: 1 / 3, transform: 'translate(0)' });
+  });
+
+  it('writes no name over another at any width', () => {
+    for (const { list } of strips) {
+      const { years } = stripPicture(list, SERVER_FRAME);
+      for (const [width, year] of [
+        [320, 21],
+        [390, 21],
+        [1280, 23],
+      ] as const) {
+        let end = 0;
+        for (const name of years.filter(({ tag }) => tag === 'text')) {
+          const { attrs, inside } = name;
+          expect(px(attrs.x, width)).toBeGreaterThanOrEqual(end);
+          end = px(attrs.x, width) + SERVER_FRAME.measure.year(String(inside), em(name) * year);
+        }
+      }
+    }
+  });
+
+  it('starts the first year’s name at the page’s side, and another one at its stripes', () => {
+    const xs = (list: StripeShape[]) =>
+      stripPicture(list, SERVER_FRAME).years.flatMap(({ tag, attrs }) => (tag === 'text' ? [attrs.x] : []));
+    expect(xs(TWO_YEARS)).toEqual([20, expect.stringMatching(/%$/)]);
+    expect(xs(stripes([{ year: 2025, share: 0.02 }, { share: 0.98 }]))).toEqual([expect.stringMatching(/%$/)]);
+  });
+});
+
+describe('raisedShapes', () => {
+  const thin = stripPicture(stripes([{ share: 1 }, { share: 0, years: 3 }, { share: 1 }]), frame(400));
+
+  it('has the ground’s bar and the stripe’s own, as high as the whole picture', () => {
+    expect(raisedShapes(thin, 0, frame(400))).toEqual([
+      { tag: 'rect', attrs: { x: 0, width: 198, height: '100%', class: 'fill-background' } },
+      { tag: 'rect', attrs: { x: 0, width: 198, height: '100%', class: 'fill-age-0' } },
+    ]);
+  });
+
+  it('gives a stripe without a width 5 px, with ground at each side', () => {
+    const [ground, own] = raisedShapes(thin, 1, frame(400)) ?? [];
+    expect(own?.attrs).toMatchObject({ width: 5, class: 'fill-age-3' });
+    expect(ground?.attrs.width).toBe(9);
+  });
+
+  it('is null when none is raised, and in parts of the width on the server', () => {
+    expect(raisedShapes(thin, null, frame(400))).toBeNull();
+    expect(raisedShapes(thin, -1, frame(400))).toBeNull();
+    const [, own] = raisedShapes(stripPicture(TWO_YEARS, SERVER_FRAME), 0, SERVER_FRAME) ?? [];
+    expect(own?.attrs).toMatchObject({ x: '0%', width: expect.stringMatching(/%$/) });
+  });
+});
