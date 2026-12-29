@@ -8,7 +8,7 @@ import { Strip } from './strip';
 
 afterEach(cleanup);
 
-const strip = (raised = '') => (
+const strip = (raised = '', bare = false) => (
   <Strip
     stripes={[
       { id: 'a', year: 2025, years: 1, share: 0.5 },
@@ -16,6 +16,7 @@ const strip = (raised = '') => (
     ]}
     line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
     raised={raised}
+    bare={bare}
   />
 );
 
@@ -27,6 +28,13 @@ describe('Strip without a browser’s measures', () => {
     expect(container.innerHTML).toBe(server.innerHTML);
     expect(container.querySelector('rect')?.getAttribute('width')).toMatch(/%$/);
     unmount();
+  });
+
+  it('has a row of years, and none when it is bare', () => {
+    const { container, rerender } = render(strip());
+    expect([...container.querySelectorAll('text')].map((name) => name.textContent)).toEqual(['2025', '2026']);
+    rerender(strip('', true));
+    expect(container.querySelectorAll('text')).toHaveLength(0);
   });
 
   it('holds the raised stripe’s two bars while none is raised, so that a script can raise one', () => {
