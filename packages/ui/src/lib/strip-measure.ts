@@ -10,7 +10,7 @@ const styleOf = (root: Element, part: string) =>
 
 const px = (length: string) => Number(length.replace('px', ''));
 
-/** By a canvas: WebKit's getComputedTextLength leaves the letter spacing out. */
+/** By a canvas, without the names' letter spacing: it is negative, so a name is drawn no wider than this. */
 function measureIn(weight: string, family: string): Measure {
   const canvas = document.createElement('canvas').getContext('2d');
   if (!canvas) return SERVER_FRAME.measure.year;
@@ -34,19 +34,18 @@ export function measureStrip(root: Element): StripFrame | null {
   };
 }
 
-/** Calls `redraw` when the width, the text size or a typeface changes; returns what ends it. */
+/** Calls `redraw` when the width, the text size, a typeface or the dots per pixel change; returns what ends it. */
 export function watchStrip(root: Element, redraw: () => void): () => void {
-  let watching = true;
-  const again = () => {
-    if (watching) redraw();
-  };
-  const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(again);
+  const end = new AbortController();
+  const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(redraw);
   size?.observe(root);
-  document.fonts?.ready.then(again);
-  document.fonts?.addEventListener('loadingdone', again);
+  document.fonts?.ready.then(() => end.signal.aborted || redraw());
+  document.fonts?.addEventListener('loadingdone', redraw, { signal: end.signal });
+  // Where the whole dots of measureStrip change: two fixed questions, which need not be asked anew.
+  for (const ratio of typeof matchMedia === 'undefined' ? [] : [1.5, 2.5])
+    matchMedia(`(min-resolution: ${ratio}dppx)`).addEventListener('change', redraw, { signal: end.signal });
   return () => {
-    watching = false;
+    end.abort();
     size?.disconnect();
-    document.fonts?.removeEventListener('loadingdone', again);
   };
 }
