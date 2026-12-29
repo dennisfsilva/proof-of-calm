@@ -26,8 +26,15 @@ test('an unknown path answers 404 with the prerendered not-found page', async ({
   expect(await response.text()).toContain('Page not found');
 });
 
-test('the shell answers 200 and a trailing slash answers 308 to the clean URL', async ({ request }) => {
-  expect((await request.get('/planner')).status()).toBe(200);
+test('each app answers with its own document, and a trailing slash answers 308 to the clean URL', async ({
+  request,
+}) => {
+  const documents = { '/planner': false, '/today': false, '/app': true, '/app/holdings': true };
+  for (const [path, isNew] of Object.entries(documents)) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect((await response.text()).includes('is being built here'), path).toBe(isNew);
+  }
   // The 308 answers before the header rules (ADR-0045, the deviation of 2026-10-17): the headers it
   // does carry are recorded, only the status and the location are asserted.
   const redirect = await request.get('/terms/', { maxRedirects: 0 });
