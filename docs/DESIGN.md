@@ -3,14 +3,15 @@
 > 2026-12-27: the identity in this document is superseded (ADR-0066). The look is decided in
 > `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. §1, §2,
 > the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of §6, the
-> navigation of §7 and the mark of §9 describe the app as built until the design system replaces
-> them; they are no guide for new work. What is no matter of look holds for new work too: how numbers
+> navigation of §7 and the mark of §9 describe the planner until it leaves, and are no guide for new
+> work: the parts named "The approved look" in §3, §5 and §6 are. What is no matter of look holds for new work too: how numbers
 > are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
 > colours: colour says how long a purchase has been held, and no longer which coin it is (ADR-0066).
 
-How the app as built looks and behaves visually. The tokens below are implemented once, in
-`packages/ui/src/styles/tokens.css`, and consumed by every host and by Storybook; a component that
-hardcodes a colour, size or font is a bug. Research with sources:
+How the product looks and behaves visually. There are two looks (ADR-0071 item 3): the approved one,
+the default, in `packages/ui/src/styles/tokens.css` with what both share, and the planner's, in
+`packages/ui/src/styles/planner.css`, which leaves with the planner. A component that hardcodes a
+colour, size or font is a bug. Research with sources:
 `docs/research/brand-content-education.md` (typography measured on the font binaries; every colour
 pair computed for WCAG 2.2 and APCA; coin colours run through the dataviz validator). Decisions:
 ADR-0005 (toolkit), ADR-0022 (charts). Voice: `docs/BRAND.md`; the mechanics of copy:
@@ -35,6 +36,16 @@ except on overlays. Colour never carries meaning alone: a sign, a label or a sha
 accompanies it.
 
 ## 3. Colour tokens (OKLCH, hex fallback)
+
+**The approved look.** `tokens.css` owns every value, in hex, by day and by night; the names say the use:
+`background`, `surface` and `wash` are grounds; `ink`, `ink-2` and `ink-3` are text; `line` is a hairline and
+`line-2` a line that must be seen; `on-ink` is read on a filled button and `press` is that button under the
+finger. The one colour is an age: `age-0` to `age-11`, a shade deeper for every full year held, each with
+`on-age-0` to `on-age-11`, the ink read on it, and `mark-1` to `mark-4` for the mark's stripes. A strip lies on
+`background`, where every shade reaches 3:1; on `surface` or `wash` some do not, and
+`packages/ui/test/approved-look.test.ts` lists them. Storybook shows the shades under Foundations/Shades.
+
+The rest of this section is the planner's.
 
 Hue 80 at very low chroma warms the paper without tinting the inks; the charcoal keeps the same hue.
 
@@ -85,17 +96,17 @@ Rules:
   (U+002B, U+2212) and P/L columns carry a header, so colour is never the only cue. Status colours
   are never used for chart series.
 - Links are `ink` with an underline; nothing chromatic sits on `surface-3` except `ink` text.
-- Implementation: `tokens.css` declares each token in hex first and as `oklch()` second, the OKLCH
+- Implementation: `planner.css` declares each token in hex first and as `oklch()` second, the OKLCH
   values inside `@supports (color: oklch(0 0 0))`: a custom property repeated in the next declaration
   is no fallback (the last declaration wins whatever the browser can render), so the support check is
-  what makes the hex values serve browsers without `oklch()`. Dark tokens are declared twice, under
+  what makes the hex values serve browsers without `oklch()`. In both looks dark tokens are declared twice, under
   `@media (prefers-color-scheme: dark)` guarded
   by `:root:not([data-theme="light"])` and under `:root[data-theme="dark"]`, so the in-app toggle
   wins both ways; `theme.css` maps them inside `@theme inline` to Tailwind colours under shadcn's
   names (`--color-background` and `--color-foreground`; `--color-card`, `--color-popover`,
   `--color-primary`, `--color-secondary`, `--color-muted` and `--color-accent`, each with its
-  `-foreground`; `--color-destructive`, `--color-border`, `--color-input`, `--color-ring`) and sets
-  shadcn's `--radius` in a plain `:root` rule; the dark variant is
+  `-foreground`; `--color-destructive`, `--color-border`, `--color-input`, `--color-ring`), and shadcn's `--radius`
+  stands in `planner.css`; the dark variant is
   `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *))`; an inline script in
   `<head>` sets `data-theme` before paint from the stored preference, falling back to the system. The
   offline page, which the worker serves in place of the app, carries the same script; the other site
@@ -103,7 +114,9 @@ Rules:
 - The planner's look stands in a block of its own, `packages/ui/src/styles/planner.css`, which every document of the
   planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3). Each selector there is
   one attribute heavier than its twin in `tokens.css`, so the block wins by day, by night and by choice, and
-  `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026.
+  `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026. The base layer in
+  `globals.css` reads only names that both looks declare (`--type-body`, `--heading-face`, `--heading-weight`,
+  `--heading-tracking`, `--selection`).
 
 ## 4. Coin colours and the chart palette
 
@@ -142,6 +155,18 @@ would read as a rise (`docs/CONTENT-STYLE.md` §3, the "Portfolio value chart" r
 dark mode uses the dark steps above, not an inversion; the validator runs whenever the palette changes.
 
 ## 5. Typography
+
+**The approved look.** Besley (`font-serif`) for headlines, for a single figure and for the sentence that says where
+one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both are declared in
+`packages/ui/src/styles/faces.css` in weights 400 to 650, which only Storybook imports so far. Headings are Besley at
+650 (`font-strong`). The ten steps, each with its line height and tracking in `tokens.css`, are `text-fine` (13 px,
+the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`, `text-display`,
+`text-hero`, `text-figure` (the figure that leads a page) and `text-age` (the age that leads a purchase's page); the
+last two grow from 900 px. **No column of figures is set in Besley**, whose tabular figures line up only at weight
+400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
+`nums`. Storybook shows the steps under Foundations/Type.
+
+The number typography below holds for both looks; the rest of this section is the planner's.
 
 - **Text family: IBM Plex Sans**, self-hosted from IBM's build, weights 400, 500 and 600, no italics
   (emphasis is weight), subset to Latin with `pyftsubset --layout-features+=tnum,zero,ss03,ss04,case,lnum`;
@@ -210,6 +235,12 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
     Money stays at the minor unit.
 
 ## 6. Spacing, radius, motion, elevation, focus, touch
+
+**The approved look** shares the 4 px base, the stacks, the durations, the targets and the measures below, and has
+values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px), one corner `rounded-control`
+(7 px), a main button's height `min-h-action` (52 px), a focus ring 2.5 px wide, and one easing in and out,
+`cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
+2 px below are the planner's.
 
 - **Spacing** (4 px base): 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Aliases: `inset-sm` 12,
   `inset` 16, `inset-lg` 24 (card padding); `stack-xs` 4 to `stack-xl` 40 (vertical rhythm);
@@ -357,7 +388,7 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
   the reload (decided 2026-11-26, #537).
 - **Skip link and landmark**: the first tabbable element is "Skip to content", shown only while
   focused; it focuses the one `main` (the shell's, `tabindex="-1"`) without changing the URL.
-- **Names in `tokens.css`**: Tailwind owns the `--radius-*`, `--text-*`, `--ease-*` and `--shadow-*`
+- **Names in `planner.css`**: Tailwind owns the `--radius-*`, `--text-*`, `--ease-*` and `--shadow-*`
   names, so the tokens are `--corner-sm` to `--corner-full`, `--type-12` to `--type-40` (each with a
   `-leading`), `--easing-enter` and `--easing-exit`, `--duration-fast` to `--duration-draw`,
   `--overlay`, `--overlay-border`, `--overlay-shadow` and `--scrim`; `theme.css` turns them into the
@@ -716,6 +747,9 @@ no coin: four narrow images and one wide, in `apps/web/public/screenshots/`, nam
 ## 10. Checks that enforce this document
 
 - Lighthouse accessibility 100 and axe clean on every page and story.
+- A unit test over `tokens.css` recomputes the contrast of every pair of the approved look, holds its two
+  dark blocks equal and every type step at 12.5 px or more, and holds what the base layer resolves to on
+  a planner page (`packages/ui/test/approved-look.test.ts`).
 - A unit test over `planner.css` recomputes the contrast table in §3 and fails on regression
   (`packages/ui/test/tokens.test.ts`, from the OKLCH values; the hex fallbacks must name the same colour
   and pass WCAG on their own).
