@@ -23,8 +23,8 @@ const meta = {
   render: () => (
     <div className="flex flex-col gap-stack-md">
       <div className="px-pad text-body">
-        <p>A shade deeper for every full year held.</p>
-        <p lang="pt-PT">Um tom mais escuro por cada ano completo.</p>
+        <p>Each stripe is one purchase, a shade deeper for every year held.</p>
+        <p lang="pt-PT">Cada risca é uma compra e escurece um tom a cada ano que passa.</p>
       </div>
       <ol aria-label="Shades of age">
         {SHADES.map(([held, shade]) => (
