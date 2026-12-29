@@ -96,7 +96,7 @@ export const Ages: Story = {
   },
 };
 
-const WIDTHS = ['w-[312px]', 'w-[320px]', 'w-[390px]', 'w-[512px]', 'w-[1280px]'] as const;
+const WIDTHS = ['w-[312px]', 'w-[320px]', 'w-[390px]', 'w-[504px]', 'w-[512px]', 'w-[1280px]'] as const;
 const FULL = [6, 7, 12, 13, 17];
 const FIVES = (years: number) => count(years).filter((year) => year % 5 === 0);
 
