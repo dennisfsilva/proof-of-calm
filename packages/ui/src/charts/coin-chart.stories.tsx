@@ -38,6 +38,7 @@ const averagePrice = Math.round(buyDays.reduce((sum, index) => sum + (prices[ind
 const meta = {
   title: 'Charts/Coin chart',
   component: CoinChart,
+  parameters: { look: 'planner' },
   args: {
     viewBox: { width: WIDTH, height: HEIGHT },
     colour: 'btc',

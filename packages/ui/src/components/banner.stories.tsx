@@ -5,6 +5,7 @@ import { Button } from './button';
 const meta = {
   title: 'Components/Banner',
   component: Banner,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Banner>;
 
 export default meta;

@@ -6,6 +6,7 @@ import { CoinChip } from './coin-chip';
 const meta = {
   title: 'Components/Card',
   component: Card,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Card>;
 
 export default meta;

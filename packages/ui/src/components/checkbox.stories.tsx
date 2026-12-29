@@ -7,6 +7,7 @@ import { Field, FieldError, FieldLabel } from './field';
 const meta = {
   title: 'Components/Checkbox',
   component: Checkbox,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;

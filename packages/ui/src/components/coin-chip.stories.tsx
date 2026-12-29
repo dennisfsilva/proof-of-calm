@@ -5,6 +5,7 @@ import { CoinChip } from './coin-chip';
 const meta = {
   title: 'Components/Coin chip',
   component: CoinChip,
+  parameters: { look: 'planner' },
   args: { coin: 'BTC', colour: 'btc', amount: '175 €' },
 } satisfies Meta<typeof CoinChip>;
 

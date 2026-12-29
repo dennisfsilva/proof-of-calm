@@ -5,6 +5,7 @@ import { CircleToggle } from './circle-toggle';
 const meta = {
   title: 'Components/Circle toggle',
   component: CircleToggle,
+  parameters: { look: 'planner' },
   args: { 'aria-label': 'Part 1 sold' },
 } satisfies Meta<typeof CircleToggle>;
 

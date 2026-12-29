@@ -24,6 +24,7 @@ const bars: BarChartBar[] = FALLS.map(([coin, year, , , fall]) => ({
 const meta = {
   title: 'Charts/Bar chart',
   component: BarChart,
+  parameters: { look: 'planner' },
   args: {
     bars,
     label: 'Falls from each high to the lowest low after it for BTC, ETH and SOL, 8 Jun 2011 to 29 Dec 2022',

@@ -34,6 +34,7 @@ function Controls() {
 
 const meta = {
   title: 'Checks/Hydration',
+  parameters: { look: 'planner' },
   render: () => <div data-testid="host" />,
 } satisfies Meta;
 

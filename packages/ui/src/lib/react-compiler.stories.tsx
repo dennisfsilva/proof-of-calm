@@ -32,6 +32,7 @@ function Parent() {
 
 const meta = {
   title: 'Checks/React Compiler',
+  parameters: { look: 'planner' },
   render: () => <Parent />,
 } satisfies Meta;
 

@@ -13,6 +13,7 @@ const ranges = [
 const meta = {
   title: 'Components/Segmented control',
   component: SegmentedControl,
+  parameters: { look: 'planner' },
   args: { 'aria-label': 'Chart range', options: ranges, defaultValue: '30d' },
 } satisfies Meta<typeof SegmentedControl>;
 

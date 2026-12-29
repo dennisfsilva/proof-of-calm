@@ -8,6 +8,7 @@ import { Textarea } from './textarea';
 const meta = {
   title: 'Components/Collapsible',
   component: Collapsible,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Collapsible>;
 
 export default meta;

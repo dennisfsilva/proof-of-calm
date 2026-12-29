@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 const meta = {
   title: 'Components/Tabs',
   component: Tabs,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Tabs>;
 
 export default meta;

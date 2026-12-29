@@ -28,6 +28,7 @@ const rows = (values: readonly number[]) =>
 const meta = {
   title: 'Charts/Simulator chart',
   component: SimulatorChart,
+  parameters: { look: 'planner' },
   args: {
     viewBox: { width: 300, height: 100 },
     gridlines: [0, 50, 100],

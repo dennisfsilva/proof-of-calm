@@ -4,6 +4,7 @@ import { LineChart } from './line-chart';
 const meta = {
   title: 'Charts/Line chart',
   component: LineChart,
+  parameters: { look: 'planner' },
   args: {
     viewBox: { width: 300, height: 100 },
     gridlines: [0, 50, 100],

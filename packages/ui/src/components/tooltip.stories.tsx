@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 const meta = {
   title: 'Components/Tooltip',
   component: Tooltip,
+  parameters: { look: 'planner' },
 } satisfies Meta<typeof Tooltip>;
 
 export default meta;

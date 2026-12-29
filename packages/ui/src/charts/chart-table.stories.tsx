@@ -9,6 +9,7 @@ import { ChartTable } from './chart-table';
 const meta = {
   title: 'Charts/ChartTable',
   component: ChartTable,
+  parameters: { look: 'planner' },
   decorators: [
     (Story) => (
       <div data-testid="column">

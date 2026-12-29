@@ -4,6 +4,7 @@ import { AllocationBar } from './allocation-bar';
 const meta = {
   title: 'Charts/Allocation bar',
   component: AllocationBar,
+  parameters: { look: 'planner' },
   args: {
     segments: [
       { id: 'BTC', label: 'BTC', colour: 'btc', start: 0, end: 0.62, share: '62 %' },
