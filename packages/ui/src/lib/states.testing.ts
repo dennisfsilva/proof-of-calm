@@ -2,7 +2,7 @@
 // at once. So the page's own rules are laid down a second time, answering to an attribute: an element with
 // `data-shown="hover active"` is drawn as one under a pressed pointer. For stories only; no page imports it.
 
-/** A story's `beforeEach`: `data-shown` stands for `:hover`, `:active` and `:focus-visible` while the story is up. */
+/** A story's `beforeEach`: `data-shown` stands for the pointer, the press and the focus while the story is up. */
 export function showStates(): () => void {
   const layers = [...document.styleSheets]
     .flatMap((sheet) => [...sheet.cssRules])
@@ -12,7 +12,7 @@ export function showStates(): () => void {
   style.textContent = layers
     .map((rule) => rule.cssText)
     .join('\n')
-    .replace(/(?<!\\):(hover|active|focus-visible)\b/g, '[data-shown~="$1"]');
+    .replace(/(?<!\\):(hover|active|focus-visible|focus-within)\b/g, '[data-shown~="$1"]');
   document.head.append(style);
   return () => style.remove();
 }
