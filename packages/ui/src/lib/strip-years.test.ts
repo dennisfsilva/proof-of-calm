@@ -33,6 +33,24 @@ describe('yearNames', () => {
     });
   });
 
+  it('names no year in which nothing has a share, and gives it no tick', () => {
+    const under = (shares: readonly number[], first: number) => {
+      const list = shares.map((share, index) => ({ id: `p${index}`, year: first + index, years: 0, share }));
+      const { names, ticks } = yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, measure });
+      return { names, ticks };
+    };
+    expect(under([1, 0], 2024)).toEqual({ names: [{ text: '2024', x: 20 }], ticks: [] });
+    expect(under([0, 1], 2024)).toEqual({ names: [{ text: '2025', x: 20 }], ticks: [] });
+    expect(under([1, 0, 1], 2023)).toEqual({
+      names: [
+        { text: '2023', x: 20 },
+        { text: '2025', x: 197 },
+      ],
+      ticks: [{ x: 194.5, named: true }],
+    });
+    expect(under([0, 0], 2024)).toEqual({ names: [], ticks: [] });
+  });
+
   it('keeps the tick of a year too narrow for its name', () => {
     const years = named([150, 20, 150]);
     expect(texts(years)).toEqual(['2020', '2022']);

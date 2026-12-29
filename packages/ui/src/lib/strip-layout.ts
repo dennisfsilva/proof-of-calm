@@ -2,7 +2,7 @@
 // key leads. No React and no DOM, so the app, the server and the public site's script all draw the same strip.
 import { clamp } from './chart-geometry';
 
-/** A purchase still held: its calendar year, its age in full years, and its part of what was paid. */
+/** A purchase still held: its calendar year, its age in full years, and its part of what was paid, 0 without a cost. */
 export type StripeShape = {
   readonly id: string;
   readonly year: number;
@@ -13,7 +13,10 @@ export type StripeShape = {
 /** `dots`: device pixels per CSS pixel, a whole number from 1 to 3. `yearGap`: 3.5 on a phone, 5 from 900 px. */
 export type StripBox = { readonly width: number; readonly dots: number; readonly yearGap: number };
 
-/** `x0` and `x1` stand on device pixels. `width` is the stripe's own before that, so equal stripes get equal seams. */
+/**
+ * `x0` and `x1` stand on device pixels. `width` is the stripe's own before that, so equal stripes get equal seams, and
+ * one without a share has 0.
+ */
 export type Cell = {
   readonly id: string;
   readonly year: number;
@@ -25,8 +28,10 @@ export type Cell = {
 
 export type StripLayout = { readonly cells: readonly Cell[]; readonly gap: number };
 
+/** Oldest first. A year in which nothing has a share gets no gap: its stripes stand between the years around it. */
 export function layStripes(stripes: readonly StripeShape[], box: StripBox): StripLayout {
-  const turns = stripes.filter((stripe, index) => index > 0 && stripe.year !== stripes[index - 1]?.year).length;
+  const shown = new Set(stripes.filter(({ share }) => share > 0).map(({ year }) => year));
+  const turns = Math.max(0, shown.size - 1);
   const gap = turns === 0 ? 0 : clamp((box.width * 0.12) / turns, 1, box.yearGap);
   const room = Math.max(0, box.width - gap * turns);
   const sum = stripes.reduce((total, stripe) => total + stripe.share, 0);
@@ -34,8 +39,12 @@ export function layStripes(stripes: readonly StripeShape[], box: StripBox): Stri
   const end = Math.floor(box.width * box.dots);
   const edge = (x: number) => Math.min(Math.round(x * box.dots), end) / box.dots;
   let x = 0;
-  const cells = stripes.map(({ id, year, years, share }, index) => {
-    if (index > 0 && year !== stripes[index - 1]?.year) x += gap;
+  let current: number | undefined;
+  const cells = stripes.map(({ id, year, years, share }) => {
+    if (shown.has(year) && year !== current) {
+      if (current !== undefined) x += gap;
+      current = year;
+    }
     const width = sum === 0 ? 0 : (share / sum) * room;
     const x0 = edge(x);
     x += width;
@@ -119,14 +128,17 @@ export function raisedBar(layout: StripLayout, index: number, box: StripBox): Ba
 }
 
 /**
- * The stripe under `x`; the first left of all, the last right of all; -1 in an empty strip. Where the year changes, half
- * the gap belongs to each side.
+ * The stripe under `x`; the first left of all, the last right of all; -1 in an empty strip. One without a share is
+ * never found, unless there is no other. Where the year changes, half the gap belongs to each side.
  */
 export function stripeAt(layout: StripLayout, x: number): number {
   let found = layout.cells.length === 0 ? -1 : 0;
+  let before: Cell | undefined;
   layout.cells.forEach((cell, index) => {
-    const turn = index > 0 && layout.cells[index - 1]?.year !== cell.year;
-    if (x >= cell.x0 - (turn ? layout.gap / 2 : 0)) found = index;
+    if (cell.width === 0) return;
+    const start = before?.year === cell.year ? cell.x0 : cell.x0 - layout.gap / 2;
+    if (before === undefined || x >= start) found = index;
+    before = cell;
   });
   return found;
 }
