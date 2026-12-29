@@ -670,7 +670,7 @@ server by their path. That none was found is not proof that there is none.
   day, and the plans for 2027 and for 2027 to 2029 do not name cookies.
 - **Not read:** the CNPD's report on the consultation about its plan for 2024 to 2026, a scan without text.
 - "CNPD" is also the short name of Luxembourg's authority. Pages that tell of a CNPD exemption for analytics mean that
-  one: its  [page on
+  one: its [page on
   cookies](https://cnpd.public.lu/fr/dossiers-thematiques/cookies0/cookies/principes-applicables.html) says that
   consent is needed for statistics, "Oui, sauf exceptions", and that some analytics cookies may be exempt on conditions.
 - **Portuguese rulings: not established.** Four databases at www.dgsi.pt (the Supreme Court, the courts of appeal of Lisbon
@@ -711,7 +711,8 @@ If a later read puts the count inside the rule, the count stops (`docs/LEGAL.md`
 
 ADR-0062 asks that a second agent fetches each source again. All reads are of 29 December 2026. The second agent
 compared every quote with its own fresh copy by a script. CN20 and CN22 had their second read later that day, by another
-agent and in the same way, and CN23 came out of it.
+agent and in the same way, and CN23 came out of it. The quotes without an id had theirs last, and their rows, at the end
+of the table, say by whom.
 
 ### The verification table
 
@@ -737,6 +738,10 @@ agent and in the same way, and CN23 came out of it.
 | CN20 | A request is an access that passes only by the exception | By the agent that made the corrections | The same page, by a third agent. The error 403 that had stopped the second did not come back | Found and read the same way. The English left out half of the test, and what the same authority says of server logs was missing (CN23) |
 | CN22 | What a breach of art. 5.º costs | By the agent that made the corrections, in the text of CN2 | The same, and the journal's consolidated text, by the third agent | Found and read the same way. The halved limits, the notice and the daily payment were left out |
 | CN23 | An analysis that uses only what necessarily arrived in the server's logs is outside the device rule | Named by the third agent, from its own copy | Fetched again and checked by a fourth, which wrote it here | Found and read the same way. The page's sentence that the sending itself is as a rule an access was added |
+| The trade association's contribution (no id) | It asks for guidance that tells audience measurement apart from other purposes | The copy on the CNPD's site | The same, by the reviewer of this file's branch | Found |
+| The CNPD's report on the consultation, 13 July 2026 (no id) | It lists the request and takes in the suggestions | The CNPD's site | The same, by the reviewer of this file's branch | Found, both quotes |
+| The page of Luxembourg's authority (no id) | Consent for statistics, with exceptions | The authority's site | The same page, last updated on 20 October 2021, by the agent that added these rows | Found and read the same way |
+| Quotes in the running text from the sources of CN6 to CN13, CN15 and CN17 that stand under no id | What the paragraph around each says | The copies those ids were read from | Fresh copies, compared by a script by the agent that added these rows | Found |
 
 ### The corrections made after it
 
@@ -758,3 +763,4 @@ agent and in the same way, and CN23 came out of it.
 - After the second read of CN20 and CN22: the federal authority stands on both sides (CN20, CN23); the English of CN20
   has the whole test; the cost has the halved limits, the notice and the daily payment (CN22); and the journal's own
   consolidated text was read, so CN3 no longer rests on a secondary source.
+- The quotes that stand under no id had no row in the table. They were looked up again and have one now.
