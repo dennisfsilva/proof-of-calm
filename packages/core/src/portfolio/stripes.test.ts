@@ -94,6 +94,15 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
     expect(purchaseStrip(others, TODAY).withoutWidth).toBe(0);
   });
 
+  it('counts a purchase whose cost is too small a part for a share of 12 places', () => {
+    const strip = purchaseStrip([bought('2026-01-01', '0.01'), bought('2026-01-02', '20000000001')], TODAY);
+    expect(strip.stripes).toMatchObject([
+      { cost: '0.01', share: '0' },
+      { cost: '20000000001', share: '1' },
+    ]);
+    expect(strip.withoutWidth).toBe(1);
+  });
+
   it('counts a purchase dated after today as one from today', () => {
     const [older, later] = [bought('2024-01-03', '100'), bought('2027-05-01', '300')];
     const { stripes } = purchaseStrip([later, older], TODAY);
