@@ -452,8 +452,10 @@ yet. Each one's stories show it in every state built, in light and dark.
 
 - **ActionButton**: solid (ink, `press` under a pointer) or plain (clear with an ink border, `wash` under a pointer),
   `min-h-action` high with `text-lead` at 600, or `size="small"`, 44 px high with `text-body`. Pressed, it shrinks
-  to 0.98. A long label takes a second line inside it. `actionClasses` gives a plain anchor the same look, for a page
-  without a script.
+  to 0.98. A long label takes a second line inside it, and only a third makes it higher. Two share a row while each
+  label fits in two lines, and stand one above the other where one does not: the caller's grid holds the least width,
+  as in the story (`repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr))`). `actionClasses` gives a plain anchor the same
+  look, for a page without a script.
 - **TextLink**: a link on a line of its own, 44 px high, at 600, with a faint underline that is full under a pointer;
   `quiet` is `text-small` at 500 in `ink-2`, and its words turn `ink` under a pointer.
 - **IconButton**: one icon in a 44 px square, `wash` under a pointer, 0.94 pressed. Its `aria-label` is required.
