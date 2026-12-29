@@ -3,8 +3,9 @@
 // field is the leaf's path; every row names a changed leaf; a changed module (.mdx) needs at least one
 // row; every changed file, a module too, needs a reviewed[] row, whose read and of the owner's flip
 // rests on; a translation (`i18n/<locale>/…`, ADR-0057) needs none, since its lastReviewed is its English file's.
-// The generated rules files are skipped. The agent never sets lastReviewed or nextReviewDue: the owner sets
-// lastReviewed in the flip (§8), so a change to either is refused, in a module any changed line that names either.
+// The generated rules files are skipped. The agent never sets lastReviewed, nextReviewDue or
+// holdingRuleWords.checked: the owner sets them in the flip (§8), so a change to one is refused, in a module any
+// changed line that names either of the first two, the only ones a module has.
 import type { ReviewDraft } from './body.ts';
 
 /** Leaves the agent changes as it reads, which need no changes[] row of their own. */
@@ -13,8 +14,9 @@ export const BOOKKEEPING: readonly RegExp[] = [
   /(?:^|\.)reviewedBy$/,
   /(?:^|\.)status\.confidence$/,
 ];
-const OWNER_ONLY = /(?:^|\.)(?:lastReviewed|nextReviewDue)$/;
-const OWNER = 'the agent never sets lastReviewed or nextReviewDue; the owner sets lastReviewed in the flip';
+const OWNER_ONLY = /(?:^|\.)(?:lastReviewed|nextReviewDue|holdingRuleWords\.checked)$/;
+const OWNER =
+  'the agent never sets lastReviewed, nextReviewDue or holdingRuleWords.checked; the owner sets them in the flip';
 
 function leaves(value: unknown, path: string, out: Map<string, string>): void {
   if (Array.isArray(value) && value.length > 0) {
@@ -34,7 +36,7 @@ export function leafChanges(before: unknown, after: unknown): string[] {
 }
 
 /**
- * A module's lines that name either owner-only date, anywhere in the file. The loader and
+ * A module's lines that name either owner-only date a module has, anywhere in the file. The loader and
  * validate:content own the front matter's parse; this reads text and may refuse too much.
  */
 const dateLines = (source = ''): string[] =>

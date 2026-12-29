@@ -102,12 +102,15 @@ describe('rowProblems', () => {
     expect(rowProblems(draft([row('i18n/pt-PT/jurisdictions/pt.json', 'card.allowances[0]')]), changed)).toEqual([]);
   });
 
-  it('rowProblems refuses a change to lastReviewed or nextReviewDue', () => {
-    const changed = [{ file: IE, leaves: ['status.lastReviewed', 'status.nextReviewDue', 'status.reviewedBy'] }];
-    const owner = 'the agent never sets lastReviewed or nextReviewDue; the owner sets lastReviewed in the flip';
+  it('rowProblems refuses a change to lastReviewed, nextReviewDue or holdingRuleWords.checked', () => {
+    const dated = ['status.lastReviewed', 'status.nextReviewDue', 'holdingRuleWords.checked'];
+    const changed = [{ file: IE, leaves: [...dated, 'status.reviewedBy'] }];
+    const owner =
+      'the agent never sets lastReviewed, nextReviewDue or holdingRuleWords.checked; the owner sets them in the flip';
     expect(rowProblems(draft([], ['jurisdictions/ie.json']), changed)).toEqual([
       `${IE}: "status.lastReviewed" changed; ${owner} (docs/CONTENT-OPS.md §8)`,
       `${IE}: "status.nextReviewDue" changed; ${owner} (docs/CONTENT-OPS.md §8)`,
+      `${IE}: "holdingRuleWords.checked" changed; ${owner} (docs/CONTENT-OPS.md §8)`,
     ]);
   });
 
@@ -116,7 +119,8 @@ describe('rowProblems', () => {
   const dates = ['lastReviewed: 2026-10-01', 'nextReviewDue: 2027-10-01'];
 
   it('rowProblems refuses a module whose lines with lastReviewed or nextReviewDue change', () => {
-    const owner = 'the agent never sets lastReviewed or nextReviewDue; the owner sets lastReviewed in the flip';
+    const owner =
+      'the agent never sets lastReviewed, nextReviewDue or holdingRuleWords.checked; the owner sets them in the flip';
     const refused = `${MODULE}: a line with lastReviewed or nextReviewDue changed; ${owner} (docs/CONTENT-OPS.md §8)`;
     const rows = draft([row('learn/what-is-dca.mdx', 'reviewedBy')], ['learn/what-is-dca.mdx']);
     const afters = [
