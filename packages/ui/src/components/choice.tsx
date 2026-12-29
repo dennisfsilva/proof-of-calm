@@ -1,0 +1,60 @@
+'use client';
+
+import { Toggle } from '@base-ui/react/toggle';
+import { ToggleGroup } from '@base-ui/react/toggle-group';
+import { type ReactNode, useState } from 'react';
+import { cn } from '#lib/utils';
+
+// One of a few (docs/DESIGN.md §8), on Base UI's ToggleGroup: toggle buttons with exactly one pressed. A plain toggle
+// group empties when the pressed one is pressed again; this one keeps it. Each option takes its label's width and an
+// equal share of the rest. The group cuts its corners, so an option's focus ring lies inside it.
+
+type ChoiceProps<Value extends string> = {
+  /** Names the group, such as "How far back". */
+  'aria-label': string;
+  options: readonly { readonly value: Value; readonly label: ReactNode }[];
+  value?: Value;
+  /** Without it, or a `value`, the first option starts chosen. */
+  defaultValue?: Value;
+  onValueChange?: (value: Value) => void;
+  className?: string;
+};
+
+function Choice<Value extends string>({
+  'aria-label': label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  className,
+}: ChoiceProps<Value>) {
+  const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
+  const chosen = value ?? own;
+  return (
+    <ToggleGroup
+      data-slot="choice"
+      aria-label={label}
+      value={chosen === undefined ? [] : [chosen]}
+      onValueChange={(pressed) => {
+        const next = options.find((option) => option.value === pressed[0]);
+        if (next === undefined) return;
+        setOwn(next.value);
+        onValueChange?.(next.value);
+      }}
+      className={cn('flex overflow-hidden rounded-control border-[1.25px] border-ink', className)}
+    >
+      {options.map((option) => (
+        <Toggle
+          key={option.value}
+          value={option.value}
+          data-slot="choice-option"
+          className="min-h-target min-w-target flex-auto cursor-pointer border-ink px-2.5 font-medium text-body text-ink not-first:border-l-[1.25px] not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
+        >
+          {option.label}
+        </Toggle>
+      ))}
+    </ToggleGroup>
+  );
+}
+
+export { Choice, type ChoiceProps };
