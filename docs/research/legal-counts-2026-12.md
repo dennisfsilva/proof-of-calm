@@ -60,12 +60,11 @@ exception covers it.
 ## The evidence
 
 All passages were read on 29 December 2026. CN1 to CN16 were read by one agent, fetched again by a second, and corrected
-after that. CN17 to CN19 and CN21 were named by the second and fetched again by the agent that made the corrections. CN20
-was read by that last agent only. Each quote is word for word, checked by a script against a saved copy with only the
-white space normalised. CN3, CN14, CN16, CN21, the last quote of CN15 and the second of CN19 are parts of sentences. Four
-things were taken out of the copies before the check: the numbers of footnotes that stand against a word, the hyphens at
-line ends, the numbers of lines, and the page foot with its footnotes where a sentence runs over a page. "In English" and
-"Reading" are this file's own words, not the source's.
+after that. CN17 to CN19 and CN21 were named by the second and fetched again by the agent that made the corrections.
+CN20 and CN22 were read by that last agent only. Each quote is word for word, checked by a script against a saved copy. CN3, CN14, CN16, CN21, CN22, the last quote of CN15 and the second of CN19 are
+parts of sentences. Four things were taken out of the copies before the check: the numbers of footnotes that stand
+against a word, the hyphens at line ends, the numbers of lines, and the page foot with its footnotes where a sentence
+runs over a page. "In English" and "Reading" are this file's own words, not the source's.
 
 ### The rule
 
@@ -107,6 +106,20 @@ In English: articles 7 and 10 of Lei n.º 41/2004 are given the following wordin
 
 Reading: this is the latest act that the consolidated text at the Lisbon public prosecutor's office lists as changing
 Lei n.º 41/2004, and it leaves art. 5.º alone. That list is a secondary source. No later change was found.
+
+**CN22. Lei n.º 41/2004, art. 14.º, n.º 1, opening words and point e), as republished in the same place as CN2.** Read by
+one agent only.
+
+> 1 — Constitui contraordenação punível com a coima mínima de € 1500 e máxima de € 25 000, quando praticada por pessoas
+> singulares, e com coima mínima de € 5000 e máxima de € 5 000 000, quando praticada por pessoas coletivas:
+
+> e) A inobservância das condições de armazenamento e acesso à informação previstas no artigo 5.º;
+
+In English: not keeping to the conditions of article 5 for storing and accessing information is an administrative
+offence, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company.
+
+Reading: this is an administrative offence and not a crime. The CNPD opens the case and sets the fine (art. 15.º, n.º 1).
+The republished text is of 2012, and the later act that was found leaves this article alone too (CN3).
 
 ### The Portuguese authority
 
@@ -553,6 +566,13 @@ authority's guidance (CN6). None of this is Portuguese law today.
 - No count of the app's requests.
 - Consent asked first, and the two addresses only for those who gave it.
 
+### What it would cost to be wrong
+
+If a count were an access without consent, it would be an administrative offence and not a crime: EUR 1,500 to 25,000 for
+a person and EUR 5,000 to 5,000,000 for a company (CN22). The CNPD could also order that it stops, and then the figures
+end. No case was found in which it, or another authority read here, fined a site for counting requests at its own server
+by their path. That none was found is not proof that there is none.
+
 ## Not established
 
 - **Guidance of the CNPD on audience measurement: not found.** Searched on 29 December 2026 at https://www.cnpd.pt: the page
@@ -584,7 +604,8 @@ authority's guidance (CN6). None of this is Portuguese law today.
   read was exhaustive.
 - **Lei n.º 41/2004 as in force today.** The journal's own consolidated text could not be read, since its page runs on
   scripts. That art. 5.º has stood unchanged since 2012 rests on CN2, CN3 and a secondary consolidated text.
-- **CN20 has been read by one agent only.** The answer does not rest on it: it stands among the points against.
+- **CN20 and CN22 have been read by one agent only.** The answer does not rest on them: the first stands among the points
+  against, the second says what a mistake would cost.
 - **The Council's pages** (CN15) were read as text and not by eye.
 - Whether the counts touch the GDPR was not asked here.
 
@@ -638,6 +659,7 @@ every quote with its own fresh copy by a script.
 | CN16 | The proposal is not adopted | The Parliament's file | The same | Found and read otherwise: two committees had given opinions |
 | CN17, CN18, CN19, CN21 | What a request necessarily sends; no such exception today; a pixel in an e-mail | Named by the second agent, from its own copies | Fetched again and checked by the agent that made the corrections | Found |
 | CN20 | A request is an access that passes only by the exception | By the agent that made the corrections | The second agent's request was refused with the error 403 | Not read a second time |
+| CN22 | What a breach of art. 5.º costs | By the agent that made the corrections, in the text of CN2 | None | Not read a second time |
 
 ### The corrections made after it
 
@@ -653,5 +675,6 @@ every quote with its own fresh copy by a script.
   CN21), and that today's rule has no such exception (CN19).
 - The readings of CN5, CN8, CN9 and CN16 were rewritten, and CN11, CN12, CN14 and CN15 were completed.
 - The Commission's text would not allow question 2, by its words; the Council's would, and only after a Portuguese act.
+- What it would cost to be wrong has its own heading, with the fine (CN22).
 - What the CNPD said in July 2026 about guidance it was asked for is told with its words.
 - "What this adds" credits paragraph 44 to the earlier read that holds it.
