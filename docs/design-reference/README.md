@@ -238,9 +238,12 @@ Each has a default, which counts until the owner says otherwise.
   The list is the `cookies` part of `apps/web/messages/en.json` and of its translation, without the three sentences on the
   public record page (`storesTab`): that page leaves before the site opens.
 - The count of price requests on Privacy before the opening. The page says that such a request is not recorded. On the day the
-  trial's first request of the day is counted, the row of the open state goes in, and its sentence on devices with it.
-- "When the app last asked for prices" on Cookies, after the opening. The app keeps that time so as not to ask too often.
-  Whether it may also decide what is counted is open (`docs/LEGAL.md` §9, the counts at the server).
+  trial's requests are first counted, the row of the open state goes in, and its sentence on devices with it. The same day
+  the row on requests before the opening speaks of the earlier version alone, and Cookies adds: "The trial also keeps when
+  it last got prices, so that it asks at most once an hour." «A versão em teste guarda também quando recebeu preços pela
+  última vez, para não pedir mais do que uma vez por hora.»
+- "When the app last got prices" on Cookies, after the opening. The app keeps that time only so as not to ask too often. It
+  does not decide what is counted: the server does, from its own file (ADR-0072, Corrections recorded on 2026-12-29).
 - "Authorisation" on Contact, a row of its table. `docs/LEGAL.md` §5 still quotes the sentence that stood there before and
   follows with the page.
 - The empty date field of the calculator and of the landing page. On a Portuguese phone it shows the phone's own pattern. The
