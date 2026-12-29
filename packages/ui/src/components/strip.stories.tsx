@@ -155,11 +155,14 @@ export const LargeText: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const [strip] = strips(canvasElement) as [HTMLElement];
-    const height = () => box(yearsOf(strip) as Element).height;
-    const before = height();
-    document.documentElement.style.fontSize = '200%';
-    await waitFor(() => expect(height()).toBeGreaterThan(before * 1.5));
-    await waitFor(() => apart(strip));
+    const heights: number[] = [];
+    for (const size of ['100%', '200%']) {
+      document.documentElement.style.fontSize = size;
+      await waitFor(() => apart(strip));
+      heights.push(box(yearsOf(strip) as Element).height);
+    }
+    const [normal = 0, large = 0] = heights;
+    await expect(large).toBeGreaterThan(normal * 1.5);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     document.documentElement.style.fontSize = '';
   },
@@ -331,15 +334,15 @@ export const RoomOnTheServer: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const frame = measureStrip(strips(canvasElement)[0] as HTMLElement);
-    // Large, so that a wrong weight or typeface shows by more than a machine's own rounding.
+    // Long, so that a wrong weight or typeface shows by more than a machine's own rounding.
+    const long = '2024'.repeat(25);
     const written = document.createElement('span');
-    written.className = 'absolute font-semibold font-serif';
-    written.style.fontSize = '500px';
-    written.textContent = '2024';
+    written.className = 'absolute font-semibold font-serif text-(length:--strip-year)';
+    written.textContent = long;
     canvasElement.append(written);
     const { width } = box(written);
     written.remove();
-    await expect(Math.abs((frame?.measure.year('2024', 500) ?? 0) - width)).toBeLessThan(5);
+    await expect(Math.abs((frame?.measure.year(long, frame.year) ?? 0) - width)).toBeLessThan(width / 100);
 
     for (let year = 2009; year <= 2050; year++) {
       for (const name of [String(year), `’${String(year).slice(2)}`]) {
