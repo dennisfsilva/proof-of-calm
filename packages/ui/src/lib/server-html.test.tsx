@@ -34,6 +34,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../components/she
 import { Switch } from '../components/switch';
 import { Table, TableBody, TableCell, TableExpandableRow, TableGroupHeader } from '../components/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs';
+import { TextField } from '../components/text-field';
 import { TextLink } from '../components/text-link';
 import { Textarea } from '../components/textarea';
 import { createToastManager, Toaster } from '../components/toast';
@@ -84,6 +85,19 @@ const components: [string, ReactNode][] = [
         { value: '1y', label: '1 year' },
         { value: 'all', label: 'All' },
       ]}
+    />,
+  ],
+  [
+    'TextField with a day in words, a note and an error',
+    <TextField
+      key="text-field"
+      id="bought"
+      type="date"
+      label="The day you bought"
+      note="The date stays on this device. It is not sent."
+      error="That day has not come yet."
+      words="3 December 2026"
+      defaultValue="2026-12-03"
     />,
   ],
   ['Mark', <Mark key="mark" size={32} />],
