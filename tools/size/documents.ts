@@ -1,4 +1,4 @@
-// Neither app loads a module of the other (ADR-0071 item 4), read from the chunk reports the web build writes, one
+// Neither app loads a module of the other (ADR-0071 item 2), read from the chunk reports the web build writes, one
 // per document (packages/config/vite/chunk-report-plugin.ts). Every chunk of a report counts, the lazy ones too. The
 // planner's modules are its nine feature folders and its entry; the new app's are every other feature folder and its
 // own entry; anything else is shared. The new app's start, its entry and the entry's static imports, stays within the

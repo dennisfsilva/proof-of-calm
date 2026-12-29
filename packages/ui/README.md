@@ -8,8 +8,10 @@ types only (the dependency rule enforces it), and it holds no copy: every label 
 - `src/styles/`: `tokens.css` (the approved look, the default, and what both looks share), `planner.css` (the
   planner's look over it, for a document or a story that asks for it; it leaves with the planner: ADR-0071 item 3),
   `theme.css` (Tailwind and shadcn names), `globals.css` (what a host imports), `fonts.css` (the planner's two
-  families; the hosts and Storybook import it), `faces.css` (the approved look's two; only Storybook imports it so
-  far). The only place colours, sizes and families may be written.
+  families; the hosts and Storybook import it), `faces.css` (the approved look's two; the new app's document and
+  Storybook import it). The only place colours, sizes and families may be written. A document asks for the
+  planner's look with `data-look="planner"` on `<html>`, a story with `parameters: { look: 'planner' }`
+  (`packages/ui/.storybook/shared.ts`); every story of `packages/app` has it from its preview.
 - `src/foundations/`: the stories of the approved look's shades and type steps.
 - `src/fonts/`: the self-hosted subsets and how they were made.
 - `src/components/`, `src/charts/`, `src/lib/`: the components, the SVG charts and their helpers, each

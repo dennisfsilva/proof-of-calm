@@ -4,10 +4,10 @@
 > `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. The wordmark
 > of §1, §2, the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of
 > §6 and the navigation of §7 describe the planner until it leaves. For new
-> work, follow the mark of §1, the app icons of §9 and the parts named "The approved look" in §3, §5 and
-> §6. What is no matter of look holds for
-> new work too: how numbers are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
-> colours: colour says how long a purchase has been held, and no longer which coin it is (ADR-0066).
+> work, follow the mark of §1, the app icons of §9 and the parts named "The approved look" in §3, §5, §6
+> and §8. What is no matter of look holds for new work too: how numbers are set (§5), focus and touch
+> (§6), and what the checks prove (§10), but for the validator of the coin colours: colour says
+> how long a purchase has been held, and no longer which coin it is (ADR-0066).
 
 How the product looks and behaves visually. There are two looks (ADR-0071 item 3): the approved one,
 the default, in `packages/ui/src/styles/tokens.css` with what both share, and the planner's, in
@@ -112,8 +112,9 @@ Rules:
   offline page, which the worker serves in place of the app, carries the same script; the other site
   pages carry none and follow the system theme (ADR-0045 §3 and its deviation of 2026-10-19).
 - The planner's look stands in a block of its own, `packages/ui/src/styles/planner.css`, which every document of the
-  planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3). Each selector there is
-  one attribute heavier than its twin in `tokens.css`, so the block wins by day, by night and by choice, and
+  planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3), but the page for the
+  United Kingdom, which loads no stylesheet. Each selector there is one attribute heavier than its twin in
+  `tokens.css`, so the block wins by day, by night and by choice, and
   `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026. The base layer in
   `globals.css` reads only names that both looks declare (`--type-body` and `--type-fine` with their leading,
   `--heading-face`, `--heading-weight`, `--heading-tracking`, `--selection`).
@@ -158,10 +159,10 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
 
 **The approved look.** Besley (`font-serif`) for headlines, for a single figure and for the sentence that says where
 one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both are declared in
-`packages/ui/src/styles/faces.css` in weights 400 to 650, which only Storybook imports so far. Headings are Besley at
-650 (`font-strong`). The ten steps, each with its line height and tracking in `tokens.css`, are `text-fine` (13 px,
-the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`, `text-display`,
-`text-hero`, `text-figure` (the figure that leads a page) and `text-age` (the age that leads a purchase's page); the
+`packages/ui/src/styles/faces.css` in weights 400 to 650, which the new app's document and Storybook import. Headings
+are Besley at 650 (`font-strong`). The ten steps, each with its line height and tracking in `tokens.css`, are
+`text-fine` (13 px, the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`,
+`text-display`, `text-hero`, `text-figure` (the figure that leads a page) and `text-age` (the age that leads a purchase's page); the
 last two grow from 900 px. **No column of figures is set in Besley**, whose tabular figures line up only at weight
 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
@@ -725,7 +726,8 @@ where nothing else is said:
   text. Every site page's head names it at its absolute URL with a large Twitter card.
 
 Beside them stand the manifest screenshots below and two `theme-color` meta tags, for light and dark, set
-to the planner's two backgrounds.
+to the two backgrounds of the document's look: the planner's on its document and on the site's pages, the
+approved look's on the new app's (`apps/web/app.html`).
 
 Manifest screenshots (decided 2026-11-26), the set of ADR-0009's Reading of 2026-11-23, which names
 no coin: four narrow images and one wide, in `apps/web/public/screenshots/`, named in

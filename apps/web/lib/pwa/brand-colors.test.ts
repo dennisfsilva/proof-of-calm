@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import colors from './brand-colors.json';
 
-// The manifest, the theme-color tags and the app icons need plain colours, so they read these. They are
-// the hex fallbacks of the planner's tokens (packages/ui/src/styles/planner.css, docs/DESIGN.md §3): the
-// light ones in the first `[data-look="planner"]` block, the dark ones in the block that adds
+// The manifest, the theme-color tags and the page for the United Kingdom need plain colours, so they read
+// these. They are the hex fallbacks of the planner's tokens (packages/ui/src/styles/planner.css, docs/DESIGN.md
+// §3): the light ones in the first `[data-look="planner"]` block, the dark ones in the block that adds
 // `[data-theme="dark"]`. This test fails the moment the two disagree.
 const tokens = readFileSync(new URL('../../../../packages/ui/src/styles/planner.css', import.meta.url), 'utf8');
 

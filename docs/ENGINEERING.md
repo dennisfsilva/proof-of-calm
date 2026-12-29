@@ -156,14 +156,17 @@ profile or a message namespace answers them from memory through the `vi.mock` fa
 ## 3. Responsiveness is tested, not assumed
 
 Seven Playwright projects (ADR-0024), each running every flow but the request-level specs (desktop
-only), two specs on iphone and desktop only (`language.spec.ts` and `import-failure.spec.ts`), and
-the long-date and German layout specs (`language-layout.spec.ts`, `language-layout-de.spec.ts`,
+only), three specs on iphone and desktop only (`language.spec.ts`, `import-failure.spec.ts` and
+`app-document.spec.ts`), and the long-date and German layout specs (`language-layout.spec.ts`, `language-layout-de.spec.ts`,
 `onboarding-language-layout-de.spec.ts`, `plan-language-layout-de.spec.ts` and
 `settings-language-layout-de.spec.ts`, android-small and zoom-125 only): two phones (one WebKit), a tablet, two desktops, a 125 % text-zoom
 phone and a reduced-motion phone, defined in `apps/web/playwright.config.ts` (the four lists are
 its `requestOnly`, `phoneAndDesktop`, `narrowOnly` and `desktopOnly`, the last holding the Log at the
 cap, `log-cap.spec.ts`, and the record page's file read at its caps, `record-file-cap.spec.ts`, both §4, which the
 desktop project runs only with `LOG_CAP=1` and `FILE_CAP=1`, the commands in `CLAUDE.md`).
+A test that waits for an installed worker, in a spec that the preview checklist runs, carries the tag
+`@worker`: a protected preview refuses the worker its script, so the checklist leaves the tag out
+(`.github/workflows/lighthouse-vercel.yml`) and the test runs locally and in CI only.
 Assertions in every flow: `document.documentElement.scrollWidth <= window.innerWidth` (no horizontal
 page scroll); every interactive element's bounding box at least 44 × 44 px (or 24 px with sufficient
 spacing per WCAG 2.5.8, checked only where the layout forces it and documented); forms remain usable
@@ -183,7 +186,7 @@ platform without one.
   `resource-summary:script:size ≤ 163840` bytes), of which application code ≤ 45 kB brotli
   (46,080 bytes): `node tools/size/today.ts`, in ci.yml's e2e-build job at error (its method:
   `tools/README.md`). `node tools/size/documents.ts` runs after it, at error too: neither app loads a
-  module of the other in any chunk, a lazy one included (ADR-0071 item 4), and the new app's start, the
+  module of the other in any chunk, a lazy one included (ADR-0071 item 2), and the new app's start, the
   application code of the `app.html` entry and its static imports, stays within the same 46,080 bytes
   until it has a budget of its own (planned: M4). The shell boots on the plan's country's generated rules file, under 1 kB
   brotli (the measurement: ADR-0049), never on the profile with its card text. The coin catalogue

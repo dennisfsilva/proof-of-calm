@@ -20,7 +20,7 @@
 # bundle secret scan and Today's application code (`node tools/size/today.ts`; weaker since Today's
 # code-splitting group put vendor and app code in one chunk, its method and budget kept: the lighthouse
 # job's script budget replaces the lost margin, docs/ENGINEERING.md §4) and the check that neither app
-# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 4), and three e2e-shard jobs
+# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and three e2e-shard jobs
 # run a third of the Playwright matrix each on it (Playwright's --shard=i/3, 45 min each; a shard is
 # added once a green shard passes 35 min); the e2e-visual job, the required check, passes when the build
 # and all three shards passed and is skipped when they are. lighthouse: the budgets against the local

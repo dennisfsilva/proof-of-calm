@@ -12,7 +12,7 @@ import { devApi } from './scripts/dev-api-plugin.ts';
 // the output Vercel serves (§1).
 const root = import.meta.dirname;
 
-/** The configuration that builds one document of `DOCUMENTS` (ADR-0071 item 1); `scripts/build.ts` runs one pass each. */
+/** The configuration that builds one document of `DOCUMENTS` (ADR-0071 item 2); `scripts/build.ts` runs one pass each. */
 export function webConfig(document: DocumentName): UserConfig {
   const host = createHostConfig({
     host: 'web',

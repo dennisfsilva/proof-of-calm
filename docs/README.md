@@ -17,7 +17,7 @@ plugin (ADR-0046).
 | `DOMAIN.md` | The behavioural specification of `packages/core`, extracted from the first prototype, the dca-plan planner, and extended |
 | `ARCHITECTURE.md` | Repository layout, package boundaries, the dependency rule, feature folders, naming |
 | `ENGINEERING.md` | Code design principles with examples, what must have a test per layer and what a test of content data may assert, the responsiveness regime, the budgets |
-| `DESIGN.md` | The app as built: tokens in OKLCH, type, spacing, radius, motion, chart palette, components. The look itself is `BRAND.md`'s |
+| `DESIGN.md` | The two looks as built, the approved one and the planner's until it leaves (ADR-0071): tokens, type, spacing, radius, motion, chart palette, components, icons. The look itself is `BRAND.md`'s |
 | `CONTENT-STYLE.md` | The mechanics of the words: numbers, dates and units, the refused words, how new copy is read, and the Portuguese (pt-PT) and German (de-DE) grammar and nouns; its microcopy table describes the app as built. The voice is in `BRAND.md` |
 | `EDUCATION.md` | The seven Learn modules, the simulator and the Red day page as built, with sourced facts, and where each text goes when the planner leaves |
 | `JURISDICTIONS.md` | The country content model, suggestion logic, tax years, and the country facts with sources |
