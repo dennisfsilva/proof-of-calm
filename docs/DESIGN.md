@@ -457,10 +457,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   `quiet` is `text-small` at 500 in `ink-2`, and its words turn `ink` under a pointer.
 - **IconButton**: one icon in a 44 px square, `wash` under a pointer, 0.94 pressed. Its `aria-label` is required.
 - **Choice**: one of a few, as toggle buttons with exactly one pressed, never radio buttons. The arrows move the focus,
-  Enter or Space chooses, and pressing the chosen one keeps it. The options share one row, and a label of two words
-  takes a second line inside its option; only when their longest words do not fit side by side do options go to a
-  further row, with one line between neighbours. The focus ring lies 5 px inside the option, in `on-ink` on the chosen
-  one, because the group cuts its corners.
+  Enter or Space chooses, and pressing the chosen one keeps it. It fills its column. The options share one
+  row, and a label of two words takes a second line inside its option; only when their longest words do not
+  fit side by side do options go to a further row, with one line between neighbours. The focus ring lies 5 px inside
+  the option, in `on-ink` on the chosen one, because the group cuts its corners.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is

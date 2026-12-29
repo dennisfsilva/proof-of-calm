@@ -9,7 +9,8 @@ import { cn } from '#lib/utils';
 // group empties when the pressed one is pressed again; this one keeps it. Each option takes its longest word's width and
 // an equal share of the rest, so words break inside it before it moves to a further row. It draws the line at its top
 // and at its left, over its neighbour's edge; the outer ones lie under the group's own, which cuts them, and the
-// height makes up for the one at the top. The group cuts its corners too, so an option's focus ring lies inside it.
+// least height and width make up for them. The group fills its column, since its own width would be its longest words';
+// a word longer than the group breaks. The group cuts its corners too, so an option's focus ring lies inside it.
 
 type ChoiceProps<Value extends string> = {
   /** Names the group, such as "How far back". */
@@ -43,14 +44,14 @@ function Choice<Value extends string>({
         setOwn(next.value);
         onValueChange?.(next.value);
       }}
-      className={cn('flex flex-wrap overflow-hidden rounded-control border-[1.25px] border-ink', className)}
+      className={cn('flex w-full flex-wrap overflow-hidden rounded-control border-[1.25px] border-ink', className)}
     >
       {options.map((option) => (
         <Toggle
           key={option.value}
           value={option.value}
           data-slot="choice-option"
-          className="-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] w-min flex-auto cursor-pointer border-ink border-t-[1.25px] border-l-[1.25px] px-2.5 py-1 font-medium text-body text-ink rounded-none not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
+          className="-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] w-min min-w-[calc(var(--target)+1.25px)] flex-auto cursor-pointer wrap-break-word border-ink border-t-[1.25px] border-l-[1.25px] px-2.5 py-1 font-medium text-body text-ink rounded-none not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
         >
           {option.label}
         </Toggle>
