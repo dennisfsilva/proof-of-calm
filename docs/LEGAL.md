@@ -477,11 +477,11 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     started the exchange (L1.q4, L1.q5); "the tracking of resource identifiers" is among the examples (L1.q8); and the
     same federal authority lets a request pass without consent only while it serves nothing but showing the page (CN20).
   - Two kinds of request are in doubt, though we lean to no consent. The first are the two links that answer one
-    question: their pages exist only to be counted, as a tracking pixel usually does (CN10). The second are the requests that a
-    script sends: a script is a form of instruction (CN7). Today that is the public page's request for a coin's closes,
-    which is counted; from the app's opening it is also the app's request for the day's prices. Why we lean to no: an
-    answer page is opened by the person's own click, and nothing is added to its address (CN10). A script's request goes
-    out for the prices alone, and the count takes nothing more from the device.
+    question: their pages exist only to be counted, as a tracking pixel usually does (CN10). The second are the requests
+    that a script sends: a script is a form of instruction (CN7). Today that is the public page's request for a coin's
+    closes, which is counted; from the app's opening it is also the app's request for the day's prices. Why we lean to
+    no: an answer page is opened by the person's own click, and nothing is added to its address (CN10). A script's
+    request goes out for the prices alone, and the count takes nothing more from the device.
   - If we are wrong: today's rule has no exception for our own figures (CN11, CN19). It would be an administrative
     offence and not a crime. The fine is EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company, and
     half of that for negligence; whether it is still negligence to go on after weighing the risk is open. Not following
