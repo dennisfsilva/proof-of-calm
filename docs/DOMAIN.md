@@ -2156,6 +2156,14 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
   anchor day, so 31 Jan → 28 Feb → 31 Mar; `addYearsClamped` clamps 29 Feb to 28 Feb; `addDays` is
   exact; `daysBetween(a, b)` is `b − a` in whole days on the proleptic Gregorian calendar (no DST
   effects, because calendar dates have no time).
+- `ageOn(from, on)` is a purchase's age in whole years, months and days: the most whole months that
+  `addMonthsClamped` fits, always from the day of purchase, then the days left over. Bought on 29 February
+  2024, on 28 March 2025 it is 1 year and 28 days old, and on 29 March 1 year and 1 month. On the day of
+  purchase and before it the age is zero.
+- `fullYears(from, until)` dates each completed year with `addYearsClamped`, `until` included.
+  `leapYearBefore(acquired, 365)` names the leap year whose 29 February makes a rule of 365 days end the
+  day before a full year: 2024 for a purchase of 1 March 2023, whose 365th day is 29 February 2024 and
+  which is a year old on 1 March. It is `null` when both fall on one day, and for a rule of any other length.
 - Holding periods in `days` are counted in calendar days from the purchase date; in `years`, eligibility
   starts the day after the anniversary.
 - Tests cover: month ends, leap years (2028 is one; 2100 is not), `buyDay` 28 in February, DST
