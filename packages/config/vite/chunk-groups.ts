@@ -1,14 +1,14 @@
 import type { Plugin, Rolldown } from 'vite';
 
-/**
- * The features whose modules Today's entry holds: the shell and Today, the one screen imported
- * statically; every other screen is a lazy chunk (ADR-0045 §9).
- */
-const ENTRY_FEATURES = new Set(['shell', 'today']);
-const FEATURE = /[\\/]packages[\\/]app[\\/]src[\\/]features[\\/]([^\\/]+)[\\/]/;
+/** A document's entry chunk: its group's name, and the features whose modules it holds. */
+export type EntryChunk = { name: string; features: readonly string[] };
 
-/** The group's name: the chunk it makes is Today's entry chunk, which the group's modules join. */
-export const GROUP = 'today';
+/**
+ * The planner's: the shell and Today, the one screen imported statically; every other screen is a
+ * lazy chunk (ADR-0045 §9). The group's name makes the chunk Today's entry chunk.
+ */
+export const TODAY_ENTRY: EntryChunk = { name: 'today', features: ['shell', 'today'] };
+const FEATURE = /[\\/]packages[\\/]app[\\/]src[\\/]features[\\/]([^\\/]+)[\\/]/;
 
 /**
  * Whether the walk from the entry passes through a module: everything but another feature's
@@ -16,13 +16,18 @@ export const GROUP = 'today';
  * `$initial` tag follows every static import, so the tag alone pulled 36 lazy-only modules (42 kB
  * rendered, through `features/learn/index.ts`) into the entry on 2026-11-09.
  */
-export function walksInto(id: string): boolean {
+export function walksInto(id: string, features: readonly string[] = TODAY_ENTRY.features): boolean {
   const feature = FEATURE.exec(id)?.[1];
-  return feature === undefined || ENTRY_FEATURES.has(feature);
+  return feature === undefined || features.includes(feature);
 }
 
-/** The entries walked, the modules they reach, and the names the walk asked of each module. */
-type Reach = { entries: Set<string>; modules: Set<string>; asked: Map<string, Set<string>> };
+/** The features walked into, the entries walked, the modules they reach, and the names the walk asked of each module. */
+type Reach = {
+  features: readonly string[];
+  entries: Set<string>;
+  modules: Set<string>;
+  asked: Map<string, Set<string>>;
+};
 
 /** The user entries above a module, through its static importers. */
 function entriesAbove(ctx: Rolldown.ChunkingContext, id: string): string[] {
@@ -87,14 +92,15 @@ function statementsOf(code: string): { imported: Set<string>; passed: [string, s
  * exports, `from` without its code, and `from` with any form `statementsOf` does not resolve.
  */
 function asks(ctx: Rolldown.ChunkingContext, reach: Reach, from: string, to: string): string[] | null {
-  if (walksInto(to)) return [];
+  if (walksInto(to, reach.features)) return [];
   const names = ctx.getModuleInfo(to)?.exports ?? [];
   const code = ctx.getModuleInfo(from)?.code;
   const statements = typeof code === 'string' ? statementsOf(code) : null;
   if (names.length === 0 || statements === null) return names;
   const asked = reach.asked.get(from);
   const wanted = new Set(statements.imported);
-  for (const [source, as] of statements.passed) if (walksInto(from) || asked?.has(as)) wanted.add(source);
+  const whole = walksInto(from, reach.features);
+  for (const [source, as] of statements.passed) if (whole || asked?.has(as)) wanted.add(source);
   const found = names.filter((name) => wanted.has(name));
   return found.length > 0 ? found : null;
 }
@@ -127,10 +133,15 @@ function walkFrom(ctx: Rolldown.ChunkingContext, entry: string, reach: Reach): v
  * Whether the walk from a module's entries reaches it, kept per chunking pass: a module whose
  * entries are walked already and that the walk missed came only through another feature.
  */
-function reaches(cache: WeakMap<Rolldown.ChunkingContext, Reach>, ctx: Rolldown.ChunkingContext, id: string) {
+function reaches(
+  cache: WeakMap<Rolldown.ChunkingContext, Reach>,
+  ctx: Rolldown.ChunkingContext,
+  id: string,
+  features: readonly string[],
+) {
   let reach = cache.get(ctx);
   if (!reach) {
-    reach = { entries: new Set(), modules: new Set(), asked: new Map() };
+    reach = { features, entries: new Set(), modules: new Set(), asked: new Map() };
     cache.set(ctx, reach);
   }
   if (reach.modules.has(id)) return true;
@@ -152,15 +163,16 @@ function reaches(cache: WeakMap<Rolldown.ChunkingContext, Reach>, ctx: Rolldown.
  * Today's load on 2026-11-09). The output is valid instead because a module Today runs never sits in a
  * chunk outside the group that imports the group back: on 2026-11-09 the walk left `why-link.tsx` out,
  * its chunk and the group's imported each other, and the app stopped at boot with `TypeError: c is not
- * a function` (the chunk ran before the React it reads); `noChunkCycles` fails such a build.
+ * a function` (the chunk ran before the React it reads); `noChunkCycles` fails such a build. Each
+ * document names its own chunk and features (`host-config.ts`); the planner's are the default.
  */
-export function chunkGroups(): Rolldown.CodeSplittingOptions {
+export function chunkGroups({ name, features }: EntryChunk = TODAY_ENTRY): Rolldown.CodeSplittingOptions {
   const cache = new WeakMap<Rolldown.ChunkingContext, Reach>();
   return {
     groups: [
       {
-        debugName: GROUP,
-        name: (id, ctx) => (reaches(cache, ctx, id) ? GROUP : null),
+        debugName: name,
+        name: (id, ctx) => (reaches(cache, ctx, id, features) ? name : null),
         tags: ['$initial'],
         includeDependenciesRecursively: false,
       },

@@ -14,7 +14,7 @@ configs live in their packages. See `docs/ENGINEERING.md`.
   the two test-data rules, `product-reaches-only-product` and `no-test-data-in-product`:
   `docs/ARCHITECTURE.md`, Packages and their boundaries.
 - `vite/`: the hosts' Vite factory and its plugins (`@proofofcalm/config/vite`, ADR-0045):
-  - `createHostConfig({ host, root, parseModule, prices, env })`: the Learn modules' plugins ahead of React, React
+  - `createHostConfig({ host, root, document, parseModule, prices, env })`: the Learn modules' plugins ahead of React, React
     with the compiler through Babel (its `include` covers `.mdx`), Tailwind, the six plugins below
     (and, on the web host, the chunk report), `resolve.dedupe: ['react']`, `build.assetsInlineLimit: 0`,
     Rolldown's `output.codeSplitting` from `chunkGroups()` and `output.chunkFileNames`, which puts
@@ -22,13 +22,16 @@ configs live in their packages. See `docs/ENGINEERING.md`.
     Learn metadata, `learn-meta-<hash>.js`, included) under
     `assets/messages/<locale>/` (outside the worker's precache, ADR-0045's Deviations of 2026-11-15
     and 2026-11-16), names every other automatic shared chunk (neither an entry, a dynamic-import entry
-    nor Today's group) by its hash alone, `assets/<hash>.js`, since Today's entry lists each shared chunk
+    nor the document's group) by its hash alone, `assets/<hash>.js`, since Today's entry lists each shared chunk
     it may load in its preload list and a name there counts against Today's budget (since 2026-11-30;
     the figures: `docs/ENGINEERING.md` §4), and keeps `<name>-<hash>.js` for the rest,
     the host's `import.meta.env.VITE_API_BASE` and `VITE_SERVICE_WORKER`, the languages flag
     `__POC_LANGUAGES__` (`listed` only on the web host with `VERCEL_ENV` `preview` or `development`, read from
-    `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`planner.html` on the
-    web, `index.html` in the wrapper). `parseModule` is the host's import from
+    `env`, `process.env` by default; ADR-0023, Deviations of 2026-11-18), and the document (`index.html` in the
+    wrapper). On the web host `document` says which of its two documents the pass builds (ADR-0071 item 1), and with it
+    four things: `planner` (the default) is `planner.html`, the font `calm-sans-latin`, the entry chunk `today` with
+    the features `shell` and `today`, and the report `chunk-report.json`; `app` is `app.html`, the font
+    `besley-latin`, the entry chunk `home` with no feature yet, and the report `chunk-report-app.json`. `parseModule` is the host's import from
     `@proofofcalm/content/modules` (ADR-0048, Deviations).
   - `learnPlugins({ dir, parseModule, elements })` (ADR-0048): three plugins, in order. The front-matter
     transform blanks the block between the two `---` lines and keeps every line number; `@mdx-js/rollup`
