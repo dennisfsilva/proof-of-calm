@@ -21,12 +21,13 @@ const shown = (ruler: Element) => numbers(ruler).map((text) => Number(text.textC
 const count = (years: number) => Array.from({ length: years }, (_, index) => index + 1);
 const middle = (part: Element) => (box(part).left + box(part).right) / 2;
 
-// A number and its notch are compared in the picture's own units: Chromium rounds the width of a text's box up to a
-// whole pixel, which puts the middle of the box up to half a pixel to the right of the number's.
+// Not by the text's box: Chromium rounds its width up to a whole pixel, so its middle can stand half a pixel too far
+// right. The text's own geometry knows no transform, on it or on its group: the matrix to the screen holds them all.
+const onScreen = (part: SVGGraphicsElement, x: number) =>
+  new DOMPoint(x).matrixTransform(part.getScreenCTM() ?? undefined).x;
 const numberMiddle = (text: SVGTextElement) =>
-  (text.getStartPositionOfChar(0).x + text.getEndPositionOfChar(text.getNumberOfChars() - 1).x) / 2;
-const notchMiddle = ({ x, width, transform }: SVGRectElement) =>
-  x.baseVal.value + width.baseVal.value / 2 + (transform.baseVal[0]?.matrix.e ?? 0);
+  onScreen(text, (text.getStartPositionOfChar(0).x + text.getEndPositionOfChar(text.getNumberOfChars() - 1).x) / 2);
+const notchMiddle = (notch: SVGRectElement) => onScreen(notch, notch.x.baseVal.value + notch.width.baseVal.value / 2);
 
 /** The numbers that touch the next one or leave the ruler: empty when all is well. */
 const crowded = (ruler: Element) => {
