@@ -651,7 +651,7 @@ and the owner's steps take longer than that.
 | 11 Jan | 4, 5 | **The first sitting, by 24 January**: the site's missing pages, the icon, the words before the app opens, a second hard day for the sample | The mark and the controls |
 | 18 Jan | 5, 6 | Join the forum and the subreddit | The strip and the chart |
 | 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open | The app's missing states are drawn; the site's frame |
-| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages, the calculator |
+| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages; the calculator, if the owner keeps its page |
 | 8 Feb | 8, 9 | Read the Portuguese of the tools; merge the guide | The tools, whole in both languages |
 | 15 Feb | 9, 10 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
 | 22 Feb | 10, 11, 12 | Merge the landing page as the home page and the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
@@ -938,13 +938,14 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 2. The strip, the band of one purchase, the chart with its table, and the calendar of the first weeks are drawn from
    pure functions that the app and the site share. Each can be read without colour, with a finger, a pointer or the
    keyboard, and stands on the page before any script has run.
-3. The core knows what those pictures show: ages, birthdays, a rule's day, what is still held and what was paid for it,
+3. The core knows what those pictures show: ages, full years, a rule's day, what is still held and what was paid for it,
    and value beside invested day by day, only from published closes (ADR-0072).
 
 *The public site*
 
 4. Every page of `docs/UX.md` §3 stands in Portuguese and in English, in the words the owner saw. None says anything
-   that is not true that day. Until the app opens, its buttons lead to the calculator.
+   that is not true that day. Until the app opens, the landing page's button leads to the sample record on that page
+   (ADR-0073).
 5. What is said about a country's rule is what the law says, with its source and the day it was read: Portugal's in the
    words of `docs/LEGAL.md` §4, Germany's mark for purchases from 2027, and every profile whose review falls due before
    1 April.
@@ -976,7 +977,7 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 - 2: unit tests on records worked by hand (none, one, nine, sixty and over 400 purchases, a sale, a transfer with a
   fee); story plays by touch, pointer and arrow keys; a server render that holds the words and no style attribute.
 - 3: property tests: for any record the parts add up to the whole to the cent, and no figure depends on the order in
-  which entries were stored; tables for 29 February, for the 365th day that comes before a birthday and for 12 January
+  which entries were stored; tables for 29 February, for the 365th day that comes before a full year and for 12 January
   2018, which has no close; the golden tests as ADR-0072 changes them.
 - 4: Playwright on the seven projects in both languages, with scripts and without; the links test, with Contact and
   Privacy one step from every page; counsel and brand on every copy branch; the first sitting; the owner's read of the
@@ -1041,7 +1042,7 @@ accessibility.
 4. The look in code · the tokens, the two typefaces, the mark and its files, the controls; the planner's look frozen;
    the two documents of ADR-0071, each with its scripts, its budget and its place in the worker · ui (tier 1), web
    (tier 2) · Proven by 1 · 4
-5. Ages, what is still held, and the strip · the core's ages, birthdays, leap note and remaining cost, in functions
+5. Ages, what is still held, and the strip · the core's ages, full years, leap note and remaining cost, in functions
    beside the planner's, which do not change (ADR-0072); the strip and the band from geometry to touch; hidden amounts ·
    core (tier 2), ui (tier 1) · Proven by 2, 3 · 3
 6. The chart and the first weeks · value and invested by day, the split by age, "since", the highest day; the chart with
@@ -1051,8 +1052,9 @@ accessibility.
    pairs; search opened page by page; Terms, Privacy, Risk, Cookies and Contact in the new look, and the UK, the
    offline and the not-found page; the daily rebuild's check moved to the Risk page, which stays · web (tier 2), copy
    (counsel, brand) · Proven by 4, 6 · 4
-8. The tools and the counts · the calculator, What to keep, the guide, the question under them; the middleware, the
-   report and the privacy notice's words · web and content (tier 2), copy (counsel, brand) · Proven by 4, 5, 7 · 4
+8. The tools and the counts · the calculator if the owner keeps its page (on hold, `docs/UX.md` §3), What to keep, the
+   guide, the question under them; the middleware, the report and the privacy notice's words · web and content (tier 2),
+   copy (counsel, brand) · Proven by 4, 5, 7 · 4
 9. The landing page · the samples worked out at build time, the live part, Pricing, Help and About · web (tier 2), copy
    (counsel, brand) · Proven by 4 · 4
 10. The site, checked and opened · `/`; the old pages out, with their counts; Playwright raised, the planner's pictures

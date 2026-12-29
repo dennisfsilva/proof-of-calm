@@ -77,9 +77,9 @@ It shows the thing before it asks for anything. In order:
 
 | Part | What stands there | Why |
 |---|---|---|
-| First screen | "Every purchase has a birthday.", one sentence, **Start your record** ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has seen what is different |
+| First screen | "Your crypto, purchase by purchase.", one sentence, **Start your record** ("No account. Stays on this device. Free."), "See it with sample data". The lower half is an eleven-year strip with one purchase raised and named | One loud picture, one button. Whoever reads no further has read what it is and seen what is different |
 | See it on a hard day | The app's own pictures, live, on sample data, worked out by the app's own code when the page is built, so that the page asks for no prices: three weeks, three years or eleven years. It opens on three years, on a day well down, and each sample names its day: "6 December 2026: three years in, and a third under." | It has to be good to open on that day, so that is the day it is shown on. A figure from the past says when it was true |
-| Try it with one date | A date goes in; the purchase's age, its next birthday and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The calculator, in the page. Nothing is sent or kept |
+| Try it with one date | A date goes in; the purchase's age and, for Portugal, the day it turns 365 days old come out, with the rule in one sentence | The calculator, in the page. Nothing is sent or kept |
 | What it does and doesn't do | It keeps, It reads, It leaves out, It costs | The plain facts, and the wit about what is missing |
 | It stays with you | What stays on the device, what travels, what that asks of the reader | Said in full (`docs/LEGAL.md` §4) |
 | Who makes it | One person, no investors, no advertisers, and a link to About | No name here, by the owner's choice (ADR-0070) |
@@ -93,7 +93,8 @@ It shows the thing before it asks for anything. In order:
 - **The holding-date calculator.** A page of its own, first in Portuguese, for somebody who typed the question into a
   search engine. Its title is that question, «Quando é que a cripto faz 365 dias?», and never our name for the page. One
   purchase date goes in, and the answer comes out with its rule, conditions and source. It ends in a button that starts
-  a record with that purchase.
+  a record with that purchase. **On hold since 29 December 2026**: whether it gets a page of its own is for the owner to
+  say (#949, ADR-0073).
 - **What to keep.** What a person needs from each exchange before the tax season, as a list one can tick, ending in the
   import or in a first purchase.
 - **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. It never answers for a
@@ -105,8 +106,9 @@ It shows the thing before it asks for anything. In order:
 
 **From the site to the app.** On a computer or an Android phone the button opens the app's first screen. In Safari on an
 iPhone or iPad it opens the page that says how to install first (§5). Somebody who already has a record goes straight to
-Home. **The site is public before the app is ready** (`docs/PRODUCT.md` §7). Until then the button leads to what works
-that day, the calculator, and the page says when the app comes. It promises nothing that is not there.
+Home. **The site is public before the app is ready** (`docs/PRODUCT.md` §7). Until then the landing page's button is "See
+a sample" and leads down the same page to the sample record, under "See it on a hard day" (ADR-0073), and the page says
+when the app comes. It promises nothing that is not there.
 
 **From the United Kingdom** every address shows one plain page that says why, and the legal pages stay open (ADR-0029).
 
@@ -114,27 +116,28 @@ that day, the calculator, and the page says when the app comes. It promises noth
 
 ### Home
 
-Top to bottom; on a computer the coins and the dates stand beside the chart.
+Top to bottom; on a computer the coins and the next buy day stand beside the chart.
 
 1. **Where you stand**: the value, large, and one sentence with the difference in euros and percent, what was invested,
    over how many purchases and since when.
-2. **The strip**, the line that explains it, and "What the colours say".
+2. **The strip**. Under it, every day, how old it all is ("The oldest purchase is 2 years, 11 months old.
+   15 of the 27 are at least a year old."), then the line that explains the strip, and "What the colours say". The
+   second sentence stands only when more than one of the purchases, and not all, are at least a year old.
 3. **What is due**, only on the day: "Today is your buy day: €100 of Bitcoin, as you planned. Bought it? Add the
-   purchase." On a birthday, one sentence above the line of the strip.
+   purchase."
 4. **Value over time**: the chart, a line above it ("Less than you invested, since 14 November."), its ranges, and "Show
    as a table".
 5. **What you hold**: each coin with its value and units, and under them, every day: "The units only move when you do."
-6. **Next dates**: the next buy day and the next birthday, with "Add to calendar".
+6. **Next buy day**, for somebody who has a plan, with "Add to calendar".
 7. **Backup**: when the last one was made and how many entries came after it.
 8. **Looking back**: last month's page in the first week of a month, the year's in December and January.
 
 | State | What is different |
 |---|---|
 | Nothing yet | The first visit (§5) |
-| One purchase | "Your first purchase is worth …". One stripe fills the strip. Up to nine stripes carry their own words: the amount, the day, the coin |
+| One purchase | "Your first purchase is worth …", and under the strip "Your purchase is 7 days old."; on its first day, "Your purchase is from today." One stripe fills the strip. Up to nine stripes carry their own words: the amount, the day, the coin |
 | Under a month old | A calendar of these weeks stands where the chart will: one row at first, a row more each Monday, each purchase on its day. "On 8 January the record is a month old, and its chart begins." A week of prices says very little |
 | A bad day | Nothing. The same page, with "less" in its sentence |
-| A birthday | The stripe takes its next shade once, in front of the person, in about a second |
 | Worth over eight times what was invested | The table by year of purchase stands open under the chart, because the early years can no longer be read in it |
 | Over 400 purchases | A stripe is a month. The line under the strip says so |
 | Some purchases sold whole | "… in the 182 purchases you still hold, of 205 made since November 2015." |
@@ -161,7 +164,7 @@ have been held that long, with the rule's sentence.
   price, where it was bought and where it is.
 - **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. A country
   without a rule shows nothing there.
-- **On its birthdays**: each year's date and what it was worth that day.
+- **Year by year**: for each full year held, its date and what the purchase was worth that day.
 - A purchase sold in part says what the kept part is worth. One that was sold whole keeps its page and its shade: "held
   for 1 year, 7 months. Bought … Sold …".
 
@@ -180,17 +183,20 @@ transfer is not a sale. Every purchase keeps its date and its shade."
 ### Plan
 
 One line: "€100 of Bitcoin, on the 15th of every month." The next buy day, where, how many purchases so far. "A plan is
-a reminder you set for yourself. Nothing is ever bought for you." Beside it what is coming: the birthdays ahead and,
-where there is a rule, each purchase's date. Days stop at the 28th, so that every month has one. Without a plan the page
-says "No buy day. Not everyone needs one." and shows the dates all the same. There is no goal, no end date, no progress.
+a reminder you set for yourself. Nothing is ever bought for you." Beside it, where there is a rule, two facts under "365
+days": how many purchases have been held that long ("15 of 27") and the date of the next one, with the rule's sentence.
+Days stop at the 28th, so that every month has one. Without a plan the page says "No buy day. Not everyone needs one."
+and shows the facts on the rule all the same. The next date stands only while a purchase is younger than 365 days.
+Without a plan, "Add to calendar" stands only then too. There is no goal, no end date, no progress.
 
 ### A month, a year
 
-**A month**: what was bought and sold, the strip with that month's purchases standing taller, figures at its end, whose
-birthday it was, how many come next month. A month without a purchase: "No purchase this month. Everything else got a
-month older." **A year**: the same, month by month, with the oldest purchase's age, and **a picture to show**: the
-year's strip, a count and the oldest age. No amounts and no coins are on it, and all stripes are equally wide, so that
-not even the proportions show, until the person turns that switch off. It is saved as a file; nothing is posted.
+**A month**: what was bought and sold, the strip with that month's purchases standing taller, how old the oldest was,
+and figures at its end. A month without a purchase: "No purchase this month. Everything else got a month older." **A
+year**: the same, month by month, with how many purchases turned a year old in it ("Nine purchases turned a year old in
+2026."), and **a picture to show**: the year's strip, a count and the oldest age. No amounts and no coins are on it, and
+all stripes are equally wide, so that not even the proportions show, until the person turns that switch off. It is saved
+as a file; nothing is posted.
 
 ### Settings
 
@@ -209,7 +215,7 @@ setting for colours.
    comes second, because a person who installs may have a file.
 3. **The country is suggested and then confirmed.** "This device suggests Portugal. Yes, Portugal." The suggestion comes
    from the device's time zone and languages (`docs/JURISDICTIONS.md` §3), never from its internet address. Until
-   somebody has answered, no date under a country's rule is shown anywhere; birthdays are. Rejected: taking the
+   somebody has answered, no date under a country's rule is shown anywhere; ages are. Rejected: taking the
    suggestion silently, because a wrong country dates every purchase under the wrong rule.
 4. **"What it will look like"**: a sample record under the empty one, marked "Sample data, not yours.", to look at only.
 5. **The whole app on sample data**, from the landing page: a bar on top says so, everything can be changed, and "Start
@@ -276,9 +282,9 @@ Kraken's ledger and Trade Republic's transactions, and the page names no other.
 
 ### Add to calendar
 
-One file for the calendar a person already uses: the buy day, the birthdays of the next twelve months and, not ticked at
-first, the days on which purchases turn 365 days old. It holds coins and dates and no amounts, because calendars are
-often kept online.
+One file for the calendar a person already uses: the buy day and, where a country has a rule, the days on which purchases
+turn 365 days old. Those are not ticked at first, unless there is no buy day. The file holds coins and dates and no
+amounts, because calendars are often kept online.
 
 ## 7. The pictures
 
@@ -314,14 +320,15 @@ in them. "The colours say when. They never say how much it is worth."
 No text names a number of days after which a browser clears anything: Safari's own number counts days of using Safari,
 which nobody can check. Later, encrypted sync (ADR-0068).
 
-**Reasons to come back**, none of them a price: a birthday, the buy day, a month in short, a year in review. They wait
-in the app and in the person's own calendar. Later, two emails a year for those who asked. No push notifications.
+**Reasons to come back**, none of them a price: the buy day, a month in short, a year in review. They wait in the app,
+and the buy day also in the person's own calendar. Later, two emails a year for those who asked. No push notifications.
 
 ## 9. On a computer
 
 From 900 px the tab bar becomes a sidebar with the four destinations, Add, and Settings, Help and About at its foot.
-Home puts the coins and the dates beside the chart. Holdings and Transactions become dense tables; an open purchase has
-the others beside it. Forms are a panel, so that the record stays in sight while somebody types from an old statement.
+Home puts the coins and the next buy day beside the chart. Holdings and Transactions become dense tables; an open
+purchase has the others beside it. Forms are a panel, so that the record stays in sight while somebody types from an old
+statement.
 
 | Key | What it does | Key | What it does |
 |---|---|---|---|
@@ -358,10 +365,10 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 | Everything was sold | "Nothing is left to hold. Everything stays written down." Transactions keeps it all |
 | The browser refuses to store anything | It says so before anything is typed, and nothing pretends to be saved |
 | The app open in two tabs | Both show the same record |
-| A country whose rule is under review | Ages and birthdays; the rule's date is gone, and one line says why |
+| A country whose rule is under review | The ages stay; the rule's date is gone, and one line says why |
 | A country that gives long holding no advantage | One plain sentence (ADR-0011) |
 | A German purchase from 2027 on | Its date, marked as depending on a law not yet made |
-| 29 February | The birthday is on 28 February in other years. In Portugal the 365 days can end a day before the birthday, and the page says why |
+| 29 February | A purchase of that day is a year older on 28 February in other years. In Portugal the 365 days can end a day before a full year, and the page says why |
 | Amounts of nine digits | The figure gets smaller and never leaves its place |
 | The record was saved by a newer version of the app | One page says so, with Reload. Nothing is written over it |
 | Some rows cannot be read | They are set aside and kept. One line says how many, and leads to Restore |
@@ -428,5 +435,6 @@ rendered.
 | Portfolio and Activity as names | The first promises advice on a mix, the second is what a feed is called. A quick test with people can still overrule this |
 | Adding in a window over the screen, on a phone | The window moved whenever the kind changed. The fault was in the forms, which now share a frame; a page gives them the whole height above the keyboard |
 | A range that also changes the headline | People would choose the range that flatters or frightens |
+| Birthdays: a line on the day, a list of the days ahead, dates for the calendar | Whoever buys on the same day of every month would read the same line every month (ADR-0073) |
 | "Day 1,065", a countdown to a date | Nobody says an age in days, and a countdown is a finish line |
 | Prices that refresh | They bring people back for the wrong reason, and the source is one close a day |

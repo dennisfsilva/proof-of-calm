@@ -1,9 +1,9 @@
 # proof-of-calm
 
 Proof of Calm is a private long-view tracker for crypto that people buy to hold: every purchase in one
-place, what was invested against what it is worth, how long each one has been held, and the day it turns a
-year older. The record stays on your own device, with no account. One price a day, no news, no price
-alerts. For people in Portugal first, in European Portuguese and English.
+place, what was invested against what it is worth, and how long each one has been held. The record stays on
+your own device, with no account. One price a day, no news, no price alerts. For people in Portugal first,
+in European Portuguese and English.
 
 What runs is still the planner of M2 and the public page of M3. The rework builds the design system
 first, then the public site (by 28 February 2027), then the free app (by 1 April 2027), as ADR-0070 orders it.

@@ -105,8 +105,8 @@ In this order: the owner's time goes to the first one that still needs it.
 ### 4.1 Search and AI answers
 
 - **Three pages in Portuguese first, each also in English**: on which day each purchase turns 365 days old (the
-  calculator), what to keep for the tax return (a list one can tick), and one long guide. The first two end in starting
-  a record; the guide exists to be quoted.
+  calculator, on hold: `docs/UX.md` §3), what to keep for the tax return (a list one can tick), and one long guide. The
+  first two end in starting a record; the guide exists to be quoted.
 - **Written to be cited**: the answer in the first sentence with its date and source, facts in tables, one page for each
   question. No page exists only to rank.
 - **Words people type**, to be tested, since no volumes are known: «criptomoedas 365 dias», «mais-valias criptoativos

@@ -1,6 +1,6 @@
 # ADR-0065: A private long-view tracker for crypto bought to hold, Portugal first
 
-Status: Accepted · Date: 2026-12-27 · Deciders: owner (the direction point by point on 2026-12-25, the whole design reference on 2026-12-27; #932) · Supersedes ADR-0060 (items 1 and 10; ADR-0066 to ADR-0070 take the rest) and ADR-0041 (the position and the first people) · Supersedes in part ADR-0008 (more languages by demand) and ADR-0013 (what "alerts" means)
+Status: Accepted; superseded in part by ADR-0073 (the day a purchase turns a year older, as part of what the product is) · Date: 2026-12-27 · Deciders: owner (the direction point by point on 2026-12-25, the whole design reference on 2026-12-27; #932) · Supersedes ADR-0060 (items 1 and 10; ADR-0066 to ADR-0070 take the rest) and ADR-0041 (the position and the first people) · Supersedes in part ADR-0008 (more languages by demand) and ADR-0013 (what "alerts" means)
 
 ## Context
 

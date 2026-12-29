@@ -15,11 +15,12 @@ register that stood below them went (ADR-0066); the numbers stay, because code c
 
 1. **Every number is a numeral with its unit, and every date has a day, month and year.** `€100 on
    16 Oct 2026`, never "a hundred euros last month". Any number that can change (a price, a balance,
-   a rule) carries its date. An age is said in words where one purchase is the subject: `turns one`.
+   a rule) carries its date. An age with months is in numerals, `2 years, 11 months`; in whole years it
+   may be in words, `two years`, `a year old`.
 2. **Say what it is, not what it means for the brand.** No grandiose claims, no "we believe".
 3. **No filler.** Banned helper words: deliver, empower, leverage, key, robust,
-   streamline, seamless, powerful, journey, unlock, boost. One picture is the product's own, a purchase and its
-   birthdays; no other metaphor, and no idiom that does not survive into the other language.
+   streamline, seamless, powerful, journey, unlock, boost. One picture is the product's own, a purchase that
+   gets older; no other metaphor, and no idiom that does not survive into the other language.
 4. **Short sentences, one idea each, active voice.** Check any sentence over 25 words. Paragraphs of
    at most five sentences. The passive only to avoid blame in an error.
 5. **Never patronise.** How much warmth and wit a place takes is the dial of `docs/BRAND.md` §2: none near money, a
@@ -202,6 +203,9 @@ The Portuguese rows (decided 2026-11-15; since 2026-12-27 they hold the forms of
      `jamais`, `nem` or `que` (`não vendas`, `que compres`), and `faça`, `efetue`, `realize`,
      `concretize`, `execute`, `antecipe`, `adie`, `proceda` or `dê` up to three words before
      `compra`, `venda`, `investimento`, `reforço` or `aquisição` (`Faça já a sua compra de BTC`).
+     The landing page's headline, `A tua cripto, compra a compra.`, passes when it is the whole sentence:
+     there `compra a compra` is the noun twice, "purchase by purchase". With one word more, before it or
+     after it, the check reads `compra` as the order again.
   4. Write instead `se as mantiver` or `se as detiver`; a participle (`compradas`, `detidas`,
      `se forem vendidas`); `uma venda`, `cada venda` or `as vendas`; or the plan as the subject
      (`O plano prevê uma compra de BTC por mês`). The table below holds the commonest cases.
@@ -1063,7 +1067,7 @@ bullets say both what holds for every new word and what the app as built still d
   partir da primeira compra`, never `Não conseguimos guardar`.
 - **The asset and the name.** `a bitcoin` for the unit (`a bitcoin caiu mais de 75%`,
   `as bitcoins`), `Bitcoin` for the network (`a rede Bitcoin`), as built; new words keep the capital everywhere, with the same feminine
-  article: `A Bitcoin de 15 de dezembro de 2025 faz um ano`, `100 € de Bitcoin`. The product's name stays in English
+  article: `A Bitcoin de 15 de dezembro de 2025 já fez um ano`, `100 € de Bitcoin`. The product's name stays in English
   (ADR-0040) and is masculine in new words, `o Proof of Calm`; the app as built says `a Proof of Calm`. Never echo the
   name as reassurance: no `calma` or `tranquilidade` in copy about the market or the plan.
 - **The other coins take the feminine article too**, read as `a moeda`, as `a bitcoin` does:

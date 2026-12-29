@@ -23,6 +23,7 @@ docs:
   - path: docs/ADR/0067-public-site-and-four-destinations.md
   - path: docs/ADR/0071-new-app-beside-the-planner.md
   - path: docs/ADR/0072-a-record-without-a-plan.md
+  - path: docs/ADR/0073-an-age-and-no-birthday.md
 ---
 
 # packages/app

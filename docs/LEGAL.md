@@ -567,9 +567,10 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   for more than the supply itself, in the case of an account on a social network (read once: row 25 of "Not
   established"). The default: the page opens without the field, and later an address is used for the two emails a year
   and nothing else. Before the field goes live.
-- **The marks of a birthday.** No authority has spoken on them. As approved: a purchase sold whole leaves the strip and
-  keeps its shade and its lines on its own page, and "Next birthday" is a date and not a countdown. The conditions stand
-  in the legal record (K1, the table on marks).
+- **The marks of time held.** No authority has spoken on them. As decided: for each full year a shade, a notch and a
+  dated line, from that day on, and no screen announces the day or shows when the next one is (ADR-0073). The rule's
+  365th day is another date, shown as a date and not as a countdown (§4). A purchase sold whole leaves the strip and
+  keeps its shade and its lines on its own page. The conditions stand in the legal record (K1, the table on marks).
 - **The free record as a product with liability (R1).** Directive (EU) 2024/2853: is a free page supplied in the course
   of a commercial activity (R1.q3 against R1.q4), and is a fault that loses the record a defect (R1.q8, R1.q10)? The
   default: treated as covered from 9 December 2026. The Terms neither limit nor exclude liability for a lost record

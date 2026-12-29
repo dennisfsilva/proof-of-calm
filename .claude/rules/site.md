@@ -19,6 +19,7 @@ docs:
   - path: docs/GROWTH.md
     sections: §2 (what people are told, the addresses); §6 (what is counted)
   - path: docs/ADR/0070-the-season-and-the-order-of-building.md
+  - path: docs/ADR/0073-an-age-and-no-birthday.md
   - path: docs/ADR/0063-measurement-record.md
   - path: docs/ADR/0045-host-vite-spa.md
     sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)

@@ -1,6 +1,6 @@
 # ADR-0066: Time, kept: the strip, the marks and the voice
 
-Status: Accepted · Date: 2026-12-27 · Deciders: owner (the voice and the idea on 2026-12-25; the look, the strip and the mark on 2026-12-27; the whole design reference the same day; #932) · Supersedes ADR-0060 item 6 (the dry voice) and the identity in `docs/DESIGN.md` · Supersedes in part ADR-0013 (the price-change chips), ADR-0022 (a colour for each coin, the list of charts), ADR-0040 and ADR-0062 (when the name is filed as a trade mark; the name itself stands)
+Status: Accepted; superseded in part by ADR-0073 (a purchase's birthday as a word, a day and a moment) · Date: 2026-12-27 · Deciders: owner (the voice and the idea on 2026-12-25; the look, the strip and the mark on 2026-12-27; the whole design reference the same day; #932) · Supersedes ADR-0060 item 6 (the dry voice) and the identity in `docs/DESIGN.md` · Supersedes in part ADR-0013 (the price-change chips), ADR-0022 (a colour for each coin, the list of charts), ADR-0040 and ADR-0062 (when the name is filed as a trade mark; the name itself stands)
 
 ## Context
 
