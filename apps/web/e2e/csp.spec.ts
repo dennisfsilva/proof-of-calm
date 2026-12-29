@@ -16,7 +16,7 @@ import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './su
 // popup violates nothing either: Base UI's Select would insert an inline <style> that the policy refuses,
 // so the ui Select turns Base UI's style elements off (docs/SECURITY.md §4).
 
-const APP_PAGES = ['/today', '/app'];
+const APP_PAGES = ['/today', '/planner'];
 const SITE_PAGES = [
   '/',
   '/terms',

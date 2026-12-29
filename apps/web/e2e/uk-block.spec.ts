@@ -9,6 +9,7 @@ import { bypassHeaders, cspViolations, recordCspViolations, SECURITY_HEADERS, te
 
 const BLOCKED = [
   ...APP_ROUTES.map((route) => `/${route}`),
+  '/planner',
   '/app',
   '/manifest.webmanifest',
   // The manifest's screenshots stay inside the route (ADR-0009 Reading 2026-11-23, ADR-0029 Readings 2026-11-26).
