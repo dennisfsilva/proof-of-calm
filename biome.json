@@ -146,7 +146,7 @@
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
     {
-      "includes": ["apps/*/app.html", "apps/*/index.html"],
+      "includes": ["apps/*/planner.html", "apps/*/index.html"],
       "linter": { "enabled": false }
     },
     {

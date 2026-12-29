@@ -337,7 +337,7 @@ function page(
 }
 
 /**
- * The whole document of one site page; `assets` are the tags `headAssets` read from the built app.html, and
+ * The whole document of one site page; `assets` are the tags `headAssets` read from the built planner.html, and
  * `data` what the public pages read (`loadSiteData`).
  */
 export function renderSitePage(

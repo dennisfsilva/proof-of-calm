@@ -65,7 +65,7 @@ function App({ boot: { language, messages }, services }: { boot: Boot; services:
 }
 
 const root = document.getElementById('root');
-if (root === null) throw new Error('app.html has no #root element');
+if (root === null) throw new Error('planner.html has no #root element');
 void bootLanguage(readLanguage(localStorageOrNull(), deviceLocale().languages, LANGUAGES)).then((boot) => {
   document.documentElement.lang = boot.language;
   messageRegistry.setLanguage(boot.language);

@@ -10,7 +10,7 @@ import { loadSiteData, renderSitePage, sitePages } from './render';
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
 // href on every page the build writes, query and fragment stripped, is one of those pages, a legal page, an app
 // route the shell answers, security.txt, the manifest the build writes, or a file of public/. The head's hashed
-// assets come from the built app.html, so the pages render here without them.
+// assets come from the built planner.html, so the pages render here without them.
 
 const data = await loadSiteData('2026-10-20' as CalendarDate);
 const PUBLIC_DIR = resolve(import.meta.dirname, '../../public');
