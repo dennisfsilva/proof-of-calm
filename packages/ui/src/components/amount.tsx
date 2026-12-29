@@ -25,7 +25,7 @@ function AmountsHidden({ hidden, word, children }: { hidden: boolean; word: stri
   return <Amounts value={{ state: hidden ? 'hidden' : 'shown', word, kept: false }}>{children}</Amounts>;
 }
 
-/** One amount, as the formatter wrote it. `units` when it counts coins. */
+/** One amount, as the formatter wrote it. `units` for a number of units in a list of facts: its bar is wider. */
 function Amount({ children, units = false }: { children: string; units?: boolean }) {
   const { state, word, kept } = use(Amounts);
   if (!kept) return <Steady say={() => <Amount units={units}>{children}</Amount>} />;
@@ -34,7 +34,7 @@ function Amount({ children, units = false }: { children: string; units?: boolean
   return (
     <>
       <span className="sr-only">{word}</span>
-      {/* One width for every amount, since a measured one would tell how large it is. */}
+      {/* Never as wide as the amount, since that would tell how large it is. */}
       <span aria-hidden="true" className="whitespace-nowrap">
         {/* The width is a span's: a row that lacks room squeezes a picture, however wide it says it is. */}
         <span className={cn('inline-block max-w-full align-[-0.02em]', units ? 'w-[6.6em]' : 'w-[4.6em]')}>

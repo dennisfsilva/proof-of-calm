@@ -6,7 +6,7 @@ import { ActionButton } from './action-button';
 import { Amount, AmountsHidden, Steady } from './amount';
 import { Row } from './row';
 
-// The sentences are the approved drawing's: Home's (docs/design-reference/js/parts.js) and a sale's (js/more.js).
+// The words are the approved drawing's: Home's (docs/design-reference/js/parts.js), a sale's and a fact's (js/more.js).
 
 type Lang = 'en' | 'pt-PT';
 type Say = (hidden: boolean) => ReactNode;
@@ -61,7 +61,7 @@ const saleOf =
     <>
       {sold}{' '}
       <Bold>
-        <Sum units>{units}</Sum>
+        <Sum>{units}</Sum>
       </Bold>{' '}
       {got}{' '}
       <Bold>
@@ -98,7 +98,7 @@ const ALL: [lang: Lang, className: string, words: ReactNode][] = [
   ['en', 'font-strong text-body', <Sum>€123,456,789.00</Sum>],
   ['pt-PT', 'font-strong text-body', <Sum>123 456 789,00 €</Sum>],
   // As a row has it, with a space that may break.
-  ['pt-PT', 'text-small', <Amount units>1250,03791560 LINK</Amount>],
+  ['pt-PT', 'text-small', <Amount>1250,03791560 LINK</Amount>],
   ['en', 'font-serif font-strong text-display', <Sum>€123,456,789.00</Sum>],
 ];
 
@@ -199,8 +199,8 @@ export const Hidden: Story = {
     await expect(width).toBeCloseTo(156.4, 1);
     await expect(height).toBeCloseTo(25.16, 1);
     await expect(getComputedStyle(first.firstElementChild as Element).fill).toBe(color);
-    // Euros, euros, then the units and the sum of the sale.
-    await expect(all.map(ems)).toEqual([4.6, 4.6, 6.6, 4.6]);
+    // A number of units in a sentence has the same bar as a sum.
+    await expect(all.map(ems)).toEqual([4.6, 4.6, 4.6, 4.6]);
   },
 };
 
@@ -463,7 +463,7 @@ function Switched() {
           <Steady say={SALE} />
         </p>
         <ul>
-          <Row title="Bitcoin" value={<Sum>€5,132.84</Sum>} under={<Amount units>0.09454935 BTC</Amount>} />
+          <Row title="Bitcoin" value={<Sum>€5,132.84</Sum>} under={<Amount>0.09454935 BTC</Amount>} />
           <Row title="Ether" />
         </ul>
       </Page>
