@@ -103,7 +103,7 @@ describe('turbo inputs', () => {
       '.github/PULL_REQUEST_TEMPLATE/content-review.md', // content-review/finish-dry.test.ts, propose.test.ts
       '.gitignore', // content-review/workflow-paths.test.ts: each watched file exists
       ...filesUnder('apps/web/public'), // icons/icons.test.ts, security-txt/check.test.ts
-      'apps/web/lib/pwa/brand-colors.json', // icons/generate.ts
+      'packages/ui/src/styles/tokens.css', // icons/generate.ts, icons/icons.test.ts
       ...filesUnder('packages/app/src/lib/brand'),
       '.env.example', // scan/secrets.test.ts
       'packages/content/turbo.json', // turbo/inputs.test.ts: the content validation case's dry run reads it

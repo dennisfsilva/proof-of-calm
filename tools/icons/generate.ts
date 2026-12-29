@@ -1,13 +1,12 @@
 // Writes the app icons and the OG image of docs/DESIGN.md §9 into apps/web/public from the mark (mark.ts)
-// and the brand colours (apps/web/lib/pwa/brand-colors.json, pinned to the tokens by a test). Deterministic: run it
-// again after a change to either, and review the images.
+// and its colours (packages/ui/src/styles/tokens.css, --mark-1 to --mark-4). Deterministic: run it again
+// after a change to either, and review the images.
 //   node tools/icons/generate.ts
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import colours from '../../apps/web/lib/pwa/brand-colors.json' with { type: 'json' };
 import { BRAND } from '../../packages/app/src/lib/brand/index.ts';
-import { type MarkOptions, markShapes, type Rgba, renderMark } from './mark.ts';
+import { MARKS, type Mark, MONO_SHARE, markColours, type Rgba, renderMark } from './mark.ts';
 import { encodeIco, encodePng } from './png.ts';
 
 export function rgba(hex: string): Rgba {
@@ -21,56 +20,54 @@ export function rgba(hex: string): Rgba {
   ];
 }
 
-const PAPER = {
-  background: rgba(colours.light.background),
-  ring: rgba(colours.light.ink),
-  dot: rgba(colours.light.accent),
-};
-const ANY: MarkOptions = { diameter: 0.8, dot: 1.2 };
-/** Inside the central 80 % circle that a maskable icon keeps whatever the launcher's shape. */
-const MASKABLE: MarkOptions = { diameter: 0.7, dot: 1.2 };
-/** Small favicons get a larger dot so that it stays visible at 16 px. */
-const FAVICON: MarkOptions = { diameter: 0.86, dot: 1.6 };
-/** The OG image's mark: half the card's height, so a square crop of the card keeps it whole. */
-const OG: MarkOptions = { diameter: 0.5, dot: 1.2 };
-const OG_SIZE = { width: 1200, height: 630 } as const;
+const { day, night } = markColours(
+  readFileSync(new URL('../../packages/ui/src/styles/tokens.css', import.meta.url), 'utf8'),
+);
+const WHITE = rgba('#ffffff');
+const BLACK = rgba('#000000');
+/** The colours of the day, with white between the stripes and nothing around them. */
+const COLOUR = { stripes: [rgba(day[0]), rgba(day[1]), rgba(day[2]), rgba(day[3])], gap: WHITE, ground: null } as const;
+/** A monochrome icon is read for its alpha only: the system paints it. */
+const INK = { stripes: [BLACK, BLACK, BLACK, BLACK], gap: null, ground: null, share: MONO_SHARE } as const;
 
-/** The link preview of every site page (apps/web/src/site/head.ts): the mark centred on paper, no text. */
-export function ogImage(): Buffer {
-  return encodePng(OG_SIZE.width, OG_SIZE.height, renderMark(OG_SIZE, OG, PAPER));
+/** The picture a link to any site page shows (apps/web/src/site/head.ts): the mark at half the card's height, on white. */
+function linkPicture(): Buffer {
+  const size = { width: 1200, height: 630 };
+  return encodePng(size.width, size.height, renderMark(size, MARKS.plain, { ...COLOUR, ground: WHITE, share: 0.5 }));
 }
 
-/** The adaptive favicon: the inks of the light and the dark theme, on no background. */
+/** The adaptive favicon: the mark in the colours of the day and of the night, clear between the stripes. */
 export function faviconSvg(): string {
-  const { ring, dot } = markShapes(ANY);
-  // rgb() of the same colours: the stylesheet lint allows colour functions, not hex, in markup.
-  const css = (hex: string) => `rgb(${rgba(hex).slice(0, 3).join(' ')})`;
+  const { box, corner, stripes } = MARKS.plain;
+  // rgb() of the same colours: the styling lint allows colour functions, not hex, in markup.
+  const fills = (colours: readonly string[]) =>
+    colours.map((hex, index) => `.s${index + 1}{fill:rgb(${rgba(hex).slice(0, 3).join(' ')})}`).join('');
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box} ${box}">`,
     `<title>${BRAND.name}</title>`,
-    `<style>.ring{fill:${css(colours.light.ink)}}.dot{fill:${css(colours.light.accent)}}@media (prefers-color-scheme:dark){.ring{fill:${css(colours.dark.ink)}}.dot{fill:${css(colours.dark.accent)}}}</style>`,
-    `<path class="ring" d="${ring}"/>`,
-    `<circle class="dot" cx="${dot.cx}" cy="${dot.cy}" r="${dot.r}"/>`,
+    `<style>${fills(day)}@media (prefers-color-scheme:dark){${fills(night)}}</style>`,
+    `<clipPath id="corners"><rect width="${box}" height="${box}" rx="${corner}"/></clipPath>`,
+    '<g clip-path="url(#corners)">',
+    ...stripes.map(([x, width], index) => `<rect class="s${index + 1}" x="${x}" width="${width}" height="${box}"/>`),
+    '</g>',
     '</svg>',
     '',
   ].join('\n');
 }
 
 export function icons(): Record<string, Buffer | string> {
-  const png = (size: number, options: MarkOptions, palette: Parameters<typeof renderMark>[2] = PAPER) =>
-    encodePng(size, size, renderMark(size, options, palette));
-  const black: Rgba = [0, 0, 0, 255];
+  const png = (size: number, mark: Mark, paint: Parameters<typeof renderMark>[2] = COLOUR) =>
+    encodePng(size, size, renderMark(size, mark, paint));
   return {
-    'icons/icon-192.png': png(192, ANY),
-    'icons/icon-512.png': png(512, ANY),
-    'icons/icon-maskable-192.png': png(192, MASKABLE),
-    'icons/icon-maskable-512.png': png(512, MASKABLE),
-    // Monochrome icons are read for their alpha only (the system paints them).
-    'icons/icon-monochrome-512.png': png(512, ANY, { background: null, ring: black, dot: black }),
-    'apple-touch-icon.png': png(180, MASKABLE),
-    'favicon.ico': encodeIco([16, 32, 48].map((size) => ({ size, png: png(size, FAVICON) }))),
+    'icons/icon-192.png': png(192, MARKS.plain),
+    'icons/icon-512.png': png(512, MARKS.plain),
+    'icons/icon-maskable-192.png': png(192, MARKS.maskable),
+    'icons/icon-maskable-512.png': png(512, MARKS.maskable),
+    'icons/icon-monochrome-512.png': png(512, MARKS.mono, INK),
+    'apple-touch-icon.png': png(180, MARKS.apple),
+    'favicon.ico': encodeIco([16, 32, 48].map((size) => ({ size, png: png(size, MARKS.plain) }))),
     'favicon.svg': faviconSvg(),
-    'og.png': ogImage(),
+    'og.png': linkPicture(),
   };
 }
 

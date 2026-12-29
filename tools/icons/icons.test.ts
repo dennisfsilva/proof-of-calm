@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { faviconSvg, icons, ogImage, rgba } from './generate.ts';
-import { renderMark, shapeAt } from './mark.ts';
+import { faviconSvg, icons, rgba } from './generate.ts';
+import { MARKS, type Mark, MONO_SHARE, markColours, partAt, type Rgba, renderMark } from './mark.ts';
 import { encodeIco, encodePng } from './png.ts';
-
-const ANY = { diameter: 0.8, dot: 1.2 };
 
 /** Width, height and the RGBA pixels of a PNG this module wrote (filter 0 on every row). */
 function decode(png: Buffer): { width: number; height: number; pixels: Buffer } {
@@ -42,35 +40,72 @@ describe('the PNG and ICO writers', () => {
   });
 });
 
-describe('the mark (docs/DESIGN.md §1)', () => {
-  it('is a ring with its gap at two o’clock, closed by the dot', () => {
-    expect(shapeAt(ANY, 50, 14)).toBe('ring'); // twelve o'clock, on the stroke
-    expect(shapeAt(ANY, 50, 50)).toBeNull(); // the centre is open
-    expect(shapeAt(ANY, 50, 5)).toBeNull(); // outside
-    // Two o'clock on the middle of the stroke is the dot.
-    const middle = (40 + 40 - (2 * 40) / 7) / 2;
-    expect(shapeAt(ANY, 50 + middle * Math.cos(-Math.PI / 6), 50 + middle * Math.sin(-Math.PI / 6))).toBe('dot');
+const tokens = readFileSync(new URL('../../packages/ui/src/styles/tokens.css', import.meta.url), 'utf8');
+const WHITE = [255, 255, 255, 255];
+const { day, night } = markColours(tokens);
+const DAY = day.map((hex) => [...rgba(hex)]);
+
+/** The colour at (x, y) of a decoded file. */
+const pixelOf =
+  ({ width, pixels }: { width: number; pixels: Buffer }) =>
+  (x: number, y: number) => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
+
+/** The middle of each stripe and of each gap, along the mark's box. */
+const stripeMiddles = (mark: Mark) => mark.stripes.map(([x, width]) => x + width / 2);
+const gapMiddles = ({ stripes }: Mark) =>
+  stripes.slice(1).map(([x], index) => {
+    const [before, width] = stripes[index] ?? [0, 0];
+    return (before + width + x) / 2;
   });
 
-  it('paints the ring in ink, the dot in accent and the rest in paper', () => {
-    const colours = { background: rgba('#f7f4ef'), ring: rgba('#1c1a18'), dot: rgba('#ac7300') };
-    const size = 100;
-    const pixels = renderMark(size, ANY, colours);
-    const at = (x: number, y: number) => [...pixels.subarray((y * size + x) * 4, (y * size + x) * 4 + 4)];
-    expect(at(50, 14)).toEqual([0x1c, 0x1a, 0x18, 255]);
-    expect(at(50, 50)).toEqual([0xf7, 0xf4, 0xef, 255]);
-    expect(at(76, 35)).toEqual([0xac, 0x73, 0x00, 255]);
-    const clear = renderMark(10, ANY, { ...colours, background: null });
-    expect(clear[3]).toBe(0);
+describe('the mark (docs/BRAND.md §4)', () => {
+  it.each(Object.entries(MARKS))('is four stripes, the oldest widest: %s', (_name, mark) => {
+    const middle = mark.box / 2;
+    expect(stripeMiddles(mark).map((x) => partAt(mark, x, middle))).toEqual([0, 1, 2, 3]);
+    expect(gapMiddles(mark).map((x) => partAt(mark, x, middle))).toEqual(['gap', 'gap', 'gap']);
+    expect(Math.max(...mark.stripes.map(([, width]) => width))).toBe(mark.stripes[0]?.[1]);
+    expect(partAt(mark, -1, middle)).toBeNull();
+    expect(partAt(mark, middle, mark.box + 1)).toBeNull();
+    // A rounded mark leaves its four corners out; a square one runs into them.
+    const near = mark.box / 100;
+    for (const x of [near, mark.box - near])
+      for (const y of [near, mark.box - near])
+        expect(partAt(mark, x, y)).toBe(mark.corner > 0 ? null : x === near ? 0 : 3);
+  });
+
+  it('takes the mark’s colours from the tokens, by day and by night', () => {
+    const css = (values: string[]) => values.map((value, index) => `--mark-${index + 1}: ${value};`).join('\n');
+    const light = ['#111111', '#222222', '#333333', '#444444'];
+    const dark = ['#555555', '#666666', '#777777', '#888888'];
+    const sheet = `/* [data-theme="dark"] { --mark-1: #000000; } */\n:root {\n${css(light)}\n}\n:root[data-theme="dark"] {\n${css(dark)}\n}`;
+    expect(markColours(sheet)).toEqual({ day: light, night: dark });
+    expect(day).not.toEqual(night);
+  });
+
+  it('throws when one of the mark’s colours is missing', () => {
+    expect(() => markColours(tokens.replaceAll('--mark-3:', '--mark-x:'))).toThrow('--mark-3');
+    const lastOnly = tokens.lastIndexOf('--mark-2:');
+    expect(() => markColours(`${tokens.slice(0, lastOnly)}--mark-x:${tokens.slice(lastOnly + 9)}`)).toThrow(
+      '--mark-2 by night',
+    );
   });
 
   it('refuses a colour that is not #rrggbb', () => {
     expect(() => rgba('red')).toThrow('is not a #rrggbb colour');
   });
+
+  it('blends an edge that falls between two pixels, by the share each part covers', () => {
+    const black: Rgba = [0, 0, 0, 255];
+    const pixels = renderMark(16, MARKS.plain, { stripes: [black, black, black, black], gap: null, ground: null });
+    const alpha = (x: number) => pixels[(8 * 16 + x) * 4 + 3];
+    // The first stripe ends at 5.2 px and the second begins at 5.8: four tenths of the pixel are inked.
+    expect([alpha(4), alpha(5), alpha(6)]).toEqual([255, 102, 255]);
+  });
 });
 
 describe('the icon set (docs/DESIGN.md §9)', () => {
   const set = icons();
+  const file = (name: string) => decode(set[name] as Buffer);
 
   it('has every size the manifest and the pages name', () => {
     const sizes = Object.fromEntries(
@@ -87,37 +122,92 @@ describe('the icon set (docs/DESIGN.md §9)', () => {
       'apple-touch-icon.png': 180,
       'og.png': 1200,
     });
-    expect((set['favicon.ico'] as Buffer).readUInt16LE(4)).toBe(3);
+    const ico = set['favicon.ico'] as Buffer;
+    expect(ico.readUInt16LE(4)).toBe(3);
+    expect([0, 1, 2].map((index) => ico.readUInt8(6 + 16 * index))).toEqual([16, 32, 48]);
   });
 
-  it('keeps maskable icons opaque and the monochrome one transparent around the mark', () => {
-    expect(decode(set['icons/icon-maskable-192.png'] as Buffer).pixels[3]).toBe(255);
-    expect(decode(set['icons/icon-monochrome-512.png'] as Buffer).pixels[3]).toBe(0);
+  it.each(['icons/icon-192.png', 'icons/icon-512.png'])(
+    'puts white between the stripes of a coloured icon and leaves its corners clear: %s',
+    (name) => {
+      const icon = file(name);
+      const at = pixelOf(icon);
+      const column = (x: number) => at(Math.floor((x / MARKS.plain.box) * icon.width), icon.height / 2);
+      expect(stripeMiddles(MARKS.plain).map(column)).toEqual(DAY);
+      expect(gapMiddles(MARKS.plain).map(column)).toEqual([WHITE, WHITE, WHITE]);
+      const last = icon.width - 1;
+      for (const x of [0, last]) for (const y of [0, last]) expect(at(x, y)[3]).toBe(0);
+    },
+  );
+
+  it.each(['icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'])(
+    'keeps a maskable icon opaque to its corners, its four stripes inside the central 80 %%: %s',
+    (name) => {
+      const icon = file(name);
+      expect(icon.pixels.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true);
+      const at = pixelOf(icon);
+      const from = Math.ceil(icon.width * 0.1);
+      const kept = Array.from({ length: icon.width - 2 * from }, (_, index) => at(from + index, icon.height / 2));
+      // Each stripe keeps at least a twelfth of the icon's width inside the circle a phone never cuts.
+      for (const colour of DAY)
+        expect(kept.filter((pixel) => String(pixel) === String(colour)).length).toBeGreaterThan(icon.width / 12);
+    },
+  );
+
+  it('gives the Home Screen icon a full, opaque square', () => {
+    const icon = file('apple-touch-icon.png');
+    expect(icon.pixels.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true);
+    const at = pixelOf(icon);
+    expect([at(0, 0), at(179, 179)]).toEqual([DAY[0], DAY[3]]);
+    expect(gapMiddles(MARKS.apple).map((x) => at(Math.floor(x), 90))).toEqual([WHITE, WHITE, WHITE]);
   });
 
-  it('gives the favicon both themes’ inks and a title', () => {
-    expect(faviconSvg()).toMatch(
-      /\.ring\{fill:rgb\(28 26 24\)\}.*prefers-color-scheme:dark.*\.ring\{fill:rgb\(241 240 236\)\}/,
-    );
-    expect(faviconSvg()).toContain('<title>Proof of Calm</title>');
+  it('keeps the monochrome icon clear around and between its stripes, and whole inside the central 80 %', () => {
+    const icon = file('icons/icon-monochrome-512.png');
+    const at = pixelOf(icon);
+    const side = MONO_SHARE * 512;
+    const column = (x: number) => at(Math.floor(256 - side / 2 + (x / MARKS.mono.box) * side), 256)[3];
+    expect(stripeMiddles(MARKS.mono).map(column)).toEqual([255, 255, 255, 255]);
+    expect(gapMiddles(MARKS.mono).map(column)).toEqual([0, 0, 0]);
+    let farthest = 0;
+    for (let y = 0; y < 512; y += 1)
+      for (let x = 0; x < 512; x += 1)
+        if (icon.pixels[(y * 512 + x) * 4 + 3] !== 0)
+          farthest = Math.max(farthest, Math.hypot(x + 0.5 - 256, y + 0.5 - 256));
+    expect(farthest).toBeGreaterThan(side / 2);
+    expect(farthest).toBeLessThan(0.4 * 512);
   });
 
-  it('draws the OG image 1200 × 630: the mark centred on opaque paper, no text', () => {
-    const { width, height, pixels } = decode(set['og.png'] as Buffer);
-    expect([width, height]).toEqual([1200, 630]);
-    const at = (x: number, y: number) => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
-    const paper = [0xf7, 0xf4, 0xef, 255];
-    // The corners, the edges and the open centre are paper; the ring and the dot sit in the middle.
+  it('gives the favicon the colours of the day and of the night, and a title', () => {
+    const svg = faviconSvg();
+    const [light = '', dark = ''] = svg.split('@media (prefers-color-scheme:dark)');
+    const css = (hex: string) => `rgb(${rgba(hex).slice(0, 3).join(' ')})`;
+    for (const [index, hex] of day.entries()) expect(light).toContain(`.s${index + 1}{fill:${css(hex)}}`);
+    for (const [index, hex] of night.entries()) expect(dark).toContain(`.s${index + 1}{fill:${css(hex)}}`);
+    for (const [index, [x, width]] of MARKS.plain.stripes.entries())
+      expect(svg).toContain(`<rect class="s${index + 1}" x="${x}" width="${width}" height="32"/>`);
+    expect(svg).toContain('<title>Proof of Calm</title>');
+  });
+
+  it('makes the link’s picture the mark in the middle of white', () => {
+    const card = file('og.png');
+    expect([card.width, card.height]).toEqual([1200, 630]);
+    const at = pixelOf(card);
+    // Half the card's height: 315 px, from 442.5 to 757.5 across and from 157.5 to 472.5 down.
     for (const [x, y] of [
       [0, 0],
       [1199, 629],
-      [100, 315],
-      [1100, 315],
-      [600, 315],
+      [441, 315],
+      [758, 315],
+      [600, 156],
+      [600, 473],
+      [443, 158],
     ] as const)
-      expect(at(x, y)).toEqual(paper);
-    expect(at(600, 315 - 140)).toEqual([0x1c, 0x1a, 0x18, 255]);
-    expect(ogImage()).toEqual(set['og.png']);
+      expect(at(x, y)).toEqual(WHITE);
+    const column = (x: number) => at(Math.floor(442.5 + (x / MARKS.plain.box) * 315), 315);
+    expect(stripeMiddles(MARKS.plain).map(column)).toEqual(DAY);
+    expect(gapMiddles(MARKS.plain).map(column)).toEqual([WHITE, WHITE, WHITE]);
+    expect(card.pixels.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true);
   });
 
   it('matches the committed files', () => {
