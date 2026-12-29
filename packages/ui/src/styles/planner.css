@@ -69,6 +69,8 @@
   --type-32-leading: 1.2;
   --type-40: 2.5rem; /* the portfolio number */
   --type-40-leading: 1.1;
+  --type-fine: var(--type-13);
+  --type-fine-leading: var(--type-13-leading);
   --type-body: var(--type-16);
   --type-body-leading: 1.5;
   --heading-face: var(--typeface-text);

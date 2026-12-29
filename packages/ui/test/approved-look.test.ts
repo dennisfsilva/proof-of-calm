@@ -108,6 +108,32 @@ describe('the approved look’s tokens', () => {
     const named = [...theme.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1] ?? '');
     expect(named.filter((name) => !all.has(name))).toEqual([]);
   });
+
+  it('the base layer and the rules both looks share read only names the approved look declares', () => {
+    // Read without a fallback and declared in no token stylesheet, each for its reason.
+    const elsewhere = {
+      '--font-sans': 'Tailwind’s theme (theme.css), from --typeface-text',
+      '--source-label': 'Learn’s falls chart, through the CSSOM; without it the rule draws nothing, as it should',
+    };
+    const approved = bare(read('../src/styles/tokens.css'));
+    const declared = cascade(approved, { system: 'light', width: 1280, oklch: true });
+    const names = [...`${globals}\n${approved}`.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map((match) => match[1] ?? '');
+    const missing = [...new Set(names)].filter((name) => !declared.has(name));
+    expect(missing.sort()).toEqual(Object.keys(elsewhere));
+  });
+
+  it('a page with a tab bar keeps the bar’s height and the home indicator’s inset clear, below 48rem only', () => {
+    const bottom = (width: number, tabBar: boolean) =>
+      (['light', 'dark'] as const).map((system) => {
+        const tokens = cascade(sheets, { system, width, oklch: true, tabBar });
+        return settle('var(--bottom-bar)', tokens);
+      });
+    const clear = 'calc(3.8125rem + env(safe-area-inset-bottom))';
+    expect(bottom(360, true)).toEqual([clear, clear]);
+    expect(bottom(767, true)).toEqual([clear, clear]);
+    expect(bottom(768, true)).toEqual(['0px', '0px']);
+    expect(bottom(360, false)).toEqual(['0px', '0px']);
+  });
 });
 
 describe('a planner page’s base layer resolves to what it did (ADR-0071 item 3)', () => {
