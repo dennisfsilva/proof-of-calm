@@ -121,6 +121,7 @@
    * while a tab bar is on the page (set below), nothing otherwise (docs/DESIGN.md §7).
    */
   --bottom-bar: 0px;
+  --tab-bar-height: 3.8125rem; /* 61 px: the drawn bar's 60 and the line above it */
 
   --corner: 7px; /* controls; the page itself has no boxes */
 
@@ -243,7 +244,11 @@
   }
 }
 
-/* Below 48rem, where the tab bar shows, a page that has one keeps its bottom clear of it (docs/DESIGN.md §7). */
+/*
+ * Below 48rem a page that has a tab bar keeps its bottom clear of it (docs/DESIGN.md §7). 48rem is the
+ * planner's width: the approved bar is drawn up to 56.25rem, and the branch that builds the new frame gives
+ * each look its own rule.
+ */
 @media (width < 48rem) {
   :root:has([data-slot="tab-bar"]) {
     --bottom-bar: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
