@@ -153,7 +153,7 @@ const file = (exchange: Exchange, pair: string) => join(store, 'closes', exchang
 // Each case runs the whole job over every pair, and its time is the store's writes in the temporary folder: nothing
 // waits for real (the pacers' sleeps and the tries' timeouts only move the fake clock). Alone the slowest case took
 // 191 ms in three runs (the second-run case; the across-midnight one 180 ms, both run the job twice), and up to
-// 10,897 ms under the load of `pnpm check`'s turbo step (2026-11-27); one passed 45 s on a busier day (2026-12-29).
+// 10,897 ms under the load of `pnpm check`'s turbo step (2026-11-27); two passed 45 s on a busier day (2026-12-29).
 describe('runDaily', () => {
   it('fills every pair, Bitstamp first, then Kraken, and prints one line per exchange and quote', async () => {
     const { clean, out, err } = await run(exchanges().io);
