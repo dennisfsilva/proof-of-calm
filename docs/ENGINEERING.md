@@ -311,6 +311,18 @@ platform without one.
   its benchmark index (`environment.benchmarkIndex` in each report): a miss on a run whose index median
   is below that of the last green production run is re-run once, as an upstream outage is below, and
   the re-run's result stands; a miss at an index at or above it is the code's.
+- Measured again with Lighthouse 13.9.0 (`@lhci/cli` 0.18.0) on 2026-12-29, and no budget moved. Three runs of
+  lighthouse-branch.yml on a56230f84 (52428443815, 52429203499 and 52430063137, benchmark index medians about
+  4,150, 3,470 and 2,990) passed every assertion. The worst of the three medians of five: Today performance 0.98,
+  TBT 96 ms, LCP 2,202 ms; Portfolio 0.98, 41 ms, 2,444 ms; Log 0.98, 37 ms, 2,442 ms; Plan 0.98, 42 ms,
+  2,289 ms; `/` 1, 39 ms, 902 ms; the record page 1, 41 ms, 902 ms; the holding-date page 1, 4 ms, 902 ms; the
+  keep page and the two pages without script 1, 0 ms, 902 ms. Accessibility is 1 on all ten. Script bytes and CLS
+  equal those of Lighthouse 12.6.1 on the same app code (main's runs 52418889938 and 52413652293). LCP is what moved,
+  about 300 ms up on the seeded screens and 300 to 375 ms down on the others, while the paints observed in the
+  browser stayed where they were: the simulation changed, not the pages. So an LCP from before that day does not
+  compare with one from after it, and Portfolio and Log now have about 55 ms left to the budget. The preview at
+  its branch URL, `lighthouse-vercel` run 52428891459 at an index of about 2,450, passed as well, with Log's LCP
+  at 2,461 ms and Today's TBT at 145 ms (production before it, run 52418993039 at about 2,500: 2,313 and 183 ms).
 - Why these numbers, and what the Next floor measured: ADR-0005, ADR-0043, ADR-0045. The Vite
   floor (the script transfer on Today before session 4's shell and lazy screens): 78,268 bytes
   locally, the median of five Lighthouse runs through `tools/serve/vercel-local.ts` on 2026-10-19

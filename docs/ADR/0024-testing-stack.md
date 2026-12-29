@@ -153,3 +153,14 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
 - 2026-12-02: the masks also cover the simulator's empty Start and End fields (the date inputs
   inside `simulator-result`) on every project; the 12 Chromium `learn-simulator` images are
   re-rendered with the mask and its iphone pair is added, which #686 left out (#687).
+
+## Deviations recorded on 2026-12-29
+
+- **2026-12-29, Lighthouse CI 0.18.0 with Lighthouse 13.9.0** (#874), for the Decision's `@lhci/cli@0.15.1`
+  and the 12.6.1 of the Consequences: the tool changes before the next pages get their budgets, and six
+  accepted advisories leave with it (ADR-0025, Deviations recorded on 2026-12-29). Every audit and category
+  that `apps/web/lighthouserc.json` asserts is still there, and `apps/web/lighthouse/rc.test.ts` now fails
+  when the installed Lighthouse no longer has one. The script budgets stay: the same app code measures the same
+  script bytes to the byte on every page. The other budgets stay as well, and every page still measures 1 for
+  accessibility. What moved is the simulated LCP, up on the seeded screens and down on the others, with the
+  same paints observed in the browser: the figures and their run ids are in `docs/ENGINEERING.md` §4.
