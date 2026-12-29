@@ -414,9 +414,9 @@ in: the end wins over a pause, as on the Plan screen, and an ended plan can be n
 
 > 2026-12-27: as built. On the new screens "Invested" is what was paid, fees included, for what is still
 > held: a sale takes its share out, and what it brought in stands with the sale. The average price is
-> Invested divided by the units still held (ADR-0067 item 7). The session that builds those screens
-> changes this section, its last paragraph on fees included, together with the core and with what the
-> golden tests compare (`packages/core/test/golden/golden.test.ts`,
+> Invested divided by the units held whose cost is known (ADR-0072 item 15). The session that builds
+> those screens changes this section, its last paragraph on fees included, together with the core and
+> with what the golden tests compare (`packages/core/test/golden/golden.test.ts`,
 > `apps/web/e2e/prototype-golden.spec.ts`). The golden files stay as they are, the prototype's own
 > figures, and §12 gets a row for the difference.
 > What is still held of each purchase, and what was paid for it, is §3.17.
