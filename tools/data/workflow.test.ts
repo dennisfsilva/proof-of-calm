@@ -260,7 +260,7 @@ const bash = () =>
 
 // The refresh step's script run with bash, node and git replaced: each dataset call counts its own call
 // number as revised, so the outputs show which runs were summed and which line was kept.
-describe('the refresh step', { timeout: 30_000 }, () => {
+describe('the refresh step', () => {
   const NODE = [
     '#!/bin/bash',
     'n=$(( $(cat calls 2>/dev/null || echo 0) + 1 )); echo "$n" > calls',
@@ -320,7 +320,7 @@ describe('the refresh step', { timeout: 30_000 }, () => {
   });
 });
 
-describe('the pin step', { timeout: 30_000 }, () => {
+describe('the pin step', () => {
   const script = (
     / {8}run: \|\n((?: {10}.*\n)+)/.exec(step(store, 'Pin the UTC day both daily steps read'))?.[1] ?? ''
   ).replaceAll(/^ {10}/gm, '');

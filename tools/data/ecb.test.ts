@@ -271,7 +271,7 @@ describe('run', () => {
     expect(await run(['--out', PRICES], answer(SAMPLE), off)).toEqual(refused);
   });
 
-  it('prints its usage line on stderr from the command line and exits 1', { timeout: 30_000 }, () => {
+  it('prints its usage line on stderr from the command line and exits 1', () => {
     const result = spawnSync(process.execPath, ['--import', './tools/data/hooks.ts', 'tools/data/ecb.ts', '--bad'], {
       cwd: root,
       encoding: 'utf8',

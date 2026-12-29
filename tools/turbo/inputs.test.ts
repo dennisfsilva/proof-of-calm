@@ -123,7 +123,7 @@ describe('turbo inputs', () => {
     expect(read).toContain('packages/core/src/index.ts');
     expect(read).toContain('apps/web/public/.well-known/security.txt');
     expect(hashedFiles('@proofofcalm/tools', 'test')).toEqual(expect.arrayContaining(read));
-  }, 60_000);
+  });
 
   // lint/copy-paths.test.ts reads every tracked file that lint/copy-paths-scan.ts names, so a file added
   // there later, in a folder that does not exist today, must change the hash too: the dry run above lists
@@ -178,7 +178,7 @@ describe('turbo inputs', () => {
     expect(hashedFiles('@proofofcalm/content', 'validate')).toEqual(expect.arrayContaining(read));
     // packages/content/scripts/validate.test.ts runs the script on a copy of the same files.
     expect(hashedFiles('@proofofcalm/content', 'test')).toEqual(expect.arrayContaining(read));
-  }, 60_000);
+  });
 
   // A cache hit restores the outputs only: without the report among them, tools/size/today.ts would
   // measure the last real build's chunks against a dist from the cache.
@@ -186,7 +186,7 @@ describe('turbo inputs', () => {
     const { outputs } = plan('@proofofcalm/web', 'build');
     expect(outputs).toContain('dist/**');
     expect(outputs).toContain('node_modules/.cache/chunk-report.json');
-  }, 60_000);
+  });
 
   // The web build renders the public pages at SITE_TODAY (apps/web/scripts/site-today.ts). Under strict
   // envMode turbo hands a task only the variables its `env` lists, so without it `SITE_TODAY=… pnpm build`
@@ -196,7 +196,7 @@ describe('turbo inputs', () => {
     const second = plan('@proofofcalm/web', 'build', { SITE_TODAY: '2026-10-21' });
     expect(first.environmentVariables.specified.env).toContain('SITE_TODAY');
     expect(first.hash).not.toBe(second.hash);
-  }, 60_000);
+  });
 
   // The hosts' factory lists the preview languages from VERCEL_ENV (ADR-0023, Deviations of 2026-11-18): it must
   // reach the build, and a production and a preview build must not share a cache entry.
@@ -205,5 +205,5 @@ describe('turbo inputs', () => {
     const preview = plan('@proofofcalm/web', 'build', { VERCEL_ENV: 'preview' });
     expect(production.environmentVariables.specified.env).toContain('VERCEL_ENV');
     expect(production.hash).not.toBe(preview.hash);
-  }, 60_000);
+  });
 });
