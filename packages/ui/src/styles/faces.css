@@ -1,0 +1,43 @@
+/*
+ * The approved look's families (docs/BRAND.md §4, Type; src/fonts/README.md): Besley, and Calm Text, which
+ * is Source Sans 3 under a name we may use. Only Storybook imports this sheet: fonts.css holds the planner's
+ * families, and a face added there would enter the precache of every installed planner.
+ */
+@font-face {
+  font-family: "Besley";
+  src: url("../fonts/besley-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+}
+
+/* Besley has no narrow no-break space and no arrow. Both come from the file every page loads anyway. */
+@font-face {
+  font-family: "Besley";
+  src: url("../fonts/calm-text-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+  unicode-range: U+202F, U+2192;
+}
+
+@font-face {
+  font-family: "Calm Text";
+  src: url("../fonts/calm-text-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+}
+
+/*
+ * Arial at Calm Text's width and line height, so the text does not reflow when Calm Text arrives. The four
+ * values are computed from the metrics of the two fonts (src/fonts/README.md, The fallback).
+ */
+@font-face {
+  font-family: "Calm Text Fallback";
+  src: local("Arial");
+  ascent-override: 108.71%;
+  descent-override: 42.47%;
+  line-gap-override: 0%;
+  size-adjust: 94.19%;
+}

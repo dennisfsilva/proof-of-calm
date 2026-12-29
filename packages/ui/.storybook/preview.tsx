@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
+import '../src/styles/faces.css';
 import '../src/styles/fonts.css';
 import '../src/styles/globals.css';
 import { failOnClassConflicts, globalTypes, VIEWPORTS, withGlobals } from './shared';
