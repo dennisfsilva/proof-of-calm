@@ -276,10 +276,8 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
 
   it('gives the strip its purchases as they are', () => {
     const { purchases } = held(buy('100', '1'), buy('100', '1'), buy('50', '1'), sell('1.5'));
-    const { stripes } = purchaseStrip(
-      purchases.filter((each) => each.heldUnits !== '0'),
-      date('2026-12-29'),
-    );
+    expect(purchases.map((each) => each.heldUnits)).toEqual(['0', '0.5', '1']);
+    const { stripes } = purchaseStrip(purchases, date('2026-12-29'));
     expect(stripes.map((stripe) => stripe.share)).toEqual(['0.5', '0.5']);
     expect(sum(stripes.map((stripe) => stripe.share))).toBe('1');
   });

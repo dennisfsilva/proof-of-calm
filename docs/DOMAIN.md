@@ -1932,14 +1932,15 @@ pixel at one decimal place, the prototype's precision.
   which are both the last-writer-wins fold of the writes received and, per row, the write with the
   latest moment by an independent oracle.
 
-### 3.16 Ages and the strip — `purchaseStrip(held, today)`, `ageLine(held, today)` (ADR-0073)
+### 3.16 Ages and the strip — `purchaseStrip(purchases, today)`, `ageLine(purchases, today)` (ADR-0073)
 
 `strip` (§3.10) is the planner's and shows a plan's phases. `purchaseStrip` turns the purchases still held
 into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
 
-- The purchases come in any order and are sorted by `compareEntries`: date, `createdAt`, id.
-- Every purchase gets a stripe with its cost, its calendar year and its full years. A purchase with a cost
-  of 0 or a cost nobody knows has `cost` 0 and `share` 0; only the second counts in `unknown`.
+- The purchases come in any order and are sorted by `compareEntries`: date, `createdAt`, id. Both functions
+  pass over those with nothing left (`heldUnits` 0), which `heldOfCoin` hands out too (§3.17).
+- Every purchase still held gets a stripe with its cost, its calendar year and its full years. One with a
+  cost of 0 or a cost nobody knows has `cost` 0 and `share` 0; only the second counts in `unknown`.
 - `share` is the stripe's cost over the sum of the costs, half-even at 12 places. When no cost is above 0,
   all shares are equal.
 - Above `STRIPE_CROWD` purchases, those of one month with the same full years become one stripe
@@ -1951,8 +1952,8 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
 - The line counts full years. A country's rule counts its own days (§3.7), so under a rule of 365 days the
   two can differ by a day (`leapYearBefore`, §8).
 
-Property tests: the stripes hold each purchase exactly once; the known costs and the unknown ones add up;
-the order of the purchases changes nothing.
+Property tests: the stripes hold each purchase still held exactly once; the known costs and the unknown ones
+add up, for a whole record to its `invested` (§3.17); the order of the purchases changes nothing.
 
 ### 3.17 What is still held, and what was paid for it — `heldOfCoin`, `heldRecord` (ADR-0072)
 

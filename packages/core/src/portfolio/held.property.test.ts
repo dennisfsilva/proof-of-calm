@@ -7,6 +7,7 @@ import { cumulativeShares } from '../money/split';
 import type { Entry } from '../schema/entry';
 import { type HeldOfCoin, heldOfCoin, heldRecord } from './held';
 import { heldLots, matchingOrder, matchLots } from './lots';
+import { purchaseStrip } from './stripes';
 
 // docs/DOMAIN.md §3.17: whatever a record holds, what was paid for its purchases is with the units held, with the
 // sales, or named outside. Run once with 20,000 records each; the counts here keep them short on CI's runner.
@@ -177,6 +178,20 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
           const shares = cumulativeShares(paid, [...gone.map((each) => each.units), heldUnits], 2);
           expect([...gone.map((each) => each.cost), invested]).toEqual(shares);
         }
+      }),
+      RUNS,
+    );
+  });
+
+  it('gives the strip every purchase, and it shows those with units left and all that is invested', () => {
+    fc.assert(
+      fc.property(record, context, (entries, how) => {
+        const { coins, invested } = heldRecord(entries, how, 'EUR');
+        const purchases = coins.flatMap((coin) => coin.purchases);
+        const { stripes } = purchaseStrip(purchases, date('2026-12-29'));
+        const held = purchases.filter((each) => isPositive(each.heldUnits));
+        expect(stripes.flatMap((stripe) => stripe.purchases).sort()).toEqual(held.map((each) => each.id).sort());
+        expect(sum(stripes.map((stripe) => stripe.cost))).toBe(invested);
       }),
       RUNS,
     );

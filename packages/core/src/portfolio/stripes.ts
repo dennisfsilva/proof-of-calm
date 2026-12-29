@@ -3,16 +3,17 @@
 import { STRIPE_CROWD } from '../constants';
 import { type Age, ageOn } from '../dates/age';
 import { type CalendarDate, dateParts, type Instant, minDate, monthKey } from '../dates/calendar';
-import { isZero, type Money, type Ratio, ratio, sum } from '../money/decimal';
+import { isPositive, isZero, type Money, type Ratio, ratio, sum, type Units } from '../money/decimal';
 import type { CoinId, EntityId } from '../schema/ids';
 import { compareEntries } from './lots';
 
-/** A purchase still held; `invested` is the cost of what is left of it, null when nobody knows it. */
+/** A purchase, one with nothing left too; `invested` is the cost of what is left of it, null when nobody knows it. */
 export type StripeSource = {
   readonly id: EntityId;
   readonly coin: CoinId;
   readonly date: CalendarDate;
   readonly createdAt: Instant;
+  readonly heldUnits: Units;
   readonly invested: Money | null;
 };
 
@@ -56,8 +57,12 @@ function groups(held: readonly StripeSource[], today: CalendarDate, monthly: boo
   return found;
 }
 
-/** A stripe for each purchase, the oldest first; above `STRIPE_CROWD` purchases a stripe is a month. */
-export function purchaseStrip(held: readonly StripeSource[], today: CalendarDate): PurchaseStrip {
+/**
+ * A stripe for each purchase still held, the oldest first; above `STRIPE_CROWD` of them a stripe is a month.
+ * `purchases` may hold some with nothing left.
+ */
+export function purchaseStrip(purchases: readonly StripeSource[], today: CalendarDate): PurchaseStrip {
+  const held = purchases.filter(({ heldUnits }) => isPositive(heldUnits));
   const monthly = held.length > STRIPE_CROWD;
   const total = sum(held.flatMap(({ invested }) => invested ?? []));
   const found = groups(held, today, monthly);
@@ -90,8 +95,12 @@ export type AgeLine =
       readonly aYearOld: number | null;
     };
 
-/** What the line under the strip says; it counts every purchase held, with or without a cost. */
-export function ageLine(held: readonly Pick<StripeSource, 'date'>[], today: CalendarDate): AgeLine {
+/**
+ * What the line under the strip says; it counts every purchase still held, with or without a cost.
+ * `purchases` may hold some with nothing left.
+ */
+export function ageLine(purchases: readonly Pick<StripeSource, 'date' | 'heldUnits'>[], today: CalendarDate): AgeLine {
+  const held = purchases.filter(({ heldUnits }) => isPositive(heldUnits));
   const count = held.length;
   const [first, ...rest] = held.map(({ date }) => date);
   if (first === undefined) return { kind: 'none' };
