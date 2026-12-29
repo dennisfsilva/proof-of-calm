@@ -3,5 +3,3 @@
 // a worker that falls back to an address outside its precache never installs (scripts/bundle-worker.test.ts).
 // Plain node loads this module, so it imports nothing.
 export const DOCUMENTS = { planner: { file: 'planner.html', path: '/planner' } } as const;
-
-export type DocumentName = keyof typeof DOCUMENTS;
