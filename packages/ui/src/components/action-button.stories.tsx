@@ -75,7 +75,7 @@ export const States: Story = {
 export const Anchor: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-stack-md">
-      <a href="#add" className={actionClasses()}>
+      <a href="#purchase" className={actionClasses()}>
         Add a purchase
       </a>
       <a href="#import" className={actionClasses({ variant: 'plain', size: 'small' })}>
