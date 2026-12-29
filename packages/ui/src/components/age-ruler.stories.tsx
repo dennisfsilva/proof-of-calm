@@ -124,7 +124,7 @@ export const Numbers: Story = {
   render: () => (
     <div className="grid gap-stack-lg">
       {/* The day before a full year, when they stand closest. */}
-      {count(25).map((years) => (
+      {count(31).map((years) => (
         <AgeRuler key={years} age={{ years, sinceYear: 364 }} />
       ))}
     </div>
@@ -145,8 +145,8 @@ export const Numbers: Story = {
     };
     for (const example of EXAMPLES) look(...example);
     for (const text of [100, 125, 200]) {
-      for (const years of count(25)) {
-        // The last limit holds for more than 24 years too.
+      for (const years of count(31)) {
+        // The last limit is enough up to 31 years.
         const limit = ((Math.min(years, 24) + 1) * 25 * text) / 100;
         look(years, Math.floor(limit) - 1, text, years <= 4 ? count(years) : FIVES(years));
         look(years, Math.ceil(limit) + 1, text, count(years));

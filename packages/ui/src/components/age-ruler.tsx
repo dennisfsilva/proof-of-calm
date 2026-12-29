@@ -35,7 +35,8 @@ const BETWEEN = [
   'hidden @min-[39.0625rem]:inline',
 ] as const;
 
-/** Up to four years every number has room at any width, and from 24 on the last limit holds. */
+// Up to four years every number has room at any width. From 24 on the last limit is enough up to 31 years, and no
+// purchase can be older before 2041, since Bitcoin began in January 2009.
 function between(years: number): string | undefined {
   return years < 5 ? undefined : (BETWEEN[years - 5] ?? BETWEEN.at(-1));
 }
