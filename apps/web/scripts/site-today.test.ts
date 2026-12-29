@@ -9,6 +9,7 @@ afterEach(() => {
   process.env.NODE_ENV = before;
 });
 
+// Each case starts a Vite module runner, which on a busy computer took more than the 10 s these cases had.
 describe('the build’s site day', () => {
   // Plain node runs the build with NODE_ENV unset; Vite's module runner sets it to `development` then, and the
   // client build after it came out a development one that never registers the worker (src/main.tsx).
@@ -17,11 +18,11 @@ describe('the build’s site day', () => {
     const today = await loadSiteToday(root, '2026-10-20', new Date('2026-11-15T12:00:00Z'));
     expect(process.env.NODE_ENV).toBeUndefined();
     expect(today).toBe('2026-10-20');
-  }, 10_000);
+  }, 60_000);
 
   it('leaves a set NODE_ENV as it was', async () => {
     process.env.NODE_ENV = 'production';
     await loadSiteToday(root, '2026-10-20', new Date('2026-11-15T12:00:00Z'));
     expect(process.env.NODE_ENV).toBe('production');
-  }, 10_000);
+  }, 60_000);
 });
