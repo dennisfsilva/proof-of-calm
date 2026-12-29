@@ -36,7 +36,7 @@ describe('the record pages under /pt/', () => {
 
   it('render /pt/record in pt-PT, its Keep link at /pt/keep and its canonical its own address', () => {
     const html = renderSitePage('pt/record', assets, data);
-    expect(html).toContain('<html lang="pt-PT">');
+    expect(html).toContain('<html lang="pt-PT"');
     expect(html).toContain('<link rel="canonical" href="https://proofofcalm.com/pt/record">');
     expect(hrefs(html)).toContain('/pt/keep');
     expect(hrefs(html)).not.toContain('/en/keep');
@@ -44,7 +44,7 @@ describe('the record pages under /pt/', () => {
 
   it('render /pt/keep in pt-PT, its way back at /pt/record, out of search whatever the switch says', () => {
     const html = renderSitePage('pt/keep', assets, data);
-    expect(html).toContain('<html lang="pt-PT">');
+    expect(html).toContain('<html lang="pt-PT"');
     expect(hrefs(html)).toContain('/pt/record');
     expect(hrefs(html)).not.toContain('/en/record');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
@@ -53,7 +53,7 @@ describe('the record pages under /pt/', () => {
 
   it('keep the English pages in English with their English links', () => {
     const record = renderSitePage('en/record', assets, data);
-    expect(record).toContain('<html lang="en">');
+    expect(record).toContain('<html lang="en"');
     expect(hrefs(record)).toContain('/en/keep');
     expect(hrefs(renderSitePage('en/keep', assets, data))).toContain('/en/record');
   });
