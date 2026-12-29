@@ -62,7 +62,8 @@ hashed name (`packages/config/vite/font-preload-plugin.ts`; docs/DESIGN.md §5).
 ## The approved look
 
 Besley and Source Sans 3 (`docs/BRAND.md` §4, Type), both under the SIL Open Font License 1.1. Each source's
-own licence text is copied unchanged beside the files: `OFL-Besley.txt` and `OFL-Source-Sans-3.txt`.
+own licence text is beside the files, whole (Git stores it with LF line endings): `OFL-Besley.txt` and
+`OFL-Source-Sans-3.txt`.
 
 | File | Source in github.com/google/fonts | What was kept | Size |
 |---|---|---|---|
