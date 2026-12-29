@@ -29,15 +29,37 @@ test('the service worker controls Today after a reload, holds the shell and answ
     const found: string[] = [];
     for (const name of await caches.keys()) {
       const keys = await (await caches.open(name)).keys();
-      for (const path of ['/planner', '/~offline']) {
+      for (const path of ['/app', '/planner', '/~offline']) {
         if (keys.some((key) => new URL(key.url).pathname === path)) found.push(path);
       }
     }
     return [...new Set(found)].sort();
   });
-  expect(precached).toEqual(['/planner', '/~offline']);
+  expect(precached).toEqual(['/app', '/planner', '/~offline']);
 
   await context.setOffline(true);
+  await page.goto('/today');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today');
+  await context.setOffline(false);
+});
+
+// Each app opens from its own precached document (ADR-0071 item 2), whichever address below it is asked for.
+test("offline, /today opens the planner and /app and /app/holdings open the new app's document", async ({
+  page,
+  context,
+}) => {
+  await page.goto('/today');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+  await context.setOffline(true);
+  for (const path of ['/app', '/app/holdings']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The new Proof of Calm app is being built here.');
+  }
   await page.goto('/today');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today');
   await context.setOffline(false);

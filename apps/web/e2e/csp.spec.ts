@@ -16,7 +16,7 @@ import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './su
 // popup violates nothing either: Base UI's Select would insert an inline <style> that the policy refuses,
 // so the ui Select turns Base UI's style elements off (docs/SECURITY.md §4).
 
-const APP_PAGES = ['/today', '/planner'];
+const APP_PAGES = ['/today', '/planner', '/app', '/app/holdings'];
 const SITE_PAGES = [
   '/',
   '/terms',
@@ -48,20 +48,24 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(recordCspViolations);
 });
 
-test('the app shell names the hashes of its two inline scripts, and nothing else inline', async ({ request }) => {
-  const response = await request.get('/today');
-  expect(response.status()).toBe(200);
-  const csp = response.headers()['content-security-policy'] ?? '';
-  const scripts = inlineScripts(await response.text());
-  expect(scripts, 'the theme script and the boot script').toHaveLength(2);
+for (const path of ['/today', '/app']) {
+  test(`the document at ${path} names the hashes of its two inline scripts, and nothing else inline`, async ({
+    request,
+  }) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const csp = response.headers()['content-security-policy'] ?? '';
+    const scripts = inlineScripts(await response.text());
+    expect(scripts, 'the theme script and the boot script').toHaveLength(2);
 
-  const sources = scriptSources(csp);
-  expect(sources).toContain("'self'");
-  expect(sources).toContain("'strict-dynamic'");
-  const hashes = sources.filter((source) => source.startsWith("'sha256-")).map((source) => source.slice(1, -1));
-  expect(hashes.sort()).toEqual(scripts.map(sha256).sort());
-  expect(csp).not.toMatch(/nonce-|unsafe-inline|unsafe-eval/);
-});
+    const sources = scriptSources(csp);
+    expect(sources).toContain("'self'");
+    expect(sources).toContain("'strict-dynamic'");
+    const hashes = sources.filter((source) => source.startsWith("'sha256-")).map((source) => source.slice(1, -1));
+    expect(hashes.sort()).toEqual(scripts.map(sha256).sort());
+    expect(csp).not.toMatch(/nonce-|unsafe-inline|unsafe-eval/);
+  });
+}
 
 for (const path of [...APP_PAGES, ...SITE_PAGES, OFFLINE_PAGE, NOT_FOUND_PAGE]) {
   test(`${path} is served with the hashed CSP and loads without violations`, async ({ page }) => {
