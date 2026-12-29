@@ -44,6 +44,8 @@ const meta = {
 
 export default meta;
 
+const length = (value: string) => Number(value.trim().replace(/r?em$|px$/, ''));
+
 export const Type: StoryObj<typeof meta> = {
   play: async ({ canvas }) => {
     const root = getComputedStyle(document.documentElement);
@@ -58,8 +60,8 @@ export const Type: StoryObj<typeof meta> = {
       await expect(samples).toHaveLength(STEPS.length);
       for (const [index, [step]] of STEPS.entries()) {
         const drawn = getComputedStyle(samples[index] as HTMLElement);
-        const size = Number.parseFloat(root.getPropertyValue(`--type-${step}`)) * Number.parseFloat(root.fontSize);
-        await expect(Number.parseFloat(drawn.fontSize)).toBeCloseTo(size, 2);
+        const size = length(root.getPropertyValue(`--type-${step}`)) * length(root.fontSize);
+        await expect(length(drawn.fontSize)).toBeCloseTo(size, 2);
         await expect(drawn.fontFamily.replaceAll('"', '').startsWith(face)).toBe(true);
       }
     }
