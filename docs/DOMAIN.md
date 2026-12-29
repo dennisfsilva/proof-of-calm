@@ -3,11 +3,11 @@
 > 2026-12-27: this is the app as built, and its arithmetic stands. Two parts are not built: the reminder
 > email of §3.12, which is not coming, and the sync that the rows of §3.15 are made for, which nobody has
 > decided. ADR-0067 changes six things, each in the pull request of the session that needs it: what
-> "Invested" and the average price count (§3.6); every price, which is then a daily close and never a live
-> one (§3.4, §3.11, §6); the chart's ranges (§2.3, §3.11); where the country, the currency and the coins
-> live once a record may have no plan (§2.1); how an entry says that its amount holds the fee (§2.2); and
-> the backup's new version (§3.13). The screens and words named below are the old app's; the new ones are
-> in `docs/UX.md` and `docs/BRAND.md` §3.
+> "Invested" and the average price count (Invested is built, in §3.17, beside the planner's in §3.6);
+> every price, which is then a daily close and never a live one (§3.4, §3.11, §6); the chart's ranges
+> (§2.3, §3.11); where the country, the currency and the coins live once a record may have no plan (§2.1);
+> how an entry says that its amount holds the fee (§2.2); and the backup's new version (§3.13). The
+> screens and words named below are the old app's; the new ones are in `docs/UX.md` and `docs/BRAND.md` §3.
 
 This is the behavioural specification of `packages/core`. It was extracted from the working prototype
 (`P:\dev\repos\dca-plan\DCA-Plan.html`, 1,908 lines, the file dated 2026-10-16) and extended with the
@@ -43,7 +43,9 @@ toward zero for the units an amount buys at a price (`unitsFor`, the one-tap est
 rounded parts must equal a rounded whole (splitting a monthly amount across coins; splitting a fee
 across entries), use the largest-remainder method and test that the parts sum exactly. Where a part must
 not move when later parts are added (a lot's cost and fee over its takes in the tax-year file, §3.13), use the
-cumulative split `cumulativeShares` instead, whose parts sum exactly too.
+cumulative split `cumulativeShares` instead, whose parts sum exactly too. A purchase's cost over its sales
+has a split of its own, `packages/core/src/money/cost-left.ts` (§3.17), because between two sales a fee can
+take units and another purchase's cost can arrive.
 
 ---
 
@@ -214,8 +216,9 @@ user typed them; the implied price `amount / units` is derived, never stored.
 An `amount` never includes `fee` (decided 2026-11-13, ADR-0056): a purchase's amount is what its units cost
 before any fee, a sale's is what its units sold for before any fee, and `fee` is the transaction's fee on its
 own, so a purchase paid out `amount + fee` and a sale brought in `amount − fee`. The one tap (§3.4) and the
-form's fill (§6) store amounts so, and every figure reads them so: Invested, the average cost and the plan's
-totals leave fees out, P/L leaves them out (§3.6), and the tax-year files keep the fee in its own column
+form's fill (§6) store amounts so. The planner's figures leave fees out: Invested, the average cost, P/L
+(§3.6) and the plan's totals. `heldOfCoin` counts them (§3.17): what was paid is the amount plus the fee, and
+what a sale brought in is its amount less the fee. The tax-year files keep the fee in its own column
 (§3.13). Entries stored before this rule stay as typed, since nothing stored tells how each was typed. A fee an
 exchange took in the coin is valued at the trade's own price (§3.13, the exchange import). `held` is the
 exception: it carries no fee (`fee-not-allowed`). A fee paid in money for its coins is in its cost when the
@@ -412,14 +415,12 @@ in: the end wins over a pause, as on the Plan screen, and an ended plan can be n
 
 ### 3.6 Portfolio — `portfolio(plan, entries, prices?, context?)`
 
-> 2026-12-27: as built. On the new screens "Invested" is what was paid, fees included, for what is still
-> held: a sale takes its share out, and what it brought in stands with the sale. The average price is
-> Invested divided by the units held whose cost is known (ADR-0072 item 15). The session that builds
-> those screens changes this section, its last paragraph on fees included, together with the core and
-> with what the golden tests compare (`packages/core/test/golden/golden.test.ts`,
-> `apps/web/e2e/prototype-golden.spec.ts`). The golden files stay as they are, the prototype's own
-> figures, and §12 gets a row for the difference.
-> What is still held of each purchase, and what was paid for it, is §3.17.
+> 2026-12-29: these are the planner's figures, and they stay until it leaves (ADR-0072, Consequences). What
+> the new screens call Invested, and what the units of a sale had cost, is §3.17. Their average price is
+> Invested divided by the units held whose cost is known (ADR-0072 item 15); no function gives it yet. The
+> golden files stay as they are. Once the planner is gone, the golden tests
+> (`packages/core/test/golden/golden.test.ts`, `apps/web/e2e/prototype-golden.spec.ts`) compare the
+> prototype's figures with a sum over all purchases.
 
 Port of `portfolio()`, per coin over non-deleted entries, for the plan's coins in order and then any
 other coin that has entries:
@@ -680,8 +681,14 @@ rule, and a stored sale dated after the draft takes nothing from it. The warning
 blocks the save.
 
 `matchUnits(entries, coin, scope, lotRule)` (`packages/core/src/portfolio/matching.ts`) gives the same result as
-`matchLots` and is the one for the new screens (planned: M4); `matchLots` stays for the planner until it leaves
-(ADR-0071). `matchLots` goes through every purchase for each sale and move, so its work grows with the square of the
+`matchLots`. The figures of §3.17 use it. `matchLots` serves the planner's Portfolio and more than that: the tax-year
+file (`packages/core/src/export/tax-year.ts`), the check when an entry is saved
+(`packages/core/src/actions/entries.ts`), `packages/core/src/portfolio/eligibility.ts`,
+`packages/core/src/portfolio/move-shortfalls.ts`, and `lots`, `venueUnits` and `venueUnitsAtMove` beside it in
+`packages/core/src/portfolio/lots.ts`. So it does not leave with the planner (ADR-0071). It can go once those of them
+that stay read `matchUnits`.
+
+`matchLots` goes through every purchase for each sale and move, so its work grows with the square of the
 entries. `matchUnits` keeps the pieces that still hold units sorted by venue (`OpenPieces`) and compares only the first
 of each venue, or the last under `lifo`. `looks` counts the pieces it has looked at: a test holds it under 40 per entry
 at 10,000 entries, a figure that is the same on every machine. Two things still cost more: a record with very many
@@ -1963,6 +1970,10 @@ say why the rules are these.
 - `paid` is a purchase's amount plus its fee. It is `null` when nobody knows the cost; a cost of 0 is known.
 - `invested` is what stands behind the units still held: `paid`, less what left with sales, plus what other
   purchases passed on. It is 0 once no units are left and `null` when the cost is unknown.
+- `unknownUnits` are a coin's units held whose cost nobody knows. The coin's `invested` leaves them out, and the
+  total on the screen says how many they are (ADR-0072 item 12).
+- `heldRecord` gives every coin in the order of their first purchase, those without a purchase last, and adds up
+  their `invested` and their `outside`.
 - Units are matched as in §3.7 (`matchUnits`), and the entries are walked in the same order.
 - **A sale** takes the part of the cost still in the purchase that its units are of the units still there.
   Units one sale takes from one purchase at several places are one part.
@@ -2309,6 +2320,7 @@ randomness, no clock, no React, no i18n strings (it returns codes and data), no 
 | the recommended strategy filled `expect` with 0.7 / 2.3 / 3.5 and showed what the total could be worth | a template holds no expectations and a plan started from one writes `{}`; numbers from a prototype file stay the person's own, and no screen shows them | a multiple of the money put in is a projection (`docs/LEGAL.md` §3.6); the numbers are the user's own or none (ADR-0011) |
 | missed month nags forever | skip with a note, pause, end buying | the rule in the brief |
 | `stripLine()` counted every purchase, whatever its date, in the invested figure and its share of the plan's total | the Plan's totals count an extra buy only from `firstBuy` on; Portfolio and Today count every purchase (§3.10) | coins held before the plan, recorded as an extra buy dated before it, would count against the plan's total and could show a new plan as fully invested on its first day (decided 2026-11-05); since 2026-11-06 such coins are `held` (§2.2), which the totals leave out whatever its date |
+| Invested counted every purchase ever made, sold ones too, without fees | on the new screens Invested is what was paid, fees included, for the units still held (§3.17); the planner keeps the prototype's figure (§3.6) | Invested stands beside the value of what is still held, and the average price is the price at which the two are equal; ADR-0067 item 7, ADR-0072 items 9, 13 and 15 |
 | confirm-to-delete | soft delete with undo | fewer taps, honest history |
 | hard error when the window opens before eligibility | warning the user can accept | some countries have no rule; the user may know better |
 | 72-slot silent cap | 240-slot validated cap | no silent truncation |

@@ -181,8 +181,9 @@ deeper for every full year held. It always fills the width.
   agent) took width for time and colour for profit, until the line said otherwise. It is part of the picture and is
   never shortened or hidden. One exception: the picture a link shows, where the line and the years would be too small to
   read.
-- **Years are always said twice**: by a gap where a new calendar year begins, with the year's name under it, or by a
-  notch on a purchase's own band. The shades from the fourth year on are too close for an eye to tell apart.
+- **Years are always said twice**: by a gap where a new calendar year begins, with the year's name under it (only a tick
+  where the name has no room), or by a notch on a purchase's own band. The shades from the fourth year on are too close
+  for an eye to tell apart.
 - **It answers to a finger, a pointer and the arrow keys**: the stripe rises, and the purchase is named.
 - **A few purchases carry their own words**: up to nine say what was paid, the day and the coin inside the stripe. Past
   four hundred purchases, a stripe is a month.
