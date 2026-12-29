@@ -223,9 +223,10 @@ the full gate on every update; Dependabot security alerts on; OSV-Scanner in CI 
 in development and build tooling are listed in `osv-scanner.toml`, each with its reason and an expiry
 date; fixed releases in the same major are pinned through pnpm `overrides`, except one still inside
 the minimum release age, whose advisory is accepted for at most three weeks, then the release is
-adopted and the entry deleted, never by loosening the age gate); Socket's free GitHub
-app is not installed (ADR-0025, Deviations recorded on 2026-11-23; `docs/OWNER-SETUP.md` §2); CodeQL
-if the repository is public;
+adopted and the entry deleted, never by loosening the age gate); one override holds a package at its
+last release with provenance instead (`chromium-bidi`, ADR-0025, Deviations recorded on 2026-12-29);
+Socket's free GitHub app is not installed (ADR-0025, Deviations recorded on 2026-11-23;
+`docs/OWNER-SETUP.md` §2); CodeQL if the repository is public;
 GitHub Actions pinned to commit digests with `permissions: {}` at the top of every workflow except
 `snapshots.yml`, which sets `contents: read` there for its one job; lockfile changes reviewed by a
 human. The content review reads source PDFs with pdftotext from Git for Windows, not a package:

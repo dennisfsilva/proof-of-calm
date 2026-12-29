@@ -1301,7 +1301,9 @@ the build prompt.
   Lighthouse runs only on push to main, so a branch that adds to /log's or the price path's loads
   dispatches `lighthouse-branch.yml` before it merges (#638, #641; 2026-12-01). Loading the Log's
   entry and move sheets on first tap (#648) brought /log's median LCP to 2,138 ms (lighthouse-branch
-  run 46585309157), a margin of 362 ms (2026-12-01).
+  run 46585309157), a margin of 362 ms (2026-12-01). That margin was Lighthouse 12's. Since
+  2026-12-29 Lighthouse 13 simulates a higher LCP on the seeded screens, Portfolio and Log have far
+  less left, and an older LCP does not compare (`docs/ENGINEERING.md` §4).
 - A refresh that joins a request already in flight can carry the old pay currency: an action that
   changes the plan's currency refreshes again once that request settles, in the lazy action rather
   than in the services of Today's entry (#639; 2026-12-01).
