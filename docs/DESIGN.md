@@ -478,7 +478,9 @@ yet. Each one's stories show it in every state built, in light and dark.
   a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px wide and the title and the value are in
   `text-small` too. With an `href` the row is one link with a chevron: its title is underlined under a pointer, and
   `wash` runs 10 px past both sides while it is pressed. Without one it has neither. The lead and the chevron keep their
-  size when the text grows. A sum that does not fit beside its words goes below them. The caller owns the list.
+  size when the text grows. A sum that does not fit beside its words goes below them. The caller joins units and their
+  code with a plain space, not the no-break space of §5: units wider than a whole line then break before the code and
+  not inside it, and units that fit on a line stay on one. The caller owns the list.
 - **Fold**: what stands one tap away, on the browser's own `<details>`, so it opens without a script. `line` fills its
   place, 52 px high with a `line` on top, its title at 600, a count beside it if there is one, and the chevron at the
   right. `small` is 44 px high and as wide as its words, with the chevron before them; `quiet` sets it at 500 in

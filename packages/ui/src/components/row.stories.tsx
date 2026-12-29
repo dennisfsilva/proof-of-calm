@@ -14,7 +14,7 @@ const PURCHASE = {
   title: '2 years, 11 months',
   under: '3 Jan 2024',
   value: '€1,500.00',
-  valueUnder: <>0.03791560&nbsp;BTC</>,
+  valueUnder: '0.03791560 BTC',
 } satisfies RowProps;
 
 /** Everything a row can hold. */
@@ -24,7 +24,7 @@ const COMPRA = {
   title: '2 anos e 11 meses',
   under: '15 jan. 2024',
   value: <>1500,00&nbsp;€</>,
-  valueUnder: <>0,03791560&nbsp;BTC</>,
+  valueUnder: '0,03791560 BTC',
   last: '365 dias: 14 jan. 2025',
 } satisfies RowProps;
 
@@ -54,18 +54,27 @@ const pieces = (row: HTMLElement) => {
   return found;
 };
 
-/** The words that stand in two pieces. A no-break space holds a number and its code together as one word. */
+/** The words that stand in two pieces, and the lines that break although they would fit on one. */
 const broken = (row: HTMLElement) => {
   const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
   const found: string[] = [];
   while (walk.nextNode()) {
     const node = walk.currentNode;
-    for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^ \n]+/g)) {
-      const range = document.createRange();
+    const range = document.createRange();
+    for (const { 0: word, index } of (node.textContent ?? '').matchAll(/\S+/g)) {
       range.setStart(node, index);
       range.setEnd(node, index + word.length);
       if (range.getClientRects().length > 1) found.push(`${word} in pieces`);
     }
+    range.selectNodeContents(node);
+    const own = node.parentElement as HTMLElement;
+    if (range.getClientRects().length < 2) continue;
+    // The third line is as wide as its column; the other pieces are as wide as their words, in a line that is.
+    const line = own.parentElement as HTMLElement;
+    const room = (getComputedStyle(line).display === 'grid' ? own : line).getBoundingClientRect().width;
+    own.style.whiteSpace = 'nowrap';
+    if (range.getBoundingClientRect().width <= room) found.push(`${node.textContent} on two lines`);
+    own.style.whiteSpace = '';
   }
   return found;
 };
@@ -84,8 +93,8 @@ const meet = (one: Box, other: Box) =>
   one.top < other.bottom - reach(other) &&
   other.top < one.bottom - reach(one);
 
-/** What nobody could read, or what leaves the row: empty when all is well. */
-const trouble = (row: HTMLElement) => {
+/** What leaves the row, and what lies over other words or under the arrow: empty when all is well. */
+const astray = (row: HTMLElement) => {
   const room = row.getBoundingClientRect();
   const words = pieces(row);
   const out = words.filter(({ boxes }) => boxes.some((box) => !contains(room, box))).map((piece) => piece.words);
@@ -95,9 +104,14 @@ const trouble = (row: HTMLElement) => {
       .filter((other) => one.boxes.some((box) => other.boxes.some((second) => meet(box, second))))
       .map((other) => `${one.words} over ${other.words}`),
   );
+  const arrow = row.querySelector('svg')?.getBoundingClientRect().left ?? room.right;
+  const under = words
+    .filter(({ boxes }) => boxes.some((box) => box.right > arrow + NEAR))
+    .map((piece) => `${piece.words} under the arrow`);
   const drawn = [...row.querySelectorAll('*')].filter((part) => !contains(room, part.getBoundingClientRect()));
-  return [...out, ...over, ...broken(row), ...drawn.map((part) => part.tagName)];
+  return [...out, ...over, ...under, ...drawn.map((part) => part.tagName)];
 };
+const trouble = (row: HTMLElement) => [...astray(row), ...broken(row)];
 
 const List = ({ label, className = '', children }: { label: string; className?: string; children: ReactNode }) => (
   <ul aria-label={label} className={className}>
@@ -116,7 +130,7 @@ export const Purchase: Story = {
         title="11 months"
         under="15 Dec 2025"
         value="€100.00"
-        valueUnder={<>0.00135971&nbsp;BTC</>}
+        valueUnder="0.00135971 BTC"
         last="365 days: 15 Dec 2026"
       />
     </List>
@@ -199,8 +213,8 @@ export const Portuguese: Story = {
 export const Coins: Story = {
   render: () => (
     <List label="Coins">
-      <Row href="#btc" title="Bitcoin" value="€5,132.84" under={<>0.09454935&nbsp;BTC</>} />
-      <Row href="#eth" title="Ether" value="€443.36" under={<>0.29223423&nbsp;ETH</>} />
+      <Row href="#btc" title="Bitcoin" value="€5,132.84" under="0.09454935 BTC" />
+      <Row href="#eth" title="Ether" value="€443.36" under="0.29223423 ETH" />
     </List>
   ),
   play: async ({ canvas }) => {
@@ -289,7 +303,7 @@ export const Parents: Story = {
         {['left', 'right'].map((side) => (
           <List key={side} label={side}>
             <Row {...COMPRA} />
-            <Row title="Bitcoin" value={<>5132,84&nbsp;€</>} under={<>0,09454935&nbsp;BTC</>} href="#btc" />
+            <Row title="Bitcoin" value={<>5132,84&nbsp;€</>} under="0,09454935 BTC" href="#btc" />
           </List>
         ))}
       </div>
@@ -319,8 +333,11 @@ export const Parents: Story = {
   },
 };
 
+/** Units that are wider than a whole line when the text is large. */
+const LONG = ['125,03791560 SOL', '1250,03791560 LINK'];
+
 // The list of a 320 px phone. The page's sides grow with the text, so it is 280 px wide, and 240 px with text at 200 %:
-// what does not fit side by side goes below, whole.
+// what does not fit side by side goes below, and only units wider than a whole line break, before their code.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
   beforeEach: () => () => {
@@ -330,7 +347,14 @@ export const LargeText: Story = {
     <div lang="pt-PT" className="w-[calc(320px-2.5rem)]">
       <List label="Compras">
         <Row {...COMPRA} />
-        <Row href="#btc" title="Bitcoin" value={<>5132,84&nbsp;€</>} under={<>0,09454935&nbsp;BTC</>} />
+        <Row href="#btc" title="Bitcoin" value={<>5132,84&nbsp;€</>} under="0,09454935 BTC" />
+        {LONG.map((units) => (
+          <Row key={units} {...COMPRA} valueUnder={units} />
+        ))}
+        {LONG.map((units) => (
+          <Row key={units} href="#coin" title="Moeda" value={<>5132,84&nbsp;€</>} under={units} />
+        ))}
+        <Row {...COMPRA} valueUnder="125000000,03791560 SHIB" />
       </List>
     </div>
   ),
@@ -342,7 +366,10 @@ export const LargeText: Story = {
     ] as const) {
       document.documentElement.style.fontSize = size;
       await expect(list.getBoundingClientRect().width, size).toBe(width);
-      await expect(within(list).getAllByRole('link').map(trouble), size).toEqual([[], []]);
+      const rows = within(list).getAllByRole('link');
+      await expect(rows.slice(0, -1).flatMap(trouble), size).toEqual([]);
+      // The number of the last row is wider than a whole line itself. It has to break, and stays in the row.
+      await expect(rows.slice(-1).flatMap(astray), size).toEqual([]);
       await expect(list.scrollWidth, size).toBeLessThanOrEqual(list.clientWidth);
     }
   },

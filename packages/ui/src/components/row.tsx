@@ -9,7 +9,7 @@ import { cn } from '#lib/utils';
 
 type RowProps = Pick<ComponentProps<'a'>, 'href' | 'onClick'> & {
   title: ReactNode;
-  /** Under the title, small and quiet. */
+  /** Under the title, small and quiet. Units, here or in `valueUnder`, take a plain space before their code. */
   under?: ReactNode;
   /** At the right of the title: a sum. */
   value?: ReactNode;
@@ -37,7 +37,7 @@ function Line({ words, sum, opens = false, className }: LineProps) {
   return (
     <span className={cn('flex flex-wrap items-baseline gap-x-2', className)}>
       <span className={cn('min-w-0', opens && 'decoration-[1.5px] group-hover/row:underline')}>{words} </span>
-      {sum !== undefined && <span className="nums ml-auto text-right">{sum} </span>}
+      {sum !== undefined && <span className="nums ml-auto min-w-0 text-right">{sum} </span>}
     </span>
   );
 }
