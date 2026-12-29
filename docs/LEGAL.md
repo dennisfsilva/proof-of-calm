@@ -462,41 +462,51 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   says whether this is such a case. One of the three samples stands far above what was invested, so the question is a
   real one. Until then: as approved. The record is named as sample data, each sample says its day in words, the axis has
   its dates, and the page opens it on a hard day and says so.
-- **The counts at the server (L1).** Is counting a request by its own path a "gaining of access" to the device, which
-  needs consent (Directive 2002/58/EC, Art. 5(3); Lei n.º 41/2004, art. 5)? The owner weighed this on 2026-12-11 for M3's
-  page. ADR-0070 changes what is counted, so it comes back. Read on 29 December 2026
-  (`docs/research/legal-counts-2026-12.md`). The CNPD has no guidance on it that we could find: its note of 25 June 2021
-  covers cookies placed on the device (CN4), and its guideline on cookies was not approved (CN5).
-  - The opens of a page, by its own path: on our own reading no access, so no consent. Against an access: it usually
-    means that somebody sends the device instructions (L1.q6), and the count sends none; and an address becomes a
-    tracker when an identifier is added to it (CN10), and none is. Two German authorities have said that what a request
-    necessarily sends is no access (CN17, CN18), and the first has since left the sentence out. Germany's federal
-    authority says that the rule does not reach an analysis of only what had to arrive in the server's logs (CN23). None
-    of this binds anybody here. For an access: the rule covers any information, whoever started the exchange (L1.q4,
-    L1.q5); "the tracking of resource identifiers" is among the examples (L1.q8); and the same federal authority lets a
-    request pass without consent only while it serves nothing but showing the page (CN20).
-  - Open, and leaning to no consent: the two links that answer one question, because their pages exist only to be
-    counted (CN10); and the requests a script sends, because a script is a form of instruction (CN7). Those are the
-    public page's for a coin's closes, counted today, and the app's for the day's prices, from its opening.
-  - If we are wrong: no exception covers a count for ourselves (CN11, CN19). It would be an administrative offence and
-    not a crime, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company, and half of
-    that for negligence (CN22). The count would stop.
+- **The counts at the server (L1).** We count how often some of our addresses are asked for. Is that a "gaining of
+  access" to the person's device, which needs consent (Directive 2002/58/EC, Art. 5(3); Lei n.º 41/2004, art. 5)? The
+  owner weighed it on 2026-12-11 for M3's page. ADR-0070 changes what is counted, so it comes back. Read on 29 December
+  2026 (`docs/research/legal-counts-2026-12.md`). The CNPD has no guidance on it that we could find. Its note of 25 June
+  2021 is about cookies placed on the device, and says that those for analytics need consent (CN4); its guideline on
+  cookies was not approved in 2023 (CN5).
+  - Opens of a page, by its own path. On our own reading this is no access, so it needs no consent. What speaks for
+    that: an access usually means that somebody sends the device instructions (L1.q6), and the count sends none; an
+    address becomes a tracker when an identifier is added to it (CN10), and none is. Two German authorities have said
+    that what a request necessarily sends is no access (CN17, CN18), and the first has since left the sentence out.
+    Germany's federal authority says that the rule does not reach an analysis of only what had to arrive in the server's
+    logs (CN23). None of this binds anybody here. What speaks against it: the rule covers any information, whoever
+    started the exchange (L1.q4, L1.q5); "the tracking of resource identifiers" is among the examples (L1.q8); and the
+    same federal authority lets a request pass without consent only while it serves nothing but showing the page (CN20).
+  - Two kinds of request are in doubt, though we lean to no consent. The first are the two links that answer one
+    question: their pages exist only to be counted, as a tracking pixel usually does (CN10). The second are the requests that a
+    script sends: a script is a form of instruction (CN7). Today that is the public page's request for a coin's closes,
+    which is counted; from the app's opening it is also the app's request for the day's prices. Why we lean to no: an
+    answer page is opened by the person's own click, and nothing is added to its address (CN10). A script's request goes
+    out for the prices alone, and the count takes nothing more from the device.
+  - If we are wrong: today's rule has no exception for our own figures (CN11, CN19). It would be an administrative
+    offence and not a crime. The fine is EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company, and
+    half of that for negligence; whether it is still negligence to go on after weighing the risk is open. Not following
+    an order to stop can cost EUR 500 to 100,000 a day, for at most 30 days and EUR 3,000,000 (CN22). The count would
+    stop. Without the app's count, the figure that decides on 30 June 2027 is gone, and the owner judges from the trend
+    of page opens and from what people write (`docs/PRODUCT.md` §8).
   - Until it is settled, the default: a count reads the method, the path and the UTC day and nothing else of the
     request, no address, header, cookie or query. It adds nothing to the device. The one answer it changes is the price
     page's, by the date alone (ADR-0063 decision 2). It never keeps which coin a price file was for. The notice names
     every count and never says that the law exempts it. If a later read puts the count inside the rule, it stops.
-  - The app keeps no day for the count. ADR-0072 item 18 would have kept one, only to count, which our reading does not
-    find strictly necessary (L1.q1 to L1.q3; §2, line 6), and the ADR is corrected. The app keeps the time of its last
-    answered request, so as not to ask too often. That this is strictly necessary is our reading, and open (CN2, CN11).
-    May that time also decide what is counted? On our own reading, not without consent: what is worked out from it and
-    sent back is an access (CN9), and each purpose needs its own exemption (CN11). So, by our choice, the app asks at
-    one address, and the server counts a request when the file it sends back already holds yesterday's close. The server
-    knows that from its own file. What the device keeps decides only whether it has to ask, which the prices need. A
-    device then counts once a day at most, rare cases aside, and one that was opened only before the closes were out is
-    missed (ADR-0072, corrections of 2026-12-29).
-  - What would change that: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
+  - How the app's request is counted. The app asks at one address, and the server counts a request when the file it
+    sends back already holds yesterday's close, which it knows from its own file. The app keeps the time of its last
+    answered request, so as not to ask too often; that this is strictly necessary is our reading, and open (CN2, CN11).
+    It keeps no day only to count, and that time does not decide what is counted: on our own reading both would need
+    consent (L1.q1 to L1.q3, CN9, CN11; §2, line 6). So a device counts once a day at most, rare cases aside, and one
+    that was opened only before the closes were out is missed (ADR-0072, corrections of 2026-12-29). That what the app
+    keeps then needs no consent is our own reading too. Against it: a device counts once only because it keeps a close
+    and then stops asking, so an authority could see in that close a mark for "counted today" (CN8, CN9, CN11). The
+    privacy notice must say that the number stands for devices.
+  - What would settle it: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
     directive that the Council of the EU proposes, with an exception for a service's own totals, once it is law and a
     Portuguese act brings it in (CN15).
+  - What the owner decides: whether the two kinds of request in doubt are counted while this is open. Yes: the default
+    above stands, with the risk of the fine. No: they are not counted. Page opens still are, but we do without the
+    figure of 30 June and without the answers on shares and ETFs.
 - **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
   2026-12-28 (`docs/research/legal-address-2026-12.md`) it is a place where the owner works on the site and can be
   reached. A home counts when the site is run from it; not using it is the owner's choice. A rented place can count too.
