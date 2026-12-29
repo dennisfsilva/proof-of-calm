@@ -369,9 +369,11 @@ the archive's next quarterly file is published. The private store is never cited
    module's (`packages/content/learn/taxes-where-you-live.mdx`) to the next date of the full review
    in §2 (`docs/EDUCATION.md` §4), since its page says the review is overdue from the day after that
    date; a partial review leaves it as it was. A profile's `holdingRuleWords.checked`, where it has
-   one, is yours too: set it to today with `lastReviewed`, and after a partial review only when the
-   review changed those words and you read them against the law, since a screen prints that day under
-   them. An `accessed` later than an unchanged `lastReviewed` then fails the flip:
+   one, is yours too. A screen prints that day under the words, so set it to today only when you have
+   read them beside the rule's source: with `lastReviewed`, and after a partial review only if the
+   review changed those words. Otherwise leave it, and leave it too when a session's pull request has
+   brought the changed rule to main (below). An `accessed` later than an unchanged `lastReviewed`
+   then fails the flip:
    `accessed-after-review` in `pnpm validate:content` on a template's or the
    cycles file's `drawdowns` row, `packages/content/src/facts.test.ts` on a fact. So after a
    partial review the agent leaves those `accessed` dates as they were and gives the read day in
@@ -389,9 +391,11 @@ the archive's next quarterly file is published. The private store is never cited
    `packages/content/src/profiles/holding-rules.test.ts`. When a review changes a country's holding or
    lot rule, the session reads the source again and brings the rule to main together with its row, in
    one pull request that you merge: the rule and the texts that state it, exactly as the review wrote
-   them, and nothing in `status` nor `holdingRuleWords.checked`, which stay for the flip. Main takes
-   rebase merges only, and a line changed on both sides conflicts. The review's branch reverts nothing and passes once that
-   is on main. For the tie of
+   them, and nothing in `status`, which stays for the flip. Where `holdingRuleWords` is among those
+   texts, the same pull request sets its `checked` to the day the session read them beside the source,
+   so that no new words stand over an old day, and your flip leaves that line. Main takes rebase
+   merges only, and a line that the two sides changed to different values conflicts. The review's
+   branch reverts nothing and passes once that is on main. For the tie of
    a fact's value to its `docs/EDUCATION.md` §9 row, the session pull request that comes before the flip
    keeps the tie and adds the fact's old and new value, as you read them in the diff, to
    `unlogged` in `packages/content/src/facts.test.ts`; the agent's branch cannot change that file,

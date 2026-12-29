@@ -141,7 +141,7 @@ export const CountryProfileSchema = z.object({
   holdingRuleWords: z.object({            // the sentence and the conditions docs/LEGAL.md §4 approves, copied whole; not the card's `holdingRuleText`. Absent where a country has none yet
     sentence: z.string().max(160),        // the core takes this one as `holdingRuleSentence` (docs/DOMAIN.md §4)
     conditions: z.array(z.string().max(400)).min(1),   // the paragraphs behind "Conditions and source" on the new screens, one each; the field `holdingRuleConditions` stays for the app as built, in its shorter form, and states the same law: the pull request that brings a country's words corrects it too. A ruling that docs/LEGAL.md §4 mentions without approved words is not entered here; the card may name it, as Portugal's note on `crypto-to-stablecoin` does
-    checked: CalendarDate,                // the day the words were last checked; the line that says so is the screen's, never a text here. Set by the pull request that writes or corrects the words, which the owner merges; in a review by the owner, in the flip (docs/CONTENT-OPS.md §8), never by the agent
+    checked: CalendarDate,                // the day the words were last read against the law; the line that says so is the screen's, never a text here. The pull request that writes or corrects the words sets it, to the day of that reading and not to its own, and the owner merges it; in a review the owner sets it, in the flip (docs/CONTENT-OPS.md §8), never the agent
   }).optional(),
   lotRule: z.enum(['fifo', 'lifo', 'average', 'pooled', 'specific', 'unspecified']),
   lotScope: z.enum(['global', 'per-venue']),                  // Portugal: FIFO per platform; Germany and the US: per wallet or account
@@ -346,8 +346,8 @@ shows the country's rule.
   notice (`docs/DOMAIN.md` §3.12). A version bump for a correction of our own file sets a
   `changeNotice` that says so, since the generic sentence names the country's rules.
 - A typographic change, such as the percent sign's joiner (`docs/CONTENT-STYLE.md` §4), keeps a
-  profile's `version`, `lastReviewed` and `reviewedBy`, since a raised version fires the rule-change
-  notice.
+  profile's `version`, `lastReviewed`, `reviewedBy` and `holdingRuleWords.checked`: a raised version
+  fires the rule-change notice, and nobody has read the law again.
 - When the owner flips `reviewedBy` to `owner`, they set `lastReviewed` only once every source is
   read, even if nothing changed. Every source is read when the review draft's `reviewed` row for the
   profile shows `read` equal to `of`. A partial review leaves `lastReviewed` and `nextReviewDue`
