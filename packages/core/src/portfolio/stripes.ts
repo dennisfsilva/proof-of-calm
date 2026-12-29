@@ -38,7 +38,12 @@ export type Stripe = {
   readonly share: Ratio;
 };
 
-export type PurchaseStrip = { readonly stripes: readonly Stripe[]; readonly monthly: boolean };
+export type PurchaseStrip = {
+  readonly stripes: readonly Stripe[];
+  readonly monthly: boolean;
+  /** Purchases in stripes without a width, for the line under the strip; 0 when nothing has a cost. */
+  readonly withoutWidth: number;
+};
 
 type Group = { readonly first: StripeSource; readonly years: number; readonly purchases: StripeSource[] };
 
@@ -81,7 +86,8 @@ export function purchaseStrip(purchases: readonly StripeSource[], today: Calenda
       share: isZero(total) ? ratio('1' as Ratio, String(found.length) as Ratio) : ratio(cost, total),
     };
   });
-  return { stripes, monthly };
+  const flat = isZero(total) ? [] : stripes.filter(({ cost }) => isZero(cost));
+  return { stripes, monthly, withoutWidth: flat.flatMap(({ purchases }) => purchases).length };
 }
 
 export type AgeLine =
