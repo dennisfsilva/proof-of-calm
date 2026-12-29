@@ -146,6 +146,62 @@ const OWNERS = ['Três semanas', 'Três anos', 'Onze anos'];
 const KINDS = ['Compra', 'Venda', 'Transferência'];
 const named = (labels: readonly string[]) => labels.map((label) => ({ value: label, label }));
 
+/** Where each line of an option's words stands. */
+const words = (option: HTMLElement) => {
+  const range = document.createRange();
+  range.selectNodeContents(option);
+  return [...range.getClientRects()];
+};
+
+const options = (group: HTMLElement) => within(group).getAllByRole('button');
+const count = (boxes: readonly DOMRect[]) => new Set(boxes.map((box) => Math.round(box.top))).size;
+const rows = (group: HTMLElement) => count(options(group).map((option) => option.getBoundingClientRect()));
+
+/** The options whose words run out of what the group shows of them. */
+const cut = (group: HTMLElement) =>
+  options(group)
+    .filter((option) => {
+      const room = shown(option, group);
+      return words(option).some(
+        (word) => word.left < room.left || word.right > room.right || word.top < room.top || word.bottom > room.bottom,
+      );
+    })
+    .map((option) => option.textContent);
+
+/** The options narrower than a target. */
+const narrow = (group: HTMLElement) =>
+  options(group)
+    .filter((option) => {
+      const { left, right } = shown(option, group);
+      return right - left < 44;
+    })
+    .map((option) => option.textContent);
+
+// A parent that does not stretch it: the group still fills the column, so no label breaks with room beside it. In a
+// column narrower than a word, the word breaks; short labels take a further row before they are under a target wide.
+export const NotStretched: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-stack-lg">
+      <div className="flex w-[280px] flex-col items-start">
+        <Choice {...args} />
+      </div>
+      <div lang="pt-PT" className="flex w-[90px] flex-col items-start">
+        <Choice aria-label="O que adicionar" options={named(KINDS)} />
+      </div>
+      <div className="flex w-[217px] flex-col items-start">
+        <Choice aria-label="Years" options={named(['1', '2', '3', '4', '5'])} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const group = canvas.getByRole('group', { name: 'How far back' });
+    await expect(narrow(group)).toEqual([]);
+    await expect(options(group).map((option) => count(words(option)))).toEqual([1, 1, 1]);
+    await expect(narrow(canvas.getByRole('group', { name: 'Years' }))).toEqual([]);
+    await expect(cut(canvas.getByRole('group', { name: 'O que adicionar' }))).toEqual([]);
+  },
+};
+
 // The narrowest phone's column with text at 200 %: words that do not fit side by side go below each other, whole.
 export const LargeText: Story = {
   // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
@@ -160,22 +216,6 @@ export const LargeText: Story = {
   ),
   play: async ({ canvas }) => {
     const groups = ['De quem é o registo', 'O que adicionar'].map((name) => canvas.getByRole('group', { name }));
-    const rows = (group: HTMLElement) =>
-      new Set([...group.children].map((option) => Math.round(option.getBoundingClientRect().top))).size;
-    const cut = (group: HTMLElement) =>
-      within(group)
-        .getAllByRole('button')
-        .filter((option) => {
-          const words = document.createRange();
-          words.selectNodeContents(option);
-          const room = shown(option, group);
-          return [...words.getClientRects()].some(
-            (word) =>
-              word.left < room.left || word.right > room.right || word.top < room.top || word.bottom > room.bottom,
-          );
-        })
-        .map((option) => option.textContent);
-
     // At 100 % each stands in one row, as drawn.
     for (const [size, high] of [
       ['100%', [1, 1]],
@@ -184,6 +224,7 @@ export const LargeText: Story = {
       document.documentElement.style.fontSize = size;
       await expect(groups.map(cut), size).toEqual([[], []]);
       await expect(groups.map(rows), size).toEqual(high);
+      await expect(groups.map(narrow), size).toEqual([[], []]);
     }
   },
 };
