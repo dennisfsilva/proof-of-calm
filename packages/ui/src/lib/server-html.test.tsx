@@ -11,18 +11,22 @@ import { LineChart } from '../charts/line-chart';
 import { ProgressStrip } from '../charts/progress-strip';
 import { Sparkline } from '../charts/sparkline';
 import { Timeline } from '../charts/timeline';
+import { ActionButton } from '../components/action-button';
 import { AppHeader } from '../components/app-header';
 import { Banner, BannerContent, BannerTitle } from '../components/banner';
 import { Button } from '../components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/card';
 import { Checkbox } from '../components/checkbox';
+import { Choice } from '../components/choice';
 import { CircleToggle } from '../components/circle-toggle';
 import { CoinChip } from '../components/coin-chip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/collapsible';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../components/dialog';
 import { Empty, EmptyHeader, EmptyTitle } from '../components/empty';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../components/field';
+import { IconButton } from '../components/icon-button';
 import { DateInput, Input, NumericInput } from '../components/input';
+import { Mark } from '../components/mark';
 import { TabBar, TopNav } from '../components/navigation';
 import { RadioCard, RadioGroup } from '../components/radio-group';
 import { SegmentedControl } from '../components/segmented-control';
@@ -30,6 +34,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../components/she
 import { Switch } from '../components/switch';
 import { Table, TableBody, TableCell, TableExpandableRow, TableGroupHeader } from '../components/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs';
+import { TextLink } from '../components/text-link';
 import { Textarea } from '../components/textarea';
 import { createToastManager, Toaster } from '../components/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../components/tooltip';
@@ -57,6 +62,31 @@ const table = {
 const axis = { top: '64 000 €', bottom: '52 000 €', start: 'Nov 2025', end: 'Oct 2026' };
 
 const components: [string, ReactNode][] = [
+  ['ActionButton', <ActionButton key="action">Add a purchase</ActionButton>],
+  [
+    'TextLink',
+    <TextLink key="link" href="/import" quiet>
+      Import a file
+    </TextLink>,
+  ],
+  [
+    'IconButton',
+    <IconButton key="icon" aria-label="Back">
+      <ListIcon />
+    </IconButton>,
+  ],
+  [
+    'Choice',
+    <Choice
+      key="choice"
+      aria-label="How far back"
+      options={[
+        { value: '1y', label: '1 year' },
+        { value: 'all', label: 'All' },
+      ]}
+    />,
+  ],
+  ['Mark', <Mark key="mark" size={32} />],
   [
     'AppHeader',
     <AppHeader
