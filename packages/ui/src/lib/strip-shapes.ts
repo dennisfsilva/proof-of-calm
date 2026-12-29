@@ -89,8 +89,10 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   const { box, side, year, measured, measure } = frame;
   const { size, names, ticks } = yearNames(layout, box, { size: year, side, measure: measure.year });
   const snap = (x: number) => (measured ? Math.round(x * box.dots) / box.dots : x);
-  // The first year has a tick only in place of its name, and that name starts at the page's side.
-  const atSide = ticks[0]?.x !== 0;
+  // The first name starts at the page's side, a token that grows with page and text. Another keeps its px beside its
+  // year, or a wide page would carry it under the year before.
+  const served = (x: number, from: number): Shape['attrs'] =>
+    from === 0 ? { x: 0, class: 'translate-x-pad' } : { x: percent(from / box.width), dx: x - from };
   return [
     ...ticks.map(
       ({ x, named }): Shape => ({
@@ -103,10 +105,10 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
       }),
     ),
     ...names.map(
-      ({ text, x }, index): Shape => ({
+      ({ text, x, from }): Shape => ({
         tag: 'text',
         attrs: {
-          x: measured || (index === 0 && atSide) ? x : percent(x / box.width),
+          ...(measured ? { x } : served(x, from)),
           y: '1em',
           dy: 6,
           'font-size': `${size / year}em`,

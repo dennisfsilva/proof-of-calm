@@ -70,6 +70,7 @@ type Story = StoryObj<typeof meta>;
 const strips = (canvas: Element) => [...canvas.querySelectorAll<HTMLElement>('[data-slot="strip"]')];
 const slot = (strip: Element, name: string) => strip.querySelector(`[data-slot="strip-${name}"]`) as HTMLElement;
 const box = (part: Element) => part.getBoundingClientRect();
+const px = (length: string) => Number(length.replace('px', ''));
 const yearsOf = (strip: Element) => strip.querySelector(':scope > svg');
 const stripesOf = (strip: Element) =>
   [...slot(strip, 'picture').querySelectorAll<SVGRectElement>(':scope > svg > rect')].map(box);
@@ -318,6 +319,20 @@ export const ServerFirst: Story = {
     await expect(before.querySelector('rect')?.getAttribute('x')).toBe('0%');
     await expect(Math.abs((stripesOf(before).at(-1)?.right ?? 0) - box(before).right)).toBeLessThan(1);
     await apart(before);
+    // At any text size, the first name starts where the line's words do.
+    for (const size of ['200%', '100%']) {
+      document.documentElement.style.fontSize = size;
+      const [first] = ends(before.querySelector(':scope > svg > text') as SVGTextElement);
+      await expect(Math.abs(first - box(before.querySelector('p') as Element).left), size).toBeLessThan(0.1);
+    }
+
+    // Spaced as drawn, by the name's own size, which is smaller than the row's in a crowd of years.
+    const name = before.querySelector(':scope > svg > text') as SVGTextElement;
+    for (const size of ['0.78em', '1em']) {
+      name.setAttribute('font-size', size);
+      const { letterSpacing, fontSize } = getComputedStyle(name);
+      await expect(px(letterSpacing) / px(fontSize)).toBeCloseTo(-0.015, 3);
+    }
 
     const errors: unknown[] = [];
     const root = hydrateRoot(host, strip, { onRecoverableError: (error) => errors.push(error) });

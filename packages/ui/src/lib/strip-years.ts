@@ -8,7 +8,8 @@ export type Measure = (text: string, size: number) => number;
 export type YearNames = {
   /** The size all the names are written at. */
   readonly size: number;
-  readonly names: readonly { readonly text: string; readonly x: number }[];
+  /** `from`: where the name's own year starts. */
+  readonly names: readonly { readonly text: string; readonly x: number; readonly from: number }[];
   readonly ticks: readonly { readonly x: number; readonly named: boolean }[];
 };
 
@@ -67,7 +68,7 @@ export function yearNames(
   }));
   return {
     size: best.size,
-    names: best.names.map(({ text, x }) => ({ text, x })),
+    names: best.names.map(({ text, x, year }) => ({ text, x, from: year.x0 })),
     // The first year has no gap before it, so it has a tick only in place of a name.
     ticks: ticks.filter((tick, index) => index > 0 || !tick.named),
   };

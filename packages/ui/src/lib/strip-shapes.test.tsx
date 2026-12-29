@@ -29,6 +29,10 @@ const seams = (shapes: readonly Shape[]) => shapes.filter(({ tag }) => tag === '
 const px = (place: string | number | undefined, width: number) =>
   typeof place === 'string' ? (Number(place.replace('%', '')) / 100) * width : Number(place);
 
+/** Where a name starts on a page this wide, whose side is `--pad`. */
+const start = ({ attrs }: Shape, width: number) =>
+  px(attrs.x, width) + Number(attrs.dx ?? 0) + (attrs.class === 'translate-x-pad' ? (width < 900 ? 20 : 36) : 0);
+
 const em = (name: Shape | undefined) => Number(String(name?.attrs['font-size']).replace('em', ''));
 
 const TWO_YEARS = stripes([{ year: 2025, years: 1 }, {}, {}]);
@@ -130,7 +134,7 @@ describe('the server’s picture', () => {
     expect(soft?.attrs).toMatchObject({ width: 1 / 3, transform: 'translate(0)' });
   });
 
-  it('writes no name over another at any width', () => {
+  it('writes no name over another or past the edge at any width', () => {
     for (const { list } of strips) {
       const { years } = stripPicture(list, SERVER_FRAME);
       for (const [width, year] of [
@@ -140,19 +144,46 @@ describe('the server’s picture', () => {
       ] as const) {
         let end = 0;
         for (const name of years.filter(({ tag }) => tag === 'text')) {
-          const { attrs, inside } = name;
-          expect(px(attrs.x, width)).toBeGreaterThanOrEqual(end);
-          end = px(attrs.x, width) + SERVER_FRAME.measure.year(String(inside), em(name) * year);
+          expect(start(name, width)).toBeGreaterThanOrEqual(end);
+          end = start(name, width) + SERVER_FRAME.measure.year(String(name.inside), em(name) * year);
+        }
+        expect(end).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
+  it('keeps every name under its own year on a wide page', () => {
+    const pulled = stripes([11, 26, 26, 26, 10.3].map((share, index) => ({ year: 2022 + index, share })));
+    for (const list of [pulled, ...strips.map((strip) => strip.list)]) {
+      const { layout, years } = stripPicture(list, SERVER_FRAME);
+      for (const name of years.filter(({ tag }) => tag === 'text')) {
+        const own = layout.cells.filter(
+          ({ year, share }) => share > 0 && String(year).slice(2) === String(name.inside).slice(-2),
+        );
+        const from = own[0]?.x0 ?? Number.NaN;
+        const to = own.at(-1)?.x1 ?? Number.NaN;
+        const left = Math.max(0, from - start(name, 320));
+        for (const width of [320, 390, 900, 1280, 1920]) {
+          const at = start(name, width);
+          // A place is rounded to a hundredth of a percent, 0.1 px on the widest page.
+          expect((from / 320) * width - at, `${name.inside} at ${width}`).toBeLessThanOrEqual(left + 0.2);
+          expect(at, `${name.inside} at ${width}`).toBeLessThan((to / 320) * width);
         }
       }
     }
   });
 
   it('starts the first year’s name at the page’s side, and another one at its stripes', () => {
-    const xs = (list: StripeShape[]) =>
-      stripPicture(list, SERVER_FRAME).years.flatMap(({ tag, attrs }) => (tag === 'text' ? [attrs.x] : []));
-    expect(xs(TWO_YEARS)).toEqual([20, expect.stringMatching(/%$/)]);
-    expect(xs(stripes([{ year: 2025, share: 0.02 }, { share: 0.98 }]))).toEqual([expect.stringMatching(/%$/)]);
+    const places = (list: StripeShape[]) =>
+      stripPicture(list, SERVER_FRAME).years.flatMap(({ tag, attrs }) => (tag === 'text' ? [attrs] : []));
+    const atStripes = { x: expect.stringMatching(/%$/), dx: 0 };
+    const [first, second] = places(TWO_YEARS);
+    // By the token: the side is wider from 900 px on, and grows with the text.
+    expect(first).toMatchObject({ x: 0, class: 'translate-x-pad' });
+    expect(second).toMatchObject(atStripes);
+    const [only] = places(stripes([{ year: 2025, share: 0.02 }, { share: 0.98 }]));
+    expect(only).toMatchObject(atStripes);
+    expect(only).not.toHaveProperty('class');
   });
 });
 
