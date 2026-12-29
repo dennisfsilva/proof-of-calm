@@ -419,6 +419,7 @@ in: the end wins over a pause, as on the Plan screen, and an ended plan can be n
 > golden tests compare (`packages/core/test/golden/golden.test.ts`,
 > `apps/web/e2e/prototype-golden.spec.ts`). The golden files stay as they are, the prototype's own
 > figures, and §12 gets a row for the difference.
+> What is still held of each purchase, and what was paid for it, is §3.17.
 
 Port of `portfolio()`, per coin over non-deleted entries, for the plan's coins in order and then any
 other coin that has entries:
@@ -1952,6 +1953,43 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
 
 Property tests: the stripes hold each purchase exactly once; the known costs and the unknown ones add up;
 the order of the purchases changes nothing.
+
+### 3.17 What is still held, and what was paid for it — `heldOfCoin`, `heldRecord` (ADR-0072)
+
+The new screens read these figures. The planner's screens keep those of §3.6. ADR-0072 items 9 and 12 to 14
+say why the rules are these.
+
+- `paid` is a purchase's amount plus its fee. It is `null` when nobody knows the cost; a cost of 0 is known.
+- `invested` is what stands behind the units still held: `paid`, less what left with sales, plus what other
+  purchases passed on. It is 0 once no units are left and `null` when the cost is unknown.
+- Units are matched as in §3.7 (`matchUnits`), and the entries are walked in the same order.
+- **A sale** takes the part of the cost still in the purchase that its units are of the units still there.
+  Units one sale takes from one purchase at several places are one part.
+- **Rounding.** The exact total that has left is rounded, half to even, and a part is the new total less the
+  old one. The last sale takes what is left. So the parts always add up to `paid`. Figures have the currency's
+  decimals, or more when `paid` or a cost passed on has more.
+- **A transfer's fee** takes units and no cost. The first units a transfer takes are its fee.
+- **A purchase that a fee leaves without units** passes on the cost still in it, after the whole transfer. It
+  goes to the first purchase, in the order the transfer took them, of which units arrived and whose cost is
+  known; else to the oldest one still held whose cost is known; else to `outside`, for good.
+- **Units no purchase covered** come off the oldest purchases at the end, after every entry, as `heldLots`
+  does it. They carry no cost, and a purchase they empty passes its cost on in the same way.
+- A sale's `paid` adds up its parts of known cost. `uncosted` counts its units of unknown cost, and
+  `uncovered` those no purchase held on its day covered. No later entry changes a sale's figures.
+
+Examples, with K and W two places:
+
+| Entries | Figures |
+|---|---|
+| €100 for 1 at K; sell 0.5; transfer 0.5 from K to W, 0.4 arrive; sell 0.4 at W | The sales had cost €50 and €50. Before the last one, 0.4 are held and Invested is €50. |
+| €100 for 1; sell 2; later €600 for 3 | The sale had cost €100, with 1 unit not covered. 2 units are held and Invested is €600. |
+| €30 for 0.1 at K; €100 for 1 at K; transfer 1.1 from K to W, 1 arrives | The fee empties the first purchase. The second holds 1 unit with €130. |
+| €100 for 1 at W; €60 for 3 at K; sell 1 at K; transfer 1.5 from W to a third place, 0.5 arrive; sell 1 at K | The first sale had cost €20. The fee empties the first purchase, and its €100 joins the €40 left in the second. The second sale had cost €70, and Invested is €70. |
+
+Property tests: the sales' `paid`, `invested` and `outside` add up to what was paid for the purchases of known
+cost; nothing is below zero; units and places are those of `heldLots`; the order of storage changes nothing; a
+sale's figures are the same when the record is cut after its day; without fees and uncovered units the parts are
+those of `cumulativeShares`.
 
 ---
 

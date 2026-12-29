@@ -160,3 +160,11 @@ over whole. The approved screen draws one coin, so a list would have asked for a
   stays open in `docs/LEGAL.md` §9 (L1).
 - **Consequences, the second request's words.** There is no second request. `docs/PRODUCT.md` §5 and §8 say the new rule
   since this day; the privacy notice gets its words in the pull request that builds the request.
+- **Item 14, a fee that empties more than one purchase.** "The next purchase of known cost that the transfer moved" is
+  the first one, in the order the transfer took them, of which units arrived. A purchase the same fee empties is passed
+  over. What was left in each of them goes to the same purchase.
+- **Item 13, a finer cost that reaches a purchase already partly sold.** When what arrives has more decimals than the
+  purchase's figures, its later sales are rounded to those. What was shown before stays, and no part is below zero.
+- **Item 14, units nobody covered that empty a purchase.** They come off at the end, after every entry. What was paid
+  for that purchase goes to the oldest one still held whose cost is known. Without one it leaves Invested, and the total
+  names it.
