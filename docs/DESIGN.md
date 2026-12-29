@@ -3,9 +3,9 @@
 > 2026-12-27: the identity in this document is superseded (ADR-0066). The look is decided in
 > `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. §1, §2,
 > the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of §6, the
-> navigation of §7 and the mark of §9 describe the planner until it leaves, and are no guide for new
-> work: the parts named "The approved look" in §3, §5 and §6 are. What is no matter of look holds for new work too: how numbers
-> are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
+> navigation of §7 and the mark of §9 describe the planner until it leaves. For new
+> work, follow the parts named "The approved look" in §3, §5 and §6. What is no matter of look holds for
+> new work too: how numbers are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
 > colours: colour says how long a purchase has been held, and no longer which coin it is (ADR-0066).
 
 How the product looks and behaves visually. There are two looks (ADR-0071 item 3): the approved one,
@@ -238,7 +238,8 @@ The number typography below holds for both looks; the rest of this section is th
 
 **The approved look** shares the 4 px base, the stacks, the durations, the targets and the measures below, and has
 values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px), one corner `rounded-control`
-(7 px), a main button's height `min-h-action` (52 px), a focus ring 2.5 px wide, and one easing in and out,
+(7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a focus ring
+2.5 px wide, and one easing in and out,
 `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
 2 px below are the planner's.
 
@@ -390,8 +391,9 @@ values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 9
   focused; it focuses the one `main` (the shell's, `tabindex="-1"`) without changing the URL.
 - **Names in `planner.css`**: Tailwind owns the `--radius-*`, `--text-*`, `--ease-*` and `--shadow-*`
   names, so the tokens are `--corner-sm` to `--corner-full`, `--type-12` to `--type-40` (each with a
-  `-leading`), `--easing-enter` and `--easing-exit`, `--duration-fast` to `--duration-draw`,
-  `--overlay`, `--overlay-border`, `--overlay-shadow` and `--scrim`; `theme.css` turns them into the
+  `-leading`), `--easing-enter` and `--easing-exit`, `--overlay`,
+  `--overlay-border`, `--overlay-shadow` and `--scrim` (`--duration-fast` to `--duration-draw` stay in
+  `tokens.css` for both looks: in `planner.css` they would beat reduced motion); `theme.css` turns them into the
   utilities `rounded-md`, `text-13`, `ease-enter`, `shadow-overlay` and the rest. Values this document
   left open: `stack-sm` 8, `stack-md` 16, `stack-lg` 24; the chart heights 160 (line chart), 32
   (sparkline), 20 (strip) and 8 (allocation bar), and a bar chart's row 28 (`--bar-row`, in rem so it grows
