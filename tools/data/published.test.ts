@@ -500,29 +500,33 @@ const rebased = (repo: string, main: string, fork: string) => {
 const PASSED = [ONE_CHANGES, 'published: 2 coins, 6 days kept, 0 revised, 1 added'];
 
 describe('published.ts on the commits a pull request adds', () => {
-  it('refuses two commits that change the folder on the merge ref and passes one beside a commit outside it', () => {
-    const two = pullRequest([ADD_BTC, ADD_SOL]);
-    mergeRef(two.repo, two.main);
-    expect(run(two.repo, '--base', two.main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
-    rmSync(two.repo, { recursive: true, force: true });
-    const one = pullRequest([ADD_BTC, NOTE]);
-    mergeRef(one.repo, one.main);
-    expect(run(one.repo, '--base', one.main)).toEqual({ status: 0, out: PASSED });
+  it('refuses two commits that change the folder on the merge ref', () => {
+    const { repo, main } = pullRequest([ADD_BTC, ADD_SOL]);
+    mergeRef(repo, main);
+    expect(run(repo, '--base', main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
+  });
+
+  it('passes one commit that changes the folder on the merge ref beside a commit outside it', () => {
+    const { repo, main, fork } = pullRequest([ADD_BTC, NOTE]);
+    mergeRef(repo, main);
+    expect(run(repo, '--base', main)).toEqual({ status: 0, out: PASSED });
     // A base older than the merge ref's first parent: main moved after the event.
-    expect(run(one.repo, '--base', one.fork)).toEqual({
+    expect(run(repo, '--base', fork)).toEqual({
       status: 0,
       out: [ONE_CHANGES, 'published: 2 coins, 5 days kept, 0 revised, 2 added'],
     });
   });
 
-  it('refuses two commits that change the folder on a push to main and passes one', () => {
-    const two = pullRequest([ADD_BTC, ADD_SOL]);
-    rebased(two.repo, two.main, two.fork);
-    expect(run(two.repo, '--base', two.main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
-    rmSync(two.repo, { recursive: true, force: true });
-    const one = pullRequest([ADD_BTC, NOTE]);
-    rebased(one.repo, one.main, one.fork);
-    expect(run(one.repo, '--base', one.main)).toEqual({ status: 0, out: PASSED });
+  it('refuses two commits that change the folder on a push to main', () => {
+    const { repo, main, fork } = pullRequest([ADD_BTC, ADD_SOL]);
+    rebased(repo, main, fork);
+    expect(run(repo, '--base', main)).toEqual({ status: 1, out: [ONE_COMMIT(2)] });
+  });
+
+  it('passes one commit that changes the folder on a push to main beside a commit outside it', () => {
+    const { repo, main, fork } = pullRequest([ADD_BTC, NOTE]);
+    rebased(repo, main, fork);
+    expect(run(repo, '--base', main)).toEqual({ status: 0, out: PASSED });
   });
 
   it('counts a merge of main into the pull request that changes the folder', () => {
