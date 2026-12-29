@@ -95,10 +95,11 @@
     line-height: var(--type-fine-leading);
   }
 
-  /* The one focus style: never removed, radius inherited, offset off any fill (docs/DESIGN.md §6). */
+  /* The one focus style: never removed, offset off any fill; a part's own corners win (docs/DESIGN.md §6). */
   :focus-visible {
     outline: var(--focus-width) solid var(--focus);
     outline-offset: var(--focus-offset);
+    border-radius: var(--focus-corner);
   }
 
   ::selection {

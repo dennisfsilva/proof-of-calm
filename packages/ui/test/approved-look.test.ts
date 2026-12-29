@@ -122,6 +122,18 @@ describe('the approved look’s tokens', () => {
     expect(missing.sort()).toEqual(Object.keys(elsewhere));
   });
 
+  it('a focused element’s corners are 3 px as drawn, and 0 in the planner', () => {
+    const rule = /:focus-visible\s*\{[^}]*border-radius:\s*([^;]+);/.exec(globals)?.[1] ?? '';
+    const corner = (look?: 'planner') =>
+      (['light', 'dark'] as const).map((system) =>
+        settle(rule, cascade(sheets, { ...(look && { look }), system, width: 360, oklch: true })),
+      );
+    expect([corner(), corner('planner')]).toEqual([
+      ['3px', '3px'],
+      ['0', '0'],
+    ]);
+  });
+
   it('a page with a tab bar keeps the bar’s height and the home indicator’s inset clear, below 48rem only', () => {
     const bottom = (width: number, tabBar: boolean) =>
       (['light', 'dark'] as const).map((system) => {
@@ -165,9 +177,11 @@ describe('a planner page’s base layer resolves to what it did (ADR-0071 item 3
       'font-size': 'var(--type-13)',
       'line-height': 'var(--type-13-leading)',
     },
+    // The rule named no corner, and no stylesheet outside the utilities gave one, so it was 0.
     ':focus-visible': {
       outline: 'var(--focus-width) solid var(--focus)',
       'outline-offset': 'var(--focus-offset)',
+      'border-radius': '0',
     },
     '::selection': { 'background-color': 'var(--surface-3)', color: 'var(--ink)' },
   };

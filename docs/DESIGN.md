@@ -239,9 +239,9 @@ The number typography below holds for both looks; the rest of this section is th
 **The approved look** shares the 4 px base, the stacks, the durations, the targets and the measures below, and has
 values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px), one corner `rounded-control`
 (7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a focus ring
-2.5 px wide, and one easing in and out,
-`cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
-2 px below are the planner's.
+2.5 px wide, with corners of 3 px on an element that has none of its own (`--focus-corner`), and one easing in and
+out, `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the easings, the elevation and the ring's
+2 px below are the planner's, whose ring adds no corners.
 
 - **Spacing** (4 px base): 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Aliases: `inset-sm` 12,
   `inset` 16, `inset-lg` 24 (card padding); `stack-xs` 4 to `stack-xl` 40 (vertical rhythm);
