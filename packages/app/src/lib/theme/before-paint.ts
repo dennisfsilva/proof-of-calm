@@ -1,6 +1,6 @@
 // The theme before the first paint (ADR-0045 §3). Preferences live in IndexedDB, which a synchronous
 // script cannot read, so the appearance is mirrored to one localStorage key as JSON; the first element
-// of app.html's head is THEME_BEFORE_PAINT, an inline script with fixed text whose SHA-256 the CSP names
+// of planner.html's head is THEME_BEFORE_PAINT, an inline script with fixed text whose SHA-256 the CSP names
 // (the switch's build puts THEME_BEFORE_PAINT_SHA256 into `script-src`; a test recomputes it). The
 // writer of the mirror is the Settings action that changes the theme or the motion setting, after the
 // store; the app shell rewrites it from the store after hydration, so the store wins. This module imports

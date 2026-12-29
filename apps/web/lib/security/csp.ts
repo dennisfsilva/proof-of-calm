@@ -1,5 +1,5 @@
 // The Content-Security-Policy of docs/SECURITY.md §4, static since ADR-0045 §3: anchored on the hashes
-// of the two inline scripts of app.html and the one inline style of the not-available page, not on a
+// of the two inline scripts of planner.html and the one inline style of the not-available page, not on a
 // per-request nonce. Pure, so its exact output is unit-tested; lib/vercel-config.ts writes it into
 // vercel.json, and lib/vercel-config.test.ts fails when the committed policy drifts from it.
 

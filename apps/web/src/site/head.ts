@@ -1,4 +1,4 @@
-// The head every prerendered site page shares (ADR-0045 §6): the same metadata as app.html, the
+// The head every prerendered site page shares (ADR-0045 §6): the same metadata as planner.html, the
 // title, and the stylesheet and font preload copied from the built document, so the pages share the
 // hashed CSS and font files. No script element, except the theme script on the offline page, which
 // the worker serves in place of the app (ADR-0045, the deviation of 2026-10-19; docs/DESIGN.md §3).
@@ -13,14 +13,14 @@ const FONT_PRELOAD = /<link\b[^>]*\brel="preload"[^>]*\bas="font"[^>]*>/;
 const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*>/;
 
 /**
- * The font preload and the stylesheet link of the built `app.html`, in that order; the build fails
+ * The font preload and the stylesheet link of the built `planner.html`, in that order; the build fails
  * when either is missing, because the site pages would otherwise render unstyled.
  */
-export function headAssets(appHtml: string): string[] {
-  const preload = FONT_PRELOAD.exec(appHtml)?.[0];
-  const stylesheet = STYLESHEET.exec(appHtml)?.[0];
-  if (preload === undefined) throw new Error('the built app.html has no font preload link');
-  if (stylesheet === undefined) throw new Error('the built app.html has no stylesheet link');
+export function headAssets(plannerHtml: string): string[] {
+  const preload = FONT_PRELOAD.exec(plannerHtml)?.[0];
+  const stylesheet = STYLESHEET.exec(plannerHtml)?.[0];
+  if (preload === undefined) throw new Error('the built planner.html has no font preload link');
+  if (stylesheet === undefined) throw new Error('the built planner.html has no stylesheet link');
   return [preload, stylesheet];
 }
 
@@ -35,7 +35,7 @@ export function pageTitle(title: string | null): string {
 type PageHead = {
   title: string | null;
   assets: readonly string[];
-  /** The offline page alone: the same inline theme script as app.html, whose hash is in `script-src`. */
+  /** The offline page alone: the same inline theme script as planner.html, whose hash is in `script-src`. */
   themeScript?: boolean;
   /** The page's own description; without one, the link preview reads the manifest's. */
   description?: string;

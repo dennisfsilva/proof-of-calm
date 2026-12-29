@@ -1,5 +1,5 @@
 // The web host's build, Vercel's `buildCommand` (ADR-0045 §1), in order: the client build (`vite build`,
-// input app.html), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
+// input planner.html), the site pages' islands (scripts/bundle-islands.ts), the prerender (a second Vite build of src/site/render.tsx for the server, then one
 // HTML file per site page, §6), the manifest, the worker (§5) and the API bundle (§2). Plain node runs
 // this file, so it imports only modules node can load as they are.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import { build } from 'vite';
+import { DOCUMENTS } from '../lib/documents.ts';
 import { bundleApi } from './bundle-api.ts';
 import { bundleIslands, type IslandsResult } from './bundle-islands.ts';
 import { bundleWorker } from './bundle-worker.ts';
@@ -36,15 +37,15 @@ async function step<T>(name: string, run: () => Promise<T>): Promise<T> {
 }
 
 /** The built document holds the theme script and the boot script and no other inline script (§3). */
-function checkDocument(html: string): void {
+function checkDocument(file: string, html: string): void {
   const allowed = new Set([THEME_BEFORE_PAINT, BOOT_SCRIPT]);
   const inline = inlineScripts(html);
   for (const text of inline) {
     if (!allowed.has(text))
-      throw new Error(`app.html holds an inline script the CSP does not hash: ${text.slice(0, 80)}`);
+      throw new Error(`${file} holds an inline script the CSP does not hash: ${text.slice(0, 80)}`);
   }
   if (inline.length !== 2)
-    throw new Error(`app.html holds ${inline.length} inline scripts, not the theme and boot scripts`);
+    throw new Error(`${file} holds ${inline.length} inline scripts, not the theme and boot scripts`);
 }
 
 /**
@@ -75,7 +76,8 @@ function checkSitePage(name: string, html: string, entries: IslandsResult['entri
 
 await step('client', async () => {
   await build({ root, configFile, logLevel: 'warn' });
-  checkDocument(readFileSync(join(dist, 'app.html'), 'utf8'));
+  const { file } = DOCUMENTS.planner;
+  checkDocument(file, readFileSync(join(dist, file), 'utf8'));
 });
 
 // Between the client build, which empties dist/, and the prerender, which writes each island's URL into its page.
@@ -98,7 +100,7 @@ const site = await step('prerender', async () => {
     ssr: { noExternal: ['use-intl'] },
   });
   const rendered: Site = await import(pathToFileURL(join(root, SSR_OUT, 'render.js')).href);
-  const assets = rendered.headAssets(readFileSync(join(dist, 'app.html'), 'utf8'));
+  const assets = rendered.headAssets(readFileSync(join(dist, DOCUMENTS.planner.file), 'utf8'));
   // The public pages nest under dist/en/ and dist/pt/, which Vercel's clean URLs serve at /en/learn and /pt/record.
   // The record page's coins come from the dataset's index, read here, since product code reads no file.
   const index: unknown = JSON.parse(readFileSync(resolve(root, '../../packages/data/prices/index.json'), 'utf8'));

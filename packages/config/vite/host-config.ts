@@ -45,7 +45,7 @@ const LEARN_DIR = '../../packages/content/learn';
 // whether the service-worker registration stays in the bundle; the web host also writes the chunk
 // report that `tools/size/today.ts` reads (`docs/ENGINEERING.md` §4).
 const HOSTS = {
-  web: { input: 'app.html', apiBase: '', serviceWorker: 'on', chunkReport: true },
+  web: { input: 'planner.html', apiBase: '', serviceWorker: 'on', chunkReport: true },
   mobile: { input: 'index.html', apiBase: 'https://proofofcalm.com', serviceWorker: 'off', chunkReport: false },
 } as const satisfies Record<
   Host,

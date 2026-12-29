@@ -10,27 +10,27 @@ import { loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } fro
 
 const PRELOAD =
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">';
-const STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">';
+const STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/planner-CxquZUos.css">';
 const THEME_SCRIPT = `<script>${THEME_BEFORE_PAINT}</script>`;
 // The day the pages are rendered at, before every module's review date, as the e2e builds pin it.
 const data = await loadSiteData('2026-10-20' as CalendarDate);
-const BUILT = `<!doctype html>\n<html lang="en">\n<head>\n${PRELOAD}\n<meta charset="utf-8">\n<script data-entry="/assets/app-1.js">boot</script>\n${STYLESHEET}\n</head>\n<body></body>\n</html>\n`;
+const BUILT = `<!doctype html>\n<html lang="en">\n<head>\n${PRELOAD}\n<meta charset="utf-8">\n<script data-entry="/assets/planner-1.js">boot</script>\n${STYLESHEET}\n</head>\n<body></body>\n</html>\n`;
 
 describe('headAssets', () => {
-  it('copies the font preload and the stylesheet of the built app.html, nothing else', () => {
+  it('copies the font preload and the stylesheet of the built planner.html, nothing else', () => {
     expect(headAssets(BUILT)).toEqual([PRELOAD, STYLESHEET]);
   });
 
   it('fails the build when either is missing', () => {
-    expect(() => headAssets(BUILT.replace(PRELOAD, ''))).toThrow(/font preload/);
-    expect(() => headAssets(BUILT.replace(STYLESHEET, ''))).toThrow(/stylesheet/);
+    expect(() => headAssets(BUILT.replace(PRELOAD, ''))).toThrow(/planner\.html has no font preload/);
+    expect(() => headAssets(BUILT.replace(STYLESHEET, ''))).toThrow(/planner\.html has no stylesheet/);
   });
 });
 
 describe('pageHead', () => {
   const head = pageHead({ title: 'Terms of use', assets: [PRELOAD, STYLESHEET], indexable: false });
 
-  it('carries the metadata of app.html, the title and the copied assets, and no script', () => {
+  it('carries the metadata of planner.html, the title and the copied assets, and no script', () => {
     expect(head).toContain('<meta charset="utf-8">');
     expect(head).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(head).toContain('<title>Terms of use · Proof of Calm</title>');

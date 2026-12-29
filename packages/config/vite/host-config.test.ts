@@ -26,7 +26,7 @@ const parseModule = () => ({ ok: false as const, error: [] });
 const prices = { dir: '/repo/packages/data/prices', publish: false };
 
 describe('createHostConfig', () => {
-  it('web: React with the compiler through Babel, Tailwind, the six plugins and the chunk report, app.html, no inlined assets', () => {
+  it('web: React with the compiler through Babel, Tailwind, the six plugins and the chunk report, planner.html, no inlined assets', () => {
     const config = createHostConfig({ host: 'web', root: '/repo/apps/web', parseModule, prices, env: {} });
     const names = pluginNames(config.plugins);
     for (const name of OWN) expect(names).toContain(name);
@@ -37,7 +37,7 @@ describe('createHostConfig', () => {
     expect(names).toContain('poc:chunk-report');
     expect(config.root).toBe('/repo/apps/web');
     expect(config.build?.assetsInlineLimit).toBe(0);
-    expect(config.build?.rolldownOptions?.input).toBe(resolve('/repo/apps/web', 'app.html'));
+    expect(config.build?.rolldownOptions?.input).toBe(resolve('/repo/apps/web', 'planner.html'));
     expect(config.define).toEqual({
       'import.meta.env.VITE_API_BASE': '""',
       'import.meta.env.VITE_SERVICE_WORKER': '"on"',
@@ -176,7 +176,7 @@ describe('createHostConfig', () => {
         name(chunk({ name: 'coin-editor', facade: '/repo/packages/app/src/features/learn/coin-editor.tsx' })),
       ).toBe('assets/[hash].js');
       // A user entry, a lazy screen and another dynamic-import entry, and Today's group keep their names.
-      expect(name(chunk({ name: 'app', isEntry: true, facade: '/repo/apps/web/app.html' }))).toBe(
+      expect(name(chunk({ name: 'planner', isEntry: true, facade: '/repo/apps/web/planner.html' }))).toBe(
         'assets/[name]-[hash].js',
       );
       expect(
