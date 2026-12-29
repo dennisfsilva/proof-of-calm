@@ -80,7 +80,7 @@ const formStripH = (bare) => within(innerHeight - 780, 52, 84) + (bare ? 31 : 0)
 const savedStripH = () => within(innerHeight - 684, 84, 160);
 function formStrip(c, sheet, list, height = formStripH) {
   let bare = list.length < 10;
-  const strip = mountStrip($('.strip-host', sheet), { c, list, height: () => height(bare), labels: 19, quiet: true, typing: true, hollow: HOLLOW(c) });
+  const strip = mountStrip($('.strip-host', sheet), { c, list, height: () => height(bare), labels: 19, typing: true, hollow: HOLLOW(c) });
   /* while the stripes are few they carry their words, and nothing stands below them, however large the amount that is being typed */
   if (bare && list.length && !strip.said) { bare = false; strip.draw(); } else if (bare) strip.bare();
   return strip;
@@ -264,18 +264,17 @@ function mountPlan(c, sheet) {
 
 /* ---------- dates for the person's own calendar ---------- */
 function calendarHTML(c, back) {
-  const { M } = c, year = POC.addYears(M.today, 1), turning = M.upcoming.filter((p) => p.next <= year), days = [...new Set(turning.map((p) => p.next))].length, young = M.held.filter((p) => !p.past365);
+  const { M } = c, young = c.rule ? M.held.filter((p) => !p.past365) : [];
   const box = (id, on, name, say) => `<li><label class="tickrow"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${name}</b><span class="quiet">${say}</span></span></label></li>`;
   const list = [
     M.plan && box('c-plan', true, c.t('Your buy day', 'O teu dia de compra'), c.t(`On the ${c.f.nth(M.plan.day)} of every month`, `No dia ${M.plan.day} de cada mês`)),
-    turning.length && box('c-turn', true, c.t('Birthdays', 'Aniversários'), c.t(`${days === 1 ? 'One date' : days + ' dates'} in the next twelve months, for ${c.w.purchases(turning.length)}`, `${days === 1 ? 'Uma data' : days + ' datas'} nos próximos doze meses, para ${c.w.purchases(turning.length)}`)),
-    c.rule && young.length && box('c-365', false, c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
+    young.length && box('c-365', !M.plan, c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
   ].filter(Boolean);
   return `${sheetTop(c, c.t('Add to calendar', 'Adicionar ao calendário'), back)}
     ${list.length ? `<p class="sheet-lead">${c.t('You get one file, and your calendar does the reminding.', 'Recebes um ficheiro, e quem te lembra é o teu calendário.')}</p>
     <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>
       <p class="note">${c.t('Calendars are often kept online. So the file has the coin and the date, and no amount.', 'Muitos calendários ficam guardados na internet. Por isso o ficheiro leva a moeda e a data, e nenhum montante.')}</p>
-      <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing"><p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p></div>`}`;
+      <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing">${c.rule && M.empty ? `<p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p>` : `<p>${c.t('No dates to add for now.', 'Por agora, não há datas para o calendário.')}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>`}</div>`}`;
 }
 function mountCalendar(c, sheet) {
   $('form', sheet)?.addEventListener('submit', (e) => { e.preventDefault(); toast(c.t('The file is in your downloads. Open it, and your calendar takes over.', 'O ficheiro foi descarregado. Abre-o, e o calendário trata do resto.')); $('[data-close]', sheet).click(); });

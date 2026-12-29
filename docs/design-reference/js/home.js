@@ -1,4 +1,4 @@
-/* Home: one sentence, the strip and what it is, the chart (or, in the first month, the calendar), what you hold, the next dates. */
+/* Home: one sentence, the strip and what it is, the chart (or, in the first month, the calendar), what you hold, the next buy day. */
 const scaleOf = (M, room) => room / Math.max(1, ...M.held.map((p) => exactYears(p.age)));
 /** The chart takes the height that the words above it leave, so that its ranges stand at the lower edge of the window. */
 const chartRoom = (host, below, least, most) => within(innerHeight - host.getBoundingClientRect().top - scrollY - below, least, most);
@@ -23,10 +23,8 @@ function homeHTML(c, { behind = false } = {}) {
     </div>`;
 }
 function mountHome(c, root, { behind = false } = {}) {
-  const { M } = c, day = c.person + c.day;
-  const play = !behind && M.birthdays.length > 0 && !own.played.has(day);
-  if (play) own.played.add(day);
-  const pic = mountPicture(c, M, root, { play, ...keepRange(M), chartHeight: (W, host) => (isWide() ? chartRoom(host, 60, 232, 440) : chartRoom(host, 132, 172, 250)) });
+  const { M } = c;
+  const pic = mountPicture(c, M, root, { ...keepRange(M), chartHeight: (W, host) => (isWide() ? chartRoom(host, 60, 232, 440) : chartRoom(host, 132, 172, 250)) });
   /* a purchase that has just been saved is still standing when Home opens, and then steps in among the others */
   if (!behind && own.arrived && pic.strip) { const id = own.arrived; own.arrived = null; if (!still() && M.held.length > 1) { pic.strip.lift(id, true); setTimeout(() => pic.strip.host.isConnected && pic.strip.lift(null), 1500); } }
   return pic;

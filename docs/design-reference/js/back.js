@@ -6,7 +6,7 @@ const within2 = (x, a, b) => (x < a ? a : x > b ? b : x);
 /** In December a year may be looked back on; before that it is last year's turn. */
 const yearOf = (c) => { const now = +c.M.today.slice(0, 4), dec = c.M.today.slice(5, 7) === '12'; return within(+c.arg || (dec ? now : now - 1), +c.M.since.slice(0, 4), now); };
 const madeIn = (M, key) => ({ buys: M.purchases.filter((p) => p.date.startsWith(key)), sales: M.sales.filter((s) => s.date.startsWith(key)), moves: M.moves.filter((s) => s.date.startsWith(key)) });
-/** The birthdays that fell in a span of days, on purchases still held then. */
+/** The whole years that purchases reached in a span of days, on those still held then. */
 const turnedIn = (M, a, b) => M.held.flatMap((p) => { const n = +b.slice(0, 4) - +p.date.slice(0, 4), out = []; for (const k of [n - 1, n]) if (k > 0) { const d = POC.addYears(p.date, k); if (d >= a && d <= b) out.push({ p, n: k, date: d }); } return out; }).sort((x, y) => (x.date < y.date ? -1 : 1));
 const nTimes = (c, n) => ({ 1: c.t('once', 'uma vez'), 2: c.t('twice', 'duas vezes') }[n] ?? c.t(`${c.w.number(n)} times`, `${c.w.number(n)} vezes`));
 const stepHTML = (c, screen, before, after, names) => `<nav class="steps-by" aria-label="${c.t('Before and after', 'Antes e depois')}">${before ? `<a class="link" href="${c.href(screen, before)}">${icon('back', 20, 2)}${names[0]}</a>` : '<span></span>'}${after ? `<a class="link" href="${c.href(screen, after)}">${names[1]}${icon('next', 20, 2)}</a>` : ''}</nav>`;
@@ -15,26 +15,27 @@ const stepHTML = (c, screen, before, after, names) => `<nav class="steps-by" ari
 function monthPageHTML(c) {
   if (c.M.empty) return emptyHTML(c);
   const m = monthOf(c), end = within2(lastOf(m), '0', POC.addDays(c.M.today, -1)), M = POC.app.modelAt(end), made = madeIn(M, m), paid = made.buys.reduce((n, p) => n + p.paid, 0), running = m === ym(c.M.today);
-  const turned = turnedIn(M, m + '-01', end), next = ym(POC.addMonths(m + '-01', 1)), nextEnd = lastOf(next), coming = turnedIn(c.M, next + '-01', nextEnd), name = (x) => Cap(c.f.month(x + '-01'));
+  const next = ym(POC.addMonths(m + '-01', 1)), name = (x) => Cap(c.f.month(x + '-01'));
   const say = (c) => made.buys.length ? c.t(`You bought ${nTimes(c, made.buys.length)}, for ${amt0(c, paid)}.`, `Compraste ${nTimes(c, made.buys.length)}, por ${amt0(c, paid)}.`) : c.t('No purchase this month. Everything else got a month older.', 'Um mês sem compras. Tudo o resto ficou um mês mais velho.');
   const sold = (c) => made.sales.length ? c.t(` You sold ${nTimes(c, made.sales.length)}, for ${c.amt(c.f.money(made.sales.reduce((n, s) => n + s.cents, 0)))}.`, ` Vendeste ${nTimes(c, made.sales.length)}, por ${c.amt(c.f.money(made.sales.reduce((n, s) => n + s.cents, 0)))}.`) : '';
-  const oldest = M.held.map((p) => p.date).sort()[0], firstAhead = oldest && POC.addMonths(oldest, 12) > end ? POC.addMonths(oldest, 12) : null;
   const nm = (d) => `${name(ym(d))}${m.slice(0, 4) === ym(d).slice(0, 4) ? '' : ' ' + d.slice(0, 4)}`, prev = ym(POC.addDays(m + '-01', -1));
+  const n = M.held.length, old = n && M.held[0].date < end ? c.f.time(M.held[0].date, end) : '', fresh = someNew(M, m) ? M.held.filter((p) => p.date.startsWith(m)).length : 0;
+  const oldest = !old ? '' : n === 1 ? c.t(` It was ${old} old.`, '') : c.t(` The oldest was ${old} old.`, ` A mais antiga tinha ${old}.`);
+  const taller = !fresh ? '' : fresh === 1 ? c.t(' The new one stands taller.', ' A nova está mais alta.') : c.t(' The new ones stand taller.', ' As novas estão mais altas.');
   return `<div class="back"><p class="back-say">${held(c, (c) => say(c) + sold(c))}</p>
-    <div class="strip-host"></div><p class="key">${M.held.length ? c.t(`${c.w.purchases(M.held.length)} held on ${c.f.date(end)}. ${someNew(M, m) ? 'The new ones stand taller.' : ''}`, `${c.w.purchases(M.held.length)} contigo a ${c.f.date(end)}. ${someNew(M, m) ? 'As novas estão mais altas.' : ''}`) : ''}</p>
+    <div class="strip-host"></div><p class="key">${n ? c.t(`${c.w.purchases(n)} held on ${c.f.date(end)}.`, `A ${c.f.date(end)} tinhas ${c.w.purchases(n)}${n === 1 && old ? `, com ${old}` : ''}.`) + oldest + taller : ''}</p>
     <div class="back-grid"><section><h2>${running ? c.t('So far', 'Até agora') : c.t('At its end', 'No fim do mês')}</h2>${facts([
       [c.w.invested, c.amt(c.f.money(M.invested))], [c.w.value, c.amt(c.f.money(M.value))],
       ...M.coins.map((k) => [POC.name[k.coin], c.amt(c.f.units(k.units, k.coin))]),
     ])}</section>
-    <section><h2>${c.t('Birthdays', 'Aniversários')}</h2>${turned.length ? `<ul class="rows is-turned">${turned.slice(0, 5).map((x) => `<li><a class="row" href="${c.href('purchase', x.p.id)}"><span class="row-band">${bandHTML({ years: x.n, rest: 0 }, 84 / Math.max(3, ...turned.map((y) => y.n)))}</span><span class="row-age">${Cap(c.w.years(x.n))}</span><span class="row-date">${c.f.date(x.date, { short: true, noYear: true })}</span><span class="row-paid">${POC.name[x.p.coin]}</span>${opens}</a></li>`).join('')}</ul>${turned.length > 5 ? `<p class="quiet">${c.t(`and ${turned.length - 5} more`, `e mais ${turned.length - 5}`)}</p>` : ''}` : `<p class="quiet">${firstAhead ? c.t('None yet.', 'Ainda nenhum.') : c.t('None this month.', 'Nenhum neste mês.')}</p>`}
-      <p class="next-say">${firstAhead ? c.t(`The first is on ${c.f.date(firstAhead)}.`, `O primeiro é a ${c.f.date(firstAhead)}.`) : coming.length ? c.t(`In ${c.f.month(next + '-01')}: ${c.w.purchases(coming.length)} with a birthday.`, `Em ${c.f.month(next + '-01')}: ${c.w.purchases(coming.length)} a fazer anos.`) : c.t(`In ${c.f.month(next + '-01')}: no birthdays.`, `Em ${c.f.month(next + '-01')}: nenhum aniversário.`)}</p></section></div>
+    </div>
     ${stepHTML(c, 'month', m > ym(c.M.since) && prev, m < ym(c.M.today) && next, [nm(prev + '-01'), nm(next + '-01')])}</div>`;
 }
 const mountMonth = (c, root) => { if (c.M.empty) return []; const m = monthOf(c), M = POC.app.modelAt(within2(lastOf(m), '0', POC.addDays(c.M.today, -1))); return M.held.length ? liftNew(c, root, M, m) : []; };
 const someNew = (M, key) => M.held.some((p) => p.date.startsWith(key)) && M.held.some((p) => !p.date.startsWith(key));
 /** The strip as it stood on that day, with the span's own purchases standing up out of it. */
 function liftNew(c, root, M, key) {
-  const all = stripesOf(M), few = all.some((s) => !s.date.startsWith(key)), list = all.map((s) => ({ ...s, turns: few && s.date.startsWith(key) ? 1 : 0 }));
+  const all = stripesOf(M), few = all.some((s) => !s.date.startsWith(key)), list = all.map((s) => ({ ...s, up: few && s.date.startsWith(key) }));
   return mountStrip($('.strip-host', root), { c: of(c, M), list, height: () => (isWide() ? 124 : 106), labels: isWide() ? 22 : 20 });
 }
 
@@ -51,10 +52,10 @@ function yearPageHTML(c) {
     <div class="strip-host"></div><p class="key">${M.held.length ? c.t(`The strip on ${c.f.date(end)}. ${someNew(M, key) ? `What you bought in ${y} stands taller.` : ''}`, `A faixa a ${c.f.date(end)}. ${someNew(M, key) ? `O que compraste em ${y} está mais alto.` : ''}`) : ''}</p>
     <div class="back-grid"><section aria-labelledby="h-months"><h2 id="h-months">${c.t('Month by month', 'Mês a mês')}</h2>
         ${even ? `<p class="even">${c.t(`${amt0(c, high)} each time, in ${c.w.number(busy)} months.`, `${amt0(c, high)} de cada vez, em ${c.w.number(busy)} meses.`)}</p>` : `<ol class="months">${months.map((v, i) => { const d = `${key}-${String(i + 1).padStart(2, '0')}-01`; return `<li${d > c.M.today ? ' class="is-later"' : ''}><span class="m-bar"><i class="${tone(made.buys.find((p) => p.date.startsWith(d.slice(0, 7)))?.age.years ?? 0)}" style="height:${v ? Math.max(3, Math.round((v / high) * 100)) : 0}%"></i></span><span class="m-n" aria-hidden="true">${c.f.month(d, true).charAt(0).toUpperCase()}</span><span class="vh">${c.f.month(d)}: ${v ? c.plain(c.f.money(v)) : c.t('nothing', 'nada')}</span></li>`; }).join('')}</ol>
-        <p class="quiet">${n ? c.hidden ? c.t('What you invested, each month.', 'O que investiste em cada mês.') : c.t(`What you invested. The tallest month: ${amt0(c, high)}.`, `O que investiste. O mês mais alto: ${amt0(c, high)}.`) : c.t('A year without a purchase is a year the others got older.', 'Um ano sem compras é um ano em que as outras fizeram anos.')}</p>`}</section>
+        <p class="quiet">${n ? c.hidden ? c.t('What you invested, each month.', 'O que investiste em cada mês.') : c.t(`What you invested. The tallest month: ${amt0(c, high)}.`, `O que investiste. O mês mais alto: ${amt0(c, high)}.`) : c.t('A year without a purchase is a year the others got older.', 'Um ano sem compras novas. As que já tinhas ficaram um ano mais velhas.')}</p>`}</section>
       <section aria-labelledby="h-end"><h2 id="h-end">${y === now ? c.t('So far', 'Até agora') : c.t(`At the end of ${y}`, `No fim de ${y}`)}</h2>${facts([[c.w.invested, c.amt(c.f.money(M.invested))], [c.w.value, c.amt(c.f.money(M.value))], ...M.coins.map((k) => [POC.name[k.coin], c.amt(c.f.units(k.units, k.coin))])])}</section>
       <section aria-labelledby="h-time"><h2 id="h-time">${c.t('Time held', 'O tempo')}</h2>${top ? `<div class="field is-small ${tone(age.years)}"><div class="field-in"><p class="lead">${y === now ? c.t('The oldest is', 'A mais antiga tem') : c.t('The oldest was', 'A mais antiga tinha')}</p>${bigAge(c, top.date, till, 'p')}<p class="under">${c.t(`Bought ${c.f.date(top.date)}`, `Comprada a ${c.f.date(top.date)}`)}</p></div><div class="ruler" data-age='${JSON.stringify(age)}'></div></div>` : ''}
-        <p class="turned-say">${turned.length ? c.t(`${Cap(c.w.number(turned.length))} ${turned.length === 1 ? 'birthday' : 'birthdays'}${ones ? `, ${ones === turned.length ? (ones === 1 ? 'a first one' : 'all of them the first') : `${c.w.number(ones)} of them the first`}` : ''}.`, `${Cap(c.w.number(turned.length))} ${turned.length === 1 ? 'aniversário' : 'aniversários'}${ones ? `, ${ones === turned.length ? (ones === 1 ? 'o primeiro' : 'todos o primeiro') : `${c.w.number(ones)} deles o primeiro`}` : ''}.`) : c.t('No birthdays yet.', 'Ainda sem aniversários.')}</p></section>
+        ${ones ? `<p class="turned-say">${c.t(`${Cap(c.w.number(ones))} ${ones === 1 ? 'purchase' : 'purchases'} turned a year old in ${y}.`, `Em ${y}, ${count(c, ones)} ${ones === 1 ? 'compra fez' : 'compras fizeram'} um ano.`)}</p>` : age && !age.years ? `<p class="turned-say">${c.t('None of them is a year old yet.', 'Ainda nenhuma fez um ano.')}</p>` : ''}</section>
       ${shareHTML(c, M, y, till)}</div>
     ${stepHTML(c, 'year', !first && y - 1, y < now && y + 1, [y - 1, y + 1])}</div>`;
 }

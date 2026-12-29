@@ -73,8 +73,8 @@ function iconsPage(c, page) {
  * and its host a width of 1200 px, and take it.
  */
 const LINK_PICTURES = {
-  site: { file: 'og', who: 'long', id: 'p130', open: 600, wide: 1200, year: 7, notches: true, say: ['Every<br>purchase has<br>a birthday.', 'Cada<br>compra<br>faz anos.'], size: [80, 108],
-    alt: ['Eleven years of purchases as stripes, dark at the left and light at the right. One stands open and says: Every purchase has a birthday.', 'Onze anos de compras em riscas, escuras à esquerda e claras à direita. Uma está aberta e diz: Cada compra faz anos.'], title: ['Proof of Calm', 'Proof of Calm'],
+  site: { file: 'og', who: 'long', id: 'p130', open: 600, wide: 1200, year: 7, notches: true, say: ['Your crypto,<br>purchase by<br>purchase.', 'A tua cripto,<br>compra a<br>compra.'], size: [80, 84],
+    alt: ['Your crypto, purchase by purchase. The headline stands in one open stripe, among eleven years of purchases, dark at the left and light at the right.', 'A tua cripto, compra a compra. O título está numa risca aberta, no meio de onze anos de compras, escuras à esquerda e claras à direita.'], title: ['Proof of Calm', 'Proof of Calm'],
     what: ['A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it.', 'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens.'] },
   /* laid out wider than the picture, so that the day a purchase turns a year old, where one shade ends and the next begins, stands in the middle */
   calculator: { file: 'og-365', who: 'steady', id: 'p16', open: 600, wide: 2280, year: 9, notches: false, say: ['When does<br>crypto turn<br>365 days old?', 'Quando é que<br>a cripto faz<br>365 dias?'], size: [80, 78],
@@ -82,7 +82,7 @@ const LINK_PICTURES = {
     what: ['In Portugal, 365 days matter for tax. Enter the day you bought and see when.', 'Em Portugal, os 365 dias contam para o IRS. Escreve o dia em que compraste e vê quando.'] },
 };
 function mountOg(c, host, o) {
-  const M = POC.model(o.who, 'ordinary'), list = stripesOf(M).map((s) => ({ ...s, turns: 0, min: s.id === o.id ? o.open : undefined })), p = M.held.find((q) => q.id === o.id);
+  const M = POC.model(o.who, 'ordinary'), list = stripesOf(M).map((s) => ({ ...s, min: s.id === o.id ? o.open : undefined })), p = M.held.find((q) => q.id === o.id);
   host.innerHTML = `<div class="og" lang="${c.lang}"><div class="strip-host" style="width:${o.wide}px"></div></div>`;
   const og = host.firstChild, strip = mountStrip($('.strip-host', og), { c: { ...c, M }, list, height: 630, labels: 0, year: o.year }), k = strip.cellOf(o.id), left = o.wide > 1200 ? 600 - (k.x0 + k.x1) / 2 : 0, x = k.x0 + left, per = (k.x1 - k.x0) / exactYears(p.age);
   $('.strip-host', og).style.left = `${n2(left)}px`;

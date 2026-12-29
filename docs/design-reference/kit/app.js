@@ -10,7 +10,7 @@
      to Home). Every browser on an iPhone is that engine, so there whoever asks for it finds nothing and the screens simply change. */
   if (/^Apple/.test(root.navigator.vendor)) Object.defineProperty(doc, 'startViewTransition', { value: undefined, configurable: true });
   const CHOICES = {
-    person: ['new', 'steady', 'long', 'many', 'none'],
+    person: ['new', 'steady', 'monthly', 'long', 'many', 'none'],
     day: ['birthday', 'ordinary', 'down', 'down2'],
     country: ['pt', 'ie'],
     lang: ['en', 'pt'],
@@ -24,7 +24,7 @@
   /** The pages of the site, which anyone can open without a record. Nobody's sample is being looked at there, and the app's keys are not theirs. */
   const PUBLIC = ['landing', 'pricing', 'calculator', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
   const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', app: 'open', screen: 'landing', arg: '' };
-  const extra = { new: [], steady: [], long: [], many: [], none: [] };
+  const extra = { new: [], steady: [], monthly: [], long: [], many: [], none: [] };
   /* what was changed or deleted in the page, and a plan that was set in it, for each person */
   const over = Object.fromEntries(Object.keys(extra).map((k) => [k, { patch: {}, gone: new Set(), plan: undefined }]));
   let version = 0;
@@ -124,7 +124,7 @@
       plain: (text) => (hidden ? t('hidden', 'oculto') : text),
       href: (screen, arg) => '#' + screen + (arg ? '/' + encodeURIComponent(arg) : ''),
       saved: extra[state.person].at(-1) ?? null,
-      /** The birthdays a purchase has had: [{n, date, units, value, today}]. */
+      /** The full years a purchase has been held: [{n, date, units, value}]. */
       birthdaysOf: (p) => P.birthdaysOf(p, model()),
     };
   }
@@ -307,8 +307,8 @@
     set(patch);
   });
   const LABELS = {
-    person: ['Person', { new: 'A week in', steady: 'Three years', long: 'Eleven years', many: 'Over a thousand purchases', none: 'An empty record' }],
-    day: ['Day', { birthday: 'A purchase turns a year', ordinary: 'An ordinary day', down: 'A day well down', down2: 'The second hard day' }],
+    person: ['Person', { new: 'A week in', steady: 'Three years', monthly: 'Every month', long: 'Eleven years', many: 'Over a thousand purchases', none: 'An empty record' }],
+    day: ['Day', { birthday: 'A purchase gets a year older', ordinary: 'An ordinary day', down: 'A day well down', down2: 'The second hard day' }],
     country: ['Country', { pt: 'Portugal (365 days)', ie: 'Ireland (no rule)' }],
     lang: ['Language', { en: 'English', pt: 'Português' }],
     device: ['Device', { other: 'A computer or Android', iphone: 'iPhone, in Safari', installed: 'iPhone, installed' }],

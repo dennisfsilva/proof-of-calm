@@ -189,11 +189,6 @@
         places: [...new Set(held.map((x) => x.place))],
         age: a,
         year: +p.date.slice(0, 4),
-        /** The whole number of years it turns today, or 0. */
-        turns: heldUnits > 0 && a.years > 0 && a.rest === 0 ? a.years : 0,
-        next: addYears(p.date, a.years + 1),
-        nextYears: a.years + 1,
-        inDays: diff(today, addYears(p.date, a.years + 1)),
         day365,
         past365: day365 <= today,
         to365: diff(today, day365),
@@ -257,15 +252,13 @@
     for (const p of heldList) (ages[p.age.years] ??= { years: p.age.years, purchases: 0, value: 0, cost: 0, share: 0 }, (ages[p.age.years].purchases++, (ages[p.age.years].value += p.value), (ages[p.age.years].cost += p.cost)));
     for (const a of ages) if (a) a.share = value ? a.value / value : 0;
 
-    const birthdays = purchases.filter((p) => p.turns).sort((a, b) => b.turns - a.turns);
-    const upcoming = heldList.filter((p) => p.inDays > 0).sort((a, b) => a.inDays - b.inDays || a.date.localeCompare(b.date));
     const long = heldList.filter((p) => p.past365);
     return {
       person: personKey, day: dayKey, today, asOf, at, rows, empty: !purchases.length,
       missing: !person.days[dayKey] || !!day.missing, note: day.note ?? null,
       since: first, age: age(first, today), purchases, held: heldList, sales: r.sales, moves: r.moves,
       invested, value, diff: value - invested, pct: invested ? (value - invested) / invested : 0,
-      units, coins, series, high, years, ages: ages.filter(Boolean), birthdays, upcoming,
+      units, coins, series, high, years, ages: ages.filter(Boolean),
       rule: { over: long.reduce((n, p) => n + p.value, 0), count: long.length, under: heldList.length - long.length, share: value ? long.reduce((n, p) => n + p.value, 0) / value : 0, next: heldList.filter((p) => !p.past365).sort((a, b) => a.to365 - b.to365)[0] ?? null },
       only: o.only ?? null,
       /* a plan that was set or changed in the page is due on its own day, until that day's purchase is written down */
@@ -354,8 +347,8 @@
   };
   const name = { BTC: 'Bitcoin', ETH: 'Ether' };
 
-  /** The birthdays a purchase has had, first to last, each with what was still held of it and what that was worth at the
-      day's close. It ends with the sale if everything was sold. On the day itself `today` is true and the close is the latest. */
+  /** The full years a purchase has been held, first to last: the day each was full, what was still held of it then, and what
+      that was worth at the day's close. It ends with the sale if everything was sold. On the day itself the close is the latest. */
   function birthdaysOf(p, M) {
     const out = [];
     for (let n = 1; ; n++) {
@@ -364,7 +357,7 @@
       let units = p.parts.reduce((k, x) => k + (!x.sold || x.sold > date ? x.units : 0), 0);
       if (p.feeUnits && date < p.feeOn) units += p.feeUnits;
       if (!units) break;
-      out.push({ n, date, units, value: date === M.today ? p.value : cents(units, close(p.coin, date > M.asOf ? M.asOf : date)), today: date === M.today });
+      out.push({ n, date, units, value: date === M.today ? p.value : cents(units, close(p.coin, date > M.asOf ? M.asOf : date)) });
     }
     return out;
   }

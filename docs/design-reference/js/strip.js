@@ -2,7 +2,7 @@
    whole years. It always fills the width, and it holds no price: on the worst day it looks exactly as it did on the best. */
 const LIFT = 14;
 /** The record as stripes. A sale has already made `cost` smaller; the shade is the age and nothing else. */
-const stripesOf = (M) => (M.held.length > CROWD ? monthsHeld(M) : M.held).map((p) => ({ id: p.id, p, coin: p.coin, date: p.date, year: p.year, cost: p.cost, years: p.age.years, turns: p.turns }));
+const stripesOf = (M) => (M.held.length > CROWD ? monthsHeld(M) : M.held).map((p) => ({ id: p.id, p, coin: p.coin, date: p.date, year: p.year, cost: p.cost, years: p.age.years }));
 /** From four hundred purchases on a stripe would be thinner than a line can be, so there a stripe is a month: the purchases of one month that
     are the same number of years old. It opens the list on that month's year. */
 const CROWD = 400;
@@ -10,8 +10,8 @@ function monthsHeld(M) {
   const out = [];
   for (const p of M.held) {
     const was = out.at(-1);
-    if (was && was.date.slice(0, 7) === p.date.slice(0, 7) && was.age.years === p.age.years) { was.group.push(p); was.cost += p.cost; was.paid += p.cost; was.turns = Math.max(was.turns, p.turns); }
-    else out.push({ id: 'g' + p.id, group: [p], coin: p.coin, date: p.date, year: p.year, cost: p.cost, paid: p.cost, age: p.age, turns: p.turns });
+    if (was && was.date.slice(0, 7) === p.date.slice(0, 7) && was.age.years === p.age.years) { was.group.push(p); was.cost += p.cost; was.paid += p.cost; }
+    else out.push({ id: 'g' + p.id, group: [p], coin: p.coin, date: p.date, year: p.year, cost: p.cost, paid: p.cost, age: p.age });
   }
   return out;
 }
@@ -93,7 +93,7 @@ const wordsHTML = (w, y0) => {
 /**
  * Puts a strip into `host` and keeps it at the width of the host.
  * o: c, list, height, labels (size of the years below, or 0), margin, year (gap), follow {show(p), rest(), open(p), link, say(p), label},
- *    raise (id that always stands taller), play (birthdays take their shade before the eyes, once), hollow (words in an empty strip),
+ *    raise (id that always stands taller), hollow (words in an empty strip),
  *    typing (a form lies under it, and nothing in that may move: the years keep one height, and with `bare` there are none at all)
  */
 function mountStrip(host, o) {
@@ -127,7 +127,7 @@ function mountStrip(host, o) {
         else if (g.a) alt += cut(g.g);
       }
       if (w < 2.6 && !seam(w).a && i % 2) alt += `M${n2(k.x0)} ${top}h${n2(w)}v${h}h${n2(-w)}Z`;
-      if ((s.turns && !o.quiet) || s.up) { const bw = Math.max(body(k), 3), x = n2(within(k.x0 + (w - bw) / 2, 0, W - bw)); over += `<g class="born ${tone(s.years)}" data-turns="${s.turns}"><rect x="${w >= 3 ? n2(k.x0) : x}" y="${list.length > 1 ? 0 : top}" width="${n2(bw)}" height="${list.length > 1 ? full : h}"/></g>`; }
+      if (s.up) { const bw = Math.max(body(k), 3), x = n2(within(k.x0 + (w - bw) / 2, 0, W - bw)); over += `<g class="${tone(s.years)}"><rect x="${w >= 3 ? n2(k.x0) : x}" y="${list.length > 1 ? 0 : top}" width="${n2(bw)}" height="${list.length > 1 ? full : h}"/></g>`; }
     });
     close();
     inside = wordsIn(c, cells, h, { margin: margin(), body });
@@ -182,17 +182,6 @@ function mountStrip(host, o) {
       open: F.open && ((i) => F.open(list[i].p)) });
     box.classList.toggle('is-link', !!F.open);
   }
-  /* the day itself: yesterday's shade, then today's, from left to right, once */
-  if (o.play && !still() && list.some((s) => s.turns)) {
-    $$('.born', box).forEach((g, i) => {
-      const r = g.firstChild, was = getComputedStyle(document.documentElement).getPropertyValue('--a' + within(g.dataset.turns - 1, 0, 11)).trim(), now = getComputedStyle(r).fill;
-      const delay = 420 + i * 120;
-      r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%';
-      const h = H();
-      r.animate([{ fill: was, transform: `scaleY(${h / (h + LIFT)})` }, { fill: was, transform: `scaleY(${h / (h + LIFT)})`, offset: 0.12 }, { fill: now, transform: 'scaleY(1)' }], { duration: 900, delay, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
-    });
-  }
-
   return {
     host, draw, lift, veil, cellOf,
     get cells() { return cells; },

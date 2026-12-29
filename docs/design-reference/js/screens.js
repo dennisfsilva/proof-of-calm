@@ -26,8 +26,8 @@ function ageParts(c, from, to) {
 }
 const bigAge = (c, from, to, tag = 'h1') => { const [a, mid, b] = ageParts(c, from, to); return `<${tag} class="age${b ? '' : ' is-alone'}" style="--n:${a.length}"><span>${Cap(a)}</span>${b ? `<span class="vh">${mid}</span><small>${b}</small>` : ''}</${tag}>`; };
 /**
- * The lower edge of the field is a ruler: a notch for every whole year, deeper at five and ten. Its right end is today. On a birthday
- * and just after one the newest notch waits at the margin where the words end: on the very edge it is a nibbled corner, not a notch.
+ * The lower edge of the field is a ruler: a notch for every whole year, deeper at five and ten. Its right end is today. On the day a
+ * full year is reached and just after it, the newest notch waits at the margin where the words end: on the very edge it is a nibbled corner, not a notch.
  */
 function ruler(host, age) {
   const draw = () => {
@@ -67,7 +67,7 @@ const topOnField = (c) => { const back = backOf(c, 'purchase'); return `<header 
 function purchaseHTML(c, p, { behind = false } = {}) {
   const gone = !p.heldUnits, end = gone ? p.soldParts.at(-1) : null, age = gone ? end.age : p.age, B = c.birthdaysOf(p), per = (isSmall() ? 60 : 84) / Math.max(3, B.length);
   const part = !gone && p.soldParts.length ? [...p.soldParts].reduce((a, x) => (a.at(-1)?.on === x.on ? (a.at(-1).units += x.units, a) : [...a, { ...x }]), []) : [];
-  const lead = gone ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, foi tua durante`) : p.turns ? c.t(`${POC.name[p.coin]}. ${c.w.yearsToday(p.turns)}`, `${POC.name[p.coin]}. ${c.w.yearsToday(p.turns)}`) : age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, bought`, `${POC.name[p.coin]}, comprada`);
+  const lead = gone ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, foi tua durante`) : age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, bought`, `${POC.name[p.coin]}, comprada`);
   const under = gone ? c.t(`<span class="nw">Bought ${c.f.date(p.date)}.</span> <span class="nw">Sold ${c.f.date(end.on)}.</span>`, `<span class="nw">Comprada a ${c.f.date(p.date)}.</span> <span class="nw">Vendida a ${c.f.date(end.on)}.</span>`) : c.t(`Bought ${c.f.date(p.date)}`, `Comprada a ${c.f.date(p.date)}`);
   const got = p.soldParts.reduce((n, x) => n + x.got, 0), fee = gone ? 0 : p.units - p.heldUnits - (p.soldUnits ?? 0);
   return `${behind ? '' : railHTML(c, p)}<article class="one" data-purchase="${p.id}">
@@ -83,8 +83,8 @@ function purchaseHTML(c, p, { behind = false } = {}) {
         p.boughtAt && [c.t('Bought at', 'Comprada em'), c.w.place(p.boughtAt)],
         !gone && p.places.filter(Boolean).length && [c.t('Held at', 'Está em'), p.places.map((x) => c.w.place(x)).join(c.t(' and ', ' e '))],
       ])}${c.rule && !gone ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p)) : ''}</section>
-    ${B.length ? `<section class="one-days" aria-labelledby="h-days"><div class="days-head"><h2 id="h-days">${c.t('On its birthdays', 'Nos aniversários')}</h2><span class="quiet">${c.t('it was worth', 'valia')}</span></div>
-      <ol>${B.map((b) => `<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${b.today ? c.t('today', 'hoje') : c.f.date(b.date, { short: true })}</span><span class="d-v t">${c.amt(c.f.money(b.value))}</span></li>`).join('')}</ol></section>` : ''}</div></article>`;
+    ${B.length ? `<section class="one-days" aria-labelledby="h-days"><div class="days-head"><h2 id="h-days">${c.t('Year by year', 'Ano a ano')}</h2><span class="quiet">${c.t('value that day', 'valor à data')}</span></div>
+      <ol>${B.map((b) => `<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${c.f.date(b.date, { short: true })}</span><span class="d-v t">${c.amt(c.f.money(b.value))}</span></li>`).join('')}</ol></section>` : ''}</div></article>`;
 }
 
 /* ---------- Holdings: the coins, then every purchase, led by a band as long as it has been held ---------- */
@@ -105,7 +105,7 @@ function marksHTML(c) {
   const { M } = c;
   if (M.empty) return `<div class="nothing"><p>${c.w.empty}</p></div>`;
   const one = M.ages.length === 1;
-  return `<div class="marks"><p class="marks-say">${c.t(`Each stripe is a purchase you still hold. It is as wide as what you paid${one && M.age.years === 0 ? '.' : ', and a shade deeper on every birthday.'}`, `Cada risca é uma compra que ainda tens, tão larga quanto o que pagaste${one && M.age.years === 0 ? '.' : ', e um tom mais escura a cada aniversário.'}`)}</p>
+  return `<div class="marks"><p class="marks-say">${c.t(`Each stripe is a purchase you still hold. It is as wide as what you paid${one && M.age.years === 0 ? '.' : ', and a shade deeper for every year held.'}`, `Cada risca é uma compra que ainda tens. Quanto mais pagaste, mais larga é.${one && M.age.years === 0 ? '' : ' A cada ano que passa, escurece um tom.'}`)}</p>
     <div class="strip-host is-shared"></div><div class="line"></div>
     <p class="shades-head quiet"><span>${c.t('Time held', 'Há quanto tempo')}</span><span>${c.w.invested}</span></p><ul class="shades">${[...M.ages].reverse().map((a) => `<li class="${tone(a.years)}"><span class="sh-n">${a.years ? Cap(c.w.years(a.years)) : c.t('Under a year', 'Menos de um ano')}</span><span class="sh-c">${c.w.purchases(a.purchases)}</span><span class="sh-m t">${c.amt(c.f.money(a.cost))}</span></li>`).join('')}</ul>
     <p class="marks-end">${(c.t('The colours say when. They never say how much it is worth.', 'As cores dizem quando. Nunca dizem quanto vale.')).replace(/^(.+?\.) (.+)$/, '<span>$1</span> <span>$2</span>')}</p></div>`;
@@ -113,7 +113,7 @@ function marksHTML(c) {
 
 function mountMarks(c, root) {
   if (c.M.empty) return [];
-  const line = $('.line', root), rest = () => { line.innerHTML = `${dayLine(c, c.M)}<p>${countOf(c, c.M)}</p>`; };
+  const line = $('.line', root), rest = () => { line.innerHTML = `${ageLine(c, c.M)}<p>${countOf(c, c.M)}</p>`; };
   rest();
   holdLine(line);
   return mountStrip($('.strip-host', root), { c, list: stripesOf(c.M), height: () => (isWide() ? 124 : 106), labels: isWide() ? 23 : 21, follow: { label: c.t('Your purchases, oldest first', 'As tuas compras, da mais antiga à mais recente'), link: line, say: (p) => oneAloud(c, p), rest, open: (p) => openPurchase(p.id),
@@ -150,9 +150,9 @@ function mountBig(c, root) {
 /* ---------- the row the gallery puts beside the others ---------- */
 function galleryHTML(c) {
   const T = c.M.today, at = [POC.addDays(T, -1), POC.addMonths(T, -6), ...[1, 2, 3, 5, 10, 11].map((n) => POC.addYears(T, -n))], cut = c.M.purchases.find((p) => p.soldUnits > 0 && p.heldUnits > 0);
-  const say = [c.t('Bought yesterday.', 'Comprada ontem.'), c.t('Still its first shade.', 'Ainda no primeiro tom.'), ...[1, 2, 3, 5, 10, 11].map((n) => c.w.yearsToday(n))];
+  const say = [c.t('Bought yesterday.', 'Comprada ontem.'), c.t('Still its first shade.', 'Ainda no primeiro tom.'), ...[1, 2, 3, 5, 10, 11].map((n) => c.t(n === 1 ? 'A shade deeper.' : `${Cap(c.w.number(n))} shades deeper.`, n === 1 ? 'Já escureceu um tom.' : `Já escureceu ${c.w.number(n)} tons.`))];
   const one = (d, words, cls = '', grow = 1) => { const a = POC.age(d, T); return `<li data-mark class="${tone(a.years)} ${cls}" style="flex-grow:${grow}"><div class="g-stripe"><p>${c.f.time(d, T).replace(/(\d+) /g, '$1&nbsp;')}</p><div class="ruler" data-age='${JSON.stringify(a)}'></div></div><p class="g-say">${words}</p></li>`; };
-  return `<main class="gallery"><h1 class="vh">${c.t('A purchase, by its age', 'Uma compra, pela sua idade')}</h1><ul>${at.map((d, i) => one(d, say[i])).join('')}${one(cut.date, c.t('Part sold: narrower, never lighter.', 'Vendida em parte: mais estreita, nunca mais clara.'), 'is-cut', 0.84)}</ul></main>`;
+  return `<main class="gallery"><h1 class="vh">${c.t('A purchase, by its age', 'Uma compra, pela sua idade')}</h1><ul>${at.map((d, i) => one(d, say[i])).join('')}${cut ? one(cut.date, c.t('Part sold: narrower, never lighter.', 'Vendida em parte: mais estreita, nunca mais clara.'), 'is-cut', 0.84) : ''}</ul></main>`;
 }
 
 /* ---------- every screen: its words, its frame, and what must be mounted; so that Add can lie over any of them ----------
@@ -170,7 +170,7 @@ const VIEWS = {
   import: { at: 'transactions', back: transactionsOf, eye: (c) => c.arg === 'review', title: (c) => c.w.import, html: importHTML, mount: mountImport },
   export: { at: 'settings', back: settingsOf, title: (c) => c.w.export, html: exportHTML },
   backup: { at: 'settings', back: settingsOf, eye: false, title: (c) => c.w.backUp, html: backupHTML },
-  restore: { at: 'settings', back: settingsOf, eye: false, title: (c) => c.w.restore, html: restoreHTML, mount: (c, root) => { const h = $('.strip-host', root); return h && !c.M.empty ? mountStrip(h, { c, list: stripesOf(c.M), height: () => 106, labels: 20, quiet: true }) : []; } },
+  restore: { at: 'settings', back: settingsOf, eye: false, title: (c) => c.w.restore, html: restoreHTML, mount: (c, root) => { const h = $('.strip-host', root); return h && !c.M.empty ? mountStrip(h, { c, list: stripesOf(c.M), height: () => 106, labels: 20 }) : []; } },
   move: { at: 'settings', back: settingsOf, eye: false, title: (c) => c.t('Move to another device', 'Mudar de dispositivo'), html: moveHTML },
   help: { back: settingsOf, eye: false, title: (c) => c.w.help, html: helpHTML },
   about: { back: settingsOf, eye: false, title: (c) => c.t('About Proof of Calm', 'Sobre o Proof of Calm'), html: aboutHTML },

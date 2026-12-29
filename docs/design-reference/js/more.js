@@ -122,18 +122,16 @@ function mountTransactions(c, root) {
 /* ---------- the plan ---------- */
 function planHTML(c) {
   const { M } = c, say = c.t('A plan is a reminder you set for yourself. Nothing is ever bought for you.', 'Um plano é um lembrete que tu defines. Nada se compra sozinho.');
-  const ahead = M.upcoming.slice().sort((a, b) => (a.next < b.next ? -1 : 1)), days = [...new Set(ahead.map((p) => p.next))].slice(0, 6);
   const young = M.held.filter((p) => !p.past365).sort((a, b) => (a.day365 < b.day365 ? -1 : 1));
-  const when = (d) => c.f.date(d, { short: true, noYear: d.slice(0, 4) === M.today.slice(0, 4) });
-  const row = (d, text, id) => aheadHTML(c, when(d), text, c.href('purchase', id), id);
-  const turning = days.length ? `<section class="ahead-of" aria-labelledby="h-turn"><h2 id="h-turn">${c.t('Birthdays ahead', 'Próximos aniversários')}</h2><ul>${days.map((d) => { const ps = ahead.filter((p) => p.next === d), [p] = ps; return row(d, birthdaySays(c, ps), p.id); }).join('')}</ul></section>` : '';
-  const later = c.rule && young.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${c.t('Next to turn 365 days old', 'As próximas a fazer 365 dias')}</h2><p class="quiet">${c.t(`${c.w.purchases(young.length)} younger than that`, `${c.w.purchases(young.length)} com menos de 365 dias`)}</p><ul>${young.slice(0, 5).map((p) => row(p.day365, `${c.amt(c.f.units(p.heldUnits, p.coin))}`, p.id)).join('')}</ul>${ruleHTML(c)}</section>` : '';
+  const dates = `<a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a>`;
+  const over = M.held.length - young.length;
+  const later = c.rule && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${c.t('365 days', '365 dias')}</h2>${facts([[c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(young[0].day365)]])}${ruleHTML(c)}</section>` : '';
   const top = !M.plan ? `<p class="plan-big">${c.t('No buy day. Not everyone needs one.', 'Sem dia de compra. Nem toda a gente precisa de um.')}</p><p>${say}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>` : (() => {
     const by = M.purchases.filter((p) => p.plan), paid = by.reduce((n, p) => n + p.paid, 0), next = nextBuyDay(M);
     return `<p class="plan-big">${held(c, (c) => c.t(`${planAmount(c, M)} of ${POC.name[M.plan.coin]}, on the ${c.f.nth(M.plan.day)} of every month.`, `${planAmount(c, M)} de ${POC.name[M.plan.coin]}, no dia ${M.plan.day} de cada mês.`))}</p>${dueHTML(c, M)}
     ${facts([[c.t('Next buy day', 'Próximo dia de compra'), c.f.date(next)], M.plan.place && [c.t('Where', 'Onde'), c.w.place(M.plan.place)], by.length && [c.t('So far', 'Até hoje'), `${c.w.purchases(by.length)}, ${c.amt(c.f.money(paid))}`], by.length && [c.t('Since', 'Desde'), c.f.date(by[0].date)]])}
-    <p class="quiet">${say}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Change the plan', 'Mudar o plano')}</a>`; })();
-  return `<div class="plan-page"><div class="plan">${top}</div><div class="plan-ahead">${turning}${later}${turning || M.plan ? `<a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a>` : ''}</div></div>`;
+    <p class="quiet">${say}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Change the plan', 'Mudar o plano')}</a>${dates}`; })();
+  return `<div class="plan-page"><div class="plan">${top}</div>${later ? `<div class="plan-ahead">${later}${!M.plan && young.length ? dates : ''}</div>` : ''}</div>`;
 }
 
 /* ---------- Settings ---------- */
@@ -180,7 +178,7 @@ function helpHTML(c) {
     [c.t('What the figures are', 'O que são os números'), [
       [c.t('Which price is used?', 'Que preço é usado?'), [c.t('The last daily close, in the currency of your record. The figures move once a day, and there is nothing to refresh.', 'O último fecho diário, na divisa do teu registo. Os números mudam uma vez por dia, e não há nada para atualizar.')]],
       [c.t('What does “invested” mean?', 'O que quer dizer «investido»?'), [c.t('What you paid, fees included, for the purchases you still hold. If you sold part of one, only the part you kept is counted.', 'O que pagaste, com comissões, pelas compras que ainda tens. Se vendeste parte de uma, só conta a parte que ficou.')]],
-      [c.t('Why do the stripes get darker?', 'Porque é que as riscas escurecem?'), [c.t(`A purchase takes a deeper shade on every birthday, up to eleven years.${soon ? '' : ` ${to('marks', 'See all your shades')}.`}`, `Uma compra passa a um tom mais escuro em cada aniversário, até aos onze anos.${soon ? '' : ` ${to('marks', 'Vê todos os teus tons')}.`}`)]],
+      [c.t('Why do the stripes get darker?', 'Porque é que as riscas escurecem?'), [c.t(`A purchase takes a deeper shade for every year you hold it, up to eleven.${soon ? '' : ` ${to('marks', 'See all your shades')}.`}`, `Uma compra escurece um tom a cada ano que passa, até aos onze.${soon ? '' : ` ${to('marks', 'Vê todos os teus tons')}.`}`)]],
     ]],
     [c.t('Keeping it safe', 'Guardá-lo bem'), [
       [c.t('Where is my record?', 'Onde está o meu registo?'), [c.t(`On this device, and nowhere else. ${to('backup', 'Make a backup')} now and then and keep the file somewhere else.`, `Neste dispositivo, e em mais lado nenhum. ${to('backup', 'Faz uma cópia de segurança')} de vez em quando e guarda o ficheiro noutro sítio.`)]],

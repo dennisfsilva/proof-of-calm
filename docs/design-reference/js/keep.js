@@ -107,9 +107,9 @@ const howHTML = (c) => `<section class="how" aria-labelledby="h-how"><h2 id="h-h
 
 function mountImport(c, root) {
   const host = $('.strip-host', root);
-  if (c.arg !== 'review' || !host) return host && !c.M.empty ? mountStrip(host, { c, list: stripesOf(c.M), height: () => 106, labels: 20, quiet: true }) : [];
+  if (c.arg !== 'review' || !host) return host && !c.M.empty ? mountStrip(host, { c, list: stripesOf(c.M), height: () => 106, labels: 20 }) : [];
   const f = sampleFile(c), out = new Set(), pick = () => f.fresh.filter((r) => !out.has(r.id)), button = $('[data-do="import"]', root), says = $('[data-went-say]', root);
-  const strip = mountStrip(host, { c, list: [], height: () => 90, labels: 19, quiet: true });
+  const strip = mountStrip(host, { c, list: [], height: () => 90, labels: 19 });
   const change = ({ list }) => { list.push(...pick()); if (own.went === 'mine' && pick().length === f.fresh.length) list.push(f.out); };
   const show = () => {
     const next = POC.app.attempt(({ list }) => list.push(...pick())), n = pick().length;
