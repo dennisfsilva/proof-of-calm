@@ -12,6 +12,8 @@ import { ProgressStrip } from '../charts/progress-strip';
 import { Sparkline } from '../charts/sparkline';
 import { Timeline } from '../charts/timeline';
 import { ActionButton } from '../components/action-button';
+import { AgeBand } from '../components/age-band';
+import { AgeRuler } from '../components/age-ruler';
 import { AppHeader } from '../components/app-header';
 import { Banner, BannerContent, BannerTitle } from '../components/banner';
 import { Button } from '../components/button';
@@ -248,6 +250,13 @@ const inventory: [string, ReactNode][] = [
       />
       <Row title="11 years" under="23 Nov 2015" value="€50.00" />
     </ul>,
+  ],
+  [
+    'A band in a list and its ruler',
+    <div key="ages">
+      <AgeBand age={{ years: 11, sinceYear: 36 }} longest={17.2} />
+      <AgeRuler age={{ years: 11, sinceYear: 36 }} />
+    </div>,
   ],
   [
     'Folds of both shapes, open and closed',

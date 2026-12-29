@@ -477,6 +477,17 @@ yet. Each one's stories show it in every state built, in light and dark.
   only as the button does. With text at 200 % and two fields side by side on a phone, a long month is wider than its
   place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
+- **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
+  oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
+  cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
+  seven years old or the screen has one dot per pixel. A notch less than 1.2 % of the place from the band's end is left
+  out.
+- **AgeRuler**: the same band at the foot of the purchase's own page, 78 px high and as wide as its place, its right end
+  today. Its notches are 3 px wide and 22 px deep, 34 at five years and 46 at ten, and the newest never stands past
+  93.75 % of the width. Each year's number stands 8 px above its notch, in Besley at `text-small` and 600. Multiples of
+  five always show. The others show at any width up to six years, from 20 rem of width up to twelve, and from 32 rem
+  beyond that, so they also go when the text grows. A screen reader hears nothing of either: the age stands beside them
+  in words.
 - **Row**: one item of a list, for a purchase, a coin or a sample. A `title` and a `value` in `text-body` at 650,
   `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line below both, from the title's left edge
   to the value's right one, and a `lead` for a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px
