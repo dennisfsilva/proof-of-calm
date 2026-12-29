@@ -454,7 +454,7 @@ yet. Each one's stories show it in every state built, in light and dark.
   to 0.98. A long label takes a second line inside it. `actionClasses` gives a plain anchor the same look, for a page
   without a script.
 - **TextLink**: a link on a line of its own, 44 px high, at 600, with a faint underline that is full under a pointer;
-  `quiet` is `text-small` at 500 in `ink-2`.
+  `quiet` is `text-small` at 500 in `ink-2`, and its words turn `ink` under a pointer.
 - **IconButton**: one icon in a 44 px square, `wash` under a pointer, 0.94 pressed. Its `aria-label` is required.
 - **Choice**: one of a few, as toggle buttons with exactly one pressed, never radio buttons. The arrows move the focus,
   Enter or Space chooses, and pressing the chosen one keeps it. The options share one row, and a label of two words
