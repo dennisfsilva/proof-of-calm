@@ -21,13 +21,19 @@ const SHADES = [
 const meta = {
   title: 'Foundations/Shades',
   render: () => (
-    <ol aria-label="Shades of age">
-      {SHADES.map(([held, shade]) => (
-        <li key={held} className={`flex min-h-action items-center px-pad text-body ${shade}`}>
-          {held}
-        </li>
-      ))}
-    </ol>
+    <div className="flex flex-col gap-stack-md">
+      <div className="px-pad text-body">
+        <p>A shade deeper for every full year held.</p>
+        <p lang="pt-PT">Um tom mais escuro por cada ano completo.</p>
+      </div>
+      <ol aria-label="Shades of age">
+        {SHADES.map(([held, shade]) => (
+          <li key={held} className={`flex min-h-action items-center px-pad text-body ${shade}`}>
+            {held}
+          </li>
+        ))}
+      </ol>
+    </div>
   ),
 } satisfies Meta;
 
