@@ -135,8 +135,9 @@ owns the pipeline around them and its security model.
    the changed leaf's path (`card.allowances[0]`); a pending change's `item` is a file too, and its
    `status` is `proposed`, `enacted` or `in-force`. Each file reviewed gets a `reviewed` row: the
    sources read of those it cites, the confidence and its reason. Bookkeeping needs no change row:
-   `accessed`, `reviewedBy` and `status.confidence`. The agent never sets `lastReviewed` or
-   `nextReviewDue`; the owner sets `lastReviewed` in the flip (§8), once every source was read.
+   `accessed`, `reviewedBy` and `status.confidence`. The agent never sets `lastReviewed`,
+   `nextReviewDue` or `holdingRuleWords.checked`; the owner sets them in the flip (§8), once every
+   source was read.
    A changed translation leaf gets a change row too, its `item` the English file's under
    `i18n/<locale>/` and its quote, date and reason the English row's, and no `reviewed` row: its
    `lastReviewed` is its English file's.
@@ -158,8 +159,8 @@ owns the pipeline around them and its security model.
    (`tools/content-review/rows.ts`): a changed leaf with no row, a row for a leaf that did not
    change, a changed module with no row, a changed file (a module too, a translation not) with no
    `reviewed` row,
-   and any change to `lastReviewed` or `nextReviewDue` (in a module, any changed line naming either)
-   are refused; the generated rules files, a locale's too, are skipped. A refusal leaves the index as it found
+   and any change to `lastReviewed`, `nextReviewDue` or `holdingRuleWords.checked` (in a module, any
+   changed line naming either of the first two) are refused; the generated rules files, a locale's too, are skipped. A refusal leaves the index as it found
    it. Without `--dry` at origin/main it first refuses, changing nothing, a HEAD other than
    origin/main, then a failed fetch of the agent/ branches or a gh that is missing, logged out or
    offline, and takes the day's first free name. When nothing is refused, it renders the body,
@@ -368,8 +369,10 @@ the archive's next quarterly file is published. The private store is never cited
    the agent never sets (its finish refuses a change, `tools/content-review/rows.ts`): the Taxes
    module's (`packages/content/learn/taxes-where-you-live.mdx`) to the next date of the full review
    in §2 (`docs/EDUCATION.md` §4), since its page says the review is overdue from the day after that
-   date; a partial review leaves it as it was. An `accessed` later than an unchanged `lastReviewed`
-   then fails the flip: `accessed-after-review` in `pnpm validate:content` on a template's or the
+   date; a partial review leaves it as it was. A profile's `holdingRuleWords.checked`, where it has
+   one, moves to the same day as `lastReviewed`, by your hand too, and a partial review leaves it.
+   An `accessed` later than an unchanged `lastReviewed` then fails the flip:
+   `accessed-after-review` in `pnpm validate:content` on a template's or the
    cycles file's `drawdowns` row, `packages/content/src/facts.test.ts` on a fact. So after a
    partial review the agent leaves those `accessed` dates as they were and gives the read day in
    the change row (the skill's §4 step 1); revert one it set, or review the whole file. Bump `status.version`,

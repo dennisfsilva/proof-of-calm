@@ -141,7 +141,7 @@ export const CountryProfileSchema = z.object({
   holdingRuleWords: z.object({            // the sentence and the conditions docs/LEGAL.md §4 approves, copied whole; not the card's `holdingRuleText`. Absent where a country has none yet
     sentence: z.string().max(160),        // the core takes this one as `holdingRuleSentence` (docs/DOMAIN.md §4)
     conditions: z.array(z.string().max(400)).min(1),   // the paragraphs behind "Conditions and source" on the new screens, one each; `holdingRuleConditions` stays as it is for the app as built. A ruling that §4 mentions without approved words is not entered
-    checked: CalendarDate,                // the day the words were last checked; the line that says so is the screen's, never a text here
+    checked: CalendarDate,                // the day the words were last checked; the line that says so is the screen's, never a text here. Set by the pull request that writes or corrects the words, which the owner merges; after that by the owner, with `lastReviewed` (docs/CONTENT-OPS.md §8), never by the review agent
   }).optional(),
   lotRule: z.enum(['fifo', 'lifo', 'average', 'pooled', 'specific', 'unspecified']),
   lotScope: z.enum(['global', 'per-venue']),                  // Portugal: FIFO per platform; Germany and the US: per wallet or account

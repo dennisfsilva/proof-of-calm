@@ -332,7 +332,8 @@ describe('propose', { timeout: 90_000 }, () => {
       writeFileSync(draft, JSON.stringify({ date: '2026-11-10', model: 'm', countries: [], changes: [row], ...lists }));
       const args = [SCRIPT, 'finish', '--dry', '--draft', draft];
       const result = spawnSync(process.execPath, args, { cwd: repo, encoding: 'utf8', env: ENV });
-      const owner = 'the agent never sets lastReviewed or nextReviewDue; the owner sets lastReviewed in the flip';
+      const owner =
+        'the agent never sets lastReviewed, nextReviewDue or holdingRuleWords.checked; the owner sets them in the flip';
       expect(result.stdout.trim().split('\n')).toEqual([
         `draft: ${MODULE}: a line with lastReviewed or nextReviewDue changed; ${owner} (docs/CONTENT-OPS.md §8)`,
         'finish: refused, 1 problems; nothing committed, the index as found',
