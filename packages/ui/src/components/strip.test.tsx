@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Strip } from './strip';
+
+// jsdom measures nothing and has no canvas and no ResizeObserver, and the app's screens are tested in it.
+
+afterEach(cleanup);
+
+const strip = (raised = '') => (
+  <Strip
+    stripes={[
+      { id: 'a', year: 2025, years: 1, share: 0.5 },
+      { id: 'b', year: 2026, years: 0, share: 0.5 },
+    ]}
+    line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
+    raised={raised}
+  />
+);
+
+describe('Strip without a browser’s measures', () => {
+  it('keeps the server’s picture, and ends without an error', () => {
+    const { container, unmount } = render(strip());
+    const server = document.createElement('div');
+    server.innerHTML = renderToString(strip());
+    expect(container.innerHTML).toBe(server.innerHTML);
+    expect(container.querySelector('rect')?.getAttribute('width')).toMatch(/%$/);
+    unmount();
+  });
+
+  it('holds the raised stripe’s two bars while none is raised, so that a script can raise one', () => {
+    const group = () => document.querySelector('[data-slot="strip-raised"]');
+    const { rerender } = render(strip());
+    const bars = [...(group()?.querySelectorAll('rect') ?? [])];
+    expect(bars).toHaveLength(2);
+    expect(group()?.hasAttribute('data-up')).toBe(false);
+
+    rerender(strip('b'));
+    expect([...(group()?.querySelectorAll('rect') ?? [])]).toEqual(bars);
+    expect(group()?.hasAttribute('data-up')).toBe(true);
+
+    rerender(strip('gone'));
+    expect(group()?.hasAttribute('data-up')).toBe(false);
+  });
+});
