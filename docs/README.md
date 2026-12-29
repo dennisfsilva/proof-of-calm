@@ -12,7 +12,7 @@ plugin (ADR-0046).
 | `BRAND.md` | The idea, the voice with examples in English and Portuguese, one word for each thing, the identity, the strip, and how words and screens are judged (ADR-0066) |
 | `UX.md` | Every page of the public site and every screen of the app: the map, the rules they share, the first visit, the flows and their states, the pictures, the desktop layout, accessibility (ADR-0067). The pictures are in `design-reference/` |
 | `BUILD-PROMPT.md` | What this repository adds to the process: the commands and limits it declares, the rule for adding anything and the stop rule, the high-risk classes and their gates, what only the owner does, the known gaps, the milestone report |
-| `BRIEF-LESSONS.md` | The brief lessons of M1 to M3, moved from `BUILD-PROMPT.md` on 2026-12-07; the planner searches it per branch |
+| `BRIEF-LESSONS.md` | The brief lessons of M1 to M4, moved from `BUILD-PROMPT.md` on 2026-12-07; the planner searches it per branch |
 | `ROADMAP.md` | Milestones M0–M5 with acceptance criteria, the tests that prove them, the sessions, the weeks and the gates outside the code. M0 to M3 stand as they were built; M4 and M5 were written again on 2026-12-27 (ADR-0070 to ADR-0072) |
 | `DOMAIN.md` | The behavioural specification of `packages/core`, extracted from the first prototype, the dca-plan planner, and extended |
 | `ARCHITECTURE.md` | Repository layout, package boundaries, the dependency rule, feature folders, naming |

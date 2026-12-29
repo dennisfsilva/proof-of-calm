@@ -156,8 +156,9 @@ profile or a message namespace answers them from memory through the `vi.mock` fa
 ## 3. Responsiveness is tested, not assumed
 
 Seven Playwright projects (ADR-0024), each running every flow but the request-level specs (desktop
-only), three specs on iphone and desktop only (`language.spec.ts`, `import-failure.spec.ts` and
-`app-document.spec.ts`), and the long-date and German layout specs (`language-layout.spec.ts`, `language-layout-de.spec.ts`,
+only), five specs on iphone and desktop only (`language.spec.ts`, `record-language.spec.ts`,
+`templates-language.spec.ts`, `import-failure.spec.ts` and `app-document.spec.ts`), and the long-date
+and German layout specs (`language-layout.spec.ts`, `language-layout-de.spec.ts`,
 `onboarding-language-layout-de.spec.ts`, `plan-language-layout-de.spec.ts` and
 `settings-language-layout-de.spec.ts`, android-small and zoom-125 only): two phones (one WebKit), a tablet, two desktops, a 125 % text-zoom
 phone and a reduced-motion phone, defined in `apps/web/playwright.config.ts` (the four lists are

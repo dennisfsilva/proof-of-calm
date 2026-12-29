@@ -31,9 +31,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
 - What the approved reference does not draw is drawn there first, in both languages, and shown to the owner.
   The pull request that brings it is labelled `needs-owner`. After three days without an answer the session
   builds it as drawn and says so on the tracker; nothing opens to people before the owner has said yes.
-- Brief lessons: `docs/BRIEF-LESSONS.md`, 376 lessons, 324 of them from M1 and M2. The planner
-  searches it for each branch's paths and kind of change and quotes the lessons that match in the
-  design note; a new lesson goes there.
+- Brief lessons: `docs/BRIEF-LESSONS.md`. The planner searches it for each branch's paths and kind of
+  change and quotes the lessons that match in the design note; a new lesson goes there.
 
 ## High-risk classes and their empirical gates (the PR body's Proof section names one)
 
