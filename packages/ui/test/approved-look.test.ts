@@ -95,7 +95,7 @@ describe('the approved look’s tokens', () => {
       expect(steps).toHaveLength(10);
       for (const [name, size] of steps) {
         expect(size, name).toMatch(/^[\d.]+rem$/);
-        expect(Number.parseFloat(size) * 16, name).toBeGreaterThanOrEqual(12.5);
+        expect(Number(size.replace('rem', '')) * 16, name).toBeGreaterThanOrEqual(12.5);
         expect([`${name}-leading`, `${name}-tracking`].filter((part) => !tokens.has(part))).toEqual([]);
       }
     }
