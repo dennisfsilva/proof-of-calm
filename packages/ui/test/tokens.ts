@@ -1,11 +1,13 @@
-// Reads src/styles/tokens.css into the colour values each theme ends up with, for the token tests. The
-// file's shape is fixed (src/styles/tokens.css): hex blocks first, the same scopes again with OKLCH
-// inside @supports, so the parser only needs nested blocks and declarations.
+// Reads the token stylesheets for the token tests: the colour values each theme of the planner's look ends
+// up with (src/styles/planner.css), and what any token computes to on a page. The files' shape is fixed:
+// hex blocks first, the same scopes again with OKLCH inside @supports, so the parser only needs nested
+// blocks and declarations.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { hexToLinear, oklchToLinear, type Rgb } from './colour';
 
 const TOKENS_CSS = fileURLToPath(new URL('../src/styles/tokens.css', import.meta.url));
+const PLANNER_CSS = fileURLToPath(new URL('../src/styles/planner.css', import.meta.url));
 
 type Block = { prelude: string; declarations: Map<string, string>; children: Block[] };
 
@@ -47,9 +49,9 @@ function findBlock(blocks: readonly Block[], path: readonly string[]): Block | u
   return block === undefined || rest.length === 0 ? block : findBlock(block.children, rest);
 }
 
-const LIGHT = ':root';
-const DARK_MEDIA = ['@media (prefers-color-scheme: dark)', ':root:not([data-theme="light"])'] as const;
-const DARK_ATTRIBUTE = ':root[data-theme="dark"]';
+const LIGHT = ':root[data-look="planner"]';
+const DARK_MEDIA = ['@media (prefers-color-scheme: dark)', `${LIGHT}:not([data-theme="light"])`] as const;
+const DARK_ATTRIBUTE = `${LIGHT}[data-theme="dark"]`;
 const SUPPORTS = '@supports (color: oklch(0 0 0))';
 
 export type Scopes = {
@@ -61,15 +63,18 @@ export type Scopes = {
   darkAttributeOklch: Map<string, string>;
 };
 
-export function readScopes(css = readFileSync(TOKENS_CSS, 'utf8')): Scopes {
-  const blocks = parseBlocks(css);
+/** The planner's scopes. Its focus ring is the one colour the block leaves to tokens.css, so it is read there. */
+export function readScopes(): Scopes {
+  const blocks = parseBlocks(readFileSync(PLANNER_CSS, 'utf8'));
+  const focus = findBlock(parseBlocks(readFileSync(TOKENS_CSS, 'utf8')), [':root'])?.declarations.get('--focus');
+  if (focus === undefined) throw new Error('tokens.css declares no --focus');
   const declarations = (path: readonly string[]) => {
     const block = findBlock(blocks, path);
-    if (block === undefined) throw new Error(`tokens.css has no block ${path.join(' > ')}`);
+    if (block === undefined) throw new Error(`planner.css has no block ${path.join(' > ')}`);
     return block.declarations;
   };
   return {
-    lightHex: declarations([LIGHT]),
+    lightHex: new Map([...declarations([LIGHT]), ['--focus', focus]]),
     lightOklch: declarations([SUPPORTS, LIGHT]),
     darkMediaHex: declarations(DARK_MEDIA),
     darkMediaOklch: declarations([SUPPORTS, ...DARK_MEDIA]),

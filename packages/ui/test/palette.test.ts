@@ -4,7 +4,7 @@ import { merge, readScopes, resolve } from './tokens';
 
 // The dataviz validator's checks on the coin palette, re-implemented (docs/DESIGN.md §4 and §10, ADR-0022):
 // all pairs, light against the background and dark against the surface. Run on every change to
-// tokens.css, as part of the unit tests.
+// planner.css, as part of the unit tests.
 const BAND = { light: [0.43, 0.77], dark: [0.48, 0.67] } as const;
 const MIN_CHROMA = 0.1;
 const CVD_TARGET = 8;
