@@ -53,10 +53,11 @@ the person's own purchases keep the thing exposed whatever the words say (BS9).
 ## The evidence
 
 All passages were read on 29 December 2026. BS1 to BS17 were read by one agent, fetched again by a second, and corrected
-after that. BS18 to BS28 were named by the second and fetched again by the agent that made the corrections. A script
-checked every quote word for word against a saved copy of its source; only white space, hyphens at a line's end and page
-heads were ignored. "[…]" marks an omission. Translations are this file's own. "Binds" says whether the text is law in
-Portugal.
+after that. BS18 to BS28 were named by the second and fetched again by the agent that made the corrections. BS29 was
+added later that day: another agent had read it from a summary of the page, and the one that wrote it here fetched the
+page and read it word for word. A script checked every quote word for word against a saved copy of its source; only
+white space, hyphens at a line's end and page heads were ignored. "[…]" marks an omission. Translations are this file's
+own. "Binds" says whether the text is law in Portugal.
 
 ### The law
 
@@ -70,6 +71,7 @@ Portugal.
 | BS22 | "Considera-se publicidade, para efeitos do presente diploma, qualquer forma de comunicação feita por entidades de natureza pública ou privada, no âmbito de uma actividade comercial, industrial, artesanal ou liberal, com o objectivo directo ou indirecto de:" "a) Promover, com vista à sua comercialização ou alienação, quaisquer bens ou serviços" (Advertising is any form of communication, made in the course of a trade, industry, craft or profession, that aims directly or indirectly to promote any goods or services for sale.) | [Código da Publicidade, Decreto-Lei n.º 330/90, art. 3.º, n.º 1](https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=390&tabela=leis), the Lisbon prosecutor's office's copy | Yes. It defines the word for that decree; the opinion of BS13 uses it for art. 12.º |
 | BS23 | "Não é permitido o recurso à analogia para qualificar um facto como crime, […]" "Só é punível o facto praticado com dolo ou, nos casos especialmente previstos na lei, com negligência." "Quando a realização de um facto que preenche um tipo de crime for representada como consequência possível da conduta, há dolo se o agente actuar conformando-se com aquela realização." (An act may not be made a crime by analogy. Only intent is punished, unless the law names negligence. Whoever sees that the conduct may be the crime, and goes on accepting that, acts with intent.) | [Código Penal, arts. 1.º, n.º 3, 13.º and 14.º, n.º 3](https://pgdlisboa.pt/leis/lei_print_articulado.php?nid=109&tabela=leis), the Lisbon prosecutor's office's copy | Yes |
 | BS28 | "É punido com pena de prisão até 1 ano ou com pena de multa até 120 dias, quem, em violação do disposto no artigo 4.º:" "Na mesma pena incorre quem praticar qualquer ato previsto no n.º 4 do artigo 4.º sem estar habilitado para o efeito." "Os atos praticados em violação dos artigos 4.º e 7.º a 9.º presumem-se culposos, para efeitos de responsabilidade civil" (The first and the last are parts of sentences. The crime reaches any act listed in art. 4.º, n.º 4, by somebody not allowed to do it: up to one year in prison, or a fine of up to 120 days. In a civil claim for damages, fault is presumed.) The fines for advertising are EUR 500 to 2,500 for a person and EUR 1,250 to 5,000 for a company; for repeat offenders EUR 5,000 to 12,500 and EUR 10,000 to 25,000. | [Lei n.º 10/2024, art. 11.º, n.os 1 and 2, art. 15.º, n.º 1, and art. 12.º, n.os 2 and 3](https://files.diariodarepublica.pt/1s/2024/01/01400/0011200117.pdf), the official journal | Yes |
+| BS29 | "Cada dia de multa corresponde a uma quantia entre (euro) 5 e (euro) 500, que o tribunal fixa em função da situação económica e financeira do condenado e dos seus encargos pessoais." (Each day of fine is an amount between EUR 5 and EUR 500, which the court sets by the convicted person's economic and financial situation and personal expenses.) | [Código Penal, art. 47.º, n.º 2](https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=109&tabela=leis), the Lisbon prosecutor's office's copy, which writes "(euro)" for the sign | Yes |
 
 ### The courts
 
@@ -204,7 +206,8 @@ either. The page could fail that test by its words alone, with a harmless tool b
 
 ### What it would cost to be wrong
 
-- **The crime**: up to one year in prison, or a fine of up to 120 days (BS28). It needs a complaint, which either order
+- **The crime**: up to one year in prison, or a fine of up to 120 days (BS28). The court sets each day between EUR 5 and
+  EUR 500, by the person's means (BS29), so 120 days are EUR 600 to EUR 60,000. It needs a complaint, which either order
   can file (BS2), and the orders may join the case as assistants to the prosecutor (art. 11.º, n.º 5). It needs intent,
   and to go on while accepting that the act may be the crime counts as intent (BS23). So a written record that the risk
   was seen, this file included, would not help.
@@ -287,9 +290,9 @@ make the thing a consultation on purpose, which the product does not want to be.
 
 ## The second read
 
-ADR-0062 asks that a second agent fetches each source again. All reads are of 29 December 2026. The second agent compared
-every quote with its own fresh copy by a script. H4 and O1 are passages of `docs/research/legal-rework-2026-12.md` that
-this file rests on.
+ADR-0062 asks that a second agent fetches each source again. All reads are of 29 December 2026. The second agent
+compared every quote with its own fresh copy by a script; the last three rows say for themselves who read what. H4 and
+O1 are passages of `docs/research/legal-rework-2026-12.md` that this file rests on.
 
 ### The verification table
 
@@ -317,6 +320,8 @@ this file rests on.
 | O1.q4 | A tool on this market sells a test of a planned sale | The same file | The company's page | Found and read the same way |
 | The trap of 19 October 2010 | The Lisbon ruling decides nothing here | The judicial council's database | The same | Found and read the same way |
 | BS18, BS19, BS20, BS21, BS22, BS23, BS24, BS25, BS26, BS27, BS28 | What the first read had left out or could not open | Named by the second agent, from its own copies | Fetched again and checked by the agent that made the corrections | Found |
+| BS29 | What a day of fine is worth | The prosecutor's office's copy, by another agent, from a summary of the page and not word for word | The same page, word for word, by the agent that added the passage | Found and read the same way. The court looks at personal expenses as well as means |
+| The government's bill, Proposta de Lei n.º 96/XV/1.ª (no id) | It would have kept these acts open to people outside the order whom the law allows | The copy on another professional order's page | The same copy, by the agent that added BS29 | Found and read the same way, in the bill's art. 51.º, as a new art. 1.º, n.º 9, of Lei n.º 49/2004. The law's text has no such clause |
 
 ### The corrections made after it
 
@@ -337,3 +342,5 @@ this file rests on.
 - An opinion of the bar or an answer of the consumer authority measures the risk and does not settle the question.
 - The first trap told the court's own words as the losing side's; it now keeps the two apart.
 - "What this corrects" quotes the earlier file's own words, and names the two sentences of `docs/LEGAL.md`.
+- Added later the same day: what a day of fine is worth (BS29), with the sum for 120 days, and a row for the quote from
+  the government's bill, which had none.
