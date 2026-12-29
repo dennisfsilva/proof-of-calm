@@ -31,8 +31,8 @@ and the Lighthouse config. No business logic of its own.
 Rules and the tool that checks each:
 
 - Headers and CSP are what `docs/SECURITY.md` §4 lists: static, written into `vercel.json` by
-  `scripts/vercel-config.ts` from `lib/security`, hashed (the two inline scripts of the shell), no
-  third-party origin in `script-src`, no `unsafe-eval`, no `unsafe-inline`. `lib/vercel-config.test.ts`
+  `scripts/vercel-config.ts` from `lib/security`, hashed (the two inline scripts that both apps'
+  documents carry), no third-party origin in `script-src`, no `unsafe-eval`, no `unsafe-inline`. `lib/vercel-config.test.ts`
   fails while the committed file differs from the code; `lib/security/*.test.ts` pin the policy;
   the e2e suite asserts zero CSP violations on every page (`e2e/csp.spec.ts`).
 - Every handler in `server/api.ts` validates its input with zod and answers CORS only for the

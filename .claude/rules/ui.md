@@ -23,9 +23,10 @@ docs:
 # packages/ui
 
 Tokens, components and charts. The look is decided in `docs/BRAND.md` and drawn in the approved
-reference (`docs/design-reference/README.md`). `docs/DESIGN.md` owns every colour, type size,
-spacing step and radius as built; a component carries none of them as literals. Until the planner
-leaves there are two looks: the approved one by default, the planner's under `data-look="planner"`.
+reference (`docs/design-reference/README.md`). `packages/ui/src/styles` holds every colour, type size,
+spacing step and radius (`tokens.css`, and `planner.css` for the planner); `docs/DESIGN.md` says what
+each is for. A component carries none of them as literals. Until the planner leaves there are two
+looks: the approved one by default, the planner's under `data-look="planner"`.
 
 Rules and the tool that checks each:
 
