@@ -25,14 +25,33 @@ const chosen = (group: HTMLElement) =>
     .getAllByRole('button', { pressed: true })
     .map((option) => option.textContent);
 
+/** The group's box inside its border: what lies outside is cut. */
+const inside = (group: HTMLElement) => {
+  const { left, right, top, bottom } = group.getBoundingClientRect();
+  const edge = Number.parseFloat(getComputedStyle(group).borderTopWidth);
+  return { left: left + edge, right: right - edge, top: top + edge, bottom: bottom - edge };
+};
+
+/** What the group shows of an option. */
+const shown = (option: HTMLElement, group: HTMLElement) => {
+  const own = option.getBoundingClientRect();
+  const room = inside(group);
+  return {
+    left: Math.max(own.left, room.left),
+    right: Math.min(own.right, room.right),
+    top: Math.max(own.top, room.top),
+    bottom: Math.min(own.bottom, room.bottom),
+  };
+};
+
 export const HowFarBack: Story = {
   play: async ({ args, canvas }) => {
     const group = canvas.getByRole('group', { name: 'How far back' });
     await expect(chosen(group)).toEqual(['All']);
     for (const option of within(group).getAllByRole('button')) {
-      const { width, height } = option.getBoundingClientRect();
-      await expect(height).toBeCloseTo(44, 1);
-      await expect(width).toBeGreaterThanOrEqual(44);
+      const { left, right, top, bottom } = shown(option, group);
+      await expect(bottom - top).toBeCloseTo(44, 1);
+      await expect(right - left).toBeGreaterThanOrEqual(44);
     }
 
     // The arrows move and choose nothing; Enter chooses.
@@ -108,11 +127,63 @@ export const States: Story = {
       ['solid', '-5px', token('--on-ink')],
     ]);
 
-    // A line between two options, none before the first.
-    const lines = within(canvas.getByRole('group', { name: 'At rest' }))
+    // A line between two options: the first one's lies under the group's edge.
+    const group = canvas.getByRole('group', { name: 'At rest' });
+    const edge = inside(group).left;
+    const lines = within(group)
       .getAllByRole('button')
-      .map((option) => getComputedStyle(option).borderLeftWidth !== '0px');
+      .map((option) => {
+        const { borderLeftStyle, borderLeftWidth } = getComputedStyle(option);
+        const inner = option.getBoundingClientRect().left + Number.parseFloat(borderLeftWidth);
+        return borderLeftStyle === 'solid' && inner > edge + 0.1;
+      });
     await expect(lines).toEqual([false, true, true]);
+  },
+};
+
+const OWNERS = ['Três semanas', 'Três anos', 'Onze anos'];
+const KINDS = ['Compra', 'Venda', 'Transferência'];
+const named = (labels: readonly string[]) => labels.map((label) => ({ value: label, label }));
+
+// The narrowest phone's column with text at 200 %: words that do not fit side by side go below each other, whole.
+export const LargeText: Story = {
+  // The play sets the size, since the preview's text-size toolbar sets its own when the story mounts.
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div lang="pt-PT" className="flex w-[280px] flex-col gap-stack-lg">
+      <Choice aria-label="De quem é o registo" options={named(OWNERS)} />
+      <Choice aria-label="O que adicionar" options={named(KINDS)} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const groups = ['De quem é o registo', 'O que adicionar'].map((name) => canvas.getByRole('group', { name }));
+    const rows = (group: HTMLElement) =>
+      new Set([...group.children].map((option) => Math.round(option.getBoundingClientRect().top))).size;
+    const cut = (group: HTMLElement) =>
+      within(group)
+        .getAllByRole('button')
+        .filter((option) => {
+          const words = document.createRange();
+          words.selectNodeContents(option);
+          const room = shown(option, group);
+          return [...words.getClientRects()].some(
+            (word) =>
+              word.left < room.left || word.right > room.right || word.top < room.top || word.bottom > room.bottom,
+          );
+        })
+        .map((option) => option.textContent);
+
+    // At 100 % each stands in one row, as drawn.
+    for (const [size, high] of [
+      ['100%', [1, 1]],
+      ['200%', [2, 3]],
+    ] as const) {
+      document.documentElement.style.fontSize = size;
+      await expect(groups.map(cut), size).toEqual([[], []]);
+      await expect(groups.map(rows), size).toEqual(high);
+    }
   },
 };
 
