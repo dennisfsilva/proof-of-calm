@@ -580,9 +580,9 @@ the number is made at the server from what arrived. CN23 is on this side too, if
 supplying the service; that step is ours. We find the second side stronger. No text read decides it.
 
 Until it is settled, the default of `docs/LEGAL.md` §9 fits: count by the method, the path and the UTC day and nothing
-else of the request, tell of the count in the privacy notice, and never say that the law exempts it. The app's part is not built yet.
-The public page's part runs until that page goes, which is planned for 28 February 2027, so it is the owner's to weigh
-now.
+else of the request, tell of the count in the privacy notice, and never say that the law exempts it. The app's part is
+not built yet. The public page's part runs until that page goes, which is planned for 28 February 2027, so it is the
+owner's to weigh now.
 
 ### Question 2
 
