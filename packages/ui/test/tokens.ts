@@ -101,6 +101,7 @@ const CONDITIONS = new Map<string, (context: Context) => boolean>([
   ['@media (prefers-color-scheme: dark)', ({ system }) => system === 'dark'],
   ['@media (prefers-reduced-motion: reduce)', ({ systemMotion }) => systemMotion === 'reduce'],
   ['@media (width >= 37.5rem)', ({ width }) => width >= 600],
+  ['@media (width >= 56.25rem)', ({ width }) => width >= 900],
   ['@media (width < 48rem)', ({ width }) => width < 768],
   ['@supports (color: oklch(0 0 0))', ({ oklch }) => oklch],
 ]);

@@ -5,7 +5,10 @@ import { extendTailwindMerge } from 'tailwind-merge';
 // reaches a page. tailwind-merge reads conflicts from its own copy of the theme scales; ours replace
 // Tailwind's (src/styles/theme.css), so it is told about them: without this, `text-13` would be taken
 // for a colour next to `text-ink-2`. A test keeps these lists equal to theme.css.
-export const TEXT_SIZES = ['12', '13', '14', '16', '18', '20', '24', '28', '32', '40'] as const;
+export const TEXT_SIZES = [
+  ...(['12', '13', '14', '16', '18', '20', '24', '28', '32', '40'] as const),
+  ...(['fine', 'small', 'body', 'lead', 'title', 'head', 'display', 'hero', 'figure', 'age'] as const),
+];
 export const SPACING_ALIASES = [
   'inset-sm',
   'inset',
@@ -20,6 +23,8 @@ export const SPACING_ALIASES = [
   'target-gap',
   'row',
   'chart-hit',
+  'pad',
+  'action',
 ] as const;
 
 const merge = extendTailwindMerge({
@@ -27,6 +32,8 @@ const merge = extendTailwindMerge({
   extend: {
     theme: {
       spacing: [...SPACING_ALIASES],
+      'font-weight': ['strong'],
+      radius: ['control'],
       tracking: ['heading'],
       ease: ['enter', 'exit'],
       shadow: ['overlay'],
@@ -35,9 +42,13 @@ const merge = extendTailwindMerge({
   },
 });
 
-/** The classes of `className` that a later utility for the same property overrides. */
+/**
+ * The classes of `className` that a later utility for the same property overrides, and `nums` beside
+ * `font-serif`: Besley's figures line up only at weight 400, so no column is set in it (docs/DESIGN.md §5).
+ */
 export function classConflicts(className: string): string[] {
   const kept = new Set(merge(className).split(' '));
+  if (kept.has('font-serif')) kept.delete('nums');
   return className.split(/\s+/).filter((name) => name !== '' && !kept.has(name));
 }
 

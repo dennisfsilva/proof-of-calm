@@ -24,6 +24,7 @@
   --on-accent: #110f0d;
   --positive: #146720;
   --negative: #b63039;
+  --selection: var(--surface-3);
 
   /* Coins, then the extended palette for other coins, light (docs/DESIGN.md §4) */
   --coin-btc: #cb5a00;
@@ -68,6 +69,10 @@
   --type-32-leading: 1.2;
   --type-40: 2.5rem; /* the portfolio number */
   --type-40-leading: 1.1;
+  --type-body: var(--type-16);
+  --type-body-leading: 1.5;
+  --heading-face: var(--typeface-text);
+  --heading-weight: 600;
   --heading-tracking: -0.01em;
 
   /* Spacing (docs/DESIGN.md §6): a 4 px base in rem, so text zoom scales the layout */
@@ -88,6 +93,7 @@
   --corner-md: 8px; /* buttons, inputs, menus, text chips */
   --corner-lg: 14px; /* cards, sheets, dialogs */
   --corner-full: 9999px; /* the now dot, pills */
+  --radius: var(--corner-lg); /* shadcn's base radius, for any vendor class that still reads it */
 
   /* Motion (docs/DESIGN.md §6) */
   --easing-enter: cubic-bezier(0.2, 0, 0, 1);

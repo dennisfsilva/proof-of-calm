@@ -59,15 +59,16 @@
     background-color: var(--background);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: var(--type-16);
-    line-height: var(--type-16-leading);
+    font-size: var(--type-body);
+    line-height: var(--type-body-leading);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-weight: var(--weight-semibold);
+    font-family: var(--heading-face);
+    font-weight: var(--heading-weight);
     letter-spacing: var(--heading-tracking);
   }
 
@@ -101,7 +102,7 @@
   }
 
   ::selection {
-    background-color: var(--surface-3);
+    background-color: var(--selection);
     color: var(--ink);
   }
 
