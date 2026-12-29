@@ -1,0 +1,259 @@
+import { describe, expect, it } from 'vitest';
+import { randomStrips } from './strip.testing';
+import {
+  drawStripes,
+  layStripes,
+  raisedBar,
+  type StripBox,
+  type StripeShape,
+  stripeAt,
+  stripeByKey,
+} from './strip-layout';
+
+const PHONE: StripBox = { width: 390, dots: 1, yearGap: 3.5 };
+
+/** One stripe per share, each of the year beside it (or all of one year), none a full year old. */
+const stripes = (shares: readonly number[], years: number | readonly number[] = 2025): StripeShape[] =>
+  shares.map((share, index) => ({
+    id: `p${index}`,
+    year: typeof years === 'number' ? years : (years[index] ?? 0),
+    years: 0,
+    share,
+  }));
+const equal = (count: number, perYear = count) =>
+  stripes(
+    Array.from({ length: count }, () => 1),
+    Array.from({ length: count }, (_, index) => 2000 + Math.floor(index / perYear)),
+  );
+const edges = (list: readonly StripeShape[], box: StripBox) =>
+  layStripes(list, box).cells.map(({ x0, x1 }) => [x0, x1]);
+
+const FIRST = layStripes(stripes([0.5, 0.25, 0.25], [2024, 2025, 2025]), PHONE);
+
+describe('layStripes', () => {
+  it('shares the width by cost and leaves a gap where the year changes', () => {
+    expect(FIRST.gap).toBe(3.5);
+    expect(FIRST.cells.map(({ x0, x1 }) => [x0, x1])).toEqual([
+      [0, 193],
+      [197, 293],
+      [293, 390],
+    ]);
+    expect(edges(equal(2, 1), { width: 101, dots: 1, yearGap: 3 })).toEqual([
+      [0, 49],
+      [52, 101],
+    ]);
+  });
+
+  it('keeps the gaps to 12 % of the width, and each to a pixel', () => {
+    const quarterly = layStripes(equal(60, 4), PHONE);
+    expect(quarterly.gap).toBeCloseTo(3.343, 3);
+    expect(quarterly.cells.at(-1)?.x1).toBe(390);
+    expect(layStripes(equal(60, 1), PHONE).gap).toBe(1);
+  });
+
+  it('puts the edges on device pixels', () => {
+    expect(edges(equal(3), { ...PHONE, width: 100, dots: 2 })).toEqual([
+      [0, 33.5],
+      [33.5, 66.5],
+      [66.5, 100],
+    ]);
+  });
+
+  it('lays nothing, one stripe, and stripes that cost nothing', () => {
+    expect(layStripes([], PHONE)).toEqual({ cells: [], gap: 0 });
+    expect(edges(equal(1), PHONE)).toEqual([[0, 390]]);
+    expect(edges(stripes([0, 0]), PHONE)).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
+  });
+
+  it('never overlaps a stripe and never leaves the strip, whatever its width', () => {
+    for (const { list, box } of randomStrips(100)) {
+      for (const width of [box.width, box.width + 0.7, 0]) {
+        let end = 0;
+        for (const { x0, x1 } of layStripes(list, { ...box, width }).cells) {
+          expect(x0).toBeGreaterThanOrEqual(end);
+          expect(x1).toBeGreaterThanOrEqual(x0);
+          end = x1;
+        }
+        expect(end).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+});
+
+describe('drawStripes', () => {
+  /** The one seam of two equal stripes of one year, each `width` wide. */
+  const seamAt = (width: number, dots: number) => {
+    const { solid, soft, faint } = drawStripes(layStripes(equal(2), { width: width * 2, dots, yearGap: 5 }), dots);
+    return { solid: solid.map((bar) => bar.width), soft: soft.map((bar) => bar.width), faint: faint.length };
+  };
+
+  it('cuts the seam from the left stripe, and none where the year changes', () => {
+    expect(drawStripes(FIRST, 1)).toEqual({
+      runs: [
+        { x: 0, width: 193, years: 0 },
+        { x: 197, width: 193, years: 0 },
+      ],
+      solid: [{ x: 291, width: 2 }],
+      soft: [],
+      faint: [],
+    });
+  });
+
+  it('draws neighbours of one year and one shade as one block', () => {
+    const list = stripes([1, 1, 1, 1], [2024, 2024, 2024, 2025]).map((stripe, index) => ({
+      ...stripe,
+      years: index < 2 ? 1 : 0,
+    }));
+    const { runs } = drawStripes(layStripes(list, { ...PHONE, width: 403.5, dots: 2 }), 2);
+    expect(runs).toEqual([
+      { x: 0, width: 200, years: 1 },
+      { x: 200, width: 100, years: 0 },
+      { x: 303.5, width: 100, years: 0 },
+    ]);
+  });
+
+  it('makes the seam finer as the stripes get narrower', () => {
+    expect([1, 2, 3].map((dots) => seamAt(16, dots).solid)).toEqual([[2], [2], [2]]);
+    for (const width of [5, 15]) {
+      const widths = [1, 2, 3].map((dots) => seamAt(width, dots).solid[0]);
+      expect(widths).toEqual([1, 1.5, 4 / 3]);
+    }
+    for (const width of [3, 4]) {
+      const widths = [1, 2, 3].map((dots) => seamAt(width, dots).soft[0]);
+      expect(widths).toEqual([1, 0.5, 2 / 3]);
+    }
+    expect(seamAt(2, 2)).toEqual({ solid: [], soft: [], faint: 1 });
+  });
+
+  it('parts stripes of three device pixels with a faint line of one', () => {
+    const { faint } = drawStripes(layStripes(equal(3), { ...PHONE, width: 4.5, dots: 2 }), 2);
+    expect(faint).toEqual([
+      { x: 1, width: 0.5 },
+      { x: 2.5, width: 0.5 },
+    ]);
+  });
+
+  it('draws every second stripe fainter where no seam fits', () => {
+    for (const dots of [1, 3]) {
+      const layout = layStripes(equal(400), { ...PHONE, dots });
+      const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
+      const { solid, soft, faint } = drawStripes(layout, dots);
+      expect([solid, soft]).toEqual([[], []]);
+      expect(faint).toEqual(
+        drawn.filter((_, index) => index % 2 === 1).map(({ x0, x1 }) => ({ x: x0, width: x1 - x0 })),
+      );
+    }
+  });
+
+  it('keeps the edge of a wide stripe beside a thin one', () => {
+    const { soft, faint } = drawStripes(layStripes(stripes([98, 2]), { ...PHONE, width: 100 }), 1);
+    expect(soft).toEqual([{ x: 97, width: 1 }]);
+    expect(faint).toEqual([{ x: 98, width: 2 }]);
+  });
+
+  it('passes over a stripe without a width', () => {
+    const layout = layStripes(stripes([0.5, 0, 0.5]), PHONE);
+    expect(layout.cells.map(({ x0, x1 }) => [x0, x1])).toEqual([
+      [0, 195],
+      [195, 195],
+      [195, 390],
+    ]);
+    expect(drawStripes(layout, 1)).toEqual({
+      runs: [{ x: 0, width: 390, years: 0 }],
+      solid: [{ x: 193, width: 2 }],
+      soft: [],
+      faint: [],
+    });
+    const thin = drawStripes(layStripes(stripes([1, 0, 1, 1]), { ...PHONE, width: 6 }), 1);
+    expect(thin.faint).toEqual([{ x: 2, width: 2 }]);
+  });
+});
+
+describe('raisedBar', () => {
+  it('stands where a wide stripe does, without its seam', () => {
+    expect(raisedBar(FIRST, 0, PHONE)).toEqual({ x: 0, width: 193, edge: 0 });
+    expect(raisedBar(FIRST, 1, PHONE)).toEqual({ x: 197, width: 94, edge: 0 });
+  });
+
+  it('widens a thin stripe around its middle, inside the strip', () => {
+    const thin = layStripes(stripes([2, 94, 2, 0, 2]), { ...PHONE, width: 100 });
+    const at = (index: number) => raisedBar(thin, index, { ...PHONE, width: 100 });
+    expect(at(0)).toEqual({ x: 0, width: 5, edge: 2 });
+    expect(at(2)).toEqual({ x: 94.5, width: 5, edge: 2 });
+    expect(at(4)).toEqual({ x: 95, width: 5, edge: 2 });
+  });
+
+  it('leaves a soft seam to the stripe it is cut from', () => {
+    const box = { ...PHONE, width: 12 };
+    expect(raisedBar(layStripes(equal(3), box), 1, box)).toEqual({ x: 3.5, width: 5, edge: 2 });
+  });
+
+  it('takes a stripe of 5 px for one at 3 dots too', () => {
+    // Thirds of a pixel do not subtract to a whole 5 everywhere.
+    const box = { ...PHONE, width: 100, dots: 3 };
+    for (let start = 1; start < 60; start += 1) {
+      const list = stripes([start / 3, 5, 91.5 - start / 3], [2024, 2024, 2025]);
+      const { width, edge } = raisedBar(layStripes(list, box), 1, box);
+      expect([width, edge]).toEqual([5, 0]);
+    }
+  });
+
+  it('shows a stripe without a width', () => {
+    const layout = layStripes(stripes([0.5, 0, 0.5]), PHONE);
+    expect(raisedBar(layout, 0, PHONE)).toEqual({ x: 0, width: 193, edge: 0 });
+    expect(raisedBar(layout, 1, PHONE)).toEqual({ x: 193, width: 5, edge: 2 });
+  });
+
+  it('refuses a stripe the strip does not have', () => {
+    expect(() => raisedBar(FIRST, 3, PHONE)).toThrow(RangeError);
+  });
+});
+
+describe('stripeAt', () => {
+  it('finds the stripe under a point, half a gap early where the year changes', () => {
+    const points = [-5, 195.2, 195.3, 292.9, 293, 999];
+    expect(points.map((x) => stripeAt(FIRST, x))).toEqual([0, 0, 1, 1, 2, 2]);
+  });
+
+  it('finds none in an empty strip, and the later stripe where one has no width', () => {
+    expect(stripeAt(layStripes([], PHONE), 10)).toBe(-1);
+    expect(stripeAt(layStripes(stripes([0.5, 0, 0.5]), PHONE), 195)).toBe(2);
+  });
+
+  it('finds a stripe at every point, and each drawn stripe at its middle', () => {
+    for (const { list, box } of randomStrips(100)) {
+      const layout = layStripes(list, box);
+      for (let x = 0; x <= box.width; x += 7.3) expect(layout.cells[stripeAt(layout, x)]).toBeDefined();
+      layout.cells.forEach(({ x0, x1 }, index) => {
+        if (x1 > x0) expect(stripeAt(layout, (x0 + x1) / 2)).toBe(index);
+      });
+    }
+  });
+});
+
+describe('stripeByKey', () => {
+  it('goes one stripe, ten, or to an end, and stays inside the strip', () => {
+    const lead = (key: string, from: number) => stripeByKey(key, from, 30);
+    expect([lead('ArrowLeft', 4), lead('ArrowRight', 4)]).toEqual([3, 5]);
+    expect([lead('PageUp', 14), lead('PageDown', 14)]).toEqual([4, 24]);
+    expect([lead('Home', 14), lead('End', 14)]).toEqual([0, 29]);
+    expect([lead('ArrowLeft', 0), lead('ArrowRight', 29)]).toEqual([0, 29]);
+    expect([lead('PageUp', 4), lead('PageDown', 25)]).toEqual([0, 29]);
+  });
+
+  it('starts at the newest when nothing is chosen', () => {
+    expect(stripeByKey('ArrowLeft', null, 9)).toBe(8);
+    expect(stripeByKey('ArrowRight', null, 9)).toBe(8);
+    expect(stripeByKey('PageUp', null, 30)).toBe(20);
+    expect(stripeByKey('Home', null, 9)).toBe(0);
+  });
+
+  it('leaves every other key, and an empty strip, alone', () => {
+    expect(stripeByKey('ArrowUp', 3, 9)).toBeNull();
+    expect(stripeByKey('ArrowDown', 3, 9)).toBeNull();
+    expect(stripeByKey('End', null, 0)).toBeNull();
+  });
+});
