@@ -69,12 +69,12 @@ describe('the header rules (ADR-0045 §3)', () => {
       { key: 'Reporting-Endpoints', value: reportingEndpoints() },
     ]);
     const source = new RegExp(`^${rule?.source}$`);
-    for (const path of ['/', '/today', '/terms', '/app', '/not-available', '/~offline']) {
+    for (const path of ['/', '/today', '/terms', '/planner', '/app', '/not-available', '/~offline']) {
       expect(source.test(path), path).toBe(true);
     }
     for (const path of [
       '/api/prices',
-      '/assets/app-1.js',
+      '/assets/planner-1.js',
       '/icons/icon-192.png',
       '/.well-known/security.txt',
       '/sw.js',
@@ -152,6 +152,7 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/en/learn/risk-honestly',
       '/pt/record',
       '/pt/keep',
+      '/planner',
       '/app',
       '/404',
       '/not-available',
@@ -185,7 +186,7 @@ describe('the UK route (ADR-0045 §4)', () => {
     const blocked = new RegExp(ukRoute.src);
     for (const path of [
       '/api/prices',
-      '/assets/app-1.js',
+      '/assets/planner-1.js',
       '/icons/icon-192.png',
       '/sw.js',
       '/serwist/sw.js',
@@ -204,8 +205,8 @@ describe('the rewrites (ADR-0045 §1 and §2)', () => {
     expect(config.rewrites).toEqual([
       { source: '/api/(prices|csp-report|history/[^/]+)', destination: '/api' },
       { source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' },
-      { source: `/(${routes})`, destination: '/app' },
-      { source: `/(${routes})/(.*)`, destination: '/app' },
+      { source: `/(${routes})`, destination: '/planner' },
+      { source: `/(${routes})/(.*)`, destination: '/planner' },
     ]);
     expect(APP_ROUTES).toContain('today');
   });
@@ -248,7 +249,16 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
     const source = new RegExp(`^${noindex[0]?.source}$`);
     for (const path of ['/en/learn', '/en/learn/risk-honestly', '/pt/record'])
       expect(source.test(path), path).toBe(false);
-    for (const path of ['/', '/en', '/learn', '/learn/risk-honestly', '/today', '/terms', '/app', '/not-available']) {
+    for (const path of [
+      '/',
+      '/en',
+      '/learn',
+      '/learn/risk-honestly',
+      '/today',
+      '/terms',
+      '/planner',
+      '/not-available',
+    ]) {
       expect(source.test(path), path).toBe(true);
     }
     expect(open.headers.slice(1, -2)).toEqual(config.headers.slice(1));

@@ -1,7 +1,8 @@
 // apps/web/vercel.json as a function of the code (ADR-0045 §1, §3 and §4): the eight security headers,
-// the hashed CSP, the UK route and the rewrites to the app shell, the API function and the closes. The file is
+// the hashed CSP, the UK route and the rewrites to the planner's document, the API function and the closes. The file is
 // static JSON that Vercel reads before the build, so `scripts/vercel-config.ts --write` regenerates it
 // and `vercel-config.test.ts` fails when the committed copy drifts. Plain `node` loads this module.
+import { DOCUMENTS } from './documents.ts';
 import { BLOCKED_COUNTRIES, BLOCKED_STATUS, COUNTRY_HEADER } from './geo/rules.ts';
 import { buildCsp, reportingEndpoints } from './security/csp.ts';
 import { NOINDEX_HEADER, securityHeaders } from './security/headers.ts';
@@ -14,7 +15,7 @@ export type VercelInputs = {
   bootHash: string;
   /** `sha256-…` of NOT_AVAILABLE_STYLE. */
   notAvailableStyleHash: string;
-  /** The app's routes, rewritten to the shell: APP_ROUTES. */
+  /** The app's routes, rewritten to the planner's document: APP_ROUTES. */
   appRoutes: readonly string[];
   /** The legal pages' paths, reachable from the UK: LEGAL_PAGES. */
   legalPaths: readonly string[];
@@ -63,7 +64,6 @@ const NOT_DOCUMENTS = [
 ];
 /** With `cleanUrls`, Vercel serves dist/not-available.html here (the ADR's Deviations). */
 const NOT_AVAILABLE = '/not-available';
-const APP_SHELL = '/app';
 const API_FUNCTION = '/api';
 /** A coin's history is one path segment deeper; the handler checks the segment against the allow-list. */
 const API_PATHS = ['prices', 'csp-report', 'history/[^/]+'];
@@ -145,8 +145,8 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
       // The record page fetches a coin's closes here, where the counting middleware sees it (ADR-0063); no file
       // lives under /data/p/, so the rewrite answers with the same file under /data/prices/.
       { source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' },
-      { source: `/(${appRoutes})`, destination: APP_SHELL },
-      { source: `/(${appRoutes})/(.*)`, destination: APP_SHELL },
+      { source: `/(${appRoutes})`, destination: DOCUMENTS.planner.path },
+      { source: `/(${appRoutes})/(.*)`, destination: DOCUMENTS.planner.path },
     ],
   };
 }

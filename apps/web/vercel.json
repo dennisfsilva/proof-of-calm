@@ -144,11 +144,11 @@
     },
     {
       "source": "/(today|portfolio|log|plan|settings|learn|onboarding)",
-      "destination": "/app"
+      "destination": "/planner"
     },
     {
       "source": "/(today|portfolio|log|plan|settings|learn|onboarding)/(.*)",
-      "destination": "/app"
+      "destination": "/planner"
     }
   ]
 }
