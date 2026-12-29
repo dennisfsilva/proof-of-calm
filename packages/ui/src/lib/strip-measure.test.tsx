@@ -41,4 +41,31 @@ describe('watchStrip', () => {
     await fonts.ready;
     expect(redraw).toHaveBeenCalledTimes(2);
   });
+
+  it('asks for one when the dots per pixel change, each time, and leaves nothing listening', () => {
+    // As a browser answers: a query tells only when its own answer changes.
+    let ratio = 1;
+    const queries: { min: number; target: EventTarget }[] = [];
+    vi.stubGlobal('matchMedia', (query: string) => {
+      const target = new EventTarget();
+      queries.push({ min: Number(/^\(min-resolution: ([\d.]+)dppx\)$/.exec(query)?.[1]), target });
+      return target;
+    });
+    const move = (to: number) => {
+      const from = ratio;
+      ratio = to;
+      for (const { min, target } of queries) if (from >= min !== to >= min) target.dispatchEvent(new Event('change'));
+    };
+    const redraw = vi.fn();
+    const end = watchStrip(document.body, redraw);
+    const calls = [2, 3, 2, 1, 1.25].map((to) => {
+      move(to);
+      return redraw.mock.calls.length;
+    });
+    expect(calls).toEqual([1, 2, 3, 4, 4]);
+
+    end();
+    move(3);
+    expect(redraw).toHaveBeenCalledTimes(4);
+  });
 });
