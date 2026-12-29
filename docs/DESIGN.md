@@ -115,8 +115,8 @@ Rules:
   planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3). Each selector there is
   one attribute heavier than its twin in `tokens.css`, so the block wins by day, by night and by choice, and
   `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026. The base layer in
-  `globals.css` reads only names that both looks declare (`--type-body`, `--heading-face`, `--heading-weight`,
-  `--heading-tracking`, `--selection`).
+  `globals.css` reads only names that both looks declare (`--type-body` and `--type-fine` with their leading,
+  `--heading-face`, `--heading-weight`, `--heading-tracking`, `--selection`).
 
 ## 4. Coin colours and the chart palette
 
