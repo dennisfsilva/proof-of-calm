@@ -1,6 +1,6 @@
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { describe, expect, it } from 'vitest';
-import { COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
+import { APP_PATHS, COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
 
 // The navigations the worker answers from the precached shell (ADR-0045 §5), the way Serwist's navigation route
 // reads its lists: the denylist first, then the allowlist.
@@ -23,6 +23,18 @@ describe('the worker’s shell navigations', () => {
 
   it('leaves the site pages to the network', () => {
     for (const path of ['/', '/terms', '/risk', '/learning', '/~offline']) expect(fromShell(path), path).toBe(false);
+  });
+});
+
+// ADR-0071 item 2: `/app` and everything under it is the new app's document, and no path of the planner's is.
+describe('the new app’s paths', () => {
+  it('are /app and what is below it, and nothing that only begins with it', () => {
+    for (const path of ['/app', '/app/', '/app/holdings', '/app/holdings/BTC']) {
+      expect(APP_PATHS.test(path), path).toBe(true);
+      expect(fromShell(path), path).toBe(false);
+    }
+    for (const path of ['/apple', '/app.html', '/today', '/planner', '/en/app', '/'])
+      expect(APP_PATHS.test(path), path).toBe(false);
   });
 });
 

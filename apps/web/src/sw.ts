@@ -1,10 +1,11 @@
 // The service worker (ADR-0033; ADR-0045 §5), bundled by scripts/bundle-worker.ts after the pages exist
-// and type-checked with the webworker library (tsconfig.sw.json). It precaches the app shell, the offline
-// page, the hashed assets, the icons and the manifest; answers every product route from the shell online
-// and offline; keeps the last prices for a cold start offline (the "prices from" line itself comes from
-// IndexedDB, not from here); and serves the offline page to a document it cannot answer. A new version
-// waits until the app asks it to take over (skipWaiting false; the app's registration posts SKIP_WAITING
-// on accept, packages/app/src/lib/pwa/register.ts).
+// and type-checked with the webworker library (tsconfig.sw.json). It precaches the documents of the
+// planner and of the new app, the offline page, the hashed assets, the icons and the manifest; answers
+// every route of the planner and of the new app from its document, online and offline; keeps the last
+// prices for a cold start offline (the "prices from" line itself comes from IndexedDB, not from here);
+// and serves the offline page to a document it cannot answer. A new version waits until the app asks it
+// to take over (skipWaiting false; the app's registration posts SKIP_WAITING on accept,
+// packages/app/src/lib/pwa/register.ts).
 import {
   CacheFirst,
   ExpirationPlugin,
@@ -17,7 +18,7 @@ import {
 } from 'serwist';
 import { DOCUMENTS } from '../lib/documents';
 import { stampCopy } from './prices-copy';
-import { COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
+import { APP_PATHS, COUNTED_PAGES, PUBLIC_PAGES, shellRoutes } from './shell-navigation';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -39,7 +40,7 @@ function withoutFragment(href: string): string {
   return url.href;
 }
 
-const serwist = new Serwist({
+const serwist: Serwist = new Serwist({
   // Undefined in development, where nothing is precached.
   precacheEntries: self.__SW_MANIFEST ?? [],
   precacheOptions: {
@@ -54,6 +55,14 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
+    {
+      // The new app (ADR-0071 item 2): `/app` and everything below it from its own precached document. First, because
+      // the entry for documents below would answer from the network. Bound when a request comes, since these entries are
+      // made before the instance they ask.
+      matcher: ({ sameOrigin, url, request }) =>
+        sameOrigin && request.mode === 'navigate' && APP_PATHS.test(url.pathname),
+      handler: (options) => serwist.createHandlerBoundToUrl(DOCUMENTS.app.path)(options),
+    },
     {
       matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname === '/api/prices',
       method: 'GET',

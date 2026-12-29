@@ -69,7 +69,7 @@ describe('the header rules (ADR-0045 §3)', () => {
       { key: 'Reporting-Endpoints', value: reportingEndpoints() },
     ]);
     const source = new RegExp(`^${rule?.source}$`);
-    for (const path of ['/', '/today', '/terms', '/planner', '/app', '/not-available', '/~offline']) {
+    for (const path of ['/', '/today', '/terms', '/planner', '/app', '/app/holdings', '/not-available', '/~offline']) {
       expect(source.test(path), path).toBe(true);
     }
     for (const path of [
@@ -154,6 +154,7 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/pt/keep',
       '/planner',
       '/app',
+      '/app/holdings',
       '/404',
       '/not-available',
       '/manifest.webmanifest',
@@ -200,13 +201,14 @@ describe('the UK route (ADR-0045 §4)', () => {
 });
 
 describe('the rewrites (ADR-0045 §1 and §2)', () => {
-  it('send the API paths to the one function, a coin’s history one segment deep, and the app routes to the shell', () => {
+  it('send the API paths to the one function, a coin’s history one segment deep, and each app’s paths to its document', () => {
     const routes = APP_ROUTES.join('|');
     expect(config.rewrites).toEqual([
       { source: '/api/(prices|csp-report|history/[^/]+)', destination: '/api' },
       { source: '/data/p/:file([A-Z0-9]+-EUR\\.json)', destination: '/data/prices/:file' },
       { source: `/(${routes})`, destination: '/planner' },
       { source: `/(${routes})/(.*)`, destination: '/planner' },
+      { source: '/app/(.*)', destination: '/app' },
     ]);
     expect(APP_ROUTES).toContain('today');
   });
@@ -257,6 +259,7 @@ describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => 
       '/today',
       '/terms',
       '/planner',
+      '/app/holdings',
       '/not-available',
     ]) {
       expect(source.test(path), path).toBe(true);
