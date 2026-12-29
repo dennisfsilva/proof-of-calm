@@ -1,10 +1,11 @@
 # Proof of Calm design system
 
 > 2026-12-27: the identity in this document is superseded (ADR-0066). The look is decided in
-> `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. §1, §2,
-> the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of §6, the
-> navigation of §7 and the mark of §9 describe the planner until it leaves. For new
-> work, follow the parts named "The approved look" in §3, §5 and §6. What is no matter of look holds for
+> `docs/BRAND.md` and shown in the approved reference, `docs/design-reference/README.md`. The wordmark
+> of §1, §2, the colours of §3 and §4, the typefaces and sizes of §5, the corners, shadows and motion of
+> §6 and the navigation of §7 describe the planner until it leaves. For new
+> work, follow the mark of §1, the app icons of §9 and the parts named "The approved look" in §3, §5 and
+> §6. What is no matter of look holds for
 > new work too: how numbers are set (§5), focus and touch (§6), and what the checks prove (§10), but for the validator of the coin
 > colours: colour says how long a purchase has been held, and no longer which coin it is (ADR-0066).
 
@@ -21,11 +22,10 @@ ADR-0005 (toolkit), ADR-0022 (charts). Voice: `docs/BRAND.md`; the mechanics of 
 
 The name is Proof of Calm (ADR-0040); nothing below depends on the letters except the wordmark.
 Wordmark: "proof of calm" on one line, lowercase, set in the text family at
-weight 600, tracked −0.01 em, in `ink`. Mark ("the marked loop"): a ring in `ink` with a stroke about
-one seventh of its diameter, very slightly superelliptical, open at about the two o'clock position,
-the gap closed by one solid `accent` dot set into the stroke. The ring is the plan; the dot is "now",
-the only coloured thing in the brand, exactly as on the Today strip. Motion: at most once a month,
-the dot steps one twelfth clockwise on buy day. Not an infinity sign, not an arrow, not a plain ring.
+weight 600, tracked −0.01 em, in `ink`. The mark is the approved one, four stripes in a rounded square
+(`docs/BRAND.md` §4). Every icon file shows it, the planner's too, because the icons are single files
+(ADR-0071). `tools/icons/mark.ts` holds the measures each file takes, and `tokens.css` the four colours,
+`mark-1` to `mark-4`.
 
 ## 2. Principles
 
@@ -689,14 +689,21 @@ the form), so it waits for a screen that does. Notes, and the values this docume
 ## 9. Icons and assets
 
 Icons from `lucide-react` at 20 px, stroke 1.75, in `ink` or `ink-2`; no filled icons; no emoji.
-App icons: `favicon.svg` (adaptive to colour scheme), `favicon.ico` (16, 32, 48 with a larger dot),
-`icon-192.png` and `icon-512.png` (`purpose: any`), `icon-maskable-192.png` and
-`icon-maskable-512.png` (opaque full-bleed paper or charcoal, the ring within the central 80 %),
-`icon-monochrome-512.png`, `apple-touch-icon.png` 180 px opaque without rounded corners, the
-manifest screenshots below, the OG image `apps/web/public/og.png` 1200 × 630 (the
-mark centred on paper at half the height, no text; every site page's head names it at its absolute
-URL with a large Twitter card), two `theme-color` meta tags for light and dark set to the two
-backgrounds. The Android adaptive-icon safe zone is 66 dp; the PWA uses the maskable icon.
+App icons, all of them the mark of §1, in the colours of the day and with white between the stripes
+where nothing else is said:
+
+- `favicon.svg`: the colours of the day, and those of the night under a dark colour scheme; clear
+  between the stripes and around the mark.
+- `favicon.ico` (16, 32 and 48 px), `icon-192.png` and `icon-512.png` (`purpose: any`): clear around the mark.
+- `icon-maskable-192.png` and `icon-maskable-512.png`: opaque, the stripes run to the edge, and all four
+  stand inside the central 80 %. The Android adaptive-icon safe zone is 66 dp; the PWA uses the maskable icon.
+- `icon-monochrome-512.png`: one ink, clear between the stripes and around them, whole inside the central 80 %.
+- `apple-touch-icon.png`, 180 px: opaque, without rounded corners.
+- The OG image `apps/web/public/og.png`, 1200 × 630: the mark centred on white at half the height, no
+  text. Every site page's head names it at its absolute URL with a large Twitter card.
+
+Beside them stand the manifest screenshots below and two `theme-color` meta tags, for light and dark, set
+to the planner's two backgrounds.
 
 Manifest screenshots (decided 2026-11-26), the set of ADR-0009's Reading of 2026-11-23, which names
 no coin: four narrow images and one wide, in `apps/web/public/screenshots/`, named in
