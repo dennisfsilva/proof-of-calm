@@ -7,6 +7,8 @@ types only (the dependency rule enforces it), and it holds no copy: every label 
 
 - `src/styles/`: `tokens.css` (the approved look, the default, and what both looks share), `planner.css` (the
   planner's look over it, for a document or a story that asks for it; it leaves with the planner: ADR-0071 item 3),
+  `planner-sources.css` (the files of this package that the planner's stylesheet reads, imported by its hosts
+  beside `globals.css`; it leaves with the planner too),
   `theme.css` (Tailwind and shadcn names), `globals.css` (what a host imports), `fonts.css` (the planner's two
   families; the hosts and Storybook import it), `faces.css` (the approved look's two; the new app's document and
   Storybook import it). The only place colours, sizes and families may be written. A document asks for the
