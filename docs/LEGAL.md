@@ -7,7 +7,8 @@ decision behind it is ADR-0069.
 **Evidence.** `docs/research/legal-rework-2026-12.md` holds the quotes behind §2, §5 and §7, with their addresses, the
 days they were read and the verification table: ids such as H1.q3, D2.q4 and T1.q1 are in it. Ids with R are in
 `docs/research/legal-reads-2026-12.md`, with L in `docs/research/legal-measurement-2026-12.md`, with A in
-`docs/research/legal-address-2026-12.md`, with N in the two trade-mark files of 2026-12-15. Older background:
+`docs/research/legal-address-2026-12.md`, with BS in `docs/research/legal-before-you-sell-2026-12.md`, with CN in
+`docs/research/legal-counts-2026-12.md`, with N in the two trade-mark files of 2026-12-15. Older background:
 `docs/research/legal-regime.md`, which the file with the A ids corrects on the address, and `docs/BENCHMARK.md`.
 
 **"As built".** The app and the public page that exist today (M2 and M3) were built under older rules. A passage marked
@@ -70,8 +71,9 @@ The only "never" that comes from law. Everything else the product leaves out is 
    - Source: in Portugal, interpreting and applying the law for one person at their request is legal consultation, which
      only lawyers, solicitors and the few others the law names may give. For anyone else it is a crime, and advertising
      it is an offence (Lei n.º 10/2024, arts. 4, 6, 7, 11 and 12; H4). Whether an answer about tax is that is not
-     settled (H4.q1 against H4.q10), and the line holds because the far side is a crime. Germany draws the same line (§
-     2(2) StBerG).
+     settled (H4.q1 against H4.q10), and the line holds because the far side is a crime. The German rule is near it and
+     not the same: it asks for a legal examination of the one case (§ 2(2) StBerG; H4.q8), and the Portuguese text does
+     not say so.
    - Crosses it: "You can sell tax-free from 14 March." Does not: "Turns 365 days old on 14 March 2027.", with the rule
      in one sentence under it and article 10(22) of the IRS Code (formerly 10(19)) one tap away (§4).
 5. **No promised tax result.** What the public pages say a paid thing does becomes part of what a buyer may reasonably
@@ -387,7 +389,8 @@ is read again under ADR-0062 when the shop is built.
 | A legal form that can invoice, with an accountant: as a sole trader, or as a one-person company if revenue is expected to pass about EUR 30,000 to 40,000 a year or if liability has to be apart. The start of activity is declared before the first payment | the owner |
 | A merchant of record's yes in writing, for a crypto record with "Before you sell" in it. None says in public that it takes one: Paddle and Stripe judge case by case, Polar, Dodo, Creem and Gumroad exclude it or something near it, and Lemon Squeezy closes on 31 March 2027 (D3) | the owner |
 | The price data in a product with a paid part: Kraken's and Bitstamp's answers (ADR-0068, ADR-0036) | the owner |
-| A clear read of "Before you sell" as a paid thing, which is due earlier, before the pricing page is public (§9); and one on the paid terms | a session |
+| "Before you sell" as a paid thing: read on 29 December 2026 and still open, so the owner weighs it before it is sold or named on Pricing (§9) | the owner |
+| A clear read of the paid terms | a session |
 | Before the order: the seller's name, address, telephone number and email, and the address of the seller's place of business, where a buyer can complain, if it is another one (Decreto-Lei n.º 24/2014, art. 4.º, n.º 1 c): A11). The decree's word for that place means retail premises, and the Commission reads the directive's as the place a business is managed from (A7), so whether it can be a home is open; how the contract is made and kept, and in which languages (Decreto-Lei n.º 7/2004, art. 28, read once so far: D2.q17); the right to withdraw, how to use it, its model form and where the online function is (D2.q5); that a start at once is paid for in proportion if the buyer then withdraws (D2.q7); how long updates come; the reminder of the legal guarantee. Directly before the button: what Plus holds, the total price with tax, and that nothing renews (D2.q1 to D2.q3, D2.q5, D2.q12) | the shop |
 | The button: "Order with obligation to pay", «Encomenda com obrigação de pagar» (D2.q4) | the shop |
 | A way to see and correct what was entered before ordering, and an acknowledgement at once, which falls away if Plus opens at once (D2.q11) | the shop |
@@ -423,13 +426,30 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
 
 ### To weigh before the first public page
 
-- **"Before you sell" on the pricing page.** Is a computation on one person's record, sold, still a computation? If it
-  is not, it may be legal consultation: giving it is a crime (H4.q5), and advertising it is an offence of its own
-  (H4.q6). Against: the person types an amount, one published rule is applied alike to everyone, and a tool on this
-  market sells such a test openly (O1.q4), which measures the risk and is no defence. For: the words "interpretação e
-  aplicação de normas jurídicas". The far side is a crime, so the cautious default holds: it is neither sold nor named
-  on Pricing before a read of its own, and until then the page names the document alone (ADR-0068 item 3). If it comes,
-  the person asks, the rule and its limits stand beside the result, and the result is units and days.
+- **"Before you sell" on the pricing page.** A person types an amount and sees which of their own purchases a sale would
+  take and how old each one is. Is that still a computation once it is sold, or is it legal consultation, which only
+  lawyers, solicitors and a few others may give? Read on 29 December 2026
+  (`docs/research/legal-before-you-sell-2026-12.md`) and still open: no Portuguese law, ruling or opinion was found that
+  speaks of software that computes on one person's record.
+  - For a computation: one published rule is applied alike to everyone, and the result is units and days, not a right or
+    a duty. The Supreme Court once held a company's paid tax work valid (BS5), and the bar's opinions cannot widen what
+    is reserved (BS21).
+  - For consultation: the person asks, and a legal rule is applied to that person's own purchases. The bar draws its line
+    there (BS9, BS10, BS18), and it calls a tax opinion consultation (BS19).
+  - What does not decide it: the price. The definition does not name one, and giving the thing away would not settle it
+    (BS11). A tool on this market sells such a test openly (O1.q4), which measures the risk and is no defence.
+  - If we sell it and are wrong: giving it is a crime, with up to one year in prison or a fine of up to 120 days. It
+    needs a complaint, which the bar or the solicitors' order can file as well as the person harmed. Advertising it is
+    an offence of its own: EUR 500 to 2,500 for a person, EUR 1,250 to 5,000 for a company. In a claim for damages the
+    fault is presumed (H4.q5, H4.q6, BS2, BS28).
+  - Until it is settled: the far side is a crime, so the cautious default holds (ADR-0069). It is neither sold nor named
+    on Pricing, and the page names the document alone (ADR-0068 item 3).
+  - What would change that: a Portuguese ruling, or an act that says where software stands. An opinion of the bar or an
+    answer of the consumer authority would measure the risk and not settle it. Or the owner weighs this read and takes
+    the risk.
+  - If it comes, by our choice: the person asks; the result stops at units and days and names no tax effect; the rule and
+    its limits stand beside it; nobody answers a question about one person's result; and no word on the page says advice
+    or consultation. This lowers the risk and does not remove it.
 - **The landing page's chart has no sentence on past performance.** For leaving it out: the rules that ask for one bind
   investment firms and crypto providers (R8.q1 to R8.q8), and this product is neither. Against: leaving out something an
   average person needs in order to decide can mislead (R2.q8), so can the way a true fact is shown (H3.q1), and no text
@@ -437,19 +457,36 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   real one. Until then: as approved. The record is named as sample data, each sample says its day in words, the axis has
   its dates, and the page opens it on a hard day and says so.
 - **The counts at the server (L1).** Is counting a request by its own path a "gaining of access" to the device, which
-  needs consent (Directive 2002/58/EC, Art. 5(3); Lei n.º 41/2004, art. 5)? Against: access usually means that somebody
-  sends the device instructions (L1.q6), and the count sends none. For: the rule covers any information, whoever started
-  the exchange (L1.q4, L1.q5), and "the tracking of resource identifiers" is among the examples (L1.q8). Until then, the
-  default: a count reads the method, the path and the UTC day and nothing else, no address, header, cookie or query; it
-  adds nothing to the device and changes no answer; it never keeps which coin a price file was for; the notice names
-  every count and never says that the law exempts it. The next text to read is the CNPD's guidance on audience
-  measurement. The owner weighed this on 2026-12-11 for M3's page. ADR-0070 changes what is counted (the app's one
-  request a day for prices, and a link for each answer to one question), so it comes back. ADR-0072 item 18 would also
-  have kept the day of the last counted request on the device. Kept only to count, that is storing for our own purpose,
-  which our reading does not find strictly necessary (L1.q1 to L1.q3; §2, line 6). So the default is to keep no day for
-  the count, and the ADR is corrected: the app takes the day from the time of its last answered request, which it needs
-  anyway so as not to ask too often. Whether that time may also decide what is counted is open, and is weighed before it
-  is built. If a later read puts the count inside the rule, it stops.
+  needs consent (Directive 2002/58/EC, Art. 5(3); Lei n.º 41/2004, art. 5)? The owner weighed this on 2026-12-11 for M3's
+  page. ADR-0070 changes what is counted, so it comes back. Read on 29 December 2026
+  (`docs/research/legal-counts-2026-12.md`). The CNPD has no guidance on it that we could find: its note of 25 June 2021
+  covers cookies placed on the device (CN4), and its guideline on cookies was not approved (CN5).
+  - The opens of a page, by its own path: on our own reading no access, so no consent. Against an access: it usually
+    means that somebody sends the device instructions (L1.q6), and the count sends none; and an address becomes a tracker
+    when an identifier is added to it (CN10), and none is. Two German authorities have said that what a request
+    necessarily sends is no access (CN17, CN18). That binds nobody here, and the first has since left the sentence out.
+    For an access: the rule covers any information, whoever started the exchange (L1.q4, L1.q5); "the tracking of
+    resource identifiers" is among the examples (L1.q8); and Germany's federal authority lets a request pass without
+    consent only while it serves nothing but showing the page (CN20).
+  - Open, and leaning to no consent: the two links that answer one question, because their pages exist only to be counted
+    (CN10); and the requests a script sends, because a script is a form of instruction (CN7). Those are the public page's
+    for a coin's closes, counted today, and the app's one request a day for prices, from its opening.
+  - If we are wrong: no exception covers a count for ourselves (CN11, CN19). It would be an administrative offence and
+    not a crime, with a fine of EUR 1,500 to 25,000 for a person and EUR 5,000 to 5,000,000 for a company (CN22), and the
+    count would stop.
+  - Until it is settled, the default: a count reads the method, the path and the UTC day and nothing else, no address,
+    header, cookie or query. It adds nothing to the device. The one answer it changes is the price page's, by the date
+    alone (ADR-0063 decision 2). It never keeps which coin a price file was for. The notice names every count and never
+    says that the law exempts it. If a later read puts the count inside the rule, it stops.
+  - The app keeps no day for the count. ADR-0072 item 18 would have kept one, only to count, which our reading does not
+    find strictly necessary (L1.q1 to L1.q3; §2, line 6), and the ADR is corrected. The app keeps the time of its last
+    answered request, so as not to ask too often. That this is strictly necessary is our reading, and open (CN2, CN11).
+    May that time also decide what is counted? On our own reading, not without consent: what is worked out from it and
+    sent back is an access (CN9), and each purpose needs its own exemption (CN11). So, by our choice, the app asks at one
+    address, and either every request there is counted or none. The figure is then requests and not devices.
+  - What would change that: a guideline of the CNPD or its answer to a written question; a ruling; or the change to the
+    directive that the Council of the EU proposes, with an exception for a service's own totals, once it is law and a
+    Portuguese act brings it in (CN15).
 - **The address.** Which address is the one "at which the service provider is established" (D1.q1)? On the read of
   2026-12-28 (`docs/research/legal-address-2026-12.md`) it is a place where the owner works on the site and can be
   reached. A home counts when the site is run from it; not using it is the owner's choice. A rented place can count too.
