@@ -10,13 +10,16 @@ import { cn } from '#lib/utils';
 // A date's words lie over the browser's own field in one grid cell, in the flow, so the box grows with them. They
 // cover its text and leave its border and its calendar free; presses go through them. The places are those of the
 // input's text: its padding and its border of 1.25 px. A wrong field's border is 2 px, shadow included.
+//
+// Chromium's calendar button takes the focus inside the input, which then matches `:focus-within` and neither `:focus`
+// nor `:focus-visible`. So `:focus-within` marks the box and hides the words, and the box names the whole line itself.
 
 const INPUT =
-  'peer col-start-1 row-start-1 min-h-action w-full min-w-0 appearance-none rounded-control border-[1.25px] border-line-2 bg-background px-3.5 text-left text-body text-ink placeholder:text-ink-3 placeholder:opacity-100 focus-visible:border-ink focus-visible:outline-[1.5px] focus-visible:outline-offset-0 aria-invalid:border-ink aria-invalid:shadow-[inset_0_0_0_0.75px_var(--ink)] forced-colors:aria-invalid:border-2 [&::-webkit-date-and-time-value]:text-left';
+  'peer col-start-1 row-start-1 min-h-action w-full min-w-0 appearance-none rounded-control border-[1.25px] border-line-2 bg-background px-3.5 text-left text-body text-ink placeholder:text-ink-3 placeholder:opacity-100 focus-within:border-ink focus-within:outline-[1.5px] focus-within:outline-ink focus-within:outline-solid focus-within:outline-offset-0 aria-invalid:border-ink aria-invalid:shadow-[inset_0_0_0_0.75px_var(--ink)] forced-colors:aria-invalid:border-2 [&::-webkit-date-and-time-value]:text-left';
 
 // Under a finger the day is turned on a wheel and not typed, so there the words stay and turn with it.
 const WORDS =
-  'pointer-events-none col-start-1 row-start-1 my-[2.25px] mr-[calc(--spacing(10.5)+1.25px)] ml-[calc(--spacing(3.5)+1.25px)] flex min-w-0 items-center bg-background py-0.5 text-body text-ink leading-[1.25] wrap-anywhere empty:hidden max-[372px]:mr-[7.25px] [@media(hover:hover)]:peer-focus:invisible';
+  'pointer-events-none col-start-1 row-start-1 my-[2.25px] mr-[calc(--spacing(10.5)+1.25px)] ml-[calc(--spacing(3.5)+1.25px)] flex min-w-0 items-center bg-background py-0.5 text-body text-ink leading-[1.25] wrap-anywhere empty:hidden max-[372px]:mr-[7.25px] [@media(hover:hover)]:peer-focus-within:invisible';
 
 type TextFieldProps = Omit<WithClassName<ComponentProps<'input'>>, 'id'> & {
   /** Names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. */

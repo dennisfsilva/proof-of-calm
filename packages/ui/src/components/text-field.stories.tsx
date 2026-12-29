@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, userEvent, within } from 'storybook/test';
-import { showStates, token } from '#lib/states.testing';
+import { token } from '#lib/states.testing';
 import { ActionButton } from './action-button';
 import { TextField, type TextFieldProps } from './text-field';
 
@@ -44,7 +44,6 @@ const meta = {
   title: 'Components/TextField',
   component: TextField,
   args: { id: 'where', label: 'Where you bought it' },
-  beforeEach: showStates,
 } satisfies Meta<typeof TextField>;
 
 export default meta;
@@ -188,50 +187,70 @@ export const DayInWords: Story = {
   },
 };
 
-const STATES = [
-  ['At rest', 'rest'],
-  ['Focused', 'focus'],
-  ['Wrong', 'wrong'],
-  ['Wrong and focused', 'both'],
-] as const;
+/** Whether the box is drawn as the one with the focus: an ink border and an ink line round it. */
+const marked = (field: HTMLElement) => {
+  const { borderColor, outlineStyle, outlineColor } = getComputedStyle(field);
+  return borderColor === token('--ink') && outlineStyle === 'solid' && outlineColor === token('--ink');
+};
+
+// Only the test runner has real keys, so an open Storybook leaves the next story out (`!dev`).
+
+// The day, the month, the year and the browser's calendar button are a stop each, all inside the one field.
+export const TabbedThrough: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <div className="flex flex-col items-start gap-stack-lg">
+      <DayField id="bought" />
+      <ActionButton>Save</ActionButton>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const { userEvent: keys } = await import('vitest/browser');
+    const field = canvas.getByLabelText('The day you bought');
+    field.focus();
+    for (const stop of ['day', 'month', 'year', 'calendar']) {
+      await expect(field, stop).toHaveFocus();
+      await expect(marked(field), stop).toBe(true);
+      await expect(seen(wordsOf(field)), stop).toBe(false);
+      await keys.keyboard('{Tab}');
+    }
+    await expect(canvas.getByRole('button', { name: 'Save' })).toHaveFocus();
+    await expect(marked(field)).toBe(false);
+    await expect(seen(wordsOf(field))).toBe(true);
+  },
+};
 
 export const States: Story = {
   render: () => (
     <div className="flex max-w-90 flex-col gap-stack-lg">
-      {STATES.map(([state, id]) => (
-        <div key={id} className="flex flex-col gap-stack-xs">
-          <p className="text-fine text-ink-3">{state}</p>
-          <DayField
-            id={id}
-            aria-label={state}
-            error={id === 'wrong' || id === 'both' ? 'That day has not come yet.' : undefined}
-          />
-        </div>
-      ))}
+      <DayField id="rest" aria-label="At rest" />
+      <DayField id="wrong" aria-label="Wrong" error="That day has not come yet." />
     </div>
   ),
   play: async ({ canvas }) => {
-    const field = (state: string) => canvas.getByLabelText(state);
-    for (const state of ['Focused', 'Wrong and focused']) field(state).dataset['shown'] = 'focus-visible';
-    const drawn = (state: string) => getComputedStyle(field(state));
+    const rest = canvas.getByLabelText('At rest');
+    const wrong = canvas.getByLabelText('Wrong');
+    const heights = () => [rest, wrong].map((field) => field.getBoundingClientRect().height);
+    const height = rest.getBoundingClientRect().height;
 
-    await expect(drawn('At rest').borderColor).toBe(token('--line-2'));
-    await expect(drawn('At rest').backgroundColor).toBe(token('--background'));
-    await expect(drawn('At rest').outlineStyle).toBe('none');
-    await expect(drawn('At rest').boxShadow).toBe('none');
-    for (const state of ['Focused', 'Wrong', 'Wrong and focused'])
-      await expect(drawn(state).borderColor, state).toBe(token('--ink'));
-    for (const state of ['Focused', 'Wrong and focused']) {
-      await expect(drawn(state).outlineStyle, state).toBe('solid');
-      await expect(drawn(state).outlineColor, state).toBe(token('--ink'));
-    }
+    await expect(getComputedStyle(rest).borderColor).toBe(token('--line-2'));
+    await expect(getComputedStyle(rest).backgroundColor).toBe(token('--background'));
+    await expect(getComputedStyle(rest).outlineStyle).toBe('none');
+    await expect(getComputedStyle(rest).boxShadow).toBe('none');
     // An error is a stronger border in ink, and no other colour (docs/BRAND.md §4).
-    for (const state of ['Wrong', 'Wrong and focused'])
-      await expect(drawn(state).boxShadow, state).toContain(token('--ink'));
-    await expect(getComputedStyle(errorOf(field('Wrong'))).color).toBe(token('--ink'));
+    await expect(getComputedStyle(wrong).borderColor).toBe(token('--ink'));
+    await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
+    await expect(getComputedStyle(wrong).outlineStyle).toBe('none');
+    await expect(getComputedStyle(errorOf(wrong)).color).toBe(token('--ink'));
     // No state moves the words or the box.
-    const heights = STATES.map(([state]) => field(state).getBoundingClientRect().height);
-    await expect(new Set(heights).size).toBe(1);
+    await expect(heights()).toEqual([height, height]);
+    for (const field of [rest, wrong]) {
+      field.focus();
+      await expect(marked(field), field.id).toBe(true);
+      await expect(heights(), field.id).toEqual([height, height]);
+    }
+    await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
+    wrong.blur();
   },
 };
 
