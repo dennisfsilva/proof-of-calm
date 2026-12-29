@@ -5,3 +5,4 @@
 @import "@proofofcalm/ui/globals.css";
 @import "@proofofcalm/ui/styles/faces.css";
 @source "../app.html";
+@source not "../../../packages/ui/src/**/*.{stories,test,testing}.{ts,tsx}";

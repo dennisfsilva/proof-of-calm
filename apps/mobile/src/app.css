@@ -1,7 +1,9 @@
 /*
- * The wrapper host's stylesheet, the web host's twin: the shared sheet of packages/ui, the self-hosted
- * faces (ADR-0045 §7) and the product's components as a Tailwind source.
+ * The wrapper host's stylesheet, the web host's twin: the shared sheet of packages/ui with the planner's
+ * files only, the self-hosted faces (ADR-0045 §7) and the product's components as a Tailwind source.
  */
 @import "@proofofcalm/ui/globals.css";
+@import "@proofofcalm/ui/styles/planner-sources.css";
 @import "@proofofcalm/ui/styles/fonts.css";
 @source "../../../packages/app/src";
+@source not "../../../packages/app/src/**/*.{stories,test}.{ts,tsx}";

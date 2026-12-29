@@ -1,0 +1,12 @@
+/*
+ * The files of this package that the planner draws with, and no others, so that a part of the approved look
+ * adds nothing to the stylesheet the planner loads. The planner is frozen: the list does not grow, and it
+ * leaves with the planner (ADR-0071). It leaves out the folder that globals.css reads, and then lets the files
+ * back in: the other way round none of them is read. test/planner-sources.test.ts holds it to what the
+ * planner's stories import.
+ */
+@source not "../";
+@source "../components/{app-header,banner,button,card,checkbox,circle-toggle,coin-chip,collapsible,dialog,empty,field,input,navigation,radio-group,segmented-control,select,sheet,switch,table,tabs,textarea,toast,tooltip}.tsx";
+@source "../charts/{allocation-bar,bar-chart,chart-frame,chart-mark,chart-table,coin-chart,coin-chart-average-label,coin-chart-legend,coin-chart-plot,line-chart,progress-strip,simulator-chart,sparkline,timeline,timeline-bar,timeline-list}.tsx";
+@source "../lib/{backdrop,chart-geometry,hydrated,modal-layer,reveal,series,types,utils}.ts";
+@source "../lib/stack.tsx";
