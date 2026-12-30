@@ -16,6 +16,13 @@ const buy = (paid: string | null, quantity: string, venue = 'K') =>
   anEntry({ kind: 'held', slot: null, amount: paid === null ? null : money(paid), units: units(quantity), venue });
 const sell = (quantity: string, venue = 'K') =>
   anEntry({ kind: 'sell', slot: null, amount: money('500'), units: units(quantity), venue });
+/** With a fee stored beside the amount. */
+const withFee = (entry: Entry, amount: string, fee: string): Entry => ({
+  ...entry,
+  kind: entry.kind === 'sell' ? 'sell' : 'extra',
+  amount: money(amount),
+  fee: money(fee),
+});
 const send = (sent: string, received: string, venue = 'K', to = 'W') =>
   aMove({ units: units(sent), received: units(received), venue, to });
 
@@ -167,14 +174,39 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
     expect(figures(all).held).toEqual([['0.5', '50']]);
   });
 
-  it('rounds to the finer digits of what arrived, from the next sale on', () => {
-    const all = held(buy('9.999', '1', 'W'), buy('1.01', '3'), sell('2'), send('1.5', '0.5', 'W', 'X'), sell('0.0001'));
-    expect(figures(all)).toEqual({ sales: ['0.67', '0.004'], held: [['0.9999', '10.335']], outside: '0' });
+  it('passes on what was paid as it is shown, when more was stored', () => {
+    const all = held(buy('9.999', '1', 'W'), buy('1.01', '3'), sell('2'), send('1.5', '0.5', 'W', 'X'), sell('0.5'));
+    expect(figures(all)).toEqual({ sales: ['0.67', '5.17'], held: [['0.5', '5.17']], outside: '0' });
   });
 
-  it('rounds to the last digit of what was paid', () => {
+  it('splits what was paid as it is shown, when more was stored', () => {
     const all = held(buy('10.005', '3'), sell('1'), sell('1'), sell('1'));
-    expect(figures(all).sales).toEqual(['3.335', '3.335', '3.335']);
+    expect(figures(all).sales).toEqual(['3.33', '3.34', '3.33']);
+  });
+
+  it.each([
+    { amount: '49.9963', fee: '0.13', paid: '50.13', why: 'to the cent' },
+    { amount: '10.005', fee: '0', paid: '10', why: 'half a cent down to the even one' },
+    { amount: '10.015', fee: '0', paid: '10.02', why: 'half a cent up to the even one' },
+    { amount: '1.004', fee: '0.004', paid: '1.01', why: 'once, after the fee is added' },
+  ])('rounds what was paid $why: $amount and a fee of $fee are $paid', ({ amount, fee, paid }) => {
+    const all = held(withFee(buy(null, '1'), amount, fee));
+    expect(all.purchases[0]).toMatchObject({ paid, invested: paid });
+  });
+
+  it.each([
+    { amount: '49.9963', fee: '0.13', received: '49.87', why: 'to the cent' },
+    { amount: '10.005', fee: '0', received: '10', why: 'half a cent down to the even one' },
+    { amount: '10.015', fee: '0', received: '10.02', why: 'half a cent up to the even one' },
+    { amount: '1.004', fee: '0.006', received: '1', why: 'once, after the fee is taken off' },
+  ])('rounds what a sale brought in $why: $amount less $fee is $received', ({ amount, fee, received }) => {
+    expect(held(buy('100', '1'), withFee(sell('1'), amount, fee)).sales[0]?.received).toBe(received);
+  });
+
+  it('keeps a cost that rounds to 0 as known', () => {
+    const all = held(buy('0.005', '1'));
+    expect(all.purchases[0]).toMatchObject({ paid: '0', invested: '0' });
+    expect(all).toMatchObject({ heldUnits: '1', unknownUnits: '0' });
   });
 
   it('lets a sale take a purchase of its day, whichever was written first', () => {
@@ -222,8 +254,7 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
   });
 
   it('counts the fee stored beside an amount: paid with it, received without it', () => {
-    const bought = { ...buy('99', '1'), kind: 'extra' as const, fee: money('1') };
-    const all = held(bought, { ...sell('0.5'), amount: money('80'), fee: money('0.75') });
+    const all = held(withFee(buy(null, '1'), '99', '1'), withFee(sell('0.5'), '80', '0.75'));
     expect(all.purchases[0]?.paid).toBe('100');
     expect(figures(all)).toEqual({ sales: ['50'], held: [['0.5', '50']], outside: '0' });
     expect(all.sales[0]?.received).toBe('79.25');
@@ -245,9 +276,9 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
     expect(figures(all)).toEqual({ sales: [], held: [['1', '150']], outside: '0' });
   });
 
-  it('keeps the finer digits of each cost that arrives, also when their sum has fewer', () => {
+  it('rounds each cost that arrives and not their sum', () => {
     const all = held(buy('10.005', '0.1'), buy('10.005', '0.1'), buy('100', '3'), send('3.2', '3'), sell('1', 'W'));
-    expect(figures(all)).toEqual({ sales: ['40.003'], held: [['2', '80.007']], outside: '0' });
+    expect(figures(all)).toEqual({ sales: ['40'], held: [['2', '80']], outside: '0' });
   });
 
   it('names outside what one fee leaves of two purchases when the third has no known cost', () => {

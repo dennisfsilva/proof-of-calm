@@ -2,7 +2,18 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { aMove, anEntry, BTC, date, ETH, instant, money, restartIds, units } from '../../test/builders';
 import { compareDates } from '../dates/calendar';
-import { compare, decimal, isNegative, isPositive, minus, plus, product, sum, type Units } from '../money/decimal';
+import {
+  compare,
+  decimal,
+  isNegative,
+  isPositive,
+  minus,
+  plus,
+  product,
+  round,
+  sum,
+  type Units,
+} from '../money/decimal';
 import { cumulativeShares } from '../money/split';
 import type { Entry } from '../schema/entry';
 import { type HeldOfCoin, heldOfCoin, heldRecord } from './held';
@@ -24,10 +35,10 @@ const drawn = fc.record({
   // Two moments, so that entries of one day are not always in the order of the array.
   createdAt: fc.constantFrom('2026-09-01T09:00:00+00:00', '2026-09-02T09:00:00+00:00'),
   quantity: fc.constantFrom(...QUANTITIES),
-  amount: fc.constantFrom('0.01', '9.999', '30', '100', '200.01', '10.005'),
+  amount: fc.constantFrom('0.01', '49.9963', '30', '100', '200.01', '10.005'),
   /** A `held` entry's cost when it is not the amount. */
   other: fc.constantFrom('amount', '0', null),
-  fee: fc.constantFrom(null, null, '0', '1', '0.125'),
+  fee: fc.constantFrom(null, null, '0', '1', '0.1275'),
   venue: fc.constantFrom(...PLACES, null),
   to: fc.constantFrom(0, 1),
   /** The share of a move's units that arrives. */
@@ -100,7 +111,7 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
         const purchases = coins.flatMap((coin) => coin.purchases);
         const paid = sum(
           entries.flatMap(({ kind, amount, fee }) =>
-            kind === 'sell' || amount === null ? [] : plus(amount, fee ?? money('0')),
+            kind === 'sell' || amount === null ? [] : round(plus(amount, fee ?? money('0')), 2, 'half-even'),
           ),
         );
         expect(sum([...sales.map((sale) => sale.paid), invested, outside])).toBe(paid);
