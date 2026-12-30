@@ -68,6 +68,7 @@ export * from './portfolio/worth';
 export { type AgeBand, ageBands } from './portfolio/worth-bands';
 export * from './portfolio/worth-days';
 export * from './portfolio/worth-view';
+export * from './portfolio/worth-years';
 export * from './reminders/reminders';
 export * from './result';
 export * from './schema/backup';
