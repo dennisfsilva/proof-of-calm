@@ -297,7 +297,8 @@
   /**
    * Wires a form with controls named coin (radio or select), date (type=date), amount, units and place.
    * on.change(draft) runs at once and after every change; on.saved(purchase, before) after Save, where `before` is
-   * the record as it stood. Units follow the day's close until a hand types them.
+   * the record as it stood. Units follow the day's close until a hand types them. on.unknown() is true while the person does not
+   * know what was paid, and on.early lets in a day before the first close: both ask for the units. A control named note is kept.
    */
   function adder(form, on) {
     const M0 = model();
@@ -315,18 +316,19 @@
       const T = (en, pt) => (state.lang === 'pt' ? pt : en);
       if (!real(date)) errors.date = T('Choose the day you bought it.', 'Escolhe o dia em que compraste.');
       else if (date > M0.today) errors.date = date > new Date().toLocaleDateString('sv') ? T('That day has not come yet.', 'Esse dia ainda não chegou.') : T('This sample ends on ' + P.f.date(M0.today, 'en') + '.', 'Este exemplo acaba a ' + P.f.date(M0.today, 'pt') + '.');
-      else if (date < P.D.start) errors.date = T('Prices here start on ' + P.f.date(P.D.start, 'en') + '.', 'Os preços aqui começam a ' + P.f.date(P.D.start, 'pt') + '.');
-      if (cents === null || cents <= 0) errors.amount = T('Type what you paid, for example 100.', 'Escreve quanto pagaste, por exemplo 100.');
-      const base = !errors.date && !errors.amount ? P.draft({ coin, date, euros: cents / 100, place }, M0.today) : null;
-      const byHand = typed ? toUnits(el('units')?.value ?? '') : null;
-      if (typed && byHand === null) errors.units = T('Type the units you received, for example 0.0025.', 'Escreve as unidades que recebeste, por exemplo 0,0025.');
+      else if (date < P.D.start && !on.early) errors.date = T('Prices here start on ' + P.f.date(P.D.start, 'en') + '.', 'Os preços aqui começam a ' + P.f.date(P.D.start, 'pt') + '.');
+      const unknown = !!on.unknown?.();
+      if (!unknown && (cents === null || cents <= 0)) errors.amount = T('Type what you paid, for example 100.', 'Escreve quanto pagaste, por exemplo 100.');
+      const base = !errors.date && !errors.amount && !unknown && date >= P.D.start ? P.draft({ coin, date, euros: cents / 100, place }, M0.today) : null;
+      const asked = unknown || (!errors.date && date < P.D.start), byHand = typed || asked ? toUnits(el('units')?.value ?? '') : null;
+      if ((typed || asked) && byHand === null) errors.units = T('Type the units you received, for example 0.0025.', 'Escreve as unidades que recebeste, por exemplo 0,0025.');
       const units = byHand ?? base?.units ?? null;
-      return { ok: !Object.keys(errors).length, coin, date, cents, place, units, price: base?.price ?? null, priceDay: base?.priceDay ?? null, estimate: byHand === null, errors };
+      return { ok: !Object.keys(errors).length, coin, date, cents: unknown ? null : cents, unknown, place, units, price: base?.price ?? null, priceDay: base?.priceDay ?? null, estimate: byHand === null, errors };
     };
     const show = (e) => {
       const d = draft();
       const box = el('units');
-      if (box && !typed) box.value = d.units ? P.f.units(d.units, '', state.lang) : '';
+      if (box && !typed && !on.unknown?.() && (d.units || !on.early)) box.value = d.units ? P.f.units(d.units, '', state.lang) : '';
       on.change?.(d, e?.target?.name ?? '');
       return d;
     };
@@ -346,7 +348,7 @@
         return;
       }
       const before = model();
-      const facts = { date: d.date, coin: d.coin, cents: d.cents, units: d.units, place: d.place || null, estimate: d.estimate };
+      const facts = { date: d.date, coin: d.coin, cents: d.cents, units: d.units, place: d.place || null, estimate: d.estimate, unknown: d.unknown, note: el('note')?.value.trim() || undefined };
       const id = on.row?.id ?? 'x' + (extra[state.person].length + 1);
       const undo = commit(on.row ? ({ patch }) => (patch[id] = { ...patch[id], ...facts }) : ({ list }) => list.push({ type: 'buy', id, ...facts, isNew: true }));
       if (!undo) { on.stuck?.(d); return; }
