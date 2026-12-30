@@ -391,8 +391,12 @@
       "reason": "the Settings tab's name in Portuguese, quoted where a sentence names it (docs/CONTENT-STYLE.md §9)"
     },
     {
-      "phrase": "moedas, nem dinheiro para as comprar",
-      "reason": "what we never ask for, in Portuguese: the Risk page's fixed scams sentence (docs/LEGAL.md §5, legal.risk.scams.p1) and the sentence on messages on Contact (legal.contact.messages.p1)"
+      "phrase": "nem moedas, nem dinheiro para as comprar",
+      "reason": "the Portuguese text of the Risk page's fixed scams sentence (docs/LEGAL.md §5, legal.risk.scams.p1)"
+    },
+    {
+      "phrase": "Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar",
+      "reason": "Contact's sentence on what we never ask for, in Portuguese: a refusal, not a command (legal.contact.messages.p1)"
     },
     {
       "phrase": "Vender ou trocar moedas, ou pagar com elas, pode dar imposto",
