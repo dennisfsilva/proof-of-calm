@@ -52,10 +52,13 @@
 .one-say { padding: 0 0 14px; text-wrap: balance; }
 .rule .rule-day { font-weight: 600; padding-bottom: 6px; text-wrap: pretty; }
 .facts { font-variant-numeric: lining-nums tabular-nums; }
-.facts > div { display: flex; justify-content: space-between; gap: 18px; padding: 10px 0 11px; border-top: 1px solid var(--rule); }
+/* the label breaks first: the value takes the width of its longest line as long as the label's longest word still fits beside it */
+.facts > div { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content); gap: 18px; padding: 10px 0 11px; border-top: 1px solid var(--rule); }
+/* a list, of places or of what is counted, breaks before its label does */
+.facts > .is-list { grid-template-columns: max-content 1fr; }
 .facts dt { color: var(--ink2); }
 .facts dd { text-align: right; font-weight: 600; }
-.facts dd small { display: block; font: 400 14.5px/1.35 var(--sans); color: var(--ink2); }
+.facts dd small { display: block; font: 400 14.5px/1.35 var(--sans); color: var(--ink2); text-wrap: balance; }
 .guess { font-weight: 400; color: var(--ink2); font-size: 14.5px; }
 .rule { border-top: 1px solid var(--rule); padding: 12px 0 0; font-size: 15.5px; line-height: 1.45; }
 .rule summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -4px; padding-right: 8px; font-weight: 600; cursor: pointer; list-style: none; border-radius: var(--r); }

@@ -7,6 +7,8 @@
 .row-paid.is-unsaid { white-space: nowrap; }
 /* on a phone these words, and an amount as long, go under the units: beside an age they would touch it */
 @media (max-width: 479px) { .row-paid.is-unsaid, .row-paid.is-long { grid-row: 4; grid-column: 2 / 4; } }
+/* the purchases a sale came from: beside the units their day does not fit, on the narrowest phones and again where the band gets its full width */
+@media (max-width: 359px), (min-width: 372px) and (max-width: 389px) { .came-from .row-paid { grid-row: 3; grid-column: 2 / 4; } }
 /* in Transactions it is the name of the entry that breaks */
 .tx.is-long .tx-what, .tx:has(.tx-m.is-unsaid) .tx-what { white-space: normal; }
 /* on a wide screen their column is wider, in a list that has one */
@@ -45,5 +47,4 @@
 @media (max-width: 371px) {
   .h-head { flex-wrap: wrap; gap: 0 8px; }
   .h-head .h-value { margin-left: auto; }
-  .coin-facts .facts dd { flex: none; }
 }
