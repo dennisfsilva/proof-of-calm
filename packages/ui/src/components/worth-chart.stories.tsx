@@ -4,81 +4,50 @@ import { renderToString } from 'react-dom/server';
 import { expect, fn, waitFor } from 'storybook/test';
 import { movedWhileDrawing, twoFrames } from '#lib/picture.testing';
 import { px, watchPicture } from '#lib/picture-measure';
-import type { WorthShape } from '#lib/worth-layout';
+import { type RecordName, worthOf } from '../../test/worth-records';
+import { AmountsHidden } from './amount';
 import { WorthChart } from './worth-chart';
 
-const day = (date: string) => Date.parse(date) / 86_400_000;
-const TODAY = day('2026-12-30');
+const MONTHLY = worthOf('monthly');
 
-/** An invented price for each day up to today: long waves, with a walk of small steps over them, never a smooth curve. */
-const PRICES = (() => {
-  const from = day('2016-01-01');
-  let state = 7;
-  let walk = 0;
-  return Array.from({ length: TODAY - from + 1 }, (_, at) => {
-    state = (state * 48_271) % 2_147_483_647;
-    walk = walk * 0.985 + (state / 2_147_483_647 - 0.5) * 0.09;
-    return 400 * Math.exp(at / 1900 + 0.45 * Math.sin(at / 230 - 0.6) + 0.12 * Math.sin(at / 47) + walk);
-  });
-})();
-const price = (on: number) => PRICES[PRICES.length - 1 - (TODAY - on)] ?? 0;
+type Pictured = {
+  readonly title: string;
+  readonly record: RecordName;
+  readonly isHidden?: boolean;
+} & Parameters<typeof worthOf>[1];
 
-type Bought = readonly [on: number, cost: number];
+/** One picture under the other, each as wide as the page or as `className` makes it. */
+const Pictures = ({ of, className = '' }: { readonly of: readonly Pictured[]; readonly className?: string }) => (
+  <div className={`flex flex-col gap-10 py-6 ${className}`}>
+    {of.map(({ title, record, isHidden = false, ...asked }) => (
+      <figure key={title}>
+        <figcaption className="px-pad pb-3 font-sans text-ink-2 text-small">{title}</figcaption>
+        <AmountsHidden hidden={isHidden} word="hidden">
+          <div lang={asked.lang}>
+            <WorthChart {...worthOf(record, asked)} />
+          </div>
+        </AmountsHidden>
+      </figure>
+    ))}
+  </div>
+);
 
-/** One purchase on the third of each month, from a January to the last December, of changing amounts. */
-const monthly = (from: number, to: number, cost: number): Bought[] =>
-  Array.from({ length: (to - from + 1) * 12 }, (_, at) => [
-    Date.UTC(from, at, 3) / 86_400_000,
-    cost * ([1, 0.5, 2, 1, 1.5][at % 5] ?? 1),
-  ]);
-
-/** What the purchases are worth every `pace` days and today, by the whole years each has been held. */
-function worth(bought: readonly Bought[], pace: number, hole: readonly [number, number] = [0, 0]): WorthShape {
-  const from = bought[0]?.[0] ?? TODAY - 365;
-  const days = Array.from({ length: Math.ceil((TODAY - from) / pace) }, (_, at) => from + at * pace)
-    .concat(TODAY)
-    .filter((on) => on < hole[0] || on > hole[1]);
-  const age = ([on]: Bought) => Math.floor((TODAY - on) / 365.25);
-  const bands = [...new Set(bought.map(age))].map((years) => ({
-    years,
-    values: days.map((on) =>
-      bought
-        .filter((one) => age(one) === years && one[0] <= on)
-        .reduce((sum, [at, cost]) => sum + (cost / price(at)) * price(on), 0),
-    ),
-  }));
-  const points = days.map((on, at) => ({
-    day: on,
-    value: bands.reduce((sum, { values }) => sum + (values[at] ?? 0), 0),
-  }));
-  // The first round amount above all of them, as an axis ends.
-  const highest = Math.max(...points.map(({ value }) => value));
-  const unit = 10 ** Math.floor(Math.log10(highest));
-  let against = 0;
-  return {
-    from,
-    to: TODAY,
-    top: Math.ceil(highest / unit) * unit,
-    points,
-    bands,
-    steps: bought.map(([on, cost]) => {
-      against += cost;
-      return { day: on, against };
-    }),
-  };
-}
-
-const MONTHLY = worth(monthly(2023, 2026, 120), 3);
-const ELEVEN = worth(monthly(2016, 2026, 150), 14);
-const JOINED_TODAY = worth([...monthly(2024, 2024, 100), [TODAY, 1500]], 3);
-const HOLE = worth(monthly(2023, 2026, 120), 3, [day('2024-09-10'), day('2025-03-10')]);
-const EMPTY: WorthShape = { from: TODAY - 365, to: TODAY, top: 100, points: [], bands: [], steps: [] };
+/** The records whose words have the least room. */
+const TIGHT: readonly Pictured[] = [
+  { title: '€100 a month since December 2022', record: 'monthly' },
+  { title: 'One purchase, yesterday', record: 'yesterday' },
+  { title: 'A purchase worth less than was paid', record: 'loss' },
+  { title: 'Four purchases, once worth many times what was paid', record: 'manyTimes' },
+  { title: 'A coin with no price for half a year', record: 'hole' },
+];
+const PHONE = 'w-[320px] [--pad:20px]';
 
 const meta = {
   title: 'Components/WorthChart',
   component: WorthChart,
   parameters: { layout: 'fullscreen' },
-  args: { shape: MONTHLY, lines: [0.5, 1] },
+  args: MONTHLY,
+  play: ({ canvasElement }) => wordsStandClear(canvasElement),
   // A play sets the text's size, since the preview's toolbar sets its own when the story mounts.
   beforeEach: () => () => {
     document.documentElement.style.fontSize = '';
@@ -107,7 +76,7 @@ const bandsOf = (chart: Element) => [...chart.querySelectorAll('path[class^="fil
 /** The grid, the bands and the floor go from the chart's left edge to its right one. */
 async function reachesBothEdges(chart: Element) {
   const { left, right } = box(chart);
-  const floor = chart.querySelector('svg > svg:last-child > path:last-child') as Element;
+  const floor = chart.querySelector('svg > svg:not(:first-child) > path:last-child') as Element;
   const bands = bandsOf(chart).map(box);
   await expect(Math.abs(box(floor).left - left)).toBeLessThan(0.6);
   await expect(Math.abs(box(floor).right - right)).toBeLessThan(0.6);
@@ -115,32 +84,126 @@ async function reachesBothEdges(chart: Element) {
   await expect(Math.abs(Math.max(...bands.map((band) => band.right)) - right)).toBeLessThan(0.6);
 }
 
+type Box = { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
+
+/** A word as wide as its letters advance, from the top of a capital to under a "g", on the page. */
+function wordBox(word: SVGTextElement): Box {
+  const page = word.getScreenCTM() as DOMMatrix;
+  const from = word.getStartPositionOfChar(0).matrixTransform(page);
+  const to = word.getEndPositionOfChar(word.getNumberOfChars() - 1).matrixTransform(page);
+  const size = px(getComputedStyle(word).fontSize);
+  return { left: from.x, right: to.x, top: from.y - 0.72 * size, bottom: from.y + 0.2 * size };
+}
+const wordsIn = (chart: Element, part = '') =>
+  [...chart.querySelectorAll<SVGTextElement>(`${part} text`)].map((word) => ({
+    text: word.textContent ?? '',
+    ...wordBox(word),
+  }));
+const meet = (one: Box, other: Box) =>
+  one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
+
+/** The line of what was paid, by its points a pixel apart. */
+function stepsOf(chart: Element): Box[] {
+  const line = chart.querySelector<SVGPathElement>('path[class*="stroke-ink"]:not([opacity])');
+  if (!line) return [];
+  const page = line.getScreenCTM() as DOMMatrix;
+  return Array.from({ length: Math.ceil(line.getTotalLength()) + 1 }, (_, at) => {
+    const { x, y } = line.getPointAtLength(at).matrixTransform(page);
+    return { left: x, right: x, top: y, bottom: y };
+  });
+}
+
+/** No word meets another, the line of what was paid or the chart's edge; only the name's own ground covers the line. */
+async function standClear(chart: Element) {
+  const words = wordsIn(chart);
+  const { left, right, top, bottom } = box(chart);
+  const steps = stepsOf(chart);
+  const onGround = chart.querySelector('[data-slot="worth-name"] rect')
+    ? wordsIn(chart, '[data-slot="worth-name"]')
+    : [];
+  const faults = words.flatMap((word, at) => [
+    ...words
+      .slice(at + 1)
+      .filter((other) => meet(word, other))
+      .map((other) => `${word.text} meets ${other.text}`),
+    ...(word.left < left + 4 || word.right > right - 4 || word.top < top || word.bottom > bottom
+      ? [`${word.text} is cut`]
+      : []),
+    ...(!onGround.some(({ text }) => text === word.text) && steps.some((step) => meet(word, step))
+      ? [`${word.text} is on the line`]
+      : []),
+  ]);
+  await expect(faults).toEqual([]);
+}
+
+async function wordsStandClear(canvas: Element) {
+  await document.fonts.ready;
+  for (const chart of charts(canvas)) {
+    await waitFor(() => expect(isDrawn(chart)).toBe(true));
+    await standClear(chart);
+  }
+}
+
 export const Monthly: Story = {
   play: async ({ canvasElement }) => {
+    await wordsStandClear(canvasElement);
     const [chart] = charts(canvasElement) as [HTMLElement];
-    await waitFor(() => expect(isDrawn(chart)).toBe(true));
     await reachesBothEdges(chart);
     await expect(box(chart).height).toBe(206);
     const widths = [...chart.querySelectorAll('path')].map((path) => getComputedStyle(path).strokeWidth);
     await expect(widths.slice(-4)).toEqual(['1px', '5.5px', '2.2px', '1px']);
+    await expect(wordsIn(chart, '[data-slot="worth-note"]').map(({ text }) => text)).toEqual(['Highest, 6 Oct 2025']);
+    await expect(wordsIn(chart, '[data-slot="worth-name"]').map(({ text }) => text)).toEqual(['Invested']);
   },
 };
 
-export const ElevenBands: Story = {
-  args: { shape: ELEVEN },
+export const FewInFiveYears: Story = { args: worthOf('fewInFiveYears') };
+
+/** Worth less than was paid from the first month on: the line stands above the bands. */
+export const Loss: Story = { args: worthOf('loss') };
+
+export const ManyTimes: Story = { args: worthOf('manyTimes') };
+
+export const ElevenYears: Story = {
+  args: worthOf('elevenYears'),
   play: async ({ canvasElement }) => {
+    await wordsStandClear(canvasElement);
     const [chart] = charts(canvasElement) as [HTMLElement];
-    await expect(bandsOf(chart)).toHaveLength(11);
+    await expect(bandsOf(chart)).toHaveLength(12);
     await reachesBothEdges(chart);
   },
 };
 
+/** The highest day is a little over a round amount, so the axis ends far above it. */
+export const JustOverAStep: Story = { args: worthOf('overAStep') };
+
+export const BegunAgain: Story = { args: worthOf('begunAgain') };
+
+/** Half of the units have no known cost: the line tells only what is known. */
+export const UnknownCost: Story = { args: worthOf('unknownCost') };
+
+/** Half a year without a close: the bands end and begin again, and the line of what was paid runs on. */
+export const HoleOfHalfAYear: Story = { args: worthOf('hole') };
+
+export const FirstDays: Story = {
+  render: () => (
+    <Pictures
+      of={[
+        { title: 'One purchase, today', record: 'today' },
+        { title: 'One purchase, yesterday', record: 'yesterday' },
+        { title: 'One purchase, last month', record: 'lastMonth' },
+        { title: 'Many, and one today', record: 'manyAndToday' },
+      ]}
+    />
+  ),
+};
+
 /** A purchase made today, over what was bought long before: one day has no width, and it is seen all the same. */
 export const LoneAtTheEdge: Story = {
-  args: { shape: JOINED_TODAY },
+  args: worthOf('loneToday'),
   play: async ({ canvasElement }) => {
+    await wordsStandClear(canvasElement);
     const [chart] = charts(canvasElement) as [HTMLElement];
-    await waitFor(() => expect(isDrawn(chart)).toBe(true));
     const lone = box(bandsOf(chart).at(-1) as Element);
     await expect(lone.width).toBeCloseTo(2, 1);
     await expect(lone.right).toBeCloseTo(box(chart).right, 1);
@@ -148,11 +211,71 @@ export const LoneAtTheEdge: Story = {
   },
 };
 
-/** Half a year without a close: the bands end and begin again, and the line of what was paid runs on. */
-export const HoleOfHalfAYear: Story = { args: { shape: HOLE } };
+export const LargeAndSmall: Story = {
+  render: () => (
+    <Pictures
+      of={[
+        { title: '€123,456,789.01', record: 'large' },
+        { title: 'Fifty cents', record: 'small' },
+      ]}
+    />
+  ),
+};
+
+export const Ranges: Story = {
+  render: () => (
+    <Pictures
+      of={(['all', '5y', '3y', '1y', '6m', '1m'] as const).map((range) => ({
+        title: `Eleven years, range ${range}`,
+        record: 'elevenYears',
+        range,
+      }))}
+    />
+  ),
+};
+
+export const Narrow: Story = { render: () => <Pictures className={PHONE} of={TIGHT} /> };
+
+export const NarrowWithLargeText: Story = {
+  ...Narrow,
+  play: async ({ canvasElement }) => {
+    setText('200%');
+    await wordsStandClear(canvasElement);
+  },
+};
+
+export const InPortuguese: Story = {
+  render: () => <Pictures className={PHONE} of={TIGHT.map((one) => ({ ...one, lang: 'pt' }))} />,
+};
+
+/** Without its amounts a picture keeps every other word in its place. */
+export const ShownAndHidden: Story = {
+  render: () => (
+    <div className="grid wide:grid-cols-2">
+      <Pictures of={TIGHT} />
+      <Pictures of={TIGHT.map((one) => ({ ...one, title: `${one.title}, amounts hidden`, isHidden: true }))} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await wordsStandClear(canvasElement);
+    const all = charts(canvasElement);
+    const placed = (chart: Element) => {
+      const { left, top } = box(chart);
+      return wordsIn(chart)
+        .filter(({ text }) => !text.includes('€'))
+        .map((word) => [word.text, Math.round(word.left - left), Math.round(word.top - top)]);
+    };
+    for (const [at, shown] of all.slice(0, TIGHT.length).entries()) {
+      const hidden = all[at + TIGHT.length] as HTMLElement;
+      await expect(shown.textContent).toContain('€');
+      await expect(hidden.textContent).not.toContain('€');
+      await expect(placed(hidden)).toEqual(placed(shown));
+    }
+  },
+};
 
 export const Empty: Story = {
-  args: { shape: EMPTY },
+  args: { shape: { ...MONTHLY.shape, points: [], bands: [], steps: [] }, words: { ...MONTHLY.words, highest: null } },
   play: async ({ canvasElement }) => {
     const [chart] = charts(canvasElement) as [HTMLElement];
     await expect(chart.querySelectorAll('path')).toHaveLength(2);
@@ -165,7 +288,7 @@ export const LargeText: Story = {
     const { height } = box(chart);
     setText('200%');
     await expect(box(chart).height).toBe(height * 2);
-    await waitFor(() => expect(isDrawn(chart)).toBe(true));
+    await wordsStandClear(canvasElement);
     // The room above the axis' end has grown with it.
     const grid = chart.querySelector('path') as Element;
     await expect(box(grid).bottom - box(chart).top).toBeCloseTo(219, 0);
@@ -242,11 +365,13 @@ export const BeforeTheScript: Story = {
     </section>
   ),
   play: async ({ canvasElement }) => {
+    await document.fonts.ready;
     const served = charts(canvasElement);
     await expect(served.map((chart) => box(chart).width)).toEqual([320, 390, 1280]);
     for (const chart of served) {
       await expect(views(chart)).toEqual(['0 0 320 206', '0 0 320 206']);
       await reachesBothEdges(chart);
+      await standClear(chart);
     }
   },
 };
