@@ -188,7 +188,29 @@ export const BegunAgain: Story = { args: worthOf('begunAgain') };
 export const UnknownCost: Story = { args: worthOf('unknownCost') };
 
 /** Half a year without a close: the bands end and begin again, and the line of what was paid runs on. */
-export const HoleOfHalfAYear: Story = { args: worthOf('hole') };
+export const HoleOfHalfAYear: Story = {
+  args: worthOf('hole'),
+  play: async ({ args, canvasElement }) => {
+    await wordsStandClear(canvasElement);
+    const [chart] = charts(canvasElement) as [HTMLElement];
+    const { from, to, points } = args.shape;
+    const next = points.findIndex(({ day }, at) => day - (points[at - 1]?.day ?? day) > 45);
+    const [left, right] = [next - 1, next].map(
+      (at) => (((points[at]?.day ?? from) - from) / (to - from)) * box(chart).width,
+    ) as [number, number];
+    await expect(right - left).toBeGreaterThan(40);
+    // A fifth of the way from the floor at 179 px to the end of the axis at 40.
+    const isDrawnAt = (x: number) =>
+      bandsOf(chart).some((band) => (band as SVGPathElement).isPointInFill(new DOMPoint(x, 179 - 139 / 5)));
+    await expect([left - 1, left + 1, (left + right) / 2, right - 1, right + 1].map(isDrawnAt)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+    ]);
+  },
+};
 
 export const FirstDays: Story = {
   render: () => (
