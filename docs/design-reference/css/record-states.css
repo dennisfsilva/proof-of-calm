@@ -12,3 +12,12 @@
 
 /* ---------- a rule that a draft law may end ---------- */
 .rule .rule-draft { padding-top: 6px; }
+
+/* ---------- the country in Settings, and what a change of it asks or says ---------- */
+.country-set .which { padding: 0; }
+.country-set .which-q { font-size: inherit; }
+.paid-in { margin-top: 12px; }
+.paid-in > div { display: grid; gap: 4px; justify-items: start; }
+.paid-in > div + div { margin-top: 6px; }
+.paid-in .btn { min-width: 132px; }
+.moved { margin-top: 12px; text-wrap: pretty; }
