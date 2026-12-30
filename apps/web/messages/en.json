@@ -66,7 +66,7 @@
         "title": "What it is and is not",
         "p1": "{product} is software for keeping a record of the crypto a person buys to hold.",
         "p2": "It is not an exchange, a broker, a wallet, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice.",
-        "p3": "The app is not open yet. Until it is, you can write down your purchases on the front page."
+        "p3": "The app is not open yet. Until it is, you can write down your purchases on the <link>front page</link>."
       },
       "age": {
         "title": "Age",
@@ -78,7 +78,7 @@
       },
       "record": {
         "title": "Your record",
-        "p1": "There is no account. The purchases you write down on this site stay in your browser. They are not sent to anyone. When the app opens, a record made in it stays on the device it was made on.",
+        "p1": "There is no account. The purchases you write down on the front page stay in their browser tab and are not sent to anyone. Closing the tab deletes them, unless the browser reopens it with its data. When the app opens, a record made in it stays on the device it was made on.",
         "p2": "<link>Privacy</link> says what reaches the server, and why."
       },
       "use": {
@@ -116,7 +116,7 @@
         "p2": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.",
         "p3": "That version keeps a record and a plan on the device. {product} holds no copy of either. To have a copy of your own, export one in its Settings. Its prices too can be late, incomplete, or wrong.",
         "p4": "For now, the front page of this site is the record page. You type your purchases there, or import them from an exchange’s file, and it shows how long you have held each one. Where the units are missing, they are estimated from the close on the day of the purchase.",
-        "p5": "{product} holds no copy of these purchases. Closing the tab deletes them, unless the browser reopens it with its data. To keep them, make a file on the page “Keep this record”. A purchase still without units is left out of it."
+        "p5": "{product} holds no copy of these purchases. To keep them, make a file on the page “<link>Keep this record</link>”. If a purchase still has no units, type them first, or the file leaves it out."
       }
     },
     "privacy": {

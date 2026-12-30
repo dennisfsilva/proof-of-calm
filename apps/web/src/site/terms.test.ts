@@ -65,8 +65,11 @@ const SECTIONS = {
   ],
 } as const;
 
-/** The sections whose words say how things stand before the app opens: whole, and in their order. */
-const NOW = {
+/**
+ * The sections read whole, each paragraph in its place: how things stand before the app opens, that a price can be wrong
+ * and nobody can trade at it, and what Contact will name before the first charge (docs/LEGAL.md §5).
+ */
+const WHOLE = {
   en: {
     what: [
       'Proof of Calm is software for keeping a record of the crypto a person buys to hold.',
@@ -74,8 +77,17 @@ const NOW = {
       'The app is not open yet. Until it is, you can write down your purchases on the front page.',
     ],
     record: [
-      'There is no account. The purchases you write down on this site stay in your browser. They are not sent to anyone. When the app opens, a record made in it stays on the device it was made on.',
+      'There is no account. The purchases you write down on the front page stay in their browser tab and are not sent to anyone. Closing the tab deletes them, unless the browser reopens it with its data. When the app opens, a record made in it stays on the device it was made on.',
       'Privacy says what reaches the server, and why.',
+    ],
+    prices: [
+      'Proof of Calm uses one price a day for each coin: the daily close in euros. It is worked out from Kraken’s and Bitstamp’s public data, or it is Kraken’s own close where only Kraken has one. No one can trade at these closes.',
+      'Where Kraken lists a coin in US dollars only, its close becomes euros at the European Central Bank’s reference rate.',
+      'Any of these figures can be late, incomplete, or wrong.',
+    ],
+    law: [
+      'Portuguese law applies. If you are a consumer living in another EU country, you keep the protection of that country’s consumer law.',
+      'Before Proof of Calm charges for anything, Contact will name the alternative dispute resolution entities a consumer can use.',
     ],
     versions: [
       'Until the app opens, an earlier version of it is at /today.',
@@ -83,26 +95,35 @@ const NOW = {
       'CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.',
       'That version keeps a record and a plan on the device. Proof of Calm holds no copy of either. To have a copy of your own, export one in its Settings. Its prices too can be late, incomplete, or wrong.',
       'For now, the front page of this site is the record page. You type your purchases there, or import them from an exchange’s file, and it shows how long you have held each one. Where the units are missing, they are estimated from the close on the day of the purchase.',
-      'Proof of Calm holds no copy of these purchases. Closing the tab deletes them, unless the browser reopens it with its data. To keep them, make a file on the page “Keep this record”. A purchase still without units is left out of it.',
+      'Proof of Calm holds no copy of these purchases. To keep them, make a file on the page “Keep this record”. If a purchase still has no units, type them first, or the file leaves it out.',
     ],
   },
   'pt-PT': {
     what: [
       'O Proof of Calm é um software para manter o registo da cripto que se compra para guardar.',
       'Não é uma corretora, um intermediário financeiro, uma carteira nem um consultor. Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.',
-      'A aplicação ainda não abriu. Até lá, as compras podem escrever-se na página inicial.',
+      'A aplicação ainda não abriu. Enquanto não abre, as compras podem ser escritas na página inicial.',
     ],
     record: [
-      'Não há conta. As compras que se escrevem neste site ficam no navegador. Não são enviadas a ninguém. Quando a aplicação abrir, um registo feito nela fica no dispositivo onde foi feito.',
+      'Não há conta. As compras escritas na página inicial ficam no separador do navegador e não são enviadas a ninguém. Fechar o separador apaga-as, salvo se o navegador o reabrir com os dados. Quando a aplicação abrir, um registo feito nela fica no dispositivo onde foi feito.',
       'A página Privacidade diz o que chega ao servidor, e porquê.',
+    ],
+    prices: [
+      'O Proof of Calm usa um preço por dia para cada moeda: o preço de fecho, em euros. É calculado com os dados públicos da Kraken e da Bitstamp, ou é o fecho da própria Kraken quando só ela o tem. Ninguém pode comprar nem vender a estes preços.',
+      'Quando a Kraken só tem uma moeda em dólares, o preço de fecho passa a euros à taxa de referência do Banco Central Europeu.',
+      'Qualquer um destes valores pode estar atrasado, incompleto ou errado.',
+    ],
+    law: [
+      'Aplica-se a lei portuguesa. Um consumidor que viva noutro país da UE mantém a proteção da lei de defesa do consumidor desse país.',
+      'Antes de o Proof of Calm cobrar o que quer que seja, a página Contacto vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer.',
     ],
     versions: [
       'Até a aplicação abrir, há uma versão anterior em /today.',
       'Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.',
       'A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.',
       'Essa versão guarda um registo e um plano no dispositivo. O Proof of Calm não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas Definições. Também os preços dessa versão podem estar atrasados, incompletos ou errados.',
-      'Por agora, a página inicial deste site é a página do registo. As compras escrevem-se ali, ou importam-se do ficheiro de uma corretora, e vê-se há quanto tempo foi feita cada uma. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.',
-      'O Proof of Calm não tem cópia destas compras. Fechar o separador apaga-as, salvo se o navegador o reabrir com os dados. Para as conservar, a página «Conservar este registo» cria um ficheiro. Uma compra ainda sem unidades fica de fora.',
+      'Por agora, a página inicial deste site é a página do registo. É lá que se escrevem as compras ou se importa o ficheiro de uma corretora. Cada compra mostra há quanto tempo foi feita. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.',
+      'O Proof of Calm não tem cópia destas compras. Para as conservar, pode criar-se um ficheiro na página «Conservar este registo». Uma compra que ainda não tenha unidades só entra no ficheiro depois de estas serem escritas.',
     ],
   },
 } as const;
@@ -154,8 +175,13 @@ describe.each(LANGUAGES)('Terms in %s', (language) => {
     expect([second, third]).toEqual([status.p1, scams.p1].map((message) => message.replaceAll('{product}', product)));
   });
 
-  it('says what is there before the app opens, whole and in order', () => {
-    for (const [id, whole] of Object.entries(NOW[language])) expect(paragraphs(language, id), id).toEqual(whole);
+  it('says that closing the tab deletes the purchases where it says that they stay in it', () => {
+    const [first = ''] = paragraphs(language, 'record');
+    expect(first).toMatch(language === 'en' ? /browser tab.*Closing the tab deletes/ : /separador.*Fechar o separador/);
+  });
+
+  it('says what is there before the app opens, what its prices are and which law applies, whole and in order', () => {
+    for (const [id, whole] of Object.entries(WHOLE[language])) expect(paragraphs(language, id), id).toEqual(whole);
   });
 
   it('says nothing that is not true yet, and promises nothing about later', () => {
@@ -173,15 +199,19 @@ describe.each(LANGUAGES)('Terms in %s', (language) => {
     );
   });
 
-  it('links Contact, Privacy and Risk where it names them, and never the earlier version or a publisher', () => {
-    const [contact, privacy, risk] =
-      language === 'en' ? ['/contact', '/privacy', '/risk'] : ['/pt/contacto', '/pt/privacidade', '/pt/risco'];
+  it('links each page it sends a person to, and never the earlier version or a publisher', () => {
+    const [contact, privacy, risk, front, keep] =
+      language === 'en'
+        ? ['/contact', '/privacy', '/risk', '/', '/en/keep']
+        : ['/pt/contacto', '/pt/privacidade', '/pt/risco', '/pt/record', '/pt/keep'];
     const linked = SECTIONS[language].flatMap(([id]) => hrefs(section(language, id)).map((href) => [id, href]));
     expect(linked).toEqual([
       ['who', contact],
+      ['what', front],
       ['record', privacy],
       ['risk', risk],
       ['law', contact],
+      ['versions', keep],
     ]);
     // ADR-0071 item 5: the earlier version's address is there to read, and leads nowhere.
     expect(text(section(language, 'versions'))).toContain('/today');

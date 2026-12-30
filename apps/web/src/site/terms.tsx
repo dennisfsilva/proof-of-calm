@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { type LegalSlug, legalPath, type PageLanguage } from '../../lib/site/pages';
+import { frontPage, type LegalSlug, legalPath, type PageLanguage } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { legalValues, ownerValues } from './legal';
 import { LegalFrame } from './legal-page';
 import { Mail } from './mail';
+import { PAGE_PREFIX } from './record';
 
 // The Terms of use (docs/LEGAL.md §5) in the words of docs/design-reference/kit/legal-words.js, as things stand before
 // the app at /app opens: the last section, on the versions there are until then, goes that day. The section on Plus comes
@@ -14,10 +15,8 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
   const language: PageLanguage = useSiteLanguage() === 'pt-PT' ? 'pt-PT' : 'en';
   const t = siteTranslator('legal', language);
   const values = legalValues(owner ?? ownerValues(language));
-  const to = (page: LegalSlug) => ({
-    ...values,
-    link: (chunks: ReactNode) => <a href={legalPath(page, language)}>{chunks}</a>,
-  });
+  const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
+  const toLegal = (page: LegalSlug) => to(legalPath(page, language));
   const writing = {
     ...values,
     mail: (chunks: ReactNode) => <Mail address={values.dsaEmail}>{chunks}</Mail>,
@@ -28,7 +27,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
       index
       lead={t('terms.lead', values)}
       sections={[
-        { id: 'who', title: t('terms.who.title'), body: <p>{t.rich('terms.who.p1', to('contact'))}</p> },
+        { id: 'who', title: t('terms.who.title'), body: <p>{t.rich('terms.who.p1', toLegal('contact'))}</p> },
         {
           id: 'what',
           title: t('terms.what.title'),
@@ -36,7 +35,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
             <>
               <p>{t('terms.what.p1', values)}</p>
               <p>{t('terms.what.p2')}</p>
-              <p>{t('terms.what.p3')}</p>
+              <p>{t.rich('terms.what.p3', to(frontPage(language)))}</p>
             </>
           ),
         },
@@ -48,7 +47,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
           body: (
             <>
               <p>{t('terms.record.p1')}</p>
-              <p>{t.rich('terms.record.p2', to('privacy'))}</p>
+              <p>{t.rich('terms.record.p2', toLegal('privacy'))}</p>
             </>
           ),
         },
@@ -82,7 +81,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
               {/* Said word for word on Risk as well, so both read one message. */}
               <p>{t('risk.status.p1', values)}</p>
               <p>{t('risk.scams.p1', values)}</p>
-              <p>{t.rich('terms.risk.p2', to('risk'))}</p>
+              <p>{t.rich('terms.risk.p2', toLegal('risk'))}</p>
             </>
           ),
         },
@@ -103,7 +102,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
           body: (
             <>
               <p>{t('terms.law.p1')}</p>
-              <p>{t.rich('terms.law.p2', to('contact'))}</p>
+              <p>{t.rich('terms.law.p2', toLegal('contact'))}</p>
             </>
           ),
         },
@@ -117,7 +116,7 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
               <p>{t('terms.versions.p2')}</p>
               <p>{t('terms.versions.p3', values)}</p>
               <p>{t('terms.versions.p4')}</p>
-              <p>{t('terms.versions.p5', values)}</p>
+              <p>{t.rich('terms.versions.p5', to(`${PAGE_PREFIX[language]}keep`))}</p>
             </>
           ),
         },
