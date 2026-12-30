@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
-// The ten steps of the approved look in its two faces (docs/DESIGN.md §5), each on words docs/BRAND.md §2 and §3
+// The twelve steps of the approved look in its two faces (docs/DESIGN.md §5), each on words docs/BRAND.md §2 and §3
 // own. Money in a column is set in Calm Text; Besley carries single figures and words, so its samples ask for no
 // tabular figures. A no-break space holds a figure to its unit.
 const COMPARED = {
@@ -37,6 +37,8 @@ const STEPS = [
   ['hero', 'text-hero', OLDEST],
   ['figure', 'text-figure', { en: '€5,576.20', pt: <>5576,20&nbsp;€</> }],
   ['age', 'text-age', { en: '2 years', pt: '2 anos' }],
+  ['page', 'text-page', OLDEST],
+  ['intro', 'text-intro', STANDING],
 ] as const;
 const FACES = [
   ['Calm Text', 'font-sans'],

@@ -88,11 +88,11 @@ describe('the approved look’s tokens', () => {
     expect(cascade(sheets, { theme: 'light', system: 'dark', width: 360, oklch: true })).toEqual(LOOKS.day);
   });
 
-  it('no type step is under 12.5 px, and each of the ten has its leading and its tracking', () => {
+  it('no type step is under 12.5 px, and each of the twelve has its leading and its tracking', () => {
     for (const width of [360, 900]) {
       const tokens = cascade(sheets, { system: 'light', width, oklch: true });
       const steps = [...tokens].filter(([name]) => /^--type-[a-z]+$/.test(name));
-      expect(steps).toHaveLength(10);
+      expect(steps).toHaveLength(12);
       for (const [name, size] of steps) {
         expect(size, name).toMatch(/^[\d.]+rem$/);
         expect(Number(size.replace('rem', '')) * 16, name).toBeGreaterThanOrEqual(12.5);
