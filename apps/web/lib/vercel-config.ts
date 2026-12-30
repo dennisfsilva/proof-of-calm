@@ -130,6 +130,8 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
         source: `/((?!${['\\.well-known/', 'manifest\\.webmanifest$', ...NOT_DOCUMENTS].join('|')}).*)`,
         headers: policyHeaders,
       },
+      // Another site's link preview may load the picture; a later rule's value for a header takes an earlier one's place.
+      { source: '/og.png', headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
       { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/serwist/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },

@@ -98,8 +98,21 @@ describe('the header rules (ADR-0045 §3)', () => {
     expect(csp).not.toContain('nonce');
   });
 
+  it('/og.png may be loaded from another site, and nothing else', () => {
+    // The last rule that holds a path gives a header its value.
+    const policy = (path: string) =>
+      config.headers
+        .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+        .flatMap((rule) => rule.headers.filter((header) => header.key === 'Cross-Origin-Resource-Policy'))
+        .at(-1)?.value;
+    expect(policy('/og.png')).toBe('cross-origin');
+    for (const path of ['/', '/pt', '/og.png/x', '/x/og.png', '/favicon.svg', '/icons/icon-192.png', '/api/prices'])
+      expect(policy(path), path).toBe('same-origin');
+  });
+
   it('caches the hashed assets for a year and lets both worker paths control the whole origin', () => {
     expect(config.headers.slice(2)).toEqual([
+      { source: '/og.png', headers: [{ key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' }] },
       { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
       { source: '/serwist/sw.js', headers: [{ key: 'Service-Worker-Allowed', value: '/' }] },
