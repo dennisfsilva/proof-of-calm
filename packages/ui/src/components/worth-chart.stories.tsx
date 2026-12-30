@@ -154,6 +154,9 @@ export const Monthly: Story = {
     await expect(widths.slice(-4)).toEqual(['1px', '5.5px', '2.2px', '1px']);
     await expect(wordsIn(chart, '[data-slot="worth-note"]').map(({ text }) => text)).toEqual(['Highest, 6 Oct 2025']);
     await expect(wordsIn(chart, '[data-slot="worth-name"]').map(({ text }) => text)).toEqual(['Invested']);
+    const sizes = [...chart.querySelectorAll('text')].map((word) => getComputedStyle(word).fontSize);
+    // The name, the amounts and days, and the note.
+    await expect(sizes.filter((size, at) => size !== sizes[at - 1])).toEqual(['15px', '13px', '15px']);
   },
 };
 
