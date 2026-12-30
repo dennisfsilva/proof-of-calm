@@ -313,7 +313,7 @@
     lang: ['Language', { en: 'English', pt: 'Português' }],
     device: ['Device', { other: 'A computer or Android', iphone: 'iPhone, in Safari', installed: 'iPhone, installed' }],
     sample: ['Whose data', { '': 'Their own', 1: 'A sample, being looked at' }],
-    app: ['The app', { open: 'Open, from 1 April 2027', soon: 'Not open yet: 28 February to 31 March' }],
+    app: ['The app', { open: 'Open, from 1 April 2027', soon: 'Not open yet: until 31 March' }],
     theme: ['Theme', { auto: 'As the device', light: 'Day', dark: 'Night' }],
   };
   let panel = null;

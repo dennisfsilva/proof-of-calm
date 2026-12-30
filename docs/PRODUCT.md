@@ -160,9 +160,9 @@ the figures of §8 say more.
 
 | By | What | Who can hold it up |
 |---|---|---|
-| January and February 2027 | For the public site: an address that is not a home, a mailbox that works, the paid hosting plan. For the sale in May: the legal form, which does not hold up the site (`docs/LEGAL.md` §7) | the owner alone |
-| **28 February 2027** | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the two pages that are tools, what to keep and one sourced guide | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
-| **1 April 2027** | The free app. Portugal's filing season runs from 1 April to 30 June | |
+| January 2027 for an early opening, February at the latest | For the public site: an address that is not a home, a mailbox that works, the paid hosting plan. For the sale in May: the legal form, which does not hold up the site (`docs/LEGAL.md` §7) | the owner alone |
+| **Once it is ready**, aimed at late January to early February, by 28 February 2027 | The public site of `docs/UX.md` §3, in both languages and open to search engines: the landing page with Pricing, Help, About and the legal pages, and the two pages that are tools, what to keep and one sourced guide. The guide may follow later | the owner's steps for that day (the table at the top of `docs/OWNER-SETUP.md`), and what `docs/LEGAL.md` §9 lists to weigh before the first public page: "Before you sell" on Pricing, the chart, the counts, the address, the prices in the sample |
+| **1 April 2027**, not before | The free app, finished by about the end of February. Portugal's filing season runs from 1 April to 30 June | the owner, who merges the opening |
 | 31 May 2027 | Exchanges' first reports under the European rules reach the tax authority | |
 | about May 2027 | Plus, if everything in §6 is true | the owner, a merchant, Kraken and Bitstamp |
 | **30 June 2027** | The read (§8) | |

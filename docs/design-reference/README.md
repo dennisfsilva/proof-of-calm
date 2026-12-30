@@ -28,7 +28,7 @@ Open `index.html` in a browser. There is no server and no build step. The addres
 | Screen, keeping | `import`, `export`, `backup`, `restore`, `move`, `settings`, `help`, `about`, `keys` |
 | `person` | `none` (an empty record), `new` (a week in), `steady` (three years), `monthly` (on the 15th of every month, for almost four years), `long` (eleven years), `many` (over a thousand purchases) |
 | `day` | `ordinary`, `birthday` (a purchase gets a year older, and it is the buy day), `down` (a day well down), `down2` (a second one, 21 November 2026, for the landing page) |
-| `app` | `open` (from 1 April 2027), `soon` (28 February to 31 March 2027: the site is open and the app is not). It changes `landing`, `pricing`, `help`, `about` and the pages of the site |
+| `app` | `open` (from 1 April 2027), `soon` (from the day the site opens, 28 February at the latest, to 31 March 2027: the site is open and the app is not). It changes `landing`, `pricing`, `help`, `about` and the pages of the site |
 | `country` | `pt`, `ie` (a country without a holding rule) |
 | `lang`, `theme` | `en`, `pt`; `auto`, `light`, `dark` |
 | `hide=1`, `sample=1` | amounts hidden; the record marked as sample data |

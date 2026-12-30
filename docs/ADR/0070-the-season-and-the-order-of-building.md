@@ -94,3 +94,20 @@ before choosing; the owner chose without it, and the sitting stays open and free
 - 2026-12-29, item 7: the app's "one request a day" is now a request answered with yesterday's close. The app may ask
   more than once a day, and the count shows on about how many devices it was opened after the closes were out (ADR-0072
   item 18, its corrections of 2026-12-29).
+
+## Corrections recorded on 2026-12-30
+
+The owner's decision of that day, on the session's recommendation.
+
+- **Item 1, the public site.** It opens as soon as it is ready, aimed at late January to early February 2027.
+  28 February stays as the latest day. The reason is this record's own: search needs months to find a page, and a site
+  that opens on 28 February has one before the season. The calendar came from the sessions' estimates, and the first
+  two sessions of the build took four runs where seven were estimated.
+- **Item 1, the guide.** The site does not wait for it. The guide opens when the owner has merged it, and until then no
+  page leads to it or speaks of it.
+- **Item 1, the app.** It opens on 1 April 2027 and not before, also if it is finished earlier, and there is no early
+  version. The session had recommended to open it quietly in February, so that strangers meet it before the season. The
+  owner likes the line "The app opens on 1 April 2027. No joke." and wants it to be the real day. The app is to be
+  finished by about the end of February. In March the owner uses it with their own record.
+- **Whom the later day loses**: strangers who would have found a fault before the season. Showing the finished app to
+  five to eight people who hold crypto, which stays free of charge (ADR-0066), would make up for a part of it in March.

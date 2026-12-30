@@ -7,8 +7,8 @@ in European Portuguese and English.
 
 What runs is still the planner of M2 and the public page of M3, and beside them the first pages of the new
 site: the landing page at `/en` and `/pt`, the legal pages, Pricing, What to keep, the guide to tax in Portugal, Help
-and About. The rework builds the design system first, then the public site (by 28 February 2027), then the free app (by
-1 April 2027), as ADR-0070 orders it.
+and About. The rework builds the design system first, then the public site (as soon as it is ready, by 28 February
+2027), then the free app (on 1 April 2027), as ADR-0070 orders it.
 
 - What it is, how it speaks and looks, its screens: `docs/PRODUCT.md`, `docs/BRAND.md`, `docs/UX.md`; the
   approved screens: `docs/design-reference/README.md`

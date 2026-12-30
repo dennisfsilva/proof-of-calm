@@ -5,7 +5,8 @@ Milestones, each with what "done" means and the tests that prove it. Nothing shi
 ADR-0060, ADR-0061 and ADR-0062, after a direction review found that nobody outside the owner's machine had
 used the product: a stateless public page first, a gate read on strangers' use, then the app reworked once
 around the record. M3 was built from that plan and stands as written. M4 and M5 were written again on
-2026-12-27 (ADR-0065 to ADR-0072): the public site opens by 2027-02-28, the free app by 2027-04-01.
+2026-12-27 (ADR-0065 to ADR-0072): the public site opens as soon as it is ready and by 2027-02-28, the free app on
+2027-04-01 (ADR-0070, its corrections of 2026-12-30).
 
 The build session works milestone by milestone, in order, keeping every gate green and the documents
 current. The rule for adding anything (ADR-0070 item 9) and the stop at twice a topic's sessions
@@ -641,25 +642,26 @@ Written again on 2026-12-27 under ADR-0065 to ADR-0072, after the owner approved
 commit 8c4980678, and nothing in it is a requirement any more.
 
 **The order** (ADR-0070 item 2): the look, the public site, the app, one sale, the read. The order and the dates are the
-commitment. The weeks say what has to be done by when, not how fast a session works: M2 ran 151 sessions in five weeks,
-and the owner's steps take longer than that.
+commitment, and the weeks are an aim: a session never waits for its week. M2 ran 151 sessions in five weeks, and the
+owner's steps take longer than that.
+
+**Paced again on 2026-12-30**, after sessions 4 and 5 had taken four runs where seven were estimated (ADR-0070, its
+corrections of that day). The public site opens as soon as it is ready; the last day for it is 28 February. The app is
+finished by about the end of February and opens on 1 April, not before.
 
 | Week of | Sessions of M4 | The owner's desk | By its end |
 |---|---|---|---|
-| 28 Dec 2026 | 3 | Read this plan. Choose an address that is not a home, and a mailbox | The site's missing pages are drawn |
-| 4 Jan 2027 | 3, 4 | The content reviews due on 1 and 15 January; merge the rule's words; send Kraken and Bitstamp the question about the sample | The rule's words are right; the shades and the type stand |
-| 11 Jan | 4, 5 | The first sitting, planned for these weeks, was held on 29 December 2026 (#949) | The mark and the controls |
-| 18 Jan | 5, 6 | Join the forum and the subreddit | The strip and the chart |
-| 25 Jan | 6, 7 | The points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open | The app's missing states are drawn; the site's frame |
-| 1 Feb | 7, 8 | Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts | The legal pages |
-| 8 Feb | 8, 9 | Read the Portuguese of the tools; merge the guide | The tools, whole in both languages |
-| 15 Feb | 9, 10 | **The second sitting, by 21 February**: the app's missing states. The search consoles | The landing page |
-| 22 Feb | 10, 11, 12 | Merge the landing page as the home page and the site's pictures, then the opening | **28 February, a Sunday: the public site is open** |
-| 1 Mar | 12, 13 | Ask two or three creators | The first visit, Home |
-| 8 Mar | 13, 14 | Move the repository to an organization, if that is still wanted | The forms, Transactions, Holdings |
-| 15 Mar | 15, 16 | Read the Portuguese of the app | Everything but the switch |
-| 22 Mar | 17, 18 | First, own record in `/app` beside the planner's: the switch waits for it. Then own phone; merge the app's pictures | The switch, the audit |
-| 29 Mar | 18 | Merge the opening | **1 April, a Thursday: the free app is open** |
+| 28 Dec 2026 | 3 to 6 | Read this plan. Choose an address that is not a home, and a mailbox. The first sitting was held on 29 December (#949) | The site's missing pages are drawn; the look and the strip |
+| 4 Jan 2027 | 3, 6 to 8 | The content reviews due on 1 and 15 January; send Kraken and Bitstamp the question about the sample. **The second sitting**, once session 6 has drawn the app's missing states | The chart; the site's frame and its legal pages |
+| 11 Jan | 3, 8 to 10 | Merge the rule's words; the points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open; join the forum and the subreddit | What to keep, in both languages; the landing page |
+| 18 Jan | 3 if the budget law is late, 10 to 12 | Merge the landing page as the home page; Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts; the search consoles; read the Portuguese of the site | The site is checked |
+| 25 Jan | 11 to 13 | Merge the site's pictures, then the opening | **The public site is open** if the owner's steps are done, else once they are: by 28 February, a Sunday |
+| 1 Feb | 13 to 15 | Merge the guide, once a session has written its open parts from this year's law and sources | The forms, Transactions, Holdings; the guide is open |
+| 8 Feb | 15, 16 | Read the Portuguese of the app | Everything but the switch |
+| 15 Feb | 17 | Own record in `/app` beside the planner's: the switch waits for it | The switch |
+| 22 Feb | 18 | Own phone; merge the app's pictures | The app is finished and audited, and not open |
+| March | only what turns up | Use the app with their own record. If wanted, show it to five to eight people who hold crypto. Ask two or three creators; move the repository to an organization, if that is still wanted; the content review due on 1 April | What was found is mended |
+| 29 Mar | 18, the opening | Merge the opening | **1 April, a Thursday: the free app is open** |
 | Apr to Jun | M5 | The launch on Hacker News; the legal form, a merchant's yes and the price-data answer before a sale | **30 June, a Wednesday: the read** |
 
 **What holds in every session of M4:**
@@ -911,7 +913,7 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 
 4. Every page of `docs/UX.md` §3 stands in Portuguese and in English, in the words the owner saw. None says anything
    that is not true that day. Until the app opens, the landing page's button leads to the sample record on that page
-   (ADR-0073).
+   (ADR-0073). The guide may follow the opening of the site; until it is merged, no page leads to it.
 5. What is said about a country's rule is what the law says, with its source and the day it was read: Portugal's in the
    words of `docs/LEGAL.md` §4, Germany's mark for purchases from 2027, and every profile whose review falls due before
    1 April.
@@ -933,7 +935,7 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
     the planner's code, words and pictures are gone.
 13. It holds for everybody: 320 px wide, text at 200 %, by keyboard, by screen reader, without motion, offline, with
     10,000 entries, and within the budgets of `docs/ENGINEERING.md` §4.
-14. The free app is open by 1 April 2027, after an audit that left nothing known to be broken.
+14. The free app opens on 1 April 2027 and not before, after an audit that left nothing known to be broken.
 
 **Proven by**
 
@@ -984,13 +986,23 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | Before | What | Who |
 |---|---|---|
 | The first sitting, held on 29 December 2026 (#949) | The site's missing pages are approved as drawn, but for what `docs/design-reference/README.md` calls not final | the owner |
-| The first public page, 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
+| The first public page, once it is ready and by 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
 | | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
 | | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
-| | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, the guide in February. Until then what follows is built, and no page that prints them opens | the owner |
-| The second sitting, 21 February | An hour with the app's missing states | the owner |
-| The second of the switch's three deployments, about 22 March | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
+| | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, then the guide. Until then what follows is built, and no page that prints them opens. The site waits for the profiles and not for the guide | the owner |
+| The second sitting, once session 6 has drawn them, by 21 February | An hour with the app's missing states | the owner |
+| The second of the switch's three deployments, in the second half of February | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
 | The free app, 1 April | The checks on the owner's own phone; the merges of the pictures and of the opening | the owner |
+
+**Between the audit and the opening** lies about a month. What can go stale in it is read again in the last week of March,
+before the owner merges the opening: the full gate, the profiles' review dates, the accepted advisories, `security.txt`
+and every sentence that names a day.
+
+**Before the guide is merged** the site says nothing of it. Left out are its entry under "What already works" on the
+landing page, its name in the foot, the last line of What to keep, its mention in Terms, its place in Privacy's list of
+counted pages, and its link on the page not found. The question about shares and ETFs stands under What to keep alone,
+and the sentences that speak of it, on the landing page, About and Privacy, say one page. Sessions 7 to 9 build each
+page for both states, and the pull request that opens the guide brings the lines back.
 
 **If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Until it
 does, the guide and Privacy stand without their sentence on the date typed on the front page. Of the app, these may come
@@ -1057,7 +1069,7 @@ issue.
 
 ## M5 — The season, Plus and the read
 
-Written on 2026-12-27 (ADR-0068, ADR-0070). Starts after M4's stage audit, on the owner's
+Written on 2026-12-27 (ADR-0068, ADR-0070). Starts after the app has opened, on the owner's
 `/crew:next-checkpoint start M5`. Portugal's filing season runs from 1 April to 30 June 2027. The site and the app are
 open; this milestone looks after the people who come, puts one thing on sale if every gate is clear, and ends with a
 decision. The read happens on its day whatever else is done.

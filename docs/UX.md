@@ -10,9 +10,9 @@ rule, the state nobody drew. Where the two differ, the corrections in that READM
 with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
 
 **Not drawn yet**: the smaller things that README lists, and what §12 keeps from the app as built. Each is shown to the
-owner rendered before it is built (ADR-0070 item 8), by 21 February 2027 (`docs/ROADMAP.md` M4). What the public site
-still lacked was drawn on 28 December 2026, and the owner approved it on the 29th (#949), but for what that README calls
-not final.
+owner rendered before it is built (ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
+(`docs/ROADMAP.md` M4). What the public site still lacked was drawn on 28 December 2026, and the owner approved it on
+the 29th (#949), but for what that README calls not final.
 
 ## 1. The map
 
@@ -73,6 +73,8 @@ has the two tools just above its foot and not in it. From the opening, the landi
 was approved first: without the two tools, and with "About and risk" as one link. The page for the United Kingdom and
 the one without a connection end with the first sentence alone. The law wants Contact and Privacy one step from every
 page (`docs/LEGAL.md` §5). The motto stands above the foot of the landing page, Pricing and About, and of no other page.
+
+Until the owner has merged the guide, no page names it or leads to it (`docs/ROADMAP.md` M4, "Before the guide is merged").
 
 ### The landing page
 
