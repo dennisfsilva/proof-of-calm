@@ -4,8 +4,11 @@
 .is-unsaid, .h-list .row-paid.is-unsaid { font: 400 14.5px/20px var(--sans); letter-spacing: 0; color: var(--ink2); }
 .facts .is-open .link { display: flex; justify-content: flex-end; min-height: 44px; margin-bottom: -10px; }
 .facts .is-note dd { font-weight: 400; overflow-wrap: anywhere; }
-/* on a narrow phone the words go under the units, where there is room for them beside no age */
-@media (max-width: 371px) { .row-paid.is-unsaid { grid-row: 4; grid-column: 2 / 4; } }
+/* on a narrow phone these words, and an amount as long, go under the units */
+@media (max-width: 371px) {
+  .row-paid.is-unsaid, .row-paid.is-long { grid-row: 4; grid-column: 2 / 4; }
+  .tx.is-long .tx-what { white-space: normal; }
+}
 .nothing.is-sold { gap: 10px; }
 .nothing.is-sold p:first-child { font: 650 25px/1.2 var(--serif); letter-spacing: -0.018em; }
 .nothing.is-sold .nothing-say { padding-top: 0; }
@@ -21,3 +24,12 @@
 .paid-in > div + div { margin-top: 6px; }
 .paid-in .btn { min-width: 132px; }
 .moved { margin-top: 12px; text-wrap: pretty; }
+
+/* ---------- hundreds of millions on a narrow phone: Holdings' first figure gets smaller, as Home's does, and nothing scrolls sideways ---------- */
+@media (max-width: 899px) { .h-all b { font-size: min(40px, calc((100vw - 2 * var(--pad)) * 1.8 / var(--n))); } }
+.h-units > span + span { text-align: right; }
+@media (max-width: 371px) {
+  .h-head { flex-wrap: wrap; gap: 0 8px; }
+  .h-head .h-value { margin-left: auto; }
+  .coin-facts .facts dd { flex: none; }
+}

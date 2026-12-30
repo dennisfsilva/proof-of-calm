@@ -64,8 +64,10 @@ function worthOf(c, p, sold) {
   if (!sold && noPrice(c, p.coin)) return `${p.unknown ? '' : p.paid ? c.t(`You paid ${c.amt(c.f.money(p.cost))} for it. `, `Pagaste ${c.amt(c.f.money(p.cost))} por ela. `) : c.t('Nothing was paid for it. ', 'Não custou nada. ')}${c.state === 'noprices' ? waits(c) : c.t(`${POC.name[p.coin]} has no price yet.`, `${p.coin === 'BTC' ? 'A' : 'O'} ${POC.name[p.coin]} ainda não tem preço.`)}`;
   const kept = !sold && p.soldParts.length > 0, now = sold ? sold.got : p.value, then = sold ? p.paid : p.cost, diff = now - then, A = c.amt(c.f.money(now)), B = c.amt(c.f.money(then)), D = sold && c.f.date(sold.on);
   const it = sold ? c.t(`You sold it on ${D} for ${A}`, `Vendeste-a a ${D} por ${A}`) : c.state === 'older' ? (kept ? c.t(`${closeOf(c)}, the part you kept is worth ${A}`, `${closeOf(c)}, a parte que ficou vale ${A}`) : c.t(`${closeOf(c)}, it is worth ${A}`, `${closeOf(c)}, vale ${A}`)) : kept ? c.t(`The part you kept is worth ${A} today`, `A parte que ficou vale hoje ${A}`) : c.t(`It is worth ${A} today`, `Hoje vale ${A}`);
-  if (p.unknown) return `${it}.`;
-  if (!then) return `${it}. ${c.t('Nothing was paid for it.', 'Não custou nada.')}`;
+  /* a hidden amount is a bar, and a line may end after it: the full stop stays with it */
+  const whole = `${it}.`.replace(`${A}.`, () => nw(`${A}.`));
+  if (p.unknown) return whole;
+  if (!then) return `${whole} ${c.t('Nothing was paid for it.', 'Não custou nada.')}`;
   const took = !sold && p.tookOver > 0;
   if (c.hidden) return `${it}${took ? c.t(`, and ${B} is invested in it.`, `, e tem ${B} investidos.`) : c.t(`, and you paid ${B} for it.`, `, e pagaste ${B} por ela.`)}`;
   if (took && diff) return `${it}${c.t(`, ${differ(c, diff, diff / then)} than the ${B} invested in it.`, `: são ${differ(c, diff, diff / then)} do que os ${B} investidos nela.`)}`;
@@ -109,7 +111,7 @@ function purchaseHTML(c, p, { behind = false } = {}) {
 const apart = (c, x) => { if (c.hidden) return x.diff === 0 ? '' : c.amt(''); const n = c.amt(c.f.money(Math.abs(x.diff))), p = c.hidden ? '' : ` (${c.f.pct(x.pct, { sign: true })})`; return x.diff === 0 ? '' : x.diff < 0 ? c.t(`${n} less${p}`, `${n} a menos${p}`) : c.t(`${n} more${p}`, `${n} a mais${p}`); };
 /** The first line of Holdings: what all of it is worth, and beside it whatever a figure alone would hide. */
 function allOfIt(c) {
-  const { M } = c, line = (a, b) => `<p class="h-all"><b class="t">${c.amt(c.f.money(a))}</b> <span>${b}</span></p>`;
+  const { M } = c, line = (a, b) => `<p class="h-all"><b class="t" style="--n:${c.f.money(a).length}">${c.amt(c.f.money(a))}</b> <span>${b}</span></p>`;
   if (c.state === 'noprices') return line(M.invested, `${c.t('invested', 'investidos')}. ${waits(c)}`);
   const out = c.state === 'missing' ? M.coins.filter((k) => noPrice(c, k.coin)) : [], one = M.coins.length === 1;
   if (one && c.state !== 'older') return '';
