@@ -53,6 +53,18 @@ test('a public page under /en/ answers at its nested clean URL, out of search un
   expect(await response.text()).toContain('Risk honestly');
 });
 
+// Another site's link preview may load the picture. Two header rules of vercel.json name this header for it, and only a
+// deployment shows which one Vercel sends and that it sends one (docs/SECURITY.md §4).
+test('/og.png answers Cross-Origin-Resource-Policy: cross-origin, once and alone', async ({ request }) => {
+  const policies = async (path: string) =>
+    (await request.get(path))
+      .headersArray()
+      .filter(({ name }) => name.toLowerCase() === 'cross-origin-resource-policy')
+      .map(({ value }) => value);
+  expect(await policies('/og.png')).toEqual(['cross-origin']);
+  expect(await policies('/favicon.svg')).toEqual(['same-origin']);
+});
+
 // K3 (#680): with the publish switch's `display` on, the reference closes are static files the host serves with
 // `max-age=0, must-revalidate`, so a published refresh reaches the reader at the next read (vercel.json's header
 // rule for /data/prices/; docs/SECURITY.md §4).

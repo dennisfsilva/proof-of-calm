@@ -124,7 +124,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()   # do not restrict publickey-credentials-* (passkeys)
 X-Content-Type-Options: nosniff
 Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Resource-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin     # /og.png alone answers cross-origin, so another site's link preview may load it
 X-Frame-Options: DENY
 X-Robots-Tag: noindex, nofollow                # every path but the pages marked `open` in the table of pages, apps/web/lib/site/pages.ts, none of them so far (ADR-0045, 2026-12-30)
 ```
