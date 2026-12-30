@@ -14,7 +14,8 @@ function numbers(seed: number) {
 
 /**
  * `count` charts of 1 to 300 points and 1 to 12 bands, a day, a week or a month apart, with up to three holes of up to
- * 200 days. A band starts late or at once, and may be sold and bought again. Any two points stand over 0.1 px apart.
+ * 200 days. A band starts late or at once, so an older one may begin under a younger one, and may be sold and bought
+ * again. Any two points stand over 0.1 px apart.
  */
 export function randomWorths(count: number, seed = 1): Chart[] {
   const below = numbers(seed);

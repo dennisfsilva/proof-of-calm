@@ -97,6 +97,38 @@ describe('layWorth', () => {
     expect(at.at(-1)).toEqual({ x: 100, y: 40 });
   });
 
+  it('lets what begins at a point rise straight up there, and what lies on it with it', () => {
+    expect(paths(DAYS, [0, 50, 50], [20, 20, 20])).toEqual([
+      'M50 110L50 60L100 60L100 110Z',
+      'M0 110L0 90L50 90L50 40L100 40L100 60L50 60L50 110Z',
+    ]);
+    expect(paths(DAYS, [20, 20, 20], [0, 30, 30], [10, 10, 10])).toEqual([
+      'M0 110L0 90L50 90L100 90L100 110L50 110Z',
+      'M50 90L50 60L100 60L100 90Z',
+      'M0 90L0 80L50 80L50 50L100 50L100 60L50 60L50 90Z',
+    ]);
+  });
+
+  it('does so when a band begins again', () => {
+    expect(paths([0, 2, 4, 10], [50, 0, 50, 50], [20, 20, 20, 20])).toEqual([
+      'M0 110L0 60L20 110ZM40 110L40 60L100 60L100 110Z',
+      'M0 60L0 40L20 90L40 90L40 40L100 40L100 60L40 60L40 110L20 110Z',
+    ]);
+  });
+
+  it('slopes down with what ends at a point where another begins', () => {
+    expect(paths(DAYS, [40, 0, 0], [0, 30, 30], [20, 20, 20])).toEqual([
+      'M0 110L0 70L50 110Z',
+      'M50 110L50 80L100 80L100 110Z',
+      'M0 70L0 50L50 90L50 60L100 60L100 80L50 80L50 110Z',
+    ]);
+  });
+
+  it('leaves a band where it was when another begins at its last point, where nothing more is drawn', () => {
+    expect(paths([0, 30], [0, 50], [20, 20])).toEqual(['M0 110L0 90L100 90L100 110Z']);
+    expect(paths([0, 5, 60], [0, 50, 50], [20, 20, 20])).toEqual(['M0 110L0 90L8.3 90L8.3 110Z']);
+  });
+
   it('draws nothing without a point', () => {
     expect(lay([])).toMatchObject({ at: [], bands: [], seams: [], steps: '' });
   });
@@ -115,6 +147,19 @@ describe('the seams', () => {
 
   it('look past a band that has nothing there', () => {
     expect(lay(DAYS, [50, 50, 50], [0, 0, 0], [20, 20, 20]).seams).toEqual(['M0 60L50 60L100 60']);
+  });
+
+  it('rise with their edge where an older band begins, but not at their last point', () => {
+    expect(lay(DAYS, [0, 50, 50], [20, 20, 20], [10, 10, 10]).seams).toEqual([
+      'M50 60L100 60',
+      'M0 90L50 90L50 40L100 40',
+    ]);
+    expect(lay([0, 5], [0, 50], [20, 20], [10, 10]).seams).toEqual(['M0 90L100 90']);
+  });
+
+  it('take a band that begins above them from its first point on, not before', () => {
+    expect(lay([0, 5], [30, 30], [20, 0], [0, 20]).seams).toEqual([]);
+    expect(lay(DAYS, [30, 30, 30], [0, 1, 1], [20, 20, 20]).seams).toEqual(['M0 80L50 80']);
   });
 
   it('stop where a band is thin and where the points are too far apart, and need two points', () => {
@@ -208,6 +253,57 @@ describe('random charts', () => {
       });
     }
     expect(seen).toBeGreaterThan(5000);
+  });
+
+  it('leave nothing blank and cover nothing twice between two joined points', () => {
+    const outlines = (path: string) => path.split(/(?=M)/);
+    /** Halfway from each point to the next, the heights at which an outline crosses, from the bottom up. */
+    const crossed = (outline: string, across: readonly number[]) => {
+      const heights = across.slice(1).map((): number[] => []);
+      const places = corners(outline);
+      const ends = outline.endsWith('Z') ? [...places.slice(1), ...places.slice(0, 1)] : places.slice(1);
+      ends.forEach(([x2 = 0, y2 = 0], index) => {
+        const [x1 = 0, y1 = 0] = places[index] ?? [];
+        const right = Math.max(x1, x2);
+        for (let at = across.indexOf(Math.min(x1, x2)); (across[at] ?? right) < right; at += 1) {
+          const middle = ((across[at] ?? 0) + (across[at + 1] ?? 0)) / 2;
+          heights[at]?.push(y1 + ((y2 - y1) * (middle - x1)) / (x2 - x1));
+        }
+      });
+      return heights.map((found) => found.sort((one, other) => other - one));
+    };
+    let seen = 0;
+    let late = 0;
+    for (const { drawn, box, layout } of charts) {
+      const ground = box.height - box.below;
+      const across = drawn.points.map(({ day }) => Math.round(layout.x(day) * 10) / 10);
+      const inBands = layout.bands.flatMap(({ path }) => outlines(path)).map((path) => crossed(path, across));
+      const inSeams = layout.seams.flatMap(outlines).map((path) => crossed(path, across));
+      const faults = drawn.points.slice(1).filter(({ day }, at) => {
+        const isJoined = day - (drawn.points[at]?.day ?? 0) <= 45;
+        const there = drawn.bands.map(({ values }) => isJoined && (values[at] ?? 0) > 0);
+        const begins = drawn.bands.findIndex(({ values }, band) => !there[band] && (values[at + 1] ?? 0) > 0);
+        if (begins !== -1 && there.includes(true, begins)) late += 1;
+        if (isJoined) seen += 1;
+        // Oldest first: the first lies on the ground, and each other one on the one before it.
+        const slices = inBands.map((heights) => heights[at] ?? []).filter(({ length }) => length > 0);
+        const edges = [ground, ...slices.map(([, top = Number.NaN]) => top)];
+        const gaps = slices.map(([bottom = Number.NaN], band) => Math.abs(bottom - (edges[band] ?? Number.NaN)));
+        const thick = slices.reduce((sum, [bottom = 0, top = 0]) => sum + bottom - top, 0);
+        const strays = inSeams
+          .flatMap((heights) => heights[at] ?? [])
+          .map((seam) => Math.min(...edges.map((edge) => Math.abs(edge - seam))));
+        const isWhole =
+          slices.length === there.filter(Boolean).length &&
+          slices.every(({ length }) => length === 2) &&
+          Math.max(0, ...gaps, ...strays, Math.abs(ground - Math.min(...edges) - thick)) < 1e-6;
+        return !isWhole;
+      });
+      expect(faults).toEqual([]);
+    }
+    expect(seen).toBeGreaterThan(5000);
+    // Points where a band begins under a younger one that is there already.
+    expect(late).toBeGreaterThan(300);
   });
 
   it('write only numbers, inside the box', () => {

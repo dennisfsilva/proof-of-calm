@@ -43,19 +43,22 @@ const SEAM = 4;
 
 const written = (place: number) => String(Math.round(place * 10) / 10);
 
-/**
- * The points a band is drawn through, run by run: from one with a value to its last, and to the one after it if that has
- * none. A run of one point is left out, since it has no width.
- */
-function runsOf(values: readonly number[], days: readonly number[]): readonly (readonly number[])[] {
+/** The points drawn through, run by run: every stretch of points of which each is joined to the one before it. */
+function runsOf(joined: readonly boolean[]): readonly (readonly number[])[] {
   const runs: number[][] = [];
-  values.forEach((value, index) => {
-    const near = (days[index] ?? 0) - (days[index - 1] ?? 0) <= JOINED;
-    if (near && (values[index - 1] ?? 0) > 0) runs.at(-1)?.push(index);
-    else if (value > 0) runs.push([index]);
+  joined.forEach((isJoined, index) => {
+    if (!isJoined) return;
+    if (joined[index - 1] === true) runs.at(-1)?.push(index);
+    else runs.push([index - 1, index]);
   });
-  return runs.filter((run) => run.length > 1);
+  return runs;
 }
+
+/**
+ * The height of an edge at each point, in amounts. What begins at a point has no place before it, so the edges above it
+ * come to the point without it and leave with it.
+ */
+type Edge = { readonly come: readonly number[]; readonly leave: readonly number[] };
 
 export function layWorth(shape: WorthShape, box: WorthBox): WorthLayout {
   const span = Math.max(1, shape.to - shape.from);
@@ -63,38 +66,55 @@ export function layWorth(shape: WorthShape, box: WorthBox): WorthLayout {
   const x = (day: number) => ((day - shape.from) / span) * box.end;
   const y = (amount: number) => zero - (amount / shape.top) * (zero - box.above);
   const days = shape.points.map(({ day }) => day);
+  const isNear = days.map((day, index) => day - (days[index - 1] ?? Number.NEGATIVE_INFINITY) <= JOINED);
   const place = (index: number, amount: number) => `${written(x(days[index] ?? 0))} ${written(y(amount))}`;
-
-  const sums = days.map(() => 0);
-  const stack = shape.bands.map(({ years, values }) => {
-    const low = [...sums];
-    values.forEach((value, index) => {
-      sums[index] = (sums[index] ?? 0) + value;
+  /** Along an edge through a run, straight up where something under it begins, but not past the run's two ends. */
+  const along = (run: readonly number[], { come, leave }: Edge) =>
+    run.flatMap((index, at) => {
+      const arriving = at === 0 ? [] : [place(index, come[index] ?? 0)];
+      const leaving = at === run.length - 1 ? [] : [place(index, leave[index] ?? 0)];
+      return arriving[0] === leaving[0] ? arriving : [...arriving, ...leaving];
     });
-    return { years, values, low, high: [...sums] };
+
+  const come = days.map(() => 0);
+  const leave = days.map(() => 0);
+  const stack = shape.bands.map(({ years, values }) => {
+    // From a point with a value to the next, also when that one has none: the band ends there.
+    const joined = values.map((_, index) => isNear[index] === true && (values[index - 1] ?? 0) > 0);
+    const low: Edge = { come: [...come], leave: [...leave] };
+    values.forEach((value, index) => {
+      leave[index] = (leave[index] ?? 0) + value;
+      if (joined[index] === true) come[index] = (come[index] ?? 0) + value;
+    });
+    return { years, values, joined, low, high: { come: [...come], leave: [...leave] } };
   });
 
-  const bands = stack.map(({ years, values, low, high }) => {
-    const path = runsOf(values, days).map((run) => {
-      const over = run.map((index) => place(index, high[index] ?? 0));
-      const under = run.filter((index) => (values[index] ?? 0) > 0).map((index) => place(index, low[index] ?? 0));
-      const [start, ...rest] = under;
-      return `M${[start, ...over, ...rest.reverse()].join('L')}Z`;
+  const bands = stack.map(({ years, values, joined, low, high }) => {
+    const path = runsOf(joined).map((run) => {
+      const [start, ...under] = along(run, low);
+      // Where the band has come down to nothing its two edges meet, and the point is written once.
+      if ((values[run.at(-1) ?? 0] ?? 0) === 0) under.pop();
+      return `M${[start, ...along(run, high), ...under.reverse()].join('L')}Z`;
     });
     return { years, path: path.join('') };
   });
 
   const isThick = (value: number) => zero - y(value) >= SEAM;
-  const seams = stack.map(({ values, high }, band) => {
+  const seams = stack.map(({ values, joined, high }, band) => {
     const above = stack.slice(band + 1);
-    const marks = values.map((value, index) => {
-      const next = above.find((other) => (other.values[index] ?? 0) > 0)?.values[index] ?? 0;
-      return isThick(value) && isThick(next) ? 1 : 0;
+    // From one point to the next, both bands are thick at both; one that begins at the later point is not there yet.
+    const marks = joined.map((isJoined, index) => {
+      const there = above.filter((other) => other.joined[index] === true);
+      return (
+        isJoined &&
+        [index - 1, index].every((at) => {
+          const next = there.find((other) => (other.values[at] ?? 0) > 0)?.values[at] ?? 0;
+          return isThick(values[at] ?? 0) && isThick(next);
+        })
+      );
     });
-    return runsOf(marks, days)
-      .map((run) => run.filter((index) => marks[index] === 1))
-      .filter((run) => run.length > 1)
-      .map((run) => `M${run.map((index) => place(index, high[index] ?? 0)).join('L')}`)
+    return runsOf(marks)
+      .map((run) => `M${along(run, high).join('L')}`)
       .join('');
   });
 
