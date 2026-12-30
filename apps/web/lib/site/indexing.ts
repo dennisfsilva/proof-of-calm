@@ -1,7 +1,8 @@
 // What the build writes for search engines (docs/GROWTH.md §4.1; ADR-0045, Deviations of 2026-12-30): one sitemap for
 // each language and a robots.txt that names them, once the table of pages (pages.ts) marks a page `open`. Everything
 // else stays out of search by the X-Robots-Tag header and the robots meta, which a crawler reads only where robots.txt
-// lets it in: robots.txt refuses nothing. Plain node loads this module.
+// lets it in: robots.txt refuses nothing today. The two answers about shares and ETFs bring its only Disallow lines
+// when they are built, because every opening of theirs is counted (docs/RELEASE.md). Plain node loads this module.
 import { openAddresses, type PageRow } from './pages.ts';
 
 export type IndexFile = { file: string; text: string };
