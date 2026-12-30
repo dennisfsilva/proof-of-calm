@@ -2054,6 +2054,48 @@ known, the value less the difference is `invested`; no amount here or in §3.17 
 currency, whatever was stored; the order of storage changes nothing; a purchase's units never grow from one year to
 the next; without uncovered units, no later entry changes a completed year.
 
+### 3.19 Value and invested by day — `worthDays`, `since` (ADR-0072)
+
+What the record was worth on each day from its first purchase to today, beside what had been paid for it.
+
+- **Which days.** A day before today is a point when every coin held at its end has a close dated that day. No
+  neighbour stands in: one close missing leaves the whole day out. When nothing is held, the value and `against`
+  are 0 and the day is a point without a close.
+- **The value** is each coin's units at the end of the day times its close, rounded as in §3.18, added up. What
+  left on the day itself is off.
+- **`against`** is, for each coin, what was paid for its purchases so far less the cost of its sales so far. It is 0
+  when no unit of known cost is held. When a sale or a fee left none, what remained does not come back.
+- Units no purchase covered (§3.17) are off from their purchase's own day. While only such units are missing, the
+  cost shows 0 and waits, because it may still pass to a later purchase.
+- `difference` is as in §3.18: of the units of known cost, and `null` when none are held.
+- **Today's point is the headline**: `value`, `against` and `difference` are those of `recordWorth`, entries dated
+  after today included. It is left out when `recordWorth` has no value.
+- **A coin before its first close** is left out of all three figures, and all its units come in with that close. If
+  it was held at the end of such a day, `later` names it with the day of that close, or with `null` when it has
+  none. A day on which only such coins are held is no point.
+- **`moved`** says that units of the coins that count came or went since the point before, also when a purchase and a
+  sale cancel out.
+- **`steps`** has the days on which `against` changes, from the first point on, each on its own day even when that
+  day is no point.
+- **`since`** goes back from the last point while the difference stays above, below or at 0, and gives the first day
+  of that run, or `null` for the day when it reaches the first point. A day without a difference ends the run. The
+  answer is `null` when the last point has none.
+
+Examples, with one Bitcoin close a day from the first date on:
+
+| Entries and closes | Points |
+|---|---|
+| €100 for 1 on 1 January and €30.01 for 0.3 on the 3rd; 0.65 sold on the 5th. Closes 100, 90.005, 101, none, 120, 80; today is the 7th, at 80 | The value is €100, €90, €131.30, €78, €52 and €52, against €100 twice, €130.01, and then €65.01. The 4th is no point. Less than paid since the 6th. |
+| €100 for 1 on 1 January; sold on the 2nd; €60 for 0.5 on the 4th. Closes 100, 110, none, 120, 130; today is the 6th, at 130 | The value is €100, €0, €0, €60, €65 and €65. The 3rd is a point without a close. More than paid since the 5th. |
+| €100 for 1 on 1 January; the 2nd's transfer of 1 arrives as 0; €60 for 0.5 on the 3rd | `against` is €100, €0 and €60. |
+| 2 sold on 30 December that no purchase covered; €50 for 1 on 1 January; €100 for 3 on the 3rd | `against` is €0, €0 and €150. |
+| €100 for 1 on 1 January and €45 for 0.5 on the 8th. Closes 100 and 90, then none; today is the 10th, at 90 | Points on the 1st, 2nd and 10th. The steps are €100 on the 1st and €145 on the 8th. |
+
+Property tests: the last point is `recordWorth`; a day up to which no unit was left uncovered equals `recordWorth`
+of the record cut after that day, at that day's closes; each day's `against` is that of the last step at or before
+it; no point before today lies on a day without a close unless nothing was held; the order of storage changes
+nothing, and no amount has more decimals than the currency.
+
 ---
 
 ## 4. Country profile (consumed by the core, authored in `packages/content`)
