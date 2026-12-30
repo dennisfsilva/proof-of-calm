@@ -149,6 +149,9 @@ function readColumns(shape: WorthShape, layout: WorthLayout, width: number): rea
   return columns;
 }
 
+/** So many times as wide as the server's 320 px a page may be. */
+const WIDEST = 4;
+
 /**
  * Before a script the letters may be twice as large as here, so a note begins or ends at the page's side, or grows both
  * ways from the page's middle: nearly as wide as a phone it is still whole, and a wider page only adds room.
@@ -192,11 +195,25 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
     const lines = [...grid.map((line) => reach(NOTHING, line)), over(left, right).line];
     for (const { high, low } of lines.sort((a, b) => b.low - a.low))
       if (low > y - 14 * t && high < y + 7 * t) y = Math.max(13 * t, high - 7 * t);
-    taken.push(
-      { left, right, top: y - 14 * t, bottom: y + 6 * t },
-      { left: peak.x - 5 * t, right: peak.x + 5 * t, top: y, bottom: peak.y + 6 * t },
-    );
+    taken.push({ left, right, top: y - 14 * t, bottom: y + 6 * t }, stemOf(peak.x, peak.x, y, peak.y));
     return { x, y, peak, hangs };
+  };
+  const stemOf = (from: number, to: number, y: number, peak: number): Box => ({
+    left: Math.min(from, to) - 5 * t,
+    right: Math.max(from, to) + 5 * t,
+    top: y,
+    bottom: peak + 6 * t,
+  });
+  const note = placeNote();
+
+  /**
+   * Before a script the note's line keeps its part of the page and a euro its px from the page's side: seen from there,
+   * a wider page moves the line in, over the figures.
+   */
+  const stemFrom = (atRight: boolean): Box | null => {
+    if (measured || !note) return null;
+    const { x, y } = note.peak;
+    return stemOf(x, atRight ? width - (width - x) * WIDEST : x * WIDEST, note.y, y);
   };
 
   const boxOf = ({ x, line, width: wide }: PlacedWords['euros'][number]): Box => ({
@@ -205,11 +222,13 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
     top: line - 21 * t,
     bottom: line + t,
   });
-  const eurosAt = (atRight: boolean, name: Box | null): PlacedWords['euros'] =>
-    words.lines.flatMap(({ at, text }) => {
+  const eurosAt = (atRight: boolean, name: Box | null): PlacedWords['euros'] => {
+    const stem = stemFrom(atRight);
+    return words.lines.flatMap(({ at, text }) => {
       const [line, wide] = [layout.y(at), measure.small(text, size.small)];
       const x = atRight ? width - side - wide : side;
-      if (!isFree(widened({ left: x, right: x + wide, top: line - 18 * t, bottom: line - 2 * t }, 8 * t))) return [];
+      const figures = widened({ left: x, right: x + wide, top: line - 18 * t, bottom: line - 2 * t }, 8 * t);
+      if (!isFree(figures) || (stem && touch(stem, figures))) return [];
       // On a wider page the figures take a smaller part of it, and all of that part lies between the edge and here.
       const from = measured ? x - 2 * t : atRight ? x : 0;
       const to = measured ? x + wide + 2 * t : atRight ? width : x + wide;
@@ -220,6 +239,7 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
       const euro = { text, x, y: line - 6 * t, line, width: wide, years };
       return name && touch(boxOf(euro), name) ? [] : [euro];
     });
+  };
 
   /** On the side where more of them have room, the left on a tie. */
   const placeEuros = (name: Box | null) => {
@@ -319,7 +339,6 @@ export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthW
     return best(tries);
   };
 
-  const note = placeNote();
   let euros = placeEuros(null);
   let name = placeName(euros);
   if (!name) {

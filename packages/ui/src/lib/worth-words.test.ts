@@ -378,6 +378,65 @@ describe('before a script has measured the page', () => {
     expect(texts(place(shape, wordsOf(null), server).euros)).toEqual(['€1,000']);
   });
 
+  /** The highest of its days is `day`, at half the axis, where a line of the grid has a euro. */
+  const peakOn = (day: number, others: number, paid: number) =>
+    shapeOf(
+      [0, 25, 50, 75, 100]
+        .filter((at) => at !== day)
+        .map((at): [number, number] => [at, others])
+        .concat([[day, 0.5]])
+        .sort(([a], [b]) => a - b),
+      [[0, paid]],
+    );
+  const highestAt = ({ points }: WorthShape, day: number) => points.findIndex((point) => point.day === day);
+
+  it('has no euro where a wider page brings the line under the note', () => {
+    const shape = peakOn(2, 0.35, 0.2);
+    const words = wordsOf(highestAt(shape, 2), { lines: LINES.slice(0, 1) });
+    // The point stands at 6.4 of 320 px and at 25.6 of 1280, and the figures of a euro at the left begin at 20.
+    expect(place(shape, words, server).note?.peak.x).toBeCloseTo(6.4, 6);
+    expect(place(shape, words, { ...server, measured: true }).euros).toMatchObject([{ x: 20 }]);
+    // The other side has the euro: there the line only goes away from it.
+    expect(place(shape, words, server).euros).toMatchObject([{ x: 320 - 20 - 26 }]);
+  });
+
+  it('has none at the right either, where the line comes in from that side', () => {
+    // What was paid runs through the figures at the left, so only the right has room for a euro.
+    const paid: Places = [
+      [0, 0.57],
+      [50, 0.2],
+    ];
+    const shape = { ...peakOn(98, 0.35, 0), steps: shapeOf([], paid).steps };
+    const words = wordsOf(highestAt(shape, 98), { lines: LINES.slice(0, 1) });
+    expect(place(shape, words, { ...server, measured: true }).euros).toMatchObject([{ x: 320 - 20 - 26 }]);
+    expect(place(shape, words, server).euros).toEqual([]);
+  });
+
+  it('has the line and the dot of the note off the euros of every page', () => {
+    const sides = { left: 0, right: 0 };
+    for (let day = 1; day < 100; day += 1)
+      for (const [others, paid] of [0.1, 0.2, 0.35, 0.45].flatMap((low) => [0.15, 0.3, 0.8].map((at) => [low, at])) as [
+        number,
+        number,
+      ][]) {
+        const shape = peakOn(day, others, paid);
+        const { note, euros } = place(shape, wordsOf(highestAt(shape, day)), server);
+        if (!note) throw new Error('no note');
+        for (const { x, y, width } of euros) {
+          const isLeft = x === 20;
+          sides[isLeft ? 'left' : 'right'] += 1;
+          // The dot has 3.6 px around its middle, with the ground around it; the letters 9.4 over the line they stand on.
+          if (note.y > y + 3 || note.peak.y + 5 < y - 9.4) continue;
+          for (let page = 320; page <= 1280; page += 20) {
+            const left = isLeft ? 20 : page - 20 - width;
+            const at = (note.peak.x / 320) * page;
+            expect(at + 5 <= left || at - 5 >= left + width, `day ${day}, ${page} px, ${others}, ${paid}`).toBe(true);
+          }
+        }
+      }
+    expect(Math.min(sides.left, sides.right)).toBeGreaterThan(50);
+  });
+
   it('has a tab behind the name on the ground as well', () => {
     const shape = level(0.2, [[0, 0.5]]);
     expect(place(shape, wordsOf(null), { ...server, measured: true }).name?.tab).toBeNull();
