@@ -629,7 +629,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   is an open list in the left column, which stays in view as the text moves, with its own name over it in `ink-2`. The
   page has no script, so both stand in the markup and the width hides one.
 - **The table of falls** (`apps/web/src/site/falls.tsx`): coin, fall, high and low, one row for each fall, the days
-  short. A coin's name is drawn on its first row and read out on every one, and a line parts the coins from edge to
+  short. Its text and gaps step down with the width of its box in rem, so no day is cut on a 360 px phone or at 125 %
+  text (`apps/web/e2e/risk.spec.ts`). A coin's name is drawn on its first row and read out on every one, and a line parts the coins from edge to
   edge. Under it one line says which prices these are, who published them, and that the falls are our own
   computation. That line speaks of prices within the day, so the build stops at a fall between daily closes until
   there are words for it.

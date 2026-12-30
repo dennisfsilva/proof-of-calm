@@ -36,6 +36,15 @@ for (const { path, table, fall, checked, index } of PAGES) {
     expect(header.x + header.width).toBeLessThanOrEqual(outer.x + outer.width);
   });
 
+  // A day cut at the edge reads as another one, "2011" as "201".
+  test(`${path}: every day in the table of falls is whole without scrolling`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const region = page.getByRole('region', { name: table, exact: true });
+    const hidden = await region.evaluate((box) => box.scrollWidth - box.clientWidth);
+    expect(hidden, 'px of the table out of sight').toBeLessThanOrEqual(0);
+  });
+
   // A link target that wraps takes padding instead of a minimum height (docs/DESIGN.md §8): a one-line label fills the
   // target and a wrapped one is taller. matrix.spec.ts leaves the links of a list out of its target check.
   test(`${path}: every official warning is a target of the full height, and the checked line stands under them`, async ({
