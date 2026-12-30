@@ -1,8 +1,9 @@
 /* The pieces several screens share: the sentence that says where you stand, the line under the strip, rows, coins, dates, the table by year. */
 const fig = (c, key, cents) => `<span data-figure="${key}">${c.amt(c.f.money(cents))}</span>`;
 const chars = (html) => html.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').length;
-const isYoung = (M) => M.age.days < 31;
-const chartFrom = (M) => POC.addDays(M.since, 31);
+/** A record is a month old on the same day of the next month, or on that month's last day: begun on 31 January, on 28 February. */
+const chartFrom = (M) => POC.addMonths(M.since, 1);
+const isYoung = (M) => M.today < chartFrom(M);
 
 /* ---------- the first weeks: a few days of prices make no chart. The calendar of these days stands in its place, each purchase on its own day ---------- */
 const ym = (d) => d.slice(0, 7);
