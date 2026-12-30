@@ -2096,7 +2096,7 @@ of the record cut after that day, at that day's closes; each day's `against` is 
 it; no point before today lies on a day without a close unless nothing was held; the order of storage changes
 nothing, and no amount has more decimals than the currency.
 
-### 3.20 What the chart draws — `rangesOf`, `worthView` (ADR-0072)
+### 3.20 What the chart draws — `rangesOf`, `worthView`, `ageBands` (ADR-0072)
 
 A range of the record's chart chooses days of §3.19 and changes none of their figures. What it looks like and why it
 never touches the headline: `docs/UX.md` §7.
@@ -2115,6 +2115,13 @@ never touches the headline: `docs/UX.md` §7.
   price: what was bought in between counts. It is `null` when nothing was worth anything.
 - **`steps`** begins with what had been paid by the range's first day, dated on that day even when it has no close, or
   with the record's first point when that is later.
+- **`ageBands`** divides each point's value by age. A purchase belongs to the band of its full years as of today (§8),
+  on every day drawn, also when it was sold since. The oldest band comes first, and one without a value on any point is
+  left out.
+- **A band's cents.** For each coin, the units are added up from the oldest band on, and each running total is valued and
+  rounded as in §3.18. A band gets its total less the one before. The last total is the coin's own value, so the bands
+  add up to the point's `value` exactly and none is below zero.
+- For today's point the bands take the last closes and the units held now, as the headline does (§3.19).
 
 Every day has a point up to 29 December 2026, all values are equal, and only the first day has a movement:
 
@@ -2127,9 +2134,14 @@ Every day has a point up to 29 December 2026, all values are equal, and only the
 
 From 1 October 2025 with no close on Sunday the 12th, the first points are 1, 5, **11** and 19 October.
 
+0.001 BTC bought on 1 June of 2024, 2025 and 2026, at €45,886.13 on 29 December 2026: the running totals 45.88613,
+91.77226 and 137.65839 give €45.89, €91.77 and €137.66. The bands of 2, 1 and 0 years have €45.89, €45.88 and €45.89.
+Rounded one by one they would add up to €137.67.
+
 Property tests: the points are days of the record, ascending, each date once, with the first and the last of the range;
 `highest` is one of them and at least every day in the range; each point's `against` is that of the last step at or
-before it.
+before it; the bands add up to each point's `value` to the cent and none is below zero; the order of storage changes
+nothing.
 
 ---
 
