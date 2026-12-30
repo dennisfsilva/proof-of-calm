@@ -90,7 +90,7 @@ const formHTML = (c, o) => `${sheetTop(c, o.title, o.back, o.kind ? `<a class="t
 function mountJot(c, form) {
   const host = $('.jot', form);
   /* what was typed on this face waits in drafts while another one is up (js/main.js) */
-  const kept = host.dataset.text, text = c.state === 'note' && !kept ? c.t('Order 4821, by card', 'Ordem 4821, com cartão') : drafts.get(c.screen)?.values.note || kept;
+  const kept = host.dataset.text, text = c.state === 'note' && !kept ? c.t('Order 4821, by card', 'Ordem 4821, paga com cartão') : drafts.get(c.screen)?.values.note || kept;
   const open = () => {
     host.classList.add('blanks');
     host.innerHTML = blankHTML('note', '', c.t('Note', 'Nota'), c.w.optional, '<div class="input"><input id="note" autocomplete="off" maxlength="200"></div>');
