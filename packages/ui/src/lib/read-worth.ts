@@ -6,6 +6,8 @@ import { pointAt, pointByKey, type WorthLayout } from './worth-layout';
 
 export type WorthReading = {
   layout(): WorthLayout;
+  /** The date of a point, by which a redraw finds it again. */
+  day(index: number): string;
   /**
    * What lies over the picture while a point is read, the same tags with the same attributes in the same order for every
    * point, and the names of the words that give way to it.
@@ -28,9 +30,10 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   let point: number | null = null;
   /** What a key, a screen reader or a lifted finger chose: it comes back after a mouse, or a touch that scrolled. */
   let chosen: number | null = null;
+  /** Of the points as they were drawn last: after a redraw another day may stand at the same place. */
+  let days: readonly string[] = [];
 
   const count = () => reading.layout().at.length;
-  const there = (index: number | null) => (index !== null && index < count() ? index : null);
 
   function draw() {
     const at = point ?? count() - 1;
@@ -38,6 +41,8 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
       // The end first: the browser keeps the value inside it.
       input.max = String(Math.max(0, count() - 1));
       input.value = String(at);
+      // The server sends it hidden: without a script it moves nothing, and without a point there is nothing to read.
+      input.hidden = at < 0;
       if (at < 0) input.removeAttribute('aria-valuetext');
       else input.setAttribute('aria-valuetext', reading.say(at));
     }
@@ -70,9 +75,18 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   }
 
   function refresh() {
-    chosen = there(chosen);
-    if (there(point) === null) rest();
+    const [before, was] = [days, point];
+    days = Array.from({ length: count() }, (_, index) => reading.day(index));
+    // Another first day is another range, and what was read in the old one is over.
+    const isSameRange = before[0] === days[0];
+    const found = (index: number | null) => {
+      const at = index === null || !isSameRange ? -1 : days.indexOf(before[index] ?? '');
+      return at === -1 ? null : at;
+    };
+    point = found(point);
+    chosen = was !== null && point === null ? null : found(chosen);
     draw();
+    if (point !== was) reading.show(point);
   }
 
   const hover = ({ pointerType, clientX }: PointerEvent) => {
@@ -120,7 +134,7 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     heard,
   );
   // What a screen reader causes, and a key with a modifier.
-  input?.addEventListener('input', () => choose(there(input.valueAsNumber)), heard);
+  input?.addEventListener('input', () => choose(count() === 0 ? null : input.valueAsNumber), heard);
   // A press on the picture has read already when it takes the focus to nothing, or to a panel around the chart.
   root.addEventListener(
     'focusout',
@@ -133,10 +147,11 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
 
   refresh();
   return {
-    /** After a redraw: keeps the point that is read, by its place among the points, and draws the hand anew. */
+    /** After a redraw: the hand stays on its day, and rests when that is no point any more or the range is another. */
     refresh,
-    /** For another range, whose points are other days. */
-    rest,
-    destroy: () => end.abort(),
+    destroy() {
+      end.abort();
+      if (input) input.hidden = true;
+    },
   };
 }

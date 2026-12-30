@@ -35,7 +35,10 @@ export type WorthLayout = {
   readonly steps: string;
 };
 
-/** Days. A month's last closes lie up to 37 apart; across a longer hole a straight band would invent the closes. */
+/**
+ * Days between two points, which are more than the days without a close: by the month, 27 of those at a month's end put
+ * 52 between its points. A month's last closes lie up to 37 apart; across a longer hole a band would invent the closes.
+ */
 const JOINED = 45;
 
 /** The least thickness in px of two bands with a seam between them: thinner ones would turn to hatching. */
