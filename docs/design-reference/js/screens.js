@@ -121,7 +121,7 @@ function purchaseHTML(c, p, { behind = false } = {}) {
         [c.w.units, c.amt(c.f.units(gone ? p.units : p.heldUnits, p.coin)) + (p.estimate ? ` <span class="guess">${c.t('estimate', 'estimativa')}</span>` : '') + (fee > 0 ? `<small>${c.t(`${c.amt(c.f.units(p.units, p.coin))} bought<br>${c.amt(c.f.units(fee, p.coin))} network fee`, `${c.amt(c.f.units(p.units, p.coin))} compradas<br>${c.amt(c.f.units(fee, p.coin))} de taxa de rede`)}</small>` : '')],
         !!p.paid && [priceOfOne(c, p.coin), c.amt(c.f.money(Math.round(p.price * 100)))],
         p.boughtAt && [isGift(p) ? c.t('Received at', 'Recebida em') : c.t('Bought at', 'Comprada em'), c.w.place(p.boughtAt)],
-        !gone && p.places.filter(Boolean).length && [c.t('Held at', 'Está em'), p.places.map((x) => c.w.place(x)).join(c.t(' and ', ' e '))],
+        !gone && p.places.filter(Boolean).length && [c.t('Held at', 'Está em'), p.places.map((x) => c.w.place(x)).join(c.t(' and ', ' e ')), 'is-list'],
         noteRow(c, p),
       ])}${gone ? '' : lawHTML(c, p)}</section>
     ${B.length ? `<section class="one-days" aria-labelledby="h-days"><div class="days-head"><h2 id="h-days">${c.t('Year by year', 'Ano a ano')}</h2><span class="quiet">${c.t('value that day', 'valor à data')}</span></div>

@@ -65,7 +65,7 @@ function restoreHTML(c) {
     const f = inFile(c), here = nowRows(c), more = c.state === 'both' && here.length ? onlyThere(c) : [];
     if (more.length) return bothHTML(c, f, here, more);
     return `<div class="calm"><h2>${c.t(`A backup of ${c.f.date(f.day)}`, `Uma cópia de ${c.f.date(f.day)}`)}</h2>
-      ${facts([[c.t('In the file', 'No ficheiro'), recordCounts(c, f.rows)], [c.t('On this device', 'Neste dispositivo'), here.length ? recordCounts(c, here) : c.t('nothing yet', 'ainda nada')]])}
+      ${facts([[c.t('In the file', 'No ficheiro'), recordCounts(c, f.rows), 'is-list'], [c.t('On this device', 'Neste dispositivo'), here.length ? recordCounts(c, here) : c.t('nothing yet', 'ainda nada'), 'is-list']])}
       ${here.length ? `<p class="lead-p">${c.t(`Restoring puts the file in place of what is here. What is here is saved to a file first, so you can go back.`, `Restaurar põe o ficheiro no lugar do que aqui está. O que aqui está é guardado primeiro num ficheiro, para poderes voltar atrás.`)}</p>` : ''}
       <div class="calm-row"><button type="button" class="btn" data-do="restore">${here.length ? c.t('Replace with this backup', 'Substituir por esta cópia') : c.t('Restore', 'Restaurar')}</button><a class="btn is-plain" href="${c.href('restore')}">${c.w.cancel}</a></div></div>`;
   }
@@ -225,7 +225,7 @@ const BY_HAND = (c) => [
   [3, c.t('3 lines that could not be read: 17, 204 and 205.', '3 linhas que não foi possível ler: 17, 204 e 205.'), c.t('Look at them in the file, and type in what is missing.', 'Vê-as no ficheiro e escreve o que faltar.')],
 ];
 const rowsOf = (list) => list.reduce((n, [k]) => n + k, 0);
-const byHandHTML = (c) => `<section class="by-hand" aria-labelledby="h-hand"><h2 id="h-hand" tabindex="-1">${c.t('For you to write down', 'Para escreveres tu')} <span class="quiet">${rowsOf(BY_HAND(c))} ${c.t('rows', 'linhas')}</span></h2><ul class="reasons">${BY_HAND(c).map(([, what, then]) => `<li><b>${what.replace(/\d+ (de )?[a-zç]+/gi, (x) => x.replaceAll(' ', '&nbsp;'))}</b> ${then.replace('Vê-as', nw('Vê-as'))}</li>`).join('')}</ul></section>`;
+const byHandHTML = (c) => `<section class="by-hand" aria-labelledby="h-hand"><h2 id="h-hand" tabindex="-1">${c.t('For you to write down', 'Para escreveres tu')} <span class="quiet nw">${rowsOf(BY_HAND(c))} ${c.t('rows', 'linhas')}</span></h2><ul class="reasons">${BY_HAND(c).map(([, what, then]) => `<li><b>${what.replace(/\d+ (de )?[a-zç]+/gi, (x) => x.replaceAll(' ', '&nbsp;'))}</b> ${then.replace('Vê-as', nw('Vê-as'))}</li>`).join('')}</ul></section>`;
 const REASONS = (c) => [
   [41, c.t('41 rows of money alone, such as deposits. They buy nothing by themselves.', '41 linhas só de dinheiro, como depósitos. Por si, não compram nada.')],
   [6, c.t('6 transfers between accounts at Kraken. The coins never left it.', '6 transferências entre contas da Kraken. As moedas não saíram de lá.')],
