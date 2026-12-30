@@ -30,8 +30,9 @@ const unescaped = (html: string) =>
     .replaceAll('&gt;', '>')
     .replaceAll('&amp;', '&');
 
+const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-10-20' as CalendarDate);
-const PAGES: readonly Page[] = sitePages(data).map((name) => [name, unescaped(renderSitePage(name, [], data))]);
+const PAGES: readonly Page[] = sitePages(data).map((name) => [name, unescaped(renderSitePage(name, ASSETS, data))]);
 
 /** The markers a text holds, each from `[Owner:` to its closing bracket, or to the text's end when none closes it. */
 function markersIn(text: string): string[] {

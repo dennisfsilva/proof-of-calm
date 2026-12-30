@@ -10,7 +10,7 @@ import { loadSiteData, renderSitePage, sitePages } from './render';
 // page and its keep page in pt-PT, their prefix setting their language, their links staying under /pt/, and no other
 // page under /pt/. A public page asked for in another language than its prefix's still has none.
 
-const assets = ['<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">'];
+const assets = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">'], site: [] };
 const index: unknown = JSON.parse(
   readFileSync(new URL('../../../../packages/data/prices/index.json', import.meta.url), 'utf8'),
 );

@@ -15,7 +15,7 @@ import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues, WORDE
 import { loadSiteData, renderSitePage, type SitePage } from './render';
 import { linkUrl, RISK_LINKS } from './risk-links';
 
-const ASSETS = ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'];
+const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
 const data = await loadSiteData('2026-11-15' as CalendarDate);
 
 type LegalName = 'terms' | 'privacy' | 'risk' | 'cookies' | 'contact';

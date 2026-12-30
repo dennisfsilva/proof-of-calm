@@ -23,7 +23,7 @@ const record = (type: string, description: string) => {
 test('an unknown path answers 404 with the prerendered not-found page', async ({ request }) => {
   const response = await request.get('/unknown-path');
   expect(response.status()).toBe(404);
-  expect(await response.text()).toContain('Page not found');
+  expect(await response.text()).toContain('Nothing here');
 });
 
 test('each app answers with its own document, and a trailing slash answers 308 to the clean URL', async ({
@@ -41,6 +41,16 @@ test('each app answers with its own document, and a trailing slash answers 308 t
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toMatch(/\/terms$/);
   record('308 headers', Object.keys(redirect.headers()).sort().join(', '));
+});
+
+// S24 (ADR-0045, Deviations recorded on 2026-12-30): a page is never older than the scripts and styles it names.
+test('a site page is asked for again on every visit', async ({ request }) => {
+  const response = await request.get('/risk');
+  expect(response.status()).toBe(200);
+  const cacheControl = response.headers()['cache-control'];
+  record('the Cache-Control of /risk', String(cacheControl));
+  expect(cacheControl).toContain('max-age=0');
+  expect(cacheControl).toContain('must-revalidate');
 });
 
 test('a public page under /en/ answers at its nested clean URL, out of search until the switch', async ({

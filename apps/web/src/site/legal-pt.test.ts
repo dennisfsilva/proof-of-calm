@@ -14,13 +14,14 @@ import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render
 // worded ones from the pt-PT file. A page under /pt/ links these four in its foot; every other page links the English
 // paths.
 
+const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-12-11' as CalendarDate);
 const TRANSLATED = ['terms', 'privacy', 'cookies', 'contact'] as const;
 const PT = { terms: 'pt/termos', privacy: 'pt/privacidade', cookies: 'pt/cookies', contact: 'pt/contacto' } as const;
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
-const page = (name: SitePage) => unescaped(renderSitePage(name, [], data));
+const page = (name: SitePage) => unescaped(renderSitePage(name, ASSETS, data));
 const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 const foot = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -75,7 +76,7 @@ describe('the legal pages in pt-PT', () => {
   });
 
   it('has no English page under its path: asking for one fails', () => {
-    expect(() => renderSitePage('pt/termos', [], data, 'en')).toThrow('has no en page');
+    expect(() => renderSitePage('pt/termos', ASSETS, data, 'en')).toThrow('has no en page');
   });
 
   it('stays out of the sitemaps where it names the owner, and is open to visitors from the United Kingdom', () => {
@@ -124,8 +125,9 @@ describe('the foot of the site pages', () => {
   });
 
   it('links the English legal pages on every other page', () => {
-    // The UK page's foot holds no links, as above, and the offline page has no foot.
-    const others = names.filter((name) => !name.startsWith('pt/') && name !== 'not-available');
+    // The UK page's foot holds no links, as above, the offline page has no foot, and the page for a wrong address has
+    // the new one (frame.test.ts).
+    const others = names.filter((name) => !name.startsWith('pt/') && name !== 'not-available' && name !== '404');
     for (const name of others.filter((name) => page(name).includes('<footer')))
       expect(legalLinks(page(name)), name).toEqual(ENGLISH);
   });

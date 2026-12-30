@@ -14,6 +14,7 @@ vi.mock('../../lib/site/pages', async (original) => {
   return { ...pages, PAGES: pages.PAGES.map((page): PageRow => ({ ...page, search: 'open' })) };
 });
 
+const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-10-20' as CalendarDate);
 const NOINDEX_META = '<meta name="robots" content="noindex, nofollow">';
 /** A path middleware.ts counts: a door or the keep page, the price page, or one of the offers it answers with. */
@@ -37,8 +38,8 @@ describe('the counted pages, with every built page of the table open', () => {
   });
 
   it('carry the robots meta, which exactly the open pages drop', () => {
-    for (const { name, path } of countedPages) expect(renderSitePage(name, [], data), path).toContain(NOINDEX_META);
-    const without = pages.filter(({ name }) => !renderSitePage(name, [], data).includes(NOINDEX_META));
+    for (const { name, path } of countedPages) expect(renderSitePage(name, ASSETS, data), path).toContain(NOINDEX_META);
+    const without = pages.filter(({ name }) => !renderSitePage(name, ASSETS, data).includes(NOINDEX_META));
     expect(without.map(({ path }) => path)).toEqual(openPaths(PAGES));
   });
 

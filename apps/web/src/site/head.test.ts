@@ -5,6 +5,8 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
+import type { PageName } from '../../lib/site/pages';
+import { siteDocument } from './document';
 import { headAssets, pageHead, pageTitle } from './head';
 import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
 
@@ -17,16 +19,19 @@ const isUkPage = (name: string) => (UK_PAGES as readonly string[]).includes(name
 const THEME_SCRIPT = `<script>${THEME_BEFORE_PAINT}</script>`;
 // The day the pages are rendered at, before every module's review date, as the e2e builds pin it.
 const data = await loadSiteData('2026-10-20' as CalendarDate);
+const SITE_PRELOAD =
+  '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-text-latin-Bq1.woff2">';
+const SITE_STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/next-D4f.css">';
 const BUILT = `<!doctype html>\n<html lang="en">\n<head>\n${PRELOAD}\n<meta charset="utf-8">\n<script data-entry="/assets/planner-1.js">boot</script>\n${STYLESHEET}\n</head>\n<body></body>\n</html>\n`;
 
 describe('headAssets', () => {
-  it('copies the font preload and the stylesheet of the built planner.html, nothing else', () => {
-    expect(headAssets(BUILT)).toEqual([PRELOAD, STYLESHEET]);
+  it('copies the font preload and the stylesheet of a built document, nothing else', () => {
+    expect(headAssets(BUILT, 'planner.html')).toEqual([PRELOAD, STYLESHEET]);
   });
 
-  it('fails the build when either is missing', () => {
-    expect(() => headAssets(BUILT.replace(PRELOAD, ''))).toThrow(/planner\.html has no font preload/);
-    expect(() => headAssets(BUILT.replace(STYLESHEET, ''))).toThrow(/planner\.html has no stylesheet/);
+  it('fails the build when either is missing, naming the document', () => {
+    expect(() => headAssets(BUILT.replace(PRELOAD, ''), 'planner.html')).toThrow(/planner\.html has no font preload/);
+    expect(() => headAssets(BUILT.replace(STYLESHEET, ''), 'app.html')).toThrow(/app\.html has no stylesheet/);
   });
 });
 
@@ -100,7 +105,7 @@ describe('pageHead', () => {
 });
 
 describe('renderSitePage (ADR-0045 §6)', () => {
-  const assets = [PRELOAD, STYLESHEET];
+  const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
   it('writes fourteen pages: the home page, the five legal pages, four of them again in pt-PT, offline, 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
@@ -182,7 +187,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   }
 
   it('gives the site pages the footer with the disclaimer, the risk link and the legal links', () => {
-    for (const name of ['terms', 'contact', '404', 'en/learn', 'en/learn/noise'] as const) {
+    for (const name of ['terms', 'contact', 'en/learn', 'en/learn/noise'] as const) {
       const html = renderSitePage(name, assets, data);
       expect(html, name).toContain('Data and tools, not advice. Crypto-assets can lose all their value.');
       expect(html, name).toContain('<a href="/risk">Read the risk disclosure</a>');
@@ -251,7 +256,6 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     const offline = renderSitePage('~offline', assets, data);
     expect(offline).toContain('<h1 class="text-28">Offline</h1>');
     expect(offline).not.toContain('<footer');
-    expect(renderSitePage('404', assets, data)).toContain('<h1 class="text-28">Page not found</h1>');
   });
 
   it('renders the Learn pages under /en/ with their canonical URL and no live figure (ADR-0045 Deviations of 2026-11-15)', () => {
@@ -361,13 +365,51 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     expect(on('2026-11-25')).not.toContain('build-date');
   });
 
+  // ADR-0071 item 3 and ADR-0045, Deviations recorded on 2026-12-30: a page names its look, and the wrong address is the
+  // first in the look of the public site.
+  it('a page of the new look takes the new app’s stylesheet and font, no manifest and no look attribute', () => {
+    const html = renderSitePage('404', assets, data);
+    expect(html).toMatch(/^<!doctype html>\n<html lang="en">\n/);
+    expect(html).toContain(`${SITE_PRELOAD}\n${SITE_STYLESHEET}`);
+    for (const absent of [PRELOAD, STYLESHEET, 'rel="manifest"', 'data-look', '<script', ' style='])
+      expect(html).not.toContain(absent);
+    expect(html).toContain('<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">');
+    expect(html).toContain('<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1422">');
+    expect(html).toContain('<meta name="build-date" content="2026-10-20">');
+  });
+
+  it('an old page asks for the planner’s look and its assets', () => {
+    const html = renderSitePage('risk', assets, data);
+    expect(html).toMatch(/^<!doctype html>\n<html lang="en" data-look="planner">\n/);
+    expect(html).toContain(`${PRELOAD}\n${STYLESHEET}`);
+    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest">');
+    for (const absent of [SITE_PRELOAD, SITE_STYLESHEET]) expect(html).not.toContain(absent);
+  });
+
+  it('says at a wrong address that nothing is there and leads to the front page', () => {
+    const html = renderSitePage('404', assets, data);
+    const lead = 'The address may have a typo, or the page has moved.';
+    expect(html).toContain('<title>Nothing here · Proof of Calm</title>');
+    expect(html).toContain(`<meta name="description" content="${lead}">`);
+    expect(html).toMatch(new RegExp(`<main id="main"[^>]*><h1[^>]*>Nothing here</h1><p[^>]*>${lead}</p>`));
+    const ways = (page: string, name: string) =>
+      [
+        ...(new RegExp(`<nav aria-label="${name}">(.*?)</nav>`).exec(page)?.[1] ?? '').matchAll(/<a href="([^"]*)"/g),
+      ].map(([, href]) => href);
+    expect(ways(html, 'Ways on')).toEqual(['/']);
+    const portuguese = renderSitePage('404', assets, data, 'pt-PT');
+    expect(portuguese).toContain('<title>Aqui não há nada · Proof of Calm</title>');
+    expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/record']);
+    for (const page of [html, portuguese]) expect(page).not.toMatch(/rel="(canonical|alternate)"/);
+  });
+
   // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
   // it. The UK page loads no stylesheet, so it asks for none.
-  it('every site page but the UK page asks for the planner’s look', () => {
+  it('every site page but the UK page and the wrong address asks for the planner’s look', () => {
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
-    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name)));
+    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name) && name !== '404'));
     expect(asks.length).toBeGreaterThan(0);
     for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');
   });
@@ -391,5 +433,35 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   it('writes the manifest as JSON', () => {
     const parsed: unknown = JSON.parse(manifestJson());
     expect(parsed).toMatchObject({ start_url: '/today', display: 'standalone', name: 'Proof of Calm' });
+  });
+});
+
+describe('siteDocument', () => {
+  const setting = { assets: { planner: [], site: [] }, language: 'en', indexable: true } as const;
+  const rendered = { title: 'Privacy', body: 'words', look: 'site' } as const;
+
+  it('a page of the new look without a description of its own stops the build', () => {
+    expect(() => siteDocument('pricing', rendered, setting)).toThrow('pricing has no description of its own');
+    expect(siteDocument('pricing', { ...rendered, description: 'Free.' }, setting)).toContain('content="Free."');
+    expect(siteDocument('terms', { ...rendered, look: 'planner' }, setting)).toContain('A planner and log');
+  });
+
+  it('names both languages and the default, both ways, by full address', () => {
+    const links = (page: PageName, language: 'en' | 'pt-PT') =>
+      siteDocument(page, { ...rendered, description: 'What leaves.', page }, { ...setting, language })
+        .split('\n')
+        .filter((line) => /rel="(canonical|alternate)"/.test(line));
+    const both = [
+      '<link rel="alternate" hreflang="en" href="https://proofofcalm.com/privacy">',
+      '<link rel="alternate" hreflang="pt" href="https://proofofcalm.com/pt/privacidade">',
+      '<link rel="alternate" hreflang="x-default" href="https://proofofcalm.com/privacy">',
+    ];
+    expect(links('privacy', 'en')).toEqual(['<link rel="canonical" href="https://proofofcalm.com/privacy">', ...both]);
+    expect(links('privacy', 'pt-PT')).toEqual([
+      '<link rel="canonical" href="https://proofofcalm.com/pt/privacidade">',
+      ...both,
+    ]);
+    // Risk is built in English alone, so it names no other language yet.
+    expect(links('risk', 'en')).toEqual(['<link rel="canonical" href="https://proofofcalm.com/risk">']);
   });
 });

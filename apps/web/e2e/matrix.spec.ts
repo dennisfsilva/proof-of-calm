@@ -134,7 +134,7 @@ const PAGES: readonly Entry[] = [
   { name: 'site-offer', path: '/en/price/yearly-pass', heading: recordEn.doors.price.title },
   { name: 'site-offer-pt', path: '/pt/price/yearly-pass', heading: recordPt.doors.price.title },
   { name: 'not-available', path: '/', heading: 'Not available in the United Kingdom', country: 'GB' },
-  { name: 'not-found', path: '/no-such-page', heading: 'Page not found' },
+  { name: 'not-found', path: '/no-such-page', heading: 'Nothing here' },
 ];
 const TARGET = 44;
 
