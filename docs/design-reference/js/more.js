@@ -104,11 +104,12 @@ function pricedCoin(c, coin) {
 }
 const noPriceText = (c) => c.t('waiting for its price', 'à espera do preço');
 /** Where a chart would stand, one sentence says it for both. A record in its first month has no chart yet. */
-const waits = (c, M) => (M && ['chart', 'coin'].includes(c.screen) && !isYoung(M) ? c.t('Prices have not arrived yet. The value and the chart come with them.', 'Os preços ainda não chegaram. O valor e o gráfico vêm com eles.') : c.t('Prices have not arrived yet. The value comes with them.', 'Os preços ainda não chegaram. O valor vem com eles.'));
+const charted = (c, M) => !!M && ['chart', 'coin'].includes(c.screen) && !isYoung(M);
+const waits = (c, M) => (charted(c, M) ? c.t('Prices have not arrived yet. The value and the chart come with them.', 'Os preços ainda não chegaram. O valor e o gráfico vêm com eles.') : c.t('Prices have not arrived yet. The value comes with them.', 'Os preços ainda não chegaram. O valor vem com eles.'));
 const newerWait = (c) => c.t('Newer prices have not arrived yet.', 'Ainda não chegaram preços mais recentes.');
 /** a Bitcoin, o Ether: a coin's name after a Portuguese word that needs its article. */
 const oCoin = (coin) => `${coin === 'BTC' ? 'a' : 'o'}\u00a0${POC.name[coin]}`;
-const coinWaits = (c, coin) => c.t(`${POC.name[coin]}’s price has not arrived yet. The value comes with it.`, `O preço d${oCoin(coin)} ainda não chegou. O valor vem com ele.`);
+const coinWaits = (c, coin, M) => (charted(c, M) ? c.t(`${POC.name[coin]}’s price has not arrived yet. The value and the chart come with it.`, `O preço d${oCoin(coin)} ainda não chegou. O valor e o gráfico vêm com ele.`) : c.t(`${POC.name[coin]}’s price has not arrived yet. The value comes with it.`, `O preço d${oCoin(coin)} ainda não chegou. O valor vem com ele.`));
 const leftOut = (c, coin) => c.t(`${POC.name[coin]} is not in these figures: its price has not arrived yet.`, `${Cap(oCoin(coin))} não entra nestas contas: o preço ${coin === 'BTC' ? 'dela' : 'dele'} ainda não chegou.`);
 /** Units whose cost nobody knows are in the value and not in what was invested, and the two never stand side by side without saying so. */
 const unknownText = (c, M, coin = '') => { const u = (coin ? [coin] : COINS).filter((k) => M.unknownUnits[k]).map((k) => c.amt(c.f.about(M.unknownUnits[k], k))).join(c.t(' and ', ' e ')); return c.t(`not counting ${u} of unknown cost`, `sem contar ${u} de custo desconhecido`); };
