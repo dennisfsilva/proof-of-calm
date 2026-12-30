@@ -345,6 +345,7 @@ describe('what a page without React loads with it', () => {
     const files = [
       'age-shade',
       'chart-geometry',
+      'read-finger',
       'shape',
       'strip-layout',
       'strip-shapes',

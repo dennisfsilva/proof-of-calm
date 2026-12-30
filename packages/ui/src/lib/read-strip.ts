@@ -1,5 +1,6 @@
 // How a strip answers to a finger, a mouse and the keys (docs/UX.md §10). No React and no package: a page's own script
 // reads a strip with it too, so it takes elements and functions and does not know how the strip was drawn.
+import { readFinger } from './read-finger';
 import { stripeAt, stripeByKey } from './strip-layout';
 import { raisedShapes, type StripFrame, type StripPicture } from './strip-shapes';
 
@@ -12,17 +13,12 @@ export type StripReading = {
   show(index: number | null): void;
 };
 
-/** A finger that scrolls the page raises nothing: it follows after this long, or this far to a side. */
-const WAIT_MS = 130;
-const SLIDE_PX = 6;
-
 /** The narrowest link in px: a screen reader's own cursor can still be seen on a stripe of 1 px. */
 const LINK = 24;
 
 export function readStrip(root: HTMLElement, reading: StripReading) {
   const end = new AbortController();
-  const part = (name: string) => root.querySelector(`[data-slot="strip-${name}"]`);
-  const list = part('list');
+  const list = root.querySelector<HTMLElement>('[data-slot="strip-list"]');
   // Asked for each time, since purchases come and go. The same goes for a stripe: it is known by its purchase.
   const links = () => [...(list?.querySelectorAll<HTMLElement>('a, button') ?? [])];
   const cells = () => reading.picture().layout.cells;
@@ -34,13 +30,11 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   let stop: string | null = null;
   /** Where the mouse stands on the strip: null once it has left, or a finger came down. */
   let mouse: number | null = null;
-  let finger: { readonly from: number; at: number; follows: boolean } | null = null;
-  let wait: ReturnType<typeof setTimeout> | undefined;
 
   function draw() {
     const index = placeOf(raised) ?? reading.resting();
     const bars = raisedShapes(reading.picture(), index, reading.frame());
-    const group = part('raised');
+    const group = root.querySelector('[data-slot="strip-raised"]');
     group?.toggleAttribute('data-up', bars !== null);
     bars?.forEach(({ attrs }, at) => {
       for (const [name, value] of Object.entries(attrs)) group?.children[at]?.setAttribute(name, String(value));
@@ -110,10 +104,6 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   const rest = () => raise(null);
   /** Back to the stripe that the keys stand on. */
   const leave = () => raise(orNull(links().findIndex((link) => link.matches(':focus-visible'))));
-  const lift = () => {
-    clearTimeout(wait);
-    finger = null;
-  };
 
   function on<Type extends keyof HTMLElementEventMap>(
     target: EventTarget | null,
@@ -134,30 +124,12 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   });
   on(list, 'pointerdown', ({ pointerType, clientX }) => {
     if (pointerType === 'mouse') return hover(clientX);
-    lift();
     follow(null);
-    const down = { from: clientX, at: clientX, follows: false };
-    finger = down;
-    wait = setTimeout(() => {
-      down.follows = true;
-      raise(under(down.at));
-    }, WAIT_MS);
   });
   on(list, 'pointermove', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') return hover(clientX);
-    if (!finger) return;
-    finger.at = clientX;
-    finger.follows ||= Math.abs(clientX - finger.from) > SLIDE_PX;
-    if (finger.follows) raise(under(clientX));
+    if (pointerType === 'mouse') hover(clientX);
   });
-  on(list, 'pointerup', ({ clientX }) => {
-    if (finger) raise(under(clientX));
-    lift();
-  });
-  on(list, 'pointercancel', () => {
-    lift();
-    leave();
-  });
+  if (list) readFinger(list, { read: (x) => raise(under(x)), back: leave }, end.signal);
   on(list, 'pointerleave', ({ pointerType }) => {
     if (pointerType !== 'mouse') return;
     follow(null);
@@ -202,9 +174,6 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     /** After a redraw: raises again what was raised. */
     refresh,
     rest,
-    destroy() {
-      end.abort();
-      lift();
-    },
+    destroy: () => end.abort(),
   };
 }
