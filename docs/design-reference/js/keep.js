@@ -144,6 +144,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return list(c);
   };
+  /* the page after an import, opened by its address: the file is taken in first, so that it has something to say */
+  const page = VIEWS.import.html;
+  VIEWS.import.html = (c) => {
+    if (c.arg === 'done' && c.state === 'leftout' && !own.imported && !c.M.empty) {
+      const { fresh } = sampleFile(c), undo = fresh.length && POC.app.commit(({ list: l }) => l.push(...fresh));
+      if (undo) { own.imported = { n: fresh.length, undo }; c.M = POC.app.model(); }
+    }
+    return page(c);
+  };
 });
 Object.assign(own, { same: {}, place: '' }); // the answers of an import: is a purchase of the file one of the record's, and are two names one place
 /** Purchases of the file that are nearly one of the record's: a fee left out when it was typed, or the day after. The file decides nothing; the person says. */
@@ -154,53 +163,63 @@ const matchesOf = (c) => (c.state !== 'match' ? [] : c.M.purchases.filter((p) =>
 function asksHTML(c, f) {
   const same = matchesOf(c), later = c.t('I’ll say later', 'Digo depois');
   const answers = (kind, id, name, on, list) => `<div class="answers" role="group" aria-label="${name}">${list.map(([v, n, say]) => `<button type="button" data-${kind}="${v}"${id ? ` data-of="${id}"` : ''} aria-pressed="${on === v}">${icon('check', 20, 2.4)}<span>${n}${say ? `<span class="quiet">${say}</span>` : ''}</span></button>`).join('')}</div>`;
+  /* where the country counts each place by itself, what an answer changes is which purchases a sale takes */
+  const apart = ['pt', 'de', 'us'].includes(c.country);
+  const joined = apart ? c.t('“Kraken Pro” becomes Kraken, and a sale takes the oldest purchases of the two first.', 'O «Kraken Pro» passa a Kraken, e numa venda saem primeiro as compras mais antigas dos dois.') : c.t('“Kraken Pro” becomes Kraken in your record.', 'No teu registo, o «Kraken Pro» passa a Kraken.');
+  const kept = apart ? c.t('They stay two places, and a sale takes the oldest purchases of its own first.', 'Continuam a ser dois sítios, e numa venda saem primeiro as compras mais antigas do seu.') : c.t('They stay two places.', 'Continuam a ser dois sítios.');
   /* what differs is heavier than what agrees */
   const line = (name, r, o) => `<div><dt>${name}</dt>${[[c.f.date(r.date, { short: true }), r.date !== o.date], [c.amt(c.f.units(r.units, r.coin)), r.units !== o.units], [c.amt(c.f.money(r.cents)), r.cents !== o.cents]].map(([v, other]) => `<dd class="t${other ? ' is-other' : ''}">${v}</dd>`).join('')}</div>`;
   const list = [
-    ...same.map((m) => { const mine = { ...m.was, cents: m.was.paid }; return `<p>${c.t('Is this one you already have?', 'É uma que já tens?')}</p><dl class="twice">${line(c.t('In the file', 'No ficheiro'), m, mine)}${line(c.t('In your record', 'No teu registo'), mine, m)}</dl>
-        ${answers('same', m.id, c.t('Is this one you already have?', 'É uma que já tens?'), own.same[m.id], [['yes', c.t('Yes, the same one', 'Sim, é a mesma'), c.t('The file’s figures take the place of yours.', 'Os números do ficheiro ficam no lugar dos teus.')], ['no', c.t('No, another one', 'Não, é outra'), c.t('It is added.', 'É adicionada.')]])}<p class="quiet" data-same-say="${m.id}"></p>`; }),
-    c.state === 'place' && `<p>${c.t('Is “Kraken Pro” in your record the same place as Kraken?', 'No teu registo, «Kraken Pro» é o mesmo sítio que Kraken?')}</p><p class="quiet">${c.t('A sale takes the oldest purchases of its own place.', 'Uma venda tira as compras mais antigas do próprio sítio.')}</p>
-        ${answers('place', '', c.t('The same place', 'O mesmo sítio'), own.place, [['yes', c.t('Yes', 'Sim')], ['no', c.t('No', 'Não')]])}<p class="quiet" data-place-say></p>`,
+    ...same.map((m) => { const mine = { ...m.was, cents: m.was.paid }; return `<p>${c.t('Is this one you already have?', 'Já tens esta compra?')}</p><dl class="twice">${line(c.t('In the file', 'No ficheiro'), m, mine)}${line(c.t('In your record', 'No teu registo'), mine, m)}</dl>
+        ${answers('same', m.id, c.t('Is this one you already have?', 'Já tens esta compra?'), own.same[m.id], [['yes', c.t('Yes, the same one', 'Sim, é a mesma'), c.t('The file’s figures take the place of yours.', 'Os números do ficheiro ficam no lugar dos teus.')], ['no', c.t('No, another one', 'Não, é outra'), c.t('It is added as a new one.', 'Entra como compra nova.')]])}<p class="quiet" data-same-say="${m.id}"></p>`; }),
+    c.state === 'place' && `<p>${c.t('Is “Kraken Pro” in your record the same place as Kraken?', 'No teu registo, «Kraken Pro» é o mesmo sítio que Kraken?')}</p>
+        ${answers('place', '', c.t('The same place', 'O mesmo sítio'), own.place, [['yes', c.t('Yes', 'Sim'), joined], ['no', c.t('No', 'Não'), kept]])}<p class="quiet" data-place-say></p>`,
     `<p>${c.t(`On ${c.f.date(f.out.date)}, ${c.amt(c.f.about(f.out.units, 'BTC'))} left Kraken. Where did it go?`, `A ${c.f.date(f.out.date)} saíram ${c.amt(c.f.about(f.out.units, 'BTC'))} da Kraken. Para onde foram?`)}</p>
-        ${answers('went', '', c.t('Where it went', 'Para onde foi'), own.went, [['mine', c.t('To a wallet of mine', 'Para uma carteira minha')], ['sold', c.t('I sold it', 'Vendi')], ['later', later]])}<p class="quiet" data-went-say></p>`,
+        ${answers('went', '', c.t('Where it went', 'Para onde foi'), own.went, [['mine', c.t('To a wallet of mine', 'Para uma carteira minha')], ['sold', c.t('I sold it or paid with it', 'Vendi ou usei para pagar')], ['later', later]])}<p class="quiet" data-went-say></p>`,
   ].filter(Boolean);
   const title = list.length === 1 ? c.t('One question', 'Uma pergunta') : `${Cap(count(c, list.length))} ${c.t('questions', 'perguntas')}`;
   return `<section class="ask-one" aria-labelledby="h-ask"><h2 id="h-ask">${title}</h2>${list.length === 1 ? list[0] : list.map((q) => `<div class="ask-each">${q}</div>`).join('')}</section>`;
 }
-/** Every reason a row can be left out, with what can be done about it. A real file has two or three of them; the address shows them all, so that each has its words. */
+/** Every reason a row can be left out. A real file has two or three of them; the address shows them all, so that each has its words.
+    What only the person can write down stands apart, with its days: what happened first, then what to do about it. */
+const BY_HAND = (c) => [
+  [3, c.t('3 purchases in dollars: 14 March, 2 May and 9 June 2023.', '3 compras em dólares: 14 de março, 2 de maio e 9 de junho de 2023.'), c.t('The record is in euros and converts nothing. Type them in with what they cost you in euros.', 'O registo é em euros e não converte nada. Escreve-as com o que te custaram em euros.')],
+  [2, c.t('2 arrivals of coins from elsewhere: 3 April and 8 August 2023.', '2 entradas de moedas vindas de outro sítio: 3 de abril e 8 de agosto de 2023.'), c.t('If you bought them, add each purchase with its own day.', 'Se as compraste, adiciona cada compra com o seu dia.')],
+  [1, c.t('1 swap of one coin for another, on 30 May 2023, without its value in euros.', '1 troca de uma moeda por outra, a 30 de maio de 2023, sem o valor em euros.'), c.t('Write it down as a sale and a purchase.', 'Escreve-a como uma venda e uma compra.')],
+  [1, c.t('1 sale of more units than the record had at Kraken, on 12 October 2023.', '1 venda de mais unidades do que o registo tinha na Kraken, a 12 de outubro de 2023.'), c.t('Add the purchases that are missing, then import the file again.', 'Adiciona as compras que faltam e importa o ficheiro outra vez.')],
+  [1, c.t('1 cancellation, on 2 January 2023, of a purchase that is not in this file.', '1 cancelamento, a 2 de janeiro de 2023, de uma compra que não está neste ficheiro.'), c.t('If your record has that purchase, delete it there.', 'Se o teu registo tem essa compra, apaga-a lá.')],
+  [3, c.t('3 lines that could not be read: 17, 204 and 205.', '3 linhas que não foi possível ler: 17, 204 e 205.'), c.t('Look at them in the file, and type in what is missing.', 'Vê-as no ficheiro e escreve o que faltar.')],
+];
+const rowsOf = (list) => list.reduce((n, [k]) => n + k, 0);
+const byHandHTML = (c) => `<section class="by-hand" aria-labelledby="h-hand"><h2 id="h-hand" tabindex="-1">${c.t('For you to write down', 'Para escreveres tu')} <span class="quiet">${rowsOf(BY_HAND(c))} ${c.t('rows', 'linhas')}</span></h2><ul class="reasons">${BY_HAND(c).map(([, what, then]) => `<li><b>${what.replace(/\d+ (de )?[a-zç]+/gi, (x) => x.replaceAll(' ', '&nbsp;'))}</b> ${then}</li>`).join('')}</ul></section>`;
 const REASONS = (c) => [
   [41, c.t('41 rows of money alone, such as deposits. They buy nothing by themselves.', '41 linhas só de dinheiro, como depósitos. Por si, não compram nada.')],
-  [6, c.t('6 moves between accounts at Kraken. The coins never left it.', '6 mudanças entre contas na Kraken. As moedas não saíram de lá.')],
-  [3, c.t('3 purchases in dollars. The record is in euros and converts nothing. Type them in with what they cost you in euros.', '3 compras em dólares. O registo é em euros e não converte nada. Escreve-as com o que te custaram em euros.')],
-  [2, c.t('2 rows of FLOKI, a coin with no price here. The record cannot value it.', '2 linhas de FLOKI, uma moeda sem preço aqui. O registo não consegue dizer quanto vale.')],
-  [12, c.t('12 rewards paid in coins. They were not bought, so they are not purchases.', '12 recompensas pagas em moedas. Não foram compradas, por isso não são compras.')],
-  [2, c.t('2 arrivals of coins from elsewhere. If you bought them, add each purchase with its own day.', '2 entradas de moedas vindas de outro sítio. Se as compraste, adiciona cada compra com o seu dia.')],
-  [1, c.t('1 swap of one coin for another, with no value in euros. Write it down as a sale and a purchase.', '1 troca de uma moeda por outra, sem o valor em euros. Escreve-a como uma venda e uma compra.')],
-  [1, c.t('1 sale of more than the record had at Kraken. Add the purchases that are missing, then import the file again.', '1 venda de mais do que o registo tinha na Kraken. Adiciona as compras que faltam e importa o ficheiro outra vez.')],
+  [6, c.t('6 transfers between accounts at Kraken. The coins never left it.', '6 transferências entre contas da Kraken. As moedas não saíram de lá.')],
+  [12, c.t('12 rewards paid in coins, which this record does not keep yet. So you will see fewer units here than at Kraken.', '12 recompensas pagas em moedas, que este registo ainda não guarda. Por isso vês aqui menos unidades do que na Kraken.')],
+  [2, c.t('2 rows of FLOKI, a coin that is not on the list here.', '2 linhas de FLOKI, uma moeda que não está na lista daqui.')],
   [2, c.t('2 rows of a purchase and its cancellation. One undoes the other.', '2 linhas de uma compra e do seu cancelamento. Uma anula a outra.')],
-  [1, c.t('1 cancellation of a purchase that is not in this file. If your record has that purchase, delete it there.', '1 cancelamento de uma compra que não está neste ficheiro. Se o teu registo tem essa compra, apaga-a lá.')],
   [4, c.t('4 credits in money, such as a bonus. They bought no coin.', '4 créditos em dinheiro, como um bónus. Não compraram nenhuma moeda.')],
   [8, c.t('8 rows of other things, such as shares. The record is for crypto alone.', '8 linhas de outras coisas, como ações. O registo é só para cripto.')],
-  [3, c.t('3 lines that could not be read: 17, 204, and 205. Look at them in the file, and type in what is missing.', '3 linhas que não foi possível ler: 17, 204 e 205. Vê-as no ficheiro e escreve o que faltar.')],
 ];
 function importHTML(c) {
   const f = sampleFile(c), step = importStep(c);
-  if (c.arg === 'done' && own.imported) { const { n, same = 0 } = own.imported, took = same && c.t(`${Cap(count(c, same))} ${same === 1 ? 'purchase now has' : 'purchases now have'} the file’s figures.`, `${Cap(count(c, same))} ${same === 1 ? 'compra ficou' : 'compras ficaram'} com os números do ficheiro.`); return `<div class="calm is-wide">${stateHTML(!n ? took : c.t(`${Cap(count(c, n))} ${n === 1 ? 'purchase' : 'purchases'} added.`, `${Cap(count(c, n))} ${n === 1 ? 'compra adicionada' : 'compras adicionadas'}.`), countOf(c, c.M))}<div class="strip-host"></div>${n ? `<p class="lead-p">${c.t('Each one went to its own day, with the shade of its age.', 'Cada uma foi para o seu dia, no tom da sua idade.')}${took ? ` ${took}` : ''}</p>` : ''}
+  if (c.arg === 'done' && own.imported) { const { n, same = 0 } = own.imported, took = same && c.t(`${Cap(count(c, same))} ${same === 1 ? 'purchase now has' : 'purchases now have'} the file’s figures.`, `${Cap(count(c, same))} ${same === 1 ? 'compra ficou' : 'compras ficaram'} com os números do ficheiro.`); return `<div class="calm is-wide">${stateHTML(!n ? took : c.t(`${Cap(count(c, n))} ${n === 1 ? 'purchase' : 'purchases'} added.`, `${Cap(count(c, n))} ${n === 1 ? 'compra adicionada' : 'compras adicionadas'}.`), countOf(c, c.M))}<div class="strip-host"></div>${n ? `<p class="lead-p">${c.t('Each one went to its own day, with the shade of its age.', 'Cada uma foi para o seu dia, no tom da sua idade.')}${took ? ` ${took}` : ''}</p>` : ''}${c.state === 'leftout' ? byHandHTML(c) : ''}
       <div class="calm-row"><a class="btn" href="#home">${c.t('See it on Home', 'Ver no Início')}</a><button type="button" class="btn is-plain" data-do="import-undo">${c.t('Undo this import', 'Anular esta importação')}</button></div>${own.went === 'sold' && own.loose.has(c.person) ? `<p><a href="${c.href('sale')}" data-sold>${c.t('Write down the sale from the file', 'Escrever a venda que está no ficheiro')}</a></p>` : ''}<a class="link is-small" href="${c.href('backup')}">${c.t('A good moment for a backup', 'Bom momento para uma cópia de segurança')}</a></div>`; }
   const drop = `<button type="button" class="drop" data-do="import-open"><b>${c.t('Choose a file', 'Escolher um ficheiro')}</b><span>${c.t('CSV or ZIP, or drop it here', 'CSV ou ZIP, ou larga-o aqui')}</span></button>`;
   if (step === 'unread') return `<div class="calm is-wide">${stateHTML(c.t('This file could not be read.', 'Não foi possível ler este ficheiro.'), c.t('Your record has not changed.', 'O teu registo não mudou.'), false)}<p class="lead-p">${c.t('It looks like Kraken’s Trades export. The one that works is called Ledgers: it has the fees and the withdrawals too.', 'Parece a exportação Trades da Kraken. A que funciona chama-se Ledgers: também tem as comissões e os levantamentos.')}</p>${drop}${howHTML(c)}</div>`;
   if (step === 'review') {
     if (!f.fresh.length || c.state === 'nothing') return `<div class="calm is-wide">${stateHTML(c.t('Everything in this file is already in your record.', 'Tudo o que está neste ficheiro já está no teu registo.'), c.t('Nothing was added twice.', 'Nada entrou duas vezes.'))}<a class="btn" href="#home">${c.t('Back to Home', 'Voltar ao Início')}</a></div>`;
     const row = (r) => `<li><label class="tickrow"><input type="checkbox" data-row="${r.id}" checked><span class="tick-box">${icon('check', 18, 2.6)}</span><span class="tick-in"><b>${c.f.date(r.date, { short: true })}</b><span>${POC.name[r.coin]}</span><b class="t">${c.amt(c.f.money(r.cents))}</b><span class="t quiet">${c.amt(c.f.units(r.units, r.coin))}</span></span></label></li>`;
-    const fold = (title, n, body, open) => `<details class="fold"${open ? ' open' : ''}><summary><b>${title}</b><span class="quiet">${c.f.count(n)}</span>${icon('down', 20)}</summary>${body}</details>`;
-    const old = f.already.length - matchesOf(c).length;
-    return `<div class="calm is-wide review"><p class="lead-p"><span class="file">kraken_ledgers.csv</span><br>${c.t(`A Kraken ledger, from ${c.f.date(f.fresh[0].date)} to ${c.f.date(f.to)}.`, `Um ficheiro Ledgers da Kraken, de ${c.f.date(f.fresh[0].date)} a ${c.f.date(f.to)}.`)}</p>
-      <div class="strip-host"></div><p class="key">${c.t('Pale stripes are what this file would add.', 'As riscas claras são o que este ficheiro acrescenta.')}</p>
-      ${asksHTML(c, f)}
+    const fold = (title, n, body) => `<details class="fold"><summary><b>${title}</b><span class="quiet">${c.f.count(n)}</span>${icon('down', 20)}</summary>${body}</details>`;
+    /* the file with every reason in it begins with the cancellation, the earliest of its rows */
+    const old = f.already.length - matchesOf(c).length, all = c.state === 'leftout', hand = all && rowsOf(BY_HAND(c)), from = all ? '2023-01-02' : f.fresh[0].date;
+    return `<div class="calm is-wide review"><p class="lead-p"><span class="file">kraken_ledgers.csv</span><br>${c.t(`A Kraken ledger, from ${c.f.date(from)} to ${c.f.date(f.to)}.`, `Um ficheiro Ledgers da Kraken, de ${c.f.date(from)} a ${c.f.date(f.to)}.`)}</p>
+      <div class="strip-host"></div><p class="key">${c.t('Faint stripes are what this file would add.', 'As riscas esbatidas são o que este ficheiro acrescenta.')}</p>
+      ${asksHTML(c, f)}${all ? `\n      ${byHandHTML(c)}` : ''}
       <section aria-labelledby="h-new"><h2 id="h-new">${c.t('New', 'Novas')} <span class="quiet">${c.w.purchases(f.fresh.length)}</span></h2><ul class="ticks is-list">${f.fresh.map(row).join('')}</ul></section>
       ${old ? fold(c.t('Already in your record', 'Já no teu registo'), old, `<p class="quiet">${c.t('Same day, coin, amount and units. They are not added again.', 'O mesmo dia, moeda, montante e unidades. Não entram outra vez.')}</p>`) : ''}
-      ${c.state === 'leftout' ? fold(c.t('Left out', 'Ficam de fora'), REASONS(c).reduce((n, [k]) => n + k, 0), `<ul class="reasons">${REASONS(c).map(([, say]) => `<li>${say}</li>`).join('')}</ul>`, true) : fold(c.t('Left out', 'Ficam de fora'), f.money + 1, `<p class="quiet">${c.t(`${f.money} deposits of euros, which buy nothing by themselves, and one staking reward, which this record does not keep yet.`, `${f.money} depósitos em euros, que por si não compram nada, e uma recompensa de staking, que este registo ainda não guarda.`)}</p>`)}
-      <div class="dock is-page"><button type="button" class="btn" data-do="import"></button></div></div>`;
+      ${all ? fold(c.t('Left out', 'Ficam de fora'), rowsOf(REASONS(c)), `<p>${c.t('Nothing to do about these.', 'Destas não precisas de tratar.')}</p><ul class="reasons">${REASONS(c).map(([, say]) => `<li>${say}</li>`).join('')}</ul>`) : fold(c.t('Left out', 'Ficam de fora'), f.money + 1, `<p class="quiet">${c.t(`${f.money} deposits of euros, which buy nothing by themselves, and one staking reward, which this record does not keep yet.`, `${f.money} depósitos em euros, que por si não compram nada, e uma recompensa de staking, que este registo ainda não guarda.`)}</p>`)}
+      <div class="dock is-page">${hand ? `<button type="button" class="link is-small" data-to-hand>${c.t(`${hand} rows are not added. They are for you to write down.`, `${hand} linhas não entram. Essas escreves tu.`)}</button>` : ''}<button type="button" class="btn" data-do="import"></button></div></div>`;
   }
   return `<div class="calm is-wide">${drop}<p class="quiet">${c.t('The file is read on this device. It is not sent anywhere, and nothing is added before you have seen it.', 'O ficheiro é lido neste dispositivo. Não é enviado para lado nenhum, e nada entra antes de o veres.')}</p>${howHTML(c)}
     <p class="quiet">${c.t('Bought somewhere else? Type those in, one purchase at a time.', 'Compraste noutro sítio? Escreve essas compras uma a uma.')} <a href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a></p></div>`;
@@ -221,13 +240,14 @@ function mountImport(c, root) {
     button.textContent = n ? c.t(`Add ${c.w.purchases(n)}`, `Adicionar ${c.w.purchases(n)}`) : yes ? c.t('Take the file’s figures', 'Ficar com os números do ficheiro') : c.t('Nothing chosen', 'Nada escolhido');
     button.disabled = !n && !yes;
     for (const b of $$('[data-same]', root)) b.setAttribute('aria-pressed', b.dataset.same === own.same[b.dataset.of]);
-    for (const p of $$('[data-same-say]', root)) p.textContent = own.same[p.dataset.sameSay] ? '' : c.t('Until you say, nothing is done with it.', 'Enquanto não disseres, nada acontece com ela.');
+    for (const p of $$('[data-same-say]', root)) p.textContent = own.same[p.dataset.sameSay] ? '' : c.t('Until you answer, it is left out.', 'Enquanto não responderes, fica de fora.');
     for (const b of $$('[data-place]', root)) b.setAttribute('aria-pressed', b.dataset.place === own.place);
-    if ($('[data-place-say]', root)) $('[data-place-say]', root).textContent = { yes: c.t('In your record, “Kraken Pro” becomes Kraken.', 'No teu registo, «Kraken Pro» passa a Kraken.'), no: c.t('They stay two places.', 'Ficam dois sítios.') }[own.place] ?? c.t('Until you say, they stay two places.', 'Enquanto não disseres, ficam dois sítios.');
+    if ($('[data-place-say]', root)) $('[data-place-say]', root).textContent = own.place ? '' : c.t('Until you answer, they stay two places.', 'Enquanto não responderes, continuam a ser dois sítios.');
     for (const b of $$('[data-went]', root)) b.setAttribute('aria-pressed', b.dataset.went === own.went);
-    says.textContent = own.went === 'mine' ? c.t('Written down as a transfer to your hardware wallet. It is not a sale.', 'Fica escrito como transferência para a tua carteira física. Não é uma venda.') : own.went === 'sold' ? c.t('After the import you write down what you got for it.', 'Depois da importação escreves quanto recebeste.') : c.t('It stays marked in Transactions until you say.', 'Fica assinalada nas Transações até dizeres.');
+    says.textContent = own.went === 'mine' ? c.t('Written down as a transfer to your hardware wallet. It is not a sale.', 'Fica escrito como transferência para a tua carteira física. Não é uma venda.') : own.went === 'sold' ? c.t('After the import you write down what you got for it, or the price of what you paid.', 'Depois da importação escreves quanto recebeste, ou o preço do que pagaste.') : c.t('Until you answer, it stays marked in Transactions, and the coins count as still at Kraken.', 'Enquanto não responderes, fica assinalada nas Transações, e as moedas contam como se ainda estivessem na Kraken.');
   };
   root.addEventListener('change', (e) => { const id = e.target.dataset?.row; if (!id) return; if (e.target.checked) out.delete(id); else out.add(id); show(); });
+  $('[data-to-hand]', root)?.addEventListener('click', () => { const to = $('#h-hand', root); to.scrollIntoView({ block: 'start' }); to.focus({ preventScroll: true }); });
   root.addEventListener('click', (e) => { const w = e.target.closest('[data-went]'); if (w) { own.went = w.dataset.went; show(); } const a = e.target.closest('[data-same]'), p = e.target.closest('[data-place]'); if (a) { own.same[a.dataset.of] = a.dataset.same; show(); } if (p) { own.place = p.dataset.place; show(); } if (e.target.closest('[data-do="import"]')) { const undo = POC.app.commit(change); if (undo) { own.imported = { n: pick().length, same: said('yes').length, undo }; if (own.went === 'mine') own.loose.delete(c.person); else if (f.asked) own.loose.set(c.person, f.out); POC.app.go('import', 'done'); } } });
   show();
   return strip;
