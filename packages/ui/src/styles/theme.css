@@ -162,7 +162,8 @@
   --text-long: var(--type-long);
   --text-long--line-height: var(--type-long-leading);
   --text-long--letter-spacing: var(--type-long-tracking);
-  --text-chapter: var(--type-chapter);
+  /* Capped by the window as the title over it is, so that with large text it stays under the title and a long word fits. */
+  --text-chapter: min(var(--type-chapter), max(10vw, min(1.25rem, 11vw)));
   --text-chapter--line-height: var(--type-chapter-leading);
   --text-chapter--letter-spacing: var(--type-chapter-tracking);
 

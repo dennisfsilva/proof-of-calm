@@ -12,6 +12,21 @@ const TEXT =
 export const LINKS =
   '[&_a]:underline [&_a]:decoration-[1.5px] [&_a]:decoration-current/42 [&_a]:underline-offset-[0.24em] [&_a:hover]:decoration-current';
 
+/**
+ * A name joined by no-break spaces stays on one line while a line holds it. Where large text leaves no such line, it
+ * breaks between its words: with the no-break spaces themselves it would break inside one.
+ */
+const unbroken = (title: string) =>
+  title.split(/( )/).map((part) =>
+    part.includes('\u00a0') ? (
+      <span key={part} className="inline-block">
+        {part.replaceAll('\u00a0', ' ')}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 /** The sections in the order given, each a region named by its heading, which carries the id an address can name. */
 export function LongText({ sections }: { sections: readonly TextSection[] }) {
   return (
@@ -19,7 +34,7 @@ export function LongText({ sections }: { sections: readonly TextSection[] }) {
       {sections.map(({ id, title, body }) => (
         <section key={id} aria-labelledby={id}>
           <h2 id={id} className="max-w-[23em] scroll-mt-5 text-balance text-chapter">
-            {title}
+            {unbroken(title)}
           </h2>
           <div className="mt-2 flex flex-col gap-3.5">{body}</div>
         </section>
