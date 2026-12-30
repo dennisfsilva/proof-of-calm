@@ -38,7 +38,12 @@
 .tax-in > * { max-width: 100%; }
 .tax-in > .paper, .tax-in > .field-row { width: 100%; }
 .fold .tax-in p { padding: 0; }
-.tax-in > p:not(.quiet) { color: var(--ink); }
+.tax-in > p:not(.quiet, .credit) { color: var(--ink); }
+.tax-in .credit { margin: 0; }
+/* What a screen reader hears for a hidden amount scrolls with its table, and not with the page. */
+.paper { position: relative; }
+.tax-in .paper thead th { white-space: normal; vertical-align: bottom; }
+.facts.is-both dt { flex: none; }
 .paper .is-group th { padding-top: 12px; text-align: left; font-weight: 600; white-space: normal; }
 .paper thead + tbody .is-group th { border-top-color: var(--rule2); }
 @media (max-width: 899px) { .tax-in > .btn { width: 100%; } }
