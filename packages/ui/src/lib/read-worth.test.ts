@@ -22,9 +22,13 @@ const layoutOf = (count: number) =>
   );
 
 let count = 30;
+/** The day of the first point, and the place from which every point is a day later: the one before it is gone. */
+let first = 0;
+let gone = Number.POSITIVE_INFINITY;
 let currency = 'euros';
 let chart: ReturnType<typeof readWorth>;
 const show = vi.fn();
+const day = (index: number) => `Day ${first + index + (index >= gone ? 1 : 0)}`;
 const say = vi.fn((index: number) => `Day ${index} in ${currency}`);
 const hand = vi.fn((index: number) => ({
   shapes: [
@@ -64,6 +68,7 @@ const tap = (index: number) => {
   pointer('pointerdown', index, 'touch');
   pointer('pointerup', index, 'touch');
 };
+const pressElsewhere = () => pointer('pointerdown', 0, 'mouse', { to: 'after' });
 /** A screen reader sets the value itself, and the browser says so. */
 const setByReader = (index: number) => {
   input().value = String(index);
@@ -73,13 +78,15 @@ const setByReader = (index: number) => {
 function start(points: number) {
   count = points;
   currency = 'euros';
+  first = 0;
+  gone = Number.POSITIVE_INFINITY;
   document.body.innerHTML = `
     <button id="before"></button>
     <div id="around" tabindex="-1"><div id="chart">
       <div id="picture" data-slot="worth-picture">
         <svg><text data-word="name"></text><text data-word="note"></text>
           <g id="hand" data-slot="worth-hand"><rect /><circle /></g></svg>
-        <input id="input" type="range" />
+        <input id="input" type="range" hidden />
       </div>
       <button id="inside"></button>
     </div></div>
@@ -87,7 +94,7 @@ function start(points: number) {
   part('picture').getBoundingClientRect = () => new DOMRect(LEFT, 0, count * 10, 120);
   part('around').addEventListener('keydown', outside);
   const layout = () => layoutOf(count);
-  chart = readWorth(part('chart'), { layout, hand, say, show });
+  chart = readWorth(part('chart'), { layout, day, hand, say, show });
 }
 
 beforeEach(() => {
@@ -147,7 +154,7 @@ describe('the keys', () => {
       input().focus();
       expect(key(name).defaultPrevented, name).toBe(true);
       expect(up(), name).toBe(index);
-      chart.rest();
+      pressElsewhere();
     }
   });
 
@@ -328,7 +335,7 @@ it('answers to each way in after each other, on two neighbours', () => {
       expect(up(), first).toBe(5);
       readSecond(6);
       expect([up(), told()], `${first}, then ${second}`).toEqual([6, ['6', '29', 'Day 6 in euros']]);
-      chart.rest();
+      pressElsewhere();
     }
 });
 
@@ -352,6 +359,55 @@ describe('a redraw', () => {
     expect(show).toHaveBeenLastCalledWith(null);
   });
 
+  it('keeps the day and not its place, and tells the caller where it stands now', () => {
+    chart.destroy();
+    // By week, until today is worth more than the old highest day, which then is no point any more.
+    start(214);
+    mouse(154);
+    [count, gone] = [213, 120];
+    show.mockClear();
+    chart.refresh();
+    expect([up(), told()[0]]).toEqual([153, '153']);
+    expect(show.mock.calls).toEqual([[153]]);
+  });
+
+  it('rests when the day that is read is gone', () => {
+    input().focus();
+    key('End');
+    mouse(5);
+    [count, gone] = [29, 5];
+    chart.refresh();
+    expect([up(), away(), told()[0]]).toEqual([null, [], '28']);
+    expect(show).toHaveBeenLastCalledWith(null);
+    mouse(8);
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+
+  it('keeps the day of the keys as well', () => {
+    input().focus();
+    key('PageDown');
+    mouse(20);
+    [count, gone] = [29, 10];
+    chart.refresh();
+    expect(up()).toBe(19);
+    mouseLeaves();
+    expect(up()).toBe(16);
+  });
+
+  it('rests for good when it begins on another day: that is another range', () => {
+    input().focus();
+    key('PageDown');
+    first = 3;
+    show.mockClear();
+    chart.refresh();
+    expect([up(), told()]).toEqual([null, ['29', '29', 'Day 29 in euros']]);
+    expect(show.mock.calls).toEqual([[null]]);
+    mouse(5);
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+
   it('rests on the new last point when there are more', () => {
     count = 400;
     chart.refresh();
@@ -370,14 +426,24 @@ describe('a redraw', () => {
   });
 });
 
-it('puts everything to rest when it is told to, for good', () => {
-  input().focus();
-  key('PageDown');
-  chart.rest();
-  expect([up(), told()]).toEqual([null, ['29', '29', 'Day 29 in euros']]);
-  mouse(5);
-  mouseLeaves();
-  expect(up()).toBeNull();
+describe('the input', () => {
+  it('is on the page only while a script reads the picture', () => {
+    expect(input().hidden).toBe(false);
+    chart.destroy();
+    expect(input().hidden).toBe(true);
+  });
+
+  it('is no stop for Tab in a chart without a point, and is one again with the first', () => {
+    chart.destroy();
+    start(0);
+    expect(input().hidden).toBe(true);
+    count = 2;
+    chart.refresh();
+    expect(input().hidden).toBe(false);
+    count = 0;
+    chart.refresh();
+    expect(input().hidden).toBe(true);
+  });
 });
 
 describe('a chart', () => {
