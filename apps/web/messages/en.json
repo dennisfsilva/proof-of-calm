@@ -82,7 +82,7 @@
       "risk": {
         "title": "Risk",
         "p1": "Crypto-assets are highly volatile, and you could lose all the money you put in. {product} is not registered with or supervised by any financial supervisor, and no investor-compensation or deposit-protection scheme covers crypto-assets.",
-        "p2": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them. The Risk disclosure says more."
+        "p2": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them. The Risk disclosure says more."
       },
       "changes": {
         "title": "Availability and changes",
@@ -110,7 +110,7 @@
         "title": "What stays on your device",
         "p1": "{product} has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. They stay until you close the tab, unless the browser reopens the tab with its data. The page reads a file on this device and never sends it.",
         "p2": "In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.",
-        "p3": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them."
+        "p3": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them."
       },
       "requests": {
         "title": "What reaches the server",
@@ -184,8 +184,12 @@
       },
       "scams": {
         "title": "Scams",
-        "p1": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them. A message that does is not from {product}, whoever it seems to come from.",
-        "p2": "Signs of a scam: a promise that money will grow fast with little risk, a stranger who turns the talk to investing, or any request for your seed phrase, a private key, or an exchange's API key or login."
+        "p1": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.",
+        "p2": "A message that does is not from {product}, whoever it seems to come from.",
+        "p3": "Signs of a scam:",
+        "sign1": "a promise that money will grow fast with little risk",
+        "sign2": "a stranger who turns the talk to investing",
+        "sign3": "any request for your seed phrase, a private key, or an exchange’s API key or login"
       },
       "register": {
         "title": "Check a provider",

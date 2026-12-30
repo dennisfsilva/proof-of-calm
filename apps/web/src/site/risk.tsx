@@ -17,11 +17,14 @@ const SECTIONS: readonly LegalSection[] = [
   { id: 'custody', paragraphs: 2 },
   { id: 'status', paragraphs: 1 },
   { id: 'tax', paragraphs: 1 },
-  { id: 'scams', paragraphs: 2 },
+  { id: 'scams', paragraphs: 3 },
   { id: 'register', paragraphs: 0 },
   { id: 'adviser', paragraphs: 1 },
   { id: 'warnings', paragraphs: 1 },
 ];
+
+/** The signs of a scam, listed under the section's last paragraph. */
+const SIGNS = ['sign1', 'sign2', 'sign3'] as const;
 
 const LINK = 'text-ink underline underline-offset-4 hover:text-ink-2';
 const NOTE = 'text-13 text-ink-2';
@@ -81,6 +84,13 @@ function RiskBody({ falls }: Falls) {
                 {table}
               </div>
             ),
+          scams: (
+            <ul className="flex list-disc flex-col gap-stack-xs ps-inset-lg">
+              {SIGNS.map((sign) => (
+                <li key={sign}>{t(`risk.scams.${sign}`)}</li>
+              ))}
+            </ul>
+          ),
           register: (
             <>
               <p>
