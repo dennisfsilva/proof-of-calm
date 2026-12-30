@@ -39,7 +39,7 @@ function wireDelete(c, sheet, o) {
     else if (e.target.closest('[data-no]')) { host.innerHTML = rest; $('button', host).focus(); }
     else if (e.target.closest('[data-yes]')) {
       const undo = POC.app.commit(({ gone }) => gone.add(o.id));
-      if (!undo) { $('.error', host).textContent = usedBy(c, POC.app.rows().filter((r) => r.id !== o.id)); host.scrollIntoView({ block: 'end' }); return; }
+      if (!undo) { $('.error', host).textContent = usedBy(c, POC.app.rows().find((r) => r.id === o.id).type, POC.app.rows().filter((r) => r.id !== o.id)); host.scrollIntoView({ block: 'end' }); return; }
       toast(o.gone, undo);
       const back = c.trail?.findLast((x) => !['purchase', 'entry'].includes(x.screen)) ?? { screen: o.to, arg: '' };
       free = true;
@@ -53,12 +53,12 @@ function leftShort(rows) {
   const short = (r, i) => (r.type === 'buy' ? 0 : r.units + (r.fee ?? 0) - POC.heldAt(all.slice(0, i), r.coin, r.place, r.date)), at = all.findIndex((r, i) => short(r, i) > 0);
   return at < 0 ? null : { row: all[at], units: short(all[at], at) };
 }
-/** Why a row cannot change: a later sale or transfer would be left short. `rows` is the record as it would be. */
-function usedBy(c, rows) {
+/** Why a row of this `type` cannot change: a later sale or transfer would be left short. `rows` is the record as it would be. */
+function usedBy(c, type, rows) {
   const left = leftShort(rows);
   if (!left) return c.t('This does not add up with the rest of the record.', 'Isto não bate certo com o resto do registo.');
-  const day = c.f.date(left.row.date), units = c.f.units(left.units, left.row.coin), sale = left.row.type === 'sell', what = [sale ? 'sale' : 'transfer', sale ? 'à venda' : 'à transferência'];
-  return `${c.hidden ? c.t(`That would leave the ${what[0]} of ${day} short of units.`, `Assim faltam unidades ${what[1]} de ${day}.`) : c.t(`That would leave the ${what[0]} of ${day} short by ${units}.`, `Assim faltam ${units} ${what[1]} de ${day}.`)} ${c.t('Correct one of the two, or add the purchase that is missing.', 'Corrige uma das duas, ou adiciona a compra que falta.')}`;
+  const day = c.f.date(left.row.date), units = c.f.units(left.units, left.row.coin), that = left.row.type === 'sell' ? ['sale', 'a venda', 'essa venda'] : ['transfer', 'a transferência', 'essa transferência'], one = { buy: ['this purchase', 'esta compra'], sell: ['this sale', 'esta venda'], move: ['this transfer', 'esta transferência'] }[type], alike = type === left.row.type;
+  return `${c.hidden ? c.t(`That would leave the ${that[0]} of ${day} short of units.`, `Assim, ${that[1]} de ${day} fica com menos unidades do que precisa.`) : c.t(`That would leave the ${that[0]} of ${day} short by ${units}.`, `Assim, ${that[1]} de ${day} fica com ${units} a menos do que precisa.`)} ${c.t(`Correct ${one[0]} or ${alike ? 'that one' : `that ${that[0]}`}, or add the purchase that is missing.`, `Corrige ${one[1]} ou ${alike ? 'a outra' : that[2]}, ou adiciona a compra que falta.`)}`;
 }
 /** More units than the record has there on that day: it is the record that is short, and not the exchange. */
 function tooFew(c, kind, there, coin, place) {
@@ -211,7 +211,7 @@ function mountOut(c, sheet) {
     const change = ({ list, patch }) => { if (row) patch[row.id] = { ...patch[row.id], ...facts }; else list.push({ id: kind[0] + 'x' + (POC.app.saved().length + 1), isNew: true, ...facts }); };
     /* the picture needs no amount of money: a sale without its price already makes the stripes narrower */
     const next = units && !errors.date && !errors.sold && !errors.fee ? POC.app.attempt(({ list, patch }) => (later && list.push(later), change({ list, patch })) ?? (kind === 'sell' && !got && (row ? (patch[row.id].cents = 0) : (list.at(-1).cents = 0)))) : null;
-    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = usedBy(c, [...others(), { ...facts, id: row?.id }]);
+    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = usedBy(c, facts.type, [...others(), { ...facts, id: row?.id }]);
     return { ok: !Object.keys(errors).length, errors, coin, place, date, units, there, change, next, day };
   };
   const show = () => {

@@ -299,7 +299,7 @@ changes, and Save is always in the same place, above the keyboard.
 - A sale or a transfer of more units than the record has at that place on that day is not saved. The error says how many
   there are, and that a purchase or a transfer is missing (ADR-0072 item 17).
 - An entry that a later one depends on cannot be taken away or made smaller: "That would leave the sale of 14 August 2025
-  short by 0.02 ETH. Correct one of the two, or add the purchase that is missing."
+  short by 0.02 ETH. Correct this purchase or that sale, or add the purchase that is missing."
 
 ### Import
 
@@ -307,7 +307,7 @@ changes, and Save is always in the same place, above the keyboard.
    you have seen it." Under it, where each exchange hides its export.
 2. **Look at it.** What file it is and its span; the strip with faint stripes for what it would add; the questions; the new
    purchases, ticked, each of which can be left out; what is already there and what is left out, folded, each with its
-   reason. Rows left out that the person has to write down stand apart from those with nothing to do.
+   reason. Rows left out that the person has to write down stand apart from those that nobody has to.
 3. **Add 9 purchases.** Then the count, the strip, and "Undo this import", which takes back the whole import and nothing
    else.
 
@@ -368,6 +368,7 @@ in them. "The colours say when. They never say how much it is worth."
 | Where | What can happen | What the app does |
 |---|---|---|
 | Safari on an iPhone or iPad | Safari may clear what a website keeps, and the installed app starts empty | Install first (§5). In Safari, one line says so and names the backup |
+| Safari on a computer | The same: WebKit names no device that is spared | The same line and the backup. Nobody is asked to install first |
 | The app on the Home Screen | It keeps its own record | "Kept by the app on this iPhone." |
 | Every other browser | It may clear data when space runs out | Offers, after the first saved purchase and in Settings, to ask the browser to keep it, and shows the answer, whichever it is. The browser is asked only when the person presses "Ask" |
 | Any device | It can be lost | Home and Settings say when the last backup was made and how much came after it. No nagging, no red dot |

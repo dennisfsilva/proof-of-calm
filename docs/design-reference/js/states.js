@@ -10,10 +10,10 @@ function barOf(c) {
   if (n) return [
     one ? c.t(`1 entry could not be read, so it is ${out ? 'not in this file' : 'not counted here'}.`, `Não foi possível ler 1 movimento, por isso não ${out ? 'está neste ficheiro' : 'conta aqui'}.`)
       : c.t(`${c.f.count(n)} entries could not be read, so they are ${out ? 'not in this file' : 'not counted here'}.`, `Não foi possível ler ${c.f.count(n)} movimentos, por isso não ${out ? 'estão neste ficheiro' : 'contam aqui'}.`),
-    one ? c.t('It is kept, and a backup can bring it back.', 'Está guardado, e uma cópia de segurança pode trazê-lo de volta.') : c.t('They are kept, and a backup can bring them back.', 'Estão guardados, e uma cópia de segurança pode trazê-los de volta.'),
+    one ? c.t('It has not been deleted. A backup that has it can bring it back.', 'Não foi apagado. Uma cópia de segurança que o tenha pode trazê-lo de volta.') : c.t('They have not been deleted. A backup that has them can bring them back.', 'Não foram apagados. Uma cópia de segurança que os tenha pode trazê-los de volta.'),
     link('restore', c.w.restore)];
   if (c.state === 'ready') return [c.t('A new version is ready.', 'Há uma versão nova.'), '', `<button type="button" class="link is-small" data-act="state:">${reload(c)}</button>`];
-  if (c.state === 'trial') return [c.t('Test version.', 'Versão de teste.'), c.t('Everything here may be deleted before the app opens.', 'Tudo o que está aqui pode ser apagado antes da abertura.'), link('backup', c.t('Back up', 'Fazer uma cópia'))];
+  if (c.state === 'trial') return [c.t('Test version.', 'Versão de teste.'), c.t('What you type here does not carry over to the final one.', 'O que escreves aqui não passa para a versão final.'), link('backup', c.t('Back up', 'Fazer uma cópia'))];
   return null;
 }
 const reload = (c) => c.t('Reload', 'Recarregar');
@@ -52,7 +52,7 @@ function unloadedHTML(c, name) {
 /** A browser that would lose the record says so before anything can be typed: nothing to add or import, and no menu that leads there. */
 const refusedHTML = (c) => aloneHTML(c, 'first', `<div class="first is-refused">
     <div class="say is-empty"><h1 class="say-first">${c.t('This browser will not keep your record.', 'Este navegador não vai guardar o teu registo.')}</h1></div>
-    <div class="begin"><p class="lead-p">${c.t('In a private window, or with storage turned off, the record is gone when the page closes. Open Proof of Calm in an ordinary window.', 'Numa janela privada, ou com o armazenamento desligado, o registo perde-se quando a página fecha. Abre o Proof of Calm numa janela normal.')}</p>
+    <div class="begin"><p class="lead-p">${c.t('In a private window, or with storage turned off, what you type is gone when the page closes. Open Proof of Calm in an ordinary window. If you already have a record, look for it there: this one cannot show it.', 'Numa janela privada, ou com o armazenamento desligado, o que escreves perde-se quando a página fecha. Abre o Proof of Calm numa janela normal. Se já tens um registo, procura-o lá: esta não o consegue mostrar.')}</p>
     <div class="ways"><a class="btn" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a></div></div>
     ${pictureHTML(c)}
   </div>`);

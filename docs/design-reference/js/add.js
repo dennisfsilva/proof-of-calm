@@ -114,7 +114,7 @@ function mountAdd(c, sheet) {
     row,
     early: c.state === 'early',
     unknown: () => !!cost.value || nothing(),
-    stuck(d) { tried = true; $('#e-units', sheet).textContent = row ? usedBy(c, POC.app.rows().map((r) => (r.id === row.id ? { ...r, date: d.date, coin: d.coin, units: d.units, place: d.place || null } : r))) : ''; },
+    stuck(d) { tried = true; $('#e-units', sheet).textContent = row ? usedBy(c, 'buy', POC.app.rows().map((r) => (r.id === row.id ? { ...r, date: d.date, coin: d.coin, units: d.units, place: d.place || null } : r))) : ''; },
     change(d, name) { if (done) return; tell(d); if (first || ['amount', 'date', 'coin', 'unknown', ''].includes(name)) strip.follow(withDraft(d), first ? 420 : 240); first = false; },
     refused(d) { if (done) return; tried = true; tell(d); },
     saved(p, before, now, undo) {
