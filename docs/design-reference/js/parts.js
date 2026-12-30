@@ -274,8 +274,8 @@ const rangesHTML = (c, M, on = 'all') => { const list = rangesOf(M); return list
 function mountPicture(c0, M, root, o = {}) {
   const c = of(c0, M), flat = !!o.sample, P = M.counted ?? M;
   const say = $('.say', root), line = $('.line', root), at = $('.strip-host', root), where = $('.chart-host', root), parts = [];
-  /* at rest the line under the strip says how old the purchases are and explains the strip; without a strip only the age is left of it */
-  const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? unseenLine(c, M, strip?.small ?? 0) + keyHTML(c, flat) : ''); };
+  /* at rest the line under the strip says how old the purchases are and explains the strip; without a strip only the age is left of it. A sample keeps the approved words */
+  const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? (flat ? '' : unseenLine(c, M, strip?.small ?? 0)) + keyHTML(c, flat) : ''); };
   const rest = () => { say.innerHTML = sayHTML(standing(c, M, flat)); under(); };
   const fit = () => { roomIn(say, c, M, flat, !!where); if (line) holdLine(line); };
   let strip = null, chart = null;
