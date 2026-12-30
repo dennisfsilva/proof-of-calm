@@ -122,6 +122,7 @@ const RECORDS = {
   loss: () => each(BTC.id, ['2025-10-06', 1000]),
   manyTimes: () => each(BTC.id, ['2016-12-20', 300], ['2017-06-01', 200], ['2020-04-01', 500], ['2021-02-01', 600]),
   elevenYears: () => monthly('2015-12-15', 133, (at) => [50, 100, 25, 75][at % 4] ?? 50),
+  aYearAgo: () => each(BTC.id, ['2025-08-01', 300]),
   overAStep: () => each(BTC.id, ['2024-09-06', 460.23]),
   begunAgain,
   unknownCost: () => [...each(BTC.id, ['2024-09-06', 100]), entry({ on: '2024-09-06', paid: 100, isKnown: false })],
