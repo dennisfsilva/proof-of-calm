@@ -2141,6 +2141,16 @@ never touches the headline: `docs/UX.md` §7.
 - **The table opens** by itself when it has at least two rows and the value is over eight times what was invested.
   Exactly eight times stays closed. This value counts the units of unknown cost: the chart draws them too, and beside
   them the other years are as hard to read.
+- **The lines in euros** stand at the multiples of one step, from the first to the one at or above the highest amount,
+  so there is always at least one. The step is 1, 2, 2.5 or 5 times a power of ten and a whole amount: never under 1,
+  and 2.5 only from 25 on. It is the smallest of which the most lines asked for reach the highest amount, which is the
+  larger of `highest` and every `against` in `steps`. Whole and different amounts never give two lines one name.
+- **The dates** follow the days from the range's beginning to today. Over 700 days they are each 1 January, one on the
+  first day too; from 46 to 700, the first of each month after the first day; up to 45, every day.
+- **A date's `place`** says which steps name it: a step of n takes the dates whose place n divides. A year and a day
+  count back from the newest, which has 0 and is always named; their steps go from 1 to their number. A month's place is
+  its number less 1 and its steps are 1, 2, 3, 4, 6 and 12, so a step of 3 names January, April, July and October. The
+  picture takes the smallest step whose names fit.
 
 Every day has a point up to 29 December 2026, all values are equal, and only the first day has a movement:
 
@@ -2156,6 +2166,23 @@ From 1 October 2025 with no close on Sunday the 12th, the first points are 1, 5,
 0.001 BTC bought on 1 June of 2024, 2025 and 2026, at €45,886.13 on 29 December 2026: the running totals 45.88613,
 91.77226 and 137.65839 give €45.89, €91.77 and €137.66. The bands of 2, 1 and 0 years have €45.89, €45.88 and €45.89.
 Rounded one by one they would add up to €137.67.
+
+| Highest amount | Lines at the most | Lines |
+|---|---|---|
+| €0 or €0.01 | 2 | 1 |
+| €4.50 | 2 | 5 |
+| €45 | 2 | 25 and 50 |
+| €1,005 | 2 | 1,000 and 2,000 |
+| €5,043.21 | 2 | 5,000 and 10,000 |
+| €5,043.21 | 4 | 2,000, 4,000 and 6,000 |
+
+| Beginning, with today 30 December 2026 | Days | Dates, with their places |
+|---|---|---|
+| 15 December 2022 | 1,476 | 2023 (3), 2024 (2), 2025 (1), 2026 (0) |
+| 28 January 2025 | 701 | 2026 (0) |
+| 29 January 2025 | 700 | the 23 months from February 2025 (1) to December 2026 (11) |
+| 14 November 2026 | 46 | 1 December (11) |
+| 15 November 2026 | 45 | 46 days, with places from 45 to 0 |
 
 Property tests: the points are days of the record, ascending, each date once, with the first and the last of the range;
 `highest` is one of them and at least every day in the range; each point's `against` is that of the last step at or
