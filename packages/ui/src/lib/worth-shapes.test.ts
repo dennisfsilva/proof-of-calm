@@ -152,6 +152,19 @@ describe('the words of worthPicture', () => {
     expect(texts(days).map(({ attrs }) => attrs.y)).toEqual([1, 1, 1].map(() => layout.y(0) + 40));
   });
 
+  it('have the whole of each tick on the picture, the last day’s as well', () => {
+    for (const at of [frame(390, 206), frame(1280, 412, 2), WORTH_SERVER_FRAME]) {
+      const ticks = worthPicture(TWO, at, SAID, false).days.filter(({ tag }) => tag === 'rect');
+      const places = ticks.map(({ attrs }) => {
+        const x = Number.parseFloat(String(attrs.x));
+        const moved = Number(/translate\((.*)\)/.exec(String(attrs.transform))?.[1] ?? 0);
+        return (at.measured ? x : (x / 100) * at.width) + moved;
+      });
+      expect(places).toEqual([0, at.width / 2, at.width - 1]);
+      expect(ticks.map(({ attrs }) => attrs.width)).toEqual([1, 1, 1]);
+    }
+  });
+
   it('leave no amount in the page while hidden, and everything else where it was', () => {
     randomWorths(60).forEach(({ shape, box }, index) => {
       const words: WorthWords = {

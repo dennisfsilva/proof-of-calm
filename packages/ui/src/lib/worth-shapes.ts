@@ -97,6 +97,11 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
     };
   };
 
+  /** One px wide, and today's ends where the picture ends. */
+  const tickAt = (tick: number): Placed => {
+    if (tick <= width - 1) return { x: across(tick) };
+    return measured ? { x: width - 1 } : { x: '100%', transform: 'translate(-1)' };
+  };
   const day =
     (floor: number) =>
     ({ text, tick, x }: PlacedDate): Shape[] => {
@@ -106,7 +111,7 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
       return [
         {
           tag: 'rect',
-          attrs: { x: across(tick), y: down(floor), width: 1, height: 5 * t, class: 'fill-ink', opacity: 0.5 },
+          attrs: { ...tickAt(tick), y: down(floor), width: 1, height: 5 * t, class: 'fill-ink', opacity: 0.5 },
         },
         {
           tag: 'text',
