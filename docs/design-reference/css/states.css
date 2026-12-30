@@ -6,6 +6,8 @@
 .sample-bar.is-told p span { display: inline; }
 .sample-bar button.link { flex: none; }
 @media (max-width: 371px) { .sample-bar.is-told:has(span) { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px var(--pad) 2px; } }
+/* two whole sentences beside a link would make a narrow column on any phone */
+@media (max-width: 599px) { .sample-bar.is-unread { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px var(--pad) 2px; } }
 
 /* ---------- a page in place of the app ---------- */
 .halt { display: grid; justify-items: start; gap: 18px; padding: 34px var(--pad) 0; }
