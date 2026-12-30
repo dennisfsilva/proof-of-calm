@@ -59,6 +59,15 @@ export function ProviderFields({ values }: { values: ReturnType<typeof legalValu
   );
 }
 
+/**
+ * The domain a reader checks, with the full stop after it, stays whole while a line holds it. Where large text leaves no
+ * such line it breaks before .com: broken inside its ending, it would name another domain.
+ */
+const DOMAIN = {
+  domain: (chunks: ReactNode) => <span className="inline-block">{chunks}</span>,
+  wbr: () => <wbr />,
+};
+
 /** `owner` is the owner file; a test passes a filled one. */
 export function ContactPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) {
   const language = useSiteLanguage();
@@ -76,7 +85,11 @@ export function ContactPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
       versionAt="end"
       sections={[
         { id: 'write', title: t('contact.write.title'), body: <p>{t('contact.write.p1')}</p> },
-        { id: 'messages', title: t('contact.messages.title', values), body: <p>{t('contact.messages.p1')}</p> },
+        {
+          id: 'messages',
+          title: t('contact.messages.title', values),
+          body: <p>{t.rich('contact.messages.p1', DOMAIN)}</p>,
+        },
         { id: 'provider', title: t('contact.provider.title'), body: <ProviderFields values={values} /> },
         {
           id: 'privacy',

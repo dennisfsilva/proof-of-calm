@@ -230,9 +230,10 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   // A message the language words as English does (`E-mail`) says nothing about which file a page read.
   const source = new Map(leaves(english));
   const same = new Set(leaves(messages).flatMap(([key, message]) => (source.get(key) === message ? [key] : [])));
-  // The name of the file at /.well-known/ is the same in every language, in a sentence of its own in each.
+  // The name of the file at /.well-known/ and the domain, which may break before its ending, are the same in every
+  // language, each in a sentence of its own there.
   const translatedOnly = fragments((key) => !englishOnly(key) && !same.has(key)).filter(
-    (part) => part !== 'security.txt',
+    (part) => !['security.txt', 'proofofcalm', '.com.'].includes(part),
   );
   // The shared owner values are no language's words: a pt-PT page shows them unmarked (legal-pt.test.ts).
   const legalOnly = fragments((key) => englishOnly(key) && !SHARED_OWNER.includes(key));
