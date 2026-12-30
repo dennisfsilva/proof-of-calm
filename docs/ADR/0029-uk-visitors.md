@@ -99,6 +99,9 @@ The decision stands; these are the choices its text left open, made while implem
   other in `apps/web/vercel.json`, and each page links the other. The page still offers nothing: the name is no
   link, and apart from the link to the other language, it leads only to the legal pages, each with a line on what
   is there. The status, the headers and the exemptions stand.
+- **2026-12-30, Risk's Portuguese page answers in the UK.** `/pt/risco` is built, so it joins the exempt legal pages,
+  and the Portuguese page for the United Kingdom leads there in place of `/risk`. All five legal pages now answer in
+  both languages (`apps/web/e2e/uk-block.spec.ts`).
 
 ## Disagreement
 

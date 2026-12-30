@@ -622,6 +622,18 @@ yet. Each one's stories show it in every state built, in light and dark.
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
   the caller hears of it. `read-worth.ts` moves it, on a page without React too.
 
+**Two parts belong to the public site alone**, and stand beside its pages:
+
+- **On this page** (`apps/web/src/site/on-this-page.tsx`): the sections of a long page, each a link of 44 px to its
+  heading. The page asks for it. Up to 900 px it is a `Fold` of the `line` kind over the text, closed. From there on it
+  is an open list in the left column, which stays in view as the text moves, with its own name over it in `ink-2`. The
+  page has no script, so both stand in the markup and the width hides one.
+- **The table of falls** (`apps/web/src/site/falls.tsx`): coin, fall, high and low, one row for each fall, the days
+  short. A coin's name is drawn on its first row and read out on every one, and a line parts the coins from edge to
+  edge. Under it one line says which prices these are, who published them, and that the falls are our own
+  computation. That line speaks of prices within the day, so the build stops at a fall between daily closes until
+  there are words for it.
+
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
 
@@ -871,13 +883,11 @@ the form), so it waits for a screen that does. Notes, and the values this docume
   region named by its caption (`tabIndex` 0, `role="region"`, `aria-labelledby`), as the Risk page's
   falls table is (2026-11-15). A site table puts its main figure right after the row header, as the
   falls table puts the fall after the coin, so 360 px at 100 % and 125 % text reads it before any
-  scroll. A caption takes its table's width, so a table that a column added for mixed rows makes
-  wider than its box (the falls table's Source column) makes its region an inline-size container
-  and caps the caption at `100cqi`: the main figure and the whole caption stay inside the box at
-  360 px with 100 % and 125 % text, and rows of one basis keep their markup (2026-11-27); a
-  link target that may wrap takes padding of half what one line leaves of the target above and below
-  in place of a minimum height, so that a wrapped label keeps the padding of a single line, as the
-  Risk page's warnings do (`apps/web/e2e/risk.spec.ts`, 2026-11-15). A unit test renders every component on the server and finds no style
+  scroll. A caption takes its table's width, so a table that can be wider than its box has its caption
+  for screen readers alone, and says what else it must in a line under the region, which wraps
+  (2026-12-30); a link target that may wrap takes padding of half what one line leaves of the target above and below,
+  so that a wrapped label keeps the padding of a single line, and the target as its minimum height, since the
+  browser rounds the padding down, as the Risk page's warnings do (`apps/web/e2e/risk.spec.ts`, 2026-11-15). A unit test renders every component on the server and finds no style
   attribute. The M0 Select still carries Base UI's, so a screen renders it on the client only, as the
   screens do once the store has hydrated; its inline `<style>` elements: `docs/SECURITY.md` §4.
 

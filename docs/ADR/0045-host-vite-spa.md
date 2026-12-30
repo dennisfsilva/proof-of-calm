@@ -1995,3 +1995,8 @@ D8) once `PUBLISH.display` is on.
     that default for functions and says nothing of files, so `apps/web/e2e/deployment.spec.ts` holds it. The pages the
     worker keeps for offline go with the update: the new worker drops the `pages` cache when it activates. Vercel's Skew
     Protection is refused: it needs a paid plan and sets a cookie.
+- **2026-12-30, Risk stands in Portuguese at `/pt/risco`** (M4, #878). This ends what the entry of 2026-12-11 and the one
+  on the table of public pages say of Risk: that it is built at `/risk` alone, in English, for every language. Every
+  link to Risk on a Portuguese page leads to the Portuguese one. No German Risk page is built. Its table of falls is
+  now the site's own (`apps/web/src/site/falls.tsx`), in the language of the page, and no longer comes from the
+  planner's Learn, whose words are English.
