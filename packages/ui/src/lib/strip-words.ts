@@ -62,7 +62,7 @@ export function stripeWords(
   if (said.length > MOST || said.includes(undefined)) return [];
 
   const speakAt = (big: number, small: number): SpokenWords[] => {
-    // The last line's own depth is the 0.3 beyond its two steps (LINES in strip-shapes.ts).
+    // The last line's own depth is the 0.3 beyond its two steps (`wordShapes` in strip-shapes.ts).
     if (1.3 * big + 3.06 * small > height) return [];
     return said.flatMap((words, index) => {
       if (words === undefined) return [];

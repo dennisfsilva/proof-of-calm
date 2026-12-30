@@ -1,5 +1,5 @@
 import { clamp } from './chart-geometry';
-import { SERVER_FRAME, type StripFrame } from './strip-shapes';
+import { RISE, SERVER_FRAME, type StripFrame } from './strip-shapes';
 import type { Measure } from './strip-years';
 
 // What the browser measures of a strip, for strip-shapes.ts. A token's value comes back as it was written, clamp()
@@ -10,8 +10,10 @@ const styleOf = (root: Element, part: string) =>
 
 const px = (length: string) => Number(length.replace('px', ''));
 
-/** By a canvas, without the names' letter spacing: it is negative, so a name is drawn no wider than this. */
-function measureIn(weight: string, family: string): Measure {
+/** By a canvas, without the letter spacing: where there is one it is negative, so no text is drawn wider than this. */
+function measureIn({ fontWeight, fontFamily }: CSSStyleDeclaration): Measure {
+  // Read once: a computed style is live, and each word asks up to three times.
+  const [weight, family] = [fontWeight, fontFamily];
   const canvas = document.createElement('canvas').getContext('2d');
   if (!canvas) return SERVER_FRAME.measure.year;
   return (text, size) => {
@@ -28,9 +30,15 @@ export function measureStrip(root: Element): StripFrame | null {
   return {
     box: { width, dots: clamp(Math.round(devicePixelRatio), 1, 3), yearGap: px(picture.columnGap) },
     side: px(styleOf(root, 'line').paddingLeft),
+    height: px(picture.height) - RISE,
+    text: px(getComputedStyle(document.documentElement).fontSize) / 16,
     year: px(picture.fontSize),
     measured: true,
-    measure: { year: measureIn(picture.fontWeight, picture.fontFamily) },
+    measure: {
+      year: measureIn(picture),
+      sum: measureIn(styleOf(root, 'sum')),
+      under: measureIn(styleOf(root, 'words')),
+    },
   };
 }
 

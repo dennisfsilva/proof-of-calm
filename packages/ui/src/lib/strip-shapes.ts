@@ -1,5 +1,5 @@
 // What a strip draws, as plain data (docs/DESIGN.md §8), so that React and a page's own script draw the same. No React
-// and no DOM. Where things stand comes from strip-layout.ts and strip-years.ts.
+// and no DOM. Where things stand comes from strip-layout.ts, strip-years.ts and strip-words.ts.
 import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
 import {
@@ -11,7 +11,15 @@ import {
   type StripeShape,
   type StripLayout,
 } from './strip-layout';
+import { type SpokenWords, type StripeWords, stripeWords } from './strip-words';
 import { type Measure, yearNames } from './strip-years';
+import { cn } from './utils';
+
+/** A stripe, with what it says of its purchase. Up to nine speak, and only when each has words. */
+export type StripeFace = StripeShape & { readonly words?: StripeWords };
+
+/** The widths of a year's name, of an amount in a stripe, and of the day and the coin under it. */
+export type StripMeasure = { readonly year: Measure; readonly sum: Measure; readonly under: Measure };
 
 /** Attribute names as SVG writes them, so that React and a script without it draw the same. */
 export type Shape = {
@@ -23,32 +31,46 @@ export type Shape = {
 export type StripFrame = {
   readonly box: StripBox;
   readonly side: number;
+  /** Of a stripe, in px. */
+  readonly height: number;
+  /** The page's text size over 16 px. */
+  readonly text: number;
   /** Of the years' names, in px. */
   readonly year: number;
   /** False on the server: positions are then parts of the width. */
   readonly measured: boolean;
-  readonly measure: { readonly year: Measure };
+  readonly measure: StripMeasure;
 };
 
 export type StripPicture = {
   readonly layout: StripLayout;
   readonly stripes: readonly Shape[];
+  /** A group for each stripe that speaks; none when the years stand below. */
+  readonly words: readonly Shape[];
   readonly years: readonly Shape[];
 };
 
 /** The token `--strip-rise` in px: the room above every strip, which a raised stripe fills. */
-const RISE = 14;
+export const RISE = 14;
 
-/** Never less than a character's real width in either typeface. */
-const roomy: Measure = (text, size) => text.length * size * 0.66;
+/** The type of an amount in a stripe; strip-measure.ts reads it from the page. */
+export const SUM = 'font-serif font-strong tracking-[-0.02em]';
+
+/** Never less than a text's real width, at so many em a character. A short amount is the widest, with its "€". */
+const roomy =
+  (em: number): Measure =>
+  (text, size) =>
+    text.length * size * em;
 
 /** The narrowest phone: names that fit there do not touch on a wider page. */
 export const SERVER_FRAME: StripFrame = {
   box: { width: 320, dots: 3, yearGap: 3.5 },
   side: 20,
+  height: 106,
+  text: 1,
   year: 21,
   measured: false,
-  measure: { year: roomy },
+  measure: { year: roomy(0.66), sum: roomy(0.74), under: roomy(0.66) },
 };
 
 /** A bar that is wider on a wider page. */
@@ -63,6 +85,20 @@ function span({ x, width }: Bar, { box, measured }: StripFrame) {
 function line({ x, width }: Bar, before: number, { box, measured }: StripFrame) {
   if (measured) return { x, width };
   return { x: percent((x + before) / box.width), width, transform: `translate(${-before})` };
+}
+
+/**
+ * A text's place, `from` being its stripe's. The first text starts at the page's side, a token that grows with page and
+ * text. Another keeps its px beside its stripe, or a wide page would carry it onto the one before.
+ */
+function textAt(
+  x: number,
+  from: number,
+  { box, side, measured }: StripFrame,
+): { readonly x: number | string; readonly dx?: number; readonly class?: string } {
+  if (measured) return { x };
+  if (from === 0 && x === side) return { x: 0, class: 'translate-x-pad' };
+  return { x: percent(from / box.width), dx: x - from };
 }
 
 function stripeShapes(layout: StripLayout, frame: StripFrame): Shape[] {
@@ -85,14 +121,35 @@ function stripeShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   ];
 }
 
+function wordShapes(spoken: readonly SpokenWords[], { cells }: StripLayout, frame: StripFrame): Shape[] {
+  return spoken.map(({ index, words, x, from, big, small }) => {
+    const place = textAt(x, from, frame);
+    const amount: Shape = {
+      tag: 'text',
+      // Half a px to the left, where a figure looks level with the letters under it.
+      attrs: { ...place, dx: (place.dx ?? 0) - 0.5, y: 1.3 * big, 'font-size': big, class: cn(SUM, place.class) },
+      inside: words.sum,
+    };
+    const under = [words.day, words.coin].map((inside, line): Shape => {
+      const y = 1.3 * big + 1.34 * small * (line + 1.06);
+      return { tag: 'text', attrs: { ...place, y, 'font-size': small }, inside };
+    });
+    return {
+      tag: 'g',
+      attrs: {
+        'data-words': index,
+        // Forced colours leave the shade, so they leave the ink that is read on it.
+        class: cn(ageShade(cells[index]?.years ?? 0).ink, 'translate-y-(--strip-rise) *:forced-color-adjust-none'),
+      },
+      inside: [amount, ...under],
+    };
+  });
+}
+
 function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   const { box, side, year, measured, measure } = frame;
   const { size, names, ticks } = yearNames(layout, box, { size: year, side, measure: measure.year });
   const snap = (x: number) => (measured ? Math.round(x * box.dots) / box.dots : x);
-  // The first name starts at the page's side, a token that grows with page and text. Another keeps its px beside its
-  // year, or a wide page would carry it under the year before.
-  const served = (x: number, from: number): Shape['attrs'] =>
-    from === 0 ? { x: 0, class: 'translate-x-pad' } : { x: percent(from / box.width), dx: x - from };
   return [
     ...ticks.map(
       ({ x, named }): Shape => ({
@@ -108,7 +165,7 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
       ({ text, x, from }): Shape => ({
         tag: 'text',
         attrs: {
-          ...(measured ? { x } : served(x, from)),
+          ...textAt(x, from, frame),
           y: '1em',
           dy: 6,
           'font-size': `${size / year}em`,
@@ -119,9 +176,16 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   ];
 }
 
-export function stripPicture(stripes: readonly StripeShape[], frame: StripFrame): StripPicture {
+export function stripPicture(stripes: readonly StripeFace[], frame: StripFrame): StripPicture {
   const layout = layStripes(stripes, frame.box);
-  return { layout, stripes: stripeShapes(layout, frame), years: yearShapes(layout, frame) };
+  const said = stripes.map(({ words }) => words);
+  const words = wordShapes(stripeWords(said, layout, frame.box, frame), layout, frame);
+  return {
+    layout,
+    stripes: stripeShapes(layout, frame),
+    words,
+    years: words.length > 0 ? [] : yearShapes(layout, frame),
+  };
 }
 
 /** The two bars of the raised stripe, the ground's and its own; null when none is raised. */

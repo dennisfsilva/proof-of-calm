@@ -8,11 +8,13 @@ import { Strip } from './strip';
 
 afterEach(cleanup);
 
-const strip = (raised = '', bare = false) => (
+const WORDS = { sum: '€50', day: '3 Jan', coin: 'Ether' };
+
+const strip = (raised = '', bare = false, words?: typeof WORDS) => (
   <Strip
     stripes={[
-      { id: 'a', year: 2025, years: 1, share: 0.5 },
-      { id: 'b', year: 2026, years: 0, share: 0.5 },
+      { id: 'a', year: 2025, years: 1, share: 0.5, ...(words && { words }) },
+      { id: 'b', year: 2026, years: 0, share: 0.5, ...(words && { words }) },
     ]}
     line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
     raised={raised}
@@ -35,6 +37,13 @@ describe('Strip without a browser’s measures', () => {
     expect([...container.querySelectorAll('text')].map((name) => name.textContent)).toEqual(['2025', '2026']);
     rerender(strip('', true));
     expect(container.querySelectorAll('text')).toHaveLength(0);
+  });
+
+  it('says what each purchase is, and no year below', () => {
+    const { container } = render(strip('', false, WORDS));
+    const said = [...container.querySelectorAll('text')].map((name) => name.textContent);
+    expect(said).toEqual(['€50', '3 Jan', 'Ether', '€50', '3 Jan', 'Ether']);
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
   it('holds the raised stripe’s two bars while none is raised, so that a script can raise one', () => {

@@ -3,9 +3,9 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
 import { token } from '#lib/states.testing';
-import type { StripeShape } from '#lib/strip-layout';
+import { layStripes, raisedBar, type StripeShape } from '#lib/strip-layout';
 import { measureStrip } from '#lib/strip-measure';
-import { SERVER_FRAME } from '#lib/strip-shapes';
+import { SERVER_FRAME, type StripeFace, type StripMeasure, SUM } from '#lib/strip-shapes';
 import { Strip } from './strip';
 
 const TODAY = [2026, 12, 14] as const;
@@ -20,6 +20,19 @@ function held(purchases: readonly (readonly [date: string, cost: number | null])
   });
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The same with what each says: a whole amount, a day without its year when all are of this one, and the coin. */
+function said(purchases: readonly (readonly [date: string, cost: number, coin?: string])[]): StripeFace[] {
+  const thisYear = purchases.every(([date]) => date.startsWith(String(TODAY[0])));
+  return held(purchases.map(([date, cost]) => [date, cost])).map((stripe, at) => {
+    const [date = '', cost, coin = 'Bitcoin'] = purchases[at] ?? [];
+    const [year, month, day] = date.split('-').map(Number);
+    const short = `${day} ${MONTHS[(month ?? 1) - 1]}`;
+    return { ...stripe, words: { sum: `€${cost}`, day: thisYear ? short : `${short} ${year}`, coin } };
+  });
+}
+
 /** One purchase on the third of each month, from a January to the last December. */
 const monthly = (from: number, cost: (month: number) => number) =>
   Array.from({ length: (TODAY[0] - from + 1) * 12 }, (_, at): [string, number] => {
@@ -27,9 +40,10 @@ const monthly = (from: number, cost: (month: number) => number) =>
     return [`${from + Math.floor(at / 12)}-${month}-03`, cost(at)];
   });
 
-const NINE = held(['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((month) => [`2023-${month}-03`, 50]));
+const ONE = said([['2026-12-14', 50]]);
+const NINE = said(['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((month) => [`2023-${month}-03`, 50]));
 const SIXTY = held(monthly(2022, (month) => [100, 50, 75, 50, 150][month % 5] ?? 50));
-const UNEVEN = held([
+const UNEVEN = said([
   ['2023-02-03', 200],
   ['2023-06-12', 75],
   ['2024-05-20', 25],
@@ -43,6 +57,21 @@ const UNEVEN = held([
   ['2026-12-05', 25],
 ]);
 
+/** Somebody's first week, as the drawing has it on 15 December. */
+const NEW = said([
+  ['2026-12-08', 50],
+  ['2026-12-11', 25, 'Ether'],
+  ['2026-12-14', 50],
+]);
+const NEW_PT = NEW.map((stripe, at) => ({
+  ...stripe,
+  words: {
+    sum: ['50\u00a0€', '25\u00a0€', '50\u00a0€'][at] ?? '',
+    day: ['8 dez.', '11 dez.', '14 dez.'][at] ?? '',
+    coin: stripe.words?.coin ?? '',
+  },
+}));
+
 /** The two sentences under a strip on Home. */
 const line = (age: string, key: string) => (
   <>
@@ -52,6 +81,8 @@ const line = (age: string, key: string) => (
 );
 const EACH = 'A stripe for each purchase: wider for more money, deeper for longer held.';
 const CADA = 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.';
+const NEW_LINE = line('The oldest purchase is 7 days old.', EACH);
+const NEW_LINE_PT = line('A compra mais antiga tem 7 dias.', CADA);
 const UNEVEN_LINE = line('The oldest purchase is 3 years, 10 months old. 6 of the 11 are at least a year old.', EACH);
 
 const meta = {
@@ -96,12 +127,85 @@ const apart = async (strip: Element) => {
   await expect(end).toBeLessThanOrEqual(box(strip).right + 0.5);
 };
 
+const groupsOf = (strip: Element) => [...strip.querySelectorAll<SVGGElement>('[data-words]')];
+
+/** Each group's words stand in its own stripe, under one another and over its foot; `count` stripes speak. */
+const within = async (strip: HTMLElement, stripes: readonly StripeFace[], count: number) => {
+  await waitFor(() => expect(groupsOf(strip)).toHaveLength(count));
+  const frame = measureStrip(strip);
+  if (frame === null) throw new Error('The strip has no width');
+  const layout = layStripes(stripes, frame.box);
+  for (const group of groupsOf(strip)) {
+    const { x, width } = raisedBar(layout, Number(group.dataset['words']), frame.box);
+    const left = box(strip).left + x;
+    let foot = box(slot(strip, 'picture')).top + 14;
+    for (const text of group.querySelectorAll('text')) {
+      const [from, to] = ends(text);
+      const about = `${text.textContent} from ${from} to ${to}, in ${left} to ${left + width}`;
+      await expect(from, about).toBeGreaterThanOrEqual(left + 3);
+      await expect(to, about).toBeLessThanOrEqual(left + width - 3);
+      const base = text.getStartPositionOfChar(0).matrixTransform(text.getScreenCTM() ?? undefined).y;
+      const size = px(getComputedStyle(text).fontSize);
+      await expect(base - size * 0.75, about).toBeGreaterThan(foot);
+      foot = base;
+      await expect(base + size * 0.25, about).toBeLessThan(box(slot(strip, 'picture')).bottom);
+    }
+  }
+};
+
 export const One: Story = {
-  args: { stripes: held([['2026-12-14', 50]]), line: <p className="text-small">One stripe, all yours.</p> },
+  args: { stripes: ONE, line: <p className="text-small">One stripe, all yours.</p> },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    await within(strip, ONE, 1);
+    const [, day] = strip.querySelectorAll('text');
+    const text = box(strip.querySelector('p') as Element).left;
+    await expect(Math.abs(ends(day as SVGTextElement)[0] - text)).toBeLessThan(1);
+  },
+};
+
+/** Somebody's first week: each purchase says what it is, and no year stands below. */
+export const New: Story = {
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      <Strip stripes={NEW} line={NEW_LINE} />
+      <div lang="pt">
+        <Strip stripes={NEW_PT} line={NEW_LINE_PT} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const both = strips(canvasElement).map((strip, at) => [strip, at === 0 ? NEW : NEW_PT] as const);
+    for (const [strip, stripes] of both) {
+      await within(strip, stripes, 3);
+      await expect(yearsOf(strip)).toBeNull();
+      for (const text of strip.querySelectorAll('text'))
+        await expect(getComputedStyle(text).fill).toBe(token('--on-age-0'));
+    }
+    // With text this large three lines are higher than a stripe, so the years come back.
+    document.documentElement.style.fontSize = '200%';
+    for (const [strip, stripes] of both) {
+      await within(strip, stripes, 0);
+      await expect(yearsOf(strip)).not.toBeNull();
+      await apart(strip);
+    }
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    document.documentElement.style.fontSize = '';
+    for (const [strip, stripes] of both) await within(strip, stripes, 3);
+  },
 };
 
 export const Nine: Story = {
   args: { stripes: NINE, line: line('The oldest purchase is 3 years, 11 months old.', EACH) },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    const wide = window.innerWidth >= 900;
+    await within(strip, NINE, wide ? 9 : 0);
+    await expect(yearsOf(strip) === null).toBe(wide);
+  },
 };
 
 export const Sixty: Story = {
@@ -209,7 +313,7 @@ export const Hollow: Story = {
   },
 };
 
-/** From €25 to €200, and 2024 with one small purchase. */
+/** From €25 to €200, and 2024 with one small purchase: eleven, so none of them speaks. */
 export const Uneven: Story = {
   args: {
     stripes: UNEVEN,
@@ -217,7 +321,9 @@ export const Uneven: Story = {
   },
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    await apart(strips(canvasElement)[0] as HTMLElement);
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    await within(strip, UNEVEN, 0);
+    await apart(strip);
   },
 };
 
@@ -344,26 +450,33 @@ export const ServerFirst: Story = {
   },
 };
 
-/** The server reckons 0.66 em for a character, and no year is wider in the typeface itself. */
+/** The server reckons a width for each character, and nothing it writes is wider than that in the typeface itself. */
 export const RoomOnTheServer: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const frame = measureStrip(strips(canvasElement)[0] as HTMLElement);
-    // Long, so that a wrong weight or typeface shows by more than a machine's own rounding.
-    const long = '2024'.repeat(25);
-    const written = document.createElement('span');
-    written.className = 'absolute font-semibold font-serif text-(length:--strip-year)';
-    written.textContent = long;
-    canvasElement.append(written);
-    const { width } = box(written);
-    written.remove();
-    await expect(Math.abs((frame?.measure.year(long, frame.year) ?? 0) - width)).toBeLessThan(width / 100);
-
-    for (let year = 2009; year <= 2050; year++) {
-      for (const name of [String(year), `’${String(year).slice(2)}`]) {
-        const real = frame?.measure.year(name, 21) ?? Number.NaN;
-        await expect(real, name).toBeGreaterThan(0);
-        await expect(real, name).toBeLessThanOrEqual(SERVER_FRAME.measure.year(name, 21));
+    const all = [ONE, NEW, NEW_PT, NINE, UNEVEN].flat().flatMap(({ words }) => words ?? []);
+    const years = Array.from({ length: 42 }, (_, at) => String(2009 + at));
+    const written: [keyof StripMeasure, string, string[]][] = [
+      ['year', 'font-semibold font-serif', years.flatMap((year) => [year, `’${year.slice(2)}`])],
+      // The letter spacing is the drawing's alone: a canvas measures without it.
+      ['sum', SUM.replace(/ tracking.*/, ''), ['€2', ...all.map(({ sum }) => sum)]],
+      ['under', 'font-medium font-sans', all.flatMap(({ day, coin }) => [day, coin])],
+    ];
+    for (const [kind, type, texts] of written) {
+      const width = (text: string) => frame?.measure[kind](text, 21) ?? Number.NaN;
+      // Long, so that a wrong weight or typeface shows by more than a machine's own rounding.
+      const long = (texts[0] ?? '').repeat(25);
+      const probe = document.createElement('span');
+      probe.className = `absolute whitespace-nowrap text-(length:--strip-year) ${type}`;
+      probe.textContent = long;
+      canvasElement.append(probe);
+      const drawn = box(probe).width / px(getComputedStyle(probe).fontSize);
+      probe.remove();
+      await expect(Math.abs(width(long) / 21 - drawn), kind).toBeLessThan(drawn / 100);
+      for (const text of texts) {
+        await expect(width(text), text).toBeGreaterThan(0);
+        await expect(width(text), text).toBeLessThanOrEqual(SERVER_FRAME.measure[kind](text, 21));
       }
     }
   },

@@ -1,7 +1,6 @@
 import { createElement, Fragment, type ReactElement, useLayoutEffect, useRef, useState } from 'react';
-import type { StripeShape } from '#lib/strip-layout';
 import { measureStrip, watchStrip } from '#lib/strip-measure';
-import { raisedShapes, SERVER_FRAME, type Shape, stripPicture } from '#lib/strip-shapes';
+import { raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
 
 // The purchases still held, as stripes (docs/DESIGN.md §8). The server's picture fits any width; the browser measures
@@ -14,8 +13,8 @@ const YEARS = 'font-semibold font-serif text-(length:--strip-year)';
 const REST: Shape = { tag: 'rect', attrs: {} };
 
 type StripProps = {
-  /** Oldest first. */
-  stripes: readonly StripeShape[];
+  /** Oldest first. The caller writes the words of each: a whole amount without cents, a day of this year without it. */
+  stripes: readonly StripeFace[];
   /** What stands under it: a strip never stands without its line (docs/BRAND.md §5). */
   line: ReactElement;
   /** The id of a stripe that always stands taller. */
@@ -68,6 +67,11 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
             className="invisible translate-y-(--strip-rise) data-up:visible data-up:translate-y-0 data-up:transition-transform"
           >
             {drawAll(bars ?? [REST, REST])}
+          </g>
+          <g data-slot="strip-words" className="font-medium font-sans">
+            {/* Empty: an amount's type, for the script to read before any stripe speaks. */}
+            <g data-slot="strip-sum" className={SUM} />
+            {drawAll(picture.words)}
           </g>
         </svg>
         {stripes.length === 0 && hollow !== undefined && (
