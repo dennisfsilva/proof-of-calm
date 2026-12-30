@@ -175,9 +175,9 @@ const holdLine = (line) => { const now = () => { line.style.minHeight = ''; line
 /** The purchases that have no stripe, because nothing is known to be paid for them, and those whose stripe would be thinner than a dot. */
 function unseenLine(c, M, small) {
   const all = M.held.length, none = M.held.filter((p) => !p.cost), n = none.length, blank = none.filter((p) => p.unknown).length;
-  const said = !n ? '' : c.t(`${n === all ? (n === 1 ? 'It has' : 'They have') : `${c.f.count(n)} of the ${c.f.count(all)} ${n === 1 ? 'has' : 'have'}`} no stripe to see: `, `${n === all ? (n === 1 ? 'Não tem' : 'Não têm') : `${c.f.count(n)} das ${c.f.count(all)} ${n === 1 ? 'não tem' : 'não têm'}`} risca à vista: `)
-    + (!blank ? c.t(`nothing was paid for ${n === 1 ? 'it' : 'them'}.`, n === 1 ? 'não custou nada.' : 'não custaram nada.') : blank === n ? c.t('the record does not say how much was paid.', `o registo não diz quanto ${n === 1 ? 'custou' : 'custaram'}.`) : c.t('nothing was paid for them, or the record does not say how much.', 'não custaram nada, ou o registo não diz quanto.'));
-  const thin = small ? c.t(`${c.f.count(small)} ${small === 1 ? 'is' : 'are'} too small beside the others to be seen.`, small === 1 ? '1 é pequena demais ao lado das outras para se ver.' : `${c.f.count(small)} são pequenas demais ao lado das outras para se verem.`) : '';
+  const said = !n ? '' : c.t(`${n === all ? (n === 1 ? 'It is' : 'They are') : `${c.f.count(n)} of the ${c.f.count(all)} ${n === 1 ? 'is' : 'are'}`} not on the strip: `, `${n === all ? (n === 1 ? 'Não aparece' : 'Não aparecem') : `${c.f.count(n)} das ${c.f.count(all)} ${n === 1 ? 'não aparece' : 'não aparecem'}`} na faixa: `)
+    + (!blank ? c.t(`nothing was paid for ${n === 1 ? 'it' : 'them'}.`, `não pagaste nada por ${n === 1 ? 'ela' : 'elas'}.`) : blank === n ? c.t('the record does not say how much was paid.', `o registo não diz quanto ${n === 1 ? 'custou' : 'custaram'}.`) : c.t('nothing was paid for them, or the record does not say how much.', 'não pagaste nada por elas, ou o registo não diz quanto.'));
+  const thin = small ? c.t(`${c.w.purchases(small)} ${small === 1 ? 'is' : 'are'} too small beside the others to be seen.`, `${c.w.purchases(small)} ${small === 1 ? 'é demasiado pequena, ao lado das outras, para se ver.' : 'são demasiado pequenas, ao lado das outras, para se verem.'}`) : '';
   return said || thin ? `<p class="key is-unseen">${[said, thin].filter(Boolean).join(' ')}</p>` : '';
 }
 const openLine = (c, p) => p.group ? `<a class="link" href="${c.href('holdings')}" data-month="${p.date.slice(0, 7)}">${c.t(`Open ${c.f.month(p.date)} ${p.date.slice(0, 4)}`, `Abrir ${c.f.month(p.date)} de ${p.date.slice(0, 4)}`)}</a>` : `<a class="link" href="${c.href('purchase', p.id)}" data-open="${p.id}">${c.t('Open this purchase', 'Abrir esta compra')}</a>`;
@@ -255,7 +255,13 @@ function yearsHTML(c, M, { id = '' } = {}) {
   const row = (y) => { const p = M.held.find((q) => q.year === y.year); return `<tr><th scope="row"><i class="${tone(p.age.years)}"></i>${y.year}</th>${cells(y.unknownCount === y.stillHeld ? unsaidHTML(c.t('not known', 'não se sabe')) : c.amt(c.f.money(y.cost)), y.value)}</tr>`; };
   return `<div class="years-in"><table class="years t" data-table${id ? ` id="${id}"` : ''}><caption class="vh">${M.late ? c.t('Invested and value, by the year of purchase', 'Investido e valor, por ano de compra') : c.t('Invested and value today, by the year of purchase', 'Investido e valor de hoje, por ano de compra')}</caption>
     <thead><tr><th scope="col">${c.t('Year', 'Ano')}</th><th scope="col">${c.w.invested}</th><th scope="col">${now}</th></tr></thead>
-    <tbody>${list.map(row).join('')}</tbody><tfoot><tr><th scope="row">${c.t('All', 'Tudo')}</th>${cells(M.invested || !M.unknownCount ? c.amt(c.f.money(M.invested)) : unsaidHTML(c.t('not known', 'não se sabe')), M.value)}</tr></tfoot></table></div>`;
+    <tbody>${list.map(row).join('')}</tbody><tfoot><tr><th scope="row">${c.t('All', 'Tudo')}</th>${cells(M.invested || !M.unknownCount ? c.amt(c.f.money(M.invested)) : unsaidHTML(c.t('not known', 'não se sabe')), M.value)}</tr></tfoot></table>${M.unknownCount && M.unknownCount < M.held.length ? `<p class="quiet years-note">${unknownInYears(c, M)}</p>` : ''}</div>`;
+}
+/** The last row sets a value that counts units of unknown cost beside an amount that cannot. */
+function unknownInYears(c, M) {
+  const u = unknownSaid(c, M.unknownUnits), v = c.amt(c.f.money(M.coins.reduce((n, k) => n + Math.round((k.unknownUnits / 1e8) * k.price * 100), 0)));
+  return M.late ? c.t(`The value includes ${u} of unknown cost, worth ${v}. Invested does not.`, `O valor inclui ${u} de custo desconhecido, que valem ${v}. O Investido não.`)
+    : c.t(`The value includes ${u} of unknown cost, worth ${v} today. Invested does not.`, `O valor inclui ${u} de custo desconhecido, que valem hoje ${v}. O Investido não.`);
 }
 
 /* ---------- the chart with its ranges ---------- */

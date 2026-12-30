@@ -54,11 +54,12 @@ function lawHTML(c, p = null) {
   if (!hasRule(c)) return alone(c.t('No rule is shown for your country, because none has been checked.', 'Não aparece nenhuma regra para o teu país, porque nenhuma foi verificada.'));
   const Y = YEAR_RULES[k], checked = c.f.date(Y ? Y.checked : '2026-12-24');
   if (!isDated(c)) return alone(c.t(`The rule ${c.w.ofCountry[k]} is being checked again, so its dates are not shown. Last checked ${checked}.`, `A regra ${c.w.ofCountry[k]} está a ser verificada de novo, por isso as datas não aparecem. Verificada pela última vez a ${checked}.`));
-  if (!Y) return p ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p)) : ruleHTML(c);
+  const got = p && isGift(p) ? c.t('Counted from the day you got it.', 'Contado desde o dia em que a recebeste.') : '';
+  if (!Y) return p ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p), got) : ruleHTML(c);
   const D = p && c.f.date(ruleDay(c, p)), day = !p ? '' : ruleOver(c, p) ? c.t(`More than a year since ${D}.`, `Mais de um ano desde ${D}.`) : c.t(`More than a year from ${D}.`, `Mais de um ano a partir de ${D}.`);
   /* the draft of 30 September 2026 (de.json, pendingChanges): docs/LEGAL.md, "Dates for Germany", asks for this mark on every purchase it would reach */
   const draft = k === 'de' && p?.date >= '2027-01-01' ? c.t('A draft law would end this for crypto bought from 2027 on. It is not law yet.', 'Um anteprojeto de lei acabaria com isto para a cripto comprada a partir de 2027. Ainda não é lei.') : '';
-  return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(...Y.plain) + (draft && `</p><p class="rule-draft">${draft}`), more: c.w.rule.more, full: [...Y.full[c.lang], c.t(`Checked ${checked}.`, `Verificado a ${checked}.`)] } } }, day);
+  return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(...Y.plain) + (draft && `</p><p class="rule-draft">${draft}`), more: c.w.rule.more, full: [...Y.full[c.lang], c.t(`Checked ${checked}.`, `Verificado a ${checked}.`)] } } }, day, '', got);
 }
 /** Two states of a purchase stand on another day than the demo's: the day a year is full, and January 2027, for the draft law. */
 function onItsDay(c) {
@@ -160,6 +161,13 @@ function mountCoin(c, root) {
 }
 
 /* ---------- a sale or a transfer ---------- */
+/** What one coin cost, or brought in, that day. */
+const priceOfOne = (c, coin) => c.t(`Price of ${nw(`1 ${coin}`)}`, `Preço de ${nw(`1 ${coin}`)}`);
+function transferSays(c, s) {
+  const spent = c.M.purchases.filter((p) => p.usedUp && feeOf(c, p)?.id === s.id), one = spent.length === 1;
+  if (!spent.length) return c.t('A transfer is not a sale. Every purchase keeps its date and its shade.', 'Uma transferência não é uma venda. Cada compra fica com a sua data e o seu tom.');
+  return c.t(`A transfer is not a sale. Every purchase keeps its date and its shade, but ${one ? 'the one' : 'those'} of ${dayLinks(c, spent)}: the network fee used ${one ? 'it' : 'them'} up.`, `Uma transferência não é uma venda. Cada compra fica com a sua data e o seu tom, menos ${one ? 'a' : 'as'} de ${dayLinks(c, spent)}: a taxa de rede gastou-${one ? 'a' : 'as'}.`);
+}
 const entryOf = (c) => c.M.sales.find((s) => s.id === c.arg) ?? c.M.moves.find((m) => m.id === c.arg) ?? c.M.sales[0] ?? c.M.moves[0];
 function entryHTML(c) {
   const s = entryOf(c);
@@ -173,11 +181,11 @@ function entryHTML(c) {
       [c.t('Received', 'Recebido'), c.amt(c.f.money(s.cents))],
       !!s.fees && [c.t('Fees', 'Comissões'), c.amt(c.f.money(s.fees))],
       !blank && s.cents !== cost && [c.t('Between the two', 'Entre os dois'), c.hidden ? c.amt('') : s.cents > cost ? c.t(`${c.amt(c.f.money(s.cents - cost))} more`, `${c.amt(c.f.money(s.cents - cost))} a mais`) : c.t(`${c.amt(c.f.money(cost - s.cents))} less`, `${c.amt(c.f.money(cost - s.cents))} a menos`)],
-      [c.t(`Per ${s.coin}`, `Por ${s.coin}`), c.amt(c.f.money(Math.round(s.cents / (s.units / 1e8))))],
+      [priceOfOne(c, s.coin), c.amt(c.f.money(Math.round(s.cents / (s.units / 1e8))))],
       isDated(c) && [longHeld(c), c.amt(c.f.units(s.parts.filter((x) => ruleOver(c, x.p, s.date)).reduce((n, x) => n + x.units, 0), s.coin))],
       noteRow(c, s),
     ] : [[c.t('From', 'De'), c.w.place(s.place)], [c.t('To', 'Para'), c.w.place(s.to)], !!s.fee && [c.t('Network fee', 'Taxa de rede'), c.amt(c.f.units(s.fee, s.coin))], [c.w.kinds.purchase + (c.lang === 'pt' ? 's' : 's'), c.f.count(new Set((s.from ?? []).map((x) => x.p.id)).size)], noteRow(c, s)])}
-      ${sale ? (hasRule(c) ? lawHTML(c) : '') : `<p class="quiet">${c.t('A transfer is not a sale. Every purchase keeps its date and its shade.', 'Uma transferência não é uma venda. Cada compra fica com a sua data e o seu tom.')}</p>`}</div>
+      ${sale ? (hasRule(c) ? lawHTML(c) : '') : `<p class="quiet">${transferSays(c, s)}</p>`}</div>
     ${sale ? partsHTML(c, s) : ''}</div></article>`;
 }
 
@@ -186,7 +194,8 @@ const plainText = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLo
 /** What a row can be found by: its words, its day in words and in digits, its place, its amount. */
 /** From where to where; the hardware wallet is a thing and not a name, so it is small inside a sentence. */
 const movedSays = (c, r) => { const to = r.to === 'Hardware wallet' ? c.w.place(r.to).toLowerCase() : c.w.place(r.to); return r.place ? c.t(`${c.w.place(r.place)} to ${to}`, `${c.w.place(r.place)} para ${to}`) : c.t(`To ${to}`, `Para ${to}`); };
-const wordsOfRow = (c, r) => plainText([{ buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type], POC.name[r.coin], r.coin, c.f.date(r.date), r.date, r.place && c.w.place(r.place), r.to && c.w.place(r.to), r.unknown ? costText(c) : c.hidden || r.type === 'move' ? '' : c.f.money(r.cents)].filter(Boolean).join(' '));
+const kindOf = (c, r) => (r.type === 'buy' && !r.unknown && r.cents === 0 ? c.t('Received', 'Recebida') : { buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]);
+const wordsOfRow = (c, r) => plainText([kindOf(c, r), POC.name[r.coin], r.coin, c.f.date(r.date), r.date, r.place && c.w.place(r.place), r.to && c.w.place(r.to), r.unknown ? costText(c) : c.hidden || r.type === 'move' ? '' : c.f.money(r.cents)].filter(Boolean).join(' '));
 function txRows(c) {
   const find = plainText(own.find.trim()).split(/\s+/).filter(Boolean);
   return c.M.rows.filter((r) => r.date <= c.M.today && (!own.only.kind || r.type === own.only.kind) && (!own.only.coin || r.coin === own.only.coin) && (!find.length || find.every((x) => wordsOfRow(c, r).includes(x)))).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -198,7 +207,7 @@ function txListHTML(c) {
   const one = (r) => {
     const units = c.amt(c.f.units(r.units, r.coin)), date = c.f.date(r.date, { short: true, noYear: true }), p = byId.get(r.id), s = r.type === 'sell' && M.sales.find((x) => x.id === r.id);
     const kept = s ? `<span class="tx-note">${s.parts.length === 1 ? c.t(`From the purchase of ${c.f.date(s.parts[0].p.date)}, held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `Da compra de ${c.f.date(s.parts[0].p.date)}, contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`) : c.t(`From ${c.w.purchases(s.parts.length)}, the oldest held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `De ${c.w.purchases(s.parts.length)}, a mais antiga contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`)}</span>` : '';
-    return `<li><a class="tx${r.type === 'move' ? ' is-move' : r.cents && isLong(c, r.cents) ? ' is-long' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${{ buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]}</b>${c.lang === 'pt' && r.type === 'move' ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
+    return `<li><a class="tx${r.type === 'move' ? ' is-move' : r.cents && isLong(c, r.cents) ? ' is-long' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${kindOf(c, r)}</b>${c.lang === 'pt' && (r.type === 'move' || (r.type === 'buy' && kindOf(c, r) !== c.w.bought)) ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
   };
   const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))], fold = !filtered && rows.length > 60, open = own.open.get(c.person + '/transactions') ?? [+years[0]];
   /* a very long answer is cut, and says so */

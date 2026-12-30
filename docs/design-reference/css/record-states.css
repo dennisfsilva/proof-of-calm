@@ -15,6 +15,11 @@
 
 /* ---------- a rule that a draft law may end ---------- */
 .rule .rule-draft { padding-top: 6px; }
+.rule .rule-got { padding-bottom: 6px; color: var(--ink2); }
+
+/* year by year: the day a part was sold stands between two years, in words and without a band */
+.one-days li.is-cut { display: block; font-size: 14.5px; line-height: 20px; color: var(--ink2); }
+.years-in .years-note { padding: 10px 0 0; }
 
 /* ---------- the country in Settings, and what a change of it asks or says ---------- */
 .country-set .which { padding: 0; }
