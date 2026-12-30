@@ -595,9 +595,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   under the floor in `ink-2`, as many as fit: at most one for each 82 px, or three where the picture is narrower.
   `worth-words.ts` places the words in the picture and `worth-dates.ts` the days. Hiding takes the euros off the
   page, and nothing else moves. Until a script has run, places are parts of the picture and widths are estimates: the
-  name always has its tab, and an amount that may not have room is left out. The note stands as at 320 px and keeps
-  those px beside its day on every wider page: for a day in the left third it begins at the page's side, in the right
-  third it ends there, and between them it stands in the page's middle. So up to 280 px of note are whole on every page.
+  name always has its tab, and an amount that may not have room is left out. At 320 px the note
+  begins at the page's side for a day in the left third, ends there for one in the right third, and stands in the page's
+  middle for one between them. On a wider page it stays as many px from its day, so up to 280 px of note are whole on
+  every page.
   With text at 200 % words may overlap, and none is cut.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
