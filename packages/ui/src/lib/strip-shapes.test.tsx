@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { Shape } from './shape';
 import { randomStrips } from './strip.testing';
 import {
   stripPicture as pictureOf,
   raisedShapes,
   SERVER_FRAME,
-  type Shape,
   type StripeFace,
   type StripFrame,
 } from './strip-shapes';

@@ -2,6 +2,7 @@
 // and no DOM. Where things stand comes from strip-layout.ts, strip-years.ts and strip-words.ts.
 import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
+import type { Shape } from './shape';
 import {
   type Bar,
   drawStripes,
@@ -19,13 +20,6 @@ export type StripeFace = StripeShape & { readonly words?: StripeWords };
 
 /** The widths of a year's name, of an amount in a stripe, and of the day and the coin under it. */
 export type StripMeasure = { readonly year: Measure; readonly sum: Measure; readonly under: Measure };
-
-/** Attribute names as SVG writes them, so that React and a script without it draw the same. */
-export type Shape = {
-  readonly tag: 'rect' | 'text' | 'g';
-  readonly attrs: Readonly<Record<string, string | number>>;
-  readonly inside?: string | readonly Shape[];
-};
 
 export type StripFrame = {
   readonly box: StripBox;
