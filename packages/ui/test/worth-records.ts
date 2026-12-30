@@ -23,7 +23,7 @@ import type { WorthWords } from '../src/lib/worth-words';
 const TODAY = date('2026-12-30');
 const FIRST = date('2015-12-01');
 /** A coin with no closes for half a year. */
-const GAP = { coin: 'XLM' as typeof BTC.id, from: date('2017-08-23'), to: date('2018-02-15') };
+const GAP = { coin: 'XLM' as typeof BTC.id, from: date('2024-06-01'), to: date('2024-11-28') };
 
 /** What one coin cost on some days; between them it moves evenly, with small steps of every day over that,
  * which are gone at each of these days: so the highest is the one named here. */
@@ -126,7 +126,7 @@ const RECORDS = {
   overAStep: () => each(BTC.id, ['2024-09-06', 460.23]),
   begunAgain,
   unknownCost: () => [...each(BTC.id, ['2024-09-06', 100]), entry({ on: '2024-09-06', paid: 100, isKnown: false })],
-  hole: () => each(GAP.coin, ['2017-06-01', 200], ['2019-03-01', 100], ['2021-08-01', 100]),
+  hole: () => each(GAP.coin, ['2023-06-01', 600], ['2025-02-01', 100]),
   large: () => each(BTC.id, ['2024-03-12', 123_456_789.01]),
   small: () => each(BTC.id, ['2024-03-12', 0.5]),
 };
