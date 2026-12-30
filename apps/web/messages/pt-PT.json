@@ -57,7 +57,7 @@
         "title": "O que é e o que não é",
         "p1": "O {product} é um software para manter o registo da cripto que se compra para guardar.",
         "p2": "Não é uma corretora, um intermediário financeiro, uma carteira nem um consultor. Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.",
-        "p3": "A aplicação ainda não abriu. Até lá, as compras podem escrever-se na página inicial."
+        "p3": "A aplicação ainda não abriu. Enquanto não abre, as compras podem ser escritas na <link>página inicial</link>."
       },
       "age": {
         "title": "Idade",
@@ -69,7 +69,7 @@
       },
       "record": {
         "title": "O registo",
-        "p1": "Não há conta. As compras que se escrevem neste site ficam no navegador. Não são enviadas a ninguém. Quando a aplicação abrir, um registo feito nela fica no dispositivo onde foi feito.",
+        "p1": "Não há conta. As compras escritas na página inicial ficam no separador do navegador e não são enviadas a ninguém. Fechar o separador apaga-as, salvo se o navegador o reabrir com os dados. Quando a aplicação abrir, um registo feito nela fica no dispositivo onde foi feito.",
         "p2": "A página <link>Privacidade</link> diz o que chega ao servidor, e porquê."
       },
       "use": {
@@ -106,8 +106,8 @@
         "p1": "Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.",
         "p2": "A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.",
         "p3": "Essa versão guarda um registo e um plano no dispositivo. O {product} não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas Definições. Também os preços dessa versão podem estar atrasados, incompletos ou errados.",
-        "p4": "Por agora, a página inicial deste site é a página do registo. As compras escrevem-se ali, ou importam-se do ficheiro de uma corretora, e vê-se há quanto tempo foi feita cada uma. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.",
-        "p5": "O {product} não tem cópia destas compras. Fechar o separador apaga-as, salvo se o navegador o reabrir com os dados. Para as conservar, a página «Conservar este registo» cria um ficheiro. Uma compra ainda sem unidades fica de fora."
+        "p4": "Por agora, a página inicial deste site é a página do registo. É lá que se escrevem as compras ou se importa o ficheiro de uma corretora. Cada compra mostra há quanto tempo foi feita. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.",
+        "p5": "O {product} não tem cópia destas compras. Para as conservar, pode criar-se um ficheiro na página «<link>Conservar este registo</link>». Uma compra que ainda não tenha unidades só entra no ficheiro depois de estas serem escritas."
       }
     },
     "privacy": {
