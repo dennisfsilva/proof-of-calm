@@ -149,7 +149,9 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   return {
     /** After a redraw: the hand stays on its day, and rests when that is no point any more or the range is another. */
     refresh,
+    /** Whoever says the day may stay on the page without the chart, so it is put to rest first. */
     destroy() {
+      rest();
       end.abort();
       if (input) input.hidden = true;
     },

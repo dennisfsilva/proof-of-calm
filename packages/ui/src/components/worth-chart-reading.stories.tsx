@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { Activity, StrictMode, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, fn, type Mock, waitFor } from 'storybook/test';
@@ -496,6 +496,62 @@ export const DrawnAgain: Story = {
     await expect(calls()).toEqual([70, 69, null]);
     lastYear.tap(20);
     await lastYear.stands(20);
+  },
+};
+
+/** The picture goes while what says its day stays: it puts the day to rest as it goes, and comes back at rest. */
+export const GoneWhileRead: Story = {
+  args: MONTHLY,
+  render: function Going({ shape, words, onShow }) {
+    const [way, setWay] = useState('');
+    const [shown, setShown] = useState<number | null>(null);
+    const reading = {
+      label: LABEL,
+      day: (index: number) => dateOf(shape, index),
+      say: sayIn({ shape, words }),
+      onShow: (index: number | null) => {
+        setShown(index);
+        onShow(index);
+      },
+    };
+    return (
+      // It starts every script twice, and nobody hears of that.
+      <StrictMode>
+        <p data-testid="said">{shown === null ? 'The last day' : dateOf(shape, shown)}</p>
+        <Activity mode={way === 'Hidden' ? 'hidden' : 'visible'}>
+          {way !== 'Gone' && (
+            <WorthChart shape={shape} words={words} {...(way !== 'Not read' && { reading })} />
+          )}
+        </Activity>
+        <div className="flex flex-wrap gap-2 px-pad">
+          {['Hidden', 'Gone', 'Not read'].map((name) => (
+            <Button key={name} onClick={() => setWay(way === name ? '' : name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+      </StrictMode>
+    );
+  },
+  play: async ({ args, canvas, canvasElement }) => {
+    const { onShow } = args;
+    await read(canvasElement, args);
+    await expect(onShow).not.toHaveBeenCalled();
+    for (const name of ['Hidden', 'Gone', 'Not read']) {
+      const press = () => canvas.getByRole('button', { name }).click();
+      const { tap, stands } = await read(canvasElement, args);
+      tap(70);
+      await stands(70);
+      (onShow as Mock).mockClear();
+      press();
+      await waitFor(() => expect(canvas.getByTestId('said')).toHaveTextContent('The last day'));
+      await expect(canvasElement.querySelector('[data-away]')).toBeNull();
+      press();
+      await waitFor(() => expect(slot(canvasElement, 'worth-picture')).toBeVisible());
+      const back = await read(canvasElement, args);
+      await back.stands(null);
+      await expect((onShow as Mock).mock.calls).toEqual([[null]]);
+    }
   },
 };
 

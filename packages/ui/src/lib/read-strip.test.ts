@@ -32,6 +32,8 @@ const up = () => {
   const own = group().lastElementChild;
   return group().hasAttribute('data-up') ? Number(/\d+/.exec(own?.getAttribute('class') ?? '')?.[0]) : null;
 };
+const words = () =>
+  [...root().querySelectorAll<SVGGElement>('[data-words][data-up]')].map(({ dataset }) => dataset.words);
 const key = (name: string, held: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...held });
   (document.activeElement ?? document.body).dispatchEvent(event);
@@ -293,8 +295,6 @@ describe('what stands up', () => {
   });
 
   it('takes the words of that stripe along, where it has any', () => {
-    const words = () =>
-      [...root().querySelectorAll<SVGGElement>('[data-words][data-up]')].map(({ dataset }) => dataset.words);
     link(3).focus();
     expect(words()).toEqual(['3']);
     key('ArrowLeft');
@@ -314,6 +314,24 @@ it('raises the stripe of a sample’s button that is pressed', () => {
   strip.rest();
   link(1).click();
   expect(up()).toBeNull();
+});
+
+describe('the end', () => {
+  it('puts the stripe down and says so, once', () => {
+    resting = 1;
+    pointer('pointermove', 350, 'mouse');
+    expect([up(), words()]).toEqual([3, ['3']]);
+    show.mockClear();
+    strip.destroy();
+    expect([up(), words()]).toEqual([1, ['1']]);
+    strip.destroy();
+    expect(show.mock.calls).toEqual([[null]]);
+  });
+
+  it('says nothing at rest', () => {
+    strip.destroy();
+    expect(show).not.toHaveBeenCalled();
+  });
 });
 
 it('hears nothing once it has ended', () => {

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { type ComponentProps, useState } from 'react';
+import { Activity, type ComponentProps, StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, fn, type Mock, waitFor } from 'storybook/test';
 import { CADA, EACH, held, LABEL, monthOf, NEW } from '#lib/purchase-words.testing';
@@ -710,6 +710,48 @@ export const Still: Story = {
     } finally {
       if (before === undefined) root.removeAttribute('data-motion');
       else root.dataset.motion = before;
+    }
+  },
+};
+
+/** The strip goes while the page stays: it puts the stripe down as it goes, and comes back at rest. */
+export const GoneWhileRaised: Story = {
+  render: function Going(args) {
+    const [way, setWay] = useState('');
+    return (
+      // It starts every script twice, and nobody hears of that.
+      <StrictMode>
+        <Activity mode={way === 'Hidden' ? 'hidden' : 'visible'}>{way !== 'Gone' && <Strip {...args} />}</Activity>
+        <div className="flex gap-2">
+          {['Hidden', 'Gone'].map((name) => (
+            <Button key={name} onClick={() => setWay(way === name ? '' : name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+      </StrictMode>
+    );
+  },
+  play: async ({ args, canvas, canvasElement }) => {
+    const { onShow } = args;
+    const first = await read(canvasElement, args, onShow);
+    first.end();
+    await expect(onShow).not.toHaveBeenCalled();
+    for (const name of ['Hidden', 'Gone']) {
+      const press = () => canvas.getByRole('button', { name }).click();
+      const { tap, xOf, raised, end } = await read(canvasElement, args, onShow);
+      tap(xOf(3));
+      await raised(3);
+      end();
+      (onShow as Mock).mockClear();
+      press();
+      await waitFor(() => expect((onShow as Mock).mock.calls).toEqual([[null]]));
+      press();
+      await waitFor(() => expect(slot(canvasElement, 'strip')).toBeVisible());
+      const back = await read(canvasElement, args, onShow);
+      await back.raised(null);
+      back.end();
+      await expect(onShow).toHaveBeenCalledTimes(1);
     }
   },
 };
