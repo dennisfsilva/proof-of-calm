@@ -168,3 +168,15 @@ over whole. The approved screen draws one coin, so a list would have asked for a
 - **Item 14, units nobody covered that empty a purchase.** They come off at the end, after every entry. What was paid
   for that purchase goes to the oldest one still held whose cost is known. Without one it leaves Invested, and the total
   names it.
+
+## Corrections recorded on 2026-12-30
+
+- **Item 9, rounded to the cent.** The amount plus the fee, and a sale's amount less its fee, are rounded to the cent,
+  half to even, before anything is worked out from them. An import can store four decimals, and figures that were each
+  rounded only when written did not add up on the screen (#973, #979).
+- **Item 10, the one figure the form shows** is this rounded one. Left as it is, both stored figures stay with all their
+  decimals.
+- **Item 13, no figure finer than the cent.** What was paid is rounded first, so "or to the paid figure's own last digit
+  when it has more" no longer holds, nor does the entry of 2026-12-29 on a finer cost that reaches a purchase already
+  partly sold. Where a stored amount is finer than a cent, a sale's part can differ from that of the tax-year file, which
+  keeps the stored digits.
