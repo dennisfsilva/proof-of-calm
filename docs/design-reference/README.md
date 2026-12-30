@@ -424,7 +424,7 @@ but for what "What differs on screens that were approved" lists. An address with
 | The tax rule changed since the last visit | `#home?state=rulechange` |
 | A purchase of unknown cost and a present, which are not on the strip | `#home?person=mixed`, `#chart?person=mixed` |
 | Purchases too small to be seen on the strip | `#home?person=long`, `#home?person=many` |
-| Everything sold | `#home?person=sold`, `#chart?person=sold` |
+| Everything sold; the same record in the forms, where nothing is left to sell or to move | `#home?person=sold`, `#chart?person=sold`, `#sale?person=sold`, `#transfer?person=sold` |
 | Amounts of nine digits | `#home?person=large`, `#chart?person=large` |
 | Amounts hidden, the chart's labels among them | `#home?hide=1`, `#chart?hide=1` |
 | A purchase from before the first price of its coin | `#chart?person=long&state=early` |
@@ -496,8 +496,8 @@ Portuguese in brackets where it differs:
 
 | What, and where | At 390 px | At 1280 px |
 |---|---|---|
-| The credit of the prices is the last line of every page of the app that shows a value. On Home, the large chart, a coin and the sample of the first visit it stands under the chart | 53 px (73) | 53 px on Home, 34 on the large chart, 0 on a coin |
-| The line on purchases too small to be seen, named above | 21 px (42) | 21 to 24 px; 15 on the large chart with `person=long` |
+| The credit of the prices is the last line of every page of the app that shows a value. On Home, the large chart, a coin and the sample of the first visit it stands under the chart | 53 px (73) | 53 px on Home, 34 on the large chart, 0 on a coin, or 24 with `person=monthly` and `many` |
+| The line on purchases too small to be seen, named above. The landing page does without it | 21 px (42); on the large chart with `person=many` the picture gets 20 px shorter instead | 21 px; 15 on the large chart with `person=long` |
 | The line in "Year by year", named above | 62 px | 62 px |
 | Ireland: under its sentence, folded as in the other countries, the conditions, the source and the day it was checked | 102 px | 0 on a purchase, 53 on a coin |
 | Changing a purchase: "I don’t know what I paid" «Não sei quanto paguei» and "Add a note" «Adicionar uma nota», two quiet links. Adding one has them too, and a sale and a transfer have the second | 40 px | 40 px |
@@ -506,15 +506,15 @@ Portuguese in brackets where it differs:
 | Add to calendar: "What it writes there" «O que lá fica escrito», folded. On a phone the sheet stands that much higher | −53 px | 25 px, the last line 78 |
 | Import, second step: the longer lines, named above | 21 px (43) | 0 (21) |
 | Export: its first line is shorter in English | −25 px (0) | −25 px (0) |
-| The days of the first weeks are 44 px wide and high, before 42 | 1 to 4 px | 1 to 4 px |
+| The days of the first weeks are 44 px wide and high, before 42, also under "Three weeks" on the landing page | 1 to 8 px | 1 to 8 px |
 
 - The coin of a purchase is a button that opens a panel with a search. It was a plain list to choose from.
 - The page of an entry has a row for its note.
 - "For one tax year" «Para um ano fiscal», folded, in Export.
 - A stripe thinner than one dot of the screen is not drawn, as the build already has it
-  (`packages/ui/src/lib/strip-layout.ts`). With `person=long` the notches moved by 2 to 10 px at 390 px. On its large
-  chart at 1280 px the years now have room to be written in full, "2016" for "’16", in smaller type. With `person=many`
-  one year lost its room in the forms, and one band its label on the large chart of a phone.
+  (`packages/ui/src/lib/strip-layout.ts`). With `person=long` and `many`, and on the landing page, the notches moved by up
+  to 14 px. A year that has room now is written in full and smaller, "2016" for "’16"; here and
+  there a year in the forms, or a band on the large chart, has no room left for its label.
 - The backup has its tick, in Settings and on its own page, only while nothing was added since.
 - From 900 to about 1,200 px, which no approved picture shows, the ages of Holdings ran into the dates. Its rows stay a
   tablet's until 1,240 px and get their columns there, Transactions at 1,000. The search of Transactions has a line of its
@@ -522,6 +522,8 @@ Portuguese in brackets where it differs:
 
 **Rules a picture cannot show**
 
+- The credit of the prices has the words of the approved landing page, in both languages. The planner's Portuguese says
+  the same in other words (`packages/app/src/features/learn/messages/pt-PT.json`) and goes with the planner.
 - One bar at most, the first that applies: entries that could not be read, a new version, the early version, sample data. It
   appears at the next change of page and never under a finger, and it never stands over a form.
 - `newer` and `shut` stand at every address of the app, without its menu. The site's own pages need no record and open as
@@ -561,35 +563,37 @@ Portuguese in brackets where it differs:
 
 **What the owner is asked for**
 
-Everything drawn here is the proposal, and one yes takes all of it. The answer goes into any chat of this project. The
-drawings were ready on 30 December 2026. Without an answer by the end of 2 January 2027, a session builds what is drawn
-here and says so on the tracker (`docs/ROADMAP.md` M4). Nothing opens to people without the owner's yes.
+Everything drawn here is the proposal, and one yes takes all of it, with the recommendation in point 2. The answer goes
+into any chat of this project. The drawings were ready on 30 December 2026. Without an answer by the end of 2 January
+2027, a session builds what is drawn here, with Portugal's sentence as it was approved, and says so on the tracker
+(`docs/ROADMAP.md` M4). Nothing opens to people without the owner's yes.
 
 Three points deserve a look before that yes.
 
 1. **What changed on screens approved before** (the two tables and the list above; for example `#purchase/p2`,
    `#sale?state=few` and `#settings?person=new`). A yes takes all of it. Whatever should stay as it was is named in the
    answer.
-2. **Portugal's sentence and its conditions** (`#purchase/p1`). The approved one is drawn here: "In Portugal, a gain on
-   crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted." It holds when both sides of the
-   sale are tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information
-   with it. That stands one tap away, under "Conditions and source". Recommended: let the sentence itself say that there
-   are conditions, "In Portugal, under some conditions, a gain on crypto …" «Em Portugal, com algumas condições, os ganhos
-   com cripto …», because it does not hold when the other side of the sale is in any other country. A plain yes keeps the
-   approved sentence. "With the conditions" in the answer changes it: a session then prepares the change in the country's
-   profile (`packages/content/jurisdictions/pt.json`), and the owner merges it, because nobody else changes the words of a
-   tax rule.
+2. **Portugal's sentence and its conditions** (`#purchase/p1`). Drawn is the approved one: "In Portugal, a gain on crypto
+   held for 365 days or more is not taxed, and a loss on it cannot be deducted." It holds when both sides of the sale are
+   tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information with it,
+   and that stands one tap away. Recommended: let the sentence itself say that there are conditions, "In Portugal, under
+   some conditions, a gain on crypto …" «Em Portugal, com algumas condições, os ganhos com cripto …», because without them
+   it is not true when the other side of the sale is in any other country. A yes takes this. A session then prepares the
+   change in `docs/LEGAL.md` §4, which owns the sentence, and wherever it is copied, and the owner merges it, because
+   nobody else changes the words of a tax rule. "Yes, but leave Portugal's sentence" keeps the approved one.
 3. **Coins given away or lost**, which are not drawn yet. The proposal: a quiet choice in the sale's form, "I gave it away
-   or lost it", with no amount. The record keeps which of the two it was, and the exports say it, because countries treat
-   a gift and a loss differently (`docs/JURISDICTIONS.md` §7). A yes means that it is drawn this way, and shown before it
-   is built.
+   or lost it", with no amount. The record keeps which of the two it was, and the exports say it, because some countries
+   tax whoever gives crypto away and others do not (`docs/JURISDICTIONS.md` §7). A yes means that it is drawn this way, and
+   shown before it is built.
 
-Decided while drawing, and changed again with one word:
+Four things were decided while drawing. To change one, say its letter and what should happen instead.
 
-- In an import, "Yes, the same one" puts the file's figures in the place of those that were typed (`#import?state=match`).
-- Coins that left an exchange count as still there until somebody says where they went (`#transactions?state=where`).
-- Choosing another country from the list confirms it (`#first?country=none`).
-- The browser is asked to keep the record only when the person presses "Ask" (`#settings?state=asked`).
+- **A.** In an import, "Yes, the same one" puts the file's figures in the place of those that were typed
+  (`#import?state=match`).
+- **B.** Coins that left an exchange count as still there until somebody says where they went
+  (`#transactions?state=where`).
+- **C.** Choosing another country from the list confirms it (`#first?country=none`).
+- **D.** The browser is asked to keep the record only when the person presses "Ask" (`#settings?state=asked`).
 
 **What is not final**
 
@@ -600,11 +604,9 @@ Decided while drawing, and changed again with one word:
   amounts, so it is not asked. The session that builds Settings writes them and shows them.
 - The email address under "Missing a coin?", a blank (ADR-0052).
 - The sentence of Portugal's rule: point 2 of what the owner is asked for.
-- The Portuguese credit of the prices. The approved landing page and the planner
-  (`packages/app/src/features/learn/messages/pt-PT.json`) say it in different words. The build has one wording: the
-  session that builds Home settles it.
-- The bar of the early version. No early version opens to people, but somebody who finds `/app` before 1 April 2027 types
-  into a record that the finished app does not open: only a backup carries it over (ADR-0071, Consequences).
+- The bar of the early version. No early version opens to people. Somebody who finds `/app` before the switch, planned for
+  the week of 22 March 2027, types into a record that the finished app does not open. Only a backup saved before the
+  switch carries it over (ADR-0071 items 6 and 7, Consequences).
 - A network fee, two cases that are not drawn (ADR-0072 item 14). When an earlier sale took part of the purchase, only what
   was left passes on: "What was left of its cost, €12.00, now counts in …". When no purchase can take it: "What was left of
   its cost is no longer in Invested." «O que restava do custo deixou de contar no Investido.», and the total names the

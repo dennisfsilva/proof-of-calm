@@ -147,11 +147,11 @@ function wireSaved(done) {
   $('[data-again]', done).addEventListener('click', () => { POC.app.draw(); scrollTo(0, 0); $('.kinds [aria-current]')?.focus({ preventScroll: true }); });
   $('.dock a.btn', done).focus({ preventScroll: true });
 }
-const nothingToMove = (c, kind) => `${kindsHTML(c, kind)}<div class="form"><p class="nothing-say">${kind === 'sale' ? c.t('There is nothing to sell in this record yet. A purchase comes first.', 'Este registo ainda não tem nada que se possa vender. Primeiro, uma compra.') : c.t('There is nothing to move in this record yet. A purchase comes first.', 'Este registo ainda não tem nada para transferir. Primeiro, uma compra.')}</p>${dockHTML(`<a class="btn" href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a>`)}</div>`;
+const nothingToMove = (c, kind) => `${kindsHTML(c, kind)}<div class="form"><p class="nothing-say">${!c.M.empty ? (kind === 'sale' ? c.t('There is nothing left to sell in this record. If a purchase is missing, add it first.', 'Já não há nada para vender neste registo. Se falta uma compra, adiciona-a primeiro.') : c.t('There is nothing left to move in this record. If a purchase is missing, add it first.', 'Já não há nada para transferir neste registo. Se falta uma compra, adiciona-a primeiro.')) : kind === 'sale' ? c.t('There is nothing to sell in this record yet. A purchase comes first.', 'Este registo ainda não tem nada que se possa vender. Primeiro, uma compra.') : c.t('There is nothing to move in this record yet. A purchase comes first.', 'Este registo ainda não tem nada para transferir. Primeiro, uma compra.')}</p>${dockHTML(`<a class="btn" href="${c.href('add')}">${c.t('Add a purchase', 'Adicionar uma compra')}</a>`)}</div>`;
 
 function saleHTML(c, back) {
   const row = c.arg ? rowById(c.arg) : null, sale = c.w.kinds.sale;
-  if (!row && c.M.empty) return sheetTop(c, addTitle(c, 'sale'), back) + nothingToMove(c, 'sale');
+  if (!row && !c.M.held.length) return sheetTop(c, addTitle(c, 'sale'), back) + nothingToMove(c, 'sale');
   const coin = row?.coin ?? coinOut(c), place = row ? row.place ?? '' : placesOf(c, coin)[0];
   return formHTML(c, {
     title: row ? c.t('Edit sale', 'Editar venda') : addTitle(c, 'sale'), back, kind: row ? '' : 'sale', strip: true,
@@ -167,7 +167,7 @@ function saleHTML(c, back) {
 }
 function transferHTML(c, back) {
   const row = c.arg ? rowById(c.arg) : null, title = row ? c.t('Edit transfer', 'Editar transferência') : addTitle(c, 'transfer');
-  if (!row && c.M.empty) return sheetTop(c, title, back) + nothingToMove(c, 'transfer');
+  if (!row && !c.M.held.length) return sheetTop(c, title, back) + nothingToMove(c, 'transfer');
   const coin = row?.coin ?? coinOut(c), place = row ? row.place ?? '' : placesOf(c, coin).find((p) => p && p !== 'Hardware wallet') ?? placesOf(c, coin).at(-1);
   return formHTML(c, {
     title, back, kind: row ? '' : 'transfer', strip: true,

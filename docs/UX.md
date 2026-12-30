@@ -236,8 +236,8 @@ as a file; nothing is posted.
 
 ### Settings
 
-**Your record**: when it was last backed up; what the browser may delete, with "Ask", until it has agreed (§8); Back up,
-Restore, Move, Import, Export; what the browser has agreed to; Delete everything on this device. **How it looks**: theme
+**Your record**: when it was last backed up; what the browser may delete, with "Ask" until it has been asked (§8); Back
+up, Restore, Move, Import, Export; what the browser has agreed to; Delete everything on this device. **How it looks**: theme
 (as the device, day, night), language, country, hide amounts, the strip on Home, keyboard shortcuts on a computer. There
 is no setting for colours.
 
@@ -301,11 +301,11 @@ changes, and Save is always in the same place, above the keyboard.
 - "Add a note" is folded in every form. A note, and a fee that a file kept apart, stand on the entry's page and in Export
   (ADR-0056).
 - The coin of a purchase is chosen in a search, whose last line is "Missing a coin?". A sale and a transfer offer the
-  coins that are held.
+  coins that are held, and say so when nothing is.
 - A sale or a transfer of more units than the record has at that place on that day is not saved. The error says how many
   there are, and that a purchase or a transfer is missing (ADR-0072 item 17).
 - An entry that a later one depends on cannot be taken away or made smaller: "That would leave the sale of 14 August 2025
-  short by 0.02 ETH. Correct this purchase or that sale, or add the purchase that is missing."
+  short by 0.02000000 ETH. Correct this purchase or that sale, or add the purchase that is missing."
 
 ### Import
 
@@ -323,7 +323,7 @@ changes, and Save is always in the same place, above the keyboard.
 |---|---|---|
 | Is this one you already have? | The same one: the file's figures take the place of what was typed, and undoing the import brings that back. An import changes a typed entry in no other case; `docs/DOMAIN.md` §3.13 and ADR-0056 get this exception when it is built. Another one: it is added | It is left out |
 | Is this the same place as one in the record? | Yes: the two become one place. No: they stay two | They stay two places |
-| Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got. I'll say later, which stands chosen: nothing is written, and the question waits (ADR-0072 item 8) | It is marked in Transactions, and the coins count as still at the exchange |
+| Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got. I'll say later, which stands chosen: no entry is written, and the question waits in the record with the coin, the units, the day and the place (ADR-0072 item 8) | It is marked in Transactions, and the coins count as still at the exchange |
 
 A wrong file says which one works. A file that brings nothing new says "Nothing was added twice." Files read today:
 Kraken's ledger and Trade Republic's transactions, and the page names no other.
