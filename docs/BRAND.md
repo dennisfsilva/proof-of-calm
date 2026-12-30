@@ -51,7 +51,7 @@ How much warmth and wit a place can take. In trouble, wit reads as contempt.
 
 | Where | How much | Example |
 |---|---|---|
-| Money, a loss, a sale, an error, tax, law, a deletion | none | "Only 0.04158296 BTC was at Kraken on that day." |
+| Money, a loss, a sale, an error, tax, law, a deletion | none | "Your record has only 0.04158296 BTC at Kraken on that day." |
 | Home, Holdings, Transactions, the forms | a word or two | "The units only move when you do." |
 | An empty screen, Help, Settings | a little | "Figures turn into bars, for when somebody looks over your shoulder." |
 | The month and the year | a little | "No purchase this month. Everything else got a month older." |
