@@ -36,7 +36,8 @@ function mountChart(host, o) {
   function draw() {
     const W = host.clientWidth || 390, H = Math.round(typeof o.height === 'function' ? o.height(W, host) : o.height);
     const own0 = parseFloat(getComputedStyle(host).getPropertyValue('--pad')), pad = Number.isFinite(own0) ? Math.max(own0, 2) : 20;
-    const r = G.range(M, key, 'calm'), to = r.to === M.asOf ? M.today : r.to;
+    /* yesterday's close stands for today; one that is older ends the picture on its own day */
+    const r = G.range(M, key, 'calm'), to = r.to === M.asOf && !M.late ? M.today : r.to;
     const daily = M.series.filter((s) => s.date >= r.from && s.date <= r.to);
     const high = daily.reduce((m, s) => (s.value > m.value ? s : m), daily[0]);
     /* the highest day is always one of the points, so that the note stands on the picture and not above it */
@@ -135,7 +136,7 @@ function mountChart(host, o) {
       const y = Y(b.hi.at(-1)), h = Y(b.lo.at(-1)) - y, x = end + 3, gap = h > 4 ? 1 : h > 2 ? 0.5 : 0, name = `${b.years || '<\u00a01'} ${b.years > 1 ? c.t('years', 'anos') : c.t('year', 'ano')}`;
       return h < 0.2 ? '' : `<g class="${tone(b.years)}"><rect x="${n2(x)}" y="${n2(y + gap)}" width="${n2(W - x)}" height="${n2(h - gap)}"/>${h >= 12.8 ? `<text data-on x="${n2(x + 7)}" y="${n2(y + gap / 2 + h / 2 + 4.6)}">${name}</text>` : ''}</g>`;
     };
-    const wall = end < W ? `<g class="wall">${C.bands.map(field).join('')}<text x="${n2((end + 3 + W) / 2)}" y="${base + 20}" text-anchor="middle">${c.t('Today', 'Hoje')}</text></g>` : '';
+    const wall = end < W ? `<g class="wall">${C.bands.map(field).join('')}<text x="${n2((end + 3 + W) / 2)}" y="${base + 20}" text-anchor="middle">${M.late ? c.f.date(M.asOf, { short: true, noYear: true }) : c.t('Today', 'Hoje')}</text></g>` : '';
 
     /* numbered days, listed in words under the large chart */
     let marks = '';

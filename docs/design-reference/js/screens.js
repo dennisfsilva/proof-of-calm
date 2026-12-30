@@ -151,16 +151,17 @@ function mountMarks(c, root) {
 
 /* ---------- the chart, large ---------- */
 function chartHTML(c) {
-  const { M } = c;
+  const M = pricedOf(c), P = M.counted ?? M;
   if (M.empty) return `<div class="nothing"><p>${c.w.empty}</p></div>`;
   if (isYoung(M)) { const day = chartFrom(M); return `<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div><p class="told">${c.t(`The chart begins on ${c.f.date(day)}, when your record is a month old. A week of prices says very little.`, `O gráfico começa a ${c.f.date(day)}, quando o teu registo fizer um mês. Uma semana de preços diz muito pouco.`)}</p><ul class="rows is-short">${M.held.map((p) => rowHTML({ ...c, rule: false }, p, 1)).join('')}</ul></div>`; }
+  if (M.unpriced) return '<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div></div>';
   return `<div class="big"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div>
-    <section class="big-chart" aria-label="${c.t('Value over time', 'Valor ao longo do tempo')}">${sinceHTML(c, M)}<div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}<p class="quiet pace"></p></section>
+    <section class="big-chart" aria-label="${c.t('Value over time', 'Valor ao longo do tempo')}">${sinceHTML(c, P)}<div class="chart-host" data-chart="value"></div>${rangesHTML(c, P, rangeOn(P))}<p class="quiet pace"></p></section>
     <section class="told-days" aria-labelledby="h-told"><h2 id="h-told">${c.t('On those days', 'Nesses dias')}</h2><ol></ol></section>
-    <section class="by-year" aria-labelledby="h-by"><h2 id="h-by">${c.t('By year of purchase', 'Por ano de compra')}</h2>${yearsHTML(c, M)}</section></div>`;
+    <section class="by-year" aria-labelledby="h-by"><h2 id="h-by">${c.t('By year of purchase', 'Por ano de compra')}</h2>${yearsHTML(c, P)}</section></div>`;
 }
 function mountBig(c, root) {
-  const { M } = c;
+  const M = pricedOf(c), P = M.counted ?? M;
   if (M.empty) return [];
   const notes = () => {
     const S = pic.chart?.state;
@@ -170,7 +171,7 @@ function mountBig(c, root) {
     part.hidden = !S.events.length;
     $('ol', part).innerHTML = S.events.map((e, i) => `<li><span class="flag-n" aria-hidden="true">${i + 1}</span><div>${e.list.map((x) => `<button type="button" data-go="${x.date}"><b>${c.f.date(x.date)}</b><span>${x.text}</span></button>`).join('')}</div></li>`).join('');
   };
-  const pic = mountPicture(c, M, root, { big: true, range: rangeOn(M), events: eventsOf(c, M), stripHeight: () => (isYoung(M) ? (isWide() ? 124 : 106) : isWide() ? 64 : 52), labels: isWide() ? 20 : 18, chartHeight: (w, host) => (isWide() ? chartRoom(host, 66, 300, 460) : chartRoom(host, 134, 220, 360)), onRange: (k) => { own.range = k; notes(); } });
+  const pic = mountPicture(c, M, root, { big: true, range: rangeOn(P), events: eventsOf(c, P), stripHeight: () => (isYoung(M) || M.unpriced ? (isWide() ? 124 : 106) : isWide() ? 64 : 52), labels: isWide() ? 20 : 18, chartHeight: (w, host) => (isWide() ? chartRoom(host, 66, 300, 460) : chartRoom(host, 134, 220, 360)), onRange: (k) => { own.range = k; notes(); } });
   notes();
   $('.told-days ol', root)?.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; pic.chart.go(b.dataset.go); $('.say', root).scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); });
   return pic;
