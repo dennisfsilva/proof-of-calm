@@ -14,6 +14,9 @@
 .halt .quiet { max-width: 44ch; }
 @media (min-width: 900px) {
   .sample-bar.is-told { padding-top: 2px; padding-bottom: 2px; }
+  /* where both sentences do not fit in one line, the quiet one goes to the next whole */
+  .sample-bar.is-told p > span { display: inline-block; margin-left: 0; }
+  .sample-bar.is-told p > b { margin-right: 6px; }
   .halt { padding-top: 64px; gap: 22px; }
   .halt .btn, .nothing .btn { min-width: 260px; }
 }
