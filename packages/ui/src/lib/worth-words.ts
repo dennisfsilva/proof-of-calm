@@ -25,7 +25,10 @@ export type WorthWords = {
   readonly name: string;
   /** "Highest, 6 Oct 2025"; `at` is its index in `points`. */
   readonly highest: { readonly at: number; readonly text: string } | null;
-  /** "€5,000", without cents; `at` is measured as the shape is, whose axis ends at `top`. The lowest first. */
+  /**
+   * "€5,000", without cents. The lowest first. `at` is an amount in the shape's own units, as `layout.y` takes it: the
+   * core's parts of the axis serve only because its shape ends at 1.
+   */
   readonly lines: readonly { readonly at: number; readonly text: string }[];
   readonly dates: WorthDates;
 };
