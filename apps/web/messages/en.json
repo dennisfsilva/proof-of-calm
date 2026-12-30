@@ -168,6 +168,7 @@
     },
     "risk": {
       "title": "Risk disclosure",
+      "description": "What can go wrong with crypto: how far coins have fallen, scams, tax, and where to check a provider.",
       "lead": "Most crypto-assets are highly volatile; you could lose all the money you put in.",
       "falls": {
         "title": "How far coins have fallen",

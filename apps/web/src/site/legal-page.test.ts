@@ -23,7 +23,7 @@ const NAMES = {
 } as const;
 const PATHS = {
   en: ['/terms', '/privacy', '/risk', '/cookies', '/contact'],
-  'pt-PT': ['/pt/termos', '/pt/privacidade', '/risk', '/pt/cookies', '/pt/contacto'],
+  'pt-PT': ['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto'],
 } as const;
 const SLUGS = ['terms', 'privacy', 'risk', 'cookies', 'contact'] as const;
 const LANGUAGES = ['en', 'pt-PT'] as const;
@@ -40,9 +40,8 @@ describe('a legal page', () => {
         expect(tag, `${page}: ${NAMES[language][at]}`).toBe(at === index ? 'span' : 'a');
         if (at === index) expect(attributes).toContain('aria-current="page"');
         else expect(attributes).toContain(`href="${PATHS[language][at]}"`);
-        // Risk has no Portuguese page yet, so its link says that it leads to English.
-        const english = language === 'pt-PT' && at !== index && NAMES[language][at] === 'Risco';
-        expect(/hreflang="en"/i.test(attributes), `${page}: ${NAMES[language][at]}`).toBe(english);
+        // Each of the five stands in both languages, so no link says that it leads to another one.
+        expect(attributes, `${page}: ${NAMES[language][at]}`).not.toMatch(/hreflang/i);
       }
       // A person who tabs or listens meets the way to the other pages before the text.
       expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('id="first"'));

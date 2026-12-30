@@ -9,15 +9,23 @@ import pt from '../../messages/pt-PT.json';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
 
 // The legal pages in pt-PT, each at an address in Portuguese (#858; ADR-0045 Deviations of 2026-12-11 and
-// 2026-12-30): four of the five, Risk staying at /risk. Each says in Portuguese what its English page says, section for
+// 2026-12-30). Each says in Portuguese what its English page says, section for
 // section, with the owner's shared values (name, address, e-mails, NIF) as the English file holds them and the three
-// worded ones from the pt-PT file. A page under /pt/ links these four in its foot; every other page links the English
+// worded ones from the pt-PT file. A page under /pt/ links these five in its foot; every other page links the English
 // paths.
 
 const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-12-11' as CalendarDate);
-const TRANSLATED = ['terms', 'privacy', 'cookies', 'contact'] as const;
-const PT = { terms: 'pt/termos', privacy: 'pt/privacidade', cookies: 'pt/cookies', contact: 'pt/contacto' } as const;
+const TRANSLATED = ['terms', 'privacy', 'risk', 'cookies', 'contact'] as const;
+const PT = {
+  terms: 'pt/termos',
+  privacy: 'pt/privacidade',
+  risk: 'pt/risco',
+  cookies: 'pt/cookies',
+  contact: 'pt/contacto',
+} as const;
+/** The pages in the public site's look, titled by the page's own name; the others carry the document's title. */
+const NEW_LOOK: readonly string[] = ['risk', 'contact'];
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
@@ -34,25 +42,24 @@ describe('the legal pages in pt-PT', () => {
   it.each(TRANSLATED)('%s is written in pt-PT, with no element marked English', (slug) => {
     const html = page(PT[slug]);
     expect(html).toContain('<html lang="pt-PT"');
-    // Contact has the public site's frame, whose way to the English page is marked English.
-    expect(slug === 'contact' ? main(html) : html).not.toMatch(/\slang="en"/);
-    expect(text(main(html))).toContain(pt.legal[slug].title);
+    // Risk and Contact have the public site's frame, whose way to the English page is marked English.
+    expect(NEW_LOOK.includes(slug) ? main(html) : html).not.toMatch(/\slang="en"/);
+    const title = NEW_LOOK.includes(slug) ? pt.legal.names[slug] : pt.legal[slug].title;
+    expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)?.[1] ?? '')).toBe(title);
   });
 
   it.each(TRANSLATED)('%s has the English page’s sections in the same order', (slug) => {
     expect(sectionIds(page(PT[slug]))).toEqual(sectionIds(page(slug)));
   });
 
-  it.each(TRANSLATED)('%s in pt-PT links the legal pages under /pt/ and the Risk page at /risk', (slug) => {
+  it.each(TRANSLATED)('%s in pt-PT links the legal pages under /pt/ alone', (slug) => {
     const links = hrefs(main(page(PT[slug]))).filter((href) => href.startsWith('/'));
     for (const href of links) {
-      if (['/terms', '/privacy', '/cookies', '/contact'].includes(href.replace(/\/$/, ''))) {
+      if (['/terms', '/privacy', '/risk', '/cookies', '/contact'].includes(href.replace(/\/$/, ''))) {
         throw new Error(`${PT[slug]} links the English ${href}`);
       }
     }
-    expect(links.every((href) => href === '/risk' || href.startsWith('/pt/') || href.startsWith('/.well-known/'))).toBe(
-      true,
-    );
+    expect(links.every((href) => href.startsWith('/pt/') || href.startsWith('/.well-known/'))).toBe(true);
   });
 
   it('shows the shared owner values as the English file holds them and the worded ones from the pt-PT file', () => {
@@ -81,27 +88,28 @@ describe('the legal pages in pt-PT', () => {
   });
 
   it('stays out of the sitemaps where it names the owner, and is open to visitors from the United Kingdom', () => {
-    // Every page that waits is open here: the Cookies page may be listed then, the three that name the owner never.
+    // Every page that waits is open here: Risk and Cookies may be listed then, the three that name the owner never.
     const opened = PAGES.map((row): PageRow => (row.search === 'waits' ? { ...row, search: 'open' } : row));
     const sitemaps = indexFiles(opened, BRAND.origin)
       .map((file) => file.text)
       .join('');
     for (const slug of TRANSLATED) {
-      expect(sitemaps.includes(`/${PT[slug]}</loc>`), slug).toBe(slug === 'cookies');
+      expect(sitemaps.includes(`/${PT[slug]}</loc>`), slug).toBe(slug === 'risk' || slug === 'cookies');
       expect(isExemptPath(`/${PT[slug]}`)).toBe(true);
       expect(LEGAL_PATHS).toContain(`/${PT[slug]}`);
     }
-    expect(isExemptPath('/pt/risco')).toBe(false);
+    expect(isExemptPath('/pt/risk')).toBe(false);
   });
 
-  it('names each legal page’s path by language: pt-PT under /pt/ but Risk, every other language in English', () => {
+  it('names each legal page’s path by language: pt-PT under /pt/, every other language in English', () => {
     expect(TRANSLATED.map((slug) => legalPath(slug, 'pt-PT'))).toEqual([
       '/pt/termos',
       '/pt/privacidade',
+      '/pt/risco',
       '/pt/cookies',
       '/pt/contacto',
     ]);
-    expect(legalPath('risk', 'pt-PT')).toBe('/risk');
+    expect(legalPath('risk', 'de')).toBe('/risk');
     expect(legalPath('terms', 'de')).toBe('/terms');
     expect(legalPath('terms', 'en')).toBe('/terms');
   });
@@ -110,7 +118,7 @@ describe('the legal pages in pt-PT', () => {
 describe('the foot of the site pages', () => {
   const names = sitePages(data);
   const ENGLISH = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
-  const PORTUGUESE = ['/pt/termos', '/pt/privacidade', '/risk', '/pt/cookies', '/pt/contacto'];
+  const PORTUGUESE = ['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto'];
   // Home leads to `/`, or to `/pt/record` under /pt/ (ADR-0045, Deviations recorded on 2026-12-14).
   const HOME = new Set(['/', '/pt/record']);
   const legalLinks = (html: string) => {
@@ -120,18 +128,17 @@ describe('the foot of the site pages', () => {
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
     // The UK page's foot is one sentence: its legal links are the page itself (lib/geo/uk-block.test.ts).
-    // Contact has the new foot (frame.test.ts), and names the five itself (legal-page.test.ts).
-    const portuguese = names.filter(
-      (name) => name.startsWith('pt/') && name !== 'pt/not-available' && name !== 'pt/contacto',
-    );
+    // Risk and Contact have the new foot (frame.test.ts), and name the five themselves (legal-page.test.ts).
+    const apart: readonly SitePage[] = ['pt/not-available', 'pt/risco', 'pt/contacto'];
+    const portuguese = names.filter((name) => name.startsWith('pt/') && !apart.includes(name));
     expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/cookies']));
     for (const name of portuguese) expect(legalLinks(page(name)), name).toEqual(PORTUGUESE);
   });
 
   it('links the English legal pages on every other page', () => {
-    // The UK page's foot holds no links, as above, the offline page has no foot, and Contact and the page for a wrong
-    // address have the new one (frame.test.ts).
-    const apart: readonly SitePage[] = ['not-available', '404', 'contact'];
+    // The UK page's foot holds no links, as above, the offline page has no foot, and Risk, Contact and the page for a
+    // wrong address have the new one (frame.test.ts).
+    const apart: readonly SitePage[] = ['not-available', '404', 'risk', 'contact'];
     const others = names.filter((name) => !name.startsWith('pt/') && !apart.includes(name));
     for (const name of others.filter((name) => page(name).includes('<footer')))
       expect(legalLinks(page(name)), name).toEqual(ENGLISH);

@@ -66,6 +66,7 @@ describe('the UK block (ADR-0029)', () => {
       '/cookies',
       '/contact',
       '/contact/',
+      '/pt/risco',
       '/.well-known/security.txt',
     ]) {
       expect(isExemptPath(path), path).toBe(true);
@@ -88,10 +89,10 @@ describe('the UK block (ADR-0029)', () => {
     const nav = navs(notAvailableHtml(page.language)).find(({ name }) => name === page.legal);
     expect(nav?.links.map(({ name, what }) => [name, what])).toEqual(page.ways);
     expect(nav?.links.map(({ href }) => href)).toEqual(LEGAL_PAGES.map(({ slug }) => legalPath(slug, page.language)));
+    // Each of the five stands in both languages, so no link leads to a page in another one.
     for (const { attributes, href } of nav?.links ?? []) {
-      // A legal page that Portuguese does not have yet is the English one, and its link says so.
-      const english = page.language === 'pt-PT' && LEGAL_PAGES.some(({ slug }) => legalPath(slug, 'en') === href);
-      expect(attributes, href).toBe(english ? ' hreflang="en"' : '');
+      expect(attributes, href).toBe('');
+      expect(href?.startsWith('/pt/'), href).toBe(page.language === 'pt-PT');
     }
   });
 

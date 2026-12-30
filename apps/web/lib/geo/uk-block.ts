@@ -54,11 +54,8 @@ export function notAvailableHtml(language: NotAvailableLanguage = 'en'): string 
   const frame = siteTranslator('site', language);
   const product = { product: BRAND.name };
   const links = LEGAL_PAGES.map(({ slug }) => {
-    const href = legalPath(slug, language);
-    // A legal page this language does not have yet is the English one, and the link says so.
-    const english = language !== 'en' && href === legalPath(slug, 'en') ? ' hreflang="en"' : '';
     const name = escapeHtml(legal(`names.${slug}`));
-    return `<li><a href="${href}"${english}><b>${name}</b> <span>${escapeHtml(t(`ways.${slug}`, product))}</span></a></li>`;
+    return `<li><a href="${legalPath(slug, language)}"><b>${name}</b> <span>${escapeHtml(t(`ways.${slug}`, product))}</span></a></li>`;
   });
   return [
     '<!doctype html>',

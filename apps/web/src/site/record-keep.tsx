@@ -12,6 +12,7 @@ import {
   SiteKeepPage,
 } from '@proofofcalm/app/features/record/site';
 import { countryRules, GENERIC_COUNTRY, loadProfile, OFFERED } from '@proofofcalm/content';
+import { legalPath } from '../../lib/site/pages';
 import { SiteLayout, SiteMain } from './layout';
 import { PAGE_PREFIX } from './record';
 
@@ -44,7 +45,7 @@ export function recordKeepPage({ coins, keep, islands, language }: KeepInput) {
       <SiteLayout siteLine={false}>
         <SiteMain>
           <SiteKeepPage
-            links={{ risk: '/risk', record: `${PAGE_PREFIX[language]}record`, app: '/today' }}
+            links={{ risk: legalPath('risk', language), record: `${PAGE_PREFIX[language]}record`, app: '/today' }}
             coins={offered}
             countries={keep}
             language={language}

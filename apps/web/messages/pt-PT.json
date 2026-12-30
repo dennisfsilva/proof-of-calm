@@ -159,6 +159,7 @@
     },
     "risk": {
       "title": "Aviso sobre riscos",
+      "description": "O que pode correr mal com a cripto: quanto já caíram as moedas, as burlas, os impostos e onde verificar um prestador.",
       "lead": "A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.",
       "falls": {
         "title": "Quanto já caíram as moedas",

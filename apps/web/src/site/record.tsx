@@ -20,6 +20,7 @@ import { OFFERED } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { DatasetIndexSchema } from '@proofofcalm/data';
 import { DOOR_SLUGS } from '../../lib/counts/fields';
+import { legalPath } from '../../lib/site/pages';
 import { SiteLayout, SiteMain } from './layout';
 import { TrustBlock } from './trust';
 
@@ -33,7 +34,7 @@ export const PAGE_PREFIX: Readonly<Record<PageLanguage, '/en/' | '/pt/'>> = { en
 const recordLinks = (language: PageLanguage): RecordLinks => {
   const prefix = PAGE_PREFIX[language];
   return {
-    risk: '/risk',
+    risk: legalPath('risk', language),
     otherAssets: `${prefix}door/other-assets`,
     keep: `${prefix}keep`,
     doors: DOOR_SLUGS.map((slug) => ({ slug, href: `${prefix}door/${slug}` })),
