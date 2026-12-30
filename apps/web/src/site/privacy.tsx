@@ -1,49 +1,159 @@
+import type { ReactNode } from 'react';
+import { type LegalSlug, legalPath, type PageLanguage } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
-import { LegalLink, LegalPage, type LegalSection, LegalSections, LegalVersion } from './legal';
+import { FactsTable } from './facts-table';
+import { legalValues, ownerValues } from './legal';
+import { LegalFrame } from './legal-page';
+import { BULLETS } from './long-text';
+import { Mail } from './mail';
+import { PAGE_PREFIX } from './record';
 
-// The Privacy notice at launch (docs/LEGAL.md §5): only the processors M2 runs; the account's processors come with M3,
-// the payment provider before charging.
-const SECTIONS: readonly LegalSection[] = [
-  { id: 'controller', paragraphs: 1 },
-  { id: 'device', paragraphs: 3 },
-  { id: 'requests', paragraphs: 2 },
-  // What the server counts and what a count reads (ADR-0063; docs/LEGAL.md §9's L1 default).
-  { id: 'counts', paragraphs: 2 },
-  { id: 'hosting', paragraphs: 3 },
-  { id: 'prices', paragraphs: 1 },
-  { id: 'mail', paragraphs: 1 },
-  { id: 'rights', paragraphs: 4 },
-  { id: 'security', paragraphs: 1 },
-  { id: 'age', paragraphs: 1 },
-  { id: 'storage', paragraphs: 1 },
-];
+// The Privacy notice (docs/LEGAL.md §5) in the words of docs/design-reference/kit/legal-words.js, as things stand before
+// the app at /app opens: the last section, on the versions there are until then, goes that day. The table at its top
+// names everything that leaves the device, so a request, a count or a store that is new changes this page.
 
-/** The host's own notice, which governs what Vercel keeps beyond its runtime logs (docs/LEGAL.md §5). */
 const VERCEL_PRIVACY_URL = 'https://vercel.com/legal/privacy-policy';
 
-export function PrivacyPage() {
-  const t = siteTranslator('legal', useSiteLanguage());
-  // The external-link markup of the Risk page's official links (risk.tsx).
-  const notice = (
-    <p>
-      <a
-        href={VERCEL_PRIVACY_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-ink underline underline-offset-4 hover:text-ink-2"
-      >
-        {t('privacy.hosting.notice')}
+/** What leaves the device, one row each: the request, the opening of a counted page, the prices, a report, an email. */
+const ROWS = ['request', 'opening', 'prices', 'report', 'email'] as const;
+
+/** The pages whose openings are counted (lib/counts/fields.ts). */
+const COUNTED_PAGES = ['door', 'price', 'keep'] as const;
+
+/** `owner` is the owner file; a test passes a filled one. */
+export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> }): ReactNode {
+  const language: PageLanguage = useSiteLanguage() === 'pt-PT' ? 'pt-PT' : 'en';
+  const t = siteTranslator('legal', language);
+  const values = legalValues(owner ?? ownerValues(language));
+  const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
+  const toLegal = (page: LegalSlug) => to(legalPath(page, language));
+  const toVercel = {
+    ...values,
+    link: (chunks: ReactNode) => (
+      <a href={VERCEL_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+        {chunks}
       </a>
-    </p>
-  );
+    ),
+  };
+  const writing = {
+    ...values,
+    mail: (chunks: ReactNode) => <Mail address={values.privacyEmail}>{chunks}</Mail>,
+  };
   return (
-    <LegalPage slug="privacy">
-      <LegalSections
-        slug="privacy"
-        sections={SECTIONS}
-        after={{ controller: <LegalLink slug="contact" />, hosting: notice, storage: <LegalLink slug="cookies" /> }}
-      />
-      <LegalVersion />
-    </LegalPage>
+    <LegalFrame
+      page="privacy"
+      index
+      lead={t('privacy.lead', values)}
+      sections={[
+        {
+          id: 'leaves',
+          title: t('privacy.leaves.title'),
+          body: (
+            <>
+              <FactsTable
+                caption={t('privacy.leaves.title')}
+                head={[t('privacy.leaves.head.what'), t('privacy.leaves.head.who'), t('privacy.leaves.head.kept')]}
+                rows={ROWS.map((row) => [
+                  t(`privacy.leaves.${row}.what`, values),
+                  t(`privacy.leaves.${row}.who`, values),
+                  t(`privacy.leaves.${row}.kept`, values),
+                ])}
+              />
+              <p>{t('privacy.leaves.p1', values)}</p>
+              <p>{t('privacy.leaves.p2', values)}</p>
+            </>
+          ),
+        },
+        {
+          id: 'controller',
+          title: t('privacy.controller.title'),
+          body: <p>{t.rich('privacy.controller.p1', writing)}</p>,
+        },
+        {
+          id: 'device',
+          title: t('privacy.device.title'),
+          body: (
+            <>
+              <p>{t('privacy.device.p1')}</p>
+              <p>{t('risk.scams.p1', values)}</p>
+              <p>{t.rich('privacy.device.p2', toLegal('cookies'))}</p>
+            </>
+          ),
+        },
+        {
+          id: 'counts',
+          title: t('privacy.counts.title'),
+          body: (
+            <>
+              <p>{t('privacy.counts.p1', values)}</p>
+              <ul className={`${BULLETS} gap-1.75`}>
+                {COUNTED_PAGES.map((page) => (
+                  <li key={page}>{t(`privacy.counts.${page}`)}</li>
+                ))}
+              </ul>
+              <p>{t('privacy.counts.p2')}</p>
+              <p>{t('privacy.counts.p3')}</p>
+              <p>{t('privacy.counts.p4')}</p>
+              <p>{t('privacy.counts.p5', values)}</p>
+            </>
+          ),
+        },
+        {
+          id: 'hosting',
+          title: t('privacy.hosting.title'),
+          body: (
+            <>
+              <p>{t('privacy.hosting.p1')}</p>
+              <p>{t('privacy.hosting.p2')}</p>
+              <p>{t('privacy.hosting.p3', values)}</p>
+              <p>{t('privacy.hosting.p4', values)}</p>
+              <p>{t.rich('privacy.hosting.p5', toVercel)}</p>
+            </>
+          ),
+        },
+        {
+          id: 'mail',
+          title: t('privacy.mail.title'),
+          body: (
+            <>
+              <p>{t('privacy.mail.p1', values)}</p>
+              <p>{t('privacy.mail.p2', values)}</p>
+            </>
+          ),
+        },
+        {
+          id: 'rights',
+          title: t('privacy.rights.title'),
+          body: (
+            <>
+              <p>{t.rich('privacy.rights.p1', writing)}</p>
+              <p>{t('privacy.rights.p2', values)}</p>
+              <p>{t('privacy.rights.p3')}</p>
+            </>
+          ),
+        },
+        {
+          id: 'security',
+          title: t('privacy.security.title'),
+          body: <p>{t('privacy.security.p1', values)}</p>,
+        },
+        {
+          id: 'versions',
+          title: t('versions.title'),
+          body: (
+            <>
+              <p>
+                {t('versions.earlier')} {t('privacy.versions.p1')}
+              </p>
+              <p>{t('privacy.versions.p2', values)}</p>
+              <p>{t('privacy.versions.p3', values)}</p>
+              <p>{t('privacy.versions.p4')}</p>
+              <p>{t.rich('privacy.versions.p5', to(`${PAGE_PREFIX[language]}keep`))}</p>
+              <p>{t.rich('privacy.versions.p6', toLegal('cookies'))}</p>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

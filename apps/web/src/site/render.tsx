@@ -271,9 +271,11 @@ const inSiteLook = (page: LegalSlug, language: PageLanguage, description: string
 });
 
 /** The legal pages in the public site's look (docs/LEGAL.md §5): in Portuguese and in English, with no German. */
-const SITE_LOOK: Partial<Record<LegalSlug, (language: PageLanguage, data?: SiteData) => Rendered>> = {
+const SITE_LOOK: Record<LegalSlug, (language: PageLanguage, data?: SiteData) => Rendered> = {
   terms: (language) =>
     inSiteLook('terms', language, siteTranslator('legal', language)('terms.lead', legalValues()), <TermsPage />),
+  privacy: (language) =>
+    inSiteLook('privacy', language, siteTranslator('legal', language)('privacy.lead', legalValues()), <PrivacyPage />),
   // Its falls are the cycles file's rows the Learn pages read, and its first section speaks of each row, so it is never
   // built without rows.
   risk: (language, data) => {
@@ -289,22 +291,9 @@ const SITE_LOOK: Partial<Record<LegalSlug, (language: PageLanguage, data?: SiteD
     inSiteLook('contact', language, siteTranslator('legal', language)('contact.description'), <ContactPage />),
 };
 
-/** The legal page still in the planner's look. */
-const LEGAL_BODIES: Partial<Record<LegalSlug, () => ReactNode>> = { privacy: PrivacyPage };
-
 function legal(name: SitePage, slug: LegalSlug, language: SiteLanguage, data?: SiteData): Rendered {
-  const inLook = SITE_LOOK[slug];
-  if (inLook !== undefined && language !== 'de') return inLook(language, data);
-  const Body = LEGAL_BODIES[slug];
-  if (Body === undefined) throw new Error(`${name} has no ${language} page`);
-  return {
-    title: legalTitle(slug, language),
-    body: (
-      <SiteLayout>
-        <Body />
-      </SiteLayout>
-    ),
-  };
+  if (language === 'de') throw new Error(`${name} has no ${language} page`);
+  return SITE_LOOK[slug](language, data);
 }
 
 /**
