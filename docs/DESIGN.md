@@ -586,12 +586,19 @@ yet. Each one's stories show it in every state built, in light and dark.
   Its words come from the caller, in the page's language. The note on the highest day stands above that day in `ink` at
   500, and moves up past a line it would touch. The amounts stand above their lines of the grid, all at the left, or at
   the right where more of them fit. On a band an amount takes the ink of that shade and a piece of its line under it,
-  and one that would cross the edge of a band is left out. The name of the line of what was paid stands beside the line
-  at 600, on the ground where there is room, and else on a tab in `background` that joins the line. The days stand
+  and one is left out where an edge of a band runs anywhere through its figures. The name of the line of what was paid
+  stands beside the line at 600, on the ground where there is room, and else on a tab in `background` that joins the
+  line. Where they have no room together, the note comes first, then the name, then the amounts: an amount in the way of
+  a name that has no other place is left out, and a name that large text leaves no place at the line stands on its tab
+  a little away from it, nearer to the page's edge than its side if it must. Only a record begun today has no name, or on
+  a phone with text at 200 % one whose line jumps so often that no place is free. The days stand
   under the floor in `ink-2`, as many as fit: at most one for each 82 px, or three where the picture is narrower.
   `worth-words.ts` places the words in the picture and `worth-dates.ts` the days. Hiding takes the euros off the
   page, and nothing else moves. Until a script has run, places are parts of the picture and widths are estimates: the
-  name always has its tab, an amount that may not have room is left out, and with text at 200 % words may overlap.
+  name always has its tab, and an amount that may not have room is left out. The note stands as at 320 px and keeps
+  those px beside its day on every wider page: for a day in the left third it begins at the page's side, in the right
+  third it ends there, and between them it stands in the page's middle. So up to 280 px of note are whole on every page.
+  With text at 200 % words may overlap, and none is cut.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
