@@ -31,7 +31,7 @@ function addHTML(c, back) {
     title: row ? c.t('Edit purchase', 'Editar compra') : addTitle(c, 'purchase'), back, kind: row ? '' : 'purchase', strip: true,
     rows: [
       blank('amount', c.t('I bought', 'Comprei'), c.w.amountPaid, c.t('fees included', 'comissões incluídas'), `<label class="input is-big is-hug" for="amount">${c.lang === 'pt' ? amount + sign : sign + amount}</label>`, 'is-amount', error('amount')),
-      blank('coin', c.t('of', 'de'), c.w.coin, '', pickHTML('coin', ['BTC', 'ETH'].map((k) => [k, POC.name[k]]), pre.coin)),
+      blank('coin-pick', c.t('of', 'de'), c.w.coin, '', coinField(c, pre.coin)),
       blank('date', c.t('on', 'a'), c.w.dateBought, '', `<div class="input"><input type="date" id="date" name="date" value="${row?.date ?? M.today}" min="${POC.D.start}" max="${M.today}" aria-describedby="e-date"></div>`, '', error('date')),
       blank('place', c.t('at', 'na'), c.w.whereBought, c.w.optional, `<div class="input"><input id="place" name="place" list="places" autocomplete="off" value="${pre.place}"></div><datalist id="places">${[...new Set([...places, 'Kraken', 'Trade Republic'])].filter((x) => x !== 'Hardware wallet').map((x) => `<option value="${x}">`).join('')}</datalist>`),
       blank('units', '', c.w.units, c.t('estimated', 'estimadas'), `<label class="input is-hug" for="units"><input id="units" name="units" inputmode="decimal" autocomplete="off" placeholder="${c.t('0.00000000', '0,00000000')}"${row && !row.estimate ? ` value="${c.f.units(row.units, '')}"` : ''} aria-describedby="e-units n-units"><span class="unit" data-coin aria-hidden="true"></span></label>`, 'is-units', error('units')),
@@ -92,7 +92,7 @@ function mountAdd(c, sheet) {
   const choose = () => { entered?.select(); entered = null; };
   form.addEventListener('focusin', (e) => { entered = ['amount', 'units'].includes(e.target.name) && e.target.value ? e.target : null; if (entered) setTimeout(choose, 0); });
   form.addEventListener('keydown', (e) => { if (e.target === entered) choose(); });
-  return strip;
+  return [strip, mountCoins(c, form, coinsHeld(c))];
 }
 
 /** After Save the same sentence, whole. */
