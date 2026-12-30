@@ -1974,6 +1974,16 @@ D8) once `PUBLISH.display` is on.
 - **2026-12-30, the UK route of §4 is two routes** (ADR-0029, Readings; M4, #878). The first answers `/pt` and
   everything under it with the page in Portuguese (`dist/pt/not-available.html`), the second every other address with
   the English one. Both leave out the same paths. The page has no German.
+- **2026-12-30, a wrong address under `/pt` answers with the Portuguese page** (§4; M4, #878). A third route of
+  `vercel.json`, after the two for the UK, answers it with `dist/pt/404.html` and the status 404. `/pt` itself answers
+  so too until the landing page is built. Every other wrong address keeps the root's `404.html`, in English.
+  - **The route names the addresses it leaves alone.** A route answers before the build's files, so one for all of
+    `/pt` would hide every page there. The list is generated: the built pages of `apps/web/lib/site/pages.ts` and
+    `OLD_PATHS_PT` in `apps/web/lib/site/old-pages.ts`. `apps/web/lib/vercel-config.test.ts` fails when a page under
+    `/pt` is built and not listed.
+  - **No `handle`**, which could run a route after the files. Vercel lists it among the deprecated route properties and
+    names one value, `filesystem`; the `rewrites` it points to instead set no status, so the page would answer 200
+    (https://vercel.com/docs/project-configuration/vercel-json, read on 2026-12-30).
 - **2026-12-30, other sites may load the picture `/og.png`** (M4, #878). A header rule after the general one gives it
   `Cross-Origin-Resource-Policy: cross-origin`, and Vercel sends the later rule's value alone: measured that day on the
   branch's deployment by `apps/web/e2e/deployment.spec.ts` (run 52793753420).
