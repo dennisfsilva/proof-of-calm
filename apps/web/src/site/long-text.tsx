@@ -13,11 +13,11 @@ export const LINKS =
   '[&_a]:underline [&_a]:decoration-[1.5px] [&_a]:decoration-current/42 [&_a]:underline-offset-[0.24em] [&_a:hover]:decoration-current';
 
 /**
- * A name joined by no-break spaces stays on one line while a line holds it. Where large text leaves no such line, it
- * breaks between its words: with the no-break spaces themselves it would break inside one.
+ * A name or a date joined by no-break spaces stays on one line while a line holds it. Where large text leaves no such
+ * line, it breaks between its words: with the no-break spaces themselves it would break inside one.
  */
-const unbroken = (title: string) =>
-  title.split(/( )/).map((part) =>
+export const unbroken = (text: string) =>
+  text.split(/( )/).map((part) =>
     part.includes('\u00a0') ? (
       <span key={part} className="inline-block">
         {part.replaceAll('\u00a0', ' ')}

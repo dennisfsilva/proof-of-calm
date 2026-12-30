@@ -155,6 +155,37 @@ for (const path of PAGES.filter((path) => path !== PAGES[0]))
       expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
     });
 
+/**
+ * A long date in the owner's mark, whose own example ends it ("as 1 Dec 2026]"): only the example's words change, so the
+ * date keeps the spaces and the elements the page gives it. A real date, once it stands there, stays as it is.
+ */
+const fillDate = (line: Element) => {
+  const text = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  for (let node = text.nextNode(); node; node = text.nextNode())
+    node.textContent = (node.textContent ?? '')
+      .replace(/\[Owner: .*, (?:as|como) /, '')
+      .replace(/^(.*)\b1(\s.*)\]$/, '$128$2')
+      .replace('Dec', 'Sept')
+      .replace('dezembro', 'fevereiro')
+      .replace('2026', '2027');
+};
+for (const path of PAGES.filter((path) => path !== PAGES[0]))
+  test(`${path}: at 320 and 360 px with the text at 200 % the date of the version is not broken inside a word`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    const line = page.locator('p').filter({ hasText: /^(?:Version of|Versão de) / });
+    await line.evaluate(fillDate);
+    await expect(line).toHaveText(/^(?:Version of|Versão de) \d{1,2}\s\D+\s\d{4}$/);
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await line.evaluateAll(brokenWords), `at ${width} px`).toEqual([]);
+    }
+  });
+
 const LARGE = [
   ...PAGES.map((path) => ({ path, filled: false })),
   ...PAGES.filter((path) => path !== PAGES[0]).map((path) => ({ path, filled: true })),

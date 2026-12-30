@@ -21,9 +21,10 @@ const OWNER: Owner = {
 };
 type Page = readonly [name: string, html: string];
 
-/** React's escapes undone, so a marker reads as the owner's value does. */
+/** React's escapes and `unbroken`'s spans (long-text.tsx) undone, so a marker reads as the owner's value does. */
 const unescaped = (html: string) =>
   html
+    .replace(/<span class="inline-block">([^<]*)<\/span>/g, (_, words: string) => words.replaceAll(' ', '\u{a0}'))
     .replaceAll('&#x27;', "'")
     .replaceAll('&quot;', '"')
     .replaceAll('&lt;', '<')
