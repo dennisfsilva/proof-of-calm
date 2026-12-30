@@ -56,7 +56,7 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   session; deleting a baseline that no longer matches goes in the PR that changes the screen. The
   delegation of 2026-11-18 for compared baselines ended with M2.
 - Merging the PR that makes the landing page the home page (ADR-0067), any PR that adds a page to those
-  search engines may see (`PUBLIC_INDEXABLE` as built), and the PR that opens the app (ADR-0071).
+  search engines may see (those marked `open` in `apps/web/lib/site/pages.ts`), and the PR that opens the app (ADR-0071).
 - Merging a PR that adds or changes a rule, a figure, a date or a source in the content
   (`docs/CONTENT-OPS.md` §1). While it waits, the sessions go on, and no page that prints it opens.
 - Repository visibility, spending money, creating accounts or third-party resources, making anything

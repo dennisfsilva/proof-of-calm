@@ -126,7 +126,7 @@ X-Content-Type-Options: nosniff
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
 X-Frame-Options: DENY
-X-Robots-Tag: noindex, nofollow                # every path; with PUBLIC_INDEXABLE true, every path outside /en/ and /pt/ and the pages of NOINDEX_PAGES: the keep pages and every counted door, price and offer page (ADR-0045, 2026-11-15 and 2026-12-10)
+X-Robots-Tag: noindex, nofollow                # every path but the pages marked `open` in the table of pages, apps/web/lib/site/pages.ts, none of them so far (ADR-0045, 2026-12-30)
 ```
 
 No `unsafe-eval` and no `unsafe-inline` anywhere: the policy is the static one in `vercel.json`,

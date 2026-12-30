@@ -52,9 +52,9 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
 
 - proofofcalm.com is the one address; proofofcalm.app redirects to it for good (ADR-0040, `docs/OWNER-SETUP.md` §4).
 - Every public page has its own address in each language, under `/en` and `/pt`, tied together with `hreflang`, and
-  `/en` as the `x-default`. The rest of the address is a word of the page's own language. All of them stand in one table,
-  and none changes once its page is open: a search engine that knows an address is slow to learn another. The English
-  legal pages keep the addresses they have.
+  `/en` as the `x-default`. The `hreflang` values are `en`, `pt` and `x-default`. The rest of the address is a
+  word of the page's own language. All of them stand in one table, and none changes once its page is open: a search
+  engine that knows an address is slow to learn another. The English legal pages keep the addresses they have.
 - `/` shows the English landing page, whose proper address is `/en` (`docs/UX.md` §12).
 - Nobody is sent to a language or a country by their internet address or their browser. A link offers the other
   language.
@@ -112,9 +112,9 @@ In this order: the owner's time goes to the first one that still needs it.
 - **Words people type**, to be tested, since no volumes are known: «criptomoedas 365 dias», «mais-valias criptoativos
   IRS», «declarar cripto IRS».
 - **Technical**: finished HTML, a sitemap for each language, `hreflang`, the budgets of `docs/ENGINEERING.md`, a page
-  rebuilt daily because it shows dates. Every crawler is allowed, the AI ones too. The switch is `PUBLIC_INDEXABLE`
-  (`docs/RELEASE.md`). Google Search Console and Bing Webmaster Tools need the owner's accounts (`docs/OWNER-SETUP.md`
-  §4).
+  rebuilt daily because it shows dates. Every crawler is allowed, the AI ones too. The switch is the list of
+  pages marked `open` in `apps/web/lib/site/pages.ts`, which the owner merges (`docs/RELEASE.md`). Google
+  Search Console and Bing Webmaster Tools need the owner's accounts (`docs/OWNER-SETUP.md` §4).
 - Later, and only if these two bring people: more questions, as pages of the same kind.
 
 ### 4.2 The forum and the subreddit

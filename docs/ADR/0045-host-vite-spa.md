@@ -1948,3 +1948,23 @@ D8) once `PUBLISH.display` is on.
 - 2026-12-27, the re-plan of the same day: one document for every app route is superseded by ADR-0071 until the switch.
   The new app has `app.html` at `/app`, the planner `planner.html` at its old addresses. What stands at `/` from the
   opening of the site is the English landing page, in place, with `/en` as its canonical address (`docs/UX.md` §12).
+
+## Deviations recorded on 2026-12-30
+
+- **2026-12-30, one table of public pages** (docs/GROWTH.md §2.6; M4, #878). `apps/web/lib/site/pages.ts` holds one
+  row for each page: its address in each language, the languages it is built in, whether search engines may see it, and
+  whether it is a legal page. The prerender, the foot, the sitemaps, `vercel.json` and the tests read it. An address can
+  stand there before its page is built: it then has no file, no link, no sitemap line and no way past the UK route.
+  - **A list replaces the switch of 2026-11-15.** `PUBLIC_INDEXABLE`, `PUBLIC_PREFIXES` and `NOINDEX_PAGES` are gone.
+    A page is in search when its row says `open`, in a pull request the owner merges. No row says so yet, so every
+    response still carries `X-Robots-Tag`. Once one does, every address but the open ones keeps the header. `/` opens
+    with the English landing page, because it shows that page. The pages from before the table have no row, so they
+    stay out of search until they leave (`apps/web/lib/site/old-pages.ts`).
+  - **The Portuguese legal pages have Portuguese addresses**: `/pt/termos`, `/pt/privacidade`, `/pt/cookies` and
+    `/pt/contacto` in place of the English words of 2026-12-11. An address is a word of the page's own language
+    (docs/GROWTH.md §2.6). Nobody had been given the old ones, so they answer 404 and nothing redirects.
+  - **One sitemap for each language, and a robots.txt that refuses nothing.** A page kept out of search says so in its
+    header and its robots meta, which a crawler reads only if it may fetch the page; and a `Disallow` line matches by
+    beginning, so `/en/price` would refuse `/en/pricing` too. The sitemaps carry no `lastmod`: the daily rebuild
+    would change it on every page every day. Both files answer in the UK (ADR-0029, Readings).
+  - **The daily rebuild's check reads `/risk`** in place of `/en/holding-date`, which leaves with the old pages.
