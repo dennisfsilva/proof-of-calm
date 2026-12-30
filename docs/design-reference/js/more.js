@@ -105,7 +105,7 @@ const waits = (c) => c.t('Prices have not arrived yet. The value comes with them
 const chartWaits = (c) => c.t('The chart comes with the prices.', 'O gráfico vem com os preços.');
 const newerWait = (c) => c.t('Newer prices have not arrived yet.', 'Ainda não chegaram preços mais recentes.');
 /** a Bitcoin, o Ether: a coin's name after a Portuguese word that needs its article. */
-const oCoin = (coin) => `${coin === 'BTC' ? 'a' : 'o'} ${POC.name[coin]}`;
+const oCoin = (coin) => `${coin === 'BTC' ? 'a' : 'o'}\u00a0${POC.name[coin]}`;
 const coinWaits = (c, coin) => c.t(`${POC.name[coin]}’s price has not arrived yet. The value comes with it.`, `O preço d${oCoin(coin)} ainda não chegou. O valor vem com ele.`);
 const leftOut = (c, coin) => c.t(`${POC.name[coin]} is not in these figures: its price has not arrived yet.`, `${Cap(oCoin(coin))} não entra nestas contas: o preço ${coin === 'BTC' ? 'dela' : 'dele'} ainda não chegou.`);
 /** Units whose cost nobody knows are in the value and not in what was invested, and the two never stand side by side without saying so. */

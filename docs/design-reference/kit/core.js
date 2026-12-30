@@ -174,7 +174,7 @@
       ether,
       { type: 'sell', date: '2025-02-14', coin: 'ETH', units: half, place: 'Kraken', cents: Math.round((half / U) * close('ETH', '2025-02-14') * 0.9974 * 100) },
       { type: 'buy', date: '2025-08-12', coin: 'BTC', cents: 0, units: 200000, place: 'Hardware wallet' },
-      buyOf('2026-11-10', 'BTC', 50, 'Kraken', { fees: 13, note: 'Kraken app' }),
+      buyOf('2026-11-10', 'BTC', 50, 'Kraken', { fees: 13, note: 'Apple Pay' }),
     ];
     return { ...NONE, label: { en: 'Every odd purchase', pt: 'Todas as compras fora do comum' }, says: { en: '6 purchases', pt: '6 compras' }, ledgers: { main } };
   })();
