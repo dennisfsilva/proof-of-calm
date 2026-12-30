@@ -107,6 +107,36 @@ for (const { path, table, fall, checked, index } of PAGES) {
       expect(hidden, `nothing lies over heading ${at + 1}`).toBe(false);
     }
   });
+
+  // On a low window the list scrolls in itself, and a box that scrolls cuts whatever lies outside it (docs/DESIGN.md §6).
+  test(`${path}: every link of the list in the left column keeps its whole focus ring`, async ({ page }) => {
+    await page.goto(path);
+    for (const height of [800, 360]) {
+      await page.setViewportSize({ width: 1280, height });
+      const links = page.getByRole('navigation', { name: index, exact: true }).getByRole('link');
+      await expect(links).toHaveCount(9);
+      for (const [at, link] of (await links.all()).entries()) {
+        await link.focus();
+        const cut = await link.evaluate((element) => {
+          const probe = document.createElement('div');
+          probe.style.width = 'calc(var(--focus-offset) + var(--focus-width))';
+          document.body.append(probe);
+          const ring = probe.getBoundingClientRect().width;
+          probe.remove();
+          const inner = element.getBoundingClientRect();
+          const outer = element.closest('nav')?.getBoundingClientRect();
+          if (ring === 0 || outer === undefined) return Number.NaN;
+          return Math.max(
+            outer.top - (inner.top - ring),
+            outer.left - (inner.left - ring),
+            inner.right + ring - outer.right,
+            inner.bottom + ring - outer.bottom,
+          );
+        });
+        expect(cut, `px of the ring of link ${at + 1} out of the list, ${height} px high`).toBeLessThanOrEqual(0.05);
+      }
+    }
+  });
 }
 
 // The drawing keeps «perder-se» whole (docs/design-reference/kit/legal-words.js), and a browser breaks at its hyphen.

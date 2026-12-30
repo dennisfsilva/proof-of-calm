@@ -37,10 +37,11 @@ export function OnThisPage({ sections, language }: OnThisPageProps) {
           <Sections sections={sections} />
         </nav>
       </Fold>
-      {/* The room at its sides moves no letter: it keeps the ring of a link whole where the list scrolls in itself. */}
+      {/* The room at its sides and its end moves no letter: it keeps the ring of a link whole where the list scrolls in
+          itself, and `scroll-py` keeps as much between a link that takes the focus and the edge. */}
       <nav
         aria-labelledby={heading}
-        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] overflow-y-auto px-2 min-[56.25rem]:block"
+        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] scroll-py-2 overflow-y-auto px-2 pb-2 min-[56.25rem]:block"
       >
         <p id={heading} className="font-semibold text-[1rem] text-ink-2">
           {label}
