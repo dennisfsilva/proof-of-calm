@@ -3,14 +3,15 @@ import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address, and
-// Terms, Risk and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
-// 200 % nothing scrolls sideways and every link can be reached, by day and by night.
+// Terms, Risk, Cookies and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px
+// with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
 const CONTACT = ['/contact', '/pt/contacto'];
 const WRONG = ['/no-such-page', '/pt/nada-aqui'];
 const TERMS = ['/terms', '/pt/termos'];
-const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...CONTACT];
+const COOKIES = ['/cookies', '/pt/cookies'];
+const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...COOKIES, ...CONTACT];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -46,6 +47,7 @@ for (const { path, lang, title, ways, front } of [
 const RISK = { en: '/risk', pt: '/pt/risco' };
 const CONTACT_PAGE = { en: '/contact', pt: '/pt/contacto' };
 const TERMS_PAGE = { en: '/terms', pt: '/pt/termos' };
+const COOKIES_PAGE = { en: '/cookies', pt: '/pt/cookies' };
 const EN = { language: 'en', legal: 'Legal pages', privacy: '/privacy' } as const;
 const PT = { language: 'pt', legal: 'Páginas legais', privacy: '/pt/privacidade' } as const;
 /** `inFoot`: the foot names Risk, Contact and Privacy alone, so only those mark there the page being read. */
@@ -56,6 +58,8 @@ const LEGAL = [
   { ...PT, both: CONTACT_PAGE, title: 'Contacto', sibling: RISK, inFoot: true },
   { ...EN, both: TERMS_PAGE, title: 'Terms', sibling: RISK, inFoot: false },
   { ...PT, both: TERMS_PAGE, title: 'Termos', sibling: RISK, inFoot: false },
+  { ...EN, both: COOKIES_PAGE, title: 'Cookies', sibling: RISK, inFoot: false },
+  { ...PT, both: COOKIES_PAGE, title: 'Cookies', sibling: RISK, inFoot: false },
 ];
 for (const { both, language, title, legal, privacy, sibling, inFoot } of LEGAL) {
   const path = both[language];

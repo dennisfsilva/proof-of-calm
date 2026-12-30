@@ -283,12 +283,14 @@ const SITE_LOOK: Partial<Record<LegalSlug, (language: PageLanguage, data?: SiteD
     const description = siteTranslator('legal', language)('risk.description');
     return inSiteLook('risk', language, description, <RiskPage falls={falls} />);
   },
+  cookies: (language) =>
+    inSiteLook('cookies', language, siteTranslator('legal', language)('cookies.lead'), <CookiesPage />),
   contact: (language) =>
     inSiteLook('contact', language, siteTranslator('legal', language)('contact.description'), <ContactPage />),
 };
 
-/** The legal pages still in the planner's look. */
-const LEGAL_BODIES: Partial<Record<LegalSlug, () => ReactNode>> = { privacy: PrivacyPage, cookies: CookiesPage };
+/** The legal page still in the planner's look. */
+const LEGAL_BODIES: Partial<Record<LegalSlug, () => ReactNode>> = { privacy: PrivacyPage };
 
 function legal(name: SitePage, slug: LegalSlug, language: SiteLanguage, data?: SiteData): Rendered {
   const inLook = SITE_LOOK[slug];

@@ -100,13 +100,13 @@ const PAGES: readonly Entry[] = [
   { name: 'terms', path: '/terms', heading: 'Terms' },
   { name: 'privacy', path: '/privacy', heading: 'Privacy notice' },
   { name: 'risk', path: '/risk', heading: 'Risk' },
-  { name: 'cookies', path: '/cookies', heading: 'Cookie-free statement' },
+  { name: 'cookies', path: '/cookies', heading: 'Cookies' },
   { name: 'contact', path: '/contact', heading: 'Contact' },
   // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); no baselines, so their visual test skips.
   { name: 'terms-pt', path: '/pt/termos', heading: sitePt.legal.names.terms },
   { name: 'privacy-pt', path: '/pt/privacidade', heading: sitePt.legal.privacy.title },
   { name: 'risk-pt', path: '/pt/risco', heading: sitePt.legal.names.risk },
-  { name: 'cookies-pt', path: '/pt/cookies', heading: sitePt.legal.cookies.title },
+  { name: 'cookies-pt', path: '/pt/cookies', heading: sitePt.legal.names.cookies },
   { name: 'contact-pt', path: '/pt/contacto', heading: sitePt.legal.names.contact },
   {
     name: 'site-learn-risk',

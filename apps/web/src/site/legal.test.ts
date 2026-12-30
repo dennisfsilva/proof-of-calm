@@ -320,135 +320,6 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   });
 });
 
-describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
-  it('has one h1 and names the display settings the browser keeps and the drafts', () => {
-    const page = main('cookies');
-    expect(page.match(/<h1/g) ?? []).toHaveLength(1);
-    const stored = page.split(/(?<=\.) /).find((sentence) => sentence.includes('display settings'));
-    expect(stored).toBeDefined();
-    for (const setting of ['theme', 'reduced motion', 'chart range', "the Log's view", 'the language']) {
-      expect(stored).toContain(setting);
-    }
-    // Production offers one language and stores none, so the statement names it only where there is a choice.
-    expect(stored).toContain('the language, where the app offers a choice');
-    expect(page).toContain('until the tab closes');
-    expect(page).toContain('Delete everything in Settings clears this data too.');
-    expect(text(page)).toContain(
-      'There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.',
-    );
-  });
-
-  it('says there is no banner after the lead, then lists what the browser keeps, how visits are counted and the references', () => {
-    const page = main('cookies');
-    const paragraphs = page.match(/<p>[^<]*<\/p>/g) ?? [];
-    const starts = [
-      'Proof of Calm sets no advertising or analytics cookies',
-      'There is no cookie banner',
-      'Your browser keeps your plan',
-      'Your browser also keeps your display settings',
-      'Your browser keeps a record of the entries you deleted',
-      'Your browser keeps any stored data that failed its check',
-      'Your browser keeps form drafts until the tab closes',
-      'Proof of Calm counts visits to some pages at its server',
-      'The rules on storing information in your browser',
-    ];
-    const first = paragraphs.findIndex((p) => p.includes(starts[0] ?? ''));
-    expect(paragraphs.slice(first, first + starts.length).map((p) => p.slice(3, 3 + 60))).toEqual(
-      starts.map((start) => expect.stringContaining(start)),
-    );
-    // The Privacy notice is linked right after how visits are counted.
-    const visits = page.indexOf('counts visits to some pages at its server');
-    expect(page.indexOf(href('/privacy'))).toBeGreaterThan(visits);
-    expect(page.indexOf(href('/privacy'))).toBeLessThan(page.indexOf('The rules on storing information'));
-  });
-
-  // Everything M1 keeps in the browser, each in a sentence that also says why (§5's outline).
-  it.each([
-    ['your plan, your entries, and the prices fetched for your coins', 'so the app works offline'],
-    ["the app's files", 'so the app opens offline'],
-    ['the pages you opened for up to 7 days and the latest price data for 24 hours', 'so they show offline'],
-    ['the date each copy was saved', 'so copies past their limit are cleared'],
-    ['your display settings', 'so they stay as you chose them'],
-    ['the dates of your last JSON backup and your last change', 'so the app can remind you to export a copy'],
-    ['the banners and lines you dismissed or that showed once', 'so they stay hidden'],
-    ['the date of your last annual review', 'so the next review shows when it is due'],
-    ['the entries you deleted on this device', 'so an import with Add missing entries only cannot bring them back'],
-    [
-      'the plan and entries that Replace everything removed, in full and marked as deleted',
-      'so that import cannot bring the entries back either',
-    ],
-    ['These records stay', "until you choose Delete everything in Settings or clear this site's data in your browser"],
-    [
-      'any stored data that failed its check when read',
-      'set aside instead of deleted, so a failed check erases nothing',
-    ],
-    ['form drafts until the tab closes', 'so what you typed comes back when you return to the form'],
-    ['the tab keeps a short note until it closes', 'so it reloads only once'],
-    [
-      'Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose',
-      'so reloading keeps both',
-    ],
-    [
-      'It keeps when the record file was last handed to it, and a short digest of the record',
-      // "the record", not "it": the two before mean the browser (brand, #255).
-      'to tell whether the record changed since.',
-    ],
-    ["The record page's data stays until its tab closes", 'unless the browser reopens the tab with its data.'],
-    [
-      'counts visits to some pages at its server',
-      "the door pages, the price page, the keep page, and the record page's price files",
-    ],
-    ['A count reads only', "the request's method, its path, and the day in UTC"],
-    ['There is no cookie banner', 'nothing for tracking, advertising, or analytics'],
-    [
-      'Article 5(3) of the ePrivacy Directive',
-      "Article 5 of Portugal's Lei 41/2004, Germany's § 25 TDDDG, and the UK's PECR",
-    ],
-  ])('names %s and why', (item, why) => {
-    const sentence = main('cookies')
-      .split(/(?<=\.) |<\/?p>/)
-      .find((s) => s.includes(item));
-    expect(sentence).toBeDefined();
-    expect(sentence).toContain(why);
-  });
-
-  // The record page's session storage can outlive a closed tab when the browser restores it, as Privacy and Terms say.
-  it("gives the record page's tab the reopened-tab clause Privacy uses, and never a bare end at its close", () => {
-    const tab = messages.legal.cookies.storesTab;
-    const record = tab.slice(tab.indexOf('public record page'));
-    expect(record).toContain(
-      "The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
-    );
-    expect(record).not.toMatch(/until (that|its) tab closes(?!, unless the browser reopens the tab with its data)/);
-  });
-
-  // No write keeps a copy for the sync before M3 (ADR-0019 Readings, 2026-11-24).
-  it('names no copy kept for syncing', () => {
-    const page = main('cookies');
-    expect(page).not.toContain('a copy of each change');
-    expect(page).not.toContain('syncing between devices');
-  });
-
-  // Every row carries one fixed id until M3's sync, the same in every browser (ADR-0019 Readings, 2026-11-24).
-  it('names no device identifier', () => {
-    const page = main('cookies');
-    // The one "identifier" left is the visits paragraph's "no script, cookie, or identifier".
-    expect(page.split('identifier')).toHaveLength(2);
-    expect(page).toContain('Counting adds no script, cookie, or identifier to your browser.');
-    expect(page).not.toContain('the order you made them');
-  });
-
-  // LEGAL §9's L1 default: the statement says what the count reads, never that the law exempts it.
-  it('says what the count reads and never that the law exempts it', () => {
-    const visits = messages.legal.cookies.visits;
-    expect(visits).not.toMatch(/exempt|consent|law|does not count/i);
-    expect(visits).not.toMatch(/request totals of its host/);
-    // The door and price pages' own words: one number a day, nothing about you (brand, #772).
-    expect(visits).toMatch(/ Each count is one number a day, with nothing about you\.$/);
-    expect(visits).not.toContain('It keeps nothing about you.');
-  });
-});
-
 /** The ids of a page's sections, in order. */
 const sectionIds = (name: LegalName) =>
   [...main(name).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map(([, title = '']) =>
@@ -832,13 +703,12 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     (language) => {
       const pt = language === 'pt-PT';
       const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? inPt(name) : name);
-      const cookiesStart = pt ? ptMessages.legal.cookies.storesTab.slice(0, 20) : 'Your browser keeps form drafts';
       // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds sentences over
       // 25 words, counted outside a parenthesized legal citation such as "(art. 6.º, n.º 1, alíneas b) e f), do RGPD)"
       // (privacy counts p1, contact dsa p1; #858): the word limit stays English's until a
       // review of the Portuguese settles them, and the text is never reworded to pass a test.
       const split = (paragraph: string) => (pt ? paragraph.split(/(?<=[.\]]) (?=[\p{Lu}[])/u) : sentences(paragraph));
-      // Each changed paragraph by its section and index; Terms' are held in terms.test.ts.
+      // Each changed paragraph by its section and index; Terms' are held in terms.test.ts, Cookies' in cookies.test.ts.
       const changed = [
         ['privacy', 'device', [0, 1]],
         ['privacy', 'hosting', [0]],
@@ -847,14 +717,9 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
         ['privacy', 'mail', [0]],
         ['privacy', 'rights', [1, 2]],
         ['contact', 'dsa', [0]],
-        ['cookies', 'storesTab', [0]],
       ] as const;
       for (const [name, id, indexes] of changed) {
-        // The Cookie-free statement has no sections: its paragraph is the message itself, rendered.
-        const all =
-          name === 'cookies'
-            ? paragraphs(page('cookies')).filter((p) => p.startsWith(cookiesStart))
-            : paragraphs(pageSection(name, page(name), id));
+        const all = paragraphs(pageSection(name, page(name), id));
         for (const index of indexes) {
           const paragraph = all[index] ?? '';
           expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');

@@ -159,6 +159,6 @@ describe('the footer’s Home link', () => {
     for (const name of ['index', 'en/learn', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/', label: 'Home' });
     }
-    expect(home(renderSitePage('cookies', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
+    expect(home(renderSitePage('privacy', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
   });
 });
