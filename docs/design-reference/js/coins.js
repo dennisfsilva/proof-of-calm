@@ -30,9 +30,9 @@ function mountCoins(c, form, held) {
     box.tabIndex = -1;
     box.setAttribute('aria-labelledby', 'h-coins');
     box.innerHTML = `<header class="sheet-top"><h2 class="title" id="h-coins">${c.w.coin}</h2><button type="button" class="icon-btn" data-close aria-label="${c.w.close}">${icon('close')}</button></header>
-      <div class="coins-find"><div class="input is-find">${icon('find', 20, 2)}<input type="text" inputmode="search" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="coin-list" aria-label="${c.t('Search by name or letters', 'Procurar pelo nome ou pelas letras')}" placeholder="${c.t('Name or letters', 'Nome ou letras')}"></div></div>
+      <div class="coins-find"><div class="input is-find">${icon('find', 20, 2)}<input type="text" inputmode="search" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="coin-list" aria-label="${c.t('Search by name or symbol', 'Procurar pelo nome ou pelo símbolo')}" placeholder="${c.t('Name or symbol', 'Nome ou símbolo')}"></div></div>
       <div class="coins-in"><p role="status"></p><div id="coin-list" role="listbox" aria-label="${c.t('Coins', 'Moedas')}"></div>
-      <p class="coins-missing"><b>${c.t('Missing a coin?', 'Falta uma moeda?')}</b> ${c.t('The list holds the larger coins that Kraken, Bitstamp or Coinbase trade against euros or dollars.', 'A lista tem as maiores moedas que a Kraken, a Bitstamp ou a Coinbase negoceiam em euros ou dólares.')}</p></div>`;
+      <p class="coins-missing"><b>${c.t('Missing a coin?', 'Falta uma moeda?')}</b> ${c.t('The list has the larger coins that Kraken, Bitstamp or Coinbase trade for euros or dollars.', 'A lista tem as maiores moedas que a Kraken, a Bitstamp ou a Coinbase trocam por euros ou dólares.')} <span class="coins-ask"><a class="link is-in" href="mailto:">${c.t('Ask for one by email', 'Pedir uma por email')}</a> <span class="blank-name">[${c.t(...LEGAL.blanks.email)}]</span></span></p></div>`;
     const input = $('input', box), list = $('#coin-list', box), said = $('[role="status"]', box);
     let on = -1;
     const rows = () => $$('[role="option"]', list);
@@ -55,7 +55,7 @@ function mountCoins(c, form, held) {
       list.hidden = !found.length;
       /* one line for both: what an eye sees when nothing is found, and the count an ear would miss while something is */
       said.className = found.length ? 'vh' : 'coins-none';
-      said.textContent = found.length ? c.t(`${found.length} ${found.length === 1 ? 'coin' : 'coins'}`, `${found.length} ${found.length === 1 ? 'moeda' : 'moedas'}`) : c.t(`No coin here is called “${q}”.`, `Nenhuma moeda daqui se chama «${q}».`);
+      said.textContent = found.length ? c.t(`${found.length} ${found.length === 1 ? 'coin' : 'coins'}`, `${found.length} ${found.length === 1 ? 'moeda' : 'moedas'}`) : c.t(`There is no coin called “${q}” here, so it cannot be written down.`, `Não há aqui nenhuma moeda chamada «${q}», por isso não a podes registar.`);
       $('.coins-in', box).scrollTop = 0;
       on = -1;
       /* Enter takes the first of what was found; with nothing typed it takes nothing that was not walked to */

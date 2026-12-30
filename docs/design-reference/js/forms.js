@@ -39,7 +39,7 @@ function wireDelete(c, sheet, o) {
     else if (e.target.closest('[data-no]')) { host.innerHTML = rest; $('button', host).focus(); }
     else if (e.target.closest('[data-yes]')) {
       const undo = POC.app.commit(({ gone }) => gone.add(o.id));
-      if (!undo) { $('.error', host).textContent = usedBy(c, rowById(o.id)); return; }
+      if (!undo) { $('.error', host).textContent = usedBy(c, POC.app.rows().filter((r) => r.id !== o.id)); host.scrollIntoView({ block: 'end' }); return; }
       toast(o.gone, undo);
       const back = c.trail?.findLast((x) => !['purchase', 'entry'].includes(x.screen)) ?? { screen: o.to, arg: '' };
       free = true;
@@ -47,12 +47,24 @@ function wireDelete(c, sheet, o) {
     }
   });
 }
-/** Why a row cannot change: something later needs its units. */
-function usedBy(c, row, rows = POC.app.rows()) {
-  const later = rows.filter((r) => r.type !== 'buy' && r.coin === row.coin && r.date >= row.date && r.id !== row.id).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-  if (!later) return c.t('This does not add up with the rest of the record.', 'Isto não bate certo com o resto do registo.');
-  const day = c.f.date(later.date);
-  return later.type === 'sell' ? c.t(`The sale of ${day} needs these units. Change or delete that sale first.`, `A venda de ${day} precisa destas unidades. Muda ou apaga primeiro essa venda.`) : c.t(`The transfer of ${day} needs these units. Change or delete that transfer first.`, `A transferência de ${day} precisa destas unidades. Muda ou apaga primeiro essa transferência.`);
+/** The first sale or transfer that asks for more units than the record has there by then, and how many it lacks; none when it all adds up. */
+function leftShort(rows) {
+  const turn = { buy: 0, move: 1, sell: 2 }, all = [...rows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : turn[a.type] - turn[b.type]));
+  const short = (r, i) => (r.type === 'buy' ? 0 : r.units + (r.fee ?? 0) - POC.heldAt(all.slice(0, i), r.coin, r.place, r.date)), at = all.findIndex((r, i) => short(r, i) > 0);
+  return at < 0 ? null : { row: all[at], units: short(all[at], at) };
+}
+/** Why a row cannot change: a later sale or transfer would be left short. `rows` is the record as it would be. */
+function usedBy(c, rows) {
+  const left = leftShort(rows);
+  if (!left) return c.t('This does not add up with the rest of the record.', 'Isto não bate certo com o resto do registo.');
+  const day = c.f.date(left.row.date), units = c.f.units(left.units, left.row.coin), sale = left.row.type === 'sell', what = [sale ? 'sale' : 'transfer', sale ? 'à venda' : 'à transferência'];
+  return `${c.hidden ? c.t(`That would leave the ${what[0]} of ${day} short of units.`, `Assim faltam unidades ${what[1]} de ${day}.`) : c.t(`That would leave the ${what[0]} of ${day} short by ${units}.`, `Assim faltam ${units} ${what[1]} de ${day}.`)} ${c.t('Correct one of the two, or add the purchase that is missing.', 'Corrige uma das duas, ou adiciona a compra que falta.')}`;
+}
+/** More units than the record has there on that day: it is the record that is short, and not the exchange. */
+function tooFew(c, kind, there, coin, place) {
+  if (!there) return c.t(`Your record has nothing ${atPlace(c, place)} on that day. A purchase or a transfer is missing from it.`, `O teu registo não tem nada ${atPlace(c, place)} nesse dia. Falta nele uma compra ou uma transferência.`);
+  const more = kind === 'sell' ? c.t('If you sold more, a purchase or a transfer is missing from it.', 'Se vendeste mais, falta nele uma compra ou uma transferência.') : c.t('If you moved more, a purchase or a transfer is missing from it.', 'Se passaste mais, falta nele uma compra ou uma transferência.');
+  return `${c.hidden ? c.t('That is more than your record has there on that day.', 'É mais do que o teu registo lá tem nesse dia.') : c.t(`Your record has only ${c.f.units(there, coin)} ${atPlace(c, place)} on that day.`, `O teu registo só tem ${c.f.units(there, coin)} ${atPlace(c, place)} nesse dia.`)} ${more}`;
 }
 
 /* ---------- a sale, and a transfer ---------- */
@@ -91,14 +103,14 @@ function mountJot(c, form) {
     return field;
   };
   if (text) { open(); return; }
-  host.innerHTML = `<button type="button" class="link is-small">${c.t('Add a note', 'Juntar uma nota')}</button>`;
+  host.innerHTML = `<button type="button" class="link is-small">${c.t('Add a note', 'Adicionar uma nota')}</button>`;
   $('button', host).addEventListener('click', () => { const field = open(); field.focus(); field.scrollIntoView({ block: 'nearest' }); });
 }
 const jotOf = (form) => form.elements.note?.value.trim() || undefined;
 /* ---------- no room left in the browser: said above Save, which stays, and said again when it is tried again ---------- */
 function mountFull(c, form) {
   if (c.state !== 'full') return;
-  const line = document.createElement('p'), say = () => (line.textContent = c.t('Not saved: this browser has no room left. What you typed is still here. Free some space on this device, then save again.', 'Não ficou guardado: este navegador não tem mais espaço. O que escreveste continua aqui. Liberta espaço neste dispositivo e guarda outra vez.'));
+  const line = document.createElement('p'), say = () => (line.textContent = c.t('Not saved: this device has no room left. What you typed is still here, and so is your record. Delete some photos or files, then save again. Do not clear the browser’s data: your record is kept there.', 'Não ficou guardado: já não há espaço neste dispositivo. O que escreveste continua aqui, e o teu registo também. Apaga fotografias ou ficheiros e guarda outra vez. Não limpes os dados do navegador: é lá que está o teu registo.'));
   line.className = 'dock-say';
   line.setAttribute('role', 'alert');
   $('.dock', form).prepend(line);
@@ -190,7 +202,7 @@ function mountOut(c, sheet) {
     else if (date > c.M.today) errors.date = c.t('That day has not come yet.', 'Esse dia ainda não chegou.');
     else if (date < c.M.since) errors.date = c.t(`Your record begins on ${c.f.date(c.M.since)}.`, `O teu registo começa a ${c.f.date(c.M.since)}.`);
     if (!units) errors.sold = c.t('Type the units, for example 0.0025.', 'Escreve as unidades, por exemplo 0,0025.');
-    else if (day && units + (fee || 0) > there) errors.sold = there ? (c.hidden ? c.t('That is more than was there on that day.', 'É mais do que lá havia nesse dia.') : c.t(`Only ${c.f.units(there, coin)} was ${atPlace(c, place)} on that day.`, `Nesse dia só havia ${c.f.units(there, coin)} ${atPlace(c, place)}.`)) : c.t(`Nothing was ${atPlace(c, place)} on that day.`, `Nesse dia não havia nada ${atPlace(c, place)}.`);
+    else if (day && units + (fee || 0) > there) errors.sold = tooFew(c, kind, there, coin, place);
     if (fee === null) errors.fee = c.t('Type the fee in units, or leave it empty.', 'Escreve a taxa em unidades, ou deixa em branco.');
     if (el('got') && !(got > 0)) errors.got = c.t('Type what you received, for example 100.', 'Escreve quanto recebeste, por exemplo 100.');
     let to = el('to')?.value.trim() ?? null;
@@ -199,7 +211,7 @@ function mountOut(c, sheet) {
     const change = ({ list, patch }) => { if (row) patch[row.id] = { ...patch[row.id], ...facts }; else list.push({ id: kind[0] + 'x' + (POC.app.saved().length + 1), isNew: true, ...facts }); };
     /* the picture needs no amount of money: a sale without its price already makes the stripes narrower */
     const next = units && !errors.date && !errors.sold && !errors.fee ? POC.app.attempt(({ list, patch }) => (later && list.push(later), change({ list, patch })) ?? (kind === 'sell' && !got && (row ? (patch[row.id].cents = 0) : (list.at(-1).cents = 0)))) : null;
-    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = usedBy(c, { ...facts, id: row?.id }, others());
+    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = usedBy(c, [...others(), { ...facts, id: row?.id }]);
     return { ok: !Object.keys(errors).length, errors, coin, place, date, units, there, change, next, day };
   };
   const show = () => {
