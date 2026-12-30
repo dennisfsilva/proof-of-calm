@@ -1,5 +1,5 @@
 // Amounts as whole numbers of their smallest step (ADR-0017), for sums and products over many of them. Not in the
-// barrel: cost-left.ts and portfolio/worth-days.ts are its callers.
+// barrel: cost-left.ts and the worth modules of portfolio/ are its callers.
 
 import { type Decimal, decimalPlaces, type Money } from './decimal';
 import { big, toDecimal } from './exact';
