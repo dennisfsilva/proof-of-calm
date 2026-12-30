@@ -6,7 +6,6 @@ import { OfflinePage } from './offline';
 
 // The two pages a visitor never asks for, which read no site data: the one for a wrong address and the offline one.
 
-/** Built in English alone until the Portuguese site opens; its Portuguese words are ready (docs/UX.md §3). */
 export function notFound(language: PageLanguage): Rendered {
   const t = siteTranslator('notFound', language);
   return { title: t('title'), description: t('lead'), look: 'site', body: <NotFoundPage language={language} /> };

@@ -8,7 +8,8 @@ import { cspViolations, recordCspViolations, test } from './support';
 
 const TARGET = 44;
 const CONTACT = ['/contact', '/pt/contacto'];
-const PAGES = ['/no-such-page', '/risk', '/pt/risco', ...CONTACT];
+const WRONG = ['/no-such-page', '/pt/nada-aqui'];
+const PAGES = [...WRONG, '/risk', '/pt/risco', ...CONTACT];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -16,22 +17,30 @@ const openFolds = (page: Page) =>
     for (const fold of folds) (fold as HTMLDetailsElement).open = true;
   });
 
-test('a wrong address answers 404 with the page in the new look, no script and no broken policy rule', async ({
-  page,
-}) => {
-  await page.addInitScript(recordCspViolations);
-  const response = await page.goto('/no-such-page');
-  expect(response?.status()).toBe(404);
-  await expect(page).toHaveTitle('Nothing here · Proof of Calm');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing here');
-  await expect(page.getByRole('navigation', { name: 'Where to go next' }).getByRole('link')).toHaveAttribute(
-    'href',
-    '/',
-  );
-  await expect(page.locator('script')).toHaveCount(0);
-  await expect(page.locator('html')).not.toHaveAttribute('data-look');
-  expect(await page.evaluate(cspViolations)).toEqual([]);
-});
+const NOTHING_EN = { lang: 'en', title: 'Nothing here', ways: 'Where to go next', front: '/' };
+const NOTHING_PT = { lang: 'pt-PT', title: 'Aqui não há nada', ways: 'Por onde seguir', front: '/pt/record' };
+// `/pt` is a wrong address until the landing page is built (lib/site/pages.ts).
+for (const { path, lang, title, ways, front } of [
+  { path: '/no-such-page', ...NOTHING_EN },
+  { path: '/pt/nada-aqui', ...NOTHING_PT },
+  { path: '/pt', ...NOTHING_PT },
+])
+  test(`${path}, a wrong address, answers 404 with the page in the new look, no script and no broken policy rule`, async ({
+    page,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    expect(response?.headers()['content-security-policy']).toContain("'strict-dynamic'");
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(`${title} · Proof of Calm`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('navigation', { name: ways }).getByRole('link')).toHaveAttribute('href', front);
+    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-look');
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+  });
 
 const RISK = { en: '/risk', pt: '/pt/risco' };
 const CONTACT_PAGE = { en: '/contact', pt: '/pt/contacto' };
@@ -181,7 +190,7 @@ const fillDate = (line: Element) => {
       .replace('dezembro', 'fevereiro')
       .replace('2026', '2027');
 };
-for (const path of PAGES.filter((path) => path !== PAGES[0]))
+for (const path of PAGES.filter((path) => !WRONG.includes(path)))
   test(`${path}: at 320 and 360 px with the text at 200 % the date of the version is not broken inside a word`, async ({
     page,
   }) => {

@@ -158,10 +158,10 @@ describe('the UK block (ADR-0029)', () => {
     expect(NOT_AVAILABLE_STYLE).toContain(`font-family:${stack}`);
   });
 
-  it('has its style hash in the committed vercel.json, on the documents and on the two UK routes', () => {
+  it('has its style hash in the committed vercel.json, on the documents, on the two UK routes and on the one for a wrong address under /pt', () => {
     const json = readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8');
     const source = `style-src 'self' '${sha256(NOT_AVAILABLE_STYLE)}'`;
-    expect(json.split(source).length - 1).toBe(3);
+    expect(json.split(source).length - 1).toBe(4);
   });
 
   it('escapes text before it goes into the page', () => {

@@ -36,8 +36,10 @@ for (const path of [...ptOldFoot, '/pt/record']) {
 
 // The addresses they had until 2026-12-30, which nobody had been given: no page and no redirect.
 for (const path of ['/pt/terms', '/pt/privacy', '/pt/contact']) {
-  test(`${path} answers 404`, async ({ request }) => {
-    expect((await request.get(path)).status()).toBe(404);
+  test(`${path} answers 404 with the Portuguese page`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain('<title>Aqui não há nada · Proof of Calm</title>');
   });
 }
 

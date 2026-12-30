@@ -70,12 +70,16 @@ const LEGAL = new Map<string, LegalSlug>(
   ),
 );
 
-/** The pages the build writes, each as `dist/<name>.html`; the UK page is the static 451 (§4). */
+/**
+ * The pages the build writes, each as `dist/<name>.html`; the UK page is the static 451 (§4). Vercel answers a wrong
+ * address with `404.html`, and one under /pt with `pt/404.html` through a route of its own (lib/vercel-config.ts).
+ */
 export const SITE_PAGES = [
   'index',
   ...([...LEGAL.keys()] as LegalFile[]),
   '~offline',
   '404',
+  'pt/404',
   'not-available',
   'pt/not-available',
 ] as const;
@@ -161,9 +165,9 @@ export function sitePages(data: SiteData): SitePage[] {
 /** A page under /en/ or /pt/, whose prefix gives its language. */
 const prefixed = (name: SitePage) => name.startsWith('en/') || name.startsWith('pt/');
 const prefixLanguage = (name: SitePage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
-/** Not the UK page, which has a prefix and nothing else of a public page (lib/geo/uk-block.ts). */
+/** Not the UK page nor the one for a wrong address, which have a prefix and no address of their own. */
 export const isPublic = (name: SitePage): name is PublicPage =>
-  prefixed(name) && !LEGAL.has(name) && name !== 'pt/not-available';
+  prefixed(name) && !LEGAL.has(name) && name !== 'pt/404' && name !== 'pt/not-available';
 
 /** The addresses search engines may see, the list vercel.json's header rule reads (lib/site/pages.ts). */
 const OPEN = openPaths(PAGES);
@@ -340,7 +344,7 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
   else if (slug === 'contact' && language !== 'de') rendered = contact(language);
   else if (slug !== undefined && slug !== 'risk' && slug !== 'contact') rendered = legal(slug, language);
   else if (name === '~offline') rendered = offline(language);
-  else if (name === '404' && language !== 'de') rendered = notFound(language);
+  else if ((name === '404' || name === 'pt/404') && language !== 'de') rendered = notFound(language);
   else throw new Error(`${name} has no ${language} page`);
   return siteDocument(name, rendered, {
     assets,

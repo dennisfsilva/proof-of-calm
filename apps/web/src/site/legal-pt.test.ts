@@ -128,8 +128,9 @@ describe('the foot of the site pages', () => {
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
     // The UK page's foot is one sentence: its legal links are the page itself (lib/geo/uk-block.test.ts).
-    // Risk and Contact have the new foot (frame.test.ts), and name the five themselves (legal-page.test.ts).
-    const apart: readonly SitePage[] = ['pt/not-available', 'pt/risco', 'pt/contacto'];
+    // Risk, Contact and the page for a wrong address have the new foot (frame.test.ts), and the first two name the five
+    // themselves (legal-page.test.ts).
+    const apart: readonly SitePage[] = ['pt/404', 'pt/not-available', 'pt/risco', 'pt/contacto'];
     const portuguese = names.filter((name) => name.startsWith('pt/') && !apart.includes(name));
     expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/cookies']));
     for (const name of portuguese) expect(legalLinks(page(name)), name).toEqual(PORTUGUESE);

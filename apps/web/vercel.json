@@ -60,6 +60,25 @@
         "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
         "Cache-Control": "no-store"
       }
+    },
+    {
+      "src": "^/(?!(?:pt/termos|pt/privacidade|pt/risco|pt/cookies|pt/contacto|pt/record|pt/keep|pt/price|pt/door/bitcoin-address|pt/door/bitpanda|pt/door/other-assets|pt/door/my-exchange|pt/door/tax-figures|pt/door/projection|pt/price/yearly-pass|pt/price/after-60-days|pt/price/once|pt/not-available)/?$)pt(?:/.*)?$",
+      "dest": "/pt/404",
+      "status": 404,
+      "caseSensitive": true,
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "X-Frame-Options": "DENY",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-1W03VwnNuo88ZX5JherFFOFOKz4RgBdTC5SsRLJbJBE='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      }
     }
   ],
   "headers": [

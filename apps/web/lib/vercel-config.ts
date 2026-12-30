@@ -1,7 +1,8 @@
 // apps/web/vercel.json as a function of the code (ADR-0045 §1, §3 and §4): the eight security headers,
-// the hashed CSP, the UK route and the rewrites to the planner's document, the API function and the closes. The file is
-// static JSON that Vercel reads before the build, so `scripts/vercel-config.ts --write` regenerates it
-// and `vercel-config.test.ts` fails when the committed copy drifts. Plain `node` loads this module.
+// the hashed CSP, the UK routes, the route for a wrong address under /pt and the rewrites to the planner's document, the
+// API function and the closes. The file is static JSON that Vercel reads before the build, so
+// `scripts/vercel-config.ts --write` regenerates it and `vercel-config.test.ts` fails when the committed copy drifts.
+// Plain `node` loads this module.
 import { DOCUMENTS } from './documents.ts';
 import { BLOCKED_COUNTRIES, BLOCKED_STATUS, COUNTRY_HEADER } from './geo/rules.ts';
 import { buildCsp, reportingEndpoints } from './security/csp.ts';
@@ -22,6 +23,8 @@ export type VercelInputs = {
   securityTxtPath: string;
   /** The addresses search engines may see: `openPaths` of the table of pages (site/pages.ts). */
   openPaths: readonly string[];
+  /** Every address under /pt that answers: the built pages' (site/pages.ts) and OLD_PATHS_PT (site/old-pages.ts). */
+  pathsPt: readonly string[];
 };
 
 type Header = { key: string; value: string };
@@ -37,7 +40,7 @@ export type VercelJson = {
   trailingSlash: false;
   routes: {
     src: string;
-    has: HeaderCondition[];
+    has?: HeaderCondition[];
     dest: string;
     status: number;
     caseSensitive: true;
@@ -66,6 +69,10 @@ const NOT_DOCUMENTS = [
 ];
 /** With `cleanUrls`, Vercel serves dist/not-available.html here (the ADR's Deviations). */
 const NOT_AVAILABLE = '/not-available';
+/** dist/pt/404.html. Vercel answers a path that matches nothing with the root's 404.html alone. */
+const NOT_FOUND_PT = '/pt/404';
+/** `/pt` and everything under it, and not `/ptx`. */
+const UNDER_PT = 'pt(?:/.*)?';
 const API_FUNCTION = '/api';
 /** A coin's history is one path segment deeper; the handler checks the segment against the allow-list. */
 const API_PATHS = ['prices', 'csp-report', 'history/[^/]+'];
@@ -84,6 +91,13 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
     { key: 'Content-Security-Policy', value: csp },
     { key: 'Reporting-Endpoints', value: reportingEndpoints() },
   ];
+  const routeHeaders = (cacheControl: string) =>
+    Object.fromEntries(
+      [...securityHeaders, ...policyHeaders, { key: 'Cache-Control', value: cacheControl }].map(({ key, value }) => [
+        key,
+        value,
+      ]),
+    );
   // Exempt from the block: the legal pages and security.txt, with or without a trailing slash, as
   // isExemptPath reads them, and what is not a document. Case matters, as it does for isExemptPath.
   const exempt = [...inputs.legalPaths, inputs.securityTxtPath].map((path) => escapeRegExp(slug(path)));
@@ -94,13 +108,17 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
     dest,
     status: BLOCKED_STATUS,
     caseSensitive: true,
-    headers: Object.fromEntries(
-      [...securityHeaders, ...policyHeaders, { key: 'Cache-Control', value: 'no-store' }].map(({ key, value }) => [
-        key,
-        value,
-      ]),
-    ),
+    headers: routeHeaders('no-store'),
   });
+  // A route answers before the build's files, so this one names every address under /pt that exists and leaves it alone.
+  const existing = inputs.pathsPt.map((path) => escapeRegExp(slug(path))).join('|');
+  const wrongPt: VercelJson['routes'][number] = {
+    src: `^/(?!(?:${existing})/?$)${UNDER_PT}$`,
+    dest: NOT_FOUND_PT,
+    status: 404,
+    caseSensitive: true,
+    headers: routeHeaders('public, max-age=0, must-revalidate'),
+  };
   const appRoutes = inputs.appRoutes.join('|');
   // Once a page is open, the noindex header leaves the rule for every path and goes to every path but the open ones,
   // each matched whole, at its clean address and at the file the build writes for it.
@@ -122,8 +140,9 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
     regions: ['fra1'],
     cleanUrls: true,
     trailingSlash: false,
-    // The first route that holds a path answers it, so Portuguese stands before the page of every other path.
-    routes: [notAvailable('pt(?:/.*)?', `/pt${NOT_AVAILABLE}`), notAvailable('.*', NOT_AVAILABLE)],
+    // The first route that holds a request answers it, so Portuguese stands before the page of every other path, and
+    // both pages for the United Kingdom before the one for a wrong address.
+    routes: [notAvailable(UNDER_PT, `/pt${NOT_AVAILABLE}`), notAvailable('.*', NOT_AVAILABLE), wrongPt],
     headers: [
       { source: '/(.*)', headers: everyResponse.map(({ key, value }) => ({ key, value })) },
       {

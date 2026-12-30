@@ -2,12 +2,15 @@ import { readFileSync } from 'node:fs';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { THEME_BEFORE_PAINT, THEME_BEFORE_PAINT_SHA256 } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT, BOOT_SCRIPT_HASH, sha256 } from '@proofofcalm/config/vite';
+import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { loadSiteData, sitePages } from '../src/site/render';
 import { COUNTED, DOOR_SLUGS, OFFERS } from './counts/fields';
 import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
-import { LEGAL_PATHS, openPaths, PAGES, SECURITY_TXT_PATH } from './site/pages';
+import { OLD_PATHS_PT } from './site/old-pages';
+import { builtPaths, LEGAL_PATHS, openPaths, PAGES, SECURITY_TXT_PATH } from './site/pages';
 import { type VercelJson, vercelConfig } from './vercel-config';
 
 // The hashes recomputed from the texts, not read from the constants the writer uses.
@@ -19,6 +22,7 @@ const inputs = {
   legalPaths: LEGAL_PATHS,
   securityTxtPath: SECURITY_TXT_PATH,
   openPaths: openPaths(PAGES),
+  pathsPt: [...builtPaths('pt-PT'), ...OLD_PATHS_PT],
 };
 const config = vercelConfig(inputs);
 const committedText = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
@@ -31,8 +35,9 @@ const csp = buildCsp({
 });
 const asRecord = (headers: readonly { key: string; value: string }[]) =>
   Object.fromEntries(headers.map(({ key, value }) => [key, value]));
-const [ukRoutePt, ukRoute] = config.routes;
+const [ukRoutePt, ukRoute, wrongPt] = config.routes;
 if (ukRoutePt === undefined || ukRoute === undefined) throw new Error('no UK route per language');
+if (wrongPt === undefined) throw new Error('no route for a wrong address under /pt');
 /** Where a path of a visitor from the United Kingdom leads: the first route whose pattern holds it, as Vercel reads them. */
 const ukPage = (path: string) => config.routes.find((route) => new RegExp(route.src).test(path))?.dest;
 
@@ -146,7 +151,7 @@ describe('the UK route (ADR-0045 §4)', () => {
       status: 451,
       caseSensitive: true,
     });
-    expect(config.routes).toHaveLength(2);
+    expect(config.routes).toHaveLength(3);
     // The two differ in the paths they hold and in the page they answer with, and in nothing else.
     expect({ ...ukRoutePt, src: ukRoute.src, dest: ukRoute.dest }).toEqual(ukRoute);
   });
@@ -229,6 +234,66 @@ describe('the UK route (ADR-0045 §4)', () => {
   });
 });
 
+describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-12-30)', () => {
+  const caught = (path: string) => new RegExp(wrongPt.src).test(path);
+  const WRONG = [
+    ...['/pt', '/pt/', '/pt/x', '/pt/a/b', '/pt/404', '/pt/terms', '/pt/learn', '/pt/countries', '/pt/pricing'],
+    ...['/pt/Termos', '/pt/termos/x', '/pt/termos-x', '/pt/recordx', '/pt/door', '/pt/door/x', '/pt/price/x'],
+  ];
+
+  it('answers with the Portuguese page and 404, whatever the country, case-sensitively', () => {
+    expect(wrongPt).toMatchObject({ dest: '/pt/404', status: 404, caseSensitive: true });
+    expect(wrongPt).not.toHaveProperty('has');
+    for (const path of WRONG) expect(caught(path), path).toBe(true);
+  });
+
+  it('leaves every address outside /pt alone', () => {
+    for (const path of ['/', '/ptx', '/ptx/record', '/PT', '/PT/x', '/en', '/en/x', '/en/pt', '/no-such-page', '/404'])
+      expect(caught(path), path).toBe(false);
+  });
+
+  it('leaves alone every page the build writes under /pt/ but the one it answers with', async () => {
+    const written = sitePages(await loadSiteData('2026-12-30' as CalendarDate))
+      .filter((name) => name.startsWith('pt/') && name !== 'pt/404')
+      .map((name) => `/${name}`);
+    expect(written).toEqual(expect.arrayContaining(['/pt/termos', '/pt/record', '/pt/not-available']));
+    for (const path of written.flatMap((each) => [each, `${each}/`])) expect(caught(path), path).toBe(false);
+    // And no address is on the list that nothing answers: each has its file, and the price page its middleware.
+    expect([...inputs.pathsPt].sort()).toEqual([...written, '/pt/price'].sort());
+  });
+
+  // No document of Vercel's says whether the middleware or a route comes first, so the route holds none of its paths.
+  it('leaves alone every Portuguese address the middleware counts', () => {
+    const source = readFileSync(new URL('../middleware.ts', import.meta.url), 'utf8');
+    const counted = [...source.matchAll(/'(\/pt\/[^']*)'/g)].map(([, path]) => path ?? '');
+    expect(counted).toHaveLength(DOOR_SLUGS.length + 2);
+    expect(counted).toEqual(expect.arrayContaining(['/pt/price', '/pt/keep']));
+    for (const path of counted) expect(caught(path), path).toBe(false);
+  });
+
+  it('stands after both routes for the United Kingdom, so a visitor from there still gets 451', () => {
+    expect(config.routes.map(({ status }) => status)).toEqual([451, 451, 404]);
+    for (const path of WRONG) expect(ukPage(path), path).toBe('/pt/not-available');
+  });
+
+  it('carries the security headers, noindex among them, the policy, and is asked for again on every visit', () => {
+    expect(wrongPt.headers).toEqual({
+      ...asRecord(securityHeaders),
+      'Content-Security-Policy': csp,
+      'Reporting-Endpoints': reportingEndpoints(),
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+    });
+    expect(wrongPt.headers['X-Robots-Tag']).toBe('noindex, nofollow');
+  });
+
+  it('opens an address with its page: /pt once the landing page is built', () => {
+    const [, , route] = vercelConfig({ ...inputs, pathsPt: [...inputs.pathsPt, '/pt'] }).routes;
+    const holds = (path: string) => new RegExp(route?.src ?? '').test(path);
+    for (const path of ['/pt', '/pt/', '/pt/termos']) expect(holds(path), path).toBe(false);
+    for (const path of ['/pt/x', '/pt/404']) expect(holds(path), path).toBe(true);
+  });
+});
+
 describe('the files for search engines in the United Kingdom (ADR-0029 Readings of 2026-12-30)', () => {
   it('robots.txt and the sitemaps are outside the UK route, and nothing that only resembles them', () => {
     for (const path of ['/robots.txt', '/sitemap-en.xml', '/sitemap-pt.xml']) {
@@ -306,7 +371,7 @@ describe('the pages search engines may see (ADR-0045 Deviations of 2026-12-30)',
     }
   });
 
-  it('both pages for the United Kingdom keep it with every built page open, at their files and through the route', () => {
+  it('both pages for the United Kingdom and the Portuguese page for a wrong address keep it with every built page open, at their files and through the route', () => {
     const everyPage = openPaths(PAGES.map((page) => ({ ...page, search: 'open' })));
     expect(everyPage).toEqual(expect.arrayContaining(['/risk', '/pt/termos']));
     const opened = vercelConfig({ ...inputs, openPaths: everyPage });
