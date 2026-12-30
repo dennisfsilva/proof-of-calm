@@ -23,6 +23,8 @@ const backHTML = (c) => { if (c.sample) return ''; const [a, b] = backupSays(c);
 const stateHTML = (a, b, good = true) => `<p class="state is-big">${icon(good ? 'check' : 'about', 24, 2.2)}<span><b>${a}</b>${b ? `<span class="quiet">${b}</span>` : ''}</span></p>`;
 const fileName = (c, day = c.M.today) => `<span class="file">proof-of-calm-backup-${day}.json</span>`;
 const recordCounts = (c, rows) => { const n = (t) => rows.filter((r) => r.type === t).length, s = n('sell'), m = n('move'); return [(n('buy') || !s && !m) && c.w.purchases(n('buy')), s && c.t(`${s} ${s === 1 ? 'sale' : 'sales'}`, `${s} ${s === 1 ? 'venda' : 'vendas'}`), m && c.t(`${m} ${m === 1 ? 'transfer' : 'transfers'}`, `${m} ${m === 1 ? 'transferência' : 'transferências'}`)].filter(Boolean).join(', '); };
+/** The same for a list beside a label: a line breaks between two counts, never between a count and its word. */
+const countsWhole = (c, rows) => recordCounts(c, rows).split(', ').map(nw).join(', ');
 const nowRows = (c) => POC.app.rows().filter((r) => r.date <= c.M.today);
 
 /* ---------- back up ---------- */
@@ -45,7 +47,7 @@ Object.assign(own, { joined: 0 }); // how many entries the last "Add what is mis
 const onlyThere = (c) => ['2025-05-05', '2025-06-05', '2025-07-05', '2025-08-05'].map((date, i) => ({ type: 'buy', id: `b${i}`, date, coin: 'BTC', cents: 4000, units: Math.round((40 / POC.close('BTC', date)) * 1e8), place: 'Trade Republic', isNew: true })).filter((r) => !nowRows(c).some((x) => x.id === r.id));
 /** Both sides have entries: what only one of them has stands under the counts, and each way in says what it would do to it. */
 function bothHTML(c, f, here, more) {
-  const kept = (rows) => recordCounts(c, rows).split(', ').map(nw).join(', '), file = [...f.rows, ...more], ids = new Set(file.map((r) => r.id)), lost = here.filter((r) => !ids.has(r.id)), one = lost.length === 1, all = [...here, ...more], buys = (rows) => rows.every((r) => r.type === 'buy');
+  const kept = (rows) => countsWhole(c, rows), file = [...f.rows, ...more], ids = new Set(file.map((r) => r.id)), lost = here.filter((r) => !ids.has(r.id)), one = lost.length === 1, all = [...here, ...more], buys = (rows) => rows.every((r) => r.type === 'buy');
   const newest = lost.length && c.f.date(lost.map((r) => r.date).sort().at(-1)), at = one ? c.t(`of ${newest}`, `de ${newest}`) : c.t(`the newest of ${newest}`, `a mais recente de ${newest}`);
   const come = buys(more) ? [c.t('purchase', 'compra'), all.filter((r) => r.type === 'buy').length] : [c.t('entry', 'movimento'), all.length], many = more.length === 1 ? come[0] : come[0].replace(/y$/, 'ie') + 's', os = buys(more) ? 'a' : 'o';
   const add = c.t(`The ${more.length} ${many} ${more.length === 1 ? 'comes' : 'come'} in, and everything here stays: ${come[1]} in all.`, `${more.length === 1 ? 'Entra' : 'Entram'} ${os}${more.length === 1 ? '' : 's'} ${more.length} ${many}, e tudo o que já cá está fica: ${come[1]} ao todo.`);
@@ -65,7 +67,7 @@ function restoreHTML(c) {
     const f = inFile(c), here = nowRows(c), more = c.state === 'both' && here.length ? onlyThere(c) : [];
     if (more.length) return bothHTML(c, f, here, more);
     return `<div class="calm"><h2>${c.t(`A backup of ${c.f.date(f.day)}`, `Uma cópia de ${c.f.date(f.day)}`)}</h2>
-      ${facts([[c.t('In the file', 'No ficheiro'), recordCounts(c, f.rows), 'is-list'], [c.t('On this device', 'Neste dispositivo'), here.length ? recordCounts(c, here) : c.t('nothing yet', 'ainda nada'), 'is-list']])}
+      ${facts([[c.t('In the file', 'No ficheiro'), countsWhole(c, f.rows), 'is-list'], [c.t('On this device', 'Neste dispositivo'), here.length ? countsWhole(c, here) : c.t('nothing yet', 'ainda nada'), 'is-list']])}
       ${here.length ? `<p class="lead-p">${c.t(`Restoring puts the file in place of what is here. What is here is saved to a file first, so you can go back.`, `Restaurar põe o ficheiro no lugar do que aqui está. O que aqui está é guardado primeiro num ficheiro, para poderes voltar atrás.`)}</p>` : ''}
       <div class="calm-row"><button type="button" class="btn" data-do="restore">${here.length ? c.t('Replace with this backup', 'Substituir por esta cópia') : c.t('Restore', 'Restaurar')}</button><a class="btn is-plain" href="${c.href('restore')}">${c.w.cancel}</a></div></div>`;
   }
