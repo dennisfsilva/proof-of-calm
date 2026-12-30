@@ -28,7 +28,7 @@ dialog.coins::backdrop { background: none; }
    moves for it and Purchase, Sale and Transfer keep their places ---------- */
 .is-amount .slot { position: relative; }
 .turn-round { position: absolute; right: 0; top: calc(100% + 7px); line-height: 20px; }
-.turn-round .link.is-in { min-height: 0; padding-bottom: 0; font-size: 14.5px; white-space: nowrap; }
+.turn-round .link.is-in { min-height: 0; padding-bottom: 0; text-underline-offset: 2px; font-size: 14.5px; white-space: nowrap; }
 @media (max-width: 343px) { .turn-round .link.is-in { font-size: 13.5px; letter-spacing: -0.01em; } }
 
 /* ---------- a note ---------- */
