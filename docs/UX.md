@@ -9,10 +9,11 @@ how to open one and lists what was corrected after the approval. This page says 
 rule, the state nobody drew. Where the two differ, the corrections in that README come first; anything else is settled
 with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
 
-**Not drawn yet**: the smaller things that README lists, and what §12 keeps from the app as built. Each is shown to the
-owner rendered before it is built (ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
-(`docs/ROADMAP.md` M4). What the public site still lacked was drawn on 28 December 2026, and the owner approved it on
-the 29th (#949), but for what that README calls not final.
+**Not drawn yet**: coins given away or lost, and the consent under the email field; that README says what each needs.
+Each is shown to the owner rendered before it is built (ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
+(`docs/ROADMAP.md` M4). The states of §11 and what §12 keeps from the app as built were drawn on 30 December 2026 for the
+owner's second sitting. What the public site still lacked was drawn on 28 December 2026, and the owner approved it on the
+29th (#949), but for what that README calls not final.
 
 ## 1. The map
 
@@ -193,8 +194,8 @@ have been held that long, with the rule's sentence.
   fits, and the lower edge is a ruler with a notch for every year.
 - Then what it is worth today beside what was paid, the units (what was bought, and what a network fee took), that day's
   price, where it was bought and where it is.
-- **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. A country
-  without a rule shows nothing there.
+- **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. Where time
+  held changes no tax, or nobody has checked the rule, one sentence says so in its place.
 - **Year by year**: for each full year held, its date and what the units still held at the end of that day were worth.
   Which years have a line, and when a value is missing: `docs/DOMAIN.md` §3.18.
 - A purchase sold in part says what the kept part is worth. One that was sold whole keeps its page and its shade: "held
@@ -205,7 +206,7 @@ have been held that long, with the rule's sentence.
 Every entry by year, the newest first; a search over words, days, places and amounts; filters for the kind and the coin.
 Import and Export stand here. A sale says under its row which purchases it came from and how long they had been held. A
 long answer is cut at the newest 200 and says so. When an import leaves a question open ("On 5 March 2026 about 0.02 BTC
-left Kraken. Where did it go?"), it waits at the top until it is answered.
+left Kraken. Where did it go?"), it waits at the top until it is answered, and the coins count as still at Kraken.
 
 A sale's page: units, day, place, what was paid for these units, what was received, the difference between the two, the
 price of one coin, each purchase it came from and, where a country has a rule, how many of the units had been held that
@@ -217,9 +218,10 @@ transfer is not a sale. Every purchase keeps its date and its shade."
 One line: "€100 of Bitcoin, on the 15th of every month." The next buy day, where, how many purchases so far. "A plan is
 a reminder you set for yourself. Nothing is ever bought for you." Beside it, where there is a rule, two facts under "365
 days": how many purchases have been held that long ("15 of 27") and the date of the next one, with the rule's sentence.
-Days stop at the 28th, so that every month has one. Without a plan the page says "No buy day. Not everyone needs one."
-and shows the facts on the rule all the same. The next date stands only while a purchase is younger than 365 days.
-Without a plan, "Add to calendar" stands only then too. There is no goal, no end date, no progress.
+Where the country counts by the year, the heading is "More than a year". Days stop at the 28th, so that every month has
+one. Without a plan the page says "No buy day. Not everyone needs one." and shows the facts on the rule all the same.
+The next date stands only while a purchase is younger than 365 days. Without a plan, "Add to calendar" stands only then
+too. There is no goal, no end date, no progress.
 
 ### A month, a year
 
@@ -232,10 +234,14 @@ as a file; nothing is posted.
 
 ### Settings
 
-**Your record**: when it was last backed up; Back up, Restore, Move, Import, Export; what the browser has promised ("The
-browser has agreed not to clear this by itself."); Delete everything on this device. **How it looks**: theme (as the
-device, day, night), language, country, hide amounts, the strip on Home, keyboard shortcuts on a computer. There is no
-setting for colours.
+**Your record**: when it was last backed up; Back up, Restore, Move, Import, Export; what the browser has promised (§8);
+Delete everything on this device. **How it looks**: theme (as the device, day, night), language, country, hide amounts,
+the strip on Home, keyboard shortcuts on a computer. There is no setting for colours.
+
+**A change of country** changes no purchase and no sale. When the new country counts in another currency and something
+is recorded, the app asks whether the amounts were really paid in the old one, and the old country stays until somebody
+answers. Nothing is converted (ADR-0053). When a sale now takes other purchases, one sentence says how far Invested
+moved.
 
 ## 5. The first visit
 
@@ -246,9 +252,10 @@ setting for colours.
    hollow strip, and three ways in: **Add a purchase, Import a file, Restore a backup**. In the installed app Restore
    comes second, because a person who installs may have a file.
 3. **The country is suggested and then confirmed.** "This device suggests Portugal. Yes, Portugal." The suggestion comes
-   from the device's time zone and languages (`docs/JURISDICTIONS.md` §3), never from its internet address. Until
-   somebody has answered, no date under a country's rule is shown anywhere; ages are. Rejected: taking the
-   suggestion silently, because a wrong country dates every purchase under the wrong rule.
+   from the device's time zone and languages (`docs/JURISDICTIONS.md` §3), never from its internet address. Choosing
+   another country from the list confirms it: nobody is asked twice. Until somebody has answered, no date under a
+   country's rule is shown anywhere; ages are. Rejected: taking the suggestion silently, because a wrong country dates
+   every purchase under the wrong rule.
 4. **"What it will look like"**: a sample record under the empty one, marked "Sample data, not yours.", to look at only.
 5. **The whole app on sample data**, from the landing page: a bar on top says so, everything can be changed, and "Start
    your own" leaves it. The sample lives in memory. It never reaches the person's record, storage or backup.
@@ -286,37 +293,52 @@ changes, and Save is always in the same place, above the keyboard.
 - **After Save, the same places again**: the sentence, whole; at most one warm line; Undo at the top; "Add another" and
   "See this purchase" where Save was. Rejected: a message that flies in and vanishes with the only way back.
 - After the first purchase one line offers to ask the browser not to clear the record, and shows what it answers (§8).
+- "I don’t know what I paid" takes the amount away. Such a purchase counts in what is held and adds nothing to Invested. A
+  present is a purchase of 0: its cost is known.
+- "Add a note" is folded in every form. The coin is chosen in a search, whose last line is "Missing a coin?".
+- A sale or a transfer of more units than the record has at that place on that day is not saved. The error says how many
+  there are, and that a purchase or a transfer is missing (ADR-0072 item 17).
 - An entry that a later one depends on cannot be taken away: "The sale of 14 August 2025 needs these units. Change or
-  delete that sale first."
+  delete that sale first." A change that would leave a later one short is not saved, and the error says by how much.
 
 ### Import
 
 1. **Choose a file**, or drop it. "The file is read on this device. It is not sent anywhere, and nothing is added before
    you have seen it." Under it, where each exchange hides its export.
-2. **Look at it.** What file it is and its span; the strip with pale stripes for what it would add; the new purchases,
-   ticked, each of which can be left out; what is already there and what is left out, folded, each with its reason. When
-   coins left the exchange there is one question: to a wallet of mine, I sold it, I'll say later.
+2. **Look at it.** What file it is and its span; the strip with faint stripes for what it would add; the questions; the new
+   purchases, ticked, each of which can be left out; what is already there and what is left out, folded, each with its
+   reason. Rows left out that the person has to write down stand apart from those with nothing to do.
 3. **Add 9 purchases.** Then the count, the strip, and "Undo this import", which takes back the whole import and nothing
    else.
+
+**The questions.** No answer is chosen beforehand, and the import can go on without one.
+
+| The question | What each answer does | Until somebody answers |
+|---|---|---|
+| Is this one you already have? | The same one: the file's figures take the place of what was typed. Another one: it is added | It is left out |
+| Is this the same place as one in the record? | Yes: the two become one place. No: they stay two | They stay two places |
+| Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got | It is marked in Transactions, and the coins count as still at the exchange |
 
 A wrong file says which one works. A file that brings nothing new says "Nothing was added twice." Files read today:
 Kraken's ledger and Trade Republic's transactions, and the page names no other.
 
 ### Keep it safe: Export, Back up, Restore, Move
 
-- **Export** is a table for a spreadsheet or an accountant, by year, with its first rows shown before it is saved.
+- **Export** is a table for a spreadsheet, by year, with its first rows shown before it is saved. Folded under it, "For one
+  tax year" is the file for an accountant, free, in the shape of the person's country (ADR-0014). It computes no tax.
 - **Back up** makes one file with everything in the record, says what is in it and that anyone who has it can read it.
   Then: "Now put it somewhere that is not this device."
-- **Restore** shows what is in the file beside what is here before anything changes. What was here is saved to a file
-  first, so there is a way back.
+- **Restore** shows what is in the file beside what is here before anything changes. When both have entries there are
+  two ways: "Add what is missing here" keeps everything that is here, and "Replace everything here" names what would go
+  and saves what is here to a file first (ADR-0019).
 - **Move to another device** is three steps: back up here, bring the file over, restore there. "After that there are two
   records, and they do not follow each other."
 
 ### Add to calendar
 
-One file for the calendar a person already uses: the buy day and, where a country has a rule, the days on which purchases
-turn 365 days old. Those are not ticked at first, unless there is no buy day. The file holds coins and dates and no
-amounts, because calendars are often kept online.
+One file for the calendar a person already uses: the buy day and, where a country has a rule, the days on which
+purchases turn 365 days old, or more than a year old where the country counts so. Those are not ticked at first, unless
+there is no buy day. The file holds coins and dates and no amounts, because calendars are often kept online.
 
 ## 7. The pictures
 
@@ -334,7 +356,8 @@ keys raise a stripe, the sentence above turns into that purchase, and the line b
 - About a year is drawn day by day, up to five and a half years week by week, more month by month, and it says which.
 - The large chart numbers the first purchase, the sales and the transfers, and tells them in words below. A table by
   year of purchase holds the same facts for whoever does not read charts.
-- The source of the prices stands beside it (`packages/data/DATA-LICENSE.md`).
+- The source of the prices stands under it, and is the last line of every other page of the app that shows a value
+  (`packages/data/DATA-LICENSE.md`).
 - Left out: candles, a logarithmic axis, the day's change, a small line per coin, an average time held, a projection.
 
 **What the colours say** is the key: each shade a person's record has, how many purchases have it, and what was invested
@@ -346,7 +369,7 @@ in them. "The colours say when. They never say how much it is worth."
 |---|---|---|
 | Safari on an iPhone or iPad | Safari may clear what a website keeps, and the installed app starts empty | Install first (§5). In Safari, one line says so and names the backup |
 | The app on the Home Screen | It keeps its own record | "Kept by the app on this iPhone." |
-| Every other browser | It may clear data when space runs out | Offers, after the first saved purchase, to ask the browser to keep it, and shows the answer, whichever it is |
+| Every other browser | It may clear data when space runs out | Offers, after the first saved purchase and in Settings, to ask the browser to keep it, and shows the answer, whichever it is. The browser is asked only when the person presses "Ask" |
 | Any device | It can be lost | Home and Settings say when the last backup was made and how much came after it. No nagging, no red dot |
 
 No text names a number of days after which a browser clears anything: Safari's own number counts days of using Safari,
@@ -402,28 +425,38 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 
 ## 11. States that are easy to forget
 
-| State | What the person sees |
-|---|---|
-| Offline | Everything, with the last prices it has and their date |
-| Offline before any price has arrived | Units, days and what was invested; the value waits, in words |
-| The newest close is older than yesterday | The figure, and the date of its close |
-| A purchase from before the first close of its coin | Its units have to be typed; its value begins with the first close |
-| A coin of which only part has prices | What is missing is said beside the total, never left out silently |
-| Everything was sold | "Nothing is left to hold. Everything stays written down." Transactions keeps it all |
-| The browser refuses to store anything | It says so before anything is typed, and nothing pretends to be saved |
-| The app open in two tabs | Both show the same record |
-| A country whose rule is under review | The ages stay; the rule's date is gone, and one line says why |
-| A country that gives long holding no advantage | One plain sentence (ADR-0011) |
-| A German purchase from 2027 on | Its date, marked as depending on a law not yet made |
-| 29 February | A purchase of that day is a year older on 28 February in other years. In Portugal the 365 days can end a day before a full year, and the page says why |
-| Amounts of nine digits | The figure gets smaller and never leaves its place |
-| The record was saved by a newer version of the app | One page says so, with Reload. Nothing is written over it |
-| Some rows cannot be read | They are set aside and kept. One line says how many, and leads to Restore |
-| The record cannot be opened | It says so and offers to try again. An empty record is never shown in its place |
-| A screen does not load after an update | One line, with Reload |
-| A new version is ready | One line, with Reload. It never reloads by itself while something is being typed |
-| A purchase whose cost nobody knows | Its units and its age. It stands outside "Invested", and the total says how many units that leaves out |
-| The rule of the person's country changed | One dated line on Home, once |
+Each address opens the state in `docs/design-reference/index.html`. That README lists every other one.
+
+| State | What the person sees | Drawn at |
+|---|---|---|
+| Offline | Everything, with the last prices it has and their date | `#home?state=older` |
+| Offline before any price has arrived | Units, days and what was invested; the value waits, in words | `#home?state=noprices` |
+| The newest close is older than yesterday | The figure, and the date of its close, the same day on every screen | `#home?state=older` |
+| A purchase from before the first close of its coin | Its units have to be typed; its value begins with the first close | `#add?state=early`, `#chart?person=long&state=early` |
+| A coin of which only part has prices, or a coin without any | What is missing is said beside the total, never left out silently | `#home?state=missing` |
+| Everything was sold | "Nothing is left to hold. Everything stays written down." Transactions keeps it all | `#home?person=sold` |
+| The browser refuses to store anything | It says so before anything is typed, and nothing pretends to be saved | `#first?state=refused` |
+| The browser may delete the record when space runs out | One line with "Ask", and then the answer (§8) | `#settings?state=asked`, `#settings?state=agreed`, `#settings?state=declined` |
+| The device has no room left | The form says that nothing was saved, and keeps what was typed | `#add?state=full` |
+| The app open in two tabs | Both show the same record | Not drawn |
+| A purchase deleted in another tab while it is being changed | The form says so. "Add it again" or "Close" | `#edit/p1?state=gone` |
+| A sale of more units than the record has there | What the record has, and what is missing (§6) | `#sale?state=few` |
+| A change that would leave a later sale short | Which sale, and by how much. It is not saved | `#sale/s1?state=needs` |
+| A country whose rule is under review | The ages stay; the rule's date is gone, and one line says why | `#purchase/p1?state=review` |
+| A country that gives long holding no advantage | One plain sentence (ADR-0011) | `#purchase/p1?country=ie` |
+| A country whose rule nobody has checked | No rule and no date, and one sentence that says so | `#purchase/p1?country=xx` |
+| A German purchase from 2027 on | Its date, marked as depending on a law not yet made | `#purchase/p1?country=de&state=draft` |
+| 29 February | A purchase of that day is a year older on 28 February in other years. In Portugal the 365 days can end a day before a full year, and the page says why | Not drawn |
+| Amounts of nine digits | The figure gets smaller and never leaves its place | `#home?person=large` |
+| The record was saved by a newer version of the app | One page says so, with Reload. Nothing is written over it | `#home?state=newer` |
+| Some entries cannot be read | They are set aside and kept. One line says how many, that they are not counted, and leads to Restore | `#home?state=aside` |
+| The record cannot be opened | It says so and offers to try again. An empty record is never shown in its place | `#home?state=shut` |
+| A screen does not load after an update | It says that the record has not changed, with Reload | `#holdings?state=unloaded` |
+| A new version is ready | One line, with Reload. It never reloads by itself while something is being typed | `#home?state=ready` |
+| A purchase whose cost nobody knows | Its units, its value and its age. It stands outside "Invested", and the total says how many units that leaves out | `#home?person=mixed`, `#purchase/p1?person=mixed` |
+| A present | Received, and not bought. It cost 0, and its age counts from the day it came | `#purchase/p5?person=mixed` |
+| A network fee that used a purchase up | The purchase keeps its page, which says so and names the purchase its cost now counts in (ADR-0072 item 14) | `#purchase/p2?person=mixed`, `#purchase/p3?person=mixed` |
+| The rule of the person's country changed | One dated line on Home, once (ADR-0014) | `#home?state=rulechange` |
 
 ## 12. Settled on 2026-12-27, before the building
 
@@ -438,20 +471,11 @@ rendered.
 | Whether the planner of M2 can still be reached | Yes, unlinked, until the new app takes its place (ADR-0071) |
 | A device that suggests no country | The question stands with no suggestion, and the list opens at once: the countries whose rule has been read, then "Another country", which means no rule's date and asks which of the four currencies the amounts are in. The United Kingdom is not on the list while the site is shut there |
 
-**Kept from the app as built, though no approved screen shows it.** Each is drawn for the owner first.
-
-| What | Where it stands | From |
-|---|---|---|
-| The tax-year file, free, in the shape of each country | A second choice inside Export | ADR-0014 |
-| A purchase whose cost nobody knows | A quiet choice in Purchase: "I don't know what I paid" | ADR-0056 |
-| "Add missing entries only" | A second choice in Restore, when there are entries on both sides | ADR-0019 |
-| The five safety states | §11 | ADR-0019, ADR-0033 |
-| Notes, and a fee kept apart | "Add a note", folded, in every form; both on the entry's page and in Export | ADR-0056 |
-| The notice when a country's rule changes | One dated line on Home, once | ADR-0014 |
-| The question about the currency when the country changes | Under the country, only when the currencies differ and something is recorded | ADR-0053 |
-| The sentence for a country that gives long holding no advantage | On a purchase's and a coin's page, where the rule's date would be | ADR-0011 |
-| "Missing a coin?" | The last line of the search for a coin | ADR-0052 |
-| The import's own questions: is this one you already have, which place is this, why was that left out | In the import's second step | ADR-0056 |
+**Kept from the app as built**, and drawn on 30 December 2026 ("Drawn on 30 December 2026, for the app" in
+`docs/design-reference/README.md`): the file for a tax year and the notice of a changed rule (ADR-0014); a purchase of
+unknown cost, notes, a fee kept apart and the import's questions (ADR-0056); adding only what is missing in Restore
+(ADR-0019); the states that keep the record safe (ADR-0019, ADR-0033); the question about the currency (ADR-0053); the
+sentence for a country that gives long holding no advantage (ADR-0011); and "Missing a coin?" (ADR-0052).
 
 **Dropped.** What a person stored stays in their record and in every backup (ADR-0072), except where nothing was stored.
 
