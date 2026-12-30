@@ -81,7 +81,7 @@ describe('layWorth', () => {
 
   it('joins points 45 days apart and none further', () => {
     expect(paths([0, 45, 90], [50, 60, 40])).toEqual(['M0 110L0 60L50 50L100 70L100 110L50 110Z']);
-    expect(paths([0, 46], [50, 60])).toEqual([]);
+    expect(paths([0, 46], [50, 60])).toEqual(['M0 110V60H2V110ZM98 110V50H100V110Z']);
     expect(layWorth(shape([0, 5, 60, 65], [[50, 50, 50, 50]], 100), BOX).bands[0]?.path).toBe(
       'M0 110L0 60L5 60L5 110ZM60 110L60 60L65 60L65 110Z',
     );
@@ -91,10 +91,20 @@ describe('layWorth', () => {
     expect(layWorth(shape([0, 5, 60], [[50, 50, 0]], 100), BOX).bands[0]?.path).toBe('M0 110L0 60L5 60L5 110Z');
   });
 
-  it('gives a run of one point no path, only a place', () => {
-    const { bands, at } = lay([0, 5, 10], [50, 60, 40], [0, 0, 30]);
-    expect(bands.map(({ years }) => years)).toEqual([1]);
-    expect(at.at(-1)).toEqual({ x: 100, y: 40 });
+  it('draws what is joined on neither side as a bar 2 px wide on its point, inside the picture', () => {
+    expect(paths(DAYS, [50, 60, 40], [0, 0, 30])).toEqual([
+      'M0 110L0 60L50 50L100 70L100 110L50 110Z',
+      'M98 70V40H100V70Z',
+    ]);
+    expect(paths([0, 60], [50, 50])).toEqual(['M0 110V60H2V110ZM98 110V60H100V110Z']);
+    expect(paths([0, 50, 100], [50, 50, 50], [0, 20, 0])).toEqual([
+      'M0 110V60H2V110ZM49 110V60H51V110ZM98 110V60H100V110Z',
+      'M49 60V40H51V60Z',
+    ]);
+  });
+
+  it('gives such a bar no seam', () => {
+    expect(lay([0, 60], [50, 50], [20, 20]).seams).toEqual([]);
   });
 
   it('lets what begins at a point rise straight up there, and what lies on it with it', () => {
@@ -124,9 +134,18 @@ describe('layWorth', () => {
     ]);
   });
 
-  it('leaves a band where it was when another begins at its last point, where nothing more is drawn', () => {
-    expect(paths([0, 30], [0, 50], [20, 20])).toEqual(['M0 110L0 90L100 90L100 110Z']);
-    expect(paths([0, 5, 60], [0, 50, 50], [20, 20, 20])).toEqual(['M0 110L0 90L8.3 90L8.3 110Z']);
+  it('leaves a band where it was when another begins at its last point, and stands both there as bars', () => {
+    const { bands } = lay([0, 30], [0, 50], [20, 20]);
+    expect(bands).toEqual([
+      { years: 0, path: 'M0 110L0 90L100 90L100 110Z' },
+      { years: 1, path: 'M98 110V60H100V110Z' },
+      { years: 0, path: 'M98 60V40H100V60Z' },
+    ]);
+    expect(paths([0, 5, 60], [0, 50, 50], [20, 20, 20])).toEqual([
+      'M0 110L0 90L8.3 90L8.3 110Z',
+      'M7.3 110V60H9.3V110ZM98 110V60H100V110Z',
+      'M7.3 60V40H9.3V60ZM98 60V40H100V60Z',
+    ]);
   });
 
   it('draws nothing without a point', () => {
@@ -251,26 +270,43 @@ describe('againstOn', () => {
 
 describe('random charts', () => {
   const charts = randomWorths(200).map(({ shape: drawn, box }) => ({ drawn, box, layout: layWorth(drawn, box) }));
-  /** The corners of paths made of M, L and Z. */
+  const BAR = /M([\d.]+) [\d.]+V([\d.]+)H([\d.]+)V[\d.]+Z/g;
+  /** The corners of paths made of M, L and Z: the bars of single points, written with V and H, have none. */
   const corners = (path: string) =>
-    [...path.matchAll(/[ML]([^ ]+) ([^MLZ]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    [...path.replaceAll(BAR, '').matchAll(/[ML]([^ ]+) ([^MLZ]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+  const bars = (path: string) =>
+    [...path.matchAll(BAR)].map(([, left, top, right]) => ({
+      left: Number(left),
+      top: Number(top),
+      right: Number(right),
+    }));
 
   it('have their topmost edge at the value of each point', () => {
     let seen = 0;
+    let lone = 0;
     for (const { drawn, layout } of charts) {
       const highest = new Map<number, number>();
       for (const [x = 0, y = 0] of layout.bands.flatMap(({ path }) => corners(path)))
         highest.set(x, Math.min(y, highest.get(x) ?? y));
+      const standing = layout.bands.flatMap(({ path }) => bars(path));
+      const isAt = (edge: number, value: number) => Math.abs(edge - layout.y(value)) < 0.0501;
       drawn.points.forEach(({ day, value }, index) => {
-        // Before a hole, or at the end, a band of one point has a place and no path.
+        if (value === 0) return;
+        const x = Math.round(layout.x(day) * 10) / 10;
+        const edge = highest.get(x) ?? Number.POSITIVE_INFINITY;
         const next = drawn.points[index + 1];
-        if (value === 0 || next === undefined || next.day - day > 45) return;
-        const edge = highest.get(Math.round(layout.x(day) * 10) / 10) ?? Number.NaN;
-        expect(Math.abs(edge - layout.y(value))).toBeLessThan(0.0501);
+        // Before a hole, or at the end, what stands at this point alone is a bar over it.
+        const isLast = next === undefined || next.day - day > 45;
+        const isCovered = standing.some(({ left, top, right }) => left <= x && x <= right && isAt(top, value));
+        expect(isAt(edge, value) || (isLast && isCovered), `${x} ${edge} ${layout.y(value)}`).toBe(true);
         seen += 1;
+        if (!isAt(edge, value)) lone += 1;
       });
+      for (const { left, right } of standing) expect(right - left).toBeCloseTo(2, 5);
     }
     expect(seen).toBeGreaterThan(5000);
+    expect(lone).toBeGreaterThan(100);
   });
 
   it('leave nothing blank and cover nothing twice between two joined points', () => {
