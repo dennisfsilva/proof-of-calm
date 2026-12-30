@@ -5,10 +5,12 @@ const demoOf = { new: ['Three weeks', 'Três semanas'], steady: ['Three years', 
 const latest = (c) => { const real = new Date().toLocaleDateString('sv'); return real > c.M.today ? real : c.M.today; };
 const startHTML = (c) => `<a class="btn" href="${c.device === 'iphone' ? c.href('install') : c.href('first') + '?person=none'}">${c.w.start}</a>`;
 
-/** The credit of the closes, word for word from packages/data/DATA-LICENSE.md ("Credit") and, in Portuguese, from the messages of the learn feature. Kraken's own closes stand alone in the published files until 26 November 2026; Bitstamp's join on the 27th. No amount here is converted, so the ECB's rates are not named. */
+/** The credit of the closes, word for word from packages/data/DATA-LICENSE.md ("Credit") and, in Portuguese, the sentence approved on this page. Kraken's own closes stand alone in the published files until 26 November 2026; Bitstamp's join on the 27th. No amount here is converted, so the ECB's rates are not named. */
 const creditOf = (c, M) => (M.asOf >= '2026-11-27'
   ? c.t('Reference closes derived from Kraken and Bitstamp public data, or Kraken\u2019s own close where it is the only one', 'Fechos de referência derivados de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse que vale')
   : c.t('Reference closes: Kraken\u2019s own daily closes, from Kraken public data', 'Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken'));
+/** Under every chart, and once as the last line of a page that shows a value and has no chart. */
+const creditHTML = (c, M) => `<p class="credit">${creditOf(c, M)}</p>`;
 
 function landingHTML(c) {
   const soon = c.app === 'soon';

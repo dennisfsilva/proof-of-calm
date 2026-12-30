@@ -86,9 +86,14 @@ function pricedCoin(c, coin) {
   const M = POC.app.coinModel(coin);
   return noPrice(c, coin) ? { ...M, unpriced: true } : M;
 }
-const noPriceText = (c) => c.t('no price yet', 'ainda sem preço');
-const waits = (c) => c.t('Prices have not arrived yet, so the value waits.', 'Os preços ainda não chegaram, por isso o valor espera.');
-const leftOut = (c) => c.t('Ether is left out of both, because it has no price yet.', 'O Ether fica de fora dos dois, porque ainda não tem preço.');
+const noPriceText = (c) => c.t('waiting for its price', 'à espera do preço');
+const waits = (c) => c.t('Prices have not arrived yet. The value comes with them.', 'Os preços ainda não chegaram. O valor vem com eles.');
+const chartWaits = (c) => c.t('The chart comes with the prices.', 'O gráfico vem com os preços.');
+const newerWait = (c) => c.t('Newer prices have not arrived yet.', 'Ainda não chegaram preços mais recentes.');
+/** a Bitcoin, o Ether: a coin's name after a Portuguese word that needs its article. */
+const oCoin = (coin) => `${coin === 'BTC' ? 'a' : 'o'} ${POC.name[coin]}`;
+const coinWaits = (c, coin) => c.t(`${POC.name[coin]}’s price has not arrived yet. The value comes with it.`, `O preço d${oCoin(coin)} ainda não chegou. O valor vem com ele.`);
+const leftOut = (c, coin) => c.t(`${POC.name[coin]} is not in these figures: its price has not arrived yet.`, `${Cap(oCoin(coin))} não entra nestas contas: o preço ${coin === 'BTC' ? 'dela' : 'dele'} ainda não chegou.`);
 /** Units whose cost nobody knows are in the value and not in what was invested, and the two never stand side by side without saying so. */
 const unknownText = (c, M, coin = '') => { const u = (coin ? [coin] : COINS).filter((k) => M.unknownUnits[k]).map((k) => c.amt(c.f.about(M.unknownUnits[k], k))).join(c.t(' and ', ' e ')); return c.t(`not counting ${u} of unknown cost`, `sem contar ${u} de custo desconhecido`); };
 /** Everything was sold: the words of the sale that sold the last of it (js/forms.js). */
@@ -139,7 +144,7 @@ function coinHTML(c) {
   const M = pricedCoin(c, coin), k = M.coins[0], old = M.held.filter((p) => ruleOver(c, p)).reduce((n, p) => n + p.heldUnits, 0), young = isYoung(M);
   const cm = { ...c, M };
   return `<div class="coin-page"><div class="say" data-readout></div><div class="strip-part"><div class="strip-host is-shared"></div><div class="line"></div></div>
-    <div class="coin-body">${young || M.unpriced ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
+    <div class="coin-body">${young ? '' : c.state === 'noprices' ? `<p class="quiet chart-waits">${chartWaits(c)}</p>` : M.unpriced ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
       <section class="coin-facts" aria-labelledby="h-cf"><h2 id="h-cf">${c.t('In figures', 'Em números')}</h2>${facts([
         [c.w.units, c.amt(c.f.units(k.units, coin))],
         !!k.cost && [c.w.average, c.amt(c.f.money(Math.round(k.average * 100)))],
@@ -147,7 +152,7 @@ function coinHTML(c) {
         ...(k.places.some((x) => !unsaid(x.place)) ? k.places : []).map((x) => [Cap(atPlace(c, x.place)), c.amt(c.f.units(x.units, coin))]),
         isDated(c) && [longHeld(c), c.amt(c.f.units(old, coin))],
       ])}${lawHTML(c)}</section></div>
-    <div class="holdings is-one">${listHTML(c, M)}</div></div>`;
+    <div class="holdings is-one">${listHTML(c, M)}</div>${young && !M.unpriced ? creditHTML(c, M) : ''}</div>`;
 }
 function mountCoin(c, root) {
   const coin = coinOf(c), M = coin && pricedCoin(c, coin);
