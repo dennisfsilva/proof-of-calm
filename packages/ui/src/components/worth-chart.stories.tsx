@@ -254,7 +254,7 @@ export const InPortuguese: Story = {
 /** Without its amounts a picture keeps every other word in its place. */
 export const ShownAndHidden: Story = {
   render: () => (
-    <div className="grid wide:grid-cols-2">
+    <div className="grid sm:grid-cols-2">
       <Pictures of={TIGHT} />
       <Pictures of={TIGHT.map((one) => ({ ...one, title: `${one.title}, amounts hidden`, isHidden: true }))} />
     </div>
