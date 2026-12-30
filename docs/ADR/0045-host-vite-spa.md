@@ -1980,8 +1980,8 @@ D8) once `PUBLISH.display` is on.
 - **2026-12-30, the site has two looks and two sets of assets** (§6; ADR-0071 item 3; M4, #878). A page names its look.
   An old page keeps the planner's: `data-look="planner"`, and the font preload and stylesheet of the built
   `planner.html`. A new page takes those of the built `app.html` and asks for no look. The page for a wrong address,
-  `404.html`, is the first. Contact is the second, in both languages. Neither has a German page any more: the build
-  refuses one, which ends the entry of 2026-12-11 for Contact in German.
+  `404.html`, is the first. Contact is the second and Risk the third, each in both languages. None of the three has a
+  German page: the build refuses one, which ends the entry of 2026-12-11 for Contact in German.
   - **A new page links no manifest**, so no browser offers to install the planner from it, and has the approved look's
     theme colours. It has a description of its own, or the build stops with the page's name.
   - **A new page built in both languages names both** with `<link rel="alternate" hreflang>`, by full address and from both
