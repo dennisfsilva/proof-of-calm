@@ -3,38 +3,14 @@ import { useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
+import { CADA, EACH, held, LABEL, monthOf, NEW, said, TODAY } from '#lib/purchase-words.testing';
 import { token } from '#lib/states.testing';
-import { layStripes, raisedBar, type StripeShape } from '#lib/strip-layout';
+import { layStripes, raisedBar } from '#lib/strip-layout';
 import { measureStrip } from '#lib/strip-measure';
 import { SERVER_FRAME, type StripeFace, type StripMeasure, SUM } from '#lib/strip-shapes';
 import { AmountsHidden } from './amount';
 import { Button } from './button';
 import { Strip } from './strip';
-
-const TODAY = [2026, 12, 14] as const;
-
-/** Purchases as a day and a cost, null when nobody knows it. */
-function held(purchases: readonly (readonly [date: string, cost: number | null])[]): StripeShape[] {
-  const total = purchases.reduce((sum, [, cost]) => sum + (cost ?? 0), 0);
-  return purchases.map(([date, cost]) => {
-    const [year = 0, month = 0, day = 0] = date.split('-').map(Number);
-    const passed = month < TODAY[1] || (month === TODAY[1] && day <= TODAY[2]);
-    return { id: date, year, years: TODAY[0] - year - (passed ? 0 : 1), share: (cost ?? 0) / total };
-  });
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** The same with what each says: a whole amount, a day without its year when all are of this one, and the coin. */
-function said(purchases: readonly (readonly [date: string, cost: number, coin?: string])[]): StripeFace[] {
-  const thisYear = purchases.every(([date]) => date.startsWith(String(TODAY[0])));
-  return held(purchases.map(([date, cost]) => [date, cost])).map((stripe, at) => {
-    const [date = '', cost, coin = 'Bitcoin'] = purchases[at] ?? [];
-    const [year, month, day] = date.split('-').map(Number);
-    const short = `${day} ${MONTHS[(month ?? 1) - 1]}`;
-    return { ...stripe, words: { sum: `€${cost}`, day: thisYear ? short : `${short} ${year}`, coin } };
-  });
-}
 
 /** One purchase on the third of each month, from a January to the last December. */
 const monthly = (from: number, cost: (month: number) => number) =>
@@ -45,7 +21,8 @@ const monthly = (from: number, cost: (month: number) => number) =>
 
 const ONE = said([['2026-12-14', 50]]);
 const NINE = said(['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((month) => [`2023-${month}-03`, 50]));
-const SIXTY = held(monthly(2022, (month) => [100, 50, 75, 50, 150][month % 5] ?? 50));
+const sixty = monthly(2022, (month) => [100, 50, 75, 50, 150][month % 5] ?? 50);
+const SIXTY = held(sixty);
 const UNEVEN = said([
   ['2023-02-03', 200],
   ['2023-06-12', 75],
@@ -60,30 +37,16 @@ const UNEVEN = said([
   ['2026-12-05', 25],
 ]);
 
-/** Somebody's first week, as the drawing has it on 15 December. */
-const NEW = said([
-  ['2026-12-08', 50],
-  ['2026-12-11', 25, 'Ether'],
-  ['2026-12-14', 50],
-]);
-const NEW_PT = NEW.map((stripe, at) => ({
-  ...stripe,
-  words: {
-    sum: ['50\u00a0€', '25\u00a0€', '50\u00a0€'][at] ?? '',
-    day: ['8 dez.', '11 dez.', '14 dez.'][at] ?? '',
-    coin: stripe.words?.coin ?? '',
-  },
-}));
-
 /** Half of the strip each, so that only the room for the words is tried and not the shares. */
-const longs = (sums: [string, string], days: [string, string]): StripeFace[] =>
-  NEW.slice(0, 2).map((stripe, at) => ({
-    ...stripe,
-    share: 0.5,
-    words: { sum: sums[at] ?? '', day: days[at] ?? '', coin: stripe.words?.coin ?? '' },
-  }));
-const LONG = longs(['€123,456,789.00', '€1.11'], ['8 Dec', '11 Dec']);
-const LONG_PT = longs(['123\u00a0456\u00a0789,00\u00a0€', '1,11\u00a0€'], ['8 dez.', '11 dez.']);
+const longs = (lang: 'en' | 'pt') =>
+  said(
+    [
+      ['2026-12-08', 123_456_789.01],
+      ['2026-12-11', 1.11, 'Ether'],
+    ],
+    lang,
+  ).map((stripe) => ({ ...stripe, share: 0.5 }));
+const LONG = { en: longs('en'), pt: longs('pt') };
 
 /** The two sentences under a strip on Home. */
 const line = (age: string, key: string) => (
@@ -92,16 +55,14 @@ const line = (age: string, key: string) => (
     <p className="text-ink-2 text-small">{key}</p>
   </>
 );
-const EACH = 'A stripe for each purchase: wider for more money, deeper for longer held.';
-const CADA = 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.';
-const NEW_LINE = line('The oldest purchase is 7 days old.', EACH);
-const NEW_LINE_PT = line('A compra mais antiga tem 7 dias.', CADA);
+const NEW_LINE = line('The oldest purchase is 6 days old.', EACH);
+const NEW_LINE_PT = line('A compra mais antiga tem 6 dias.', CADA);
 const UNEVEN_LINE = line('The oldest purchase is 3 years, 10 months old. 6 of the 11 are at least a year old.', EACH);
 
 const meta = {
   title: 'Components/Strip',
   component: Strip,
-  args: { stripes: SIXTY, line: line('The oldest purchase is 4 years, 11 months old.', EACH) },
+  args: { stripes: SIXTY, label: LABEL.en, line: line('The oldest purchase is 4 years, 11 months old.', EACH) },
   // A play sets the text's size, since the preview's toolbar sets its own when the story mounts.
   beforeEach: () => () => {
     document.documentElement.style.fontSize = '';
@@ -186,15 +147,15 @@ export const One: Story = {
 export const New: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-lg">
-      <Strip stripes={NEW} line={NEW_LINE} />
+      <Strip stripes={NEW.en} label={LABEL.en} line={NEW_LINE} />
       <div lang="pt">
-        <Strip stripes={NEW_PT} line={NEW_LINE_PT} />
+        <Strip stripes={NEW.pt} label={LABEL.pt} line={NEW_LINE_PT} />
       </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
-    const both = strips(canvasElement).map((strip, at) => [strip, at === 0 ? NEW : NEW_PT] as const);
+    const both = strips(canvasElement).map((strip, at) => [strip, at === 0 ? NEW.en : NEW.pt] as const);
     for (const [strip, stripes] of both) {
       await within(strip, stripes, 3);
       await expect(yearsOf(strip)).toBeNull();
@@ -235,11 +196,13 @@ export const Sixty: Story = {
     <div className="flex flex-col gap-stack-lg">
       <Strip
         stripes={SIXTY}
+        label={LABEL.en}
         line={line('The oldest purchase is 4 years, 11 months old. 48 of the 60 are at least a year old.', EACH)}
       />
       <div lang="pt">
         <Strip
-          stripes={SIXTY}
+          stripes={held(sixty, 'pt')}
+          label={LABEL.pt}
           line={line('A compra mais antiga tem 4 anos e 11 meses. 48 das 60 já fizeram um ano.', CADA)}
         />
       </div>
@@ -295,10 +258,15 @@ export const LargeText: Story = {
   },
 };
 
+const months = monthly(2019, (month) => [200, 250, 200, 200, 250][month % 5] ?? 200);
+
 /** 416 purchases, about one a week for eight years: a stripe is a month. */
 export const Months: Story = {
   args: {
-    stripes: held(monthly(2019, (month) => [200, 250, 200, 200, 250][month % 5] ?? 200)),
+    stripes: held(months).map((stripe, at) => {
+      const [date, cost] = months[at] as [string, number];
+      return { ...stripe, ...monthOf(date, cost / 50, cost) };
+    }),
     line: line(
       'The oldest purchase is 7 years, 11 months old.',
       'A stripe for each month: wider for more money, deeper for longer held.',
@@ -309,9 +277,21 @@ export const Months: Story = {
 export const Hollow: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-lg">
-      <Strip stripes={[]} hollow="Your first one fills all of this." bare line={<p className="text-small">{EACH}</p>} />
+      <Strip
+        stripes={[]}
+        label={LABEL.en}
+        hollow="Your first one fills all of this."
+        bare
+        line={<p className="text-small">{EACH}</p>}
+      />
       <div lang="pt">
-        <Strip stripes={[]} hollow="A primeira enche isto tudo." bare line={<p className="text-small">{CADA}</p>} />
+        <Strip
+          stripes={[]}
+          label={LABEL.pt}
+          hollow="A primeira enche isto tudo."
+          bare
+          line={<p className="text-small">{CADA}</p>}
+        />
       </div>
     </div>
   ),
@@ -353,7 +333,7 @@ function HidingAmounts() {
   const [hidden, setHidden] = useState(true);
   return (
     <AmountsHidden hidden={hidden} word="hidden">
-      <Strip stripes={NEW} line={NEW_LINE} />
+      <Strip stripes={NEW.en} label={LABEL.en} line={NEW_LINE} />
       <Button className="mx-pad mt-6" onClick={() => setHidden(!hidden)}>
         {hidden ? 'Show amounts' : 'Hide amounts'}
       </Button>
@@ -397,9 +377,9 @@ export const Hidden: Story = {
 export const LongAmounts: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-lg">
-      <Strip stripes={LONG} line={NEW_LINE} />
+      <Strip stripes={LONG.en} label={LABEL.en} line={NEW_LINE} />
       <div lang="pt">
-        <Strip stripes={LONG_PT} line={NEW_LINE_PT} />
+        <Strip stripes={LONG.pt} label={LABEL.pt} line={NEW_LINE_PT} />
       </div>
     </div>
   ),
@@ -410,7 +390,8 @@ export const LongAmounts: Story = {
       ['390px', 2],
     ] as const) {
       canvasElement.style.width = width;
-      for (const [at, strip] of strips(canvasElement).entries()) await within(strip, at === 0 ? LONG : LONG_PT, count);
+      for (const [at, strip] of strips(canvasElement).entries())
+        await within(strip, at === 0 ? LONG.en : LONG.pt, count);
     }
     canvasElement.style.width = '';
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
@@ -420,8 +401,8 @@ export const LongAmounts: Story = {
 export const Raised: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-lg">
-      <Strip stripes={UNEVEN} line={UNEVEN_LINE} raised="2025-04-02" />
-      <Strip stripes={NEW} line={NEW_LINE} raised="2026-12-11" />
+      <Strip stripes={UNEVEN} label={LABEL.en} line={UNEVEN_LINE} raised="2025-04-02" />
+      <Strip stripes={NEW.en} label={LABEL.en} line={NEW_LINE} raised="2026-12-11" />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -491,14 +472,16 @@ export const SoldInPart: Story = {
     ] as const;
     return (
       <div className="flex flex-col gap-stack-lg">
-        <Strip stripes={held(purchases)} line={<p className="text-small">{EACH}</p>} />
+        <Strip stripes={held(purchases)} label={LABEL.en} line={<p className="text-small">{EACH}</p>} />
         <Strip
-          stripes={held([['2024-02-03', 50], ...purchases.slice(1)])}
+          stripes={held([['2024-02-03', 200, 50], ...purchases.slice(1)])}
+          label={LABEL.en}
           line={<p className="text-small">Stripes get narrower with a sale. They never lose a shade.</p>}
         />
         <div lang="pt">
           <Strip
-            stripes={held([['2024-02-03', 50], ...purchases.slice(1)])}
+            stripes={held([['2024-02-03', 200, 50], ...purchases.slice(1)], 'pt')}
+            label={LABEL.pt}
             line={<p className="text-small">Com uma venda as riscas ficam mais estreitas. Nunca perdem tom.</p>}
           />
         </div>
@@ -564,7 +547,7 @@ export const RoomOnTheServer: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const frame = measureStrip(strips(canvasElement)[0] as HTMLElement);
-    const all = [ONE, NEW, NEW_PT, NINE, UNEVEN, LONG, LONG_PT].flat().flatMap(({ words }) => words ?? []);
+    const all = [ONE, NEW.en, NEW.pt, NINE, UNEVEN, LONG.en, LONG.pt].flat().flatMap(({ words }) => words ?? []);
     const years = Array.from({ length: 42 }, (_, at) => String(2009 + at));
     const written: [keyof StripMeasure, string, string[]][] = [
       ['year', 'font-semibold font-serif', years.flatMap((year) => [year, `’${year.slice(2)}`])],

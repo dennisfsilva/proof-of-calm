@@ -68,6 +68,12 @@ const table = {
 };
 const axis = { top: '64 000 €', bottom: '52 000 €', start: 'Nov 2025', end: 'Oct 2026' };
 
+const PURCHASE = {
+  name: () => 'Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00.',
+  href: '#open',
+  open: 'Open this purchase',
+};
+
 const components: [string, ReactNode][] = [
   ['ActionButton', <ActionButton key="action">Add a purchase</ActionButton>],
   [
@@ -111,7 +117,14 @@ const components: [string, ReactNode][] = [
     `Strip of ${count}`,
     <Strip
       key={count}
-      stripes={Array.from({ length: count }, (_, at) => ({ id: `${at}`, year: 2022 + (at % 5), years: 0, share: 1 }))}
+      stripes={Array.from({ length: count }, (_, at) => ({
+        id: `${at}`,
+        year: 2022 + (at % 5),
+        years: 0,
+        share: 1,
+        ...PURCHASE,
+      }))}
+      label="Your purchases, oldest first"
       line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
       raised="0"
       hollow="Your first one fills all of this."
@@ -127,7 +140,9 @@ const components: [string, ReactNode][] = [
         years: 0,
         share: 1,
         words: { sum: '€50', day: '8 Dec', coin: 'Bitcoin' },
+        ...PURCHASE,
       }))}
+      label="Your purchases, oldest first"
       line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
       raised="0"
     />,
@@ -467,5 +482,42 @@ describe('hidden amounts (docs/DESIGN.md §8)', () => {
 
   it('is text and nothing else where no amount can be hidden', () => {
     expect(html(<Amount>€5,576.20</Amount>)).toBe('€5,576.20');
+  });
+});
+
+// A strip answers to a screen reader before its script runs, and without one.
+describe('a strip’s purchases, before a script', () => {
+  const said = (amount: string) => `Bitcoin. 2 years, 11 months. Bought 3 January 2024, ${amount}.`;
+  const name = (hidden: boolean) => said(hidden ? 'hidden' : '€1,500.00');
+  const strip = (hidden: boolean, href?: string) =>
+    html(
+      <AmountsHidden hidden={hidden} word="hidden">
+        <Strip
+          stripes={['a', 'b'].map((id) => ({ id, year: 2024, years: 2, share: 1, name, ...(href && { href }) }))}
+          label="Your purchases, oldest first"
+          line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
+        />
+      </AmountsHidden>,
+    );
+
+  it('are a list of links with their names, and the newest is the Tab stop', () => {
+    const page = strip(false, '#open');
+    expect(page).toMatch(/<ol role="list"[^>]* aria-label="Your purchases, oldest first"/);
+    expect(
+      [...page.matchAll(/<a href="#open"[^>]*tabindex="(-?\d)"[^>]*>([^<]+)<\/a>/gi)].map(([, ...one]) => one),
+    ).toEqual([
+      ['-1', said('€1,500.00')],
+      ['0', said('€1,500.00')],
+    ]);
+  });
+
+  it('are buttons in a sample, which opens nothing', () => {
+    expect(strip(false).match(/<button type="button"/g)).toHaveLength(2);
+    expect(strip(false)).not.toContain('<a ');
+  });
+
+  it('hold no figure while amounts are hidden', () => {
+    expect(strip(true)).toContain(said('hidden'));
+    expect(strip(true)).not.toContain('1,500');
   });
 });
