@@ -170,6 +170,8 @@ const NEEDED: string[] = [
   'O {product} nunca pede a frase de recuperação, nem moedas, nem dinheiro para as comprar.',
   'Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar.',
   'Vender ou trocar moedas, ou pagar com elas, pode dar imposto a pagar, e as regras são diferentes em cada país e mudam.',
+  'O {product} é um software para manter o registo da cripto que se compra para guardar.',
+  'Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.',
 ];
 
 // Each refused sentence, then its rewording, which must pass.

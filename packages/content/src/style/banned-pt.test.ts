@@ -1737,3 +1737,24 @@ describe('the Portuguese sentences on what we never ask for (style/banned.json)'
       ).toEqual(['imperative']);
   });
 });
+
+// Terms says what the product is and what it never does (legal.terms.what), each with a word the rules refuse elsewhere.
+describe('the Portuguese sentences of Terms on what the product is (style/banned.json)', () => {
+  it.each([
+    [
+      'O {product} é um software para manter o registo da cripto que se compra para guardar.',
+      ['Compra cripto para guardar.', 'O {product} é um software para guardar: compra cripto agora.'],
+    ],
+    [
+      'Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.',
+      ['Compra ou venda, não detém dinheiro nem moedas.', 'Não dá ordens de compra ou venda: compra moedas agora.'],
+    ],
+  ])('lets %j through and still refuses its words in another sentence', (approved, others) => {
+    expect(findBanned(approved)).toEqual([]);
+    for (const other of others)
+      expect(
+        findBanned(other).map(({ rule }) => rule),
+        other,
+      ).toEqual(['imperative']);
+  });
+});
