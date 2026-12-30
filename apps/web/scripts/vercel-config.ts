@@ -7,7 +7,8 @@ import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { THEME_BEFORE_PAINT_SHA256 } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT_HASH, sha256 } from '@proofofcalm/config/vite';
 import { NOT_AVAILABLE_STYLE } from '../lib/geo/rules.ts';
-import { LEGAL_PATHS, openPaths, PAGES, SECURITY_TXT_PATH } from '../lib/site/pages.ts';
+import { OLD_PATHS_PT } from '../lib/site/old-pages.ts';
+import { builtPaths, LEGAL_PATHS, openPaths, PAGES, SECURITY_TXT_PATH } from '../lib/site/pages.ts';
 import { vercelConfig } from '../lib/vercel-config.ts';
 
 const config = vercelConfig({
@@ -18,6 +19,7 @@ const config = vercelConfig({
   legalPaths: LEGAL_PATHS,
   securityTxtPath: SECURITY_TXT_PATH,
   openPaths: openPaths(PAGES),
+  pathsPt: [...builtPaths('pt-PT'), ...OLD_PATHS_PT],
 });
 const json = `${JSON.stringify(config, null, 2)}\n`;
 

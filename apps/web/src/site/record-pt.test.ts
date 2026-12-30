@@ -18,17 +18,18 @@ const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
-  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors, the legal pages and the UK page', () => {
+  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors, the legal pages, the one for a wrong address and the UK page', () => {
     const pages = sitePages(data);
     const english = pages.indexOf('en/keep');
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
-    // The five legal pages in pt-PT and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
+    // The five legal pages in pt-PT, the page for a wrong address and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
       'pt/termos',
       'pt/privacidade',
       'pt/risco',
       'pt/cookies',
       'pt/contacto',
+      'pt/404',
       'pt/not-available',
       'pt/record',
       'pt/keep',
@@ -142,9 +143,9 @@ const home = (html: string) => {
 
 describe('the footer’s Home link', () => {
   it('leads to /pt/record from every page under /pt/', () => {
-    // The UK page's foot leads nowhere (ADR-0029), and Risk and Contact have the public site's foot, whose name of the
-    // product leads there (frame.test.ts).
-    const apart: readonly string[] = ['pt/not-available', 'pt/risco', 'pt/contacto'];
+    // The UK page's foot leads nowhere (ADR-0029), and Risk, Contact and the page for a wrong address have the public
+    // site's foot, whose name of the product leads there (frame.test.ts).
+    const apart: readonly string[] = ['pt/404', 'pt/not-available', 'pt/risco', 'pt/contacto'];
     const pages = sitePages(data).filter((name) => name.startsWith('pt/') && !apart.includes(name));
     expect(pages.length).toBeGreaterThan(2);
     for (const name of pages) {

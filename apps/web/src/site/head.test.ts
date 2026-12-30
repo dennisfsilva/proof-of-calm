@@ -107,7 +107,7 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes fifteen pages: the home page, the five legal pages, each again in pt-PT, offline, 404 and not-available in both languages', () => {
+  it('writes sixteen pages: the home page, the five legal pages, each again in pt-PT, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'terms',
@@ -122,6 +122,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'pt/contacto',
       '~offline',
       '404',
+      'pt/404',
       'not-available',
       'pt/not-available',
     ]);
@@ -413,7 +414,9 @@ describe('renderSitePage (ADR-0045 §6)', () => {
         ...(new RegExp(`<nav aria-label="${name}">(.*?)</nav>`).exec(page)?.[1] ?? '').matchAll(/<a href="([^"]*)"/g),
       ].map(([, href]) => href);
     expect(ways(html, 'Where to go next')).toEqual(['/']);
-    const portuguese = renderSitePage('404', assets, data, 'pt-PT');
+    const portuguese = renderSitePage('pt/404', assets, data);
+    expect(portuguese).toBe(renderSitePage('404', assets, data, 'pt-PT'));
+    expect(portuguese).toContain('<html lang="pt-PT">');
     expect(portuguese).toContain('<title>Aqui não há nada · Proof of Calm</title>');
     expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/record']);
     for (const page of [html, portuguese]) expect(page).not.toMatch(/rel="(canonical|alternate)"/);
@@ -422,7 +425,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
   // it. The UK page loads no stylesheet, so it asks for none.
   it('every site page but the UK page, the wrong address, Risk and Contact asks for the planner’s look', () => {
-    const inNewLook: readonly string[] = ['404', 'risk', 'contact', 'pt/risco', 'pt/contacto'];
+    const inNewLook: readonly string[] = ['404', 'pt/404', 'risk', 'contact', 'pt/risco', 'pt/contacto'];
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
@@ -431,7 +434,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');
   });
 
-  it('takes no site page for a public page, the UK page under /pt/ included', () => {
+  it('takes no site page for a public page, the two under /pt/ included', () => {
     expect(SITE_PAGES.filter(isPublic)).toEqual([]);
     expect(isPublic('pt/record')).toBe(true);
     // So it has a public page's head and foot in neither language: no canonical link, and one sentence at its end.

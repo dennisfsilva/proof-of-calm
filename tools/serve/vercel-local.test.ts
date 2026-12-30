@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request as httpRequest, type IncomingHttpHeaders, type Server } from 'node:http';
 import { connect as http2Connect } from 'node:http2';
 import { get as httpsGet } from 'node:https';
@@ -405,6 +405,48 @@ describe('createRouter', () => {
     expect(() => createRouter({ ...CONFIG, routes: [{ ...uk, dest: '/not-available.html' }] }, new Set())).toThrow(
       'routes[0].dest: with cleanUrls, Vercel serves /not-available.html at /not-available',
     );
+  });
+});
+
+// The route for a wrong address under /pt stands before the build's files (ADR-0045, Deviations of 2026-12-30).
+describe('the committed apps/web/vercel.json', () => {
+  const committed: unknown = JSON.parse(readFileSync(new URL('../../apps/web/vercel.json', import.meta.url), 'utf8'));
+  const names = [
+    '404',
+    'pt/404',
+    'terms',
+    'pt/termos',
+    'pt/record',
+    'pt/price/once',
+    'not-available',
+    'pt/not-available',
+  ];
+  const route = createRouter(committed, new Set(names.map((name) => `${name}.html`)));
+  const answer = (path: string, headers: Record<string, string> = {}) =>
+    route({ method: 'GET', path, headers: new Headers(headers) });
+
+  it('answers a wrong address under /pt with the Portuguese page and 404, and any other with none of its own', () => {
+    for (const path of ['/pt', '/pt/nada', '/pt/a/b', '/pt/terms', '/pt/404']) {
+      const outcome = answer(path);
+      expect(outcome, path).toMatchObject({ kind: 'file', file: 'pt/404.html', status: 404 });
+      expect(outcome.headers.get('x-robots-tag'), path).toBe('noindex, nofollow');
+      expect(outcome.headers.get('content-security-policy'), path).toContain("'strict-dynamic'");
+    }
+    for (const path of ['/nada', '/ptx', '/PT', '/en/nada']) expect(answer(path).kind, path).toBe('missing');
+  });
+
+  it('answers a Portuguese page that exists with its file and 200, and its slash and its file name with a redirect', () => {
+    for (const name of ['pt/termos', 'pt/record', 'pt/price/once'])
+      expect(answer(`/${name}`), name).toMatchObject({ kind: 'file', file: `${name}.html`, status: 200 });
+    for (const path of ['/pt/termos/', '/pt/termos.html', '/pt/nada/']) {
+      expect(answer(path), path).toMatchObject({ kind: 'empty', status: 308 });
+    }
+  });
+
+  it('answers a visitor from the United Kingdom with 451 at a wrong address under /pt too', () => {
+    const uk = { file: 'pt/not-available.html', status: 451 };
+    for (const path of ['/pt', '/pt/nada', '/pt/record']) expect(answer(path, GB), path).toMatchObject(uk);
+    expect(answer('/pt/termos', GB)).toMatchObject({ file: 'pt/termos.html', status: 200 });
   });
 });
 

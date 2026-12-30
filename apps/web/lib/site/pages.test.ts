@@ -1,7 +1,7 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { loadSiteData, SITE_PAGES, sitePages } from '../../src/site/render';
-import { frontPage, openPaths, PAGES, type PageLanguage, type PageRow, pageLink, pagePath } from './pages';
+import { builtPaths, frontPage, openPaths, PAGES, type PageLanguage, type PageRow, pageLink, pagePath } from './pages';
 
 // The one table of public pages (docs/GROWTH.md §2.6; ADR-0045 Deviations of 2026-12-30): each page's address in each
 // language, where it is built, and whether search engines may see it.
@@ -62,6 +62,11 @@ describe('the table of pages', () => {
     const built = PAGES.flatMap((page) => page.built.map((language) => pageLink(page.name, language)));
     expect(built).toHaveLength(10);
     for (const address of built) expect(written).toContain(address);
+  });
+
+  it('the built addresses of a language are the ones its pages are linked at, and no reserved one', () => {
+    expect(builtPaths('en')).toEqual(['/terms', '/privacy', '/risk', '/cookies', '/contact']);
+    expect(builtPaths('pt-PT')).toEqual(['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto']);
   });
 });
 

@@ -26,6 +26,23 @@ test('an unknown path answers 404 with the prerendered not-found page', async ({
   expect(await response.text()).toContain('Nothing here');
 });
 
+// The route under /pt answers before the build's files (ADR-0045, Deviations of 2026-12-30): a wrong address has the
+// page in Portuguese, and every address that exists answers as before, the price page through its middleware included.
+test('an unknown path under /pt/ answers 404 in Portuguese, and the Portuguese pages answer 200', async ({
+  request,
+}) => {
+  const wrong = await request.get('/pt/nada-aqui');
+  expect(wrong.status()).toBe(404);
+  expect(wrong.headers()['x-robots-tag']).toBe('noindex, nofollow');
+  expect(await wrong.text()).toContain('Aqui não há nada');
+  for (const path of ['/pt/record', '/pt/termos', '/pt/risco', '/pt/price']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(await response.text(), path).not.toContain('Aqui não há nada');
+  }
+  expect((await request.head('/pt/price')).status(), 'HEAD /pt/price').toBe(200);
+});
+
 test('each app answers with its own document, and a trailing slash answers 308 to the clean URL', async ({
   request,
 }) => {
