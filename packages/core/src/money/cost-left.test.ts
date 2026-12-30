@@ -25,8 +25,8 @@ describe('cost left in a purchase (docs/DOMAIN.md §3.17)', () => {
     expect(sell(costLeft(money('0.03'), units('2'), 2, 0), '1').parts).toEqual(['0.02']);
   });
 
-  it('rounds to the last digit of a paid figure that has more than the currency', () => {
-    expect(sell(costLeft(money('10.005'), units('3'), 2, 0), '1', '1', '1').parts).toEqual(['3.335', '3.335', '3.335']);
+  it('rounds to the decimals it is given', () => {
+    expect(sell(costLeft(money('10'), units('3'), 0, 0), '1', '1', '1').parts).toEqual(['3', '4', '3']);
   });
 
   it('leaves the cost with the units a fee did not take', () => {
@@ -48,18 +48,19 @@ describe('cost left in a purchase (docs/DOMAIN.md §3.17)', () => {
     expect(sell(more, '1').parts).toEqual(['70']);
   });
 
-  it('rounds later sales to the finer digits of what arrived and leaves what was shown', () => {
-    const more = withMore(sell(costLeft(money('1.01'), units('3'), 2, 4), '2').left, money('9.999'));
-    const { parts, left } = sell(more, '0.0001');
-    expect(parts).toEqual(['0.004']);
-    expect(stillIn(left)).toBe('10.335');
+  it('adds what arrives to the exact rest and not to the one shown', () => {
+    // €0.67 was shown for 0.6733…; half of the 10.3366… left takes the total to 5.8416…
+    const more = withMore(sell(costLeft(money('1.01'), units('3'), 2, 1), '2').left, money('10'));
+    const { parts, left } = sell(more, '0.5');
+    expect(parts).toEqual(['5.17']);
+    expect(stillIn(left)).toBe('5.17');
   });
 
-  it('gives no part below zero when the finer total lies under what was shown', () => {
-    // €0.67 was shown for 0.6666…; the next total is 0.667 at three digits.
-    const more = withMore(sell(costLeft(money('2'), units('3'), 2, 4), '1').left, money('0.001'));
+  it('gives no part below zero when what was shown had been rounded up', () => {
+    // €0.67 was shown for 0.6666…; the next total is 0.6667…
+    const more = withMore(sell(costLeft(money('2'), units('3'), 2, 4), '1').left, money('0.01'));
     const { parts, left } = sell(more, '0.0001', '1.9999');
-    expect(parts).toEqual(['0', '1.331']);
+    expect(parts).toEqual(['0', '1.34']);
     expect(stillIn(left)).toBe('0');
   });
 });
