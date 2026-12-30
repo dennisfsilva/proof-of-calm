@@ -28,7 +28,7 @@ export type WorthLayout = {
   readonly x: (day: number) => number;
   readonly y: (amount: number) => number;
   readonly at: readonly { readonly x: number; readonly y: number }[];
-  /** Oldest first; a band with nothing to draw is left out. */
+  /** Oldest first; a band with nothing to draw is left out. Then the bars of single points, again oldest first. */
   readonly bands: readonly { readonly years: number; readonly path: string }[];
   /** Between two bands, where both are at least 4 px thick. */
   readonly seams: readonly string[];
@@ -40,6 +40,9 @@ const JOINED = 45;
 
 /** The least thickness in px of two bands with a seam between them: thinner ones would turn to hatching. */
 const SEAM = 4;
+
+/** The width in px of a point joined on neither side: a purchase made today, or one day between two holes. */
+const LONE = 2;
 
 /** Two distances in px closer than this are the same one: the places are fractions, and their last digits are rounded. */
 const SAME = 1e-6;
@@ -102,6 +105,18 @@ export function layWorth(shape: WorthShape, box: WorthBox): WorthLayout {
     return { years, path: path.join('') };
   });
 
+  // Before a hole and at the end nothing leaves a point, so what begins there stands as a bar, with all that lies on it.
+  // A younger band can end at that point below its bar's foot, so the bars are drawn over every band.
+  const bars = stack.map(({ years, values, low, high }) => {
+    const path = values.map((value, index) => {
+      if (value === 0 || isNear[index + 1] === true || high.come[index] === high.leave[index]) return '';
+      const left = clamp(x(days[index] ?? 0) - LONE / 2, 0, box.end - LONE);
+      const [foot, top] = [low, high].map(({ leave }) => written(y(leave[index] ?? 0)));
+      return `M${written(left)} ${foot}V${top}H${written(left + LONE)}V${foot}Z`;
+    });
+    return { years, path: path.join('') };
+  });
+
   const isThick = (value: number) => zero - y(value) >= SEAM;
   const seams = stack.map(({ values, joined, high }, band) => {
     const above = stack.slice(band + 1);
@@ -129,7 +144,7 @@ export function layWorth(shape: WorthShape, box: WorthBox): WorthLayout {
     x,
     y,
     at: shape.points.map(({ day, value }) => ({ x: x(day), y: y(value) })),
-    bands: bands.filter(({ path }) => path !== ''),
+    bands: [...bands, ...bars].filter(({ path }) => path !== ''),
     seams: seams.filter((path) => path !== ''),
     steps: steps.length === 0 ? '' : `${steps.join('')}H${written(x(shape.to))}`,
   };
