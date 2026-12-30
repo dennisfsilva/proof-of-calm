@@ -23,14 +23,14 @@ function Mail({ address, className, children }: MailProps) {
   );
 }
 /** On a line of its own a link is 44 px high; the negative margin keeps the row as tall as the others. */
-const ROW_LINK = '-my-2.5 inline-block py-2.5';
+const ROW_LINK = '-my-2.5 inline-block max-w-full py-2.5';
 
-/** A name and its value on one line; where larger text leaves no room for both, the value goes under the name. */
+/** A name and its value on one line; where that leaves no room for the longest word of the value, it goes under the name. */
 function Field({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap gap-x-4 border-line border-t pt-2.5 pb-2.75">
       <dt className="shrink-0 basis-[max(7.5em,28%)] text-ink-2">{name}</dt>
-      <dd className="wrap-anywhere min-w-0 flex-[1_1_7em]">{children}</dd>
+      <dd className="wrap-break-word max-w-full flex-[1_1_7em]">{children}</dd>
     </div>
   );
 }

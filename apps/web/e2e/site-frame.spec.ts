@@ -127,6 +127,34 @@ test('Contact is read with its addresses whether they are marks or the real ones
   }
 });
 
+/** The words in the elements that stand on more than one line. */
+const brokenWords = (elements: Element[]) =>
+  elements.flatMap((element) => {
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const broken: string[] = [];
+    for (let node = text.nextNode(); node; node = text.nextNode())
+      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0]+/g)) {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) broken.push(word);
+      }
+    return broken;
+  });
+
+for (const path of PAGES.filter((path) => path !== PAGES[0]))
+  for (const width of [360, 375])
+    test(`${path}: at ${width} px the address in the list stands on one line`, async ({ page }) => {
+      await fillAddresses(page, path);
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      const row = page.locator('dd').filter({ hasText: '@' });
+      await expect(row).toHaveCount(1);
+      expect(await row.evaluateAll(brokenWords), 'no address is broken').toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
+    });
+
 const LARGE = [
   ...PAGES.map((path) => ({ path, filled: false })),
   ...PAGES.filter((path) => path !== PAGES[0]).map((path) => ({ path, filled: true })),
@@ -143,25 +171,12 @@ for (const { path, filled } of LARGE)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
-    const headings = await page.locator('h1, h2').evaluateAll((elements) =>
-      elements.map((element) => {
-        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        const broken: string[] = [];
-        for (let node = text.nextNode(); node; node = text.nextNode())
-          for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0]+/g)) {
-            const range = document.createRange();
-            range.setStart(node, index);
-            range.setEnd(node, index + word.length);
-            if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) broken.push(word);
-          }
-        return { broken, size: Number(getComputedStyle(element).fontSize.replace('px', '')) };
-      }),
+    const headings = page.locator('h1, h2');
+    expect(await headings.evaluateAll(brokenWords), 'no word of a heading is broken').toEqual([]);
+    const sizes = await headings.evaluateAll((elements) =>
+      elements.map((element) => Number(getComputedStyle(element).fontSize.replace('px', ''))),
     );
-    expect(
-      headings.flatMap(({ broken }) => broken),
-      'no word of a heading is broken',
-    ).toEqual([]);
-    const [title = 0, ...sections] = headings.map(({ size }) => size);
+    const [title = 0, ...sections] = sizes;
     for (const size of sections) expect(size, 'a section under the title').toBeLessThanOrEqual(title);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
