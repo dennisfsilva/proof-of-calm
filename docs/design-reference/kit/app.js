@@ -10,9 +10,10 @@
      to Home). Every browser on an iPhone is that engine, so there whoever asks for it finds nothing and the screens simply change. */
   if (/^Apple/.test(root.navigator.vendor)) Object.defineProperty(doc, 'startViewTransition', { value: undefined, configurable: true });
   const CHOICES = {
-    person: ['new', 'steady', 'monthly', 'long', 'many', 'none'],
+    person: ['new', 'steady', 'monthly', 'long', 'many', 'mixed', 'sold', 'large', 'none'],
     day: ['birthday', 'ordinary', 'down', 'down2'],
-    country: ['pt', 'ie'],
+    /* xx is any other country; none is a device that suggests nothing */
+    country: ['pt', 'es', 'fr', 'de', 'ie', 'it', 'nl', 'us', 'xx', 'none'],
     lang: ['en', 'pt'],
     theme: ['auto', 'light', 'dark'],
     hide: ['', '1'],
@@ -20,11 +21,69 @@
     sample: ['', '1'],
     app: ['open', 'soon'],
   };
+  /* What a screen looks like when something is not as usual: value, name in the switch, the screen it is drawn on, what else it needs.
+     A value that nobody has drawn yet shows the approved screen. */
+  const STATES = {
+    'Every page': [
+      ['aside', 'Entries that could not be read', 'home'],
+      ['aside1', 'One entry that could not be read', 'home'],
+      ['ready', 'A new version is ready', 'home'],
+      ['trial', 'Being tested', 'home'],
+      ['newer', 'Saved by a newer version', 'home'],
+      ['shut', 'The record does not open', 'home'],
+      ['unloaded', 'A page that did not load', 'holdings'],
+      ['refused', 'A browser that keeps nothing', 'first', { person: 'none' }],
+    ],
+    'Home and the chart': [
+      ['older', 'An older close', 'home'],
+      ['noprices', 'No prices yet', 'home'],
+      ['missing', 'One coin without a price', 'home'],
+      ['rulechange', 'The rule changed', 'home'],
+    ],
+    'Purchase, sale, transfer': [
+      ['coins', 'The search for a coin', 'add'],
+      ['nocoin', 'A coin that is not here', 'add'],
+      ['nocost', 'A purchase of unknown cost', 'add'],
+      ['note', 'With a note', 'add'],
+      ['early', 'Before the first price', 'add'],
+      ['full', 'No room to save', 'add'],
+      ['few', 'A place that held too little', 'sale'],
+      ['needs', 'A later sale needs it', 'sale/s1', { person: 'steady' }],
+      ['gone', 'Deleted in another tab', 'edit/p1'],
+    ],
+    'A purchase, Plan, Settings': [
+      ['draft', 'A draft law, in Germany', 'purchase/p1', { country: 'de' }],
+      ['review', 'The rule is being checked', 'purchase/p1'],
+      ['waiting', 'A year whose close is not out', 'purchase/p1'],
+      ['oldplan', 'An older plan of several coins', 'plan'],
+      ['currency', 'A country with another currency', 'settings'],
+      ['moved', 'The country moved a figure', 'settings'],
+      ['asked', 'Storage: the browser is asked', 'settings'],
+      ['agreed', 'Storage: it agreed', 'settings'],
+      ['declined', 'Storage: it declined', 'settings'],
+    ],
+    Files: [
+      ['match', 'Is it one you have?', 'import'],
+      ['place', 'Is it the same place?', 'import'],
+      ['where', 'Where did it go?', 'import'],
+      ['leftout', 'What was left out', 'import'],
+      ['wrong', 'The wrong file', 'import'],
+      ['nothing', 'Nothing new in the file', 'import'],
+      ['both', 'Entries on both sides', 'restore'],
+      ['taxyear', 'For one tax year', 'export'],
+      ['entry', 'In the calendar', 'calendar'],
+    ],
+  };
+  const stateOf = Object.fromEntries(Object.values(STATES).flat().map(([v, , to, also]) => [v, { to, also }]));
+  CHOICES.state = ['', ...Object.keys(stateOf)];
+  /* What the country's profile says of the time a purchase is held (packages/content/jurisdictions, holdingRule): Portugal counts 365
+     days, Germany and the United States more than a year, the other five have no such rule; nobody has checked another country's. */
+  const RULES = { pt: 'days', de: 'year', us: 'year-lower', es: 'none', fr: 'none', ie: 'none', it: 'none', nl: 'none', xx: 'unknown', none: 'unknown' };
   const SCREENS = ['landing', 'first', 'home', 'holdings', 'purchase', 'chart', 'marks', 'add', 'transactions', 'plan', 'settings', 'strip', 'coin', 'entry', 'edit', 'sale', 'transfer', 'planedit', 'calendar', 'import', 'export', 'backup', 'restore', 'move', 'install', 'help', 'about', 'keys', 'month', 'year', 'pricing', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
   /** The pages of the site, which anyone can open without a record. Nobody's sample is being looked at there, and the app's keys are not theirs. */
   const PUBLIC = ['landing', 'pricing', 'keep', 'guide', 'answer', 'terms', 'privacy', 'risk', 'cookies', 'contact', 'uk', 'offline', 'notfound', 'icons', 'share'];
-  const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', app: 'open', screen: 'landing', arg: '' };
-  const extra = { new: [], steady: [], monthly: [], long: [], many: [], none: [] };
+  const state = { person: 'steady', day: 'ordinary', country: 'pt', lang: 'en', theme: 'auto', hide: '', device: 'other', sample: '', app: 'open', state: '', screen: 'landing', arg: '' };
+  const extra = Object.fromEntries(CHOICES.person.map((k) => [k, []]));
   /* what was changed or deleted in the page, and a plan that was set in it, for each person */
   const over = Object.fromEntries(Object.keys(extra).map((k) => [k, { patch: {}, gone: new Set(), plan: undefined }]));
   let version = 0;
@@ -59,6 +118,8 @@
   const coinModel = (coin) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], only: coin });
   /** The record as it stood at the close of a day in the past. */
   const modelAt = (date) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], today: date, asOf: date });
+  /** The record read in another way: { asOf } for an older close, { today } for another day, { only } for one coin. */
+  const modelWith = (o) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], ...o });
   const rows = () => P.rowsOf(state.person, state.day, extra[state.person], over[state.person]);
   /** Tries a record with other rows and gives it back, or null when it no longer adds up: a sale of what is not there. */
   const attempt = (change) => {
@@ -118,6 +179,8 @@
       M: model(),
       /** Portugal has a holding period; Ireland has none, and there the subject does not exist. */
       rule: state.country === 'pt',
+      /** 'days' (365 of them), 'year' (more than one, then no tax), 'year-lower' (then a lower rate), 'none' or 'unknown'. */
+      ruleKind: RULES[state.country],
       /** Wrap every euro, unit and percentage of the person's in this: it leaves the page when amounts are hidden. */
       amt: (text, cls) => (hidden ? (/ (BTC|ETH)$/.test(String(text).replace(/\u00a0/g, ' ')) ? mask.replace('class="amt"', 'class="amt is-units"') : mask) : `<span class="amt${cls ? ' ' + cls : ''}">${text}</span>`),
       /** The same for SVG text and aria labels. */
@@ -307,9 +370,9 @@
     set(patch);
   });
   const LABELS = {
-    person: ['Person', { new: 'A week in', steady: 'Three years', monthly: 'Every month', long: 'Eleven years', many: 'Over a thousand purchases', none: 'An empty record' }],
+    person: ['Person', { new: 'A week in', steady: 'Three years', monthly: 'Every month', long: 'Eleven years', many: 'Over a thousand purchases', mixed: 'Every odd purchase', sold: 'Everything sold', large: 'A very large record', none: 'An empty record' }],
     day: ['Day', { birthday: 'A purchase gets a year older', ordinary: 'An ordinary day', down: 'A day well down', down2: 'The second hard day' }],
-    country: ['Country', { pt: 'Portugal (365 days)', ie: 'Ireland (no rule)' }],
+    country: ['Country', { pt: 'Portugal (365 days)', de: 'Germany (more than a year)', us: 'United States (a lower rate after a year)', es: 'Spain (no rule)', fr: 'France (no rule)', ie: 'Ireland (no rule)', it: 'Italy (no rule)', nl: 'Netherlands (no rule)', xx: 'Another country (not checked)', none: 'The device suggests none' }],
     lang: ['Language', { en: 'English', pt: 'Português' }],
     device: ['Device', { other: 'A computer or Android', iphone: 'iPhone, in Safari', installed: 'iPhone, installed' }],
     sample: ['Whose data', { '': 'Their own', 1: 'A sample, being looked at' }],
@@ -337,16 +400,26 @@
       :focus-visible{outline:2px solid #9cf;outline-offset:2px}
     </style><details><summary>Mock-up</summary><div class="p">
       <label>Screen<select data-k="screen">${Object.entries(names).map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
+      <label>State<select data-k="state"><option value="">As approved</option>${Object.entries(STATES).map(([group, list]) => `<optgroup label="${group}">${list.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`).join('')}</select></label>
       ${Object.keys(LABELS).map(row).join('')}<button type="button">Close</button></div></details>`;
     shadow.addEventListener('change', (e) => {
       const k = e.target.dataset.k;
       if (k === 'screen') go(e.target.value);
+      else if (k === 'state') show(e.target.value);
       else set({ [k]: e.target.value });
     });
     shadow.querySelector('button').addEventListener('click', () => (shadow.querySelector('details').open = false));
     doc.body.append(host);
     panel = shadow;
     paintSwitch();
+  }
+  /** A state is chosen together with the screen it is drawn on; its record must have something in it, unless it asks for the empty one. */
+  function show(value) {
+    const { to, also } = stateOf[value] ?? {};
+    if (!to) return set({ state: '' });
+    const [screen, arg = ''] = to.split('/');
+    history.replaceState(null, '', '#' + to);
+    set({ ...(state.person === 'none' ? { person: 'steady' } : {}), state: value, screen, arg, ...also });
   }
   function paintSwitch() {
     if (panel) for (const s of panel.querySelectorAll('select')) s.value = state[s.dataset.k];
@@ -390,6 +463,7 @@
     adder,
     coinModel,
     modelAt,
+    modelWith,
     rows,
     attempt,
     commit,
