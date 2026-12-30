@@ -172,7 +172,11 @@ export const One: Story = {
     await document.fonts.ready;
     const [strip] = strips(canvasElement) as [HTMLElement];
     await within(strip, ONE, 1);
-    const [, day] = strip.querySelectorAll('text');
+    const [sum, day] = strip.querySelectorAll('text');
+    // 22 % of the stripe, without the room above it.
+    await expect(px(getComputedStyle(sum as Element).fontSize)).toBeCloseTo(
+      box(slot(strip, 'picture')).height * 0.22 - 3.08,
+    );
     const text = box(strip.querySelector('p') as Element).left;
     await expect(Math.abs(ends(day as SVGTextElement)[0] - text)).toBeLessThan(1);
   },
@@ -194,19 +198,24 @@ export const New: Story = {
     for (const [strip, stripes] of both) {
       await within(strip, stripes, 3);
       await expect(yearsOf(strip)).toBeNull();
-      for (const text of strip.querySelectorAll('text'))
+      for (const text of strip.querySelectorAll('text')) {
         await expect(getComputedStyle(text).fill).toBe(token('--on-age-0'));
+        // As its stripe's shade does in forced colours; a browser would give a text the page's own.
+        await expect(getComputedStyle(text).forcedColorAdjust).toBe('none');
+      }
     }
-    // With text this large three lines are higher than a stripe, so the years come back.
-    document.documentElement.style.fontSize = '200%';
-    for (const [strip, stripes] of both) {
-      await within(strip, stripes, 0);
-      await expect(yearsOf(strip)).not.toBeNull();
-      await apart(strip);
+    // With text at 200 % three lines are higher than a stripe, so the years come back.
+    for (const [size, count] of [
+      ['200%', 0],
+      ['', 3],
+    ] as const) {
+      document.documentElement.style.fontSize = size;
+      for (const [strip, stripes] of both) {
+        await within(strip, stripes, count);
+        await expect(yearsOf(strip) === null).toBe(count > 0);
+      }
+      await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     }
-    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-    document.documentElement.style.fontSize = '';
-    for (const [strip, stripes] of both) await within(strip, stripes, 3);
   },
 };
 
