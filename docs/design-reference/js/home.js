@@ -6,18 +6,18 @@ const chartRoom = (host, below, least, most) => within(innerHeight - host.getBou
 function homeHTML(c, { behind = false } = {}) {
   const M = pricedOf(c), P = M.counted ?? M, none = !M.held.length, young = isYoung(M), long = !M.unpriced && P.value > 8 * P.invested && yearsHeld(P).length > 1;
   const H1 = behind ? 'p' : 'h1';
-  const strip = own.strip ? `<div class="strip-host${behind ? '' : ' is-shared'}"></div>` : '';
+  const strip = own.strip && !none ? `<div class="strip-host${behind ? '' : ' is-shared'}"></div>` : '';
   const chart = young
-    ? `<section class="mine" aria-labelledby="h-mine"><h2 id="h-mine">${Cap(monthsOf(c, M))}</h2>${monthHTML(c, M)}<p class="quiet">${c.t(`On <b>${c.f.date(chartFrom(M), { noYear: true })}</b> the record is a month old, and its chart begins.`, `A <b>${c.f.date(chartFrom(M), { noYear: true })}</b> o registo faz um mês e o gráfico começa.`)}</p></section>`
+    ? none ? '' : `<section class="mine" aria-labelledby="h-mine"><h2 id="h-mine">${Cap(monthsOf(c, M))}</h2>${monthHTML(c, M)}<p class="quiet">${c.t(`On <b>${c.f.date(chartFrom(M), { noYear: true })}</b> the record is a month old, and its chart begins.`, `A <b>${c.f.date(chartFrom(M), { noYear: true })}</b> o registo faz um mês e o gráfico começa.`)}</p></section>`
     : M.unpriced ? ''
     : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(c, P)}<a class="icon-btn" href="${c.href('chart')}" aria-label="${c.t('Open the chart large', 'Abrir o gráfico em grande')}">${icon('large', 22)}</a></div>
       <div class="chart-host" data-chart="value"></div>${rangesHTML(c, P, rangeOn(P))}
-      ${long ? '' : `<details class="as-table"><summary>${icon('down', 20)}${c.w.table}</summary>${yearsHTML(c, P)}</details>`}</section>`;
+      ${long || none ? '' : `<details class="as-table"><summary>${icon('down', 20)}${c.w.table}</summary>${yearsHTML(c, P)}</details>`}</section>`;
   const table = long ? `<section class="by-year" aria-labelledby="h-by-year"><h2 id="h-by-year">${c.t('By year of purchase', 'Por ano de compra')}</h2>${yearsHTML(c, P)}</section>` : '';
   return `<${H1} class="vh">${c.w.nav.home}</${H1}>
-    <div class="home${young ? ' is-young' : ''}${long ? ' is-long' : ''}${own.strip ? '' : ' no-strip'}">
+    <div class="home${young ? ' is-young' : ''}${long ? ' is-long' : ''}${own.strip ? '' : ' no-strip'}${none ? ' is-sold' : ''}">
       <div class="say" data-readout></div>
-      <div class="strip-part">${strip}<div class="line"></div></div>
+      ${none ? '' : `<div class="strip-part">${strip}<div class="line"></div></div>`}
       ${dueHTML(c, M)}
       ${chart}${table}
       <div class="aside">${coinsHTML(c, M)}${datesHTML(c, M)}</div><div class="below">${backHTML(c)}${backwardsHTML(c, M)}</div>
