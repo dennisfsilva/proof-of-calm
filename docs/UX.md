@@ -336,7 +336,7 @@ statement.
 | / | Search transactions | Page Up, Page Down | A long step forward or back, along the strip or the chart |
 | H | Hide or show amounts | Home, End | To the start or the end of the strip or the chart |
 | ? | This list | Enter | Open the raised stripe |
-| Esc | Put a raised stripe down, then close | | |
+| Esc | Put a raised stripe down, or the chart back on its last day, then close | | |
 
 Single keys can be turned off in Settings, which WCAG 2.1.4 asks for.
 
@@ -347,12 +347,13 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 - **Nothing is said by colour alone.** A stripe's age is in words, in a gap or in a notch as well; less and more are
   words and a sign.
 - Each stripe is a named thing for a screen reader: "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00." The
-  chart reads each day aloud and has its table.
+  chart reads aloud each day it draws, and has its table.
 - The strip is one Tab stop, on the purchase where the keys were last, at first the newest. The keys of §9 go along it,
   and a long step is ten purchases. Escape puts the raised stripe down and keeps the place; pressed again, it closes the
   panel around it.
-- The chart is one Tab stop too, at rest on its last day. An arrow key goes one step: a day, a week or a month,
-  whichever the chart is drawn in. A long step is twelve of them.
+- The chart is one Tab stop too, at rest on its last day. An arrow key goes to the next or the previous day drawn. That
+  is a day, a week or a month away, or nearer around a purchase, a sale or the highest day, so each step says its date.
+  A long step is twelve days drawn. Escape goes back to the last day.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
   past raises nothing. Under a mouse a stripe rises by itself and a click opens it.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.

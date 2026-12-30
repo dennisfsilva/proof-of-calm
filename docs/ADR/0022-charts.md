@@ -102,3 +102,7 @@ None.
 - 2026-12-30: the strip of purchases has a list of named links, one for each stripe, and neither `role="img"` nor a
   table. A purchase can be opened, which a picture with one name does not offer, and the names say what a table would
   (`docs/DESIGN.md` §8, Strip).
+- 2026-12-30: the picture of what a record is worth over time (`WorthChart`) has no `role="img"` and no `<desc>` either.
+  The drawing is hidden from a screen reader. The page says the same in words, a range input over the picture reads it
+  day by day, and the table by year of purchase is its table. Its words are SVG text and not HTML: they give way to one
+  another and to the picture, so what draws the one has to place the other (`docs/DESIGN.md` §8, WorthChart).
