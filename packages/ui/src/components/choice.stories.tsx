@@ -240,6 +240,11 @@ export const LargeText: Story = {
   },
 };
 
+/** The play sets the size, since the preview's text-size toolbar sets its own when the story mounts. */
+const setTextSize = (size: '200%' | '') => {
+  document.documentElement.style.fontSize = size;
+};
+
 /** How wide the group shows each option, the lines between them left out. */
 const widths = (group: HTMLElement) =>
   options(group).map((option) => {
@@ -250,9 +255,7 @@ const widths = (group: HTMLElement) =>
 // The chart's ranges: equal widths, small type and no wider than 420 px, in the columns of a phone of 320 px, of one of
 // 360 px and of a wide screen. At 200 % text the six take a second row.
 export const Ranges: Story = {
-  beforeEach: () => () => {
-    document.documentElement.style.fontSize = '';
-  },
+  beforeEach: () => () => setTextSize(''),
   render: () => (
     <div className="flex flex-col gap-stack-lg">
       {['w-[280px]', 'w-[320px]', 'w-full'].map((width) => (
@@ -285,7 +288,7 @@ export const Ranges: Story = {
     }
     await expect(groups.flatMap(cut)).toEqual([]);
 
-    document.documentElement.style.fontSize = '200%';
+    setTextSize('200%');
     await expect(groups.slice(0, 3).map(rows)).toEqual([2, 2, 1]);
     await expect(groups.flatMap(cut)).toEqual([]);
     await expect(groups.flatMap(narrow)).toEqual([]);

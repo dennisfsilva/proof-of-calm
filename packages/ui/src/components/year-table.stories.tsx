@@ -68,13 +68,16 @@ const LONGEST: YearTableProps = {
   foot: foot('Tudo', '1 234 567,89 €', '1 234 567,89 €'),
 };
 
+/** The play sets the size, since the preview's text-size toolbar sets its own when the story mounts. */
+const setTextSize = (size: '200%' | '') => {
+  document.documentElement.style.fontSize = size;
+};
+
 const meta = {
   title: 'Components/YearTable',
   component: YearTable,
   args: ELEVEN,
-  beforeEach: () => () => {
-    document.documentElement.style.fontSize = '';
-  },
+  beforeEach: () => () => setTextSize(''),
 } satisfies Meta<typeof YearTable>;
 
 export default meta;
@@ -259,7 +262,7 @@ export const LargeText: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    document.documentElement.style.fontSize = '200%';
+    setTextSize('200%');
     const [longest, given] = canvas.getAllByRole('table') as [HTMLElement, HTMLElement];
     for (const table of [longest, given]) {
       await expect(stacked(table)).toBe(true);
