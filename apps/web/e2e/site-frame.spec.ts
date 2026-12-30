@@ -162,10 +162,15 @@ const brokenWords = (elements: Element[]) =>
     const broken: string[] = [];
     for (let node = text.nextNode(); node; node = text.nextNode())
       for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0\u00ad]+/g)) {
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + word.length);
-        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) broken.push(word);
+        // Letter by letter, each by its last box: Chromium gives the hyphen it draws at the end of a line to the letter
+        // after it, as a first box.
+        const lines = Array.from(word, (_, letter) => {
+          const range = document.createRange();
+          range.setStart(node, index + letter);
+          range.setEnd(node, index + letter + 1);
+          return [...range.getClientRects()].at(-1)?.top;
+        }).filter((top) => top !== undefined);
+        if (new Set(lines.map(Math.round)).size > 1) broken.push(word);
       }
     return broken;
   });
