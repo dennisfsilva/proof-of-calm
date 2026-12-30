@@ -129,7 +129,7 @@ const thisOne = (c, p) => (p.group ? {
   v: c.f.time(p.date), age: true,
   b: c.t(`Bought ${c.f.date(p.date)} for ${c.amt(c.f.money(p.paid))}.`, `Comprada a ${c.f.date(p.date)} por ${c.amt(c.f.money(p.paid))}.`) + (p.soldUnits ? c.t(' Part of it was sold.', ' Uma parte foi vendida.') : ''),
 });
-const sayHTML = (s) => `<p class="say-a">${s.a}</p><p class="say-v${s.age ? ' is-age' : ''}" style="--n:${chars(s.v)}"><span>${s.v}</span></p><p class="say-b tells">${s.b}</p>`;
+const sayHTML = (s) => `<p class="say-a">${s.a}</p><p class="say-v${s.age ? ' is-age' : ''}${s.words ? ' is-words' : ''}" style="--n:${chars(s.v)}"><span>${s.v}</span></p><p class="say-b tells">${s.b}</p>`;
 /** Room for the longest sentence that a finger can bring up, so that nothing below it ever moves: one of every length is tried. */
 function roomIn(say, c, M, flat, days) {
   const kinds = new Map(), add = (html) => { const wide = html.replace(/>[^<]+/g, (x) => x.replace(/\d/g, '8')).replace(/^[^<]+/, (x) => x.replace(/\d/g, '8')); kinds.set(wide.replace(/<[^>]+>/g, '').replace(/[a-zç]+/gi, (x) => x.length), wide); };
@@ -220,9 +220,9 @@ function inWords(c, input, short = false) {
 const aheadHTML = (c, day, text, href, id = '') => `<li><a class="ahead" href="${href}"${id ? ` data-open="${id}"` : ''}><b class="nw">${day}</b><span>${text}</span>${icon('next', 20, 2)}</a></li>`;
 /** What a coin is worth, or in a quiet word that it has no price; when none has, the sentence above has said so once for all of them. */
 const coinValue = (c, M, k) => (M.unpriced ? '' : M.without?.includes(k.coin) ? `<span class="coin-value is-unsaid">${noPriceText(c)}</span>` : `<span class="coin-value t">${c.amt(c.f.money(k.value))}</span>`);
-const coinsHTML = (c, M) => `<section class="coins" aria-labelledby="h-coins"><h2 id="h-coins">${c.t('What you hold', 'O que tens')}</h2>
+const coinsHTML = (c, M) => (!M.coins.length ? '' : `<section class="coins" aria-labelledby="h-coins"><h2 id="h-coins">${c.t('What you hold', 'O que tens')}</h2>
   <ul>${M.coins.map((k) => `<li><a class="coin" href="${c.href('coin', k.coin)}"><span class="coin-name">${POC.name[k.coin]}</span>${coinValue(c, M, k)}<span class="coin-units t">${c.amt(c.f.units(k.units, k.coin))}</span>${icon('next', 20, 2)}</a></li>`).join('')}</ul>
-  <p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p></section>`;
+  <p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p></section>`);
 
 /* ---------- what is due ---------- */
 const planAmount = (c, M) => c.amt(c.f.money(M.plan.euros * 100, { round: true }));

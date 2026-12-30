@@ -157,10 +157,10 @@ function chartHTML(c) {
   if (M.empty) return `<div class="nothing"><p>${c.w.empty}</p></div>`;
   if (isYoung(M)) { const day = chartFrom(M); return `<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div><p class="told">${c.t(`The chart begins on ${c.f.date(day)}, when your record is a month old. A week of prices says very little.`, `O gráfico começa a ${c.f.date(day)}, quando o teu registo fizer um mês. Uma semana de preços diz muito pouco.`)}</p><ul class="rows is-short">${M.held.map((p) => rowHTML({ ...c, rule: false }, p, 1)).join('')}</ul></div>`; }
   if (M.unpriced) return '<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div></div>';
-  return `<div class="big"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div>
+  return `<div class="big"><div class="say" data-readout></div>${M.held.length ? '<div class="strip-host is-shared"></div><div class="line"></div>' : ''}
     <section class="big-chart" aria-label="${c.t('Value over time', 'Valor ao longo do tempo')}">${sinceHTML(c, P)}<div class="chart-host" data-chart="value"></div>${rangesHTML(c, P, rangeOn(P))}<p class="quiet pace"></p></section>
     <section class="told-days" aria-labelledby="h-told"><h2 id="h-told">${c.t('On those days', 'Nesses dias')}</h2><ol></ol></section>
-    <section class="by-year" aria-labelledby="h-by"><h2 id="h-by">${c.t('By year of purchase', 'Por ano de compra')}</h2>${yearsHTML(c, P)}</section></div>`;
+    ${M.held.length ? `<section class="by-year" aria-labelledby="h-by"><h2 id="h-by">${c.t('By year of purchase', 'Por ano de compra')}</h2>${yearsHTML(c, P)}</section>` : ''}</div>`;
 }
 function mountBig(c, root) {
   const M = pricedOf(c), P = M.counted ?? M;
