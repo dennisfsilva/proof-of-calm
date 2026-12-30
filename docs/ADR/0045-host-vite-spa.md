@@ -2010,3 +2010,5 @@ D8) once `PUBLISH.display` is on.
   link to Risk on a Portuguese page leads to the Portuguese one. No German Risk page is built. Its table of falls is
   now the site's own (`apps/web/src/site/falls.tsx`), in the language of the page, and no longer comes from the
   planner's Learn, whose words are English.
+- **2026-12-30, Terms has the new look**, at `/terms` and `/pt/termos` (M4, #878), with the canonical and `hreflang` links
+  that come with it. No German Terms page is built.
