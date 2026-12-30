@@ -133,6 +133,8 @@ async function standClear(chart: Element) {
       ? [`${word.text} is on the line`]
       : []),
   ]);
+  const ticks = [...chart.querySelectorAll('[data-slot="worth-days"] rect')].map(box);
+  if (ticks.some((tick) => tick.left < left - 0.01 || tick.right > right + 0.01)) faults.push('A tick is cut');
   await expect(faults).toEqual([]);
 }
 
