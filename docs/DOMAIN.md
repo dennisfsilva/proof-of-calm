@@ -2287,6 +2287,8 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
   `leapYearBefore(acquired, 365)` names the leap year whose 29 February makes a rule of 365 days end the
   day before a full year: 2024 for a purchase of 1 March 2023, whose 365th day is 29 February 2024 and
   which is a year old on 1 March. It is `null` when both fall on one day, and for a rule of any other length.
+- `firstWeeks(first, today)` gives the weeks, Monday to Sunday, from the first purchase's to today's. They end on
+  `addMonthsClamped(first, 1)`, when the chart begins: 28 February 2027 for a first purchase of 31 January.
 - Holding periods in `days` are counted in calendar days from the purchase date; in `years`, eligibility
   starts the day after the anniversary.
 - Tests cover: month ends, leap years (2028 is one; 2100 is not), `buyDay` 28 in February, DST
