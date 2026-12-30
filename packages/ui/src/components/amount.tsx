@@ -25,6 +25,11 @@ function AmountsHidden({ hidden, word, children }: { hidden: boolean; word: stri
   return <Amounts value={{ state: hidden ? 'hidden' : 'shown', word, kept: false }}>{children}</Amounts>;
 }
 
+/** Whether amounts are hidden here, for a picture that draws them itself. */
+function useAmountsHidden(): boolean {
+  return use(Amounts).state === 'hidden';
+}
+
 /** One amount, as the formatter wrote it. `units` for a number of units in a list of facts: its bar is wider. */
 function Amount({ children, units = false }: { children: string; units?: boolean }) {
   const { state, word, kept } = use(Amounts);
@@ -76,4 +81,4 @@ function Steady({ say, className }: SteadyProps) {
   );
 }
 
-export { Amount, AmountsHidden, Steady };
+export { Amount, AmountsHidden, Steady, useAmountsHidden };

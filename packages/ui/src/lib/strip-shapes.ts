@@ -121,9 +121,27 @@ function stripeShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   ];
 }
 
-function wordShapes(spoken: readonly SpokenWords[], { cells }: StripLayout, frame: StripFrame): Shape[] {
+function wordShapes(
+  spoken: readonly SpokenWords[],
+  { cells }: StripLayout,
+  frame: StripFrame,
+  hidden: boolean,
+): Shape[] {
   return spoken.map(({ index, words, x, from, big, small }) => {
     const place = textAt(x, from, frame);
+    const { dx: beside = 0, ...edge } = place;
+    // As high as the figures were, and as wide for any amount.
+    const bar: Shape = {
+      tag: 'rect',
+      attrs: {
+        ...edge,
+        y: 0.58 * big,
+        width: 2.5 * big,
+        height: 0.72 * big,
+        rx: 1.5,
+        transform: `translate(${beside})`,
+      },
+    };
     const amount: Shape = {
       tag: 'text',
       // Half a px to the left, where a figure looks level with the letters under it.
@@ -141,7 +159,7 @@ function wordShapes(spoken: readonly SpokenWords[], { cells }: StripLayout, fram
         // Forced colours leave the shade, so they leave the ink that is read on it.
         class: cn(ageShade(cells[index]?.years ?? 0).ink, 'translate-y-(--strip-rise) *:forced-color-adjust-none'),
       },
-      inside: [amount, ...under],
+      inside: [hidden ? bar : amount, ...under],
     };
   });
 }
@@ -176,10 +194,11 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
   ];
 }
 
-export function stripPicture(stripes: readonly StripeFace[], frame: StripFrame): StripPicture {
+/** While `hidden`, a bar stands for each amount, and no shape holds the figure. */
+export function stripPicture(stripes: readonly StripeFace[], frame: StripFrame, hidden: boolean): StripPicture {
   const layout = layStripes(stripes, frame.box);
   const said = stripes.map(({ words }) => words);
-  const words = wordShapes(stripeWords(said, layout, frame.box, frame), layout, frame);
+  const words = wordShapes(stripeWords(said, layout, frame.box, frame), layout, frame, hidden);
   return {
     layout,
     stripes: stripeShapes(layout, frame),

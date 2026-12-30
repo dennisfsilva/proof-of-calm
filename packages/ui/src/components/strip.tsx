@@ -2,6 +2,7 @@ import { createElement, Fragment, type ReactElement, useLayoutEffect, useRef, us
 import { measureStrip, watchStrip } from '#lib/strip-measure';
 import { raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
+import { useAmountsHidden } from './amount';
 
 // The purchases still held, as stripes (docs/DESIGN.md §8). The server's picture fits any width; the browser measures
 // before the first paint and draws in px.
@@ -45,7 +46,7 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
     return watchStrip(strip, measure);
   }, []);
 
-  const picture = stripPicture(stripes, frame);
+  const picture = stripPicture(stripes, frame, useAmountsHidden());
   const bars = raisedShapes(
     picture,
     stripes.findIndex(({ id }) => id === raised),
