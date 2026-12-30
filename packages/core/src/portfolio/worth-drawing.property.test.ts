@@ -3,7 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { anEntry, BTC, date, ETH, money, restartIds, units } from '../../test/builders';
 import { WORTH_RANGES } from '../constants';
 import { addDays, type CalendarDate, daysBetween, epochDay } from '../dates/calendar';
-import { abs, compare, decimal, type Money, max, minus, type Price, product, type Ratio, sum } from '../money/decimal';
+import {
+  abs,
+  compare,
+  decimal,
+  type Money,
+  max,
+  minus,
+  type Price,
+  product,
+  quotient,
+  type Ratio,
+  round,
+  sum,
+} from '../money/decimal';
 import { defined } from '../result';
 import type { Entry } from '../schema/entry';
 import type { PriceHistories, PriceHistory } from '../schema/prices';
@@ -13,7 +26,7 @@ import { type AxisDates, axisDates, moneyLines } from './worth-axis';
 import { ageBands } from './worth-bands';
 import { worthDays } from './worth-days';
 import { worthDrawing } from './worth-drawing';
-import { worthView } from './worth-view';
+import { type WorthView, worthView } from './worth-view';
 
 // docs/DOMAIN.md §3.20. The models share no arithmetic with worth-axis.ts and worth-drawing.ts: the lines are looked up
 // in a written list of steps, the dates are found by walking every day, and the parts are taken back to amounts.
@@ -185,7 +198,40 @@ const NO_POINT: World = {
   most: 2,
 };
 
+/** Parts of an axis: every other half step of the sixth place is a tie, and the rest lie anywhere. */
+const share = fc.oneof(
+  fc.integer({ min: 0, max: 2_000_000 }).map((halves) => decimal<Ratio>((halves / 2_000_000).toFixed(7))),
+  fc.integer({ min: 0, max: 10 ** 12 }).map((fine) => decimal<Ratio>((fine / 10 ** 12).toFixed(12))),
+);
+/** An axis and amounts on it, some in whole cents. The two named ends have ties in whole cents. */
+const amountsOnAxis = fc
+  .record({
+    highest: fc.oneof(amount, fc.constantFrom('20000', '100000').map(money)),
+    most: fc.integer({ min: 1, max: 8 }),
+    shares: fc.array(fc.tuple(share, fc.constantFrom(2, 20)), { minLength: 1, maxLength: 40 }),
+  })
+  .map(({ highest, most, shares }) => {
+    const top = defined(moneyLines(highest, most).at(-1), 'line');
+    const amounts = shares.map(([part, places]) => round(product<Money>(top, part), places, 'down'));
+    return { highest, most, top, amounts };
+  });
+
 describe('worthDrawing (docs/DOMAIN.md §3.20)', () => {
+  it('gives each part exactly as the decimal division does, whatever places the amount has', () => {
+    fc.assert(
+      fc.property(amountsOnAxis, ({ highest, most, top, amounts }) => {
+        const points = amounts.map((value) => ({ date: TODAY, value, against: value, difference: null, moved: false }));
+        const steps = [{ date: TODAY, against: highest }];
+        const view: WorthView = { from: TODAY, pace: 'day', points, highest: null, steps };
+        const shape = worthDrawing(view, [{ years: 0, values: amounts }], TODAY, most)?.shape;
+        const parts = amounts.map((value) => Number(quotient<Ratio>(value, top, 6, 'half-even')));
+        expect(shape?.points.map((point) => point.value)).toEqual(parts);
+        expect(shape?.bands[0]?.values).toEqual(parts);
+      }),
+      RUNS,
+    );
+  });
+
   it('gives parts of the axis that are the amounts again, to half a millionth of it', () => {
     fc.assert(
       fc.property(world, (one) => {

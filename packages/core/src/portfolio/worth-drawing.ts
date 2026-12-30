@@ -1,7 +1,8 @@
 // The record's chart as places on its two axes (docs/DOMAIN.md §3.20): the picture lays them out and works no figure
 // out itself.
 import { type CalendarDate, epochDay } from '../dates/calendar';
-import { type Money, max, quotient, type Ratio } from '../money/decimal';
+import { decimalPlaces, type Money, max } from '../money/decimal';
+import { roundHalfEven, toSteps } from '../money/steps';
 import { defined } from '../result';
 import { type AxisDate, type AxisDates, axisDates, moneyLines } from './worth-axis';
 import type { AgeBand } from './worth-bands';
@@ -31,6 +32,9 @@ export type WorthDrawing = {
   };
 };
 
+/** A part of the axis has six places. */
+const PART_STEPS = 1_000_000;
+
 /** Null without a point. `most`: 2 lines on Home, 4 on the large chart. */
 export function worthDrawing(
   view: WorthView,
@@ -43,8 +47,14 @@ export function worthDrawing(
   const reached = max(highest?.value ?? ('0' as Money), ...view.steps.map(({ against }) => against));
   const lines = moneyLines(reached, most);
   const top = defined(lines.at(-1), 'line');
-  // A part of the axis is a place on the picture, so no amount becomes a number (ADR-0017).
-  const part = (amount: Money) => Number(quotient<Ratio>(amount, top, 6, 'half-even'));
+  const end = toSteps(top, 0);
+  // A part of the axis is a place on the picture, so no amount becomes a number (ADR-0017). Whole steps, as many places
+  // as the amount has: a chart has some thousands of parts, and dividing decimals took most of its time.
+  const part = (amount: Money) => {
+    const places = decimalPlaces(amount);
+    const over = toSteps(amount, places) * BigInt(PART_STEPS);
+    return Number(roundHalfEven(over, end * 10n ** BigInt(places))) / PART_STEPS;
+  };
   const to = epochDay(today);
   const { kind, dates, steps } = axisDates(view.from, today);
   return {
