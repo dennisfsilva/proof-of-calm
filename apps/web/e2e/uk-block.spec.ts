@@ -4,8 +4,8 @@ import { DOOR_SLUGS, OFFERS } from '../lib/counts/fields';
 import { bypassHeaders, cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './support';
 
 // ADR-0029's GB scenario, with Vercel's geolocation header injected: vercel.json's route answers 451
-// with the explanatory page for everything but the legal pages, security.txt and the static files
-// (ADR-0045 §4), the headers still set, nothing cached.
+// with the explanatory page for everything but the legal pages, security.txt, the static files and
+// robots.txt (ADR-0045 §4), the headers still set, nothing cached.
 
 const BLOCKED = [
   ...APP_ROUTES.map((route) => `/${route}`),
@@ -26,6 +26,7 @@ const BLOCKED = [
   '/pt/record',
   '/pt/keep',
   '/pt/risk',
+  '/pt/risco',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',
@@ -41,11 +42,12 @@ const LEGAL = [
   '/risk',
   '/cookies',
   '/contact',
-  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11); Risk has none, so /pt/risk is not exempt.
-  '/pt/terms',
-  '/pt/privacy',
+  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); Risk's is not built, so /pt/risco is
+  // not exempt.
+  '/pt/termos',
+  '/pt/privacidade',
   '/pt/cookies',
-  '/pt/contact',
+  '/pt/contacto',
   '/.well-known/security.txt',
 ];
 
@@ -84,6 +86,12 @@ test.describe('a visitor from the United Kingdom', () => {
 
   test('the legal pages and security.txt stay reachable', async ({ request }) => {
     for (const path of LEGAL) expect((await request.get(path)).status(), path).toBe(200);
+  });
+
+  // A refused robots.txt would be read as no rules at all (ADR-0029 Readings of 2026-12-30). There is none until a page
+  // is open, and then a real file.
+  test('/robots.txt is not refused', async ({ request }) => {
+    expect((await request.get('/robots.txt')).status()).toBe(404);
   });
 
   test('the home link of a legal page leads to the explanatory page', async ({ page }) => {

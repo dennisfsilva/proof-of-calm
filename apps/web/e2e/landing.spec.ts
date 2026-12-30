@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './support';
 
 // The landing (docs/ROADMAP.md M3 Done when 12; ADR-0045 Deviations of 2026-12-11): `/` is the English record page in
-// place, out of search by the header and the meta whatever PUBLIC_INDEXABLE says, with the record page's headline,
+// place, out of search by the header and the meta until the English landing page opens, with the record page's headline,
 // its door line once and the Risk link, the form and the island. A record typed on `/` is the tab's record, the one
 // /en/record shows, and the Keep bar leads to /en/keep. Desktop and iphone: the island does not depend on more.
 

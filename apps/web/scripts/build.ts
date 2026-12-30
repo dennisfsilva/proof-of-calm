@@ -5,10 +5,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { BRAND } from '@proofofcalm/app/lib/brand';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
 import { BOOT_SCRIPT } from '@proofofcalm/config/vite';
 import { build } from 'vite';
 import { DOCUMENTS, type DocumentName } from '../lib/documents.ts';
+import { indexFiles } from '../lib/site/indexing.ts';
+import { PAGES } from '../lib/site/pages.ts';
 import { webConfig } from '../vite.config.ts';
 import { bundleApi } from './bundle-api.ts';
 import { bundleIslands, type IslandsResult } from './bundle-islands.ts';
@@ -121,7 +124,7 @@ const site = await step('prerender', async () => {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
   }
-  for (const { file, text } of rendered.siteIndexFiles(data)) writeFileSync(join(dist, file), text);
+  for (const { file, text } of indexFiles(PAGES, BRAND.origin)) writeFileSync(join(dist, file), text);
   return rendered;
 });
 

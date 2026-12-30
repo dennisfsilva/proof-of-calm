@@ -19,9 +19,9 @@ for (const path of legalPages) {
   });
 }
 
-// The legal pages in pt-PT and every page under /pt/ (ADR-0045 Deviations of 2026-12-11): the foot in pt-PT links the
-// four translated pages under /pt/ and the Risk page at /risk.
-const ptLegalPages = ['/pt/terms', '/pt/privacy', '/pt/cookies', '/pt/contact'];
+// The legal pages in pt-PT, at their addresses of 2026-12-30, and every page under /pt/ (ADR-0045 Deviations of
+// 2026-12-11): the foot in pt-PT links the four translated pages under /pt/ and the Risk page at /risk.
+const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/cookies', '/pt/contacto'];
 for (const path of [...ptLegalPages, '/pt/record']) {
   test(`${path} links the pt-PT legal pages in its foot`, async ({ page }) => {
     await page.goto(path);
@@ -32,9 +32,16 @@ for (const path of [...ptLegalPages, '/pt/record']) {
   });
 }
 
+// The addresses they had until 2026-12-30, which nobody had been given: no page and no redirect.
+for (const path of ['/pt/terms', '/pt/privacy', '/pt/contact']) {
+  test(`${path} answers 404`, async ({ request }) => {
+    expect((await request.get(path)).status()).toBe(404);
+  });
+}
+
 // The public pages (ADR-0045, Deviations of 2026-11-15): the Learn index and modules, the country list, one
 // page per listed country and the holding-date page; static, no script but the tool's, kept out of search by the header and
-// the meta until PUBLIC_INDEXABLE turns true, inside the site layout with the same line.
+// the meta because no row of the table of pages names them, inside the site layout with the same line.
 const COUNTRIES = ['de', 'es', 'fr', 'gb', 'ie', 'it', 'nl', 'pt', 'us'];
 const countryPages = COUNTRIES.map((code) => `/en/countries/${code}`);
 const publicPages = [

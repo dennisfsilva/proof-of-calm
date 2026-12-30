@@ -1,50 +1,125 @@
-// The legal pages that exist at launch (docs/LEGAL.md §5). They stay reachable for visitors the UK
-// block turns away (ADR-0029), so the proxy and the not-available page read the list from here.
-import type { SiteLinks } from '@proofofcalm/app/features/learn/site';
+// The public pages (docs/GROWTH.md §2.6; ADR-0045, Deviations of 2026-12-30): one row for each, with its address in
+// each language, the languages it is built in and whether search engines may see it. The prerender, the foot, the
+// sitemaps, the header rules and the UK route read it, so a page is added by adding its row. The service worker and
+// plain node load this module: it imports nothing.
 
-export const LEGAL_PAGES = [
-  { slug: 'terms', path: '/terms' },
-  { slug: 'privacy', path: '/privacy' },
-  { slug: 'risk', path: '/risk' },
-  { slug: 'cookies', path: '/cookies' },
-  { slug: 'contact', path: '/contact' },
-] as const;
+export type PageLanguage = 'en' | 'pt-PT';
 
-export type LegalSlug = (typeof LEGAL_PAGES)[number]['slug'];
+export type PageName =
+  | 'landing'
+  | 'pricing'
+  | 'keep'
+  | 'guide'
+  | 'answer-yes'
+  | 'answer-no'
+  | 'help'
+  | 'about'
+  | 'terms'
+  | 'privacy'
+  | 'risk'
+  | 'cookies'
+  | 'contact';
 
-/**
- * The legal pages also written in pt-PT, at `/pt/<slug>` (ADR-0045 Deviations of 2026-12-11); Risk stays at `/risk`,
- * in English, for every language.
- */
-export const TRANSLATED_LEGAL = ['terms', 'privacy', 'cookies', 'contact'] as const;
+export type PageRow = {
+  readonly name: PageName;
+  /** Its address in each language. It never changes once the page is open. */
+  readonly path: Readonly<Partial<Record<PageLanguage, string>>>;
+  /** The languages it is built in; with none its address is reserved: no file, link, sitemap line or UK exemption. */
+  readonly built: readonly PageLanguage[];
+  /** `never`: the page names the owner, or is one of the two answers about shares and ETFs. */
+  readonly search: 'open' | 'waits' | 'never';
+  /** A legal page, which visitors from the United Kingdom reach once it is built (ADR-0029). */
+  readonly legal: boolean;
+};
 
-/** A legal page's path in a language: under `/pt/` for pt-PT where the page is translated, otherwise its own. */
-export function legalPath(slug: LegalSlug, language: string): string {
-  const translated = (TRANSLATED_LEGAL as readonly string[]).includes(slug);
-  return language === 'pt-PT' && translated ? `/pt/${slug}` : `/${slug}`;
+const BOTH = ['en', 'pt-PT'] as const;
+
+const ROWS = [
+  { name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: [], search: 'waits', legal: false },
+  { name: 'pricing', path: { en: '/en/pricing', 'pt-PT': '/pt/preco' }, built: [], search: 'waits', legal: false },
+  {
+    name: 'keep',
+    path: { en: '/en/what-to-keep', 'pt-PT': '/pt/o-que-guardar' },
+    built: [],
+    search: 'waits',
+    legal: false,
+  },
+  {
+    name: 'guide',
+    path: { en: '/en/crypto-tax-portugal', 'pt-PT': '/pt/irs-cripto' },
+    built: [],
+    search: 'waits',
+    legal: false,
+  },
+  { name: 'answer-yes', path: { 'pt-PT': '/pt/acoes-e-etfs/sim' }, built: [], search: 'never', legal: false },
+  { name: 'answer-no', path: { 'pt-PT': '/pt/acoes-e-etfs/nao' }, built: [], search: 'never', legal: false },
+  { name: 'help', path: { en: '/en/help', 'pt-PT': '/pt/ajuda' }, built: [], search: 'waits', legal: false },
+  { name: 'about', path: { en: '/en/about', 'pt-PT': '/pt/sobre' }, built: [], search: 'waits', legal: false },
+  { name: 'terms', path: { en: '/terms', 'pt-PT': '/pt/termos' }, built: BOTH, search: 'never', legal: true },
+  { name: 'privacy', path: { en: '/privacy', 'pt-PT': '/pt/privacidade' }, built: BOTH, search: 'never', legal: true },
+  { name: 'risk', path: { en: '/risk', 'pt-PT': '/pt/risco' }, built: ['en'], search: 'waits', legal: true },
+  { name: 'cookies', path: { en: '/cookies', 'pt-PT': '/pt/cookies' }, built: BOTH, search: 'waits', legal: true },
+  { name: 'contact', path: { en: '/contact', 'pt-PT': '/pt/contacto' }, built: BOTH, search: 'never', legal: true },
+] as const satisfies readonly PageRow[];
+
+export const PAGES: readonly PageRow[] = ROWS;
+
+/** A page's address in a language, built or not; null where it has none. */
+export function pagePath(name: PageName, language: PageLanguage): string | null {
+  return PAGES.find((page) => page.name === name)?.path[language] ?? null;
 }
 
-/** Every legal page's path, the English ones and the pt-PT ones, which the UK block leaves open (ADR-0029). */
-export const LEGAL_PATHS: readonly string[] = [
-  ...LEGAL_PAGES.map((page) => page.path),
-  ...TRANSLATED_LEGAL.map((slug) => `/pt/${slug}`),
-];
+/** The address to link a page at; null while it is not built in that language. */
+export function pageLink(name: PageName, language: PageLanguage): string | null {
+  const built = PAGES.some((page) => page.name === name && page.built.includes(language));
+  return built ? pagePath(name, language) : null;
+}
+
+/** The proper addresses of the open pages of one language, which its sitemap lists. */
+export function openAddresses(pages: readonly PageRow[], language: PageLanguage): readonly string[] {
+  return pages
+    .filter((page) => page.search === 'open' && page.built.includes(language))
+    .flatMap((page) => page.path[language] ?? []);
+}
 
 /**
- * The public pages' paths under `/en/` (docs/GROWTH.md §2.6), which the static Learn pages link with plain
- * anchors. Each resolves to a page the build prerenders (`src/site/render.tsx`): the Learn index and its
- * modules, the country list and one page per country, and the holding-date page, which has no tool yet.
+ * Every address search engines may see, which the X-Robots-Tag header and the robots meta both follow. `/` is one
+ * once the English landing page is: it shows that page, whose proper address stays `/en` (docs/UX.md §12).
  */
-export const SITE_LINKS: SiteLinks = {
-  learn: '/en/learn',
-  module: (slug) => `/en/learn/${slug}`,
-  countries: '/en/countries',
-  country: (code) => `/en/countries/${code.toLowerCase()}`,
-  holding: '/en/holding-date',
-};
+export function openPaths(pages: readonly PageRow[]): readonly string[] {
+  const landing = pages.filter((page) => page.name === 'landing');
+  return [
+    ...(openAddresses(landing, 'en').length > 0 ? ['/'] : []),
+    ...openAddresses(pages, 'en'),
+    ...openAddresses(pages, 'pt-PT'),
+  ];
+}
+
+type LegalRow = Extract<(typeof ROWS)[number], { legal: true }>;
+export type LegalSlug = LegalRow['name'];
+/** The addresses of the legal pages built in pt-PT. */
+export type LegalPathPt = Extract<LegalRow, { built: typeof BOTH }>['path']['pt-PT'];
+
+/** The legal pages (docs/LEGAL.md §5) at their English addresses, which every one of them has. */
+export const LEGAL_PAGES = ROWS.filter((page): page is LegalRow => page.legal).map((page) => ({
+  slug: page.name,
+  path: page.path.en,
+}));
+
+/** A legal page's address in a language: the page built in pt-PT for pt-PT, otherwise the English one. */
+export function legalPath(slug: LegalSlug, language: string): string {
+  const path = (language === 'pt-PT' ? pageLink(slug, 'pt-PT') : null) ?? pagePath(slug, 'en');
+  if (path === null) throw new Error(`${slug} has no address in English`);
+  return path;
+}
+
+/** Every built legal page's address, the English ones and then the pt-PT ones, which the UK block leaves open (ADR-0029). */
+export const LEGAL_PATHS: readonly string[] = (['en', 'pt-PT'] as const).flatMap((language) =>
+  LEGAL_PAGES.flatMap(({ slug }) => pageLink(slug, language) ?? []),
+);
 
 /** The public repository, which the record page's trust block links as its source code. */
 export const SOURCE_URL = 'https://github.com/dennisfsilva/proof-of-calm';
 
-/** RFC 9116; served from public/ and outside the proxy's matcher. */
+/** RFC 9116; served from public/ and outside the UK route. */
 export const SECURITY_TXT_PATH = '/.well-known/security.txt';

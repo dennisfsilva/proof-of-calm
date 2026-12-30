@@ -4,7 +4,7 @@ import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
-import { LEGAL_PAGES, SECURITY_TXT_PATH } from '../../lib/site/pages';
+import { LEGAL_PATHS, SECURITY_TXT_PATH } from '../../lib/site/pages';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
@@ -18,7 +18,7 @@ const PUBLIC_DIR = resolve(import.meta.dirname, '../../public');
 const written = new Set(sitePages(data).map((name) => (name === 'index' ? '/' : `/${name}`)));
 const known = new Set<string>([
   ...written,
-  ...LEGAL_PAGES.map((page) => page.path),
+  ...LEGAL_PATHS,
   SECURITY_TXT_PATH,
   '/manifest.webmanifest',
   // The price page of each language, which the middleware answers with the week's offer page (lib/counts/fields.ts,

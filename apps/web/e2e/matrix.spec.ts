@@ -102,11 +102,11 @@ const PAGES: readonly Entry[] = [
   { name: 'risk', path: '/risk', heading: 'Risk disclosure' },
   { name: 'cookies', path: '/cookies', heading: 'Cookie-free statement' },
   { name: 'contact', path: '/contact', heading: 'Contact' },
-  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11); no baselines, so their visual test skips.
-  { name: 'terms-pt', path: '/pt/terms', heading: sitePt.legal.terms.title },
-  { name: 'privacy-pt', path: '/pt/privacy', heading: sitePt.legal.privacy.title },
+  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); no baselines, so their visual test skips.
+  { name: 'terms-pt', path: '/pt/termos', heading: sitePt.legal.terms.title },
+  { name: 'privacy-pt', path: '/pt/privacidade', heading: sitePt.legal.privacy.title },
   { name: 'cookies-pt', path: '/pt/cookies', heading: sitePt.legal.cookies.title },
-  { name: 'contact-pt', path: '/pt/contact', heading: sitePt.legal.contact.title },
+  { name: 'contact-pt', path: '/pt/contacto', heading: sitePt.legal.contact.title },
   {
     name: 'site-learn-risk',
     path: '/en/learn/risk-honestly',

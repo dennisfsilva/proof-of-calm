@@ -6,7 +6,6 @@ import { DOCUMENTS } from './documents.ts';
 import { BLOCKED_COUNTRIES, BLOCKED_STATUS, COUNTRY_HEADER } from './geo/rules.ts';
 import { buildCsp, reportingEndpoints } from './security/csp.ts';
 import { NOINDEX_HEADER, securityHeaders } from './security/headers.ts';
-import { NOINDEX_PAGES, PUBLIC_PREFIXES } from './site/indexing.ts';
 
 export type VercelInputs = {
   /** `sha256-…` of THEME_BEFORE_PAINT. */
@@ -17,12 +16,12 @@ export type VercelInputs = {
   notAvailableStyleHash: string;
   /** The app's routes, rewritten to the planner's document: APP_ROUTES. */
   appRoutes: readonly string[];
-  /** The legal pages' paths, reachable from the UK: LEGAL_PAGES. */
+  /** The legal pages' paths, reachable from the UK: LEGAL_PATHS. */
   legalPaths: readonly string[];
   /** security.txt, reachable from the UK: SECURITY_TXT_PATH. */
   securityTxtPath: string;
-  /** Whether the public pages under PUBLIC_PREFIXES may be indexed: PUBLIC_INDEXABLE. */
-  indexable: boolean;
+  /** The addresses search engines may see: `openPaths` of the table of pages (site/pages.ts). */
+  openPaths: readonly string[];
 };
 
 type Header = { key: string; value: string };
@@ -49,8 +48,9 @@ export type VercelJson = {
 };
 
 /**
- * The requests that are not documents: the API, the build's assets, the workers, the icons and the OG
- * image, which is the mark alone, the image of the legal pages' cards that a UK crawler may read.
+ * The requests that are not documents: the API, the build's assets, the workers, the icons, the OG
+ * image, which is the mark alone, the image of the legal pages' cards that a UK crawler may read, and the
+ * files for search engines, since a refused robots.txt is read as no rules at all (ADR-0029, Readings).
  */
 const NOT_DOCUMENTS = [
   'api/',
@@ -61,6 +61,8 @@ const NOT_DOCUMENTS = [
   'favicon\\.',
   'apple-touch-icon\\.png$',
   'og\\.png$',
+  'robots\\.txt$',
+  'sitemap-[a-z]+\\.xml$',
 ];
 /** With `cleanUrls`, Vercel serves dist/not-available.html here (the ADR's Deviations). */
 const NOT_AVAILABLE = '/not-available';
@@ -87,19 +89,17 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
   const exempt = [...inputs.legalPaths, inputs.securityTxtPath].map((path) => escapeRegExp(slug(path)));
   const blocked = `^/(?!(?:${exempt.join('|')})/?$|${NOT_DOCUMENTS.join('|')}).*$`;
   const appRoutes = inputs.appRoutes.join('|');
-  // Once the public pages may be indexed, every response but theirs keeps the noindex header, `/` included.
-  const everyResponse = inputs.indexable
-    ? securityHeaders.filter((header) => header.key !== NOINDEX_HEADER.key)
-    : securityHeaders;
-  // The pages that are never indexed keep the header at their clean URL and at the file the build writes for it.
-  const neverIndexed = NOINDEX_PAGES.map((path) => escapeRegExp(slug(path))).join('|');
-  const publicPages = PUBLIC_PREFIXES.map((prefix) => escapeRegExp(slug(prefix))).join('|');
-  const notPublic = inputs.indexable
-    ? [
-        { source: `/((?!${publicPages}).*)`, headers: [{ ...NOINDEX_HEADER }] },
-        { source: `/((?:${neverIndexed})(?:\\.html)?)`, headers: [{ ...NOINDEX_HEADER }] },
-      ]
-    : [];
+  // Once a page is open, the noindex header leaves the rule for every path and goes to every path but the open ones,
+  // each matched whole, at its clean address and at the file the build writes for it.
+  const open = inputs.openPaths.map((path) => escapeRegExp(slug(path))).join('|');
+  const everyResponse =
+    inputs.openPaths.length > 0
+      ? securityHeaders.filter((header) => header.key !== NOINDEX_HEADER.key)
+      : securityHeaders;
+  const notOpen =
+    inputs.openPaths.length > 0
+      ? [{ source: `/((?!(?:${open})(?:\\.html)?$).*)`, headers: [{ ...NOINDEX_HEADER }] }]
+      : [];
 
   return {
     $schema: 'https://openapi.vercel.sh/vercel.json',
@@ -138,7 +138,7 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
       { source: '/data/prices/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
       // The same files at the path the counting middleware counts (lib/counts/fields.ts).
       { source: '/data/p/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
-      ...notPublic,
+      ...notOpen,
     ],
     rewrites: [
       { source: `/api/(${API_PATHS.join('|')})`, destination: API_FUNCTION },
