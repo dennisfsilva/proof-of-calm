@@ -18,7 +18,7 @@ not final.
 
 | | What is there |
 |---|---|
-| **The public site**, open to everyone, and to search engines but for the pages that name the owner (`apps/web/lib/site/pages.ts`) | Landing page · Pricing · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
+| **The public site**, open to everyone; search engines are kept from the pages that name the owner (`apps/web/lib/site/pages.ts`) | Landing page · Pricing · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
 | **The app**, no account | **Home · Holdings · Transactions · Plan**, and **Add** as a button: Purchase, Sale, Transfer, with Import a file beside them |
 | Behind the gear | Settings, with Help and About. On a computer the three stand at the foot of the sidebar |
 | One step from Home | The large chart · What the colours say · A month in short · A year in review |
