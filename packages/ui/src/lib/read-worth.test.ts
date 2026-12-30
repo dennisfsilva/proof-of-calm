@@ -482,6 +482,23 @@ describe('a chart', () => {
   });
 });
 
+describe('the end', () => {
+  it('puts the point to rest and says so, once', () => {
+    mouse(3);
+    show.mockClear();
+    chart.destroy();
+    expect([up(), away(), told()]).toEqual([null, [], ['29', '29', 'Day 29 in euros']]);
+    expect(input().hidden).toBe(true);
+    chart.destroy();
+    expect(show.mock.calls).toEqual([[null]]);
+  });
+
+  it('says nothing at rest', () => {
+    chart.destroy();
+    expect(show).not.toHaveBeenCalled();
+  });
+});
+
 it('leaves no listener and no timer behind', () => {
   input().focus();
   key('Home');
@@ -501,7 +518,7 @@ it('leaves no listener and no timer behind', () => {
   pointer('pointerdown', 0, 'touch', { to: 'after' });
   part('after').focus();
   expect(show).not.toHaveBeenCalled();
-  expect(up()).toBe(0);
+  expect(up()).toBeNull();
 });
 
 it('loads no package with it, and nothing of the strip', () => {

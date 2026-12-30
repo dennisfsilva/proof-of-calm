@@ -174,6 +174,10 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     /** After a redraw: raises again what was raised. */
     refresh,
     rest,
-    destroy: () => end.abort(),
+    /** Whoever offers the raised purchase may stay on the page without the strip, so it is put down first. */
+    destroy() {
+      rest();
+      end.abort();
+    },
   };
 }
