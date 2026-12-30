@@ -1766,20 +1766,22 @@ the build prompt.
   screen through its own matrix (`getScreenCTM`). A comparison with half a pixel to spare passed on
   Windows and in one run of CI and failed in the next, on a branch that did not touch it (#976; session
   5, #876, 2026-12-29).
-- A picture that a server writes as parts of the width keeps a few pixels beside them as pixels. The
-  last year's name was pulled left so that it fits at 320 px; written as a percentage the pull was four
-  times as wide at 1280 px, and the name stood under the year before (#980; session 5, #876,
-  2026-12-29).
+- When a server writes a picture's places as parts of the width, a small shift beside such a place stays
+  in px. The last year's name was pulled left so that it fits at 320 px; written as a percentage the
+  pull was four times as wide at 1280 px, and the name stood under the year before (#980; session 5,
+  #876, 2026-12-29).
 - What fits is asked for every state of a part, before the part is built. Judged by the shown amount
   alone, a strip would have lost its words on hiding, and the row of years would have come back and
   moved the page (#981; session 5, #876, 2026-12-29).
-- Two widths of a text are compared at one font size. At one dot per pixel the runner's Chromium gives
-  every character a whole number of pixels, so "2009" is 0.607 em a character at 21 px and 0.598 at 23.
-  The builder could not make Windows round so; a setup file that rounds the canvas and the probe showed
-  the runner's figures to the last digit (#981; session 5, #876, 2026-12-30).
-- A mend that cannot be seen failing in the browser is tried without what hides it. Chromium loads the
-  typefaces again when a window moves to a screen with another density, and that event drew the strip
-  again before the missing listener could be missed (#980; session 5, #876, 2026-12-30).
+- Compare two widths of a text at one font size only, and try the comparison with whole-pixel
+  characters, as CI's Chromium draws them. At one dot per pixel the runner's Chromium gives every
+  character a whole number of pixels, so "2009" is 0.607 em a character at 21 px and 0.598 at 23. The
+  builder could not make Windows round so; a setup file that rounds the canvas and the probe showed the
+  runner's figures to the last digit (#981; session 5, #876, 2026-12-30).
+- When a test stays green without the mend, look for what else does the same work, switch that off, and
+  see the test fail. Chromium loads the typefaces again when a window moves to a screen with another
+  density, and that event drew the strip again before the missing listener could be missed (#980;
+  session 5, #876, 2026-12-30).
 - A list that only a screen reader sees lies over the picture it names. As one hidden pixel in a corner,
   WebKit scrolled the strip out of sight when the focus came from below (session 5, #876, 2026-12-30).
 - What answers to a finger, a mouse and the keys is played with one after the other, on two neighbours

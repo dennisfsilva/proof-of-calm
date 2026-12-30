@@ -137,7 +137,7 @@ Top to bottom; on a computer the coins and the next buy day stand beside the cha
 | Under a month old | A calendar of these weeks stands where the chart will: one row at first, a row more each Monday, each purchase on its day. "On 8 January the record is a month old, and its chart begins." A week of prices says very little |
 | A bad day | Nothing. The same page, with "less" in its sentence |
 | Worth over eight times what was invested | The table by year of purchase stands open under the chart, because the early years can no longer be read in it |
-| Over 400 purchases | A stripe is a month. The line under the strip says so |
+| Over 400 purchases | A stripe is a month, and the line under the strip says so. A raised one offers "Open December 2025", which opens Holdings at that month |
 | Some purchases sold whole | "… in the 182 purchases you still hold, of 205 made since November 2015." |
 
 ### Holdings
