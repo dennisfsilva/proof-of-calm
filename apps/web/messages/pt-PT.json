@@ -234,15 +234,31 @@
     },
     "cookies": {
       "title": "Declaração sem cookies",
-      "lead": "A {product} não instala cookies de publicidade nem de análise, não carrega scripts de terceiros e não recolhe a impressão digital do dispositivo (fingerprinting).",
+      "lead": "Sem cookies de publicidade ou análise, sem scripts de terceiros e sem recolher a impressão digital do dispositivo (fingerprinting).",
+      "keeps": {
+        "title": "O que o navegador guarda",
+        "p1": "Por agora, a página inicial é a página do registo. Guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. As outras páginas deste site não guardam dados próprios.",
+        "p2": "Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. À medida que o site continua a ser usado, apaga as páginas com mais de 7 dias e os ficheiros com mais de 30. Enquanto isso não acontece, ficam, a não ser que se apaguem os dados deste site no navegador.",
+        "p3": "Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as."
+      },
+      "counted": {
+        "title": "Como se conta quantas vezes uma página é aberta",
+        "p1": "O {product} conta, no servidor, quantas vezes algumas das suas páginas são abertas e quantas vezes a página do registo vai buscar os preços de uma moeda. A contagem não acrescenta nenhum script, cookie ou identificador ao navegador. Cada contagem é um número por dia, sem nada sobre quem abriu a página.",
+        "p2": "A página <link>Privacidade</link> diz tudo o que é contado."
+      },
+      "banner": {
+        "title": "Porque não há um aviso de cookies",
+        "p1": "Não há um aviso de cookies porque o navegador não guarda nada para rastreio, publicidade ou análise."
+      },
+      "versions": {
+        "p1": "Para funcionar sem ligação, guarda no navegador o que lá se escreve, as definições, os preços e os ficheiros da própria aplicação. A lista abaixo diz o que guarda. O que passa do prazo é apagado à medida que a aplicação ou o site continuam a ser usados. Se deixarem de ser usados, ou se não houver prazo, pode ficar até se apagarem os dados deste site no navegador."
+      },
       "storesOffline": "O seu navegador conserva neste dispositivo o plano, os movimentos e os preços obtidos para as suas moedas, para que a aplicação funcione sem ligação. Conserva os ficheiros da aplicação, para que esta abra sem ligação. Conserva, durante 7 dias no máximo, as páginas que abriu e, durante 24 horas, os dados de preços mais recentes, para que apareçam sem ligação. Conserva a data em que cada cópia foi guardada, para que as cópias que passaram o prazo sejam apagadas.",
       "storesSettings": "O seu navegador também conserva as definições de visualização (tema, animações reduzidas, intervalo do gráfico, a vista do Registo e o idioma, quando a aplicação permite escolhê-lo), para que fiquem como as escolheu. Conserva as datas da sua última cópia JSON e da sua última alteração, para que a aplicação possa mostrar um lembrete para exportar uma cópia. Conserva os banners e as linhas que dispensou ou que apareceram uma vez, para que continuem ocultos. Conserva a data da sua última revisão anual, para que a próxima revisão apareça quando chegar a altura.",
       "storesRecords": "O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.",
       "storesSync": "O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.",
-      "storesTab": "O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez. O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva o momento da última entrega do ficheiro do registo ao navegador e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados.",
-      "visits": "No servidor, a {product} conta as visitas a algumas páginas: as páginas «Ainda por desenvolver», a página de preços, a página «Conservar este registo» e os ficheiros de preços da página do registo. Uma contagem lê apenas o método do pedido, o caminho e o dia em UTC. A contagem não acrescenta nenhum script, cookie ou identificador ao seu navegador. Cada contagem é um número por dia, sem nada sobre si.",
-      "banner": "Não há banner de cookies, porque o navegador não conserva nada para rastreio, publicidade ou análise.",
-      "references": "As regras sobre o armazenamento de informações no seu navegador são o artigo 5.º, n.º 3, da Diretiva relativa à privacidade e às comunicações eletrónicas, o artigo 5.º da Lei n.º 41/2004, em Portugal, o § 25 da TDDDG, na Alemanha, e os PECR, no Reino Unido."
+      "storesTab": "O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez.",
+      "storesRecordPage": "O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva o momento da última entrega do ficheiro do registo ao navegador e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados."
     },
     "contact": {
       "title": "Contacto",

@@ -7,9 +7,9 @@ import { test } from './support';
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
 
-// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts); Terms, Risk and Contact
-// have the public site's own foot (site-frame.spec.ts).
-const newFoot = ['/terms', '/risk', '/contact'];
+// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts); Terms, Risk, Cookies and
+// Contact have the public site's own foot (site-frame.spec.ts).
+const newFoot = ['/terms', '/risk', '/cookies', '/contact'];
 for (const path of legalPages.filter((page) => !newFoot.includes(page))) {
   test(`${path} carries the disclaimer line and the legal links`, async ({ page }) => {
     await page.goto(path);
@@ -22,10 +22,10 @@ for (const path of legalPages.filter((page) => !newFoot.includes(page))) {
 }
 
 // The legal pages in pt-PT, at their addresses of 2026-12-30, and every page under /pt/ (ADR-0045 Deviations of
-// 2026-12-11): the foot in pt-PT links the five under /pt/. Terms, Risk and Contact, in the public site's
-// look, have another foot (site-frame.spec.ts).
+// 2026-12-11): the foot in pt-PT links the five under /pt/. Terms, Risk, Cookies and Contact, in the public
+// site's look, have another foot (site-frame.spec.ts).
 const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto'];
-const ptNewFoot = ['/pt/termos', '/pt/risco', '/pt/contacto'];
+const ptNewFoot = ['/pt/termos', '/pt/risco', '/pt/cookies', '/pt/contacto'];
 const ptOldFoot = ptLegalPages.filter((page) => !ptNewFoot.includes(page));
 for (const path of [...ptOldFoot, '/pt/record']) {
   test(`${path} links the pt-PT legal pages in its foot`, async ({ page }) => {

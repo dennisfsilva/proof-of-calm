@@ -223,7 +223,7 @@ describe.each([
   it('is Settings’ About line, with MiCA’s loss clause', () => {
     expect(site.site.footer).toBe(settings.about.line);
     expect(site.site.footer.endsWith(` ${mica}`)).toBe(true);
-    expect(unescaped(renderSitePage('cookies', ASSETS, data, language))).toContain(mica);
+    expect(unescaped(renderSitePage('privacy', ASSETS, data, language))).toContain(mica);
   });
 });
 

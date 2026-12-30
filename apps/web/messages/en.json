@@ -243,15 +243,31 @@
     },
     "cookies": {
       "title": "Cookie-free statement",
-      "lead": "{product} sets no advertising or analytics cookies, loads no third-party scripts, and does no fingerprinting.",
+      "lead": "No advertising or analytics cookies, no third-party scripts, and no fingerprinting.",
+      "keeps": {
+        "title": "What your browser keeps",
+        "p1": "For now, the front page is the record page. It keeps your purchases and the country you chose in its browser tab. Its page “Keep this record” keeps a note of the last file it made. The other pages of this site store nothing of their own.",
+        "p2": "There is one exception. Once you have opened the earlier version of the app, at /today, that version also keeps copies of pages you open on this site, and of files those pages use. As you go on using the site, it deletes pages older than 7 days and files older than 30. Until it does, they stay, unless you clear this site’s data in your browser.",
+        "p3": "As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself."
+      },
+      "counted": {
+        "title": "How we count how often a page is opened",
+        "p1": "{product} counts at its server how often some of its pages are opened, and how often the record page fetches a coin’s prices. Counting adds no script, cookie, or identifier to your browser. Each count is one number a day, with nothing about you.",
+        "p2": "<link>Privacy</link> names every page and every number that is counted."
+      },
+      "banner": {
+        "title": "Why there is no banner",
+        "p1": "There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics."
+      },
+      "versions": {
+        "p1": "So that it works without a connection, it keeps what you type, your settings, prices, and its own files in the browser. The list below says what it keeps. Anything past its time is deleted as you go on using the app or the site. If you stop, or if no time is given, it can stay until you clear this site’s data in your browser."
+      },
       "storesOffline": "Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app's files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.",
       "storesSettings": "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log's view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
       "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
-      "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once. Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the record file was last handed to it, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
-      "visits": "{product} counts visits to some pages at its server: the door pages, the price page, the keep page, and the record page's price files. A count reads only the request's method, its path, and the day in UTC. Counting adds no script, cookie, or identifier to your browser. Each count is one number a day, with nothing about you.",
-      "banner": "There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.",
-      "references": "The rules on storing information in your browser are Article 5(3) of the ePrivacy Directive, Article 5 of Portugal's Lei 41/2004, Germany's § 25 TDDDG, and the UK's PECR."
+      "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.",
+      "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the record file was last handed to it, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data."
     },
     "contact": {
       "title": "Contact",

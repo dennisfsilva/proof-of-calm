@@ -25,6 +25,7 @@ const SITE_PAGES = [
   '/risk',
   '/pt/risco',
   '/cookies',
+  '/pt/cookies',
   '/contact',
   '/en/learn',
   '/en/learn/risk-honestly',
