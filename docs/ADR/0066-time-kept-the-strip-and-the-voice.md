@@ -80,3 +80,8 @@ Status: Accepted; superseded in part by ADR-0073 (a purchase's birthday as a wor
 
 None that stands. The owner found the strip a little like a barcode and asked to see refinements; four were drawn
 and shown, none was taken, and the strip stays as the reference draws it.
+
+## Corrections recorded on 2026-12-30
+
+- **Item 2, the line under the strip.** It is still never shortened, and it gives up its place in two cases, which
+  `docs/BRAND.md` §5 names: to the link that opens a raised purchase, and in the picture a link shows.
