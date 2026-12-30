@@ -1,0 +1,123 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { PAGES, type PageLanguage, type PageName, type PageRow, pagePath } from '../../lib/site/pages';
+import { SiteFrame } from './frame';
+
+// The header and the foot of the public site (docs/UX.md §3): what they link, and what they leave out.
+
+const WAS = new Map(PAGES.map((page) => [page.name, page.built]));
+const build = (built: (page: PageRow) => readonly PageLanguage[]) => {
+  for (const page of PAGES) (page as { built: readonly PageLanguage[] }).built = built(page);
+};
+afterEach(() => build((page) => WAS.get(page.name) ?? []));
+/** Every page in each language it has an address in, as the site is once it is whole. */
+const buildAll = () => build((page) => Object.keys(page.path) as PageLanguage[]);
+
+type Link = { href: string; label: string; attributes: string };
+const frame = (page: PageName | null, language: PageLanguage, motto = false) =>
+  renderToStaticMarkup(createElement(SiteFrame, { page, language, motto, children: 'between' }));
+const linksOf = (html: string): Link[] =>
+  [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/g)].map(([, attributes = '', inner = '']) => ({
+    attributes,
+    href: /\bhref="([^"]*)"/.exec(attributes)?.[1] ?? '',
+    label: inner.replace(/<svg.*<\/svg>/, ''),
+  }));
+/** The page's navs in order: the name of each and its links. */
+const navs = (html: string): [name: string, links: Link[]][] =>
+  [...html.matchAll(/<nav aria-label="([^"]*)"[^>]*>(.*?)<\/nav>/g)].map(([, name = '', inner = '']) => [
+    name,
+    linksOf(inner),
+  ]);
+const labels = (html: string) => navs(html).map(([name, links]) => [name, links.map(({ label }) => label)]);
+const otherOf = (page: PageName | null, language: PageLanguage) =>
+  navs(frame(page, language)).map(([, links]) => links.at(-1));
+
+describe('the frame of the public site', () => {
+  it('leaves out a link whose page is not built, and a nav with no link', () => {
+    expect(labels(frame(null, 'en'))).toEqual([
+      ['This site', ['Português']],
+      ['More pages', ['Risk', 'Contact', 'Privacy', 'Português']],
+    ]);
+    expect(labels(frame(null, 'pt-PT'))).toEqual([
+      ['Este site', ['English']],
+      ['Mais páginas', ['Risco', 'Contacto', 'Privacidade', 'English']],
+    ]);
+    buildAll();
+    expect(labels(frame(null, 'en'))).toEqual([
+      ['This site', ['Pricing', 'Help', 'Português']],
+      ['For the tax return', ['What to keep', 'The guide to tax in Portugal']],
+      ['More pages', ['Pricing', 'Help', 'About', 'Risk', 'Contact', 'Privacy', 'Português']],
+    ]);
+    expect(labels(frame(null, 'pt-PT'))).toEqual([
+      ['Este site', ['Preço', 'Ajuda', 'English']],
+      ['Para o IRS', ['O que guardar', 'O guia do IRS']],
+      ['Mais páginas', ['Preço', 'Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade', 'English']],
+    ]);
+  });
+
+  it('links each page at its address, and Risk in English while it has no Portuguese page', () => {
+    const risk = (language: PageLanguage) => linksOf(frame(null, language)).find(({ href }) => /ris[kc]/.test(href));
+    expect(risk('en')?.attributes).not.toContain('hrefLang');
+    expect(risk('pt-PT')).toMatchObject({ href: '/risk', label: 'Risco' });
+    expect(risk('pt-PT')?.attributes).toMatch(/hreflang="en"/i);
+    buildAll();
+    expect(risk('pt-PT')?.href).toBe('/pt/risco');
+    expect(risk('pt-PT')?.attributes).not.toMatch(/hreflang/i);
+  });
+
+  it('links the same page in the other language, and the front page where there is none', () => {
+    const link = (href: string, language: string) =>
+      expect.objectContaining({ href, attributes: expect.stringMatching(new RegExp(` lang="${language}"`)) });
+    expect(otherOf('privacy', 'en')).toEqual([link('/pt/privacidade', 'pt-PT'), link('/pt/privacidade', 'pt-PT')]);
+    expect(otherOf('privacy', 'pt-PT')).toEqual([link('/privacy', 'en'), link('/privacy', 'en')]);
+    expect(otherOf('risk', 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
+    expect(otherOf(null, 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
+    expect(otherOf(null, 'pt-PT')[0]).toEqual(link('/', 'en'));
+    for (const each of [...otherOf(null, 'en'), ...otherOf('risk', 'en')])
+      expect(each?.attributes).toMatch(/hreflang="pt-PT"/i);
+  });
+
+  it('marks the page being read', () => {
+    buildAll();
+    const marked = (page: PageName | null, language: PageLanguage) =>
+      linksOf(frame(page, language)).flatMap(({ attributes, label }) =>
+        attributes.includes('aria-current="page"') ? [label] : [],
+      );
+    expect(marked('pricing', 'en')).toEqual(['Pricing', 'Pricing']);
+    expect(marked('guide', 'pt-PT')).toEqual(['O guia do IRS']);
+    expect(marked('contact', 'pt-PT')).toEqual(['Contacto']);
+    expect(marked('landing', 'en')).toEqual(['Proof of Calm']);
+    expect(marked(null, 'en')).toEqual([]);
+  });
+
+  it('stands no mark between two links', () => {
+    buildAll();
+    for (const language of ['en', 'pt-PT'] as const) {
+      const rows = [...frame(null, language).matchAll(/<nav[^>]*>(.*?)<\/nav>/g)].map(([, inner = '']) => inner);
+      expect(rows).toHaveLength(3);
+      for (const row of rows) expect(row.replace(/<a\b.*?<\/a>/g, '')).toBe('');
+    }
+  });
+
+  it('leads the name to the front page of its language', () => {
+    const name = (language: PageLanguage) => linksOf(frame('contact', language))[0];
+    expect(name('en')).toMatchObject({ href: '/', label: 'Proof of Calm' });
+    expect(name('pt-PT')).toMatchObject({ href: '/pt/record', label: 'Proof of Calm' });
+    buildAll();
+    expect(name('en')?.href).toBe(pagePath('landing', 'en'));
+    expect(name('pt-PT')?.href).toBe(pagePath('landing', 'pt-PT'));
+  });
+
+  it('ends with what the product is not, and the motto only where it is asked for', () => {
+    const foot = (html: string) => html.slice(html.indexOf('<footer'));
+    expect(foot(frame(null, 'en'))).toContain(
+      'Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.',
+    );
+    expect(foot(frame(null, 'pt-PT'))).toContain('Não é uma corretora, uma carteira nem um consultor.');
+    expect(frame('landing', 'pt-PT')).not.toContain('Proof of work');
+    expect(frame('landing', 'pt-PT', true)).toMatch(
+      /<p lang="en"[^>]*>Proof of work\. Proof of stake\. Proof of calm\.</,
+    );
+  });
+});
