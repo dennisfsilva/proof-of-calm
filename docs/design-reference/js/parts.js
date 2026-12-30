@@ -239,12 +239,16 @@ function datesHTML(c, M) {
 }
 
 /* ---------- by year of purchase: for a long record the better picture ---------- */
+/** Every year of which something is held, one without a cost too: only so do the rows add up to the headline. */
+const yearsHeld = (M) => M.years.filter((y) => y.stillHeld);
 function yearsHTML(c, M, { id = '' } = {}) {
-  const list = M.years.filter((y) => y.cost);
-  const row = (y) => { const p = M.held.find((q) => q.year === y.year); return `<tr><th scope="row"><i class="${tone(p.age.years)}"></i>${y.year}</th><td>${c.amt(c.f.money(y.cost))}</td><td>${c.amt(c.f.money(y.value))}</td></tr>`; };
-  return `<table class="years t" data-table${id ? ` id="${id}"` : ''}><caption class="vh">${M.late ? c.t('Invested and value, by the year of purchase', 'Investido e valor, por ano de compra') : c.t('Invested and value today, by the year of purchase', 'Investido e valor de hoje, por ano de compra')}</caption>
-    <thead><tr><th scope="col">${c.t('Year', 'Ano')}</th><th scope="col">${c.w.invested}</th><th scope="col">${M.late ? c.w.value : c.t('Value today', 'Valor hoje')}</th></tr></thead>
-    <tbody>${list.map(row).join('')}</tbody><tfoot><tr><th scope="row">${c.t('All', 'Tudo')}</th><td>${c.amt(c.f.money(M.invested))}</td><td>${c.amt(c.f.money(M.value))}</td></tr></tfoot></table>`;
+  const list = yearsHeld(M), now = M.late ? c.w.value : c.t('Value today', 'Valor hoje');
+  if (!list.length) return '';
+  const cells = (put, value) => `<td data-th="${c.w.invested}">${put}</td><td data-th="${now}">${c.amt(c.f.money(value))}</td>`;
+  const row = (y) => { const p = M.held.find((q) => q.year === y.year); return `<tr><th scope="row"><i class="${tone(p.age.years)}"></i>${y.year}</th>${cells(y.unknownCount === y.stillHeld ? unsaidHTML(c.t('not known', 'não se sabe')) : c.amt(c.f.money(y.cost)), y.value)}</tr>`; };
+  return `<div class="years-in"><table class="years t" data-table${id ? ` id="${id}"` : ''}><caption class="vh">${M.late ? c.t('Invested and value, by the year of purchase', 'Investido e valor, por ano de compra') : c.t('Invested and value today, by the year of purchase', 'Investido e valor de hoje, por ano de compra')}</caption>
+    <thead><tr><th scope="col">${c.t('Year', 'Ano')}</th><th scope="col">${c.w.invested}</th><th scope="col">${now}</th></tr></thead>
+    <tbody>${list.map(row).join('')}</tbody><tfoot><tr><th scope="row">${c.t('All', 'Tudo')}</th>${cells(M.invested || !M.unknownCount ? c.amt(c.f.money(M.invested)) : unsaidHTML(c.t('not known', 'não se sabe')), M.value)}</tr></tfoot></table></div>`;
 }
 
 /* ---------- the chart with its ranges ---------- */
