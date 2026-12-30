@@ -1989,5 +1989,6 @@ D8) once `PUBLISH.display` is on.
   - **A visitor never keeps an old page beside new scripts and styles** (S24). Vite names each script and style by its
     content, and a page is asked for again on every visit: production's `/risk` answered
     `Cache-Control: public, max-age=0, must-revalidate` when it was measured on 2026-12-30. Vercel's documentation states
-    that default for functions and says nothing of files, so `apps/web/e2e/deployment.spec.ts` holds it. Vercel's Skew
+    that default for functions and says nothing of files, so `apps/web/e2e/deployment.spec.ts` holds it. The pages the
+    worker keeps for offline go with the update: the new worker drops the `pages` cache when it activates. Vercel's Skew
     Protection is refused: it needs a paid plan and sets a cookie.
