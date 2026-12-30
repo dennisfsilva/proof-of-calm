@@ -4,7 +4,7 @@ import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
 import { roomy, type Shape } from './shape';
 import { type PlacedDate, placeDates } from './worth-dates';
-import { layWorth, type WorthBox, type WorthLayout, type WorthShape, written } from './worth-layout';
+import { againstOn, layWorth, type WorthBox, type WorthLayout, type WorthShape, written } from './worth-layout';
 import { type PlacedWords, placeWords, type WorthFrame, type WorthWords } from './worth-words';
 
 export type WorthPicture = {
@@ -20,6 +20,8 @@ export type WorthPicture = {
   readonly days: readonly Shape[];
   /** The note on the highest day, above everything. */
   readonly note: readonly Shape[];
+  /** From where to where the line of a day meets a word, by its `data-word`: the name and the euros, hidden or not. */
+  readonly words: readonly { readonly word: string; readonly left: number; readonly right: number }[];
 };
 
 /** The narrowest phone, with the picture as high as it is drawn. */
@@ -54,6 +56,8 @@ const ANCHOR: Record<Hangs, string | undefined> = {
   end: '[text-anchor:end]',
 };
 
+const euroWord = (index: number) => `euro-${index}`;
+
 /** Shapes of a frame: in px once it is measured, and until then in parts of the picture, which a page may stretch. */
 function wordShapes({ width, height, side, text: t, measured, size, measure }: WorthFrame) {
   const across = (x: number) => (measured ? x : percent(x / width));
@@ -76,7 +80,7 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
     return x === width - side - wide ? { x: '100%', class: '-translate-x-pad [text-anchor:end]' } : null;
   };
 
-  const euro = ({ text, x, y, line, width: wide, years }: PlacedWords['euros'][number]): Shape => {
+  const euro = ({ text, x, y, line, width: wide, years }: PlacedWords['euros'][number], index: number): Shape => {
     const place = sided({ x, wide }) ?? hung({ x, wide }, 'start');
     const own: Shape = {
       tag: 'rect',
@@ -92,7 +96,10 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
     return {
       tag: 'g',
       // Forced colours leave the shade, so they leave the ink that is read on it.
-      attrs: { class: years === null ? 'fill-ink-2' : `${ageShade(years).ink} *:forced-color-adjust-none` },
+      attrs: {
+        'data-word': euroWord(index),
+        class: years === null ? 'fill-ink-2' : `${ageShade(years).ink} *:forced-color-adjust-none`,
+      },
       inside: [...(years === null ? [] : [own]), { tag: 'text', attrs: { ...place, y: down(y) }, inside: text }],
     };
   };
@@ -181,6 +188,7 @@ export function worthPicture(shape: WorthShape, frame: WorthFrame, words: WorthW
   const draw = wordShapes(frame);
   const path = (d: string, look: string, more: Shape['attrs'] = {}): Shape[] =>
     d === '' ? [] : [{ tag: 'path', attrs: { d, class: look, ...more } }];
+  const ground = name && (name.tab ?? { x: name.x, width: frame.measure.name(words.name, frame.size.name) });
   const level = (amount: number) => `M0 ${written(layout.y(amount))}H${written(frame.width)}`;
   return {
     layout,
@@ -198,5 +206,64 @@ export function worthPicture(shape: WorthShape, frame: WorthFrame, words: WorthW
     amounts: hidden ? [] : euros.map(draw.euro),
     days: placeDates(layout, words.dates, frame).flatMap(draw.day(layout.y(0))),
     note: note && words.highest ? draw.note(note, words.highest.text) : [],
+    words: [
+      ...(ground ? [{ word: 'name', left: ground.x, right: ground.x + ground.width }] : []),
+      ...euros.map(({ x, width }, index) => ({ word: euroWord(index), left: x, right: x + width })),
+    ],
+  };
+}
+
+type Hand = { readonly x: number; readonly value: number; readonly paid: number | null } & {
+  readonly [part in 'width' | 'floor' | 'text']: number;
+};
+
+/** What has nothing to show is 0 wide, so that a script only writes numbers into the same parts. */
+const drawHand = ({ x, value, paid, width, floor, text: t }: Hand): readonly Shape[] => [
+  {
+    tag: 'rect',
+    attrs: { x, y: 0, width: Math.max(0, width - x), height: floor, class: 'fill-background', opacity: 0.62 },
+  },
+  {
+    tag: 'rect',
+    attrs: {
+      x: Math.max(0, Math.min(Math.round(x - 0.625 * t), Math.floor(width - 1.25 * t))),
+      y: 0,
+      width: 1.25 * t,
+      height: floor,
+      class: 'fill-ink',
+    },
+  },
+  {
+    tag: 'circle',
+    attrs: {
+      cx: x,
+      cy: paid ?? 0,
+      r: paid === null ? 0 : 4 * t,
+      class: 'fill-background stroke-ink stroke-[0.125rem]',
+    },
+  },
+  { tag: 'circle', attrs: { cx: x, cy: value, r: 5.5 * t, class: 'fill-ink stroke-background stroke-[0.156rem]' } },
+];
+
+/** For the page's first drawing, a server's too: a script moves it from there. */
+export const HAND_AT_REST = drawHand({ x: 0, value: 0, paid: null, width: 0, floor: 0, text: 0 });
+
+/**
+ * What lies over the picture while a point is read, and the words that give way to it. Only of a measured frame, since
+ * it is all in px.
+ */
+export function handShapes({ layout, words }: WorthPicture, shape: WorthShape, index: number, frame: WorthFrame) {
+  const [place, point] = [layout.at[index], shape.points[index]];
+  if (!place || !point) return { shapes: HAND_AT_REST, away: [] };
+  const { x, y } = place;
+  const { width, text } = frame;
+  const against = againstOn(shape.steps, point.day);
+  const paid = against === null ? null : layout.y(against);
+  return {
+    shapes: drawHand({ x, value: y, paid, width, floor: layout.y(0), text }),
+    away: [
+      'note',
+      ...words.flatMap(({ word, left, right }) => (x > left - 6 * text && x < right + 6 * text ? [word] : [])),
+    ],
   };
 }
