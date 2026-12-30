@@ -38,6 +38,8 @@ export type PlacedWords = {
     readonly x: number;
     readonly y: number;
     readonly peak: { readonly x: number; readonly y: number };
+    /** The part of it that keeps its px from the peak on a page that stretches the picture. */
+    readonly hangs: 'start' | 'middle' | 'end';
   } | null;
   /** `years`: the shade under it, null on the ground. */
   readonly euros: readonly {
@@ -144,19 +146,19 @@ function readColumns(shape: WorthShape, layout: WorthLayout, width: number): rea
   return columns;
 }
 
-/** A page wider than the server's leaves more room at the right of a word that starts at its place, never less. */
-function serverNote(peak: number, wide: number, width: number): number {
-  if (peak < width / 3) return peak;
-  return peak > (width * 2) / 3 ? peak - wide : peak - wide / 2;
+/**
+ * Before a script the letters may be twice as large as here, so a note begins or ends at the page's side, or grows both
+ * ways from the page's middle: nearly as wide as a phone it is still whole, and a wider page only adds room.
+ */
+function serverNote(peak: number, wide: number, { width, side }: WorthFrame) {
+  if (peak < width / 3) return { x: side, hangs: 'start' } as const;
+  if (peak > (width * 2) / 3) return { x: width - side - wide, hangs: 'end' } as const;
+  return { x: (width - wide) / 2, hangs: 'middle' } as const;
 }
 
 /** A `y` is a baseline, and all px but the columns' grow with the page's text. */
-export function placeWords(
-  shape: WorthShape,
-  layout: WorthLayout,
-  words: WorthWords,
-  { width, side, text: t, measured, size, measure }: WorthFrame,
-): PlacedWords {
+export function placeWords(shape: WorthShape, layout: WorthLayout, words: WorthWords, frame: WorthFrame): PlacedWords {
+  const { width, side, text: t, measured, size, measure } = frame;
   const floor = layout.y(0);
   const columns = readColumns(shape, layout, width);
   const grid = words.lines.map(({ at }) => layout.y(at));
@@ -178,17 +180,20 @@ export function placeWords(
     if (!words.highest || !peak) return null;
     const wide = measure.note(words.highest.text, size.note);
     const edge = wide > width - 2 * side ? 4 * t : side;
-    const start = measured ? peak.x - wide / 2 : serverNote(peak.x, wide, width);
-    const x = clamp(start, edge, Math.max(edge, width - edge - wide));
+    const { x, hangs } = measured
+      ? ({ x: clamp(peak.x - wide / 2, edge, Math.max(edge, width - edge - wide)), hangs: 'start' } as const)
+      : serverNote(peak.x, wide, frame);
+    // A wider page brings the note's two ends nearer to the peak.
+    const [left, right] = measured ? [x, x + wide] : [Math.min(x, peak.x), Math.max(x + wide, peak.x)];
     let y = Math.max(15 * t, peak.y - 25 * t);
-    const lines = [...grid.map((line) => reach(NOTHING, line)), over(x, x + wide).line];
+    const lines = [...grid.map((line) => reach(NOTHING, line)), over(left, right).line];
     for (const { high, low } of lines.sort((a, b) => b.low - a.low))
       if (low > y - 14 * t && high < y + 7 * t) y = Math.max(13 * t, high - 7 * t);
     taken.push(
-      { left: x, right: x + wide, top: y - 14 * t, bottom: y + 6 * t },
+      { left, right, top: y - 14 * t, bottom: y + 6 * t },
       { left: peak.x - 5 * t, right: peak.x + 5 * t, top: y, bottom: peak.y + 6 * t },
     );
-    return { x, y, peak };
+    return { x, y, peak, hangs };
   };
 
   const boxOf = ({ x, line, width: wide }: PlacedWords['euros'][number]): Box => ({
