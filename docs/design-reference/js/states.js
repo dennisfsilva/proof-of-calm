@@ -2,7 +2,7 @@
 
 /* ---------- the bar: one at most, the most urgent, and never over a form ---------- */
 /* An empty record is said to be empty by the first visit, so an entry that could not be read is told there too. */
-const COUNTED = ['home', 'first', 'holdings', 'coin', 'chart', 'transactions', 'export'];
+const COUNTED = ['home', 'first', 'holdings', 'coin', 'chart', 'transactions', 'month', 'year', 'marks', 'plan', 'export'];
 const unreadOf = (c) => (!COUNTED.includes(c.screen) ? 0 : c.state === 'aside' ? 3 : c.state === 'aside1' ? 1 : 0);
 /** What the bar says: [the fact, the quiet sentence, the link or button at its end], or null. */
 function barOf(c) {

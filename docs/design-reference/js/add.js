@@ -113,6 +113,7 @@ function mountAdd(c, sheet) {
   POC.app.adder(form, {
     row,
     early: c.state === 'early',
+    closes: c.state === 'older' ? pricedOf(c).asOf : '',
     unknown: () => !!cost.value || nothing(),
     stuck(d) { tried = true; $('#e-units', sheet).textContent = row ? usedBy(c, 'buy', POC.app.rows().map((r) => (r.id === row.id ? { ...r, date: d.date, coin: d.coin, units: d.units, place: d.place || null } : r))) : ''; },
     change(d, name) { if (done) return; tell(d); if (first || ['amount', 'date', 'coin', 'unknown', ''].includes(name)) strip.follow(withDraft(d), first ? 420 : 240); first = false; },
