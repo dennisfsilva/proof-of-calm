@@ -227,9 +227,15 @@ const coinsHTML = (c, M) => (!M.coins.length ? '' : `<section class="coins" aria
 /* ---------- what is due ---------- */
 const planAmount = (c, M) => c.amt(c.f.money(M.plan.euros * 100, { round: true }));
 function dueHTML(c, M) {
-  if (!M.plan?.due) return '';
-  const all = c.w.buyDay(planAmount(c, M), POC.name[M.plan.coin]), ask = c.t('Bought it?', 'Se já compraste,'), cut = all.lastIndexOf(c.t('Add the purchase.', 'adiciona a compra.'));
-  return `<section class="due"><p>${all.slice(0, cut).replace(ask, nw(ask))}<a class="ask" href="${c.href('add')}">${all.slice(cut)}</a></p></section>`;
+  const lines = [];
+  if (M.plan?.due) {
+    const all = c.w.buyDay(planAmount(c, M), POC.name[M.plan.coin]), ask = c.t('Bought it?', 'Se já compraste,'), cut = all.lastIndexOf(c.t('Add the purchase.', 'adiciona a compra.'));
+    lines.push(`<p>${all.slice(0, cut).replace(ask, nw(ask))}<a class="ask" href="${c.href('add')}">${all.slice(cut)}</a></p>`);
+  }
+  /* no change is invented: its day and its sentence are blanks that can be seen, as on the site's pages */
+  const of = c.w.ofCountry[c.country], blank = (x) => `<span class="blank-name">[${x}]</span>`;
+  if (c.state === 'rulechange' && of) lines.push(`<p>${c.t(`The rule ${of} changed on ${blank('day')}: ${blank('one sentence from the country’s profile')}.`, `A regra ${of} mudou a ${blank('dia')}: ${blank('uma frase do perfil do país')}.`)} <button type="button" class="link is-small" data-act="state:">${c.w.close}</button></p>`);
+  return lines.length ? `<section class="due">${lines.join('')}</section>` : '';
 }
 const nextBuyDay = (M) => { let d = M.today.slice(0, 8) + String(M.plan.day).padStart(2, '0'); if (d <= M.today) d = POC.addMonths(d, 1); return d; };
 function datesHTML(c, M) {
