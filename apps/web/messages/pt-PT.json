@@ -40,7 +40,7 @@
       "mailHost": "[Owner: o fornecedor de e-mail numa só frase: Nome, em País, ao abrigo de Salvaguarda (ou na UE); conserva os registos de e-mail durante N dias]",
       "date": "[Owner: data de publicação, como 1\u00a0de\u00a0dezembro\u00a0de\u00a02026]"
     },
-    "version": "Versão 1, {date}.",
+    "version": "Versão de {date}",
     "terms": {
       "title": "Termos de utilização",
       "lead": "A {product} é software para conservar um registo das suas compras de cripto e, na aplicação, um plano definido por si. Estes termos aplicam-se à página do registo e à aplicação.",
