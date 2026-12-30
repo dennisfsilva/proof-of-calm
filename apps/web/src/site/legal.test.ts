@@ -412,8 +412,8 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
     expect(sentence).toContain(why);
   });
 
-  // The record page's session storage can outlive a closed tab when the browser restores it, as Terms and Privacy say.
-  it("gives the record page's tab the reopened-tab clause Terms and Privacy use, and never a bare end at its close", () => {
+  // The record page's session storage can outlive a closed tab when the browser restores it, as Privacy and Terms say.
+  it("gives the record page's tab the reopened-tab clause Privacy uses, and never a bare end at its close", () => {
     const tab = messages.legal.cookies.storesTab;
     const record = tab.slice(tab.indexOf('public record page'));
     expect(record).toContain(
