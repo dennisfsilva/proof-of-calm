@@ -18,6 +18,7 @@ const OTHER = {
 
 /** Said in English on every page (docs/BRAND.md). */
 const MOTTO = 'Proof of work. Proof of stake. Proof of calm.';
+/** The page being read, in the header alone; in the foot its link looks like the others. */
 const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
 /**
  * Room at a link's sides that moves no letter, so a short word ("Risk") is 44 px wide as well (docs/DESIGN.md §6). It is
@@ -33,7 +34,7 @@ function Links({ links, quiet }: { links: readonly FrameLink[]; quiet: boolean }
       {...link}
       quiet={quiet}
       aria-current={current ? 'page' : undefined}
-      className={`${EMPHASIS} ${quiet ? HEADER_LINK : `${FOOT_LINK} [nav>&]:font-medium`} ${className}`}
+      className={`${quiet ? `${EMPHASIS} ${HEADER_LINK}` : `${FOOT_LINK} [nav>&]:font-medium`} ${className}`}
     >
       {label}
     </TextLink>
