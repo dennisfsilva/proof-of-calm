@@ -37,3 +37,13 @@
 .paper .is-group th { padding-top: 12px; text-align: left; font-weight: 600; white-space: normal; }
 .paper thead + tbody .is-group th { border-top-color: var(--rule2); }
 @media (max-width: 899px) { .tax-in > .btn { width: 100%; } }
+
+/* the entries as a calendar shows them: the day at the left, the words beside it */
+.in-cal ul { padding-bottom: 8px; }
+.in-cal li { display: grid; grid-template-columns: 40px 1fr; gap: 0 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.in-cal li[hidden] { display: none; }
+.in-cal li b { font-weight: 600; line-height: 1.35; }
+.in-cal li p { padding: 0; font-size: 14.5px; }
+.in-cal li p + p { margin-top: 8px; }
+.in-cal li .cal-day { display: grid; justify-items: center; align-content: start; font-size: 13px; }
+.in-cal .cal-day b { font-family: var(--serif); font-size: 24px; line-height: 1.1; color: var(--ink); }
