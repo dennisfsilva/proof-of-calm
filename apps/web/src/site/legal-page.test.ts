@@ -12,8 +12,8 @@ const SECTIONS = [
   { id: 'first', title: 'First heading', body: createElement('p', null, 'First text') },
   { id: 'second', title: 'Second heading', body: createElement('p', null, 'Second text') },
 ];
-const main = (page: LegalSlug, language: PageLanguage, versionAt: 'top' | 'end' = 'top') => {
-  const frame = createElement(LegalFrame, { page, lead: 'The lead', sections: SECTIONS, versionAt });
+const main = (page: LegalSlug, language: PageLanguage, versionAt: 'top' | 'end' = 'top', index?: boolean) => {
+  const frame = createElement(LegalFrame, { page, lead: 'The lead', sections: SECTIONS, versionAt, index });
   const html = renderToStaticMarkup(createElement(SiteLanguageContext, { value: language }, frame));
   return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 };
@@ -48,6 +48,40 @@ describe('a legal page', () => {
       expect(html.indexOf('<nav')).toBeLessThan(html.indexOf('id="first"'));
       expect(html).toContain(`>${NAMES[language][index]}</h1>`);
     }
+  });
+
+  it.each(LANGUAGES)(
+    'lists its sections, each a link to its heading, for a phone and for a computer (%s)',
+    (language) => {
+      const html = main('risk', language, 'top', true);
+      const label = language === 'en' ? 'On this page' : 'Nesta página';
+      const lists = [...html.matchAll(/<nav\b([^>]*)>(.*?)<\/nav>/g)].slice(1);
+      expect(lists).toHaveLength(2);
+      for (const [, , list = ''] of lists) {
+        const links = [...list.matchAll(/<li><a href="#([^"]*)" class="([^"]*)"><span[^>]*>(.*?)<\/span><\/a><\/li>/g)];
+        expect(links.map(([, id, , title]) => [id, title])).toEqual(SECTIONS.map(({ id, title }) => [id, title]));
+        for (const [, , classes = ''] of links) expect(classes.split(' ')).toContain('min-h-target');
+      }
+      const [phone, computer] = lists.map(([, attributes = '']) => attributes);
+      // A phone has it in a fold that is closed, and a computer beside the text; each is gone at the other width.
+      expect(phone).toContain(`aria-label="${label}"`);
+      const [, fold = '', inFold = ''] = /<details\b([^>]*)>(.*?)<\/details>/.exec(html) ?? [];
+      expect(inFold).toContain(lists[0]?.[0]);
+      expect(inFold).toContain(`>${label}</span>`);
+      expect(fold).not.toMatch(/\bopen\b/);
+      expect(fold).toContain('min-[56.25rem]:hidden');
+      const heading = /aria-labelledby="([^"]*)"/.exec(computer ?? '')?.[1];
+      expect(html).toMatch(new RegExp(`<p id="${heading}"[^>]*>${label}</p>`));
+      expect(computer).toMatch(/class="[^"]* hidden [^"]*min-\[56\.25rem\]:block/);
+      expect(html.lastIndexOf('</nav>')).toBeLessThan(html.indexOf('id="first"'));
+    },
+  );
+
+  it.each(LANGUAGES)('has no list of its sections unless the page asks for one (%s)', (language) => {
+    const html = main('terms', language);
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+    expect(html).not.toContain('<details');
+    expect(html).not.toContain('href="#');
   });
 
   it.each(LANGUAGES)('stands the version where the page asks for it (%s)', (language) => {
