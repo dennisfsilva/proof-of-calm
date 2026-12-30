@@ -51,7 +51,7 @@ export function FactsTable({ caption, head, rows }: FactsTableProps): ReactNode 
       <tbody {...GROUP} className="block min-[37.5rem]:table-row-group">
         {rows.map(([first, ...rest], row) => (
           <tr {...ROW} key={row} className={LINE}>
-            <th {...ROW_NAME} scope="row" className={`${PART} font-strong`}>
+            <th {...ROW_NAME} scope="row" className={`${PART} font-semibold`}>
               {first}
             </th>
             {rest.map((cell, index) => (

@@ -7,8 +7,8 @@ import ptMessages from '../../messages/pt-PT.json';
 import { SiteMain } from './layout';
 import { unbroken } from './long-text';
 
-// A legal page in the old look: its title and its lead over what the page passes (docs/LEGAL.md §5). The footer of the site layout carries
-// the disclaimer line (§4).
+// A legal page in the old look: its title and its lead over what the page passes (docs/LEGAL.md §5). The footer of the
+// site layout carries the disclaimer line (§4).
 export function legalTitle(slug: LegalSlug, language: SiteLanguage = 'en'): string {
   return siteTranslator('legal', language)(`${slug}.title`);
 }
