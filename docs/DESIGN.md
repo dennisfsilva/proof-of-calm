@@ -624,7 +624,7 @@ yet. Each one's stories show it in every state built, in light and dark.
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
   the caller hears of it. `read-worth.ts` moves it, on a page without React too.
 
-**Two parts belong to the public site alone**, and stand beside its pages:
+**Three parts belong to the public site alone**, and stand beside its pages:
 
 - **On this page** (`apps/web/src/site/on-this-page.tsx`): the sections of a long page, each a link of 44 px to its
   heading. The page asks for it. Up to 900 px it is a `Fold` of the `line` kind over the text, closed. From there on it
@@ -636,6 +636,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   edge. Under it one line says which prices these are, who published them, and that the falls are our own
   computation. That line speaks of prices within the day, so the build stops at a fall between daily closes until
   there are words for it.
+- **The table of facts** (`apps/web/src/site/facts-table.tsx`): three columns of words, the first in semibold, a hairline
+  over each row. Under 600 px each row is a block: its first cell, then each other cell after the name of its column in
+  `ink-2`, and the row of column names is for a screen reader alone. The markup states each part's role again, because
+  a table drawn as blocks loses it (`apps/web/e2e/site-frame.spec.ts`). Privacy opens with it.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
