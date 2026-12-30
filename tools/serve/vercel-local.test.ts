@@ -239,6 +239,16 @@ describe('createRouter', () => {
     expect(at('/api/prices', GB)).toMatchObject({ kind: 'function' });
   });
 
+  it('answers with the first route that holds the path, so /pt has a page of its own and /ptx has not', () => {
+    const [uk = { src: '' }] = CONFIG.routes;
+    const routes = [{ ...uk, src: uk.src.replace('.*$', 'pt(?:/.*)?$'), dest: '/pt/not-available' }, uk];
+    const file = routerFor({ ...CONFIG, routes }, [...Object.keys(FILES), 'pt/not-available.html']);
+    for (const path of ['/pt', '/pt/record'])
+      expect(file(path, GB), path).toMatchObject({ kind: 'file', file: 'pt/not-available.html', status: 451 });
+    for (const path of ['/', '/ptx', '/en/pt'])
+      expect(file(path, GB), path).toMatchObject({ kind: 'file', file: 'not-available.html', status: 451 });
+  });
+
   it('passes a route by when its has condition does not hold', () => {
     expect(at('/today')).toMatchObject({ kind: 'file', file: 'app.html', status: 200 });
     expect(at('/today', { 'x-vercel-ip-country': 'PT' })).toMatchObject({ kind: 'file', file: 'app.html' });

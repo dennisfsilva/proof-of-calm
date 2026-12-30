@@ -56,9 +56,7 @@
     }
   },
   "unavailable": {
-    "title": "Im Vereinigten Königreich nicht verfügbar",
-    "body": "{product} ist im Vereinigten Königreich noch nicht verfügbar.",
-    "legal": "Rechtliche Informationen"
+    "title": "Im Vereinigten Königreich nicht verfügbar"
   },
   "manifest": {
     "description": "Ein Planer und ein Protokoll für Käufe von Kryptowerten nach einem festen monatlichen Zeitplan.",

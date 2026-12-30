@@ -1,11 +1,12 @@
 import { expect } from '@playwright/test';
 import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import { DOOR_SLUGS, OFFERS } from '../lib/counts/fields';
+import { LEGAL_PATHS, SECURITY_TXT_PATH } from '../lib/site/pages';
 import { bypassHeaders, cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './support';
 
 // ADR-0029's GB scenario, with Vercel's geolocation header injected: vercel.json's route answers 451
-// with the explanatory page for everything but the legal pages, security.txt, the static files and
-// robots.txt (ADR-0045 §4), the headers still set, nothing cached.
+// with the explanatory page, in Portuguese under /pt, for everything but the legal pages, security.txt, the static
+// files, robots.txt and the sitemaps (ADR-0045 §4), the headers still set, nothing cached.
 
 const BLOCKED = [
   ...APP_ROUTES.map((route) => `/${route}`),
@@ -36,20 +37,9 @@ const BLOCKED = [
   '/data/prices/BTC-EUR.json',
   '/data/p/BTC-EUR.json',
 ];
-const LEGAL = [
-  '/terms',
-  '/privacy',
-  '/risk',
-  '/cookies',
-  '/contact',
-  // The legal pages in pt-PT (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); Risk's is not built, so /pt/risco is
-  // not exempt.
-  '/pt/termos',
-  '/pt/privacidade',
-  '/pt/cookies',
-  '/pt/contacto',
-  '/.well-known/security.txt',
-];
+// The table's legal pages, in both languages (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); Risk's Portuguese page
+// is not built, so /pt/risco is not exempt.
+const LEGAL = [...LEGAL_PATHS, SECURITY_TXT_PATH];
 
 test.describe('a visitor from the United Kingdom', () => {
   test.use({ extraHTTPHeaders: { ...bypassHeaders(), 'x-vercel-ip-country': 'GB' } });
@@ -64,8 +54,10 @@ test.describe('a visitor from the United Kingdom', () => {
     expect(await page.evaluate(cspViolations), 'the hashed style applies').toEqual([]);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Not available in the United Kingdom');
     await expect(page.getByRole('main')).toHaveText(
-      /Not available in the United Kingdom\s+Proof of Calm is not available in the United Kingdom yet\./,
+      /^\s*Not available in the United Kingdom\s+The United Kingdom has its own rules on how crypto may be promoted, and Proof of Calm is not set up to meet them, so it is not offered there\.\s+Terms/,
     );
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('navigation', { name: 'Legal pages' }).getByRole('link')).toHaveCount(5);
     await expect(page.locator('script')).toHaveCount(0);
     await expect(page.locator('form, input, button')).toHaveCount(0);
 
@@ -74,6 +66,34 @@ test.describe('a visitor from the United Kingdom', () => {
     expect(headers['content-security-policy']).toContain("default-src 'self'");
     expect(headers['cache-control']).toBe('no-store');
   });
+
+  test('/pt/record answers 451 with the page in Portuguese, and the language link leads there and back', async ({
+    page,
+  }) => {
+    const response = await page.goto('/pt/record');
+    expect(response?.status()).toBe(451);
+    expect(response?.headers()).toMatchObject(SECURITY_HEADERS);
+    expect(await page.evaluate(cspViolations), 'the hashed style applies').toEqual([]);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
+    await expect(heading).toHaveText('Indisponível no Reino Unido');
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('link', { name: 'Português' }).click();
+    await expect(heading).toHaveText('Indisponível no Reino Unido');
+  });
+
+  for (const path of ['/', '/pt']) {
+    test(`${path} holds at 320 px with the text at twice its size: nothing scrolls sideways`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      const [content, width] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      expect(content).toBeLessThanOrEqual(width ?? 0);
+    });
+  }
 
   for (const path of BLOCKED) {
     test(`${path} answers 451`, async ({ request }) => {

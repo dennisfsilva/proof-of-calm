@@ -114,14 +114,16 @@ describe('the foot of the site pages', () => {
   };
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
-    const portuguese = names.filter((name) => name.startsWith('pt/'));
+    // The UK page's foot is one sentence: its legal links are the page itself (lib/geo/uk-block.test.ts).
+    const portuguese = names.filter((name) => name.startsWith('pt/') && name !== 'pt/not-available');
     expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/contacto']));
     for (const name of portuguese) expect(legalLinks(page(name)), name).toEqual(PORTUGUESE);
   });
 
   it('links the English legal pages on every other page', () => {
-    // The not-available page carries no foot: it is the one page a visitor from the United Kingdom sees.
-    for (const name of names.filter((name) => !name.startsWith('pt/') && page(name).includes('<footer')))
+    // The UK page's foot holds no links, as above, and the offline page has no foot.
+    const others = names.filter((name) => !name.startsWith('pt/') && name !== 'not-available');
+    for (const name of others.filter((name) => page(name).includes('<footer')))
       expect(legalLinks(page(name)), name).toEqual(ENGLISH);
   });
 });

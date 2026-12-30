@@ -93,6 +93,12 @@ The decision stands; these are the choices its text left open, made while implem
   addresses still answer 451. A refused robots.txt is read as no rules at all. The file itself does not exist
   until a page is open to search (ADR-0045, Deviations of 2026-12-30), so until then a GB request for it answers 404
   (`apps/web/e2e/uk-block.spec.ts`).
+- **2026-12-30, the page says why, and stands in Portuguese under `/pt`.** Its sentence gives the reason: the
+  United Kingdom has its own rules on how crypto may be promoted, and the product is not set up to meet them. It
+  promises no date. A path under `/pt` answers with the same page in Portuguese, by a route of its own before the
+  other in `apps/web/vercel.json`, and each page links the other. The page still offers nothing: the name is no
+  link, and beside the language it leads only to the legal pages, each with a line on what is there. The status,
+  the headers and the exemptions stand.
 
 ## Disagreement
 

@@ -184,8 +184,10 @@ The number typography below holds for both looks; the rest of this section is th
 - **Monospace: IBM Plex Mono 400** for addresses, hashes, CSV previews and code; dotted zero by
   default. Not preloaded (the hosts' font preload plugin adds only the text family's file): it never sets a first screen, and a preload on every page
   competes with the text family that the largest contentful paint waits for.
-- The UK page loads no stylesheet and no font file: its one inline rule (`apps/web/lib/geo/rules.ts`)
-  names the system part of `--typeface-text`, the families after Calm Sans and its fallback face.
+- The UK page has the approved look, drawn in `docs/design-reference/`, and loads no stylesheet and no font file.
+  Its one inline style (`apps/web/lib/geo/rules.ts`) names the system part of `--typeface-serif` and
+  `--typeface-text` in `packages/ui/src/styles/tokens.css`, the families after the web fonts' own. Its colours are
+  the approved tokens, copied in `apps/web/lib/site/colours.json`; a test holds each equal to its token.
 - No display family. Headings are the text family at 600.
 - Scale (px / line height): 12 / 1.4 axis ticks only; 13 / 1.45 captions, meta and a form's refusal
   line (minimum colour `ink-2`, the refusal line in `negative`); 14 / 1.45 dense tables, a

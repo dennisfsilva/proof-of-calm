@@ -12,9 +12,21 @@
       "leaves": "O que sai deste dispositivo: as páginas que abre e, para cada moeda, um pedido dos respetivos fechos diários em euros, que identifica a moeda. Não são enviados montantes, unidades, datas nem linhas de ficheiros.",
       "address": "O fornecedor de alojamento do site recebe o seu endereço IP em cada pedido.",
       "file": "Um ficheiro do registo que transferir é um ficheiro JSON no seu dispositivo: se a Proof of Calm encerrar, continua lá e abre num editor de texto."
+    },
+    "frame": {
+      "language": "Língua",
+      "foot": "Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor."
     }
   },
   "legal": {
+    "siblings": "Páginas legais",
+    "names": {
+      "terms": "Termos",
+      "privacy": "Privacidade",
+      "risk": "Risco",
+      "cookies": "Cookies",
+      "contact": "Contacto"
+    },
     "owner": {
       "legalForm": "[Owner: forma jurídica]",
       "mailHost": "[Owner: o fornecedor de e-mail numa só frase: Nome, em País, ao abrigo de Salvaguarda (ou na UE); conserva os registos de e-mail durante N dias]",
@@ -233,8 +245,14 @@
   },
   "unavailable": {
     "title": "Indisponível no Reino Unido",
-    "body": "A {product} ainda não está disponível no Reino Unido.",
-    "legal": "Informação legal"
+    "lead": "O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o {product} não está preparado para as cumprir, por isso não está disponível lá.",
+    "ways": {
+      "terms": "O que é o {product}, e quem o fornece",
+      "privacy": "O que sai do dispositivo, e quem o recebe",
+      "risk": "O que pode correr mal com a cripto",
+      "cookies": "O que o navegador guarda",
+      "contact": "Como escrever, e a quem"
+    }
   },
   "manifest": {
     "description": "Um planeador e um registo de compras de cripto num calendário mensal fixo.",

@@ -1,0 +1,4 @@
+{
+  "light": { "ground": "#ffffff", "ink": "#24122f", "ink2": "#5c4f66", "rule": "#e4dfe7" },
+  "dark": { "ground": "#1c1422", "ink": "#fbeadf", "ink2": "#cdbcc0", "rule": "#3b3043" }
+}

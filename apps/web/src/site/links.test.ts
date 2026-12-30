@@ -33,7 +33,12 @@ const staticFile = (path: string) => existsSync(resolve(PUBLIC_DIR, `.${path}`))
  * Paths a page links before their page is written, each with its reason; the last test below fails once the build
  * writes one, so the entry goes when its page lands.
  */
-const PLANNED = new Map<string, string>([]);
+const PLANNED = new Map<string, string>([
+  [
+    '/pt',
+    'the UK page leads to its Portuguese: vercel.json answers a visitor from there with it, and nobody else has a page',
+  ],
+]);
 const resolves = (path: string) => known.has(path) || appRoute(path) || staticFile(path) || PLANNED.has(path);
 
 /** The root-relative hrefs of a document, without their query or fragment. */

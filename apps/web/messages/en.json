@@ -12,9 +12,21 @@
       "leaves": "What leaves this device: the pages you open, and a request for each coin's daily closes in euros, which names the coin. No amount, units, date, or row of a file is sent.",
       "address": "The site's host receives your internet address with each request.",
       "file": "A record file you download is a JSON file on your device: it stays there, and opens in a text editor, if Proof of Calm shuts down."
+    },
+    "frame": {
+      "language": "Language",
+      "foot": "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value."
     }
   },
   "legal": {
+    "siblings": "Legal pages",
+    "names": {
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "risk": "Risk",
+      "cookies": "Cookies",
+      "contact": "Contact"
+    },
     "owner": {
       "name": "[Owner: full name or firm name]",
       "legalForm": "[Owner: legal form]",
@@ -242,8 +254,14 @@
   },
   "unavailable": {
     "title": "Not available in the United Kingdom",
-    "body": "{product} is not available in the United Kingdom yet.",
-    "legal": "Legal information"
+    "lead": "The United Kingdom has its own rules on how crypto may be promoted, and {product} is not set up to meet them, so it is not offered there.",
+    "ways": {
+      "terms": "What {product} is, and who provides it",
+      "privacy": "What leaves your device, and who receives it",
+      "risk": "What can go wrong with crypto",
+      "cookies": "What your browser keeps",
+      "contact": "How to write, and to whom"
+    }
   },
   "manifest": {
     "description": "A planner and log for buying crypto on a fixed monthly schedule.",

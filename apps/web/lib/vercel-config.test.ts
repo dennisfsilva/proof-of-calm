@@ -31,8 +31,10 @@ const csp = buildCsp({
 });
 const asRecord = (headers: readonly { key: string; value: string }[]) =>
   Object.fromEntries(headers.map(({ key, value }) => [key, value]));
-const ukRoute = config.routes[0];
-if (ukRoute === undefined) throw new Error('no UK route');
+const [ukRoutePt, ukRoute] = config.routes;
+if (ukRoutePt === undefined || ukRoute === undefined) throw new Error('no UK route per language');
+/** Where a path of a visitor from the United Kingdom leads: the first route whose pattern holds it, as Vercel reads them. */
+const ukPage = (path: string) => config.routes.find((route) => new RegExp(route.src).test(path))?.dest;
 
 describe('the committed vercel.json (ADR-0045 §1)', () => {
   it('equals what the code writes; `node scripts/vercel-config.ts --write` regenerates it', () => {
@@ -131,7 +133,18 @@ describe('the UK route (ADR-0045 §4)', () => {
       status: 451,
       caseSensitive: true,
     });
-    expect(config.routes).toHaveLength(1);
+    expect(config.routes).toHaveLength(2);
+    // The two differ in the paths they hold and in the page they answer with, and in nothing else.
+    expect({ ...ukRoutePt, src: ukRoute.src, dest: ukRoute.dest }).toEqual(ukRoute);
+  });
+
+  it('a path under /pt gets the Portuguese page, and /ptx the English one', () => {
+    for (const path of ['/pt', '/pt/', '/pt/record', '/pt/a/b', '/pt/not-available'])
+      expect(ukPage(path), path).toBe('/pt/not-available');
+    for (const path of ['/', '/ptx', '/ptx/record', '/PT', '/en/pt', '/en/record', '/not-available'])
+      expect(ukPage(path), path).toBe('/not-available');
+    for (const path of [...LEGAL_PATHS, SECURITY_TXT_PATH, '/og.png', '/favicon.svg'])
+      expect(ukPage(path), path).toBeUndefined();
   });
 
   it('carries the security headers, the policy and no-store', () => {
@@ -144,7 +157,6 @@ describe('the UK route (ADR-0045 §4)', () => {
   });
 
   it('exempts exactly what isExemptPath exempts, trailing slashes and case included', () => {
-    const blocked = new RegExp(ukRoute.src);
     for (const path of [
       '/',
       '/today',
@@ -183,12 +195,11 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/data/prices/index.json',
       '/data/prices/BTC-EUR.json',
     ]) {
-      expect(blocked.test(path), path).toBe(!isExemptPath(path));
+      expect(ukPage(path) !== undefined, path).toBe(!isExemptPath(path));
     }
   });
 
   it('leaves the API, the assets, the workers and the icons alone', () => {
-    const blocked = new RegExp(ukRoute.src);
     for (const path of [
       '/api/prices',
       '/assets/planner-1.js',
@@ -199,26 +210,30 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/apple-touch-icon.png',
       '/og.png',
     ]) {
-      expect(blocked.test(path), path).toBe(false);
+      expect(ukPage(path), path).toBeUndefined();
     }
   });
 });
 
 describe('the files for search engines in the United Kingdom (ADR-0029 Readings of 2026-12-30)', () => {
   it('robots.txt and the sitemaps are outside the UK route, and nothing that only resembles them', () => {
-    const blocked = new RegExp(ukRoute.src);
     for (const path of ['/robots.txt', '/sitemap-en.xml', '/sitemap-pt.xml']) {
-      expect(blocked.test(path), path).toBe(false);
+      expect(ukPage(path), path).toBeUndefined();
     }
+    // Both routes leave out the same paths, by the same words in their patterns.
+    const exemption = ukRoute.src.slice(0, -'.*$'.length);
+    expect(exemption).toContain('robots\\.txt$|sitemap-[a-z]+\\.xml$');
+    expect(ukRoutePt.src).toBe(`${exemption}pt(?:/.*)?$`);
     for (const path of [
       '/robots.txt/x',
       '/en/robots.txt',
+      '/pt/robots.txt',
       '/robots-txt',
       '/sitemap-en.xml/x',
       '/sitemap',
       '/pt/risco',
     ]) {
-      expect(blocked.test(path), path).toBe(true);
+      expect(ukPage(path), path).toBe(path.startsWith('/pt/') ? '/pt/not-available' : '/not-available');
     }
   });
 });

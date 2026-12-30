@@ -1,10 +1,10 @@
 // The UK block of ADR-0029, a static route since ADR-0045 §4: Vercel's geolocation header decides in
 // `vercel.json`, and every page except the legal pages and security.txt answers with one plain page,
-// `dist/not-available.html`, that says the service is not available: no app shell, no script, no
-// sign-up and no persuasion. The status is 451, because the reason is legal (RFC 7725).
+// `dist/not-available.html` or, under /pt, `dist/pt/not-available.html`, that says why the product is not
+// offered there: no app shell, no script, no sign-up and no persuasion. The status is 451, because the reason is legal (RFC 7725).
 import { BRAND } from '@proofofcalm/app/lib/brand';
-import { LEGAL_PAGES, LEGAL_PATHS, SECURITY_TXT_PATH } from '../site/pages';
-import { englishLang, type SiteLanguage, siteTranslator } from '../site-messages';
+import { LEGAL_PAGES, LEGAL_PATHS, legalPath, SECURITY_TXT_PATH } from '../site/pages';
+import { type SiteLanguage, siteTranslator } from '../site-messages';
 import { BLOCKED_COUNTRIES, NOT_AVAILABLE_STYLE } from './rules';
 
 // The header, the country, the status and the style live in rules.ts, which vercel.json is written from;
@@ -35,17 +35,31 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => ENTITIES[character] ?? character);
 }
 
+/** The languages the page stands in: English, and Portuguese for a path under /pt (lib/vercel-config.ts). */
+export type NotAvailableLanguage = Extract<SiteLanguage, 'en' | 'pt-PT'>;
+
+/** The page in the other language, named in it. */
+const OTHER = {
+  en: '<a href="/pt" lang="pt-PT" hreflang="pt-PT">Português</a>',
+  'pt-PT': '<a href="/" lang="en" hreflang="en">English</a>',
+} as const;
+
 /**
- * The whole page, as the build writes it: one sentence and the legal pages, one hashed style element. A legal page's
- * title that the language leaves in English is marked so.
+ * The whole page, as the build writes it: why the product is not offered there, the legal pages with a line on each,
+ * and one hashed style element. The name is no link, and nothing leads to a tool, a price or the app (ADR-0029).
  */
-export function notAvailableHtml(language: SiteLanguage = 'en'): string {
+export function notAvailableHtml(language: NotAvailableLanguage = 'en'): string {
   const t = siteTranslator('unavailable', language);
   const legal = siteTranslator('legal', language);
-  const links = LEGAL_PAGES.map((page) => {
-    const english = englishLang(language, `legal.${page.slug}.title`) === undefined ? '' : ' lang="en"';
-    return `<a href="${page.path}"${english}>${escapeHtml(legal(`${page.slug}.title`))}</a>`;
-  }).join(' · ');
+  const frame = siteTranslator('site', language);
+  const product = { product: BRAND.name };
+  const links = LEGAL_PAGES.map(({ slug }) => {
+    const href = legalPath(slug, language);
+    // A legal page this language does not have yet is the English one, and the link says so.
+    const english = language !== 'en' && href === legalPath(slug, 'en') ? ' hreflang="en"' : '';
+    const name = escapeHtml(legal(`names.${slug}`));
+    return `<li><a href="${href}"${english}><b>${name}</b> <span>${escapeHtml(t(`ways.${slug}`, product))}</span></a></li>`;
+  });
   return [
     '<!doctype html>',
     `<html lang="${language}">`,
@@ -58,11 +72,16 @@ export function notAvailableHtml(language: SiteLanguage = 'en'): string {
     `<style>${NOT_AVAILABLE_STYLE}</style>`,
     '</head>',
     '<body>',
+    `<header><p><img src="/favicon.svg" alt="" width="30" height="30">${escapeHtml(BRAND.name)}</p>`,
+    `<nav aria-label="${escapeHtml(frame('frame.language'))}">${OTHER[language]}</nav></header>`,
     '<main id="main">',
     `<h1>${escapeHtml(t('title'))}</h1>`,
-    `<p>${escapeHtml(t('body', { product: BRAND.name }))}</p>`,
+    `<p>${escapeHtml(t('lead', product))}</p>`,
+    `<nav aria-label="${escapeHtml(legal('siblings'))}"><ul>`,
+    ...links,
+    '</ul></nav>',
     '</main>',
-    `<footer><nav aria-label="${escapeHtml(t('legal'))}"><p>${links}</p></nav></footer>`,
+    `<footer><p>${escapeHtml(frame('frame.foot'))}</p></footer>`,
     '</body>',
     '</html>',
   ].join('\n');

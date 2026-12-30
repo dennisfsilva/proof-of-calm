@@ -6,11 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { headAssets, pageHead, pageTitle } from './head';
-import { loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
+import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
 
 const PRELOAD =
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">';
 const STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/planner-CxquZUos.css">';
+/** The page for a visitor from the United Kingdom, in its two languages. */
+const UK_PAGES = ['not-available', 'pt/not-available'] as const;
+const isUkPage = (name: string) => (UK_PAGES as readonly string[]).includes(name);
 const THEME_SCRIPT = `<script>${THEME_BEFORE_PAINT}</script>`;
 // The day the pages are rendered at, before every module's review date, as the e2e builds pin it.
 const data = await loadSiteData('2026-10-20' as CalendarDate);
@@ -99,7 +102,7 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = [PRELOAD, STYLESHEET];
 
-  it('writes thirteen pages: the home page, the five legal pages, four of them again in pt-PT, offline, 404 and not-available', () => {
+  it('writes fourteen pages: the home page, the five legal pages, four of them again in pt-PT, offline, 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'terms',
@@ -114,6 +117,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       '~offline',
       '404',
       'not-available',
+      'pt/not-available',
     ]);
   });
 
@@ -173,7 +177,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
       expect(html).toContain('<h1');
       // The UK page shares no head with the site, so no preview card of it is offered (ADR-0029).
-      expect(html.includes('og:image'), name).toBe(name !== 'not-available');
+      expect(html.includes('og:image'), name).toBe(!isUkPage(name));
     });
   }
 
@@ -341,7 +345,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   });
 
   it('dates every page rendered from the site data with its day, in the head (the daily rebuild’s check)', () => {
-    for (const name of sitePages(data).filter((page) => page !== 'not-available' && page !== '~offline')) {
+    for (const name of sitePages(data).filter((page) => !isUkPage(page) && page !== '~offline')) {
       const html = renderSitePage(name, assets, data);
       const head = html.slice(0, html.indexOf('</head>'));
       expect(head, name).toContain('<meta name="build-date" content="2026-10-20">');
@@ -363,13 +367,25 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
-    expect(asks).toEqual(sitePages(data).filter((name) => name !== 'not-available'));
+    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name)));
     expect(asks.length).toBeGreaterThan(0);
-    expect(renderSitePage('not-available', assets, data)).not.toContain('data-look');
+    for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');
   });
 
-  it('writes the not-available page as the UK block defines it', () => {
-    expect(renderSitePage('not-available', assets, data)).toBe(notAvailableHtml());
+  it('takes no site page for a public page, the UK page under /pt/ included', () => {
+    expect(SITE_PAGES.filter(isPublic)).toEqual([]);
+    expect(isPublic('pt/record')).toBe(true);
+    // So it has a public page's head and foot in neither language: no canonical link, and one sentence at its end.
+    for (const name of UK_PAGES) {
+      const html = renderSitePage(name, assets, data);
+      expect(html, name).not.toContain('rel="canonical"');
+      expect(html.slice(html.indexOf('<footer')), name).not.toContain('<a ');
+    }
+  });
+
+  it('writes the not-available page as the UK block defines it, in both languages', () => {
+    expect(renderSitePage('not-available', assets, data)).toBe(notAvailableHtml('en'));
+    expect(renderSitePage('pt/not-available', assets, data)).toBe(notAvailableHtml('pt-PT'));
   });
 
   it('writes the manifest as JSON', () => {
