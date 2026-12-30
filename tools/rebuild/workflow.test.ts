@@ -22,6 +22,13 @@ describe('daily-rebuild.yml', () => {
     expect(text).not.toContain('pull_request');
   });
 
+  it('the check reads a page that stays: `/risk`', () => {
+    expect(text.match(/tools\/rebuild\/check\.ts https.*/g)).toEqual([
+      'tools/rebuild/check.ts https://proofofcalm.com/risk',
+    ]);
+    expect(text).not.toContain('holding-date');
+  });
+
   it('grants nothing at the top and contents: read to its one job, which never overlaps another run', () => {
     expect(text).toMatch(/^permissions: \{\}$/m);
     expect(text.match(/permissions:/g)).toHaveLength(2);

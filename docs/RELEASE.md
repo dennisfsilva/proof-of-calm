@@ -77,7 +77,7 @@ the price page of M3 holds for the pages that are counted in their place.
       render at the build's UTC date (ADR-0045, Deviations of 2026-11-15). The mechanism: a Vercel
       deploy hook called once a day by a scheduled workflow, which fails when production does not
       show the day's build afterwards: `.github/workflows/daily-rebuild.yml` at 00:17 UTC, which
-      reads the build-date meta of `/en/holding-date` (`tools/rebuild/check.ts`) and ends with a
+      reads the build-date meta of `/risk` (`tools/rebuild/check.ts`) and ends with a
       notice until the owner stores the hook (`docs/OWNER-SETUP.md` §3). GitHub switches a public repository's schedule off after 60
       days without activity (GitHub's documentation, read 2026-11-19), so that failure has to be
       seen.
