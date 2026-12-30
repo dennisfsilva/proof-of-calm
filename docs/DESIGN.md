@@ -540,8 +540,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   360 px a day is still 44 px wide. **On a page of 320 px it is 38 px wide, an exception to the 44 px of §6**: seven
   days of 44 px are wider than that page's 280 px, and 38 by 44 px stays above the 24 px of WCAG 2.5.8. The month's
   short name goes where the calendar is narrower than 17rem, as it is on a phone with text at 200 %, since the heading
-  above it names the months. The numbers grow with the text up to a tenth of the calendar's width, where two digits
-  still fit inside the frame.
+  above it names the months. The numbers grow with the text up to a tenth of the calendar's width. Today's stops
+  sooner, since the frame takes 4 px of its day: at 9.5 %, and at 8 % with a purchase, because Besley is wider. So each
+  of the 31 numbers keeps 2 px clear of the frame on both sides, on a page of 320 px with text at 200 % too; the widest
+  are 20 and 22, at 1.254 em.
 - **Row**: one item of a list, for a purchase, a coin or a sample. A `title` and a `value` in `text-body` at 650,
   `under` and `valueUnder` below them in `text-small` and `ink-2`, a `last` line below both, from the title's left edge
   to the value's right one, and a `lead` for a picture, 84 px wide. On a viewport of up to 371 px the `lead` is 56 px
