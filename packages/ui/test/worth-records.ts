@@ -65,7 +65,9 @@ const CLOSES: ReadonlyMap<CalendarDate, number> = (() => {
 })();
 const closeOn = (day: CalendarDate) => CLOSES.get(day) ?? TURNS[TURNS.length - 1]?.[1] ?? 0;
 
-const priced = (close: number) => close.toFixed(2) as Price;
+/** As a record keeps a number: "0.00000758". */
+const kept = (value: number, digits: number) => String(Math.round(value * 10 ** digits) / 10 ** digits);
+const priced = (close: number) => kept(close, 2) as Price;
 const written = [...CLOSES].map(([day, close]): [CalendarDate, Price] => [day, priced(close)]);
 const HISTORIES: PriceHistories = {
   currency: 'EUR',
@@ -76,15 +78,13 @@ const LAST: LastCloses = {
   coins: { [BTC.id]: priced(closeOn(TODAY)), [GAP.coin]: priced(closeOn(TODAY)) },
 };
 
-/** `paid` below zero is a sale, for that much of what the coin was worth when it was bought. */
 type Bought = { readonly on: string; readonly paid: number; readonly isKnown?: boolean; readonly coin?: typeof BTC.id };
 
 const entry = ({ on, paid, isKnown = true, coin = BTC.id }: Bought) => {
-  const quantity = units((Math.abs(paid) / closeOn(date(on))).toFixed(8));
-  const amount = isKnown ? money(Math.abs(paid).toFixed(2)) : null;
+  const quantity = units(kept(paid / closeOn(date(on)), 8));
+  const amount = isKnown ? money(kept(paid, 2)) : null;
   return anEntry({
     id: id(),
-    kind: paid < 0 ? 'sell' : 'dca',
     date: date(on),
     coin,
     amount,
@@ -102,10 +102,10 @@ const begunAgain = () => {
   const before = monthly('2021-01-10', 24, () => 100);
   const all = before.reduce((sum, one) => sum + Number(one.units), 0);
   const on = date('2023-01-10');
-  const sold = { kind: 'sell' as const, date: on, slot: null, units: units(all.toFixed(8)) };
+  const sold = { kind: 'sell' as const, date: on, slot: null, units: units(kept(all, 8)) };
   return [
     ...before,
-    anEntry({ ...sold, id: id(), amount: money((all * closeOn(on)).toFixed(2)) }),
+    anEntry({ ...sold, id: id(), amount: money(kept(all * closeOn(on), 2)) }),
     ...monthly('2024-01-10', 36, () => 100),
   ];
 };
