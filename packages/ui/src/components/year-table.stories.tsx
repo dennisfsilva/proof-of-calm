@@ -112,6 +112,9 @@ const holds = async (table: HTMLElement) => {
 /** The table as a screen reader meets it: the same in both forms. */
 const reads = async (table: HTMLElement, { heads, rows, foot }: YearTableProps, hidden = false) => {
   const said = (text: string) => (hidden && /\d/.test(text) ? 'hidden' : text);
+  // Some browsers take the name and the roles from a table laid out in blocks, and Chromium does not: so by markup.
+  await expect(table).toHaveAttribute('aria-labelledby', table.querySelector('caption')?.id);
+  await expect(table.querySelectorAll(':is(thead, tbody, tfoot, tr, th, td):not([role])')).toHaveLength(0);
   const all = within(table).getAllByRole('row');
   await expect(all).toHaveLength(rows.length + 2);
   const names = within(part(all[0])).getAllByRole('columnheader');
@@ -172,6 +175,12 @@ export const ElevenYears: Story = {
     ).toBe(11);
     await expect(swatches.every((swatch) => swatch.getAttribute('aria-hidden') === 'true')).toBe(true);
     await expect(table.querySelector('tfoot svg')).toBeNull();
+
+    // The line of all the years stands under a darker line than the years do.
+    const over = [lines[1], lines.at(-1)].map((line) => getComputedStyle(part(line)));
+    await expect(over.map(({ borderTopStyle }) => borderTopStyle)).toEqual(['solid', 'solid']);
+    await expect(over[1]?.borderTopColor).toBe(getComputedStyle(table).color);
+    await expect(over[0]?.borderTopColor).not.toBe(over[1]?.borderTopColor);
   },
 };
 
