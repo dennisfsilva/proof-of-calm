@@ -305,6 +305,17 @@ describe('the pages search engines may see (ADR-0045 Deviations of 2026-12-30)',
     }
   });
 
+  it('both pages for the United Kingdom keep it with every built page open, at their files and through the route', () => {
+    const everyPage = openPaths(PAGES.map((page) => ({ ...page, search: 'open' })));
+    expect(everyPage).toEqual(expect.arrayContaining(['/risk', '/pt/termos']));
+    const opened = vercelConfig({ ...inputs, openPaths: everyPage });
+    expect(tags(opened, '/risk')).toEqual([]);
+    for (const { dest, headers } of opened.routes) {
+      for (const path of [dest, `${dest}.html`]) expect(tags(opened, path), path).toEqual(NOINDEX);
+      expect(headers['X-Robots-Tag'], dest).toBe(NOINDEX[0]);
+    }
+  });
+
   it('with /en and /en/pricing open only those two lose it, at the file too, and /en/price, /en/prices and / keep it', () => {
     for (const path of OPEN.flatMap((each) => [each, `${each}.html`])) expect(tags(open, path), path).toEqual([]);
     for (const path of [
