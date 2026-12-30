@@ -163,11 +163,12 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
 **The approved look.** Besley (`font-serif`) for headlines, for a single figure and for the sentence that says where
 one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both are declared in
 `packages/ui/src/styles/faces.css` in weights 400 to 650, which the new app's document and Storybook import. Headings
-are Besley at 650 (`font-strong`). The twelve steps, each with its line height and tracking in `tokens.css`, are
+are Besley at 650 (`font-strong`). The fourteen steps, each with its line height and tracking in `tokens.css`, are
 `text-fine` (13 px, the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`,
 `text-display`, `text-hero`, `text-figure` (the figure that leads a page), `text-age` (the age that leads a purchase's
-page), `text-page` (the title of a page of the public site: 40 px, then 60 px) and `text-intro` (the sentence under
-it: 20 px, then 25 px); the last four grow from 900 px. **No column of figures is set in Besley**, whose tabular
+page), `text-page` (the title of a page of the public site: 40 px, then 60 px), `text-intro` (the sentence under
+it: 20 px, then 25 px), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
+section in it: 26 px, then 32 px); the last six grow from 900 px. **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
 
