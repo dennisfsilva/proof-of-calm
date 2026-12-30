@@ -411,7 +411,7 @@ but for what "What differs on screens that were approved" lists. An address with
 | **The frame, and the safety of the record** | |
 | Entries that could not be read: three, or one. The bar stands on Home and the first visit, the large chart, What the colours say, Holdings, a coin, Transactions, a month, a year and Plan. In Export it says that they are not in the file | `#home?state=aside`, `#home?state=aside1`, `#export?state=aside` |
 | A new version of the app is ready | `#home?state=ready` |
-| An early version, whose record stays behind when the app opens (ADR-0071 item 6) | `#home?state=trial` |
+| An early version, whose record stays behind at the switch (ADR-0071 items 6 and 7) | `#home?state=trial` |
 | A newer version saved this record; the record cannot be opened. Each page stands in place of the whole app | `#home?state=newer`, `#home?state=shut` |
 | A page did not load, because the app was updated since it was opened | `#holdings?state=unloaded` |
 | **The first visit** | |
@@ -497,7 +497,7 @@ Portuguese in brackets where it differs:
 | What, and where | At 390 px | At 1280 px |
 |---|---|---|
 | The credit of the prices is the last line of every page of the app that shows a value. On Home, the large chart, a coin and the sample of the first visit it stands under the chart | 53 px (73) | 53 px on Home, 34 on the large chart, 0 on a coin, or 24 with `person=monthly` and `many` |
-| The line on purchases too small to be seen, named above. The landing page does without it | 21 px (42); on the large chart with `person=many` the picture gets 20 px shorter instead | 21 px; 15 on the large chart with `person=long` |
+| The line on purchases too small to be seen, named above: the chart stands that much lower. The landing page does without the line | 21 px (42). The large chart with `person=many` is 20 px shorter, so what follows it moves 1 px (22) | 21 px, or 15 on the large chart with `person=long`. The chart is as much shorter, so nothing after it moves |
 | The line in "Year by year", named above | 62 px | 62 px |
 | Ireland: under its sentence, folded as in the other countries, the conditions, the source and the day it was checked | 102 px | 0 on a purchase, 53 on a coin |
 | Changing a purchase: "I don’t know what I paid" «Não sei quanto paguei» and "Add a note" «Adicionar uma nota», two quiet links. Adding one has them too, and a sale and a transfer have the second | 40 px | 40 px |
@@ -506,7 +506,7 @@ Portuguese in brackets where it differs:
 | Add to calendar: "What it writes there" «O que lá fica escrito», folded. On a phone the sheet stands that much higher | −53 px | 25 px, the last line 78 |
 | Import, second step: the longer lines, named above | 21 px (43) | 0 (21) |
 | Export: its first line is shorter in English | −25 px (0) | −25 px (0) |
-| The days of the first weeks are 44 px wide and high, before 42, also under "Three weeks" on the landing page | 1 to 8 px | 1 to 8 px |
+| The days of the first weeks are 44 px high, before 42, also under "Three weeks" on the landing page | 1 to 8 px | 1 to 8 px |
 
 - The coin of a purchase is a button that opens a panel with a search. It was a plain list to choose from.
 - The page of an entry has a row for its note.
@@ -545,8 +545,8 @@ Portuguese in brackets where it differs:
 - The strip of an import and the count on its button follow what is ticked and the answer about such a purchase. The three
   questions stand above the list, and none of them has to be answered before the import.
 - Escape, and Back on a phone, close the search for a coin and not the form under it.
-- Choosing a country from the list confirms it: nobody is asked twice. The United Kingdom is not in the list while the site
-  is shut there (ADR-0029, `docs/UX.md` §12).
+- Choosing a country from the list confirms it: nobody is asked twice. "Another country" asks for the currency and nothing
+  more. The United Kingdom is not in the list while the site is shut there (ADR-0029, `docs/UX.md` §12).
 - "The dates here already follow it.", after a rule has changed, stands only where the rule gives dates.
 - A quoted text of the law stands in its own language on both versions of the page, and is marked as such for a screen
   reader.
@@ -583,8 +583,8 @@ Three points deserve a look before that yes.
    nobody else changes the words of a tax rule. "Yes, but leave Portugal's sentence" keeps the approved one.
 3. **Coins given away or lost**, which are not drawn yet. The proposal: a quiet choice in the sale's form, "I gave it away
    or lost it", with no amount. The record keeps which of the two it was, and the exports say it, because some countries
-   tax whoever gives crypto away and others do not (`docs/JURISDICTIONS.md` §7). A yes means that it is drawn this way, and
-   shown before it is built.
+   tax whoever gives crypto away and others do not (`docs/JURISDICTIONS.md` §7). With a yes, and without an answer, it is
+   drawn this way and shown before it is built.
 
 Four things were decided while drawing. To change one, say its letter and what should happen instead.
 
@@ -592,7 +592,8 @@ Four things were decided while drawing. To change one, say its letter and what s
   (`#import?state=match`).
 - **B.** Coins that left an exchange count as still there until somebody says where they went
   (`#transactions?state=where`).
-- **C.** Choosing another country from the list confirms it (`#first?country=none`).
+- **C.** Choosing one of the eight countries in the list confirms it, without a second question (`#first?country=none`).
+  "Another country" asks for the currency.
 - **D.** The browser is asked to keep the record only when the person presses "Ask" (`#settings?state=asked`).
 
 **What is not final**
