@@ -522,7 +522,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   where the purchase is, a click is the browser's own, and the focus brings the strip into sight. The focus ring goes
   round the whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`,
   `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands,
-  `strip-measure.ts` what the browser measures and when, and `read-strip.ts` how it answers (`docs/UX.md` §10).
+  `strip-measure.ts` what the browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers
+  (`docs/UX.md` §10).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
@@ -572,6 +573,16 @@ yet. Each one's stories show it in every state built, in light and dark.
   amount, and an amount with no room beside it goes under it. A screen reader hears the same table in both forms. A
   cell without a digit holds words, such as "not known": they stand in `text-small` and `ink-2`, and stay while the
   amounts are hidden.
+- **WorthChart**: the picture of what a record is worth over time, without its words, the finger and the keys, which
+  are not built yet (planned: M4) (`docs/UX.md` §7). One band for each year of age, the oldest at the bottom, in the
+  shade of its age; over them what was paid, as a line of steps 2.2 px wide in `ink` with `background` around it.
+  `worth-layout.ts` says where the bands and the line stand. Two points further apart than 45 days are not joined,
+  so a longer hole stays empty. A point joined on neither side, such as a purchase made today, is a bar 2 px wide.
+  A line 1 px wide in `background` parts two bands where both are at least 4 px thick. `worth-shapes.ts` says what is
+  drawn, in which order and look, and `worth-measure.ts` what the browser measures. A server draws it 320 px
+  wide in an `svg` that any page stretches to its width. The lines keep their widths, and only the bar of a single
+  point is wider until the script has measured. The caller gives the height in rem, 12.875rem as drawn, and it grows with
+  the text, as does the room above and below the picture. For the eye only: the caller says the same in words.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
