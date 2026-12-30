@@ -477,6 +477,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   row, and a label of two words takes a second line inside its option. Options go to a further row, with one line
   between neighbours, only when their longest words do not fit side by side or an option would be under 44 px wide.
   The focus ring lies 5 px inside the option, in `on-ink` on the chosen one, because the group cuts its corners.
+  With `even`, for the chart's ranges, the options have one width and `text-small`, and the group is at most 420 px
+  (26.25rem) wide: six options stand in one row from 280 px on, 44 px each or more. It suits words as short as "5Y".
 - **TextField**: one field for a text, an amount or a date: the label, the box, the error, then the note. The box is
   `min-h-action` high with `text-body`, and while it has the focus its border turns `ink` with a line of 1.5 px close
   round it, in place of the ring of §6. Its `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The
@@ -559,6 +561,13 @@ yet. Each one's stories show it in every state built, in light and dark.
   in `ink-2`. Under a pointer the title of `line` is underlined, and the words of `quiet` turn `ink`. The chevron turns
   half round. Paragraphs directly inside take the drawn text, in `ink-2`; a table or a list keeps its own look, the
   space below it included.
+- **YearTable**: the years of purchase, each with what was invested and what that is worth today, and a last line for
+  all of them under a line of 1.5 px in `ink`. A swatch of 8 by 18 px has the shade of the year's age, for the eye
+  only. The caller gives all the words, the table's name among them, which is read out and not drawn. In a place
+  narrower than 17rem (272 px), as on a phone with text at 200 %, each year stacks: the column's name stands before each
+  amount, and an amount with no room beside it goes under it. A screen reader hears the same table in both forms. A
+  cell without a digit holds words, such as "not known": they stand in `text-small` and `ink-2`, and stay while the
+  amounts are hidden.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
