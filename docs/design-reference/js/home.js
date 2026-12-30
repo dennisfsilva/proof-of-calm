@@ -4,7 +4,7 @@ const scaleOf = (M, room) => room / Math.max(1, ...M.held.map((p) => exactYears(
 const chartRoom = (host, below, least, most) => within(innerHeight - host.getBoundingClientRect().top - scrollY - below, least, most);
 
 function homeHTML(c, { behind = false } = {}) {
-  const M = pricedOf(c), P = M.counted ?? M, young = isYoung(M), long = !M.unpriced && P.value > 8 * P.invested && P.years.filter((y) => y.cost).length > 1;
+  const M = pricedOf(c), P = M.counted ?? M, none = !M.held.length, young = isYoung(M), long = !M.unpriced && P.value > 8 * P.invested && yearsHeld(P).length > 1;
   const H1 = behind ? 'p' : 'h1';
   const strip = own.strip ? `<div class="strip-host${behind ? '' : ' is-shared'}"></div>` : '';
   const chart = young

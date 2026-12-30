@@ -1,4 +1,28 @@
 /* Home, Holdings and the charts when something is not as usual. */
 
-/* a word where an amount would stand is quiet: it is no figure */
-.coin-value.is-none, .row-paid.is-none { font-weight: 400; font-size: 15px; color: var(--ink2); }
+/* the longest figure there can be gets smaller and stays in its place */
+@media (min-width: 900px) { .say-v > span { font-size: min(var(--big), calc(100cqi * 1.84 / var(--n))); } }
+
+/* everything was sold: words stand where the figure stood, in the same room */
+.say-v.is-words { display: flex; align-items: center; white-space: normal; letter-spacing: -0.022em; line-height: 1.1; margin-left: 0; }
+.say-v.is-words > span { font-size: clamp(28px, calc(100cqi * 1.84 / var(--n)), 46px); }
+
+/* what is due, and a rule that changed */
+.due p + p { margin-top: 10px; }
+.due .link { margin-left: 4px; }
+
+/* the table by year: in a narrow place (large text on a small phone) the cells of a year stand under each other, and each says its column.
+   Its sizes are rem, so that it follows the text size a browser is set to */
+.years-in { container-type: inline-size; }
+.years th, .years td { font-size: 1rem; }
+.years thead th { font-size: 0.90625rem; }
+.years .is-unsaid { font-size: 0.90625rem; }
+@container (max-width: 17rem) {
+  .years, .years tbody, .years tfoot, .years tr, .years th, .years td { display: block; }
+  .years thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .years tr { padding: 10px 0 12px; border-top: 1px solid var(--rule); }
+  .years tfoot tr { border-top: 1.5px solid var(--ink); }
+  .home .years th, .home .years td, .years th, .years td { padding: 0; border: 0; text-align: left; line-height: 1.35; }
+  .years td { overflow-wrap: anywhere; }
+  .years td::before { content: attr(data-th) ': '; font-weight: 400; color: var(--ink2); }
+}
