@@ -5,6 +5,7 @@ import germanSettings from '@proofofcalm/app/messages/de/settings.json';
 import portugueseSettings from '@proofofcalm/app/messages/pt-PT/settings.json';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
+import { LEGAL_PAGES } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
 import german from '../../messages/de.json';
 import english from '../../messages/en.json';
@@ -78,12 +79,12 @@ const shape = (message: string) =>
 const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
 const data = await loadSiteData('2026-11-15' as CalendarDate);
 // The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
-// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. Risk, Contact and the page for a
-// wrong address have none in German either.
-const COVERED = {
-  'pt-PT': ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline', '404'],
-  de: ['terms', 'privacy', 'cookies', '~offline'],
-} as const;
+// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. A page in the public site's look
+// has none in German either: a page asks for the planner's look or is in the new one (head.test.ts).
+const PAGES = [...LEGAL_PAGES.map(({ slug }) => slug), '~offline', '404'] as const;
+const oldLook = (name: SitePage) => renderSitePage(name, ASSETS, data).includes('data-look="planner"');
+const COVERED = { 'pt-PT': PAGES, de: PAGES.filter(oldLook) } as const;
+const NO_GERMAN = PAGES.filter((name) => !oldLook(name));
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
@@ -222,7 +223,7 @@ describe.each([
   it('is Settings’ About line, with MiCA’s loss clause', () => {
     expect(site.site.footer).toBe(settings.about.line);
     expect(site.site.footer.endsWith(` ${mica}`)).toBe(true);
-    expect(unescaped(renderSitePage('terms', ASSETS, data, language))).toContain(mica);
+    expect(unescaped(renderSitePage('cookies', ASSETS, data, language))).toContain(mica);
   });
 });
 
@@ -253,13 +254,6 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
     expect(legalOnly.filter((part) => body.includes(part))).toEqual([]);
   });
 
-  it('Terms marks its link to the Risk page, whose title is translated, in the language', () => {
-    const html = unescaped(renderSitePage('terms', ASSETS, data, language));
-    const title = siteTranslator('legal', language)('risk.title');
-    const address = language === 'pt-PT' ? '/pt/risco' : '/risk';
-    expect(html).toMatch(new RegExp(`<a href="${address}" lang="${language}"[^>]*>${title}</a>`));
-  });
-
   it('writes the days the register and the warnings were read in the language', () => {
     // German has the words and no Risk page to read them on.
     const html = language === 'de' ? null : unescaped(renderSitePage('risk', ASSETS, data, language));
@@ -280,7 +274,11 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   });
 });
 
-it.each(['404', 'risk', 'contact'] as const)('has no %s page in German', (name) => {
+it('has pages with no German: the wrong address and every legal page in the public site’s look', () => {
+  expect(NO_GERMAN).toEqual(expect.arrayContaining(['404', 'risk', 'contact', 'terms']));
+});
+
+it.each(NO_GERMAN)('has no %s page in German', (name) => {
   expect(() => renderSitePage(name, ASSETS, data, 'de')).toThrow(`${name} has no de page`);
 });
 

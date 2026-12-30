@@ -3,13 +3,14 @@ import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address, and
-// Risk and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
+// Terms, Risk and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
 // 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
 const CONTACT = ['/contact', '/pt/contacto'];
 const WRONG = ['/no-such-page', '/pt/nada-aqui'];
-const PAGES = [...WRONG, '/risk', '/pt/risco', ...CONTACT];
+const TERMS = ['/terms', '/pt/termos'];
+const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...CONTACT];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -44,15 +45,19 @@ for (const { path, lang, title, ways, front } of [
 
 const RISK = { en: '/risk', pt: '/pt/risco' };
 const CONTACT_PAGE = { en: '/contact', pt: '/pt/contacto' };
+const TERMS_PAGE = { en: '/terms', pt: '/pt/termos' };
 const EN = { language: 'en', legal: 'Legal pages', privacy: '/privacy' } as const;
 const PT = { language: 'pt', legal: 'Páginas legais', privacy: '/pt/privacidade' } as const;
+/** `inFoot`: the foot names Risk, Contact and Privacy alone, so only those mark there the page being read. */
 const LEGAL = [
-  { ...EN, both: RISK, title: 'Risk', sibling: CONTACT_PAGE },
-  { ...PT, both: RISK, title: 'Risco', sibling: CONTACT_PAGE },
-  { ...EN, both: CONTACT_PAGE, title: 'Contact', sibling: RISK },
-  { ...PT, both: CONTACT_PAGE, title: 'Contacto', sibling: RISK },
+  { ...EN, both: RISK, title: 'Risk', sibling: CONTACT_PAGE, inFoot: true },
+  { ...PT, both: RISK, title: 'Risco', sibling: CONTACT_PAGE, inFoot: true },
+  { ...EN, both: CONTACT_PAGE, title: 'Contact', sibling: RISK, inFoot: true },
+  { ...PT, both: CONTACT_PAGE, title: 'Contacto', sibling: RISK, inFoot: true },
+  { ...EN, both: TERMS_PAGE, title: 'Terms', sibling: RISK, inFoot: false },
+  { ...PT, both: TERMS_PAGE, title: 'Termos', sibling: RISK, inFoot: false },
 ];
-for (const { both, language, title, legal, privacy, sibling } of LEGAL) {
+for (const { both, language, title, legal, privacy, sibling, inFoot } of LEGAL) {
   const path = both[language];
   test(`${path} answers with the page in the new look, no script, and the way to the other legal pages`, async ({
     page,
@@ -75,7 +80,7 @@ for (const { both, language, title, legal, privacy, sibling } of LEGAL) {
     await expect(names.getByRole('link')).toHaveCount(4);
     await expect(names.locator('[aria-current="page"]')).toHaveText(title);
     const foot = page.getByRole('contentinfo');
-    await expect(foot.locator('[aria-current="page"]')).toHaveText(title);
+    await expect(foot.locator('[aria-current="page"]')).toHaveText(inFoot ? [title] : []);
     for (const href of [sibling[language], privacy]) await expect(foot.locator(`a[href="${href}"]`)).toHaveCount(1);
     await expect(page.locator('script')).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-look');
@@ -122,39 +127,41 @@ for (const path of PAGES)
 const ADDRESS = 'contact@proofofcalm.com';
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const MARK = /\[Owner: [^\]]*e-mail\]/g;
-/** Contact with its four addresses: the marks filled in, or the owner's own once they stand there. */
-function withAddresses(html: string): string {
+/** The pages that name an address, and how many times each must show one. */
+const ADDRESSES = [...CONTACT.map((path) => ({ path, count: 4 })), ...TERMS.map((path) => ({ path, count: 1 }))];
+/** A page with its addresses: the marks filled in, or the owner's own once they stand there. */
+function withAddresses(html: string, count: number): string {
   const body = html.replace(MARK, ADDRESS);
   const shown = body.replace(/<[^>]*>/g, ' ').match(EMAIL) ?? [];
-  expect(shown.length, 'the addresses of the page').toBeGreaterThanOrEqual(4);
+  expect(shown.length, 'the addresses of the page').toBeGreaterThanOrEqual(count);
   return body;
 }
-async function fillAddresses(page: Page, path: string) {
+async function fillAddresses(page: Page, path: string, count: number) {
   await page.route(`**${path}`, async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, body: withAddresses(await response.text()) });
+    await route.fulfill({ response, body: withAddresses(await response.text(), count) });
   });
 }
 
-test('Contact is read with its addresses whether they are marks or the real ones, and never with fewer than four', async ({
+test('Contact and Terms are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
   request,
 }) => {
-  for (const path of CONTACT) {
+  for (const { path, count } of ADDRESSES) {
     const html = await (await request.get(path)).text();
     const real = html.replace(MARK, 'hello@proofofcalm.com');
-    expect(withAddresses(real)).toBe(real);
-    expect(withAddresses(html)).not.toContain('e-mail]');
-    expect(() => withAddresses(real.replace(new RegExp(`${EMAIL.source}(?=[^<>]*<)`), ''))).toThrow();
+    expect(withAddresses(real, count)).toBe(real);
+    expect(withAddresses(html, count)).not.toContain('e-mail]');
+    expect(() => withAddresses(real.replace(new RegExp(`${EMAIL.source}(?=[^<>]*<)`), ''), count)).toThrow();
   }
 });
 
-/** The words in the elements that stand on more than one line. */
+/** The words in the elements that stand on more than one line. A soft hyphen ends a word, so each half stays whole. */
 const brokenWords = (elements: Element[]) =>
   elements.flatMap((element) => {
     const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const broken: string[] = [];
     for (let node = text.nextNode(); node; node = text.nextNode())
-      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0]+/g)) {
+      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0\u00ad]+/g)) {
         const range = document.createRange();
         range.setStart(node, index);
         range.setEnd(node, index + word.length);
@@ -163,13 +170,16 @@ const brokenWords = (elements: Element[]) =>
     return broken;
   });
 
-for (const path of CONTACT)
+for (const { path, count } of ADDRESSES)
   for (const width of [360, 375])
-    test(`${path}: at ${width} px the address in the list stands on one line`, async ({ page }) => {
-      await fillAddresses(page, path);
+    test(`${path}: at ${width} px the address in the list, or in its sentence, stands on one line`, async ({
+      page,
+    }) => {
+      await fillAddresses(page, path, count);
       await page.setViewportSize({ width, height: 740 });
       await page.goto(path);
-      const row = page.locator('dd').filter({ hasText: '@' });
+      const holder = CONTACT.includes(path) ? 'dd' : 'main p';
+      const row = page.locator(holder).filter({ hasText: '@' });
       await expect(row).toHaveCount(1);
       expect(await row.evaluateAll(brokenWords), 'no address is broken').toEqual([]);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -207,14 +217,12 @@ for (const path of PAGES.filter((path) => !WRONG.includes(path)))
     }
   });
 
-const LARGE = [...PAGES.map((path) => ({ path, filled: false })), ...CONTACT.map((path) => ({ path, filled: true }))];
-for (const { path, filled } of LARGE)
-  test(`${path}${filled ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
+const LARGE = [...PAGES.map((path) => ({ path, count: 0 })), ...ADDRESSES];
+for (const { path, count } of LARGE)
+  test(`${path}${count > 0 ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
     page,
   }) => {
-    if (filled) {
-      await fillAddresses(page, path);
-    }
+    if (count > 0) await fillAddresses(page, path, count);
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
     await page.evaluate(() => {

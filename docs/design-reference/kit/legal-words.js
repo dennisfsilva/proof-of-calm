@@ -63,11 +63,11 @@ POC.legalWords = {
         { fixed: 'scams' },
         ['[[risk|Risk]] says more, with dated falls.', 'A página [[risk|Risco]] diz mais, com quedas datadas.'],
       ] },
-      { id: 'changes', h: ['Cost, availability, and changes', 'Custo, disponibilidade e alterações'], body: [
+      { id: 'changes', h: ['Cost, availability, and changes', 'Custo, disponi\u00adbilidade e alterações'], body: [
         ['Proof of Calm costs nothing to use, and nothing in it is for sale. What is free stays free.', 'Usar o Proof of Calm não custa nada, e nada nele está à venda. O que é grátis continua grátis.'],
         ['The service can be unavailable at times, and it can change. A change to these terms is published on this page, with a new date, before it applies.', 'O serviço pode estar indisponível por vezes, e pode mudar. Uma alteração a estes termos é publicada nesta página, com nova data, antes de se aplicar.'],
       ] },
-      { id: 'liability', h: ['Liability', 'Responsabilidade'], body: [
+      { id: 'liability', h: ['Liability', 'Responsa\u00adbilidade'], body: [
         ['Proof of Calm is liable under the law that applies to these terms. Nothing in these terms limits your rights as a consumer.', 'O Proof of Calm responde de acordo com a lei aplicável a estes termos. Nada nestes termos limita os direitos de um consumidor.'],
       ] },
       { id: 'law', h: ['Law and disputes', 'Lei aplicável e litígios'], body: [

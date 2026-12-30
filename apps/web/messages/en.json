@@ -51,18 +51,22 @@
       "manager": "[Owner: manager, or leave it as \"\" until you open an activity (início de atividade)]"
     },
     "version": "Version of {date}",
+    "versions": {
+      "title": "The versions before the opening",
+      "earlier": "Until the app opens, an earlier version of it is at /today."
+    },
     "terms": {
       "title": "Terms of use",
-      "lead": "{product} is software for keeping a record of your crypto purchases and, in its app, a plan you design. These terms apply to the record page and to the app.",
+      "lead": "What {product} does and does not do, who provides it, what it costs, and the law that applies.",
       "who": {
         "title": "Who provides it",
-        "p1": "{name}, {legalForm}, {address}, provides {product}. The Contact page lists every way to reach them."
+        "p1": "{name}, {legalForm}, {address}, provides {product}. <link>Contact</link> has every way to write."
       },
       "what": {
         "title": "What it is and is not",
-        "p1": "On the record page, {product} writes down each purchase you type or read from an exchange's file: its date, amount paid, and units. The units are typed, read from the file, or estimated from that day's reference close. The page shows how long you have held each one.",
-        "p2": "In the app, {product} keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources. While a country's rule is under review, the record page and the app do not show its sources. The record page then shows no such day, and the app still shows it.",
-        "p3": "It is not an exchange, a wallet, a broker, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice."
+        "p1": "{product} is software for keeping a record of the crypto a person buys to hold.",
+        "p2": "It is not an exchange, a broker, a wallet, or an adviser. It places no orders, holds no money or coins, and gives no financial, investment, or tax advice.",
+        "p3": "The app is not open yet. Until it is, you can write down your purchases on the front page."
       },
       "age": {
         "title": "Age",
@@ -72,31 +76,31 @@
         "title": "Where it is not available",
         "p1": "{product} is not available in the United Kingdom. Visitors there see a page that says so, and these legal pages."
       },
-      "data": {
-        "title": "Your data",
-        "p1": "On the record page, your purchases stay in the page's browser tab until you close it, unless the browser reopens the tab with its data. The Keep page offers a record file to download, your own copy of the purchases that have their units. In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy. {product} holds no copy of either and cannot restore them.",
-        "p2": "The Privacy notice says what reaches {product}'s server and why."
+      "record": {
+        "title": "Your record",
+        "p1": "There is no account. The purchases you write down on this site stay in your browser. They are not sent to anyone. When the app opens, a record made in it stays on the device it was made on.",
+        "p2": "<link>Privacy</link> says what reaches the server, and why."
       },
       "use": {
         "title": "Acceptable use",
         "p1": "Do not use {product} to break the law, to attack or overload the service, or to get around the block in the United Kingdom.",
-        "p2": "To report content on {product} that you believe is illegal, write to {dsaEmail} with where it is and why. You get a confirmation that it arrived, then the decision and its reasons."
+        "p2": "To report content here that you believe is illegal, write to <mail>{dsaEmail}</mail> and say where it is and why. You get a confirmation that it arrived, then the decision and its reasons."
       },
       "prices": {
-        "title": "Prices and market data",
-        "p1": "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. The record page and the app also use reference closes, daily closes in euros. {product} derives them from Kraken's and Bitstamp's public data, or uses Kraken's own close where only Kraken has one. No one can trade at these closes.",
-        "p2": "Where Kraken lists a coin in US dollars only, {product} converts its closes at the European Central Bank's reference rates. It does the same for the closes the app shows in another currency. Any of these figures can be late, incomplete, or wrong.",
-        "p3": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome."
+        "title": "Prices",
+        "p1": "{product} uses one price a day for each coin: the daily close in euros. It is worked out from Kraken’s and Bitstamp’s public data, or it is Kraken’s own close where only Kraken has one. No one can trade at these closes.",
+        "p2": "Where Kraken lists a coin in US dollars only, its close becomes euros at the European Central Bank’s reference rate.",
+        "p3": "Any of these figures can be late, incomplete, or wrong."
       },
       "risk": {
         "title": "Risk",
-        "p1": "Crypto-assets are highly volatile, and you could lose all the money you put in. {product} is not registered with or supervised by any financial supervisor, and no investor-compensation or deposit-protection scheme covers crypto-assets.",
-        "p2": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them. The Risk disclosure says more."
+        "p1": "Crypto-assets are highly volatile, and you could lose all the money you put in.",
+        "p2": "<link>Risk</link> says more, with dated falls."
       },
       "changes": {
-        "title": "Availability and changes",
-        "p1": "{product} costs nothing to use, and nothing in it is for sale. The service can be unavailable at times, and it can change.",
-        "p2": "A change to these terms is published on this page, with a new version and date, before it applies."
+        "title": "Cost, availability, and changes",
+        "p1": "{product} costs nothing to use, and nothing in it is for sale.",
+        "p2": "The service can be unavailable at times, and it can change. A change to these terms is published on this page, with a new date, before it applies."
       },
       "liability": {
         "title": "Liability",
@@ -104,8 +108,15 @@
       },
       "law": {
         "title": "Law and disputes",
-        "p1": "Portuguese law applies. If you are a consumer living in another EU country, you keep the protection of that country's consumer law.",
-        "p2": "{product} charges for nothing yet. Before it charges for anything, the Contact page will name the alternative dispute resolution entities a consumer can use."
+        "p1": "Portuguese law applies. If you are a consumer living in another EU country, you keep the protection of that country’s consumer law.",
+        "p2": "Before {product} charges for anything, <link>Contact</link> will name the alternative dispute resolution entities a consumer can use."
+      },
+      "versions": {
+        "p1": "In the earlier version of the app, the latest prices and the price history come from CoinGecko’s API, which is the property of CoinGecko.",
+        "p2": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.",
+        "p3": "That version keeps a record and a plan on the device. {product} holds no copy of either. To have a copy of your own, export one in its Settings. Its prices too can be late, incomplete, or wrong.",
+        "p4": "For now, the front page of this site is the record page. You type your purchases there, or import them from an exchange’s file, and it shows how long you have held each one. Where the units are missing, they are estimated from the close on the day of the purchase.",
+        "p5": "{product} holds no copy of these purchases. Closing the tab deletes them, unless the browser reopens it with its data. To keep them, make a file on the page “Keep this record”. A purchase still without units is left out of it."
       }
     },
     "privacy": {

@@ -42,61 +42,72 @@
       "date": "[Owner: data de publicação, como 1\u00a0de\u00a0dezembro\u00a0de\u00a02026]"
     },
     "version": "Versão de {date}",
+    "versions": {
+      "title": "As versões anteriores à abertura",
+      "earlier": "Até a aplicação abrir, há uma versão anterior em /today."
+    },
     "terms": {
       "title": "Termos de utilização",
-      "lead": "A {product} é software para conservar um registo das suas compras de cripto e, na aplicação, um plano definido por si. Estes termos aplicam-se à página do registo e à aplicação.",
+      "lead": "O que o {product} faz e o que não faz, quem o fornece, quanto custa e que lei se aplica.",
       "who": {
-        "title": "Quem a fornece",
-        "p1": "{name}, {legalForm}, {address}, fornece a {product}. A página Contacto indica todas as formas de contactar o fornecedor."
+        "title": "Quem o fornece",
+        "p1": "{name}, {legalForm}, {address}, fornece o {product}. A página <link>Contacto</link> tem todas as formas de escrever."
       },
       "what": {
         "title": "O que é e o que não é",
-        "p1": "Na página do registo, a {product} regista cada compra que introduz ou lê do ficheiro de uma plataforma: data, montante pago e unidades. As unidades são introduzidas, lidas do ficheiro ou estimadas a partir do fecho de referência desse dia. A página mostra há quanto tempo detém cada uma.",
-        "p2": "Na aplicação, a {product} conserva um plano definido por si e cada compra que regista, com a data, o montante e as unidades. Mostra em que ponto desse plano está. A página do registo e a aplicação mostram, para cada compra, o primeiro dia depois do período da regra de detenção de um país abrangido. Mostram as fontes da regra, exceto enquanto esta está em revisão. Nesse caso, a página do registo deixa de mostrar esse dia, e a aplicação continua a mostrá-lo.",
-        "p3": "Não é uma plataforma de negociação, uma carteira, um corretor nem um consultor. Não coloca ordens, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal."
+        "p1": "O {product} é um software para manter o registo da cripto que se compra para guardar.",
+        "p2": "Não é uma corretora, um intermediário financeiro, uma carteira nem um consultor. Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.",
+        "p3": "A aplicação ainda não abriu. Até lá, as compras podem escrever-se na página inicial."
       },
       "age": {
         "title": "Idade",
-        "p1": "A {product} destina-se a pessoas com 18 anos ou mais e não se dirige a crianças."
+        "p1": "O {product} destina-se a pessoas com 18 anos ou mais e não se dirige a crianças."
       },
       "countries": {
         "title": "Onde não está disponível",
-        "p1": "A {product} não está disponível no Reino Unido. Os visitantes no Reino Unido veem uma página que o indica, e estas páginas legais."
+        "p1": "O {product} não está disponível no Reino Unido. Quem o abre a partir de lá vê uma página que o diz, e estas páginas legais."
       },
-      "data": {
-        "title": "Os seus dados",
-        "p1": "Na página do registo, as suas compras ficam no separador da página até o fechar, salvo se o navegador reabrir o separador com os dados. A página «Conservar este registo» oferece-lhe um ficheiro do registo para transferir, a sua própria cópia das compras que têm unidades. Na aplicação, o plano e os movimentos ficam no navegador, neste dispositivo, e a exportação nas Definições dá-lhe a sua própria cópia. A {product} não tem cópia de nenhum dos dois e não os pode restaurar.",
-        "p2": "O Aviso de privacidade diz o que chega ao servidor da {product} e porquê."
+      "record": {
+        "title": "O registo",
+        "p1": "Não há conta. As compras que se escrevem neste site ficam no navegador. Não são enviadas a ninguém. Quando a aplicação abrir, um registo feito nela fica no dispositivo onde foi feito.",
+        "p2": "A página <link>Privacidade</link> diz o que chega ao servidor, e porquê."
       },
       "use": {
         "title": "Utilização aceitável",
-        "p1": "Não use a {product} para infringir a lei, para atacar ou sobrecarregar o serviço, nem para contornar o bloqueio no Reino Unido.",
-        "p2": "Para assinalar conteúdo na {product} que considere ilegal, escreva para {dsaEmail}, indicando onde se encontra e porquê. Recebe uma confirmação de que a mensagem chegou e, depois, a decisão, com os motivos."
+        "p1": "Não é permitido usar o {product} para infringir a lei, para atacar ou sobrecarregar o serviço, nem para contornar o bloqueio no Reino Unido.",
+        "p2": "Para assinalar conteúdo que pareça ilegal, basta escrever para <mail>{dsaEmail}</mail> e dizer onde está e porquê. A resposta é primeiro uma confirmação de que a mensagem chegou e, depois, a decisão, com os motivos."
       },
       "prices": {
-        "title": "Preços e dados de mercado",
-        "p1": "Na aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko. A página do registo e a aplicação também usam fechos de referência, que são fechos diários em euros. A {product} calcula-os a partir dos dados públicos da Kraken e da Bitstamp, ou usa o fecho da própria Kraken quando só a Kraken tem um. Ninguém pode negociar a estes fechos.",
-        "p2": "Quando a Kraken só cota uma moeda em dólares dos EUA, a {product} converte os fechos à taxa de câmbio de referência do BCE. Faz o mesmo com os fechos que a aplicação mostra noutra moeda de pagamento. Qualquer um destes valores pode estar atrasado, incompleto ou errado.",
-        "p3": "A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que tome nem pelo respetivo resultado."
+        "title": "Preços",
+        "p1": "O {product} usa um preço por dia para cada moeda: o preço de fecho, em euros. É calculado com os dados públicos da Kraken e da Bitstamp, ou é o fecho da própria Kraken quando só ela o tem. Ninguém pode comprar nem vender a estes preços.",
+        "p2": "Quando a Kraken só tem uma moeda em dólares, o preço de fecho passa a euros à taxa de referência do Banco Central Europeu.",
+        "p3": "Qualquer um destes valores pode estar atrasado, incompleto ou errado."
       },
       "risk": {
         "title": "Risco",
-        "p1": "Os criptoativos são muito voláteis, e pode perder todo o dinheiro investido. O {product} não está registado junto de nenhum supervisor financeiro nem sujeito a qualquer supervisão financeira, e nenhum sistema de indemnização dos investidores ou de proteção de depósitos cobre os criptoativos.",
-        "p2": "O {product} nunca oferece um investimento e nunca pede a frase de recuperação, uma chave privada, a chave de API ou os dados de acesso de uma corretora, nem moedas, nem dinheiro para as comprar. O Aviso sobre riscos tem mais informação."
+        "p1": "Os criptoativos são muito voláteis, e pode perder-se todo o dinheiro investido.",
+        "p2": "A página <link>Risco</link> diz mais, com quedas datadas."
       },
       "changes": {
-        "title": "Disponibilidade e alterações",
-        "p1": "A utilização da {product} não tem custos, e nada nela está à venda. O serviço pode estar indisponível por vezes, e pode mudar.",
-        "p2": "Uma alteração a estes termos é publicada nesta página, com nova versão e data, antes de se aplicar."
+        "title": "Custo, disponi\u00adbilidade e alterações",
+        "p1": "Usar o {product} não custa nada, e nada nele está à venda.",
+        "p2": "O serviço pode estar indisponível por vezes, e pode mudar. Uma alteração a estes termos é publicada nesta página, com nova data, antes de se aplicar."
       },
       "liability": {
-        "title": "Responsabilidade",
-        "p1": "A {product} responde de acordo com a lei aplicável a estes termos. Nada nestes termos limita os seus direitos de consumidor."
+        "title": "Responsa\u00adbilidade",
+        "p1": "O {product} responde de acordo com a lei aplicável a estes termos. Nada nestes termos limita os direitos de um consumidor."
       },
       "law": {
         "title": "Lei aplicável e litígios",
-        "p1": "Aplica-se a lei portuguesa. Se for consumidor e viver noutro país da UE, mantém a proteção da legislação de defesa do consumidor desse país.",
-        "p2": "A {product} ainda não cobra nada. Antes de cobrar o que quer que seja, a página Contacto vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer."
+        "p1": "Aplica-se a lei portuguesa. Um consumidor que viva noutro país da UE mantém a proteção da lei de defesa do consumidor desse país.",
+        "p2": "Antes de o {product} cobrar o que quer que seja, a página <link>Contacto</link> vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer."
+      },
+      "versions": {
+        "p1": "Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.",
+        "p2": "A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.",
+        "p3": "Essa versão guarda um registo e um plano no dispositivo. O {product} não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas Definições. Também os preços dessa versão podem estar atrasados, incompletos ou errados.",
+        "p4": "Por agora, a página inicial deste site é a página do registo. As compras escrevem-se ali, ou importam-se do ficheiro de uma corretora, e vê-se há quanto tempo foi feita cada uma. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.",
+        "p5": "O {product} não tem cópia destas compras. Fechar o separador apaga-as, salvo se o navegador o reabrir com os dados. Para as conservar, a página «Conservar este registo» cria um ficheiro. Uma compra ainda sem unidades fica de fora."
       }
     },
     "privacy": {

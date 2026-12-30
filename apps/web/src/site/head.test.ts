@@ -189,7 +189,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   }
 
   it('gives the site pages the footer with the disclaimer, the risk link and the legal links', () => {
-    for (const name of ['terms', 'privacy', 'en/learn', 'en/learn/noise'] as const) {
+    for (const name of ['privacy', 'en/learn', 'en/learn/noise', 'en/countries'] as const) {
       const html = renderSitePage(name, assets, data);
       expect(html, name).toContain('Data and tools, not advice. Crypto-assets can lose all their value.');
       expect(html, name).toContain('<a href="/risk">Read the risk disclosure</a>');
@@ -201,7 +201,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   // As in the app's legal rows (#747): each item is one inline-block box, its link and the dot a no-break space glues
   // after it, and a plain space joins the items, so no line break can separate a dot from its item.
   it('glues each dot of the footer’s legal row to the item before it', () => {
-    for (const name of ['terms', 'en/record'] as const) {
+    for (const name of ['en/learn', 'en/record'] as const) {
       const html = renderSitePage(name, assets, data);
       const row = html.slice(html.indexOf('<nav aria-label="Legal information">'), html.indexOf('</nav>'));
       const items = row.match(/<span class="inline-block"><a [^>]*>[^<]+<\/a>(\u00a0·)?<\/span>/g) ?? [];
@@ -396,7 +396,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   });
 
   it('an old page asks for the planner’s look and its assets', () => {
-    const html = renderSitePage('terms', assets, data);
+    const html = renderSitePage('en/learn', assets, data);
     expect(html).toMatch(/^<!doctype html>\n<html lang="en" data-look="planner">\n/);
     expect(html).toContain(`${PRELOAD}\n${STYLESHEET}`);
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest">');
@@ -424,13 +424,23 @@ describe('renderSitePage (ADR-0045 §6)', () => {
 
   // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
   // it. The UK page loads no stylesheet, so it asks for none.
-  it('every site page but the UK page, the wrong address, Risk and Contact asks for the planner’s look', () => {
-    const inNewLook: readonly string[] = ['404', 'pt/404', 'risk', 'contact', 'pt/risco', 'pt/contacto'];
+  it('every site page but the UK page and those in the public site’s look asks for the planner’s look', () => {
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
-    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name) && !inNewLook.includes(name)));
-    expect(asks.length).toBeGreaterThan(0);
+    // Which look a page has is read from the stylesheet it takes, never from the mark this case is about.
+    const takes = (stylesheet: string) =>
+      sitePages(data).filter((name) => renderSitePage(name, assets, data).includes(stylesheet));
+    expect(asks).toEqual(takes(STYLESHEET));
+    expect([...asks, ...takes(SITE_STYLESHEET)].sort()).toEqual(
+      sitePages(data)
+        .filter((name) => !isUkPage(name))
+        .sort(),
+    );
+    expect(takes(SITE_STYLESHEET)).toEqual(
+      expect.arrayContaining(['404', 'pt/404', 'terms', 'risk', 'contact', 'pt/termos', 'pt/risco', 'pt/contacto']),
+    );
+    expect(asks).toEqual(expect.arrayContaining(['index', 'en/record', 'pt/record', '~offline', 'en/learn']));
     for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');
   });
 

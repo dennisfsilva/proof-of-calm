@@ -115,9 +115,9 @@ test.describe('a visitor from the United Kingdom', () => {
 
   test('the home link of a legal page leads to the explanatory page', async ({ page }) => {
     await page.goto('/terms');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms');
     const home = page.waitForResponse((response) => new URL(response.url()).pathname === '/');
-    await page.getByRole('link', { name: 'Home' }).click();
+    await page.getByRole('link', { name: 'Proof of Calm', exact: true }).click();
     expect((await home).status()).toBe(451);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Not available in the United Kingdom');
   });

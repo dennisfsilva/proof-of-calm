@@ -20,6 +20,7 @@ const APP_PAGES = ['/today', '/planner', '/app', '/app/holdings'];
 const SITE_PAGES = [
   '/',
   '/terms',
+  '/pt/termos',
   '/privacy',
   '/risk',
   '/pt/risco',
