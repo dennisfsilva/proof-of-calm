@@ -6,6 +6,9 @@ const rangesOf = (M) => RANGES.filter((k) => k === 'all' || G.range(M, k).from >
 
 /** Since when it has been worth less, or more, than what was put in: the one thing about the whole picture that is worth a line. */
 function sinceHTML(c, M) {
+  /* the picture counts units whose cost nobody knows, and "less than you invested" cannot: the line says that instead */
+  if (M.unknownCount) return M.unknownCount === M.held.length ? '' : `<p class="since">${c.t(`Counting ${unknownSaid(c, M.unknownUnits)} whose cost is not known.`, `Conta também ${unknownSaid(c, M.unknownUnits)} cujo custo não se sabe.`)}</p>`;
+  if (!M.held.length) return '';
   const s = M.series, side = (x) => Math.sign(x.value - x.invested), now = side(s.at(-1));
   let i = s.length - 1;
   while (i > 0 && side(s[i - 1]) === now) i--;
@@ -19,7 +22,7 @@ function sinceHTML(c, M) {
 function eventsOf(c, M) {
   const out = [];
   const first = M.purchases[0];
-  out.push({ date: first.date, text: c.t(`The first purchase: ${POC.name[first.coin]} for ${c.amt(c.f.money(first.paid))}.`, `A primeira compra: ${POC.name[first.coin]} por ${c.amt(c.f.money(first.paid))}.`) });
+  out.push({ date: first.date, text: first.unknown ? c.t(`The first purchase: ${c.amt(c.f.about(first.units, first.coin))}, at a cost that is not known.`, `A primeira compra: ${c.amt(c.f.about(first.units, first.coin))}, sem se saber o custo.`) : c.t(`The first purchase: ${POC.name[first.coin]} for ${c.amt(c.f.money(first.paid))}.`, `A primeira compra: ${POC.name[first.coin]} por ${c.amt(c.f.money(first.paid))}.`) });
   for (const s of M.sales) out.push({ date: s.date, text: c.t(`Sold ${c.amt(c.f.about(s.units, s.coin))} for ${c.amt(c.f.money(s.cents))}.`, `Vendeste ${c.amt(c.f.about(s.units, s.coin))} por ${c.amt(c.f.money(s.cents))}.`) });
   const trips = new Map();
   for (const m of M.moves) trips.set(m.date + m.to, [...(trips.get(m.date + m.to) ?? []), m]);

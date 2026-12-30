@@ -22,7 +22,7 @@ function monthHTML(c, M, flat) {
     if (one && ym(d) !== ym(M.today)) { cells.push('<span></span>'); continue; }
     const ps = M.held.filter((p) => p.date === d), n = +d.slice(8), now = d === M.today;
     const face = n + (!one && (!cells.length || n === 1) ? `<small>${c.f.month(d, true)}</small>` : ''), cls = [ps.length && 'is-bought', now && 'is-now', d > M.today && 'is-later'].filter(Boolean).join(' ');
-    const what = ps.map((p) => `${c.plain(c.f.money(p.paid))} ${c.t('of', 'de')} ${POC.name[p.coin]}`).join(', '), today = now ? c.t(', today', ', hoje') : '';
+    const what = ps.map((p) => (p.unknown ? c.plain(c.f.about(p.units, p.coin)) : `${c.plain(c.f.money(p.paid))} ${c.t('of', 'de')} ${POC.name[p.coin]}`)).join(', '), today = now ? c.t(', today', ', hoje') : '';
     if (ps.length && !flat) cells.push(`<a class="${cls}" href="${ps.length > 1 ? c.href('holdings') : c.href('purchase', ps[0].id)}"${ps.length > 1 ? '' : ` data-open="${ps[0].id}"`} data-purchase="${ps[0].id}" aria-label="${c.f.date(d, { noYear: true })}${today}: ${what}">${face}</a>`);
     else if (ps.length || now) cells.push(`<span class="${cls}"${ps.length ? ` data-day="${ps[0].id}"` : ''}>${face}<span class="vh">${today}${what && ': ' + what}</span></span>`);
     else cells.push(`<span${cls ? ` class="${cls}"` : ''} aria-hidden="true">${face}</span>`);
@@ -52,7 +52,7 @@ const sinceOf = (c, d) => c.w.since(d).replace(/^(\S+) (.+)$/, (all, a, b) => `$
 /** late: the newest close is days old. unpriced: no price has ever arrived. without: the coins that have none, and counted: the rest, alone. */
 function pricedOf(c) {
   const { M } = c;
-  if (c.state === 'older' && !M.empty) return { ...POC.app.modelWith({ asOf: POC.addDays(M.today, -5) }), late: true };
+  if (c.state === 'older' && !M.empty) return { ...priced(c).M, late: true };
   if (c.state === 'noprices') return { ...M, unpriced: true };
   if (c.state === 'missing' && M.coins.length > 1) return { ...M, without: ['ETH'], counted: { ...POC.app.coinModel('BTC'), only: null } };
   return M;
@@ -64,40 +64,61 @@ const dayOf = (c, M, d) => c.f.date(d, { noYear: d.slice(0, 4) === M.today.slice
 /** How much less or more, the one thing in a sentence that is bold. */
 const differ = (c, diff, pct, hook = '') => `<b class="nw"><span${hook}>${c.amt(c.f.money(Math.abs(diff)))}</span> ${c.w.lessOrMore(diff)}</b> (${c.f.pct(pct, { sign: true })})`;
 /** The sentence after the figure. `en` holds its verb and what follows the amount, `pt` the same; hidden amounts say no direction either. */
-function clause(c, { diff, pct, put, en: [verb, tail], pt: [verbo, resto], past = false, hook = '' }) {
+function clause(c, { diff, pct, put, en: [verb, tail], pt: [verbo, resto], past = false, rest = false, hook = '' }) {
   if (c.hidden) return c.t(`You ${verb} ${put}${tail}.`, `${Cap(verbo)} ${put}${resto}.`);
   const than = c.t(`the ${put} you ${verb}${tail}.`, `os ${put} que ${verbo}${resto}.`);
+  if (rest) return `${c.t(past ? 'The rest was worth' : 'The rest is worth', past ? 'O resto valia' : 'O resto vale')} ${diff ? `${differ(c, diff, pct, hook)} ${c.t('than', 'do que')}` : c.t('exactly', 'exatamente')} ${than}`;
   return diff ? c.t(`${differ(c, diff, pct, hook)} than ${than}`, `${past ? 'Eram' : 'São'} ${differ(c, diff, pct, hook)} do que ${than}`) : `${c.t('Exactly', 'Exatamente')}${hook ? `<span${hook} class="vh"> ${c.f.money(0)}</span>` : ''} ${than}`;
 }
+/** Units whose cost nobody knows are in the value and in no amount beside it, so the sentence names them first and compares only the rest. */
+const unknownSaid = (c, units, sep = c.t(' and ', ' e ')) => Object.keys(units).filter((k) => units[k]).map((k) => c.amt(c.f.about(units[k], k))).join(sep);
+const costUnknown = (c, units) => c.t(`The cost of ${unknownSaid(c, units)} is not known.`, `Não se sabe quanto custaram ${unknownSaid(c, units)}.`);
+/** Everything was sold: the words of the sale that sold the last of it. */
+function standingSold(c, M) {
+  const n = M.sales.length, to = `<a href="${c.href('transactions')}">${c.w.nav.transactions}</a>`, sold = n ? c.t(` and ${n === 1 ? '1 sale' : `${c.f.count(n)} sales`}`, ` e ${n === 1 ? '1 venda' : `${c.f.count(n)} vendas`}`) : '';
+  return { a: c.t('Nothing is left to hold.', 'Já não tens nada.'), v: c.t('Everything stays written down.', 'Fica tudo escrito.'), words: true, b: c.t(`${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, all in ${to}.`, `${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, tudo em ${to}.`) };
+}
 function standing(c, whole, flat) {
+  if (!whole.held.length) return standingSold(c, whole);
   const M = whole.counted ?? whole, n = M.held.length, made = M.purchases.length, [p] = M.purchases, since = isYoung(M) ? '' : ' ' + sinceOf(c, M.since);
   const link = (text) => (flat ? text : `<a href="${M.only ? c.href('coin', M.only) : c.href('holdings')}" data-list>${text}</a>`), when = p.age.days ? ' ' + nw(c.t(`on ${c.f.date(p.date)}`, `a ${c.f.date(p.date)}`)) : c.t(' today', ' hoje');
-  const words = made === 1 ? { en: ['invested', when], pt: ['investiste', when] }
+  const known = n - M.unknownCount, blank = M.unknownCount ? costUnknown(c, M.unknownUnits) : '';
+  const words = blank ? { en: ['have invested', known ? ` over ${link(c.w.purchases(known))}` : ''], pt: ['investiste', known ? ` em ${link(c.w.purchases(known))}` : ''] }
+    : made === 1 ? { en: ['invested', when], pt: ['investiste', when] }
     : n === made ? { en: ['have invested', ` over ${link(c.w.purchases(n))}${since}`], pt: ['investiste', ` em ${link(c.w.purchases(n))}${since}`] }
     /* whole purchases were sold: the amount is that of the ones still here */
     : { en: ['have invested', ` in the ${link(n === 1 ? 'one purchase' : c.w.purchases(n))} you still hold, of ${c.f.count(made)} made${since}`], pt: ['investiste', ` ${n === 1 ? link('na única compra') : `nas ${link(c.w.purchases(n))}`} que ainda tens, das ${c.f.count(made)} feitas${since}`] };
   if (M.unpriced) return {
     a: c.t(`You ${words.en[0]}`, 'Investiste'),
     v: fig(c, 'invested', M.invested),
-    b: c.t(`${words.en[1].trim()}. Prices have not arrived yet, so the value waits.`, `${words.pt[1].trim()}. Os preços ainda não chegaram, por isso o valor espera.`),
+    b: [known && `${c.t(...[words.en, words.pt].map((x) => x[1].trim()))}.`, blank, waits(c)].filter(Boolean).join(' '),
   };
   const it = M.only ? c.t(`Your ${POC.name[M.only]}`, M.only === 'BTC' ? 'A tua Bitcoin' : 'O teu Ether') : made === 1 ? c.t('Your first purchase', 'A tua primeira compra') : c.t('Your crypto', 'A tua cripto');
   return {
-    a: `${it} ${M.late ? c.t(`at the close of ${nw(dayOf(c, M, M.asOf))}`, `no fecho de ${nw(dayOf(c, M, M.asOf))}`) : c.t('is worth', 'vale')}`,
+    a: `${it} ${M.late ? c.t(`at the close of ${nw(dayOf(c, M, M.asOf))}`, `ao fecho de ${nw(dayOf(c, M, M.asOf))}`) : c.t('is worth', 'vale')}`,
     v: fig(c, 'value', M.value),
-    b: clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', ...words }) + withoutOf(c, whole),
+    b: [blank, known && clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', rest: !!blank, ...words }), whole.without && leftOut(c)].filter(Boolean).join(' '),
   };
 }
-const withoutOf = (c, M) => (M.without ?? []).map((k) => ' ' + c.t(`${POC.name[k]} is left out of both, because it has no price yet.`, `${k === 'BTC' ? 'A Bitcoin' : 'O Ether'} fica de fora dos dois, porque ainda não tem preço.`)).join('');
+
 /** Any day before today, with what had been bought and not yet sold by then. */
 function thatDay(c, M, s) {
-  const by = M.purchases.filter((p) => p.date <= s.date), n = by.filter((p) => p.parts.some((x) => !x.sold || x.sold > s.date)).length;
+  const here = (x) => !x.sold || x.sold > s.date, by = M.purchases.filter((p) => p.date <= s.date), then = by.filter((p) => p.usedUp > s.date || p.parts.some(here)), n = then.length;
+  const a = c.t(`On ${c.f.date(s.date)} it was worth`, `A ${c.f.date(s.date)} valia`), v = c.amt(c.f.money(s.value));
+  if (!n) return { a, v, b: c.t('Nothing was held that day.', 'Nesse dia já não tinhas nada.') };
+  const odd = then.filter((p) => p.unknown);
+  if (odd.length) {
+    const units = {}, k = n - odd.length;
+    for (const p of odd) units[p.coin] = (units[p.coin] ?? 0) + p.parts.filter(here).reduce((m, x) => m + x.units, 0);
+    const diff = s.value - s.invested - Object.keys(units).reduce((m, q) => m + POC.cents(units[q], POC.close(q, s.date)), 0);
+    return { a, v, b: costUnknown(c, units) + (k ? ' ' + clause(c, { diff, pct: s.invested ? diff / s.invested : 0, put: c.amt(c.f.money(s.invested)), past: true, rest: true, en: ['had invested', ` over ${c.w.purchases(k)}`], pt: ['tinhas investido', ` em ${c.w.purchases(k)}`] }) : '') };
+  }
   const words = M.purchases.length === 1 ? { en: ['had invested', ''], pt: ['tinhas investido', ''] }
     : by.length === 1 ? { en: ['had invested', ' with one purchase'], pt: ['tinhas investido', ' numa compra'] }
     : n === by.length ? { en: ['had invested', ` over ${c.w.purchases(n)}`], pt: ['tinhas investido', ` em ${c.w.purchases(n)}`] }
     : { en: ['had invested', ` in the ${c.w.purchases(n)} you still held`], pt: ['tinhas investido', ` nas ${c.w.purchases(n)} que ainda tinhas`] };
   const diff = s.value - s.invested;
-  return { a: c.t(`On ${c.f.date(s.date)} it was worth`, `A ${c.f.date(s.date)} valia`), v: c.amt(c.f.money(s.value)), b: clause(c, { diff, pct: s.invested ? diff / s.invested : 0, put: c.amt(c.f.money(s.invested)), past: true, ...words }) };
+  return { a, v, b: clause(c, { diff, pct: s.invested ? diff / s.invested : 0, put: c.amt(c.f.money(s.invested)), past: true, ...words }) };
 }
 const thisOne = (c, p) => (p.group ? {
   a: c.t(`${Cap(c.f.month(p.date))} ${p.date.slice(0, 4)}, held for`, `${Cap(c.f.month(p.date))} de ${p.date.slice(0, 4)}, contigo há`),
@@ -106,7 +127,7 @@ const thisOne = (c, p) => (p.group ? {
 } : {
   a: p.age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, bought`, `${POC.name[p.coin]}, comprada`),
   v: c.f.time(p.date), age: true,
-  b: c.t(`Bought ${c.f.date(p.date)} for ${c.amt(c.f.money(p.paid))}.`, `Comprada a ${c.f.date(p.date)} por ${c.amt(c.f.money(p.paid))}.`),
+  b: c.t(`Bought ${c.f.date(p.date)} for ${c.amt(c.f.money(p.paid))}.`, `Comprada a ${c.f.date(p.date)} por ${c.amt(c.f.money(p.paid))}.`) + (p.soldUnits ? c.t(' Part of it was sold.', ' Uma parte foi vendida.') : ''),
 });
 const sayHTML = (s) => `<p class="say-a">${s.a}</p><p class="say-v${s.age ? ' is-age' : ''}" style="--n:${chars(s.v)}"><span>${s.v}</span></p><p class="say-b tells">${s.b}</p>`;
 /** Room for the longest sentence that a finger can bring up, so that nothing below it ever moves: one of every length is tried. */
@@ -114,7 +135,7 @@ function roomIn(say, c, M, flat, days) {
   const kinds = new Map(), add = (html) => { const wide = html.replace(/>[^<]+/g, (x) => x.replace(/\d/g, '8')).replace(/^[^<]+/, (x) => x.replace(/\d/g, '8')); kinds.set(wide.replace(/<[^>]+>/g, '').replace(/[a-zç]+/gi, (x) => x.length), wide); };
   const P = M.counted ?? M;
   if (days) P.series.forEach((s, i) => { if (i % 5 === 0 || i > P.series.length - 40 || s === P.high) add(thatDay(c, P, s).b); });
-  M.held.forEach((p) => add(thisOne(c, p).b));
+  M.held.forEach((p) => p.cost && add(thisOne(c, p).b));
   const probe = document.createElement('div');
   probe.className = 'say-b tells is-probe';
   probe.innerHTML = [standing(c, M, true).b, standing(otherWay(c), M, true).b, ...kinds.values()].map((x) => `<p>${x.replace(/ data-figure="\w+"/g, '')}</p>`).join('');
@@ -166,7 +187,7 @@ function rowHTML(c, p, perYear) {
   return `<li><a class="row${p.isNew ? ' is-new' : ''}" href="${c.href('purchase', p.id)}" data-purchase="${p.id}" data-open="${p.id}">
     <span class="row-band">${bandHTML(p.age, perYear)}</span>
     <span class="row-age">${Cap(c.f.time(p.date))}</span><span class="row-date">${c.f.date(p.date, { short: true })}</span>${later}
-    <span class="row-paid t">${c.amt(c.f.money(p.cost))}</span><span class="row-units t">${c.amt(c.f.units(p.heldUnits, p.coin))}</span>${opens}</a></li>`;
+    ${p.unknown ? `<span class="row-paid is-unsaid">${costText(c)}</span>` : `<span class="row-paid t">${c.amt(c.f.money(p.cost))}</span>`}<span class="row-units t">${c.amt(c.f.units(p.heldUnits, p.coin))}</span>${opens}</a></li>`;
 }
 
 /** A day that exists, written as a date field hands it over. A browser without date fields hands over whatever stands there. */
@@ -190,7 +211,7 @@ function inWords(c, input, short = false) {
 /** A day ahead and what it brings; the whole row opens it. */
 const aheadHTML = (c, day, text, href, id = '') => `<li><a class="ahead" href="${href}"${id ? ` data-open="${id}"` : ''}><b class="nw">${day}</b><span>${text}</span>${icon('next', 20, 2)}</a></li>`;
 /** What a coin is worth, or in a quiet word that it has no price; when none has, the sentence above has said so once for all of them. */
-const coinValue = (c, M, k) => (M.unpriced ? '' : M.without?.includes(k.coin) ? `<span class="coin-value is-none">${c.t('no price yet', 'ainda sem preço')}</span>` : `<span class="coin-value t">${c.amt(c.f.money(k.value))}</span>`);
+const coinValue = (c, M, k) => (M.unpriced ? '' : M.without?.includes(k.coin) ? `<span class="coin-value is-unsaid">${noPriceText(c)}</span>` : `<span class="coin-value t">${c.amt(c.f.money(k.value))}</span>`);
 const coinsHTML = (c, M) => `<section class="coins" aria-labelledby="h-coins"><h2 id="h-coins">${c.t('What you hold', 'O que tens')}</h2>
   <ul>${M.coins.map((k) => `<li><a class="coin" href="${c.href('coin', k.coin)}"><span class="coin-name">${POC.name[k.coin]}</span>${coinValue(c, M, k)}<span class="coin-units t">${c.amt(c.f.units(k.units, k.coin))}</span>${icon('next', 20, 2)}</a></li>`).join('')}</ul>
   <p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p></section>`;
