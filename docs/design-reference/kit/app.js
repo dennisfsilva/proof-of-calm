@@ -52,7 +52,7 @@
       ['gone', 'Deleted in another tab', 'edit/p1'],
     ],
     'A purchase, Plan, Settings': [
-      ['draft', 'A draft law, in Germany', 'purchase/p1', { country: 'de' }],
+      ['draft', 'A draft law, in Germany (Plan too)', 'purchase/p1', { country: 'de' }],
       ['review', 'The rule is being checked', 'purchase/p1'],
       ['waiting', 'A year whose close is not out', 'purchase/p1'],
       ['oldplan', 'An older plan of several coins', 'plan'],
