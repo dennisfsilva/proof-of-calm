@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, fn, type Mock, waitFor } from 'storybook/test';
-import { CADA, EACH, held, LABEL, monthOf } from '#lib/purchase-words.testing';
+import { CADA, EACH, held, LABEL, monthOf, NEW } from '#lib/purchase-words.testing';
 import { underAFinger } from '#lib/states.testing';
+import { AmountsHidden } from './amount';
+import { Button } from './button';
 import { Strip } from './strip';
 import { TextLink } from './text-link';
 
@@ -364,6 +366,138 @@ export const Keys: Story = {
     await keys.keyboard('{Shift>}{Tab}{/Shift}');
     await expect(before).toHaveFocus();
     (before as HTMLElement).blur();
+    end();
+  },
+};
+
+/** What three stripes say, and what of it stands 14 px higher. */
+function wordsOf(strip: Element) {
+  const groups = () => [...strip.querySelectorAll<SVGGElement>('[data-words]')];
+  const lines = (group: Element | undefined) => [...(group?.querySelectorAll('text') ?? [])];
+  return {
+    lines: () => groups().flatMap(lines),
+    /** The middle of the line that lies where a press goes. */
+    at(index: number) {
+      const y = box(slot(strip, 'strip-picture')).top + 60;
+      const word = lines(groups()[index]).find((one) => box(one).top <= y && y <= box(one).bottom);
+      if (!word) throw new Error('No word lies there');
+      return middle(word);
+    },
+    /** Each stripe's words by their coin, the last line: only those of the raised one are up, all of the way. */
+    async up(index: number | null) {
+      await expect(groups()).toHaveLength(3);
+      await expect(groups().flatMap((group, at) => (group.hasAttribute('data-up') ? [at] : []))).toEqual(
+        index === null ? [] : [index],
+      );
+      await waitFor(() => expect(strip.getAnimations({ subtree: true })).toEqual([]));
+      const tops = groups().map((group) => box(lines(group).at(-1) as Element).top);
+      const rest = Math.max(...tops);
+      await expect(tops.map((top) => Math.round(rest - top))).toEqual([0, 1, 2].map((at) => (at === index ? 14 : 0)));
+    },
+  };
+}
+
+const NEW_LINE = line('The oldest purchase is 6 days old.');
+
+/** A raised stripe takes its words along and the others keep theirs. A press on a word is a press on its stripe. */
+export const Words: Story = {
+  args: { stripes: NEW.en, line: NEW_LINE },
+  play: async ({ args, canvasElement }) => {
+    const { strip, list, links, opened, under, hover, leave, press, tap, raised, end } = await read(
+      canvasElement,
+      args,
+      args.onShow,
+    );
+    const words = wordsOf(strip);
+    const stands = async (index: number | null) => {
+      await raised(index);
+      await words.up(index);
+    };
+    await stands(null);
+
+    // A finger: nothing opens.
+    for (const index of [0, 2, 1]) {
+      await expect(under(words.at(index))).toBe(list);
+      tap(words.at(index));
+      await stands(index);
+    }
+    await expect(opened).toEqual([]);
+
+    // A mouse: the click opens it.
+    for (const index of [2, 0]) {
+      hover(words.at(index));
+      await stands(index);
+      await expect(under(words.at(index))).toBe(links()[index]);
+      press(words.at(index));
+    }
+    await expect(opened).toEqual(['#2026-12-14', '#2026-12-08']);
+    leave();
+    await stands(null);
+
+    // The keys.
+    links()[2]?.focus();
+    await stands(2);
+    for (const [key, index] of [
+      ['ArrowLeft', 1],
+      ['Home', 0],
+      ['Escape', null],
+      ['End', 2],
+    ] as const) {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await stands(index);
+    }
+    links()[2]?.blur();
+    end();
+  },
+};
+
+function Hiding(props: ComponentProps<typeof Strip>) {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <AmountsHidden hidden={hidden} word="hidden">
+      {between(props)}
+      <Button className="mt-6" onClick={() => setHidden(!hidden)}>
+        {hidden ? 'Show amounts' : 'Hide amounts'}
+      </Button>
+    </AmountsHidden>
+  );
+}
+
+/** The amounts go while a stripe is raised, as the key H does it: it stays raised, and nothing moves. */
+export const HidingWhileRaised: Story = {
+  args: { stripes: NEW.en, line: NEW_LINE },
+  render: (args) => <Hiding {...args} />,
+  play: async ({ args, canvas, canvasElement }) => {
+    const { strip, links, tap, raised, end } = await read(canvasElement, args, args.onShow);
+    const words = wordsOf(strip);
+    tap(words.at(1));
+    await raised(1);
+    await words.up(1);
+    const calls = (args.onShow as Mock).mock.calls.length;
+    const places = () =>
+      [...words.lines().filter((one) => !one.textContent?.includes('€')), slot(strip, 'strip-raised')].map((part) => {
+        const { x, y, width, height } = box(part);
+        return [part.textContent, x, y, width, height];
+      });
+    const before = places();
+
+    for (const [press, count] of [
+      ['Hide amounts', 6],
+      ['Show amounts', 9],
+    ] as const) {
+      canvas.getByRole('button', { name: press }).click();
+      await waitFor(() => expect(words.lines()).toHaveLength(count));
+      await raised(1);
+      await words.up(1);
+      await expect(places()).toEqual(before);
+      if (count === 9) continue;
+      // Not in the words, the names or the line.
+      await expect(strip.innerHTML).not.toMatch(/€/);
+      await expect(strip.textContent).not.toMatch(/\b(?:25|50)\b/);
+      await expect(links()[1]).toHaveAccessibleName('Ether. 3 days. Bought 11 December 2026, hidden.');
+    }
+    await expect(links()[1]).toHaveAccessibleName('Ether. 3 days. Bought 11 December 2026, €25.00.');
+    await expect((args.onShow as Mock).mock.calls).toHaveLength(calls);
     end();
   },
 };
