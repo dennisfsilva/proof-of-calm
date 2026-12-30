@@ -11,6 +11,7 @@ import { cn } from '#lib/utils';
 // and at its left, over its neighbour's edge; the outer ones lie under the group's own, which cuts them, and the
 // least height and width make up for them. The group fills its column, since its own width would be its longest words';
 // a word longer than the group breaks. The group cuts its corners too, so an option's focus ring lies inside it.
+// `even` is for words as short as "5Y": there a longer word breaks before the options lose their equal widths.
 
 type ChoiceProps<Value extends string> = {
   /** Names the group, such as "How far back". */
@@ -20,8 +21,13 @@ type ChoiceProps<Value extends string> = {
   /** Without it, or a `value`, the first option starts chosen. */
   defaultValue?: Value;
   onValueChange?: (value: Value) => void;
+  /** Options of equal width in smaller type, at most 420 px in all: the chart's ranges. */
+  even?: boolean;
   className?: string;
 };
+
+const OPTION =
+  '-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] min-w-[calc(var(--target)+1.25px)] cursor-pointer wrap-break-word border-ink border-t-[1.25px] border-l-[1.25px] py-1 font-medium text-ink rounded-none not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink';
 
 function Choice<Value extends string>({
   'aria-label': label,
@@ -29,6 +35,7 @@ function Choice<Value extends string>({
   value,
   defaultValue,
   onValueChange,
+  even = false,
   className,
 }: ChoiceProps<Value>) {
   const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
@@ -44,14 +51,19 @@ function Choice<Value extends string>({
         setOwn(next.value);
         onValueChange?.(next.value);
       }}
-      className={cn('flex w-full flex-wrap overflow-hidden rounded-control border-[1.25px] border-ink', className)}
+      className={cn(
+        'flex w-full flex-wrap overflow-hidden rounded-control border-[1.25px] border-ink',
+        // In rem, so that large text takes a further row only where the page has no room.
+        even && 'max-w-[26.25rem]',
+        className,
+      )}
     >
       {options.map((option) => (
         <Toggle
           key={option.value}
           value={option.value}
           data-slot="choice-option"
-          className="-mt-[1.25px] -ml-[1.25px] min-h-[calc(var(--target)+1.25px)] w-min min-w-[calc(var(--target)+1.25px)] flex-auto cursor-pointer wrap-break-word border-ink border-t-[1.25px] border-l-[1.25px] px-2.5 py-1 font-medium text-body text-ink rounded-none not-data-pressed:hover:bg-wash focus-visible:-outline-offset-5 data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-on-ink data-pressed:focus-visible:outline-on-ink"
+          className={cn(OPTION, even ? 'flex-1 px-1 text-small' : 'w-min flex-auto px-2.5 text-body')}
         >
           {option.label}
         </Toggle>

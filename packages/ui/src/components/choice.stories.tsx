@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { showStates, token } from '#lib/states.testing';
+import { cn } from '#lib/utils';
 import { Choice } from './choice';
 
 const RANGES = [
@@ -142,6 +143,12 @@ export const States: Story = {
   },
 };
 
+/** The chart's ranges, by language. */
+const SIX = {
+  en: ['All', '5Y', '3Y', '1Y', '6M', '1M'],
+  'pt-PT': ['Tudo', '5A', '3A', '1A', '6M', '1M'],
+};
+
 const OWNERS = ['Três semanas', 'Três anos', 'Onze anos'];
 const KINDS = ['Compra', 'Venda', 'Transferência'];
 const named = (labels: readonly string[]) => labels.map((label) => ({ value: label, label }));
@@ -230,6 +237,58 @@ export const LargeText: Story = {
       ).toEqual([wraps, wraps]);
       await expect(groups.map(narrow), size).toEqual([[], []]);
     }
+  },
+};
+
+/** How wide the group shows each option, the lines between them left out. */
+const widths = (group: HTMLElement) =>
+  options(group).map((option) => {
+    const { left, right } = shown(option, group);
+    return right - Math.max(left, option.getBoundingClientRect().left + option.clientLeft);
+  });
+
+// The chart's ranges: equal widths, small type and no wider than 420 px, in the columns of a phone of 320 px, of one of
+// 360 px and of a wide screen. At 200 % text the six take a second row.
+export const Ranges: Story = {
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      {['w-[280px]', 'w-[320px]', 'w-full'].map((width) => (
+        <div key={width} className={cn('flex flex-col gap-stack-sm', width)}>
+          <Choice even aria-label="How far back" options={named(SIX.en)} />
+          <div lang="pt-PT">
+            <Choice even aria-label="Desde quando" options={named(SIX['pt-PT'])} />
+          </div>
+          <Choice even aria-label="How far back" options={named(['All', '1M'])} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const groups = canvas.getAllByRole('group');
+    for (const group of groups) {
+      const room = (group.parentElement as HTMLElement).clientWidth;
+      await expect(group.offsetWidth).toBe(Math.min(420, room));
+      await expect(rows(group)).toBe(1);
+      const all = widths(group);
+      // A line of 1.25 px is drawn as 1 px on a screen of one dot per pixel, and the first option has none.
+      await expect(Math.max(...all) - Math.min(...all)).toBeLessThan(0.5);
+      for (const option of options(group)) {
+        const { left, right, top, bottom } = shown(option, group);
+        await expect(right - left).toBeGreaterThanOrEqual(44);
+        await expect(bottom - top).toBeCloseTo(44, 1);
+        const { fontSize, paddingLeft, paddingRight } = getComputedStyle(option);
+        await expect([fontSize, paddingLeft, paddingRight]).toEqual(['15px', '4px', '4px']);
+      }
+    }
+    await expect(groups.flatMap(cut)).toEqual([]);
+
+    document.documentElement.style.fontSize = '200%';
+    await expect(groups.slice(0, 3).map(rows)).toEqual([2, 2, 1]);
+    await expect(groups.flatMap(cut)).toEqual([]);
+    await expect(groups.flatMap(narrow)).toEqual([]);
   },
 };
 
