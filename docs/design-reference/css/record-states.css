@@ -28,6 +28,13 @@
 .paid-in > div { display: grid; gap: 4px; justify-items: start; }
 .paid-in > div + div { margin-top: 6px; }
 .paid-in .btn { min-width: 132px; }
+.paid-in > .paid-stay { margin-top: 2px; }
+
+/* a record that the browser may delete: in the text's own size and ink, on the line of the last backup */
+.at-risk { display: grid; justify-items: start; gap: 12px; padding: 0 0 18px 30px; }
+.at-risk p { text-wrap: pretty; }
+.at-risk p[role] { display: flex; gap: 10px; margin-left: -30px; }
+.at-risk p svg { flex: none; margin-top: 2px; }
 .moved { margin-top: 12px; text-wrap: pretty; }
 
 /* ---------- hundreds of millions on a narrow phone: Holdings' first figure gets smaller, as Home's does, and nothing scrolls sideways ---------- */
