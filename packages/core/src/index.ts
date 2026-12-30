@@ -65,6 +65,7 @@ export * from './portfolio/move-shortfalls';
 export * from './portfolio/portfolio';
 export * from './portfolio/stripes';
 export * from './portfolio/worth';
+export { type AgeBand, ageBands } from './portfolio/worth-bands';
 export * from './portfolio/worth-days';
 export * from './portfolio/worth-view';
 export * from './reminders/reminders';
