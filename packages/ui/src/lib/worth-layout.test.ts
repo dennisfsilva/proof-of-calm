@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+import { randomWorths } from './worth.testing';
+import { againstOn, layWorth, pointAt, pointByKey, type WorthBox, type WorthShape } from './worth-layout';
+
+/** With `top` 100 and days 0 to 10: x = 10 × day, y = 110 − amount. */
+const BOX: WorthBox = { end: 100, height: 120, above: 10, below: 10 };
+
+/** One band per list, oldest first; the points' values are their sums. */
+function shape(days: readonly number[], lists: readonly (readonly number[])[], to = days.at(-1) ?? 0): WorthShape {
+  return {
+    from: 0,
+    to,
+    top: 100,
+    points: days.map((day, at) => ({ day, value: lists.reduce((sum, list) => sum + (list[at] ?? 0), 0) })),
+    bands: lists.map((values, index) => ({ years: lists.length - 1 - index, values })),
+    steps: [],
+  };
+}
+const lay = (days: readonly number[], ...lists: readonly (readonly number[])[]) => layWorth(shape(days, lists), BOX);
+const paths = (days: readonly number[], ...lists: readonly (readonly number[])[]) =>
+  lay(days, ...lists).bands.map(({ path }) => path);
+
+const STEPS = [
+  { day: 0, against: 50 },
+  { day: 5, against: 70 },
+];
+const DAYS = [0, 5, 10];
+const WORKED = layWorth(
+  {
+    ...shape(DAYS, [
+      [50, 60, 40],
+      [0, 20, 30],
+    ]),
+    steps: STEPS,
+  },
+  BOX,
+);
+
+describe('layWorth', () => {
+  it('goes from the first day to today, and from nothing at the bottom to the top', () => {
+    const { x, y } = layWorth({ ...shape([110], [[5]], 120), from: 100 }, { ...BOX, end: 300, above: 20 });
+    expect([x(100), x(110), x(120)]).toEqual([0, 150, 300]);
+    expect([y(0), y(50), y(100)]).toEqual([110, 65, 20]);
+  });
+
+  it('counts a span under one day as one', () => {
+    const { x, at } = lay([0], [50]);
+    expect([x(0), x(1)]).toEqual([0, 100]);
+    expect(at).toEqual([{ x: 0, y: 60 }]);
+  });
+
+  it('puts each point at its value', () => {
+    expect(WORKED.at).toEqual([
+      { x: 0, y: 60 },
+      { x: 50, y: 30 },
+      { x: 100, y: 40 },
+    ]);
+  });
+
+  it('lays the bands on each other, the oldest at the bottom', () => {
+    expect(WORKED.bands).toEqual([
+      { years: 1, path: 'M0 110L0 60L50 50L100 70L100 110L50 110Z' },
+      { years: 0, path: 'M50 50L50 30L100 40L100 70Z' },
+    ]);
+  });
+
+  it('writes places with one decimal and no trailing zero', () => {
+    expect(paths([0, 3, 7], [33.33, 50, 66.66])).toEqual(['M0 110L0 76.7L42.9 60L100 43.3L100 110L42.9 110Z']);
+  });
+
+  it('runs a band down to nothing at the point after its last', () => {
+    expect(paths([0, 5, 10], [50, 60, 0])).toEqual(['M0 110L0 60L50 50L100 110L50 110Z']);
+    expect(paths([0, 5, 10], [50, 0, 0])).toEqual(['M0 110L0 60L50 110Z']);
+  });
+
+  it('draws a band sold and bought again in two runs', () => {
+    expect(paths([0, 2, 4, 6, 10], [50, 60, 0, 40, 30])).toEqual([
+      'M0 110L0 60L20 50L40 110L20 110ZM60 110L60 70L100 80L100 110Z',
+    ]);
+  });
+
+  it('joins points 45 days apart and none further', () => {
+    expect(paths([0, 45, 90], [50, 60, 40])).toEqual(['M0 110L0 60L50 50L100 70L100 110L50 110Z']);
+    expect(paths([0, 46], [50, 60])).toEqual([]);
+    expect(layWorth(shape([0, 5, 60, 65], [[50, 50, 50, 50]], 100), BOX).bands[0]?.path).toBe(
+      'M0 110L0 60L5 60L5 110ZM60 110L60 60L65 60L65 110Z',
+    );
+  });
+
+  it('ends a band at its last point when the point after it is too far', () => {
+    expect(layWorth(shape([0, 5, 60], [[50, 50, 0]], 100), BOX).bands[0]?.path).toBe('M0 110L0 60L5 60L5 110Z');
+  });
+
+  it('gives a run of one point no path, only a place', () => {
+    const { bands, at } = lay([0, 5, 10], [50, 60, 40], [0, 0, 30]);
+    expect(bands.map(({ years }) => years)).toEqual([1]);
+    expect(at.at(-1)).toEqual({ x: 100, y: 40 });
+  });
+
+  it('draws nothing without a point', () => {
+    expect(lay([])).toMatchObject({ at: [], bands: [], seams: [], steps: '' });
+  });
+});
+
+describe('the seams', () => {
+  it('lie on the upper edge of a band where the next one lies on it', () => {
+    expect(WORKED.seams).toEqual(['M50 50L100 70']);
+  });
+
+  it('need both bands to be 4 px thick', () => {
+    expect(lay(DAYS, [4, 4, 4], [4, 4, 4]).seams).toEqual(['M0 106L50 106L100 106']);
+    expect(lay(DAYS, [3.9, 3.9, 3.9], [4, 4, 4]).seams).toEqual([]);
+    expect(lay(DAYS, [4, 4, 4], [3.9, 3.9, 3.9]).seams).toEqual([]);
+  });
+
+  it('look past a band that has nothing there', () => {
+    expect(lay(DAYS, [50, 50, 50], [0, 0, 0], [20, 20, 20]).seams).toEqual(['M0 60L50 60L100 60']);
+  });
+
+  it('stop where a band is thin and where the points are too far apart, and need two points', () => {
+    expect(lay([0, 2, 4, 6, 8, 10], [50, 50, 50, 50, 50, 50], [20, 20, 1, 20, 1, 20]).seams).toEqual(['M0 60L20 60']);
+    expect(
+      layWorth(
+        shape(
+          [0, 5, 60, 65],
+          [
+            [50, 50, 50, 50],
+            [20, 20, 20, 20],
+          ],
+          100,
+        ),
+        BOX,
+      ).seams,
+    ).toEqual(['M0 60L5 60M60 60L65 60']);
+  });
+});
+
+describe('the step line', () => {
+  it('is level until the day it changes, and runs on to today', () => {
+    expect(WORKED.steps).toBe('M0 60H50V40H100');
+    expect(layWorth({ ...shape([2], [[50]], 10), steps: [{ day: 2, against: 50 }] }, BOX).steps).toBe('M20 60H100');
+  });
+});
+
+describe('pointAt', () => {
+  it('finds the nearest point, the earlier on a tie', () => {
+    expect([24, 26, 25, 75, 76].map((x) => pointAt(WORKED, x))).toEqual([0, 1, 0, 1, 2]);
+    expect([-20, 120].map((x) => pointAt(WORKED, x))).toEqual([0, 2]);
+  });
+
+  it('is -1 without points', () => {
+    expect(pointAt(lay([]), 5)).toBe(-1);
+  });
+});
+
+describe('pointByKey', () => {
+  it('goes one point, twelve, or to an end: left and down back, right and up forward', () => {
+    const lead = (key: string) => pointByKey(key, 14, 30);
+    expect([lead('ArrowLeft'), lead('ArrowDown'), lead('ArrowRight'), lead('ArrowUp')]).toEqual([13, 13, 15, 15]);
+    expect([lead('PageDown'), lead('PageUp')]).toEqual([2, 26]);
+    expect([lead('Home'), lead('End')]).toEqual([0, 29]);
+  });
+
+  it('takes no step past an end', () => {
+    expect([pointByKey('ArrowLeft', 0, 30), pointByKey('PageDown', 5, 30)]).toEqual([0, 0]);
+    expect([pointByKey('ArrowRight', 29, 30), pointByKey('PageUp', 25, 30)]).toEqual([29, 29]);
+  });
+
+  it('comes from the last point when nothing is chosen', () => {
+    expect([pointByKey('ArrowLeft', null, 30), pointByKey('ArrowRight', null, 30)]).toEqual([28, 29]);
+    expect(pointByKey('PageDown', null, 30)).toBe(17);
+  });
+
+  it('leaves every other key, and a chart without points, alone', () => {
+    expect(pointByKey('Escape', 3, 30)).toBeNull();
+    expect(pointByKey('toString', 3, 30)).toBeNull();
+    expect(pointByKey('End', null, 0)).toBeNull();
+  });
+});
+
+describe('againstOn', () => {
+  it('is what the last step up to that day says, and nothing before the first', () => {
+    expect([4, 5, 99].map((day) => againstOn(STEPS, day))).toEqual([50, 70, 70]);
+    expect(againstOn(STEPS, -1)).toBeNull();
+    expect(againstOn([], 5)).toBeNull();
+  });
+});
+
+describe('random charts', () => {
+  const charts = randomWorths(200).map(({ shape: drawn, box }) => ({ drawn, box, layout: layWorth(drawn, box) }));
+  /** The corners of paths made of M, L and Z. */
+  const corners = (path: string) =>
+    [...path.matchAll(/[ML]([^ ]+) ([^MLZ]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+  it('have their topmost edge at the value of each point', () => {
+    let seen = 0;
+    for (const { drawn, layout } of charts) {
+      const highest = new Map<number, number>();
+      for (const [x = 0, y = 0] of layout.bands.flatMap(({ path }) => corners(path)))
+        highest.set(x, Math.min(y, highest.get(x) ?? y));
+      drawn.points.forEach(({ day, value }, index) => {
+        // Before a hole, or at the end, a band of one point has a place and no path.
+        const next = drawn.points[index + 1];
+        if (value === 0 || next === undefined || next.day - day > 45) return;
+        const edge = highest.get(Math.round(layout.x(day) * 10) / 10) ?? Number.NaN;
+        expect(Math.abs(edge - layout.y(value))).toBeLessThan(0.0501);
+        seen += 1;
+      });
+    }
+    expect(seen).toBeGreaterThan(5000);
+  });
+
+  it('write only numbers, inside the box', () => {
+    for (const { box, layout } of charts) {
+      const all = [...layout.bands.map(({ path }) => path), ...layout.seams, layout.steps].join('');
+      expect(all).not.toMatch(/NaN|Infinity|undefined|e/);
+      const across = [...all.matchAll(/[MLH](-?[\d.]+)/g)].map((m) => Number(m[1]));
+      const down = [...all.matchAll(/(?: |V)(-?[\d.]+)/g)].map((m) => Number(m[1]));
+      expect(Math.min(...across)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...across)).toBeLessThanOrEqual(box.end);
+      expect(Math.min(...down)).toBeGreaterThanOrEqual(box.above);
+      expect(Math.max(...down)).toBeLessThanOrEqual(box.height - box.below);
+    }
+  });
+
+  it('find each point at its own place', () => {
+    for (const { layout } of charts) {
+      layout.at.forEach(({ x }, index) => {
+        const found = pointAt(layout, x);
+        expect(found).toBeLessThanOrEqual(index);
+        expect(layout.at[found]?.x).toBe(x);
+      });
+    }
+  });
+
+  it('are walked from the last point to the first, each once', () => {
+    for (const { drawn } of charts) {
+      const count = drawn.points.length;
+      const walked = [count - 1];
+      for (let step = 1; step < count; step += 1)
+        walked.push(pointByKey('ArrowLeft', walked.at(-1) ?? null, count) ?? -1);
+      expect(walked).toEqual(Array.from({ length: count }, (_, index) => count - 1 - index));
+    }
+  });
+});
