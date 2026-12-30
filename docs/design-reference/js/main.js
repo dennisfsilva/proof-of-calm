@@ -19,7 +19,6 @@ function frameHTML(c, main, { title = '', name: view = c.screen, at = c.screen, 
   const now = (s) => (s === at ? ' aria-current="page"' : ''), home = c.empty ? 'first' : 'home', tag = behind ? 'p' : 'h1';
   const hide = eye && !c.empty ? eyeHTML(c) : '';
   const name = title ? `<${tag} class="title">${title}</${tag}>` : `<a class="brand" href="${c.href(home)}">${mark(28)}Proof of Calm</a>`;
-  const sample = c.sample && !behind ? `<div class="sample-bar"><p><b>${c.w.sample}</b> <span>${c.t('Change anything you like.', 'Muda o que quiseres.')}</span></p><a class="link is-small" href="#first?person=none&amp;sample=">${c.t('Start your own', 'Começar o teu')}</a></div>` : '';
   const top = bar ? `<header class="top${title ? '' : ' is-bare'}">${back ? `<a class="icon-btn back-btn" href="${c.href(back.screen, back.arg)}" aria-label="${c.w.back}">${icon('back', 24, 2)}</a>` : ''}${name}${act ? `<a class="top-act" href="${act[0]}">${act[1]}</a>` : ''}${back ? '' : `<a class="icon-btn gear" href="${c.href('settings')}" aria-label="${c.w.settings}">${icon('gear')}</a>`}${hide}</header>` : '';
   const tab = (s) => `<a class="tab" href="${c.href(s === 'home' ? home : s)}"${now(s)}>${icon(s)}${c.w.nav[s]}</a>`;
   const nav = (s, label, drawn = s) => `<a class="nav" href="${c.href(s === 'home' ? home : s)}"${now(s)}>${icon(drawn, 22)}${label}</a>`;
@@ -28,7 +27,7 @@ function frameHTML(c, main, { title = '', name: view = c.screen, at = c.screen, 
       <nav aria-label="${c.w.nav.main}">${NAV.map((s) => nav(s, c.w.nav[s])).join('')}</nav>
       <a class="btn" href="${c.href('add')}">${icon('plus', 20, 2.2)}${c.w.add}</a>
       <div class="side-foot">${nav('settings', c.w.settings, 'gear')}${nav('help', c.w.help)}${nav('about', c.w.about)}<p class="side-kept">${c.w.kept}</p></div></aside>
-    <div class="page">${sample}${top}<${behind ? 'div' : 'main'}>${main}</${behind ? 'div' : 'main'}></div>
+    <div class="page">${barHTML(c, { behind })}${top}<${behind ? 'div' : 'main'}>${main}</${behind ? 'div' : 'main'}></div>
     <nav class="tabs" aria-label="${c.w.nav.main}">${tab('home')}${tab('holdings')}<a class="tab is-add" href="${c.href('add')}"><span class="plate">${icon('plus', 22, 2.4)}</span>${c.w.add}</a>${tab('transactions')}${tab('plan')}</nav>
   </div>`;
 }
@@ -72,7 +71,7 @@ const paint = (c) => {
   last = { screen: c.screen, arg: c.arg };
   if (!isSheet(c.screen)) place = last;
   Object.assign(c, { empty: c.M.empty, from, trail, section });
-  live = [].concat(draw(c, page) ?? []);
+  live = standIn(c, page) ? [] : [].concat(draw(c, page) ?? []);
   clean = typed();
   if (!isSheet(c.screen)) drafts.clear(); else if (turning) { const given = turning.given; wake(c, turning); if (given) clean = typed(); }
   dress();
