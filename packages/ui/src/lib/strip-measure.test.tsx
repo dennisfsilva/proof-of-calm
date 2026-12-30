@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { measureStrip, watchStrip } from './strip-measure';
+import { watchPicture } from './picture-measure';
+import { measureStrip } from './strip-measure';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -24,12 +25,12 @@ describe('measureStrip', () => {
   });
 });
 
-describe('watchStrip', () => {
+describe('watchPicture', () => {
   it('asks for a new picture when a typeface arrives, and no more once it has ended', async () => {
     const fonts = Object.assign(new EventTarget(), { ready: Promise.resolve() });
     Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
     const redraw = vi.fn();
-    const end = watchStrip(document.body, redraw);
+    const end = watchPicture(document.body, redraw);
     await fonts.ready;
     expect(redraw).toHaveBeenCalledTimes(1);
     fonts.dispatchEvent(new Event('loadingdone'));
@@ -37,7 +38,7 @@ describe('watchStrip', () => {
 
     end();
     fonts.dispatchEvent(new Event('loadingdone'));
-    watchStrip(document.body, redraw)();
+    watchPicture(document.body, redraw)();
     await fonts.ready;
     expect(redraw).toHaveBeenCalledTimes(2);
   });
@@ -57,7 +58,7 @@ describe('watchStrip', () => {
       for (const { min, target } of queries) if (from >= min !== to >= min) target.dispatchEvent(new Event('change'));
     };
     const redraw = vi.fn();
-    const end = watchStrip(document.body, redraw);
+    const end = watchPicture(document.body, redraw);
     const calls = [2, 3, 2, 1, 1.25].map((to) => {
       move(to);
       return redraw.mock.calls.length;

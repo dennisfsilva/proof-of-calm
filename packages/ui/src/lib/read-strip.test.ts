@@ -342,7 +342,15 @@ describe('what a page without React loads with it', () => {
     file.startsWith('package ') ? '' : readFileSync(join(import.meta.dirname, `${file}.ts`), 'utf8');
 
   it('is the strip’s own files, and no package', () => {
-    const files = ['age-shade', 'chart-geometry', 'strip-layout', 'strip-shapes', 'strip-words', 'strip-years'];
+    const files = [
+      'age-shade',
+      'chart-geometry',
+      'shape',
+      'strip-layout',
+      'strip-shapes',
+      'strip-words',
+      'strip-years',
+    ];
     expect(reached('read-strip', read)).toEqual(files);
   });
 

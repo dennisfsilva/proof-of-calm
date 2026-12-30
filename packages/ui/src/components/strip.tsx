@@ -1,7 +1,10 @@
-import { createElement, Fragment, type ReactElement, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactElement, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { drawAll } from '#lib/draw-shapes';
+import { watchPicture } from '#lib/picture-measure';
 import { readStrip } from '#lib/read-strip';
-import { measureStrip, watchStrip } from '#lib/strip-measure';
-import { RISES, raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
+import type { Shape } from '#lib/shape';
+import { measureStrip } from '#lib/strip-measure';
+import { RISES, raisedShapes, SERVER_FRAME, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
 import { useAmountsHidden } from './amount';
 import { TextLink } from './text-link';
@@ -41,14 +44,6 @@ type StripProps = {
   onShow?: (id: string | null) => void;
   className?: string;
 };
-
-function draw({ tag, attrs, inside }: Shape): ReactElement {
-  const { class: className, 'font-size': fontSize, ...rest } = attrs;
-  return createElement(tag, { ...rest, className, fontSize }, typeof inside === 'object' ? drawAll(inside) : inside);
-}
-
-/** As children and not as a list, so that no shape needs a key. */
-const drawAll = (shapes: readonly Shape[]) => createElement(Fragment, null, ...shapes.map(draw));
 
 /**
  * The purchases by name, unseen, over the picture and its years. Never one hidden pixel in a corner: WebKit would scroll
@@ -92,7 +87,7 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
     if (!strip) return;
     const measure = () => setFrame((last) => measureStrip(strip) ?? last);
     measure();
-    return watchStrip(strip, measure);
+    return watchPicture(strip, measure);
   }, []);
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());
