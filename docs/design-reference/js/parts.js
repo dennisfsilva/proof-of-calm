@@ -52,7 +52,7 @@ const sinceOf = (c, d) => c.w.since(d).replace(/^(\S+) (.+)$/, (all, a, b) => `$
 /** late: the newest close is days old. unpriced: no price has ever arrived. without: the coins that have none, and counted: the rest, alone. */
 function pricedOf(c) {
   const { M } = c;
-  if (c.state === 'older' && !M.empty) return { ...priced(c).M, late: true };
+  if (c.state === 'older' && !M.empty) return { ...POC.app.modelWith({ asOf: POC.addDays(M.today, -7) }), late: true };
   if (c.state === 'noprices') return { ...M, unpriced: true };
   if (c.state === 'missing' && M.coins.length > 1) return { ...M, without: ['ETH'], counted: { ...POC.app.coinModel('BTC'), only: null } };
   return M;
