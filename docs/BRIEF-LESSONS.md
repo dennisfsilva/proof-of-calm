@@ -1766,3 +1766,30 @@ the build prompt.
   screen through its own matrix (`getScreenCTM`). A comparison with half a pixel to spare passed on
   Windows and in one run of CI and failed in the next, on a branch that did not touch it (#976; session
   5, #876, 2026-12-29).
+- A picture that a server writes as parts of the width keeps a few pixels beside them as pixels. The
+  last year's name was pulled left so that it fits at 320 px; written as a percentage the pull was four
+  times as wide at 1280 px, and the name stood under the year before (#980; session 5, #876,
+  2026-12-29).
+- What fits is asked for every state of a part, before the part is built. Judged by the shown amount
+  alone, a strip would have lost its words on hiding, and the row of years would have come back and
+  moved the page (#981; session 5, #876, 2026-12-29).
+- Two widths of a text are compared at one font size. At one dot per pixel the runner's Chromium gives
+  every character a whole number of pixels, so "2009" is 0.607 em a character at 21 px and 0.598 at 23.
+  The builder could not make Windows round so; a setup file that rounds the canvas and the probe showed
+  the runner's figures to the last digit (#981; session 5, #876, 2026-12-30).
+- A mend that cannot be seen failing in the browser is tried without what hides it. Chromium loads the
+  typefaces again when a window moves to a screen with another density, and that event drew the strip
+  again before the missing listener could be missed (#980; session 5, #876, 2026-12-30).
+- A list that only a screen reader sees lies over the picture it names. As one hidden pixel in a corner,
+  WebKit scrolled the strip out of sight when the focus came from below (session 5, #876, 2026-12-30).
+- What answers to a finger, a mouse and the keys is played with one after the other, on two neighbours
+  that are narrow. Each play with one of them alone passed; all three faults of the first review lay in
+  the change from one to the next, such as a click on the stripe beside the one with the focus (#982;
+  session 5, #876, 2026-12-30).
+- A sentence that says that rows give the total to the cent is tested on the figures as the screen
+  writes them. The core's figures added up exactly, with every decimal of an imported cost, and once
+  each was rounded for a reader the total was a cent off (#979; session 5, #876, 2026-12-30).
+- A picture of many parts is judged by the average colour of a group as well, on uneven data and beside
+  the drawing. "Every second stripe is faint" was right from one stripe to the next, and over a year it
+  made 2019 paler than 2020; the reviews and the tests had looked at neighbours only (#971; session 5,
+  #876, 2026-12-30).
