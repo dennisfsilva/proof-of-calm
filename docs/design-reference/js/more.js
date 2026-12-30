@@ -256,8 +256,12 @@ function mountTransactions(c, root) {
 }
 
 /* ---------- the plan ---------- */
-/** The planner's plan was a split over several coins and this one is one coin, so it stays behind, and the empty plan says so. */
-const earlierPlan = (c) => (c.state === 'oldplan' ? `<p>${c.t('Your earlier plan had 3 coins. A plan here is one coin and one amount, so it was not carried over. It stays in your backups.', 'O teu plano anterior tinha 3 moedas. Aqui um plano é uma moeda e um montante, por isso não passou para cá. Continua nas tuas cópias de segurança.')}</p>` : '');
+/** The planner's plan was a split over several coins and this one is one coin, so it stays behind, and the empty plan opens with that. */
+function earlierPlan(c) {
+  const sum = c.amt(c.f.money(15000)), [btc, eth, sol] = ['60 %', '30 %', '10 %'].map(nw);
+  return [c.t('Your earlier plan, of 3 coins, was not carried over.', 'O teu plano anterior, de 3 moedas, não passou para cá.'),
+    c.t(`It was ${sum} a month: ${btc} Bitcoin, ${eth} Ether and ${sol} Solana. A plan here is one coin and one amount, so choose one if you like. Every backup you make includes the earlier one.`, `Eram ${sum} por mês: ${btc} Bitcoin, ${eth} Ether e ${sol} Solana. Aqui um plano é uma moeda e um montante: escolhe um, se quiseres. O anterior vai em todas as cópias de segurança que fizeres.`)];
+}
 function planHTML(c) {
   if (c.state === 'draft' && c.M.held.length) c = onItsDay(c, '2027-12-20');
   const M = c.state === 'oldplan' ? { ...c.M, plan: null } : c.M, say = c.t('A plan is a reminder you set for yourself. Nothing is ever bought for you.', 'Um plano é um lembrete que tu defines. Nada se compra sozinho.');
@@ -265,7 +269,8 @@ function planHTML(c) {
   const dates = `<a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a>`;
   const over = M.held.length - young.length;
   const later = hasRule(c) && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${byYear(c) ? c.t('More than a year', 'Mais de um ano') : c.t('365 days', '365 dias')}</h2>${isDated(c) ? facts([[byYear(c) ? c.t('Purchases held for more than a year', 'Compras com mais de um ano') : c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [byYear(c) ? c.t('The next one', 'A próxima') : c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(ruleDay(c, young[0]))]]) : ''}${lawHTML(c, null, young[0])}</section>` : '';
-  const top = !M.plan ? `<p class="plan-big">${c.t('No buy day. Not everyone needs one.', 'Sem dia de compra. Nem toda a gente precisa de um.')}</p><p>${say}</p>${earlierPlan(c)}<a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>` : (() => {
+  const [big, under] = c.state === 'oldplan' ? earlierPlan(c) : [c.t('No buy day. Not everyone needs one.', 'Sem dia de compra. Nem toda a gente precisa de um.'), say];
+  const top = !M.plan ? `<p class="plan-big">${big}</p><p>${under}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>` : (() => {
     const by = M.purchases.filter((p) => p.plan), paid = by.reduce((n, p) => n + p.paid, 0), next = nextBuyDay(M);
     return `<p class="plan-big">${held(c, (c) => c.t(`${planAmount(c, M)} of ${POC.name[M.plan.coin]}, on the ${c.f.nth(M.plan.day)} of every month.`, `${planAmount(c, M)} de ${POC.name[M.plan.coin]}, no dia ${M.plan.day} de cada mês.`))}</p>${dueHTML(c, M)}
     ${facts([[c.t('Next buy day', 'Próximo dia de compra'), c.f.date(next)], M.plan.place && [c.t('Where', 'Onde'), c.w.place(M.plan.place)], by.length && [c.t('So far', 'Até hoje'), `${c.w.purchases(by.length)}, ${c.amt(c.f.money(paid))}`], by.length && [c.t('Since', 'Desde'), c.f.date(by[0].date)]])}
@@ -276,28 +281,38 @@ function planHTML(c) {
 /* ---------- Settings ---------- */
 /** Of the eight countries only the United States has another currency than the record's. */
 const asksMoney = (c) => (c.state === 'currency' || own.toDollars) && nowRows(c).some((r) => r.cents);
+/** Where the record stays while the question is open. */
+const stillIn = (c) => (c.country === 'us' ? c.w.inCountry.pt : c.w.inCountry[c.country] ?? c.w.inCountry.pt);
 /** The country changes only with an answer: the amounts keep their figures whichever it is, and nobody has to undo a guess. */
 function moneyHTML(c) {
   const euros = c.f.money(10000), dollars = euros.replace('€', () => c.t('$', 'US$'));
   const answer = (attr, name, say) => `<div><button type="button" class="btn is-plain is-small" ${attr}>${name}</button><p class="quiet">${say}</p></div>`;
-  return `<div class="ask-one paid-in" role="group" aria-labelledby="q-paid"><p id="q-paid" tabindex="-1">${c.t('The amounts in your record are in euros, and the United States uses the dollar. What were they paid in?', 'Os montantes do teu registo estão em euros, e os Estados Unidos usam o dólar. Em que moeda foram pagos?')}</p>
-    ${answer('data-paid="EUR"', c.t('Euros', 'Em euros'), c.t('They stay as they are, and new ones are in euros too.', 'Ficam como estão, e os novos também serão em euros.'))}
-    ${answer('data-act="notdrawn"', c.t('US dollars', 'Em dólares'), c.t(`${euros} becomes ${dollars}. Nothing is converted.`, `${euros} passa a ${dollars}. Nada é convertido.`))}</div>`;
+  return `<div class="ask-one paid-in" role="group" aria-labelledby="q-paid"><p id="q-paid" tabindex="-1">${c.t('The amounts in your record are in euros, and a record has one currency. Were they really paid in euros?', 'Os montantes do teu registo estão em euros, e um registo só tem uma moeda. Foram mesmo pagos em euros?')}</p>
+    ${answer('data-paid="EUR"', c.t('Yes, keep euros', 'Sim, ficam em euros'), c.t('The record stays in euros. Type a purchase in dollars with what it cost you in euros.', 'O registo continua em euros. Escreve uma compra em dólares com o que te custou em euros.'))}
+    ${answer('data-act="notdrawn"', c.t('No, they were dollars', 'Não, eram dólares'), c.t(`${euros} becomes ${dollars}. Nothing is converted.`, `${euros} passa a ${dollars}. Nada é convertido.`))}
+    <div class="paid-stay"><p class="quiet">${c.t(`Until you answer, you are still ${stillIn(c)}.`, `Enquanto não responderes, continuas ${stillIn(c)}.`)}</p><button type="button" class="link is-small" data-paid="stay">${c.t(`Stay ${stillIn(c)}`, `Ficar ${stillIn(c)}`)}</button></div></div>`;
 }
 /** What was invested in the purchases still held, with each exchange selling its own oldest first or with all of them as one. */
 const investedBy = (c, asOne) => POC.run(asOne ? nowRows(c).map((r) => ({ ...r, place: 'one', ...(r.to && { to: 'one' }) })) : nowRows(c), c.M.today).purchases.flatMap((p) => p.parts).filter((x) => !x.sold).reduce((n, x) => n + x.cost, 0);
-const movedHTML = (c) => { const now = c.amt(c.f.money(investedBy(c))), was = c.amt(c.f.money(investedBy(c, true))); return `<p class="moved" role="status">${c.t(`Portugal. A sale takes the oldest purchases at its own exchange, so Invested is now ${now}. It was ${was}.`, `Portugal. Uma venda tira as compras mais antigas da própria corretora, e por isso o Investido é agora ${now}. Era ${was}.`)}</p>`; };
+const movedHTML = (c) => { const now = c.amt(c.f.money(investedBy(c))), was = c.amt(c.f.money(investedBy(c, true))); return `<p class="moved" role="status">${c.t(`Your purchases and sales are the same. In Portugal, a sale takes the oldest purchases at the same exchange first, so others now count as sold, and Invested goes from ${was} to ${now}.`, `As tuas compras e vendas são as mesmas. Em Portugal, numa venda saem primeiro as compras mais antigas da mesma corretora: agora contam como vendidas outras, e o Investido passa de ${was} para ${now}.`)}</p>`; };
 /** The list of the first visit (js/states.js), under the name that the other settings have too. */
 const countryHTML = (c) => `<div class="set country-set">${countriesHTML(c, { tag: 'p', on: c.country }).replace(/(id="q-country">)[^<]+/, (_, a) => a + c.w.country)}${asksMoney(c) ? moneyHTML(c) : c.state === 'moved' ? movedHTML(c) : ''}</div>`;
+/** What the browser has answered: 'yes', 'no', or '' while nobody has asked it. The app on a phone's Home Screen, and Safari, are another matter. */
+const promiseOf = (c) => ({ asked: '', agreed: 'yes', declined: 'no' }[c.state] ?? keepOf(c).promise);
+/** A record that the browser may delete: said right under the last backup, before anything else, until the browser has agreed. */
+function atRiskHTML(c) {
+  if (c.M.empty || c.device !== 'other' || promiseOf(c) === 'yes') return '';
+  return `<div class="at-risk" data-keep><p>${promiseSays(c)}</p>${promiseOf(c) ? '' : `<button type="button" class="btn is-plain is-small" data-ask-keep>${c.t('Ask', 'Pedir')}</button>`}</div>`;
+}
 function settingsHTML(c) {
   const set = (label, verb, list, on) => `<fieldset class="set"><legend>${label}</legend><div class="choice">${list.map(([v, n]) => `<button type="button" data-act="${verb}:${v}" aria-pressed="${on === v}">${n}</button>`).join('')}</div></fieldset>`;
   const toggle = (label, say, attr, on) => `<div class="set is-switch"><div><p>${label}</p>${say ? `<p class="quiet">${say}</p>` : ''}</div><button type="button" role="switch" aria-checked="${on}" aria-label="${label}" ${attr}><i></i></button></div>`;
   const way = (to, name, say) => `<li><a class="way" href="${c.href(to)}"><span><b>${name}</b><span class="quiet">${say}</span></span>${icon('next', 20, 2)}</a></li>`;
-  const [a, b] = backupSays(c);
+  const [a, b] = backupSays(c), risk = atRiskHTML(c);
   return `<div class="settings"><section><h2>${c.t('Your record', 'O teu registo')}</h2>
-      <p class="state">${icon(keepOf(c).backup ? 'check' : 'about', 20, 2.2)}<span><b>${a}</b>${b ? `<span class="quiet">${b}</span>` : ''}</span></p>
+      <p class="state">${icon(keepOf(c).backup && !sinceBackup(c) ? 'check' : 'about', 20, 2.2)}<span><b>${a}</b>${b ? `<span class="quiet">${b}</span>` : ''}</span></p>${risk}
       <ul class="ways-list">${way('backup', c.w.backUp, c.t('One file with everything in it. Yours to keep.', 'Um ficheiro com tudo lá dentro. Fica contigo.'))}${way('restore', c.w.restore, c.t('Reads such a file back in.', 'Volta a ler esse ficheiro.'))}${way('move', c.t('Move to another device', 'Mudar de dispositivo'), c.t('In three steps.', 'Em três passos.'))}${way('import', c.w.import, 'Kraken, Trade Republic')}${way('export', c.w.export, c.t('A table, for a spreadsheet.', 'Uma tabela, para uma folha de cálculo.'))}</ul>
-      <p class="quiet kept-say">${c.w.kept} ${c.M.empty ? '' : promiseSays(c)}</p>
+      <p class="quiet kept-say">${c.w.kept} ${c.M.empty || risk ? '' : promiseSays(c)}</p>
       ${c.M.empty ? '' : `<div class="delete"><button type="button" class="link is-small" data-wipe="ask">${c.t('Delete everything on this device', 'Apagar tudo neste dispositivo')}</button></div>`}</section>
     <section><h2>${c.t('How it looks', 'Aspeto')}</h2>
       ${set(c.w.theme, 'theme', [['auto', c.w.themes.auto], ['light', c.w.themes.light], ['dark', c.w.themes.dark]], c.theme)}${set(c.w.language, 'lang', [['en', 'English'], ['pt', 'Português']], c.lang)}${countryHTML(c)}
@@ -310,9 +325,11 @@ function settingsHTML(c) {
 function mountSettings(c, root) {
   /* the drawn records sell across two exchanges only in "long": the others have no figure that moves */
   if (c.state === 'moved' && investedBy(c) === investedBy(c, true)) setTimeout(() => POC.app.set({ person: 'long' }));
+  wireKeepAsk(c, root);
   $('.country-set', root).addEventListener('click', (e) => {
     const b = e.target.closest('[data-choose],[data-money],[data-paid]'), to = b?.dataset.choose;
     if (!b || to === 'xx') return;
+    if (b.dataset.paid === 'stay') { own.toDollars = false; const chosen = `[data-choose="${c.country}"]`; if (!c.state) return repaint(chosen); POC.app.set({ state: '' }); $(chosen)?.focus({ preventScroll: true }); return; }
     if (b.dataset.paid) { own.toDollars = false; POC.app.set({ country: 'us', state: '' }); $('[data-choose="us"]')?.focus({ preventScroll: true }); return; }
     if (to === 'us' && c.country !== 'us' && nowRows(c).some((r) => r.cents)) { e.stopPropagation(); own.toDollars = true; repaint('#q-paid'); return; }
     own.toDollars = false;

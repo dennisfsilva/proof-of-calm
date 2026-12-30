@@ -2,14 +2,18 @@
 
 /* ---------- the bar: one at most, the most urgent, and never over a form ---------- */
 /* An empty record is said to be empty by the first visit, so an entry that could not be read is told there too. */
-const COUNTED = ['home', 'first', 'holdings', 'transactions'];
+const COUNTED = ['home', 'first', 'holdings', 'coin', 'chart', 'transactions', 'export'];
 const unreadOf = (c) => (!COUNTED.includes(c.screen) ? 0 : c.state === 'aside' ? 3 : c.state === 'aside1' ? 1 : 0);
 /** What the bar says: [the fact, the quiet sentence, the link or button at its end], or null. */
 function barOf(c) {
-  const n = unreadOf(c), link = (screen, word) => `<a class="link is-small" href="${c.href(screen)}">${word}</a>`;
-  if (n) return [n === 1 ? c.t('1 entry could not be read.', 'Não foi possível ler 1 movimento.') : c.t(`${c.f.count(n)} entries could not be read.`, `Não foi possível ler ${c.f.count(n)} movimentos.`), n === 1 ? c.t('It is kept, and not counted here.', 'Está guardado, mas não conta aqui.') : c.t('They are kept, and not counted here.', 'Estão guardados, mas não contam aqui.'), link('restore', c.w.restore)];
+  const n = unreadOf(c), one = n === 1, out = c.screen === 'export', link = (screen, word) => `<a class="link is-small" href="${c.href(screen)}">${word}</a>`;
+  if (n) return [
+    one ? c.t(`1 entry could not be read, so it is ${out ? 'not in this file' : 'not counted here'}.`, `Não foi possível ler 1 movimento, por isso não ${out ? 'está neste ficheiro' : 'conta aqui'}.`)
+      : c.t(`${c.f.count(n)} entries could not be read, so they are ${out ? 'not in this file' : 'not counted here'}.`, `Não foi possível ler ${c.f.count(n)} movimentos, por isso não ${out ? 'estão neste ficheiro' : 'contam aqui'}.`),
+    one ? c.t('It is kept, and a backup can bring it back.', 'Está guardado, e uma cópia de segurança pode trazê-lo de volta.') : c.t('They are kept, and a backup can bring them back.', 'Estão guardados, e uma cópia de segurança pode trazê-los de volta.'),
+    link('restore', c.w.restore)];
   if (c.state === 'ready') return [c.t('A new version is ready.', 'Há uma versão nova.'), '', `<button type="button" class="link is-small" data-act="state:">${reload(c)}</button>`];
-  if (c.state === 'trial') return [c.t('Being tested.', 'Em testes.'), c.t('What you type here may not stay.', 'O que escreveres aqui pode não ficar.'), link('backup', c.t('Back up', 'Fazer uma cópia'))];
+  if (c.state === 'trial') return [c.t('Test version.', 'Versão de teste.'), c.t('Everything here may be deleted before the app opens.', 'Tudo o que está aqui pode ser apagado antes da abertura.'), link('backup', c.t('Back up', 'Fazer uma cópia'))];
   return null;
 }
 const reload = (c) => c.t('Reload', 'Recarregar');
@@ -32,9 +36,9 @@ const HALTS = {
   ],
   shut: (c) => [
     c.t('Your record could not be opened.', 'Não foi possível abrir o teu registo.'),
-    c.t('The browser did not hand it over. Nothing was changed, and nothing is written until it opens.', 'O navegador não o entregou. Nada foi alterado, e nada se escreve enquanto não abrir.'),
+    c.t('The browser did not give access to it. Proof of Calm changed nothing and deleted nothing, and it saves nothing until the record opens.', 'O navegador não deu acesso ao registo. O Proof of Calm não mudou nem apagou nada, e não guarda nada enquanto o registo não abrir.'),
     c.t('Try again', 'Tentar outra vez'),
-    c.t('If it stays like this, restart the browser. A backup opens on any device.', 'Se continuar assim, reinicia o navegador. Uma cópia de segurança abre-se em qualquer dispositivo.'),
+    c.t('If it stays like this, close the browser and open it again. Do not clear its data: your record is kept there. If you have a backup, it opens on any device.', 'Se continuar assim, fecha o navegador e volta a abri-lo. Não limpes os dados dele: é lá que está o teu registo. Se tens uma cópia de segurança, ela abre-se em qualquer dispositivo.'),
   ],
 };
 const haltHTML = ([said, why, act, else_]) => `<div class="halt"><h1 class="say-first">${said}</h1><p class="lead-p">${why}</p><button type="button" class="btn" data-act="state:">${act}</button><p class="quiet">${else_}</p></div>`;
@@ -42,13 +46,13 @@ const haltHTML = ([said, why, act, else_]) => `<div class="halt"><h1 class="say-
 /** One page did not arrive, and the app round it did: the frame, the menu and the page's title stay where they are. */
 function unloadedHTML(c, name) {
   const V = VIEWS[name], title = V.title?.(c) || (name === 'purchase' ? c.w.kinds.purchase : ''), home = title ? '' : `<h1 class="vh">${c.w.nav.home}</h1>`;
-  return frameHTML(c, `${home}<div class="nothing"><p class="nothing-say">${c.t('This page did not load. It may have changed since you opened the app.', 'Esta página não carregou. Pode ter mudado desde que abriste a aplicação.')}</p><button type="button" class="btn" data-act="state:">${reload(c)}</button></div>`, { title, name, at: markOf(c, name), back: backOf(c, name), eye: false });
+  return frameHTML(c, `${home}<div class="nothing"><p class="nothing-say">${c.t('This page did not load. The app may have been updated since you opened it. Your record has not changed.', 'Esta página não carregou. A aplicação pode ter sido atualizada desde que a abriste. O teu registo não mudou.')}</p><button type="button" class="btn" data-act="state:">${reload(c)}</button></div>`, { title, name, at: markOf(c, name), back: backOf(c, name), eye: false });
 }
 
 /** A browser that would lose the record says so before anything can be typed: nothing to add or import, and no menu that leads there. */
 const refusedHTML = (c) => aloneHTML(c, 'first', `<div class="first is-refused">
-    <div class="say is-empty"><h1 class="say-first">${c.t('This browser would not keep your record.', 'Este navegador não guardaria o teu registo.')}</h1></div>
-    <div class="begin"><p class="lead-p">${c.t('In a private window, or with storage turned off, it is gone when the page closes. Open Proof of Calm in an ordinary window.', 'Numa janela privada, ou com o armazenamento desligado, perde-se ao fechar a página. Abre o Proof of Calm numa janela normal.')}</p>
+    <div class="say is-empty"><h1 class="say-first">${c.t('This browser will not keep your record.', 'Este navegador não vai guardar o teu registo.')}</h1></div>
+    <div class="begin"><p class="lead-p">${c.t('In a private window, or with storage turned off, the record is gone when the page closes. Open Proof of Calm in an ordinary window.', 'Numa janela privada, ou com o armazenamento desligado, o registo perde-se quando a página fecha. Abre o Proof of Calm numa janela normal.')}</p>
     <div class="ways"><a class="btn" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a></div></div>
     ${pictureHTML(c)}
   </div>`);
