@@ -1,5 +1,5 @@
 // The money module's private arithmetic (ADR-0017): the big.js constructor, the rounding modes and the
-// one division, shared by decimal.ts and significant.ts. Not in the barrel: callers use those two.
+// one division, shared by decimal.ts, significant.ts and steps.ts. Not in the barrel: callers use those three.
 import Big from 'big.js';
 import { assertNever } from '../result';
 
