@@ -23,3 +23,24 @@ dialog.coins::backdrop { background: none; }
 .coins-missing b { font-weight: 650; color: var(--ink); }
 #coin-list:not([hidden]) > .coin-row:first-child { margin-top: 8px; }
 @media (min-width: 900px) { dialog.coins { --sheet: var(--raised); left: auto; right: 0; width: 496px; } }
+
+/* ---------- the sentence turned round: the link stands under the first blank, on the line where the next one is named, so that no blank
+   moves for it and Purchase, Sale and Transfer keep their places ---------- */
+.is-amount .slot { position: relative; }
+.turn-round { position: absolute; right: 0; top: calc(100% + 7px); line-height: 20px; }
+.turn-round .link.is-in { min-height: 0; padding-bottom: 0; font-size: 14.5px; white-space: nowrap; }
+@media (max-width: 343px) { .turn-round .link.is-in { font-size: 13.5px; letter-spacing: -0.01em; } }
+
+/* ---------- a note ---------- */
+.jot .link { padding-top: 2px; }
+.jot.blanks { margin-top: 10px; }
+.jot.blanks .lead-in { padding: 0; }
+.jot + .delete { padding-top: 0; }
+
+/* ---------- what stands above Save, or in its place ---------- */
+.dock-say { font-size: 16px; line-height: 1.4; font-weight: 600; text-wrap: pretty; }
+/* the purchase is no longer there: what stood in the blanks can be read, and no blank asks for anything */
+.is-resting .input { border-color: var(--rule); cursor: default; }
+.is-resting .input:focus-within { outline: 0; border-color: var(--ink); }
+.is-resting :disabled { opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; cursor: default; }
+.is-resting .is-pick svg, .is-resting ::-webkit-calendar-picker-indicator { display: none; }
