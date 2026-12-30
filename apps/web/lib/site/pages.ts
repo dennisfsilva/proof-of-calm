@@ -39,7 +39,7 @@ const ROWS = [
   { name: 'pricing', path: { en: '/en/pricing', 'pt-PT': '/pt/preco' }, built: [], search: 'waits', legal: false },
   {
     name: 'keep',
-    path: { en: '/en/what-to-keep', 'pt-PT': '/pt/o-que-guardar' },
+    path: { en: '/en/what-to-keep', 'pt-PT': '/pt/o-que-guardar-para-o-irs' },
     built: [],
     search: 'waits',
     legal: false,
