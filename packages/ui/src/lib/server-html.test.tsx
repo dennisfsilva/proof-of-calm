@@ -46,6 +46,7 @@ import { TextLink } from '../components/text-link';
 import { Textarea } from '../components/textarea';
 import { createToastManager, Toaster } from '../components/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../components/tooltip';
+import { WorthChart } from '../components/worth-chart';
 import { YearTable } from '../components/year-table';
 
 // docs/SECURITY.md §4: the CSP allows no inline style attribute, and the browser blocks one in server
@@ -65,6 +66,21 @@ const YEARS = {
     { year: '2025', years: 1, invested: 'not known', value: '€337.95' },
   ],
   foot: { label: 'All', invested: '€600.00', value: '€1,820.09' },
+};
+
+const WORTH = {
+  shape: {
+    from: 0,
+    to: 60,
+    top: 100,
+    points: [0, 30, 60].map((day) => ({ day, value: 80 })),
+    bands: [
+      { years: 1, values: [80, 50, 50] },
+      { years: 0, values: [0, 30, 30] },
+    ],
+    steps: [{ day: 0, against: 60 }],
+  },
+  lines: [0.5, 1],
 };
 
 const items = [
@@ -356,6 +372,7 @@ const inventory: [string, ReactNode][] = [
     </div>,
   ],
   ['The table by year of purchase', <YearTable key="year-table" {...YEARS} />],
+  ['The worth over time', <WorthChart key="worth-chart" {...WORTH} />],
   [
     'Banner',
     <Banner key="banner">
@@ -536,6 +553,12 @@ describe('hidden amounts (docs/DESIGN.md §8)', () => {
   it('is text and nothing else where no amount can be hidden', () => {
     expect(html(<Amount>€5,576.20</Amount>)).toBe('€5,576.20');
   });
+});
+
+it('draws the worth over time for the narrowest phone, which a wider page stretches', () => {
+  const page = html(<WorthChart {...WORTH} />);
+  expect(page.match(/viewBox="0 0 320 206" preserveAspectRatio="none"/g)).toHaveLength(2);
+  expect(page.match(/<svg aria-hidden="true"/g)).toHaveLength(3);
 });
 
 // A strip answers to a screen reader before its script runs, and without one.
