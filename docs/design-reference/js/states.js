@@ -20,7 +20,7 @@ const reload = (c) => c.t('Reload', 'Recarregar');
 function barHTML(c, { behind = false } = {}) {
   if (behind) return '';
   const told = barOf(c);
-  if (told) return `<div class="sample-bar is-told"><p role="status"><b>${told[0]}</b>${told[1] ? ` <span>${told[1]}</span>` : ''}</p>${told[2]}</div>`;
+  if (told) return `<div class="sample-bar is-told${unreadOf(c) ? ' is-unread' : ''}"><p role="status"><b>${told[0]}</b>${told[1] ? ` <span>${told[1]}</span>` : ''}</p>${told[2]}</div>`;
   return c.sample ? `<div class="sample-bar"><p><b>${c.w.sample}</b> <span>${c.t('Change anything you like.', 'Muda o que quiseres.')}</span></p><a class="link is-small" href="#first?person=none&amp;sample=">${c.t('Start your own', 'Começar o teu')}</a></div>` : '';
 }
 
