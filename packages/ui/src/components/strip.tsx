@@ -85,7 +85,11 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
   useLayoutEffect(() => {
     const strip = root.current;
     if (!strip) return;
-    const measure = () => setFrame((last) => measureStrip(strip) ?? last);
+    // Measured when told: an updater may wait for the next render, and the page can have moved by then.
+    const measure = () => {
+      const measured = measureStrip(strip);
+      if (measured) setFrame(measured);
+    };
     measure();
     return watchPicture(strip, measure, strip.querySelector('[data-slot="strip-line"]') ?? strip);
   }, []);
