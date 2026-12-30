@@ -33,6 +33,10 @@ export type LastCloses = {
 export type Worth = {
   /** Null without a price, 0 when no units are held. */
   readonly value: Money | null;
+  /** Of the units whose cost is known; with `unknownValue` it adds up to `value`. Null when `value` is. */
+  readonly knownValue: Money | null;
+  /** Of the units whose cost nobody knows: `value` less `knownValue`. */
+  readonly unknownValue: Money | null;
   /** The value of the units of known cost less what was paid for them; null when there are none or no price. */
   readonly difference: Money | null;
   /** Of what was paid, four places; null when nothing was paid. */
@@ -73,6 +77,8 @@ export type PurchaseYear = {
 /** An average's significant figures, and the fewest places it has. */
 const AVERAGE_DIGITS = 10;
 
+const ZERO = '0' as Money;
+
 function priceOfCoin(closes: LastCloses, coin: CoinId, currency: CurrencyCode): Price | null {
   return closes.currency === currency ? (closes.coins[coin] ?? null) : null;
 }
@@ -89,10 +95,20 @@ function percentOfPaid(difference: Money | null, paid: Money): Percent | null {
 type Holding = { readonly units: Units; readonly known: Units; readonly invested: Money };
 
 function worthOf({ units, known, invested }: Holding, price: Price | null, currency: CurrencyCode): Worth {
-  if (isZero(units)) return { value: '0' as Money, difference: null, percent: null };
-  if (price === null) return { value: null, difference: null, percent: null };
-  const difference = isZero(known) ? null : minus(roundedValue(known, price, currency), invested);
-  return { value: roundedValue(units, price, currency), difference, percent: percentOfPaid(difference, invested) };
+  const nothing = { difference: null, percent: null };
+  if (isZero(units)) return { value: ZERO, knownValue: ZERO, unknownValue: ZERO, ...nothing };
+  if (price === null) return { value: null, knownValue: null, unknownValue: null, ...nothing };
+  const value = roundedValue(units, price, currency);
+  const knownValue = roundedValue(known, price, currency);
+  const difference = isZero(known) ? null : minus(knownValue, invested);
+  return {
+    value,
+    knownValue,
+    // Never rounded by itself: the two could then miss `value` by a cent.
+    unknownValue: minus(value, knownValue),
+    difference,
+    percent: percentOfPaid(difference, invested),
+  };
 }
 
 function coinWorth(held: HeldOfCoin, closes: LastCloses, currency: CurrencyCode): CoinWorth {
@@ -120,11 +136,15 @@ export function recordWorth(record: HeldRecord, closes: LastCloses, currency: Cu
   const differences = coins.flatMap(({ difference }) => difference ?? []);
   const difference = differences.length > 0 ? sum(differences) : null;
   const against = sum(priced.map(({ invested }) => invested));
+  const total = (part: 'value' | 'knownValue' | 'unknownValue') =>
+    held.length > 0 && priced.length === 0 ? null : sum(coins.flatMap((coin) => coin[part] ?? []));
   return {
     coins,
     missing: held.filter(({ value }) => value === null).map(({ coin }) => coin),
     against,
-    value: held.length > 0 && priced.length === 0 ? null : sum(coins.flatMap(({ value }) => value ?? [])),
+    value: total('value'),
+    knownValue: total('knownValue'),
+    unknownValue: total('unknownValue'),
     difference,
     percent: percentOfPaid(difference, against),
   };
@@ -133,7 +153,7 @@ export function recordWorth(record: HeldRecord, closes: LastCloses, currency: Cu
 export function purchaseWorth(purchase: HeldPurchase, closes: LastCloses, currency: CurrencyCode): Worth {
   const { coin, heldUnits: units, invested } = purchase;
   const holding =
-    invested === null ? { units, known: '0' as Units, invested: '0' as Money } : { units, known: units, invested };
+    invested === null ? { units, known: '0' as Units, invested: ZERO } : { units, known: units, invested };
   return worthOf(holding, priceOfCoin(closes, coin, currency), currency);
 }
 

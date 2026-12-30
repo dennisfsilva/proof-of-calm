@@ -2022,6 +2022,9 @@ each full year of a purchase. The planner's are in §3.6.
 
 - **`value` counts every unit held, and `difference` and `percent` only those whose cost is known.** So `value`
   less `invested` is not the difference when `unknownUnits` is above 0.
+- **`knownValue` and `unknownValue`** divide `value` into what the units of known cost are worth and the rest. The
+  first is the rounded value that `difference` uses, and the second is never rounded by itself, so the two always add
+  up to `value`. Both are `null` when `value` is.
 - **Rounding.** A value is units times price, half to even at the currency's minor unit. `difference` is the
   rounded value of the units of known cost less `invested`. `percent` is `difference` in percent of what was paid,
   at four places, and `null` when nothing was paid.
@@ -2030,7 +2033,7 @@ each full year of a purchase. The planner's are in §3.6.
 - Closes in another currency than the one asked for count as none.
 - Without a price, `value`, `difference` and `percent` are `null`. A coin or a purchase with nothing left has the
   value 0 with or without one, and no `average`, `difference` or `percent`.
-- **In all**, the coins' rounded values and their differences are added up, so the rows give the total to the
+- **In all**, each of the coins' three values and their differences are added up, so the rows give the total to the
   cent. A coin held without a price is left out and stands in `missing`; one with nothing left never does.
   `against` is what was paid for the coins that count, and `percent` is of that.
 - When something is held and none of it has a price, `value` and `difference` are `null` and `against` is 0,
@@ -2048,10 +2051,12 @@ Examples, with Bitcoin at €45,886.13:
 |---|---|
 | €1,500 for 0.03791560; €99.995 for 0.00123457; €50 and a fee of €0.25 for 0.00111111 | `paid` of the second is €100. Invested is €1,650.25 and the value €1,847.43. The difference is €197.18, 11.9485 %. |
 | €49.9963 and a fee of €0.13 for each of 0.001, 0.02 ETH at €2,500.50 and 0.4 SOL at €120 | `invested` is €50.13 three times, €150.39 in all. The differences are −€4.24, −€0.12 and −€2.13, −€6.49 in all, and the value is €143.90. |
-| €100 for 0.002; 0.001 at a cost nobody knows | The value is €137.66. The difference is −€8.23, from the €91.77 that the first 0.002 are worth. |
+| €100 for 0.002; 0.001 at a cost nobody knows | The value is €137.66: €91.77 of known cost and €45.89 of unknown. The difference is −€8.23, from the €91.77. |
+| €50 for 0.001; 0.001 at a cost nobody knows | The value is €91.77: €45.89 of known cost and €45.88 of unknown, which would be €45.89 if it were rounded by itself. |
 | €100 for 0.002; €200 for 0.1 ETH without a price | The value in all is €91.77, `against` €100, and `missing` names ETH. |
 
-Property tests: the coins' values and differences add up to those in all; when every cost and every price is
+Property tests: the coins' values and differences add up to those in all; `knownValue` and `unknownValue` add up to
+`value` for each purchase, for each coin and in all, and neither is below zero; when every cost and every price is
 known, the value less the difference is `invested`; no amount here or in §3.17 has more decimals than the
 currency, whatever was stored; the order of storage changes nothing; a purchase's units never grow from one year to
 the next; without uncovered units, no later entry changes a completed year.

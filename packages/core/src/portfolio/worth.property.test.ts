@@ -6,12 +6,16 @@ import {
   compare,
   decimal,
   decimalPlaces,
+  isNegative,
   isPositive,
   minus,
   type Price,
+  plus,
   product,
+  round,
   sum,
   type Units,
+  valueAt,
 } from '../money/decimal';
 import type { Entry } from '../schema/entry';
 import type { PriceHistories } from '../schema/prices';
@@ -125,6 +129,31 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
     );
   });
 
+  it('divides every value into what units of known and of unknown cost are worth, to the cent', () => {
+    fc.assert(
+      fc.property(record, context, closes, (entries, how, last) => {
+        const held = heldRecord(entries, how, 'EUR');
+        const all = recordWorth(held, last, 'EUR');
+        const purchases = held.coins.flatMap((coin) => coin.purchases);
+        for (const worth of [all, ...all.coins, ...purchases.map((each) => purchaseWorth(each, last, 'EUR'))]) {
+          const { value, knownValue, unknownValue } = worth;
+          expect([knownValue === null, unknownValue === null]).toEqual([value === null, value === null]);
+          expect(plus(knownValue ?? money('0'), unknownValue ?? money('0'))).toBe(value ?? '0');
+          expect([knownValue, unknownValue].filter((each) => each !== null && isNegative(each))).toEqual([]);
+        }
+        for (const { units: total, unknownUnits, price, invested, difference, ...coin } of all.coins) {
+          if (coin.value === null) continue;
+          const known = price === null ? money('0') : valueAt(minus(total, unknownUnits), price);
+          expect(coin.knownValue).toBe(round(known, 2, 'half-even'));
+          expect(coin.knownValue).toBe(plus(invested, difference ?? money('0')));
+        }
+        expect(all.knownValue ?? '0').toBe(sum(all.coins.flatMap((coin) => coin.knownValue ?? [])));
+        expect(all.unknownValue ?? '0').toBe(sum(all.coins.flatMap((coin) => coin.unknownValue ?? [])));
+      }),
+      RUNS,
+    );
+  });
+
   it('is worth what was invested and the difference when every cost and every price is known', () => {
     fc.assert(
       fc.property(record, context, closes, (entries, how, last) => {
@@ -202,7 +231,7 @@ describe('the figures of §3.17 and §3.18', () => {
           all.against,
           ...all.coins.map(({ invested }) => invested),
           ...[all, ...all.coins, ...purchases.map((each) => purchaseWorth(each, last, 'EUR'))].flatMap(
-            ({ value, difference }) => [value, difference],
+            ({ value, knownValue, unknownValue, difference }) => [value, knownValue, unknownValue, difference],
           ),
           ...purchases.flatMap((each) => purchaseYears(each, HISTORIES, 'EUR', TODAY).map((year) => year.value)),
         ];
