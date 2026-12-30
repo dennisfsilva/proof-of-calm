@@ -1,6 +1,6 @@
 import { createElement, Fragment, type ReactElement, useLayoutEffect, useRef, useState } from 'react';
 import { measureStrip, watchStrip } from '#lib/strip-measure';
-import { raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
+import { RISES, raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
 import { useAmountsHidden } from './amount';
 
@@ -47,11 +47,8 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
   }, []);
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());
-  const bars = raisedShapes(
-    picture,
-    stripes.findIndex(({ id }) => id === raised),
-    frame,
-  );
+  const up = stripes.findIndex(({ id }) => id === raised);
+  const bars = raisedShapes(picture, up, frame);
   return (
     <div ref={root} data-slot="strip" className={className}>
       <div
@@ -65,14 +62,19 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
           <g
             data-slot="strip-raised"
             data-up={bars ? '' : undefined}
-            className="invisible translate-y-(--strip-rise) data-up:visible data-up:translate-y-0 data-up:transition-transform"
+            className={cn('invisible data-up:visible', RISES)}
           >
             {drawAll(bars ?? [REST, REST])}
           </g>
           <g data-slot="strip-words" className="font-medium font-sans">
             {/* Empty: an amount's type, for the script to read before any stripe speaks. */}
             <g data-slot="strip-sum" className={SUM} />
-            {drawAll(picture.words)}
+            {drawAll(
+              picture.words.map(({ attrs, ...group }) => ({
+                ...group,
+                attrs: attrs['data-words'] === up ? { ...attrs, 'data-up': '' } : attrs,
+              })),
+            )}
           </g>
         </svg>
         {stripes.length === 0 && hollow !== undefined && (
