@@ -8,6 +8,8 @@ export type TextSection = { readonly id: string; readonly title: string; readonl
 /** A line is at most 29.5em long, and a word longer than the line breaks. */
 const TEXT =
   'wrap-break-word flex flex-col gap-11 text-long min-[56.25rem]:gap-15 [&_p]:max-w-[29.5em] [&_p]:text-pretty';
+/** A list inside the text, with a disc before each item; its page gives the space between two items. */
+export const BULLETS = 'flex max-w-[29.5em] list-disc flex-col ps-[1.25em] marker:text-ink-3';
 /** The look of a link inside a sentence, for the element that holds the text, with the faint underline of a link on a line of its own. */
 export const LINKS =
   '[&_a]:underline [&_a]:decoration-[1.5px] [&_a]:decoration-current/42 [&_a]:underline-offset-[0.24em] [&_a:hover]:decoration-current';
