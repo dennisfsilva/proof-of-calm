@@ -201,11 +201,30 @@ describe('drawStripes', () => {
       solid: [],
       soft: [],
       faint: [
-        { x: 2, width: 4 },
-        { x: 8, width: 4 },
-        { x: 14, width: 4 },
+        { x: 0, width: 2 },
+        { x: 6, width: 2 },
+        { x: 12, width: 2 },
       ],
     });
+  });
+
+  it('makes the first stripe after a line faint where it is the thin one', () => {
+    const { solid, soft, faint } = drawStripes(layStripes(stripes([90, 2, 4, 2, 4]), { ...PHONE, width: 102 }), 1);
+    expect([solid, soft]).toEqual([[], [{ x: 89, width: 1 }]]);
+    expect(faint).toEqual([
+      { x: 90, width: 2 },
+      { x: 96, width: 2 },
+    ]);
+  });
+
+  it('makes the second stripe faint where both halves are as wide, in thirds of a pixel too', () => {
+    for (let start = 1; start < 60; start += 1) {
+      // Of 1, 2, 2 and 1 device pixels: three in each half.
+      const list = stripes([start, 1, 2, 2, 1, 60 - start], [2024, 2025, 2025, 2025, 2025, 2026]);
+      const layout = layStripes(list, { width: 24, dots: 3, yearGap: 1 });
+      const faint = drawStripes(layout, 3).faint.map(({ x }) => x);
+      expect(faint).toEqual([layout.cells[2]?.x0, layout.cells[4]?.x0]);
+    }
   });
 
   it('starts plain in each year and after each line', () => {
@@ -250,6 +269,27 @@ describe('drawStripes', () => {
         const line = lines.some(({ x, width }) => near(x, cell.x0) || near(x + width, cell.x0));
         expect(line || isFaint(before) !== isFaint(cell)).toBe(true);
       });
+    }
+  });
+
+  it('takes at most half of the width of any stripes without a line between them for the faint ones', () => {
+    for (const { list, box } of randomStrips(100)) {
+      const layout = layStripes(list, box);
+      const { solid, soft, faint } = drawStripes(layout, box.dots);
+      const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
+      const whole = new Set(drawn.map(({ x0 }) => x0).filter((x0) => faint.some(({ x }) => x === x0)));
+      const lines = [...solid, ...soft, ...faint.filter(({ x }) => !whole.has(x))];
+      const chains: Cell[][] = [];
+      drawn.forEach((cell, index) => {
+        const meets = (x: number) => Math.abs(x - cell.x0) < 1e-6;
+        const isParted = lines.some(({ x, width }) => meets(x) || meets(x + width));
+        if (drawn[index - 1]?.year !== cell.year || isParted) chains.push([]);
+        chains.at(-1)?.push(cell);
+      });
+      const widthOf = (cells: readonly Cell[]) => cells.reduce((sum, { x0, x1 }) => sum + x1 - x0, 0);
+      for (const chain of chains) {
+        expect(widthOf(chain.filter(({ x0 }) => whole.has(x0)))).toBeLessThanOrEqual(widthOf(chain) / 2 + 1e-6);
+      }
     }
   });
 

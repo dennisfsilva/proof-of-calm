@@ -56,7 +56,7 @@ export type StripDrawing = {
   readonly solid: readonly Bar[];
   /** The same at 0.6. */
   readonly soft: readonly Bar[];
-  /** At 0.17: thin seams, and where none fits a whole stripe, unless the one before it is faint. */
+  /** At 0.17: thin seams, and where none fits every second stripe as a whole. */
   readonly faint: readonly Bar[];
 };
 
@@ -82,11 +82,19 @@ function seamBetween(left: Cell, right: Cell, dots: number) {
   return thin * dots >= 3 ? ({ kind: 'faint', width: 1 / dots } as const) : undefined;
 }
 
+/** Every second one of stripes with no line between them: the half that takes less of the width, or the later one. */
+function faintHalf(chain: readonly Cell[], dots: number): readonly Cell[] {
+  const half = (from: 0 | 1) => chain.filter((_, index) => index % 2 === from);
+  // In whole device pixels: thirds of a pixel do not add up to equal halves.
+  const size = (from: 0 | 1) => half(from).reduce((sum, { x0, x1 }) => sum + Math.round((x1 - x0) * dots), 0);
+  return half(size(0) < size(1) ? 0 : 1);
+}
+
 export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
   const runs: { x: number; width: number; years: number }[] = [];
   const seams = { solid: [] as Bar[], soft: [] as Bar[], faint: [] as Bar[] };
+  const chains: Cell[][] = [];
   let before: Cell | undefined;
-  let isFaint = false;
   for (const cell of layout.cells.filter(isDrawn)) {
     const run = runs.at(-1);
     const sameYear = before?.year === cell.year;
@@ -98,9 +106,12 @@ export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
       const x = seam.kind === 'soft' && cell.width >= WIDE ? cell.x0 : before.x1 - seam.width;
       seams[seam.kind].push({ x, width: seam.width });
     }
-    isFaint = sameYear && seam === undefined && !isFaint;
-    if (isFaint) seams.faint.push({ x: cell.x0, width: cell.x1 - cell.x0 });
+    if (sameYear && seam === undefined) chains.at(-1)?.push(cell);
+    else chains.push([cell]);
     before = cell;
+  }
+  for (const { x0, x1 } of chains.flatMap((chain) => faintHalf(chain, dots))) {
+    seams.faint.push({ x: x0, width: x1 - x0 });
   }
   return { runs, ...seams };
 }
