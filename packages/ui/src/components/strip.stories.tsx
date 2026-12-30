@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
+import { movedWhileDrawing } from '#lib/picture.testing';
 import { CADA, EACH, held, LABEL, monthOf, NEW, said, TODAY } from '#lib/purchase-words.testing';
 import { token } from '#lib/states.testing';
 import { layStripes, raisedBar } from '#lib/strip-layout';
@@ -420,6 +421,23 @@ export const Side: Story = {
       await waitFor(() => expect(ends(day)[0] - box(strip).left).toBeCloseTo(start, 0));
       await expect([box(strip).width, box(strip).height]).toEqual([width, height]);
     }
+  },
+};
+
+/** The side moves while React draws and moves back before a frame: the words stay where the side last told puts them. */
+export const SideWhileDrawing: Story = {
+  ...Side,
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    const day = strip.querySelectorAll('text')[1] as SVGTextElement;
+    const { style } = canvas.getByTestId('host');
+    style.setProperty('--pad', '20px');
+    await movedWhileDrawing(
+      () => style.setProperty('--pad', '56px'),
+      () => style.setProperty('--pad', '20px'),
+    );
+    await expect(ends(day)[0] - box(strip).left).toBeCloseTo(20, 0);
   },
 };
 

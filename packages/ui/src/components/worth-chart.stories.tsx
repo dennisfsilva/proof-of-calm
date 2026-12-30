@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, fn, waitFor } from 'storybook/test';
+import { movedWhileDrawing, twoFrames } from '#lib/picture.testing';
 import { px, watchPicture } from '#lib/picture-measure';
 import type { WorthShape } from '#lib/worth-layout';
 import { WorthChart } from './worth-chart';
@@ -101,8 +102,6 @@ const isDrawn = (chart: Element) => {
 const setText = (size: string) => {
   document.documentElement.style.fontSize = size;
 };
-/** By then a ResizeObserver has told what changed before. */
-const twoFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 const bandsOf = (chart: Element) => [...chart.querySelectorAll('path[class^="fill-age"]')];
 
 /** The grid, the bands and the floor go from the chart's left edge to its right one. */
@@ -208,6 +207,21 @@ export const SideAndWidth: Story = {
     host.style.setProperty('--pad', '36px');
     await waitFor(() => expect(told).toHaveBeenCalled());
     end();
+  },
+};
+
+/** The width moves while React draws and moves back before a frame: the chart stays as wide as it was last told. */
+export const WidthWhileDrawing: Story = {
+  ...SideAndWidth,
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
+    const { style } = canvas.getByTestId('host');
+    const [chart] = charts(canvasElement) as [HTMLElement];
+    await movedWhileDrawing(
+      () => style.setProperty('width', '352px'),
+      () => style.removeProperty('width'),
+    );
+    await expect(views(chart)).toEqual(['0 0 320 206', '0 0 320 206']);
   },
 };
 

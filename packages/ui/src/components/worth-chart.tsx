@@ -23,7 +23,11 @@ function WorthChart({ shape, lines, className = 'h-[12.875rem]' }: WorthChartPro
   useLayoutEffect(() => {
     const chart = root.current;
     if (!chart) return;
-    const measure = () => setFrame((last) => measureWorth(chart) ?? last);
+    // Measured when told, and not in an updater: see strip.tsx.
+    const measure = () => {
+      const measured = measureWorth(chart);
+      if (measured) setFrame(measured);
+    };
     measure();
     return watchPicture(chart, measure);
   }, []);
