@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { randomStrips } from './strip.testing';
+import { crowdedStrips, randomStrips } from './strip.testing';
 import {
   type Cell,
   drawStripes,
@@ -251,24 +251,36 @@ describe('drawStripes', () => {
     ]);
   });
 
+  it('leaves the last dot of a faint stripe plain where a faint line would lie on it', () => {
+    // Of 4, 1, 2, 3, 3, 2, 1 and 7 device pixels, with room for a line only between the two of 3, both faint.
+    const layout = layStripes(stripes([4, 1, 2, 3, 3, 2, 1, 7]), { width: 23 / 3, dots: 3, yearGap: 1 });
+    const { solid, soft, faint } = drawStripes(layout, 3);
+    expect([solid, soft]).toEqual([[], []]);
+    expect(faint.map(({ x, width }) => [Math.round(x * 3), Math.round(width * 3)])).toEqual([
+      [4, 1],
+      [7, 2],
+      [10, 3],
+      [15, 1],
+    ]);
+  });
+
   it('puts a mark between any two stripes of one year', () => {
-    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
-    for (const { list, box } of randomStrips(100)) {
+    const crowded = [1, 2, 2.625, 3].flatMap((dots) => crowdedStrips(40, dots));
+    for (const { list, box } of [...randomStrips(100), ...crowded]) {
       const layout = layStripes(list, box);
       const { solid, soft, faint } = drawStripes(layout, box.dots);
-      const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
-      const isFaint = ({ x0, x1 }: Cell) => faint.some(({ x, width }) => x === x0 && near(width, x1 - x0));
-      const lines = [
-        ...solid,
-        ...soft,
-        ...faint.filter(({ x, width }) => !drawn.some((cell) => cell.x0 === x && near(width, cell.x1 - x))),
-      ];
-      drawn.slice(1).forEach((cell, index) => {
-        const before = drawn[index];
-        if (before?.year !== cell.year) return;
-        const line = lines.some(({ x, width }) => near(x, cell.x0) || near(x + width, cell.x0));
-        expect(line || isFaint(before) !== isFaint(cell)).toBe(true);
+      const pixel = (x: number) => Math.round(x * box.dots);
+      // What is painted on each device pixel: nothing, or the strongest of what lies there.
+      const tones = new Uint8Array(pixel(box.width) + 1);
+      [faint, soft, solid].forEach((bars, at) => {
+        for (const { x, width } of bars) tones.fill(at + 1, pixel(x), pixel(x + width));
       });
+      const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
+      const unmarked = drawn.filter((cell, index) => {
+        const before = drawn[index - 1];
+        return before?.year === cell.year && new Set(tones.subarray(pixel(before.x0), pixel(cell.x1))).size === 1;
+      });
+      expect(unmarked).toEqual([]);
     }
   });
 
@@ -277,13 +289,16 @@ describe('drawStripes', () => {
       const layout = layStripes(list, box);
       const { solid, soft, faint } = drawStripes(layout, box.dots);
       const drawn = layout.cells.filter(({ x0, x1 }) => x1 > x0);
-      const whole = new Set(drawn.map(({ x0 }) => x0).filter((x0) => faint.some(({ x }) => x === x0)));
+      const whole = new Map(faint.filter(({ x }) => drawn.some(({ x0 }) => x === x0)).map((bar) => [bar.x, bar.width]));
       const lines = [...solid, ...soft, ...faint.filter(({ x }) => !whole.has(x))];
       const chains: Cell[][] = [];
       drawn.forEach((cell, index) => {
         const meets = (x: number) => Math.abs(x - cell.x0) < 1e-6;
-        const isParted = lines.some(({ x, width }) => meets(x) || meets(x + width));
-        if (drawn[index - 1]?.year !== cell.year || isParted) chains.push([]);
+        const before = drawn[index - 1];
+        // A faint stripe that ends early has a plain dot in place of a line.
+        const isCut = before !== undefined && (whole.get(before.x0) ?? Infinity) < before.x1 - before.x0 - 1e-6;
+        const isParted = isCut || lines.some(({ x, width }) => meets(x) || meets(x + width));
+        if (before?.year !== cell.year || isParted) chains.push([]);
         chains.at(-1)?.push(cell);
       });
       const widthOf = (cells: readonly Cell[]) => cells.reduce((sum, { x0, x1 }) => sum + x1 - x0, 0);

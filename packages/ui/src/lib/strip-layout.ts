@@ -56,7 +56,7 @@ export type StripDrawing = {
   readonly solid: readonly Bar[];
   /** The same at 0.6. */
   readonly soft: readonly Bar[];
-  /** At 0.17: thin seams, and where none fits every second stripe as a whole. */
+  /** At 0.17: thin seams, and where none fits every second stripe as a whole, but for the place of a thin seam in it. */
   readonly faint: readonly Bar[];
 };
 
@@ -93,15 +93,19 @@ function faintHalf(chain: readonly Cell[], dots: number): readonly Cell[] {
 export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
   const runs: { x: number; width: number; years: number }[] = [];
   const seams = { solid: [] as Bar[], soft: [] as Bar[], faint: [] as Bar[] };
+  /** The width of the faint line at the end of a stripe. */
+  const lines = new Map<Cell, number>();
   const chains: Cell[][] = [];
+  const drawn = layout.cells.filter(isDrawn);
   let before: Cell | undefined;
-  for (const cell of layout.cells.filter(isDrawn)) {
+  for (const cell of drawn) {
     const run = runs.at(-1);
     const sameYear = before?.year === cell.year;
     if (run !== undefined && sameYear && run.years === cell.years) run.width = cell.x1 - run.x;
     else runs.push({ x: cell.x0, width: cell.x1 - cell.x0, years: cell.years });
     const seam = before !== undefined && sameYear ? seamBetween(before, cell, dots) : undefined;
-    if (before !== undefined && seam !== undefined) {
+    if (before !== undefined && seam?.kind === 'faint') lines.set(before, seam.width);
+    else if (before !== undefined && seam !== undefined) {
       // From the left stripe, but never from a thin one beside a wide one: the line could cover it.
       const x = seam.kind === 'soft' && cell.width >= WIDE ? cell.x0 : before.x1 - seam.width;
       seams[seam.kind].push({ x, width: seam.width });
@@ -110,8 +114,12 @@ export function drawStripes(layout: StripLayout, dots: number): StripDrawing {
     else chains.push([cell]);
     before = cell;
   }
-  for (const { x0, x1 } of chains.flatMap((chain) => faintHalf(chain, dots))) {
-    seams.faint.push({ x: x0, width: x1 - x0 });
+  const whole = new Set(chains.flatMap((chain) => faintHalf(chain, dots)));
+  for (const cell of drawn) {
+    const line = lines.get(cell) ?? 0;
+    // A faint line cannot be seen on a faint stripe: there its place stays plain, and is the mark.
+    if (whole.has(cell)) seams.faint.push({ x: cell.x0, width: cell.x1 - line - cell.x0 });
+    else if (line > 0) seams.faint.push({ x: cell.x1 - line, width: line });
   }
   return { runs, ...seams };
 }
