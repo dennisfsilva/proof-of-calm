@@ -3,6 +3,7 @@ import { legalPath, SECURITY_TXT_PATH } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues } from './legal';
 import { LegalFrame } from './legal-page';
+import { Mail } from './mail';
 
 // How to write, and to whom, then the Impressum at launch (docs/LEGAL.md §5): the provider's identity and the contacts
 // for privacy, security and the Digital Services Act. security.txt names `#security` as its Policy (docs/SECURITY.md
@@ -12,16 +13,6 @@ const FIELDS = ['name', 'legalForm', 'address', 'email', 'nif', 'vat', 'register
 
 const optional = (field: (typeof FIELDS)[number]) => (OPTIONAL_OWNER_FIELDS as readonly string[]).includes(field);
 
-type MailProps = { address: string; className?: string; children: ReactNode };
-/** An address the owner filled in is a link to write to; a mark that still waits for the owner stays plain text. */
-function Mail({ address, className, children }: MailProps) {
-  if (!address.includes('@') || address.includes('[Owner:')) return children;
-  return (
-    <a href={`mailto:${address.trim()}`} className={className}>
-      {children}
-    </a>
-  );
-}
 /** On a line of its own a link is 44 px high; the negative margin keeps the row as tall as the others. */
 const ROW_LINK = '-my-2.5 inline-block max-w-full py-2.5';
 
