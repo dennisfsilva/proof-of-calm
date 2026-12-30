@@ -75,11 +75,17 @@ function onItsDay(c) {
 /** A purchase's or a sale's own note, as it was typed: the last row. */
 const noteRow = (c, x) => x.note && [c.t('Note', 'Nota'), x.note.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'is-note'];
 /* ---------- a price that is old, or that is not there: what Holdings and a purchase say of it ---------- */
-/** The record as it reads at the newest close there is: with `older`, one of a week ago. */
-const priced = (c) => (c.state === 'older' ? { ...c, M: POC.app.modelWith({ asOf: POC.addDays(c.M.today, -7) }) } : c);
-const lastClose = (c) => c.f.date(POC.addDays(c.M.today, -7), { noYear: POC.addDays(c.M.today, -7).slice(0, 4) === c.M.today.slice(0, 4) });
+/** The record as it reads at the newest close there is: with `older`, the one Home stands on. */
+const priced = (c) => (c.state === 'older' ? { ...c, M: pricedOf(c) } : c);
+const lastClose = (c) => dayOf(c, c.M, pricedOf(c).asOf);
 const closeOf = (c) => c.t(`At the close of ${lastClose(c)}`, `Ao fecho de ${lastClose(c)}`);
 const noPrice = (c, coin) => c.state === 'noprices' || (c.state === 'missing' && coin === 'ETH');
+/** One coin alone, at the same close, or without one. */
+function pricedCoin(c, coin) {
+  if (c.state === 'older') return { ...POC.app.modelWith({ only: coin, asOf: pricedOf(c).asOf }), late: true };
+  const M = POC.app.coinModel(coin);
+  return noPrice(c, coin) ? { ...M, unpriced: true } : M;
+}
 const noPriceText = (c) => c.t('no price yet', 'ainda sem preço');
 const waits = (c) => c.t('Prices have not arrived yet, so the value waits.', 'Os preços ainda não chegaram, por isso o valor espera.');
 const leftOut = (c) => c.t('Ether is left out of both, because it has no price yet.', 'O Ether fica de fora dos dois, porque ainda não tem preço.');
@@ -90,9 +96,9 @@ const allSoldHTML = (c) => { const n = c.M.purchases.length, k = c.M.sales.lengt
 const unsaidHTML = (t) => `<span class="is-unsaid">${t}</span>`;
 /** What an amount says when nobody knows it: never an empty place, which would read as zero. */
 const costText = (c) => c.t('cost not known', 'custo desconhecido');
-/** A row as js/parts.js draws it, with the day of this country's rule and with a cost that may be unknown. */
 /** From 100 000,00 € on, an amount has no room beside words on a narrow phone. */
 const isLong = (c, cents) => !c.hidden && c.f.money(cents).length > 11;
+/** A row as js/parts.js draws it, with the day of this country's rule and with a cost that may be unknown. */
 function heldRowHTML(c, p, per) {
   let row = rowHTML({ ...c, rule: isDated(c) }, { ...p, past365: ruleOver(c, p), day365: ruleDay(c, p) }, per);
   if (byYear(c)) row = row.replace(c.t('365 days:', '365 dias:'), c.t('More than a year:', 'Mais de um ano:'));
@@ -130,10 +136,10 @@ function mountHoldings(c, root) {
 function coinHTML(c) {
   const coin = coinOf(c);
   if (!coin) return c.M.purchases.length ? allSoldHTML(c) : emptyHTML(c);
-  const M = POC.app.coinModel(coin), k = M.coins[0], old = M.held.filter((p) => ruleOver(c, p)).reduce((n, p) => n + p.heldUnits, 0), young = isYoung(M);
+  const M = pricedCoin(c, coin), k = M.coins[0], old = M.held.filter((p) => ruleOver(c, p)).reduce((n, p) => n + p.heldUnits, 0), young = isYoung(M);
   const cm = { ...c, M };
   return `<div class="coin-page"><div class="say" data-readout></div><div class="strip-part"><div class="strip-host is-shared"></div><div class="line"></div></div>
-    <div class="coin-body">${young ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
+    <div class="coin-body">${young || M.unpriced ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
       <section class="coin-facts" aria-labelledby="h-cf"><h2 id="h-cf">${c.t('In figures', 'Em números')}</h2>${facts([
         [c.w.units, c.amt(c.f.units(k.units, coin))],
         !!k.cost && [c.w.average, c.amt(c.f.money(Math.round(k.average * 100)))],
@@ -143,7 +149,10 @@ function coinHTML(c) {
       ])}${lawHTML(c)}</section></div>
     <div class="holdings is-one">${listHTML(c, M)}</div></div>`;
 }
-const mountCoin = (c, root) => { const coin = coinOf(c); return coin ? mountPicture(c, POC.app.coinModel(coin), root, { ...keepRange(POC.app.coinModel(coin)), chartHeight: (W, host) => (isWide() ? 252 : 200) }) : []; };
+function mountCoin(c, root) {
+  const coin = coinOf(c), M = coin && pricedCoin(c, coin);
+  return M ? mountPicture(c, M, root, { ...keepRange(M), chartHeight: () => (isWide() ? 252 : 200) }) : [];
+}
 
 /* ---------- a sale or a transfer ---------- */
 const entryOf = (c) => c.M.sales.find((s) => s.id === c.arg) ?? c.M.moves.find((m) => m.id === c.arg) ?? c.M.sales[0] ?? c.M.moves[0];
