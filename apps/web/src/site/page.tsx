@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LINKS } from './long-text';
 
 // What stands between the header and the foot of a page of the public site: its title, one sentence, and the rest. One
 // column on a phone; from 900 px the title stands over both columns and the rest keeps to the right one.
@@ -30,7 +31,9 @@ export function PageMain({ title, lead, note, aside, children }: PageMainProps) 
       >
         {title}
       </h1>
-      <p className="wrap-break-word mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]">
+      <p
+        className={`${LINKS} wrap-break-word mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]`}
+      >
         {lead}
       </p>
       {note && (

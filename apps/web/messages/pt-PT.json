@@ -226,7 +226,7 @@
     },
     "contact": {
       "title": "Contacto",
-      "lead": "Escreve para {email}. Uma pessoa lê e responde, em português ou em inglês.",
+      "lead": "Escreve para <mail>{email}</mail>. Uma pessoa lê e responde, em português ou em inglês.",
       "description": "Uma pessoa lê o que escreves e responde, em português ou em inglês.",
       "write": {
         "title": "Sobre o que escrever",
@@ -253,7 +253,7 @@
       },
       "privacy": {
         "title": "Os teus dados",
-        "p1": "Se tens uma pergunta sobre os teus dados, escreve para {privacyEmail}. A página <link>Privacidade</link> diz o que o {product} trata, e porquê."
+        "p1": "Se tens uma pergunta sobre os teus dados, escreve para <mail>{privacyEmail}</mail>. A página <link>Privacidade</link> diz o que o {product} trata, e porquê."
       },
       "security": {
         "title": "Segurança",
@@ -262,7 +262,7 @@
       },
       "dsa": {
         "title": "Regulamento dos Serviços Digitais",
-        "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar o {product} sobre o Regulamento dos Serviços Digitais através de {dsaEmail}, em português ou em inglês."
+        "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar o {product} sobre o Regulamento dos Serviços Digitais através de <mail>{dsaEmail}</mail>, em português ou em inglês."
       }
     }
   },

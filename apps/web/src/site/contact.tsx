@@ -12,6 +12,19 @@ const FIELDS = ['name', 'legalForm', 'address', 'email', 'nif', 'vat', 'register
 
 const optional = (field: (typeof FIELDS)[number]) => (OPTIONAL_OWNER_FIELDS as readonly string[]).includes(field);
 
+type MailProps = { address: string; className?: string; children: ReactNode };
+/** An address the owner filled in is a link to write to; a mark that still waits for the owner stays plain text. */
+function Mail({ address, className, children }: MailProps) {
+  if (!address.includes('@') || address.includes('[Owner:')) return children;
+  return (
+    <a href={`mailto:${address.trim()}`} className={className}>
+      {children}
+    </a>
+  );
+}
+/** On a line of its own a link is 44 px high; the negative margin keeps the row as tall as the others. */
+const ROW_LINK = '-my-2.5 inline-block py-2.5';
+
 /** A name and its value on one line; where larger text leaves no room for both, the value goes under the name. */
 function Field({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -32,7 +45,13 @@ export function ProviderFields({ values }: { values: ReturnType<typeof legalValu
     <dl className="border-line border-b">
       {FIELDS.filter((field) => !(optional(field) && emptyOwnerValue(values[field]))).map((field) => (
         <Field key={field} name={t(`contact.fields.${field}`)}>
-          {values[field]}
+          {field === 'email' ? (
+            <Mail address={values.email} className={ROW_LINK}>
+              {values.email}
+            </Mail>
+          ) : (
+            values[field]
+          )}
         </Field>
       ))}
       <Field name={t('contact.fields.authorisation')}>{t('contact.provider.authorisation')}</Field>
@@ -40,15 +59,20 @@ export function ProviderFields({ values }: { values: ReturnType<typeof legalValu
   );
 }
 
-export function ContactPage() {
+/** `owner` is the owner file; a test passes a filled one. */
+export function ContactPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) {
   const language = useSiteLanguage();
   const t = siteTranslator('legal', language);
-  const values = legalValues(ownerValues(language));
+  const values = legalValues(owner ?? ownerValues(language));
   const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
+  const writing = (address: string) => ({
+    ...values,
+    mail: (chunks: ReactNode) => <Mail address={address}>{chunks}</Mail>,
+  });
   return (
     <LegalFrame
       page="contact"
-      lead={t('contact.lead', values)}
+      lead={t.rich('contact.lead', writing(values.email))}
       versionAt="end"
       sections={[
         { id: 'write', title: t('contact.write.title'), body: <p>{t('contact.write.p1')}</p> },
@@ -57,7 +81,11 @@ export function ContactPage() {
         {
           id: 'privacy',
           title: t('contact.privacy.title'),
-          body: <p>{t.rich('contact.privacy.p1', to(legalPath('privacy', language)))}</p>,
+          body: (
+            <p>
+              {t.rich('contact.privacy.p1', { ...writing(values.privacyEmail), ...to(legalPath('privacy', language)) })}
+            </p>
+          ),
         },
         {
           id: 'security',
@@ -69,7 +97,7 @@ export function ContactPage() {
             </>
           ),
         },
-        { id: 'dsa', title: t('contact.dsa.title'), body: <p>{t('contact.dsa.p1', values)}</p> },
+        { id: 'dsa', title: t('contact.dsa.title'), body: <p>{t.rich('contact.dsa.p1', writing(values.dsaEmail))}</p> },
       ]}
     />
   );
