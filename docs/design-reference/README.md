@@ -308,6 +308,7 @@ words on the calculator (ADR-0074).
 - The field for two emails on the approved landing page. It stays out until its open point in `docs/LEGAL.md` §9 is settled.
 - The ages on the landing page. They are the sample's, on 3 December 2026. The built page works them out for the visitor's
   day, or names the day they are true for.
+- The English name of the list that leads on is "Where to go next" since 30 December 2026. Only a screen reader says it.
 
 ## What the build has to take from elsewhere
 
