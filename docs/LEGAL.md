@@ -321,9 +321,9 @@ owner as a risk (§9), and what a line or an item calls a choice never blocks.
 
 `packages/content/style/banned.json` is the list, and `docs/CONTENT-STYLE.md` §2 says what it holds, how it reads each
 language and what it lets through; its legal exceptions are "API key", "private key", the Risk page's sentences on
-the register and on scams, and in Portuguese the opening of its section on tax and Contact's sentence on what we never
-ask for. It runs over the messages, the content and the site pages, and over emails once there are
-any. The name of a template needs a person's sign-off.
+the register and on scams, and in Portuguese the opening of its section on tax, Contact's sentence on what we never
+ask for and Terms' two on what the product is and what it never does. It runs over the messages, the content and the
+site pages, and over emails once there are any. The name of a template needs a person's sign-off.
 
 **The questions.** The numbers stay, because code and documents cite them. A finding on 1 to 6 or on 10 to 17 that
 crosses a line blocks; 7 to 9 belong to pages as built.
