@@ -47,7 +47,8 @@ const LONE = 2;
 /** Two distances in px closer than this are the same one: the places are fractions, and their last digits are rounded. */
 const SAME = 1e-6;
 
-const written = (place: number) => String(Math.round(place * 10) / 10);
+/** A place in px as a path holds it. */
+export const written = (place: number) => String(Math.round(place * 10) / 10);
 
 /** The points drawn through, run by run: every stretch of points of which each is joined to the one before it. */
 function runsOf(joined: readonly boolean[]): readonly (readonly number[])[] {
