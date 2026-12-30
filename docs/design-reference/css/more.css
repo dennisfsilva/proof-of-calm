@@ -278,7 +278,8 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
   .entry-say, .back-say { font-size: 32px; }
   .entry-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; margin-top: 28px; }
   .entry-body .came-from { margin-top: 0; }
-  .tx-tools { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 10px 0 8px; }
+  .tx-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 10px 0 8px; }
+  .tx-tools .is-find { grid-column: 1 / -1; }
   .tx-filters { display: flex; }
   .tx-filters .input { width: 172px; }
   .plan-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
@@ -349,6 +350,8 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 .strip-host { min-width: 0; }
 .strip-touch { max-width: 100%; }
 @media (min-width: 900px) { .coin-body { grid-template-columns: minmax(0, 1fr) 376px; } .back-grid, .entry-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .plan-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* the search joins the filters on one line where its example can be read whole */
+@media (min-width: 1160px) { .tx-tools { grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; } .tx-tools .is-find { grid-column: auto; } }
 @media (min-width: 900px) and (max-width: 1099px) { .rail { display: none; } .page > main:has(> .rail) { display: block; } }
 @media (max-width: 899px) { .rail { display: none; } }
 .price { white-space: nowrap; }

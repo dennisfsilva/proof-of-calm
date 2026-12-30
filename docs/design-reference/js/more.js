@@ -127,7 +127,7 @@ function heldRowHTML(c, p, per) {
 /* ---------- the purchases of a record or of one coin, by year ---------- */
 function listHTML(c, M) {
   if (!M.held.length) return '';
-  const room = isWide() ? 232 : isSmall() ? 60 : 84, per = scaleOf(M, room), flip = own.order === 'new', young = isDated(c) && M.held.some((p) => !ruleOver(c, p)), key = c.person + '/' + c.screen;
+  const room = isTable() ? 232 : isSmall() ? 60 : 84, per = scaleOf(M, room), flip = own.order === 'new', young = isDated(c) && M.held.some((p) => !ruleOver(c, p)), key = c.person + '/' + c.screen;
   const years = M.years.map((y) => ({ y, list: M.held.filter((p) => p.year === y.year) })).filter((g) => g.list.length);
   const fold = M.held.length > 60, open = new Set([...(own.open.get(key) ?? [flip ? years.at(-1).y.year : years[0].y.year]), ...M.held.filter((p) => p.isNew).map((p) => p.year)]);
   const groups = (flip ? [...years].reverse() : years).map(({ y, list }) => {

@@ -4,6 +4,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const G = POC.g;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isWide = () => matchMedia('(min-width: 900px)').matches;
+/** The purchases of Holdings and of a coin stand in columns, as in css/screens.css. */
+const isTable = () => matchMedia('(min-width: 1240px)').matches;
 const isSmall = () => matchMedia('(max-width: 371px)').matches;
 const within = (n, a, b) => Math.min(b, Math.max(a, n));
 const Cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
