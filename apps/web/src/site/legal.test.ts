@@ -175,10 +175,10 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     ]);
   });
 
-  it('says in one paragraph what the software is, and nothing about a plan', () => {
+  it('says in one paragraph what the software is and does not do, and nothing about a plan', () => {
     const page = main('risk');
     expect(paragraphs(section(page, 'software'))).toEqual([
-      'Proof of Calm is software for a record of the crypto you bought and how long you have held it. What you buy is your own choice.',
+      'Proof of Calm is software for a record of the crypto you bought and how long you have held it. It places no orders and gives no financial, investment, or tax advice. What you buy is your own choice.',
     ]);
     expect(text(page)).not.toMatch(/\bplans?\b/i);
   });

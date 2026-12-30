@@ -163,7 +163,7 @@ POC.legalWords = {
         { falls: true },
       ] },
       { id: 'software', h: ['What Proof\u00a0of\u00a0Calm does not do', 'O que o Proof\u00a0of\u00a0Calm não faz'], body: [
-        ['Proof of Calm is software for a record of the crypto you bought and how long you have held it. What you buy is your own choice.', 'O Proof of Calm é um software para o registo da cripto que se comprou e de há quanto tempo se tem. O que se compra é escolha de cada pessoa.'],
+        ['Proof of Calm is software for a record of the crypto you bought and how long you have held it. It places no orders and gives no financial, investment, or tax advice. What you buy is your own choice.', 'O Proof of Calm é um software para o registo da cripto que se comprou e de há quanto tempo se tem. Não dá ordens de compra ou venda e não dá aconselhamento financeiro, de investimento nem fiscal. O que se compra é escolha de cada pessoa.'],
         { open: ['The app can also hold a plan: one coin, one amount, one day of the month. A plan does not limit how far a price can fall, does not make a better outcome more likely, and does not protect what you spend. If prices fall and stay low, it can end with less than it cost.', 'A aplicação também pode guardar um plano: uma moeda, um montante, um dia do mês. Um plano não limita até onde um preço pode cair, não torna mais provável um resultado melhor e não protege o que se gasta. Se os preços caírem e ficarem baixos, pode acabar a valer menos do que custou.'] },
       ] },
       { id: 'custody', h: ['Where the coins are', 'Onde estão as moedas'], body: [

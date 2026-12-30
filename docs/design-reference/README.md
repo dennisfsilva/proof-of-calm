@@ -294,6 +294,9 @@ words on the calculator (ADR-0074).
 - The empty date field of the landing page. On a Portuguese phone it shows the phone's own pattern. The build checks it
   once on such a phone.
 - The falls on Risk. The table lacks the falls since the last highs, and the page says so (#593).
+- Risk, "What Proof of Calm does not do". The sentence on orders and advice was added on 30 December 2026 by the session
+  that built the page, because before the opening nothing under the heading answered it. Its words are those of Terms. The
+  owner has not seen it there.
 - The guide. The part on the 365 days is written. Nine other parts and two questions, "I only bought and never sold" «Só
   comprei, nunca vendi» and "I have never declared" «Nunca declarei», stand over a marked blank. Figures and sources come
   with the owner's merge.
