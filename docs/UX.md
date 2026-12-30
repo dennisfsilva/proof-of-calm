@@ -332,8 +332,10 @@ statement.
 |---|---|---|---|
 | 1 to 4 | The four destinations | J, K | The next older or newer purchase |
 | A | Add | ← → | Along the strip or the chart |
-| / | Search transactions | Esc | Close |
-| H | Hide or show amounts | ? | This list |
+| / | Search transactions | Page Up, Page Down | Ten purchases older or newer on the strip |
+| H | Hide or show amounts | Home, End | The oldest or the newest on the strip |
+| ? | This list | Enter | Open the raised stripe |
+| Esc | Put a raised stripe down, then close | | |
 
 Single keys can be turned off in Settings, which WCAG 2.1.4 asks for.
 
@@ -345,6 +347,10 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   words and a sign.
 - Each stripe is a named thing for a screen reader: "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00." The
   chart reads each day aloud and has its table.
+- The strip is one Tab stop, on the purchase where the keys were last, at first the newest. The keys of §9 go along it.
+  Escape puts the raised stripe down and keeps the place; pressed again, it closes the panel around it.
+- Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
+  past raises nothing. Under a mouse a stripe rises by itself and a click opens it.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
 - Whatever a finger can drag, a tap and the arrow keys can do.
 - At 320 px and with text at 200 % nothing scrolls sideways and nothing is cut.
