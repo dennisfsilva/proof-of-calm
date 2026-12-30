@@ -10,6 +10,8 @@ docs:
   - path: docs/design-reference/README.md
   - path: docs/DESIGN.md
     sections: §3 to §5 for the tokens and type as built; §6 to §8 for spacing, layout and the component inventory; §10 for the checks
+  - path: docs/UX.md
+    sections: §7 (the pictures); §9 (the keys); §10 (a finger, a mouse and a screen reader)
   - path: docs/ADR/0022-charts.md
   - path: docs/ADR/0066-time-kept-the-strip-and-the-voice.md
   - path: docs/ADR/0073-an-age-and-no-birthday.md

@@ -133,7 +133,7 @@ Top to bottom; on a computer the coins and the next buy day stand beside the cha
 | State | What is different |
 |---|---|
 | Nothing yet | The first visit (§5) |
-| One purchase | "Your first purchase is worth …", and under the strip "Your purchase is 7 days old."; on its first day, "Your purchase is from today." One stripe fills the strip. Up to nine stripes carry their own words: the amount, the day, the coin |
+| One purchase | "Your first purchase is worth …", and under the strip "Your purchase is 7 days old."; on its first day, "Your purchase is from today." One stripe fills the strip. Up to nine stripes carry their own words where they fit: the amount, the day, the coin |
 | Under a month old | A calendar of these weeks stands where the chart will: one row at first, a row more each Monday, each purchase on its day. "On 8 January the record is a month old, and its chart begins." A week of prices says very little |
 | A bad day | Nothing. The same page, with "less" in its sentence |
 | Worth over eight times what was invested | The table by year of purchase stands open under the chart, because the early years can no longer be read in it |
@@ -162,7 +162,8 @@ have been held that long, with the rule's sentence.
   price, where it was bought and where it is.
 - **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. A country
   without a rule shows nothing there.
-- **Year by year**: for each full year held, its date and what the purchase was worth that day.
+- **Year by year**: for each full year held, its date and what the units still held at the end of that day were worth.
+  Which years have a line, and when a value is missing: `docs/DOMAIN.md` §3.18.
 - A purchase sold in part says what the kept part is worth. One that was sold whole keeps its page and its shade: "held
   for 1 year, 7 months. Bought … Sold …".
 

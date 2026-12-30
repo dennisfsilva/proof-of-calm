@@ -95,7 +95,7 @@ since sessions are renumbered when one is inserted.
 | Layer | What must have a test | Where |
 |---|---|---|
 | Core unit | every exported function, every error code; 100 % statements and branches | `packages/core/src/**/*.test.ts` |
-| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, `matchUnits` giving the result of `matchLots`, all that was paid being held, sold or named as outside, ages and the strip, sync convergence (if sync comes) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
+| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, `matchUnits` giving the result of `matchLots`, all that was paid being held, sold or named as outside, ages and the strip, the coins' values and differences adding up to those in all, sync convergence (if sync comes) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
 | Core golden | the prototype's outputs on the same data | `packages/core/test/golden/` |
 | Data | every schema of the price history and the publish switch; 100 % statements and branches | `packages/data/src/**/*.test.ts` |
 | Content | every data file validates; front matter complete; banned words absent | `packages/content/src/**/*.test.ts` |
@@ -189,8 +189,10 @@ platform without one.
   `tools/README.md`). `node tools/size/documents.ts` runs after it, at error too: neither app loads a
   module of the other in any chunk, a lazy one included (ADR-0071 item 2), and the new app's start, the
   application code of the `app.html` entry and its static imports, stays within the same 46,080 bytes
-  until it has a budget of its own (planned: M4). The shell boots on the plan's country's generated rules file, under 1 kB
-  brotli (the measurement: ADR-0049), never on the profile with its card text. The coin catalogue
+  until it has a budget of its own (planned: M4). Once Home calls `recordWorth`, that start also holds
+  `packages/core/src/money/significant.ts`, for the average price. The shell boots on
+  the plan's country's generated rules file, under 1 kB brotli (the measurement: ADR-0049), never on the
+  profile with its card text. The coin catalogue
   (`packages/content/coins.json`, about 100 coins under ADR-0052) stays out of Today's chunks:
   today.ts fails, naming the module, when the catalogue or a module of packages/content that imports
   it (the loader, `packages/content/src/style/banned.ts`) sits in a chunk it counts, from each chunk's
