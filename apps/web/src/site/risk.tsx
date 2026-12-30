@@ -8,15 +8,17 @@ import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-mes
 import { LegalPage, type LegalSection, LegalSections } from './legal';
 import { linkUrl, type OfficialLink, RISK_LINKS } from './risk-links';
 
-// The Risk disclosure at launch (docs/LEGAL.md §5): the lead with §4's warning, then §5's sections in order. It renders
-// inside `StaticLearn`, whose formatters write the dates and whose Learn messages carry the falls' table and lines.
+// The Risk disclosure (docs/LEGAL.md §5) in the words of docs/design-reference/kit/legal-words.js: the loss first, then
+// the sections in the drawing's order. The drawing's two paragraphs marked open, on the plan and on every country's tax
+// rule, are true only once the app at /app is open, and join their sections then. The page renders inside
+// `StaticLearn`, whose formatters write the dates and whose Learn messages carry the falls' table and lines.
 
 const SECTIONS: readonly LegalSection[] = [
-  { id: 'dca', paragraphs: 2 },
   { id: 'falls', paragraphs: 1 },
+  { id: 'software', paragraphs: 1 },
   { id: 'custody', paragraphs: 2 },
   { id: 'status', paragraphs: 1 },
-  { id: 'tax', paragraphs: 1 },
+  { id: 'tax', paragraphs: 3 },
   { id: 'scams', paragraphs: 3 },
   { id: 'register', paragraphs: 0 },
   { id: 'adviser', paragraphs: 1 },

@@ -42,14 +42,17 @@ const LEGAL_ONLY = [
 const SHARED_OWNER = Object.keys(english.legal.owner)
   .filter((field) => !(WORDED_OWNER_FIELDS as readonly string[]).includes(field))
   .map((field) => `legal.owner.${field}`);
-// The Risk page's lead and tax section changed in English on 2026-12-10, and its links and its section on scams on
-// 2026-12-30, so their German is deleted (ADR-0061 item 4).
+// The Risk page's lead and tax section changed in English on 2026-12-10, and all of it but the sections on status, the
+// register, an adviser and the warnings on 2026-12-30, so the German of the rest is deleted (ADR-0061 item 4).
 const ENGLISH_ONLY = {
   'pt-PT': SHARED_OWNER,
   de: [
     ...LEGAL_ONLY,
     'site.trust.',
     'legal.risk.lead',
+    'legal.risk.falls.',
+    'legal.risk.software.',
+    'legal.risk.custody.',
     'legal.risk.tax.',
     'legal.risk.scams.',
     'legal.risk.links.esas',
@@ -153,33 +156,45 @@ describe('the Risk page’s statement on status', () => {
   });
 });
 
-// The lead and the tax paragraph name the record page beside the plan (the owner's sitting of 2026-12-10, #772).
-describe('the Risk page’s lead and tax paragraph', () => {
-  it('speak of the record in pt-PT, the plan an option, with the loss sentence kept', () => {
-    const { lead, tax } = portuguese.legal.risk;
-    expect(lead).toMatch(
-      /^A \{product\} é software para um registo do que comprou em cripto e de há quanto tempo o detém; um plano definido por si é opcional\. /,
-    );
-    expect(lead).toContain('Não dá aconselhamento financeiro, de investimento nem fiscal;');
-    expect(lead).toContain(
-      ' pode perder todo o dinheiro investido. Use apenas dinheiro de que não precise durante anos.',
-    );
-    expect(tax.p1).toContain(
-      'Quando o país que escolheu tem um período de detenção, a página do registo e a aplicação mostram, para cada compra, o primeiro dia depois desse período; enquanto a regra está em revisão, a página do registo omite esse dia.',
-    );
-    expect(tax.p1).not.toMatch(/Quando o plano tem|Enquanto a regra está em revisão/);
+describe('the Risk page’s words in each language', () => {
+  it('open with the loss in pt-PT, name the product in the masculine and speak to nobody', () => {
+    const { lead, software, tax, custody } = portuguese.legal.risk;
+    expect(lead).toBe('A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.');
+    expect(software.p1).toMatch(/^O \{product\} é um software para o registo da cripto que se comprou /);
+    expect(custody.p1).toMatch(/^O \{product\} nunca detém dinheiro nem moedas de ninguém\. /);
+    expect(tax.p2).toBe('Este site mostra a regra de Portugal, com a fonte e o dia em que foi verificada.');
+    const words = leaves(portuguese.legal.risk).map(([, message]) => message);
+    for (const message of words) {
+      expect(message).not.toMatch(/(?<!\p{L})(?:[aà]|d?as?|n?a) \{(?:product|unbrokenProduct)\}/iu);
+      expect(message).not.toMatch(/(?<!\p{L})(?:você|lhe|tu|te|ti|teus?|tuas?|seu dinheiro|suas moedas)(?!\p{L})/iu);
+    }
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
-    expect(html).toContain('A Proof of Calm é software para um registo do que comprou em cripto');
-    expect(html).toContain('enquanto a regra está em revisão, a página do registo omite esse dia.');
+    expect(html).toContain('O que o Proof\u{a0}of\u{a0}Calm não faz');
+    expect(html).toContain(lead);
+  });
+
+  // The drawing marks two paragraphs as open: they wait for the app at /app.
+  it.each(['en', 'pt-PT', 'de'] as const)('leave out in %s what waits for the app', (language) => {
+    const html = unescaped(renderSitePage('risk', ASSETS, data, language)).replace(/\s/g, ' ');
+    for (const open of [
+      'The app can also hold a plan',
+      'A aplicação também pode guardar um plano',
+      'shows the rule of each country it covers',
+      'mostra a regra de cada país que abrange',
+    ]) {
+      expect(html).not.toContain(open);
+    }
   });
 
   // ADR-0061 item 4: a German text the English change outdates is deleted, and the page shows the English, marked.
-  it('are English on the German page, marked, with no German left', () => {
+  it('are English on the German page, marked, where no German is left', () => {
     expect(german.legal.risk).not.toHaveProperty('lead');
-    expect(german.legal.risk).not.toHaveProperty('tax');
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'de'));
-    expect(html).toMatch(/<p lang="en">Proof of Calm is software for a record of the crypto you bought/);
-    expect(html).toMatch(/<section[^>]*aria-labelledby="risk-tax-title"[^>]*lang="en"/);
+    expect(html).toContain(`<p lang="en">${english.legal.risk.lead}</p>`);
+    for (const id of ['falls', 'software', 'custody', 'tax', 'scams']) {
+      expect(german.legal.risk).not.toHaveProperty(id);
+      expect(html, id).toMatch(new RegExp(`<section[^>]*aria-labelledby="risk-${id}-title"[^>]*lang="en"`));
+    }
   });
 });
 

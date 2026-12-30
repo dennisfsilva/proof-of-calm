@@ -8,20 +8,6 @@
   "legal": {
     "risk": {
       "title": "Risikohinweise",
-      "dca": {
-        "title": "Was ein Plan leistet und was nicht",
-        "p1": "Ein Plan legt den Betrag und den Zeitplan jedes Kaufs fest, daher entscheidet nicht der Kurs eines einzelnen Tages, was Sie im Durchschnitt zahlen. {product} trägt jeden Kauf mit Datum, Betrag und Einheiten ein und zeigt, wo Sie im Plan stehen.",
-        "p2": "Ein Plan begrenzt nicht, wie tief ein Kurs fallen kann, macht ein besseres Ergebnis nicht wahrscheinlicher und schützt nicht, was Sie ausgeben. Fallen die Kurse und bleiben sie niedrig, kann ein Plan am Ende weniger wert sein, als er gekostet hat."
-      },
-      "falls": {
-        "title": "Rückgänge von einem Hoch",
-        "p1": "Jede Zeile unten zeigt einen Rückgang eines Coins, von einem Zyklushoch zum tiefsten Kurs danach. Die bisher tiefsten Rückgänge sind keine Grenze: Ein Coin kann weiter fallen, bis auf null."
-      },
-      "custody": {
-        "title": "Verwahrung und Gegenparteien",
-        "p1": "{product} hat nie Ihr Geld oder Ihre Coins in Verwahrung. Für den Kauf und die Aufbewahrung wählen Sie einen Anbieter oder eine eigene Wallet.",
-        "p2": "Ein Anbieter kann scheitern, gehackt werden oder Auszahlungen aussetzen, während die Coins seiner Kundschaft bei ihm liegen. Ist bei Coins in eigener Verwahrung die Seed-Phrase verloren, kann niemand die Coins wiederherstellen."
-      },
       "status": {
         "title": "Keine Aufsicht und kein Entschädigungssystem",
         "p1": "{product} ist bei keiner Finanzaufsichtsbehörde registriert und unterliegt keiner Finanzaufsicht; Kryptowerte fallen weder unter die Systeme für die Entschädigung der Anleger noch unter die Einlagensicherungssysteme."
@@ -39,11 +25,11 @@
         "p1": "Die Aufsichtsbehörden veröffentlichen eigene Informationen zu den Risiken von Kryptowerten:"
       },
       "checked": "Abgerufen am {date}.",
+      "checkedAll": "Abgerufen am {date}.",
       "links": {
         "esma-register": "ESMA-Register der Anbieter von Kryptowerte-Dienstleistungen",
         "cmvm": "CMVM zu dem, was man über Kryptowerte wissen muss, auf Portugiesisch"
-      },
-      "checkedAll": "Abgerufen am {date}."
+      }
     }
   },
   "unavailable": {

@@ -24,12 +24,12 @@ export const emptyOwnerValue = (value: string) => value.trim() === '';
 /**
  * The values every legal message may use: the product's name and the identity fields the owner fills in before the
  * pages are published (docs/LEGAL.md §5), each a visible `[Owner: …]` placeholder under `legal.owner` until then.
- * A test passes another owner file.
+ * A test passes another owner file. `unbrokenProduct` is the name with no-break spaces, for a title.
  */
 export function legalValues(
   owner: typeof messages.legal.owner = messages.legal.owner,
-): typeof messages.legal.owner & { product: string } {
-  return { ...owner, product: BRAND.name };
+): typeof messages.legal.owner & { product: string; unbrokenProduct: string } {
+  return { ...owner, product: BRAND.name, unbrokenProduct: BRAND.name.replaceAll(' ', '\u{a0}') };
 }
 
 /**
