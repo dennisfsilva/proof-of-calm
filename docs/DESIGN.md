@@ -405,7 +405,8 @@ out, `cubic-bezier(0.25, 0.8, 0.3, 1)`. The insets, the gutter, the radii, the e
 - **Touch targets**: 44 × 44 CSS px for every interactive element (WCAG 2.5.5 and Apple's 44 pt;
   4 px under Material's 48 dp), 8 px between adjacent targets, 48 px list rows (the approved
   look's Row: at least 44 px, §8), icon buttons padded to 44, inline text links exempt, and so is "Why?" inside a sentence (on a line of its own it keeps
-  the 44 px height); chart hit areas ≥ 24 px around a 2 px line.
+  the 44 px height); chart hit areas ≥ 24 px around a 2 px line. The days of the approved look's FirstWeeks stand
+  closer together, and on a page under 360 px they are narrower (§8).
 
 ## 7. Layout
 
@@ -539,9 +540,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   the first shade as its ground and its number in Besley at 650; with an `href` it is a link, and without one it is
   text. Today has a frame of 2 px in ink, and the days after it are `ink-3`. A screen reader hears the days with
   purchases and today, by their `name`, which holds no amount while amounts are hidden. The day in `raised` grows to
-  1.14 and stands over its neighbours, if there were purchases on it. A day is 44 px high, with 5 px between the rows,
-  and the columns are 5 px apart from a page of 378 px on. Below that they move together down to 2 px, so on a page of
-  360 px a day is still 44 px wide. **On a page of 320 px it is 38 px wide, an exception to the 44 px of §6**: seven
+  1.14 and stands over its neighbours, if there were purchases on it. Under a pointer a day that is a link grows to
+  1.08. A day is 44 px high, with 5 px between the rows, and the columns are 5 px apart from a page of 378 px on. Below
+  that they move together down to 2 px, so on a page of 360 px a day is still 44 px wide.
+  **On a page of 320 px it is 38 px wide, an exception to the 44 px of §6**: seven
   days of 44 px are wider than that page's 280 px, and 38 by 44 px stays above the 24 px of WCAG 2.5.8. The month's
   short name goes where the calendar is narrower than 17rem, as it is on a phone with text at 200 %, since the heading
   above it names the months. The numbers grow with the text up to a tenth of the calendar's width. Today's stops

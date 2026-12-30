@@ -5,9 +5,10 @@
 > decided. ADR-0067 changes six things, each in the pull request of the session that needs it: what
 > "Invested" and the average price count (built, in §3.17 and §3.18, beside the planner's in §3.6);
 > every price, which is then a daily close and never a live one (§3.4, §3.11, §6); the chart's ranges
-> (§2.3, §3.11); where the country, the currency and the coins live once a record may have no plan (§2.1);
-> how an entry says that its amount holds the fee (§2.2); and the backup's new version (§3.13). The
-> screens and words named below are the old app's; the new ones are in `docs/UX.md` and `docs/BRAND.md` §3.
+> (built, in §3.20, beside the planner's in §2.3 and §3.11); where the country, the currency and the
+> coins live once a record may have no plan (§2.1); how an entry says that its amount holds the fee
+> (§2.2); and the backup's new version (§3.13). The screens and words named below are the old app's;
+> the new ones are in `docs/UX.md` and `docs/BRAND.md` §3.
 
 This is the behavioural specification of `packages/core`. It was extracted from the working prototype
 (`P:\dev\repos\dca-plan\DCA-Plan.html`, 1,908 lines, the file dated 2026-10-16) and extended with the
@@ -45,7 +46,8 @@ across entries), use the largest-remainder method and test that the parts sum ex
 not move when later parts are added (a lot's cost and fee over its takes in the tax-year file, §3.13), use the
 cumulative split `cumulativeShares` instead, whose parts sum exactly too. A purchase's cost over its sales
 has a split of its own, `packages/core/src/money/cost-left.ts` (§3.17), because between two sales a fee can
-take units and another purchase's cost can arrive.
+take units and another purchase's cost can arrive. A value over age bands or years of purchase is split by
+running totals, the oldest first (`valuesOf` in `packages/core/src/portfolio/worth-bands.ts`, §3.20).
 
 ---
 
@@ -2072,7 +2074,8 @@ What the record was worth on each day from its first purchase to today, beside w
   after today included. It is left out when `recordWorth` has no value.
 - **A coin before its first close** is left out of all three figures, and all its units come in with that close. If
   it was held at the end of such a day, `later` names it with the day of that close, or with `null` when it has
-  none. A day on which only such coins are held is no point.
+  none. A day on which only such coins are held is no point. Today is not among these days: a coin without a price
+  today stands in `missing` of `recordWorth` (§3.18).
 - **`moved`** says that units of the coins that count came or went since the point before, also when a purchase and a
   sale cancel out.
 - **`steps`** has the days on which `against` changes, from the first point on, each on its own day even when that
@@ -2124,8 +2127,10 @@ never touches the headline: `docs/UX.md` §7.
 - For today's point the bands take the last closes and the units held now, as the headline does (§3.19).
 - **`worthByYear`**, the table beside the chart, has a row for each calendar year of purchase of which units of a coin
   with a price are held, a year without a cost too. The oldest year comes first, and `years` are the full years of its
-  oldest purchase still held. A row's cents follow the bands' rule with years in place of bands, so the rows add up to
-  the foot, which is `against` and `value` of `recordWorth` (§3.18). It is `null` when nothing held has a price.
+  oldest purchase still held. `unknown` counts a row's purchases whose cost nobody knows, and `invested` leaves them
+  out. When that is all of the row's `purchases`, `invested` is 0, and the screen says that it is not known and not €0.
+  A row's cents follow the bands' rule with years in place of bands, so the rows add up to the foot, which is `against`
+  and `value` of `recordWorth` (§3.18). It is `null` when nothing held has a price.
 - **The table opens** by itself when it has at least two rows and the value is over eight times what was invested.
   Exactly eight times stays closed.
 
@@ -2383,7 +2388,9 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
   day before a full year: 2024 for a purchase of 1 March 2023, whose 365th day is 29 February 2024 and
   which is a year old on 1 March. It is `null` when both fall on one day, and for a rule of any other length.
 - `firstWeeks(first, today)` gives the weeks, Monday to Sunday, from the first purchase's to today's. They end on
-  `addMonthsClamped(first, 1)`, when the chart begins: 28 February 2027 for a first purchase of 31 January.
+  `addMonthsClamped(first, 1)`, when the chart begins: 28 February 2027 for a first purchase of 31 January. From that
+  day on it gives `null`. A first purchase dated after today counts as today's. While the first purchase and today lie
+  in one month, the days of another month are `null`.
 - Holding periods in `days` are counted in calendar days from the purchase date; in `years`, eligibility
   starts the day after the anniversary.
 - Tests cover: month ends, leap years (2028 is one; 2100 is not), `buyDay` 28 in February, DST
