@@ -1,5 +1,6 @@
-// A chart axis's date, apart from the formatting layer's `Formatters` (ADR-0023): only the record page's island writes
-// one, so the app's bundles, which build `Formatters`, never carry it (Today's budget, docs/ENGINEERING.md §4).
+// The short date of a chart's axis and of a table, apart from the formatting layer's `Formatters` (ADR-0023): only the
+// public site writes one, in the record page's island and, at build time, in the Risk page's table of falls. So the
+// app's bundles, which build `Formatters`, never carry it (Today's budget, docs/ENGINEERING.md §4).
 import { type CalendarDate, dateParts } from '@proofofcalm/core';
 import { createDateFormatter } from '.';
 import { LATIN_DIGITS } from './digits';
