@@ -1,1 +1,19 @@
 /* The bar, the pages that stand in place of the app, and the first visit when it asks for more. */
+
+/* what the bar tells is told whole on a phone too; only the sample's second sentence can go */
+.sample-bar.is-told { padding-top: 6px; padding-bottom: 6px; }
+.sample-bar.is-told p { text-wrap: pretty; }
+.sample-bar.is-told p span { display: inline; }
+.sample-bar button.link { flex: none; }
+@media (max-width: 371px) { .sample-bar.is-told:has(span) { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px var(--pad) 2px; } }
+
+/* ---------- a page in place of the app ---------- */
+.halt { display: grid; justify-items: start; gap: 18px; padding: 34px var(--pad) 0; }
+.halt .say-first { margin: 0; }
+.halt .btn { margin-top: 6px; }
+.halt .quiet { max-width: 44ch; }
+@media (min-width: 900px) {
+  .sample-bar.is-told { padding-top: 2px; padding-bottom: 2px; }
+  .halt { padding-top: 64px; gap: 22px; }
+  .halt .btn, .nothing .btn { min-width: 200px; }
+}
