@@ -1,7 +1,7 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { loadSiteData, SITE_PAGES, sitePages } from '../../src/site/render';
-import { openPaths, PAGES, type PageLanguage, type PageRow, pageLink, pagePath } from './pages';
+import { frontPage, openPaths, PAGES, type PageLanguage, type PageRow, pageLink, pagePath } from './pages';
 
 // The one table of public pages (docs/GROWTH.md §2.6; ADR-0045 Deviations of 2026-12-30): each page's address in each
 // language, where it is built, and whether search engines may see it.
@@ -41,6 +41,18 @@ describe('the table of pages', () => {
     expect(pagePath('risk', 'pt-PT')).toBe('/pt/risco');
     expect(pageLink('risk', 'pt-PT')).toBeNull();
     expect(pagePath('answer-yes', 'en')).toBeNull();
+  });
+
+  // A language with neither, German, has the English one.
+  it('the front page of a language is its landing page, and until that is built its record page', () => {
+    expect(['en', 'pt-PT', 'de'].map(frontPage)).toEqual(['/', '/pt/record', '/']);
+    const landing = row('landing') as { built: readonly PageLanguage[] };
+    try {
+      landing.built = ['pt-PT'];
+      expect(['en', 'pt-PT'].map(frontPage)).toEqual(['/', '/pt']);
+    } finally {
+      landing.built = [];
+    }
   });
 
   it('every built address is a page the build writes', async () => {

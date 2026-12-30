@@ -75,6 +75,15 @@ export function pageLink(name: PageName, language: PageLanguage): string | null 
   return built ? pagePath(name, language) : null;
 }
 
+/**
+ * The page a language's name and Home lead to: its landing page, and until that is built its record page, which in
+ * English is `/` (ADR-0045, Deviations of 2026-12-09). German, set aside (ADR-0061), has the English one.
+ */
+export function frontPage(language: string): string {
+  const portuguese = language === 'pt-PT';
+  return pageLink('landing', portuguese ? 'pt-PT' : 'en') ?? (portuguese ? '/pt/record' : '/');
+}
+
 /** The proper addresses of the open pages of one language, which its sitemap lists. */
 export function openAddresses(pages: readonly PageRow[], language: PageLanguage): readonly string[] {
   return pages
