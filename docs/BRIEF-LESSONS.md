@@ -1805,7 +1805,7 @@ the build prompt.
   right code in about one run of five (#996; session 6, #877, 2026-12-30).
 - A rule that places words is tried at 320 px with text at 200 % before a brief states it. "It starts at its day in the
   left third, stands over it in the middle one and ends at it in the right one" reads well, and cut the note by 20 px
-  there (#1000; session 6, #877, 2026-12-30).
+  there (#999, #1000; session 6, #877, 2026-12-30).
 - What a script remembers of a picture is a day or a purchase, and not a place in a list. The reading of the chart kept
   the place; a new price took a day out of the list before it, and the sentence and the hand stood on two days. The
   tests of each part passed, and only the read over all five pull requests found it (#1002; session 6, #877,

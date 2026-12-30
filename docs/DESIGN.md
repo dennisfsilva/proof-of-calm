@@ -147,7 +147,8 @@ fold the rest into the neutral "Other"): 5 magenta #a8347f / #e57bba; 6 purple #
 #78b3d6; neutral #808080 / #a4a4a4 (light / dark). They reach 3:1 on their backgrounds but are not
 pairwise colour-vision-safe, which is why four series is the cap, not a defect to retune.
 
-Chart rules (ADR-0022): colour follows the entity, assigned from the plan's coin order, never
+The planner's chart rules (ADR-0022; the pictures of the approved look follow §8 and the corrections of that ADR):
+colour follows the entity, assigned from the plan's coin order, never
 cycled; one axis per chart; 2 px lines, markers ≥ 8 px, 2 px surface gaps between fills; text in
 text tokens, never the series colour; a legend whenever there are two or more series; selective
 direct labels; `role="img"`, an `aria-label` with the series and, on a time chart, the range, its

@@ -103,6 +103,9 @@ None.
   table. A purchase can be opened, which a picture with one name does not offer, and the names say what a table would
   (`docs/DESIGN.md` §8, Strip).
 - 2026-12-30: the picture of what a record is worth over time (`WorthChart`) has no `role="img"` and no `<desc>` either.
-  The drawing is hidden from a screen reader. The page says the same in words, a range input over the picture reads it
-  day by day, and the table by year of purchase is its table. Its words are SVG text and not HTML: they give way to one
-  another and to the picture, so what draws the one has to place the other (`docs/DESIGN.md` §8, WorthChart).
+  The drawing is hidden from a screen reader: the page says the same in words, and a range input over the picture reads
+  each day that is drawn. Two more parts of the decision change with it, for this chart. No tooltip follows the pointer:
+  the sentence above the chart says the day. And its table is the one by year of purchase, not one of the same values
+  (`docs/UX.md` §7): the days are on the slider, and hundreds of rows are no way to read them. Its words are SVG text and
+  not HTML: they give way to one another and to the picture, so what draws the one has to place the other
+  (`docs/DESIGN.md` §8, WorthChart).
