@@ -12,10 +12,12 @@ import { siteTranslator } from '../../lib/site-messages';
 // line that names who published the prices. The loader that checks the rows parses with zod, so no client entry imports
 // this file.
 
-const HEAD = 'pb-2.75 font-semibold text-ink-2 text-small';
+// The steps follow the width of the table's box in rem, so they see a reader's larger text as they see a narrow phone:
+// a window's width in px would leave the days cut at 125 %.
+const HEAD = 'pb-2.75 font-semibold text-ink-2 text-small @max-[17.5rem]:text-fine';
 const CELL = 'whitespace-nowrap border-t pt-2.25 pb-2.5';
-const TEXT = 'pr-2.5 text-left max-[372px]:pr-1.5';
-const FIGURE = 'pr-5.5 text-right max-[372px]:pr-3';
+const TEXT = 'pr-2.5 text-left @max-[20.75rem]:pr-1.5';
+const FIGURE = 'pr-5.5 text-right @max-[20.75rem]:pr-3';
 const LAST = 'text-left';
 
 /** A row whose high and low come from two series names both (`rowPublisher` in the Learn module's falls-basis.ts). */
@@ -60,9 +62,9 @@ export function FallsTable({ rows, language }: FallsTableProps) {
     <>
       <div
         {...region}
-        className="relative -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
+        className="@container relative -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
       >
-        <table className="nums mt-4 w-full border-collapse text-body max-[372px]:text-small">
+        <table className="nums mt-4 w-full border-collapse @max-[17.5rem]:text-fine @max-[20.75rem]:text-small text-body">
           <caption id={caption} className="sr-only">
             {t('risk.falls.caption')}
           </caption>
