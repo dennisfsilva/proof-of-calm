@@ -243,7 +243,7 @@
       },
       "messages": {
         "title": "Is a message really from {unbrokenProduct}?",
-        "p1": "We answer by email only, from proofofcalm.com. No token, no airdrop, no direct messages. We never ask for your seed phrase, keys, logins, coins, or money to buy them. If a message does, it is not from us: do not answer it."
+        "p1": "We answer by email only, from <domain>proofofcalm<wbr></wbr>.com.</domain> No token, no airdrop, no direct messages. We never ask for your seed phrase, keys, logins, coins, or money to buy them. If a message does, it is not from us: do not answer it."
       },
       "provider": {
         "title": "Who makes it",

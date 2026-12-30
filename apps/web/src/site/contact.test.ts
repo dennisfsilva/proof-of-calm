@@ -39,4 +39,14 @@ describe('Contact', () => {
     expect(page(language, marks)).not.toContain('mailto:');
     if (ownerValues(language).email.startsWith('[Owner:')) expect(page(language)).not.toContain('mailto:');
   });
+
+  it.each(LANGUAGES)(
+    'keeps the domain a reader checks whole, or breaks it before its ending, with no unseen character (%s)',
+    (language) => {
+      const html = page(language);
+      const section = html.slice(html.indexOf('id="messages"'), html.indexOf('id="provider"'));
+      expect(section).toContain('<span class="inline-block">proofofcalm<wbr/>.com.</span>');
+      expect(section).not.toMatch(/[\u00ad\u200b-\u200d\u2060]/);
+    },
+  );
 });

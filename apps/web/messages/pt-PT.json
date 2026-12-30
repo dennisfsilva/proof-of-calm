@@ -234,7 +234,7 @@
       },
       "messages": {
         "title": "Uma mensagem é mesmo do {unbrokenProduct}?",
-        "p1": "Só respondemos por email, de proofofcalm.com. Não há token, não há airdrop, não há mensagens diretas. Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar. Se a mensagem pede, não é nossa: não respondas."
+        "p1": "Só respondemos por email, de <domain>proofofcalm<wbr></wbr>.com.</domain> Não há token, não há airdrop, não há mensagens diretas. Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar. Se a mensagem pede, não é nossa: não respondas."
       },
       "provider": {
         "title": "Quem o faz",
