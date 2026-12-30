@@ -111,9 +111,11 @@ Rules:
   `<head>` sets `data-theme` before paint from the stored preference, falling back to the system. The
   offline page, which the worker serves in place of the app, carries the same script; the other site
   pages carry none and follow the system theme (ADR-0045 §3 and its deviation of 2026-10-19).
-- The planner's look stands in a block of its own, `packages/ui/src/styles/planner.css`, which every document of the
-  planner and of the site asks for with `data-look="planner"` on `<html>` (ADR-0071 item 3), but the page for the
-  United Kingdom, which loads no stylesheet. Each selector there is one attribute heavier than its twin in
+- The planner's look stands in a block of its own, `packages/ui/src/styles/planner.css`, which the planner's document
+  and each of the site's old pages ask for with `data-look="planner"` on `<html>` (ADR-0071 item 3). A new page of the
+  site asks for nothing, loads the new app's stylesheet and has the approved look; the page for a wrong address is the
+  first. Each page names its look where it is rendered (`apps/web/src/site/document.tsx`), the planner's by default. The
+  page for the United Kingdom loads no stylesheet. Each selector in that block is one attribute heavier than its twin in
   `tokens.css`, so the block wins by day, by night and by choice, and
   `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026. The base layer in
   `globals.css` reads only names that both looks declare (`--type-body` and `--type-fine` with their leading,
@@ -161,11 +163,12 @@ dark mode uses the dark steps above, not an inversion; the validator runs whenev
 **The approved look.** Besley (`font-serif`) for headlines, for a single figure and for the sentence that says where
 one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both are declared in
 `packages/ui/src/styles/faces.css` in weights 400 to 650, which the new app's document and Storybook import. Headings
-are Besley at 650 (`font-strong`). The ten steps, each with its line height and tracking in `tokens.css`, are
+are Besley at 650 (`font-strong`). The twelve steps, each with its line height and tracking in `tokens.css`, are
 `text-fine` (13 px, the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`,
-`text-display`, `text-hero`, `text-figure` (the figure that leads a page) and `text-age` (the age that leads a purchase's page); the
-last two grow from 900 px. **No column of figures is set in Besley**, whose tabular figures line up only at weight
-400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
+`text-display`, `text-hero`, `text-figure` (the figure that leads a page), `text-age` (the age that leads a purchase's
+page), `text-page` (the title of a page of the public site: 40 px, then 60 px) and `text-intro` (the sentence under
+it: 20 px, then 25 px); the last four grow from 900 px. **No column of figures is set in Besley**, whose tabular
+figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
 
 The number typography below holds for both looks; the rest of this section is the planner's.
@@ -241,8 +244,8 @@ The number typography below holds for both looks; the rest of this section is th
 ## 6. Spacing, radius, motion, elevation, focus, touch
 
 **The approved look** shares the 4 px base, the stacks, the durations, the targets and the measures below, and has
-values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px), one corner `rounded-control`
-(7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a strip
+values of its own in `tokens.css`: the page's side `px-pad` (20 px, 36 px from 900 px; on the public site 56 px,
+which its frame sets), one corner `rounded-control` (7 px), a main button's height `min-h-action` (52 px), a tab bar of 61 px (`--tab-bar-height`), a strip
 106 px high, 124 px from 900 px (`--strip-height`), with a gap before a new year (`--strip-gap`: 3.5 px, then 5 px),
 its years' names (`--strip-year`: 21 px, then 23 px) and the room of a raised stripe (`--strip-rise`: 14 px), a focus ring
 2.5 px wide, with corners of 3 px on an element that has none of its own (`--focus-corner`), and one easing in and
@@ -697,6 +700,12 @@ style and no heading. In both legal rows, and in the site pages' footer row (`ap
 space and the dot before the next item. A plain space joins the items, so a row wraps between whole
 items only (an item wider than the line wraps inside its own box) and no line starts with a dot.
 
+**The public site's frame** (`apps/web/src/site/frame.tsx`; what it links: `docs/UX.md` §3) stands around every new page.
+The header holds the mark and the name, one link to the front page, then the links "This site", which wrap under the name
+when the text is large. The foot holds what Proof of Calm is not, then the links "For the tax return" and "More pages".
+Nothing stands between two links but room, and each is 44 px high. The link of the page being read is in ink at 650. A link
+appears when its page is built, on every page at once, and a row with no link is not there.
+
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
 cards (`RadioCard`: a title, a line, an optional leading badge, and `describedBy` for text the cards share), Textarea, Collapsible and Tooltip,
@@ -882,8 +891,8 @@ where nothing else is said:
   text. Every site page's head names it at its absolute URL with a large Twitter card.
 
 Beside them stand the manifest screenshots below and two `theme-color` meta tags, for light and dark, set
-to the two backgrounds of the document's look: the planner's on its document and on the site's pages, the
-approved look's on the new app's (`apps/web/app.html`).
+to the two backgrounds of the document's look: the planner's on its document and on the site's old pages, the
+approved look's on the new app's (`apps/web/app.html`) and on the site's new pages.
 
 Manifest screenshots (decided 2026-11-26), the set of ADR-0009's Reading of 2026-11-23, which names
 no coin: four narrow images and one wide, in `apps/web/public/screenshots/`, named in

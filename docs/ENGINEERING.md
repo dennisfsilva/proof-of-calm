@@ -174,8 +174,9 @@ spacing per WCAG 2.5.8, checked only where the layout forces it and documented);
 with the on-screen keyboard open (viewport height reduced to 45 % on the two phones and the tablet while a field is
 focused: the focused field and the submit button stay reachable). Every spec takes `test` from
 `apps/web/e2e/support.ts`, whose `page` has a 20 px root on the zoom-125 project, so every flow runs at
-125 % text there. Every page of `apps/web/e2e/matrix.spec.ts` passes in light and dark, and so do the
-Today, Log, end-buying, pause and Undo-focus flows; the other flows run in light. Every page of the matrix also
+125 % text there. A page of the public site (`apps/web/src/site/frame.tsx`) also passes at 320 px with its text at
+200 %, where nothing scrolls sideways and every link can be reached: `apps/web/e2e/site-frame.spec.ts`.
+Every page of `apps/web/e2e/matrix.spec.ts` passes in light and dark, and so do the Today, Log, end-buying, pause and Undo-focus flows; the other flows run in light. Every page of the matrix also
 matches its reviewed screenshot on every project, in light and dark, with the clock fixed, the prices
 and closes answered from fixtures and the prices line and the holding-date and record pages' date fields masked;
 the baselines are rendered and reviewed as ADR-0024's Corrections say, and the test skips on a
