@@ -87,7 +87,7 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
     if (!strip) return;
     const measure = () => setFrame((last) => measureStrip(strip) ?? last);
     measure();
-    return watchPicture(strip, measure);
+    return watchPicture(strip, measure, strip.querySelector('[data-slot="strip-line"]') ?? strip);
   }, []);
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());

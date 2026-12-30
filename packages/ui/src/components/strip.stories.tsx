@@ -398,6 +398,31 @@ export const LongAmounts: Story = {
   },
 };
 
+/** The page's side changes and the strip's own box does not: words without room at the side move to 10 px. */
+export const Side: Story = {
+  args: { stripes: ONE, bare: true, line: <span /> },
+  render: (args) => (
+    <div data-testid="host" className="w-[115px]">
+      <Strip {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    const day = strip.querySelectorAll('text')[1] as SVGTextElement;
+    const { width, height } = box(strip);
+    for (const [side, start] of [
+      ['20px', 20],
+      ['56px', 10],
+      ['20px', 20],
+    ] as const) {
+      canvas.getByTestId('host').style.setProperty('--pad', side);
+      await waitFor(() => expect(ends(day)[0] - box(strip).left).toBeCloseTo(start, 0));
+      await expect([box(strip).width, box(strip).height]).toEqual([width, height]);
+    }
+  },
+};
+
 export const Raised: Story = {
   render: () => (
     <div className="flex flex-col gap-stack-lg">
