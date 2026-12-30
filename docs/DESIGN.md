@@ -166,8 +166,9 @@ one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both 
 are Besley at 650 (`font-strong`). The fourteen steps, each with its line height and tracking in `tokens.css`, are
 `text-fine` (13 px, the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`,
 `text-display`, `text-hero`, `text-figure` (the figure that leads a page), `text-age` (the age that leads a purchase's
-page), `text-page` (the title of a page of the public site: 40 px, then 60 px), `text-intro` (the sentence under
-it: 20 px, then 25 px), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
+page), `text-page` (the title of a page of the public site: 40 px, then 60 px; under 400 px a tenth of the window,
+which `PageMain` in `apps/web/src/site/page.tsx` sets), `text-intro` (the sentence under it:
+20 px, then 25 px), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
 section in it: 26 px, then 32 px, and with larger text capped by the window, so it stays under the title); the last six grow from 900 px. **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
@@ -697,7 +698,8 @@ Settings ends with About, below its four tabs and outside them, so it shows on e
 20 px and two `ink-2` lines, the site line with its Risk link and the legal row, the legal pages joined
 by middle dots (`docs/CONTENT-STYLE.md` §3), plain links in the text so their target size follows it.
 Onboarding's country step ends with the same `ink-2` legal row, the Risk page first, with About's link
-style and no heading. In both legal rows, and in the site pages' footer row (`apps/web/src/site/layout.tsx`), each item is one inline-block box: its link, then a no-break
+style and no heading. In both legal rows, and in the footer row of the site's old pages
+(`apps/web/src/site/layout.tsx`), each item is one inline-block box: its link, then a no-break
 space and the dot before the next item. A plain space joins the items, so a row wraps between whole
 items only (an item wider than the line wraps inside its own box) and no line starts with a dot.
 
@@ -706,8 +708,10 @@ The header holds the mark and the name, one link to the front page, then the lin
 when the text is large. The foot holds what Proof of Calm is not, then the links "For the tax return" and "More pages".
 Nothing stands between two links but room, and each is a target of 44 × 44 px: a link has 8 px of its own at each side,
 6 px in the header below 372 px, taken from the gap, so a short word such as "Risk" is wide enough and no two targets
-meet. The link of the page being read is in ink at 650. A link appears when its page is built, on every page at once, and a
-row with no link is not there.
+meet. In the header the link of the page being read is in ink at 650; in the foot it looks like the others. Both carry
+`aria-current="page"`. A link appears when its page is built, on every page at once, and a row with no link is not there.
+Risk, Contact and Privacy always stand in the foot, and lead to the English page, marked `hreflang="en"`, while there is
+no translation.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice

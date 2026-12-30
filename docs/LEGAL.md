@@ -251,7 +251,7 @@ session writes them.
 |---|---|
 | Terms of use (`apps/web/src/site/terms.tsx`) | who we are; what Proof of Calm is and is not (§2, §3 item 9); 18 and over; blocked countries; acceptable use and the notice channel of the Digital Services Act; where a person's record lives, and that Proof of Calm holds no copy; where the prices come from and that they can be late or wrong: Kraken's and Bitstamp's public data and the ECB's rates, named and unlinked, and CoinGecko with the exclusion its terms §7 ask for (version of 5 September 2025, read 2026-11-15) while any screen shows its price; the risk; changes and availability; liability within the law, with no limit or exclusion for a lost record (§9, R1); Portuguese law with the protections of the person's own country; the date of its version. As built it says that nothing is for sale and promises nothing about later. It takes the pricing page's promise, "What is free stays free", on the day that page is public (ADR-0068). Before the first charge: a section on Plus (§7) |
 | Privacy notice (`apps/web/src/site/privacy.tsx`) | who the controller is; what is received, feature by feature, with the report a browser sends when it blocks something on a page; what stays on the device; purposes and lawful bases (the table in `docs/research/legal-regime.md` §3.1); who receives what: Vercel, the mail host, CoinGecko while it is asked for prices, and later the provider of the email list and the merchant of record, each before it starts; transfers; the counts (§9, L1) and the internet address (§9, L2) in the words settled there; how long each thing is kept (below); rights and how to use them; complaint to the CNPD; date |
-| Risk disclosure (`apps/web/src/site/risk.tsx`) | what can go wrong, with dated falls; custody; tax; links to official warnings, each with the day it was read (`apps/web/src/site/risk-links.ts`); how to find a professional adviser; and three fixed sentences, below |
+| Risk disclosure (`apps/web/src/site/risk.tsx`) | what can go wrong, with dated falls; custody; tax; what Proof of Calm does not do; the link to ESMA's register with the day it was read, and three official warnings with one day for all (`apps/web/src/site/risk-links.ts`); how to find a professional adviser; and three fixed sentences, below |
 | Cookie-free statement (`apps/web/src/site/cookies.tsx`) | what is not done: no advertising or analytics cookie, no third-party script, no fingerprinting; every kind of thing the browser keeps, with the reason and for how long (the list as built is `legal.cookies` in `apps/web/messages/en.json`, and no shorter one stands here); how opens are counted (§9, L1); why there is no banner; date. A new kind of thing kept in the browser gets its sentence in the pull request that adds it |
 | Contact (`apps/web/src/site/contact.tsx`) | in Portuguese and English: what to write about, and that nobody's own tax question is answered (§2, line 4); how to tell a real message from a false one; the fields due above, with the line "Authorisation: None is needed to keep a record" at their end; the privacy contact; the security contact, with what a researcher in good faith can expect; the point of contact under the Digital Services Act. The VAT number, the register entry and the manager are optional fields and show no line while they are empty (`apps/web/src/site/legal.tsx`). Before the first charge: the complaints book and the bodies for consumer disputes (§7), and a German note on § 36 VSBG, unsourced (`docs/BENCHMARK.md` §4). The EU's platform for online disputes closed on 20 July 2025, so there is no link to it and nothing to say about it |
 | `/.well-known/security.txt` | `Contact`, `Expires` (at most 12 months ahead), `Preferred-Languages: en, pt`, `Canonical`, `Policy`; CI fails 30 days before it expires |
@@ -276,7 +276,8 @@ has nothing behind it; the owner accepted that for a site shared with nobody (AD
 public page (ADR-0070 item 3).
 
 **As built, the site line.** "Data and tools, not advice. Crypto-assets can lose all their value." with the link to the
-Risk page, on every site page and in Settings → About; the public record page has its door line in that place (§4). The
+Risk page, on every site page in the old look and in Settings → About; the public record page has its door
+line in that place (§4). The
 app's own screens carry neither. Onboarding's first step links the Risk page and the four pages About links, in one row
 under the step. New pages carry the two sentences of §4 instead.
 
@@ -319,8 +320,9 @@ owner as a risk (§9), and what a line or an item calls a choice never blocks.
   on where one kind of data is kept is fine when it is true.
 
 `packages/content/style/banned.json` is the list, and `docs/CONTENT-STYLE.md` §2 says what it holds, how it reads each
-language and what it lets through; its legal exceptions are "API key", "private key" and the Risk page's sentences on
-the register and on scams. It runs over the messages, the content and the site pages, and over emails once there are
+language and what it lets through; its legal exceptions are "API key", "private key", the Risk page's sentences on
+the register and on scams, and in Portuguese the opening of its section on tax and Contact's sentence on what we never
+ask for. It runs over the messages, the content and the site pages, and over emails once there are
 any. The name of a template needs a person's sign-off.
 
 **The questions.** The numbers stay, because code and documents cite them. A finding on 1 to 6 or on 10 to 17 that
