@@ -276,10 +276,10 @@ has nothing behind it; the owner accepted that for a site shared with nobody (AD
 public page (ADR-0070 item 3).
 
 **As built, the site line.** "Data and tools, not advice. Crypto-assets can lose all their value." with the link to the
-Risk page, on every site page in the old look and in Settings → About; the public record page has its door
-line in that place (§4). The
-app's own screens carry neither. Onboarding's first step links the Risk page and the four pages About links, in one row
-under the step. New pages carry the two sentences of §4 instead.
+Risk page, in Settings → About and on the site's pages in the old look, but for these: the public record page (also at
+`/`) and its keep page have the door line instead (§4), and the offline page has no foot. The app's own screens carry
+neither line. Onboarding's first step links the Risk page and the four pages About links, in one row under the step. New
+pages carry the two sentences of §4 instead.
 
 ### How long things are kept
 

@@ -1986,8 +1986,9 @@ D8) once `PUBLISH.display` is on.
     theme colours. It has a description of its own, or the build stops with the page's name.
   - **A new page built in both languages names both** with `<link rel="alternate" hreflang>`, by full address and from both
     sides: `en`, `pt`, and `x-default`, which is the English one. Its canonical link is its own address. The page for a
-    wrong address has no address, so it has neither. An old page does not: Terms, Privacy and Cookies get both links with
-    the new look, when their entry in `apps/web/src/site/render.tsx` names their row (`page`).
+    wrong address has no address, so it has neither. No old page has the `hreflang` links yet. Terms, Privacy
+    and Cookies have no canonical link either, and get both with the new look, when their entry in
+    `apps/web/src/site/render.tsx` names their row (`page`).
   - **A visitor never keeps an old page beside new scripts and styles** (S24). Vite names each script and style by its
     content, and a page is asked for again on every visit: production's `/risk` answered
     `Cache-Control: public, max-age=0, must-revalidate` when it was measured on 2026-12-30. Vercel's documentation states
