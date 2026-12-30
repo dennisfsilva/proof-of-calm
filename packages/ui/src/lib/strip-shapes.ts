@@ -2,7 +2,7 @@
 // and no DOM. Where things stand comes from strip-layout.ts, strip-years.ts and strip-words.ts.
 import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
-import type { Shape } from './shape';
+import { roomy, type Shape } from './shape';
 import {
   type Bar,
   drawStripes,
@@ -52,13 +52,7 @@ export const RISES = 'translate-y-(--strip-rise) data-up:translate-y-0 data-up:t
 /** The type of an amount in a stripe; strip-measure.ts reads it from the page. */
 export const SUM = 'font-serif font-strong tracking-[-0.02em]';
 
-/** Never less than a text's real width, at so many em a character. A short amount is the widest, with its "€". */
-const roomy =
-  (em: number): Measure =>
-  (text, size) =>
-    text.length * size * em;
-
-/** The narrowest phone: names that fit there do not touch on a wider page. */
+/** The narrowest phone: names that fit there do not touch on a wider page. A short amount is the widest, with its "€". */
 export const SERVER_FRAME: StripFrame = {
   box: { width: 320, dots: 3, yearGap: 3.5 },
   side: 20,
