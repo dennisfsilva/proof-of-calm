@@ -41,7 +41,10 @@
       ranges: { '1m': '1M', '6m': '6M', '1y': w('1Y', '1A'), '3y': w('3Y', '3A'), '5y': w('5Y', '5A'), all: w('All', 'Tudo') },
       pace: { day: w('day by day', 'dia a dia'), week: w('week by week', 'semana a semana'), month: w('month by month', 'mês a mês') },
       theme: w('Theme', 'Tema'), themes: { auto: w('As the device', 'Como o dispositivo'), light: w('Day', 'Dia'), dark: w('Night', 'Noite') },
-      language: w('Language', 'Idioma'), country: w('Country', 'País'), countries: { pt: 'Portugal', ie: w('Ireland', 'Irlanda') },
+      language: w('Language', 'Idioma'), country: w('Country', 'País'), countries: { pt: 'Portugal', es: w('Spain', 'Espanha'), fr: w('France', 'França'), de: w('Germany', 'Alemanha'), ie: w('Ireland', 'Irlanda'), it: w('Italy', 'Itália'), nl: w('the Netherlands', 'Países Baixos'), us: w('the United States', 'Estados Unidos'), xx: w('Another country', 'Outro país'), none: w('None chosen', 'Por escolher') },
+      /* "in Portugal", "of Portugal": Portuguese gives most countries an article */
+      inCountry: { pt: w('in Portugal', 'em Portugal'), es: w('in Spain', 'em Espanha'), fr: w('in France', 'em França'), de: w('in Germany', 'na Alemanha'), ie: w('in Ireland', 'na Irlanda'), it: w('in Italy', 'em Itália'), nl: w('in the Netherlands', 'nos Países Baixos'), us: w('in the United States', 'nos Estados Unidos') },
+      ofCountry: { pt: w('for Portugal', 'de Portugal'), es: w('for Spain', 'de Espanha'), fr: w('for France', 'de França'), de: w('for Germany', 'da Alemanha'), ie: w('for Ireland', 'da Irlanda'), it: w('for Italy', 'de Itália'), nl: w('for the Netherlands', 'dos Países Baixos'), us: w('for the United States', 'dos Estados Unidos') },
       place: (name) => (!name || name === 'null' ? w('Not written down', 'Por escrever') : pt && name === 'Hardware wallet' ? 'Carteira física' : name),
       years,
       number: (n) => N[lang][n] ?? f.count(n, lang),
