@@ -179,13 +179,13 @@ deeper for every full year held. It always fills the width.
 - **It never stands without its line**: "A stripe for each purchase: wider for more money, deeper for longer held." «Uma
   risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.» A judge who had seen nothing before (an AI
   agent) took width for time and colour for profit, until the line said otherwise. It is part of the picture and is
-  never shortened. Two exceptions: while somebody raises a purchase, the link that opens it stands in the line's place,
-  and the line comes back when the stripe goes down; and the picture a link shows, where the line and the years would be
-  too small to read.
+  never shortened. It is away in two cases only: while somebody raises a purchase, when the link that opens it stands in
+  its place; and in the picture a link shows, where the line and the years would be too small to read.
 - **Years are always said twice**: by a gap where a new calendar year begins, with the year's name under it, or by a
   notch on a purchase's own band. The shades from the fourth year on are too close for an eye to tell apart. Where ’17
   names more years than 2017 does, all are written so, and a year still too narrow for its name keeps only its tick.
-  Where the stripes carry their own words, each says its day, and no year stands below.
+  Where the stripes carry their own words, no year stands below: the day in each has its year, unless all are of this
+  one.
 - **It answers to a finger, a pointer and the arrow keys**: the stripe rises, and the purchase is named.
 - **A few purchases carry their own words**: up to nine say what was paid, the day and the coin inside the stripe, where
   there is room. Past four hundred purchases, a stripe is a month.

@@ -490,35 +490,34 @@ yet. Each one's stories show it in every state built, in light and dark.
   only as the button does. With text at 200 % and two fields side by side on a phone, a long month is wider than its
   place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
-- **Strip**: the purchases still held, one stripe each, the oldest at the left, always with the `line` that explains it.
-  Above 400 purchases a stripe is a month (`docs/DOMAIN.md` §3.16): its name says the month and how many purchases, and
-  its link opens Holdings at that month and not the purchase whose id it has. The picture is `--strip-height` high with
-  `--strip-rise` kept free above it, where a `raised` stripe goes; that one is at least 5 px wide. `raised` takes a
-  stripe's id; for a purchase in a month's stripe the caller finds it through `purchases` of `purchaseStrip`'s stripes.
-  From below the picture holds the stripes in their shades, the seams (solid, at 60 % and at 17 % of the ground's
-  colour) and the raised stripe, out of sight until it is raised. The years stand under it in a row of their own, which
-  a `bare` strip leaves out. Ticks are 1.5 px wide, 7 px long with a name and 5 without. While there are at most nine
-  purchases and the caller gives the `words` of each, a stripe says its amount, its day and its coin on three lines, and
-  no years stand below. A stripe too narrow for its three lines stays without, and when that is half of them or more,
-  none speaks and the years are back. A raised stripe takes its words along. While amounts are hidden a bar stands for
-  each, the day and the coin stay, and nothing moves, since the room is reckoned for the bar as well. An empty strip is
-  the first shade at 26 % with its `hollow` words over it, and it grows when they wrap. The server draws for 320 px and
-  writes places and widths as parts of the width, so its picture fits any page; the browser measures before the first
-  paint and draws in px. A script changes the height neither of the picture nor of an empty strip, but it can take the
-  row of years away: the server settles for 320 px whether the stripes speak, and on a wider page they may speak only
-  once a script has run. What stands below then moves up by that row. So a page that a server draws with at most nine
-  purchases keeps the row's room, or its strip is `bare`. At 200 % text two years' names drawn by the server can overlap
-  until a script has run. The picture is hidden from a screen reader. Over it, and over the years where they stand, lies
-  a list of the stripes, unseen: one named link each, or a button in a sample. So a screen reader's cursor stands where
-  the purchase is, a click is the browser's own, and the focus brings the strip into sight; one hidden pixel in a corner
-  would let Safari scroll it out. The focus ring goes round the whole list, 1 px outside, since ink on the darkest
-  shades cannot be seen. While somebody raises a stripe, its link takes the place of everything that is given as `line`,
-  whose room stays. The sentence above the strip is the screen's: `onShow` gives it the id of the stripe that somebody
-  raises, and null once it is down again. How the strip answers is `docs/UX.md` §10. Where everything stands is in
-  `packages/ui/src/lib`: `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts`. What the browser
-  measures, and what makes it measure again, is `strip-measure.ts`; what answers a finger, a mouse and the keys is
-  `read-strip.ts`. Not built: more than one raised stripe at a time (a month, a transfer), and the pale stripe of a
-  purchase that is not saved yet. The changes that build those screens bring them.
+- **Strip**: the purchases still held, one stripe each, the oldest at the left, with the `line` that explains it. Above
+  400 purchases a stripe is a month (`docs/DOMAIN.md` §3.16): its name says the month and how many purchases, and it
+  opens what `docs/UX.md` §4 says, not the purchase whose id it has. `raised` is the id of a stripe that stands up while
+  nobody touches the strip; for a purchase in a month's stripe the caller finds it through `purchases` of
+  `purchaseStrip`'s stripes. What a finger, a mouse or the keys raise, the strip handles itself: `onShow` gives the
+  screen that stripe's id, for the sentence above, and null once it is down. While somebody raises a stripe that has
+  `open`, a link with those words stands in place of the whole `line`, the oldest purchase's age too if given there; the
+  room stays. With at most nine purchases and the `words` of each, a stripe says its amount, its day and its coin on
+  three lines, and no years stand below. A `bare` strip never has the row of years, and an empty one shows its `hollow`
+  words. Not built: more than one stripe up at a time (a month, a transfer), and the pale stripe of an unsaved purchase.
+
+  The picture is `--strip-height` high with `--strip-rise` kept free above it, where a stripe goes that stands up; that
+  one is at least 5 px wide and takes its words along. From below it holds the stripes in their shades, the seams
+  (solid, at 60 % and at 17 % of the ground's colour) and the stripe that stands up, out of sight until one does. The
+  years stand in a row under it. Ticks are 1.5 px wide, 7 px long with a name and 5 without. A stripe too narrow for its
+  three lines stays without, and when that is half of them or more, none speaks and the years are back. While amounts
+  are hidden a bar stands for each, the day and the coin stay, and nothing moves. An empty strip is the first shade at
+  26 %, and it grows when its words wrap. The server draws for 320 px and writes places and widths as parts of the
+  width, which fits any page; the browser measures before the first paint and draws in px. A script changes the height
+  neither of the picture nor of an empty strip, but with at most nine purchases it can take the row of years away or
+  bring it in: the server settles for 320 px and text at 100 % whether the stripes speak. So a page that a server draws
+  with so few purchases sets that row's room aside itself, or its strip is `bare`. At 200 % text two years' names drawn
+  by the server can overlap until a script has run. The picture is hidden from a screen reader. Over it and the years
+  lies a list of the stripes, unseen: one named link each, or a button in a sample. So a screen reader's cursor stands
+  where the purchase is, a click is the browser's own, and the focus brings the strip into sight. The focus ring goes
+  round the whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`,
+  `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands,
+  `strip-measure.ts` what the browser measures and when, and `read-strip.ts` how it answers (`docs/UX.md` §10).
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
