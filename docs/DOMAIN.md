@@ -2128,11 +2128,14 @@ never touches the headline: `docs/UX.md` §7.
 - **`worthByYear`**, the table beside the chart, has a row for each calendar year of purchase of which units of a coin
   with a price are held, a year without a cost too. The oldest year comes first, and `years` are the full years of its
   oldest purchase still held. `unknown` counts a row's purchases whose cost nobody knows, and `invested` leaves them
-  out. When that is all of the row's `purchases`, `invested` is 0, and the screen says that it is not known and not €0.
-  A row's cents follow the bands' rule with years in place of bands, so the rows add up to the foot, which is `against`
-  and `value` of `recordWorth` (§3.18). It is `null` when nothing held has a price.
+  out. When that is all of the row's `purchases`, `invested` is 0, and the screen says that it is not known and not €0,
+  as it does in the foot when that is so of every row. A row with both kinds gives the cost that is known, and the
+  screen says how many units have none (§3.17). A row's cents follow the bands' rule with years in place of bands, so
+  the rows add up to the foot, which is `against` and `value` of `recordWorth` (§3.18). It is `null` when nothing held
+  has a price.
 - **The table opens** by itself when it has at least two rows and the value is over eight times what was invested.
-  Exactly eight times stays closed.
+  Exactly eight times stays closed. This value counts the units of unknown cost: the chart draws them too, and beside
+  them the other years are as hard to read.
 
 Every day has a point up to 29 December 2026, all values are equal, and only the first day has a movement:
 
