@@ -97,10 +97,25 @@ for (const path of PAGES)
     expect(overlaps).toEqual([]);
   });
 
-for (const path of PAGES)
-  test(`${path}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
+/** What the owner fills in later: an address has no space to break at, as its mark has. */
+const ADDRESS = 'contact@proofofcalm.com';
+const LARGE = [
+  ...PAGES.map((path) => ({ path, filled: false })),
+  ...PAGES.filter((path) => path !== PAGES[0]).map((path) => ({ path, filled: true })),
+];
+for (const { path, filled } of LARGE)
+  test(`${path}${filled ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
     page,
   }) => {
+    if (filled) {
+      await page.route(`**${path}`, async (route) => {
+        const response = await route.fetch();
+        const html = await response.text();
+        const body = html.replace(/\[Owner: [^\]]*e-mail\]/g, ADDRESS);
+        expect(body.split(ADDRESS).length - 1, 'the addresses of the page').toBeGreaterThanOrEqual(4);
+        await route.fulfill({ response, body });
+      });
+    }
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
     await page.evaluate(() => {

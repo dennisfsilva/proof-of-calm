@@ -30,7 +30,7 @@ export function PageMain({ title, lead, note, aside, children }: PageMainProps) 
       >
         {title}
       </h1>
-      <p className="mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]">
+      <p className="wrap-break-word mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]">
         {lead}
       </p>
       {note && (
