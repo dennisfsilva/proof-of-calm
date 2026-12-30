@@ -611,8 +611,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   and each comes back to its own place. The dots, the line and the 6 px grow with the text. At rest nothing of this is
   seen, on the last day either. A screen reader finds a slider with the caller's words for each point, and focus from
   the keys puts the ring around the picture. The line stays on its day when the chart is drawn again, and goes back to
-  rest when that day is no longer in the picture or the picture begins on another day. `read-worth.ts` moves it, on a
-  page without React too.
+  rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
+  the caller hears of it. `read-worth.ts` moves it, on a page without React too.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
