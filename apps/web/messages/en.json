@@ -235,7 +235,7 @@
     },
     "contact": {
       "title": "Contact",
-      "lead": "Write to {email}. A person reads what you write and answers it, in Portuguese or in English.",
+      "lead": "Write to <mail>{email}</mail>. A person reads what you write and answers it, in Portuguese or in English.",
       "description": "A person reads what you write and answers it, in Portuguese or in English.",
       "write": {
         "title": "What to write about",
@@ -262,7 +262,7 @@
       },
       "privacy": {
         "title": "Your data",
-        "p1": "Questions about your data go to {privacyEmail}. <link>Privacy</link> says what {product} processes, and why."
+        "p1": "Questions about your data go to <mail>{privacyEmail}</mail>. <link>Privacy</link> says what {product} processes, and why."
       },
       "security": {
         "title": "Security",
@@ -271,7 +271,7 @@
       },
       "dsa": {
         "title": "Digital Services Act",
-        "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at {dsaEmail}, in Portuguese or English."
+        "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at <mail>{dsaEmail}</mail>, in Portuguese or English."
       }
     }
   },
