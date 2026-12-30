@@ -302,11 +302,12 @@ export const Keys: Story = {
   },
 };
 
-/** What is wider than its place, or lies on the words beside it. */
+/** What is wider than its place, lies on the words beside it, or comes nearer than 2 px to the frame. */
 const crowded = (canvas: Element) =>
   places(canvas).flatMap((place) => {
     const room = box(place);
     const frame = place.clientLeft;
+    const edge = frame > 0 ? frame + 2 : 0;
     return shown(place)
       .map((part) => {
         const range = document.createRange();
@@ -317,19 +318,22 @@ const crowded = (canvas: Element) =>
       })
       .filter(
         ({ left, right, top, bottom }) =>
-          left < room.left + frame - 0.1 || right > room.right - frame + 0.1 || top < room.top || bottom > room.bottom,
+          left < room.left + edge - 0.1 || right > room.right - edge + 0.1 || top < room.top || bottom > room.bottom,
       )
-      .map(({ words, width }) => `${words}: ${width} in ${room.width - 2 * frame}`);
+      .map(({ words, width }) => `${words}: ${width} in ${room.width - 2 * edge}`);
   });
 
-/** The calendar on a phone's page, whose sides grow with the text: 30 days with two digits on every kind of day. */
+/**
+ * The calendar on a phone's page, whose sides grow with the text: two digits on every kind of day, and today on the
+ * 20th, the widest number in Besley.
+ */
 const PAGE = {
   args: {
-    weeks: weeksOf('2027-01-10', [
-      ['2026-12-14', 50],
+    weeks: weeksOf('2027-01-20', [
       ['2026-12-28', 50],
       ['2027-01-01', 50],
-      ['2027-01-10', 50],
+      ['2027-01-12', 50],
+      ['2027-01-20', 50],
     ]),
   },
   render: (args) => (
@@ -376,7 +380,7 @@ export const Phones: Story = {
       setPage(canvasElement, page, 100);
       await expect(measured(canvasElement), String(page)).toEqual(near({ room, width, height: 44, across, down: 5 }));
       await expect(crowded(canvasElement), String(page)).toEqual([]);
-      await expect(shown(on(canvasElement, '14 Dec')), String(page)).toHaveLength(2);
+      await expect(shown(on(canvasElement, '28 Dec')), String(page)).toHaveLength(2);
       const whole = calendar(canvasElement);
       await expect(whole.scrollWidth, String(page)).toBeLessThanOrEqual(whole.clientWidth);
     }
@@ -399,9 +403,35 @@ export const LargeText: Story = {
       setPage(canvasElement, page, text);
       await expect(measured(canvasElement), name).toEqual(near({ room, width, height, across, down: 5 }));
       await expect(crowded(canvasElement), name).toEqual([]);
-      await expect(shown(on(canvasElement, '14 Dec')), name).toHaveLength(months ? 2 : 1);
+      await expect(shown(on(canvasElement, '28 Dec')), name).toHaveLength(months ? 2 : 1);
       const whole = calendar(canvasElement);
       await expect(whole.scrollWidth, name).toBeLessThanOrEqual(whole.clientWidth);
     }
+  },
+};
+
+/** The 31 days of March, each of them today: with a purchase, then without. */
+const EACH = [true, false].flatMap((bought) =>
+  weeksOf('2026-03-31', [['2026-03-01', 50]], { sample: true }).map((week) =>
+    week.map((day) => day && { ...day, bought, today: true, name: () => `${day.day} March, today` }),
+  ),
+);
+
+export const TodayOnEachDay: Story = {
+  ...PAGE,
+  name: 'Today on each day of a month',
+  args: { label: 'March 2026', weeks: EACH },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await expect(places(canvasElement).filter((place) => place.clientLeft === 2)).toHaveLength(62);
+    for (const page of [320, 360, 375, 390, 430, 1280])
+      for (const text of [100, 125, 150, 200]) {
+        setPage(canvasElement, page, text);
+        await expect(crowded(canvasElement), `${page} at ${text} %`).toEqual([]);
+      }
+    // As drawn, while the text has its own size.
+    setPage(canvasElement, 390, 100);
+    const sizes = [0, 1].map((at) => getComputedStyle(places(canvasElement)[at * 42 + 6] as Element).fontSize);
+    await expect(sizes).toEqual(['20px', '17.5px']);
   },
 };

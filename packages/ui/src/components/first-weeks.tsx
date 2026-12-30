@@ -35,13 +35,16 @@ const GRID = 'grid grid-cols-7 gap-x-[clamp(2px,(100%-308px)/6,5px)] gap-y-[5px]
 // Over its neighbours when it grows, and when it has the focus, whose ring they would cover.
 const OPENS = 'no-underline hover:z-1 focus-visible:z-1';
 
-// The numbers grow with the text until two digits fill a day.
+// The numbers grow with the text until two digits fill a day, and today's until they are 2 px from its frame: "20" is
+// 1.25 em wide in the serif, and any two figures 1.04 em in the other face.
 const PLAIN = 'text-[length:min(var(--type-lead),10cqi)]';
-const BOUGHT = 'bg-age-0 font-serif font-strong text-[length:min(var(--type-title),10cqi)] text-on-age-0';
+const PLAIN_TODAY = 'font-strong text-[length:min(var(--type-lead),9.5cqi)] text-ink';
+const BOUGHT = 'text-[length:min(var(--type-title),10cqi)]';
+const BOUGHT_TODAY = 'text-[length:min(var(--type-title),8cqi)]';
 
 function look({ bought, today, later }: FirstWeeksDay): string {
-  if (bought) return BOUGHT;
-  if (today) return cn(PLAIN, 'font-strong text-ink');
+  if (bought) return cn('bg-age-0 font-serif font-strong text-on-age-0', today ? BOUGHT_TODAY : BOUGHT);
+  if (today) return PLAIN_TODAY;
   return cn(PLAIN, later ? 'text-ink-3' : 'text-ink-2');
 }
 
