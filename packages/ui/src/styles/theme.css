@@ -159,6 +159,12 @@
   --text-intro: var(--type-intro);
   --text-intro--line-height: var(--type-intro-leading);
   --text-intro--letter-spacing: var(--type-intro-tracking);
+  --text-long: var(--type-long);
+  --text-long--line-height: var(--type-long-leading);
+  --text-long--letter-spacing: var(--type-long-tracking);
+  --text-chapter: var(--type-chapter);
+  --text-chapter--line-height: var(--type-chapter-leading);
+  --text-chapter--letter-spacing: var(--type-chapter-tracking);
 
   /* The families are set in the block below; no face is loaded to 700, so there is no bold. */
   --font-*: initial;
