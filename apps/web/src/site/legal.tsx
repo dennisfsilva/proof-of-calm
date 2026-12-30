@@ -112,10 +112,10 @@ export function LegalLink({ slug }: { slug: LegalSlug }) {
 }
 
 /** The closing line of a drafted page: its version and the date the owner publishes it, in English but in pt-PT. */
-export function LegalVersion() {
+export function LegalVersion({ className = 'text-13 text-ink-2' }: { className?: string }) {
   const language = useSiteLanguage();
   return (
-    <p className="text-13 text-ink-2" lang={englishLang(language, 'legal.version')}>
+    <p className={className} lang={englishLang(language, 'legal.version')}>
       {siteTranslator('legal', language)('version', legalValues(ownerValues(language)))}
     </p>
   );
