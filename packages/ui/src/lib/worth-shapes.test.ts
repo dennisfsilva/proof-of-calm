@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Shape } from './shape';
 import { randomWorths } from './worth.testing';
 import type { WorthShape } from './worth-layout';
-import { WORTH_SERVER_FRAME, worthBox, worthPicture } from './worth-shapes';
+import { HAND_AT_REST, handShapes, WORTH_SERVER_FRAME, worthBox, worthPicture } from './worth-shapes';
 import type { WorthFrame, WorthWords } from './worth-words';
 
 const frame = (width: number, height: number, text = 1): WorthFrame => ({
@@ -110,15 +110,14 @@ describe('worthPicture', () => {
       bands: [{ years: 0, values: [654_321.09] }],
       steps: [{ day: 10, against: 543_219.87 }],
     };
-    const { layout: _, ...drawn } = worthPicture(
-      shape,
-      WORTH_SERVER_FRAME,
-      { ...SAID, highest: { at: 0, text: 'Highest' } },
-      false,
-    );
+    const {
+      layout: _,
+      words: __,
+      ...drawn
+    } = worthPicture(shape, WORTH_SERVER_FRAME, { ...SAID, highest: { at: 0, text: 'Highest' } }, false);
     const written = flat(Object.values(drawn).flat()).map(({ attrs }) => attrs);
     expect(JSON.stringify(written)).not.toMatch(/987|654|321|543|219/);
-    expect(written.flatMap(Object.keys).filter((name) => name.includes('-'))).toEqual([]);
+    expect(written.flatMap(Object.keys).filter((name) => /^(?!data-).*-/.test(name))).toEqual([]);
   });
 
   it('writes only numbers, at any width, height and text', () => {
@@ -129,6 +128,138 @@ describe('worthPicture', () => {
       expect(all).toMatch(/^[MLHVZ\d. ]+$/);
       expect(line).toHaveLength(2);
     });
+  });
+});
+
+describe('handShapes', () => {
+  const read = (index: number, shape = TWO, at = frame(390, 206), words = SAID) =>
+    handShapes(worthPicture(shape, at, words, false), shape, index, at);
+  const attrsAt = (index: number, shape = TWO, at = frame(390, 206)) =>
+    read(index, shape, at).shapes.map(({ attrs }) => attrs);
+
+  it('veils what comes after the day, down to the floor', () => {
+    expect([0, 1, 2].map((index) => attrsAt(index)[0])).toMatchObject([
+      { x: 0, y: 0, width: 390, height: 179 },
+      { x: 195, y: 0, width: 195, height: 179 },
+      { x: 390, y: 0, width: 0, height: 179 },
+    ]);
+    expect(attrsAt(1)[0]).toMatchObject({ opacity: 0.62, class: 'fill-background' });
+  });
+
+  it('draws the line on whole px and inside the picture, wider with the text', () => {
+    for (const text of [1, 1.5, 2])
+      for (const width of [320, 390, 391.4])
+        for (const index of [0, 1, 2]) {
+          const line = attrsAt(index, TWO, frame(width, 206 * text, text))[1];
+          const [x, wide] = [Number(line?.x), Number(line?.width)];
+          expect(wide).toBe(1.25 * text);
+          expect(Number.isInteger(x)).toBe(true);
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(x + wide).toBeLessThanOrEqual(width);
+          // As near to its day as whole px let it.
+          expect(Math.abs(x + wide / 2 - (width * index) / 2)).toBeLessThan(wide / 2 + 1);
+          expect(line).toMatchObject({ y: 0, height: 206 * text - 27 * text, class: 'fill-ink' });
+        }
+  });
+
+  it('puts the hollow dot on what was paid by then and the other on the worth', () => {
+    const { layout } = worthPicture(TWO, frame(390, 206), SAID, false);
+    for (const [index, value, against] of [
+      [0, 50, 50],
+      [1, 80, 70],
+      [2, 70, 70],
+    ] as const) {
+      const { x } = layout.at[index] ?? { x: Number.NaN };
+      expect(attrsAt(index).slice(2)).toMatchObject([
+        { cx: x, cy: layout.y(against), r: 4, class: expect.stringMatching(/^fill-background stroke-ink /) },
+        { cx: x, cy: layout.y(value), r: 5.5, class: expect.stringMatching(/^fill-ink stroke-background /) },
+      ]);
+    }
+    expect(attrsAt(1, TWO, frame(390, 412, 2)).map(({ r }) => r)).toEqual([undefined, undefined, 8, 11]);
+  });
+
+  it('has no hollow dot before the first cost that is known', () => {
+    const late: WorthShape = { ...TWO, steps: [{ day: 5, against: 70 }] };
+    expect([0, 1].map((index) => attrsAt(index, late)[2]?.r)).toEqual([0, 4]);
+    expect(attrsAt(0, late)[3]?.r).toBe(5.5);
+  });
+
+  it('is the same parts with the same attributes for every point and at rest, where none is seen', () => {
+    const parts = (shapes: readonly Shape[]) => shapes.map(({ tag, attrs }) => [tag, Object.keys(attrs), attrs.class]);
+    let count = 0;
+    for (const { shape, box } of randomWorths(40)) {
+      const at = frame(box.end, 206);
+      const picture = worthPicture(shape, at, wordsAt(), false);
+      for (const index of [0, shape.points.length >> 1, shape.points.length - 1]) {
+        const { shapes } = handShapes(picture, shape, index, at);
+        expect(parts(shapes)).toEqual(parts(HAND_AT_REST));
+        for (const { attrs } of shapes)
+          for (const value of Object.values(attrs)) if (typeof value === 'number') expect(value).not.toBeNaN();
+        count += 1;
+      }
+      expect(handShapes(picture, shape, -1, at)).toEqual({ shapes: HAND_AT_REST, away: [] });
+    }
+    expect(count).toBe(120);
+    expect(HAND_AT_REST.map(({ attrs }) => attrs.width ?? attrs.r)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('puts the note away on every day, and another word from 6 px beside it on', () => {
+    // A name of 80 px and euros of 40, with a day in the middle of each px.
+    const daily: WorthShape = {
+      ...TWO,
+      to: 390,
+      points: Array.from({ length: 390 }, (_, at) => ({ day: at + 0.5, value: 80 })),
+      bands: [{ years: 0, values: Array.from({ length: 390 }, () => 80) }],
+      steps: [{ day: 0, against: 40 }],
+    };
+    for (const text of [1, 2]) {
+      const at = {
+        ...frame(390, 206 * text, text),
+        measure: { note: () => 120, name: () => 80, small: () => 40 },
+      };
+      const picture = worthPicture(daily, at, SAID, false);
+      expect(picture.words.map(({ word }) => word)).toEqual(expect.arrayContaining(['name', 'euro-0']));
+      for (const { word, left, right } of picture.words) {
+        const days = daily.points.flatMap(({ day }, index) =>
+          handShapes(picture, daily, index, at).away.includes(word) ? [day] : [],
+        );
+        const near = daily.points.flatMap(({ day }) => (day > left - 6 * text && day < right + 6 * text ? [day] : []));
+        expect(near.length).toBeGreaterThan(40);
+        expect(days).toEqual(near);
+      }
+      expect(daily.points.every((_, index) => handShapes(picture, daily, index, at).away[0] === 'note')).toBe(true);
+    }
+  });
+
+  it('knows where each word stands by the name it has in the page, the name’s ground with it', () => {
+    let grounds = 0;
+    for (const { shape, box } of randomWorths(120)) {
+      const lines = [0.5, 1].map((part) => ({ at: shape.top * part, text: '€1,000' }));
+      const at = frame(box.end, 206);
+      const { words, amounts, name } = worthPicture(shape, at, { ...SAID, highest: null, lines }, false);
+      expect(words.flatMap(({ word }) => (word === 'name' ? [] : [word]))).toEqual(
+        amounts.map(({ attrs }) => attrs['data-word']),
+      );
+      for (const { word, left, right } of words) {
+        const own = word === 'name' ? name : amounts.filter(({ attrs }) => attrs['data-word'] === word);
+        const [said] = texts(own);
+        const from = Number(said?.attrs.x);
+        const ground = word === 'name' ? own.find(({ tag }) => tag === 'rect')?.attrs : undefined;
+        if (ground) {
+          grounds += 1;
+          const start = from + Number(/translate\((.*)\)/.exec(String(ground.transform))?.[1]);
+          expect(left).toBeCloseTo(start);
+          const drawn = Number(String(ground.width).replace('em', '')) * at.size.name;
+          expect(Math.abs(right - start - drawn)).toBeLessThan(1);
+        } else {
+          const { measure, size } = at;
+          const part = word === 'name' ? 'name' : 'small';
+          expect(left).toBe(from);
+          expect(right).toBeCloseTo(from + measure[part](String(said?.inside), size[part]));
+        }
+      }
+    }
+    expect(grounds).toBeGreaterThan(0);
   });
 });
 
