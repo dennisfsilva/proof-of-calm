@@ -180,7 +180,8 @@ describe('the Risk page’s words in each language', () => {
     }
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
     expect(html).toContain('O que o Proof\u{a0}of\u{a0}Calm não faz');
-    expect(html).toContain(lead);
+    // The verb and its pronoun stand on one line, so a tag holds them.
+    expect(html).toContain(lead.replace('perder-se', '<span class="whitespace-nowrap">perder-se</span>'));
   });
 
   // The drawing marks two paragraphs as open: they wait for the app at /app.

@@ -21,6 +21,18 @@ const NOTE = 'text-ink-2 text-small';
 // line fills the target, and a wrapped label keeps the same padding, with its mark beside its first line.
 const WARNING = 'block min-h-target w-fit py-[calc((var(--spacing-target)-1lh)/2)]';
 
+/** A Portuguese verb stays on one line with the pronoun joined to it («perder-se»), as the drawing has it. */
+const verbWhole = (sentence: string) =>
+  sentence.split(/(\p{L}+-se)(?!\p{L})/u).map((part, at) =>
+    at % 2 === 1 ? (
+      <span key={part} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 type OfficialAnchorProps = { link: OfficialLink; className?: string; children: ReactNode };
 function OfficialAnchor({ link, className, children }: OfficialAnchorProps) {
   return (
@@ -45,7 +57,7 @@ export function RiskPage({ falls }: RiskPageProps) {
     <LegalFrame
       page="risk"
       index
-      lead={t('risk.lead')}
+      lead={verbWhole(t('risk.lead'))}
       sections={[
         {
           id: 'falls',

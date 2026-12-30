@@ -99,3 +99,25 @@ for (const { path, table, fall, checked, index } of PAGES) {
     }
   });
 }
+
+// The drawing keeps «perder-se» whole (docs/design-reference/kit/legal-words.js), and a browser breaks at its hyphen.
+test('/pt/risco: at 1280 px the verb of the first sentence stands on one line, its pronoun with it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/pt/risco');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.locator('h1 + p').evaluate((lead) => {
+    const text = document.createTreeWalker(lead, NodeFilter.SHOW_TEXT);
+    for (let node = text.nextNode(); node; node = text.nextNode()) {
+      const start = node.textContent?.indexOf('perder-se') ?? -1;
+      if (start < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + 'perder-se'.length);
+      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+    }
+    return 0;
+  });
+  expect(lines).toBe(1);
+});
