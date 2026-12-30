@@ -202,7 +202,7 @@ POC.legalWords = {
     ],
     checked: [['Link checked {on}.', 'Ligação verificada a {on}.'], ['Links checked {on}.', 'Ligações verificadas a {on}.']],
     falls: {
-      caption: ['Falls from each high to the lowest price after it', 'Quedas de cada máximo até ao preço mais baixo depois dele'],
+      caption: ['Falls from each high to the low that followed', 'Quedas de cada máximo até ao mínimo que se seguiu'],
       head: [['Coin', 'Moeda'], ['Fall', 'Queda'], ['High', 'Máximo'], ['Low', 'Mínimo']],
       source: ['Highest and lowest prices within the day, in US dollars, from Bitcoinity (Mt.\u00a0Gox), Bitstamp, Coinbase, and CoinMarketCap. The falls are Proof of Calm’s own computation.', 'Preços mais altos e mais baixos dentro do dia, em dólares, da Bitcoinity (Mt.\u00a0Gox), da Bitstamp, da Coinbase e da CoinMarketCap. As quedas são um cálculo próprio do Proof of Calm.'],
       /* packages/content/cycles/drawdowns.json as it stands on 2026-11-09: coin, high, low, fall in percent */
