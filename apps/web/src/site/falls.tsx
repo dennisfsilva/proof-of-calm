@@ -62,7 +62,7 @@ export function FallsTable({ rows, language }: FallsTableProps) {
         {...region}
         className="relative -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
       >
-        <table className="nums w-full border-collapse text-body max-[372px]:text-small">
+        <table className="nums mt-4 w-full border-collapse text-body max-[372px]:text-small">
           <caption id={caption} className="sr-only">
             {t('risk.falls.caption')}
           </caption>

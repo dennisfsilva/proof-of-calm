@@ -18,8 +18,8 @@ const SIGNS = ['sign1', 'sign2', 'sign3'] as const;
 const LIST = 'flex max-w-[29.5em] list-disc flex-col ps-[1.25em] marker:text-ink-3';
 const NOTE = 'text-ink-2 text-small';
 // A warning's label pads half of what one line leaves of the touch target above and below it (docs/DESIGN.md §8): one
-// line fills the target exactly, and a wrapped label keeps the same padding.
-const WARNING = 'inline-block py-[calc((var(--spacing-target)-1lh)/2)]';
+// line fills the target, and a wrapped label keeps the same padding, with its mark beside its first line.
+const WARNING = 'block min-h-target w-fit py-[calc((var(--spacing-target)-1lh)/2)]';
 
 type OfficialAnchorProps = { link: OfficialLink; className?: string; children: ReactNode };
 function OfficialAnchor({ link, className, children }: OfficialAnchorProps) {
