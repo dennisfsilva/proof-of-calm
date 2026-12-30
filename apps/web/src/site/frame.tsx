@@ -19,6 +19,12 @@ const OTHER = {
 /** Said in English on every page (docs/BRAND.md). */
 const MOTTO = 'Proof of work. Proof of stake. Proof of calm.';
 const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
+/**
+ * Room at a link's sides that moves no letter, so a short word ("Risk") is 44 px wide as well (docs/DESIGN.md §6). It is
+ * at most half the gap between two links, so their boxes never meet; the header's gap is smaller on the narrowest screens.
+ */
+const FOOT_LINK = '-mx-2 px-2';
+const HEADER_LINK = `${FOOT_LINK} max-[372px]:-mx-1.5 max-[372px]:px-1.5 min-[56.25rem]:text-body`;
 
 function Links({ links, quiet }: { links: readonly FrameLink[]; quiet: boolean }) {
   return links.map(({ label, current = false, className = '', ...link }) => (
@@ -27,7 +33,7 @@ function Links({ links, quiet }: { links: readonly FrameLink[]; quiet: boolean }
       {...link}
       quiet={quiet}
       aria-current={current ? 'page' : undefined}
-      className={`${EMPHASIS} ${quiet ? 'min-[56.25rem]:text-body' : '[nav>&]:font-medium'} ${className}`}
+      className={`${EMPHASIS} ${quiet ? HEADER_LINK : `${FOOT_LINK} [nav>&]:font-medium`} ${className}`}
     >
       {label}
     </TextLink>
@@ -95,7 +101,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
           className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7"
         >
           <Links quiet links={[...pricing, ...built('help', t('frame.help'), 'max-[56.25rem]:hidden')]} />
-          {otherLanguage('min-[56.25rem]:text-body')}
+          {otherLanguage(HEADER_LINK)}
         </nav>
       </header>
       {children}
@@ -117,7 +123,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
             )}
             <nav aria-label={t('frame.more')} className="flex flex-wrap gap-x-5.5 min-[56.25rem]:justify-end">
               <Links quiet={false} links={more} />
-              {otherLanguage('')}
+              {otherLanguage(FOOT_LINK)}
             </nav>
           </div>
         </div>

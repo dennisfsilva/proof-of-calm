@@ -22,6 +22,39 @@ test('a wrong address answers 404 with the page in the new look, no script and n
   expect(await page.evaluate(cspViolations)).toEqual([]);
 });
 
+test('every link of the header and the foot is a target of 44 × 44 px, and no two of them overlap', async ({
+  page,
+}) => {
+  await page.goto('/no-such-page');
+  await page.evaluate(() => document.fonts.ready);
+  const boxes = await page.locator('header a, footer a').evaluateAll((links) =>
+    links
+      .filter((link) => link.checkVisibility())
+      .map((link) => {
+        const { left, right, top, bottom, width, height } = link.getBoundingClientRect();
+        return { label: link.textContent, left, right, top, bottom, width, height };
+      }),
+  );
+  expect(boxes.length).toBeGreaterThan(5);
+  for (const { label, width, height } of boxes) {
+    expect(width, `the width of ${label}`).toBeGreaterThanOrEqual(TARGET);
+    expect(height, `the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
+  }
+  // Two boxes may share an edge, whose place is a fraction of a pixel.
+  const EDGE = 0.05;
+  const overlaps = boxes.flatMap((a, index) =>
+    boxes
+      .slice(index + 1)
+      .filter(
+        (b) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > EDGE &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > EDGE,
+      )
+      .map((b) => `${a.label} and ${b.label}`),
+  );
+  expect(overlaps).toEqual([]);
+});
+
 test('at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/no-such-page');
