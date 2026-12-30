@@ -1,0 +1,452 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readWorth } from './read-worth';
+import { layWorth } from './worth-layout';
+
+// A point every 10 px, in a picture that begins 7 px from the window's side. Real fingers and rings are in the stories.
+
+const LEFT = 7;
+const layoutOf = (count: number) =>
+  layWorth(
+    {
+      from: 0,
+      to: count - 1,
+      top: 100,
+      points: Array.from({ length: count }, (_, day) => ({ day, value: 50 })),
+      bands: [],
+      steps: [],
+    },
+    { end: (count - 1) * 10, height: 120, above: 10, below: 10 },
+  );
+
+let count = 30;
+let currency = 'euros';
+let chart: ReturnType<typeof readWorth>;
+const show = vi.fn();
+const say = vi.fn((index: number) => `Day ${index} in ${currency}`);
+const hand = vi.fn((index: number) => ({
+  shapes: [
+    { tag: 'rect', attrs: { x: index * 10, width: 5 } },
+    { tag: 'circle', attrs: { cx: index * 10 } },
+  ] as const,
+  away: index === 3 ? ['note', 'name'] : ['note'],
+}));
+const outside = vi.fn();
+
+const part = (id: string) => document.getElementById(id) as HTMLElement;
+const input = () => part('input') as HTMLInputElement;
+const group = () => part('hand');
+/** The point that the hand stands on; null at rest. */
+const up = () => (group().hasAttribute('data-up') ? Number(group().firstElementChild?.getAttribute('x')) / 10 : null);
+const away = () => [...document.querySelectorAll('[data-away]')].map((words) => words.getAttribute('data-word'));
+/** What a screen reader is told: the input's place, its end and the words. */
+const told = () => [input().value, input().max, input().getAttribute('aria-valuetext')];
+
+const key = (name: string, held: KeyboardEventInit = {}) => {
+  const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...held });
+  (document.activeElement ?? document.body).dispatchEvent(event);
+  return event;
+};
+/** On the middle of a point, unless `aside` says how many px beside it. */
+const pointer = (type: string, index: number, pointerType: string, { to = 'picture', aside = 0 } = {}) =>
+  part(to).dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: type !== 'pointerleave',
+      clientX: LEFT + index * 10 + aside,
+      pointerType,
+    }),
+  );
+const mouse = (index: number) => pointer('pointermove', index, 'mouse');
+const mouseLeaves = () => pointer('pointerleave', 0, 'mouse');
+const tap = (index: number) => {
+  pointer('pointerdown', index, 'touch');
+  pointer('pointerup', index, 'touch');
+};
+/** A screen reader sets the value itself, and the browser says so. */
+const setByReader = (index: number) => {
+  input().value = String(index);
+  input().dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+function start(points: number) {
+  count = points;
+  currency = 'euros';
+  document.body.innerHTML = `
+    <button id="before"></button>
+    <div id="around" tabindex="-1"><div id="chart">
+      <div id="picture" data-slot="worth-picture">
+        <svg><text data-word="name"></text><text data-word="note"></text>
+          <g id="hand" data-slot="worth-hand"><rect /><circle /></g></svg>
+        <input id="input" type="range" />
+      </div>
+      <button id="inside"></button>
+    </div></div>
+    <button id="after"></button>`;
+  part('picture').getBoundingClientRect = () => new DOMRect(LEFT, 0, count * 10, 120);
+  part('around').addEventListener('keydown', outside);
+  const layout = () => layoutOf(count);
+  chart = readWorth(part('chart'), { layout, hand, say, show });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  start(30);
+});
+
+afterEach(() => {
+  chart.destroy();
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+describe('at rest', () => {
+  it('the input stands on the last point and says it, and nothing lies over the picture', () => {
+    expect(told()).toEqual(['29', '29', 'Day 29 in euros']);
+    expect([up(), away()]).toEqual([null, []]);
+    expect(show).not.toHaveBeenCalled();
+    expect(hand).not.toHaveBeenCalled();
+  });
+
+  it('the focus alone reads nothing', () => {
+    input().focus();
+    expect(up()).toBeNull();
+  });
+});
+
+describe('a point that is read', () => {
+  it('has the hand on it, its words in the input, and the words that give way to it', () => {
+    mouse(3);
+    expect([up(), away(), told()]).toEqual([3, ['name', 'note'], ['3', '29', 'Day 3 in euros']]);
+    expect(group().innerHTML).toBe('<rect x="30" width="5"></rect><circle cx="30"></circle>');
+    mouse(4);
+    expect([up(), away(), told()]).toEqual([4, ['note'], ['4', '29', 'Day 4 in euros']]);
+    mouseLeaves();
+    expect([up(), away(), told()]).toEqual([null, [], ['29', '29', 'Day 29 in euros']]);
+    expect(show.mock.calls).toEqual([[3], [4], [null]]);
+  });
+
+  it('is shown once, however often it is read', () => {
+    mouse(3);
+    pointer('pointermove', 3, 'mouse', { aside: 4 });
+    pointer('pointerdown', 3, 'mouse');
+    expect(show.mock.calls).toEqual([[3]]);
+    expect(hand).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the keys', () => {
+  it('start from the last point, and the browser takes no step of its own', () => {
+    for (const [name, index] of [
+      ['PageDown', 17],
+      ['ArrowLeft', 28],
+      ['Home', 0],
+      ['End', 29],
+    ] as const) {
+      input().focus();
+      expect(key(name).defaultPrevented, name).toBe(true);
+      expect(up(), name).toBe(index);
+      chart.rest();
+    }
+  });
+
+  it('go on from the point that is read, and stop at the ends', () => {
+    input().focus();
+    const seen = ['Home', 'ArrowLeft', 'ArrowRight', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'ArrowRight'];
+    expect(seen.map((name) => [key(name).defaultPrevented, up()])).toEqual(
+      [0, 0, 1, 13, 12, 13, 29, 29].map((index) => [true, index]),
+    );
+  });
+
+  it('are the browser’s with a modifier, and so are the others', () => {
+    input().focus();
+    key('Home');
+    for (const held of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'])
+      for (const name of ['ArrowRight', 'End', 'Escape'])
+        expect(key(name, { [held]: true }).defaultPrevented, `${held} ${name}`).toBe(false);
+    for (const name of ['Enter', 'Tab', 'a']) expect(key(name).defaultPrevented, name).toBe(false);
+    expect(up()).toBe(0);
+  });
+
+  it('rest with Escape, which goes on to what lies around only when nothing was read', () => {
+    input().focus();
+    key('Home');
+    outside.mockClear();
+    key('Escape');
+    expect([up(), document.activeElement]).toEqual([null, input()]);
+    expect(outside).not.toHaveBeenCalled();
+    key('Escape');
+    expect(outside).toHaveBeenCalledTimes(1);
+    key('ArrowLeft');
+    expect(up()).toBe(28);
+  });
+});
+
+describe('a screen reader', () => {
+  it('sets a value, and the next key goes on from there', () => {
+    input().focus();
+    setByReader(28);
+    expect([up(), told()]).toEqual([28, ['28', '29', 'Day 28 in euros']]);
+    setByReader(27);
+    expect(up()).toBe(27);
+    key('ArrowLeft');
+    expect(up()).toBe(26);
+    expect(show.mock.calls).toEqual([[28], [27], [26]]);
+  });
+});
+
+describe('the focus', () => {
+  it('that goes elsewhere puts the point to rest', () => {
+    input().focus();
+    key('Home');
+    part('inside').focus();
+    expect(up()).toBe(0);
+    part('after').focus();
+    expect(up()).toBeNull();
+  });
+
+  // Where a press leads the focus: to nothing, or to a panel around the chart that can hold it.
+  it('that a press on the picture takes away changes nothing', () => {
+    input().focus();
+    tap(10);
+    input().blur();
+    expect(up()).toBe(10);
+    input().focus();
+    tap(11);
+    part('around').focus();
+    expect(up()).toBe(11);
+  });
+});
+
+describe('a mouse', () => {
+  it('reads the nearest point at once, and rests when it leaves', () => {
+    pointer('pointermove', 5, 'mouse', { aside: 4 });
+    expect(up()).toBe(5);
+    pointer('pointermove', 5, 'mouse', { aside: 6 });
+    expect(up()).toBe(6);
+    pointer('pointerdown', 8, 'mouse');
+    expect(up()).toBe(8);
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+
+  it('gives back the point of the keys when it leaves, while they are there', () => {
+    input().focus();
+    key('PageDown');
+    mouse(5);
+    expect(up()).toBe(5);
+    mouseLeaves();
+    expect([up(), told()]).toEqual([17, ['17', '29', 'Day 17 in euros']]);
+    mouse(5);
+    input().blur();
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+
+  it('gives back nothing that Escape has put to rest', () => {
+    input().focus();
+    key('PageDown');
+    mouse(5);
+    key('Escape');
+    expect(up()).toBeNull();
+    mouse(6);
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+
+  it('is followed by a key from where it reads, and that is the point of the keys then', () => {
+    input().focus();
+    key('Home');
+    mouse(5);
+    key('ArrowRight');
+    expect(up()).toBe(6);
+    mouse(7);
+    mouseLeaves();
+    expect(up()).toBe(6);
+  });
+});
+
+describe('a finger', () => {
+  it('reads after the wait, follows, and what it chose stays until a press elsewhere', () => {
+    pointer('pointerdown', 5, 'touch');
+    vi.advanceTimersByTime(129);
+    expect(up()).toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(up()).toBe(5);
+    pointer('pointermove', 6, 'touch');
+    pointer('pointerup', 6, 'touch');
+    pointer('pointerleave', 6, 'touch');
+    expect(up()).toBe(6);
+    pointer('pointerdown', 0, 'touch', { to: 'inside' });
+    expect(up()).toBe(6);
+    pointer('pointerdown', 0, 'touch', { to: 'after' });
+    expect(up()).toBeNull();
+  });
+
+  it('that scrolls past reads nothing', () => {
+    pointer('pointerdown', 5, 'touch');
+    pointer('pointercancel', 5, 'touch');
+    vi.advanceTimersByTime(1000);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('gives back what was read before it when the page scrolls after all: a tap, or a key', () => {
+    const scroll = () => {
+      pointer('pointerdown', 20, 'touch');
+      vi.advanceTimersByTime(130);
+      expect(up()).toBe(20);
+      pointer('pointercancel', 20, 'touch');
+    };
+    scroll();
+    expect(up()).toBeNull();
+    tap(5);
+    scroll();
+    expect(up()).toBe(5);
+    input().focus();
+    key('ArrowRight');
+    scroll();
+    expect(up()).toBe(6);
+  });
+});
+
+it('answers to each way in after each other, on two neighbours', () => {
+  const ways = {
+    mouse,
+    tap,
+    key: (index: number) => {
+      input().focus();
+      key(index === 5 ? 'ArrowLeft' : 'ArrowRight');
+    },
+    reader: setByReader,
+  };
+  for (const [first, readFirst] of Object.entries(ways))
+    for (const [second, readSecond] of Object.entries(ways)) {
+      input().focus();
+      setByReader(6);
+      readFirst(5);
+      expect(up(), first).toBe(5);
+      readSecond(6);
+      expect([up(), told()], `${first}, then ${second}`).toEqual([6, ['6', '29', 'Day 6 in euros']]);
+      chart.rest();
+    }
+});
+
+describe('a redraw', () => {
+  it('keeps the point, and draws the hand and says the words anew', () => {
+    mouse(5);
+    show.mockClear();
+    group().innerHTML = '<rect /><circle />';
+    currency = 'words only';
+    count = 8;
+    chart.refresh();
+    expect([up(), told()]).toEqual([5, ['5', '7', 'Day 5 in words only']]);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('rests on the new last point when the point is gone', () => {
+    mouse(5);
+    count = 5;
+    chart.refresh();
+    expect([up(), away(), told()]).toEqual([null, [], ['4', '4', 'Day 4 in euros']]);
+    expect(show).toHaveBeenLastCalledWith(null);
+  });
+
+  it('rests on the new last point when there are more', () => {
+    count = 400;
+    chart.refresh();
+    expect(told()).toEqual(['399', '399', 'Day 399 in euros']);
+  });
+
+  it('forgets the point of the keys when that one is gone', () => {
+    input().focus();
+    key('PageDown');
+    mouse(5);
+    count = 10;
+    chart.refresh();
+    expect(up()).toBe(5);
+    mouseLeaves();
+    expect(up()).toBeNull();
+  });
+});
+
+it('puts everything to rest when it is told to, for good', () => {
+  input().focus();
+  key('PageDown');
+  chart.rest();
+  expect([up(), told()]).toEqual([null, ['29', '29', 'Day 29 in euros']]);
+  mouse(5);
+  mouseLeaves();
+  expect(up()).toBeNull();
+});
+
+describe('a chart', () => {
+  it('without a point reads nothing and says nothing', () => {
+    chart.destroy();
+    vi.clearAllMocks();
+    start(0);
+    input().focus();
+    for (const name of ['ArrowLeft', 'End', 'Escape']) key(name);
+    mouse(0);
+    tap(0);
+    setByReader(0);
+    chart.refresh();
+    expect([up(), told()]).toEqual([null, ['0', '0', null]]);
+    for (const heard of [show, say, hand]) expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('that has lost its points no longer says the last one', () => {
+    count = 0;
+    chart.refresh();
+    expect(told()).toEqual(['0', '0', null]);
+  });
+
+  it('with a single point reads that one', () => {
+    chart.destroy();
+    start(1);
+    expect(told()).toEqual(['0', '0', 'Day 0 in euros']);
+    mouse(4);
+    expect(up()).toBe(0);
+    mouseLeaves();
+    input().focus();
+    key('ArrowLeft');
+    expect(up()).toBe(0);
+    key('Escape');
+    expect(up()).toBeNull();
+  });
+});
+
+it('leaves no listener and no timer behind', () => {
+  input().focus();
+  key('Home');
+  // jsdom sets one of its own for a focus.
+  vi.runAllTimers();
+  pointer('pointerdown', 5, 'touch');
+  expect(vi.getTimerCount()).toBe(1);
+  chart.destroy();
+  expect(vi.getTimerCount()).toBe(0);
+  show.mockClear();
+  mouse(5);
+  mouseLeaves();
+  tap(5);
+  pointer('pointercancel', 5, 'touch');
+  expect(key('End').defaultPrevented).toBe(false);
+  setByReader(9);
+  pointer('pointerdown', 0, 'touch', { to: 'after' });
+  part('after').focus();
+  expect(show).not.toHaveBeenCalled();
+  expect(up()).toBe(0);
+});
+
+it('loads no package with it, and nothing of the strip', () => {
+  const files = ['read-worth'];
+  for (const file of files) {
+    const text = readFileSync(join(import.meta.dirname, `${file}.ts`), 'utf8');
+    // A type is gone before a page loads anything.
+    for (const [, path = ''] of text.matchAll(/^(?:import|export) (?!type )[^;]*?'([^']+)';/gm)) {
+      expect(path).toMatch(/^\.\//);
+      if (!files.includes(path.slice(2))) files.push(path.slice(2));
+    }
+  }
+  expect(files.sort()).toEqual(['chart-geometry', 'read-finger', 'read-worth', 'worth-layout']);
+});
