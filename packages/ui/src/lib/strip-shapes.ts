@@ -53,6 +53,9 @@ export type StripPicture = {
 /** The token `--strip-rise` in px: the room above every strip, which a raised stripe fills. */
 export const RISE = 14;
 
+/** A raised stripe and its words, up by the one attribute `data-up`, and down again at once. */
+export const RISES = 'translate-y-(--strip-rise) data-up:translate-y-0 data-up:transition-transform';
+
 /** The type of an amount in a stripe; strip-measure.ts reads it from the page. */
 export const SUM = 'font-serif font-strong tracking-[-0.02em]';
 
@@ -157,7 +160,7 @@ function wordShapes(
       attrs: {
         'data-words': index,
         // Forced colours leave the shade, so they leave the ink that is read on it.
-        class: cn(ageShade(cells[index]?.years ?? 0).ink, 'translate-y-(--strip-rise) *:forced-color-adjust-none'),
+        class: cn(ageShade(cells[index]?.years ?? 0).ink, RISES, '*:forced-color-adjust-none'),
       },
       inside: [hidden ? bar : amount, ...under],
     };

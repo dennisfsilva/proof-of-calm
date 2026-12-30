@@ -47,6 +47,15 @@ describe('Strip without a browser’s measures', () => {
     expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
+  it('raises the words of the raised stripe, and no others', () => {
+    const { container, rerender } = render(strip('b', false, WORDS));
+    const up = () =>
+      [...container.querySelectorAll('[data-words][data-up]')].map((at) => at.getAttribute('data-words'));
+    expect(up()).toEqual(['1']);
+    rerender(strip('gone', false, WORDS));
+    expect(up()).toEqual([]);
+  });
+
   it('holds no figure of an amount while amounts are hidden, on the server either', () => {
     const page = (
       <AmountsHidden hidden word="hidden">

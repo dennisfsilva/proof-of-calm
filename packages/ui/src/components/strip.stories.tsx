@@ -409,7 +409,12 @@ export const LongAmounts: Story = {
 };
 
 export const Raised: Story = {
-  args: { stripes: UNEVEN, line: UNEVEN_LINE, raised: '2025-04-02' },
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      <Strip stripes={UNEVEN} line={UNEVEN_LINE} raised="2025-04-02" />
+      <Strip stripes={NEW} line={NEW_LINE} raised="2026-12-11" />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const [strip] = strips(canvasElement) as [HTMLElement];
     await waitFor(() => expect(drawn(strip)).toBe(true));
@@ -427,6 +432,20 @@ export const Raised: Story = {
     await expect(getComputedStyle(group).transitionDuration).toBe('0s');
     await expect(box(own).top - box(strip).top).toBe(14);
     group.setAttribute('data-up', '');
+
+    // A raised stripe takes its words along by the same attribute, in the same time.
+    await document.fonts.ready;
+    const speaking = strips(canvasElement)[1] as HTMLElement;
+    await waitFor(() => expect(groupsOf(speaking)).toHaveLength(3));
+    const [first, middle, last] = groupsOf(speaking) as [SVGGElement, SVGGElement, SVGGElement];
+    const top = (words: SVGGElement) => box(words.querySelector('text') as Element).top;
+    await waitFor(() => expect(top(first) - top(middle)).toBeCloseTo(14, 3));
+    await expect(top(last)).toBe(top(first));
+    const time = (at: Element) => getComputedStyle(at).transition;
+    await expect(time(middle)).toBe(time(slot(speaking, 'raised')));
+    middle.removeAttribute('data-up');
+    await expect(top(middle)).toBe(top(first));
+    middle.setAttribute('data-up', '');
   },
 };
 
