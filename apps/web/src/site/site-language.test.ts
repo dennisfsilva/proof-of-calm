@@ -77,11 +77,11 @@ const shape = (message: string) =>
 const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
 const data = await loadSiteData('2026-11-15' as CalendarDate);
 // The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
-// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. The page for a wrong address has
-// none in German either.
+// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. Contact and the page for a wrong
+// address have none in German either.
 const COVERED = {
   'pt-PT': ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline', '404'],
-  de: ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline'],
+  de: ['terms', 'privacy', 'risk', 'cookies', '~offline'],
 } as const;
 
 const unescaped = (html: string) =>
@@ -230,7 +230,10 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   // A message the language words as English does (`E-mail`) says nothing about which file a page read.
   const source = new Map(leaves(english));
   const same = new Set(leaves(messages).flatMap(([key, message]) => (source.get(key) === message ? [key] : [])));
-  const translatedOnly = fragments((key) => !englishOnly(key) && !same.has(key));
+  // The name of the file at /.well-known/ is the same in every language, in a sentence of its own in each.
+  const translatedOnly = fragments((key) => !englishOnly(key) && !same.has(key)).filter(
+    (part) => part !== 'security.txt',
+  );
   // The shared owner values are no language's words: a pt-PT page shows them unmarked (legal-pt.test.ts).
   const legalOnly = fragments((key) => englishOnly(key) && !SHARED_OWNER.includes(key));
 
@@ -274,8 +277,8 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   });
 });
 
-it('has no page for a wrong address in German', () => {
-  expect(() => renderSitePage('404', ASSETS, data, 'de')).toThrow('404 has no de page');
+it.each(['404', 'contact'] as const)('has no %s page in German', (name) => {
+  expect(() => renderSitePage(name, ASSETS, data, 'de')).toThrow(`${name} has no de page`);
 });
 
 it('writes the Portuguese checked lines, one for the register and one for all the warnings', () => {

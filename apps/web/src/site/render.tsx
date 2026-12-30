@@ -32,8 +32,16 @@ import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import { SITE_LINKS } from '../../lib/site/old-pages';
-import { LEGAL_PAGES, type LegalPathPt, type LegalSlug, openPaths, PAGES, pageLink } from '../../lib/site/pages';
-import type { SiteLanguage } from '../../lib/site-messages';
+import {
+  LEGAL_PAGES,
+  type LegalPathPt,
+  type LegalSlug,
+  openPaths,
+  PAGES,
+  type PageLanguage,
+  pageLink,
+} from '../../lib/site/pages';
+import { type SiteLanguage, siteTranslator } from '../../lib/site-messages';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
 import { type Rendered, type SiteAssets, siteDocument } from './document';
@@ -249,15 +257,28 @@ function publicPage(
   };
 }
 
-/** The legal pages other than Risk, which reads the site data (docs/LEGAL.md §5). */
-const LEGAL_BODIES: Record<Exclude<LegalSlug, 'risk'>, () => ReactNode> = {
+/** Contact, the first of the legal pages in the public site's look; it has no German. */
+function contact(language: PageLanguage): Rendered {
+  const t = siteTranslator('legal', language);
+  return {
+    title: t('names.contact'),
+    description: t('contact.description'),
+    look: 'site',
+    page: 'contact',
+    body: <ContactPage />,
+  };
+}
+
+type OldLegalSlug = Exclude<LegalSlug, 'risk' | 'contact'>;
+
+/** The legal pages in the planner's look other than Risk, which reads the site data (docs/LEGAL.md §5). */
+const LEGAL_BODIES: Record<OldLegalSlug, () => ReactNode> = {
   terms: TermsPage,
   privacy: PrivacyPage,
   cookies: CookiesPage,
-  contact: ContactPage,
 };
 
-const legal = (slug: Exclude<LegalSlug, 'risk'>, language: SiteLanguage): Rendered => {
+const legal = (slug: OldLegalSlug, language: SiteLanguage): Rendered => {
   const Body = LEGAL_BODIES[slug];
   return {
     title: legalTitle(slug, language),
@@ -315,9 +336,10 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'index') rendered = fromData(home);
   else if (slug === 'risk') rendered = fromData((loaded) => risk(loaded, language));
-  else if (slug !== undefined) rendered = legal(slug, language);
+  // Contact and the page for a wrong address have the languages of the public site, so no German.
+  else if (slug === 'contact' && language !== 'de') rendered = contact(language);
+  else if (slug !== undefined && slug !== 'contact') rendered = legal(slug, language);
   else if (name === '~offline') rendered = offline(language);
-  // The page for a wrong address has the languages of the public site, so no German.
   else if (name === '404' && language !== 'de') rendered = notFound(language);
   else throw new Error(`${name} has no ${language} page`);
   return siteDocument(name, rendered, {

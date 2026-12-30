@@ -106,7 +106,7 @@ const PAGES: readonly Entry[] = [
   { name: 'terms-pt', path: '/pt/termos', heading: sitePt.legal.terms.title },
   { name: 'privacy-pt', path: '/pt/privacidade', heading: sitePt.legal.privacy.title },
   { name: 'cookies-pt', path: '/pt/cookies', heading: sitePt.legal.cookies.title },
-  { name: 'contact-pt', path: '/pt/contacto', heading: sitePt.legal.contact.title },
+  { name: 'contact-pt', path: '/pt/contacto', heading: sitePt.legal.names.contact },
   {
     name: 'site-learn-risk',
     path: '/en/learn/risk-honestly',

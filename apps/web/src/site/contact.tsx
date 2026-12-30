@@ -1,42 +1,41 @@
-import { SECURITY_TXT_PATH } from '../../lib/site/pages';
-import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
-import {
-  emptyOwnerValue,
-  LegalLink,
-  LegalPage,
-  type LegalSection,
-  LegalSections,
-  legalValues,
-  OPTIONAL_OWNER_FIELDS,
-  ownerValues,
-} from './legal';
+import type { ReactNode } from 'react';
+import { legalPath, SECURITY_TXT_PATH } from '../../lib/site/pages';
+import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
+import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues } from './legal';
+import { LegalFrame } from './legal-page';
 
-// The Impressum at launch (docs/LEGAL.md §5): the provider's identity, the DSA and privacy contacts, then the security
-// section, which security.txt names as its Policy (docs/SECURITY.md §4 and §13), so it keeps its own id.
-const SECTIONS: readonly LegalSection[] = [
-  { id: 'provider', paragraphs: 0 },
-  { id: 'dsa', paragraphs: 1 },
-  { id: 'privacy', paragraphs: 1 },
-];
+// How to write, and to whom, then the Impressum at launch (docs/LEGAL.md §5): the provider's identity and the contacts
+// for privacy, security and the Digital Services Act. security.txt names `#security` as its Policy (docs/SECURITY.md
+// §4 and §13), so that section keeps its id. The page ends on its version: nobody comes here for a date.
 
 const FIELDS = ['name', 'legalForm', 'address', 'email', 'nif', 'vat', 'register', 'manager'] as const;
 
 const optional = (field: (typeof FIELDS)[number]) => (OPTIONAL_OWNER_FIELDS as readonly string[]).includes(field);
 
+/** A name and its value on one line; where larger text leaves no room for both, the value goes under the name. */
+function Field({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap gap-x-4 border-line border-t pt-2.5 pb-2.75">
+      <dt className="shrink-0 basis-[max(7.5em,28%)] text-ink-2">{name}</dt>
+      <dd className="wrap-anywhere min-w-0 flex-[1_1_7em]">{children}</dd>
+    </div>
+  );
+}
+
 /**
  * The provider's identity as a list; an optional field the owner left empty, or holding only spaces, has no line
- * (docs/LEGAL.md §5).
+ * (docs/LEGAL.md §5). The last line says that a record needs no authorisation.
  */
 export function ProviderFields({ values }: { values: ReturnType<typeof legalValues> }) {
   const t = siteTranslator('legal', useSiteLanguage());
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-stack-xs">
+    <dl className="border-line border-b">
       {FIELDS.filter((field) => !(optional(field) && emptyOwnerValue(values[field]))).map((field) => (
-        <div key={field} className="contents">
-          <dt className="text-ink-2">{t(`contact.fields.${field}`)}</dt>
-          <dd>{values[field]}</dd>
-        </div>
+        <Field key={field} name={t(`contact.fields.${field}`)}>
+          {values[field]}
+        </Field>
       ))}
+      <Field name={t('contact.fields.authorisation')}>{t('contact.provider.authorisation')}</Field>
     </dl>
   );
 }
@@ -44,29 +43,34 @@ export function ProviderFields({ values }: { values: ReturnType<typeof legalValu
 export function ContactPage() {
   const language = useSiteLanguage();
   const t = siteTranslator('legal', language);
-  const provider = (
-    <>
-      <ProviderFields values={legalValues(ownerValues(language))} />
-      <p>{t('contact.provider.authority')}</p>
-    </>
-  );
+  const values = legalValues(ownerValues(language));
+  const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
   return (
-    <LegalPage slug="contact">
-      <LegalSections slug="contact" sections={SECTIONS} after={{ provider, privacy: <LegalLink slug="privacy" /> }} />
-      <section
-        id="security"
-        aria-labelledby="security-title"
-        className="flex flex-col gap-stack-sm"
-        lang={englishLang(language, 'legal.contact.security')}
-      >
-        <h2 id="security-title" className="text-20">
-          {t('contact.securityTitle')}
-        </h2>
-        <p>{t('contact.security')}</p>
-        <p>
-          <a href={SECURITY_TXT_PATH}>{t('contact.securityFile')}</a>
-        </p>
-      </section>
-    </LegalPage>
+    <LegalFrame
+      page="contact"
+      lead={t('contact.lead', values)}
+      versionAt="end"
+      sections={[
+        { id: 'write', title: t('contact.write.title'), body: <p>{t('contact.write.p1')}</p> },
+        { id: 'messages', title: t('contact.messages.title', values), body: <p>{t('contact.messages.p1')}</p> },
+        { id: 'provider', title: t('contact.provider.title'), body: <ProviderFields values={values} /> },
+        {
+          id: 'privacy',
+          title: t('contact.privacy.title'),
+          body: <p>{t.rich('contact.privacy.p1', to(legalPath('privacy', language)))}</p>,
+        },
+        {
+          id: 'security',
+          title: t('contact.security.title'),
+          body: (
+            <>
+              <p>{t.rich('contact.security.p1', to(SECURITY_TXT_PATH))}</p>
+              <p>{t('contact.security.p2')}</p>
+            </>
+          ),
+        },
+        { id: 'dsa', title: t('contact.dsa.title'), body: <p>{t('contact.dsa.p1', values)}</p> },
+      ]}
+    />
   );
 }

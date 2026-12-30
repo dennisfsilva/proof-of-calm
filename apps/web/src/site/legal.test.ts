@@ -37,9 +37,11 @@ function main(name: SitePage): string {
 /** Markup as the text a person reads: tags dropped, spaces joined. */
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
+/** What names a section: Contact's heading carries the section's own id (long-text.tsx), an old page's a longer one. */
+const titleId = (name: LegalName, id: string) => (name === 'contact' ? id : `${name}-${id}-title`);
 /** One section of a legal page by its id. */
 const pageSection = (name: LegalName, page: string, id: string) =>
-  page.match(new RegExp(`<section[^>]*aria-labelledby="${name}-${id}-title"[^>]*>(.*?)</section>`))?.[1] ?? '';
+  page.match(new RegExp(`<section[^>]*aria-labelledby="${titleId(name, id)}"[^>]*>(.*?)</section>`))?.[1] ?? '';
 
 /** One section of the Risk page by its id. */
 const section = (page: string, id: string) => pageSection('risk', page, id);
@@ -439,8 +441,8 @@ describe('the Cookie-free statement (docs/LEGAL.md §5)', () => {
 
 /** The ids of a page's sections, in order. */
 const sectionIds = (name: LegalName) =>
-  [...main(name).matchAll(new RegExp(`<section[^>]*aria-labelledby="${name}-([a-z]+)-title"`, 'g'))].map(
-    (match) => match[1],
+  [...main(name).matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g)].map(([, title = '']) =>
+    title.replace(new RegExp(`^${name}-([a-z]+)-title$`), '$1'),
   );
 
 const href = (path: string) => `href="${path}"`;
@@ -742,23 +744,27 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     }
   });
 
+  /** A field's line: its name, then its value. */
+  const line = (name: string, value: string) => new RegExp(`<dt[^>]*>${name}</dt><dd[^>]*>${value}</dd>`);
+
   it('Contact drops the line of an empty optional field', () => {
+    // The last line, on authorisation, stands whatever the owner fills in.
     const fields = messages.legal.contact.fields;
     const markup = (owner: Owner) =>
       unescaped(renderToStaticMarkup(createElement(ProviderFields, { values: legalValues(owner) })));
     const full = markup({ ...FILLED, vat: 'Filled VAT', register: 'Filled register', manager: 'Filled manager' });
-    expect(full.match(/<dt/g) ?? []).toHaveLength(8);
-    expect(full).toContain(`<dt class="text-ink-2">${fields.vat}</dt><dd>Filled VAT</dd>`);
+    expect(full.match(/<dt/g) ?? []).toHaveLength(9);
+    expect(full).toMatch(line(fields.vat, 'Filled VAT'));
     const noVat = markup({ ...FILLED, vat: '', register: 'Filled register', manager: 'Filled manager' });
-    expect(noVat.match(/<dt/g) ?? []).toHaveLength(7);
-    expect(noVat.match(/<dd/g) ?? []).toHaveLength(7);
+    expect(noVat.match(/<dt/g) ?? []).toHaveLength(8);
+    expect(noVat.match(/<dd/g) ?? []).toHaveLength(8);
     expect(noVat).not.toContain(fields.vat);
-    expect(noVat).toContain(`<dt class="text-ink-2">${fields.register}</dt><dd>Filled register</dd>`);
+    expect(noVat).toMatch(line(fields.register, 'Filled register'));
     const signed = markup(FILLED);
-    expect(signed.match(/<dt/g) ?? []).toHaveLength(5);
+    expect(signed.match(/<dt/g) ?? []).toHaveLength(6);
     for (const field of OPTIONAL_OWNER_FIELDS) expect(signed).not.toContain(fields[field]);
     // A required field keeps its line whatever it holds; the owner-file test refuses it empty.
-    expect(markup({ ...FILLED, email: '' }).match(/<dt/g) ?? []).toHaveLength(5);
+    expect(markup({ ...FILLED, email: '' }).match(/<dt/g) ?? []).toHaveLength(6);
   });
 
   it('Contact drops the line of an optional field that holds only spaces', () => {
@@ -766,10 +772,10 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     const spaces: Owner = { ...FILLED, vat: ' ', register: '  ', manager: 'Filled manager' };
     expect(ownerState(spaces)).toEqual({ state: 'filled' });
     const markup = unescaped(renderToStaticMarkup(createElement(ProviderFields, { values: legalValues(spaces) })));
-    expect(markup.match(/<dt/g) ?? []).toHaveLength(6);
+    expect(markup.match(/<dt/g) ?? []).toHaveLength(7);
     expect(markup).not.toContain(fields.vat);
     expect(markup).not.toContain(fields.register);
-    expect(markup).toContain(`<dt class="text-ink-2">${fields.manager}</dt><dd>Filled manager</dd>`);
+    expect(markup).toMatch(line(fields.manager, 'Filled manager'));
   });
 
   it("no page shows an e-mail, street address, postal code or 9-digit number outside the owner's values", () => {
@@ -788,13 +794,19 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     ]);
   });
 
-  it('Contact keeps #security and the security.txt link', () => {
+  it('Contact keeps #security, which security.txt names, and says what each section promises', () => {
     const page = main('contact');
-    expect(page).toMatch(/<section id="security"[^>]*>/);
-    expect(page).toContain(href('/.well-known/security.txt'));
-    expect(text(page)).toContain('No authorisation scheme applies; no supervisory authority.');
-    expect(sectionIds('contact')).toEqual(['provider', 'dsa', 'privacy']);
-    expect(page.indexOf('id="security"')).toBeGreaterThan(page.indexOf('contact-privacy-title'));
+    expect(page).toMatch(/<h2 id="security"[^>]*>Security<\/h2>/);
+    const security = pageSection('contact', page, 'security');
+    expect(security).toContain(href('/.well-known/security.txt'));
+    expect(text(security)).toContain('We confirm within 72 hours that it arrived.');
+    expect(text(security)).toContain('we take no legal action.');
+    expect(pageSection('contact', page, 'provider')).toMatch(
+      /<dt[^>]*>Authorisation<\/dt><dd[^>]*>None is needed to keep a record<\/dd><\/div><\/dl>/,
+    );
+    expect(pageSection('contact', page, 'privacy')).toContain(href('/privacy'));
+    expect(text(pageSection('contact', page, 'write'))).toContain('We cannot answer questions about your own taxes');
+    expect(sectionIds('contact')).toEqual(['write', 'messages', 'provider', 'privacy', 'security', 'dsa']);
   });
 });
 

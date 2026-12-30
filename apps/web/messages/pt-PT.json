@@ -226,32 +226,44 @@
     },
     "contact": {
       "title": "Contacto",
-      "lead": "Quem fornece a {product} e como entrar em contacto.",
+      "lead": "Escreve para {email}. Uma pessoa lê e responde, em português ou em inglês.",
+      "description": "Uma pessoa lê o que escreves e responde, em português ou em inglês.",
+      "write": {
+        "title": "Sobre o que escrever",
+        "p1": "Uma dúvida, um erro que encontraste, alguma coisa que não funciona. Sobre os teus impostos não podemos responder: isso é com um contabilista ou com a Autoridade Tributária."
+      },
+      "messages": {
+        "title": "Uma mensagem é mesmo do {unbrokenProduct}?",
+        "p1": "Só respondemos por email, de proofofcalm.com. Não há token, não há airdrop, não há mensagens diretas. Nunca pedimos a frase de recuperação, chaves, acessos, nem moedas, nem dinheiro para as comprar. Se a mensagem pede, não é nossa: não respondas."
+      },
       "provider": {
-        "title": "Fornecedor",
-        "authority": "Não se aplica nenhum regime de autorização; não há autoridade de controlo da atividade."
+        "title": "Quem o faz",
+        "authorisation": "Não é precisa para guardar um registo"
       },
       "fields": {
         "name": "Nome",
         "legalForm": "Forma jurídica",
         "address": "Morada",
-        "email": "E-mail",
-        "nif": "Número de identificação fiscal (NIF ou NIPC)",
+        "email": "Email",
+        "nif": "Número fiscal",
         "vat": "Número de IVA",
         "register": "Registo comercial",
-        "manager": "Gerente"
+        "manager": "Gerente",
+        "authorisation": "Autorização"
+      },
+      "privacy": {
+        "title": "Os teus dados",
+        "p1": "Se tens uma pergunta sobre os teus dados, escreve para {privacyEmail}. A página <link>Privacidade</link> diz o que o {product} trata, e porquê."
+      },
+      "security": {
+        "title": "Segurança",
+        "p1": "Se encontraste um problema de segurança, escreve para o endereço que está em <link>security.txt</link>. Em 72 horas confirmamos que a mensagem chegou.",
+        "p2": "Se procuraste de boa-fé, só acedeste aos dados que provam o problema, não perturbaste o serviço e não falaste do problema em público antes da correção, não avançamos com nenhuma ação judicial. Se quiseres, dizemos que foste tu que o encontraste."
       },
       "dsa": {
         "title": "Regulamento dos Serviços Digitais",
-        "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar a {product} sobre o Regulamento dos Serviços Digitais através de {dsaEmail}, em português ou inglês."
-      },
-      "privacy": {
-        "title": "Privacidade",
-        "p1": "O endereço para perguntas sobre os seus dados é {privacyEmail}. O Aviso de privacidade diz o que a {product} trata e porquê."
-      },
-      "securityTitle": "Segurança",
-      "security": "Comunique um problema de segurança ao endereço indicado em security.txt. Recebe uma confirmação de receção no prazo de 72 horas. A investigação de boa-fé não dá origem a ação judicial quando não acede a dados além dos que provam o problema, não perturba o serviço e não é tornada pública antes de uma correção. Reconhecimento a pedido.",
-      "securityFile": "security.txt"
+        "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar o {product} sobre o Regulamento dos Serviços Digitais através de {dsaEmail}, em português ou em inglês."
+      }
     }
   },
   "unavailable": {

@@ -187,7 +187,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   }
 
   it('gives the site pages the footer with the disclaimer, the risk link and the legal links', () => {
-    for (const name of ['terms', 'contact', 'en/learn', 'en/learn/noise'] as const) {
+    for (const name of ['terms', 'privacy', 'en/learn', 'en/learn/noise'] as const) {
       const html = renderSitePage(name, assets, data);
       expect(html, name).toContain('Data and tools, not advice. Crypto-assets can lose all their value.');
       expect(html, name).toContain('<a href="/risk">Read the risk disclosure</a>');
@@ -248,11 +248,26 @@ describe('renderSitePage (ADR-0045 §6)', () => {
     }
   });
 
-  it('renders the contact section and the offline page as the Next host did', () => {
-    const contact = renderSitePage('contact', assets, data);
-    expect(contact).toContain('<section id="security" aria-labelledby="security-title"');
-    expect(contact).toContain('<a href="/.well-known/security.txt">security.txt</a>');
-    expect(contact).toContain('<title>Contact · Proof of Calm</title>');
+  it('renders Contact at both addresses, each with its own description, and the section security.txt names', () => {
+    const said = [
+      ['contact', 'Contact', 'A person reads what you write and answers it, in Portuguese or in English.'],
+      ['pt/contacto', 'Contacto', 'Uma pessoa lê o que escreves e responde, em português ou em inglês.'],
+    ] as const;
+    for (const [name, title, description] of said) {
+      const contact = renderSitePage(name, assets, data);
+      expect(contact).toContain('<section aria-labelledby="security"><h2 id="security"');
+      expect(contact).toContain('<a href="/.well-known/security.txt">security.txt</a>');
+      expect(contact).toContain(`<title>${title} · Proof of Calm</title>`);
+      expect(contact).toContain(`<meta name="description" content="${description}">`);
+      expect(contact).toContain(`<link rel="canonical" href="https://proofofcalm.com/${name}">`);
+      expect(contact).toContain('<link rel="alternate" hreflang="en" href="https://proofofcalm.com/contact">');
+      expect(contact).toContain('<link rel="alternate" hreflang="pt" href="https://proofofcalm.com/pt/contacto">');
+      expect(contact).toContain(SITE_STYLESHEET);
+      expect(contact).not.toContain(STYLESHEET);
+    }
+  });
+
+  it('renders the offline page as the Next host did', () => {
     const offline = renderSitePage('~offline', assets, data);
     expect(offline).toContain('<h1 class="text-28">Offline</h1>');
     expect(offline).not.toContain('<footer');
@@ -405,11 +420,12 @@ describe('renderSitePage (ADR-0045 §6)', () => {
 
   // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
   // it. The UK page loads no stylesheet, so it asks for none.
-  it('every site page but the UK page and the wrong address asks for the planner’s look', () => {
+  it('every site page but the UK page, the wrong address and Contact asks for the planner’s look', () => {
+    const inNewLook: readonly string[] = ['404', 'contact', 'pt/contacto'];
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
-    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name) && name !== '404'));
+    expect(asks).toEqual(sitePages(data).filter((name) => !isUkPage(name) && !inNewLook.includes(name)));
     expect(asks.length).toBeGreaterThan(0);
     for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');
   });
