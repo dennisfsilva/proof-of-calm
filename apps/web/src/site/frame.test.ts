@@ -91,6 +91,18 @@ describe('the frame of the public site', () => {
     expect(marked(null, 'en')).toEqual([]);
   });
 
+  it('sets the page being read apart in the header alone; in the foot it looks like any other link', () => {
+    buildAll();
+    const looks = navs(frame('pricing', 'en')).map(([, links]) =>
+      links.map(({ attributes }) => /class="([^"]*)"/.exec(attributes)?.[1]),
+    );
+    expect(looks[0]?.[0]).toContain('aria-[current=page]:font-strong');
+    const foot = looks.at(-1)?.slice(0, -1) ?? [];
+    expect(foot).toHaveLength(6);
+    expect(new Set(foot).size).toBe(1);
+    expect(foot[0]).not.toContain('aria-[current');
+  });
+
   it('stands no mark between two links', () => {
     buildAll();
     for (const language of ['en', 'pt-PT'] as const) {
