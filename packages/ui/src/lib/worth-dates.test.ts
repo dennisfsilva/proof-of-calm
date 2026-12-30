@@ -92,7 +92,10 @@ describe('placeDates', () => {
       const { width, side, size, measure } = room(box.end, text);
       const pace = [1, 7, 30, 365][index % 4] ?? 1;
       const span = Math.max(1, shape.to - shape.from);
-      const days = Array.from({ length: Math.min(46, Math.floor(span / pace) + 1) }, (_, at) => shape.to - at * pace).reverse();
+      const days = Array.from(
+        { length: Math.min(46, Math.floor(span / pace) + 1) },
+        (_, at) => shape.to - at * pace,
+      ).reverse();
       const letters = 'letters'.slice(0, 2 + (index % 6));
       const layout = layWorth(shape, box);
       const placed = placeDates(layout, { ...each(days, () => letters), start: 'start' }, room(width, text));
