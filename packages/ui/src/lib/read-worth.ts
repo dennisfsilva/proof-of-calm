@@ -70,7 +70,10 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   const rest = () => choose(null);
 
   function under(x: number) {
-    const index = pointAt(reading.layout(), x - (picture?.getBoundingClientRect().left ?? 0));
+    const { left = 0, width = 0 } = picture?.getBoundingClientRect() ?? {};
+    // A mouse stands on whole px, the last of them one short of the edge, where the last point is.
+    const stretch = width > 1 ? width / (width - 1) : 1;
+    const index = pointAt(reading.layout(), (x - left) * stretch);
     return index === -1 ? null : index;
   }
 

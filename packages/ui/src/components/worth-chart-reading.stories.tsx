@@ -118,10 +118,7 @@ async function read(at: Element, { shape, words: said, onShow }: PageProps) {
     const { left, width } = box(chart);
     return left + (((points[index]?.day ?? Number.NaN) - from) / (to - from || 1)) * width;
   };
-  /**
-   * A pointer's event where the browser would send it. At the page's right edge a finger still has a part of a px, as
-   * phones give it; a mouse on whole px is there a px before the last day, which may be nearer to the day before.
-   */
+  /** A pointer's event where the browser would send it: a finger has parts of a px, as phones give them. */
   const point = (type: string, place: number, pointerType = 'touch') => {
     const { left, right, top } = box(chart);
     const [x, y] = [Math.min(Math.max(place, left), right - 0.3), top + 60];
@@ -344,6 +341,17 @@ const underA = (name: string): Story => ({
     await hand.onlyTheHandMoved();
   },
 });
+/** A mouse stands on whole px, and the last of them is one short of the last day. */
+export const MouseOnTheLastPx: Story = {
+  play: async ({ args, canvasElement }) => {
+    const { chart, point, stands } = await read(canvasElement, args);
+    point('pointermove', box(chart).left, 'mouse');
+    await stands(0);
+    point('pointermove', box(chart).right - 1, 'mouse');
+    await stands(args.shape.points.length - 1);
+  },
+};
+
 /** The name and its ground are away, and so nothing is between the line and the shades. */
 export const UnderTheName: Story = underA('name');
 export const UnderAEuro: Story = underA('euro');
@@ -430,8 +438,8 @@ export const ManyPoints: Story = {
   }))(worthOf('monthly')),
   play: async ({ args, canvasElement }) => {
     const { hover, stands, onlyTheHandMoved } = await read(canvasElement, args);
-    for (const index of DAYS.filter((at) => at % 4 === 0)) hover(index);
-    await stands(396);
+    for (const index of DAYS.filter((at) => at % 3 === 0)) hover(index);
+    await stands(399);
     hover(151);
     await stands(151);
     await onlyTheHandMoved();
@@ -519,9 +527,7 @@ export const GoneWhileRead: Story = {
       <StrictMode>
         <p data-testid="said">{shown === null ? 'The last day' : dateOf(shape, shown)}</p>
         <Activity mode={way === 'Hidden' ? 'hidden' : 'visible'}>
-          {way !== 'Gone' && (
-            <WorthChart shape={shape} words={words} {...(way !== 'Not read' && { reading })} />
-          )}
+          {way !== 'Gone' && <WorthChart shape={shape} words={words} {...(way !== 'Not read' && { reading })} />}
         </Activity>
         <div className="flex flex-wrap gap-2 px-pad">
           {['Hidden', 'Gone', 'Not read'].map((name) => (
