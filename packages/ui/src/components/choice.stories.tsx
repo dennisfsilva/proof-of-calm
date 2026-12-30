@@ -241,7 +241,7 @@ export const LargeText: Story = {
 };
 
 /** The play sets the size, since the preview's text-size toolbar sets its own when the story mounts. */
-const setTextSize = (size: '200%' | '') => {
+const setTextSize = (size: `${number}%` | '') => {
   document.documentElement.style.fontSize = size;
 };
 
@@ -292,6 +292,94 @@ export const Ranges: Story = {
     await expect(groups.slice(0, 3).map(rows)).toEqual([2, 2, 1]);
     await expect(groups.flatMap(cut)).toEqual([]);
     await expect(groups.flatMap(narrow)).toEqual([]);
+  },
+};
+
+/** How many options stand in each row where they do not all fit in one. */
+const SPLIT: Readonly<Record<number, readonly number[]>> = { 4: [2, 2], 5: [3, 2], 6: [3, 3] };
+const COUNTS = [2, 3, 4, 5, 6];
+// The columns of three phones, and one of 240 px, where at 200 % text not even three stand side by side.
+const COLUMNS = [
+  [240, 'w-[240px]'],
+  [280, 'w-[280px]'],
+  [320, 'w-[320px]'],
+  [350, 'w-[350px]'],
+] as const;
+
+/** The options of each row, from the top. */
+const inRows = (group: HTMLElement) => {
+  const found = new Map<number, HTMLElement[]>();
+  for (const option of options(group)) {
+    const top = Math.round(option.getBoundingClientRect().top);
+    found.set(top, [...(found.get(top) ?? []), option]);
+  }
+  return [...found.values()];
+};
+
+/** What is wrong with a row of options, each drawn over its neighbour's edge by the line of 1.25 px. */
+const wrongInRow = (row: readonly HTMLElement[], group: HTMLElement, least: number) => {
+  const room = inside(group);
+  const boxes = row.map((option) => shown(option, group));
+  const all = boxes.map(({ left, right }) => right - left);
+  const sum = all.reduce((total, width) => total + width, 0) - 1.25 * (row.length - 1);
+  const apart = row.map((option, at) => (at === 0 ? all[at] : option.getBoundingClientRect().width - 1.25) ?? 0);
+  return [
+    Math.abs(sum - (room.right - room.left)) > 0.1 && `a row of ${sum} px in ${room.right - room.left} px`,
+    Math.max(...apart) - Math.min(...apart) >= 0.5 && `widths of ${apart.join(', ')} px in one row`,
+    // The browser lays out in steps of 1/64 px.
+    Math.min(...all) < least - 0.05 && `an option of ${Math.min(...all)} px, under ${least} px`,
+  ].filter((fault) => fault !== false);
+};
+
+// Large text, or a short record's fewer ranges: the options that do not fit in one row stand in rows as even as they
+// can be, and none alone under the others.
+export const RangesInRows: Story = {
+  beforeEach: () => () => setTextSize(''),
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      {COLUMNS.map(([column, width]) => (
+        <div key={column} className={cn('flex flex-col gap-stack-sm', width)}>
+          {(['en', 'pt-PT'] as const).map((lang) => (
+            <div key={lang} lang={lang} className="flex flex-col gap-stack-sm">
+              {COUNTS.map((many) => (
+                <Choice
+                  key={many}
+                  even
+                  aria-label={`${many} in ${column} px, ${lang}`}
+                  options={named([...SIX[lang].slice(0, 1), ...SIX[lang].slice(1 - many)])}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const groups = canvas.getAllByRole('group');
+    await expect(groups).toHaveLength(COLUMNS.length * 2 * COUNTS.length);
+    for (const size of [100, 110, 125, 150, 200]) {
+      setTextSize(`${size}%`);
+      const least = (44 * size) / 100;
+      const split: string[] = [];
+      const drawn: string[] = [];
+      const wrong: string[] = [];
+      for (const group of groups) {
+        const name = `${group.getAttribute('aria-label')} at ${size} %`;
+        const many = options(group).length;
+        const { left, right } = inside(group);
+        const found = inRows(group);
+        if (3 * least <= right - left) {
+          split.push(`${name}: ${many * least <= right - left ? many : SPLIT[many]?.join(' + ')}`);
+          drawn.push(`${name}: ${found.map((row) => row.length).join(' + ')}`);
+        }
+        wrong.push(...found.flatMap((row) => wrongInRow(row, group, least)).map((fault) => `${name}: ${fault}`));
+        if (group.scrollWidth > group.clientWidth) wrong.push(`${name}: wider than the group`);
+        wrong.push(...cut(group).map((word) => `${name}: ${word} is cut`));
+      }
+      await expect(drawn).toEqual(split);
+      await expect(wrong).toEqual([]);
+    }
   },
 };
 

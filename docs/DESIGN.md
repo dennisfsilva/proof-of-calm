@@ -477,8 +477,10 @@ yet. Each one's stories show it in every state built, in light and dark.
   row, and a label of two words takes a second line inside its option. Options go to a further row, with one line
   between neighbours, only when their longest words do not fit side by side or an option would be under 44 px wide.
   The focus ring lies 5 px inside the option, in `on-ink` on the chosen one, because the group cuts its corners.
-  With `even`, for the chart's ranges, the options have one width and `text-small`, and the group is at most 420 px
-  (26.25rem) wide: six options stand in one row from 280 px on, 44 px each or more. It suits words as short as "5Y".
+  With `even`, for the chart's ranges, the options of a row have one width and `text-small`, and the group is at most
+  420 px (26.25rem) wide: six options stand in one row from 280 px on, 44 px each or more. With no room for all in one
+  row, as at large text, six stand three and three, five three and two, four two and two. It suits words as short as
+  "5Y".
 - **TextField**: one field for a text, an amount or a date: the label, the box, the error, then the note. The box is
   `min-h-action` high with `text-body`, and while it has the focus its border turns `ink` with a line of 1.5 px close
   round it, in place of the ring of §6. Its `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The
