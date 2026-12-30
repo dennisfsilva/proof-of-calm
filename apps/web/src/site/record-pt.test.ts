@@ -141,8 +141,10 @@ const home = (html: string) => {
 
 describe('the footer’s Home link', () => {
   it('leads to /pt/record from every page under /pt/', () => {
-    // The UK page's foot leads nowhere (ADR-0029).
-    const pages = sitePages(data).filter((name) => name.startsWith('pt/') && name !== 'pt/not-available');
+    // The UK page's foot leads nowhere (ADR-0029), and Contact has the public site's foot, whose name of the product
+    // leads there (frame.test.ts).
+    const apart: readonly string[] = ['pt/not-available', 'pt/contacto'];
+    const pages = sitePages(data).filter((name) => name.startsWith('pt/') && !apart.includes(name));
     expect(pages.length).toBeGreaterThan(2);
     for (const name of pages) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/pt/record', label: 'Início' });

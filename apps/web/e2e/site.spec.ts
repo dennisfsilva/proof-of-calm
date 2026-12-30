@@ -7,8 +7,9 @@ import { test } from './support';
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
 
-// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts).
-for (const path of legalPages) {
+// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts); Contact has the public
+// site's own foot (site-frame.spec.ts).
+for (const path of legalPages.filter((page) => page !== '/contact')) {
   test(`${path} carries the disclaimer line and the legal links`, async ({ page }) => {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
@@ -20,9 +21,10 @@ for (const path of legalPages) {
 }
 
 // The legal pages in pt-PT, at their addresses of 2026-12-30, and every page under /pt/ (ADR-0045 Deviations of
-// 2026-12-11): the foot in pt-PT links the four translated pages under /pt/ and the Risk page at /risk.
+// 2026-12-11): the foot in pt-PT links the four translated pages under /pt/ and the Risk page at /risk. Contact, in
+// the public site's look, has another foot (site-frame.spec.ts).
 const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/cookies', '/pt/contacto'];
-for (const path of [...ptLegalPages, '/pt/record']) {
+for (const path of [...ptLegalPages.filter((page) => page !== '/pt/contacto'), '/pt/record']) {
   test(`${path} links the pt-PT legal pages in its foot`, async ({ page }) => {
     await page.goto(path);
     const legal = page.getByRole('navigation', { name: pt.site.legal });
@@ -150,7 +152,8 @@ test('the Risk page states the warning in full', async ({ page }) => {
 
 test('the Contact page holds the disclosure policy that security.txt names', async ({ page }) => {
   await page.goto('/contact');
-  const policy = page.locator('#security');
+  const policy = page.getByRole('region', { name: 'Security' });
+  await expect(policy.getByRole('heading')).toHaveAttribute('id', 'security');
   await expect(policy).toContainText('within 72 hours');
   await expect(policy.getByRole('link', { name: 'security.txt' })).toHaveAttribute('href', '/.well-known/security.txt');
 });

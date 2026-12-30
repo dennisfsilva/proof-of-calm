@@ -235,32 +235,44 @@
     },
     "contact": {
       "title": "Contact",
-      "lead": "Who provides {product}, and how to reach them.",
+      "lead": "Write to {email}. A person reads what you write and answers it, in Portuguese or in English.",
+      "description": "A person reads what you write and answers it, in Portuguese or in English.",
+      "write": {
+        "title": "What to write about",
+        "p1": "A question, a mistake you found, something that does not work. We cannot answer questions about your own taxes: an accountant or your tax authority can."
+      },
+      "messages": {
+        "title": "Is a message really from {unbrokenProduct}?",
+        "p1": "We answer by email only, from proofofcalm.com. No token, no airdrop, no direct messages. We never ask for your seed phrase, keys, logins, coins, or money to buy them. If a message does, it is not from us: do not answer it."
+      },
       "provider": {
-        "title": "Provider",
-        "authority": "No authorisation scheme applies; no supervisory authority."
+        "title": "Who makes it",
+        "authorisation": "None is needed to keep a record"
       },
       "fields": {
         "name": "Name",
         "legalForm": "Legal form",
         "address": "Address",
-        "email": "E-mail",
-        "nif": "Tax number (NIF or NIPC)",
+        "email": "Email",
+        "nif": "Tax number",
         "vat": "VAT number",
         "register": "Commercial register",
-        "manager": "Manager"
+        "manager": "Manager",
+        "authorisation": "Authorisation"
+      },
+      "privacy": {
+        "title": "Your data",
+        "p1": "Questions about your data go to {privacyEmail}. <link>Privacy</link> says what {product} processes, and why."
+      },
+      "security": {
+        "title": "Security",
+        "p1": "Report a security issue to the address in <link>security.txt</link>. We confirm within 72 hours that it arrived.",
+        "p2": "If you looked in good faith, touched only the data that proves the issue, did not disrupt the service and kept the issue private until the fix, we take no legal action. If you like, we say that you found it."
       },
       "dsa": {
         "title": "Digital Services Act",
         "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at {dsaEmail}, in Portuguese or English."
-      },
-      "privacy": {
-        "title": "Privacy",
-        "p1": "Questions about your data go to {privacyEmail}. The Privacy notice says what {product} processes and why."
-      },
-      "securityTitle": "Security",
-      "security": "Report a security issue to the address in security.txt. You get an acknowledgement within 72 hours. Good-faith research does not lead to legal action when it accesses no data beyond what proves the issue, does not disrupt the service, and is not made public before a fix. Credit on request.",
-      "securityFile": "security.txt"
+      }
     }
   },
   "unavailable": {

@@ -2,11 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
-// The public site's header and foot (docs/UX.md §3) on the first page that has them, the one for a wrong address
-// (docs/ROADMAP.md M4, AS5): it answers 404 with no script, and at 320 px with the text at 200 % nothing scrolls
-// sideways and every link can be reached, by day and by night.
+// The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address and
+// Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
+// 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
+const PAGES = ['/no-such-page', '/contact', '/pt/contacto'];
 
 test('a wrong address answers 404 with the page in the new look, no script and no broken policy rule', async ({
   page,
@@ -25,69 +26,119 @@ test('a wrong address answers 404 with the page in the new look, no script and n
   expect(await page.evaluate(cspViolations)).toEqual([]);
 });
 
-test('every link of the header and the foot is a target of 44 × 44 px, and no two of them overlap', async ({
-  page,
-}) => {
-  await page.goto('/no-such-page');
-  await page.evaluate(() => document.fonts.ready);
-  const boxes = await page.locator('header a, footer a').evaluateAll((links) =>
-    links
-      .filter((link) => link.checkVisibility())
-      .map((link) => {
-        const { left, right, top, bottom, width, height } = link.getBoundingClientRect();
-        return { label: link.textContent, left, right, top, bottom, width, height };
-      }),
-  );
-  expect(boxes.length).toBeGreaterThan(5);
-  for (const { label, width, height } of boxes) {
-    expect(width, `the width of ${label}`).toBeGreaterThanOrEqual(TARGET);
-    expect(height, `the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
-  }
-  // Two boxes may share an edge, whose place is a fraction of a pixel.
-  const EDGE = 0.05;
-  const overlaps = boxes.flatMap((a, index) =>
-    boxes
-      .slice(index + 1)
-      .filter(
-        (b) =>
-          Math.min(a.right, b.right) - Math.max(a.left, b.left) > EDGE &&
-          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > EDGE,
-      )
-      .map((b) => `${a.label} and ${b.label}`),
-  );
-  expect(overlaps).toEqual([]);
-});
-
-test('at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/no-such-page');
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%';
-  });
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${colorScheme}: no horizontal page scroll`).toBeLessThanOrEqual(0);
-    const links = page.getByRole('link');
-    expect(await links.count()).toBeGreaterThan(5);
-    for (const link of await links.all()) {
-      await link.focus();
-      await expect(link).toBeFocused();
-      await link.scrollIntoViewIfNeeded();
-      const { label, height, left, right, hit } = await link.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
-        const { left, right, height } = box;
-        return { label: element.textContent, height, left, right, hit: top !== null && element.contains(top) };
-      });
-      expect(hit, `${colorScheme}: nothing lies over ${label}`).toBe(true);
-      expect(height, `${colorScheme}: the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
-      expect(left, `${colorScheme}: the left edge of ${label}`).toBeGreaterThanOrEqual(0);
-      expect(right, `${colorScheme}: the right edge of ${label}`).toBeLessThanOrEqual(320);
+const CONTACT = [
+  { path: '/contact', title: 'Contact', legal: 'Legal pages', privacy: '/privacy' },
+  { path: '/pt/contacto', title: 'Contacto', legal: 'Páginas legais', privacy: '/pt/privacidade' },
+];
+for (const { path, title, legal, privacy } of CONTACT) {
+  test(`${path} answers with the page in the new look, no script, and the way to the other legal pages`, async ({
+    page,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page).toHaveTitle(`${title} · Proof of Calm`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
+    for (const [language, address] of [
+      ['en', '/contact'],
+      ['pt', '/pt/contacto'],
+    ]) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${language}"]`)).toHaveAttribute(
+        'href',
+        `https://proofofcalm.com${address}`,
+      );
     }
-    const axe = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(axe.violations.map((violation) => `${colorScheme} ${violation.id}: ${violation.help}`)).toEqual([]);
-  }
-});
+    const names = page.getByRole('navigation', { name: legal });
+    await expect(names.getByRole('link')).toHaveCount(4);
+    await expect(names.locator('[aria-current="page"]')).toHaveText(title);
+    const foot = page.getByRole('contentinfo');
+    await expect(foot.locator('[aria-current="page"]')).toHaveText(title);
+    for (const href of ['/risk', privacy]) await expect(foot.locator(`a[href="${href}"]`)).toHaveCount(1);
+    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-look');
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+  });
+}
+
+for (const path of PAGES)
+  test(`${path}: every link outside a sentence is a target of 44 × 44 px, and no two of them overlap`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const boxes = await page.locator('a:not(p a)').evaluateAll((links) =>
+      links
+        .filter((link) => link.checkVisibility())
+        .map((link) => {
+          const { left, right, top, bottom, width, height } = link.getBoundingClientRect();
+          return { label: link.textContent, left, right, top, bottom, width, height };
+        }),
+    );
+    expect(boxes.length).toBeGreaterThan(5);
+    for (const { label, width, height } of boxes) {
+      expect(width, `the width of ${label}`).toBeGreaterThanOrEqual(TARGET);
+      expect(height, `the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
+    }
+    // Two boxes may share an edge, whose place is a fraction of a pixel.
+    const EDGE = 0.05;
+    const overlaps = boxes.flatMap((a, index) =>
+      boxes
+        .slice(index + 1)
+        .filter(
+          (b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > EDGE &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > EDGE,
+        )
+        .map((b) => `${a.label} and ${b.label}`),
+    );
+    expect(overlaps).toEqual([]);
+  });
+
+for (const path of PAGES)
+  test(`${path}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(path);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${colorScheme}: no horizontal page scroll`).toBeLessThanOrEqual(0);
+      const links = page.getByRole('link');
+      expect(await links.count()).toBeGreaterThan(5);
+      for (const link of await links.all()) {
+        await link.focus();
+        await expect(link).toBeFocused();
+        await link.scrollIntoViewIfNeeded();
+        const { label, height, left, right, inSentence, hit } = await link.evaluate((element) => {
+          // A link inside a sentence may break over two lines: its first line says whether it can be reached.
+          const box = element.getClientRects()[0] ?? element.getBoundingClientRect();
+          const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+          const { left, right, height } = element.getBoundingClientRect();
+          const inSentence = element.closest('p') !== null;
+          return {
+            label: element.textContent,
+            height,
+            left,
+            right,
+            inSentence,
+            hit: top !== null && element.contains(top),
+          };
+        });
+        expect(hit, `${colorScheme}: nothing lies over ${label}`).toBe(true);
+        if (!inSentence) expect(height, `${colorScheme}: the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
+        expect(left, `${colorScheme}: the left edge of ${label}`).toBeGreaterThanOrEqual(0);
+        expect(right, `${colorScheme}: the right edge of ${label}`).toBeLessThanOrEqual(320);
+      }
+      const axe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(axe.violations.map((violation) => `${colorScheme} ${violation.id}: ${violation.help}`)).toEqual([]);
+    }
+  });

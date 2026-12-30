@@ -34,7 +34,8 @@ describe('the legal pages in pt-PT', () => {
   it.each(TRANSLATED)('%s is written in pt-PT, with no element marked English', (slug) => {
     const html = page(PT[slug]);
     expect(html).toContain('<html lang="pt-PT"');
-    expect(html).not.toContain('lang="en"');
+    // Contact has the public site's frame, whose way to the English page is marked English.
+    expect(slug === 'contact' ? main(html) : html).not.toMatch(/\slang="en"/);
     expect(text(main(html))).toContain(pt.legal[slug].title);
   });
 
@@ -119,15 +120,19 @@ describe('the foot of the site pages', () => {
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
     // The UK page's foot is one sentence: its legal links are the page itself (lib/geo/uk-block.test.ts).
-    const portuguese = names.filter((name) => name.startsWith('pt/') && name !== 'pt/not-available');
-    expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/contacto']));
+    // Contact has the new foot (frame.test.ts), and names the five itself (legal-page.test.ts).
+    const portuguese = names.filter(
+      (name) => name.startsWith('pt/') && name !== 'pt/not-available' && name !== 'pt/contacto',
+    );
+    expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/cookies']));
     for (const name of portuguese) expect(legalLinks(page(name)), name).toEqual(PORTUGUESE);
   });
 
   it('links the English legal pages on every other page', () => {
-    // The UK page's foot holds no links, as above, the offline page has no foot, and the page for a wrong address has
-    // the new one (frame.test.ts).
-    const others = names.filter((name) => !name.startsWith('pt/') && name !== 'not-available' && name !== '404');
+    // The UK page's foot holds no links, as above, the offline page has no foot, and Contact and the page for a wrong
+    // address have the new one (frame.test.ts).
+    const apart: readonly SitePage[] = ['not-available', '404', 'contact'];
+    const others = names.filter((name) => !name.startsWith('pt/') && !apart.includes(name));
     for (const name of others.filter((name) => page(name).includes('<footer')))
       expect(legalLinks(page(name)), name).toEqual(ENGLISH);
   });
