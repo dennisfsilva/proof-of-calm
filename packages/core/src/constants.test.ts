@@ -23,6 +23,9 @@ import {
   TOMBSTONE_TTL_DAYS,
   UNDO_WINDOW_MS,
   VENUE_MAX_LENGTH,
+  WORTH_MOVES,
+  WORTH_PACE,
+  WORTH_RANGES,
 } from './constants';
 
 // Pins the values of docs/DOMAIN.md §9 so that changing one is a deliberate, reviewed diff.
@@ -40,6 +43,9 @@ describe('constants', () => {
     expect(TOMBSTONE_TTL_DAYS).toBe(90);
     expect(RED_DAY).toEqual({ sevenDay: '-10', fromHigh90: '-30', episodeClearDays: 7, coverDays: 7, keptDays: 365 });
     expect(CHART_RANGES).toEqual(['7d', '30d', '90d', '1y', 'all']);
+    expect(WORTH_RANGES).toEqual(['all', '5y', '3y', '1y', '6m', '1m']);
+    expect(WORTH_PACE).toEqual({ dailyDays: 400, weeklyDays: 2010 });
+    expect(WORTH_MOVES).toBe(40);
     expect(PRICE_FIGURES).toBe(4);
     expect(PRICE_TTL).toEqual({ clientSeconds: 60, serverSeconds: 600 });
     expect(REVIEW_INTERVAL_MONTHS).toBe(12);
