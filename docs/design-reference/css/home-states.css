@@ -1,1 +1,4 @@
 /* Home, Holdings and the charts when something is not as usual. */
+
+/* a word where an amount would stand is quiet: it is no figure */
+.coin-value.is-none, .row-paid.is-none { font-weight: 400; font-size: 15px; color: var(--ink2); }

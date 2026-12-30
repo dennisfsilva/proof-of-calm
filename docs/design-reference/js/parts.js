@@ -48,6 +48,18 @@ const keepRange = (M) => ({ range: rangeOn(M), onRange: (k) => { own.range = k; 
 /** since January 2024: the month and its year stay together. */
 const sinceOf = (c, d) => c.w.since(d).replace(/^(\S+) (.+)$/, (all, a, b) => `${a} ${nw(b)}`);
 
+/* ---------- prices that are late, or that are missing: the record is read as far as they go, and what needs no price stands as it always does ---------- */
+/** late: the newest close is days old. unpriced: no price has ever arrived. without: the coins that have none, and counted: the rest, alone. */
+function pricedOf(c) {
+  const { M } = c;
+  if (c.state === 'older' && !M.empty) return { ...POC.app.modelWith({ asOf: POC.addDays(M.today, -5) }), late: true };
+  if (c.state === 'noprices') return { ...M, unpriced: true };
+  if (c.state === 'missing' && M.coins.length > 1) return { ...M, without: ['ETH'], counted: { ...POC.app.coinModel('BTC'), only: null } };
+  return M;
+}
+/** A day of this year goes without its year. */
+const dayOf = (c, M, d) => c.f.date(d, { noYear: d.slice(0, 4) === M.today.slice(0, 4) });
+
 /* ---------- where you stand: a few words, one figure, one sentence. A finger turns them into another day, or into one purchase ---------- */
 /** How much less or more, the one thing in a sentence that is bold. */
 const differ = (c, diff, pct, hook = '') => `<b class="nw"><span${hook}>${c.amt(c.f.money(Math.abs(diff)))}</span> ${c.w.lessOrMore(diff)}</b> (${c.f.pct(pct, { sign: true })})`;
@@ -57,19 +69,26 @@ function clause(c, { diff, pct, put, en: [verb, tail], pt: [verbo, resto], past 
   const than = c.t(`the ${put} you ${verb}${tail}.`, `os ${put} que ${verbo}${resto}.`);
   return diff ? c.t(`${differ(c, diff, pct, hook)} than ${than}`, `${past ? 'Eram' : 'São'} ${differ(c, diff, pct, hook)} do que ${than}`) : `${c.t('Exactly', 'Exatamente')}${hook ? `<span${hook} class="vh"> ${c.f.money(0)}</span>` : ''} ${than}`;
 }
-function standing(c, M, flat) {
-  const n = M.held.length, made = M.purchases.length, [p] = M.purchases, since = isYoung(M) ? '' : ' ' + sinceOf(c, M.since);
+function standing(c, whole, flat) {
+  const M = whole.counted ?? whole, n = M.held.length, made = M.purchases.length, [p] = M.purchases, since = isYoung(M) ? '' : ' ' + sinceOf(c, M.since);
   const link = (text) => (flat ? text : `<a href="${M.only ? c.href('coin', M.only) : c.href('holdings')}" data-list>${text}</a>`), when = p.age.days ? ' ' + nw(c.t(`on ${c.f.date(p.date)}`, `a ${c.f.date(p.date)}`)) : c.t(' today', ' hoje');
   const words = made === 1 ? { en: ['invested', when], pt: ['investiste', when] }
     : n === made ? { en: ['have invested', ` over ${link(c.w.purchases(n))}${since}`], pt: ['investiste', ` em ${link(c.w.purchases(n))}${since}`] }
     /* whole purchases were sold: the amount is that of the ones still here */
     : { en: ['have invested', ` in the ${link(n === 1 ? 'one purchase' : c.w.purchases(n))} you still hold, of ${c.f.count(made)} made${since}`], pt: ['investiste', ` ${n === 1 ? link('na única compra') : `nas ${link(c.w.purchases(n))}`} que ainda tens, das ${c.f.count(made)} feitas${since}`] };
+  if (M.unpriced) return {
+    a: c.t(`You ${words.en[0]}`, 'Investiste'),
+    v: fig(c, 'invested', M.invested),
+    b: c.t(`${words.en[1].trim()}. Prices have not arrived yet, so the value waits.`, `${words.pt[1].trim()}. Os preços ainda não chegaram, por isso o valor espera.`),
+  };
+  const it = M.only ? c.t(`Your ${POC.name[M.only]}`, M.only === 'BTC' ? 'A tua Bitcoin' : 'O teu Ether') : made === 1 ? c.t('Your first purchase', 'A tua primeira compra') : c.t('Your crypto', 'A tua cripto');
   return {
-    a: M.only ? c.t(`Your ${POC.name[M.only]} is worth`, M.only === 'BTC' ? 'A tua Bitcoin vale' : 'O teu Ether vale') : made === 1 ? c.t('Your first purchase is worth', 'A tua primeira compra vale') : c.t('Your crypto is worth', 'A tua cripto vale'),
+    a: `${it} ${M.late ? c.t(`at the close of ${nw(dayOf(c, M, M.asOf))}`, `no fecho de ${nw(dayOf(c, M, M.asOf))}`) : c.t('is worth', 'vale')}`,
     v: fig(c, 'value', M.value),
-    b: clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', ...words }),
+    b: clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', ...words }) + withoutOf(c, whole),
   };
 }
+const withoutOf = (c, M) => (M.without ?? []).map((k) => ' ' + c.t(`${POC.name[k]} is left out of both, because it has no price yet.`, `${k === 'BTC' ? 'A Bitcoin' : 'O Ether'} fica de fora dos dois, porque ainda não tem preço.`)).join('');
 /** Any day before today, with what had been bought and not yet sold by then. */
 function thatDay(c, M, s) {
   const by = M.purchases.filter((p) => p.date <= s.date), n = by.filter((p) => p.parts.some((x) => !x.sold || x.sold > s.date)).length;
@@ -93,7 +112,8 @@ const sayHTML = (s) => `<p class="say-a">${s.a}</p><p class="say-v${s.age ? ' is
 /** Room for the longest sentence that a finger can bring up, so that nothing below it ever moves: one of every length is tried. */
 function roomIn(say, c, M, flat, days) {
   const kinds = new Map(), add = (html) => { const wide = html.replace(/>[^<]+/g, (x) => x.replace(/\d/g, '8')).replace(/^[^<]+/, (x) => x.replace(/\d/g, '8')); kinds.set(wide.replace(/<[^>]+>/g, '').replace(/[a-zç]+/gi, (x) => x.length), wide); };
-  if (days) M.series.forEach((s, i) => { if (i % 5 === 0 || i > M.series.length - 40 || s === M.high) add(thatDay(c, M, s).b); });
+  const P = M.counted ?? M;
+  if (days) P.series.forEach((s, i) => { if (i % 5 === 0 || i > P.series.length - 40 || s === P.high) add(thatDay(c, P, s).b); });
   M.held.forEach((p) => add(thisOne(c, p).b));
   const probe = document.createElement('div');
   probe.className = 'say-b tells is-probe';
@@ -169,8 +189,10 @@ function inWords(c, input, short = false) {
 /* ---------- coins ---------- */
 /** A day ahead and what it brings; the whole row opens it. */
 const aheadHTML = (c, day, text, href, id = '') => `<li><a class="ahead" href="${href}"${id ? ` data-open="${id}"` : ''}><b class="nw">${day}</b><span>${text}</span>${icon('next', 20, 2)}</a></li>`;
+/** What a coin is worth, or in a quiet word that it has no price; when none has, the sentence above has said so once for all of them. */
+const coinValue = (c, M, k) => (M.unpriced ? '' : M.without?.includes(k.coin) ? `<span class="coin-value is-none">${c.t('no price yet', 'ainda sem preço')}</span>` : `<span class="coin-value t">${c.amt(c.f.money(k.value))}</span>`);
 const coinsHTML = (c, M) => `<section class="coins" aria-labelledby="h-coins"><h2 id="h-coins">${c.t('What you hold', 'O que tens')}</h2>
-  <ul>${M.coins.map((k) => `<li><a class="coin" href="${c.href('coin', k.coin)}"><span class="coin-name">${POC.name[k.coin]}</span><span class="coin-value t">${c.amt(c.f.money(k.value))}</span><span class="coin-units t">${c.amt(c.f.units(k.units, k.coin))}</span>${icon('next', 20, 2)}</a></li>`).join('')}</ul>
+  <ul>${M.coins.map((k) => `<li><a class="coin" href="${c.href('coin', k.coin)}"><span class="coin-name">${POC.name[k.coin]}</span>${coinValue(c, M, k)}<span class="coin-units t">${c.amt(c.f.units(k.units, k.coin))}</span>${icon('next', 20, 2)}</a></li>`).join('')}</ul>
   <p class="quiet">${c.t('The units only move when you do.', 'As unidades só mudam quando lhes mexes.')}</p></section>`;
 
 /* ---------- what is due ---------- */
@@ -191,8 +213,8 @@ function datesHTML(c, M) {
 function yearsHTML(c, M, { id = '' } = {}) {
   const list = M.years.filter((y) => y.cost);
   const row = (y) => { const p = M.held.find((q) => q.year === y.year); return `<tr><th scope="row"><i class="${tone(p.age.years)}"></i>${y.year}</th><td>${c.amt(c.f.money(y.cost))}</td><td>${c.amt(c.f.money(y.value))}</td></tr>`; };
-  return `<table class="years t" data-table${id ? ` id="${id}"` : ''}><caption class="vh">${c.t('Invested and value today, by the year of purchase', 'Investido e valor de hoje, por ano de compra')}</caption>
-    <thead><tr><th scope="col">${c.t('Year', 'Ano')}</th><th scope="col">${c.w.invested}</th><th scope="col">${c.t('Value today', 'Valor hoje')}</th></tr></thead>
+  return `<table class="years t" data-table${id ? ` id="${id}"` : ''}><caption class="vh">${M.late ? c.t('Invested and value, by the year of purchase', 'Investido e valor, por ano de compra') : c.t('Invested and value today, by the year of purchase', 'Investido e valor de hoje, por ano de compra')}</caption>
+    <thead><tr><th scope="col">${c.t('Year', 'Ano')}</th><th scope="col">${c.w.invested}</th><th scope="col">${M.late ? c.w.value : c.t('Value today', 'Valor hoje')}</th></tr></thead>
     <tbody>${list.map(row).join('')}</tbody><tfoot><tr><th scope="row">${c.t('All', 'Tudo')}</th><td>${c.amt(c.f.money(M.invested))}</td><td>${c.amt(c.f.money(M.value))}</td></tr></tfoot></table>`;
 }
 
@@ -204,7 +226,7 @@ const rangesHTML = (c, M, on = 'all') => { const list = rangesOf(M); return list
  * all use this one. `root` holds .say, .strip-host, .line and (after the first month) .chart-host with .ranges.
  */
 function mountPicture(c0, M, root, o = {}) {
-  const c = of(c0, M), flat = !!o.sample;
+  const c = of(c0, M), flat = !!o.sample, P = M.counted ?? M;
   const say = $('.say', root), line = $('.line', root), at = $('.strip-host', root), where = $('.chart-host', root), parts = [];
   /* at rest the line under the strip says how old the purchases are and explains the strip; without a strip only the age is left of it */
   const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? keyHTML(c, flat) : ''); };
@@ -223,9 +245,9 @@ function mountPicture(c0, M, root, o = {}) {
     parts.push(strip);
   }
   if (where) {
-    chart = mountChart(where, { c, M, height: o.chartHeight ?? (() => 206), range: o.range, big: o.big, events: o.events,
+    chart = mountChart(where, { c, M: P, height: o.chartHeight ?? (() => 206), range: o.range, big: o.big, events: o.events,
       follow: { label: c.t('What your purchases have been worth, over time', 'Quanto têm valido as tuas compras, ao longo do tempo'), say: (s) => dayAloud(c, s),
-        show: (s) => { say.innerHTML = sayHTML(thatDay(c, M, s)); strip?.veil(s.date); },
+        show: (s) => { say.innerHTML = sayHTML(thatDay(c, P, s)); strip?.veil(s.date); },
         rest: () => { strip?.veil(null); rest(); } } });
     parts.push(chart);
     for (const b of $$('[data-range]', root)) b.addEventListener('click', () => { for (const x of $$('[data-range]', root)) x.setAttribute('aria-pressed', x === b); chart.range(b.dataset.range); o.onRange?.(b.dataset.range); });
