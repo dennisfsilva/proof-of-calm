@@ -59,7 +59,8 @@
     return out;
   }
 
-  /** Runs the ledger up to and including `today`: first in, first out, per coin and place. */
+  /** Runs the ledger up to and including `today`: first in, first out, per coin and place. A purchase whose cost nobody knows
+      ({ unknown: true }) keeps its units and its age and adds nothing to what was paid (docs/DOMAIN.md §3.17). */
   function run(rows, today) {
     const order = { buy: 0, move: 1, sell: 2 };
     const events = rows.filter((r) => r.date <= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : order[a.type] - order[b.type]));
@@ -71,21 +72,25 @@
     const moves = [];
     for (const e of events) {
       if (e.type === 'buy') {
-        const p = { id: e.id, n: purchases.length + 1, coin: e.coin, date: e.date, boughtAt: e.place, plan: !!e.plan, estimate: !!e.estimate, isNew: !!e.isNew, paid: e.cents, units: e.units, price: e.cents / 100 / (e.units / U), parts: [] };
-        const part = { p, units: e.units, cost: e.cents, place: e.place, since: e.date, sold: null, got: null };
+        const p = { id: e.id, n: purchases.length + 1, coin: e.coin, date: e.date, boughtAt: e.place, plan: !!e.plan, estimate: !!e.estimate, isNew: !!e.isNew, unknown: !!e.unknown, tookOver: 0, paid: e.unknown ? null : e.cents, fees: e.fees, note: e.note, units: e.units, price: e.unknown ? null : e.cents / 100 / (e.units / U), parts: [] };
+        const part = { p, units: e.units, cost: e.unknown ? 0 : e.cents, place: e.place, since: e.date, sold: null, got: null };
         p.parts.push(part);
         purchases.push(p);
         q(e.coin, e.place).push(part);
-        steps.push({ date: e.date, coin: e.coin, units: e.units, cost: e.cents });
+        steps.push({ date: e.date, coin: e.coin, units: e.units, cost: part.cost });
       } else {
         const from = q(e.coin, e.place);
         // A network fee leaves the oldest units where they were sent from; what they cost stays with the rest.
-        for (let fee = e.fee ?? 0, i = 0; fee > 0; i++) {
-          const u = Math.min(fee, from[i].units);
-          from[i].units -= u;
-          from[i].p.feeUnits = (from[i].p.feeUnits ?? 0) + u;
-          from[i].p.feeOn = e.date;
+        const spent = [];
+        for (let fee = e.fee ?? 0; fee > 0; ) {
+          const part = from[0];
+          if (!part) throw new Error('Not enough ' + e.coin + ' at ' + e.place + ' on ' + e.date);
+          const u = Math.min(fee, part.units);
+          part.units -= u;
+          part.p.feeUnits = (part.p.feeUnits ?? 0) + u;
+          part.p.feeOn = e.date;
           fee -= u;
+          if (!part.units) spent.push(from.shift());
         }
         if (e.fee) steps.push({ date: e.date, coin: e.coin, units: -e.fee, cost: 0 });
         let left = e.units;
@@ -115,6 +120,7 @@
           const to = q(e.coin, e.to);
           to.push(...touched);
           to.sort((a, b) => (a.p.date < b.p.date ? -1 : a.p.date > b.p.date ? 1 : a.p.n - b.p.n));
+          for (const x of spent) passOn(x, touched, e);
           moves.push({ ...e, parts: touched.length, from: touched.map((x) => ({ p: x.p, units: x.units })) });
         } else {
           const cost = touched.reduce((n, x) => n + x.cost, 0);
@@ -125,6 +131,21 @@
       }
     }
     return { purchases, sales, moves, steps, events };
+
+    /* A fee used up all that stood here of a purchase. What was paid stays with the purchase while it has units anywhere; otherwise it
+       passes to the first purchase that arrived with the transfer and whose cost is known, then to the oldest one still held, and
+       with nobody to take it, it leaves Invested (docs/ADR/0072 item 14). */
+    function passOn(x, arrived, e) {
+      const open = (p) => p.parts.find((y) => !y.sold && y.units > 0), own = open(x.p);
+      if (!own) x.p.usedUp = e.date;
+      const next = own ?? arrived.find((y) => !y.p.unknown) ?? purchases.filter((p) => p.coin === e.coin && !p.unknown).map(open).find(Boolean);
+      if (!next) steps.push({ date: e.date, coin: e.coin, units: 0, cost: -x.cost });
+      else {
+        next.cost += x.cost;
+        if (next !== own) next.p.tookOver += x.cost;
+      }
+      x.p.parts.splice(x.p.parts.indexOf(x), 1);
+    }
   }
 
   /** A record that nobody has written in yet: the first visit. Its days are those of the three-year record. */
@@ -138,7 +159,38 @@
     main.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     return { ...NONE, label: { en: 'More than a thousand', pt: 'Mais de mil' }, says: { en: main.length + ' purchases', pt: main.length + ' compras' }, ledgers: { main } };
   })();
-  const peopleOf = (key) => (key === 'many' ? MANY : D.people[key] ?? NONE);
+  /* what an amount buys at a day's close, with the fee of 0.26 % that the other records pay too */
+  const unitsFor = (coin, date, euros) => Math.round((euros / (close(coin, date) * 1.0026)) * U);
+  const buyOf = (date, coin, euros, place = 'Kraken', more = {}) => ({ type: 'buy', date, coin, cents: euros * 100, units: unitsFor(coin, date, euros), place, ...more });
+
+  /** Every odd purchase in one record: a cost nobody knows, one that a network fee used up, half a sale, a gift, a fee and a note. */
+  const MIXED = (() => {
+    const second = buyOf('2021-03-15', 'BTC', 100), ether = buyOf('2024-01-15', 'ETH', 200), half = Math.round(ether.units / 2);
+    const main = [
+      { type: 'buy', date: '2019-05-15', coin: 'BTC', units: 0.05 * U, unknown: true, place: 'Hardware wallet' },
+      { type: 'buy', date: '2021-03-02', coin: 'BTC', cents: 1000, units: 24000, place: 'Kraken' },
+      second,
+      { type: 'move', date: '2021-04-20', coin: 'BTC', units: second.units, place: 'Kraken', to: 'Hardware wallet', fee: 24000 },
+      ether,
+      { type: 'sell', date: '2025-02-14', coin: 'ETH', units: half, place: 'Kraken', cents: Math.round((half / U) * close('ETH', '2025-02-14') * 0.9974 * 100) },
+      { type: 'buy', date: '2025-08-12', coin: 'BTC', cents: 0, units: 200000, place: 'Hardware wallet' },
+      buyOf('2026-11-10', 'BTC', 50, 'Kraken', { fees: 13, note: 'Kraken app' }),
+    ];
+    return { ...NONE, label: { en: 'Every odd purchase', pt: 'Todas as compras fora do comum' }, says: { en: '6 purchases', pt: '6 compras' }, ledgers: { main } };
+  })();
+
+  /** Somebody who sold everything: €100 of Bitcoin on the 15th of thirty months, all of it sold on one day. */
+  const SOLD = (() => {
+    const main = Array.from({ length: 30 }, (_, i) => buyOf(addMonths('2023-01-15', i), 'BTC', 100)), units = main.reduce((n, r) => n + r.units, 0);
+    main.push({ type: 'sell', date: '2025-11-10', coin: 'BTC', units, place: 'Kraken', cents: Math.round((units / U) * close('BTC', '2025-11-10') * 0.9974 * 100) });
+    return { ...NONE, label: { en: 'Everything sold', pt: 'Tudo vendido' }, says: { en: '30 purchases and 1 sale', pt: '30 compras e 1 venda' }, ledgers: { main } };
+  })();
+
+  /** Five purchases that are worth nine digits before the decimal mark: the longest figure a screen has to hold. */
+  const LARGE = { ...NONE, label: { en: 'A very large record', pt: 'Um registo muito grande' }, says: { en: '5 purchases', pt: '5 compras' }, ledgers: { main: [buyOf('2019-03-15', 'BTC', 2e6), buyOf('2020-04-15', 'BTC', 5e6), buyOf('2022-11-15', 'BTC', 8e6), buyOf('2023-10-16', 'ETH', 9e6), buyOf('2024-09-16', 'BTC', 1e7)] } };
+
+  const MADE = { many: MANY, mixed: MIXED, sold: SOLD, large: LARGE };
+  const peopleOf = (key) => MADE[key] ?? D.people[key] ?? NONE;
 
   /* every row has a name of its own that stays, whatever is added, changed or deleted beside it: p1, s1, m1 */
   const named = new Map();
@@ -184,8 +236,8 @@
         soldUnits: p.units - (p.feeUnits ?? 0) - heldUnits,
         cost,
         value,
-        diff: value - cost,
-        pct: cost ? (value - cost) / cost : 0,
+        diff: p.unknown ? null : value - cost,
+        pct: p.unknown ? null : cost ? (value - cost) / cost : 0,
         places: [...new Set(held.map((x) => x.place))],
         age: a,
         year: +p.date.slice(0, 4),
@@ -200,13 +252,18 @@
       const list = heldList.filter((p) => p.coin === c);
       allot(list.map((p) => (p.heldUnits / U) * at[c] * 100), cents(list.reduce((n, p) => n + p.heldUnits, 0), at[c])).forEach((v, i) => {
         const p = list[i];
-        Object.assign(p, { value: v, diff: v - p.cost, pct: p.cost ? (v - p.cost) / p.cost : 0 });
+        Object.assign(p, p.unknown ? { value: v } : { value: v, diff: v - p.cost, pct: p.cost ? (v - p.cost) / p.cost : 0 });
       });
     }
     const invested = heldList.reduce((n, p) => n + p.cost, 0);
-    const units = { BTC: 0, ETH: 0 };
-    for (const p of heldList) units[p.coin] += p.heldUnits;
+    const units = { BTC: 0, ETH: 0 }, unknownUnits = { BTC: 0, ETH: 0 };
+    for (const p of heldList) {
+      units[p.coin] += p.heldUnits;
+      if (p.unknown) unknownUnits[p.coin] += p.heldUnits;
+    }
     const value = cents(units.BTC, at.BTC) + cents(units.ETH, at.ETH);
+    /* what stands beside Invested: only units whose cost is known can be worth more or less than what was paid */
+    const knownOf = (list) => list.reduce((n, p) => n + (p.unknown ? 0 : p.value), 0), known = knownOf(heldList);
 
     // One point a day, from the first purchase to the latest close.
     const first = purchases[0]?.date ?? today;
@@ -231,10 +288,10 @@
       .map((c) => {
         const list = heldList.filter((p) => p.coin === c);
         const cost = list.reduce((n, p) => n + p.cost, 0);
-        const v = cents(units[c], at[c]);
+        const v = cents(units[c], at[c]), k = knownOf(list), paidUnits = units[c] - unknownUnits[c];
         const places = {};
         for (const p of list) for (const x of p.held) places[x.place] = (places[x.place] ?? 0) + x.units;
-        return { coin: c, units: units[c], cost, value: v, diff: v - cost, pct: cost ? (v - cost) / cost : 0, share: value ? v / value : 0, price: at[c], average: units[c] ? cost / 100 / (units[c] / U) : 0, purchases: list.length, since: list[0]?.date, places: placed(places, c, v) };
+        return { coin: c, units: units[c], cost, value: v, known: k, unknownUnits: unknownUnits[c], diff: k - cost, pct: cost ? (k - cost) / cost : 0, share: value ? v / value : 0, price: at[c], average: paidUnits ? cost / 100 / (paidUnits / U) : 0, purchases: list.length, since: list[0]?.date, places: placed(places, c, v) };
       })
       .filter((c) => c.units > 0);
 
@@ -244,8 +301,8 @@
       const list = purchases.filter((p) => p.year === y);
       const paid = list.reduce((n, p) => n + p.paid, 0);
       const cost = list.reduce((n, p) => n + p.cost, 0);
-      const v = list.reduce((n, p) => n + p.value, 0);
-      years.push({ year: y, purchases: list.length, stillHeld: list.filter((p) => p.heldUnits > 0).length, paid, cost, value: v, diff: v - cost, times: cost ? v / cost : 0, sold: list.some((p) => p.soldUnits > 0), btc: list.filter((p) => p.coin === 'BTC').reduce((n, p) => n + p.heldUnits, 0), eth: list.filter((p) => p.coin === 'ETH').reduce((n, p) => n + p.heldUnits, 0) });
+      const v = list.reduce((n, p) => n + p.value, 0), k = knownOf(list);
+      years.push({ year: y, purchases: list.length, stillHeld: list.filter((p) => p.heldUnits > 0).length, paid, cost, value: v, known: k, unknownCount: list.filter((p) => p.unknown && p.heldUnits > 0).length, diff: k - cost, times: cost ? k / cost : 0, sold: list.some((p) => p.soldUnits > 0), btc: list.filter((p) => p.coin === 'BTC').reduce((n, p) => n + p.heldUnits, 0), eth: list.filter((p) => p.coin === 'ETH').reduce((n, p) => n + p.heldUnits, 0) });
     }
     // By whole years held, today.
     const ages = [];
@@ -257,7 +314,8 @@
       person: personKey, day: dayKey, today, asOf, at, rows, empty: !purchases.length,
       missing: !person.days[dayKey] || !!day.missing, note: day.note ?? null,
       since: first, age: age(first, today), purchases, held: heldList, sales: r.sales, moves: r.moves,
-      invested, value, diff: value - invested, pct: invested ? (value - invested) / invested : 0,
+      invested, value, diff: known - invested, pct: invested ? (known - invested) / invested : 0,
+      known, unknownUnits, unknownCount: heldList.filter((p) => p.unknown).length,
       units, coins, series, high, years, ages: ages.filter(Boolean),
       rule: { over: long.reduce((n, p) => n + p.value, 0), count: long.length, under: heldList.length - long.length, share: value ? long.reduce((n, p) => n + p.value, 0) / value : 0, next: heldList.filter((p) => !p.past365).sort((a, b) => a.to365 - b.to365)[0] ?? null },
       only: o.only ?? null,
