@@ -45,6 +45,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const box = (part: Element) => part.getBoundingClientRect();
+const px = (length: string) => Number(length.replace('px', ''));
 const middle = (part: Element) => box(part).left + box(part).width / 2;
 const slot = (root: Element, name: string) => root.querySelector(`[data-slot="${name}"]`) as HTMLElement;
 
@@ -73,15 +74,18 @@ async function read(at: Element, { stripes }: Read, onShow?: unknown) {
   strip.addEventListener('click', hear);
 
   const y = () => box(slot(strip, 'strip-picture')).top + 60;
+  const under = (x: number) => document.elementFromPoint(x, y()) as HTMLElement;
   /** A pointer's event where the browser would send it. */
   const point = (type: string, x: number, pointerType = 'touch') =>
-    document
-      .elementFromPoint(x, y())
-      ?.dispatchEvent(
-        new PointerEvent(type, { clientX: x, clientY: y(), pointerType, bubbles: true, cancelable: true }),
-      );
-  const click = (x: number) => (document.elementFromPoint(x, y()) as HTMLElement).click();
-  const xOf = (index: number) => middle(links()[index] as HTMLElement);
+    under(x).dispatchEvent(
+      new PointerEvent(type, { clientX: x, clientY: y(), pointerType, bubbles: true, cancelable: true }),
+    );
+  const click = (x: number) => under(x).click();
+  /** The middle of a stripe, which its link keeps in its style also while it lies over the whole picture. */
+  const xOf = (index: number) => {
+    const { left = '', width = '' } = links()[index]?.style ?? {};
+    return box(list).left + px(left) + px(width) / 2;
+  };
 
   return {
     strip,
@@ -89,7 +93,7 @@ async function read(at: Element, { stripes }: Read, onShow?: unknown) {
     links,
     opened,
     point,
-    click,
+    under,
     xOf,
     end: () => strip.removeEventListener('click', hear),
     tap(x: number) {
@@ -98,6 +102,14 @@ async function read(at: Element, { stripes }: Read, onShow?: unknown) {
       click(x);
     },
     hover: (x: number) => point('pointermove', x, 'mouse'),
+    leave: () => list.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' })),
+    /** A mouse that has not moved: its click goes to what took the press, and to nothing when that is another by then. */
+    press(x: number) {
+      const at = under(x);
+      point('pointerdown', x, 'mouse');
+      point('pointerup', x, 'mouse');
+      if (under(x) === at) at.click();
+    },
     /** The stripe is raised over its own place, and all that has to know does. Null: they rest. */
     async raised(index: number | null) {
       const one = index === null ? undefined : stripes[index];
@@ -179,49 +191,116 @@ export const Fingers: Story = {
 
 export const Mouse: Story = {
   play: async ({ args, canvasElement }) => {
-    const { list, links, opened, point, click, hover, tap, xOf, raised, end } = await read(
+    const { links, opened, under, hover, leave, press, tap, xOf, raised, end } = await read(
       canvasElement,
       args,
       args.onShow,
     );
-    const xs = links().map((_, index) => xOf(index));
-    const at = (index: number) => xs[index] as number;
     for (const index of [2, 3, 6]) {
-      hover(at(index));
+      hover(xOf(index));
       await raised(index);
       // The press is the link's own, so the browser opens a new tab or its menu without our help.
-      const under = document.elementFromPoint(at(index), box(list).top + 60) as HTMLElement;
-      await expect(under).toBe(links()[index]);
-      await expect(getComputedStyle(under).cursor).toBe('pointer');
+      await expect(under(xOf(index))).toBe(links()[index]);
+      await expect(getComputedStyle(under(xOf(index))).cursor).toBe('pointer');
     }
-    click(at(6));
+    press(xOf(6));
     await expect(opened).toEqual(['#2026-01-05']);
-    list.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    leave();
     await raised(null);
 
-    // With the keys on a stripe, the mouse still opens its own, and leaving goes back.
+    // With the keys on a stripe, leaving goes back to it.
     links()[1]?.focus();
-    await raised(1);
-    // The press of a screen reader has no pointer before it: it opens the purchase that has the focus.
-    await expect(document.elementFromPoint(at(1), box(list).top + 60)).toBe(links()[1]);
-    hover(at(1));
-    click(at(1));
-    hover(at(7));
+    hover(xOf(7));
     await raised(7);
-    click(at(7));
-    await expect(opened).toEqual(['#2026-01-05', '#2023-06-12', '#2026-03-05']);
-    await expect(links()[1]).toHaveFocus();
-    list.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    leave();
     await raised(1);
-    links()[1]?.blur();
+    await expect(links()[1]).toHaveFocus();
 
     // A finger after a mouse, on the stripe that the mouse raised: the link has let go, and nothing opens.
-    hover(at(4));
-    tap(at(4));
+    hover(xOf(4));
+    tap(xOf(4));
     await raised(4);
-    await expect(opened).toHaveLength(3);
-    point('pointerdown', 0, 'mouse');
+    await expect(opened).toHaveLength(1);
     end();
+  },
+};
+
+const CROWD = held(
+  Array.from({ length: 60 }, (_, at) => [
+    `${2022 + Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}-03`,
+    50,
+  ]),
+);
+
+/** Stripes of 5 px, so the unseen links of 24 px lie over one another: a press still means the stripe under it. */
+export const Neighbours: Story = {
+  args: { stripes: CROWD },
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-stack-lg">
+      <div data-testid="mouse">{between(args)}</div>
+      <div data-testid="keys">{between(args)}</div>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const href = (index: number) => `#${CROWD[index]?.id}`;
+    const key = (name: string) =>
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+    const a = await read(canvas.getByTestId('mouse'), args, args.onShow);
+    const chooses = async ({ tap, xOf, opened, raised }: typeof a) => {
+      const before = [...opened];
+      for (const index of [29, 30, 31, 30]) {
+        tap(xOf(index));
+        await raised(index);
+      }
+      await expect(opened).toEqual(before);
+    };
+
+    // A screen reader's cursor on a phone: it focuses the link, and its double tap is a touch there.
+    a.links()[30]?.focus();
+    a.tap(a.xOf(30));
+    await a.raised(30);
+    await expect(a.opened.splice(0)).toEqual([href(30)]);
+
+    // The mouse opens what is under it, with the focus on the stripe to the right and then to the left.
+    for (const [focus, index] of [
+      [30, 29],
+      [29, 30],
+    ] as const) {
+      a.links()[focus]?.focus();
+      a.hover(a.xOf(index));
+      await a.raised(index);
+      a.press(a.xOf(index));
+      await expect(a.opened.splice(0)).toEqual([href(index)]);
+    }
+
+    // It stands still while the keys go on, and its click is still its own.
+    const still = a.xOf(10);
+    a.hover(still);
+    a.links()[50]?.focus();
+    key('ArrowLeft');
+    await a.raised(49);
+    a.press(still);
+    await expect(a.opened.splice(0)).toEqual([href(10)]);
+    key('ArrowRight');
+    key('Escape');
+    await a.raised(null);
+    a.press(still);
+    await expect(a.opened.splice(0)).toEqual([href(10)]);
+
+    // A finger after a click on 30, and after the keys stood there.
+    a.links()[30]?.focus();
+    a.hover(a.xOf(30));
+    a.press(a.xOf(30));
+    await expect(a.opened.splice(0)).toEqual([href(30)]);
+    await chooses(a);
+    a.end();
+
+    const b = await read(canvas.getByTestId('keys'), args, args.onShow);
+    b.links()[29]?.focus();
+    key('ArrowRight');
+    await expect(b.links()[30]).toHaveFocus();
+    await chooses(b);
+    b.end();
   },
 };
 
@@ -230,7 +309,7 @@ export const Keys: Story = {
   tags: ['!dev'],
   play: async ({ args, canvasElement }) => {
     const { userEvent: keys } = await import('vitest/browser');
-    const { list, links, opened, raised, end } = await read(canvasElement, args, args.onShow);
+    const { list, links, opened, tap, xOf, raised, end } = await read(canvasElement, args, args.onShow);
     const [before, after] = [canvasElement.querySelector('a'), [...canvasElement.querySelectorAll('a')].at(-1)];
     const ring = () => getComputedStyle(list).outlineStyle;
 
@@ -244,6 +323,9 @@ export const Keys: Story = {
     const [years] = canvasElement.querySelectorAll('[data-slot="strip"] > svg');
     await expect(Math.abs(box(list).bottom - box(years as Element).bottom)).toBeLessThan(1);
     await raised(8);
+    // Tab is a key: a finger chooses from then on, on the stripe with the focus too.
+    tap(xOf(8));
+    await expect(opened).toEqual([]);
 
     for (const [key, index] of [
       ['{ArrowRight}', 8],
@@ -415,13 +497,13 @@ export const Sample: Story = {
     </div>
   ),
   play: async ({ args, canvas, canvasElement }) => {
-    const { strip, links, tap, hover, click, xOf, raised, end } = await read(canvasElement, args, args.onShow);
+    const { strip, links, tap, hover, press, xOf, raised, end } = await read(canvasElement, args, args.onShow);
     await expect(strip.querySelectorAll('a')).toHaveLength(0);
     tap(xOf(1));
     await raised(1);
     const x = xOf(2);
     hover(x);
-    click(x);
+    press(x);
     await raised(2);
     // A screen reader presses the button itself.
     links()[0]?.click();
@@ -508,7 +590,7 @@ export const DrawnAgain: Story = {
     const draw = (purchases: typeof dates) => root.render(between({ ...args, stripes: held(purchases) }));
     draw(dates);
     await waitFor(() => expect(slot(host, 'strip')).toBeVisible());
-    const { links, tap, xOf, end } = await read(host, args, args.onShow);
+    const { links, opened, tap, hover, press, leave, xOf, end } = await read(host, args, args.onShow);
     const stops = () => links().flatMap((link, index) => (link.tabIndex === 0 ? [index] : []));
     tap(xOf(3));
 
@@ -524,6 +606,20 @@ export const DrawnAgain: Story = {
       await expect(stops()).toEqual([stop]);
       now.end();
     }
+
+    // One purchase more under a mouse that stands still: its click opens what lies there now.
+    draw(dates);
+    await waitFor(() => expect(links()).toHaveLength(9));
+    const edge = xOf(3) + px(links()[3]?.style.width ?? '') / 2 - 4;
+    hover(edge);
+    await waitFor(() => expect((args.onShow as Mock).mock.lastCall?.[0]).toBe('2025-01-08'));
+    draw(more);
+    await waitFor(() => expect(links()).toHaveLength(10));
+    press(edge);
+    const there = (args.onShow as Mock).mock.lastCall?.[0];
+    await expect(there).not.toBe('2025-01-08');
+    await expect(opened).toEqual([`#${there}`]);
+    leave();
 
     // The keys move the stop, and it stays with its purchase.
     links()[2]?.focus();
