@@ -50,7 +50,7 @@ describe('a legal page', () => {
   });
 
   it.each(LANGUAGES)('stands the version where the page asks for it (%s)', (language) => {
-    const line = language === 'en' ? 'Version 1, ' : 'Versão 1, ';
+    const line = language === 'en' ? '>Version of ' : '>Versão de ';
     for (const at of ['top', undefined] as const) {
       const top = main('terms', language, at);
       expect(top.indexOf(line)).toBeGreaterThan(top.indexOf('The lead'));

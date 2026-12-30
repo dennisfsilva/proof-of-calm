@@ -111,7 +111,7 @@ export function LegalLink({ slug }: { slug: LegalSlug }) {
   );
 }
 
-/** The closing line of a drafted page: its version and the date the owner publishes it, in English but in pt-PT. */
+/** The line on a legal page's version: the date the owner publishes it, in English but in pt-PT. */
 export function LegalVersion({ className = 'text-13 text-ink-2' }: { className?: string }) {
   const language = useSiteLanguage();
   return (

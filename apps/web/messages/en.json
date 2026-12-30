@@ -49,7 +49,7 @@
       "register": "[Owner: commercial register and number, or leave it as \"\" until you open an activity (início de atividade)]",
       "manager": "[Owner: manager, or leave it as \"\" until you open an activity (início de atividade)]"
     },
-    "version": "Version 1, {date}.",
+    "version": "Version of {date}",
     "terms": {
       "title": "Terms of use",
       "lead": "{product} is software for keeping a record of your crypto purchases and, in its app, a plan you design. These terms apply to the record page and to the app.",
