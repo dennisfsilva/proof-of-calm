@@ -7,7 +7,7 @@ import ptMessages from '../../messages/pt-PT.json';
 import { SiteMain } from './layout';
 import { unbroken } from './long-text';
 
-// A legal page: its title and its lead, then its sections (docs/LEGAL.md §5). The footer of the site layout carries
+// A legal page in the old look: its title and its lead over what the page passes (docs/LEGAL.md §5). The footer of the site layout carries
 // the disclaimer line (§4).
 export function legalTitle(slug: LegalSlug, language: SiteLanguage = 'en'): string {
   return siteTranslator('legal', language)(`${slug}.title`);
@@ -58,41 +58,6 @@ export function LegalPage({ slug, children }: LegalPageProps) {
       {children}
     </SiteMain>
   );
-}
-
-/** One section of a legal page: its h2 is `legal.<slug>.<id>.title`, its paragraphs `p1` to `p<paragraphs>`. */
-export type LegalSection = { readonly id: string; readonly paragraphs: number };
-
-type LegalSectionsProps = {
-  slug: LegalSlug;
-  sections: readonly LegalSection[];
-  /** What a section shows after its paragraphs: a table, a sentence with a link, a list of links. */
-  after?: Readonly<Partial<Record<string, ReactNode>>>;
-};
-
-/** The sections in the order given, each a region named by its heading and marked `lang="en"` where it is English. */
-export function LegalSections({ slug, sections, after = {} }: LegalSectionsProps) {
-  const language = useSiteLanguage();
-  const t = siteTranslator('legal', language);
-  const values = legalValues(ownerValues(language));
-  // The keys are built from the section list, so the typed translator cannot check them; a missing one throws.
-  const message = (key: string) => t(`${slug}.${key}` as Parameters<typeof t>[0], values);
-  return sections.map(({ id, paragraphs }) => (
-    <section
-      key={id}
-      aria-labelledby={`${slug}-${id}-title`}
-      className="flex flex-col gap-stack-sm"
-      lang={englishLang(language, `legal.${slug}.${id}`)}
-    >
-      <h2 id={`${slug}-${id}-title`} className="text-20">
-        {message(`${id}.title`)}
-      </h2>
-      {Array.from({ length: paragraphs }, (_, index) => (
-        <p key={`p${index + 1}`}>{message(`${id}.p${index + 1}`)}</p>
-      ))}
-      {after[id]}
-    </section>
-  ));
 }
 
 /**

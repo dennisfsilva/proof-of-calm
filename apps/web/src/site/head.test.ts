@@ -189,7 +189,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   }
 
   it('gives the site pages the footer with the disclaimer, the risk link and the legal links', () => {
-    for (const name of ['privacy', 'en/learn', 'en/learn/noise', 'en/countries'] as const) {
+    for (const name of ['en/learn', 'en/learn/noise', 'en/countries'] as const) {
       const html = renderSitePage(name, assets, data);
       expect(html, name).toContain('Data and tools, not advice. Crypto-assets can lose all their value.');
       expect(html, name).toContain('<a href="/risk">Read the risk disclosure</a>');
@@ -438,7 +438,18 @@ describe('renderSitePage (ADR-0045 §6)', () => {
         .sort(),
     );
     expect(takes(SITE_STYLESHEET)).toEqual(
-      expect.arrayContaining(['404', 'pt/404', 'terms', 'risk', 'contact', 'pt/termos', 'pt/risco', 'pt/contacto']),
+      expect.arrayContaining([
+        '404',
+        'pt/404',
+        'terms',
+        'privacy',
+        'risk',
+        'contact',
+        'pt/termos',
+        'pt/privacidade',
+        'pt/risco',
+        'pt/contacto',
+      ]),
     );
     expect(asks).toEqual(expect.arrayContaining(['index', 'en/record', 'pt/record', '~offline', 'en/learn']));
     for (const name of UK_PAGES) expect(renderSitePage(name, assets, data)).not.toContain('data-look');

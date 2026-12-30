@@ -5,7 +5,6 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../lib/counts/fields';
 import { legalPath } from '../../lib/site/pages';
 import messages from '../../messages/en.json';
 import ptMessages from '../../messages/pt-PT.json';
@@ -328,128 +327,7 @@ const sectionIds = (name: LegalName) =>
 
 const href = (path: string) => `href="${path}"`;
 
-describe('the launch drafts of Privacy and Contact (docs/LEGAL.md §5)', () => {
-  it('Privacy links Contact after the controller and names what the requests and the mail host keep', () => {
-    const page = main('privacy');
-    expect(pageSection('privacy', page, 'controller')).toContain(href('/contact'));
-    expect(text(page)).not.toContain('server sees only');
-    const requests = text(pageSection('privacy', page, 'requests'));
-    // The record page's one request: pageClosesPath in packages/app/src/lib/closes/reference-closes.ts, sent with no
-    // cookie, through the page-only path the server counts (ADR-0063 decision 1; the owner's no of 2026-12-10).
-    expect(requests).toContain(
-      "To show prices, the record page asks Proof of Calm's site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. " +
-        'Proof of Calm counts these requests together, as one number a day for all price files, and never records which coin.',
-    );
-    expect(requests).not.toContain('/data/prices/');
-    expect(requests).toContain(
-      "The app asks Proof of Calm's server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use.",
-    );
-    expect(requests).toContain(
-      'These requests name at most a coin and a currency. They carry no identifier that Proof of Calm sets, and none of your purchases or entries: no amount, units, date, or row of a file.',
-    );
-    expect(text(pageSection('privacy', page, 'requests'))).toContain(
-      'with no page, internet address, or browser name.',
-    );
-    const hosting = pageSection('privacy', page, 'hosting');
-    // Brand's BB2 (#787): the host's retention right after the purpose, written from the host's facts on 2026-12-11
-    // (#858): "up to 1 day" holds on Hobby (1 hour) and on Pro (1 day). The runtime-log figure is not the host's whole
-    // retention (LEGAL §9's L2), so Vercel's own notice still covers the rest.
-    expect(text(hosting)).toContain(
-      'Vercel Inc., in the United States, hosts the site and the server, whose API runs in Frankfurt. ' +
-        'It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. ' +
-        'Vercel keeps its runtime logs, which record some of these requests, for up to 1 day. ' +
-        'Its network serves the pages and price files from a location near you; the count also runs on that network, not only in Frankfurt. ' +
-        "Vercel's own privacy notice, linked below, covers anything else it keeps.",
-    );
-    expect(messages.legal.privacy.hosting.p1).toContain('up to 1\u00a0day');
-    expect(text(hosting)).not.toContain('[Owner:');
-    expect(text(hosting)).toContain(
-      "The legal basis is Proof of Calm's legitimate interest in serving the site and protecting it from abuse",
-    );
-    const notice = hosting.match(/<a [^>]*href="https:\/\/vercel\.com\/legal\/privacy-policy"[^>]*>(.*?)<\/a>/);
-    expect(notice?.[1]).toBe("Vercel's privacy notice");
-    expect(notice?.[0]).toContain('target="_blank"');
-    expect(notice?.[0]).toContain('rel="noopener noreferrer"');
-    // "linked below": the link follows the paragraph that points at it.
-    expect(hosting.indexOf(notice?.[0] ?? '<none>')).toBeGreaterThan(hosting.indexOf('linked below'));
-    // The mail-log period is the owner's to state in mailHost; the notice's own words name none.
-    expect(messages.legal.privacy.mail.p1).not.toMatch(/\d+ (hours?|days?)\b/);
-    expect(text(pageSection('privacy', page, 'rights'))).toContain('You can also object to its use.');
-    expect(text(pageSection('privacy', page, 'rights'))).toContain(
-      'Proof of Calm makes no automated decision about you and builds no profile of you.',
-    );
-  });
-
-  it('Privacy names Vercel and CoinGecko and links the Cookie-free statement', () => {
-    const page = main('privacy');
-    expect(page.match(/<h1/g) ?? []).toHaveLength(1);
-    expect(text(page)).toContain('Vercel');
-    expect(text(page)).toContain('CoinGecko');
-    expect(text(page)).not.toMatch(/Supabase|Sentry|Resend/);
-    expect(page).toContain(href('/cookies'));
-    expect(text(page)).toContain(
-      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
-    );
-  });
-
-  // LEGAL §9's L2 default, with brand's BB1 (#787): no absolute claim, the address named with the host's purpose.
-  it('Privacy opens with what keeps no internet address and what receives it, and never says it collects nothing', () => {
-    const page = main('privacy');
-    const lead = text(page.match(/<h1[^>]*>.*?<\/h1>\s*<p[^>]*>(.*?)<\/p>/)?.[1] ?? '');
-    expect(lead).toBe(
-      "Proof of Calm's own code, which runs the counts, the app, and these pages, keeps no internet address. " +
-        'The host, Vercel, receives your internet address with each request, to answer it and to secure the site. ' +
-        'Proof of Calm never sells or shares anything about you for advertising.',
-    );
-    for (const sentence of sentences(text(page))) {
-      expect(sentence).not.toMatch(/collects? (nothing|only)|no personal data about you is|keeps? nothing at all/i);
-    }
-    // Decision 10's placeholder is gone: the host's retention and locations are written (#858).
-    expect(text(page)).not.toContain("[Owner: the host's retention and locations]");
-  });
-
-  // ADR-0063 decision 1 and LEGAL §9's L1 default, in agreement with the door and offer pages' counted lines.
-  it('Privacy names every count, what a count reads, and what it never keeps', () => {
-    const counts = paragraphs(pageSection('privacy', main('privacy'), 'counts'));
-    expect(counts).toEqual([
-      'At its server, Proof of Calm counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. ' +
-        'It counts visits to the keep page, /en/keep and /pt/keep. ' +
-        "It counts the record page's requests for price files under /data/p/. " +
-        "Each counted visit adds one to that day's number for its page, and the price files share one number. " +
-        'The numbers are kept for 24 months.',
-      'Proof of Calm uses the counts to decide what to build next: they show which of these pages people open. ' +
-        "A count reads only the request's method, its path, and the day in UTC. " +
-        'It reads no internet address, header, cookie, or query string, and nothing about you. ' +
-        "A price file's path names a coin; the count keeps one number for all price files and never records which coin. " +
-        'Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not.',
-    ]);
-    // Every path the middleware counts is one the paragraphs name: a table that counts more (a new language, a new
-    // row, a wider price page) fails here until the text names it. The widened copy proves the check fails then.
-    const table = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
-    expect(unnamedPaths(table, counts)).toEqual([]);
-    expect(unnamedPaths([...table, /^\/en\/record$/, /^\/(en|pt|de)\/price$/, /^\/de\/keep$/], counts)).toEqual([
-      '/en/record',
-      '/de/price',
-      '/de/keep',
-    ]);
-    // Every path the paragraphs name is one the middleware's table counts.
-    expect(DOOR_SLUGS).toHaveLength(6);
-    const named = [
-      '/en/door/x',
-      '/pt/door/x',
-      '/en/price',
-      '/pt/price',
-      '/en/keep',
-      '/pt/keep',
-      '/data/p/BTC-EUR.json',
-    ];
-    const covered = (path: string) =>
-      PRICE_PAGE.test(path) || COUNTED.some(({ pattern }) => pattern.test(path.replace('/x', `/${DOOR_SLUGS[0]}`)));
-    for (const path of named) expect(covered(path), path).toBe(true);
-    const fields = new Set(COUNTED.map(({ field }) => field.split(':')[0]));
-    expect([...fields].sort()).toEqual(['door', 'keep', 'prices']);
-  });
-
+describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
   it('the owner file is either every field a placeholder or every required field filled, in en and pt-PT together', () => {
     const owner = messages.legal.owner;
     // pt-PT holds the worded fields only; the others are shared from en.json (ADR-0045 Deviations of 2026-12-11).
@@ -606,78 +484,7 @@ const paragraphs = (html: string) => [...html.matchAll(/<p>(.*?)<\/p>/g)].map((m
 // A placeholder stands for a sentence the owner writes, so it starts one as a capital does (and ends one after "]").
 const sentences = (paragraph: string) => paragraph.split(/(?<=[.\]]) (?=[A-Z[])/);
 
-/** The concrete paths a pattern matches: each alternative of a group, and a coin for a character class. */
-const expandPath = (path: string): string[] => {
-  const group = /\(([^()]*)\)/.exec(path);
-  if (!group) return [path];
-  return (group[1] ?? '').split('|').flatMap((choice) => expandPath(path.replace(group[0], choice)));
-};
-
-const examplePaths = (pattern: RegExp) => {
-  const source = pattern.source.replace(/^\^|\$$/g, '').replace(/\[[^\]]*\]\+/g, 'BTC');
-  const paths = expandPath(source.replace(/\\(.)/g, '$1'));
-  for (const path of paths) expect(pattern.test(path), `${pattern.source} ${path}`).toBe(true);
-  return paths;
-};
-
-/**
- * The counted paths no paragraph names: a path is named when the text holds it, or holds a folder it sits in
- * (`/en/door/` names each door page).
- */
-const unnamedPaths = (patterns: readonly RegExp[], texts: readonly string[]) => {
-  const named = texts.join(' ').match(/(?<![\w/])\/[a-z]+(?:\/[\w-]+(?:\.[a-z]+)?)*\/?/g) ?? [];
-  const isNamed = (path: string) =>
-    named.some((name) => name === path || (name.endsWith('/') && path.startsWith(name)));
-  return patterns.flatMap(examplePaths).filter((path) => !isNamed(path));
-};
-
-/** Closing the tab erases the record page's purchases unless the browser reopens the tab with its data. */
-const REOPENED = 'unless the browser reopens the tab with its data';
-
 describe('the wordings the review of the legal drafts changed (#255)', () => {
-  it("Privacy names CoinGecko as the source of the app's prices only, under the title Price data", () => {
-    const page = main('privacy');
-    const prices = pageSection('privacy', page, 'prices');
-    expect(prices).toMatch(/<h2[^>]*>Price data<\/h2>/);
-    expect(text(prices)).toContain(
-      "The app's latest prices and price history come from CoinGecko. Only Proof of Calm's server asks CoinGecko for them, so CoinGecko receives no personal data about you.",
-    );
-    // The record page's closes are the site's own files (the requests section), never CoinGecko's.
-    const fromCoinGecko = sentences(text(page)).filter((sentence) => /from CoinGecko/.test(sentence));
-    expect(fromCoinGecko.length).toBeGreaterThan(0);
-    for (const sentence of fromCoinGecko) expect(sentence).toMatch(/\bapp's\b/);
-  });
-
-  it('Privacy says how a person exports or deletes the data on the record page and in the app', () => {
-    const rights = paragraphs(pageSection('privacy', main('privacy'), 'rights'));
-    expect(rights[1]).toBe(
-      'In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. ' +
-        'For the record page, the Keep page gives you your own copy: a file of the purchases that have their units. ' +
-        `The record page's Remove button deletes a purchase. Closing the tab erases the record, ${REOPENED}.`,
-    );
-    // No primary source says clearing the site's data erases an open tab's session storage.
-    expect(rights.join(' ')).not.toMatch(/Clearing the site's data/);
-    // The automated-decision sentence stands alone, before the complaint paragraph.
-    expect(rights[2]).toBe('Proof of Calm makes no automated decision about you and builds no profile of you.');
-    expect(rights[3]).toMatch(/^You can complain to the Portuguese data protection authority, the CNPD/);
-    expect(rights).toHaveLength(4);
-  });
-
-  it("Privacy names the page's browser tab and never promises that closing it erases the purchases", () => {
-    const privacy = main('privacy');
-    const device = paragraphs(pageSection('privacy', privacy, 'device'));
-    expect(device[0]).toBe(
-      "Proof of Calm has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. " +
-        `They stay until you close the tab, ${REOPENED}. The page reads a file on this device and never sends it.`,
-    );
-    expect(device[1]).toBe(
-      'In the app, your plan, your entries, and your settings stay in your browser on this device. ' +
-        'Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.',
-    );
-    expect(text(privacy)).not.toMatch(/that browser tab|closing the tab erases them/);
-    expect(`${messages.legal.privacy.device.p1} ${messages.legal.privacy.device.p2}`).not.toContain(';');
-  });
-
   it('Contact and security.txt name Portuguese and English, the languages the owner works in', () => {
     const dsa = text(pageSection('contact', main('contact'), 'dsa'));
     expect(dsa).toContain(
@@ -688,16 +495,6 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     expect(securityTxt).toMatch(/^Preferred-Languages: en, pt$/m);
   });
 
-  it('Privacy keeps support mail until the January clean-up of the third year after the last message', () => {
-    expect(paragraphs(pageSection('privacy', main('privacy'), 'mail'))[0]).toBe(
-      'If you write to Proof of Calm, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). ' +
-        'Proof of Calm deletes them in January of the third year after the year of your last message. ' +
-        'For example, after a last message in 2027, Proof of Calm deletes them in January 2030. ' +
-        'For a last message in any year, that is 24 to 37 months later. ' +
-        `The mail host is ${messages.legal.owner.mailHost}.`,
-    );
-  });
-
   it.each(['en', 'pt-PT'] as const)(
     'keeps every paragraph the review changed to five sentences, and in English every sentence to about 25 words, in %s',
     (language) => {
@@ -705,17 +502,11 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? inPt(name) : name);
       // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds sentences over
       // 25 words, counted outside a parenthesized legal citation such as "(art. 6.º, n.º 1, alíneas b) e f), do RGPD)"
-      // (privacy counts p1, contact dsa p1; #858): the word limit stays English's until a
+      // (contact dsa p1; #858): the word limit stays English's until a
       // review of the Portuguese settles them, and the text is never reworded to pass a test.
       const split = (paragraph: string) => (pt ? paragraph.split(/(?<=[.\]]) (?=[\p{Lu}[])/u) : sentences(paragraph));
-      // Each changed paragraph by its section and index; Terms' are held in terms.test.ts, Cookies' in cookies.test.ts.
+      // Each changed paragraph by its section and index; the other pages' are held in their own tests.
       const changed = [
-        ['privacy', 'device', [0, 1]],
-        ['privacy', 'hosting', [0]],
-        ['privacy', 'counts', [0, 1]],
-        ['privacy', 'prices', [0]],
-        ['privacy', 'mail', [0]],
-        ['privacy', 'rights', [1, 2]],
         ['contact', 'dsa', [0]],
       ] as const;
       for (const [name, id, indexes] of changed) {

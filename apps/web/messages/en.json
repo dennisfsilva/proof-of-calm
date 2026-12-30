@@ -45,7 +45,7 @@
       "privacyEmail": "[Owner: privacy e-mail]",
       "dsaEmail": "[Owner: DSA contact e-mail]",
       "mailHost": "[Owner: the mail host as one phrase: Name, in Country under Safeguard (or inside the EU); it keeps its mail logs for N days]",
-      "date": "[Owner: date of publication, as 1\u00a0Dec\u00a02026]",
+      "date": "[Owner: date of publication, as 1 Dec 2026]",
       "vat": "[Owner: VAT number, or leave it as \"\" until you open an activity (início de atividade)]",
       "register": "[Owner: commercial register and number, or leave it as \"\" until you open an activity (início de atividade)]",
       "manager": "[Owner: manager, or leave it as \"\" until you open an activity (início de atividade)]"
@@ -121,60 +121,92 @@
     },
     "privacy": {
       "title": "Privacy notice",
-      "lead": "{product}'s own code, which runs the counts, the app, and these pages, keeps no internet address. The host, Vercel, receives your internet address with each request, to answer it and to secure the site. {product} never sells or shares anything about you for advertising.",
+      "lead": "There is no account. This page lists everything that leaves your device, who receives it, and for how long.",
+      "leaves": {
+        "title": "What leaves your device",
+        "head": {
+          "what": "What",
+          "who": "Who receives it",
+          "kept": "Kept for"
+        },
+        "request": {
+          "what": "Each request for a page or a file, with your internet address and your browser’s name",
+          "who": "Vercel, the host",
+          "kept": "Up to 1 day in its runtime logs"
+        },
+        "opening": {
+          "what": "The opening of a page on the list below, or a request for prices from the record page",
+          "who": "{product}, as one number a day",
+          "kept": "24 months"
+        },
+        "prices": {
+          "what": "A request for prices from the earlier version of the app: at most a coin and a currency",
+          "who": "{product}, which keeps no record of it",
+          "kept": "Not kept, beyond the host’s logs above"
+        },
+        "report": {
+          "what": "A report, when your browser blocks something on a page",
+          "who": "{product}, as one number a day",
+          "kept": "24 months"
+        },
+        "email": {
+          "what": "An email, if you write one",
+          "who": "{product} and its mail host",
+          "kept": "24 to 37 months"
+        },
+        "p1": "{product}’s own code, which runs the counts, the app, and these pages, keeps no internet address. The host, Vercel, receives your internet address with each request, to answer it and to secure the site.",
+        "p2": "{product} never sells or shares anything about you for advertising."
+      },
       "controller": {
         "title": "Who is responsible",
-        "p1": "{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to {privacyEmail} about your data."
+        "p1": "{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to <mail>{privacyEmail}</mail> about your data."
       },
       "device": {
         "title": "What stays on your device",
-        "p1": "{product} has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. They stay until you close the tab, unless the browser reopens the tab with its data. The page reads a file on this device and never sends it.",
-        "p2": "In the app, your plan, your entries, and your settings stay in your browser on this device. Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.",
-        "p3": "{product} never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them."
-      },
-      "requests": {
-        "title": "What reaches the server",
-        "p1": "To show prices, the record page asks {product}'s site for one file of daily reference closes in euros per coin, such as /data/p/BTC-EUR.json for Bitcoin. {product} counts these requests together, as one number a day for all price files, and never records which coin. The app asks {product}'s server for the latest prices in your currency and for the price history of the coins in your plan, and asks the site for the reference closes and exchange rates its screens use. These requests name at most a coin and a currency. They carry no identifier that {product} sets, and none of your purchases or entries: no amount, units, date, or row of a file.",
-        "p2": "When your browser blocks something on a page under the site's security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
+        "p1": "The purchases you write down on the front page stay in their browser tab and are not sent to anyone.",
+        "p2": "What the browser itself keeps, and why, is on the page <link>Cookies</link>."
       },
       "counts": {
         "title": "What is counted",
-        "p1": "At its server, {product} counts visits to the six door pages under /en/door/ and /pt/door/, and to the price page, /en/price and /pt/price. It counts visits to the keep page, /en/keep and /pt/keep. It counts the record page's requests for price files under /data/p/. Each counted visit adds one to that day's number for its page, and the price files share one number. The numbers are kept for 24 months.",
-        "p2": "{product} uses the counts to decide what to build next: they show which of these pages people open. A count reads only the request's method, its path, and the day in UTC. It reads no internet address, header, cookie, or query string, and nothing about you. A price file's path names a coin; the count keeps one number for all price files and never records which coin. Counting adds nothing to your browser or to the request, and each page is the same whether it is counted or not."
+        "p1": "{product} counts how often these pages are opened:",
+        "door": "the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/",
+        "price": "the price page, /en/price and /pt/price",
+        "keep": "the page “Keep this record”, /en/keep and /pt/keep",
+        "p2": "It also counts the record page’s requests for price files under /data/p/. They share one number, and which coin was asked for is never recorded.",
+        "p3": "Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.",
+        "p4": "Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.",
+        "p5": "When your browser blocks something on a page under the site’s security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
       },
       "hosting": {
-        "title": "Hosting: Vercel",
-        "notice": "Vercel's privacy notice",
-        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose API runs in Frankfurt. It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. Vercel keeps its runtime logs, which record some of these requests, for up to 1\u00a0day. Its network serves the pages and price files from a location near you; the count also runs on that network, not only in Frankfurt. Vercel's own privacy notice, linked below, covers anything else it keeps.",
-        "p2": "Vercel reads the country of each request, so visitors in the United Kingdom see the page that says {product} is not available there.",
-        "p3": "Data reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU's standard contractual clauses. The legal basis is {product}'s legitimate interest in serving the site and protecting it from abuse (GDPR art. 6(1)(f))."
-      },
-      "prices": {
-        "title": "Price data",
-        "p1": "The app's latest prices and price history come from CoinGecko. Only {product}'s server asks CoinGecko for them, so CoinGecko receives no personal data about you."
+        "title": "The host: Vercel",
+        "p1": "Vercel Inc., in the United States, hosts the site and the server, whose API runs in Frankfurt. It receives each request your browser sends, with its internet address and browser name, to answer it and to secure the site. Its runtime logs, which record some of these requests, are kept for up to 1 day.",
+        "p2": "Its network serves the pages and the price files from a location near you. The counts also run on that network, not only in Frankfurt.",
+        "p3": "Vercel reads the country of each request, so visitors in the United Kingdom see the page that says {product} is not available there.",
+        "p4": "Data reaches Vercel in the United States under the EU-U.S. Data Privacy Framework and the EU’s standard contractual clauses. The legal basis is {product}’s legitimate interest in serving the site and protecting it from abuse (GDPR art. 6(1)(f)).",
+        "p5": "Anything else Vercel keeps is in <link>Vercel’s privacy notice</link>."
       },
       "mail": {
-        "title": "E-mail",
-        "p1": "If you write to {product}, its mail host keeps your e-mail address and messages, to answer follow-up questions (GDPR art. 6(1)(b) and (f)). {product} deletes them in January of the third year after the year of your last message. For example, after a last message in 2027, {product} deletes them in January 2030. For a last message in any year, that is 24 to 37 months later. The mail host is {mailHost}."
+        "title": "If you write",
+        "p1": "The mail host keeps your email address and your messages, so that a later question can be answered (GDPR art. 6(1)(b) and (f)). It is {mailHost}.",
+        "p2": "{product} deletes them in January of the third year after the year of the last message: after a last message in 2027, in January 2030. That is 24 to 37 months later."
       },
       "rights": {
         "title": "Your rights",
-        "p1": "You can ask for access to your data, its correction or erasure, a restriction of its use, or a copy to take elsewhere. You can also object to its use. Write to {privacyEmail}; you get an answer within one month.",
-        "p2": "In the app, your plan and your entries are on your device only, and you export or delete them yourself in Settings. For the record page, the Keep page gives you your own copy: a file of the purchases that have their units. The record page's Remove button deletes a purchase. Closing the tab erases the record, unless the browser reopens the tab with its data.",
-        "p3": "{product} makes no automated decision about you and builds no profile of you.",
-        "p4": "You can complain to the Portuguese data protection authority, the CNPD, or to the authority where you live."
+        "p1": "You can ask for access to your data, its correction or erasure, a restriction of its use, or a copy to take elsewhere. You can also object to its use. Write to <mail>{privacyEmail}</mail>; you get an answer within one month.",
+        "p2": "{product} makes no automated decision about you and builds no profile of you.",
+        "p3": "You can complain to the Portuguese data protection authority, the CNPD, or to the authority where you live."
       },
       "security": {
         "title": "Security",
-        "p1": "Pages and requests travel over HTTPS, and the site loads no third-party script. {product}'s own storage holds only prices and the daily counts above."
+        "p1": "Pages and requests travel over HTTPS, and the site loads no third-party script. {product}’s own storage holds only prices and the daily counts above."
       },
-      "age": {
-        "title": "Age",
-        "p1": "{product} is for people aged 18 or over and is not directed at children."
-      },
-      "storage": {
-        "title": "What your browser keeps",
-        "p1": "What your browser keeps on this device, and why, is in the Cookie-free statement."
+      "versions": {
+        "p1": "What is typed into it stays in the browser and is not sent.",
+        "p2": "It asks {product} for prices. A request names at most a coin and a currency. It carries no identifier that {product} sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.",
+        "p3": "The latest prices and the price history of the earlier version come from CoinGecko. Only {product}’s server asks CoinGecko for them, so CoinGecko receives nothing about you.",
+        "p4": "On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.",
+        "p5": "In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “<link>Keep this record</link>” makes a file of the purchases that have their units.",
+        "p6": "What they keep in the browser is on the page <link>Cookies</link>."
       }
     },
     "risk": {

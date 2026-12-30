@@ -185,6 +185,13 @@ describe('the Risk page’s words in each language', () => {
     expect(html).toContain(lead.replace('perder-se', '<span class="whitespace-nowrap">perder-se</span>'));
   });
 
+  it('name the product in the masculine on every legal page but Cookies, whose words are still those of M3', () => {
+    const { cookies: _, ...others } = portuguese.legal;
+    for (const [key, message] of leaves(others)) {
+      expect(message, key).not.toMatch(/(?<!\p{L})(?:[aà]|d?as?|n?a) \{(?:product|unbrokenProduct)\}/iu);
+    }
+  });
+
   // The drawing marks two paragraphs as open: they wait for the app at /app.
   it.each(['en', 'pt-PT'] as const)('leave out in %s what waits for the app', (language) => {
     const html = unescaped(renderSitePage('risk', ASSETS, data, language)).replace(/\s/g, ' ');
@@ -236,10 +243,10 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   // A message the language words as English does (`E-mail`) says nothing about which file a page read.
   const source = new Map(leaves(english));
   const same = new Set(leaves(messages).flatMap(([key, message]) => (source.get(key) === message ? [key] : [])));
-  // The name of the file at /.well-known/ and the domain, which may break before its ending, are the same in every
-  // language, each in a sentence of its own there.
+  // The name of the file at /.well-known/, the domain, which may break before its ending, and the name of the page
+  // Cookies are the same in every language, each in a sentence of its own there.
   const translatedOnly = fragments((key) => !englishOnly(key) && !same.has(key)).filter(
-    (part) => !['security.txt', 'proofofcalm', '.com.'].includes(part),
+    (part) => !['security.txt', 'proofofcalm', '.com.', 'Cookies'].includes(part),
   );
   // The shared owner values are no language's words: a pt-PT page shows them unmarked (legal-pt.test.ts).
   const legalOnly = fragments((key) => englishOnly(key) && !SHARED_OWNER.includes(key));
@@ -275,7 +282,7 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
 });
 
 it('has pages with no German: the wrong address and every legal page in the public site’s look', () => {
-  expect(NO_GERMAN).toEqual(expect.arrayContaining(['404', 'risk', 'contact', 'terms']));
+  expect(NO_GERMAN).toEqual(expect.arrayContaining(['404', 'risk', 'contact', 'terms', 'privacy']));
 });
 
 it.each(NO_GERMAN)('has no %s page in German', (name) => {
