@@ -1,0 +1,414 @@
+import { describe, expect, it } from 'vitest';
+import { randomWorths } from './worth.testing';
+import { layWorth, type WorthShape } from './worth-layout';
+import { placeWords, type WorthFrame, type WorthWords } from './worth-words';
+
+/** Every letter half its size wide: 7 px in the note and the name, 6.5 in the others. */
+const half = (text: string, size: number) => (text.length * size) / 2;
+const frameOf = (width: number, height = 206, text = 1, more: Partial<WorthFrame> = {}): WorthFrame => ({
+  width,
+  height,
+  side: 20,
+  text,
+  measured: true,
+  size: { note: 14 * text, name: 14 * text, small: 13 * text },
+  measure: { note: half, name: half, small: half },
+  ...more,
+});
+const layoutOf = (shape: WorthShape, { width, height, text }: WorthFrame) =>
+  layWorth(shape, { end: width, height, above: 40 * text, below: 27 * text });
+
+type Places = readonly (readonly [day: number, amount: number])[];
+
+/** From day 0 to 100 with an axis to 1; one band, of three years, holds the whole value. */
+const shapeOf = (value: Places, steps: Places): WorthShape => ({
+  from: 0,
+  to: 100,
+  top: 1,
+  points: value.map(([day, amount]) => ({ day, value: amount })),
+  bands: [{ years: 3, values: value.map(([, amount]) => amount) }],
+  steps: steps.map(([day, against]) => ({ day, against })),
+});
+/** From one worth to another, with a price often enough that no hole opens. */
+const evenly = (first: number, last: number): Places =>
+  [0, 25, 50, 75, 100].map((day) => [day, first + ((last - first) * day) / 100]);
+const level = (value: number, steps: Places) => shapeOf(evenly(value, value), steps);
+const LINES = [
+  { at: 0.5, text: '€500' },
+  { at: 1, text: '€1,000' },
+];
+const wordsOf = (at: number | null, more: Partial<WorthWords> = {}): WorthWords => ({
+  name: 'Invested',
+  highest: at === null ? null : { at, text: 'Highest, 6 Oct 2025' },
+  lines: LINES,
+  dates: { all: [], steps: [] },
+  ...more,
+});
+const place = (shape: WorthShape, words: WorthWords, frame = frameOf(390)) =>
+  placeWords(shape, layoutOf(shape, frame), words, frame);
+const texts = (euros: readonly { readonly text: string }[]) => euros.map(({ text }) => text);
+
+describe('a loss, worked by hand', () => {
+  const { note, euros, name } = place(shapeOf(evenly(0.5, 0.4), [[0, 0.5]]), wordsOf(0));
+
+  it('has the note 25 px over its point, and inside the page’s side', () => {
+    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 0, y: 109.5 } });
+  });
+  it('leaves out the euros that stand on the line of what was paid', () => {
+    expect(euros).toEqual([{ text: '€1,000', x: 20, y: 34, line: 40, width: 39, years: null }]);
+  });
+  it('has the name on the ground over the line, near 62 % of the width', () => {
+    expect(name).toEqual({ x: 212, y: 100, tab: null });
+  });
+});
+
+describe('ten times what was paid, worked by hand', () => {
+  const { note, euros, name } = place(level(0.9, [[0, 0.09]]), wordsOf(0));
+
+  it('has the note above the line of the grid', () => {
+    expect(note?.x).toBe(20);
+    expect(note?.y).toBeCloseTo(28.9);
+  });
+  it('has the euros on the side that has room for both, with the shade each stands on', () => {
+    expect(euros).toEqual([
+      { text: '€500', x: 344, y: 103.5, line: 109.5, width: 26, years: 3 },
+      { text: '€1,000', x: 331, y: 34, line: 40, width: 39, years: null },
+    ]);
+  });
+  it('has the name in a tab of the ground that touches the line', () => {
+    expect(name?.x).toBe(168);
+    expect(name?.y).toBeCloseTo(160, 1);
+    expect(name?.tab).toMatchObject({ x: 161, width: 70 });
+    expect(name?.tab?.y).toBeCloseTo(145.5, 1);
+    expect(name?.tab?.height).toBeCloseTo(20.5);
+  });
+});
+
+describe('the note', () => {
+  // The axis goes from 179 px at 0 to 40 px at 1, so a part of 0.1 is 13.9 px.
+  const noteOn = (value: number, steps: Places, frame = frameOf(390)) =>
+    place(level(value, steps), wordsOf(2), frame).note;
+
+  it('stands centred over its point', () => {
+    expect(noteOn(0.2, [[0, 0.05]])?.x).toBe(195 - 133 / 2);
+  });
+
+  it('steps over a line of the grid, and over what was paid', () => {
+    // 25 above the point is 109.5 + 3: within 14 above the baseline.
+    expect(noteOn((179 - 137.5) / 139, [[0, 0.05]])?.y).toBeCloseTo(102.5);
+    // Over what was paid it stands at 116.4, where the line at 109.5 is in its letters.
+    expect(noteOn(0.2, [[0, 0.4]])?.y).toBeCloseTo(102.5);
+    const alone = wordsOf(2, { lines: [] });
+    expect(place(level(0.2, [[0, 0.4]]), alone).note?.y).toBeCloseTo(116.4);
+  });
+
+  it('steps over a riser that only passes between its two ends', () => {
+    const y = noteOn(0.2, [
+      [0, 0.05],
+      [50, 0.8],
+    ])?.y;
+    expect(y).toBeCloseTo(179 - 0.8 * 139 - 7);
+  });
+
+  it('may come to 4 px from the edge when it is wider than the room between the sides', () => {
+    // 133 px, between sides 20 px wide of a page of 150.
+    expect(noteOn(0.2, [[0, 0.05]], frameOf(150))?.x).toBe(8.5);
+    expect(noteOn(0.2, [[0, 0.05]], frameOf(139))?.x).toBe(4);
+  });
+
+  it('keeps off the page’s top where the axis leaves too little over itself', () => {
+    const shape = level(0.99, [[0, 0.05]]);
+    const frame = frameOf(390);
+    const noteUnder = (above: number, lines: WorthWords['lines']) => {
+      const layout = layWorth(shape, { end: 390, height: 206, above, below: 27 });
+      return placeWords(shape, layout, wordsOf(2, { lines }), frame).note?.y;
+    };
+    expect(noteUnder(30, [])).toBe(15);
+    expect(noteUnder(16, LINES)).toBe(13);
+  });
+
+  it('is away when nothing was worth anything', () => {
+    expect(place(level(0, [[0, 0.5]]), wordsOf(null)).note).toBeNull();
+  });
+});
+
+describe('the euros', () => {
+  it('stand at the left when both sides have room for as many', () => {
+    expect(place(level(0.2, [[0, 0.05]]), wordsOf(2)).euros.map(({ x }) => x)).toEqual([20, 20]);
+  });
+
+  it('leave out one that would lie on two grounds', () => {
+    // The value's edge crosses the figures of the lower line at both sides.
+    const shape = level(0.55, [[0, 0.05]]);
+    expect(texts(place(shape, wordsOf(2)).euros)).toEqual(['€1,000']);
+  });
+
+  it('take the shade of their own band and not of the whole stack', () => {
+    const shape: WorthShape = {
+      ...level(0.9, [[0, 0.05]]),
+      bands: [
+        { years: 2, values: [0.3, 0.3, 0.3, 0.3, 0.3] },
+        { years: 0, values: [0.6, 0.6, 0.6, 0.6, 0.6] },
+      ],
+    };
+    expect(place(shape, wordsOf(null)).euros.map(({ years }) => years)).toEqual([0, null]);
+  });
+
+  it('take for ground what lies before a band begins', () => {
+    const late = shapeOf(
+      [
+        [0, 0],
+        [20, 0.9],
+        [60, 0.9],
+        [100, 0.9],
+      ],
+      [[0, 0.02]],
+    );
+    const low = wordsOf(null, { lines: [{ at: 0.1, text: '€100' }] });
+    expect(place(late, low).euros).toMatchObject([{ x: 20, years: null }]);
+  });
+
+  it('take a hole for ground', () => {
+    const shape = shapeOf(
+      evenly(0.9, 0.9).filter(([day]) => day === 0 || day === 100),
+      [[0, 0.05]],
+    );
+    expect(place(shape, wordsOf(null)).euros.map(({ years }) => years)).toEqual([null, null]);
+  });
+});
+
+describe('the name', () => {
+  it('stands above a thin layer of value that lifts it by at most 9 px, and in a tab beyond', () => {
+    const over = (px: number) => level(0.1 + px / 139, [[0, 0.1]]);
+    const line = 179 - 13.9;
+    expect(place(over(9), wordsOf(null)).name).toMatchObject({ y: line - 9 - 5 - 4.5, tab: null });
+    expect(place(over(10), wordsOf(null)).name?.tab?.y).toBeCloseTo(line - 21);
+  });
+
+  it('stands under the line where the value leaves room there and not above', () => {
+    // Above it the end of the axis would cross the name.
+    const { name } = place(level(0.2, [[0, 0.95]]), wordsOf(null));
+    expect(name?.tab).toBeNull();
+    expect(name?.y).toBeCloseTo(179 - 0.95 * 139 + 5 + 13.5);
+  });
+
+  it('prefers the most level stretch', () => {
+    const steps: Places = [
+      [0, 0.5],
+      [55, 0.6],
+      [65, 0.7],
+      [75, 0.8],
+    ];
+    const { name } = place(level(0.1, steps), wordsOf(null, { lines: [] }));
+    expect((name?.x ?? 0) + 56 + 6).toBeLessThanOrEqual(0.55 * 390);
+  });
+
+  it('has a tab behind it across a line of the grid', () => {
+    // From 11 above the grid's line down to 7 under it.
+    const paid = (179 - (109.5 + 12)) / 139;
+    const { name } = place(level(0.05, [[0, paid]]), wordsOf(null, { lines: [LINES[0] as (typeof LINES)[0]] }));
+    // Under the line of what was paid there is room without one.
+    expect(name?.tab).toBeNull();
+    const above = place(level(paid, [[0, paid]]), wordsOf(null, { lines: [LINES[0] as (typeof LINES)[0]] })).name;
+    expect(above?.tab).toEqual({ x: (above?.x ?? 0) - 5, y: 121.5 - 5 - 18 + 2, width: 66, height: 16 });
+  });
+
+  it('has a tab that follows a falling line down by at most 6 px', () => {
+    const falling = (by: number): Places =>
+      Array.from({ length: 101 }, (_, day) => [day, 0.3 - (day * by) / 100 / 139]);
+    const height = (by: number) => place(level(0.9, falling(by)), wordsOf(null)).name?.tab?.height ?? 0;
+    expect(height(8)).toBeGreaterThan(21);
+    expect(height(8)).toBeLessThan(26.5);
+    expect(height(120)).toBeCloseTo(26.5);
+  });
+
+  it('sees a day that is worth more between two of the places it looks at', () => {
+    const spike = shapeOf(
+      [
+        [0, 0.1],
+        [30, 0.1],
+        [61.5, 0.1],
+        [62, 0.9],
+        [62.5, 0.1],
+        [100, 0.1],
+      ],
+      [[0, 0.3]],
+    );
+    const x = place(spike, wordsOf(null, { lines: [] })).name?.x ?? 0;
+    expect(x > 0.62 * 390 || x + 56 < 0.62 * 390).toBe(true);
+  });
+
+  it('has its tab whole on the shades before one that crosses the value’s edge', () => {
+    // There are 14 px of value over the line, and more only in the first quarter.
+    const shape = shapeOf(
+      [
+        [0, 0.9],
+        [27, 0.9],
+        [28, 0.4],
+        [60, 0.4],
+        [100, 0.4],
+      ],
+      [[0, 0.3]],
+    );
+    const { name } = place(shape, wordsOf(null, { lines: [] }));
+    expect((name?.x ?? 999) + 56 + 7).toBeLessThanOrEqual(0.27 * 390);
+  });
+
+  it('has its tab at the most level stretch', () => {
+    const steps: Places = [0, 35, 40, 45, 50, 55, 60, 65].map((day, at) => [day, 0.3 + at * 0.02]);
+    const { x = 0 } = place(level(0.95, steps), wordsOf(null, { lines: [] })).name ?? {};
+    expect(x + 56 <= 0.35 * 390 || x >= 0.65 * 390).toBe(true);
+  });
+
+  it('has its tab above the line beside the note’s stem before one under it', () => {
+    const { name } = place(level(0.53, [[0, 0.35]]), wordsOf(2, { lines: [] }));
+    expect(name?.tab?.y).toBeCloseTo(179 - 0.35 * 139 - 21);
+    expect(Math.abs((name?.x ?? 0) + 28 - 195)).toBeGreaterThanOrEqual(35 + 5);
+  });
+
+  it('is away where the line has no length', () => {
+    const today = shapeOf([[100, 0.5]], [[100, 0.5]]);
+    expect(place(today, wordsOf(0)).name).toBeNull();
+    expect(place(shapeOf([], []), wordsOf(null)).name).toBeNull();
+  });
+
+  it('stands on the line and never before it begins', () => {
+    const late = shapeOf(
+      [
+        [70, 0.5],
+        [100, 0.5],
+      ],
+      [[70, 0.5]],
+    );
+    expect(place(late, wordsOf(null)).name?.x).toBeGreaterThanOrEqual(0.7 * 390);
+  });
+});
+
+describe('before a script has measured the page', () => {
+  const server = frameOf(320, 206, 1, { measured: false });
+  const noteAt = (day: number) => {
+    const shape = shapeOf(
+      [
+        [day - 1, 0.1],
+        [day, 0.2],
+        [day + 1, 0.1],
+      ],
+      [[day - 1, 0.05]],
+    );
+    return place(shape, wordsOf(1), server).note?.x;
+  };
+
+  it('starts the note at its point, centres it or ends it there, by thirds of the picture', () => {
+    expect(noteAt(30)).toBeCloseTo(96);
+    expect(noteAt(50)).toBeCloseTo(160 - 66.5);
+    expect(noteAt(70)).toBeCloseTo(224 - 133);
+  });
+
+  it('tests a euro from the page’s edge on, which a wider page brings nearer to it', () => {
+    // A purchase of long ago, sold within the first 15 px: a page's side has it, and the figures begin after it.
+    const shape = shapeOf(
+      [
+        [0, 0.9],
+        [2, 0.9],
+        [3, 0],
+        [40, 0],
+        [80, 0],
+        [97, 0],
+        [98, 0.9],
+        [100, 0.9],
+      ],
+      [[0, 0.05]],
+    );
+    expect(texts(place(shape, wordsOf(null), { ...server, measured: true }).euros)).toEqual(['€500', '€1,000']);
+    expect(texts(place(shape, wordsOf(null), server).euros)).toEqual(['€1,000']);
+  });
+
+  it('has a tab behind the name on the ground as well', () => {
+    const shape = level(0.2, [[0, 0.5]]);
+    expect(place(shape, wordsOf(null), { ...server, measured: true }).name?.tab).toBeNull();
+    expect(place(shape, wordsOf(null), server).name?.tab).toMatchObject({ width: 66, height: 16 });
+  });
+});
+
+type Box = { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
+
+describe('any record', () => {
+  /** The letters of a text: up to 0.72 of its size over the baseline and 0.22 under it. */
+  const letters = (x: number, y: number, width: number, size: number): Box => ({
+    left: x,
+    right: x + width,
+    top: y - 0.72 * size,
+    bottom: y + 0.22 * size,
+  });
+  const touch = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+  it('has no two words over each other, none beyond the page and none on the line', () => {
+    let named = 0;
+    for (const [index, { shape, box }] of randomWorths(250, 3).entries()) {
+      const text = 1 + (index % 3) / 2;
+      const frame = frameOf(box.end, 160 * text + (index % 100), text, { measured: index % 4 !== 0 });
+      const layout = layoutOf(shape, frame);
+      const highest = shape.points.reduce((most, { value }, at) => {
+        return value > (shape.points[most]?.value ?? 0) ? at : most;
+      }, 0);
+      const words = wordsOf(highest, { lines: LINES.map((line) => ({ ...line, at: line.at * shape.top })) });
+      const { note, euros, name } = placeWords(shape, layout, words, frame);
+      const nameWidth = half(words.name, frame.size.name);
+      const said = [
+        ...(note ? [letters(note.x, note.y, half('Highest, 6 Oct 2025', frame.size.note), frame.size.note)] : []),
+        ...euros.map(({ x, y, width }) => letters(x, y, width, frame.size.small)),
+        ...(name ? [letters(name.x, name.y, nameWidth, frame.size.name)] : []),
+      ];
+      const steps = shape.steps.map(({ day, against }, at): Box => {
+        const [y, before] = [layout.y(against), layout.y(shape.steps[at - 1]?.against ?? against)];
+        const right = layout.x(shape.steps[at + 1]?.day ?? shape.to);
+        // A step and the riser to it.
+        return { left: layout.x(day), right, top: Math.min(y, before), bottom: Math.max(y, before) };
+      });
+      const line = steps.flatMap((step, at): Box[] => {
+        const y = layout.y(shape.steps[at]?.against ?? 0);
+        return [
+          { ...step, top: y, bottom: y + 0.01 },
+          { ...step, right: step.left + 0.01 },
+        ];
+      });
+      for (const [at, one] of said.entries()) {
+        expect(said.slice(at + 1).filter((other) => touch(one, other))).toEqual([]);
+        expect(line.filter((part) => touch(one, part))).toEqual([]);
+        expect(Math.min(one.left, one.top)).toBeGreaterThan(0);
+        expect(one.right).toBeLessThanOrEqual(frame.width - 4);
+        expect(one.bottom).toBeLessThan(layout.y(0));
+      }
+      const begins = Math.max(20, layout.x(shape.steps[0]?.day ?? shape.to));
+      if (frame.width - 20 - begins >= nameWidth + 4 && shape.to > shape.from) {
+        named += 1;
+        expect(name, `record ${index}`).not.toBeNull();
+      }
+    }
+    expect(named).toBeGreaterThan(200);
+  });
+});
+
+describe('a hole', () => {
+  // worth-layout.ts joins what lies up to 45 days apart, and the words must see the same picture.
+  it('begins where the drawn band ends', () => {
+    for (const [gap, isJoined] of [
+      [45, true],
+      [46, false],
+    ] as const) {
+      const shape: WorthShape = {
+        ...shapeOf(
+          [
+            [0, 0.9],
+            [gap, 0.9],
+          ],
+          [[0, 0.05]],
+        ),
+        to: gap,
+      };
+      const parts = layoutOf(shape, frameOf(390)).bands[0]?.path.match(/M/g);
+      expect(parts).toHaveLength(isJoined ? 1 : 2);
+      expect(place(shape, wordsOf(null)).euros.map(({ years }) => years)).toEqual([isJoined ? 3 : null, null]);
+    }
+  });
+});
