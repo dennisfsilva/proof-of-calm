@@ -1,1 +1,25 @@
 /* Purchase, Sale and Transfer when something is not as usual, and the search for a coin. */
+
+/* ---------- the field Coin: the look of the lists beside it, and a button ---------- */
+.input.is-pick button { flex: 1 0 calc(100% + 28px); height: 45.5px; margin: 0 -14px; padding: 0 40px 0 14px; border: 0; border-radius: var(--r); background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; outline: none; }
+.input.is-pick button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- the search for a coin: the whole window on a phone, over the form on a desktop ---------- */
+dialog.coins { --sheet: var(--ground); position: fixed; inset: 0; flex-direction: column; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--sheet); color: var(--ink); overflow: hidden; }
+dialog.coins[open] { display: flex; }
+dialog.coins:focus { outline: none; }
+dialog.coins::backdrop { background: none; }
+.coins-find { padding: 6px var(--pad) 12px; border-bottom: 1px solid var(--rule); }
+.coins-in { flex: 1; min-height: 0; padding: 0 var(--pad) calc(24px + env(safe-area-inset-bottom, 0px)); overflow: auto; overscroll-behavior: contain; }
+.coins-head { padding: 18px 0 4px; font-size: 14.5px; line-height: 20px; font-weight: 600; color: var(--ink2); }
+.coin-row { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0 calc(-1 * var(--pad)); padding: 6px var(--pad); font-size: 17px; line-height: 1.25; cursor: pointer; }
+.coin-row[aria-selected='true'] { font-weight: 650; }
+.coin-row svg { flex: none; }
+.coin-row .letters { margin-left: auto; padding-left: 8px; font-size: 15px; font-weight: 400; color: var(--ink2); }
+.coin-row.is-on { background: var(--wash); box-shadow: inset 3px 0 0 var(--ink); }
+@media (hover: hover) { .coin-row:hover { background: var(--wash); } }
+.coins-none { padding: 20px 0 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.coins-missing { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+.coins-missing b { font-weight: 650; color: var(--ink); }
+#coin-list:not([hidden]) > .coin-row:first-child { margin-top: 8px; }
+@media (min-width: 900px) { dialog.coins { --sheet: var(--raised); left: auto; right: 0; width: 496px; } }
