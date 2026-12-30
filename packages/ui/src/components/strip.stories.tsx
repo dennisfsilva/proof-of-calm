@@ -573,19 +573,21 @@ export const RoomOnTheServer: Story = {
       ['under', 'font-medium font-sans', all.flatMap(({ day, coin }) => [day, coin])],
     ];
     for (const [kind, type, texts] of written) {
-      const width = (text: string) => frame?.measure[kind](text, 21) ?? Number.NaN;
       // Long, so that a wrong weight or typeface shows by more than a machine's own rounding.
       const long = (texts[0] ?? '').repeat(25);
       const probe = document.createElement('span');
       probe.className = `absolute whitespace-nowrap text-(length:--strip-year) ${type}`;
       probe.textContent = long;
       canvasElement.append(probe);
-      const drawn = box(probe).width / px(getComputedStyle(probe).fontSize);
+      const drawn = box(probe).width;
+      // One size for both: a machine may give each character a whole number of pixels, a different part of each size.
+      const size = px(getComputedStyle(probe).fontSize);
       probe.remove();
-      await expect(Math.abs(width(long) / 21 - drawn), kind).toBeLessThan(drawn / 100);
+      const width = (text: string) => frame?.measure[kind](text, size) ?? Number.NaN;
+      await expect(Math.abs(width(long) - drawn), kind).toBeLessThan(drawn / 100);
       for (const text of texts) {
         await expect(width(text), text).toBeGreaterThan(0);
-        await expect(width(text), text).toBeLessThanOrEqual(SERVER_FRAME.measure[kind](text, 21));
+        await expect(width(text), text).toBeLessThanOrEqual(SERVER_FRAME.measure[kind](text, size));
       }
     }
   },
