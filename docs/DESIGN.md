@@ -860,7 +860,7 @@ the form), so it waits for a screen that does. Notes, and the values this docume
   and caps the caption at `100cqi`: the main figure and the whole caption stay inside the box at
   360 px with 100 % and 125 % text, and rows of one basis keep their markup (2026-11-27); a
   link target that may wrap takes padding of half what one line leaves of the target above and below
-  instead of a minimum height, so every label sits the same distance above the line under it, as the
+  in place of a minimum height, so that a wrapped label keeps the padding of a single line, as the
   Risk page's warnings do (`apps/web/e2e/risk.spec.ts`, 2026-11-15). A unit test renders every component on the server and finds no style
   attribute. The M0 Select still carries Base UI's, so a screen renders it on the client only, as the
   screens do once the store has hydrated; its inline `<style>` elements: `docs/SECURITY.md` §4.

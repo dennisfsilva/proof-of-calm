@@ -161,6 +161,10 @@ describe('the Risk page’s words in each language', () => {
     const { lead, software, tax, custody } = portuguese.legal.risk;
     expect(lead).toBe('A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.');
     expect(software.p1).toMatch(/^O \{product\} é um software para o registo da cripto que se comprou /);
+    // Under «O que o Proof of Calm não faz», a sentence says what it does not do.
+    expect(software.p1).toContain(
+      '. Não dá ordens de compra ou venda e não dá aconselhamento financeiro, de investimento nem fiscal. O que se compra é escolha de cada pessoa.',
+    );
     expect(custody.p1).toMatch(/^O \{product\} nunca detém dinheiro nem moedas de ninguém\. /);
     expect(tax.p2).toBe('Este site mostra a regra de Portugal, com a fonte e o dia em que foi verificada.');
     const words = leaves(portuguese.legal.risk).map(([, message]) => message);

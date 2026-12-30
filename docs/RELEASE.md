@@ -107,9 +107,10 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] The bundle secret scan (`tools/scan/secrets.ts`) running inside Vercel's production build,
       the only build with the production values, so it compares them as well as the shapes
       (`docs/SECURITY.md` §8).
-- [ ] The Risk page's seven official links (`apps/web/src/site/risk-links.ts`) read again: each
-      still opens and says what its label says; then their `READ` day there, which
-      the page shows as "Link checked", set to the day of that reading. Nothing else ages it.
+- [ ] The Risk page's official links (`apps/web/src/site/risk-links.ts`), the register and the
+      three warnings, the factsheet in both languages, read again: each still opens and says
+      what its label says; then their `READ` day there, which the page shows as "Link checked"
+      and "Links checked", set to the day of that reading. Nothing else ages it.
 - [ ] Domain: HTTPS with HSTS, `www` redirect, apex serving the app, DNS CAA record.
 - [ ] Status and contact: a support email that is read; a way to report a security issue.
 - [ ] What is counted is what ADR-0070 item 7 names, by ADR-0063's method; the cookie-free statement is
