@@ -174,7 +174,7 @@
       count: (n) => P.f.count(n, lang),
       nth: (n) => P.f.nth(n, lang),
     };
-    const mask = `<span class="amt" data-hidden><span class="vh">${t('amount hidden', 'valor oculto')}</span></span>`;
+    const mask = `<span class="amt" data-hidden><span class="vh">${t('amount hidden', 'montante oculto')}</span></span>`;
     return {
       ...state,
       hidden,
@@ -191,7 +191,7 @@
       /** Wrap every euro, unit and percentage of the person's in this: it leaves the page when amounts are hidden. */
       amt: (text, cls) => (hidden ? (/ (BTC|ETH)$/.test(String(text).replace(/\u00a0/g, ' ')) ? mask.replace('class="amt"', 'class="amt is-units"') : mask) : `<span class="amt${cls ? ' ' + cls : ''}">${text}</span>`),
       /** The same for SVG text and aria labels. */
-      plain: (text) => (hidden ? t('amount hidden', 'valor oculto') : text),
+      plain: (text) => (hidden ? t('amount hidden', 'montante oculto') : text),
       href: (screen, arg) => '#' + screen + (arg ? '/' + encodeURIComponent(arg) : ''),
       saved: extra[state.person].at(-1) ?? null,
       /** The full years a purchase has been held: [{n, date, units, value}]. */
@@ -305,7 +305,8 @@
    * Wires a form with controls named coin (radio or select), date (type=date), amount, units and place.
    * on.change(draft) runs at once and after every change; on.saved(purchase, before) after Save, where `before` is
    * the record as it stood. Units follow the day's close until a hand types them. on.unknown() is true while the person does not
-   * know what was paid, and on.early lets in a day before the first close: both ask for the units. A control named note is kept.
+   * know what was paid, and on.early lets in a day before the first close: both ask for the units. on.closes is the day of the
+   * last close when prices are late. A control named note is kept.
    */
   function adder(form, on) {
     const M0 = model();
@@ -326,7 +327,7 @@
       else if (date < P.D.start && !on.early) errors.date = T('Prices here start on ' + P.f.date(P.D.start, 'en') + '.', 'Os preços aqui começam a ' + P.f.date(P.D.start, 'pt') + '.');
       const unknown = !!on.unknown?.();
       if (!unknown && (cents === null || cents <= 0)) errors.amount = T('Type what you paid, for example 100.', 'Escreve quanto pagaste, por exemplo 100.');
-      const base = !errors.date && !errors.amount && !unknown && date >= P.D.start ? P.draft({ coin, date, euros: cents / 100, place }, M0.today) : null;
+      const base = !errors.date && !errors.amount && !unknown && date >= P.D.start ? P.draft({ coin, date, euros: cents / 100, place }, on.closes ? P.addDays(on.closes, 1) : M0.today) : null;
       const asked = unknown || (!errors.date && date < P.D.start), byHand = typed || asked ? toUnits(el('units')?.value ?? '') : null;
       if ((typed || asked) && byHand === null) errors.units = T('Type the units you received, for example 0.0025.', 'Escreve as unidades que recebeste, por exemplo 0,0025.');
       const units = byHand ?? base?.units ?? null;

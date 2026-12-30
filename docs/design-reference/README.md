@@ -73,9 +73,13 @@ A picture of one screen, from the repository's root with an absolute file addres
   2026. The maker's name and address are blanks until the owner gives them.
 - It cannot show a real keyboard, a closed tab, Android's Back gesture, a real file or real storage. Save has to stand
   above the keyboard, and the question before leaving with something typed has to cover all three ways out.
-- Known rest: on a phone of 320 px, the chart and Holdings in Portuguese still move by a line or two when amounts are
-  hidden; at 320 px the two halves of some rows in Holdings and Transactions stand 3 to 5 px apart, and a table of four or
-  five columns scrolls inside its own frame. Plan and Backup leave empty space on a computer.
+- Known rest when amounts are hidden: on a phone of 320 px some sentences and rows still move by a line or two, and at
+  390 px one line of Holdings does with `person=mixed`, in Portuguese. From a million on, in Portuguese from 100 000 €, an
+  amount takes a line of its own on a phone. Hiding it takes that line away, up to 180 px in all in Holdings: a row that
+  kept the room would tell that the amount is large. For the same reason a stripe may have its label only while its amount
+  is hidden.
+- Known rest elsewhere: at 320 px the two halves of some rows in Holdings and Transactions stand 3 to 5 px apart, and a
+  table of four or five columns scrolls inside its own frame. Plan and Backup leave empty space on a computer.
 
 ## Corrected on 2026-12-27, after the approval
 
@@ -398,21 +402,21 @@ words on the calculator (ADR-0074).
 
 Drawn for the owner's second sitting: what this README listed as not drawn, and what `docs/UX.md` §11 and §12 keep. Without
 `state=` in the address, and with the people and countries of before, the approved screens keep their look and their order,
-but for the lines under "What differs on screens that were approved". An address without `person=` shows `steady`.
+but for what "What differs on screens that were approved" lists. An address without `person=` shows `steady`.
 
 **States**
 
 | What | Address |
 |---|---|
 | **The frame, and the safety of the record** | |
-| Entries that could not be read: three, or one. The bar stands on every screen that counts them; in Export it says that they are not in the file | `#home?state=aside`, `#home?state=aside1`, `#export?state=aside` |
+| Entries that could not be read: three, or one. The bar stands on Home and the first visit, the large chart, What the colours say, Holdings, a coin, Transactions, a month, a year and Plan. In Export it says that they are not in the file | `#home?state=aside`, `#home?state=aside1`, `#export?state=aside` |
 | A new version of the app is ready | `#home?state=ready` |
 | An early version, whose record stays behind when the app opens (ADR-0071 item 6) | `#home?state=trial` |
 | A newer version saved this record; the record cannot be opened. Each page stands in place of the whole app | `#home?state=newer`, `#home?state=shut` |
 | A page did not load, because the app was updated since it was opened | `#holdings?state=unloaded` |
 | **The first visit** | |
 | The browser keeps nothing: a private window, or storage turned off | `#first?state=refused` |
-| The device suggests no country: the list, and under "Another country" the currency | `#first?country=none` |
+| The device suggests no country: the list stands open. "Another country" then asks for the currency | `#first?country=none` |
 | **Home and the chart** | |
 | Prices older than the last close | `#home?state=older`, `#chart?state=older` |
 | No prices yet | `#home?state=noprices`, `#home?person=new&state=noprices`, `#chart?state=noprices` |
@@ -467,43 +471,54 @@ but for the lines under "What differs on screens that were approved". An address
 |---|---|---|---|
 | A purchase, the price it was bought at | "Price of 1 BTC" | «Preço de 1 BTC» | "BTC price that day", «Preço de um BTC nesse dia»: the figure is the person's own price, and not the day's close |
 | A sale's page, the same | "Price of 1 ETH" | «Preço de 1 ETH» | "Per ETH", «Por ETH» |
-| Under the strip, on Home and the large chart (`person=long`, 390 px wide) | "54 purchases are too small beside the others to be seen." | «54 compras são demasiado pequenas, ao lado das outras, para se verem.» | Nothing stood there |
+| Under the strip of Home, the large chart and a coin, when stripes are too thin to be drawn (here Home, `person=long`, 390 px wide) | "54 purchases are too small beside the others to be seen." | «54 compras são demasiado pequenas, ao lado das outras, para se verem.» | Nothing stood there |
 | A purchase and a coin, in a country whose rule gives time held nothing | "In Ireland, how long crypto is held makes no difference to its tax." | «Na Irlanda, o tempo que a cripto fica guardada não faz diferença no imposto.» | Nothing stood there |
 | Add, under the units | As it was | «Ao fecho de 2 de dezembro de 2026. Escreve por cima as unidades que vêm na confirmação da compra.» | «… Escreve por cima o valor da tua confirmação.», which could be read as the amount |
-| A sale of more than the record has there; a transfer says "If you moved more", «Se passaste mais» | "Your record has only 0.04945727 BTC at Kraken on that day. If you sold more, a purchase or a transfer is missing from it." | «O teu registo só tem 0,04945727 BTC na Kraken nesse dia. Se vendeste mais, falta nele uma compra ou uma transferência.» | "Only 0.04158296 BTC was at Kraken on that day.", «Nesse dia só havia 0,04158296 BTC na Kraken.» |
-| The same, with amounts hidden | "That is more than your record has there on that day. If you sold more, …" | «É mais do que o teu registo lá tem nesse dia. Se vendeste mais, …» | "That is more than was there on that day." |
-| The same, when the record has nothing there | "Your record has nothing at Kraken on that day. A purchase or a transfer is missing from it." | «O teu registo não tem nada na Kraken nesse dia. Falta nele uma compra ou uma transferência.» | "Nothing was at Kraken on that day." |
-| A change or a deletion that a later entry cannot bear | "That would leave the sale of 10 February 2026 short by 0.03155951 ETH. Correct this sale or that one, or add the purchase that is missing." On a purchase it says "this purchase or that sale" | «Assim, a venda de 10 de fevereiro de 2026 fica com 0,03155951 ETH a menos do que precisa. Corrige esta venda ou a outra, ou adiciona a compra que falta.» On a purchase, «esta compra ou essa venda» | "The sale of 10 February 2026 needs these units. Change or delete that sale first.", «A venda de 10 de fevereiro de 2026 precisa destas unidades. Muda ou apaga primeiro essa venda.», and "Something later in your record needs these units.": the sale may be right, and a purchase missing |
+| A sale of more than the record has there; a transfer says "If you moved more", «Se passaste mais» | "Your record has only 0.04945727 BTC at Kraken on that day. If you sold more, a purchase or a transfer is missing from it." | «O teu registo só tem 0,04945727 BTC na Kraken nesse dia. Se vendeste mais, falta nele uma compra ou uma transferência.» | "Only 0.04945727 BTC was at Kraken on that day.", «Nesse dia só havia 0,04945727 BTC na Kraken.» |
+| The same, with amounts hidden | "That is more than your record has there on that day. If you sold more, …" | «É mais do que o teu registo lá tem nesse dia. Se vendeste mais, …» | "That is more than was there on that day.", «É mais do que lá havia nesse dia.» |
+| The same, when the record has nothing there | "Your record has nothing at Kraken on that day. A purchase or a transfer is missing from it." | «O teu registo não tem nada na Kraken nesse dia. Falta nele uma compra ou uma transferência.» | "Nothing was at Kraken on that day.", «Nesse dia não havia nada na Kraken.» |
+| A change or a deletion that a later entry cannot bear (delete in `#edit/p1`) | "That would leave the transfer of 2 April 2024 short by 0.00875833 BTC. Correct this purchase or that transfer, or add the purchase that is missing." In `#sale/s1?state=needs` it is a sale: "Correct this sale or that one, …" | «Assim, a transferência de 2 de abril de 2024 fica com 0,00875833 BTC a menos do que precisa. Corrige esta compra ou essa transferência, ou adiciona a compra que falta.» Numa venda: «Corrige esta venda ou a outra, …» | "The transfer of 2 April 2024 needs these units. Change or delete that transfer first.", «A transferência de 2 de abril de 2024 precisa destas unidades. Muda ou apaga primeiro essa transferência.», and "Something later in your record needs these units.", «Há algo mais tarde no teu registo que precisa destas unidades.»: the later entry may be right, and a purchase missing |
+| A purchase sold in part, in "Year by year" (`#purchase/p2`) | "Part of it sold on 14 August 2025. From here on, the part you kept." | «Uma parte vendida a 14 de agosto de 2025. Daqui em diante, a parte que ficou.» | Nothing stood there, and the value fell from one year to the next without a word |
 | Add to calendar, its first line | "You get one file. Open it, and your calendar does the reminding." | «Recebes um ficheiro. Abre-o, e quem te lembra é o teu calendário.» | "You get one file, and your calendar does the reminding.", «Recebes um ficheiro, e quem te lembra é o teu calendário.» |
 | Settings, under the country | "It sets the currency and the tax rule you see." | «Define em que moeda vês os valores, e a regra fiscal que aparece.» | Nothing stood there |
-| Settings, before anybody has asked the browser (`person=new`) | "The browser may delete your record if this device runs out of space. Ask it not to?", with "Ask" | «O navegador pode apagar o teu registo se faltar espaço neste dispositivo. Queres pedir-lhe que não o faça?», com «Pedir» | "The browser has not been asked yet.", «Ainda não se pediu nada ao navegador.» |
-| The same, when it did not agree | "The browser may delete your record if this device runs out of space, and it turned down the request not to. Make a backup, and keep it somewhere else." | «O navegador pode apagar o teu registo se faltar espaço neste dispositivo, e recusou o pedido para não o fazer. Faz uma cópia de segurança e guarda-a noutro sítio.» | "The browser did not agree. It may clear this if space runs out, so keep a backup.", «O navegador não aceitou. Pode apagar isto se faltar espaço, por isso guarda uma cópia.» |
+| Settings, before anybody has asked the browser (`person=new`). The line stands above "Back up", and no longer below "Export" | "The browser may delete your record if this device runs out of space. Ask it not to?", with "Ask" | «O navegador pode apagar o teu registo se faltar espaço neste dispositivo. Queres pedir-lhe que não o faça?», com «Pedir» | "The browser has not been asked yet.", «Ainda não se pediu nada ao navegador.» |
+| The same, when it did not agree, in the same place | "The browser may delete your record if this device runs out of space, and it turned down the request not to. Make a backup, and keep it somewhere else." | «O navegador pode apagar o teu registo se faltar espaço neste dispositivo, e recusou o pedido para não o fazer. Faz uma cópia de segurança e guarda-a noutro sítio.» | "The browser did not agree. It may clear this if space runs out, so keep a backup.", «O navegador não aceitou. Pode apagar isto se faltar espaço, por isso guarda uma cópia.» |
 | Import, under the strip | "Faint stripes are what this file would add." | «As riscas esbatidas são o que este ficheiro acrescenta.» | "Pale stripes", «As riscas claras»: pale is the colour of a new purchase |
-| Import, the second answer about coins that left | "I sold it or paid with it" | «Vendi ou usei para pagar» | "I sold it", «Vendi» |
+| Import, the second answer about coins that left; the same on its button in Transactions | "I sold it or paid with it" | «Vendi ou usei para pagar» | "I sold it", «Vendi» |
+| Import, what that answer does | "After the import you write down what you got for it, or the price of what you paid." | «Depois da importação escreves quanto recebeste, ou o preço do que pagaste.» | "After the import you write down what you got for it.", «Depois da importação escreves quanto recebeste.» |
 | Import, until that question is answered | "Until you answer, it stays marked in Transactions, and the coins count as still at Kraken." | «Enquanto não responderes, fica assinalada nas Transações, e as moedas contam como se ainda estivessem na Kraken.» | "It stays marked in Transactions until you say.", «Fica assinalada nas Transações até dizeres.» |
+| Transactions, under the same question (`#transactions?state=where`) | "Until you answer, the coins count as still at Kraken." | «Enquanto não responderes, as moedas contam como se ainda estivessem na Kraken.» | Nothing stood there |
 | Export, its first line | "Every purchase, sale and transfer as a table, to keep or to open in a spreadsheet." | «Todas as compras, vendas e transferências numa tabela, para guardar ou abrir numa folha de cálculo.» | "…, for a spreadsheet or for whoever does your accounts.", «…, para uma folha de cálculo ou para quem te trata das contas.»: the file for a tax year is the one for an accountant |
-| Every hidden amount, for a screen reader | "amount hidden" | «valor oculto» | "hidden", «oculto» |
+| Every hidden amount, for a screen reader | "amount hidden" | «montante oculto» | "hidden", «oculto» |
 
-What moved, or was added without changing a sentence:
+What moved, or was added without changing a sentence. The figures say how much lower the lines after it stand, with the
+Portuguese in brackets where it differs:
 
-- The credit of the prices is the last line of every page of the app that shows a value; on Home and a coin's page it
-  stands under the chart. At 390 px it moves what follows on Home, the large chart and a coin's page by 53 px in English
-  and 73 in Portuguese; at 1280 px it moves Home by 53 px and the large chart by 34. Elsewhere nothing moves.
-- Two quiet links in the forms: "I don’t know what I paid" «Não sei quanto paguei», when adding or changing a purchase, and
-  "Add a note" «Adicionar uma nota», on a purchase, a sale and a transfer. The page of a purchase or a sale has a row for the
-  note.
+| What, and where | At 390 px | At 1280 px |
+|---|---|---|
+| The credit of the prices is the last line of every page of the app that shows a value. On Home, the large chart, a coin and the sample of the first visit it stands under the chart | 53 px (73) | 53 px on Home, 34 on the large chart, 0 on a coin |
+| The line on purchases too small to be seen, named above | 21 px (42) | 21 to 24 px; 15 on the large chart with `person=long` |
+| The line in "Year by year", named above | 62 px | 62 px |
+| Ireland: under its sentence, folded as in the other countries, the conditions, the source and the day it was checked | 102 px | 0 on a purchase, 53 on a coin |
+| Changing a purchase: "I don’t know what I paid" «Não sei quanto paguei» and "Add a note" «Adicionar uma nota», two quiet links. Adding one has them too, and a sale and a transfer have the second | 40 px | 40 px |
+| Settings: eight countries and "Another country" «Outro país», where Portugal and Ireland stood | 186 px (207) | 134 px |
+| Settings with `person=new`: the browser's line, named above | 121 px (144) | 121 px |
+| Add to calendar: "What it writes there" «O que lá fica escrito», folded. On a phone the sheet stands that much higher | −53 px | 25 px, the last line 78 |
+| Import, second step: the longer lines, named above | 21 px (43) | 0 (21) |
+| Export: its first line is shorter in English | −25 px (0) | −25 px (0) |
+| The days of the first weeks are 44 px wide and high, before 42 | 1 to 4 px | 1 to 4 px |
+
 - The coin of a purchase is a button that opens a panel with a search. It was a plain list to choose from.
-- "What it writes there" «O que lá fica escrito», folded, in Add to calendar.
+- The page of an entry has a row for its note.
 - "For one tax year" «Para um ano fiscal», folded, in Export.
-- Eight countries and "Another country" «Outro país» in Settings, where Portugal and Ireland stood: the block is 134 px
-  taller at 1280 px, and up to 207 at 390.
-- The days of the first weeks are 44 px, before 42. What stands below them moves by 2 to 4 px.
 - A stripe thinner than one dot of the screen is not drawn, as the build already has it
-  (`packages/ui/src/lib/strip-layout.ts`). With `person=long` the notches moved by 2 to 10 px at 390 px.
+  (`packages/ui/src/lib/strip-layout.ts`). With `person=long` the notches moved by 2 to 10 px at 390 px. On its large
+  chart at 1280 px the years now have room to be written in full, "2016" for "’16", in smaller type. With `person=many`
+  one year lost its room in the forms, and one band its label on the large chart of a phone.
 - The backup has its tick, in Settings and on its own page, only while nothing was added since.
-- Between 900 and 1,240 px, which no approved picture shows, the ages of Holdings ran into the dates. Its rows stay a
-  tablet's there and get their columns at 1,240 px, Transactions at 1,000. The search of Transactions has a line of its own
-  below 1,160 px, and the sentence on Home the whole width below 1,024.
+- From 900 to about 1,200 px, which no approved picture shows, the ages of Holdings ran into the dates. Its rows stay a
+  tablet's until 1,240 px and get their columns there, Transactions at 1,000. The search of Transactions has a line of its
+  own below 1,160 px, and the sentence on Home the whole width below 1,024.
 
 **Rules a picture cannot show**
 
@@ -519,21 +534,23 @@ What moved, or was added without changing a sentence:
 - What is too small to be seen depends on the width and on the dots of the screen, and purchases are counted, also where a
   stripe stands for a month.
 - With amounts hidden, no sentence says how much, nor whether the value is above or below what was invested.
-- No answer is chosen beforehand in an import. Until somebody answers, a purchase that may be there already is left out, two
-  names stay two places, and coins that left are marked in Transactions and count as still at the exchange.
-- "Yes, the same one" changes an entry the person typed, which an import never does by itself (`docs/DOMAIN.md` §3.13): the
-  person has said so for that one purchase. Its note stays, and undoing the import brings back what was typed.
+- No answer that would change something is chosen beforehand in an import. "I’ll say later" «Digo depois», about coins that
+  left, stands chosen, and does what no answer does. Until somebody answers, a purchase that may be there already is left
+  out, two names stay two places, and coins that left are marked in Transactions and count as still at the exchange.
+- "Yes, the same one" changes an entry the person typed. `docs/DOMAIN.md` §3.13 and ADR-0056 say that an import never does
+  so. They get this one exception when the import is built: the person has said so for that one purchase. Its note stays,
+  and undoing the import brings back what was typed.
 - The strip of an import and the count on its button follow what is ticked and the answer about such a purchase. The three
   questions stand above the list, and none of them has to be answered before the import.
 - Escape, and Back on a phone, close the search for a coin and not the form under it.
-- Choosing a country from the list confirms it: nobody is asked twice. The United Kingdom is not in the list
-  (`docs/LEGAL.md`).
+- Choosing a country from the list confirms it: nobody is asked twice. The United Kingdom is not in the list while the site
+  is shut there (ADR-0029, `docs/UX.md` §12).
 - "The dates here already follow it.", after a rule has changed, stands only where the rule gives dates.
 - A quoted text of the law stands in its own language on both versions of the page, and is marked as such for a screen
   reader.
-- The sentence on an empty amount stands under the file for a tax year only when that year has a purchase of unknown cost. It
-  is "An empty amount on a purchase means that its cost is not known." «Numa compra, um montante vazio quer dizer que o custo
-  não é conhecido.»
+- The sentence on an empty amount stands under the file for a tax year only when a row of that file is a purchase of unknown
+  cost. It is "An empty amount on a purchase means that its cost is not known." «Numa compra, um montante vazio quer dizer
+  que o custo não é conhecido.»
 - "Add what is missing here" never brings back an entry that was deleted on this device (`docs/DOMAIN.md` §3.13), so the
   count of what comes in leaves it out.
 - The line on what the browser may delete is for a browser that clears only when space runs out. Safari may clear what a
@@ -544,20 +561,35 @@ What moved, or was added without changing a sentence:
 
 **What the owner is asked for**
 
-Everything drawn here is the proposal, and one yes is enough. Three points deserve a look before it. Each has its
-default, which holds when nothing is said about it.
+Everything drawn here is the proposal, and one yes takes all of it. The answer goes into any chat of this project. The
+drawings were ready on 30 December 2026. Without an answer by the end of 2 January 2027, a session builds what is drawn
+here and says so on the tracker (`docs/ROADMAP.md` M4). Nothing opens to people without the owner's yes.
 
-1. **The lines that changed on screens approved before**, in the table above. Default: as drawn.
-2. **Whether Portugal's rule says that it has conditions.** The approved sentence, "In Portugal, a gain on crypto held for
-   365 days or more is not taxed, and a loss on it cannot be deducted.", leaves them one tap away and does not say that
-   there are any. The proposal adds three words after the country: "In Portugal, under some conditions, a gain on crypto …"
-   «Em Portugal, com algumas condições, os ganhos com cripto …». The sentence belongs to the country's profile, which only
-   the owner changes. Default: the approved sentence.
-3. **Coins given away or lost.** The proposal stands under "Not drawn here, and needed" below. Default: it is drawn that
-   way, and the owner sees it before it is built.
+Three points deserve a look before that yes.
 
-When three days pass without an answer, a session builds what is drawn here and says so on the tracker (`docs/ROADMAP.md`
-M4). Nothing opens to people without the owner's yes.
+1. **What changed on screens approved before** (the two tables and the list above; for example `#purchase/p2`,
+   `#sale?state=few` and `#settings?person=new`). A yes takes all of it. Whatever should stay as it was is named in the
+   answer.
+2. **Portugal's sentence and its conditions** (`#purchase/p1`). The approved one is drawn here: "In Portugal, a gain on
+   crypto held for 365 days or more is not taxed, and a loss on it cannot be deducted." It holds when both sides of the
+   sale are tax residents of the EU, the EEA or a country that has a tax treaty with Portugal or exchanges tax information
+   with it. That stands one tap away, under "Conditions and source". Recommended: let the sentence itself say that there
+   are conditions, "In Portugal, under some conditions, a gain on crypto …" «Em Portugal, com algumas condições, os ganhos
+   com cripto …», because it does not hold when the other side of the sale is in any other country. A plain yes keeps the
+   approved sentence. "With the conditions" in the answer changes it: a session then prepares the change in the country's
+   profile (`packages/content/jurisdictions/pt.json`), and the owner merges it, because nobody else changes the words of a
+   tax rule.
+3. **Coins given away or lost**, which are not drawn yet. The proposal: a quiet choice in the sale's form, "I gave it away
+   or lost it", with no amount. The record keeps which of the two it was, and the exports say it, because countries treat
+   a gift and a loss differently (`docs/JURISDICTIONS.md` §7). A yes means that it is drawn this way, and shown before it
+   is built.
+
+Decided while drawing, and changed again with one word:
+
+- In an import, "Yes, the same one" puts the file's figures in the place of those that were typed (`#import?state=match`).
+- Coins that left an exchange count as still there until somebody says where they went (`#transactions?state=where`).
+- Choosing another country from the list confirms it (`#first?country=none`).
+- The browser is asked to keep the record only when the person presses "Ask" (`#settings?state=asked`).
 
 **What is not final**
 
@@ -565,16 +597,18 @@ M4). Nothing opens to people without the owner's yes.
 - Made up for the picture: the rows left out of an import, the 47 coins of the search (the list has about 100,
   `packages/content/coins.json`), the second sale of `needs`, and the day of the last check in `review`.
 - "Another country" with pounds, francs or US dollars. No words are decided there for the question about the currency of the
-  amounts, so it is not asked.
+  amounts, so it is not asked. The session that builds Settings writes them and shows them.
 - The email address under "Missing a coin?", a blank (ADR-0052).
 - The sentence of Portugal's rule: point 2 of what the owner is asked for.
 - The Portuguese credit of the prices. The approved landing page and the planner
-  (`packages/app/src/features/learn/messages/pt-PT.json`) say it in different words. The build has one wording.
+  (`packages/app/src/features/learn/messages/pt-PT.json`) say it in different words. The build has one wording: the
+  session that builds Home settles it.
 - The bar of the early version. No early version opens to people, but somebody who finds `/app` before 1 April 2027 types
   into a record that the finished app does not open: only a backup carries it over (ADR-0071, Consequences).
 - A network fee, two cases that are not drawn (ADR-0072 item 14). When an earlier sale took part of the purchase, only what
   was left passes on: "What was left of its cost, €12.00, now counts in …". When no purchase can take it: "What was left of
-  its cost is no longer in Invested." «O que restava do custo deixou de contar no Investido.»
+  its cost is no longer in Invested." «O que restava do custo deixou de contar no Investido.», and the total names the
+  amount. The session that builds a purchase's page shows both.
 - The order in which a sale takes purchases. The page of a sale takes them place by place in every country, while the file for
   a tax year already pools the places for Spain, Ireland and Italy. In the build both take the order from the country's
   profile.
@@ -582,16 +616,17 @@ M4). Nothing opens to people without the owner's yes.
   carry that rule (`docs/DESIGN.md`).
 - Addresses with a day or a record of their own. `#purchase/p1?country=de&state=draft` stands on 20 January 2027 and
   `#plan?country=de&state=draft` on 20 December 2027, with the last closes there are. The mark of the draft belongs beside
-  every date of a purchase from 2027 on. `#chart?person=long&state=early` has one purchase more than `person=long`, and
-  `#settings?person=new` shows the state `asked`.
-- "Last checked 24 December 2026" under Portugal's rule. It is later than the day the drawing stands on, 3 December 2026.
+  every date of a purchase from 2027 on. `#purchase/p9?state=waiting` stands on 15 May 2026. `#edit/p1?state=gone` has one
+  purchase fewer behind the form than `steady`, and `#transactions?state=where` nine more. `#chart?person=long&state=early` has
+  one purchase more than `person=long`, and `#settings?person=new` shows the state `asked`.
+- "Checked 24 December 2026." under Portugal's rule. It is later than the day the drawing stands on, 3 December 2026.
 
 ## What the build has to take from elsewhere
 
 | On the screen | The build takes | Why |
 |---|---|---|
 | "Before you sell" on Pricing | Nothing, until its legal read is clear: the page then names the document alone | ADR-0068 item 3 |
-| "about €39" | One final price, from the day Plus can be bought | An offer names one price (`docs/LEGAL.md` §7) |
+| "about €39" | One final price, from the day Plus can be bought | An offer names one price (`docs/LEGAL.md` §4) |
 | "A sale takes the oldest purchases first", in Help, in the sale's form and on the page of a past sale; the same words in the import's question about two names for one place, and in the sentence after a change of country | The order from the country's profile, with its source a tap away | True for Portugal and Germany, for each place by itself. Spain and Ireland take the oldest first over all places together, Italy the newest first over all places. France and the Netherlands match a sale with no purchase: there the record takes the oldest first, over all places (`docs/DOMAIN.md` §3.7), and the sentence must not call that the country's rule. In the US the person chooses |
 | Help, opened from the foot of a public page | The foot of the public pages | Contact and Privacy are one step away on every public page (`docs/LEGAL.md` §5) |
 | €5,576.20 on every English screen | The way the person's country writes numbers | ADR-0023 |
@@ -600,9 +635,7 @@ Not drawn here, and needed:
 
 - The consent and the link to the privacy notice under the email field, without which the page opens without the field.
 - Coins given away or lost. The record has no entry for them, since a sale keeps an amount above 0 (`docs/DOMAIN.md` §2.2,
-  `amount-not-positive`). The proposal: a quiet choice in the sale's form, "I gave it away or lost it", with no amount. The
-  record keeps which of the two it was, and the exports say it, because countries treat a gift and a loss differently
-  (`docs/JURISDICTIONS.md` §7). It is drawn before it is built.
+  `amount-not-positive`). What is proposed is point 3 of what the owner is asked for. It is drawn before it is built.
 
 ## Change it
 

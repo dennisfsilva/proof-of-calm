@@ -131,12 +131,12 @@ const thisOne = (c, p) => (p.group ? {
   b: c.t(`Bought ${c.f.date(p.date)} for ${c.amt(c.f.money(p.paid))}.`, `Comprada a ${c.f.date(p.date)} por ${c.amt(c.f.money(p.paid))}.`) + (p.soldUnits ? c.t(' Part of it was sold.', ' Uma parte foi vendida.') : ''),
 });
 const sayHTML = (s) => `<p class="say-a">${s.a}</p><p class="say-v${s.age ? ' is-age' : ''}${s.words ? ' is-words' : ''}" style="--n:${chars(s.v)}"><span>${s.v}</span></p><p class="say-b tells">${s.b}</p>`;
-/** Room for the longest sentence that a finger can bring up, so that nothing below it ever moves: one of every length is tried. */
+/** Room for the longest sentence that a finger can bring up, with the amounts and without them, so that nothing below it ever moves: one of every length is tried. */
 function roomIn(say, c, M, flat, days) {
   const kinds = new Map(), add = (html) => { const wide = html.replace(/>[^<]+/g, (x) => x.replace(/\d/g, '8')).replace(/^[^<]+/, (x) => x.replace(/\d/g, '8')); kinds.set(wide.replace(/<[^>]+>/g, '').replace(/[a-zç]+/gi, (x) => x.length), wide); };
-  const P = M.counted ?? M;
-  if (days) P.series.forEach((s, i) => { if (i % 5 === 0 || i > P.series.length - 40 || s === P.high) add(thatDay(c, P, s).b); });
-  M.held.forEach((p) => p.cost && add(thisOne(c, p).b));
+  const P = M.counted ?? M, both = [c, otherWay(c)];
+  if (days) P.series.forEach((s, i) => { if (i % 5 === 0 || i > P.series.length - 40 || s === P.high) both.forEach((x) => add(thatDay(x, P, s).b)); });
+  M.held.forEach((p) => p.cost && both.forEach((x) => add(thisOne(x, p).b)));
   const probe = document.createElement('div');
   probe.className = 'say-b tells is-probe';
   probe.innerHTML = [standing(c, M, true).b, standing(otherWay(c), M, true).b, ...kinds.values()].map((x) => `<p>${x.replace(/ data-figure="\w+"/g, '')}</p>`).join('');

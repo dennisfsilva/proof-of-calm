@@ -9,11 +9,12 @@ how to open one and lists what was corrected after the approval. This page says 
 rule, the state nobody drew. Where the two differ, the corrections in that README come first; anything else is settled
 with the owner. Arithmetic, storage and file formats are not decided here (`docs/DOMAIN.md`, ADR-0019, ADR-0056).
 
-**Not drawn yet**: coins given away or lost, and the consent under the email field; that README says what each needs.
-Each is shown to the owner rendered before it is built (ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
-(`docs/ROADMAP.md` M4). The states of §11 and what §12 keeps from the app as built were drawn on 30 December 2026 for the
-owner's second sitting. What the public site still lacked was drawn on 28 December 2026, and the owner approved it on the
-29th (#949), but for what that README calls not final.
+**Not drawn yet**: coins given away or lost, the consent under the email field, and two rare cases of a network fee;
+that README says what each needs, or gives its words. Each is shown to the owner rendered before it is built
+(ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
+(`docs/ROADMAP.md` M4). The states of §11 and what §12 keeps from the app as built were drawn on 30 December 2026 for
+the owner's second sitting. What the public site still lacked was drawn on 28 December 2026, and the owner approved it
+on the 29th (#949), but for what that README calls not final.
 
 ## 1. The map
 
@@ -197,7 +198,8 @@ have been held that long, with the rule's sentence.
 - **The rule's date is a separate fact**: "Turned 365 days old on 2 January 2025.", with the rule behind it. Where time
   held changes no tax, or nobody has checked the rule, one sentence says so in its place.
 - **Year by year**: for each full year held, its date and what the units still held at the end of that day were worth.
-  Which years have a line, and when a value is missing: `docs/DOMAIN.md` §3.18.
+  Which years have a line, and when a value is missing: `docs/DOMAIN.md` §3.18. Where a part was sold, one line between
+  the years says when, and that from there on it is the part that was kept.
 - A purchase sold in part says what the kept part is worth. One that was sold whole keeps its page and its shade: "held
   for 1 year, 7 months. Bought … Sold …".
 
@@ -220,8 +222,8 @@ a reminder you set for yourself. Nothing is ever bought for you." Beside it, whe
 days": how many purchases have been held that long ("15 of 27") and the date of the next one, with the rule's sentence.
 Where the country counts by the year, the heading is "More than a year". Days stop at the 28th, so that every month has
 one. Without a plan the page says "No buy day. Not everyone needs one." and shows the facts on the rule all the same.
-The next date stands only while a purchase is younger than 365 days. Without a plan, "Add to calendar" stands only then
-too. There is no goal, no end date, no progress.
+The next date stands only while a purchase has not reached it. Without a plan, "Add to calendar" stands only then too.
+There is no goal, no end date, no progress.
 
 ### A month, a year
 
@@ -234,9 +236,10 @@ as a file; nothing is posted.
 
 ### Settings
 
-**Your record**: when it was last backed up; Back up, Restore, Move, Import, Export; what the browser has promised (§8);
-Delete everything on this device. **How it looks**: theme (as the device, day, night), language, country, hide amounts,
-the strip on Home, keyboard shortcuts on a computer. There is no setting for colours.
+**Your record**: when it was last backed up; what the browser may delete, with "Ask", until it has agreed (§8); Back up,
+Restore, Move, Import, Export; what the browser has agreed to; Delete everything on this device. **How it looks**: theme
+(as the device, day, night), language, country, hide amounts, the strip on Home, keyboard shortcuts on a computer. There
+is no setting for colours.
 
 **A change of country** changes no purchase and no sale. When the new country counts in another currency and something
 is recorded, the app asks whether the amounts were really paid in the old one, and the old country stays until somebody
@@ -295,7 +298,10 @@ changes, and Save is always in the same place, above the keyboard.
 - After the first purchase one line offers to ask the browser not to clear the record, and shows what it answers (§8).
 - "I don’t know what I paid" takes the amount away. Such a purchase counts in what is held and adds nothing to Invested. A
   present is a purchase of 0: its cost is known.
-- "Add a note" is folded in every form. The coin is chosen in a search, whose last line is "Missing a coin?".
+- "Add a note" is folded in every form. A note, and a fee that a file kept apart, stand on the entry's page and in Export
+  (ADR-0056).
+- The coin of a purchase is chosen in a search, whose last line is "Missing a coin?". A sale and a transfer offer the
+  coins that are held.
 - A sale or a transfer of more units than the record has at that place on that day is not saved. The error says how many
   there are, and that a purchase or a transfer is missing (ADR-0072 item 17).
 - An entry that a later one depends on cannot be taken away or made smaller: "That would leave the sale of 14 August 2025
@@ -311,13 +317,13 @@ changes, and Save is always in the same place, above the keyboard.
 3. **Add 9 purchases.** Then the count, the strip, and "Undo this import", which takes back the whole import and nothing
    else.
 
-**The questions.** No answer is chosen beforehand, and the import can go on without one.
+**The questions.** The import can go on without an answer. No answer that would change something is chosen beforehand.
 
 | The question | What each answer does | Until somebody answers |
 |---|---|---|
-| Is this one you already have? | The same one: the file's figures take the place of what was typed, and undoing the import brings that back. Another one: it is added | It is left out |
+| Is this one you already have? | The same one: the file's figures take the place of what was typed, and undoing the import brings that back. An import changes a typed entry in no other case; `docs/DOMAIN.md` §3.13 and ADR-0056 get this exception when it is built. Another one: it is added | It is left out |
 | Is this the same place as one in the record? | Yes: the two become one place. No: they stay two | They stay two places |
-| Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got | It is marked in Transactions, and the coins count as still at the exchange |
+| Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got. I'll say later, which stands chosen: nothing is written, and the question waits (ADR-0072 item 8) | It is marked in Transactions, and the coins count as still at the exchange |
 
 A wrong file says which one works. A file that brings nothing new says "Nothing was added twice." Files read today:
 Kraken's ledger and Trade Republic's transactions, and the page names no other.
@@ -372,6 +378,9 @@ in them. "The colours say when. They never say how much it is worth."
 | The app on the Home Screen | It keeps its own record | "Kept by the app on this iPhone." |
 | Every other browser | It may clear data when space runs out | Offers, after the first saved purchase and in Settings, to ask the browser to keep it, and shows the answer, whichever it is. The browser is asked only when the person presses "Ask" |
 | Any device | It can be lost | Home and Settings say when the last backup was made and how much came after it. No nagging, no red dot |
+
+The app as built asks the browser by itself, after the first entry (ADR-0004, ADR-0019, ADR-0033, ADR-0067 item 5).
+These documents change with the button.
 
 No text names a number of days after which a browser clears anything: Safari's own number counts days of using Safari,
 which nobody can check. Later, encrypted sync (ADR-0068).
@@ -439,7 +448,7 @@ Each address opens the state in `docs/design-reference/index.html`. That README 
 | The browser refuses to store anything | It says so before anything is typed, and nothing pretends to be saved | `#first?state=refused` |
 | The browser may delete the record when space runs out | One line with "Ask", and then the answer (§8) | `#settings?state=asked`, `#settings?state=agreed`, `#settings?state=declined` |
 | The device has no room left | The form says that nothing was saved, and keeps what was typed | `#add?state=full` |
-| The app open in two tabs | Both show the same record | Not drawn |
+| The app open in two tabs | Both show the same record | Nothing to draw |
 | A purchase deleted in another tab while it is being changed | The form says so. "Add it again" or "Close" | `#edit/p1?state=gone` |
 | A sale of more units than the record has there | What the record has, and what is missing (§6) | `#sale?state=few` |
 | A change that would leave a later sale short | Which sale, and by how much. It is not saved | `#sale/s1?state=needs` |
@@ -447,7 +456,7 @@ Each address opens the state in `docs/design-reference/index.html`. That README 
 | A country that gives long holding no advantage | One plain sentence (ADR-0011) | `#purchase/p1?country=ie` |
 | A country whose rule nobody has checked | No rule and no date, and one sentence that says so | `#purchase/p1?country=xx` |
 | A German purchase from 2027 on | Its date, marked as depending on a law not yet made | `#purchase/p1?country=de&state=draft` |
-| 29 February | A purchase of that day is a year older on 28 February in other years. In Portugal the 365 days can end a day before a full year, and the page says why | Not drawn |
+| 29 February | A purchase of that day is a year older on 28 February in other years. In Portugal the 365 days can end a day before a full year, and the page says why | `#purchase/p1?person=steady`, under "Conditions and source" |
 | Amounts of nine digits | The figure gets smaller and never leaves its place | `#home?person=large` |
 | The record was saved by a newer version of the app | One page says so, with Reload. Nothing is written over it | `#home?state=newer` |
 | Some entries cannot be read | They are set aside and kept. One line says how many, that they are not counted, and leads to Restore | `#home?state=aside` |
