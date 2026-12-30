@@ -723,8 +723,7 @@ Nothing stands between two links but room, and each is a target of 44 × 44 px: 
 6 px in the header below 372 px, taken from the gap, so a short word such as "Risk" is wide enough and no two targets
 meet. In the header the link of the page being read is in ink at 650; in the foot it looks like the others. Both carry
 `aria-current="page"`. A link appears when its page is built, on every page at once, and a row with no link is not there.
-Risk, Contact and Privacy always stand in the foot, and lead to the English page, marked `hreflang="en"`, while there is
-no translation.
+Risk, Contact and Privacy always stand in the foot.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
