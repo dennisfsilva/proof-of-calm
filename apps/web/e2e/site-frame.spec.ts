@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address and
@@ -99,6 +99,34 @@ for (const path of PAGES)
 
 /** What the owner fills in later: an address has no space to break at, as its mark has. */
 const ADDRESS = 'contact@proofofcalm.com';
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const MARK = /\[Owner: [^\]]*e-mail\]/g;
+/** Contact with its four addresses: the marks filled in, or the owner's own once they stand there. */
+function withAddresses(html: string): string {
+  const body = html.replace(MARK, ADDRESS);
+  const shown = body.replace(/<[^>]*>/g, ' ').match(EMAIL) ?? [];
+  expect(shown.length, 'the addresses of the page').toBeGreaterThanOrEqual(4);
+  return body;
+}
+async function fillAddresses(page: Page, path: string) {
+  await page.route(`**${path}`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: withAddresses(await response.text()) });
+  });
+}
+
+test('Contact is read with its addresses whether they are marks or the real ones, and never with fewer than four', async ({
+  request,
+}) => {
+  for (const path of PAGES.filter((path) => path !== PAGES[0])) {
+    const html = await (await request.get(path)).text();
+    const real = html.replace(MARK, 'hello@proofofcalm.com');
+    expect(withAddresses(real)).toBe(real);
+    expect(withAddresses(html)).not.toContain('e-mail]');
+    expect(() => withAddresses(real.replace(new RegExp(`${EMAIL.source}(?=[^<>]*<)`), ''))).toThrow();
+  }
+});
+
 const LARGE = [
   ...PAGES.map((path) => ({ path, filled: false })),
   ...PAGES.filter((path) => path !== PAGES[0]).map((path) => ({ path, filled: true })),
@@ -108,13 +136,7 @@ for (const { path, filled } of LARGE)
     page,
   }) => {
     if (filled) {
-      await page.route(`**${path}`, async (route) => {
-        const response = await route.fetch();
-        const html = await response.text();
-        const body = html.replace(/\[Owner: [^\]]*e-mail\]/g, ADDRESS);
-        expect(body.split(ADDRESS).length - 1, 'the addresses of the page').toBeGreaterThanOrEqual(4);
-        await route.fulfill({ response, body });
-      });
+      await fillAddresses(page, path);
     }
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
