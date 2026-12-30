@@ -90,8 +90,8 @@ The decision stands; these are the choices its text left open, made while implem
   `icons/` or `assets/` (ADR-0009's Reading of 2026-11-23).
 - **2026-12-30, robots.txt and the sitemaps answer in the UK.** The route now leaves out `/robots.txt` and the
   sitemaps as well. They persuade nobody: they hold rules for crawlers and a list of addresses, and the pages at those
-  addresses still answer 451. A refused robots.txt is read as no rules at all. There is none until a page is open
-  to search (ADR-0045, Deviations of 2026-12-30), so a GB request for it answers 404
+  addresses still answer 451. A refused robots.txt is read as no rules at all. The file itself does not exist
+  until a page is open to search (ADR-0045, Deviations of 2026-12-30), so until then a GB request for it answers 404
   (`apps/web/e2e/uk-block.spec.ts`).
 
 ## Disagreement

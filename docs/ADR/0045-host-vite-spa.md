@@ -1961,10 +1961,13 @@ D8) once `PUBLISH.display` is on.
     with the English landing page, because it shows that page. The pages from before the table have no row, so they
     stay out of search until they leave (`apps/web/lib/site/old-pages.ts`).
   - **The Portuguese legal pages have Portuguese addresses**: `/pt/termos`, `/pt/privacidade`, `/pt/cookies` and
-    `/pt/contacto` in place of the English words of 2026-12-11. An address is a word of the page's own language
-    (docs/GROWTH.md §2.6). Nobody had been given the old ones, so they answer 404 and nothing redirects.
-  - **One sitemap for each language, and a robots.txt that refuses nothing.** A page kept out of search says so in its
-    header and its robots meta, which a crawler reads only if it may fetch the page; and a `Disallow` line matches by
-    beginning, so `/en/price` would refuse `/en/pricing` too. The sitemaps carry no `lastmod`: the daily rebuild
+    `/pt/contacto` in place of the English words of 2026-12-11. An address is written in the page's own language
+    (docs/GROWTH.md §2.6). Nobody had been given the old ones, so they answer 404 and nothing redirects. Risk has
+    `/pt/risco` in the table and stays at `/risk` until its Portuguese page is built.
+  - **One sitemap for each language, and a robots.txt that refuses nothing today.** The two answers about shares and
+    ETFs bring its only `Disallow` lines when they are built, because every opening of theirs is counted as an answer
+    (`docs/RELEASE.md`). The other pages have none: a page kept out of search says so in its header and its robots
+    meta, which a crawler reads only if it may fetch the page; and a `Disallow` line matches by beginning, so
+    `/en/price` would refuse `/en/pricing` too. The sitemaps carry no `lastmod`: the daily rebuild
     would change it on every page every day. Both files answer in the UK (ADR-0029, Readings).
   - **The daily rebuild's check reads `/risk`** in place of `/en/holding-date`, which leaves with the old pages.
