@@ -1,0 +1,71 @@
+import { type ReactNode, useId } from 'react';
+
+// A table of facts in the long text of a page: three columns of words (docs/DESIGN.md §8). Under 600 px each row is a
+// block, its first cell in bold and each other cell after the name of its column.
+
+export type FactsTableProps = {
+  /** What a screen reader calls the table: the title of its section. */
+  caption: string;
+  head: readonly [string, string, string];
+  rows: readonly (readonly [ReactNode, ReactNode, ReactNode])[];
+};
+
+// Drawn as blocks, a table loses its meaning for a screen reader, so each part states its role again.
+const TABLE = { role: 'table' };
+const GROUP = { role: 'rowgroup' };
+const ROW = { role: 'row' };
+const COLUMN_NAME = { role: 'columnheader' };
+const ROW_NAME = { role: 'rowheader' };
+const CELL = { role: 'cell' };
+
+const LINE = 'block border-line border-t pt-3 pb-3.25 min-[37.5rem]:table-row min-[37.5rem]:border-t-0';
+const PART =
+  'block text-start align-top min-[37.5rem]:table-cell min-[37.5rem]:border-line min-[37.5rem]:border-t min-[37.5rem]:pt-2.5 min-[37.5rem]:pb-2.75 min-[37.5rem]:not-last:pe-4';
+
+export function FactsTable({ caption, head, rows }: FactsTableProps): ReactNode {
+  const name = useId();
+  const [what, ...others] = head;
+  return (
+    <table
+      {...TABLE}
+      aria-labelledby={name}
+      className="nums mt-3.5 block w-full border-collapse text-[1rem]/[1.4] min-[37.5rem]:table"
+    >
+      <caption id={name} className="sr-only">
+        {caption}
+      </caption>
+      <thead {...GROUP} className="sr-only min-[37.5rem]:not-sr-only">
+        <tr {...ROW}>
+          {[what, ...others].map((column) => (
+            <th
+              {...COLUMN_NAME}
+              key={column}
+              scope="col"
+              className="not-last:pe-4 pb-2.75 text-start align-top font-semibold text-ink-2 text-small"
+            >
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody {...GROUP} className="block min-[37.5rem]:table-row-group">
+        {rows.map(([first, ...rest], row) => (
+          <tr {...ROW} key={row} className={LINE}>
+            <th {...ROW_NAME} scope="row" className={`${PART} font-strong`}>
+              {first}
+            </th>
+            {rest.map((cell, index) => (
+              <td {...CELL} key={others[index]} className={`${PART} mt-1`}>
+                {/* The column's own name is read out with the cell, so this one is for the eye. */}
+                <span aria-hidden="true" className="text-ink-2 min-[37.5rem]:hidden">
+                  {`${others[index]}: `}
+                </span>
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
