@@ -105,6 +105,15 @@ export const PRICE_FIGURES = 4;
 
 export const CHART_RANGES = ['7d', '30d', '90d', '1y', 'all'] as const;
 
+/** The ranges of the record's own chart; `CHART_RANGES` is the planner's. */
+export const WORTH_RANGES = ['all', '5y', '3y', '1y', '6m', '1m'] as const;
+
+/** Up to so many days between the ends: every day, then a point a week; beyond, one a month. */
+export const WORTH_PACE = { dailyDays: 400, weeklyDays: 2010 } as const;
+
+/** Up to so many days with a movement keep that day and the one before it as points. */
+export const WORTH_MOVES = 40;
+
 /**
  * Price freshness in seconds. The server fetches the whole coin × currency matrix once per
  * 10 minutes (ADR-0006, ADR-0036); clients poll every minute while visible.

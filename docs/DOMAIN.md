@@ -2096,6 +2096,41 @@ of the record cut after that day, at that day's closes; each day's `against` is 
 it; no point before today lies on a day without a close unless nothing was held; the order of storage changes
 nothing, and no amount has more decimals than the currency.
 
+### 3.20 What the chart draws — `rangesOf`, `worthView` (ADR-0072)
+
+A range of the record's chart chooses days of §3.19 and changes none of their figures. What it looks like and why it
+never touches the headline: `docs/UX.md` §7.
+
+- **A range** begins its months or years before today, clamped (§8), and never before the first purchase. It is offered
+  when that beginning lies after the first purchase; `all` always is. A first purchase dated after today counts as
+  today's.
+- **The pace** follows the days from the beginning to today (`WORTH_PACE`): every day, then a point a week, then one a
+  month.
+- **A week's point is its last day that has one**, Monday to Sunday, and a month's likewise. It keeps its own date and
+  its own close.
+- **Points at any pace**: the first and the last day of the range, the highest, and each day with a movement together
+  with the point before it, when the range has at most `WORTH_MOVES` such days. Without that, €1,000 bought on one day
+  would climb over a month in the picture.
+- **`highest`** is the highest value of every day in the range, drawn or not, and the earliest of equal ones. It is no
+  price: what was bought in between counts. It is `null` when nothing was worth anything.
+- **`steps`** begins with what had been paid by the range's first day, dated on that day even when it has no close, or
+  with the record's first point when that is later.
+
+Every day has a point up to 29 December 2026, all values are equal, and only the first day has a movement:
+
+| Beginning | Days | Pace | Points |
+|---|---|---|---|
+| 24 November 2025 | 400 | day | 401 |
+| 23 November 2025 | 401 | week | 59 |
+| 28 June 2021 | 2,010 | week | 289 |
+| 27 June 2021 | 2,011 | month | 68 |
+
+From 1 October 2025 with no close on Sunday the 12th, the first points are 1, 5, **11** and 19 October.
+
+Property tests: the points are days of the record, ascending, each date once, with the first and the last of the range;
+`highest` is one of them and at least every day in the range; each point's `against` is that of the last step at or
+before it.
+
 ---
 
 ## 4. Country profile (consumed by the core, authored in `packages/content`)
@@ -2366,6 +2401,9 @@ recorded cost and a one-tap purchase; `gb-2026-27.csv` is its raw listing, compa
 | `RED_DAY.keptDays` | 365 | §3.11 |
 | `BACKUP_SNOOZE_DAYS` | 90 | §3.11 backup banner (ADR-0004) |
 | `CHART_RANGES` | 7d, 30d, 90d, 1y, all | Portfolio |
+| `WORTH_RANGES` | all, 5y, 3y, 1y, 6m, 1m | the record's chart (§3.20) |
+| `WORTH_PACE` | 400 and 2,010 days | up to the first a point a day, up to the second one a week, beyond it one a month (§3.20) |
+| `WORTH_MOVES` | 40 days with a movement | up to so many in a range, each is a point with the one before it (§3.20) |
 | `PRICE_FIGURES` | 4 | §6 the entry form's price: the live price, the price `fillRow` derives and an edit's implied price; §3.13 the CSV's price |
 | `QUOTE_FIGURES`, `QUOTE_DP` | 10, 10 | `apps/web/lib/prices/precision.ts`: `/api/prices` and `/api/history` write CoinGecko's floats half-even once at ten significant figures, never at fewer than ten decimals (`fromFloatSignificant`), so a price of 0.1 or more is written as at ten decimals and one under 0.1 keeps ten figures (3.123456789e-7 is 0.0000003123456789, 4.2e-11 is never 0); the coin chart marks a buy at the same rule (§3.14) |
 | `PRICE_TTL` | live 60 s client / 600 s server (one upstream call per 10 minutes, ADR-0006 and ADR-0036); history daily | shell |
