@@ -74,10 +74,11 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   until the new app takes its place: only a defect that can lose or change a record is mended there (ADR-0071).
 - German is set aside (ADR-0061): hidden, nothing new translated; a check that fails a German file
   because the English changed is fixed by deleting the German text.
-- The public site opens to people and to search engines by 2027-02-28, the free app by 2027-04-01
-  (ADR-0070). The host is Vercel Hobby until the owner upgrades to Pro, due the day the public site
-  opens, and the legal pages stay written for Pro and the launch setup. Nothing recurring is paid
-  for before the public site needs it; every paid item is on `docs/RELEASE.md`'s launch list.
+- The public site opens to people and to search engines as soon as it is ready and by 2027-02-28,
+  the free app on 2027-04-01 and not before (ADR-0070, its corrections of 2026-12-30). The host is
+  Vercel Hobby until the owner upgrades to Pro, due the day the public site opens, and the legal
+  pages stay written for Pro and the launch setup. Nothing recurring is paid for before the public
+  site needs it; every paid item is on `docs/RELEASE.md`'s launch list.
 
 ## Milestone report
 

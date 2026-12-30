@@ -36,7 +36,7 @@ document.addEventListener('click', (e) => {
 /* the app's one-letter shortcuts are not for the pages of the site, as they were never for the landing page */
 { let keys = own.keys; Object.defineProperty(own, 'keys', { get: () => keys && shown?.app !== 'soon' && !POC.app.PUBLIC.includes(shown?.screen), set: (v) => { keys = v; } }); }
 
-/* ---------- while there is no app to open (app=soon, 28 February to 31 March 2027) ---------- */
+/* ---------- while there is no app to open (app=soon, until 31 March 2027) ---------- */
 /** The day the app opens. The wink about 1 April stands once on the whole site, on the first screen; everywhere else stands only this. */
 const opensHTML = (c) => c.t(`The app opens on <span class="nw">${c.f.date('2027-04-01')}.</span>`, `A aplicação abre a <span class="nw">${c.f.date('2027-04-01')}.</span>`);
 const soonEndHTML = (c) => `<section class="land-end is-soon"><p class="end-say">${c.t('Yours starts <br>with one.', 'O teu começa <br>com uma compra.')}</p><div class="end-in"><p class="end-when">${opensHTML(c)}</p>${openingDayHTML(c)}<h2>${c.t('What already works', 'O que já funciona')}</h2><ul class="end-ways">${toolsOf(c).map(([to, name], i) => `<li><a class="link" href="${c.href(to)}">${name}</a><p>${[

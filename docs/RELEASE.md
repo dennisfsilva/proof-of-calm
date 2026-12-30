@@ -37,7 +37,7 @@ gate and this checklist; every merge to `main` goes to production, tagged or not
       under `Unreleased` in `CHANGELOG.md`, in plain words (`docs/CONTENT-STYLE.md` §1 and §2), and
       the release PR gives that section its version and date (decided 2026-11-15).
 
-## Before the first public page, by 2027-02-28
+## Before the first public page, as soon as it is ready and by 2027-02-28
 
 The launch list, cut in two on 2026-12-27, because the public site opens before the app (ADR-0070). The pull request
 that opens the site holds this part ticked, and only the owner merges it. An item that names the record page, a door or
@@ -119,7 +119,7 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] The preview checks run on the branch that opens the site (`CLAUDE.md`, the preview checklist).
 - [ ] Everything a page says is true on that day: nothing speaks of the app as if it were open, and nothing can be bought.
 
-## Before the free app opens, by 2027-04-01
+## Before the free app opens, on 2027-04-01
 
 - [ ] The three deployments of the switch (ADR-0071 item 7) each looked at in production before the next was merged. The
       opening is none of them: it is the pull request that holds this list.
