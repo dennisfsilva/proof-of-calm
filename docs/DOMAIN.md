@@ -1954,7 +1954,8 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
   added up, and no coin when they are of several.
 - `withoutWidth` counts the purchases of the stripes with `share` 0, for the line under the strip. A
   purchase without a cost in a month's stripe that has a width is not counted, since that stripe can be seen.
-  When no cost is above 0 every stripe has a width, and it is 0.
+  When no cost is above 0 every stripe has a width, and it is 0. A stripe too thin for a dot of the screen is
+  not counted either, since only the picture knows the width (`isDrawn` in `packages/ui/src/lib/strip-layout.ts`).
 - `ageLine` is what the line under the strip says. It counts every purchase held, with or without a cost:
   `none`; `today` when the oldest is from today; else `aged`, with the oldest one's age and `aYearOld`, how
   many have a full year, which is `null` unless they are more than one and not all.
@@ -1970,9 +1971,16 @@ add up, for a whole record to its `invested` (§3.17); the order of the purchase
 The new screens read these figures. The planner's screens keep those of §3.6. ADR-0072 items 9 and 12 to 14
 say why the rules are these.
 
-- `paid` is a purchase's amount plus its fee. It is `null` when nobody knows the cost; a cost of 0 is known.
+- `paid` is a purchase's amount plus its fee, rounded to the currency's decimals, half to even. It is `null` when
+  nobody knows the cost. A cost of 0 is known, and one of half a cent or less is 0.
+- A sale's `received` is its amount less its fee, rounded in the same way.
+- These two are rounded before anything is worked out from them, because an import, a form or a backup can store
+  finer amounts and what is shown has to add up. What is stored stays as it is.
 - `invested` is what stands behind the units still held: `paid`, less what left with sales, plus what other
   purchases passed on. It is 0 once no units are left and `null` when the cost is unknown.
+- A purchase's `paid` and `invested` can differ once units left with a sale, or once a cost was passed on, from it
+  or to it; in the last case `invested` can be the larger one. A screen that shows both, or a figure worked out from
+  `invested` beside `paid`, says which of the two it is.
 - `unknownUnits` are a coin's units held whose cost nobody knows. The coin's `invested` leaves them out, and the
   total on the screen says how many they are (ADR-0072 item 12).
 - `heldRecord` gives every coin in the order of their first purchase, those without a purchase last, and adds up
@@ -1981,8 +1989,7 @@ say why the rules are these.
 - **A sale** takes the part of the cost still in the purchase that its units are of the units still there.
   Units one sale takes from one purchase at several places are one part.
 - **Rounding.** The exact total that has left is rounded, half to even, and a part is the new total less the
-  old one. The last sale takes what is left. So the parts always add up to `paid`. Figures have the currency's
-  decimals, or more when `paid` or a cost passed on has more.
+  old one. The last sale takes what is left. So the parts always add up to `paid`.
 - **A transfer's fee** takes units and no cost. The first units a transfer takes are its fee.
 - **A purchase that a fee leaves without units** passes on the cost still in it, after the whole transfer. It
   goes to the first purchase, in the order the transfer took them, of which units arrived and whose cost is
@@ -2014,9 +2021,8 @@ each full year of a purchase. The planner's are in §3.6.
 - **`value` counts every unit held, and `difference` and `percent` only those whose cost is known.** So `value`
   less `invested` is not the difference when `unknownUnits` is above 0.
 - **Rounding.** A value is units times price, half to even at the currency's minor unit. `difference` is the
-  rounded value of the units of known cost less `invested`, and is not rounded again: a cost with three decimals
-  keeps them. `percent` is `difference` in percent of what was paid, at four places, and `null` when nothing was
-  paid.
+  rounded value of the units of known cost less `invested`. `percent` is `difference` in percent of what was paid,
+  at four places, and `null` when nothing was paid.
 - `average` is `invested` divided by the units of known cost, half to even at ten significant figures and never
   fewer than ten decimals. It is `null` when no such unit is held.
 - Closes in another currency than the one asked for count as none.
@@ -2038,13 +2044,15 @@ Examples, with Bitcoin at €45,886.13:
 
 | Entries | Figures |
 |---|---|
-| €1,500 for 0.03791560; €99.995 for 0.00123457; €50 and a fee of €0.25 for 0.00111111 | Invested is €1,650.245 and the value €1,847.43. The difference is €197.185, 11.9488 %. |
+| €1,500 for 0.03791560; €99.995 for 0.00123457; €50 and a fee of €0.25 for 0.00111111 | `paid` of the second is €100. Invested is €1,650.25 and the value €1,847.43. The difference is €197.18, 11.9485 %. |
+| €49.9963 and a fee of €0.13 for each of 0.001, 0.02 ETH at €2,500.50 and 0.4 SOL at €120 | `invested` is €50.13 three times, €150.39 in all. The differences are −€4.24, −€0.12 and −€2.13, −€6.49 in all, and the value is €143.90. |
 | €100 for 0.002; 0.001 at a cost nobody knows | The value is €137.66. The difference is −€8.23, from the €91.77 that the first 0.002 are worth. |
 | €100 for 0.002; €200 for 0.1 ETH without a price | The value in all is €91.77, `against` €100, and `missing` names ETH. |
 
 Property tests: the coins' values and differences add up to those in all; when every cost and every price is
-known, the value less the difference is `invested`; the order of storage changes nothing; a purchase's units
-never grow from one year to the next; without uncovered units, no later entry changes a completed year.
+known, the value less the difference is `invested`; no amount here or in §3.17 has more decimals than the
+currency, whatever was stored; the order of storage changes nothing; a purchase's units never grow from one year to
+the next; without uncovered units, no later entry changes a completed year.
 
 ---
 
