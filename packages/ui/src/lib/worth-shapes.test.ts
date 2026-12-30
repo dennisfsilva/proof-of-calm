@@ -147,6 +147,11 @@ describe('the words of worthPicture', () => {
     expect(JSON.stringify([name, amounts, days, note])).not.toContain('%');
   });
 
+  it('stand under the floor by a room that grows with the text', () => {
+    const { layout, days } = worthPicture(TWO, frame(390, 412, 2), SAID, false);
+    expect(texts(days).map(({ attrs }) => attrs.y)).toEqual([1, 1, 1].map(() => layout.y(0) + 40));
+  });
+
   it('leave no amount in the page while hidden, and everything else where it was', () => {
     randomWorths(60).forEach(({ shape, box }, index) => {
       const words: WorthWords = {
