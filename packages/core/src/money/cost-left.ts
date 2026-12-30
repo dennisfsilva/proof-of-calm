@@ -1,8 +1,8 @@
 // What was paid for a purchase and what of it has left with its sales (docs/DOMAIN.md §3.17, ADR-0072 items 13 and 14),
 // in whole numbers, so nothing is lost before the one rounding. Not in the barrel: portfolio/held.ts is its caller.
 
-import { type Decimal, decimalPlaces, type Money, type Units } from './decimal';
-import { big, toDecimal } from './exact';
+import type { Money, Units } from './decimal';
+import { fromSteps, roundHalfEven, toSteps } from './steps';
 
 /** What was paid for a purchase, what of it has left as shown, and what is still in it as an exact fraction. */
 export type CostLeft = {
@@ -20,22 +20,6 @@ export type CostLeft = {
   readonly units: bigint;
   readonly unitDigits: number;
 };
-
-/** `value` in steps of 10^-digits; it has no more decimals than that. */
-function toSteps(value: Decimal, digits: number): bigint {
-  return BigInt(value.replace('.', '')) * 10n ** BigInt(digits - decimalPlaces(value));
-}
-
-function fromSteps(steps: bigint, digits: number): Money {
-  return toDecimal<Money>(big(`${steps}e-${digits}`));
-}
-
-/** `over / under` to the nearest whole number, a tie to the even one; neither is negative. */
-function roundHalfEven(over: bigint, under: bigint): bigint {
-  const down = over / under;
-  const twice = 2n * (over % under);
-  return twice > under || (twice === under && down % 2n === 1n) ? down + 1n : down;
-}
 
 /** A purchase nothing has left yet; `paid` has no more decimals than `digits`. */
 export function costLeft(paid: Money, units: Units, digits: number, unitDigits: number): CostLeft {
