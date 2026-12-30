@@ -91,6 +91,12 @@
   --type-age: 5.75rem; /* how long, in words */
   --type-age-leading: 0.98;
   --type-age-tracking: -0.038em;
+  --type-page: 2.5rem; /* the title of a page of the public site */
+  --type-page-leading: 1.05;
+  --type-page-tracking: -0.032em;
+  --type-intro: 1.25rem; /* the sentence under it, in the serif at 400 */
+  --type-intro-leading: 1.4;
+  --type-intro-tracking: -0.012em;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -241,7 +247,7 @@
   --mark-4: #fcc088;
 }
 
-/* From 900 px the page's side and the two largest steps grow. */
+/* From 900 px the page's side and four steps of the type grow. */
 @media (width >= 56.25rem) {
   :root {
     --pad: 2.25rem;
@@ -251,6 +257,10 @@
     --type-figure: 4.625rem;
     --type-figure-leading: 1.08;
     --type-age: 6.5rem;
+    --type-page: 3.75rem;
+    --type-page-leading: 1;
+    --type-intro: 1.5625rem;
+    --type-intro-leading: 1.34;
   }
 }
 

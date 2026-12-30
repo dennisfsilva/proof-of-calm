@@ -7,7 +7,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 // for a colour next to `text-ink-2`. A test keeps these lists equal to theme.css.
 export const TEXT_SIZES = [
   ...(['12', '13', '14', '16', '18', '20', '24', '28', '32', '40'] as const),
-  ...(['fine', 'small', 'body', 'lead', 'title', 'head', 'display', 'hero', 'figure', 'age'] as const),
+  ...(['fine', 'small', 'body', 'lead', 'title', 'head', 'display', 'hero', 'figure', 'age', 'page', 'intro'] as const),
 ];
 export const SPACING_ALIASES = [
   'inset-sm',

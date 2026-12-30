@@ -153,6 +153,12 @@
   --text-age: var(--type-age);
   --text-age--line-height: var(--type-age-leading);
   --text-age--letter-spacing: var(--type-age-tracking);
+  --text-page: var(--type-page);
+  --text-page--line-height: var(--type-page-leading);
+  --text-page--letter-spacing: var(--type-page-tracking);
+  --text-intro: var(--type-intro);
+  --text-intro--line-height: var(--type-intro-leading);
+  --text-intro--letter-spacing: var(--type-intro-tracking);
 
   /* The families are set in the block below; no face is loaded to 700, so there is no bold. */
   --font-*: initial;
