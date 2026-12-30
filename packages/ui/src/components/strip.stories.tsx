@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
@@ -6,6 +7,8 @@ import { token } from '#lib/states.testing';
 import { layStripes, raisedBar, type StripeShape } from '#lib/strip-layout';
 import { measureStrip } from '#lib/strip-measure';
 import { SERVER_FRAME, type StripeFace, type StripMeasure, SUM } from '#lib/strip-shapes';
+import { AmountsHidden } from './amount';
+import { Button } from './button';
 import { Strip } from './strip';
 
 const TODAY = [2026, 12, 14] as const;
@@ -71,6 +74,16 @@ const NEW_PT = NEW.map((stripe, at) => ({
     coin: stripe.words?.coin ?? '',
   },
 }));
+
+/** Half of the strip each, so that only the room for the words is tried and not the shares. */
+const longs = (sums: [string, string], days: [string, string]): StripeFace[] =>
+  NEW.slice(0, 2).map((stripe, at) => ({
+    ...stripe,
+    share: 0.5,
+    words: { sum: sums[at] ?? '', day: days[at] ?? '', coin: stripe.words?.coin ?? '' },
+  }));
+const LONG = longs(['€123,456,789.00', '€1.11'], ['8 Dec', '11 Dec']);
+const LONG_PT = longs(['123\u00a0456\u00a0789,00\u00a0€', '1,11\u00a0€'], ['8 dez.', '11 dez.']);
 
 /** The two sentences under a strip on Home. */
 const line = (age: string, key: string) => (
@@ -327,6 +340,74 @@ export const Uneven: Story = {
   },
 };
 
+function HidingAmounts() {
+  const [hidden, setHidden] = useState(true);
+  return (
+    <AmountsHidden hidden={hidden} word="hidden">
+      <Strip stripes={NEW} line={NEW_LINE} />
+      <Button className="mx-pad mt-6" onClick={() => setHidden(!hidden)}>
+        {hidden ? 'Show amounts' : 'Hide amounts'}
+      </Button>
+    </AmountsHidden>
+  );
+}
+
+/** A bar for each amount; the days and the coins stay, and nothing moves. */
+export const Hidden: Story = {
+  render: () => <HidingAmounts />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const [strip] = strips(canvasElement) as [HTMLElement];
+    const button = canvasElement.querySelector('button') as HTMLButtonElement;
+    await waitFor(() => expect(strip.querySelectorAll('[data-words] rect')).toHaveLength(3));
+    const below = box(slot(strip, 'line')).top;
+    await expect(strip.innerHTML).not.toMatch(/€/);
+    const texts = () => [...strip.querySelectorAll<SVGTextElement>('[data-words] text')];
+    const under = texts().map((text) => [text.textContent, ...ends(text)]);
+    const bars = [...strip.querySelectorAll('[data-words] rect')].map((bar) => box(bar));
+
+    // Shown, the figures stand where their bars did, and nothing else has moved.
+    button.click();
+    await waitFor(() => expect(texts()).toHaveLength(9));
+    await expect(box(slot(strip, 'line')).top).toBe(below);
+    const all = texts();
+    await expect(all.filter((_, at) => at % 3 > 0).map((text) => [text.textContent, ...ends(text)])).toEqual(under);
+    for (const [at, bar] of bars.entries()) {
+      const figure = all[at * 3] as SVGTextElement;
+      const base = figure.getStartPositionOfChar(0).matrixTransform(figure.getScreenCTM() ?? undefined).y;
+      await expect(Math.abs(bar.bottom - base)).toBeLessThan(0.1);
+      await expect(Math.abs(bar.left - ends(figure)[0])).toBeLessThan(1);
+    }
+    button.click();
+    await waitFor(() => expect(strip.querySelectorAll('[data-words] rect')).toHaveLength(3));
+    await expect(box(slot(strip, 'line')).top).toBe(below);
+  },
+};
+
+/** Nine figures beside three: both speak, or neither does. */
+export const LongAmounts: Story = {
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      <Strip stripes={LONG} line={NEW_LINE} />
+      <div lang="pt">
+        <Strip stripes={LONG_PT} line={NEW_LINE_PT} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    for (const [width, count] of [
+      ['320px', 0],
+      ['390px', 2],
+    ] as const) {
+      canvasElement.style.width = width;
+      for (const [at, strip] of strips(canvasElement).entries()) await within(strip, at === 0 ? LONG : LONG_PT, count);
+    }
+    canvasElement.style.width = '';
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
 export const Raised: Story = {
   args: { stripes: UNEVEN, line: UNEVEN_LINE, raised: '2025-04-02' },
   play: async ({ canvasElement }) => {
@@ -455,7 +536,7 @@ export const RoomOnTheServer: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const frame = measureStrip(strips(canvasElement)[0] as HTMLElement);
-    const all = [ONE, NEW, NEW_PT, NINE, UNEVEN].flat().flatMap(({ words }) => words ?? []);
+    const all = [ONE, NEW, NEW_PT, NINE, UNEVEN, LONG, LONG_PT].flat().flatMap(({ words }) => words ?? []);
     const years = Array.from({ length: 42 }, (_, at) => String(2009 + at));
     const written: [keyof StripMeasure, string, string[]][] = [
       ['year', 'font-semibold font-serif', years.flatMap((year) => [year, `’${year.slice(2)}`])],

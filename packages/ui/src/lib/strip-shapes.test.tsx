@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { randomStrips } from './strip.testing';
-import { raisedShapes, SERVER_FRAME, type Shape, type StripeFace, type StripFrame, stripPicture } from './strip-shapes';
+import {
+  stripPicture as pictureOf,
+  raisedShapes,
+  SERVER_FRAME,
+  type Shape,
+  type StripeFace,
+  type StripFrame,
+} from './strip-shapes';
 import type { Measure } from './strip-years';
 
 const half: Measure = (text, size) => (text.length * size) / 2;
@@ -15,6 +22,8 @@ const frame = (width: number, more: Partial<StripFrame> = {}): StripFrame => ({
   measure: { year: half, sum: half, under: half },
   ...more,
 });
+
+const stripPicture = (list: readonly StripeFace[], at: StripFrame, hidden = false) => pictureOf(list, at, hidden);
 
 const stripes = (list: readonly Partial<StripeFace>[]): StripeFace[] =>
   list.map((stripe, index) => ({ id: `p${index}`, year: 2026, years: 0, share: 1 / list.length, ...stripe }));
@@ -147,6 +156,58 @@ describe('the words', () => {
     const [, next, under] = places(words[1]);
     expect(next).toMatchObject({ x: '50%', dx: 10.5, class: expect.not.stringContaining('translate-x') });
     expect(under).toMatchObject({ x: '50%', dx: 11 });
+  });
+});
+
+describe('the words while amounts are hidden', () => {
+  it('have a bar as high as the figures in place of the amount, and keep the day and the coin', () => {
+    const shown = stripPicture(THREE, frame(390)).words;
+    const { words } = stripPicture(THREE, frame(390), true);
+    expect(texts(words)).toEqual(['8 Dec', 'Bitcoin', '8 Dec', 'Bitcoin', '8 Dec', 'Ether']);
+    expect(JSON.stringify(words)).not.toContain('€');
+    const [, bar, ...under] = flat(words.slice(0, 1));
+    expect(bar).toMatchObject({ tag: 'rect', attrs: { x: 20 } });
+    expect(Number(bar?.attrs.width)).toBeCloseTo(2.5 * 23.32);
+    expect(Number(bar?.attrs.y) + Number(bar?.attrs.height)).toBeCloseTo(Number(places(shown[0])[1]?.y));
+    expect(under).toEqual(flat(shown.slice(0, 1)).slice(2));
+  });
+
+  it('start on the server where the words do', () => {
+    const { words } = stripPicture(THREE.slice(1), SERVER_FRAME, true);
+    const [, bar] = places(words[0]);
+    expect(bar).toMatchObject({ x: 0, class: 'translate-x-pad', transform: 'translate(0)' });
+    const [, next] = places(words[1]);
+    expect(next).toMatchObject({ x: '50%', transform: 'translate(11)' });
+    expect(next).not.toHaveProperty('dx');
+  });
+
+  it('stand beside a very long amount as they do for the figures', () => {
+    const long = stripes(
+      ['123\u00a0456\u00a0789,00\u00a0€', '€1.11'].map((sum) => ({ words: { sum, day: '3 Dec', coin: 'Ether' } })),
+    );
+    for (const hidden of [false, true]) {
+      expect(stripPicture(long, frame(320), hidden).words).toEqual([]);
+      expect(stripPicture(long, frame(390), hidden).words).toHaveLength(2);
+    }
+  });
+
+  it('are there at any width and text size exactly when the figures are, and the years as well', () => {
+    let spoke = 0;
+    for (const [at, { list }] of randomStrips(1500).entries()) {
+      const few = list.slice(0, 1 + (at % 9)).map((stripe, index) => ({
+        ...stripe,
+        words: { sum: '€'.padEnd(2 + ((at + index) % 12), '8'), day: '3 Dec 2024', coin: 'Bitcoin' },
+      }));
+      const text = 1 + (at % 5) / 4;
+      const on = frame(240 + ((at * 37) % 1681), { text, side: 20 * text });
+      const [shown, hidden] = [stripPicture(few, on), stripPicture(few, on, true)];
+      const which = (words: readonly Shape[]) => words.map(({ attrs }) => attrs['data-words']);
+      expect(which(hidden.words)).toEqual(which(shown.words));
+      expect(hidden.years).toEqual(shown.years);
+      expect(JSON.stringify(hidden.words)).not.toContain('€');
+      if (shown.words.length > 0) spoke += 1;
+    }
+    expect(spoke).toBeGreaterThan(300);
   });
 });
 

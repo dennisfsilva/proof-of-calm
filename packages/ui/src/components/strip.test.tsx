@@ -2,6 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AmountsHidden } from './amount';
 import { Strip } from './strip';
 
 // jsdom measures nothing and has no canvas and no ResizeObserver, and the app's screens are tested in it.
@@ -44,6 +45,19 @@ describe('Strip without a browser’s measures', () => {
     const said = [...container.querySelectorAll('text')].map((name) => name.textContent);
     expect(said).toEqual(['€50', '3 Jan', 'Ether', '€50', '3 Jan', 'Ether']);
     expect(container.querySelectorAll('svg')).toHaveLength(1);
+  });
+
+  it('holds no figure of an amount while amounts are hidden, on the server either', () => {
+    const page = (
+      <AmountsHidden hidden word="hidden">
+        {strip('', false, { ...WORDS, sum: '€98765' })}
+      </AmountsHidden>
+    );
+    const { container } = render(page);
+    for (const html of [container.innerHTML, renderToString(page)]) {
+      expect(html).toContain('Ether');
+      expect(html).not.toMatch(/€|98765/);
+    }
   });
 
   it('holds the raised stripe’s two bars while none is raised, so that a script can raise one', () => {
