@@ -65,6 +65,7 @@ export * from './portfolio/move-shortfalls';
 export * from './portfolio/portfolio';
 export * from './portfolio/stripes';
 export * from './portfolio/worth';
+export * from './portfolio/worth-days';
 export * from './reminders/reminders';
 export * from './result';
 export * from './schema/backup';
