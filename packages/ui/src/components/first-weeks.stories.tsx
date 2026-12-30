@@ -103,9 +103,8 @@ const on = (canvas: Element, words: string) => places(canvas).find((place) => fa
 /** What a screen reader hears, in order. */
 const heard = (canvas: Element) =>
   places(canvas)
-    .filter((place) => place.getAttribute('aria-hidden') !== 'true')
-    .map((place) => place.querySelector('.sr-only')?.textContent ?? '')
-    .filter(Boolean);
+    .filter((place) => place.childElementCount > 0 && place.getAttribute('aria-hidden') !== 'true')
+    .map((place) => place.querySelector('.sr-only')?.textContent);
 const rowsOf = (canvas: Element) => new Set(places(canvas).map((place) => box(place).top)).size;
 
 export const FourWeeks: Story = {
@@ -243,7 +242,7 @@ export const Sample: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryAllByRole('link')).toEqual([]);
-    await expect(heard(canvasElement).map((words) => words.replaceAll('\u00a0', ' '))).toEqual([
+    await expect(heard(canvasElement).map((words) => words?.replaceAll('\u00a0', ' '))).toEqual([
       '17 de dezembro: 1500,00 € de Bitcoin',
       '24 de dezembro: 50,00 € de Ether',
       '5 de janeiro, hoje: 50,00 € de Bitcoin',
@@ -307,7 +306,7 @@ export const Keys: Story = {
 const crowded = (canvas: Element) =>
   places(canvas).flatMap((place) => {
     const room = box(place);
-    const frame = Number.parseFloat(getComputedStyle(place).borderLeftWidth);
+    const frame = place.clientLeft;
     return shown(place)
       .map((part) => {
         const range = document.createRange();
