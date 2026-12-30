@@ -286,6 +286,7 @@ function mountPicture(c0, M, root, o = {}) {
   }
   parts.push({ destroy: onResize(say, () => { chart?.clear(); strip?.clear(); under(); fit(); }) });
   if (where) {
+    if (!flat) where.closest('section').insertAdjacentHTML('beforeend', `<p class="credit">${creditOf(c, M)}</p>`);
     chart = mountChart(where, { c, M: P, height: o.chartHeight ?? (() => 206), range: o.range, big: o.big, events: o.events,
       follow: { label: c.t('What your purchases have been worth, over time', 'Quanto têm valido as tuas compras, ao longo do tempo'), say: (s) => dayAloud(c, s),
         show: (s) => { say.innerHTML = sayHTML(thatDay(c, P, s)); strip?.veil(s.date); },
