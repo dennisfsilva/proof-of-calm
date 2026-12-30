@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
+import { px, watchPicture } from '#lib/picture-measure';
 import type { WorthShape } from '#lib/worth-layout';
 import { WorthChart } from './worth-chart';
 
@@ -100,6 +101,8 @@ const isDrawn = (chart: Element) => {
 const setText = (size: string) => {
   document.documentElement.style.fontSize = size;
 };
+/** By then a ResizeObserver has told what changed before. */
+const twoFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 const bandsOf = (chart: Element) => [...chart.querySelectorAll('path[class^="fill-age"]')];
 
 /** The grid, the bands and the floor go from the chart's left edge to its right one. */
@@ -168,6 +171,43 @@ export const LargeText: Story = {
     const grid = chart.querySelector('path') as Element;
     await expect(box(grid).bottom - box(chart).top).toBeCloseTo(219, 0);
     await expect(box(grid).top - box(chart).top).toBeCloseTo(80, 0);
+  },
+};
+
+/** A window snapped past 900 px: the page's side grows by what the width gains, and the room between stays as wide. */
+export const SideAndWidth: Story = {
+  render: (args) => (
+    <div data-testid="host" className="w-[320px] [--pad:20px]">
+      <WorthChart {...args} />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
+    const host = canvas.getByTestId('host');
+    const [chart] = charts(canvasElement) as [HTMLElement];
+    const room = () => chart.clientWidth - 2 * px(getComputedStyle(chart).paddingLeft);
+    // Nothing shows the side yet, so a second watch counts what the chart is told.
+    const told = fn();
+    const end = watchPicture(chart, told);
+    for (const [width, side] of [
+      [352, 36],
+      [320, 20],
+    ] as const) {
+      await twoFrames();
+      told.mockClear();
+      host.className = '';
+      host.style.width = `${width}px`;
+      host.style.setProperty('--pad', `${side}px`);
+      await expect(room()).toBe(280);
+      await waitFor(() => expect(views(chart)).toEqual([`0 0 ${width} 206`, `0 0 ${width} 206`]));
+      await expect(told).toHaveBeenCalled();
+    }
+    // The side alone, as where a scrollbar takes what the window gained.
+    await twoFrames();
+    told.mockClear();
+    host.style.setProperty('--pad', '36px');
+    await waitFor(() => expect(told).toHaveBeenCalled());
+    end();
   },
 };
 

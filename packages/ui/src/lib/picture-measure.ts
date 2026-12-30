@@ -20,11 +20,17 @@ export function measureIn({ fontWeight, fontFamily }: CSSStyleDeclaration, recko
   };
 }
 
-/** Calls `redraw` when the width, the text size, a typeface or the dots per pixel change; returns what ends it. */
-export function watchPicture(root: Element, redraw: () => void): () => void {
+/**
+ * Calls `redraw` when the width, the page's side, the text size, a typeface or the dots per pixel change; returns what
+ * ends it. `padded` is the part, as wide as the root, whose padding is the page's side.
+ */
+export function watchPicture(root: Element, redraw: () => void, padded = root): () => void {
   const end = new AbortController();
-  const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(redraw);
-  size?.observe(root);
+  // The side can grow by what the width gains, which leaves the content box as it was, or grow alone, which leaves the
+  // border box. So both are watched, by an observer each, since one holds a single box of an element.
+  const sizes = typeof ResizeObserver === 'undefined' ? [] : [new ResizeObserver(redraw), new ResizeObserver(redraw)];
+  sizes[0]?.observe(root, { box: 'border-box' });
+  sizes[1]?.observe(padded);
   document.fonts?.ready.then(() => end.signal.aborted || redraw());
   document.fonts?.addEventListener('loadingdone', redraw, { signal: end.signal });
   // Where the whole dots of measureStrip change: two fixed questions, which need not be asked anew.
@@ -32,6 +38,6 @@ export function watchPicture(root: Element, redraw: () => void): () => void {
     matchMedia(`(min-resolution: ${ratio}dppx)`).addEventListener('change', redraw, { signal: end.signal });
   return () => {
     end.abort();
-    size?.disconnect();
+    for (const size of sizes) size.disconnect();
   };
 }
