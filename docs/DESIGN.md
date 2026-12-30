@@ -495,11 +495,17 @@ yet. Each one's stories show it in every state built, in light and dark.
   at least 5 px wide. From below it holds the stripes in their shades, the seams (solid, at 60 % and at 17 % of the
   ground's colour) and the raised stripe, which is always there and out of sight until it is raised. The years stand
   under it in a row of their own, which a `bare` strip leaves out. Ticks are 1.5 px wide, 7 px long with a name and 5
-  without. An empty strip is the first shade at 26 % with its `hollow` words over it, and it grows when they wrap. A
-  script changes neither height. The server draws for 320 px and writes places and widths as parts of the width, so its
-  picture fits any page; the browser measures before the first paint and draws in px. At 200 % text two years' names
-  drawn by the server can overlap until a script has run. The picture is hidden from a screen reader. Where everything
-  stands is in `packages/ui/src/lib`: `strip-layout.ts`, `strip-years.ts` and `strip-shapes.ts`.
+  without. While there are at most nine purchases and the caller gives the `words` of each, a stripe says its amount,
+  its day and its coin on three lines, and no years stand below. A stripe too narrow for its three lines stays without,
+  and when that is half of them or more, none speaks and the years are back. A raised stripe takes its words along.
+  While amounts are hidden a bar stands for each, the day and the coin stay, and nothing moves, since the room is
+  reckoned for the bar as well. An empty strip is the first shade at 26 % with its `hollow` words over it, and it grows
+  when they wrap. A script changes neither height. The server draws for 320 px and writes places and widths as parts of
+  the width, so its picture fits any page; the browser measures before the first paint and draws in px. Whether the
+  stripes speak is settled for 320 px too, so a wide page can show the years until a script has run. At 200 % text two
+  years' names drawn by the server can overlap until a script has run. The picture is hidden from a screen reader. Where
+  everything stands is in `packages/ui/src/lib`: `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and
+  `strip-shapes.ts`.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
