@@ -80,7 +80,15 @@ const WORTH = {
     ],
     steps: [{ day: 0, against: 60 }],
   },
-  lines: [0.5, 1],
+  words: {
+    name: 'Invested',
+    highest: { at: 1, text: 'Highest, 6 Oct 2025' },
+    lines: [
+      { at: 50, text: '€500' },
+      { at: 100, text: '€1,000' },
+    ],
+    dates: { all: [{ day: 30, place: 0, text: 'Jan 2026' }], steps: [1], start: 'Dec 2025' },
+  },
 };
 
 const items = [
@@ -559,6 +567,22 @@ it('draws the worth over time for the narrowest phone, which a wider page stretc
   const page = html(<WorthChart {...WORTH} />);
   expect(page.match(/viewBox="0 0 320 206" preserveAspectRatio="none"/g)).toHaveLength(2);
   expect(page.match(/<svg aria-hidden="true"/g)).toHaveLength(3);
+});
+
+it('says the words of the worth over time, and no amount while they are hidden', () => {
+  const page = (hidden: boolean) =>
+    html(
+      <AmountsHidden hidden={hidden} word="hidden">
+        <WorthChart {...WORTH} />
+      </AmountsHidden>,
+    );
+  for (const words of ['Invested', 'Highest, 6 Oct 2025', 'Dec 2025', 'Jan 2026']) {
+    expect(page(false)).toContain(`>${words}</text>`);
+    expect(page(true)).toContain(`>${words}</text>`);
+  }
+  expect(page(false)).toContain('>€1,000</text>');
+  expect(page(true)).not.toContain('€');
+  expect(page(false)).not.toMatch(STYLE);
 });
 
 // A strip answers to a screen reader before its script runs, and without one.
