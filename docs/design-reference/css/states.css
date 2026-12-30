@@ -17,3 +17,16 @@
   .halt { padding-top: 64px; gap: 22px; }
   .halt .btn, .nothing .btn { min-width: 200px; }
 }
+
+/* ---------- the first visit, in a browser that keeps nothing and on a device that suggests no country ---------- */
+.first.is-refused .lead-p { margin: 18px var(--pad) 0; max-width: 60ch; }
+.which { display: grid; gap: 4px; width: 100%; padding: 2px 0 6px; }
+.which-q { font: 600 17px/24px var(--sans); letter-spacing: 0; }
+.which-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.which-list + .which-q { margin-top: 18px; }
+.which-list [aria-expanded='true'] { background: var(--wash); }
+.which-list [aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+@media (min-width: 900px) {
+  .app.is-alone:has(.is-refused) { max-width: 1064px; }
+  .first.is-refused .lead-p { margin-top: 30px; }
+}

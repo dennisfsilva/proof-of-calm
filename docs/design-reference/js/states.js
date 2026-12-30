@@ -45,12 +45,52 @@ function unloadedHTML(c, name) {
   return frameHTML(c, `${home}<div class="nothing"><p class="nothing-say">${c.t('This page did not load. It may have changed since you opened the app.', 'Esta página não carregou. Pode ter mudado desde que abriste a aplicação.')}</p><button type="button" class="btn" data-act="state:">${reload(c)}</button></div>`, { title, name, at: markOf(c, name), back: backOf(c, name), eye: false });
 }
 
-/** Draws the page that stands in place of the one that was asked for, and says whether it did. The pages of the site need no record. */
+/** A browser that would lose the record says so before anything can be typed: nothing to add or import, and no menu that leads there. */
+const refusedHTML = (c) => aloneHTML(c, 'first', `<div class="first is-refused">
+    <div class="say is-empty"><h1 class="say-first">${c.t('This browser would not keep your record.', 'Este navegador não guardaria o teu registo.')}</h1></div>
+    <div class="begin"><p class="lead-p">${c.t('In a private window, or with storage turned off, it is gone when the page closes. Open Proof of Calm in an ordinary window.', 'Numa janela privada, ou com o armazenamento desligado, perde-se ao fechar a página. Abre o Proof of Calm numa janela normal.')}</p>
+    <div class="ways"><a class="btn" href="#home?person=steady&amp;day=ordinary&amp;sample=1">${c.w.tryIt}</a></div></div>
+    ${pictureHTML(c)}
+  </div>`);
+
+/** Draws the page that stands in place of the one that was asked for, and gives back what is mounted in it, or null when there is none.
+    The pages of the site need no record. */
 function standIn(c, page) {
-  if (POC.app.PUBLIC.includes(c.screen) || c.screen === 'strip') return false;
+  if (POC.app.PUBLIC.includes(c.screen) || c.screen === 'strip') return null;
   const name = viewOf(c);
   if (HALTS[c.state]) page.innerHTML = aloneHTML(c, c.state, haltHTML(HALTS[c.state](c)));
   else if (c.state === 'unloaded' && VIEWS[name]) page.innerHTML = unloadedHTML(c, name);
-  else return false;
-  return true;
+  else if (c.state === 'refused' && name === 'first') {
+    page.innerHTML = refusedHTML(c);
+    return [mountPictureOf(c, page)];
+  } else return null;
+  return [];
 }
+
+/* ---------- the country, when the device suggests none ---------- */
+/** The countries whose rule somebody has checked. The United Kingdom is not one of them: the app is not offered there (docs/LEGAL.md). */
+const COUNTRIES = ['pt', 'es', 'fr', 'de', 'ie', 'it', 'nl', 'us'];
+const CURRENCIES = (c) => ({ EUR: 'Euro', USD: c.t('US dollar', 'Dólar americano'), GBP: c.t('Pound sterling', 'Libra esterlina'), CHF: c.t('Swiss franc', 'Franco suíço') });
+Object.assign(own, { listed: false, abroad: false, currency: '' });
+/** The first visit asks when nothing is suggested, and again when somebody who chose from the list wants another. */
+const asksCountry = (c) => c.country === 'none' || (!own.countryOk && (own.listed || c.country === 'xx'));
+/** The eight countries and "Another country", which opens the question of the currency. `on` is the one that is chosen already. */
+const countriesHTML = (c, { tag = 'h2', on = '' } = {}) => {
+  const open = own.abroad || on === 'xx', pressed = (x) => (on ? ` aria-pressed="${x}"` : '');
+  return `<div class="which"><${tag} class="which-q" id="q-country">${c.t('Which country are you in?', 'Em que país estás?')}</${tag}><p class="quiet">${c.t('It sets the currency and the rule that is shown.', 'Define a moeda e a regra que aparece.')}</p>
+    <div class="which-list" role="group" aria-labelledby="q-country">${COUNTRIES.map((k) => `<button type="button" class="btn is-plain is-small" data-choose="${k}"${pressed(k === on)}>${Cap(c.w.countries[k])}</button>`).join('')}<button type="button" class="btn is-plain is-small" data-choose="xx" aria-expanded="${open}">${c.w.countries.xx}</button></div>
+    ${open ? `<p class="which-q" id="q-money">${c.t('And your currency?', 'E a tua moeda?')}</p><div class="which-list" role="group" aria-labelledby="q-money">${Object.entries(CURRENCIES(c)).map(([k, n]) => `<button type="button" class="btn is-plain is-small" data-money="${k}"${pressed(k === own.currency)}>${n}</button>`).join('')}</div>` : ''}</div>`;
+};
+/* choosing from the list is the confirmation: nobody is asked twice */
+const chosen = (country, currency = '') => {
+  Object.assign(own, { countryOk: true, listed: true, abroad: country === 'xx', currency });
+  if (!POC.app.set({ country }).length) repaint('[data-country="ask"]');
+  $('.country [data-country="ask"]')?.focus({ preventScroll: true });
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-choose],[data-money]');
+  if (!b) return;
+  if (b.dataset.money) chosen('xx', b.dataset.money);
+  else if (b.dataset.choose !== 'xx') chosen(b.dataset.choose);
+  else { own.abroad = !own.abroad; repaint('[data-choose="xx"]'); }
+});

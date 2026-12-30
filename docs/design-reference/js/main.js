@@ -71,7 +71,7 @@ const paint = (c) => {
   last = { screen: c.screen, arg: c.arg };
   if (!isSheet(c.screen)) place = last;
   Object.assign(c, { empty: c.M.empty, from, trail, section });
-  live = standIn(c, page) ? [] : [].concat(draw(c, page) ?? []);
+  live = [].concat(standIn(c, page) ?? draw(c, page) ?? []);
   clean = typed();
   if (!isSheet(c.screen)) drafts.clear(); else if (turning) { const given = turning.given; wake(c, turning); if (given) clean = typed(); }
   dress();
