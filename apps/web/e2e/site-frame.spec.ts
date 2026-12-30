@@ -2,12 +2,19 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
-// The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address and
-// Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
+// The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address, and
+// Risk and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px with the text at
 // 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
-const PAGES = ['/no-such-page', '/contact', '/pt/contacto'];
+const CONTACT = ['/contact', '/pt/contacto'];
+const PAGES = ['/no-such-page', '/risk', '/pt/risco', ...CONTACT];
+
+/** Opens every list that the text folds away, so what it holds is measured too. */
+const openFolds = (page: Page) =>
+  page.locator('main details').evaluateAll((folds) => {
+    for (const fold of folds) (fold as HTMLDetailsElement).open = true;
+  });
 
 test('a wrong address answers 404 with the page in the new look, no script and no broken policy rule', async ({
   page,
@@ -26,11 +33,18 @@ test('a wrong address answers 404 with the page in the new look, no script and n
   expect(await page.evaluate(cspViolations)).toEqual([]);
 });
 
-const CONTACT = [
-  { path: '/contact', title: 'Contact', legal: 'Legal pages', privacy: '/privacy' },
-  { path: '/pt/contacto', title: 'Contacto', legal: 'Páginas legais', privacy: '/pt/privacidade' },
+const RISK = { en: '/risk', pt: '/pt/risco' };
+const CONTACT_PAGE = { en: '/contact', pt: '/pt/contacto' };
+const EN = { language: 'en', legal: 'Legal pages', privacy: '/privacy' } as const;
+const PT = { language: 'pt', legal: 'Páginas legais', privacy: '/pt/privacidade' } as const;
+const LEGAL = [
+  { ...EN, both: RISK, title: 'Risk', sibling: CONTACT_PAGE },
+  { ...PT, both: RISK, title: 'Risco', sibling: CONTACT_PAGE },
+  { ...EN, both: CONTACT_PAGE, title: 'Contact', sibling: RISK },
+  { ...PT, both: CONTACT_PAGE, title: 'Contacto', sibling: RISK },
 ];
-for (const { path, title, legal, privacy } of CONTACT) {
+for (const { both, language, title, legal, privacy, sibling } of LEGAL) {
+  const path = both[language];
   test(`${path} answers with the page in the new look, no script, and the way to the other legal pages`, async ({
     page,
   }) => {
@@ -42,11 +56,8 @@ for (const { path, title, legal, privacy } of CONTACT) {
     await expect(page).toHaveTitle(`${title} · Proof of Calm`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
-    for (const [language, address] of [
-      ['en', '/contact'],
-      ['pt', '/pt/contacto'],
-    ]) {
-      await expect(page.locator(`link[rel="alternate"][hreflang="${language}"]`)).toHaveAttribute(
+    for (const [other, address] of Object.entries(both)) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute(
         'href',
         `https://proofofcalm.com${address}`,
       );
@@ -56,7 +67,7 @@ for (const { path, title, legal, privacy } of CONTACT) {
     await expect(names.locator('[aria-current="page"]')).toHaveText(title);
     const foot = page.getByRole('contentinfo');
     await expect(foot.locator('[aria-current="page"]')).toHaveText(title);
-    for (const href of ['/risk', privacy]) await expect(foot.locator(`a[href="${href}"]`)).toHaveCount(1);
+    for (const href of [sibling[language], privacy]) await expect(foot.locator(`a[href="${href}"]`)).toHaveCount(1);
     await expect(page.locator('script')).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-look');
     expect(await page.evaluate(cspViolations)).toEqual([]);
@@ -68,6 +79,7 @@ for (const path of PAGES)
     page,
   }) => {
     await page.goto(path);
+    await openFolds(page);
     await page.evaluate(() => document.fonts.ready);
     const boxes = await page.locator('a:not(p a)').evaluateAll((links) =>
       links
@@ -118,7 +130,7 @@ async function fillAddresses(page: Page, path: string) {
 test('Contact is read with its addresses whether they are marks or the real ones, and never with fewer than four', async ({
   request,
 }) => {
-  for (const path of PAGES.filter((path) => path !== PAGES[0])) {
+  for (const path of CONTACT) {
     const html = await (await request.get(path)).text();
     const real = html.replace(MARK, 'hello@proofofcalm.com');
     expect(withAddresses(real)).toBe(real);
@@ -142,7 +154,7 @@ const brokenWords = (elements: Element[]) =>
     return broken;
   });
 
-for (const path of PAGES.filter((path) => path !== PAGES[0]))
+for (const path of CONTACT)
   for (const width of [360, 375])
     test(`${path}: at ${width} px the address in the list stands on one line`, async ({ page }) => {
       await fillAddresses(page, path);
@@ -186,10 +198,7 @@ for (const path of PAGES.filter((path) => path !== PAGES[0]))
     }
   });
 
-const LARGE = [
-  ...PAGES.map((path) => ({ path, filled: false })),
-  ...PAGES.filter((path) => path !== PAGES[0]).map((path) => ({ path, filled: true })),
-];
+const LARGE = [...PAGES.map((path) => ({ path, filled: false })), ...CONTACT.map((path) => ({ path, filled: true }))];
 for (const { path, filled } of LARGE)
   test(`${path}${filled ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
     page,
@@ -202,6 +211,7 @@ for (const { path, filled } of LARGE)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
+    await openFolds(page);
     const headings = page.locator('h1, h2');
     expect(await headings.evaluateAll(brokenWords), 'no word of a heading is broken').toEqual([]);
     const sizes = await headings.evaluateAll((elements) =>

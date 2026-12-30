@@ -27,7 +27,6 @@ const BLOCKED = [
   '/pt/record',
   '/pt/keep',
   '/pt/risk',
-  '/pt/risco',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',
@@ -37,8 +36,7 @@ const BLOCKED = [
   '/data/prices/BTC-EUR.json',
   '/data/p/BTC-EUR.json',
 ];
-// The table's legal pages, in both languages (ADR-0045 Deviations of 2026-12-11 and 2026-12-30); Risk's Portuguese page
-// is not built, so /pt/risco is not exempt.
+// The table's legal pages, in both languages (ADR-0045 Deviations of 2026-12-11 and 2026-12-30).
 const LEGAL = [...LEGAL_PATHS, SECURITY_TXT_PATH];
 
 test.describe('a visitor from the United Kingdom', () => {
@@ -105,6 +103,7 @@ test.describe('a visitor from the United Kingdom', () => {
   }
 
   test('the legal pages and security.txt stay reachable', async ({ request }) => {
+    expect(LEGAL).toEqual(expect.arrayContaining(['/risk', '/pt/risco']));
     for (const path of LEGAL) expect((await request.get(path)).status(), path).toBe(200);
   });
 
@@ -115,8 +114,8 @@ test.describe('a visitor from the United Kingdom', () => {
   });
 
   test('the home link of a legal page leads to the explanatory page', async ({ page }) => {
-    await page.goto('/risk');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risk disclosure');
+    await page.goto('/terms');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
     const home = page.waitForResponse((response) => new URL(response.url()).pathname === '/');
     await page.getByRole('link', { name: 'Home' }).click();
     expect((await home).status()).toBe(451);
