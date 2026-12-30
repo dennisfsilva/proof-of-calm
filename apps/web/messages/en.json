@@ -288,7 +288,14 @@
     "body": "This page needs a connection. Today and the pages you have opened before work offline."
   },
   "notFound": {
-    "title": "Page not found",
-    "body": "There is no page at this address. The home page and the legal pages are linked below."
+    "title": "Nothing here",
+    "lead": "The address may have a typo, or the page has moved.",
+    "ways": "Ways on",
+    "keep": "The files and dates to ask each exchange for",
+    "guide": "What the law says, with its sources",
+    "front": {
+      "name": "The front page",
+      "line": "What Proof of Calm is"
+    }
   }
 }

@@ -15,10 +15,11 @@ import * as z from 'zod/mini';
 import { recordCoins } from './record';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
-const assets = [
+const planner = [
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-sans-latin-eWyuMJI9.woff2">',
   '<link rel="stylesheet" crossorigin href="/assets/app-CxquZUos.css">',
 ];
+const assets = { planner, site: [] };
 // The dataset's index as the build reads it (scripts/build.ts); product code reads no file.
 const index: unknown = JSON.parse(
   readFileSync(new URL('../../../../packages/data/prices/index.json', import.meta.url), 'utf8'),

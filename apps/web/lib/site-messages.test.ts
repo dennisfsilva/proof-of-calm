@@ -39,13 +39,18 @@ describe('siteTranslator', () => {
     expect(englishLang('de', 'legal.terms.title')).toBe('en');
     expect(englishLang('de', 'legal.contact.security')).toBe('en');
     expect(englishLang('de', 'legal.risk.title')).toBeUndefined();
-    expect(englishLang('de', 'notFound.body')).toBeUndefined();
+    expect(englishLang('de', 'offline.body')).toBeUndefined();
   });
 
-  it('names the links the 404 page has, the home page and the legal pages, and no more', () => {
-    expect(siteTranslator('notFound')('body')).toBe(
-      'There is no page at this address. The home page and the legal pages are linked below.',
-    );
+  it('says at a wrong address that nothing is there and why, and names the front page', () => {
+    const english = siteTranslator('notFound');
+    expect(english('title')).toBe('Nothing here');
+    expect(english('lead')).toBe('The address may have a typo, or the page has moved.');
+    expect(english('front.line')).toBe('What Proof of Calm is');
+    const portuguese = siteTranslator('notFound', 'pt-PT');
+    expect(portuguese('title')).toBe('Aqui não há nada');
+    expect(portuguese('lead')).toBe('O endereço pode ter uma gralha, ou a página mudou de sítio.');
+    expect(portuguese('front.line')).toBe('O que é o Proof of Calm');
   });
 
   it('takes only the namespaces and keys of those messages', () => {

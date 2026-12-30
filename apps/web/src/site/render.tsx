@@ -27,22 +27,21 @@ import learnMessages from '@proofofcalm/app/messages/en/learn.json';
 import type { LearnModuleMeta } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import type { ReactNode } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { createTranslator } from 'use-intl/core';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import { SITE_LINKS } from '../../lib/site/old-pages';
 import { LEGAL_PAGES, type LegalPathPt, type LegalSlug, openPaths, PAGES, pageLink } from '../../lib/site/pages';
-import { type SiteLanguage, SiteLanguageContext, siteTranslator } from '../../lib/site-messages';
+import type { SiteLanguage } from '../../lib/site-messages';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
+import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
-import { headAssets, pageHead } from './head';
+import { headAssets } from './head';
 import { SiteLayout } from './layout';
 import { legalTitle } from './legal';
-import { NotFoundPage } from './not-found';
-import { OfflinePage } from './offline';
+import { notFound, offline } from './plain-pages';
 import { PrivacyPage } from './privacy';
 import { keepCoins, recordCoins, recordPage } from './record';
 import { keepCountries, recordKeepPage } from './record-keep';
@@ -160,17 +159,6 @@ export const isPublic = (name: SitePage): name is PublicPage =>
 
 /** The addresses search engines may see, the list vercel.json's header rule reads (lib/site/pages.ts). */
 const OPEN = openPaths(PAGES);
-
-type Rendered = {
-  title: string | null;
-  /** The page's own description; without one, the head's link preview reads the manifest's. */
-  description?: string;
-  body: ReactNode;
-  themeScript?: boolean;
-  /** The island the boot script loads at the end of the body. */
-  island?: { boot: string; entry: string };
-  canonical?: string;
-};
 
 /**
  * A public page: the site layout, so the footer's disclaimer and Risk link are on it (docs/LEGAL.md §4), around the
@@ -305,36 +293,11 @@ function home({ countries, coins, recordable, today, islands }: SiteData): Rende
   return recordPage({ countries, coins, recordable, today, islands, language: 'en' });
 }
 
-function page(name: SitePage, language: SiteLanguage): Rendered {
-  switch (name) {
-    case '~offline':
-      // Served by the worker in place of the app: no footer, as the Next host had it, and the theme
-      // script, so a session that chose a theme keeps it offline (docs/DESIGN.md §3).
-      return { title: siteTranslator('offline', language)('title'), body: <OfflinePage />, themeScript: true };
-    case '404':
-      return {
-        title: siteTranslator('notFound', language)('title'),
-        body: (
-          <SiteLayout>
-            <NotFoundPage />
-          </SiteLayout>
-        ),
-      };
-    default:
-      throw new Error(`no site page ${name}`);
-  }
-}
-
 /**
- * The whole document of one site page; `assets` are the tags `headAssets` read from the built planner.html, and
- * `data` what the public pages read (`loadSiteData`).
+ * The whole document of one site page; `assets` are the tags `headAssets` read from the built document of each app,
+ * and `data` what the public pages read (`loadSiteData`).
  */
-export function renderSitePage(
-  name: SitePage,
-  assets: readonly string[],
-  data?: SiteData,
-  asked?: SiteLanguage,
-): string {
+export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteData, asked?: SiteLanguage): string {
   // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
   // 2026-12-09), as a pt-PT legal page's and the UK page's do, and `/` is English alone; every other site page is
   // English unless asked for in another language.
@@ -353,31 +316,16 @@ export function renderSitePage(
   else if (name === 'index') rendered = fromData(home);
   else if (slug === 'risk') rendered = fromData((loaded) => risk(loaded, language));
   else if (slug !== undefined) rendered = legal(slug, language);
-  else rendered = page(name, language);
-  const { title, description, body, themeScript = false, canonical, island } = rendered;
-  return [
-    '<!doctype html>',
-    `<html lang="${language}" data-look="planner">`,
-    '<head>',
-    pageHead({
-      title,
-      assets,
-      themeScript,
-      indexable: OPEN.includes(name === 'index' ? '/' : `/${name}`),
-      language,
-      ...(description !== undefined && { description }),
-      ...(canonical !== undefined && { canonical }),
-      ...(data !== undefined && !PRECACHED.has(name) && { buildDate: data.today }),
-    }),
-    '</head>',
-    '<body>',
-    renderToStaticMarkup(<SiteLanguageContext value={language}>{body}</SiteLanguageContext>),
-    // Last in the body, so the page paints before the island loads; the entry is a hashed path the build wrote.
-    ...(island === undefined ? [] : [`<script data-entry="${island.entry}">${island.boot}</script>`]),
-    '</body>',
-    '</html>',
-    '',
-  ].join('\n');
+  else if (name === '~offline') rendered = offline(language);
+  // The page for a wrong address has the languages of the public site, so no German.
+  else if (name === '404' && language !== 'de') rendered = notFound(language);
+  else throw new Error(`${name} has no ${language} page`);
+  return siteDocument(name, rendered, {
+    assets,
+    language,
+    indexable: OPEN.includes(name === 'index' ? '/' : `/${name}`),
+    ...(data !== undefined && !PRECACHED.has(name) && { buildDate: data.today }),
+  });
 }
 
 /** `dist/manifest.webmanifest`. */

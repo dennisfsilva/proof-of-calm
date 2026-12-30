@@ -111,7 +111,8 @@ const site = await step('prerender', async () => {
     ssr: { noExternal: ['use-intl'] },
   });
   const rendered: Site = await import(pathToFileURL(join(root, SSR_OUT, 'render.js')).href);
-  const assets = rendered.headAssets(readFileSync(join(dist, DOCUMENTS.planner.file), 'utf8'));
+  const assetsOf = ({ file }: { file: string }) => rendered.headAssets(readFileSync(join(dist, file), 'utf8'), file);
+  const assets = { planner: assetsOf(DOCUMENTS.planner), site: assetsOf(DOCUMENTS.app) };
   // The public pages nest under dist/en/ and dist/pt/, which Vercel's clean URLs serve at /en/learn and /pt/record.
   // The record page's coins come from the dataset's index, read here, since product code reads no file.
   const index: unknown = JSON.parse(readFileSync(resolve(root, '../../packages/data/prices/index.json'), 'utf8'));

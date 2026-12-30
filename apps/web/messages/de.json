@@ -47,9 +47,5 @@
   "offline": {
     "title": "Keine Verbindung",
     "body": "Diese Seite braucht eine Verbindung. „Heute“ und die Seiten, die Sie schon einmal geöffnet haben, funktionieren auch offline."
-  },
-  "notFound": {
-    "title": "Seite nicht gefunden",
-    "body": "Unter dieser Adresse gibt es keine Seite. Unten stehen die Links zur Startseite und zu den rechtlichen Seiten."
   }
 }

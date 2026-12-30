@@ -12,6 +12,7 @@ import { loadSiteData, renderSitePage, sitePages } from './render';
 // route the shell answers, security.txt, the manifest the build writes, or a file of public/. The head's hashed
 // assets come from the built planner.html, so the pages render here without them.
 
+const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-10-20' as CalendarDate);
 const PUBLIC_DIR = resolve(import.meta.dirname, '../../public');
 
@@ -52,27 +53,27 @@ function rootRelativeHrefs(html: string): string[] {
 describe('the site pages link only paths that exist', () => {
   for (const name of sitePages(data)) {
     it(`${name} links nothing that answers 404`, () => {
-      const hrefs = rootRelativeHrefs(renderSitePage(name, [], data));
+      const hrefs = rootRelativeHrefs(renderSitePage(name, ASSETS, data));
       expect(hrefs.filter((href) => !resolves(href))).toEqual([]);
     });
   }
 
   it('reads the links it checks: the Learn index links the countries page', () => {
-    expect(rootRelativeHrefs(renderSitePage('en/learn', [], data))).toContain('/en/countries');
+    expect(rootRelativeHrefs(renderSitePage('en/learn', ASSETS, data))).toContain('/en/countries');
   });
 
   it('opens the holding-date page with its way back to the countries, and the country list links it', () => {
     const main = (html: string) => html.slice(html.indexOf('<main id="main">'));
-    const holding = main(renderSitePage('en/holding-date', [], data));
+    const holding = main(renderSitePage('en/holding-date', ASSETS, data));
     expect(rootRelativeHrefs(holding)[0]).toBe('/en/countries');
     expect(holding).toMatch(/<a href="\/en\/countries"[^>]*>Back to countries<\/a>/);
-    expect(main(renderSitePage('en/countries', [], data))).toMatch(
+    expect(main(renderSitePage('en/countries', ASSETS, data))).toMatch(
       /<a href="\/en\/holding-date"[^>]*>Holding rules by country<\/a>/,
     );
   });
 
   it('lets a planned path pass only while no page is written for it and a page links it', () => {
-    const linked = new Set(sitePages(data).flatMap((name) => rootRelativeHrefs(renderSitePage(name, [], data))));
+    const linked = new Set(sitePages(data).flatMap((name) => rootRelativeHrefs(renderSitePage(name, ASSETS, data))));
     for (const path of PLANNED.keys()) {
       expect(known.has(path) || appRoute(path) || staticFile(path), path).toBe(false);
       expect(linked.has(path), path).toBe(true);

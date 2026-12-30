@@ -8,6 +8,7 @@ import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render
 // prerendered page per door and per offer, in English under /en/ and in pt-PT under /pt/, each saying it is not built
 // yet and that visits to it are counted, with no script, no form and no field.
 
+const ASSETS = { planner: [], site: [] };
 const data = await loadSiteData('2026-10-20' as CalendarDate);
 const LANGUAGES = [
   { prefix: 'en', language: 'en' },
@@ -34,7 +35,7 @@ const element = (html: string, pattern: RegExp): Element | null => {
   };
 };
 const doc = (name: SitePage) => {
-  const html = renderSitePage(name, [], data);
+  const html = renderSitePage(name, ASSETS, data);
   return {
     querySelector: (selector: keyof typeof ELEMENTS) => element(html, ELEMENTS[selector]),
     body: element(html, /<body([^>]*)>([\s\S]*?)<\/body>/),
@@ -109,7 +110,7 @@ describe('the door and offer pages', () => {
         ...DOOR_SLUGS.map((slug) => `${prefix}/door/${slug}` as const),
         ...OFFERS.map((offer) => `${prefix}/price/${offer}` as const),
       ]) {
-        const html = renderSitePage(name, [], data);
+        const html = renderSitePage(name, ASSETS, data);
         expect(html).not.toMatch(/<script|<form|<input|<select|<textarea/);
         expect(html).toContain(`<html lang="${language}"`);
         expect(html).toContain(`<link rel="canonical" href="https://`);
@@ -119,8 +120,8 @@ describe('the door and offer pages', () => {
 
   it('set both counted lines in one class, and the price line as body text (brand, #772’s fix round)', () => {
     const classOf = (html: string, start: string) => new RegExp(`<p class="([^"]*)">${start}`).exec(html)?.[1];
-    expect(classOf(renderSitePage('en/door/bitpanda', [], data), 'Not built yet\\.')).toBe('text-16 text-ink-2');
-    expect(classOf(renderSitePage('en/price/once', [], data), 'Proof of Calm counts')).toBe('text-16 text-ink-2');
+    expect(classOf(renderSitePage('en/door/bitpanda', ASSETS, data), 'Not built yet\\.')).toBe('text-16 text-ink-2');
+    expect(classOf(renderSitePage('en/price/once', ASSETS, data), 'Proof of Calm counts')).toBe('text-16 text-ink-2');
     expect(doc('en/price/once').querySelector('[data-offer]')?.getAttribute('class')).toBe('text-16');
   });
 

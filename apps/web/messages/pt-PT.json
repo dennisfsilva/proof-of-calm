@@ -279,7 +279,14 @@
     "body": "Esta página precisa de ligação. O ecrã Hoje e as páginas que já abriu funcionam sem ligação."
   },
   "notFound": {
-    "title": "Página não encontrada",
-    "body": "Não existe nenhuma página neste endereço. Abaixo estão as ligações para a página inicial e para as páginas legais."
+    "title": "Aqui não há nada",
+    "lead": "O endereço pode ter uma gralha, ou a página mudou de sítio.",
+    "ways": "Por onde seguir",
+    "keep": "Os ficheiros e as datas a pedir a cada corretora",
+    "guide": "O que diz a lei, com as fontes",
+    "front": {
+      "name": "A página inicial",
+      "line": "O que é o Proof of Calm"
+    }
   }
 }

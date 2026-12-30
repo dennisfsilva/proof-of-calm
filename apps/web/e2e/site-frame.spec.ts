@@ -1,0 +1,57 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect } from '@playwright/test';
+import { cspViolations, recordCspViolations, test } from './support';
+
+// The public site's header and foot (docs/UX.md §3) on the first page that has them, the one for a wrong address
+// (docs/ROADMAP.md M4, AS5): it answers 404 with no script, and at 320 px with the text at 200 % nothing scrolls
+// sideways and every link can be reached, by day and by night.
+
+const TARGET = 44;
+
+test('a wrong address answers 404 with the page in the new look, no script and no broken policy rule', async ({
+  page,
+}) => {
+  await page.addInitScript(recordCspViolations);
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle('Nothing here · Proof of Calm');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing here');
+  await expect(page.getByRole('navigation', { name: 'Ways on' }).getByRole('link')).toHaveAttribute('href', '/');
+  await expect(page.locator('script')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-look');
+  expect(await page.evaluate(cspViolations)).toEqual([]);
+});
+
+test('at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/no-such-page');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${colorScheme}: no horizontal page scroll`).toBeLessThanOrEqual(0);
+    const links = page.getByRole('link');
+    expect(await links.count()).toBeGreaterThan(5);
+    for (const link of await links.all()) {
+      await link.focus();
+      await expect(link).toBeFocused();
+      await link.scrollIntoViewIfNeeded();
+      const { label, height, left, right, hit } = await link.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const top = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+        const { left, right, height } = box;
+        return { label: element.textContent, height, left, right, hit: top !== null && element.contains(top) };
+      });
+      expect(hit, `${colorScheme}: nothing lies over ${label}`).toBe(true);
+      expect(height, `${colorScheme}: the height of ${label}`).toBeGreaterThanOrEqual(TARGET);
+      expect(left, `${colorScheme}: the left edge of ${label}`).toBeGreaterThanOrEqual(0);
+      expect(right, `${colorScheme}: the right edge of ${label}`).toBeLessThanOrEqual(320);
+    }
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(axe.violations.map((violation) => `${colorScheme} ${violation.id}: ${violation.help}`)).toEqual([]);
+  }
+});
