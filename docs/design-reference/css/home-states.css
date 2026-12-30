@@ -7,6 +7,12 @@
 .say-v.is-words { display: flex; align-items: center; white-space: normal; letter-spacing: -0.022em; line-height: 1.1; margin-left: 0; }
 .say-v.is-words > span { font-size: clamp(28px, calc(100cqi * 1.84 / var(--n)), 46px); }
 
+/* and nothing stands beside the chart any more, so it takes the width, with the two ways to look back under it */
+@media (min-width: 900px) {
+  .home.is-sold .over, .home.is-sold .below { grid-column: 1 / -1; }
+  .home.is-sold .over .over-head { padding-right: var(--pad); }
+}
+
 /* no price has arrived: one line where the chart would stand */
 .chart-waits { padding: 6px var(--pad) 0; }
 .big .chart-waits { padding-top: 20px; }

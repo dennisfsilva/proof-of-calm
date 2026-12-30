@@ -15,7 +15,7 @@
 @media (min-width: 900px) {
   .sample-bar.is-told { padding-top: 2px; padding-bottom: 2px; }
   .halt { padding-top: 64px; gap: 22px; }
-  .halt .btn, .nothing .btn { min-width: 200px; }
+  .halt .btn, .nothing .btn { min-width: 260px; }
 }
 
 /* ---------- the first visit, in a browser that keeps nothing and on a device that suggests no country ---------- */

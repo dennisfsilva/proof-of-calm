@@ -4,11 +4,13 @@
 .is-unsaid, .h-list .row-paid.is-unsaid { font: 400 14.5px/20px var(--sans); letter-spacing: 0; color: var(--ink2); }
 .facts .is-open .link { display: flex; justify-content: flex-end; min-height: 44px; margin-bottom: -10px; }
 .facts .is-note dd { font-weight: 400; overflow-wrap: anywhere; }
-/* on a narrow phone these words, and an amount as long, go under the units */
-@media (max-width: 371px) {
-  .row-paid.is-unsaid, .row-paid.is-long { grid-row: 4; grid-column: 2 / 4; }
-  .tx.is-long .tx-what { white-space: normal; }
-}
+.row-paid.is-unsaid { white-space: nowrap; }
+/* on a phone these words, and an amount as long, go under the units: beside an age they would touch it */
+@media (max-width: 479px) { .row-paid.is-unsaid, .row-paid.is-long { grid-row: 4; grid-column: 2 / 4; } }
+/* in Transactions it is the name of the entry that breaks */
+.tx.is-long .tx-what, .tx:has(.tx-m.is-unsaid) .tx-what { white-space: normal; }
+/* on a wide screen their column is wider, in a list that has one */
+@media (min-width: 900px) { .h-list:has(.row-paid.is-unsaid, .row-paid.is-long) :is(.cols, .row) { grid-template-columns: 244px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 132px 14px; } }
 .nothing.is-sold { gap: 10px; }
 .nothing.is-sold p:first-child { font: 650 25px/1.2 var(--serif); letter-spacing: -0.018em; }
 .nothing.is-sold .nothing-say { padding-top: 0; }

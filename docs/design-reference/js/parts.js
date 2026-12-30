@@ -76,7 +76,7 @@ const costUnknown = (c, units) => c.t(`The cost of ${unknownSaid(c, units)} is n
 /** Everything was sold: the words of the sale that sold the last of it. */
 function standingSold(c, M) {
   const n = M.sales.length, to = `<a href="${c.href('transactions')}">${c.w.nav.transactions}</a>`, sold = n ? c.t(` and ${n === 1 ? '1 sale' : `${c.f.count(n)} sales`}`, ` e ${n === 1 ? '1 venda' : `${c.f.count(n)} vendas`}`) : '';
-  return { a: c.t('Nothing is left to hold.', 'Já não tens nada.'), v: c.t('Everything stays written down.', 'Fica tudo escrito.'), words: true, b: c.t(`${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, all in ${to}.`, `${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, tudo em ${to}.`) };
+  return { a: c.t('Nothing is left to hold.', 'Já não tens cripto.'), v: c.t('Everything stays written down.', 'Fica tudo escrito.'), words: true, b: c.t(`${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, all in ${to}.`, `${c.w.purchases(M.purchases.length)}${sold} ${sinceOf(c, M.since)}, tudo em ${to}.`) };
 }
 function standing(c, whole, flat) {
   if (!whole.held.length) return standingSold(c, whole);
@@ -106,7 +106,7 @@ function standing(c, whole, flat) {
 function thatDay(c, M, s) {
   const here = (x) => !x.sold || x.sold > s.date, by = M.purchases.filter((p) => p.date <= s.date), then = by.filter((p) => p.usedUp > s.date || p.parts.some(here)), n = then.length;
   const a = c.t(`On ${c.f.date(s.date)} it was worth`, `A ${c.f.date(s.date)} valia`), v = c.amt(c.f.money(s.value));
-  if (!n) return { a, v, b: c.t('Nothing was held that day.', 'Nesse dia já não tinhas nada.') };
+  if (!n) return { a, v, b: c.t('Nothing was held that day.', 'Nesse dia já não tinhas cripto.') };
   const odd = then.filter((p) => p.unknown);
   if (odd.length) {
     const units = {}, k = n - odd.length;
