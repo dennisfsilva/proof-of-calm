@@ -85,7 +85,7 @@ describe('the keys', () => {
 
   it('go to either end, stop there, and leave the page still', () => {
     link(4).focus();
-    const seen = ['Home', 'ArrowLeft', 'ArrowRight', 'End', 'ArrowRight', 'PageUp', 'PageDown'].map((name) => [
+    const seen = ['Home', 'ArrowLeft', 'ArrowRight', 'End', 'ArrowRight', 'PageDown', 'PageUp'].map((name) => [
       key(name).defaultPrevented,
       up(),
     ]);

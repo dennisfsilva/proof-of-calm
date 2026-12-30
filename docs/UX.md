@@ -333,7 +333,7 @@ statement.
 |---|---|---|---|
 | 1 to 4 | The four destinations | J, K | The next older or newer purchase |
 | A | Add | ← → | Along the strip or the chart |
-| / | Search transactions | Page Up, Page Down | Ten purchases older or newer on the strip |
+| / | Search transactions | Page Up, Page Down | Ten purchases newer or older on the strip, twelve points later or earlier on the chart |
 | H | Hide or show amounts | Home, End | The oldest or the newest on the strip |
 | ? | This list | Enter | Open the raised stripe |
 | Esc | Put a raised stripe down, then close | | |
@@ -350,6 +350,7 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   chart reads each day aloud and has its table.
 - The strip is one Tab stop, on the purchase where the keys were last, at first the newest. The keys of §9 go along it.
   Escape puts the raised stripe down and keeps the place; pressed again, it closes the panel around it.
+- The chart is one Tab stop too, at rest on its last day. The arrow keys move through it, a day at a time as drawn.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
   past raises nothing. Under a mouse a stripe rises by itself and a click opens it.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.

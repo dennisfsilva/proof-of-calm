@@ -424,16 +424,16 @@ describe('stripeByKey', () => {
   it('goes one stripe, ten, or to an end, and stays inside the strip', () => {
     const lead = (key: string, from: number) => stripeByKey(key, from, 30);
     expect([lead('ArrowLeft', 4), lead('ArrowRight', 4)]).toEqual([3, 5]);
-    expect([lead('PageUp', 14), lead('PageDown', 14)]).toEqual([4, 24]);
+    expect([lead('PageUp', 14), lead('PageDown', 14)]).toEqual([24, 4]);
     expect([lead('Home', 14), lead('End', 14)]).toEqual([0, 29]);
     expect([lead('ArrowLeft', 0), lead('ArrowRight', 29)]).toEqual([0, 29]);
-    expect([lead('PageUp', 4), lead('PageDown', 25)]).toEqual([0, 29]);
+    expect([lead('PageUp', 25), lead('PageDown', 4)]).toEqual([29, 0]);
   });
 
   it('starts at the newest when nothing is chosen', () => {
     expect(stripeByKey('ArrowLeft', null, 9)).toBe(8);
     expect(stripeByKey('ArrowRight', null, 9)).toBe(8);
-    expect(stripeByKey('PageUp', null, 30)).toBe(20);
+    expect(stripeByKey('PageDown', null, 30)).toBe(20);
     expect(stripeByKey('Home', null, 9)).toBe(0);
   });
 

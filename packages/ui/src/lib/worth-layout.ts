@@ -158,7 +158,7 @@ export function pointAt(layout: WorthLayout, x: number): number {
   return away.findIndex((distance) => distance - least < SAME);
 }
 
-/** Up is later here, as on a slider; on the strip Page Up goes back. */
+/** Up is later, as on a slider. */
 const KEYS = new Map([
   ['ArrowLeft', -1],
   ['ArrowDown', -1],

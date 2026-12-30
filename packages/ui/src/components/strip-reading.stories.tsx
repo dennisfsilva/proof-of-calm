@@ -337,8 +337,8 @@ export const Keys: Story = {
       ['{ArrowLeft}', 0],
       ['{ArrowRight}', 1],
       ['{End}', 8],
-      ['{PageUp}', 0],
-      ['{PageDown}', 8],
+      ['{PageDown}', 0],
+      ['{PageUp}', 8],
       ['{ArrowLeft}', 7],
     ] as const) {
       await keys.keyboard(key);

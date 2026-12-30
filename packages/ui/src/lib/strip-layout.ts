@@ -159,8 +159,8 @@ export function stripeAt(layout: StripLayout, x: number): number {
 const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
   ArrowRight: 1,
-  PageUp: -10,
-  PageDown: 10,
+  PageUp: 10,
+  PageDown: -10,
   Home: Number.NEGATIVE_INFINITY,
   End: Number.POSITIVE_INFINITY,
 };
