@@ -111,18 +111,23 @@
     return out;
   };
 
+  /* state=early on the chart: a record with a coin that is older than its first price. No other state and no other person has it */
+  const OLD_ETHER = { type: 'buy', id: 'x0', date: '2015-08-01', coin: 'ETH', cents: 500, units: 4e8, place: null };
+  const isEarly = (person = state.person) => person === 'long' && state.state === 'early' && state.screen === 'chart';
+  const extraOf = (person = state.person) => (isEarly(person) ? [OLD_ETHER, ...extra[person]] : extra[person]);
+
   const model = (person = state.person, day = state.day) => {
-    const key = [person, day, version].join('|');
-    if (cache.key !== key) cache = { key, M: P.model(person, day, extra[person], over[person]) };
+    const key = [person, day, version, isEarly(person)].join('|');
+    if (cache.key !== key) cache = { key, M: P.model(person, day, extraOf(person), over[person]) };
     return cache.M;
   };
   /** The record of one coin alone. */
-  const coinModel = (coin) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], only: coin });
+  const coinModel = (coin) => P.model(state.person, state.day, extraOf(), { ...over[state.person], only: coin });
   /** The record as it stood at the close of a day in the past. */
-  const modelAt = (date) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], today: date, asOf: date });
+  const modelAt = (date) => P.model(state.person, state.day, extraOf(), { ...over[state.person], today: date, asOf: date });
   /** The record read in another way: { asOf } for an older close, { today } for another day, { only } for one coin. */
-  const modelWith = (o) => P.model(state.person, state.day, extra[state.person], { ...over[state.person], ...o });
-  const rows = () => P.rowsOf(state.person, state.day, extra[state.person], over[state.person]);
+  const modelWith = (o) => P.model(state.person, state.day, extraOf(), { ...over[state.person], ...o });
+  const rows = () => P.rowsOf(state.person, state.day, extraOf(), over[state.person]);
   /** Tries a record with other rows and gives it back, or null when it no longer adds up: a sale of what is not there. */
   const attempt = (change) => {
     const o = { ...over[state.person], patch: { ...over[state.person].patch }, gone: new Set(over[state.person].gone) }, list = [...extra[state.person]];
@@ -169,7 +174,7 @@
       count: (n) => P.f.count(n, lang),
       nth: (n) => P.f.nth(n, lang),
     };
-    const mask = `<span class="amt" data-hidden><span class="vh">${t('hidden', 'oculto')}</span></span>`;
+    const mask = `<span class="amt" data-hidden><span class="vh">${t('amount hidden', 'valor oculto')}</span></span>`;
     return {
       ...state,
       hidden,
@@ -186,7 +191,7 @@
       /** Wrap every euro, unit and percentage of the person's in this: it leaves the page when amounts are hidden. */
       amt: (text, cls) => (hidden ? (/ (BTC|ETH)$/.test(String(text).replace(/\u00a0/g, ' ')) ? mask.replace('class="amt"', 'class="amt is-units"') : mask) : `<span class="amt${cls ? ' ' + cls : ''}">${text}</span>`),
       /** The same for SVG text and aria labels. */
-      plain: (text) => (hidden ? t('hidden', 'oculto') : text),
+      plain: (text) => (hidden ? t('amount hidden', 'valor oculto') : text),
       href: (screen, arg) => '#' + screen + (arg ? '/' + encodeURIComponent(arg) : ''),
       saved: extra[state.person].at(-1) ?? null,
       /** The full years a purchase has been held: [{n, date, units, value}]. */
