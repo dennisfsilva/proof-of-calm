@@ -61,19 +61,33 @@ function lawHTML(c, p = null) {
   return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(...Y.plain) + (draft && `</p><p class="rule-draft">${draft}`), more: c.w.rule.more, full: [...Y.full[c.lang], c.t(`Checked ${checked}.`, `Verificado a ${checked}.`)] } } }, day);
 }
 /** Two states of a purchase stand on another day than the demo's: the day a year is full, and January 2027, for the draft law. */
-function thatDay(c) {
+function onItsDay(c) {
   if (c.state === 'draft') { /* the last purchase stands in for one of January, with its own figures: there is no close of 2027 to draw from */
     const old = c.M.held.at(-1), p = { ...old, date: '2027-01-04', day365: POC.addDays('2027-01-04', 365), past365: false, age: POC.age('2027-01-04', '2027-01-20') };
     return { ...c, arg: p.id, M: { ...c.M, today: '2027-01-20', purchases: c.M.purchases.map((q) => (q === old ? p : q)), held: [...c.M.held.slice(0, -1), p] } };
   }
   const day = c.state === 'waiting' && c.birthdaysOf(oneOf(c)).at(-1)?.date;
-  if (!day) return c;
+  if (!day) return priced(c);
   const M = POC.app.modelWith({ today: day, asOf: POC.addDays(day, -1) });
   /* the first year stands without a close as well, so that both words are seen */
   return { ...c, M, birthdaysOf: (p) => POC.birthdaysOf(p, M).map((b, i, all) => (b.date === day || (i === 0 && all.length > 1) ? { ...b, value: null } : b)) };
 }
 /** A purchase's or a sale's own note, as it was typed: the last row. */
 const noteRow = (c, x) => x.note && [c.t('Note', 'Nota'), x.note.replace(/&/g, '&amp;').replace(/</g, '&lt;'), 'is-note'];
+/* ---------- a price that is old, or that is not there: what Holdings and a purchase say of it ---------- */
+/** The record as it reads at the newest close there is: with `older`, one of a week ago. */
+const priced = (c) => (c.state === 'older' ? { ...c, M: POC.app.modelWith({ asOf: POC.addDays(c.M.today, -7) }) } : c);
+const lastClose = (c) => c.f.date(POC.addDays(c.M.today, -7), { noYear: POC.addDays(c.M.today, -7).slice(0, 4) === c.M.today.slice(0, 4) });
+const closeOf = (c) => c.t(`At the close of ${lastClose(c)}`, `Ao fecho de ${lastClose(c)}`);
+const noPrice = (c, coin) => c.state === 'noprices' || (c.state === 'missing' && coin === 'ETH');
+const noPriceText = (c) => c.t('no price yet', 'ainda sem preço');
+const waits = (c) => c.t('Prices have not arrived yet, so the value waits.', 'Os preços ainda não chegaram, por isso o valor espera.');
+const leftOut = (c) => c.t('Ether is left out of both, because it has no price yet.', 'O Ether fica de fora dos dois, porque ainda não tem preço.');
+/** Units whose cost nobody knows are in the value and not in what was invested, and the two never stand side by side without saying so. */
+const unknownText = (c, M, coin = '') => { const u = (coin ? [coin] : COINS).filter((k) => M.unknownUnits[k]).map((k) => c.amt(c.f.about(M.unknownUnits[k], k))).join(c.t(' and ', ' e ')); return c.t(`not counting ${u} of unknown cost`, `sem contar ${u} de custo desconhecido`); };
+/** Everything was sold: the words of the sale that sold the last of it (js/forms.js). */
+const allSoldHTML = (c) => { const n = c.M.purchases.length, k = c.M.sales.length, since = c.f.month(c.M.purchases[0].date) + c.t(' ', ' de ') + c.M.purchases[0].date.slice(0, 4), sales = c.t(k === 1 ? '1 sale' : `${c.f.count(k)} sales`, k === 1 ? '1 venda' : `${c.f.count(k)} vendas`), to = (t) => `<a href="${c.href('transactions')}">${t}</a>`; return `<div class="nothing is-sold"><p>${c.t('Nothing is left to hold.', 'Já não tens nada.')}</p><p class="nothing-say">${c.t(`${c.w.purchases(n)} and ${sales} since ${since}, all in ${to(c.w.nav.transactions)}.`, `${c.w.purchases(n)} e ${sales} desde ${since}, tudo em ${to(c.w.nav.transactions)}.`)}</p></div>`; };
+const unsaidHTML = (t) => `<span class="is-unsaid">${t}</span>`;
 /** What an amount says when nobody knows it: never an empty place, which would read as zero. */
 const costText = (c) => c.t('cost not known', 'custo desconhecido');
 /** A row as js/parts.js draws it, with the day of this country's rule and with a cost that may be unknown. */
@@ -113,15 +127,15 @@ function mountHoldings(c, root) {
 /* ---------- one coin ---------- */
 function coinHTML(c) {
   const coin = coinOf(c);
-  if (!coin) return emptyHTML(c);
+  if (!coin) return c.M.purchases.length ? allSoldHTML(c) : emptyHTML(c);
   const M = POC.app.coinModel(coin), k = M.coins[0], old = M.held.filter((p) => ruleOver(c, p)).reduce((n, p) => n + p.heldUnits, 0), young = isYoung(M);
   const cm = { ...c, M };
   return `<div class="coin-page"><div class="say" data-readout></div><div class="strip-part"><div class="strip-host is-shared"></div><div class="line"></div></div>
     <div class="coin-body">${young ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
       <section class="coin-facts" aria-labelledby="h-cf"><h2 id="h-cf">${c.t('In figures', 'Em números')}</h2>${facts([
         [c.w.units, c.amt(c.f.units(k.units, coin))],
-        [c.w.average, c.amt(c.f.money(Math.round(k.average * 100)))],
-        [c.t(`One ${coin} at the last close`, `Um ${coin} no último fecho`), c.amt(c.f.money(Math.round(k.price * 100)))],
+        !!k.cost && [c.w.average, c.amt(c.f.money(Math.round(k.average * 100)))],
+        !noPrice(c, coin) && [c.t(`One ${coin} at the last close`, `Um ${coin} no último fecho`), c.amt(c.f.money(Math.round(k.price * 100)))],
         ...(k.places.some((x) => !unsaid(x.place)) ? k.places : []).map((x) => [Cap(atPlace(c, x.place)), c.amt(c.f.units(x.units, coin))]),
         isDated(c) && [longHeld(c), c.amt(c.f.units(old, coin))],
       ])}${lawHTML(c)}</section></div>
@@ -139,7 +153,7 @@ function entryHTML(c) {
   const b = (x) => `<b class="nw">${x}</b>`;
   return `<article class="entry"><p class="entry-say">${held(c, (c, units = c.amt(c.f.units(s.units, s.coin))) => sale ? c.t(`You sold ${b(units)} on ${day}, ${atPlace(c, s.place)}, and got ${b(c.amt(c.f.money(s.cents)))}.`, `Vendeste ${b(units)} a ${day}, ${atPlace(c, s.place)}, e recebeste ${b(c.amt(c.f.money(s.cents)))}.`) : c.t(`You moved ${b(units)} on ${day}, ${fromPlace(c, s.place)} ${toPlace(c, s.to)}.`, `Passaste ${b(units)} a ${day}, ${fromPlace(c, s.place)} ${toPlace(c, s.to)}.`))}</p>
     <div class="entry-body"><div>${facts(sale ? [
-      [c.t('Paid for these units', 'Pago por estas unidades'), blank ? `<span class="is-unsaid">${c.t('not known', 'não se sabe')}</span>` : c.amt(c.f.money(cost))],
+      [c.t('Paid for these units', 'Pago por estas unidades'), blank ? unsaidHTML(c.t('not known', 'não se sabe')) : c.amt(c.f.money(cost))],
       [c.t('Received', 'Recebido'), c.amt(c.f.money(s.cents))],
       !!s.fees && [c.t('Fees', 'Comissões'), c.amt(c.f.money(s.fees))],
       !blank && s.cents !== cost && [c.t('Between the two', 'Entre os dois'), c.hidden ? c.amt('') : s.cents > cost ? c.t(`${c.amt(c.f.money(s.cents - cost))} more`, `${c.amt(c.f.money(s.cents - cost))} a mais`) : c.t(`${c.amt(c.f.money(cost - s.cents))} less`, `${c.amt(c.f.money(cost - s.cents))} a menos`)],
@@ -209,7 +223,7 @@ function planHTML(c) {
   const young = M.held.filter((p) => !ruleOver(c, p)).sort((a, b) => (a.date < b.date ? -1 : 1));
   const dates = `<a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a>`;
   const over = M.held.length - young.length;
-  const later = hasRule(c) && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${byYear(c) ? c.t('More than a year', 'Mais de um ano') : c.t('365 days', '365 dias')}</h2>${isDated(c) ? facts([[byYear(c) ? c.t('Purchases held for more than a year', 'Compras com mais de um ano') : c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [byYear(c) ? c.t('Next to be past a year', 'A próxima a passar um ano') : c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(ruleDay(c, young[0]))]]) : ''}${lawHTML(c)}</section>` : '';
+  const later = hasRule(c) && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${byYear(c) ? c.t('More than a year', 'Mais de um ano') : c.t('365 days', '365 dias')}</h2>${isDated(c) ? facts([[byYear(c) ? c.t('Purchases held for more than a year', 'Compras com mais de um ano') : c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [byYear(c) ? c.t('The next one', 'A próxima') : c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(ruleDay(c, young[0]))]]) : ''}${lawHTML(c)}</section>` : '';
   const top = !M.plan ? `<p class="plan-big">${c.t('No buy day. Not everyone needs one.', 'Sem dia de compra. Nem toda a gente precisa de um.')}</p><p>${say}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>` : (() => {
     const by = M.purchases.filter((p) => p.plan), paid = by.reduce((n, p) => n + p.paid, 0), next = nextBuyDay(M);
     return `<p class="plan-big">${held(c, (c) => c.t(`${planAmount(c, M)} of ${POC.name[M.plan.coin]}, on the ${c.f.nth(M.plan.day)} of every month.`, `${planAmount(c, M)} de ${POC.name[M.plan.coin]}, no dia ${M.plan.day} de cada mês.`))}</p>${dueHTML(c, M)}

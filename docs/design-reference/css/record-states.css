@@ -1,9 +1,14 @@
 /* A purchase, a coin, an entry, Plan and Settings when something is not as usual. */
 
 /* ---------- a figure that nobody knows, or that is not there yet: words, lighter than a figure ---------- */
-.is-unsaid, .h-list .row-paid.is-unsaid { font-weight: 400; font-size: 14.5px; line-height: 20px; color: var(--ink2); }
+.is-unsaid, .h-list .row-paid.is-unsaid { font: 400 14.5px/20px var(--sans); letter-spacing: 0; color: var(--ink2); }
 .facts .is-open .link { display: flex; justify-content: flex-end; min-height: 44px; margin-bottom: -10px; }
 .facts .is-note dd { font-weight: 400; overflow-wrap: anywhere; }
+/* on a narrow phone the words go under the units, where there is room for them beside no age */
+@media (max-width: 371px) { .row-paid.is-unsaid { grid-row: 4; grid-column: 2 / 4; } }
+.nothing.is-sold { gap: 10px; }
+.nothing.is-sold p:first-child { font: 650 25px/1.2 var(--serif); letter-spacing: -0.018em; }
+.nothing.is-sold .nothing-say { padding-top: 0; }
 
 /* ---------- a rule that a draft law may end ---------- */
 .rule .rule-draft { padding-top: 6px; }
