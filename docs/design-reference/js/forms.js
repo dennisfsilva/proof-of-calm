@@ -268,15 +268,23 @@ function calendarHTML(c, back) {
   const box = (id, on, name, say) => `<li><label class="tickrow"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${name}</b><span class="quiet">${say}</span></span></label></li>`;
   const list = [
     M.plan && box('c-plan', true, c.t('Your buy day', 'O teu dia de compra'), c.t(`On the ${c.f.nth(M.plan.day)} of every month`, `No dia ${M.plan.day} de cada mês`)),
-    young.length && box('c-365', !M.plan, c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
+    young.length && box('c-365', !M.plan || c.state === 'entry', c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
   ].filter(Boolean);
+  const all = c.state === 'entry', next = young.reduce((a, p) => (a && a.day365 <= p.day365 ? a : p), null), rule = c.w.rule.full;
+  /* the file before it is saved: what each tick writes, as a calendar shows it; never an amount, units or a goal */
+  const inIt = [
+    M.plan && ['c-plan', true, nextBuyDay(M), c.t(`Buy day: ${POC.name[M.plan.coin]}`, `Dia de compra: ${POC.name[M.plan.coin]}`), c.t('All day, every month', 'Todo o dia, todos os meses'), [c.t('Set by you in Proof of Calm. Nothing is bought for you.', 'Marcado por ti no Proof of Calm. Nada é comprado por ti.')]],
+    next && ['c-365', all || !M.plan, next.day365, c.t(`${POC.name[next.coin]} of ${c.f.date(next.date)}: 365 days`, `${POC.name[next.coin]} de ${c.f.date(next.date)}: 365 dias`), c.t('All day', 'Todo o dia'), [c.w.rule.plain, ...rule.slice(0, 1), rule.at(-1)]],
+  ].filter(Boolean);
+  const seen = inIt.length ? `<details class="fold in-cal"${all ? ' open' : ''}><summary><b>${c.t('What it writes there', 'O que lá fica escrito')}</b>${icon('down', 20)}</summary><ul>${inIt.map(([id, on, day, name, when, text]) => `<li data-for="${id}"${on ? '' : ' hidden'}><p class="cal-day"><b>${+day.slice(8)}</b><span>${c.f.date(day, { short: true, noYear: true }).replace(/^\d+\s*/, '')}</span></p><div><b>${name}</b><p class="quiet">${when}</p>${text.map((x) => `<p>${x}</p>`).join('')}</div></li>`).join('')}</ul></details>` : '';
   return `${sheetTop(c, c.t('Add to calendar', 'Adicionar ao calendário'), back)}
     ${list.length ? `<p class="sheet-lead">${c.t('You get one file, and your calendar does the reminding.', 'Recebes um ficheiro, e quem te lembra é o teu calendário.')}</p>
-    <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>
+    <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>${seen}
       <p class="note">${c.t('Calendars are often kept online. So the file has the coin and the date, and no amount.', 'Muitos calendários ficam guardados na internet. Por isso o ficheiro leva a moeda e a data, e nenhum montante.')}</p>
       <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing">${c.rule && M.empty ? `<p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p>` : `<p>${c.t('No dates to add for now.', 'Por agora, não há datas para o calendário.')}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>`}</div>`}`;
 }
 function mountCalendar(c, sheet) {
+  $('form', sheet)?.addEventListener('change', (e) => { const li = $(`[data-for="${e.target.id}"]`, sheet); if (li) li.hidden = !e.target.checked; });
   $('form', sheet)?.addEventListener('submit', (e) => { e.preventDefault(); toast(c.t('The file is in your downloads. Open it, and your calendar takes over.', 'O ficheiro foi descarregado. Abre-o, e o calendário trata do resto.')); $('[data-close]', sheet).click(); });
   return [];
 }
