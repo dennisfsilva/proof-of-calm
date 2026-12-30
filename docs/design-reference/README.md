@@ -289,8 +289,6 @@ words on the calculator (ADR-0074).
   última vez, para não pedir mais do que uma vez por hora.»
 - "When the app last got prices" on Cookies, after the opening. The app keeps that time only so as not to ask too often. It
   does not decide what is counted: the server does, from its own file (ADR-0072, Corrections recorded on 2026-12-29).
-- "Authorisation" on Contact, a row of its table. `docs/LEGAL.md` §5 still quotes the sentence that stood there before and
-  follows with the page.
 - The empty date field of the landing page. On a Portuguese phone it shows the phone's own pattern. The build checks it
   once on such a phone.
 - The falls on Risk. The table lacks the falls since the last highs, and the page says so (#593).

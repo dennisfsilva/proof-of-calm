@@ -464,6 +464,8 @@ The German rows (decided 2026-11-23; the voice is §10):
   with its reason, and so is the Portuguese text of `docs/LEGAL.md` §5's fixed scams sentence
   (`legal.risk.scams.p1`). The Portuguese opening of the Risk page's section on tax is there too
   (`legal.risk.tax.p1`): `Vender ou trocar moedas` is the subject of its sentence, not a command.
+  Contact's sentence on what we never ask for is there as well (`legal.contact.messages.p1`), as a whole clause, so that
+  an order to buy beside its words is still refused.
 
 A negation does not lift a ban; say what the app does instead. `Sem alertas` is refused as `alertas de preço` is. There
 is one exception, the landing page's list of what the product leaves out, which names the things themselves (`Price

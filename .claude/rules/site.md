@@ -14,6 +14,8 @@ docs:
   - path: docs/design-reference/README.md
   - path: docs/BRAND.md
     sections: §2 and §3 (the voice, the words); §5 (the strip)
+  - path: docs/DESIGN.md
+    sections: §3 (the look rules); §5 (the type steps); §8 (the frame)
   - path: docs/LEGAL.md
     sections: §4 to §6 (where legal words stand, the pages, the questions for new words); §9 (what is open before the first public page)
   - path: docs/GROWTH.md
@@ -23,7 +25,7 @@ docs:
   - path: docs/ADR/0074-no-page-for-the-calculator.md
   - path: docs/ADR/0063-measurement-record.md
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15 (site pages, the island, the fragment)
+    sections: §6 and the Deviations of 2026-11-15 and 2026-12-30 (site pages, the island, the fragment; the table, the two looks)
   - path: docs/ENGINEERING.md
     sections: §4 (the islands' script budgets)
 ---
@@ -35,9 +37,10 @@ states the law, shows dates a person may act on, is counted, and is seen by ever
 
 Rules and the tool that checks each:
 
-- **One table of pages**, `apps/web/lib/site/pages.ts`: name, address in each language, open to search or not, counted
-  or not, its island. Head, foot, sitemaps, header rules, the middleware's matcher and the tests read it (`indexing.test.ts`,
-  `vercel-config.test.ts`, `links.test.ts`). An address never changes once its page is open.
+- **One table of pages**, `apps/web/lib/site/pages.ts`: name, address in each language, the languages it is built in,
+  open to search or not, legal or not. Head, header, foot, sitemaps, header rules, the UK routes and the tests read it
+  (`indexing.test.ts`, `vercel-config.test.ts`, `links.test.ts`). The counted paths stand in `apps/web/lib/counts/fields.ts` and, as a literal
+  list, in `apps/web/middleware.ts`. An address never changes once its page is open.
 - Addresses have no slash at the end (`trailingSlash` is false), so a rule written for "/en/" misses "/en"; and
   `Disallow` in robots.txt matches by beginning, so "/en/price" covers "/en/pricing" as well (request tests).
 - Every page of `docs/UX.md` §3 exists in both languages and names the other one both ways; the two pages behind the

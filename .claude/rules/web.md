@@ -24,7 +24,7 @@ docs:
 
 The web host on Vite (ADR-0045): the planner's document `planner.html`, the new app's `app.html`,
 the one API function `server/api.ts` (loaded by `api/index.mjs`), the counting middleware `middleware.ts` over `lib/counts` (ADR-0063),
-`vercel.json` with the security headers, the hashed CSP, the UK route
+`vercel.json` with the security headers, the hashed CSP, the UK routes
 and the rewrites, the service worker `src/sw.ts`, the prerendered site pages `src/site`, e2e tests
 and the Lighthouse config. No business logic of its own.
 
@@ -39,8 +39,8 @@ Rules and the tool that checks each:
   allow-listed origins; no handler limits requests itself (`docs/SECURITY.md` §2 owns the WAF rule).
   `pnpm dev` serves the same module through the Vite plugin `scripts/dev-api-plugin.ts`.
 - GB requests get the explanatory page and nothing else (ADR-0029; an installed shell opened in the
-  UK is the leakage its Reading of 2026-11-05 accepts): the route in `vercel.json`,
-  generated from `APP_ROUTES`, answers 451 for every path but those ADR-0029 and
+  UK is the leakage its Reading of 2026-11-05 accepts): the two routes in `vercel.json`,
+  generated from the table of pages (`lib/site/pages.ts`), answer 451 for every path but those ADR-0029 and
   `docs/SECURITY.md` §4 leave out (the legal pages, `security.txt`, the API, the static files), and
   `e2e/uk-block.spec.ts` has the request tests.
 - Secrets only in `apps/web/.env.local` and Vercel, read behind `server-only` in `server/` and

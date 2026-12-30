@@ -9,7 +9,7 @@ out of search, with no manifest link, no worker registration and nothing stored:
 prerendered site pages (`src/site`), the one API function (`server/api.ts`, loaded by `api/index.mjs`), the counting middleware
 (`middleware.ts`, ADR-0063),
 the service worker (`src/sw.ts`, the kill switch `public/serwist/sw.js`) and `vercel.json`, written by
-`scripts/vercel-config.ts` with the headers, the hashed CSP, the UK route and the rewrites. `pnpm build`
+`scripts/vercel-config.ts` with the headers, the hashed CSP, the UK routes and the rewrites. `pnpm build`
 runs `scripts/build.ts`; `node ../../tools/serve/vercel-local.ts` serves the result as Vercel would
 for the e2e suite and Lighthouse. Created in milestone M0 (see `docs/ROADMAP.md`). Boundaries and
 folder layout: `docs/ARCHITECTURE.md`.

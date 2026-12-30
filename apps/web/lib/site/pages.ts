@@ -1,7 +1,7 @@
 // The public pages (docs/GROWTH.md §2.6; ADR-0045, Deviations of 2026-12-30): one row for each, with its address in
 // each language, the languages it is built in and whether search engines may see it. The prerender, the foot, the
-// sitemaps, the header rules and the UK route read it, so a page is added by adding its row. The service worker and
-// plain node load this module: it imports nothing.
+// sitemaps, the header rules and the UK routes read it, so a page is added by adding its row. Plain node loads this
+// module, so it imports nothing.
 
 export type PageLanguage = 'en' | 'pt-PT';
 
