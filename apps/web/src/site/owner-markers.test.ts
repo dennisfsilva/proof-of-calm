@@ -91,9 +91,9 @@ describe('the [Owner: markers on the site pages', () => {
     for (const name of ['terms', 'privacy', 'cookies']) expect(page(name), name).toContain(messages.legal.owner.date);
     expect(page('contact')).toContain(messages.legal.owner.email);
     expect(page('contact')).toContain(messages.legal.owner.address);
-    for (const name of ['pt/terms', 'pt/privacy', 'pt/cookies'])
+    for (const name of ['pt/termos', 'pt/privacidade', 'pt/cookies'])
       expect(page(name), name).toContain(ptMessages.legal.owner.date);
-    expect(page('pt/contact')).toContain(messages.legal.owner.email);
+    expect(page('pt/contacto')).toContain(messages.legal.owner.email);
   });
 
   it("finds no marker in the Privacy notice but the owner fields' values", () => {

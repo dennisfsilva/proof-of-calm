@@ -7,11 +7,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../lib/counts/fields';
+import { legalPath } from '../../lib/site/pages';
 import messages from '../../messages/en.json';
 import ptMessages from '../../messages/pt-PT.json';
 import { ProviderFields } from './contact';
 import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues, WORDED_OWNER_FIELDS } from './legal';
-import { loadSiteData, renderSitePage } from './render';
+import { loadSiteData, renderSitePage, type SitePage } from './render';
 import { RISK_LINKS } from './risk-links';
 
 const ASSETS = ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'];
@@ -24,8 +25,11 @@ const LEGAL = ['terms', 'privacy', 'risk', 'cookies', 'contact'] as const;
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
 
-/** The page's main element; a `pt/` name is the legal page in pt-PT (legal-pt.test.ts). */
-function main(name: LegalName | `pt/${Exclude<LegalName, 'risk'>}`): string {
+/** The file name of a legal page in pt-PT (legal-pt.test.ts). */
+const inPt = (name: Exclude<LegalName, 'risk'>) => legalPath(name, 'pt-PT').slice(1) as SitePage;
+
+/** The page's main element. */
+function main(name: SitePage): string {
   const html = renderSitePage(name, ASSETS, data);
   return unescaped(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
 }
@@ -632,7 +636,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(Object.keys(ptMessages.legal.owner)).toEqual([...WORDED_OWNER_FIELDS]);
     expect(ownerState(ownerValues('pt-PT')).state).toBe(ownerState(owner).state);
     const ptPages = (['terms', 'privacy', 'cookies', 'contact'] as const)
-      .map((name) => text(main(`pt/${name}`)))
+      .map((name) => text(main(inPt(name))))
       .join(' ');
     for (const [field, value] of Object.entries(ownerValues('pt-PT'))) {
       if (!emptyOwnerValue(value)) expect(ptPages, `pt-PT ${field}`).toContain(value.replace(/\s+/g, ' '));
@@ -914,7 +918,7 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     'keeps every paragraph the review changed to five sentences, and in English every sentence to about 25 words, in %s',
     (language) => {
       const pt = language === 'pt-PT';
-      const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? `pt/${name}` : name);
+      const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? inPt(name) : name);
       const cookiesStart = pt ? ptMessages.legal.cookies.storesTab.slice(0, 20) : 'Your browser keeps form drafts';
       // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds four sentences over
       // 25 words, counted outside a parenthesized legal citation such as "(art. 6.º, n.º 1, alíneas b) e f), do RGPD)"

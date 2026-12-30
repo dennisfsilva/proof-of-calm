@@ -1,8 +1,8 @@
 // The keep page (docs/ROADMAP.md M3 Done when 8): the feature's prerendered markup inside the record page's layout,
 // its foot the Risk link and the legal pages' links without the site line (docs/LEGAL.md §5), and the keep island
 // loaded by the boot script whenever the build gives one: it writes the tab's record as the record file with the
-// coins and countries the page carries. Out of search whatever the public pages' switch says, as one of NOINDEX_PAGES
-// (lib/site/indexing.ts), since it shows only what a tab holds.
+// coins and countries the page carries. Out of search, since it shows only what a tab holds: no row of the table of
+// pages names it (lib/site/pages.ts).
 
 import {
   type KeepCountries,

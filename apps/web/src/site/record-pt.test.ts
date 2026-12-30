@@ -3,7 +3,7 @@ import { RECORD_MESSAGES } from '@proofofcalm/app/features/record/site';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS } from '../../lib/counts/fields';
-import { NOINDEX_PAGES, PUBLIC_PREFIXES } from '../../lib/site/indexing';
+import { PAGES } from '../../lib/site/pages';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // The first public pages under /pt/ (docs/ROADMAP.md M3 Done when 10; ADR-0045 Deviations of 2026-12-09): the record
@@ -24,14 +24,13 @@ describe('the record pages under /pt/', () => {
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
     // The four legal pages in pt-PT are site pages, written first (legal-pt.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
-      'pt/terms',
-      'pt/privacy',
+      'pt/termos',
+      'pt/privacidade',
       'pt/cookies',
-      'pt/contact',
+      'pt/contacto',
       'pt/record',
       'pt/keep',
     ]);
-    expect(PUBLIC_PREFIXES).toEqual(['/en/', '/pt/']);
   });
 
   it('render /pt/record in pt-PT, its Keep link at /pt/keep and its canonical its own address', () => {
@@ -42,13 +41,13 @@ describe('the record pages under /pt/', () => {
     expect(hrefs(html)).not.toContain('/en/keep');
   });
 
-  it('render /pt/keep in pt-PT, its way back at /pt/record, out of search whatever the switch says', () => {
+  it('render /pt/keep in pt-PT, its way back at /pt/record, out of search because no row of the table names it', () => {
     const html = renderSitePage('pt/keep', assets, data);
     expect(html).toContain('<html lang="pt-PT"');
     expect(hrefs(html)).toContain('/pt/record');
     expect(hrefs(html)).not.toContain('/en/record');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
-    expect(NOINDEX_PAGES).toContain('/pt/keep');
+    expect(PAGES.flatMap((row) => Object.values(row.path))).not.toContain('/pt/keep');
   });
 
   it('keep the English pages in English with their English links', () => {

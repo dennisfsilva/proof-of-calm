@@ -7,8 +7,7 @@ import { COUNTED, DOOR_SLUGS, OFFERS } from './counts/fields';
 import { isExemptPath, NOT_AVAILABLE_STYLE } from './geo/uk-block';
 import { buildCsp, reportingEndpoints } from './security/csp';
 import { securityHeaders } from './security/headers';
-import { PUBLIC_INDEXABLE } from './site/indexing';
-import { LEGAL_PATHS, SECURITY_TXT_PATH } from './site/pages';
+import { LEGAL_PATHS, openPaths, PAGES, SECURITY_TXT_PATH } from './site/pages';
 import { type VercelJson, vercelConfig } from './vercel-config';
 
 // The hashes recomputed from the texts, not read from the constants the writer uses.
@@ -19,7 +18,7 @@ const inputs = {
   appRoutes: APP_ROUTES,
   legalPaths: LEGAL_PATHS,
   securityTxtPath: SECURITY_TXT_PATH,
-  indexable: PUBLIC_INDEXABLE,
+  openPaths: openPaths(PAGES),
 };
 const config = vercelConfig(inputs);
 const committedText = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
@@ -83,6 +82,9 @@ describe('the header rules (ADR-0045 §3)', () => {
       '/favicon.svg',
       '/apple-touch-icon.png',
       '/og.png',
+      '/robots.txt',
+      '/sitemap-en.xml',
+      '/sitemap-pt.xml',
     ]) {
       expect(source.test(path), path).toBe(false);
     }
@@ -104,8 +106,8 @@ describe('the header rules (ADR-0045 §3)', () => {
     ]);
   });
 
-  it('revalidates the counted closes at /data/p/ as at /data/prices/ and keeps them noindex, indexable or not', () => {
-    for (const open of [config, vercelConfig({ ...inputs, indexable: true })]) {
+  it('revalidates the counted closes at /data/p/ as at /data/prices/ and keeps them noindex, a page open or not', () => {
+    for (const open of [config, vercelConfig({ ...inputs, openPaths: ['/', '/en'] })]) {
       const matching = open.headers.filter((rule) => new RegExp(`^${rule.source}$`).test('/data/p/BTC-EUR.json'));
       const values = (key: string) =>
         matching.flatMap((rule) => rule.headers.filter((header) => header.key === key)).map((header) => header.value);
@@ -165,12 +167,14 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/cookies',
       '/contact',
       '/contact/',
-      '/pt/terms',
-      '/pt/privacy/',
+      '/pt/termos',
+      '/pt/privacidade/',
       '/pt/cookies',
-      '/pt/contact',
+      '/pt/contacto',
+      '/pt/terms',
       '/pt/risk',
-      '/pt/terms/extra',
+      '/pt/risco',
+      '/pt/termos/extra',
       '/terms/extra',
       '/Terms',
       '/.well-known/security.txt',
@@ -196,6 +200,25 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/og.png',
     ]) {
       expect(blocked.test(path), path).toBe(false);
+    }
+  });
+});
+
+describe('the files for search engines in the United Kingdom (ADR-0029 Readings of 2026-12-30)', () => {
+  it('robots.txt and the sitemaps are outside the UK route, and nothing that only resembles them', () => {
+    const blocked = new RegExp(ukRoute.src);
+    for (const path of ['/robots.txt', '/sitemap-en.xml', '/sitemap-pt.xml']) {
+      expect(blocked.test(path), path).toBe(false);
+    }
+    for (const path of [
+      '/robots.txt/x',
+      '/en/robots.txt',
+      '/robots-txt',
+      '/sitemap-en.xml/x',
+      '/sitemap',
+      '/pt/risco',
+    ]) {
+      expect(blocked.test(path), path).toBe(true);
     }
   });
 });
@@ -226,97 +249,81 @@ describe('the rewrites (ADR-0045 §1 and §2)', () => {
   });
 });
 
-describe('indexing the public pages (ADR-0045 Deviations of 2026-11-15)', () => {
-  const robots = (headers: readonly { key: string }[]) => headers.some((header) => header.key === 'X-Robots-Tag');
+describe('the pages search engines may see (ADR-0045 Deviations of 2026-12-30)', () => {
+  /** The X-Robots-Tag values a path answers with, each rule's source as Vercel matches it: anchored at both ends. */
+  const tags = (json: VercelJson, path: string) =>
+    json.headers
+      .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+      .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
+      .map((header) => header.value);
+  const NOINDEX = ['noindex, nofollow'];
+  const OPEN = ['/en', '/en/pricing'];
+  const open = vercelConfig({ ...inputs, openPaths: OPEN });
+  /** The doors, the price page and its offers, and the keep pages, which middleware.ts counts (ADR-0063). */
+  const COUNTED_PATHS = [
+    ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}.html`]),
+    ...['/en/price', '/pt/price', '/en/keep', '/en/keep.html', '/pt/keep', '/pt/keep.html'],
+    ...OFFERS.flatMap((offer) => [`/en/price/${offer}`, `/pt/price/${offer}.html`]),
+  ];
 
-  it('is off: the committed file is what the code writes with indexable false, byte for byte', () => {
-    expect(PUBLIC_INDEXABLE).toBe(false);
-    expect(`${JSON.stringify(vercelConfig({ ...inputs, indexable: false }), null, 2)}
-`).toBe(committedText);
+  it('are none: the committed file is what the code writes with no open page, byte for byte', () => {
+    expect(`${JSON.stringify(vercelConfig({ ...inputs, openPaths: [] }), null, 2)}\n`).toBe(committedText);
   });
 
-  it('once on, drops X-Robots-Tag on /en/* and /pt/* but the never-indexed pages and changes nothing else', () => {
-    const open = vercelConfig({ ...inputs, indexable: true });
+  it('with no open page every response carries noindex', () => {
+    expect(config.headers[0]).toEqual({ source: '/(.*)', headers: securityHeaders });
+    for (const path of ['/', '/en', '/pt', '/en/record', '/risk', '/today', '/app', '/robots.txt', ...COUNTED_PATHS]) {
+      expect(tags(config, path), path).toEqual(NOINDEX);
+    }
+  });
+
+  it('with /en and /en/pricing open only those two lose it, at the file too, and /en/price, /en/prices and / keep it', () => {
+    for (const path of OPEN.flatMap((each) => [each, `${each}.html`])) expect(tags(open, path), path).toEqual([]);
+    for (const path of [
+      '/',
+      '/index.html',
+      '/pt',
+      '/en/',
+      '/en/prices',
+      '/en/pricing/x',
+      '/en/pricing-x',
+      '/x/en',
+      '/en/record',
+      '/en/learn',
+      '/pt/record',
+      '/terms',
+      '/pt/termos',
+      '/pt/contacto.html',
+      '/learn',
+      '/today',
+      '/planner',
+      '/app/holdings',
+      '/not-available',
+      ...COUNTED_PATHS,
+    ]) {
+      expect(tags(open, path), path).toEqual(NOINDEX);
+    }
+  });
+
+  it('with a page open changes nothing but that header', () => {
     expect(open.headers[0]).toEqual({
       source: '/(.*)',
       headers: securityHeaders.filter((header) => header.key !== 'X-Robots-Tag'),
     });
-    const noindex = open.headers.filter((rule) => robots(rule.headers));
-    expect(noindex).toHaveLength(2);
-    expect(noindex[0]).toEqual({
-      source: '/((?!en/|pt/).*)',
+    expect(open.headers.at(-1)).toEqual({
+      source: '/((?!(?:en|en/pricing)(?:\\.html)?$).*)',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     });
-    expect(noindex[1]?.source.endsWith(')(?:\\.html)?)')).toBe(true);
-    const source = new RegExp(`^${noindex[0]?.source}$`);
-    for (const path of ['/en/learn', '/en/learn/risk-honestly', '/pt/record'])
-      expect(source.test(path), path).toBe(false);
-    for (const path of [
-      '/',
-      '/en',
-      '/learn',
-      '/learn/risk-honestly',
-      '/today',
-      '/terms',
-      '/planner',
-      '/app/holdings',
-      '/not-available',
-    ]) {
-      expect(source.test(path), path).toBe(true);
-    }
-    expect(open.headers.slice(1, -2)).toEqual(config.headers.slice(1));
+    expect(open.headers.slice(1, -1)).toEqual(config.headers.slice(1));
     expect(open.routes).toEqual(config.routes);
     expect(open.rewrites).toEqual(config.rewrites);
   });
 
-  // `/` is the English record page in place, without a canonical link (ADR-0045 Deviations of 2026-12-11): it stays
-  // out of search whatever the switch says, and /en/record is the address search may index.
-  it('keeps / noindex, nofollow with the switch off and on', () => {
-    for (const indexable of [false, true]) {
-      const rules = vercelConfig({ ...inputs, indexable }).headers;
-      for (const path of ['/', '/index.html']) {
-        const tags = rules
-          .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
-          .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
-          .map((header) => header.value);
-        expect(tags, `${path} with indexable ${indexable}`).toEqual(['noindex, nofollow']);
-      }
-    }
-  });
-
-  it('once on, keeps X-Robots-Tag on the keep pages, which show only what one tab holds, on every counted page and on the pt-PT legal pages', () => {
-    const open = vercelConfig({ ...inputs, indexable: true });
-    // Each rule's source as Vercel matches it: anchored at both ends, the groups as regular expressions.
-    const tags = (path: string) =>
-      open.headers
-        .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
-        .flatMap((rule) => rule.headers.filter((header) => header.key === 'X-Robots-Tag'))
-        .map((header) => header.value);
-    // The clean URL and the file the build writes for it.
-    for (const path of ['/en/keep', '/en/keep.html', '/pt/keep', '/pt/keep.html'])
-      expect(tags(path), path).toEqual(['noindex, nofollow']);
-    // The legal pages in pt-PT stay noindex as the English ones do (indexing.ts).
-    for (const path of ['/pt/terms', '/pt/privacy.html', '/pt/cookies', '/pt/contact.html'])
-      expect(tags(path), path).toEqual(['noindex, nofollow']);
-    // The doors, the price page and its offers, which middleware.ts counts (ADR-0063).
-    for (const path of [
-      ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}.html`]),
-      '/en/price',
-      '/pt/price',
-      ...OFFERS.flatMap((offer) => [`/en/price/${offer}`, `/pt/price/${offer}.html`]),
-    ])
-      expect(tags(path), path).toEqual(['noindex, nofollow']);
-    for (const path of [
-      '/en/door',
-      '/en/prices',
-      '/en/record',
-      '/pt/record',
-      '/en/learn',
-      '/en/countries/pt',
-      '/en/holding-date',
-      '/en/keeper',
-    ]) {
-      expect(tags(path), path).toEqual([]);
-    }
+  // `/` shows the English landing page, and is in the list of open pages with it (site/pages.ts).
+  it('with / and /pt open those two lose it, and no other address does', () => {
+    const both = vercelConfig({ ...inputs, openPaths: ['/', '/pt'] });
+    for (const path of ['/', '/pt', '/pt.html']) expect(tags(both, path), path).toEqual([]);
+    for (const path of ['/en', '/pt/record', '/pt/', '/risk', '/today'])
+      expect(tags(both, path), path).toEqual(NOINDEX);
   });
 });

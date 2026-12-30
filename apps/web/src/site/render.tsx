@@ -21,7 +21,6 @@ import {
   StaticLearn,
 } from '@proofofcalm/app/features/learn/site';
 import type { KeepCountries, PageCoin } from '@proofofcalm/app/features/record/site';
-import { BRAND } from '@proofofcalm/app/lib/brand';
 import { countryArgs } from '@proofofcalm/app/lib/countries';
 import countryMessages from '@proofofcalm/app/messages/en/countries.json';
 import learnMessages from '@proofofcalm/app/messages/en/learn.json';
@@ -33,8 +32,8 @@ import { createTranslator } from 'use-intl/core';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
-import { indexFiles, NOINDEX_PAGES, PUBLIC_INDEXABLE } from '../../lib/site/indexing';
-import { LEGAL_PAGES, type LegalSlug, SITE_LINKS, TRANSLATED_LEGAL } from '../../lib/site/pages';
+import { SITE_LINKS } from '../../lib/site/old-pages';
+import { LEGAL_PAGES, type LegalPathPt, type LegalSlug, openPaths, PAGES, pageLink } from '../../lib/site/pages';
 import { type SiteLanguage, SiteLanguageContext, siteTranslator } from '../../lib/site-messages';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
@@ -52,22 +51,20 @@ import { TermsPage } from './terms';
 
 export { headAssets };
 
-/**
- * The legal pages in pt-PT, written as `dist/pt/<slug>.html` (ADR-0045 Deviations of 2026-12-11): site pages, not
- * public ones, so they stay out of sitemap.xml and noindex as the English legal pages do; the prefix gives their language.
- */
-const PT_LEGAL = TRANSLATED_LEGAL.map((slug) => `pt/${slug}` as const);
-type PtLegal = (typeof PT_LEGAL)[number];
+type FileName<Path> = Path extends `/${infer Name}` ? Name : never;
+type LegalFile = LegalSlug | FileName<LegalPathPt>;
+/** The legal page each file holds, the English files and then the pt-PT ones, named by the addresses in the table. */
+const LEGAL = new Map<string, LegalSlug>(
+  (['en', 'pt-PT'] as const).flatMap((language) =>
+    LEGAL_PAGES.flatMap(({ slug }) => {
+      const path = pageLink(slug, language);
+      return path === null ? [] : [[path.slice(1), slug] as const];
+    }),
+  ),
+);
 
 /** The pages the build writes, each as `dist/<name>.html`; the UK page is the static 451 (§4). */
-export const SITE_PAGES = [
-  'index',
-  ...LEGAL_PAGES.map((page) => page.slug),
-  ...PT_LEGAL,
-  '~offline',
-  '404',
-  'not-available',
-] as const;
+export const SITE_PAGES = ['index', ...([...LEGAL.keys()] as LegalFile[]), '~offline', '404', 'not-available'] as const;
 /**
  * A public page under /en/ or /pt/, written as `dist/<prefix>/<name>.html`: the Learn index and modules, the country
  * list, one page per country by its lower-case code, the holding-date page, the record page and its keep page, and
@@ -147,26 +144,13 @@ export function sitePages(data: SiteData): SitePage[] {
   ];
 }
 
-/** The public pages out of search whatever the switch says, the same list vercel.json's header rules read. */
-const neverIndexed = (path: string) => NOINDEX_PAGES.some((page) => page === path);
+/** A page under /en/ or /pt/, whose prefix gives its language. */
+const prefixed = (name: SitePage) => name.startsWith('en/') || name.startsWith('pt/');
+const prefixLanguage = (name: SitePage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
+const isPublic = (name: SitePage): name is PublicPage => prefixed(name) && !LEGAL.has(name);
 
-/** sitemap.xml and robots.txt, only once the public pages may be indexed (lib/site/indexing.ts), without NOINDEX_PAGES. */
-export function siteIndexFiles(data: SiteData) {
-  const paths = sitePages(data)
-    .filter(isPublic)
-    .map((name) => `/${name}`)
-    .filter((path) => !neverIndexed(path));
-  return indexFiles(PUBLIC_INDEXABLE, BRAND.origin, paths);
-}
-
-const isPtLegal = (name: SitePage): name is PtLegal => (PT_LEGAL as readonly string[]).includes(name);
-
-function isPublic(name: SitePage): name is PublicPage {
-  return (name.startsWith('en/') || name.startsWith('pt/')) && !isPtLegal(name);
-}
-
-/** A public page's language, which its prefix gives: pt/ is pt-PT, en/ English. */
-const prefixLanguage = (name: PublicPage | PtLegal): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
+/** The addresses search engines may see, the list vercel.json's header rule reads (lib/site/pages.ts). */
+const OPEN = openPaths(PAGES);
 
 type Rendered = {
   title: string | null;
@@ -177,7 +161,6 @@ type Rendered = {
   /** The island the boot script loads at the end of the body. */
   island?: { boot: string; entry: string };
   canonical?: string;
-  indexable?: boolean;
 };
 
 /**
@@ -197,7 +180,7 @@ function publicPage(
       </main>
     </SiteLayout>
   );
-  const common = { canonical: `/${name}`, indexable: PUBLIC_INDEXABLE && !neverIndexed(`/${name}`) };
+  const common = { canonical: `/${name}` };
   const language = prefixLanguage(name);
   if (name === 'en/record' || name === 'pt/record') {
     return { ...common, ...recordPage({ countries, coins, recordable, today, islands, language }) };
@@ -307,16 +290,13 @@ function risk({ learn, today }: SiteData, language: SiteLanguage): Rendered {
 
 /**
  * `/`: the English record page in place, the document of /en/record but for the canonical link, which names
- * /en/record alone; out of search whatever PUBLIC_INDEXABLE says, as vercel.json's header keeps it.
+ * /en/record alone.
  */
 function home({ countries, coins, recordable, today, islands }: SiteData): Rendered {
-  return { ...recordPage({ countries, coins, recordable, today, islands, language: 'en' }), indexable: false };
+  return recordPage({ countries, coins, recordable, today, islands, language: 'en' });
 }
 
-function page(
-  name: Exclude<(typeof SITE_PAGES)[number], 'index' | 'not-available' | 'risk' | PtLegal>,
-  language: SiteLanguage,
-): Rendered {
+function page(name: SitePage, language: SiteLanguage): Rendered {
   switch (name) {
     case '~offline':
       // Served by the worker in place of the app: no footer, as the Next host had it, and the theme
@@ -332,7 +312,7 @@ function page(
         ),
       };
     default:
-      return legal(name, language);
+      throw new Error(`no site page ${name}`);
   }
 }
 
@@ -349,7 +329,7 @@ export function renderSitePage(
   // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
   // 2026-12-09), as a pt-PT legal page's does (2026-12-11), and `/` is English alone; every other site page is English
   // unless asked for in another language.
-  const language = isPublic(name) || isPtLegal(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
+  const language = prefixed(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
   if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
   if (name === 'not-available') return notAvailableHtml(language);
   // The public pages, the home page and the Risk disclosure read the site data; the other pages read nothing.
@@ -357,13 +337,14 @@ export function renderSitePage(
     if (data === undefined) throw new Error(`${name} renders from the loaded site data`);
     return render(data);
   };
+  const slug = LEGAL.get(name);
   let rendered: Rendered;
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'index') rendered = fromData(home);
-  else if (name === 'risk') rendered = fromData((loaded) => risk(loaded, language));
-  else if (isPtLegal(name)) rendered = legal(name.slice('pt/'.length) as (typeof TRANSLATED_LEGAL)[number], language);
+  else if (slug === 'risk') rendered = fromData((loaded) => risk(loaded, language));
+  else if (slug !== undefined) rendered = legal(slug, language);
   else rendered = page(name, language);
-  const { title, description, body, themeScript = false, canonical, indexable = false, island } = rendered;
+  const { title, description, body, themeScript = false, canonical, island } = rendered;
   return [
     '<!doctype html>',
     `<html lang="${language}" data-look="planner">`,
@@ -372,7 +353,7 @@ export function renderSitePage(
       title,
       assets,
       themeScript,
-      indexable,
+      indexable: OPEN.includes(name === 'index' ? '/' : `/${name}`),
       language,
       ...(description !== undefined && { description }),
       ...(canonical !== undefined && { canonical }),

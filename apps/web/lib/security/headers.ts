@@ -3,8 +3,8 @@
 // lib/security/csp.ts builds it.
 
 /**
- * Nothing is indexed before the public launch after M2 (docs/ROADMAP.md, docs/GROWTH.md §4.1); once
- * `PUBLIC_INDEXABLE` is true, vercel-config.ts leaves it off the public pages under `/en/` alone.
+ * Nothing is indexed before the site opens (docs/GROWTH.md §4.1); vercel-config.ts leaves it off the pages
+ * that the table marks `open` alone (lib/site/pages.ts).
  */
 export const NOINDEX_HEADER = { key: 'X-Robots-Tag', value: 'noindex, nofollow' } as const;
 
