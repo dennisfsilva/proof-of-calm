@@ -97,7 +97,7 @@ function tookSays(c, p) {
 }
 const topOnField = (c) => { const back = backOf(c, 'purchase'); return `<header class="top is-on-field"><a class="icon-btn back-btn" href="${c.href(back.screen, back.arg)}" aria-label="${c.w.back}">${icon('back', 24, 2)}</a><p class="title">${c.w.kinds.purchase}</p><a class="top-act" href="${c.href('edit', oneOf(c).id)}">${c.w.edit}</a>${eyeHTML(c)}</header>`; };
 /** A year's close comes a day later than the year, and a coin may have none for that day: neither is an empty place. */
-const dayValue = (c, b, coin) => (noPrice(c, coin) ? unsaidHTML(noPriceText(c)) : b.value != null ? c.amt(c.f.money(b.value)) : unsaidHTML(b.date === c.M.today ? c.t('not here yet', 'ainda não chegou') : c.t('no close that day', 'sem fecho nesse dia')));
+const dayValue = (c, b, coin) => (noPrice(c, coin) ? unsaidHTML(noPriceText(c)) : b.value != null ? c.amt(c.f.money(b.value)) : unsaidHTML(b.date === c.M.today ? noPriceText(c) : c.t('no close that day', 'sem fecho nesse dia')));
 function purchaseHTML(c, p, { behind = false } = {}) {
   const gone = !p.heldUnits, end = endOf(p), age = gone ? end.age : p.age, B = c.birthdaysOf(p), per = (isSmall() ? 60 : 84) / Math.max(3, B.length);
   const part = !gone && p.soldParts.length ? [...p.soldParts].reduce((a, x) => (a.at(-1)?.on === x.on ? (a.at(-1).units += x.units, a) : [...a, { ...x }]), []) : [];
@@ -185,7 +185,7 @@ function chartHTML(c) {
   const M = pricedOf(c), P = M.counted ?? M;
   if (M.empty) return `<div class="nothing"><p>${c.w.empty}</p></div>`;
   if (isYoung(M)) { const day = chartFrom(M); return `<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div><p class="told">${c.t(`The chart begins on ${c.f.date(day)}, when your record is a month old. A week of prices says very little.`, `O gráfico começa a ${c.f.date(day)}, quando o teu registo fizer um mês. Uma semana de preços diz muito pouco.`)}</p><ul class="rows is-short">${M.held.map((p) => rowHTML({ ...c, rule: false }, p, 1)).join('')}</ul>${M.unpriced ? '' : creditHTML(c, P)}</div>`; }
-  if (M.unpriced) return `<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div><p class="quiet chart-waits">${chartWaits(c)}</p></div>`;
+  if (M.unpriced) return `<div class="big is-young"><div class="say" data-readout></div><div class="strip-host is-shared"></div><div class="line"></div></div>`;
   return `<div class="big"><div class="say" data-readout></div>${M.held.length ? '<div class="strip-host is-shared"></div><div class="line"></div>' : ''}
     <section class="big-chart" aria-label="${c.t('Value over time', 'Valor ao longo do tempo')}">${sinceHTML(c, P)}<div class="chart-host" data-chart="value"></div>${rangesHTML(c, P, rangeOn(P))}<p class="quiet pace"></p>${c.state === 'early' ? `<p class="quiet counts-from">${c.t(`Ether counts from ${c.f.date('2015-08-07')}, the day of its first price.`, `O Ether conta desde ${c.f.date('2015-08-07')}, o dia do primeiro preço.`)}</p>` : ''}</section>
     <section class="told-days" aria-labelledby="h-told"><h2 id="h-told">${c.t('On those days', 'Nesses dias')}</h2><ol></ol></section>

@@ -61,10 +61,12 @@ function lawHTML(c, p = null, next = null) {
   const alone = (say) => `<div class="rule"><p>${say}</p></div>`, k = c.country, none = NO_RULE[k];
   if (!hasRule(c) && !none) return alone(c.t('No tax rule is shown for your country, because none has been checked.', 'Não aparece nenhuma regra fiscal para o teu país, porque nenhuma foi verificada.'));
   const Y = YEAR_RULES[k], checked = c.f.date(Y ? Y.checked : none ? '2026-11-05' : '2026-12-24'), on = c.t(`Checked ${checked}.`, `Verificado a ${checked}.`);
-  if (c.state === 'review') return alone(c.t(`The tax rule ${c.w.ofCountry[k]} is being checked again, so the dates that come from it are left out for now. Last checked ${checked}.`, `A regra fiscal ${c.w.ofCountry[k]} está a ser verificada de novo, por isso as datas que dependem dela não aparecem por agora. Verificada pela última vez a ${checked}.`));
+  /* docs/JURISDICTIONS.md §1: a rule goes under review a year after the day its next check was due, so its last check is at least two years old */
+  const since = c.f.date('2024-11-05');
+  if (c.state === 'review') return alone(c.t(`The tax rule ${c.w.ofCountry[k]} has not been checked since ${since}, so the dates that come from it are left out for now.`, `A regra fiscal ${c.w.ofCountry[k]} não é verificada desde ${since}, por isso as datas que dependem dela não aparecem por agora.`));
   if (none) {
     const title = `<span lang="${none[0]}">${none[1]}</span>`, by = `<span lang="${none[0]}">${none[2]}</span>`;
-    return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(`${Cap(c.w.inCountry[k])}, how long crypto is held makes no difference to its tax.`, `${Cap(c.w.inCountry[k])}, ter a cripto há mais ou menos tempo não faz diferença no imposto.`), more: c.w.rule.more, full: [c.t(`“${title}”, ${by}.`, `«${title}», ${by}.`), on] } } });
+    return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(`${Cap(c.w.inCountry[k])}, how long crypto is held makes no difference to its tax.`, `${Cap(c.w.inCountry[k])}, o tempo que a cripto fica guardada não faz diferença no imposto.`), more: c.w.rule.more, full: [c.t(`“${title}”, ${by}.`, `«${title}», ${by}.`), on] } } });
   }
   const got = p && isGift(p) ? c.t('Counted from the day you got it.', 'Contado desde o dia em que a recebeste.') : '';
   if (!Y) return p ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p), got) : ruleHTML(c);
@@ -101,8 +103,8 @@ function pricedCoin(c, coin) {
   return noPrice(c, coin) ? { ...M, unpriced: true } : M;
 }
 const noPriceText = (c) => c.t('waiting for its price', 'à espera do preço');
-const waits = (c) => c.t('Prices have not arrived yet. The value comes with them.', 'Os preços ainda não chegaram. O valor vem com eles.');
-const chartWaits = (c) => c.t('The chart comes with the prices.', 'O gráfico vem com os preços.');
+/** Where a chart would stand, one sentence says it for both. A record in its first month has no chart yet. */
+const waits = (c, M) => (M && ['chart', 'coin'].includes(c.screen) && !isYoung(M) ? c.t('Prices have not arrived yet. The value and the chart come with them.', 'Os preços ainda não chegaram. O valor e o gráfico vêm com eles.') : c.t('Prices have not arrived yet. The value comes with them.', 'Os preços ainda não chegaram. O valor vem com eles.'));
 const newerWait = (c) => c.t('Newer prices have not arrived yet.', 'Ainda não chegaram preços mais recentes.');
 /** a Bitcoin, o Ether: a coin's name after a Portuguese word that needs its article. */
 const oCoin = (coin) => `${coin === 'BTC' ? 'a' : 'o'}\u00a0${POC.name[coin]}`;
@@ -158,7 +160,7 @@ function coinHTML(c) {
   const M = pricedCoin(c, coin), k = M.coins[0], old = M.held.filter((p) => ruleOver(c, p)).reduce((n, p) => n + p.heldUnits, 0), young = isYoung(M);
   const cm = { ...c, M };
   return `<div class="coin-page"><div class="say" data-readout></div><div class="strip-part"><div class="strip-host is-shared"></div><div class="line"></div></div>
-    <div class="coin-body">${young ? '' : c.state === 'noprices' ? `<p class="quiet chart-waits">${chartWaits(c)}</p>` : M.unpriced ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
+    <div class="coin-body">${young || M.unpriced ? '' : `<section class="over" aria-labelledby="h-over"><div class="over-head"><h2 id="h-over">${c.t('Value over time', 'Valor ao longo do tempo')}</h2>${sinceHTML(cm, M)}</div><div class="chart-host" data-chart="value"></div>${rangesHTML(c, M, rangeOn(M))}</section>`}
       <section class="coin-facts" aria-labelledby="h-cf"><h2 id="h-cf">${c.t('In figures', 'Em números')}</h2>${facts([
         [c.w.units, c.amt(c.f.units(k.units, coin))],
         !!k.cost && [c.w.average, c.amt(c.f.money(Math.round(k.average * 100)))],
@@ -207,7 +209,7 @@ const plainText = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLo
 /** What a row can be found by: its words, its day in words and in digits, its place, its amount. */
 /** From where to where; the hardware wallet is a thing and not a name, so it is small inside a sentence. */
 const movedSays = (c, r) => { const to = r.to === 'Hardware wallet' ? c.w.place(r.to).toLowerCase() : c.w.place(r.to); return r.place ? c.t(`${c.w.place(r.place)} to ${to}`, `${c.w.place(r.place)} para ${to}`) : c.t(`To ${to}`, `Para ${to}`); };
-const kindOf = (c, r) => (r.type === 'buy' && !r.unknown && r.cents === 0 ? c.t('Received', 'Recebida') : { buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]);
+const kindOf = (c, r) => (r.type === 'buy' && !r.unknown && r.cents === 0 ? c.t('Received', 'Receção') : { buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]);
 const wordsOfRow = (c, r) => plainText([kindOf(c, r), POC.name[r.coin], r.coin, c.f.date(r.date), r.date, r.place && c.w.place(r.place), r.to && c.w.place(r.to), r.unknown ? costText(c) : c.hidden || r.type === 'move' ? '' : c.f.money(r.cents)].filter(Boolean).join(' '));
 function txRows(c) {
   const find = plainText(own.find.trim()).split(/\s+/).filter(Boolean);
@@ -220,7 +222,7 @@ function txListHTML(c) {
   const one = (r) => {
     const units = c.amt(c.f.units(r.units, r.coin)), date = c.f.date(r.date, { short: true, noYear: true }), p = byId.get(r.id), s = r.type === 'sell' && M.sales.find((x) => x.id === r.id);
     const kept = s ? `<span class="tx-note">${s.parts.length === 1 ? c.t(`From the purchase of ${c.f.date(s.parts[0].p.date)}, held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `Da compra de ${c.f.date(s.parts[0].p.date)}, contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`) : c.t(`From ${c.w.purchases(s.parts.length)}, the oldest held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `De ${c.w.purchases(s.parts.length)}, a mais antiga contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`)}</span>` : '';
-    return `<li><a class="tx${r.type === 'move' ? ' is-move' : r.cents && isLong(c, r.cents) ? ' is-long' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${kindOf(c, r)}</b>${c.lang === 'pt' && (r.type === 'move' || (r.type === 'buy' && kindOf(c, r) !== c.w.bought)) ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
+    return `<li><a class="tx${r.type === 'move' ? ' is-move' : r.cents && isLong(c, r.cents) ? ' is-long' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${kindOf(c, r)}</b>${c.lang === 'pt' && r.type === 'move' ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
   };
   const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))], fold = !filtered && rows.length > 60, open = own.open.get(c.person + '/transactions') ?? [+years[0]];
   /* a very long answer is cut, and says so */
@@ -287,14 +289,14 @@ const stillIn = (c) => (c.country === 'us' ? c.w.inCountry.pt : c.w.inCountry[c.
 function moneyHTML(c) {
   const euros = c.f.money(10000), dollars = euros.replace('€', () => c.t('$', 'US$'));
   const answer = (attr, name, say) => `<div><button type="button" class="btn is-plain is-small" ${attr}>${name}</button><p class="quiet">${say}</p></div>`;
-  return `<div class="ask-one paid-in" role="group" aria-labelledby="q-paid"><p id="q-paid" tabindex="-1">${c.t('The amounts in your record are in euros, and a record has one currency. Were they really paid in euros?', 'Os montantes do teu registo estão em euros, e um registo só tem uma moeda. Foram mesmo pagos em euros?')}</p>
+  return `<div class="ask-one paid-in" role="group" aria-labelledby="q-paid"><p id="q-paid" tabindex="-1">${c.t('The amounts in your record are in euros, and a record does not mix euros and dollars. Were they really paid in euros?', 'Os montantes do teu registo estão em euros, e um registo não mistura euros com dólares. Foram mesmo pagos em euros?')}</p>
     ${answer('data-paid="EUR"', c.t('Yes, keep euros', 'Sim, ficam em euros'), c.t('The record stays in euros. Type a purchase in dollars with what it cost you in euros.', 'O registo continua em euros. Escreve uma compra em dólares com o que te custou em euros.'))}
     ${answer('data-act="notdrawn"', c.t('No, they were dollars', 'Não, eram dólares'), c.t(`${euros} becomes ${dollars}. Nothing is converted.`, `${euros} passa a ${dollars}. Nada é convertido.`))}
     <div class="paid-stay"><p class="quiet">${c.t(`Until you answer, you are still ${stillIn(c)}.`, `Enquanto não responderes, continuas ${stillIn(c)}.`)}</p><button type="button" class="link is-small" data-paid="stay">${c.t(`Stay ${stillIn(c)}`, `Ficar ${stillIn(c)}`)}</button></div></div>`;
 }
 /** What was invested in the purchases still held, with each exchange selling its own oldest first or with all of them as one. */
 const investedBy = (c, asOne) => POC.run(asOne ? nowRows(c).map((r) => ({ ...r, place: 'one', ...(r.to && { to: 'one' }) })) : nowRows(c), c.M.today).purchases.flatMap((p) => p.parts).filter((x) => !x.sold).reduce((n, x) => n + x.cost, 0);
-const movedHTML = (c) => { const now = c.amt(c.f.money(investedBy(c))), was = c.amt(c.f.money(investedBy(c, true))); return `<p class="moved" role="status">${c.t(`Your purchases and sales are the same. In Portugal, a sale takes the oldest purchases at the same exchange first, so others now count as sold, and Invested goes from ${was} to ${now}.`, `As tuas compras e vendas são as mesmas. Em Portugal, numa venda saem primeiro as compras mais antigas da mesma corretora: agora contam como vendidas outras, e o Investido passa de ${was} para ${now}.`)}</p>`; };
+const movedHTML = (c) => { const now = c.amt(c.f.money(investedBy(c))), was = c.amt(c.f.money(investedBy(c, true))); return `<p class="moved" role="status">${c.t(`Your purchases and sales are the same. What changes is which purchases count as sold: in Portugal, a sale takes the oldest ones at the same exchange first. So Invested goes from ${was} to ${now}.`, `As tuas compras e vendas são as mesmas. O que muda são as compras que contam como vendidas: em Portugal, saem primeiro as mais antigas da mesma corretora. Por isso, o Investido passa de ${was} para ${now}.`)}</p>`; };
 /** The list of the first visit (js/states.js), under the name that the other settings have too. */
 const countryHTML = (c) => `<div class="set country-set">${countriesHTML(c, { tag: 'p', on: c.country }).replace(/(id="q-country">)[^<]+/, (_, a) => a + c.w.country)}${asksMoney(c) ? moneyHTML(c) : c.state === 'moved' ? movedHTML(c) : ''}</div>`;
 /** What the browser has answered: 'yes', 'no', or '' while nobody has asked it. The app on a phone's Home Screen, and Safari, are another matter. */

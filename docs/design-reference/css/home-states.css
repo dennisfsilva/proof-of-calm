@@ -13,10 +13,6 @@
   .home.is-sold .over .over-head { padding-right: var(--pad); }
 }
 
-/* no price has arrived: one line where the chart would stand */
-.chart-waits { padding: 6px var(--pad) 0; }
-.big .chart-waits { padding-top: 20px; }
-
 /* the credit of the prices on a page without a chart: the last line there, and on the page's own edge */
 .home > .credit { grid-column: 1 / -1; }
 .holdings > .credit { padding: 0; }
