@@ -20,7 +20,7 @@ function homeHTML(c, { behind = false } = {}) {
       ${none ? '' : `<div class="strip-part">${strip}<div class="line"></div></div>`}
       ${dueHTML(c, M)}
       ${chart}${table}
-      <div class="aside">${coinsHTML(c, M)}${datesHTML(c, M)}</div><div class="below">${backHTML(c)}${backwardsHTML(c, M)}</div>
+      <div class="aside">${coinsHTML(c, M)}${datesHTML(c, M)}</div><div class="below">${backHTML(c)}${backwardsHTML(c, M)}</div>${young && !none && !M.unpriced ? creditHTML(c, P) : ''}
     </div>`;
 }
 function mountHome(c, root, { behind = false } = {}) {

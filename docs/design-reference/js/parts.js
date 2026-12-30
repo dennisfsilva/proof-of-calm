@@ -91,14 +91,14 @@ function standing(c, whole, flat) {
   if (M.unpriced) return {
     a: c.t(`You ${words.en[0]}`, 'Investiste'),
     v: fig(c, 'invested', M.invested),
-    b: [known && `${c.t(...[words.en, words.pt].map((x) => x[1].trim()))}.`, blank, waits(c)].filter(Boolean).join(' '),
+    b: [known && `${c.t(...[words.en, words.pt].map((x) => x[1].trim()))}.`, blank, M.only && c.state !== 'noprices' ? coinWaits(c, M.only) : waits(c)].filter(Boolean).join(' '),
   };
-  const it = M.only ? c.t(`Your ${POC.name[M.only]}`, M.only === 'BTC' ? 'A tua Bitcoin' : 'O teu Ether') : made === 1 ? c.t('Your first purchase', 'A tua primeira compra') : c.t('Your crypto', 'A tua cripto');
+  const it = whole.without ? c.t(`Without ${POC.name[whole.without[0]]}, your crypto`, `Sem ${oCoin(whole.without[0])}, a tua cripto`) : M.only ? c.t(`Your ${POC.name[M.only]}`, M.only === 'BTC' ? 'A tua Bitcoin' : 'O teu Ether') : made === 1 ? c.t('Your first purchase', 'A tua primeira compra') : c.t('Your crypto', 'A tua cripto');
   return {
     /* the longest day of the year still keeps this to one line at 320 px, so nothing under it moves */
     a: M.late ? c.t(`Value at the close of ${nw(dayOf(c, M, M.asOf))}`, `Valor ao fecho de ${nw(dayOf(c, M, M.asOf))}`) : `${it} ${c.t('is worth', 'vale')}`,
     v: fig(c, 'value', M.value),
-    b: [blank, known && clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', rest: !!blank, ...words }), whole.without && leftOut(c)].filter(Boolean).join(' '),
+    b: [blank, known && clause(c, { diff: M.diff, pct: M.pct, put: fig(c, 'invested', M.invested), hook: ' data-figure="diff"', rest: !!blank, ...words }), whole.without && leftOut(c, whole.without[0]), M.late && newerWait(c)].filter(Boolean).join(' '),
   };
 }
 
@@ -288,7 +288,7 @@ function mountPicture(c0, M, root, o = {}) {
   parts.push({ destroy: onResize(say, () => { chart?.clear(); strip?.clear(); under(); fit(); }) });
   if (where) {
     /* the landing page says it once, in its own section; the example on the first visit has no other place for it */
-    if (!flat || root.closest('.sample')) where.closest('section').insertAdjacentHTML('beforeend', `<p class="credit">${creditOf(c, M)}</p>`);
+    if (!flat || root.closest('.sample')) where.closest('section').insertAdjacentHTML('beforeend', creditHTML(c, M));
     chart = mountChart(where, { c, M: P, height: o.chartHeight ?? (() => 206), range: o.range, big: o.big, events: o.events,
       follow: { label: c.t('What your purchases have been worth, over time', 'Quanto têm valido as tuas compras, ao longo do tempo'), say: (s) => dayAloud(c, s),
         show: (s) => { say.innerHTML = sayHTML(thatDay(c, P, s)); strip?.veil(s.date); },
