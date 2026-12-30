@@ -81,9 +81,10 @@ the price page of M3 holds for the pages that are counted in their place.
       notice until the owner stores the hook (`docs/OWNER-SETUP.md` §3). GitHub switches a public repository's schedule off after 60
       days without activity (GitHub's documentation, read 2026-11-19), so that failure has to be
       seen.
-- [ ] The list of pages that search engines may see, merged by the owner (`PUBLIC_INDEXABLE` until M4 replaces the one
-      switch by a list; ADR-0045, Deviations of 2026-11-15). True before it is merged: every item above, brand's read of
-      titles and descriptions (`docs/GROWTH.md` §4.1), and a stranger's walk from a search result through the pages.
+- [ ] The list of pages that search engines may see, merged by the owner: the pages marked `open` in
+      `apps/web/lib/site/pages.ts` (ADR-0045, Deviations of 2026-12-30). True before it is merged: every
+      item above, brand's read of titles and descriptions (`docs/GROWTH.md` §4.1), and a stranger's walk from a search
+      result through the pages.
 - [ ] The two pages behind the answers to "Do you also hold shares or ETFs?" are closed to crawlers:
       `Disallow` in robots.txt, and `rel="nofollow"` on the links to them. Crawlers never see a noindex on a page they
       may not fetch (Google's documentation, read 2026-12-10,
