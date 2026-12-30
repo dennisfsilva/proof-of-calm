@@ -115,7 +115,7 @@ describe('stripeWords', () => {
         words: words(
           '€1,234,567.00'.slice(0, 2 + ((at + index) % 12)),
           '3 Jan 2024'.slice(0, 5 + (index % 6)),
-          'Ether',
+          index % 2 === 0 ? 'Ether' : 'Bitcoin Cash',
         ),
       }));
       const [width, text, dots] = [240 + ((at * 37) % 1681), 1 + (at % 5) / 4, 1 + (at % 3)] as const;
