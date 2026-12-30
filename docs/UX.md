@@ -334,7 +334,7 @@ statement.
 | 1 to 4 | The four destinations | J, K | The next older or newer purchase |
 | A | Add | ← → | Along the strip or the chart |
 | / | Search transactions | Page Up, Page Down | Ten purchases newer or older on the strip, twelve points later or earlier on the chart |
-| H | Hide or show amounts | Home, End | The oldest or the newest on the strip |
+| H | Hide or show amounts | Home, End | The oldest or the newest on the strip, the first or the last day on the chart |
 | ? | This list | Enter | Open the raised stripe |
 | Esc | Put a raised stripe down, then close | | |
 
