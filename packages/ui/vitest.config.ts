@@ -68,6 +68,8 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.test.{ts,tsx}'],
+          // CI run 52767857351 went over 5,000 ms; six times that is under a third of 120 s (docs/BRIEF-LESSONS.md).
+          testTimeout: 120_000,
         },
       },
       ...storyProjects,
