@@ -14,7 +14,7 @@
       "file": "Um ficheiro do registo que transferir é um ficheiro JSON no seu dispositivo: se a Proof of Calm encerrar, continua lá e abre num editor de texto."
     },
     "frame": {
-      "language": "Língua",
+      "language": "Idioma",
       "foot": "Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor."
     }
   },
@@ -244,7 +244,7 @@
     }
   },
   "unavailable": {
-    "title": "Indisponível no Reino Unido",
+    "title": "Indisponível no\u00a0Reino Unido",
     "lead": "O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o {product} não está preparado para as cumprir, por isso não está disponível lá.",
     "ways": {
       "terms": "O que é o {product}, e quem o fornece",

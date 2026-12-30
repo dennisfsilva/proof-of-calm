@@ -276,7 +276,7 @@ POC.legalWords = {
 
   /* the three pages a person lands on by accident: a title, a sentence, and the ways on, each [page, name, what is there] */
   uk: {
-    title: ['Not available in the United Kingdom', 'Indisponível no Reino Unido'],
+    title: ['Not available in the United Kingdom', 'Indisponível no\u00a0Reino Unido'],
     lead: ['The United Kingdom has its own rules on how crypto may be promoted, and Proof of Calm is not set up to meet them, so it is not offered there.', 'O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o Proof of Calm não está preparado para as cumprir, por isso não está disponível lá.'],
     ways: [
       ['terms', null, ['What Proof of Calm is, and who provides it', 'O que é o Proof of Calm, e quem o fornece']],

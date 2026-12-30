@@ -97,8 +97,8 @@ The decision stands; these are the choices its text left open, made while implem
   United Kingdom has its own rules on how crypto may be promoted, and the product is not set up to meet them. It
   promises no date. A path under `/pt` answers with the same page in Portuguese, by a route of its own before the
   other in `apps/web/vercel.json`, and each page links the other. The page still offers nothing: the name is no
-  link, and beside the language it leads only to the legal pages, each with a line on what is there. The status,
-  the headers and the exemptions stand.
+  link, and apart from the link to the other language, it leads only to the legal pages, each with a line on what
+  is there. The status, the headers and the exemptions stand.
 
 ## Disagreement
 
