@@ -1971,3 +1971,9 @@ D8) once `PUBLISH.display` is on.
     `/en/price` would refuse `/en/pricing` too. The sitemaps carry no `lastmod`: the daily rebuild
     would change it on every page every day. Both files answer in the UK (ADR-0029, Readings).
   - **The daily rebuild's check reads `/risk`** in place of `/en/holding-date`, which leaves with the old pages.
+- **2026-12-30, the UK route of §4 is two routes** (ADR-0029, Readings; M4, #878). The first answers `/pt` and
+  everything under it with the page in Portuguese (`dist/pt/not-available.html`), the second every other address with
+  the English one. Both leave out the same paths. The page has no German.
+- **2026-12-30, other sites may load the picture `/og.png`** (M4, #878). A header rule after the general one gives it
+  `Cross-Origin-Resource-Policy: cross-origin`, and Vercel sends the later rule's value alone: measured that day on the
+  branch's deployment by `apps/web/e2e/deployment.spec.ts` (run 52793753420).
