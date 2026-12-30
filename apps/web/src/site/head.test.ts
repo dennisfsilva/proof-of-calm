@@ -5,7 +5,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
-import type { PageName } from '../../lib/site/pages';
+import { PAGES, type PageName } from '../../lib/site/pages';
 import { siteDocument } from './document';
 import { headAssets, pageHead, pageTitle } from './head';
 import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
@@ -107,7 +107,7 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes fourteen pages: the home page, the five legal pages, four of them again in pt-PT, offline, 404 and not-available in both languages', () => {
+  it('writes fifteen pages: the home page, the five legal pages, each again in pt-PT, offline, 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'terms',
@@ -117,6 +117,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'contact',
       'pt/termos',
       'pt/privacidade',
+      'pt/risco',
       'pt/cookies',
       'pt/contacto',
       '~offline',
@@ -394,7 +395,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
   });
 
   it('an old page asks for the planner’s look and its assets', () => {
-    const html = renderSitePage('risk', assets, data);
+    const html = renderSitePage('terms', assets, data);
     expect(html).toMatch(/^<!doctype html>\n<html lang="en" data-look="planner">\n/);
     expect(html).toContain(`${PRELOAD}\n${STYLESHEET}`);
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest">');
@@ -420,8 +421,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
 
   // ADR-0071 item 3: M3's pages keep the planner's look, asked for in fixed text, so none waits for a script to get
   // it. The UK page loads no stylesheet, so it asks for none.
-  it('every site page but the UK page, the wrong address and Contact asks for the planner’s look', () => {
-    const inNewLook: readonly string[] = ['404', 'contact', 'pt/contacto'];
+  it('every site page but the UK page, the wrong address, Risk and Contact asks for the planner’s look', () => {
+    const inNewLook: readonly string[] = ['404', 'risk', 'contact', 'pt/risco', 'pt/contacto'];
     const asks = sitePages(data).filter((name) =>
       /^<!doctype html>\n<html lang="[\w-]+" data-look="planner">\n/.test(renderSitePage(name, assets, data)),
     );
@@ -477,7 +478,14 @@ describe('siteDocument', () => {
       '<link rel="canonical" href="https://proofofcalm.com/pt/privacidade">',
       ...both,
     ]);
-    // Risk is built in English alone, so it names no other language yet.
-    expect(links('risk', 'en')).toEqual(['<link rel="canonical" href="https://proofofcalm.com/risk">']);
+    // A page built in one language alone names no other.
+    const privacy = PAGES.find(({ name }) => name === 'privacy') as { built: readonly string[] };
+    const { built } = privacy;
+    try {
+      privacy.built = ['en'];
+      expect(links('privacy', 'en')).toEqual(['<link rel="canonical" href="https://proofofcalm.com/privacy">']);
+    } finally {
+      privacy.built = built;
+    }
   });
 });

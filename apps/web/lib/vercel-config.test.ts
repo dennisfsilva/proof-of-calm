@@ -199,6 +199,7 @@ describe('the UK route (ADR-0045 §4)', () => {
       '/pt/terms',
       '/pt/risk',
       '/pt/risco',
+      '/pt/risco/',
       '/pt/termos/extra',
       '/terms/extra',
       '/Terms',
@@ -244,7 +245,7 @@ describe('the files for search engines in the United Kingdom (ADR-0029 Readings 
       '/robots-txt',
       '/sitemap-en.xml/x',
       '/sitemap',
-      '/pt/risco',
+      '/pt/risk',
     ]) {
       expect(ukPage(path), path).toBe(path.startsWith('/pt/') ? '/pt/not-available' : '/not-available');
     }

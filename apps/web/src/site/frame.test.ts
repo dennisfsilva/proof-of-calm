@@ -56,14 +56,11 @@ describe('the frame of the public site', () => {
     ]);
   });
 
-  it('links each page at its address, and Risk in English while it has no Portuguese page', () => {
+  it('links each page at its address in the language of the page', () => {
     const risk = (language: PageLanguage) => linksOf(frame(null, language)).find(({ href }) => /ris[kc]/.test(href));
-    expect(risk('en')?.attributes).not.toContain('hrefLang');
-    expect(risk('pt-PT')).toMatchObject({ href: '/risk', label: 'Risco' });
-    expect(risk('pt-PT')?.attributes).toMatch(/hreflang="en"/i);
-    buildAll();
-    expect(risk('pt-PT')?.href).toBe('/pt/risco');
-    expect(risk('pt-PT')?.attributes).not.toMatch(/hreflang/i);
+    expect(risk('en')).toMatchObject({ href: '/risk', label: 'Risk' });
+    expect(risk('pt-PT')).toMatchObject({ href: '/pt/risco', label: 'Risco' });
+    for (const language of ['en', 'pt-PT'] as const) expect(risk(language)?.attributes).not.toMatch(/hreflang/i);
   });
 
   it('links the same page in the other language, and the front page where there is none', () => {
@@ -71,7 +68,9 @@ describe('the frame of the public site', () => {
       expect.objectContaining({ href, attributes: expect.stringMatching(new RegExp(` lang="${language}"`)) });
     expect(otherOf('privacy', 'en')).toEqual([link('/pt/privacidade', 'pt-PT'), link('/pt/privacidade', 'pt-PT')]);
     expect(otherOf('privacy', 'pt-PT')).toEqual([link('/privacy', 'en'), link('/privacy', 'en')]);
-    expect(otherOf('risk', 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
+    expect(otherOf('risk', 'en')).toEqual([link('/pt/risco', 'pt-PT'), link('/pt/risco', 'pt-PT')]);
+    // Pricing is not built, so it has no page in the other language to lead to.
+    expect(otherOf('pricing', 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'pt-PT')[0]).toEqual(link('/', 'en'));
     for (const each of [...otherOf(null, 'en'), ...otherOf('risk', 'en')])

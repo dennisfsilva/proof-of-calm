@@ -22,10 +22,11 @@ describe('the record pages under /pt/', () => {
     const pages = sitePages(data);
     const english = pages.indexOf('en/keep');
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
-    // The four legal pages in pt-PT and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
+    // The five legal pages in pt-PT and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
       'pt/termos',
       'pt/privacidade',
+      'pt/risco',
       'pt/cookies',
       'pt/contacto',
       'pt/not-available',
@@ -141,9 +142,9 @@ const home = (html: string) => {
 
 describe('the footer’s Home link', () => {
   it('leads to /pt/record from every page under /pt/', () => {
-    // The UK page's foot leads nowhere (ADR-0029), and Contact has the public site's foot, whose name of the product
-    // leads there (frame.test.ts).
-    const apart: readonly string[] = ['pt/not-available', 'pt/contacto'];
+    // The UK page's foot leads nowhere (ADR-0029), and Risk and Contact have the public site's foot, whose name of the
+    // product leads there (frame.test.ts).
+    const apart: readonly string[] = ['pt/not-available', 'pt/risco', 'pt/contacto'];
     const pages = sitePages(data).filter((name) => name.startsWith('pt/') && !apart.includes(name));
     expect(pages.length).toBeGreaterThan(2);
     for (const name of pages) {
@@ -152,9 +153,9 @@ describe('the footer’s Home link', () => {
   });
 
   it('leads to / from the English pages and the German ones', () => {
-    for (const name of ['index', 'risk', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
+    for (const name of ['index', 'terms', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/', label: 'Home' });
     }
-    expect(home(renderSitePage('risk', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
+    expect(home(renderSitePage('terms', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
   });
 });

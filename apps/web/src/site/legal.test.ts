@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createDateFormatter } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
-import learnMessages from '@proofofcalm/app/messages/en/learn.json';
 import type { CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -26,7 +25,7 @@ const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
 
 /** The file name of a legal page in pt-PT (legal-pt.test.ts). */
-const inPt = (name: Exclude<LegalName, 'risk'>) => legalPath(name, 'pt-PT').slice(1) as SitePage;
+const inPt = (name: LegalName) => legalPath(name, 'pt-PT').slice(1) as SitePage;
 
 /** The page's main element. */
 function main(name: SitePage): string {
@@ -37,8 +36,8 @@ function main(name: SitePage): string {
 /** Markup as the text a person reads: tags dropped, spaces joined. */
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
-/** What names a section: Contact's heading carries the section's own id (long-text.tsx), an old page's a longer one. */
-const titleId = (name: LegalName, id: string) => (name === 'contact' ? id : `${name}-${id}-title`);
+/** What names a section: in the new look its heading carries its own id (long-text.tsx), on an old page a longer one. */
+const titleId = (name: LegalName, id: string) => (name === 'risk' || name === 'contact' ? id : `${name}-${id}-title`);
 /** One section of a legal page by its id. */
 const pageSection = (name: LegalName, page: string, id: string) =>
   page.match(new RegExp(`<section[^>]*aria-labelledby="${titleId(name, id)}"[^>]*>(.*?)</section>`))?.[1] ?? '';
@@ -139,7 +138,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
 
   it('opens with the loss, in one sentence', () => {
     expect(risk.lead).toBe('Most crypto-assets are highly volatile; you could lose all the money you put in.');
-    expect(main('risk')).toContain(`<p>${risk.lead}</p>`);
+    expect(main('risk')).toMatch(new RegExp(`</h1><p[^>]*>${risk.lead}</p>`));
   });
 
   it('no page keeps the pre-launch placeholder', () => {
@@ -152,9 +151,11 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   it("has §5's sections in order under one h1", () => {
     const page = main('risk');
     expect(page.match(/<h1/g) ?? []).toHaveLength(1);
-    const ids = [...page.matchAll(/<section[^>]*aria-labelledby="risk-([a-z]+)-title"/g)].map((match) => match[1]);
+    const ids = [...page.matchAll(/<section[^>]*aria-labelledby="([a-z]+)"/g)].map((match) => match[1]);
     expect(ids).toEqual(['falls', 'software', 'custody', 'status', 'tax', 'scams', 'register', 'adviser', 'warnings']);
-    const titles = [...page.matchAll(/<h2 id="risk-([a-z]+)-title"[^>]*>(.*?)<\/h2>/g)].map((match) => match[2]);
+    const headings = [...page.matchAll(/<h2 id="([a-z]+)"[^>]*>(.*?)<\/h2>/g)];
+    expect(headings.map((match) => match[1])).toEqual(ids);
+    const titles = headings.map((match) => match[2]);
     expect(titles.map((title) => text(title ?? ''))).toEqual([
       'How far coins have fallen',
       'What Proof of Calm does not do',
@@ -167,7 +168,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
       'Official warnings',
     ]);
     // The name stays on one line in the title.
-    expect(titles[1]).toContain('Proof\u{a0}of\u{a0}Calm');
+    expect(titles[1]).toContain('<span class="inline-block">Proof of Calm</span>');
   });
 
   it('says that the falls so far are no limit, above the table', () => {
@@ -194,10 +195,10 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(rows).toHaveLength(data.learn.falls.length);
     // The cycles file (packages/content/cycles/drawdowns.json): Bitcoin's first fall, Solana's, and Chainlink's last.
     for (const row of [
-      /^BTC[-−]94 ?%8 Jun 201122 Nov 2011$/,
-      /^ETH[-−]94 ?%13 Jan 201814 Dec 2018$/,
-      /^SOL[-−]97 ?%6 Nov 202129 Dec 2022$/,
-      /^LINK[-−]91 ?%10 May 202110 Jun 2023$/,
+      /^Bitcoin94 ?%8 Jun 201122 Nov 2011$/,
+      /^Ethereum94 ?%13 Jan 201814 Dec 2018$/,
+      /^Solana97 ?%6 Nov 202129 Dec 2022$/,
+      /^Chainlink91 ?%10 May 202110 Jun 2023$/,
     ]) {
       expect(
         rows.some((candidate) => row.test(candidate)),
@@ -206,11 +207,18 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     }
   });
 
-  it('sets the source line and past-performance line right after the falls', () => {
+  it('sets the source line right after the falls: which prices, who published them and whose computation', () => {
     const falls = section(main('risk'), 'falls');
-    const after = text(falls.slice(falls.indexOf('</table>')));
-    expect(after).toMatch(/^ ?.*intraday highs and lows in US dollars, 8 Jun 2011 to 10 Jun 2023; the falls are/);
-    expect(after.trim().endsWith(learnMessages.module.pastPerformance)).toBe(true);
+    const after = [...falls.slice(falls.indexOf('</table>')).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map((match) =>
+      text(match[1] ?? ''),
+    );
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatch(
+      /^Highest and lowest prices within the day, in US dollars, from \S.*\. The falls are Proof of Calm’s own computation\.$/,
+    );
+    for (const { publisher } of data.learn.falls) {
+      for (const name of publisher.split(' and ')) expect(after[0]).toContain(name);
+    }
   });
 
   it('carries the register sentence as §5 words it', () => {
@@ -257,10 +265,10 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   });
 
   it('links the European supervisors’ factsheet in the page’s language', () => {
-    const page = (language: 'en' | 'pt-PT') => renderSitePage('risk', ASSETS, data, language);
+    const page = (name: SitePage) => renderSitePage(name, ASSETS, data);
     const files = (html: string) => [...html.matchAll(/href="([^"]+)\.pdf"/g)].map((match) => match[1]?.slice(-3));
-    expect(files(page('en'))).toEqual(['_EN']);
-    expect(files(page('pt-PT'))).toEqual(['_PT']);
+    expect(files(page('risk'))).toEqual(['_EN']);
+    expect(files(page(inPt('risk')))).toEqual(['_PT']);
   });
 
   it("states ADR-0039's promise in the scams section", () => {
@@ -303,7 +311,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(() => renderSitePage('risk', ASSETS)).toThrow('risk renders from the loaded site data');
   });
 
-  // falls.p1 points at the table ("Each row below…"), so the page is never built without rows.
+  // The first section speaks of the table's rows, so the page is never built without rows.
   it('throws for risk when the site data has no falls', () => {
     const empty = { ...data, learn: { ...data.learn, falls: [] } };
     expect(() => renderSitePage('risk', ASSETS, empty)).toThrow('risk needs the falls of the cycles file');

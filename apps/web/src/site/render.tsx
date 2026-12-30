@@ -271,7 +271,7 @@ function contact(language: PageLanguage): Rendered {
 
 type OldLegalSlug = Exclude<LegalSlug, 'risk' | 'contact'>;
 
-/** The legal pages in the planner's look other than Risk, which reads the site data (docs/LEGAL.md §5). */
+/** The legal pages in the planner's look (docs/LEGAL.md §5). */
 const LEGAL_BODIES: Record<OldLegalSlug, () => ReactNode> = {
   terms: TermsPage,
   privacy: PrivacyPage,
@@ -291,18 +291,18 @@ const legal = (slug: OldLegalSlug, language: SiteLanguage): Rendered => {
 };
 
 /**
- * The Risk disclosure (docs/LEGAL.md §5): its dated falls are the cycles file's rows the Learn pages read. Its falls
- * paragraph points at the table ("Each row below…"), so the page is never built without rows.
+ * The Risk page (docs/LEGAL.md §5), in the public site's look and without German, as Contact. Its falls are the cycles
+ * file's rows the Learn pages read, and its first section speaks of each row, so it is never built without rows.
  */
-function risk({ learn, today }: SiteData, language: SiteLanguage): Rendered {
+function risk({ learn }: SiteData, language: PageLanguage): Rendered {
   if (learn.falls.length === 0) throw new Error('risk needs the falls of the cycles file');
+  const t = siteTranslator('legal', language);
   return {
-    title: legalTitle('risk', language),
-    body: (
-      <SiteLayout>
-        <RiskPage falls={learn.falls} today={today} />
-      </SiteLayout>
-    ),
+    title: t('names.risk'),
+    description: t('risk.description'),
+    look: 'site',
+    page: 'risk',
+    body: <RiskPage falls={learn.falls} />,
   };
 }
 
@@ -335,10 +335,10 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
   let rendered: Rendered;
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'index') rendered = fromData(home);
-  else if (slug === 'risk') rendered = fromData((loaded) => risk(loaded, language));
-  // Contact and the page for a wrong address have the languages of the public site, so no German.
+  // Risk, Contact and the page for a wrong address have the languages of the public site, so no German.
+  else if (slug === 'risk' && language !== 'de') rendered = fromData((loaded) => risk(loaded, language));
   else if (slug === 'contact' && language !== 'de') rendered = contact(language);
-  else if (slug !== undefined && slug !== 'contact') rendered = legal(slug, language);
+  else if (slug !== undefined && slug !== 'risk' && slug !== 'contact') rendered = legal(slug, language);
   else if (name === '~offline') rendered = offline(language);
   else if (name === '404' && language !== 'de') rendered = notFound(language);
   else throw new Error(`${name} has no ${language} page`);

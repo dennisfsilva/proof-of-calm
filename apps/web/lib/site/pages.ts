@@ -57,7 +57,7 @@ const ROWS = [
   { name: 'about', path: { en: '/en/about', 'pt-PT': '/pt/sobre' }, built: [], search: 'waits', legal: false },
   { name: 'terms', path: { en: '/terms', 'pt-PT': '/pt/termos' }, built: BOTH, search: 'never', legal: true },
   { name: 'privacy', path: { en: '/privacy', 'pt-PT': '/pt/privacidade' }, built: BOTH, search: 'never', legal: true },
-  { name: 'risk', path: { en: '/risk', 'pt-PT': '/pt/risco' }, built: ['en'], search: 'waits', legal: true },
+  { name: 'risk', path: { en: '/risk', 'pt-PT': '/pt/risco' }, built: BOTH, search: 'waits', legal: true },
   { name: 'cookies', path: { en: '/cookies', 'pt-PT': '/pt/cookies' }, built: BOTH, search: 'waits', legal: true },
   { name: 'contact', path: { en: '/contact', 'pt-PT': '/pt/contacto' }, built: BOTH, search: 'never', legal: true },
 ] as const satisfies readonly PageRow[];

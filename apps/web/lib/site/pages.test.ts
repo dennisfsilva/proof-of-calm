@@ -39,7 +39,8 @@ describe('the table of pages', () => {
       }
     }
     expect(pagePath('risk', 'pt-PT')).toBe('/pt/risco');
-    expect(pageLink('risk', 'pt-PT')).toBeNull();
+    expect(pageLink('risk', 'pt-PT')).toBe('/pt/risco');
+    expect(pageLink('pricing', 'pt-PT')).toBeNull();
     expect(pagePath('answer-yes', 'en')).toBeNull();
   });
 
@@ -59,7 +60,7 @@ describe('the table of pages', () => {
     const data = await loadSiteData('2026-12-30' as CalendarDate);
     const written = new Set<string>([...SITE_PAGES, ...sitePages(data)].map((name) => `/${name}`));
     const built = PAGES.flatMap((page) => page.built.map((language) => pageLink(page.name, language)));
-    expect(built).toHaveLength(9);
+    expect(built).toHaveLength(10);
     for (const address of built) expect(written).toContain(address);
   });
 });

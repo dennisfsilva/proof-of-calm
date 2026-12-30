@@ -49,6 +49,7 @@ const ENGLISH_ONLY = {
   de: [
     ...LEGAL_ONLY,
     'site.trust.',
+    'legal.risk.description',
     'legal.risk.lead',
     'legal.risk.falls.',
     'legal.risk.software.',
@@ -77,11 +78,11 @@ const shape = (message: string) =>
 const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
 const data = await loadSiteData('2026-11-15' as CalendarDate);
 // The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
-// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. Contact and the page for a wrong
-// address have none in German either.
+// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. Risk, Contact and the page for a
+// wrong address have none in German either.
 const COVERED = {
   'pt-PT': ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline', '404'],
-  de: ['terms', 'privacy', 'risk', 'cookies', '~offline'],
+  de: ['terms', 'privacy', 'cookies', '~offline'],
 } as const;
 
 const unescaped = (html: string) =>
@@ -158,7 +159,6 @@ describe('the Risk page’s statement on status', () => {
     const status = german.legal.risk.status.p1;
     expect(status.startsWith(opening?.replace('Proof of Calm', '{product}') ?? '-')).toBe(true);
     for (const term of [investors, deposits]) expect(status).toContain(term);
-    expect(unescaped(renderSitePage('risk', ASSETS, data, 'de'))).toContain(opening);
   });
 });
 
@@ -184,7 +184,7 @@ describe('the Risk page’s words in each language', () => {
   });
 
   // The drawing marks two paragraphs as open: they wait for the app at /app.
-  it.each(['en', 'pt-PT', 'de'] as const)('leave out in %s what waits for the app', (language) => {
+  it.each(['en', 'pt-PT'] as const)('leave out in %s what waits for the app', (language) => {
     const html = unescaped(renderSitePage('risk', ASSETS, data, language)).replace(/\s/g, ' ');
     for (const open of [
       'The app can also hold a plan',
@@ -196,15 +196,19 @@ describe('the Risk page’s words in each language', () => {
     }
   });
 
-  // ADR-0061 item 4: a German text the English change outdates is deleted, and the page shows the English, marked.
-  it('are English on the German page, marked, where no German is left', () => {
-    expect(german.legal.risk).not.toHaveProperty('lead');
-    const html = unescaped(renderSitePage('risk', ASSETS, data, 'de'));
-    expect(html).toContain(`<p lang="en">${english.legal.risk.lead}</p>`);
-    for (const id of ['falls', 'software', 'custody', 'tax', 'scams']) {
+  // ADR-0061 item 4: a German text the English change outdates is deleted. The page itself has no German any more.
+  it('keep no German where the English changed', () => {
+    for (const id of ['lead', 'falls', 'software', 'custody', 'tax', 'scams']) {
       expect(german.legal.risk).not.toHaveProperty(id);
-      expect(html, id).toMatch(new RegExp(`<section[^>]*aria-labelledby="risk-${id}-title"[^>]*lang="en"`));
     }
+  });
+
+  it('are all in the page’s language, the table of falls too', () => {
+    const html = renderSitePage('risk', ASSETS, data, 'pt-PT');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    expect(main).not.toMatch(/\slang="/);
+    expect(main).toContain(`>${portuguese.legal.risk.falls.caption}</caption>`);
+    expect(main).not.toContain(english.legal.risk.falls.caption);
   });
 });
 
@@ -248,26 +252,23 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
     expect(legalOnly.filter((part) => body.includes(part))).toEqual([]);
   });
 
-  it('marks the Risk page’s table of falls, read from the English Learn messages, as English', () => {
-    const html = renderSitePage('risk', ASSETS, data, language);
-    expect(html).toMatch(/<div lang="en" class="contents"><div[^>]*role="region"/);
-  });
-
   it('Terms marks its link to the Risk page, whose title is translated, in the language', () => {
     const html = unescaped(renderSitePage('terms', ASSETS, data, language));
     const title = siteTranslator('legal', language)('risk.title');
-    expect(html).toMatch(new RegExp(`<a href="/risk" lang="${language}"[^>]*>${title}</a>`));
+    const address = language === 'pt-PT' ? '/pt/risco' : '/risk';
+    expect(html).toMatch(new RegExp(`<a href="${address}" lang="${language}"[^>]*>${title}</a>`));
   });
 
   it('writes the days the register and the warnings were read in the language', () => {
-    const html = unescaped(renderSitePage('risk', ASSETS, data, language));
+    // German has the words and no Risk page to read them on.
+    const html = language === 'de' ? null : unescaped(renderSitePage('risk', ASSETS, data, language));
     const date = createDateFormatter(localesFor(language, null).ui);
     const checked = siteTranslator('legal', language);
     for (const [index, link] of RISK_LINKS.entries()) {
       const key = index === 0 ? 'risk.checked' : 'risk.checkedAll';
       const line = checked(key, { date: date(link.accessed) });
       expect(line, link.id).not.toBe(siteTranslator('legal')(key, { date: date(link.accessed) }));
-      expect(html, link.id).toContain(line);
+      if (html !== null) expect(html, link.id).toContain(line);
     }
   });
 
@@ -278,7 +279,7 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   });
 });
 
-it.each(['404', 'contact'] as const)('has no %s page in German', (name) => {
+it.each(['404', 'risk', 'contact'] as const)('has no %s page in German', (name) => {
   expect(() => renderSitePage(name, ASSETS, data, 'de')).toThrow(`${name} has no de page`);
 });
 

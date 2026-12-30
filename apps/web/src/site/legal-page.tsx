@@ -1,6 +1,6 @@
 import { TextLink } from '@proofofcalm/ui/components/text-link';
 import type { ReactNode } from 'react';
-import { LEGAL_PAGES, type LegalSlug, legalPath, type PageLanguage, pageLink } from '../../lib/site/pages';
+import { LEGAL_PAGES, type LegalSlug, legalPath, type PageLanguage } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { LegalVersion } from './legal';
@@ -32,11 +32,7 @@ function LegalPages({ page, language }: LegalPagesProps) {
                 {t(`names.${slug}`)}
               </span>
             ) : (
-              <TextLink
-                href={legalPath(slug, language)}
-                hrefLang={pageLink(slug, language) === null ? 'en' : undefined}
-                className="-mx-2 px-2 [li>&]:font-medium"
-              >
+              <TextLink href={legalPath(slug, language)} className="-mx-2 px-2 [li>&]:font-medium">
                 {t(`names.${slug}`)}
               </TextLink>
             )}

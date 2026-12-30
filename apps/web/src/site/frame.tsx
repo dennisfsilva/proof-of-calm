@@ -9,7 +9,7 @@ import { siteTranslator } from '../../lib/site-messages';
 // public pages, so a link appears on every page once its page is built, and a row of links that has none is not there.
 // Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
 
-type FrameLink = { href: string; label: string; current?: boolean; hrefLang?: 'en'; className?: string };
+type FrameLink = { href: string; label: string; current?: boolean; className?: string };
 
 const OTHER = {
   en: { language: 'pt-PT', name: 'Português' },
@@ -57,12 +57,11 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
     const href = pageLink(name, language);
     return href === null ? [] : [{ href, label, current: name === page, className }];
   };
-  // Contact, Privacy and Risk stand on every page, in English where there is no translation yet (docs/LEGAL.md §5).
+  // Contact, Privacy and Risk stand on every page (docs/LEGAL.md §5).
   const owed = (name: LegalSlug): FrameLink => ({
     href: legalPath(name, language),
     label: legal(`names.${name}`),
     current: name === page,
-    ...(pageLink(name, language) === null && { hrefLang: 'en' }),
   });
   const pricing = built('pricing', t('frame.pricing'));
   const tools = [...built('keep', t('frame.keep')), ...built('guide', t('frame.guide'))];

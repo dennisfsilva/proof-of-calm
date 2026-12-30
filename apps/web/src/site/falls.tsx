@@ -21,8 +21,11 @@ const LAST = 'text-left';
 /** A row whose high and low come from two series names both (`rowPublisher` in the Learn module's falls-basis.ts). */
 const JOINED_PUBLISHERS = / and /;
 
+/** What the table reads of a row of the cycles file. */
+type Fall = Pick<CycleDrawdown, 'coin' | 'fall' | 'high' | 'low' | 'basis' | 'publisher'>;
+
 /** The publishers of the rows, each once and by name; "Mt. Gox" stays on one line. */
-const publishersOf = (rows: readonly CycleDrawdown[]) =>
+const publishersOf = (rows: readonly Fall[]) =>
   [...new Set(rows.flatMap(({ publisher }) => publisher.split(JOINED_PUBLISHERS)))]
     .sort((a, b) => a.localeCompare(b))
     .map((name) => name.replaceAll('. ', '.\u00a0'));
@@ -33,8 +36,10 @@ function coinName(id: string): string {
   return coin.name;
 }
 
+export type FallsTableProps = { rows: readonly Fall[]; language: PageLanguage };
+
 /** One row per fall in the order passed. A coin's name is seen once, at its first row, and read at every row. */
-export function FallsTable({ rows, language }: { rows: readonly CycleDrawdown[]; language: PageLanguage }) {
+export function FallsTable({ rows, language }: FallsTableProps) {
   const t = siteTranslator('legal', language);
   const locales = localesFor(language, null);
   const f = createFormatters(locales.numbers, locales.ui);
