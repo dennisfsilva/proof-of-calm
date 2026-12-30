@@ -64,33 +64,72 @@ const NOTHING: Span = { high: Number.POSITIVE_INFINITY, low: Number.NEGATIVE_INF
 const join = (a: Span, b: Span): Span => ({ high: Math.min(a.high, b.high), low: Math.max(a.low, b.low) });
 const reach = (span: Span, y: number) => join(span, { high: y, low: y });
 
-/** The picture from one place to the next, 4 px on. `tops`: of each band, the oldest first; empty on the ground. */
-type Column = { line: Span; edge: Span; readonly tops: readonly number[] };
+/** The picture from one place to the next, 4 px on. */
+type Column = { line: Span; edge: Span };
 
 const APART = 4;
 const columnAt = (x: number) => Math.max(0, Math.floor(x / APART));
 
-/** Days: beyond them worth-layout.ts leaves a hole. */
-const JOINED = 45;
+/** Days and px, as worth-layout.ts draws: a longer gap is a hole, and what begins before one stands as a bar. */
+const [JOINED, LONE] = [45, 2];
+
+/** Where each band ends at the top, the oldest first. */
+function stacked(layout: WorthLayout, amounts: readonly number[]): readonly number[] {
+  let sum = 0;
+  return amounts.map((amount) => {
+    sum += amount;
+    return layout.y(sum);
+  });
+}
+
+/** At a `part` of the way from the point before `next` to it; empty where nothing is drawn. */
+function topsBefore({ points, bands }: WorthShape, layout: WorthLayout, next: number, part: number) {
+  const [one, other] = [points[next - 1], points[next]];
+  if (!one || !other || other.day - one.day > JOINED) return [];
+  const amounts = bands.map(({ values }) => {
+    const [here = 0, there = 0] = [values[next - 1], values[next]];
+    // A band that begins at the next point is not there before it.
+    return here > 0 ? here + (there - here) * part : 0;
+  });
+  return stacked(layout, amounts);
+}
+
+/**
+ * The years of the one band that lies everywhere between two places and two heights, null for the ground alone,
+ * undefined for more than one. An edge is straight from point to point, so its two ends say where all of it lies.
+ */
+function groundOf(shape: WorthShape, layout: WorthLayout, from: number, to: number, { high, low }: Span) {
+  const found = new Set<number>();
+  const add = (tops: readonly number[]) => {
+    for (const height of [high, low]) found.add(tops.findIndex((top) => top <= height));
+  };
+  for (let next = 0; next <= layout.at.length; next += 1) {
+    const before = layout.at[next - 1]?.x ?? Number.NEGATIVE_INFINITY;
+    const after = layout.at[next]?.x ?? Number.POSITIVE_INFINITY;
+    if (before < to && after > from)
+      for (const x of [Math.max(from, before), Math.min(to, after)])
+        add(topsBefore(shape, layout, next, (x - before) / (after - before)));
+    if (before > from - LONE && before < to + LONE && topsBefore(shape, layout, next, 0).length === 0)
+      add(
+        stacked(
+          layout,
+          shape.bands.map(({ values }) => values[next - 1] ?? 0),
+        ),
+      );
+  }
+  const [band = -1] = found;
+  return found.size > 1 ? undefined : (shape.bands[band]?.years ?? null);
+}
 
 function readColumns(shape: WorthShape, layout: WorthLayout, width: number): readonly Column[] {
-  const { points, bands, steps } = shape;
-  let last = -1;
+  const { steps } = shape;
+  let next = 0;
   const columns = Array.from({ length: Math.ceil(width / APART) + 1 }, (_, index): Column => {
     const x = Math.min(index * APART, width);
-    while ((layout.at[last + 1]?.x ?? width + 1) <= x) last += 1;
-    const [point, next] = [points[last], points[last + 1]];
-    const [from, to] = [layout.at[last]?.x ?? 0, layout.at[last + 1]?.x ?? 0];
-    const isOver = point !== undefined && (next ? next.day - point.day <= JOINED : from === x);
-    const part = next ? (x - from) / (to - from) : 0;
-    let sum = 0;
-    const tops = (isOver ? bands : []).map(({ values }) => {
-      const [here = 0, there = 0] = [values[last], values[last + 1]];
-      // A band that begins at the next point is not there before it.
-      sum += here > 0 ? here + (there - here) * part : 0;
-      return layout.y(sum);
-    });
-    return { line: NOTHING, edge: reach(NOTHING, layout.y(sum)), tops };
+    while ((layout.at[next]?.x ?? width + 1) <= x) next += 1;
+    const [from = 0, to = 0] = [layout.at[next - 1]?.x, layout.at[next]?.x];
+    const top = topsBefore(shape, layout, next, (x - from) / (to - from)).at(-1);
+    return { line: NOTHING, edge: reach(NOTHING, top ?? layout.y(0)) };
   });
   // What lies between two columns: the points, and the line with its risers.
   for (const { x, y } of layout.at) {
@@ -152,12 +191,6 @@ export function placeWords(
     return { x, y, peak };
   };
 
-  /** The years of the band at a place, null on the ground. */
-  const shadeAt = (x: number, y: number) => {
-    const tops = columns[Math.round(clamp(x, 0, width) / APART)]?.tops ?? [];
-    return shape.bands[tops.findIndex((top) => top <= y)]?.years ?? null;
-  };
-
   const boxOf = ({ x, line, width: wide }: PlacedWords['euros'][number]): Box => ({
     left: x,
     right: x + wide,
@@ -174,11 +207,8 @@ export function placeWords(
       const to = measured ? x + wide + 2 * t : atRight ? width : x + wide;
       const paid = over(from, to).line;
       if (paid.low > line - 22 * t && paid.high < line + 2 * t) return [];
-      const shades = [0, 0.25, 0.5, 0.75, 1].flatMap((part) =>
-        [17, 11, 5].map((above) => shadeAt(from + part * (to - from), line - above * t)),
-      );
-      const [years = null] = shades;
-      if (!shades.every((shade) => shade === years)) return [];
+      const years = groundOf(shape, layout, from, to, { high: line - 17 * t, low: line - 3 * t });
+      if (years === undefined) return [];
       const euro = { text, x, y: line - 6 * t, line, width: wide, years };
       return name && touch(boxOf(euro), name) ? [] : [euro];
     });

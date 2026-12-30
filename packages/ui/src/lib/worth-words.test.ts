@@ -143,6 +143,22 @@ describe('the euros', () => {
     expect(texts(place(shape, wordsOf(2)).euros)).toEqual(['€1,000']);
   });
 
+  it('leave out one that a narrow peak runs through, between two days', () => {
+    const value: Places = [
+      [0, 0.2],
+      [7.096, 0.2],
+      [8.75, 0.8],
+      [10.404, 0.2],
+      [45, 0.2],
+      [80, 0.2],
+      [97, 0.2],
+      [100, 0.9],
+    ];
+    const lines = [{ at: 0.5, text: '€5,000' }];
+    const { euros } = place(shapeOf(value, [[0, 0.1]]), wordsOf(null, { lines }));
+    // At the right the ground lies bare up to the last days.
+    expect(euros.map(({ x, years }) => ({ x, years }))).toEqual([{ x: 331, years: null }]);
+  });
   it('take the shade of their own band and not of the whole stack', () => {
     const shape: WorthShape = {
       ...level(0.9, [[0, 0.05]]),
@@ -508,6 +524,98 @@ describe('any record', () => {
       }
     }
     expect(named).toBeGreaterThan(200);
+  });
+});
+
+describe('the ground under a euro', () => {
+  type Corner = readonly [x: number, y: number];
+  /** The drawn areas, in the order in which they are painted. */
+  const areasOf = (shape: WorthShape, frame: WorthFrame) =>
+    layoutOf(shape, frame).bands.flatMap(({ years, path }) =>
+      path
+        .split('M')
+        .slice(1)
+        .map((area) => {
+          const corners: Corner[] = [];
+          for (const [, letter, first = '', second] of `L${area}`.matchAll(/([LVHZ])([-\d.]*)(?: ([-\d.]+))?/g)) {
+            const [x, y] = corners.at(-1) ?? [0, 0];
+            if (letter === 'L') corners.push([Number(first), Number(second)]);
+            if (letter === 'V') corners.push([x, Number(first)]);
+            if (letter === 'H') corners.push([Number(first), y]);
+          }
+          const across = corners.map(([x]) => x);
+          return { years, corners, left: Math.min(...across), right: Math.max(...across) };
+        }),
+    );
+  type Area = ReturnType<typeof areasOf>[number];
+  /** What is painted last at a place; null for the ground. */
+  const paintedAt = (areas: readonly Area[], x: number, y: number) => {
+    const holds = ({ corners, left, right }: Area) =>
+      x >= left &&
+      x <= right &&
+      corners.reduce((isIn, [ax, ay], at) => {
+        const [bx, by] = corners.at(at - 1) ?? [0, 0];
+        return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !isIn : isIn;
+      }, false);
+    return areas.findLast(holds)?.years ?? null;
+  };
+  /** Few days on slopes, or many near one height with one here and there that stands out; up to three bands. */
+  const random = (count: number) => {
+    let state = 11;
+    const part = () => {
+      state = (state * 48271) % 2147483647;
+      return state / 2147483647;
+    };
+    return Array.from({ length: count }, (): WorthShape => {
+      const [size, swing] = part() < 0.5 ? [3 + Math.floor(part() * 8), 0.8] : [100, 0.06];
+      const [span, many] = [part() < 0.5 ? 90 : 1500, 1 + Math.floor(part() * 3)];
+      const days = Array.from({ length: size }, () => Math.floor(part() * span)).sort((a, b) => a - b);
+      const once = [...new Set(days)];
+      const bands = Array.from({ length: many }, (_, years) => {
+        const begins = part() < 0.5 ? 0 : Math.floor(part() * once.length);
+        const level = (0.3 + part() * 0.7) / many;
+        const values = once.map((_day, at) => {
+          if (at < begins) return 0;
+          return level * (part() < 0.01 ? part() * 1.8 : 1 - part() * swing);
+        });
+        return { years: 9 - years, values };
+      });
+      const points = once.map((day, at) => ({
+        day,
+        value: bands.reduce((sum, { values }) => sum + (values[at] ?? 0), 0),
+      }));
+      const from = once[0] ?? 0;
+      const top = Math.max(1, ...points.map(({ value }) => value));
+      return { from, to: once.at(-1) ?? 0, top, points, bands, steps: [{ day: from, against: part() * top }] };
+    });
+  };
+
+  it('is one and the same at every px of the figures', () => {
+    const seen = { ground: 0, shade: 0 };
+    for (const [index, shape] of [...random(300), ...randomWorths(80, 8).map((chart) => chart.shape)].entries()) {
+      const text = 1 + (index % 3) / 2;
+      const isServer = index % 5 === 0;
+      const frame = frameOf(isServer ? 320 : ([320, 390, 1280][(index % 7) % 3] ?? 390), 206 * text, text, {
+        measured: !isServer,
+      });
+      const lines = [0.25, 0.5].map((at) => ({ at: at * shape.top, text: `€${at * 20},000` }));
+      const { euros } = place(shape, wordsOf(null, { lines }), frame);
+      const areas = areasOf(shape, frame);
+      for (const { text: said, x, y, width, years } of euros) {
+        // On the server the figures are narrower on a wide page, and nearer to its edge.
+        const [from, to] = isServer ? (x === 20 ? [0, x + width] : [x, frame.width]) : [x, x + width];
+        const size = frame.size.small;
+        const heights = [0.72, 0.5, 0.25, 0, -0.2].map((above) => y - above * size);
+        const under = new Set(
+          Array.from({ length: Math.floor(to - from) }, (_, at) => from + 0.5 + at).flatMap((at) =>
+            heights.map((height) => paintedAt(areas, at, height)),
+          ),
+        );
+        expect([...under], `${said} in record ${index}`).toEqual([years]);
+        seen[years === null ? 'ground' : 'shade'] += 1;
+      }
+    }
+    expect(Math.min(seen.ground, seen.shade)).toBeGreaterThan(50);
   });
 });
 
