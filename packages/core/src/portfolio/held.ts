@@ -3,7 +3,18 @@
 import type { CalendarDate, Instant } from '../dates/calendar';
 import { afterFee, afterSale, type CostLeft, costLeft, stillIn, withMore } from '../money/cost-left';
 import { type CurrencyCode, MINOR_UNITS } from '../money/currency';
-import { compare, decimalPlaces, isPositive, type Money, min, minus, plus, sum, type Units } from '../money/decimal';
+import {
+  compare,
+  decimalPlaces,
+  isPositive,
+  type Money,
+  min,
+  minus,
+  plus,
+  round,
+  sum,
+  type Units,
+} from '../money/decimal';
 import { liveEntries } from '../plan/statuses';
 import { defined } from '../result';
 import type { Entry } from '../schema/entry';
@@ -39,7 +50,7 @@ export type HeldPurchase = {
   readonly createdAt: Instant;
   /** Bought. */
   readonly units: Units;
-  /** The amount plus the fee; null when nobody knows it. */
+  /** The amount plus the fee, in whole cents; null when nobody knows it. */
   readonly paid: Money | null;
   readonly heldUnits: Units;
   /** What stands behind `heldUnits`: 0 once none are left, null whenever `paid` is. */
@@ -53,7 +64,7 @@ export type HeldSale = {
   readonly id: EntityId;
   readonly date: CalendarDate;
   readonly units: Units;
-  /** The amount less the fee. */
+  /** The amount less the fee, in whole cents. */
   readonly received: Money;
   /** For the units it took, over the parts whose cost is known. */
   readonly paid: Money;
@@ -90,10 +101,20 @@ type Matching = Pick<HoldingContext, 'lotScope' | 'lotRule'>;
 type Purchase = { readonly entry: Entry; readonly paid: Money | null; cost: CostLeft | null; readonly gone: Leaving[] };
 
 const NO_UNITS = '0' as Units;
+const NO_FEE = '0' as Money;
+
+// An entry can store finer amounts than the currency has. They are rounded here, before anything is worked out from
+// them, so every figure adds up as it is read.
 
 /** A purchase's cost with its fee, null when nobody knows it. */
-function paidFor({ amount, fee }: Entry): Money | null {
-  return amount === null ? null : plus(amount, fee ?? ('0' as Money));
+function paidFor({ amount, fee }: Entry, digits: number): Money | null {
+  return amount === null ? null : round(plus(amount, fee ?? NO_FEE), digits, 'half-even');
+}
+
+/** What a sale brought in, its fee taken off. */
+function receivedFor({ amount, fee }: Entry, digits: number): Money {
+  // The schema refuses a sale without an amount.
+  return round(minus(amount as Money, fee ?? NO_FEE), digits, 'half-even');
 }
 
 /** The units taken from each purchase, one figure each, in the order first taken. */
@@ -143,6 +164,7 @@ export function heldOfCoin(
   const own = liveEntries(entries)
     .filter((entry) => entry.coin === coin)
     .sort(matchingOrder);
+  const digits = MINOR_UNITS[currency];
   const unitDigits = own.reduce(
     (most, { units, received }) => Math.max(most, decimalPlaces(units), decimalPlaces(received ?? units)),
     0,
@@ -178,8 +200,8 @@ export function heldOfCoin(
     const { id, date, units } = entry;
     const role = entryRole(entry.kind);
     if (role === 'purchase') {
-      const paid = paidFor(entry);
-      const cost = paid === null ? null : costLeft(paid, units, MINOR_UNITS[currency], unitDigits);
+      const paid = paidFor(entry, digits);
+      const cost = paid === null ? null : costLeft(paid, units, digits, unitDigits);
       purchases.set(id, { entry, paid, cost, gone: [] });
     } else if (role === 'move') {
       const { takes, fee } = defined(matchedMoves.get(id), 'move');
@@ -194,8 +216,7 @@ export function heldOfCoin(
         purchase.gone.push({ kind: 'sale', by: id, date, units, cost: paid });
         return { purchase: lot, units, paid };
       });
-      // The schema refuses a sale without an amount.
-      const received = minus(entry.amount as Money, entry.fee ?? ('0' as Money));
+      const received = receivedFor(entry, digits);
       const paid = sum(parts.flatMap((part) => part.paid ?? []));
       sales.push({ id, date, units, received, paid, uncosted, uncovered: unmatched, parts });
     }

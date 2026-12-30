@@ -2,13 +2,23 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { aMove, anEntry, BTC, date, ETH, instant, money, restartIds, units } from '../../test/builders';
 import { fullYears } from '../dates/age';
-import { compare, decimal, isPositive, minus, type Price, product, sum, type Units } from '../money/decimal';
+import {
+  compare,
+  decimal,
+  decimalPlaces,
+  isPositive,
+  minus,
+  type Price,
+  product,
+  sum,
+  type Units,
+} from '../money/decimal';
 import type { Entry } from '../schema/entry';
 import type { PriceHistories } from '../schema/prices';
 import { heldRecord } from './held';
 import { matchingOrder } from './lots';
 import { matchUnits } from './matching';
-import { type LastCloses, purchaseYears, type RecordWorth, recordWorth } from './worth';
+import { type LastCloses, purchaseWorth, purchaseYears, type RecordWorth, recordWorth } from './worth';
 
 // docs/DOMAIN.md §3.18, on records drawn as in held.property.test.ts, over more years. Run once with 20,000 records
 // each; the counts here keep them short on CI's runner.
@@ -24,10 +34,10 @@ const drawn = fc.record({
   day: fc.constantFrom(...DAYS),
   createdAt: fc.constantFrom('2026-09-01T09:00:00+00:00', '2026-09-02T09:00:00+00:00'),
   quantity: fc.constantFrom('0.10', '0.5', '1', '1.1', '3', '0.12345678'),
-  amount: fc.constantFrom('0.01', '9.999', '30', '100', '200.01', '10.005'),
+  amount: fc.constantFrom('0.01', '49.9963', '30', '100', '200.01', '10.005'),
   /** A `held` entry's cost. */
-  cost: fc.constantFrom('25.5', '0', null),
-  fee: fc.constantFrom(null, '0', '1', '0.125'),
+  cost: fc.constantFrom('25.5005', '0', null),
+  fee: fc.constantFrom(null, '0', '1', '0.1275'),
   venue: fc.constantFrom(...PLACES, null),
   to: fc.constantFrom(0, 1),
   /** The share of a move's units that arrives. */
@@ -177,7 +187,31 @@ describe('purchaseYears (docs/DOMAIN.md §3.18)', () => {
   });
 });
 
-describe('the figures of §3.18', () => {
+describe('the figures of §3.17 and §3.18', () => {
+  it('have no more decimals than the currency, whatever was stored', () => {
+    fc.assert(
+      fc.property(record, context, closes, (entries, how, last) => {
+        const held = heldRecord(entries, how, 'EUR');
+        const all = recordWorth(held, last, 'EUR');
+        const purchases = held.coins.flatMap((coin) => coin.purchases);
+        const sales = held.coins.flatMap((coin) => coin.sales);
+        const amounts = [
+          ...[held, ...held.coins].flatMap(({ invested, outside }) => [invested, outside]),
+          ...purchases.flatMap(({ paid, invested, gone }) => [paid, invested, ...gone.map((each) => each.cost)]),
+          ...sales.flatMap(({ paid, received, parts }) => [paid, received, ...parts.map((part) => part.paid)]),
+          all.against,
+          ...all.coins.map(({ invested }) => invested),
+          ...[all, ...all.coins, ...purchases.map((each) => purchaseWorth(each, last, 'EUR'))].flatMap(
+            ({ value, difference }) => [value, difference],
+          ),
+          ...purchases.flatMap((each) => purchaseYears(each, HISTORIES, 'EUR', TODAY).map((year) => year.value)),
+        ];
+        expect(amounts.filter((amount) => amount !== null && decimalPlaces(amount) > 2)).toEqual([]);
+      }),
+      RUNS,
+    );
+  });
+
   it('are the same whatever the order the entries are stored in', () => {
     fc.assert(
       fc.property(

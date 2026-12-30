@@ -3,6 +3,7 @@ import { anEntry, BTC, date, ETH, money, units } from '../../test/builders';
 import type { CurrencyCode } from '../money/currency';
 import { decimal, type Price } from '../money/decimal';
 import type { Entry } from '../schema/entry';
+import type { CoinId } from '../schema/ids';
 import type { PriceHistories } from '../schema/prices';
 import { heldRecord } from './held';
 import { type LastCloses, purchaseWorth, purchaseYears, recordWorth } from './worth';
@@ -39,7 +40,7 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
       buy('99.995', '0.00123457'),
       buy('50', '0.00111111', { kind: 'extra', fee: money('0.25') }),
     ];
-    const all = { value: '1847.43', difference: '197.185', percent: '11.9488' };
+    const all = { value: '1847.43', difference: '197.18', percent: '11.9485' };
     expect(worth(AT_45886, ...entries)).toEqual({
       ...all,
       coins: [
@@ -48,13 +49,13 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
           coin: 'BTC',
           units: '0.04026128',
           unknownUnits: '0',
-          invested: '1650.245',
-          average: '40988.3888440705',
+          invested: '1650.25',
+          average: '40988.5130328693',
           price: '45886.13',
         },
       ],
       missing: [],
-      against: '1650.245',
+      against: '1650.25',
     });
   });
 
@@ -135,6 +136,22 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
     const all = worth(closes({ BTC: '10.004', ETH: '10.004' }), buy('10', '1'), buy('10', '1', eth));
     expect(all.coins.map((coin) => coin.value)).toEqual(['10', '10']);
     expect(all).toMatchObject({ value: '20', difference: '0', percent: '0' });
+  });
+
+  it('adds up as it is read when an exchange stored finer amounts', () => {
+    const stored = { kind: 'extra', fee: money('0.13') } as const;
+    const all = worth(
+      closes({ BTC: '45886.13', ETH: '2500.5', SOL: '120' }),
+      buy('49.9963', '0.001', stored),
+      buy('49.9963', '0.02', { ...stored, ...eth }),
+      buy('49.9963', '0.4', { ...stored, coin: 'SOL' as CoinId }),
+    );
+    expect(all.coins.map((coin) => [coin.value, coin.invested, coin.difference])).toEqual([
+      ['45.89', '50.13', '-4.24'],
+      ['50.01', '50.13', '-0.12'],
+      ['48', '50.13', '-2.13'],
+    ]);
+    expect(all).toMatchObject({ value: '143.9', against: '150.39', difference: '-6.49' });
   });
 
   it('takes closes in another currency for none', () => {
