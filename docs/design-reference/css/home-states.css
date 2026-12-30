@@ -8,8 +8,11 @@
 .say-v.is-words > span { font-size: clamp(28px, calc(100cqi * 1.84 / var(--n)), 46px); }
 
 /* what is due, and a rule that changed */
-.due p + p { margin-top: 10px; }
-.due .link { margin-left: 4px; }
+.due p + p { margin-top: 6px; }
+.due .link { margin: -12px 0 -12px 4px; }
+
+/* a coin whose closes begin later than the record */
+.big .counts-from { padding: 2px var(--pad) 0; }
 
 /* the table by year: in a narrow place (large text on a small phone) the cells of a year stand under each other, and each says its column.
    Its sizes are rem, so that it follows the text size a browser is set to */
@@ -17,6 +20,7 @@
 .years th, .years td { font-size: 1rem; }
 .years thead th { font-size: 0.90625rem; }
 .years .is-unsaid { font-size: 0.90625rem; }
+@container (min-width: 17.01rem) and (max-width: 19rem) { .years td + td { padding-left: 8px; } }
 @container (max-width: 17rem) {
   .years, .years tbody, .years tfoot, .years tr, .years th, .years td { display: block; }
   .years thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
