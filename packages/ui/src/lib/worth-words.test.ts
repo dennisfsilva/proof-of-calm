@@ -330,6 +330,128 @@ describe('before a script has measured the page', () => {
   });
 });
 
+describe('what gives way to the name of the line', () => {
+  /** A phone with text at 200 %. */
+  const LARGE = frameOf(320, 412, 2);
+  const lines = [
+    { at: 0.5, text: '€5,000' },
+    { at: 1, text: '€10,000' },
+  ];
+  const steps: Places = [[0, 0.7]];
+  const value: Places = [
+    [0, 0.4],
+    [25, 0.4],
+    [50, 0.42],
+    [75, 0.45],
+    [100, 0.4],
+  ];
+
+  it('is a euro where both have no room, and only the one that is in its way', () => {
+    const { note, euros, name } = place(shapeOf(value, steps), wordsOf(3, { lines }), LARGE);
+    expect(note).not.toBeNull();
+    // The line stands at 163.4 and the stem of the note goes from there to 233: the name is under the line at its left.
+    expect(name?.x).toBeLessThan(240 - 10 - 112);
+    expect(name?.y).toBeGreaterThan(358 - 0.7 * 278);
+    expect(texts(euros)).not.toContain('€5,000');
+  });
+
+  it('is no euro where the name has another place', () => {
+    const { euros, name } = place(shapeOf(value, steps), wordsOf(3, { lines }), frameOf(390));
+    expect(name).not.toBeNull();
+    expect(texts(euros)).toEqual(['€5,000', '€10,000']);
+  });
+
+  it('is the page’s side, which the name crosses as the note may', () => {
+    // The side grows with the text, and the stem in the middle leaves 150 px beside it.
+    const low = shapeOf(evenly(0.225, 0.225), [[0, 0.55]]);
+    const { name } = place(low, wordsOf(2, { lines }), { ...LARGE, side: 40 });
+    expect(name?.x).toBeGreaterThanOrEqual(8);
+    expect(name?.x).toBeLessThan(40);
+    expect((name?.x ?? 0) + 112).toBeLessThanOrEqual(150);
+  });
+});
+
+/** Purchases and some sales at a price that wanders, on an axis that ends at a round amount. */
+function randomRecords(count: number): WorthShape[] {
+  let state = 5;
+  const part = () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
+  return Array.from({ length: count }, () => {
+    const to = [1, 3, 10, 40, 200, 900, 4000][Math.floor(part() * 7)] ?? 1;
+    const pace = Math.ceil(to / 150);
+    const more = Math.floor(part() * (part() < 0.4 ? 3 : 60));
+    const bought = new Set([0, ...Array.from({ length: more }, () => Math.floor((part() * to) / pace) * pace)]);
+    const [swing, drift] = [0.02 + part() * 0.4, (part() - 0.5) * 0.1];
+    let [price, units, paid] = [1, 0, 0];
+    const steps: { day: number; against: number }[] = [];
+    const points = Array.from({ length: Math.ceil(to / pace) + 1 }, (_, at) => {
+      const day = Math.min(to, at * pace);
+      price *= Math.exp((part() - 0.5) * swing + drift);
+      if (bought.has(day)) {
+        const kept = units > 0 && part() < 0.12 ? part() : 1;
+        const amount = kept < 1 ? 0 : 10 ** (part() * 2);
+        [units, paid] = [units * kept + amount / price, paid * kept + amount];
+        steps.push({ day, against: paid });
+      }
+      return { day, value: units * price };
+    });
+    const most = Math.max(...points.map(({ value }) => value), ...steps.map(({ against }) => against));
+    const unit = 10 ** Math.floor(Math.log10(most));
+    const top = ([1, 2, 4, 6, 8].find((times) => times * unit >= most) ?? 10) * unit;
+    return { from: 0, to, top, points, bands: [{ years: 3, values: points.map(({ value }) => value) }], steps };
+  });
+}
+const highestOf = ({ points }: WorthShape) =>
+  points.reduce((most, { value }, at) => (value > (points[most]?.value ?? 0) ? at : most), 0);
+const halves = ({ top }: WorthShape, ...said: readonly string[]) =>
+  said.map((text, at) => ({ at: (top * (at + 1)) / 2, text }));
+
+describe('the name of the line', () => {
+  // The page's side is 1.25rem, and it may be told in px.
+  const frames = [
+    ...[320, 390, 1280].flatMap((width) =>
+      [1, 1.5, 2].flatMap((text) => [20, 20 * text].map((side) => frameOf(width, 206 * text, text, { side }))),
+    ),
+    ...[320, 390, 1280].map((width) => frameOf(width, 206, 1, { measured: false })),
+  ];
+
+  it('stands in every record, on every page', () => {
+    const without = randomRecords(60).flatMap((shape, index) =>
+      frames
+        .filter((frame) => {
+          const words = wordsOf(highestOf(shape), { lines: halves(shape, '€5,000', '€10,000') });
+          return place(shape, words, frame).name === null;
+        })
+        .map(({ width, text, side }) => `record ${index}, ${width} px, text ${text}, side ${side}`),
+    );
+    expect(without).toEqual([]);
+  });
+
+  it('stands for one purchase, whatever it is worth', () => {
+    const parts = [0.15, 0.4, 0.55, 0.7, 0.85, 1];
+    const without = parts.flatMap((paid) =>
+      parts.flatMap((first) =>
+        parts.flatMap((last) =>
+          [0, 1, 2, 3, 4].flatMap((peak) => {
+            const value = evenly(first, last).map(([day, amount], at): [number, number] => [
+              day,
+              Math.min(1, amount + (at === peak ? 0.05 : 0)),
+            ]);
+            const shape = shapeOf(value, [[0, paid]]);
+            const words = wordsOf(highestOf(shape), { lines: halves(shape, '€5,000', '€10,000') });
+            return [20, 40]
+              .filter((side) => place(shape, words, frameOf(320, 412, 2, { side })).name === null)
+              .map((side) => `${paid} paid, worth ${first} to ${last}, ${peak}, side ${side}`);
+          }),
+        ),
+      ),
+    );
+    expect(without).toEqual([]);
+  });
+});
+
 type Box = { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
 
 describe('any record', () => {

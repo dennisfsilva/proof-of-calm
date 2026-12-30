@@ -54,8 +54,8 @@ export type PlacedWords = {
 
 type Box = { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
 
-const touch = (a: Box, b: Box, beside = 0) =>
-  a.left < b.right + beside && a.right > b.left - beside && a.top < b.bottom && a.bottom > b.top;
+const touch = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const widened = (box: Box, by: number): Box => ({ ...box, left: box.left - by, right: box.right + by });
 
 /** From its highest to its lowest place in px, so `high` is the smaller number. */
 type Span = { readonly high: number; readonly low: number };
@@ -130,8 +130,9 @@ export function placeWords(
     return { line, edge };
   };
 
+  /** What stands already. */
   const taken: Box[] = [];
-  const isTaken = (box: Box, beside: number) => taken.some((other) => touch(box, other, beside));
+  const isFree = (box: Box) => !taken.some((other) => touch(box, other));
 
   const placeNote = (): PlacedWords['note'] => {
     const peak = words.highest && layout.at[words.highest.at];
@@ -157,11 +158,17 @@ export function placeWords(
     return shape.bands[tops.findIndex((top) => top <= y)]?.years ?? null;
   };
 
-  const eurosAt = (atRight: boolean): PlacedWords['euros'] =>
+  const boxOf = ({ x, line, width: wide }: PlacedWords['euros'][number]): Box => ({
+    left: x,
+    right: x + wide,
+    top: line - 21 * t,
+    bottom: line + t,
+  });
+  const eurosAt = (atRight: boolean, name: Box | null): PlacedWords['euros'] =>
     words.lines.flatMap(({ at, text }) => {
       const [line, wide] = [layout.y(at), measure.small(text, size.small)];
       const x = atRight ? width - side - wide : side;
-      if (isTaken({ left: x, right: x + wide, top: line - 18 * t, bottom: line - 2 * t }, 8 * t)) return [];
+      if (!isFree(widened({ left: x, right: x + wide, top: line - 18 * t, bottom: line - 2 * t }, 8 * t))) return [];
       // On a wider page the figures take a smaller part of it, and all of that part lies between the edge and here.
       const from = measured ? x - 2 * t : atRight ? x : 0;
       const to = measured ? x + wide + 2 * t : atRight ? width : x + wide;
@@ -171,28 +178,41 @@ export function placeWords(
         [17, 11, 5].map((above) => shadeAt(from + part * (to - from), line - above * t)),
       );
       const [years = null] = shades;
-      return shades.every((shade) => shade === years) ? [{ text, x, y: line - 6 * t, line, width: wide, years }] : [];
+      if (!shades.every((shade) => shade === years)) return [];
+      const euro = { text, x, y: line - 6 * t, line, width: wide, years };
+      return name && touch(boxOf(euro), name) ? [] : [euro];
     });
 
-  const placeName = (): PlacedWords['name'] => {
-    const wide = measure.name(words.name, size.name);
+  /** On the side where more of them have room, the left on a tie. */
+  const placeEuros = (name: Box | null) => {
+    const [left, right] = [eurosAt(false, name), eurosAt(true, name)];
+    return right.length > left.length ? right : left;
+  };
+
+  /** Its `box` is what it keeps free, and the least score is the best place. */
+  type NamePlace = NonNullable<PlacedWords['name']> & { readonly box: Box; readonly score: number };
+  const best = (some: readonly NamePlace[]) =>
+    some.reduce<NamePlace | null>((least, next) => (least && least.score <= next.score ? least : next), null);
+  const wide = measure.name(words.name, size.name);
+  const begins = layout.x(shape.steps[0]?.day ?? Number.POSITIVE_INFINITY);
+  const fromMiddle = (x: number, part: number) => Math.abs(x + wide / 2 - part * width) / width;
+  /** Beside the `euros` that stand already. */
+  const placeName = (euros: PlacedWords['euros']): NamePlace | null => {
+    const blocked = euros.map(boxOf);
+    const hasRoom = (box: Box) => isFree(box) && !blocked.some((other) => touch(box, other));
     const last = width - side - wide;
     const spots = Array.from(
       { length: Math.max(0, Math.floor((last - side) / APART) + 1) },
       (_, at) => side + at * APART,
     );
     if (spots.length === 0) spots.push(Math.max(4 * t, (width - wide) / 2));
-    const begins = layout.x(shape.steps[0]?.day ?? Number.POSITIVE_INFINITY);
-
-    type Try = { readonly score: number; readonly x: number; readonly y: number; readonly tab: Tab | null };
     /** Beside the line on the ground, clear of the grid's lines or across one; then in a tab on the shades. */
-    const tries: Record<'clear' | 'across' | 'whole' | 'anywhere', Try[]> = {
+    const tries: Record<'clear' | 'across' | 'whole' | 'anywhere', NamePlace[]> = {
       clear: [],
       across: [],
       whole: [],
       anywhere: [],
     };
-    const fromMiddle = (x: number, part: number) => Math.abs(x + wide / 2 - part * width) / width;
 
     for (const x of spots.filter((spot) => spot >= begins)) {
       const { line, edge } = over(x - 6 * t, x + wide + 6 * t);
@@ -200,7 +220,8 @@ export function placeWords(
       const below = line.low + 23 * t;
       for (const bottom of [...(line.high - above <= 14 * t ? [above] : []), ...(edge.high >= below ? [below] : [])]) {
         const top = bottom - 18 * t;
-        if (top < 0 || bottom > floor - t || isTaken({ left: x, right: x + wide, top, bottom }, 8 * t)) continue;
+        const box = widened({ left: x, right: x + wide, top, bottom }, 8 * t);
+        if (top < 0 || bottom > floor - t || !hasRoom(box)) continue;
         const isAcross = grid.some((at) => at > top + 2 * t && at < bottom - t);
         const tab = { x: x - 5 * t, y: top + 2 * t, width: wide + 10 * t, height: 16 * t };
         tries[isAcross ? 'across' : 'clear'].push({
@@ -208,38 +229,65 @@ export function placeWords(
           x,
           y: bottom - 4.5 * t,
           tab: isAcross || !measured ? tab : null,
+          box,
         });
       }
     }
-    const best = (some: readonly Try[]) =>
-      some.reduce<Try | null>((least, next) => (least && least.score <= next.score ? least : next), null);
     const beside = best(tries.clear) ?? best(tries.across);
-    if (beside) return { x: beside.x, y: beside.y, tab: beside.tab };
+    if (beside) return beside;
 
     for (const x of spots.filter((spot) => spot >= begins)) {
       const { line, edge } = over(x - 8 * t, x + wide + 8 * t);
       const falls = line.low - line.high;
       for (const isBelow of [false, true]) {
         const top = isBelow ? line.low : line.high - 21 * t;
-        const box = { left: x - 7 * t, right: x + wide + 7 * t, top, bottom: top + 21 * t };
-        if (top < 0 || box.bottom > floor || isTaken(box, 0)) continue;
+        const box = widened({ left: x, right: x + wide, top, bottom: top + 21 * t }, 7 * t);
+        if (top < 0 || box.bottom > floor || !hasRoom(box)) continue;
         const height = 20.5 * t + (isBelow ? 0 : Math.min(falls, 6 * t));
         tries[edge.low <= top - 2 * t ? 'whole' : 'anywhere'].push({
           score: falls * 3 + fromMiddle(x, 0.5) + (isBelow ? 0.6 : 0),
           x,
           y: top + (isBelow ? 15.5 : 14.5) * t,
           tab: { x: box.left, y: top + (isBelow ? 0.5 * t : 0), width: wide + 14 * t, height },
+          box,
         });
       }
     }
-    const onShades = best(tries.whole) ?? best(tries.anywhere);
-    return onShades && { x: onShades.x, y: onShades.y, tab: onShades.tab };
+    return best(tries.whole) ?? best(tries.anywhere);
+  };
+
+  /**
+   * Where a note in large letters leaves no such place on a phone: as near to the page's edge as the note may come, and
+   * away from the line, no further than it must.
+   */
+  const squeezeName = (): NamePlace | null => {
+    const tries: NamePlace[] = [];
+    const [high, beside] = [18 * t, 3 * t];
+    for (let x = Math.max(4 * t, begins); x <= width - 4 * t - wide; x += APART) {
+      const { line } = over(x - beside, x + wide + beside);
+      // A picture of a single day has no line but at its edge.
+      if (line.low < line.high) continue;
+      const put = (top: number, away: number) => {
+        const box = widened({ left: x, right: x + wide, top, bottom: top + high }, beside);
+        const isRoom = top >= 0 && box.bottom <= floor && isFree(box);
+        const tab = { x: box.left, y: top, width: wide + 2 * beside, height: high };
+        if (isRoom) tries.push({ score: line.low - line.high + away, x, y: top + 13.5 * t, tab, box });
+        return isRoom;
+      };
+      const [above, below] = [line.high - 1.5 * t - high, line.low + 1.5 * t];
+      for (let away = 0; away <= above && !put(above - away, away); away += APART);
+      for (let away = 0; below + away + high <= floor && !put(below + away, away); away += APART);
+    }
+    return best(tries);
   };
 
   const note = placeNote();
-  const [left, right] = [eurosAt(false), eurosAt(true)];
-  const euros = right.length > left.length ? right : left;
-  for (const { x, line, width: wide } of euros)
-    taken.push({ left: x, right: x + wide, top: line - 21 * t, bottom: line + t });
-  return { note, euros, name: placeName() };
+  let euros = placeEuros(null);
+  let name = placeName(euros);
+  if (!name) {
+    // Nothing else says what the line is, so the euros give way to its name.
+    name = placeName([]) ?? squeezeName();
+    euros = placeEuros(name?.box ?? null);
+  }
+  return { note, euros, name: name && { x: name.x, y: name.y, tab: name.tab } };
 }
