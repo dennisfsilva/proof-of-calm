@@ -94,6 +94,7 @@ describe('turbo inputs', () => {
       ...messageSources(), // messages/merge.test.ts: the merged files are not stale
       ...filesUnder('packages/app/src/messages'),
       'apps/web/lighthouserc.json', // lighthouse/vercel.test.ts
+      'apps/web/vercel.json', // serve/vercel-local.test.ts: the committed routes
       '.github/workflows/lighthouse-vercel.yml', // lighthouse/vercel.test.ts: the resolve step's allow-list
       '.github/workflows/ci.yml', // lighthouse/workflows.test.ts: the two lighthouse jobs' steps
       '.github/workflows/lighthouse-branch.yml',
