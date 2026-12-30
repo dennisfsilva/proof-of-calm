@@ -168,6 +168,7 @@ const NEEDED: string[] = [
   'Keine eingetragenen Kosten für {coins}, daher lassen „Investiert“ und „Ergebnis“ diese Coins aus.',
   'O plano conserva as moedas de pagamento e de apresentação do ficheiro, que pode alterar em «Regra e venda».',
   'O {product} nunca pede a frase de recuperação, nem moedas, nem dinheiro para as comprar.',
+  'Vender ou trocar moedas, ou pagar com elas, pode dar imposto a pagar, e as regras são diferentes em cada país e mudam.',
 ];
 
 // Each refused sentence, then its rewording, which must pass.

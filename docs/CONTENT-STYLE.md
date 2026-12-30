@@ -462,7 +462,8 @@ The German rows (decided 2026-11-23; the voice is §10):
   `unterliegt keiner Finanzaufsicht`, as Portuguese writes `nem sujeito a qualquer supervisão financeira`.
 - The quoted label „Investiert“ and the Portuguese tab «Regra e venda» are on the allow-list, each
   with its reason, and so is the Portuguese text of `docs/LEGAL.md` §5's fixed scams sentence
-  (`legal.risk.scams.p1`).
+  (`legal.risk.scams.p1`). The Portuguese opening of the Risk page's section on tax is there too
+  (`legal.risk.tax.p1`): `Vender ou trocar moedas` is the subject of its sentence, not a command.
 
 A negation does not lift a ban; say what the app does instead. `Sem alertas` is refused as `alertas de preço` is. There
 is one exception, the landing page's list of what the product leaves out, which names the things themselves (`Price
@@ -1338,10 +1339,11 @@ needs (decided 2026-11-23 under the unattended M2 rule, for the owner to confirm
   `Proof of Calm ist bei keiner Finanzaufsichtsbehörde registriert und unterliegt keiner Finanzaufsicht`;
   the ESAs' warning of 2022-03-17 (ESA 2022 15) in its German version (read in the German PDF on
   esma.europa.eu on 2026-11-25), whose „Sie können das gesamte investierte Geld verlieren.“ a German
-  Risk lead takes, since the official text wins over the glossary's `eingesetzt` row. The German
-  Risk lead and tax paragraph are deleted since 2026-12-10 under ADR-0061 item 4, as their English
-  changed, so the German Risk page shows both in English, marked `lang="en"`; a German lead written
-  again takes that sentence. "Not advice" reads `keine Beratung`, "no financial or tax advice" `keine
+  Risk lead takes, since the official text wins over the glossary's `eingesetzt` row. Since 2026-12-30
+  the German Risk page keeps its German only in the sections on status, the register, an adviser and the
+  warnings; the English of the rest changed, so that German is deleted under ADR-0061 item 4 and the
+  page shows the English, marked `lang="en"`. A German lead written again takes that sentence.
+  "Not advice" reads `keine Beratung`, "no financial or tax advice" `keine
   Anlage- oder Steuerberatung`; a line that says who gives none names the giver, `Die Software gibt
   keine …`, never `Es gibt keine …`, which reads as "there is no advice" (#507). The plan-creation text stays English until counsel approves a German
   one (`docs/LEGAL.md` §4). The Risk page's register sentences (`docs/LEGAL.md` §3.4) name the

@@ -135,21 +135,9 @@ function strayIdentity(owner: Owner, stray = ''): string[] {
 describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   const risk = messages.legal.risk;
 
-  it("ends the Risk lead with LEGAL §4's sentence", () => {
-    expect(risk.lead.endsWith('Use only money you will not need for years.')).toBe(true);
-    expect(risk.lead).not.toContain('afford to lose');
-    expect(text(main('risk'))).toContain('you could lose all the money you put in. Use only money you will not need');
-  });
-
-  // The record page's door line links this page, so its lead names the record first and the plan as an option
-  // (the owner's sitting of 2026-12-10, #772).
-  it('opens the Risk lead with the record, the plan an option', () => {
-    expect(risk.lead).toMatch(
-      /^\{product\} is software for a record of the crypto you bought and how long you have held it; a plan you design is optional\. /,
-    );
-    expect(risk.lead).toContain(
-      "It gives no financial, investment, or tax advice; what you buy, and any plan's coins, amounts, and days, are your own choices.",
-    );
+  it('opens with the loss, in one sentence', () => {
+    expect(risk.lead).toBe('Most crypto-assets are highly volatile; you could lose all the money you put in.');
+    expect(main('risk')).toContain(`<p>${risk.lead}</p>`);
   });
 
   it('no page keeps the pre-launch placeholder', () => {
@@ -163,10 +151,36 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     const page = main('risk');
     expect(page.match(/<h1/g) ?? []).toHaveLength(1);
     const ids = [...page.matchAll(/<section[^>]*aria-labelledby="risk-([a-z]+)-title"/g)].map((match) => match[1]);
-    expect(ids).toEqual(['dca', 'falls', 'custody', 'status', 'tax', 'scams', 'register', 'adviser', 'warnings']);
+    expect(ids).toEqual(['falls', 'software', 'custody', 'status', 'tax', 'scams', 'register', 'adviser', 'warnings']);
     const titles = [...page.matchAll(/<h2 id="risk-([a-z]+)-title"[^>]*>(.*?)<\/h2>/g)].map((match) => match[2]);
-    const sections = risk as unknown as Record<string, { title: string } | undefined>;
-    expect(titles).toEqual(ids.map((id) => sections[id ?? '']?.title));
+    expect(titles.map((title) => text(title ?? ''))).toEqual([
+      'How far coins have fallen',
+      'What Proof of Calm does not do',
+      'Where the coins are',
+      'No supervisor and no compensation scheme',
+      'Tax',
+      'Scams',
+      'Check a provider',
+      'Finding an adviser',
+      'Official warnings',
+    ]);
+    // The name stays on one line in the title.
+    expect(titles[1]).toContain('Proof\u{a0}of\u{a0}Calm');
+  });
+
+  it('says that the falls so far are no limit, above the table', () => {
+    const falls = section(main('risk'), 'falls');
+    expect(paragraphs(falls.slice(0, falls.indexOf('<table')))).toEqual([
+      'Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero.',
+    ]);
+  });
+
+  it('says in one paragraph what the software is, and nothing about a plan', () => {
+    const page = main('risk');
+    expect(paragraphs(section(page, 'software'))).toEqual([
+      'Proof of Calm is software for a record of the crypto you bought and how long you have held it. What you buy is your own choice.',
+    ]);
+    expect(text(page)).not.toMatch(/\bplans?\b/i);
   });
 
   it('lists every row of the cycles file with coin, fall, high and low', () => {
@@ -200,7 +214,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   it('carries the register sentence as §5 words it', () => {
     const register = section(main('risk'), 'register');
     expect(text(register)).toContain(
-      "ESMA keeps a public register of the providers authorised under MiCA: ESMA's register of crypto-asset service providers. Check any provider there before sending money. Proof of Calm is not a provider and is not listed.",
+      'ESMA keeps a public register of the providers authorised under MiCA: ESMA’s register of crypto-asset service providers. Check any provider there before sending money. Proof of Calm is not a provider and is not listed.',
     );
     const esma = RISK_LINKS.find((link) => link.id === 'esma-register');
     expect(register).toContain(`href="${esma?.url}"`);
@@ -247,7 +261,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(files(page('pt-PT'))).toEqual(['_PT']);
   });
 
-  it("states ADR-0039's promise in the scams section and never says the app buys", () => {
+  it("states ADR-0039's promise in the scams section", () => {
     const scams = text(section(main('risk'), 'scams'));
     expect(scams).toContain(
       'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
@@ -256,8 +270,6 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
       'A message that does is not from Proof of Calm, whoever it seems to come from.',
       'Signs of a scam:',
     ]);
-    expect(text(section(main('risk'), 'dca'))).toContain('With a plan, you buy a set amount on a set schedule');
-    expect(risk.dca.p1).not.toMatch(/A plan buys/);
   });
 
   it('holds the promise as a message of its own, and the signs of a scam as a list of three', () => {
@@ -274,21 +286,15 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     ]);
   });
 
-  // A card under review shows neither its rule's words nor its sources (docs/JURISDICTIONS.md §1).
-  it('states what the app shows on tax, except while a rule is under review', () => {
-    const tax = text(section(main('risk'), 'tax'));
-    expect(tax).toContain(
-      'Proof of Calm shows the holding rules of the countries it covers, with their sources and the date each was last reviewed, except while a rule is under review.',
-    );
-    // The record page drops the day under review; the app's M2 Log keeps it (LEGAL §4, Terms' what section).
-    expect(tax).toContain(
-      'Where the country you chose has a holding period, the app shows the day each purchase leaves it; the record page does too, except while the rule is under review.',
-    );
-    // The case is said once, and the paragraph keeps CONTENT-STYLE §1's five sentences.
-    expect(tax).not.toContain('While the rule is under review');
-    expect(sentences(paragraphs(section(main('risk'), 'tax'))[0] ?? '').length).toBeLessThanOrEqual(5);
-    expect(tax).not.toMatch(/your plan has a holding rule/);
-    expect(tax).toContain('This is information, not tax advice.');
+  it('says on tax that rules differ, what this site shows and who can answer, and nothing of the app', () => {
+    const tax = section(main('risk'), 'tax');
+    expect(paragraphs(tax)).toEqual([
+      'Selling, swapping, or spending coins can mean tax to pay, and each country’s rules differ and change.',
+      'This site shows Portugal’s rule, with its source and the day it was checked.',
+      'A tax adviser or your tax authority can tell you what applies to you.',
+    ]);
+    // The app at /app is not open, so no sentence says what it shows.
+    expect(text(tax)).not.toMatch(/\bapp\b|Proof of Calm shows/);
   });
 
   it('throws for risk without site data', () => {
