@@ -98,7 +98,7 @@ const wordsHTML = (w, y0) => {
  */
 function mountStrip(host, o) {
   const { c } = o;
-  let W = 0, cells = [], hand = null, list = o.list, veilOn = null, raf = 0, inside = null;
+  let W = 0, cells = [], hand = null, list = o.list, seen = [], veilOn = null, raf = 0, inside = null;
   const H = () => (typeof o.height === 'function' ? o.height() : o.height);
   host.classList.add('strip');
   host.innerHTML = '<div class="strip-touch"></div>';
@@ -106,10 +106,16 @@ function mountStrip(host, o) {
   const margin = () => { const m = parseFloat(getComputedStyle(host).getPropertyValue('--pad')); return Number.isFinite(m) ? m : 20; };
   const body = (k) => { const g = k.s.year === k.next?.s.year ? seam(Math.min(k.x1 - k.x0, k.next.x1 - k.next.x0)) : { g: 0 }; return Math.max(px(), k.x1 - k.x0 - (g.a === 1 ? g.g : 0)); };
 
+  /* a stripe thinner than a dot of the screen cannot be seen or hit, so it is not drawn: what stands under the strip says how many there are */
+  function inSight() {
+    const sum = list.reduce((n, s) => n + s.cost, 0), dot = px();
+    return list.filter((s) => s.min || s.outline || (s.cost / sum) * W >= dot);
+  }
   function draw() {
     W = host.clientWidth || 390;
+    seen = inSight();
     const h = H(), top = LIFT, full = h + LIFT;
-    cells = layStripes(list, W, o.year ?? (isWide() ? 5 : 3.5));
+    cells = layStripes(seen, W, o.year ?? (isWide() ? 5 : 3.5));
     cells.forEach((k, i) => (k.next = cells[i + 1]));
     let base = '', fine = '', mid = '', alt = '', over = '', run = null;
     const close = () => { if (run && run.x1 > run.x0) base += `<rect class="${tone(run.years)}" x="${n2(run.x0)}" y="${top}" width="${n2(run.x1 - run.x0)}" height="${h}"/>`; run = null; };
@@ -127,14 +133,14 @@ function mountStrip(host, o) {
         else if (g.a) alt += cut(g.g);
       }
       if (w < 2.6 && !seam(w).a && i % 2) alt += `M${n2(k.x0)} ${top}h${n2(w)}v${h}h${n2(-w)}Z`;
-      if (s.up) { const bw = Math.max(body(k), 3), x = n2(within(k.x0 + (w - bw) / 2, 0, W - bw)); over += `<g class="${tone(s.years)}"><rect x="${w >= 3 ? n2(k.x0) : x}" y="${list.length > 1 ? 0 : top}" width="${n2(bw)}" height="${list.length > 1 ? full : h}"/></g>`; }
+      if (s.up) { const bw = Math.max(body(k), 3), x = n2(within(k.x0 + (w - bw) / 2, 0, W - bw)); over += `<g class="${tone(s.years)}"><rect x="${w >= 3 ? n2(k.x0) : x}" y="${seen.length > 1 ? 0 : top}" width="${n2(bw)}" height="${seen.length > 1 ? full : h}"/></g>`; }
     });
     close();
     inside = wordsIn(c, cells, h, { margin: margin(), body });
     const L = o.labels && !inside && !o.bare && cells.length ? yearsOf(cells, W, { size: o.labels, margin: margin() }) : null;
     const below = L ? Math.round((o.typing ? o.labels : L.size) * 1.28 + 7) : 0;
     const words = L ? L.ticks.map((t) => `<rect class="tick${t.named ? ' is-named' : ''}" x="${n2(snap(t.x))}" y="${full}" width="1.5" height="${t.named ? 7 : 5}"/>`).join('') + L.list.map((t) => `<text x="${n2(t.x)}" y="${n2(full + 6 + L.size)}" font-size="${n2(L.size)}">${t.text}</text>`).join('') : '';
-    if (!list.length) over = `<rect class="hollow" y="${top}" width="${W}" height="${h}"/>${o.hollow ? hollowSay(h) : ''}`;
+    if (!seen.length) over = `<rect class="hollow" y="${top}" width="${W}" height="${h}"/>${o.hollow ? hollowSay(h) : ''}`;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${full + below}" width="${W}" height="${full + below}" aria-hidden="true"><defs><clipPath id="${clip}"><rect width="${W}" height="${full}"/></clipPath></defs>
       <g class="base">${base}</g><path class="alt" d="${alt}"/><path class="mid" d="${mid}"/><path class="fine" d="${fine}"/>${over}<g class="ins">${(inside ?? []).map((w) => wordsHTML(w, top)).join('')}</g>
       <rect class="veil" y="0" width="0" height="${full + below}"/><g class="pick" clip-path="url(#${clip})"><rect class="halo" y="0" height="${full}"/><rect class="up" y="0" height="${full}"/><g class="up-in"></g></g>${words}</svg>`;
@@ -172,19 +178,25 @@ function mountStrip(host, o) {
   const clip = 'sc' + ++ids;
   draw();
   if (!document.fonts.check('600 20px Besley') || !document.fonts.check('500 15px "Reference Sans"')) document.fonts.ready.then(() => host.isConnected && draw());
-  const unwatch = onResize(host, draw);
+  const unwatch = onResize(host, () => { const was = seen.length; draw(); if (seen.length !== was) wire(); });
 
-  if (o.follow && list.length) {
+  function wire() {
+    hand?.destroy();
+    hand = null;
+    if (!o.follow || !seen.length) return;
     const F = o.follow, at = (x) => { let b = 0; cells.forEach((k, i) => { if (x >= k.x0 - k.gap / 2) b = i; }); return b; };
-    hand = follow(box, { points: list.length, at, label: F.label, say: (i) => F.say(list[i].p), link: F.link, big: 10,
-      show: (i) => { veil(null); lift(list[i].s?.id ?? list[i].id); F.show(list[i].p); },
+    hand = follow(box, { points: seen.length, at, label: F.label, say: (i) => F.say(seen[i].p), link: F.link, big: 10,
+      show: (i) => { veil(null); lift(seen[i].id); F.show(seen[i].p); },
       rest: () => { lift(o.raise ?? null, true); F.rest(); },
-      open: F.open && ((i) => F.open(list[i].p)) });
+      open: F.open && ((i) => F.open(seen[i].p)) });
     box.classList.toggle('is-link', !!F.open);
   }
+  wire();
   return {
     host, draw, lift, veil, cellOf,
     get cells() { return cells; },
+    /** How many purchases that cost something are too small beside the others to be seen. */
+    get small() { return list.filter((s) => s.cost && !seen.includes(s)).reduce((n, s) => n + (s.p?.group?.length ?? 1), 0); },
     clear: () => hand?.clear(),
     /** Whether the stripes carry their own words; and the promise that no years will stand below them either way. */
     get said() { return !!inside; },
