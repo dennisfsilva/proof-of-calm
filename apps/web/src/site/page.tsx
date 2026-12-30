@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react';
+
+// What stands between the header and the foot of a page of the public site: its title, one sentence, and the rest. One
+// column on a phone; from 900 px the title stands over both columns and the rest keeps to the right one.
+
+/**
+ * The title's size at any width and any size of text. It is never wider than a tenth of the window, so that a long
+ * word fits a small phone, until the reader's own larger text would leave it smaller than the sentence under it.
+ */
+const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,13.5vw)))]';
+
+export function PageMain({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+  return (
+    <main
+      id="main"
+      className="grid flex-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5"
+    >
+      <h1
+        className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2`}
+      >
+        {title}
+      </h1>
+      <p className="mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]">
+        {lead}
+      </p>
+      <div className="mt-8.5 min-[56.25rem]:col-start-2 min-[56.25rem]:mt-11">{children}</div>
+    </main>
+  );
+}
+
+export type Way = { href: string; name: string; line: string };
+
+/** The ways on: where a page leads next, each a name and what is there. */
+export function WaysOn({ label, ways }: { label: string; ways: readonly Way[] }) {
+  return (
+    <nav aria-label={label}>
+      <ul className="border-line border-b">
+        {ways.map(({ href, name, line }) => (
+          <li key={href}>
+            <a
+              href={href}
+              className="group block border-line border-t pt-3.5 pb-3.75 no-underline min-[56.25rem]:grid min-[56.25rem]:grid-cols-2 min-[56.25rem]:items-baseline min-[56.25rem]:gap-x-5 min-[56.25rem]:pt-4.5 min-[56.25rem]:pb-4.75"
+            >
+              <span className="block font-serif font-strong text-title group-hover:underline min-[56.25rem]:text-[1.375rem]">
+                {name}
+              </span>{' '}
+              <span className="mt-0.5 block text-ink-2 min-[56.25rem]:mt-0">{line}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

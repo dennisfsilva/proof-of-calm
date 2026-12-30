@@ -15,7 +15,15 @@
     },
     "frame": {
       "language": "Language",
-      "foot": "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value."
+      "foot": "Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.",
+      "nav": "This site",
+      "tools": "For the tax return",
+      "more": "More pages",
+      "keep": "What to keep",
+      "guide": "The guide to tax in Portugal",
+      "pricing": "Pricing",
+      "help": "Help",
+      "about": "About"
     }
   },
   "legal": {

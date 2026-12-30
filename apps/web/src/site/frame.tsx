@@ -1,0 +1,127 @@
+import { BRAND } from '@proofofcalm/app/lib/brand';
+import { Mark } from '@proofofcalm/ui/components/mark';
+import { TextLink } from '@proofofcalm/ui/components/text-link';
+import type { ReactNode } from 'react';
+import { frontPage, type LegalSlug, legalPath, type PageLanguage, type PageName, pageLink } from '../../lib/site/pages';
+import { siteTranslator } from '../../lib/site-messages';
+
+// The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
+// public pages, so a link appears on every page once its page is built, and a row of links that has none is not there.
+// Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
+
+type FrameLink = { href: string; label: string; current?: boolean; hrefLang?: 'en'; className?: string };
+
+const OTHER = {
+  en: { language: 'pt-PT', name: 'Português' },
+  'pt-PT': { language: 'en', name: 'English' },
+} as const;
+
+/** Said in English on every page (docs/BRAND.md). */
+const MOTTO = 'Proof of work. Proof of stake. Proof of calm.';
+const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
+
+function Links({ links, quiet }: { links: readonly FrameLink[]; quiet: boolean }) {
+  return links.map(({ label, current = false, className = '', ...link }) => (
+    <TextLink
+      key={link.href}
+      {...link}
+      quiet={quiet}
+      aria-current={current ? 'page' : undefined}
+      className={`${EMPHASIS} ${quiet ? 'min-[56.25rem]:text-body' : '[nav>&]:font-medium'} ${className}`}
+    >
+      {label}
+    </TextLink>
+  ));
+}
+
+type SiteFrameProps = {
+  /** The page being read; null for one that is not in the table, as the wrong address is. */
+  page: PageName | null;
+  language: PageLanguage;
+  /** The motto over the foot's sentence: the landing page, Pricing and About alone (docs/UX.md §3). */
+  motto?: boolean;
+  children: ReactNode;
+};
+
+export function SiteFrame({ page, language, motto = false, children }: SiteFrameProps) {
+  const t = siteTranslator('site', language);
+  const legal = siteTranslator('legal', language);
+  const built = (name: PageName, label: string, className = ''): FrameLink[] => {
+    const href = pageLink(name, language);
+    return href === null ? [] : [{ href, label, current: name === page, className }];
+  };
+  // Contact, Privacy and Risk stand on every page, in English where there is no translation yet (docs/LEGAL.md §5).
+  const owed = (name: LegalSlug): FrameLink => ({
+    href: legalPath(name, language),
+    label: legal(`names.${name}`),
+    current: name === page,
+    ...(pageLink(name, language) === null && { hrefLang: 'en' }),
+  });
+  const pricing = built('pricing', t('frame.pricing'));
+  const tools = [...built('keep', t('frame.keep')), ...built('guide', t('frame.guide'))];
+  const more = [
+    ...pricing,
+    ...built('help', t('frame.help')),
+    ...built('about', t('frame.about')),
+    owed('risk'),
+    owed('contact'),
+    owed('privacy'),
+  ];
+  const other = OTHER[language];
+  const otherLanguage = (className: string) => (
+    <TextLink
+      quiet
+      href={(page && pageLink(page, other.language)) ?? frontPage(other.language)}
+      lang={other.language}
+      hrefLang={other.language}
+      className={className}
+    >
+      {other.name}
+    </TextLink>
+  );
+  return (
+    <div className="flex min-h-screen flex-col min-[56.25rem]:[--pad:3.5rem]">
+      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21">
+        <a
+          href={frontPage(language)}
+          aria-current={page === 'landing' ? 'page' : undefined}
+          className="inline-flex min-h-target items-center gap-2.5 font-serif font-strong text-lead tracking-heading no-underline max-[372px]:gap-1.5 max-[372px]:text-body"
+        >
+          <Mark size={30} />
+          {BRAND.name}
+        </a>
+        <nav
+          aria-label={t('frame.nav')}
+          className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7"
+        >
+          <Links quiet links={[...pricing, ...built('help', t('frame.help'), 'max-[56.25rem]:hidden')]} />
+          {otherLanguage('min-[56.25rem]:text-body')}
+        </nav>
+      </header>
+      {children}
+      <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10">
+        <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto] min-[56.25rem]:items-center">
+          <div>
+            {motto && (
+              <p lang="en" className="mb-2 text-balance font-serif font-strong text-title min-[56.25rem]:text-head">
+                {MOTTO}
+              </p>
+            )}
+            <p className="text-balance text-ink-2 text-small">{t('frame.foot')}</p>
+          </div>
+          <div className="grid gap-0.5 min-[56.25rem]:justify-items-end">
+            {tools.length > 0 && (
+              <nav aria-label={t('frame.tools')} className="flex flex-wrap gap-x-5.5">
+                <Links quiet={false} links={tools} />
+              </nav>
+            )}
+            <nav aria-label={t('frame.more')} className="flex flex-wrap gap-x-5.5 min-[56.25rem]:justify-end">
+              <Links quiet={false} links={more} />
+              {otherLanguage('')}
+            </nav>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
