@@ -77,7 +77,7 @@ const ukHTML = (c) => `<div class="site is-${c.lang} is-service">${shortTopHTML(
 function servicePage(c, page) {
   if (c.screen === 'uk') { page.innerHTML = ukHTML(c); return []; }
   const words = LEGAL[c.screen];
-  const body = c.screen === 'notfound' ? waysHTML(c, words.ways, c.t('Ways on', 'Por onde seguir')) : `<p class="service-go"><a class="btn" href="${c.href('home')}">${c.t(...words.app)}</a></p>`;
+  const body = c.screen === 'notfound' ? waysHTML(c, words.ways, c.t('Where to go next', 'Por onde seguir')) : `<p class="service-go"><a class="btn" href="${c.href('home')}">${c.t(...words.app)}</a></p>`;
   const alone = c.screen === 'offline' ? { top: shortTopHTML(), foot: shortFootHTML(c) } : {};
   page.innerHTML = sitePageHTML(c, { cls: 'is-service', title: c.t(...words.title), lead: c.t(...words.lead), body, ...alone });
   return [];

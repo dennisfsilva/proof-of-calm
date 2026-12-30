@@ -396,7 +396,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       [
         ...(new RegExp(`<nav aria-label="${name}">(.*?)</nav>`).exec(page)?.[1] ?? '').matchAll(/<a href="([^"]*)"/g),
       ].map(([, href]) => href);
-    expect(ways(html, 'Ways on')).toEqual(['/']);
+    expect(ways(html, 'Where to go next')).toEqual(['/']);
     const portuguese = renderSitePage('404', assets, data, 'pt-PT');
     expect(portuguese).toContain('<title>Aqui não há nada · Proof of Calm</title>');
     expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/record']);

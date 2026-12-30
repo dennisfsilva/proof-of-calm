@@ -16,7 +16,10 @@ test('a wrong address answers 404 with the page in the new look, no script and n
   expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle('Nothing here · Proof of Calm');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing here');
-  await expect(page.getByRole('navigation', { name: 'Ways on' }).getByRole('link')).toHaveAttribute('href', '/');
+  await expect(page.getByRole('navigation', { name: 'Where to go next' }).getByRole('link')).toHaveAttribute(
+    'href',
+    '/',
+  );
   await expect(page.locator('script')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-look');
   expect(await page.evaluate(cspViolations)).toEqual([]);
