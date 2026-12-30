@@ -241,6 +241,14 @@ describe('the server’s picture', () => {
     expect(faint?.attrs.opacity).toBe(0.17);
     for (const { attrs } of flat(faint?.inside as Shape[])) expect(attrs.width).toMatch(/%$/);
 
+    // After a line, 1 device pixel and 2 by turns: the first of them is the faint one.
+    const thin = [957, 1, 2].map((share) => ({ share }));
+    const { layout, stripes: shapes } = stripPicture(stripes(thin), SERVER_FRAME);
+    const [first, ...others] = flat(seams(shapes).at(-1)?.inside as Shape[]);
+    expect(others).toEqual([]);
+    expect(first?.attrs).toMatchObject({ width: expect.stringMatching(/%$/) });
+    expect(px(first?.attrs.x, 320)).toBeCloseTo(layout.cells[1]?.x0 ?? 0, 1);
+
     const edge = stripPicture(stripes([{ share: 0.002 }, { share: 0.998 }]), SERVER_FRAME);
     const [soft] = flat(seams(edge.stripes)[0]?.inside as Shape[]);
     expect(soft?.attrs).toMatchObject({ width: 1 / 3, transform: 'translate(0)' });
