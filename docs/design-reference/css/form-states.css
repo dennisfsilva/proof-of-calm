@@ -21,6 +21,9 @@ dialog.coins::backdrop { background: none; }
 .coins-none { padding: 20px 0 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .coins-missing { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
 .coins-missing b { font-weight: 650; color: var(--ink); }
+/* the owner's address is still a blank, and it shows (ADR-0052) */
+.coins-ask { display: block; margin-top: 10px; }
+.coins-ask .blank-name { color: var(--ink); }
 #coin-list:not([hidden]) > .coin-row:first-child { margin-top: 8px; }
 @media (min-width: 900px) { dialog.coins { --sheet: var(--raised); left: auto; right: 0; width: 496px; } }
 
@@ -39,6 +42,7 @@ dialog.coins::backdrop { background: none; }
 
 /* ---------- what stands above Save, or in its place ---------- */
 .dock-say { font-size: 16px; line-height: 1.4; font-weight: 600; text-wrap: pretty; }
+.dock .pair .btn { flex: 1 1 auto; width: auto; padding: 0 14px 1px; white-space: nowrap; }
 /* the purchase is no longer there: what stood in the blanks can be read, and no blank asks for anything */
 .is-resting .input { border-color: var(--rule); cursor: default; }
 .is-resting .input:focus-within { outline: 0; border-color: var(--ink); }
