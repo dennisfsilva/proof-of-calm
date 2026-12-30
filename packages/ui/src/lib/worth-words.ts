@@ -4,7 +4,7 @@
 import { clamp } from './chart-geometry';
 import type { Measure } from './strip-years';
 import type { WorthDates } from './worth-dates';
-import type { WorthLayout, WorthShape } from './worth-layout';
+import { JOINED, LONE, type WorthLayout, type WorthShape } from './worth-layout';
 
 export type WorthFrame = {
   readonly width: number;
@@ -74,9 +74,6 @@ type Column = { line: Span; edge: Span };
 
 const APART = 4;
 const columnAt = (x: number) => Math.max(0, Math.floor(x / APART));
-
-/** Days and px, as worth-layout.ts draws: a longer gap is a hole, and what begins before one stands as a bar. */
-const [JOINED, LONE] = [45, 2];
 
 /** Where each band ends at the top, the oldest first. */
 function stacked(layout: WorthLayout, amounts: readonly number[]): readonly number[] {

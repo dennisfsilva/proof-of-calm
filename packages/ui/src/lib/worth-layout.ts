@@ -39,13 +39,13 @@ export type WorthLayout = {
  * Days between two points, which are more than the days without a close: by the month, 27 of those at a month's end put
  * 52 between its points. A month's last closes lie up to 37 apart; across a longer hole a band would invent the closes.
  */
-const JOINED = 45;
+export const JOINED = 45;
 
 /** The least thickness in px of two bands with a seam between them: thinner ones would turn to hatching. */
 const SEAM = 4;
 
 /** The width in px of a point joined on neither side: a purchase made today, or one day between two holes. */
-const LONE = 2;
+export const LONE = 2;
 
 /** Two distances in px closer than this are the same one: the places are fractions, and their last digits are rounded. */
 const SAME = 1e-6;
