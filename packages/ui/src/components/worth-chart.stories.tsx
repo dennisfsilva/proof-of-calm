@@ -273,6 +273,13 @@ export const NarrowWithLargeText: Story = {
 
 export const InPortuguese: Story = {
   render: () => <Pictures className={PHONE} of={TIGHT.map((one) => ({ ...one, lang: 'pt' }))} />,
+  play: async ({ canvasElement }) => {
+    await wordsStandClear(canvasElement);
+    // As the reference writes them: "Mai", "Jan 2026", and a day with its dot, "8 dez.".
+    const named = charts(canvasElement).flatMap((chart) => wordsIn(chart, '[data-slot="worth-days"]'));
+    const other = named.filter(({ text }) => !/^(\d{4}|[A-Z][a-zç]{2}( \d{4})?|\d{1,2} [a-zç]{3}\.)$/.test(text));
+    await expect(other.map(({ text }) => text)).toEqual([]);
+  },
 };
 
 /** Without its amounts a picture keeps every other word in its place. */

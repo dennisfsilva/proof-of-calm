@@ -139,12 +139,12 @@ const SAID = {
   pt: { locale: 'pt-PT', invested: 'Investido', highest: 'Máximo' },
 } as const;
 
-/** "Oct", "out.". */
+/** "Oct", "out". */
 const monthOf = (on: CalendarDate, lang: Lang) => {
   const whole = new Intl.DateTimeFormat(SAID[lang].locale, { month: 'long', timeZone: 'UTC' }).format(new Date(on));
-  return `${whole.slice(0, 3)}${lang === 'pt' ? '.' : ''}`;
+  return whole.slice(0, 3);
 };
-/** Where nothing stands before it: "Out. 2025". */
+/** Where no day stands before it: "Out 2025". */
 const alone = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** What Home gives the chart for a record: its shape in a range, and the words with it. */
@@ -161,7 +161,7 @@ export function worthOf(
 
   const { locale, invested, highest } = SAID[lang];
   const euros = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const day = (on: CalendarDate) => `${dateParts(on).day} ${monthOf(on, lang)}`;
+  const day = (on: CalendarDate) => `${dateParts(on).day} ${monthOf(on, lang)}${lang === 'pt' ? '.' : ''}`;
   const monthAndYear = (on: CalendarDate) => alone(`${monthOf(on, lang)} ${dateParts(on).year}`);
   const { kind, all, steps } = drawing.dates;
   const nameOf = (on: CalendarDate) => {
