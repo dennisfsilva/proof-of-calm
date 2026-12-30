@@ -21,3 +21,19 @@
 .reasons { padding: 0 32px 12px 0; }
 .reasons li { padding: 9px 0; color: var(--ink2); text-wrap: pretty; }
 .reasons li + li { border-top: 1px solid var(--rule); }
+
+/* two ways to bring a backup in, each with what it does under it */
+.either { display: grid; gap: 18px; width: 100%; }
+.either .btn { width: 100%; }
+.either .quiet { margin-top: 8px; }
+@media (min-width: 900px) { .either { grid-template-columns: 1fr 1fr; } }
+
+/* one tax year: a second file under the first */
+.tax-in { display: grid; gap: 14px; justify-items: start; padding: 4px 0 20px; }
+.tax-in > * { max-width: 100%; }
+.tax-in > .paper, .tax-in > .field-row { width: 100%; }
+.fold .tax-in p { padding: 0; }
+.tax-in > p:not(.quiet) { color: var(--ink); }
+.paper .is-group th { padding-top: 12px; text-align: left; font-weight: 600; white-space: normal; }
+.paper thead + tbody .is-group th { border-top-color: var(--rule2); }
+@media (max-width: 899px) { .tax-in > .btn { width: 100%; } }
