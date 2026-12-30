@@ -41,6 +41,14 @@ const YEAR_RULES = {
   },
 };
 const byYear = (c) => c.country in YEAR_RULES;
+/** Where the time held changes nothing: the source the country's profile names for it (packages/content/jurisdictions, ruleSources.holdingRule), and who published it. */
+const NO_RULE = {
+  es: ['es', 'Manual práctico Renta 2025: Compra y venta de monedas virtuales: tributación en el IRPF del inversor', 'Agencia Tributaria'],
+  fr: ['fr', 'Comment déclarer les plus ou moins-values sur cessions d’actifs numériques ?', 'Direction générale des Finances publiques'],
+  ie: ['en', 'Tax and Duty Manual Part 02-01-03: Taxation of Crypto-Asset Transactions', 'Revenue Commissioners'],
+  it: ['it', 'Circolare n. 30/E del 27 ottobre 2023: Trattamento fiscale delle cripto-attività', 'Agenzia delle Entrate'],
+  nl: ['nl', 'Moet ik aangifte doen en belasting betalen over mijn crypto’s?', 'Belastingdienst'],
+};
 const hasRule = (c) => c.rule || byYear(c);
 /** While a rule is checked again its dates are gone, and with them the counts that rest on them. Ages stay. */
 const isDated = (c) => hasRule(c) && c.state !== 'review';
@@ -48,24 +56,29 @@ const isDated = (c) => hasRule(c) && c.state !== 'review';
 const ruleDay = (c, p) => (byYear(c) ? POC.addDays(POC.addYears(p.date, 1), 1) : POC.addDays(p.date, 365));
 const ruleOver = (c, p, on = c.M.today) => ruleDay(c, p) <= on;
 const longHeld = (c) => (byYear(c) ? c.t('Held for more than a year', 'Com mais de um ano') : c.t('Held for 365 days or more', 'Com 365 dias ou mais'));
-function lawHTML(c, p = null) {
-  const alone = (say) => `<div class="rule"><p>${say}</p></div>`, k = c.country;
-  if (c.ruleKind === 'none') return alone(c.t(`${Cap(c.w.inCountry[k])}, how long crypto is held makes no difference to its tax.`, `${Cap(c.w.inCountry[k])}, o tempo de posse da cripto não muda o imposto.`));
-  if (!hasRule(c)) return alone(c.t('No rule is shown for your country, because none has been checked.', 'Não aparece nenhuma regra para o teu país, porque nenhuma foi verificada.'));
-  const Y = YEAR_RULES[k], checked = c.f.date(Y ? Y.checked : '2026-12-24');
-  if (!isDated(c)) return alone(c.t(`The rule ${c.w.ofCountry[k]} is being checked again, so its dates are not shown. Last checked ${checked}.`, `A regra ${c.w.ofCountry[k]} está a ser verificada de novo, por isso as datas não aparecem. Verificada pela última vez a ${checked}.`));
+/** `next`: on Plan, the purchase the next date is of, which a draft law can reach as well. */
+function lawHTML(c, p = null, next = null) {
+  const alone = (say) => `<div class="rule"><p>${say}</p></div>`, k = c.country, none = NO_RULE[k];
+  if (!hasRule(c) && !none) return alone(c.t('No tax rule is shown for your country, because none has been checked.', 'Não aparece nenhuma regra fiscal para o teu país, porque nenhuma foi verificada.'));
+  const Y = YEAR_RULES[k], checked = c.f.date(Y ? Y.checked : none ? '2026-11-05' : '2026-12-24'), on = c.t(`Checked ${checked}.`, `Verificado a ${checked}.`);
+  if (c.state === 'review') return alone(c.t(`The tax rule ${c.w.ofCountry[k]} is being checked again, so the dates that come from it are left out for now. Last checked ${checked}.`, `A regra fiscal ${c.w.ofCountry[k]} está a ser verificada de novo, por isso as datas que dependem dela não aparecem por agora. Verificada pela última vez a ${checked}.`));
+  if (none) {
+    const title = `<span lang="${none[0]}">${none[1]}</span>`, by = `<span lang="${none[0]}">${none[2]}</span>`;
+    return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(`${Cap(c.w.inCountry[k])}, how long crypto is held makes no difference to its tax.`, `${Cap(c.w.inCountry[k])}, ter a cripto há mais ou menos tempo não faz diferença no imposto.`), more: c.w.rule.more, full: [c.t(`“${title}”, ${by}.`, `«${title}», ${by}.`), on] } } });
+  }
   const got = p && isGift(p) ? c.t('Counted from the day you got it.', 'Contado desde o dia em que a recebeste.') : '';
   if (!Y) return p ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p), got) : ruleHTML(c);
-  const D = p && c.f.date(ruleDay(c, p)), day = !p ? '' : ruleOver(c, p) ? c.t(`More than a year since ${D}.`, `Mais de um ano desde ${D}.`) : c.t(`More than a year from ${D}.`, `Mais de um ano a partir de ${D}.`);
+  const D = p && c.f.date(ruleDay(c, p)), day = !p ? '' : ruleOver(c, p) ? c.t(`Turned more than a year old on ${D}.`, `Passou a ter mais de um ano a ${D}.`) : c.t(`Turns more than a year old on ${D}.`, `Passa a ter mais de um ano a ${D}.`);
   /* the draft of 30 September 2026 (de.json, pendingChanges): docs/LEGAL.md, "Dates for Germany", asks for this mark on every purchase it would reach */
-  const draft = k === 'de' && p?.date >= '2027-01-01' ? c.t('A draft law would end this for crypto bought from 2027 on. It is not law yet.', 'Um anteprojeto de lei acabaria com isto para a cripto comprada a partir de 2027. Ainda não é lei.') : '';
-  return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(...Y.plain) + (draft && `</p><p class="rule-draft">${draft}`), more: c.w.rule.more, full: [...Y.full[c.lang], c.t(`Checked ${checked}.`, `Verificado a ${checked}.`)] } } }, day, '', got);
+  const of = c.f.date('2026-09-30'), draft = k === 'de' && (p ?? next)?.date >= '2027-01-01' ? c.t(`A draft by the German finance ministry, of ${of}, would end this for crypto bought from 2027 on. It is not law yet.`, `Um anteprojeto do Ministério das Finanças alemão, de ${of}, acabaria com isto para a cripto comprada a partir de 2027. Ainda não é lei.`) : '';
+  return ruleHTML({ ...c, w: { ...c.w, rule: { plain: c.t(...Y.plain) + (draft && `</p><p class="rule-draft">${draft}`), more: c.w.rule.more, full: [...Y.full[c.lang], on] } } }, day, '', got);
 }
-/** Two states of a purchase stand on another day than the demo's: the day a year is full, and January 2027, for the draft law. */
-function onItsDay(c) {
+/** Two states of a purchase stand on another day than the demo's: the day a year is full, and January 2027, for the draft law. Plan
+    names the next purchase to pass the year, so there the day is late in 2027, when the one of January is next. */
+function onItsDay(c, today = '2027-01-20') {
   if (c.state === 'draft') { /* the last purchase stands in for one of January, with its own figures: there is no close of 2027 to draw from */
-    const old = c.M.held.at(-1), p = { ...old, date: '2027-01-04', day365: POC.addDays('2027-01-04', 365), past365: false, age: POC.age('2027-01-04', '2027-01-20') };
-    return { ...c, arg: p.id, M: { ...c.M, today: '2027-01-20', purchases: c.M.purchases.map((q) => (q === old ? p : q)), held: [...c.M.held.slice(0, -1), p] } };
+    const old = c.M.held.at(-1), p = { ...old, date: '2027-01-04', day365: POC.addDays('2027-01-04', 365), past365: false, age: POC.age('2027-01-04', today) };
+    return { ...c, arg: p.id, M: { ...c.M, today, purchases: c.M.purchases.map((q) => (q === old ? p : q)), held: [...c.M.held.slice(0, -1), p] } };
   }
   const day = c.state === 'waiting' && c.birthdaysOf(oneOf(c)).at(-1)?.date;
   if (!day) return priced(c);
@@ -246,11 +259,12 @@ function mountTransactions(c, root) {
 /** The planner's plan was a split over several coins and this one is one coin, so it stays behind, and the empty plan says so. */
 const earlierPlan = (c) => (c.state === 'oldplan' ? `<p>${c.t('Your earlier plan had 3 coins. A plan here is one coin and one amount, so it was not carried over. It stays in your backups.', 'O teu plano anterior tinha 3 moedas. Aqui um plano é uma moeda e um montante, por isso não passou para cá. Continua nas tuas cópias de segurança.')}</p>` : '');
 function planHTML(c) {
+  if (c.state === 'draft' && c.M.held.length) c = onItsDay(c, '2027-12-20');
   const M = c.state === 'oldplan' ? { ...c.M, plan: null } : c.M, say = c.t('A plan is a reminder you set for yourself. Nothing is ever bought for you.', 'Um plano é um lembrete que tu defines. Nada se compra sozinho.');
   const young = M.held.filter((p) => !ruleOver(c, p)).sort((a, b) => (a.date < b.date ? -1 : 1));
   const dates = `<a class="link is-small" href="${c.href('calendar')}">${c.t('Add to calendar', 'Adicionar ao calendário')}</a>`;
   const over = M.held.length - young.length;
-  const later = hasRule(c) && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${byYear(c) ? c.t('More than a year', 'Mais de um ano') : c.t('365 days', '365 dias')}</h2>${isDated(c) ? facts([[byYear(c) ? c.t('Purchases held for more than a year', 'Compras com mais de um ano') : c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [byYear(c) ? c.t('The next one', 'A próxima') : c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(ruleDay(c, young[0]))]]) : ''}${lawHTML(c)}</section>` : '';
+  const later = hasRule(c) && M.held.length ? `<section class="ahead-of" aria-labelledby="h-365"><h2 id="h-365">${byYear(c) ? c.t('More than a year', 'Mais de um ano') : c.t('365 days', '365 dias')}</h2>${isDated(c) ? facts([[byYear(c) ? c.t('Purchases held for more than a year', 'Compras com mais de um ano') : c.t('Purchases held 365 days or more', 'Compras com 365 dias ou mais'), c.t(`${c.f.count(over)} of ${c.f.count(M.held.length)}`, `${c.f.count(over)} de ${c.f.count(M.held.length)}`)], young.length && [byYear(c) ? c.t('The next one', 'A próxima') : c.t('Next to turn 365 days old', 'A próxima a fazê-los'), c.f.date(ruleDay(c, young[0]))]]) : ''}${lawHTML(c, null, young[0])}</section>` : '';
   const top = !M.plan ? `<p class="plan-big">${c.t('No buy day. Not everyone needs one.', 'Sem dia de compra. Nem toda a gente precisa de um.')}</p><p>${say}</p>${earlierPlan(c)}<a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>` : (() => {
     const by = M.purchases.filter((p) => p.plan), paid = by.reduce((n, p) => n + p.paid, 0), next = nextBuyDay(M);
     return `<p class="plan-big">${held(c, (c) => c.t(`${planAmount(c, M)} of ${POC.name[M.plan.coin]}, on the ${c.f.nth(M.plan.day)} of every month.`, `${planAmount(c, M)} de ${POC.name[M.plan.coin]}, no dia ${M.plan.day} de cada mês.`))}</p>${dueHTML(c, M)}

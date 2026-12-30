@@ -77,7 +77,7 @@ const asksCountry = (c) => c.country === 'none' || (!own.countryOk && (own.liste
 /** The eight countries and "Another country", which opens the question of the currency. `on` is the one that is chosen already. */
 const countriesHTML = (c, { tag = 'h2', on = '' } = {}) => {
   const open = own.abroad || on === 'xx', pressed = (x) => (on ? ` aria-pressed="${x}"` : '');
-  return `<div class="which"><${tag} class="which-q" id="q-country">${c.t('Which country are you in?', 'Em que país estás?')}</${tag}><p class="quiet">${c.t('It sets the currency and the rule that is shown.', 'Define a moeda e a regra que aparece.')}</p>
+  return `<div class="which"><${tag} class="which-q" id="q-country">${c.t('Which country are you in?', 'Em que país estás?')}</${tag}><p class="quiet">${c.t('It sets the currency and the tax rule you see.', 'Define em que moeda vês os valores, e a regra fiscal que aparece.')}</p>
     <div class="which-list" role="group" aria-labelledby="q-country">${COUNTRIES.map((k) => `<button type="button" class="btn is-plain is-small" data-choose="${k}"${pressed(k === on)}>${Cap(c.w.countries[k])}</button>`).join('')}<button type="button" class="btn is-plain is-small" data-choose="xx" aria-expanded="${open}">${c.w.countries.xx}</button></div>
     ${open ? `<p class="which-q" id="q-money">${c.t('And your currency?', 'E a tua moeda?')}</p><div class="which-list" role="group" aria-labelledby="q-money">${Object.entries(CURRENCIES(c)).map(([k, n]) => `<button type="button" class="btn is-plain is-small" data-money="${k}"${pressed(k === own.currency)}>${n}</button>`).join('')}</div>` : ''}</div>`;
 };

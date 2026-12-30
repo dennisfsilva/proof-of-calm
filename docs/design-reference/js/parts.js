@@ -235,7 +235,7 @@ function dueHTML(c, M) {
   }
   /* no change is invented: its day and its sentence are blanks that can be seen, as on the site's pages */
   const of = c.w.ofCountry[c.country], blank = (x) => `<span class="blank-name">[${x}]</span>`;
-  if (c.state === 'rulechange' && of) lines.push(`<p>${c.t(`The rule ${of} changed on ${blank('day')}: ${blank('one sentence from the country’s profile')}.`, `A regra ${of} mudou a ${blank('dia')}: ${blank('uma frase do perfil do país')}.`)} <button type="button" class="link is-small" data-act="state:">${c.w.close}</button></p>`);
+  if (c.state === 'rulechange' && of) lines.push(`<p>${c.t(`The tax rule ${of} changed on ${blank('day')}: ${blank('one sentence from the country’s profile')}.`, `A regra fiscal ${of} mudou a ${blank('dia')}: ${blank('uma frase do perfil do país')}.`)}${hasRule(c) ? c.t(' The dates here already follow it.', ' As datas aqui já a seguem.') : ''} <button type="button" class="link is-small" data-act="state:">${c.w.close}</button></p>`);
   return lines.length ? `<section class="due">${lines.join('')}</section>` : '';
 }
 const nextBuyDay = (M) => { let d = M.today.slice(0, 8) + String(M.plan.day).padStart(2, '0'); if (d <= M.today) d = POC.addMonths(d, 1); return d; };
