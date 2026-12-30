@@ -176,12 +176,25 @@ function drawnOf({ entries, histories, closes, range, most }: World, stored: rea
   return { view, bands, drawing: worthDrawing(view, bands, TODAY, most) };
 }
 
+/** A purchase dated after today and no price: nothing to draw. Tried in every run, since few drawn worlds are like it. */
+const NO_POINT: World = {
+  entries: [anEntry({ slot: null, kind: 'extra', coin: BTC.id, date: addDays(TODAY, 1) })],
+  histories: { currency: 'EUR', coins: {} },
+  closes: { currency: 'EUR', coins: {} },
+  range: 'all',
+  most: 2,
+};
+
 describe('worthDrawing (docs/DOMAIN.md §3.20)', () => {
   it('gives parts of the axis that are the amounts again, to half a millionth of it', () => {
     fc.assert(
       fc.property(world, (one) => {
         const { view, bands, drawing } = drawnOf(one);
-        if (drawing === null) return expect(view.points).toEqual([]);
+        if (drawing === null) {
+          // Without its value: a property that returns anything but true or nothing fails, whatever was expected.
+          expect(view.points).toEqual([]);
+          return;
+        }
         const { shape, lines } = drawing;
         const top = defined(lines.at(-1), 'line').amount;
         const most = product<Money>(top, decimal<Ratio>('0.0000005'));
@@ -202,7 +215,7 @@ describe('worthDrawing (docs/DOMAIN.md §3.20)', () => {
         const reached = max(money('0'), ...view.points.map(({ value }) => value), ...view.steps.map((s) => s.against));
         expect(lines.map((line) => line.amount)).toEqual(moneyLines(reached, one.most));
       }),
-      RECORD_RUNS,
+      { ...RECORD_RUNS, examples: [[NO_POINT]] },
     );
   });
 
