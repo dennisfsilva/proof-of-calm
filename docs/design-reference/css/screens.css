@@ -88,7 +88,7 @@
 .list-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .cols { display: none; }
 section.year + section.year { margin-top: 22px; }
-@media (max-width: 899px) { .cols + section.year { margin-top: 12px; } }
+@media (max-width: 1239px) { .cols + section.year { margin-top: 12px; } }
 section.year h3 { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 7px; }
 section.year h3 .quiet { font: 400 15px/1.3 var(--sans); }
 details.year { border-top: 1px solid var(--rule); }
@@ -143,7 +143,7 @@ details.year .rows { padding-bottom: 14px; }
 .tx-w, .tx-u { font-size: 14.5px; line-height: 20px; color: var(--ink2); }
 .tx-w { grid-column: 2; grid-row: 2; }
 .tx-u { grid-column: 3; grid-row: 2; text-align: right; }
-@media (max-width: 899px) { .tx.is-move .tx-u { grid-row: 1; font-size: 15.5px; } .tx.is-move .tx-w { grid-column: 2 / 4; } }
+@media (max-width: 999px) { .tx.is-move .tx-u { grid-row: 1; font-size: 15.5px; } .tx.is-move .tx-w { grid-column: 2 / 4; } }
 .tx-note { grid-column: 2 / 4; font-size: 14.5px; line-height: 20px; color: var(--ink2); padding-top: 3px; }
 .plan { padding: var(--start) var(--pad) 0; display: grid; gap: 18px; justify-items: start; }
 .plan-big { font: 650 30px/1.16 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
@@ -282,18 +282,6 @@ html:has(.dock), .sheet { scroll-padding: 70px 0 96px; }
 
   .h-coins { grid-template-columns: 1fr 1fr; gap: 8px 64px; }
   .holdings { gap: 30px; }
-  .cols, .h-list .row { display: grid; grid-template-columns: 244px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 104px 14px; column-gap: 16px; align-items: center; }
-  .cols { font-size: 14.5px; color: var(--ink2); padding: 0 0 8px; }
-  .c-age, .h-list .row-age { grid-column: 2; }
-  .c-date, .h-list .row-date { grid-column: 3; grid-row: 1; }
-  .c-365, .h-list .row-365 { grid-column: 4; grid-row: 1; }
-  .c-units, .h-list .row-units { grid-column: 5; grid-row: 1; text-align: right; }
-  .c-paid, .h-list .row-paid { grid-column: 6; grid-row: 1; text-align: right; }
-  .h-list .row { padding: 8px 0 9px; }
-  .h-list .row-date, .h-list .row-365, .h-list .row-units { font-size: 15.5px; }
-  /* here the head of the column says it, and the words stay for ears */
-  .h-list .row-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .h-list details.year > summary { grid-template-columns: 244px 70px 1fr auto 20px; column-gap: 16px; }
 
   .marks-say, .marks-end { max-width: 760px; }
   .shades li { grid-template-columns: 240px 1fr auto; padding: 9px 18px 10px; }
@@ -307,13 +295,30 @@ html:has(.dock), .sheet { scroll-padding: 70px 0 96px; }
   .big > .by-year { grid-column: 2; margin-left: 32px; }
   .big.is-young .told { max-width: 640px; }
 
+  .plan { padding-right: 32px; }
+  .plan-big { font-size: 40px; }
+  .settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 64px; }
+}
+/* a list gets its columns only where they all have room; until then its rows are a tablet's */
+@media (min-width: 1000px) {
   .tx { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) 130px 14px; align-items: baseline; }
   .tx-w { grid-column: 3; grid-row: 1; font-size: 15.5px; }
   .tx-u { grid-column: 4; grid-row: 1; font-size: 15.5px; }
   .tx-m { grid-column: 5; grid-row: 1; }
-  .plan { padding-right: 32px; }
-  .plan-big { font-size: 40px; }
-  .settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 64px; }
+}
+@media (min-width: 1240px) { /* isTable in js/base.js */
+  .cols, .h-list .row { display: grid; grid-template-columns: 244px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 104px 14px; column-gap: 16px; align-items: center; }
+  .cols { font-size: 14.5px; color: var(--ink2); padding: 0 0 8px; }
+  .c-age, .h-list .row-age { grid-column: 2; }
+  .c-date, .h-list .row-date { grid-column: 3; grid-row: 1; }
+  .c-365, .h-list .row-365 { grid-column: 4; grid-row: 1; }
+  .c-units, .h-list .row-units { grid-column: 5; grid-row: 1; text-align: right; }
+  .c-paid, .h-list .row-paid { grid-column: 6; grid-row: 1; text-align: right; }
+  .h-list .row { padding: 8px 0 9px; }
+  .h-list .row-date, .h-list .row-365, .h-list .row-units { font-size: 15.5px; }
+  /* here the head of the column says it, and the words stay for ears */
+  .h-list .row-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .h-list details.year > summary { grid-template-columns: 244px 70px 1fr auto 20px; column-gap: 16px; }
 }
 
 /* ---------- the narrowest phones ---------- */
