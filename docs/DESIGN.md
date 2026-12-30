@@ -703,8 +703,10 @@ items only (an item wider than the line wraps inside its own box) and no line st
 **The public site's frame** (`apps/web/src/site/frame.tsx`; what it links: `docs/UX.md` §3) stands around every new page.
 The header holds the mark and the name, one link to the front page, then the links "This site", which wrap under the name
 when the text is large. The foot holds what Proof of Calm is not, then the links "For the tax return" and "More pages".
-Nothing stands between two links but room, and each is 44 px high. The link of the page being read is in ink at 650. A link
-appears when its page is built, on every page at once, and a row with no link is not there.
+Nothing stands between two links but room, and each is a target of 44 × 44 px: a link has 8 px of its own at each side,
+6 px in the header below 372 px, taken from the gap, so a short word such as "Risk" is wide enough and no two targets
+meet. The link of the page being read is in ink at 650. A link appears when its page is built, on every page at once, and a
+row with no link is not there.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice

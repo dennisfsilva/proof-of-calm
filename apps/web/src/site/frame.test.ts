@@ -100,6 +100,20 @@ describe('the frame of the public site', () => {
     }
   });
 
+  it('gives every link of the header and the foot room at its sides, so a short word is a target as well', () => {
+    buildAll();
+    for (const language of ['en', 'pt-PT'] as const) {
+      const [header, ...foot] = navs(frame(null, language)).map(([, links]) =>
+        links.map(({ attributes }) => /\bclass="([^"]*)"/.exec(attributes)?.[1]?.split(' ')),
+      );
+      for (const classes of [...(header ?? []), ...foot.flat()])
+        expect(classes).toEqual(expect.arrayContaining(['-mx-2', 'px-2']));
+      // The header's gap is 12 px on the narrowest screens: two neighbours at 8 px each would lie over each other.
+      for (const classes of header ?? [])
+        expect(classes).toEqual(expect.arrayContaining(['max-[372px]:-mx-1.5', 'max-[372px]:px-1.5']));
+    }
+  });
+
   it('leads the name to the front page of its language', () => {
     const name = (language: PageLanguage) => linksOf(frame('contact', language))[0];
     expect(name('en')).toMatchObject({ href: '/', label: 'Proof of Calm' });
