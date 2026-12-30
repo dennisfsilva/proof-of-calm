@@ -298,8 +298,8 @@ changes, and Save is always in the same place, above the keyboard.
 - "Add a note" is folded in every form. The coin is chosen in a search, whose last line is "Missing a coin?".
 - A sale or a transfer of more units than the record has at that place on that day is not saved. The error says how many
   there are, and that a purchase or a transfer is missing (ADR-0072 item 17).
-- An entry that a later one depends on cannot be taken away: "The sale of 14 August 2025 needs these units. Change or
-  delete that sale first." A change that would leave a later one short is not saved, and the error says by how much.
+- An entry that a later one depends on cannot be taken away or made smaller: "That would leave the sale of 14 August 2025
+  short by 0.02 ETH. Correct one of the two, or add the purchase that is missing."
 
 ### Import
 
@@ -315,7 +315,7 @@ changes, and Save is always in the same place, above the keyboard.
 
 | The question | What each answer does | Until somebody answers |
 |---|---|---|
-| Is this one you already have? | The same one: the file's figures take the place of what was typed. Another one: it is added | It is left out |
+| Is this one you already have? | The same one: the file's figures take the place of what was typed, and undoing the import brings that back. Another one: it is added | It is left out |
 | Is this the same place as one in the record? | Yes: the two become one place. No: they stay two | They stay two places |
 | Where did the coins that left the exchange go? | To a wallet of mine: a transfer. I sold it or paid with it: a sale, and after the import the person writes down what they got | It is marked in Transactions, and the coins count as still at the exchange |
 
