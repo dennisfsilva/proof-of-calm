@@ -111,15 +111,9 @@ const serwist: Serwist = new Serwist({
 
 serwist.addEventListeners();
 
-// A worker built before the `pages` route dropped the fragment kept a navigation under its full URL, purchase date
-// included, and nothing else removes that key (WebKit even keeps it on a later put of the bare page): the activating
-// worker deletes every `pages` key with a fragment, by its stored request, and leaves the rest of the cache alone.
+// The activating worker drops every kept page. A page from the build before names a stylesheet the new precache no longer
+// holds, so offline it would stand without its look; and a worker built before the `pages` route dropped the fragment
+// kept a purchase date in a key, which nothing else removes (WebKit even keeps it on a later put of the bare page).
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      if (!(await caches.has(PAGES))) return;
-      const pages = await caches.open(PAGES);
-      for (const request of await pages.keys()) if (request.url.includes('#')) await pages.delete(request);
-    })(),
-  );
+  event.waitUntil(caches.delete(PAGES));
 });

@@ -43,7 +43,8 @@ test('each app answers with its own document, and a trailing slash answers 308 t
   record('308 headers', Object.keys(redirect.headers()).sort().join(', '));
 });
 
-// S24 (ADR-0045, Deviations recorded on 2026-12-30): a page is never older than the scripts and styles it names.
+// S24 (ADR-0045, Deviations recorded on 2026-12-30): the deployment's answer has a browser ask for the page again on
+// every visit. The copies the worker keeps for offline are offline.spec.ts's.
 test('a site page is asked for again on every visit', async ({ request }) => {
   const response = await request.get('/risk');
   expect(response.status()).toBe(200);

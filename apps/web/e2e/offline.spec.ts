@@ -224,6 +224,56 @@ test('the worker precaches no island, keeps no fragment in its pages keys, and s
   await goOnline(page);
 });
 
+// An update takes the old build's hashed stylesheets out of the precache, so a page kept from before it would stand
+// without its look offline: the kept pages go with the update. The same worker under another address is an update to the
+// browser, and it waits until it is asked to take over, as the app asks when a person accepts.
+test('an update drops the kept site pages, the app still opens offline, and a page opened again is kept again', async ({
+  page,
+  context,
+}) => {
+  await installed(page, context);
+  const number = await portfolioNumber(page).textContent();
+  await page.goto('/contact');
+  const kept = () =>
+    page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => new URL(key.url).pathname));
+  await expect.poll(kept).toEqual(['/contact']);
+
+  await page.evaluate(async () => {
+    const { serviceWorker } = navigator;
+    const taken = new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    const registration = await serviceWorker.register('/sw.js?next', { scope: '/' });
+    const next = registration.installing ?? registration.waiting;
+    if (next === null) throw new Error('no update was found');
+    await new Promise<void>((resolve) => {
+      const waits = () => next.state === 'installed' && resolve();
+      next.addEventListener('statechange', waits);
+      waits();
+    });
+    next.postMessage({ type: 'SKIP_WAITING' });
+    await taken;
+  });
+  await expect.poll(kept).toEqual([]);
+
+  await goOffline(page);
+  await page.goto('/contact');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offline');
+  await page.goto('/app');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The new Proof of Calm app is being built here.');
+  // A second later, as in `reload`.
+  await page.clock.setFixedTime(new Date(clockMs + 1000));
+  await page.goto('/today');
+  await opened(page, 'Today');
+  await expect(portfolioNumber(page)).toHaveText(number ?? '');
+
+  await goOnline(page);
+  await page.goto('/contact');
+  await expect.poll(kept).toEqual(['/contact']);
+  await goOffline(page);
+  await page.goto('/contact');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contact');
+  await goOnline(page);
+});
+
 // The counted doors and the price page are network-only, ahead of the documents route: a visited door is never
 // kept in `pages`, so offline it is the offline page, never an uncounted copy (shell-navigation.ts, COUNTED_PAGES).
 test('the worker keeps no door page and answers an offline door with the offline page', async ({ page, context }) => {
