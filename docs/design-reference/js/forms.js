@@ -48,8 +48,8 @@ function wireDelete(c, sheet, o) {
   });
 }
 /** Why a row cannot change: something later needs its units. */
-function usedBy(c, row) {
-  const later = POC.app.rows().filter((r) => r.type !== 'buy' && r.coin === row.coin && r.date >= row.date && r.id !== row.id).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+function usedBy(c, row, rows = POC.app.rows()) {
+  const later = rows.filter((r) => r.type !== 'buy' && r.coin === row.coin && r.date >= row.date && r.id !== row.id).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
   if (!later) return c.t('This does not add up with the rest of the record.', 'Isto não bate certo com o resto do registo.');
   const day = c.f.date(later.date);
   return later.type === 'sell' ? c.t(`The sale of ${day} needs these units. Change or delete that sale first.`, `A venda de ${day} precisa destas unidades. Muda ou apaga primeiro essa venda.`) : c.t(`The transfer of ${day} needs these units. Change or delete that transfer first.`, `A transferência de ${day} precisa destas unidades. Muda ou apaga primeiro essa transferência.`);
@@ -73,7 +73,38 @@ const addTitle = (c, kind) => `${c.w.add}<span class="vh"> ${{ purchase: c.t('pu
 const dockHTML = (inner) => `<div class="dock">${inner}</div>`;
 const formHTML = (c, o) => `${sheetTop(c, o.title, o.back, o.kind ? `<a class="top-act" href="${c.href('import')}">${c.w.import}</a>` : '')}${o.kind ? kindsHTML(c, o.kind) : ''}
   ${o.strip ? '<div class="strip-host is-shared"></div><div class="count" aria-live="polite"><p><b></b></p><p class="quiet"></p></div>' : ''}${o.lead ? `<p class="sheet-lead">${o.lead}</p>` : ''}
-  <form class="form" novalidate><div class="blanks">${o.rows.join('')}</div>${o.note}${o.del ? deleteHTML(c, o.del) : ''}${o.more ?? ''}${dockHTML(`<button class="btn" type="submit">${o.save}</button>`)}</form>`;
+  <form class="form" novalidate><div class="blanks">${o.rows.join('')}</div>${o.note}${typeof o.jot === 'string' ? `<div class="jot" data-text="${o.jot.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></div>` : ''}${o.del ? deleteHTML(c, o.del) : ''}${o.more ?? ''}${dockHTML(o.dock || `<button class="btn" type="submit">${o.save}</button>`)}</form>`;
+/* ---------- a note, on every entry: a quiet link after the last blank, and a blank of its own once it is asked for ---------- */
+function mountJot(c, form) {
+  const host = $('.jot', form);
+  /* what was typed on this face waits in drafts while another one is up (js/main.js) */
+  const kept = host.dataset.text, text = c.state === 'note' && !kept ? c.t('Order 4821, by card', 'Ordem 4821, com cartão') : drafts.get(c.screen)?.values.note || kept;
+  const open = () => {
+    host.classList.add('blanks');
+    host.innerHTML = blankHTML('note', '', c.t('Note', 'Nota'), c.w.optional, '<div class="input"><input id="note" autocomplete="off" maxlength="200"></div>');
+    const field = $('input', host);
+    field.value = text;
+    /* an empty field that was only opened is not a change, so it has no name until something stands in it */
+    const name = () => { if (field.value || kept) field.name = 'note'; else field.removeAttribute('name'); };
+    field.addEventListener('input', name);
+    name();
+    return field;
+  };
+  if (text) { open(); return; }
+  host.innerHTML = `<button type="button" class="link is-small">${c.t('Add a note', 'Juntar uma nota')}</button>`;
+  $('button', host).addEventListener('click', () => { const field = open(); field.focus(); field.scrollIntoView({ block: 'nearest' }); });
+}
+const jotOf = (form) => form.elements.note?.value.trim() || undefined;
+/* ---------- no room left in the browser: said above Save, which stays, and said again when it is tried again ---------- */
+function mountFull(c, form) {
+  if (c.state !== 'full') return;
+  const line = document.createElement('p'), say = () => (line.textContent = c.t('Not saved: this browser has no room left. What you typed is still here. Free some space on this device, then save again.', 'Não ficou guardado: este navegador não tem mais espaço. O que escreveste continua aqui. Liberta espaço neste dispositivo e guarda outra vez.'));
+  line.className = 'dock-say';
+  line.setAttribute('role', 'alert');
+  $('.dock', form).prepend(line);
+  say();
+  form.addEventListener('submit', (e) => { e.preventDefault(); e.stopImmediatePropagation(); line.textContent = ''; setTimeout(say, 120); }, true);
+}
 /** The strip of a form is as tall as the window leaves room for. Without years under it, it takes their room too, so the blanks stay where they are. */
 const formStripH = (bare) => within(innerHeight - 780, 52, 84) + (bare ? 31 : 0);
 /** Once saved, the strip has more room, and the same after a purchase, a sale and a transfer. */
@@ -119,7 +150,7 @@ function saleHTML(c, back) {
       blankHTML('place', c.t('at', 'na'), c.t('Where you sold it', 'Onde vendeste'), '', pickHTML('place', [...new Set([place, ...placesOf(c, coin)])].map((p) => [p, placeName(c, p)]), place)),
       blankHTML('got', c.t('and got', 'e recebi'), c.t('Amount received', 'Montante recebido'), c.t('after fees', 'já sem comissões'), euroField(c, 'got', row ? c.f.money(row.cents).replace(/[€\s]/g, '') : ''), '', errorHTML('got')),
     ],
-    note: '<p class="note is-from"></p>', save: row ? c.t('Save changes', 'Guardar alterações') : c.t('Save sale', 'Guardar venda'), del: row && c.t('Delete this sale', 'Apagar esta venda'),
+    note: '<p class="note is-from"></p>', jot: row?.note ?? '', save: row ? c.t('Save changes', 'Guardar alterações') : c.t('Save sale', 'Guardar venda'), del: row && c.t('Delete this sale', 'Apagar esta venda'),
   });
 }
 function transferHTML(c, back) {
@@ -136,7 +167,7 @@ function transferHTML(c, back) {
       blankHTML('to', c.t('to', 'para a'), c.t('Where it is now', 'Onde está agora'), '', `<div class="input"><input id="to" name="to" list="tos" autocomplete="off" value="${placeName(c, row?.to ?? 'Hardware wallet')}" aria-describedby="e-to"></div><datalist id="tos">${['Hardware wallet', 'Kraken', 'Trade Republic'].map((x) => `<option value="${placeName(c, x)}">`).join('')}</datalist>`, '', errorHTML('to')),
       blankHTML('fee', c.t('and paid', 'e paguei'), c.t('Network fee', 'Taxa de rede'), c.w.optional, unitsField(c, 'fee', row?.fee ? plainUnits(c, row.fee) : '', coin), 'is-fee', errorHTML('fee')),
     ],
-    note: `<p class="note">${c.t('A transfer is not a sale. Every purchase keeps its date.', 'Uma transferência não é uma venda. Cada compra fica com a sua data.')}</p>`,
+    note: `<p class="note">${c.t('A transfer is not a sale. Every purchase keeps its date.', 'Uma transferência não é uma venda. Cada compra fica com a sua data.')}</p>`, jot: row?.note ?? '',
     save: row ? c.t('Save changes', 'Guardar alterações') : c.t('Save transfer', 'Guardar transferência'), del: row && c.t('Delete this transfer', 'Apagar esta transferência'),
   });
 }
@@ -149,7 +180,9 @@ function mountOut(c, sheet) {
   const el = (n) => form.elements[n], strip = formStrip(c, sheet, stripesOf(c.M), (bare) => (done ? savedStripH() : formStripH(bare)));
   if (c.hidden && row) for (const k of ['sold', 'got', 'fee']) if (el(k)) el(k).value = '';
   let tried = false;
-  const others = () => POC.app.rows().filter((r) => r.id !== row?.id);
+  /* the sample sells once, so the sale that came after it is made up here, for this screen alone */
+  const later = c.state === 'needs' && row ? { id: 'later', type: 'sell', date: '2026-02-10', coin: row.coin, place: row.place, units: 20000000, cents: 0 } : null;
+  const others = () => [...POC.app.rows().filter((r) => r.id !== row?.id), ...(later ? [later] : [])];
   const draft = () => {
     const errors = {}, coin = el('coin').value, place = el('place').value || null, date = el('date').value, units = POC.app.toUnits(el('sold').value), day = isDay(date) && date <= c.M.today && date >= c.M.since;
     const there = day ? POC.heldAt(others(), coin, place, date) : 0, fee = el('fee')?.value.trim() ? POC.app.toUnits(el('fee').value) : 0, got = el('got') ? POC.app.toCents(el('got').value) : null;
@@ -162,11 +195,11 @@ function mountOut(c, sheet) {
     if (el('got') && !(got > 0)) errors.got = c.t('Type what you received, for example 100.', 'Escreve quanto recebeste, por exemplo 100.');
     let to = el('to')?.value.trim() ?? null;
     if (to !== null) { if (/^(hardware wallet|carteira física)$/i.test(to)) to = 'Hardware wallet'; if (!to) errors.to = c.t('Say where it is now.', 'Diz onde está agora.'); else if (to === place) errors.to = c.t('That is where it already was.', 'Era aí que já estava.'); }
-    const facts = { type: kind, date, coin, place, units, ...(kind === 'sell' ? { cents: got } : { to, fee: fee || 0 }) };
+    const facts = { type: kind, date, coin, place, units, ...(kind === 'sell' ? { cents: got } : { to, fee: fee || 0 }), note: jotOf(form) };
     const change = ({ list, patch }) => { if (row) patch[row.id] = { ...patch[row.id], ...facts }; else list.push({ id: kind[0] + 'x' + (POC.app.saved().length + 1), isNew: true, ...facts }); };
     /* the picture needs no amount of money: a sale without its price already makes the stripes narrower */
-    const next = units && !errors.date && !errors.sold && !errors.fee ? POC.app.attempt(({ list, patch }) => change({ list, patch }) ?? (kind === 'sell' && !got && (row ? (patch[row.id].cents = 0) : (list.at(-1).cents = 0)))) : null;
-    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = c.t('Something later in your record needs these units.', 'Há algo mais tarde no teu registo que precisa destas unidades.');
+    const next = units && !errors.date && !errors.sold && !errors.fee ? POC.app.attempt(({ list, patch }) => (later && list.push(later), change({ list, patch })) ?? (kind === 'sell' && !got && (row ? (patch[row.id].cents = 0) : (list.at(-1).cents = 0)))) : null;
+    if (units && !errors.date && !errors.sold && !errors.fee && !next) errors.sold = usedBy(c, { ...facts, id: row?.id }, others());
     return { ok: !Object.keys(errors).length, errors, coin, place, date, units, there, change, next, day };
   };
   const show = () => {
@@ -190,6 +223,15 @@ function mountOut(c, sheet) {
     show();
   });
   $('.count', sheet).addEventListener('click', (e) => { if (e.target.closest('[data-all]')) { const d = draft(), fee = el('fee')?.value.trim() ? POC.app.toUnits(el('fee').value) || 0 : 0; el('sold').value = plainUnits(c, Math.max(0, d.there - fee)); show(); el('sold').focus(); } });
+  mountJot(c, form);
+  mountFull(c, form);
+  if (c.state === 'few' && !row) {
+    /* the day after the second purchase there: more than the place held by then, and less than somebody would guess */
+    const coin = el('coin').value, place = el('place').value || null, there = c.M.purchases.filter((p) => p.coin === coin && p.boughtAt === place), day = POC.addDays(there[Math.min(1, there.length - 1)].date, 1);
+    el('date').value = day;
+    el('sold').value = c.f.units((Math.floor(POC.heldAt(others(), coin, place, day) / 1e6) + 1) * 1e6, '');
+  }
+  if (later) el('sold').value = c.f.units(later.units, '');
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     tried = true;
