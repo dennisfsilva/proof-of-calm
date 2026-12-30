@@ -13,7 +13,7 @@ import ptMessages from '../../messages/pt-PT.json';
 import { ProviderFields } from './contact';
 import { emptyOwnerValue, legalValues, OPTIONAL_OWNER_FIELDS, ownerValues, WORDED_OWNER_FIELDS } from './legal';
 import { loadSiteData, renderSitePage, type SitePage } from './render';
-import { RISK_LINKS } from './risk-links';
+import { linkUrl, RISK_LINKS } from './risk-links';
 
 const ASSETS = ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'];
 const data = await loadSiteData('2026-11-15' as CalendarDate);
@@ -207,19 +207,13 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(risk.links['esma-register']).not.toMatch(/authoris|authoriz|regulat|licens|approved/i);
   });
 
-  it('links each official warning over https with its accessed date', () => {
+  it('links the official warnings over https in order, one line under the list giving their day', () => {
     const page = main('risk');
-    expect(RISK_LINKS.map((link) => link.id)).toEqual([
-      'esma-register',
-      'cmvm',
-      'bafin',
-      'fca',
-      'esas-pt',
-      'esas-de',
-      'esas-en',
-    ]);
+    expect(RISK_LINKS.map((link) => link.id)).toEqual(['esma-register', 'cmvm', 'esas', 'bafin']);
     for (const link of RISK_LINKS) {
-      expect(link.url, link.id).toMatch(/^https:\/\/[^/]+\.[^/]+\//);
+      for (const url of [linkUrl(link, 'en'), linkUrl(link, 'pt-PT')]) {
+        expect(url, link.id).toMatch(/^https:\/\/[^/]+\.[^/]+\//);
+      }
       expect(link.accessed, link.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     // CMVM's page on crypto-assets itself, not the portal's front page; the menu's other address shows no content.
@@ -232,13 +226,25 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
     expect(items).toHaveLength(RISK_LINKS.length - 1);
     for (const [index, link] of RISK_LINKS.slice(1).entries()) {
       const item = items[index] ?? '';
-      expect(item, link.id).toContain(`href="${link.url}"`);
+      expect(item, link.id).toContain(`href="${linkUrl(link, 'en')}"`);
       expect(item, link.id).toContain('target="_blank"');
       expect(item, link.id).toContain('rel="noopener noreferrer"');
-      expect(text(item), link.id).toContain(risk.links[link.id]);
-      expect(text(item), link.id).toContain(text(date(link.accessed)));
+      expect(text(item), link.id).toBe(risk.links[link.id]);
     }
-    expect(text(section(page, 'register'))).toContain('15 Nov 2026');
+    // The one line speaks for every warning, so they share the day it gives.
+    const days = [...new Set(RISK_LINKS.slice(1).map((link) => link.accessed))];
+    expect(days).toHaveLength(1);
+    const under = text(warnings.slice(warnings.indexOf('</ul>')));
+    expect(under).toBe(`Links checked ${text(date(days[0] as CalendarDate))}.`);
+    expect(under).toContain('15 Nov 2026');
+    expect(text(section(page, 'register'))).toContain('Link checked 15 Nov 2026.');
+  });
+
+  it('links the European supervisors’ factsheet in the page’s language', () => {
+    const page = (language: 'en' | 'pt-PT') => renderSitePage('risk', ASSETS, data, language);
+    const files = (html: string) => [...html.matchAll(/href="([^"]+)\.pdf"/g)].map((match) => match[1]?.slice(-3));
+    expect(files(page('en'))).toEqual(['_EN']);
+    expect(files(page('pt-PT'))).toEqual(['_PT']);
   });
 
   it("states ADR-0039's promise in the scams section and never says the app buys", () => {

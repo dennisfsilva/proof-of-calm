@@ -46,13 +46,9 @@
       "checked": "Abgerufen am {date}.",
       "links": {
         "esma-register": "ESMA-Register der Anbieter von Kryptowerte-Dienstleistungen",
-        "cmvm": "CMVM zu dem, was man über Kryptowerte wissen muss, auf Portugiesisch",
-        "bafin": "BaFin über Kryptowerte als Geldanlage und soziale Medien, auf Englisch",
-        "fca": "FCA zu den Grundlagen von Kryptowerten, auf Englisch",
-        "esas-pt": "Informationsblatt der europäischen Aufsichtsbehörden zu Kryptowerten und MiCA, auf Portugiesisch (PDF)",
-        "esas-de": "Informationsblatt der europäischen Aufsichtsbehörden zu Kryptowerten und MiCA, auf Deutsch (PDF)",
-        "esas-en": "Informationsblatt der europäischen Aufsichtsbehörden zu Kryptowerten und MiCA, auf Englisch (PDF)"
-      }
+        "cmvm": "CMVM zu dem, was man über Kryptowerte wissen muss, auf Portugiesisch"
+      },
+      "checkedAll": "Abgerufen am {date}."
     }
   },
   "unavailable": {
