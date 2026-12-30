@@ -156,7 +156,7 @@ describe('the words of worthPicture', () => {
     for (const at of [frame(390, 206), frame(1280, 412, 2), WORTH_SERVER_FRAME]) {
       const ticks = worthPicture(TWO, at, SAID, false).days.filter(({ tag }) => tag === 'rect');
       const places = ticks.map(({ attrs }) => {
-        const x = Number.parseFloat(String(attrs.x));
+        const x = Number(String(attrs.x).replace('%', ''));
         const moved = Number(/translate\((.*)\)/.exec(String(attrs.transform))?.[1] ?? 0);
         return (at.measured ? x : (x / 100) * at.width) + moved;
       });
@@ -263,8 +263,8 @@ describe('the words of worthPicture', () => {
             ] as const) {
               const wide = String(inside).length * each * text;
               const pad = /(-?)translate-x-pad/.exec(String(attrs.class));
-              const moved = pad ? (pad[1] ? -20 : 20) : Number(attrs.dx ?? 0);
-              const left = (Number.parseFloat(String(attrs.x)) / 100) * page + moved - part(attrs) * wide;
+              const moved = pad ? (pad[1] ? -20 : 20) * text : Number(attrs.dx ?? 0);
+              const left = (Number(String(attrs.x).replace('%', '')) / 100) * page + moved - part(attrs) * wide;
               expect(left, `${inside} on ${page} px`).toBeGreaterThan(0);
               expect(left + wide, `${inside} on ${page} px`).toBeLessThan(page);
               count += 1;
