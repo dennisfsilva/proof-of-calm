@@ -10,13 +10,16 @@ function firstHTML(c, { behind = false } = {}) {
     <div class="strip-part"><div class="strip-host${behind ? '' : ' is-shared'}"></div><a class="hollow-say" href="${c.href('add')}"><span class="vh">${HOLLOW(c)}</span></a></div>
     <div class="begin"><div class="ways"><a class="btn" href="${c.href('add')}">${icon('plus', 20, 2.2)}${c.t('Add a purchase', 'Adicionar uma compra')}</a>${c.device === 'installed' ? `<a class="btn is-plain" href="${c.href('restore')}">${c.w.restore}</a><a class="link is-small" href="${c.href('import')}">${c.w.import}</a>` : `<a class="btn is-plain" href="${c.href('import')}">${c.w.import}</a><a class="link is-small" href="${c.href('restore')}">${c.w.restore}</a>`}</div>
     ${c.device === 'iphone' && !behind ? `<p class="safari">${icon('about', 20, 2)}<span>${c.t('You are in Safari.', 'Estás no Safari.')} <a href="${c.href('install')}">${c.t('Put it on your Home Screen first', 'Põe-no primeiro no ecrã principal')}</a></span></p>` : ''}
-    <section class="country" aria-label="${c.w.country}">${own.countryOk
-      ? `<p>${icon('check', 20, 2.2)}<span>${c.w.country}: <b>${here}</b></span></p><button type="button" class="link is-small" data-country="ask">${c.t('Change', 'Mudar')}</button>`
+    <section class="country" aria-label="${c.w.country}">${asksCountry(c) ? countriesHTML(c, { tag: behind ? 'p' : 'h2' }) : own.countryOk
+      ? `<p>${icon('check', 20, 2.2)}<span>${c.w.country}: <b>${here}</b>${c.country === 'xx' && own.currency ? `, ${CURRENCIES(c)[own.currency].toLowerCase().replace('us ', 'US ')}` : ''}</span></p><button type="button" class="link is-small" data-country="ask">${c.t('Change', 'Mudar')}</button>`
       : `<p><span>${c.t(`This device suggests <b>${here}</b>.`, `Este dispositivo sugere <b>${here}</b>.`)}</span></p><div class="pair"><button type="button" class="btn is-plain is-small" data-country="ok">${c.t(`Yes, ${here}`, `Sim, ${here}`)}</button><button type="button" class="btn is-plain is-small" data-act="country:${other}">${c.w.countries[other]}</button></div>`}</section></div>
-    ${behind ? '' : `<section class="sample" aria-labelledby="h-sample"><h2 id="h-sample">${c.t('What it will look like', 'Como vai ficar')}</h2>
-      <div class="demo"><p class="demo-tag">${c.w.sample}</p><div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div><div class="chart-host" data-chart="value"></div></div></div></section>`}
+    ${behind ? '' : pictureHTML(c)}
   </div>`;
 }
+/** What the record will look like, drawn from a sample. */
+const pictureHTML = (c) => `<section class="sample" aria-labelledby="h-sample"><h2 id="h-sample">${c.t('What it will look like', 'Como vai ficar')}</h2>
+      <div class="demo"><p class="demo-tag">${c.w.sample}</p><div class="demo-in"><div class="say" data-readout></div><div class="strip-host"></div><div class="line"></div><div class="chart-host" data-chart="value"></div></div></div></section>`;
+const mountPictureOf = (c, root) => mountPicture(c, POC.model('steady', 'ordinary'), $('.demo-in', root), { sample: true, stripHeight: () => 78, labels: 18, chartHeight: () => (isWide() ? 220 : 168) });
 const mountEmpty = (c, root) => mountStrip($('.first > .strip-part .strip-host', root), { c, list: [], height: () => (isWide() ? 124 : 106), labels: 0, hollow: HOLLOW(c) });
 
 /* ---------- one purchase: the upper half is its stripe, seen from close by ---------- */
@@ -162,7 +165,7 @@ const settingsOf = () => ({ screen: 'settings', arg: '' }), holdingsOf = () => (
 const isSheet = (s) => s in SHEETS;
 const homeOf = (c) => ({ screen: c.M.empty ? 'first' : 'home', arg: '' });
 const VIEWS = {
-  first: { at: 'home', html: firstHTML, mount: (c, root, o) => [mountEmpty(c, root), o.behind ? null : mountPicture(c, POC.model('steady', 'ordinary'), $('.demo-in', root), { sample: true, stripHeight: () => 78, labels: 18, chartHeight: () => (isWide() ? 220 : 168) })] },
+  first: { at: 'home', html: firstHTML, mount: (c, root, o) => [mountEmpty(c, root), o.behind ? null : mountPictureOf(c, root)] },
   home: { at: 'home', html: homeHTML, mount: (c, root, o) => mountHome(c, root, o) },
   holdings: { title: (c) => c.w.nav.holdings, html: holdingsHTML, mount: mountHoldings },
   coin: { at: 'holdings', back: holdingsOf, title: (c) => POC.name[coinOf(c)] ?? c.w.nav.holdings, html: coinHTML, mount: mountCoin },
