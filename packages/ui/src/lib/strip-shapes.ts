@@ -13,7 +13,6 @@ import {
 } from './strip-layout';
 import { type SpokenWords, type StripeWords, stripeWords } from './strip-words';
 import { type Measure, yearNames } from './strip-years';
-import { cn } from './utils';
 
 /** A stripe, with what it says of its purchase. Up to nine speak, and only when each has words. */
 export type StripeFace = StripeShape & { readonly words?: StripeWords };
@@ -148,7 +147,13 @@ function wordShapes(
     const amount: Shape = {
       tag: 'text',
       // Half a px to the left, where a figure looks level with the letters under it.
-      attrs: { ...place, dx: (place.dx ?? 0) - 0.5, y: 1.3 * big, 'font-size': big, class: cn(SUM, place.class) },
+      attrs: {
+        ...place,
+        dx: (place.dx ?? 0) - 0.5,
+        y: 1.3 * big,
+        'font-size': big,
+        class: place.class ? `${SUM} ${place.class}` : SUM,
+      },
       inside: words.sum,
     };
     const under = [words.day, words.coin].map((inside, line): Shape => {
@@ -160,7 +165,7 @@ function wordShapes(
       attrs: {
         'data-words': index,
         // Forced colours leave the shade, so they leave the ink that is read on it.
-        class: cn(ageShade(cells[index]?.years ?? 0).ink, RISES, '*:forced-color-adjust-none'),
+        class: `${ageShade(cells[index]?.years ?? 0).ink} ${RISES} *:forced-color-adjust-none`,
       },
       inside: [hidden ? bar : amount, ...under],
     };
