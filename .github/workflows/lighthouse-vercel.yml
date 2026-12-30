@@ -322,8 +322,9 @@ jobs:
       # --grep on the titles also caught offline.spec.ts, layout-shift.spec.ts, today.spec.ts and
       # country.spec.ts through "prices" in a title, and offline.spec.ts waits for a worker that
       # deployment protection never lets install (run 40585126489, 2026-10-27). A new request-level spec
-      # joins the list by name. uk-block stays out (GB is not observable from outside the UK, ADR-0045
-      # Risk 3) and matrix too (viewport layout, local and in CI). A test tagged @worker needs an
+      # joins the list by name. site-frame is in it for its requests, which site no longer makes for a
+      # page in the new look; its layout tests run with them. uk-block stays out (GB is not observable
+      # from outside the UK, ADR-0045 Risk 3) and matrix too (viewport layout, local and in CI). A test tagged @worker needs an
       # installed worker and runs locally and in CI only: the bypass header never reaches the worker's
       # script fetch, while deployment.spec.ts records what the preview does. A new test in these specs
       # that waits for the worker takes the tag. The list reporter prints no request header; Playwright's
@@ -336,7 +337,7 @@ jobs:
           if [ -z "$BYPASS" ]; then echo "VERCEL_AUTOMATION_BYPASS_SECRET is not set"; exit 1; fi
           BASE_URL="$DEPLOYMENT_URL" VERCEL_AUTOMATION_BYPASS_SECRET="$BYPASS" \
             pnpm --filter @proofofcalm/web test:e2e --project=desktop --reporter=list \
-            "e2e/(csp|csp-report|prices|site|pwa|deployment)\.spec\.ts" --grep-invert "@worker"
+            "e2e/(csp|csp-report|prices|site|site-frame|pwa|deployment)\.spec\.ts" --grep-invert "@worker"
       - name: Report the result on the commit
         if: ${{ !cancelled() }}
         env:
