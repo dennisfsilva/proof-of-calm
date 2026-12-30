@@ -203,18 +203,68 @@ describe('the words of worthPicture', () => {
       expect(attrsOf(note)).toMatchObject([{ x: '50%', class: expect.stringMatching(/^\[text-anchor:middle\] /) }]);
     });
 
-    it('end the note at a point in the last third', () => {
-      const late = { ...TWO, points: TWO.points.map((point, at) => (at === 1 ? { ...point, day: 8 } : point)) };
-      expect(attrsOf(served(late).note)).toMatchObject([
-        { x: '80%', class: expect.stringMatching(/^\[text-anchor:end\] /) },
+    it('have the note as far from its point as at 320 px, by the end at the page’s side', () => {
+      const on = (day: number) =>
+        served({ ...TWO, points: TWO.points.map((point, at) => (at === 1 ? { ...point, day } : point)) }).note;
+      // The points stand at 64 and at 256, the page's sides end at 20 and at 300.
+      expect(attrsOf(on(2))).toMatchObject([{ x: '20%', dx: '-44', class: expect.not.stringMatching(/anchor/) }]);
+      expect(attrsOf(on(8))).toMatchObject([
+        { x: '80%', dx: '44', class: expect.stringMatching(/^\[text-anchor:end\] /) },
       ]);
+    });
+
+    it('are whole on any page, also with letters twice as large', () => {
+      const part = (attrs: Shape['attrs']) =>
+        String(attrs.class).includes('anchor:end') ? 1 : String(attrs.class).includes('anchor:middle') ? 0.5 : 0;
+      let count = 0;
+      for (const [index, { shape }] of randomWorths(120).entries()) {
+        const highest = shape.points.reduce(
+          (most, { value }, at) => (value > (shape.points[most]?.value ?? 0) ? at : most),
+          0,
+        );
+        const span = shape.to - shape.from;
+        const days = [0.05 + (index % 20) / 100, 0.5, 0.95 - (index % 20) / 100].map((at) => shape.from + at * span);
+        const {
+          name,
+          days: named,
+          amounts,
+          note,
+        } = served(shape, {
+          name: 'Invested',
+          highest: { at: highest, text: 'Highest, 6 Oct 2025' },
+          lines: [{ at: shape.top / 2, text: '€10,000' }],
+          dates: { all: days.map((day, place) => ({ day, place, text: 'Sep 2025' })), steps: [1] },
+        });
+        // The width of a letter at 16 px of the page: a sentence has narrower ones than a word.
+        for (const [shapes, each] of [
+          [name, 8.1],
+          [note, 7.2],
+          [[...named, ...amounts], 7.1],
+        ] as const)
+          for (const { attrs, inside } of texts(shapes))
+            for (const [page, text] of [
+              [320, 2],
+              [320, 1],
+              [390, 2],
+              [1280, 1],
+            ] as const) {
+              const wide = String(inside).length * each * text;
+              const pad = /(-?)translate-x-pad/.exec(String(attrs.class));
+              const moved = pad ? (pad[1] ? -20 : 20) : Number(attrs.dx ?? 0);
+              const left = (Number.parseFloat(String(attrs.x)) / 100) * page + moved - part(attrs) * wide;
+              expect(left, `${inside} on ${page} px`).toBeGreaterThan(0);
+              expect(left + wide, `${inside} on ${page} px`).toBeLessThan(page);
+              count += 1;
+            }
+      }
+      expect(count).toBeGreaterThan(1000);
     });
 
     it('have a tab behind the name as wide as the name’s own letters make it', () => {
       const [tab, text] = served(TWO).name;
       expect(tab?.attrs.width).toMatch(/^[\d.]+em$/);
       expect(tab?.attrs.x).toBe(text?.attrs.x);
-      expect(tab?.attrs.transform).toMatch(/^translate\(-/);
+      expect(tab?.attrs.transform).toMatch(/^translate\(5\)/);
     });
   });
 });

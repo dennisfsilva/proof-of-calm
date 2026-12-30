@@ -379,6 +379,64 @@ export const BeforeTheScript: Story = {
   },
 };
 
+/** Served charts one under the other, whose highest day stands in each third of the picture. */
+const Served = ({ width }: { readonly width: string }) => (
+  <section
+    aria-label="Three records"
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls sideways, and the keys must reach it
+    tabIndex={0}
+    className="flex flex-col gap-8 overflow-x-auto"
+  >
+    {(['aYearAgo', 'overAStep', 'monthly'] as const).map((record) => (
+      <div
+        key={record}
+        className={`flex-none ${width}`}
+        ref={(host) => {
+          if (host) host.innerHTML = renderToString(<WorthChart {...worthOf(record)} />);
+        }}
+      />
+    ))}
+  </section>
+);
+
+/** Each note is whole on the page and has its point under it, one in each third. */
+async function notesHoldTheirPoints(canvas: Element, width: number) {
+  const thirds: number[] = [];
+  for (const chart of charts(canvas)) {
+    const page = box(chart);
+    await expect(page.width).toBe(width);
+    await expect(views(chart).map((view) => view?.split(' ')[2])).toEqual(['320', '320']);
+    const note = wordsIn(chart, '[data-slot="worth-note"]')[0] as Box;
+    const { left, right } = box(chart.querySelector('[data-slot="worth-note"] circle') as Element);
+    const point = (left + right) / 2;
+    thirds.push(Math.floor(((point - page.left) / page.width) * 3));
+    await expect(note.left).toBeLessThan(point);
+    await expect(note.right).toBeGreaterThan(point);
+    const cut = wordsIn(chart).filter((word) => word.left < page.left || word.right > page.right);
+    await expect(cut.map(({ text }) => text)).toEqual([]);
+  }
+  await expect(thirds).toEqual([0, 1, 2]);
+}
+
+/** The narrowest phone with the largest text, still without a script: no word leaves the page. */
+export const BeforeTheScriptWithLargeText: Story = {
+  render: () => <Served width="w-[320px]" />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    setText('200%');
+    await notesHoldTheirPoints(canvasElement, 320);
+  },
+};
+
+export const BeforeTheScriptOnAWidePage: Story = {
+  render: () => <Served width="w-[1280px]" />,
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    await notesHoldTheirPoints(canvasElement, 1280);
+    for (const chart of charts(canvasElement)) await standClear(chart);
+  },
+};
+
 export const ServerFirst: Story = {
   render: () => <div data-testid="host" />,
   play: async ({ args, canvas }) => {
