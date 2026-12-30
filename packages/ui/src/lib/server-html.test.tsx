@@ -46,6 +46,7 @@ import { TextLink } from '../components/text-link';
 import { Textarea } from '../components/textarea';
 import { createToastManager, Toaster } from '../components/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../components/tooltip';
+import { YearTable } from '../components/year-table';
 
 // docs/SECURITY.md §4: the CSP allows no inline style attribute, and the browser blocks one in server
 // HTML (React sets client-side styles through the CSSOM, which the policy allows). So no component may
@@ -55,6 +56,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../components/tooltip';
 
 const STYLE = /\sstyle="/;
 const html = (node: ReactNode) => renderToString(node);
+
+const YEARS = {
+  caption: 'By year of purchase',
+  heads: { year: 'Year', invested: 'Invested', value: 'Value today' },
+  rows: [
+    { year: '2024', years: 2, invested: '€600.00', value: '€1,482.14' },
+    { year: '2025', years: 1, invested: 'not known', value: '€337.95' },
+  ],
+  foot: { label: 'All', invested: '€600.00', value: '€1,820.09' },
+};
 
 const items = [
   { href: '/today', label: 'Today', icon: CircleDotIcon, current: true },
@@ -97,6 +108,18 @@ const components: [string, ReactNode][] = [
       options={[
         { value: '1y', label: '1 year' },
         { value: 'all', label: 'All' },
+      ]}
+    />,
+  ],
+  [
+    'Choice with options of equal width',
+    <Choice
+      key="choice-even"
+      even
+      aria-label="How far back"
+      options={[
+        { value: 'all', label: 'All' },
+        { value: '1y', label: '1Y' },
       ]}
     />,
   ],
@@ -332,6 +355,7 @@ const inventory: [string, ReactNode][] = [
       ))}
     </div>,
   ],
+  ['The table by year of purchase', <YearTable key="year-table" {...YEARS} />],
   [
     'Banner',
     <Banner key="banner">
@@ -490,6 +514,17 @@ describe('hidden amounts (docs/DESIGN.md §8)', () => {
     expect(hidden).toContain('hidden</span>');
     expect(FIGURES.filter((figure) => hidden.includes(figure))).toEqual([]);
     expect(hidden).not.toMatch(STYLE);
+  });
+
+  it('holds the years and the words of the table by year while hidden, and none of its amounts', () => {
+    const table = html(
+      <AmountsHidden hidden word="hidden">
+        <YearTable {...YEARS} />
+      </AmountsHidden>,
+    );
+    for (const words of ['2024', '2025', 'not known']) expect(table).toContain(words);
+    expect(['600', '482', '337', '820'].filter((figure) => table.includes(figure))).toEqual([]);
+    expect(table).not.toMatch(STYLE);
   });
 
   it('holds each figure once while shown', () => {
