@@ -169,7 +169,7 @@ are Besley at 650 (`font-strong`). The fourteen steps, each with its line height
 page), `text-page` (the title of a page of the public site: 40 px, then 60 px; under 400 px a tenth of the window,
 which `PageMain` in `apps/web/src/site/page.tsx` sets), `text-intro` (the sentence under it:
 20 px, then 25 px), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
-section in it: 26 px, then 32 px, and with larger text capped by the window, so it stays under the title); the last six grow from 900 px. **No column of figures is set in Besley**, whose tabular
+section in it: 26 px, then 32 px, and at most a tenth of the window, so with larger text it stays under the title); the last six grow from 900 px. **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
 

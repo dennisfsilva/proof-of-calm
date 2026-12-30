@@ -214,6 +214,15 @@ for (const { path, filled } of LARGE)
     await openFolds(page);
     const headings = page.locator('h1, h2');
     expect(await headings.evaluateAll(brokenWords), 'no word of a heading is broken').toEqual([]);
+    // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
+    const widen = (elements: Element[], by: string) => {
+      for (const element of elements)
+        if (element instanceof HTMLElement)
+          element.style.letterSpacing = by && `calc(${getComputedStyle(element).letterSpacing} + ${by})`;
+    };
+    await headings.evaluateAll(widen, '0.5px');
+    expect(await headings.evaluateAll(brokenWords), 'nor where the letters are wider').toEqual([]);
+    await headings.evaluateAll(widen, '');
     const sizes = await headings.evaluateAll((elements) =>
       elements.map((element) => Number(getComputedStyle(element).fontSize.replace('px', ''))),
     );
