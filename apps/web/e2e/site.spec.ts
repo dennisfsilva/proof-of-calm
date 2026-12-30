@@ -7,9 +7,9 @@ import { test } from './support';
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
 
-// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts); Contact has the public
-// site's own foot (site-frame.spec.ts).
-for (const path of legalPages.filter((page) => page !== '/contact')) {
+// `/` is the record page, whose foot has the Risk link without the site line (landing.spec.ts); Risk and Contact have
+// the public site's own foot (site-frame.spec.ts).
+for (const path of legalPages.filter((page) => page !== '/risk' && page !== '/contact')) {
   test(`${path} carries the disclaimer line and the legal links`, async ({ page }) => {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
@@ -21,16 +21,16 @@ for (const path of legalPages.filter((page) => page !== '/contact')) {
 }
 
 // The legal pages in pt-PT, at their addresses of 2026-12-30, and every page under /pt/ (ADR-0045 Deviations of
-// 2026-12-11): the foot in pt-PT links the four translated pages under /pt/ and the Risk page at /risk. Contact, in
-// the public site's look, has another foot (site-frame.spec.ts).
-const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/cookies', '/pt/contacto'];
-for (const path of [...ptLegalPages.filter((page) => page !== '/pt/contacto'), '/pt/record']) {
+// 2026-12-11): the foot in pt-PT links the five under /pt/. Risk and Contact, in the public site's look, have
+// another foot (site-frame.spec.ts).
+const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto'];
+const ptOldFoot = ptLegalPages.filter((page) => page !== '/pt/risco' && page !== '/pt/contacto');
+for (const path of [...ptOldFoot, '/pt/record']) {
   test(`${path} links the pt-PT legal pages in its foot`, async ({ page }) => {
     await page.goto(path);
     const legal = page.getByRole('navigation', { name: pt.site.legal });
-    for (const link of [...ptLegalPages, '/risk']) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
-    for (const link of ['/terms', '/privacy', '/cookies', '/contact'])
-      await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(0);
+    for (const link of ptLegalPages) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
+    for (const link of legalPages) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(0);
   });
 }
 
@@ -146,7 +146,7 @@ test('Taxes ends with every country row, each a working link', async ({ page }) 
 
 test('the Risk page states the warning in full', async ({ page }) => {
   await page.goto('/risk');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risk disclosure');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risk');
   await expect(page.getByRole('main')).toContainText('you could lose all the money you put in');
 });
 

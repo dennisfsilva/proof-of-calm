@@ -3,48 +3,99 @@ import { test } from './support';
 
 const TARGET = 44;
 
-// The Risk page's layout on every project of the matrix (docs/LEGAL.md §5): site.spec.ts runs on desktop only, and
-// what these check breaks on the narrowest screen (android-small) and at 125 % text (zoom-125).
+// The Risk page's layout on every project of the matrix (docs/LEGAL.md §5), in both languages: site-frame.spec.ts runs
+// on fewer of them, and what these check breaks on the narrowest screen (android-small) and at 125 % text (zoom-125).
+const PAGES = [
+  {
+    path: '/risk',
+    table: 'Falls from each high to the lowest price after it',
+    fall: 'Fall',
+    checked: /^Links checked .+\.$/,
+    index: 'On this page',
+  },
+  {
+    path: '/pt/risco',
+    table: 'Quedas de cada máximo até ao preço mais baixo depois dele',
+    fall: 'Queda',
+    checked: /^Ligações verificadas a .+\.$/,
+    index: 'Nesta página',
+  },
+];
 
-// A site table puts its main figure right after the row header (docs/DESIGN.md §8), so the narrowest screen and the
-// largest text read each fall before the table scrolls.
-test('the Risk page shows the Fall column without scrolling', async ({ page }) => {
-  await page.goto('/risk');
-  const region = page.getByRole('region', { name: /^Falls from each high/ });
-  const fall = region.getByRole('columnheader', { name: 'Fall', exact: true });
-  const [outer, header] = await Promise.all([region.boundingBox(), fall.boundingBox()]);
-  expect(outer).not.toBeNull();
-  expect(header).not.toBeNull();
-  if (outer === null || header === null) return;
-  expect(header.x + header.width).toBeLessThanOrEqual(outer.x + outer.width);
-});
+for (const { path, table, fall, checked, index } of PAGES) {
+  // A site table puts its main figure right after the row header (docs/DESIGN.md §8), so the narrowest screen and the
+  // largest text read each fall before the table scrolls.
+  test(`${path} shows the Fall column without scrolling`, async ({ page }) => {
+    await page.goto(path);
+    const region = page.getByRole('region', { name: table, exact: true });
+    const column = region.getByRole('columnheader', { name: fall, exact: true });
+    const [outer, header] = await Promise.all([region.boundingBox(), column.boundingBox()]);
+    expect(outer).not.toBeNull();
+    expect(header).not.toBeNull();
+    if (outer === null || header === null) return;
+    expect(header.x + header.width).toBeLessThanOrEqual(outer.x + outer.width);
+  });
 
-// A link target that wraps takes padding instead of a minimum height (docs/DESIGN.md §8): a one-line label fills the
-// target and a wrapped one is taller. matrix.spec.ts leaves the links of a list out of its target check.
-test('every official warning is a target of the full height, and the checked line stands under them', async ({
-  page,
-}) => {
-  await page.goto('/risk');
-  const section = page.locator('section[aria-labelledby="risk-warnings-title"]');
-  const links = section.getByRole('listitem').getByRole('link');
-  await expect(links).toHaveCount(3);
-  const boxes = await links.evaluateAll((items) =>
-    items.map((item) => {
-      const { top, bottom, height } = item.getBoundingClientRect();
-      return { top, bottom, height };
-    }),
-  );
-  for (const [index, box] of boxes.entries()) {
-    expect(box.height, `warning ${index + 1}`).toBeGreaterThanOrEqual(TARGET - 0.5);
-    const above = boxes[index - 1];
-    if (above !== undefined) expect(box.top, `warning ${index + 1}`).toBeGreaterThanOrEqual(above.bottom);
-  }
-  const checked = section.getByText(/^Links checked .+\.$/);
-  await expect(checked).toHaveCount(1);
-  const line = await checked.boundingBox();
-  const last = await links.last().boundingBox();
-  expect(line).not.toBeNull();
-  expect(last).not.toBeNull();
-  if (line === null || last === null) return;
-  expect(line.y).toBeGreaterThanOrEqual(last.y + last.height);
-});
+  // A link target that wraps takes padding instead of a minimum height (docs/DESIGN.md §8): a one-line label fills the
+  // target and a wrapped one is taller. matrix.spec.ts leaves the links of a list out of its target check.
+  test(`${path}: every official warning is a target of the full height, and the checked line stands under them`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const section = page.locator('section[aria-labelledby="warnings"]');
+    const links = section.getByRole('listitem').getByRole('link');
+    await expect(links).toHaveCount(3);
+    const boxes = await links.evaluateAll((items) =>
+      items.map((item) => {
+        const { top, bottom, height } = item.getBoundingClientRect();
+        return { top, bottom, height };
+      }),
+    );
+    for (const [at, box] of boxes.entries()) {
+      expect(box.height, `warning ${at + 1}`).toBeGreaterThanOrEqual(TARGET - 0.5);
+      const above = boxes[at - 1];
+      if (above !== undefined) expect(box.top, `warning ${at + 1}`).toBeGreaterThanOrEqual(above.bottom);
+    }
+    const line = section.getByText(checked);
+    await expect(line).toHaveCount(1);
+    const under = await line.boundingBox();
+    const last = await links.last().boundingBox();
+    expect(under).not.toBeNull();
+    expect(last).not.toBeNull();
+    if (under === null || last === null) return;
+    expect(under.y).toBeGreaterThanOrEqual(last.y + last.height);
+  });
+
+  // The page runs no script, so the list is written twice: a closed fold up to 900 px, and an open list from there on.
+  test(`${path}: “${index}” leads to every section, from a fold on a phone and from the left column on a computer`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const wide = (page.viewportSize()?.width ?? 0) >= 900;
+    const fold = page.locator('main details');
+    const list = page.getByRole('navigation', { name: index, exact: true });
+    await expect(fold).toHaveCount(1);
+    if (wide) {
+      await expect(fold).toBeHidden();
+    } else {
+      await expect(list).toHaveCount(0);
+      await fold.locator('summary').click();
+    }
+    await expect(list).toHaveCount(1);
+    const links = list.getByRole('link');
+    await expect(links).toHaveCount(9);
+    const headings = page.locator('main section > h2');
+    for (const [at, link] of (await links.all()).entries()) {
+      const heading = headings.nth(at);
+      await expect(link).toHaveAttribute('href', `#${await heading.getAttribute('id')}`);
+      await link.click();
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      const hidden = await heading.evaluate((element) => {
+        const { left, top, height } = element.getBoundingClientRect();
+        const over = document.elementFromPoint(left + 4, top + height / 2);
+        return over === null || !element.contains(over);
+      });
+      expect(hidden, `nothing lies over heading ${at + 1}`).toBe(false);
+    }
+  });
+}
