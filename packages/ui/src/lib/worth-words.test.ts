@@ -52,7 +52,7 @@ describe('a loss, worked by hand', () => {
   const { note, euros, name } = place(shapeOf(evenly(0.5, 0.4), [[0, 0.5]]), wordsOf(0));
 
   it('has the note 25 px over its point, and inside the page’s side', () => {
-    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 0, y: 109.5 } });
+    expect(note).toEqual({ x: 20, y: 84.5, peak: { x: 0, y: 109.5 }, hangs: 'start' });
   });
   it('leaves out the euros that stand on the line of what was paid', () => {
     expect(euros).toEqual([{ text: '€1,000', x: 20, y: 34, line: 40, width: 39, years: null }]);
@@ -311,13 +311,52 @@ describe('before a script has measured the page', () => {
       ],
       [[day - 1, 0.05]],
     );
-    return place(shape, wordsOf(1), server).note?.x;
+    return place(shape, wordsOf(1), server).note;
   };
 
-  it('starts the note at its point, centres it or ends it there, by thirds of the picture', () => {
-    expect(noteAt(30)).toBeCloseTo(96);
-    expect(noteAt(50)).toBeCloseTo(160 - 66.5);
-    expect(noteAt(70)).toBeCloseTo(224 - 133);
+  it('has the note at the page’s side or in its middle, by thirds of the picture', () => {
+    // 133 px of note on 320.
+    expect(noteAt(30)).toMatchObject({ x: 20, hangs: 'start' });
+    expect(noteAt(50)).toMatchObject({ x: 93.5, hangs: 'middle' });
+    expect(noteAt(70)).toMatchObject({ x: 167, hangs: 'end' });
+  });
+
+  it('has a note of up to 280 px whole on every page, with its point under it', () => {
+    const part = { start: 0, middle: 0.5, end: 1 };
+    for (let day = 1; day < 100; day += 1) {
+      const note = noteAt(day);
+      if (!note) throw new Error('no note');
+      const kept = note.x + part[note.hangs] * 133 - note.peak.x;
+      for (const page of [320, 390, 768, 1280])
+        for (const wide of [133, 280]) {
+          const point = (note.peak.x / 320) * page;
+          const left = point + kept - part[note.hangs] * wide;
+          expect(left, `day ${day}, ${page} px`).toBeGreaterThan(-0.01);
+          expect(left + wide).toBeLessThan(page + 0.01);
+          // A point within the page's side stands beside its note, as far from it as on the phone.
+          expect(left).toBeLessThan(point + Math.max(0, 20 - note.peak.x) + 0.01);
+          expect(left + wide).toBeGreaterThan(point - Math.max(0, note.peak.x - 300) - 0.01);
+        }
+    }
+  });
+
+  it('keeps the note off the line up to its point, which a wider page brings under it', () => {
+    // The line is as high as the note only in the first 16 px, beside the note and over its point.
+    const shape = shapeOf(
+      [
+        [0, 0.5],
+        [1, 0.6],
+        [50, 0.5],
+        [100, 0.5],
+      ],
+      [
+        [0, 0.85],
+        [5, 0.1],
+      ],
+    );
+    const { note } = place(shape, wordsOf(1), server);
+    // Letters of 14 px reach 3 px under their baseline.
+    expect((note?.y ?? 0) + 3).toBeLessThan(layoutOf(shape, server).y(0.85));
   });
 
   it('tests a euro from the page’s edge on, which a wider page brings nearer to it', () => {
