@@ -1,8 +1,10 @@
-import { createElement, Fragment, type ReactElement, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, Fragment, type ReactElement, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { readStrip } from '#lib/read-strip';
 import { measureStrip, watchStrip } from '#lib/strip-measure';
 import { RISES, raisedShapes, SERVER_FRAME, type Shape, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
 import { useAmountsHidden } from './amount';
+import { TextLink } from './text-link';
 
 // The purchases still held, as stripes (docs/DESIGN.md §8). The server's picture fits any width; the browser measures
 // before the first paint and draws in px.
@@ -13,9 +15,20 @@ const YEARS = 'font-semibold font-serif text-(length:--strip-year)';
 /** Each of the raised stripe's two bars while none is raised. */
 const REST: Shape = { tag: 'rect', attrs: {} };
 
+type StripeLink = {
+  /** "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00."; without the amount while hidden. */
+  name: (hidden: boolean) => string;
+  /** Absent in a sample, which opens nothing. */
+  href?: string;
+  /** The line's link: "Open this purchase". */
+  open?: string;
+};
+
 type StripProps = {
   /** Oldest first. The caller writes the words of each: a whole amount without cents, a day of this year without it. */
-  stripes: readonly StripeFace[];
+  stripes: readonly (StripeFace & StripeLink)[];
+  /** The list's name: "Your purchases, oldest first". */
+  label: string;
   /** What stands under it: a strip never stands without its line (docs/BRAND.md §5). */
   line: ReactElement;
   /** The id of a stripe that always stands taller. */
@@ -24,6 +37,8 @@ type StripProps = {
   hollow?: string;
   /** No row for the years: the first visit, the forms. */
   bare?: boolean;
+  /** The id of the stripe that somebody raises, and null once they rest. */
+  onShow?: (id: string | null) => void;
   className?: string;
 };
 
@@ -35,7 +50,41 @@ function draw({ tag, attrs, inside }: Shape): ReactElement {
 /** As children and not as a list, so that no shape needs a key. */
 const drawAll = (shapes: readonly Shape[]) => createElement(Fragment, null, ...shapes.map(draw));
 
-function Strip({ stripes, line, raised, hollow, bare = false, className }: StripProps) {
+/**
+ * The purchases by name, unseen, over the picture and its years. Never one hidden pixel in a corner: WebKit would scroll
+ * the strip out of sight. A link covers all of it until the script lays it over its own stripe, and may then reach past
+ * the list, which `clip` cuts without a scroll to it.
+ */
+function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'label'> & { years: boolean }) {
+  const hidden = useAmountsHidden();
+  return (
+    <ol
+      // biome-ignore lint/a11y/noRedundantRoles: Safari takes it from a list without markers, and the name with it
+      role="list"
+      data-slot="strip-list"
+      aria-label={label}
+      hidden={stripes.length === 0}
+      className={cn(
+        'absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid',
+        years ? 'h-[calc(100%+1.28em+7px)]' : 'h-full',
+      )}
+    >
+      {stripes.map(({ id, name, href }, at) => {
+        const item = {
+          tabIndex: at === stripes.length - 1 ? 0 : -1,
+          className:
+            'pointer-events-none absolute inset-y-0 left-0 w-full overflow-hidden opacity-0 focus:pointer-events-auto data-over:pointer-events-auto data-over:left-0! data-over:w-full!',
+          children: name(hidden),
+        };
+        return (
+          <li key={id}>{href ? <a href={href} draggable={false} {...item} /> : <button type="button" {...item} />}</li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, className }: StripProps) {
   const root = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(SERVER_FRAME);
   useLayoutEffect(() => {
@@ -47,8 +96,33 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
   }, []);
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());
-  const up = stripes.findIndex(({ id }) => id === raised);
-  const bars = raisedShapes(picture, up, frame);
+  const years = !bare && picture.years.length > 0;
+  const resting = stripes.findIndex(({ id }) => id === raised);
+  // Drawn once, for the server: from then on the script raises, and React must not take it back.
+  const [first] = useState(() => ({ up: resting, bars: raisedShapes(picture, resting, frame) }));
+
+  const [shown, setShown] = useState<string | null>(null);
+  const chosen = stripes.find(({ id }) => id === shown);
+  const drawing = useEffectEvent(() => ({ picture, frame, resting }));
+  const show = useEffectEvent((index: number | null) => {
+    const id = index === null ? null : (stripes[index]?.id ?? null);
+    setShown(id);
+    onShow?.(id);
+  });
+  const script = useRef<ReturnType<typeof readStrip>>(null);
+  useLayoutEffect(() => {
+    if (!root.current) return;
+    const reading = readStrip(root.current, {
+      picture: () => drawing().picture,
+      frame: () => drawing().frame,
+      resting: () => drawing().resting,
+      show: (index) => show(index),
+    });
+    script.current = reading;
+    return reading.destroy;
+  }, []);
+  useLayoutEffect(() => script.current?.refresh(), [picture, resting]);
+
   return (
     <div ref={root} data-slot="strip" className={className}>
       <div
@@ -61,10 +135,10 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
           {/* Always there, so that a stripe can be raised without drawing the picture again. */}
           <g
             data-slot="strip-raised"
-            data-up={bars ? '' : undefined}
+            data-up={first.bars ? '' : undefined}
             className={cn('invisible data-up:visible', RISES)}
           >
-            {drawAll(bars ?? [REST, REST])}
+            {drawAll(first.bars ?? [REST, REST])}
           </g>
           <g data-slot="strip-words" className="font-medium font-sans">
             {/* Empty: an amount's type, for the script to read before any stripe speaks. */}
@@ -72,7 +146,7 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
             {drawAll(
               picture.words.map(({ attrs, ...group }) => ({
                 ...group,
-                attrs: attrs['data-words'] === up ? { ...attrs, 'data-up': '' } : attrs,
+                attrs: attrs['data-words'] === first.up ? { ...attrs, 'data-up': '' } : attrs,
               })),
             )}
           </g>
@@ -82,8 +156,9 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
             {hollow}
           </p>
         )}
+        <StripList stripes={stripes} label={label} years={years} />
       </div>
-      {!bare && picture.years.length > 0 && (
+      {years && (
         <svg
           width="100%"
           aria-hidden="true"
@@ -92,8 +167,18 @@ function Strip({ stripes, line, raised, hollow, bare = false, className }: Strip
           {drawAll(picture.years)}
         </svg>
       )}
-      <div data-slot="strip-line" className="px-pad pt-1.5">
-        {line}
+      <div data-slot="strip-line" className="grid grid-cols-[100%] px-pad pt-1.5">
+        <div className={cn('col-start-1 row-start-1', chosen?.open && 'invisible')}>{line}</div>
+        {chosen?.open && (
+          // As tall as a thumb, and it takes no height. The keys open a purchase in the list, so this is no second stop.
+          <TextLink
+            href={chosen.href}
+            tabIndex={-1}
+            className="col-start-1 row-start-1 mt-[calc((1lh-var(--target))/2)] -mb-target self-start justify-self-start"
+          >
+            {chosen.open}
+          </TextLink>
+        )}
       </div>
     </div>
   );

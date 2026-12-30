@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AmountsHidden } from './amount';
 import { Strip } from './strip';
 
@@ -10,16 +10,39 @@ import { Strip } from './strip';
 afterEach(cleanup);
 
 const WORDS = { sum: '€50', day: '3 Jan', coin: 'Ether' };
+const OPEN = 'Open this purchase';
 
-const strip = (raised = '', bare = false, words?: typeof WORDS) => (
+type Said = { words?: typeof WORDS | undefined; onShow?: (id: string | null) => void };
+
+const strip = (raised = '', bare = false, { words, onShow = () => {} }: Said = {}) => (
   <Strip
     stripes={[
-      { id: 'a', year: 2025, years: 1, share: 0.5, ...(words && { words }) },
-      { id: 'b', year: 2026, years: 0, share: 0.5, ...(words && { words }) },
+      {
+        id: 'a',
+        year: 2025,
+        years: 1,
+        share: 0.5,
+        name: () => 'Bitcoin',
+        href: '#a',
+        open: OPEN,
+        ...(words && { words }),
+      },
+      {
+        id: 'b',
+        year: 2026,
+        years: 0,
+        share: 0.5,
+        name: () => 'Ether',
+        href: '#b',
+        open: OPEN,
+        ...(words && { words }),
+      },
     ]}
+    label="Your purchases, oldest first"
     line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
     raised={raised}
     bare={bare}
+    onShow={onShow}
   />
 );
 
@@ -41,25 +64,47 @@ describe('Strip without a browser’s measures', () => {
   });
 
   it('says what each purchase is, and no year below', () => {
-    const { container } = render(strip('', false, WORDS));
+    const { container } = render(strip('', false, { words: WORDS }));
     const said = [...container.querySelectorAll('text')].map((name) => name.textContent);
     expect(said).toEqual(['€50', '3 Jan', 'Ether', '€50', '3 Jan', 'Ether']);
     expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
   it('raises the words of the raised stripe, and no others', () => {
-    const { container, rerender } = render(strip('b', false, WORDS));
+    const { container, rerender } = render(strip('b', false, { words: WORDS }));
     const up = () =>
       [...container.querySelectorAll('[data-words][data-up]')].map((at) => at.getAttribute('data-words'));
     expect(up()).toEqual(['1']);
-    rerender(strip('gone', false, WORDS));
+    rerender(strip('gone', false, { words: WORDS }));
     expect(up()).toEqual([]);
+  });
+
+  it('leaves one stripe’s words up when a redraw takes them away or brings them back', () => {
+    const { container, rerender } = render(strip('b', false, { words: WORDS }));
+    const up = () =>
+      [...container.querySelectorAll('[data-words][data-up]')].map((at) => at.getAttribute('data-words'));
+    act(() => screen.getByRole('link', { name: 'Bitcoin' }).focus());
+    expect(up()).toEqual(['0']);
+    rerender(strip('b'));
+    expect(up()).toEqual([]);
+    rerender(strip('b', false, { words: WORDS }));
+    expect(up()).toEqual(['0']);
+    // At rest again it is the one that always stands taller, also when that is another by now.
+    rerender(strip('a', false, { words: WORDS }));
+    act(() => screen.getByRole('link', { name: 'Ether' }).focus());
+    expect(up()).toEqual(['1']);
+    act(() =>
+      screen
+        .getByRole('link', { name: 'Ether' })
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+    );
+    expect(up()).toEqual(['0']);
   });
 
   it('holds no figure of an amount while amounts are hidden, on the server either', () => {
     const page = (
       <AmountsHidden hidden word="hidden">
-        {strip('', false, { ...WORDS, sum: '€98765' })}
+        {strip('', false, { words: { ...WORDS, sum: '€98765' } })}
       </AmountsHidden>
     );
     const { container } = render(page);
@@ -67,6 +112,11 @@ describe('Strip without a browser’s measures', () => {
       expect(html).toContain('Ether');
       expect(html).not.toMatch(/€|98765/);
     }
+  });
+
+  it('names no list while there is no purchase', () => {
+    render(<Strip stripes={[]} label="Your purchases, oldest first" line={<p />} />);
+    expect(screen.queryByRole('list')).toBeNull();
   });
 
   it('holds the raised stripe’s two bars while none is raised, so that a script can raise one', () => {
@@ -82,5 +132,29 @@ describe('Strip without a browser’s measures', () => {
 
     rerender(strip('gone'));
     expect(group()?.hasAttribute('data-up')).toBe(false);
+  });
+
+  it('names what is raised, opens it from the line, and rests on what always stands taller', () => {
+    const onShow = vi.fn();
+    const group = () => document.querySelector('[data-slot="strip-raised"]');
+    const shade = () => group()?.lastElementChild?.getAttribute('class');
+    const { rerender } = render(strip('b', false, { onShow }));
+    expect([shade(), screen.queryByText(OPEN)]).toEqual(['fill-age-0', null]);
+
+    act(() => screen.getByRole('link', { name: 'Bitcoin' }).focus());
+    expect(shade()).toBe('fill-age-1');
+    expect(screen.getByText(OPEN).getAttribute('href')).toBe('#a');
+    // A stripe raised by somebody stays when the page draws the strip again.
+    rerender(strip('gone', false, { onShow }));
+    expect(shade()).toBe('fill-age-1');
+
+    act(() =>
+      screen
+        .getByRole('link', { name: 'Bitcoin' })
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+    );
+    expect(group()?.hasAttribute('data-up')).toBe(false);
+    expect(screen.queryByText(OPEN)).toBeNull();
+    expect(onShow.mock.calls).toEqual([['a'], [null]]);
   });
 });
