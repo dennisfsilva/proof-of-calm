@@ -603,14 +603,14 @@ yet. Each one's stories show it in every state built, in light and dark.
   every page.
   With text at 200 % words may overlap, and none is cut.
   Where the caller gives words for its points, one of them can be read (`docs/UX.md` §10). A line 1.25 px wide in
-  `ink` then stands on its day from the top to the floor, with a full dot 11 px wide on the worth and a hollow one 8 px
-  wide on what was paid, which is absent before the first cost that is known. What comes after the day is paler, under
-  `background` at 62 %. The note on the highest day is away, as is the name or an amount within 6 px of the line, and
-  each comes back to its own place. The dots, the line and the 6 px grow with the text. At rest nothing of this is
-  seen, on the last day either. A screen reader finds a slider with the caller's words for each point, and focus from
-  the keys puts the ring around the picture. The line stays on its day when the chart is drawn again, and goes back to
-  rest when that day is no longer in the picture or the picture begins on another day. `read-worth.ts` moves it, on a
-  page without React too.
+  `ink` then stands on its day from the top to the floor, with a full dot 8.5 px wide on the worth, which has 2.5 px
+  of `background` around it, and a hollow one on what was paid, 10 px wide with its ring of 2 px and absent before the
+  first cost that is known. What comes after the day is paler, under `background` at 62 %. The note on the highest day
+  is away, as is the name or an amount within 6 px of the line, and each comes back to its own place. The dots, the
+  line and the 6 px grow with the text. At rest nothing of this is seen, on the last day either. A screen reader finds
+  a slider with the caller's words for each point, and focus from the keys puts the ring around the picture. The line
+  stays on its day when the chart is drawn again, and goes back to rest when that day is no longer in the picture or
+  the picture begins on another day. `read-worth.ts` moves it, on a page without React too.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
