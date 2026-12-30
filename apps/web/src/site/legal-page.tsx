@@ -5,6 +5,7 @@ import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { LegalVersion } from './legal';
 import { LongText, type TextSection } from './long-text';
+import { OnThisPage } from './on-this-page';
 import { PageMain } from './page';
 
 // A legal page in the approved look (docs/UX.md §3, docs/LEGAL.md §5): its short name, its lead, the way to the other
@@ -52,10 +53,12 @@ type LegalFrameProps = {
   sections: readonly TextSection[];
   /** Where the version stands: under the lead, or after the text where a date is not what a reader came for. */
   versionAt?: 'top' | 'end';
+  /** A long page lists its sections before the text. */
+  index?: boolean | undefined;
 };
 
 /** In Portuguese or in English, the two languages of the public site. */
-export function LegalFrame({ page, lead, sections, versionAt = 'top' }: LegalFrameProps) {
+export function LegalFrame({ page, lead, sections, versionAt = 'top', index = false }: LegalFrameProps) {
   const language: PageLanguage = useSiteLanguage() === 'pt-PT' ? 'pt-PT' : 'en';
   const t = siteTranslator('legal', language);
   const version = <LegalVersion className="wrap-break-word text-ink-2 text-small" />;
@@ -65,7 +68,12 @@ export function LegalFrame({ page, lead, sections, versionAt = 'top' }: LegalFra
         title={t(`names.${page}`)}
         lead={lead}
         note={versionAt === 'top' && version}
-        aside={<LegalPages page={page} language={language} />}
+        aside={
+          <>
+            <LegalPages page={page} language={language} />
+            {index && <OnThisPage sections={sections} language={language} />}
+          </>
+        }
       >
         <LongText sections={sections} />
         {versionAt === 'end' && <div className="mt-11">{version}</div>}

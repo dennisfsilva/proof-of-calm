@@ -1,0 +1,52 @@
+import { Fold } from '@proofofcalm/ui/components/fold';
+import { useId } from 'react';
+import type { PageLanguage } from '../../lib/site/pages';
+import { siteTranslator } from '../../lib/site-messages';
+import type { TextSection } from './long-text';
+
+// The list of a long page's sections (docs/DESIGN.md §8), each a link to its heading. A phone has it in a closed fold
+// under the way to the page's siblings, and from 900 px it stands open in the left column and stays in sight. The page
+// runs no script that could move one list between the two places, so it is written twice, and one is always gone.
+
+type OnThisPageProps = { sections: readonly TextSection[]; language: PageLanguage };
+
+function Sections({ sections }: Pick<OnThisPageProps, 'sections'>) {
+  return (
+    <ol>
+      {sections.map(({ id, title }) => (
+        <li key={id}>
+          <a
+            href={`#${id}`}
+            className="flex min-h-target items-center text-pretty py-1.25 leading-[1.3] no-underline decoration-[1.5px] hover:underline"
+          >
+            <span className="wrap-break-word min-w-0">{title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function OnThisPage({ sections, language }: OnThisPageProps) {
+  const label = siteTranslator('site', language)('frame.index');
+  const heading = useId();
+  return (
+    <>
+      <Fold title={label} className="mt-3 border-b min-[56.25rem]:hidden">
+        <nav aria-label={label} className="pb-2">
+          <Sections sections={sections} />
+        </nav>
+      </Fold>
+      {/* The room at its sides moves no letter: it keeps the ring of a link whole where the list scrolls in itself. */}
+      <nav
+        aria-labelledby={heading}
+        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] overflow-y-auto px-2 min-[56.25rem]:block"
+      >
+        <p id={heading} className="font-semibold text-[1rem] text-ink-2">
+          {label}
+        </p>
+        <Sections sections={sections} />
+      </nav>
+    </>
+  );
+}
