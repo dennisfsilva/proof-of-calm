@@ -32,6 +32,8 @@ const closes = (coins: Record<string, string>, currency: CurrencyCode = 'EUR'): 
 const record = (...entries: Entry[]) => heldRecord(entries, FIFO, 'EUR');
 const worth = (last: LastCloses, ...entries: Entry[]) => recordWorth(record(...entries), last, 'EUR');
 const AT_45886 = closes({ BTC: '45886.13' });
+const NOTHING_HELD = { value: '0', knownValue: '0', unknownValue: '0', difference: null, percent: null };
+const NO_PRICE = { value: null, knownValue: null, unknownValue: null, difference: null, percent: null };
 
 describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
   it('compares what is held with what was paid for it, fees included', () => {
@@ -40,7 +42,8 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
       buy('99.995', '0.00123457'),
       buy('50', '0.00111111', { kind: 'extra', fee: money('0.25') }),
     ];
-    const all = { value: '1847.43', difference: '197.18', percent: '11.9485' };
+    const values = { value: '1847.43', knownValue: '1847.43', unknownValue: '0' };
+    const all = { ...values, difference: '197.18', percent: '11.9485' };
     expect(worth(AT_45886, ...entries)).toEqual({
       ...all,
       coins: [
@@ -65,10 +68,34 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
     expect(all.coins[0]).toMatchObject({ unknownUnits: '0.001', average: '50000', difference: '-8.23' });
   });
 
+  it.each([
+    ['100', '0.002', { value: '137.66', knownValue: '91.77', unknownValue: '45.89' }],
+    ['50', '0.001', { value: '91.77', knownValue: '45.89', unknownValue: '45.88' }],
+  ])('divides the value to the cent between €%s for %s and 0.001 of unknown cost', (paid, quantity, values) => {
+    const all = worth(AT_45886, buy(paid, quantity), buy(null, '0.001'));
+    expect(all).toMatchObject(values);
+    expect(all.coins[0]).toMatchObject(values);
+  });
+
+  it("adds up the coins' two values, over the coins with a price", () => {
+    const entries = [buy('50', '0.001'), buy(null, '0.001'), buy('10', '1', eth), buy(null, '1', eth)];
+    const both = worth(closes({ BTC: '45886.13', ETH: '10.005' }), ...entries);
+    expect(both.coins[1]).toMatchObject({ value: '20.01', knownValue: '10', unknownValue: '10.01' });
+    expect(both).toMatchObject({ value: '111.78', knownValue: '55.89', unknownValue: '55.89' });
+    expect(worth(AT_45886, ...entries)).toMatchObject({ value: '91.77', knownValue: '45.89', unknownValue: '45.88' });
+  });
+
   it('has no difference and no average when nobody knows any cost', () => {
     const all = worth(AT_45886, buy(null, '0.002'));
-    expect(all).toMatchObject({ value: '91.77', against: '0', difference: null, percent: null });
-    expect(all.coins[0]).toMatchObject({ units: '0.002', unknownUnits: '0.002', average: null, difference: null });
+    const values = { value: '91.77', knownValue: '0', unknownValue: '91.77' };
+    expect(all).toMatchObject({ ...values, against: '0', difference: null, percent: null });
+    expect(all.coins[0]).toMatchObject({
+      ...values,
+      units: '0.002',
+      unknownUnits: '0.002',
+      average: null,
+      difference: null,
+    });
   });
 
   it('leaves a coin without a price out of the total, with what was paid for it, and names it', () => {
@@ -84,9 +111,7 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
       invested: '200',
       average: '2000',
       price: null,
-      value: null,
-      difference: null,
-      percent: null,
+      ...NO_PRICE,
     });
   });
 
@@ -94,7 +119,7 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
     const entries = [buy('100', '0.002'), sell('0.002', '2025-01-01'), buy('200', '0.1', eth)];
     const all = worth(closes({ BTC: '45886.13', ETH: '2500.5' }), ...entries);
     expect(all).toMatchObject({ value: '250.05', against: '200', difference: '50.05', percent: '25.025', missing: [] });
-    const soldOut = { units: '0', value: '0', average: null, difference: null, percent: null };
+    const soldOut = { units: '0', average: null, ...NOTHING_HELD };
     expect(all.coins).toMatchObject([
       { coin: 'BTC', ...soldOut },
       { coin: 'ETH', value: '250.05' },
@@ -103,7 +128,7 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
 
   it('has no total when nothing held has a price, whatever was sold out', () => {
     const entries = [buy('100', '0.002'), sell('0.002', '2025-01-01'), buy('200', '0.1', eth)];
-    const none = { value: null, difference: null, percent: null, against: '0', missing: ['ETH'] };
+    const none = { ...NO_PRICE, against: '0', missing: ['ETH'] };
     expect(worth(AT_45886, ...entries)).toMatchObject(none);
     expect(worth(closes({}), ...entries)).toMatchObject(none);
   });
@@ -112,7 +137,7 @@ describe('recordWorth (docs/DOMAIN.md §3.18)', () => {
     ['without entries', []],
     ['when all is sold', [buy('100', '0.002'), sell('0.002', '2025-01-01')]],
   ])('is worth 0 %s, with or without a price', (_when, entries) => {
-    const nothing = { value: '0', difference: null, percent: null, against: '0', missing: [] };
+    const nothing = { ...NOTHING_HELD, against: '0', missing: [] };
     expect(worth(AT_45886, ...entries)).toMatchObject(nothing);
     expect(worth(closes({}), ...entries)).toMatchObject(nothing);
   });
@@ -173,18 +198,15 @@ describe('purchaseWorth (docs/DOMAIN.md §3.18)', () => {
       buy('0', '0.002', { date: date('2025-03-01') }),
     ];
     expect(each(AT_45886, ...entries)).toEqual([
-      { value: '91.77', difference: '41.77', percent: '83.54' },
-      { value: '91.77', difference: null, percent: null },
-      { value: '91.77', difference: '91.77', percent: null },
+      { value: '91.77', knownValue: '91.77', unknownValue: '0', difference: '41.77', percent: '83.54' },
+      { value: '91.77', knownValue: '0', unknownValue: '91.77', difference: null, percent: null },
+      { value: '91.77', knownValue: '91.77', unknownValue: '0', difference: '91.77', percent: null },
     ]);
   });
 
   it('is worth 0 when nothing is left, and nothing is known without a price', () => {
     const entries = [buy('100', '0.002'), sell('0.002', '2025-01-01'), buy('200', '0.1', eth)];
-    expect(each(closes({}), ...entries)).toEqual([
-      { value: '0', difference: null, percent: null },
-      { value: null, difference: null, percent: null },
-    ]);
+    expect(each(closes({}), ...entries)).toEqual([NOTHING_HELD, NO_PRICE]);
   });
 });
 
