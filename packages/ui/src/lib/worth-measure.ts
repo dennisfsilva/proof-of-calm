@@ -4,6 +4,17 @@ import type { WorthFrame } from './worth-words';
 
 // What the browser measures of the chart, for worth-shapes.ts.
 
+/**
+ * All that moves something in the picture, as one text. The words' widths are in it as they are now: a typeface that
+ * has come changes them and no other number, and a frame's own measures ask the canvas anew each time.
+ */
+export function seenIn(frame: WorthFrame, { textContent }: Element): string {
+  const { measure, size } = frame;
+  const all = textContent ?? '';
+  const wide = [measure.note(all, size.note), measure.name(all, size.name), measure.small(all, size.small)];
+  return JSON.stringify([frame, wide]);
+}
+
 /** Null while the chart has no width: in a closed part of the page, and in jsdom. */
 export function measureWorth(root: Element): WorthFrame | null {
   const own = getComputedStyle(root);

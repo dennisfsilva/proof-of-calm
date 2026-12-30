@@ -91,6 +91,13 @@ const WORTH = {
   },
 };
 
+const READING = {
+  label: 'Value over time',
+  day: (index: number) => String(index),
+  say: () => '6 October 2025',
+  onShow: () => {},
+};
+
 const items = [
   { href: '/today', label: 'Today', icon: CircleDotIcon, current: true },
   { href: '/portfolio', label: 'Portfolio', icon: ChartPieIcon },
@@ -381,6 +388,7 @@ const inventory: [string, ReactNode][] = [
   ],
   ['The table by year of purchase', <YearTable key="year-table" {...YEARS} />],
   ['The worth over time', <WorthChart key="worth-chart" {...WORTH} />],
+  ['The worth over time, to be read', <WorthChart key="worth-read" {...WORTH} reading={READING} />],
   [
     'Banner',
     <Banner key="banner">
@@ -569,11 +577,19 @@ it('draws the worth over time for the narrowest phone, which a wider page stretc
   expect(page.match(/<svg aria-hidden="true"/g)).toHaveLength(3);
 });
 
+it('sends the slider of the worth over time hidden, since only a script can move it', () => {
+  const page = html(<WorthChart {...WORTH} reading={READING} />);
+  expect(page.match(/<input [^>]*>/g)).toEqual([expect.stringMatching(/ hidden="".* aria-label="Value over time"/)]);
+  expect(page).toMatch(/<g data-slot="worth-hand" class="invisible data-up:visible">/);
+  expect(page).not.toContain('data-up=""');
+  expect(html(<WorthChart {...WORTH} />)).not.toMatch(/<input|worth-hand|worth-picture/);
+});
+
 it('says the words of the worth over time, and no amount while they are hidden', () => {
   const page = (hidden: boolean) =>
     html(
       <AmountsHidden hidden={hidden} word="hidden">
-        <WorthChart {...WORTH} />
+        <WorthChart {...WORTH} reading={READING} />
       </AmountsHidden>,
     );
   for (const words of ['Invested', 'Highest, 6 Oct 2025', 'Dec 2025', 'Jan 2026']) {
