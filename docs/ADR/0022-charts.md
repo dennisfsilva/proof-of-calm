@@ -96,3 +96,9 @@ None.
   the table with the same values, touch, keyboard and reduced motion stand.
 - 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): the allocation bar, and a coin's price with the average
   drawn in it, are dropped. The charts of the planner stay as built until it leaves (ADR-0071).
+
+## Corrections recorded on 2026-12-30
+
+- 2026-12-30: the strip of purchases has a list of named links, one for each purchase, and neither `role="img"` nor a
+  table. A purchase can be opened, which a picture with one name does not offer, and the names say what a table would
+  (`docs/DESIGN.md` §8, Strip).

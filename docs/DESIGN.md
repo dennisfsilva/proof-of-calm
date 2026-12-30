@@ -503,9 +503,14 @@ yet. Each one's stories show it in every state built, in light and dark.
   when they wrap. A script changes neither height. The server draws for 320 px and writes places and widths as parts of
   the width, so its picture fits any page; the browser measures before the first paint and draws in px. Whether the
   stripes speak is settled for 320 px too, so a wide page can show the years until a script has run. At 200 % text two
-  years' names drawn by the server can overlap until a script has run. The picture is hidden from a screen reader. Where
-  everything stands is in `packages/ui/src/lib`: `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and
-  `strip-shapes.ts`.
+  years' names drawn by the server can overlap until a script has run. The picture is hidden from a screen reader. Over
+  it, and over the years where they stand, lies a list of the purchases, unseen: one named link each, or a button in a
+  sample. So a screen reader's cursor stands where the purchase is, a click is the browser's own, and the focus brings
+  the strip into sight; one hidden pixel in a corner would let Safari scroll it out. The focus ring goes round the whole
+  list, 1 px outside, since ink on the darkest shades cannot be seen. The line keeps its room while its place holds the
+  link. How the strip answers is `docs/UX.md` §10. Where everything stands is in `packages/ui/src/lib`:
+  `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts`; what answers a finger, a mouse and the
+  keys is `read-strip.ts`.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
