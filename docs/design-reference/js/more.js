@@ -45,7 +45,7 @@ const hasRule = (c) => c.rule || byYear(c);
 /** While a rule is checked again its dates are gone, and with them the counts that rest on them. Ages stay. */
 const isDated = (c) => hasRule(c) && c.state !== 'review';
 /** The first day the rule reaches: the 365th in Portugal, the day after the anniversary where it says "more than a year". */
-const ruleDay = (c, p) => (byYear(c) ? POC.addDays(POC.addYears(p.date, 1), 1) : p.day365);
+const ruleDay = (c, p) => (byYear(c) ? POC.addDays(POC.addYears(p.date, 1), 1) : POC.addDays(p.date, 365));
 const ruleOver = (c, p, on = c.M.today) => ruleDay(c, p) <= on;
 const longHeld = (c) => (byYear(c) ? c.t('Held for more than a year', 'Com mais de um ano') : c.t('Held for 365 days or more', 'Com 365 dias ou mais'));
 function lawHTML(c, p = null) {
@@ -91,10 +91,12 @@ const unsaidHTML = (t) => `<span class="is-unsaid">${t}</span>`;
 /** What an amount says when nobody knows it: never an empty place, which would read as zero. */
 const costText = (c) => c.t('cost not known', 'custo desconhecido');
 /** A row as js/parts.js draws it, with the day of this country's rule and with a cost that may be unknown. */
+/** From 100 000,00 € on, an amount has no room beside words on a narrow phone. */
+const isLong = (c, cents) => !c.hidden && c.f.money(cents).length > 11;
 function heldRowHTML(c, p, per) {
   let row = rowHTML({ ...c, rule: isDated(c) }, { ...p, past365: ruleOver(c, p), day365: ruleDay(c, p) }, per);
   if (byYear(c)) row = row.replace(c.t('365 days:', '365 dias:'), c.t('More than a year:', 'Mais de um ano:'));
-  return p.unknown ? row.replace(/(<span class="row-paid) t">.*?<\/span>(?=<span class="row-units)/, `$1 is-unsaid">${costText(c)}</span>`) : row;
+  return p.unknown ? row.replace(/(<span class="row-paid) t">.*?<\/span>(?=<span class="row-units)/, `$1 is-unsaid">${costText(c)}</span>`) : isLong(c, p.cost) ? row.replace('class="row-paid t"', 'class="row-paid is-long t"') : row;
 }
 
 /* ---------- the purchases of a record or of one coin, by year ---------- */
@@ -182,7 +184,7 @@ function txListHTML(c) {
   const one = (r) => {
     const units = c.amt(c.f.units(r.units, r.coin)), date = c.f.date(r.date, { short: true, noYear: true }), p = byId.get(r.id), s = r.type === 'sell' && M.sales.find((x) => x.id === r.id);
     const kept = s ? `<span class="tx-note">${s.parts.length === 1 ? c.t(`From the purchase of ${c.f.date(s.parts[0].p.date)}, held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `Da compra de ${c.f.date(s.parts[0].p.date)}, contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`) : c.t(`From ${c.w.purchases(s.parts.length)}, the oldest held for ${c.f.time(s.parts[0].p.date, s.date)}.`, `De ${c.w.purchases(s.parts.length)}, a mais antiga contigo durante ${c.f.time(s.parts[0].p.date, s.date)}.`)}</span>` : '';
-    return `<li><a class="tx${r.type === 'move' ? ' is-move' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${{ buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]}</b>${c.lang === 'pt' && r.type === 'move' ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
+    return `<li><a class="tx${r.type === 'move' ? ' is-move' : r.cents && isLong(c, r.cents) ? ' is-long' : ''}" href="${p ? c.href('purchase', p.id) : c.href('entry', r.id)}"${p ? ` data-open="${p.id}"` : ''}><span class="tx-date">${date}</span><span class="tx-what"><b>${{ buy: c.w.bought, sell: c.w.sold, move: c.w.moved }[r.type]}</b>${c.lang === 'pt' && r.type === 'move' ? '' : ` ${c.t('', 'de ')}${POC.name[r.coin]}`}</span><span class="tx-m t${r.unknown ? ' is-unsaid' : ''}">${r.unknown ? costText(c) : r.type === 'move' ? '' : c.amt(c.f.money(r.cents))}</span><span class="tx-u t">${units}</span><span class="tx-w">${r.type === 'move' ? movedSays(c, r) : r.place ? c.w.place(r.place) : ''}</span>${kept}${opens}</a></li>`;
   };
   const years = [...new Set(rows.map((r) => r.date.slice(0, 4)))], fold = !filtered && rows.length > 60, open = own.open.get(c.person + '/transactions') ?? [+years[0]];
   /* a very long answer is cut, and says so */
