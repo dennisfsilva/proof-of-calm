@@ -117,6 +117,21 @@ const components: [string, ReactNode][] = [
       hollow="Your first one fills all of this."
     />,
   ]),
+  ...[1, 9].map((count): [string, ReactNode] => [
+    `Strip of ${count} with words`,
+    <Strip
+      key={`words ${count}`}
+      stripes={Array.from({ length: count }, (_, at) => ({
+        id: `${at}`,
+        year: 2026,
+        years: 0,
+        share: 1,
+        words: { sum: '€50', day: '8 Dec', coin: 'Bitcoin' },
+      }))}
+      line={<p>A stripe for each purchase: wider for more money, deeper for longer held.</p>}
+      raised="0"
+    />,
+  ]),
   [
     'AppHeader',
     <AppHeader

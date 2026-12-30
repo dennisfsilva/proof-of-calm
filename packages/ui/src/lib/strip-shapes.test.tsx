@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { randomStrips } from './strip.testing';
-import type { StripeShape } from './strip-layout';
-import { raisedShapes, SERVER_FRAME, type Shape, type StripFrame, stripPicture } from './strip-shapes';
+import { raisedShapes, SERVER_FRAME, type Shape, type StripeFace, type StripFrame, stripPicture } from './strip-shapes';
 import type { Measure } from './strip-years';
 
 const half: Measure = (text, size) => (text.length * size) / 2;
@@ -9,13 +8,15 @@ const half: Measure = (text, size) => (text.length * size) / 2;
 const frame = (width: number, more: Partial<StripFrame> = {}): StripFrame => ({
   box: { width, dots: 1, yearGap: width < 900 ? 3.5 : 5 },
   side: 20,
+  height: width < 900 ? 106 : 124,
+  text: 1,
   year: 21,
   measured: true,
-  measure: { year: half },
+  measure: { year: half, sum: half, under: half },
   ...more,
 });
 
-const stripes = (list: readonly Partial<StripeShape>[]): StripeShape[] =>
+const stripes = (list: readonly Partial<StripeFace>[]): StripeFace[] =>
   list.map((stripe, index) => ({ id: `p${index}`, year: 2026, years: 0, share: 1 / list.length, ...stripe }));
 
 const flat = (shapes: readonly Shape[]): Shape[] =>
@@ -99,6 +100,56 @@ describe('stripPicture', () => {
   });
 });
 
+const WORDS = { sum: '€50', day: '8 Dec', coin: 'Bitcoin' };
+const THREE = stripes([{ words: WORDS }, { years: 1, words: WORDS }, { words: { ...WORDS, coin: 'Ether' } }]);
+const places = (group: Shape | undefined) => (group ? flat([group]) : []).map(({ attrs }) => attrs);
+
+describe('the words', () => {
+  it('stand in a group for each stripe, in its ink, on three lines', () => {
+    const { words } = stripPicture(THREE, frame(390));
+    expect(words.map(({ tag, attrs }) => [tag, attrs['data-words']])).toEqual([
+      ['g', 0],
+      ['g', 1],
+      ['g', 2],
+    ]);
+    expect(words.map(({ attrs }) => String(attrs.class).split(' ')[0])).toEqual([
+      'fill-on-age-0',
+      'fill-on-age-1',
+      'fill-on-age-0',
+    ]);
+    expect(texts(words.slice(2))).toEqual(['€50', '8 Dec', 'Ether']);
+    const [, sum, day, coin] = places(words[0]);
+    expect(sum).toMatchObject({ x: 20, dx: -0.5 });
+    expect([sum?.['font-size'], day?.['font-size'], coin?.['font-size']].map(Number)).toEqual([
+      expect.closeTo(23.32),
+      expect.closeTo(15.052),
+      expect.closeTo(15.052),
+    ]);
+    expect([sum?.y, day?.y, coin?.y].map(Number)).toEqual([
+      expect.closeTo(30.316),
+      expect.closeTo(51.696),
+      expect.closeTo(71.866),
+    ]);
+  });
+
+  it('leave no row of years while they stand, and give way to it when there is no room', () => {
+    expect(stripPicture(THREE, frame(390)).years).toEqual([]);
+    const large = stripPicture(THREE, frame(390, { text: 2, side: 40 }));
+    expect(large.words).toEqual([]);
+    expect(texts(large.years)).toEqual(['2026']);
+  });
+
+  it('start on the server at the page’s side, and else at a part of the width with their px beside it', () => {
+    const { words } = stripPicture(THREE.slice(1), SERVER_FRAME);
+    const [, sum, day] = places(words[0]);
+    expect(sum).toMatchObject({ x: 0, dx: -0.5, class: expect.stringMatching(/translate-x-pad$/) });
+    expect(day).toMatchObject({ x: 0, class: 'translate-x-pad' });
+    const [, next, under] = places(words[1]);
+    expect(next).toMatchObject({ x: '50%', dx: 10.5, class: expect.not.stringContaining('translate-x') });
+    expect(under).toMatchObject({ x: '50%', dx: 11 });
+  });
+});
+
 describe('the server’s picture', () => {
   const strips = randomStrips(200);
 
@@ -174,7 +225,7 @@ describe('the server’s picture', () => {
   });
 
   it('starts the first year’s name at the page’s side, and another one at its stripes', () => {
-    const places = (list: StripeShape[]) =>
+    const places = (list: StripeFace[]) =>
       stripPicture(list, SERVER_FRAME).years.flatMap(({ tag, attrs }) => (tag === 'text' ? [attrs] : []));
     const atStripes = { x: expect.stringMatching(/%$/), dx: 0 };
     const [first, second] = places(TWO_YEARS);
