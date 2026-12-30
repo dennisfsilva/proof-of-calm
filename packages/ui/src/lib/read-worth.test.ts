@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readWorth } from './read-worth';
 import { layWorth } from './worth-layout';
 
-// A point every 10 px, in a picture that begins 7 px from the window's side. Real fingers and rings are in the stories.
+// A point every 10 px unless a test says otherwise, in a picture that begins 7 px from the window's side. Real fingers and rings are in the stories.
 
 const LEFT = 7;
-const layoutOf = (count: number) =>
+const layoutOf = (count: number, apart: number) =>
   layWorth(
     {
       from: 0,
@@ -18,7 +18,7 @@ const layoutOf = (count: number) =>
       bands: [],
       steps: [],
     },
-    { end: (count - 1) * 10, height: 120, above: 10, below: 10 },
+    { end: (count - 1) * apart, height: 120, above: 10, below: 10 },
   );
 
 let count = 30;
@@ -75,7 +75,7 @@ const setByReader = (index: number) => {
   input().dispatchEvent(new Event('input', { bubbles: true }));
 };
 
-function start(points: number) {
+function start(points: number, apart = 10) {
   count = points;
   currency = 'euros';
   first = 0;
@@ -91,9 +91,9 @@ function start(points: number) {
       <button id="inside"></button>
     </div></div>
     <button id="after"></button>`;
-  part('picture').getBoundingClientRect = () => new DOMRect(LEFT, 0, count * 10, 120);
+  part('picture').getBoundingClientRect = () => new DOMRect(LEFT, 0, Math.max(0, count - 1) * apart, 120);
   part('around').addEventListener('keydown', outside);
-  const layout = () => layoutOf(count);
+  const layout = () => layoutOf(count, apart);
   chart = readWorth(part('chart'), { layout, day, hand, say, show });
 }
 
@@ -236,6 +236,19 @@ describe('a mouse', () => {
     expect(up()).toBe(8);
     mouseLeaves();
     expect(up()).toBeNull();
+  });
+
+  it.each([
+    ['300 px', 300, 1, 299],
+    // Nobody can point at less, and its px is the first and the last.
+    ['1 px', 2, 1, 0],
+  ])('reads the last point on the last px of %s, and the first on the first', (_, points, apart, last) => {
+    chart.destroy();
+    start(points, apart);
+    pointer('pointermove', 0, 'mouse');
+    expect(up()).toBe(0);
+    pointer('pointermove', 0, 'mouse', { aside: Math.max(0, (points - 1) * apart - 1) });
+    expect(up()).toBe(last);
   });
 
   it('gives back the point of the keys when it leaves, while they are there', () => {
