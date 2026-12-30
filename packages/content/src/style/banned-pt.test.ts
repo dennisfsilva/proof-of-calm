@@ -1720,3 +1720,20 @@ describe('§2’s Portuguese table', () => {
     for (const text of instead) expect(findBanned(text), text).toEqual([]);
   });
 });
+
+// The allow-list drops a phrase from the text before the rules read it, so an entry holds the whole clause it approves.
+describe('the Portuguese sentences on what we never ask for (style/banned.json)', () => {
+  it('lets the approved sentence through and still refuses an order to buy or to hold beside its words', () => {
+    const approved = 'Nunca pedimos a frase de recuperação, chaves, acessos, moedas, nem dinheiro para as comprar.';
+    expect(findBanned(approved)).toEqual([]);
+    for (const order of [
+      'Compra agora: não te faltam moedas, nem dinheiro para as comprar.',
+      'Compra moedas, nem dinheiro para as comprar.',
+      'Guarda as tuas moedas, nem dinheiro para as comprar.',
+    ])
+      expect(
+        findBanned(order).map(({ rule }) => rule),
+        order,
+      ).toEqual(['imperative']);
+  });
+});
