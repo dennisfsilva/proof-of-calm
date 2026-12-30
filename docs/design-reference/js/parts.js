@@ -171,6 +171,14 @@ function ageLine(c, M) {
 const keyHTML = (c, flat) => `<p class="key">${c.M.held.length > CROWD ? c.t('A stripe for each month: wider for more money, deeper for longer held.', 'Uma risca por mês: mais dinheiro, mais larga; mais tempo, mais escura.') : c.t('A stripe for each purchase: wider for more money, deeper for longer held.', 'Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.')}${flat ? '' : ` <a href="${c.href('marks')}">${c.t('What the colours say', 'O que dizem as cores')}</a>`}</p>`;
 /** The line keeps the height it has at rest, whatever a finger puts into it. */
 const holdLine = (line) => { const now = () => { line.style.minHeight = ''; line.style.minHeight = line.offsetHeight + 'px'; }; now(); document.fonts.ready.then(() => line.isConnected && !line.querySelector(':scope > .link') && now()); };
+/** The purchases that have no stripe, because nothing is known to be paid for them, and those whose stripe would be thinner than a dot. */
+function unseenLine(c, M, small) {
+  const all = M.held.length, none = M.held.filter((p) => !p.cost), n = none.length, blank = none.filter((p) => p.unknown).length;
+  const said = !n ? '' : c.t(`${n === all ? (n === 1 ? 'It has' : 'They have') : `${c.f.count(n)} of the ${c.f.count(all)} ${n === 1 ? 'has' : 'have'}`} no stripe to see: `, `${n === all ? (n === 1 ? 'Não tem' : 'Não têm') : `${c.f.count(n)} das ${c.f.count(all)} ${n === 1 ? 'não tem' : 'não têm'}`} risca à vista: `)
+    + (!blank ? c.t(`nothing was paid for ${n === 1 ? 'it' : 'them'}.`, n === 1 ? 'não custou nada.' : 'não custaram nada.') : blank === n ? c.t('the record does not say how much was paid.', `o registo não diz quanto ${n === 1 ? 'custou' : 'custaram'}.`) : c.t('nothing was paid for them, or the record does not say how much.', 'não custaram nada, ou o registo não diz quanto.'));
+  const thin = small ? c.t(`${c.f.count(small)} ${small === 1 ? 'is' : 'are'} too small beside the others to be seen.`, small === 1 ? '1 é pequena demais ao lado das outras para se ver.' : `${c.f.count(small)} são pequenas demais ao lado das outras para se verem.`) : '';
+  return said || thin ? `<p class="key is-unseen">${[said, thin].filter(Boolean).join(' ')}</p>` : '';
+}
 const openLine = (c, p) => p.group ? `<a class="link" href="${c.href('holdings')}" data-month="${p.date.slice(0, 7)}">${c.t(`Open ${c.f.month(p.date)} ${p.date.slice(0, 4)}`, `Abrir ${c.f.month(p.date)} de ${p.date.slice(0, 4)}`)}</a>` : `<a class="link" href="${c.href('purchase', p.id)}" data-open="${p.id}">${c.t('Open this purchase', 'Abrir esta compra')}</a>`;
 
 /* ---------- a purchase as a row: a band as long as it has been held, its age, its date, what was paid ---------- */
@@ -250,21 +258,23 @@ function mountPicture(c0, M, root, o = {}) {
   const c = of(c0, M), flat = !!o.sample, P = M.counted ?? M;
   const say = $('.say', root), line = $('.line', root), at = $('.strip-host', root), where = $('.chart-host', root), parts = [];
   /* at rest the line under the strip says how old the purchases are and explains the strip; without a strip only the age is left of it */
-  const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? keyHTML(c, flat) : ''); };
+  const under = () => { if (line) line.innerHTML = ageLine(c, M) + (at ? unseenLine(c, M, strip?.small ?? 0) + keyHTML(c, flat) : ''); };
   const rest = () => { say.innerHTML = sayHTML(standing(c, M, flat)); under(); };
   const fit = () => { roomIn(say, c, M, flat, !!where); if (line) holdLine(line); };
+  let strip = null, chart = null;
   rest();
   fit();
   document.fonts.ready.then(() => say.isConnected && fit());
-  parts.push({ destroy: onResize(say, () => { chart?.clear(); strip?.clear(); fit(); }) });
-  let strip = null, chart = null;
   if (at) {
     strip = mountStrip(at, { c, list: stripesOf(M), height: o.stripHeight ?? (() => (isWide() ? within(innerHeight * 0.155, 124, 180) : 106)), labels: o.labels ?? (isWide() ? 23 : 21), raise: o.raise,
       follow: { label: c.t('Your purchases, oldest first', 'As tuas compras, da mais antiga à mais recente'), link: line, say: (p) => oneAloud(c, p),
         show: (p) => { chart?.clear(); lightDay(root, p); say.innerHTML = sayHTML(thisOne(c, p)); if (line && !flat) line.innerHTML = openLine(c, p); },
         rest: () => { lightDay(root, null); rest(); }, open: flat ? null : (p) => (p.group ? openMonth(p.date.slice(0, 7)) : openPurchase(p.id)) } });
     parts.push(strip);
+    /* only the strip knows which stripes are too thin to be drawn */
+    if (strip.small) { under(); if (line) holdLine(line); }
   }
+  parts.push({ destroy: onResize(say, () => { chart?.clear(); strip?.clear(); under(); fit(); }) });
   if (where) {
     chart = mountChart(where, { c, M: P, height: o.chartHeight ?? (() => 206), range: o.range, big: o.big, events: o.events,
       follow: { label: c.t('What your purchases have been worth, over time', 'Quanto têm valido as tuas compras, ao longo do tempo'), say: (s) => dayAloud(c, s),
