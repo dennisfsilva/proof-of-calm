@@ -47,11 +47,13 @@ function ruler(host, age) {
   draw();
   return { destroy: onResize(host, draw) };
 }
+/** The end of a purchase of which nothing is left: its last sale, or the transfer whose fee took all of it. */
+const endOf = (p) => (p.heldUnits ? null : p.soldParts.at(-1) ?? { on: p.usedUp, age: POC.age(p.date, p.usedUp), fee: true });
 /** Beside an open purchase, on a desktop: all the others, so that one can go from one to the next. */
 function railHTML(c, p) {
   const came = c.trail?.findLast((x) => x.screen === 'coin')?.arg, only = came === p.coin ? came : '', all = c.M.purchases.filter((q) => !only || q.coin === only), two = new Set(all.map((q) => q.coin)).size > 1;
   if (all.length < 2) return '';
-  const row = (q) => `<li><a href="${c.href('purchase', q.id)}"${q.id === p.id ? ' aria-current="true"' : ''}><i class="${tone((q.heldUnits ? q.age : q.soldParts.at(-1).age).years)}${q.heldUnits ? '' : ' is-gone'}"></i><span>${c.f.date(q.date, { short: true })}${two ? ` <span class="quiet">${q.coin}</span>` : ''}</span><span class="t">${c.amt(c.f.money(q.heldUnits ? q.cost : q.paid))}</span></a></li>`;
+  const row = (q) => `<li><a href="${c.href('purchase', q.id)}"${q.id === p.id ? ' aria-current="true"' : ''}><i class="${tone(endOf(q)?.age.years ?? q.age.years)}${q.heldUnits ? '' : ' is-gone'}"></i><span>${c.f.date(q.date, { short: true })}${two ? ` <span class="quiet">${q.coin}</span>` : ''}</span><span class="t">${c.amt(q.paid ? c.f.money(q.heldUnits ? q.cost : q.paid) : c.f.about(q.units, q.coin))}</span></a></li>`;
   const title = only ? c.t(`${c.w.purchases(all.length)} of ${POC.name[only]}`, `${c.w.purchases(all.length)} de ${POC.name[only]}`) : c.w.purchases(all.length);
   return `<nav class="rail" aria-label="${title}"><p class="rail-h">${title}</p><ul>${(own.order === 'new' ? [...all].reverse() : all).map(row).join('')}</ul></nav>`;
 }
@@ -61,33 +63,44 @@ const ruleHTML = (c, day = '', leap = '') => `<div class="rule">${day ? `<p clas
 function worthOf(c, p, sold) {
   const kept = !sold && p.soldParts.length > 0, now = sold ? sold.got : p.value, then = sold ? p.paid : p.cost, diff = now - then, A = c.amt(c.f.money(now)), B = c.amt(c.f.money(then)), D = sold && c.f.date(sold.on);
   const it = sold ? c.t(`You sold it on ${D} for ${A}`, `Vendeste-a a ${D} por ${A}`) : kept ? c.t(`The part you kept is worth ${A} today`, `A parte que ficou vale hoje ${A}`) : c.t(`It is worth ${A} today`, `Hoje vale ${A}`);
-  if (c.hidden) return `${it}${c.t(`, and you paid ${B} for it.`, `, e pagaste ${B} por ela.`)}`;
+  if (p.unknown) return `${it}.`;
+  if (!then) return `${it}. ${c.t('Nothing was paid for it.', 'Não custou nada.')}`;
+  const took = !sold && p.tookOver > 0;
+  if (c.hidden) return `${it}${took ? c.t(`, and ${B} is invested in it.`, `, e tem ${B} investidos.`) : c.t(`, and you paid ${B} for it.`, `, e pagaste ${B} por ela.`)}`;
+  if (took && diff) return `${it}${c.t(`, ${differ(c, diff, diff / then)} than the ${B} invested in it.`, `: são ${differ(c, diff, diff / then)} do que os ${B} investidos nela.`)}`;
   if (!diff) return `${it}${c.t(`, exactly the ${B} you paid for it.`, `, exatamente os ${B} que pagaste por ela.`)}`;
   return `${it}${c.t(`, ${differ(c, diff, diff / then)} than the ${B} you paid for it.`, `: ${sold ? 'foram' : 'são'} ${differ(c, diff, diff / then)} do que os ${B} que pagaste por ela.`)}`;
 }
 
 const topOnField = (c) => { const back = backOf(c, 'purchase'); return `<header class="top is-on-field"><a class="icon-btn back-btn" href="${c.href(back.screen, back.arg)}" aria-label="${c.w.back}">${icon('back', 24, 2)}</a><p class="title">${c.w.kinds.purchase}</p><a class="top-act" href="${c.href('edit', oneOf(c).id)}">${c.w.edit}</a>${eyeHTML(c)}</header>`; };
+/** A year's close comes a day later than the year, and a coin may have none for that day: neither is an empty place. */
+const dayValue = (c, b) => (b.value != null ? c.amt(c.f.money(b.value)) : `<span class="is-unsaid">${b.date === c.M.today ? c.t('not out yet', 'ainda não saiu') : c.t('no close that day', 'sem fecho nesse dia')}</span>`);
 function purchaseHTML(c, p, { behind = false } = {}) {
-  const gone = !p.heldUnits, end = gone ? p.soldParts.at(-1) : null, age = gone ? end.age : p.age, B = c.birthdaysOf(p), per = (isSmall() ? 60 : 84) / Math.max(3, B.length);
+  const gone = !p.heldUnits, end = endOf(p), age = gone ? end.age : p.age, B = c.birthdaysOf(p), per = (isSmall() ? 60 : 84) / Math.max(3, B.length);
   const part = !gone && p.soldParts.length ? [...p.soldParts].reduce((a, x) => (a.at(-1)?.on === x.on ? (a.at(-1).units += x.units, a) : [...a, { ...x }]), []) : [];
   const lead = gone ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, foi tua durante`) : age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, bought`, `${POC.name[p.coin]}, comprada`);
-  const under = gone ? c.t(`<span class="nw">Bought ${c.f.date(p.date)}.</span> <span class="nw">Sold ${c.f.date(end.on)}.</span>`, `<span class="nw">Comprada a ${c.f.date(p.date)}.</span> <span class="nw">Vendida a ${c.f.date(end.on)}.</span>`) : c.t(`Bought ${c.f.date(p.date)}`, `Comprada a ${c.f.date(p.date)}`);
+  const under = gone ? c.t(`<span class="nw">Bought ${c.f.date(p.date)}.</span> <span class="nw">${end.fee ? 'Used up' : 'Sold'} ${c.f.date(end.on)}.</span>`, `<span class="nw">Comprada a ${c.f.date(p.date)}.</span> <span class="nw">${end.fee ? 'Gasta' : 'Vendida'} a ${c.f.date(end.on)}.</span>`) : c.t(`Bought ${c.f.date(p.date)}`, `Comprada a ${c.f.date(p.date)}`);
   const got = p.soldParts.reduce((n, x) => n + x.got, 0), fee = gone ? 0 : p.units - p.heldUnits - (p.soldUnits ?? 0);
   return `${behind ? '' : railHTML(c, p)}<article class="one" data-purchase="${p.id}">
     <section class="field ${tone(age.years)}"><div class="field-in">${topOnField(c)}
-      <p class="lead">${lead}</p>${bigAge(c, p.date, gone ? end.on : undefined, behind ? 'p' : 'h1')}<p class="under">${under}</p></div><div class="ruler"></div></section>
+      <p class="lead">${lead}</p>${bigAge(c, p.date, gone ? end.on : c.M.today, behind ? 'p' : 'h1')}<p class="under">${under}</p></div><div class="ruler"></div></section>
     <div class="one-body"><section class="one-facts" aria-labelledby="h-facts"><h2 id="h-facts" class="vh">${c.t('The purchase', 'A compra')}</h2>
       ${part.map((x) => `<p class="told">${c.w.soldPart(c.amt(c.f.units(x.units, p.coin)), x.on, x.age)}</p>`).join('')}
-      <p class="tells one-say">${held(c, (c) => worthOf(c, p, gone && { got, on: end.on }))}</p>
+      <p class="tells one-say">${held(c, (c) => (end?.fee ? c.t(`A network fee used all of it. The ${c.amt(c.f.money(p.paid))} you paid for it went to your next purchase.`, `Uma taxa de rede gastou-a toda. Os ${c.amt(c.f.money(p.paid))} que pagaste por ela passaram para a compra seguinte.`) : worthOf(c, p, gone && { got, on: end.on })))}</p>
       ${facts([
-        part.length && [c.t('Paid for all of it', 'Pago pela compra toda'), c.amt(c.f.money(p.paid))],
+        p.unknown && [c.t('Paid', 'Pago'), `<span class="is-unsaid">${c.t('not known', 'não se sabe')}</span>${behind ? '' : `<a class="link is-small" href="${c.href('edit', p.id)}">${c.t('Add what you paid', 'Juntar o que pagaste')}</a>`}`, 'is-open'],
+        !!p.tookOver && !gone && [c.w.invested, `${c.amt(c.f.money(p.cost))}<small>${c.t(`${c.amt(c.f.money(p.tookOver))} of it came from an older purchase that a network fee used up.`, `${c.amt(c.f.money(p.tookOver))} vieram de uma compra mais antiga que uma taxa de rede gastou.`)}</small>`],
+        part.length && !p.unknown && [c.t('Paid for all of it', 'Pago pela compra toda'), c.amt(c.f.money(p.paid))],
+        !!p.fees && !part.length && [c.t('Paid, fees included', 'Pago, com comissões'), c.amt(c.f.money(p.paid))],
+        !!p.fees && [c.t('Fees', 'Comissões'), c.amt(c.f.money(p.fees))],
         [c.w.units, c.amt(c.f.units(gone ? p.units : p.heldUnits, p.coin)) + (p.estimate ? ` <span class="guess">${c.t('estimate', 'estimativa')}</span>` : '') + (fee > 0 ? `<small>${c.t(`${c.amt(c.f.units(p.units, p.coin))} bought<br>${c.amt(c.f.units(fee, p.coin))} network fee`, `${c.amt(c.f.units(p.units, p.coin))} compradas<br>${c.amt(c.f.units(fee, p.coin))} de taxa de rede`)}</small>` : '')],
-        [c.t(`${p.coin} price that day`, `Preço de um ${p.coin} nesse dia`), c.amt(c.f.money(Math.round(p.price * 100)))],
+        !!p.paid && [c.t(`Paid per ${p.coin}`, `Pago por ${p.coin}`), c.amt(c.f.money(Math.round(p.price * 100)))],
         p.boughtAt && [c.t('Bought at', 'Comprada em'), c.w.place(p.boughtAt)],
         !gone && p.places.filter(Boolean).length && [c.t('Held at', 'Está em'), p.places.map((x) => c.w.place(x)).join(c.t(' and ', ' e '))],
-      ])}${c.rule && !gone ? ruleHTML(c, c.w.day365(p), c.w.leapNote(p)) : ''}</section>
+        noteRow(c, p),
+      ])}${gone ? '' : lawHTML(c, p)}</section>
     ${B.length ? `<section class="one-days" aria-labelledby="h-days"><div class="days-head"><h2 id="h-days">${c.t('Year by year', 'Ano a ano')}</h2><span class="quiet">${c.t('value that day', 'valor à data')}</span></div>
-      <ol>${B.map((b) => `<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${c.f.date(b.date, { short: true })}</span><span class="d-v t">${c.amt(c.f.money(b.value))}</span></li>`).join('')}</ol></section>` : ''}</div></article>`;
+      <ol>${B.map((b) => `<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${c.f.date(b.date, { short: true })}</span><span class="d-v t">${dayValue(c, b)}</span></li>`).join('')}</ol></section>` : ''}</div></article>`;
 }
 
 /* ---------- Holdings: the coins, then every purchase, led by a band as long as it has been held ---------- */
@@ -179,7 +192,7 @@ const VIEWS = {
   about: { back: settingsOf, eye: false, title: (c) => c.t('About Proof of Calm', 'Sobre o Proof of Calm'), html: aboutHTML },
   month: { at: 'home', back: homeOf, title: (c) => { const m = c.M.empty ? '' : monthOf(c); return m ? `${Cap(c.f.month(m + '-01'))}${c.t(' ', ' de ')}${m.slice(0, 4)}` : c.t('A month in short', 'Um mês em resumo'); }, html: monthPageHTML, mount: mountMonth },
   year: { at: 'home', back: homeOf, title: (c) => (c.M.empty ? c.t('A year in review', 'Um ano em revista') : c.t(`Your ${yearOf(c)}`, `O teu ${yearOf(c)}`)), html: yearPageHTML, mount: mountYear },
-  purchase: { at: 'holdings', back: holdingsOf, bar: false, html: (c, o) => purchaseHTML(c, oneOf(c), o), mount(c, root) { const p = oneOf(c), here = $('.rail [aria-current]', root), rail = here?.closest('.rail'); if (rail) rail.scrollTop = here.offsetTop - rail.clientHeight / 2; return ruler($('.field .ruler', root), p.heldUnits ? p.age : p.soldParts.at(-1).age); } },
+  purchase: { at: 'holdings', back: holdingsOf, bar: false, html: (c, o) => { const at = thatDay(c); return purchaseHTML(at, oneOf(at), o); }, mount(c0, root) { const c = thatDay(c0), p = oneOf(c), here = $('.rail [aria-current]', root), rail = here?.closest('.rail'); if (rail) rail.scrollTop = here.offsetTop - rail.clientHeight / 2; return ruler($('.field .ruler', root), endOf(p)?.age ?? p.age); } },
   chart: { at: 'home', back: homeOf, title: (c) => c.t('Value over time', 'Valor ao longo do tempo'), html: chartHTML, mount: mountBig },
   marks: { at: 'home', back: homeOf, title: (c) => c.t('What the colours say', 'O que dizem as cores'), html: marksHTML, mount: mountMarks },
   transactions: { title: (c) => c.w.nav.transactions, html: transactionsHTML, mount: mountTransactions },

@@ -1,1 +1,9 @@
 /* A purchase, a coin, an entry, Plan and Settings when something is not as usual. */
+
+/* ---------- a figure that nobody knows, or that is not there yet: words, lighter than a figure ---------- */
+.is-unsaid, .h-list .row-paid.is-unsaid { font-weight: 400; font-size: 14.5px; line-height: 20px; color: var(--ink2); }
+.facts .is-open .link { display: flex; justify-content: flex-end; min-height: 44px; margin-bottom: -10px; }
+.facts .is-note dd { font-weight: 400; overflow-wrap: anywhere; }
+
+/* ---------- a rule that a draft law may end ---------- */
+.rule .rule-draft { padding-top: 6px; }
