@@ -2012,3 +2012,5 @@ D8) once `PUBLISH.display` is on.
   planner's Learn, whose words are English.
 - **2026-12-30, Terms has the new look**, at `/terms` and `/pt/termos` (M4, #878), with the canonical and `hreflang` links
   that come with it. No German Terms page is built.
+- **2026-12-30, Cookies has the new look**, at `/cookies` and `/pt/cookies` (M4, #878), with the canonical and `hreflang`
+  links that come with it. No German Cookies page is built.
