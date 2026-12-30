@@ -57,17 +57,17 @@ function railHTML(c, p) {
   const title = only ? c.t(`${c.w.purchases(all.length)} of ${POC.name[only]}`, `${c.w.purchases(all.length)} de ${POC.name[only]}`) : c.w.purchases(all.length);
   return `<nav class="rail" aria-label="${title}"><p class="rail-h">${title}</p><ul>${(own.order === 'new' ? [...all].reverse() : all).map(row).join('')}</ul></nav>`;
 }
-const ruleHTML = (c, day = '', leap = '') => `<div class="rule">${day ? `<p class="rule-day">${day}</p>` : ''}<p>${c.w.rule.plain}</p><details><summary>${icon('down', 20)}${c.w.rule.more}</summary>${[leap, ...c.w.rule.full].filter(Boolean).map((x) => `<p>${x}</p>`).join('')}</details></div>`;
+const ruleHTML = (c, day = '', leap = '', got = '') => `<div class="rule">${day ? `<p class="rule-day">${day}</p>` : ''}${day && got ? `<p class="rule-got">${got}</p>` : ''}<p>${c.w.rule.plain}</p><details><summary>${icon('down', 20)}${c.w.rule.more}</summary>${[leap, ...c.w.rule.full].filter(Boolean).map((x) => `<p>${x}</p>`).join('')}</details></div>`;
 
 /** What it is worth beside what was paid for it: of a purchase that is held, of the part that was kept, or of one that was sold. */
 function worthOf(c, p, sold) {
-  if (!sold && noPrice(c, p.coin)) return `${p.unknown ? '' : p.paid ? c.t(`You paid ${c.amt(c.f.money(p.cost))} for it. `, `Pagaste ${c.amt(c.f.money(p.cost))} por ela. `) : c.t('Nothing was paid for it. ', 'Não custou nada. ')}${c.state === 'noprices' ? waits(c) : coinWaits(c, p.coin)}`;
+  if (!sold && noPrice(c, p.coin)) return `${p.unknown ? '' : p.paid ? c.t(`You paid ${c.amt(c.f.money(p.cost))} for it. `, `Pagaste ${c.amt(c.f.money(p.cost))} por ela. `) : c.t('You paid nothing for it. ', 'Não pagaste nada por ela. ')}${c.state === 'noprices' ? waits(c) : coinWaits(c, p.coin)}`;
   const kept = !sold && p.soldParts.length > 0, now = sold ? sold.got : p.value, then = sold ? p.paid : p.cost, diff = now - then, A = c.amt(c.f.money(now)), B = c.amt(c.f.money(then)), D = sold && c.f.date(sold.on);
   const it = sold ? c.t(`You sold it on ${D} for ${A}`, `Vendeste-a a ${D} por ${A}`) : c.state === 'older' ? (kept ? c.t(`${closeOf(c)}, the part you kept is worth ${A}`, `${closeOf(c)}, a parte que ficou vale ${A}`) : c.t(`${closeOf(c)}, it is worth ${A}`, `${closeOf(c)}, vale ${A}`)) : kept ? c.t(`The part you kept is worth ${A} today`, `A parte que ficou vale hoje ${A}`) : c.t(`It is worth ${A} today`, `Hoje vale ${A}`);
   /* a hidden amount is a bar, and a line may end after it: the full stop stays with it */
   const whole = `${it}.`.replace(`${A}.`, () => nw(`${A}.`));
   if (p.unknown) return whole;
-  if (!then) return `${whole} ${c.t('Nothing was paid for it.', 'Não custou nada.')}`;
+  if (!then) return `${whole} ${c.t('You paid nothing for it.', 'Não pagaste nada por ela.')}`;
   const took = !sold && p.tookOver > 0;
   if (c.hidden) return `${it}${took ? c.t(`, and ${B} is invested in it.`, `, e tem ${B} investidos.`) : c.t(`, and you paid ${B} for it.`, `, e pagaste ${B} por ela.`)}`;
   if (took && diff) return `${it}${c.t(`, ${differ(c, diff, diff / then)} than the ${B} invested in it.`, `: são ${differ(c, diff, diff / then)} do que os ${B} investidos nela.`)}`;
@@ -75,35 +75,57 @@ function worthOf(c, p, sold) {
   return `${it}${c.t(`, ${differ(c, diff, diff / then)} than the ${B} you paid for it.`, `: ${sold ? 'foram' : 'são'} ${differ(c, diff, diff / then)} do que os ${B} que pagaste por ela.`)}`;
 }
 
+/** What was given to somebody was not bought: nothing was paid for it, and the record says so. */
+const isGift = (p) => p.paid === 0;
+const gotOn = (c, p) => { const d = c.f.date(p.date); return isGift(p) ? c.t(`Received ${d}`, `Recebida a ${d}`) : c.t(`Bought ${d}`, `Comprada a ${d}`); };
+/** A network fee that used a purchase up: the transfer it belonged to, and the purchase that took over what had been paid (kit/core.js, passOn). */
+const feeOf = (c, p) => c.M.moves.find((m) => m.fee && m.coin === p.coin && m.date === p.usedUp);
+const takerOf = (c, p) => { const by = (id) => c.M.purchases.find((q) => q.id === id && q.tookOver); return !p.usedUp || !p.paid ? null : feeOf(c, p)?.from.map((x) => by(x.p.id)).find(Boolean) ?? c.M.purchases.find((q) => q.coin === p.coin && q.tookOver) ?? null; };
+/** A day that opens the page of what happened on it; several of them follow each other. */
+const dayLink = (c, screen, x) => `<a class="nw" href="${c.href(screen, x.id)}">${c.f.date(x.date)}</a>`;
+const dayLinks = (c, list) => list.map((p) => dayLink(c, 'purchase', p)).join(c.t(' and ', ' e '));
+function feeSays(c, p) {
+  const move = feeOf(c, p), next = takerOf(c, p), paid = c.amt(c.f.money(p.paid ?? 0));
+  return (move ? c.t(`The network fee of your transfer of ${dayLink(c, 'entry', move)} used all of it.`, `Foi toda gasta na taxa de rede da transferência de ${dayLink(c, 'entry', move)}.`) : c.t('A network fee used all of it.', 'Foi toda gasta numa taxa de rede.'))
+    + (next ? ` ${c.t(`The ${paid} you paid for it now counts in the purchase of ${dayLink(c, 'purchase', next)}.`, `Os ${paid} que pagaste por ela contam agora na compra de ${dayLink(c, 'purchase', next)}.`)}` : '');
+}
+/** Under Invested of the purchase that took over what a network fee had left without units. */
+function tookSays(c, p) {
+  const list = c.M.purchases.filter((q) => takerOf(c, q) === p), n = list.length, x = c.amt(c.f.money(p.tookOver));
+  return n === 1 ? c.t(`${x} of it comes from the purchase of ${dayLinks(c, list)}, which a network fee used up.`, `${x} vêm da compra de ${dayLinks(c, list)}, que uma taxa de rede gastou.`)
+    : c.t(`${x} of it comes from the purchases of ${dayLinks(c, list)}, which a network fee used up.`, `${x} vêm das compras de ${dayLinks(c, list)}, que uma taxa de rede gastou.`);
+}
 const topOnField = (c) => { const back = backOf(c, 'purchase'); return `<header class="top is-on-field"><a class="icon-btn back-btn" href="${c.href(back.screen, back.arg)}" aria-label="${c.w.back}">${icon('back', 24, 2)}</a><p class="title">${c.w.kinds.purchase}</p><a class="top-act" href="${c.href('edit', oneOf(c).id)}">${c.w.edit}</a>${eyeHTML(c)}</header>`; };
 /** A year's close comes a day later than the year, and a coin may have none for that day: neither is an empty place. */
 const dayValue = (c, b, coin) => (noPrice(c, coin) ? unsaidHTML(noPriceText(c)) : b.value != null ? c.amt(c.f.money(b.value)) : unsaidHTML(b.date === c.M.today ? c.t('not here yet', 'ainda não chegou') : c.t('no close that day', 'sem fecho nesse dia')));
 function purchaseHTML(c, p, { behind = false } = {}) {
   const gone = !p.heldUnits, end = endOf(p), age = gone ? end.age : p.age, B = c.birthdaysOf(p), per = (isSmall() ? 60 : 84) / Math.max(3, B.length);
   const part = !gone && p.soldParts.length ? [...p.soldParts].reduce((a, x) => (a.at(-1)?.on === x.on ? (a.at(-1).units += x.units, a) : [...a, { ...x }]), []) : [];
-  const lead = gone ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, foi tua durante`) : age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, bought`, `${POC.name[p.coin]}, comprada`);
-  const under = gone ? c.t(`<span class="nw">Bought ${c.f.date(p.date)}.</span> <span class="nw">${end.fee ? 'Used up' : 'Sold'} ${c.f.date(end.on)}.</span>`, `<span class="nw">Comprada a ${c.f.date(p.date)}.</span> <span class="nw">${end.fee ? 'Gasta' : 'Vendida'} a ${c.f.date(end.on)}.</span>`) : c.t(`Bought ${c.f.date(p.date)}`, `Comprada a ${c.f.date(p.date)}`);
+  const lead = gone ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, foi tua durante`) : age.days ? c.t(`${POC.name[p.coin]}, held for`, `${POC.name[p.coin]}, contigo há`) : c.t(`${POC.name[p.coin]}, ${isGift(p) ? 'received' : 'bought'}`, `${POC.name[p.coin]}, ${isGift(p) ? 'recebida' : 'comprada'}`);
+  const under = gone ? `${nw(`${gotOn(c, p)}.`)} ${nw(c.t(`${end.fee ? 'Used up' : 'Sold'} ${c.f.date(end.on)}.`, `${end.fee ? 'Gasta' : 'Vendida'} a ${c.f.date(end.on)}.`))}` : gotOn(c, p);
+  /* a year after a sale is worth less because less was left: the day of the sale stands between the two, and says so */
+  const cuts = [...new Set(p.soldParts.map((x) => x.on))].sort(), cutsBefore = (b, i) => cuts.filter((d) => d <= b.date && (!i || d > B[i - 1].date)).map((d) => `<li class="is-cut"><span>${c.t(`Part of it sold on ${c.f.date(d)}. From here on, the part you kept.`, `Uma parte vendida a ${c.f.date(d)}. Daqui em diante, a parte que ficou.`)}</span></li>`).join('');
   const got = p.soldParts.reduce((n, x) => n + x.got, 0), fee = gone ? 0 : p.units - p.heldUnits - (p.soldUnits ?? 0);
   return `${behind ? '' : railHTML(c, p)}<article class="one" data-purchase="${p.id}">
     <section class="field ${tone(age.years)}"><div class="field-in">${topOnField(c)}
       <p class="lead">${lead}</p>${bigAge(c, p.date, gone ? end.on : c.M.today, behind ? 'p' : 'h1')}<p class="under">${under}</p></div><div class="ruler"></div></section>
     <div class="one-body"><section class="one-facts" aria-labelledby="h-facts"><h2 id="h-facts" class="vh">${c.t('The purchase', 'A compra')}</h2>
       ${part.map((x) => `<p class="told">${c.w.soldPart(c.amt(c.f.units(x.units, p.coin)), x.on, x.age)}</p>`).join('')}
-      <p class="tells one-say">${held(c, (c) => (end?.fee ? c.t(`A network fee used all of it. The ${c.amt(c.f.money(p.paid))} you paid for it went to your next purchase.`, `Uma taxa de rede gastou-a toda. Os ${c.amt(c.f.money(p.paid))} que pagaste por ela passaram para a compra seguinte.`) : worthOf(c, p, gone && { got, on: end.on })))}</p>
+      <p class="tells one-say">${held(c, (c) => (end?.fee ? feeSays(c, p) : worthOf(c, p, gone && { got, on: end.on })))}</p>
       ${facts([
-        p.unknown && [c.t('Paid', 'Pago'), `${unsaidHTML(c.t('not known', 'não se sabe'))}${behind ? '' : `<a class="link is-small" href="${c.href('edit', p.id)}">${c.t('Add what you paid', 'Juntar o que pagaste')}</a>`}`, 'is-open'],
-        !!p.tookOver && !gone && [c.w.invested, `${c.amt(c.f.money(p.cost))}<small>${c.t(`${c.amt(c.f.money(p.tookOver))} of it came from an older purchase that a network fee used up.`, `${c.amt(c.f.money(p.tookOver))} vieram de uma compra mais antiga que uma taxa de rede gastou.`)}</small>`],
+        p.unknown && [c.t('Paid', 'Pago'), `${unsaidHTML(c.t('not known', 'não se sabe'))}${behind ? '' : `<a class="link is-small" href="${c.href('edit', p.id)}">${c.t('Add what you paid', 'Escrever quanto pagaste')}</a>`}`, 'is-open'],
+        !!p.tookOver && !gone && [c.w.invested, `${c.amt(c.f.money(p.cost))}<small>${tookSays(c, p)}</small>`],
         part.length && !p.unknown && [c.t('Paid for all of it', 'Pago pela compra toda'), c.amt(c.f.money(p.paid))],
         !!p.fees && !part.length && [c.t('Paid, fees included', 'Pago, com comissões'), c.amt(c.f.money(p.paid))],
         !!p.fees && [c.t('Fees', 'Comissões'), c.amt(c.f.money(p.fees))],
         [c.w.units, c.amt(c.f.units(gone ? p.units : p.heldUnits, p.coin)) + (p.estimate ? ` <span class="guess">${c.t('estimate', 'estimativa')}</span>` : '') + (fee > 0 ? `<small>${c.t(`${c.amt(c.f.units(p.units, p.coin))} bought<br>${c.amt(c.f.units(fee, p.coin))} network fee`, `${c.amt(c.f.units(p.units, p.coin))} compradas<br>${c.amt(c.f.units(fee, p.coin))} de taxa de rede`)}</small>` : '')],
-        !!p.paid && [c.t(`Paid per ${p.coin}`, `Pago por ${p.coin}`), c.amt(c.f.money(Math.round(p.price * 100)))],
-        p.boughtAt && [c.t('Bought at', 'Comprada em'), c.w.place(p.boughtAt)],
+        !!p.paid && [priceOfOne(c, p.coin), c.amt(c.f.money(Math.round(p.price * 100)))],
+        p.boughtAt && [isGift(p) ? c.t('Received at', 'Recebida em') : c.t('Bought at', 'Comprada em'), c.w.place(p.boughtAt)],
         !gone && p.places.filter(Boolean).length && [c.t('Held at', 'Está em'), p.places.map((x) => c.w.place(x)).join(c.t(' and ', ' e '))],
         noteRow(c, p),
       ])}${gone ? '' : lawHTML(c, p)}</section>
     ${B.length ? `<section class="one-days" aria-labelledby="h-days"><div class="days-head"><h2 id="h-days">${c.t('Year by year', 'Ano a ano')}</h2><span class="quiet">${c.t('value that day', 'valor à data')}</span></div>
-      <ol>${B.map((b) => `<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${c.f.date(b.date, { short: true })}</span><span class="d-v t">${dayValue(c, b, p.coin)}</span></li>`).join('')}</ol></section>` : ''}</div>${!noPrice(c, p.coin) && (!gone || B.some((b) => b.value != null)) ? creditHTML(c, c.M) : ''}</article>`;
+      <ol>${B.map((b, i) => `${cutsBefore(b, i)}<li>${bandHTML({ years: b.n, rest: 0 }, per)}<span class="d-n">${Cap(c.w.years(b.n))}</span><span class="d-date">${c.f.date(b.date, { short: true })}</span><span class="d-v t">${dayValue(c, b, p.coin)}</span></li>`).join('')}</ol></section>` : ''}</div>${!noPrice(c, p.coin) && (!gone || B.some((b) => b.value != null)) ? creditHTML(c, c.M) : ''}</article>`;
 }
 
 /* ---------- Holdings: the coins, then every purchase, led by a band as long as it has been held ---------- */
@@ -117,9 +139,16 @@ function allOfIt(c) {
   if (one && c.state !== 'older') return '';
   const rest = out.length ? M.coins.filter((k) => !out.includes(k)).reduce((a, k) => ({ value: a.value + k.value, cost: a.cost + k.cost, diff: a.diff + k.diff }), { value: 0, cost: 0, diff: 0 }) : M;
   if (out.length) rest.pct = rest.cost ? rest.diff / rest.cost : 0;
-  const more = [apart(c, rest), !out.length && M.unknownCount > 0 && unknownText(c, M), c.state === 'older' && c.t(`at the close of ${lastClose(c)}`, `ao fecho de ${lastClose(c)}`)].filter(Boolean).join(', ');
-  return line(rest.value, out.length ? `${more}. ${leftOut(c, out[0].coin)}` : c.state === 'older' ? `${more}. ${newerWait(c)}` : more);
+  const here = M.coins.filter((k) => !out.includes(k)), blank = Object.fromEntries(here.filter((k) => k.unknownUnits).map((k) => [k.coin, k.unknownUnits])), known = here.some((k) => k.unknownUnits !== k.units);
+  const late = c.state === 'older' && c.t(`at the close of ${lastClose(c)}`, `ao fecho de ${lastClose(c)}`), after = out.length ? leftOut(c, out[0].coin) : c.state === 'older' ? newerWait(c) : '';
+  /* units of unknown cost are part of the figure, so the words count them in, and only then compare the rest with what was paid for it */
+  const more = Object.keys(blank).length
+    ? held(c, (c) => `${[late, known ? c.t(`including ${unknownSaid(c, blank)} of unknown cost`, `incluindo ${unknownSaid(c, blank)} de custo desconhecido`) : c.t('of unknown cost', 'de custo desconhecido')].filter(Boolean).join(', ')}${known ? `. ${restSays(c, rest)}` : after ? '.' : ''}${after && ` ${after}`}`)
+    : `${[apart(c, rest), late].filter(Boolean).join(', ')}${after && `. ${after}`}`;
+  return line(rest.value, more);
 }
+/** The units whose cost is known, beside what was paid for them; hidden amounts say no direction. */
+const restSays = (c, x) => c.hidden ? c.t(`You paid ${c.amt(c.f.money(x.cost ?? x.invested))} for the rest.`, `Pagaste ${c.amt(c.f.money(x.cost ?? x.invested))} pelo resto.`) : x.diff ? c.t(`The rest is worth ${apart(c, x)} than you paid for it.`, `O resto vale ${apart(c, x)} do que pagaste por ele.`) : c.t('The rest is worth exactly what you paid for it.', 'O resto vale exatamente o que pagaste por ele.');
 function holdingsHTML(c0) {
   const c = priced(c0), { M } = c;
   if (M.empty) return emptyHTML(c);

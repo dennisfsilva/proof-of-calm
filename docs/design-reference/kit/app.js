@@ -86,6 +86,8 @@
   const extra = Object.fromEntries(CHOICES.person.map((k) => [k, []]));
   /* what was changed or deleted in the page, and a plan that was set in it, for each person */
   const over = Object.fromEntries(Object.keys(extra).map((k) => [k, { patch: {}, gone: new Set(), plan: undefined }]));
+  /* the oldest purchase of `mixed` was bought where coins are sold; the hardware wallet, where kit/core.js puts it, sells none */
+  over.mixed.patch.p1 = { place: 'Bitstamp' };
   let version = 0;
   let render = null;
   let soft = false;
