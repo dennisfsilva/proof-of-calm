@@ -27,6 +27,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../componen
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../components/dialog';
 import { Empty, EmptyHeader, EmptyTitle } from '../components/empty';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../components/field';
+import { FirstWeeks } from '../components/first-weeks';
 import { Fold } from '../components/fold';
 import { IconButton } from '../components/icon-button';
 import { DateInput, Input, NumericInput } from '../components/input';
@@ -299,6 +300,23 @@ const inventory: [string, ReactNode][] = [
       <AgeBand age={{ years: 11, sinceYear: 36 }} longest={17.2} />
       <AgeRuler age={{ years: 11, sinceYear: 36 }} />
     </div>,
+  ],
+  [
+    'The calendar of the first weeks',
+    <FirstWeeks
+      key="first-weeks"
+      label="December 2026"
+      weekdays={['M', 'T', 'W', 'T', 'F', 'S', 'S']}
+      weeks={[
+        [
+          { date: '2026-12-28', day: 28, month: 'Dec', bought: true, href: '#28', name: PURCHASE.name },
+          { date: '2026-12-29', day: 29, today: true, name: () => '29 December, today' },
+          { date: '2026-12-30', day: 30, later: true },
+          null,
+        ],
+      ]}
+      raised="2026-12-28"
+    />,
   ],
   [
     'Folds of both shapes, open and closed',
