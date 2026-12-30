@@ -32,6 +32,8 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
   /** What somebody raised, and the one Tab stop: null for the newest. */
   let raised: string | null = null;
   let stop: string | null = null;
+  /** Where the mouse stands on the strip: null once it has left, or a finger came down. */
+  let mouse: number | null = null;
   let finger: { readonly from: number; at: number; follows: boolean } | null = null;
   let wait: ReturnType<typeof setTimeout> | undefined;
 
@@ -47,11 +49,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
       words.toggleAttribute('data-up', bars !== null && words.getAttribute('data-words') === String(index));
   }
 
-  /** `over`: the link lies over the whole picture and takes the press, so a click is the browser's own. */
-  function raise(index: number | null, over = false) {
-    links().forEach((link, at) => {
-      link.toggleAttribute('data-over', over && at === index);
-    });
+  function raise(index: number | null) {
     const id = index === null ? null : (cells()[index]?.id ?? null);
     if (id === raised) return;
     raised = id;
@@ -78,14 +76,36 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     });
   }
 
+  const under = (x: number) => stripeAt(reading.picture().layout, x - (list?.getBoundingClientRect().left ?? 0));
+
+  /** The link under the mouse lies over the whole picture, whatever is raised, so that a click is the browser's own. */
+  function layOver() {
+    const index = mouse === null ? null : under(mouse);
+    links().forEach((link, at) => {
+      link.toggleAttribute('data-over', at === index);
+    });
+  }
+
+  /**
+   * A screen reader's cursor on a phone focuses a link and then touches it, which has to open it. So the focused link
+   * takes presses until a mouse or a key was used here: from then on a finger only chooses.
+   */
+  const markUsed = () => list?.setAttribute('data-used', '');
+
+  function follow(x: number | null) {
+    mouse = x;
+    if (x !== null) markUsed();
+    layOver();
+  }
+
   function refresh() {
     setStop();
     layLinks();
+    layOver();
     if (placeOf(raised) === null) raise(null);
     draw();
   }
 
-  const under = (x: number) => stripeAt(reading.picture().layout, x - (list?.getBoundingClientRect().left ?? 0));
   const indexOf = (target: EventTarget | null) => links().indexOf(target as HTMLElement);
   const rest = () => raise(null);
   /** Back to the stripe that the keys stand on. */
@@ -103,11 +123,19 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     target?.addEventListener(type, hear as EventListener, { signal: end.signal });
   }
 
+  const hover = (x: number) => {
+    follow(x);
+    raise(under(x));
+  };
+
+  // The page can scroll the strip under a mouse that stands still, and a click may be all that comes next.
+  on(list, 'pointerenter', ({ pointerType, clientX }) => {
+    if (pointerType === 'mouse') follow(clientX);
+  });
   on(list, 'pointerdown', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') return raise(under(clientX), true);
+    if (pointerType === 'mouse') return hover(clientX);
     lift();
-    // The link that a mouse left over the picture lets go before this finger's click comes.
-    raise(placeOf(raised));
+    follow(null);
     const down = { from: clientX, at: clientX, follows: false };
     finger = down;
     wait = setTimeout(() => {
@@ -116,7 +144,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     }, WAIT_MS);
   });
   on(list, 'pointermove', ({ pointerType, clientX }) => {
-    if (pointerType === 'mouse') return raise(under(clientX), true);
+    if (pointerType === 'mouse') return hover(clientX);
     if (!finger) return;
     finger.at = clientX;
     finger.follows ||= Math.abs(clientX - finger.from) > SLIDE_PX;
@@ -131,13 +159,18 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     leave();
   });
   on(list, 'pointerleave', ({ pointerType }) => {
-    if (pointerType === 'mouse') leave();
+    if (pointerType !== 'mouse') return;
+    follow(null);
+    leave();
   });
   on(document, 'pointerdown', ({ target }) => {
     if (!root.contains(target as Node)) rest();
   });
 
+  // The Tab that leads here goes down elsewhere and comes up here.
+  on(list, 'keyup', markUsed);
   on(list, 'keydown', (event) => {
+    markUsed();
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'Escape' && raised !== null) {
       event.stopPropagation();
@@ -154,8 +187,7 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     const index = indexOf(target);
     stop = cells()[index]?.id ?? null;
     setStop();
-    // A press focuses the link that lies under the mouse: it must stay there until its click.
-    if (index !== placeOf(raised)) raise(index);
+    raise(index);
   });
   // Safari reports a focus that goes to nothing when somebody presses a link.
   on(root, 'focusout', ({ relatedTarget }) => {

@@ -65,7 +65,7 @@ function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'labe
       aria-label={label}
       hidden={stripes.length === 0}
       className={cn(
-        'absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid',
+        'group/list absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid',
         years ? 'h-[calc(100%+1.28em+7px)]' : 'h-full',
       )}
     >
@@ -73,7 +73,7 @@ function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'labe
         const item = {
           tabIndex: at === stripes.length - 1 ? 0 : -1,
           className:
-            'pointer-events-none absolute inset-y-0 left-0 w-full overflow-hidden opacity-0 focus:pointer-events-auto data-over:pointer-events-auto data-over:left-0! data-over:w-full!',
+            'pointer-events-none absolute inset-y-0 left-0 w-full overflow-hidden opacity-0 group-not-data-used/list:focus:pointer-events-auto data-over:pointer-events-auto data-over:left-0! data-over:w-full!',
           children: name(hidden),
         };
         return (

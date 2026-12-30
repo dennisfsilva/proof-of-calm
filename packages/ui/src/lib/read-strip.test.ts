@@ -175,21 +175,73 @@ describe('a finger', () => {
 describe('a mouse', () => {
   const over = () => links().flatMap((one, at) => (one.hasAttribute('data-over') ? [at] : []));
 
-  it('raises what is under it, and that link alone takes the press', () => {
+  it('raises what is under it, and that link alone lies over the picture', () => {
     pointer('pointermove', 150, 'mouse');
     expect([up(), over()]).toEqual([1, [1]]);
-    link(1).focus();
-    expect(over()).toEqual([1]);
     pointer('pointermove', 350, 'mouse');
     expect([up(), over()]).toEqual([3, [3]]);
     pointer('pointerdown', 350, 'touch');
     expect([up(), over()]).toEqual([3, []]);
   });
 
+  it('keeps that link while it stands still, whatever the keys do', () => {
+    pointer('pointermove', 150, 'mouse');
+    link(4).focus();
+    expect([up(), over()]).toEqual([4, [1]]);
+    key('ArrowLeft');
+    expect([up(), over()]).toEqual([3, [1]]);
+    key('Escape');
+    expect([up(), over()]).toEqual([null, [1]]);
+    pointer('pointerdown', 150, 'mouse');
+    expect([up(), over()]).toEqual([1, [1]]);
+  });
+
+  it('has the link of what a redraw brings under it', () => {
+    pointer('pointermove', 250, 'mouse');
+    stripes = [shape('new', 5), ...stripes];
+    list().insertAdjacentHTML('afterbegin', '<li><a href="#new">new</a></li>');
+    strip.refresh();
+    expect([link(2).id, up(), over()]).toEqual(['b', 2, [2]]);
+  });
+
+  it('that the page scrolls onto the strip has its link before it moves, and raises nothing', () => {
+    pointer('pointerenter', 150, 'touch', list());
+    expect(over()).toEqual([]);
+    pointer('pointerenter', 150, 'mouse', list());
+    expect([up(), over()]).toEqual([null, [1]]);
+  });
+
   it('rests when it leaves', () => {
     pointer('pointermove', 150, 'mouse');
     pointer('pointerleave', 150, 'mouse', list());
     expect([up(), over()]).toEqual([null, []]);
+  });
+});
+
+// The style sheet gives the focused link its presses until then: a screen reader's cursor on a phone focuses and touches.
+describe('the list is marked as used', () => {
+  const used = () => list().hasAttribute('data-used');
+
+  it('by a mouse and by any key, the end of the Tab that leads into it too', () => {
+    for (const use of [
+      () => pointer('pointermove', 150, 'mouse'),
+      () => pointer('pointerdown', 150, 'mouse'),
+      () => pointer('pointerenter', 150, 'mouse', list()),
+      () => key('ArrowLeft'),
+      () => link(4).dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true })),
+    ]) {
+      list().removeAttribute('data-used');
+      link(4).focus();
+      expect(used()).toBe(false);
+      use();
+      expect(used(), String(use)).toBe(true);
+    }
+  });
+
+  it('by no focus and by no finger', () => {
+    link(2).focus();
+    for (const type of ['pointerenter', 'pointerdown', 'pointermove', 'pointerup']) pointer(type, 250, 'touch');
+    expect([up(), used()]).toEqual([2, false]);
   });
 });
 
