@@ -69,7 +69,7 @@ const shortFootHTML = (c) => `<footer class="land-last"><p class="quiet">${c.t('
 /** The top of the same two pages: the mark and the name, which lead nowhere. ways: what stands across from them. */
 const shortTopHTML = (ways = '') => `<header class="land-top"><span class="brand">${mark(30)}Proof of Calm</span>${ways}</header>`;
 /** The page shown in the United Kingdom has a header and a foot of its own: nothing on it leads to a tool, Pricing or the app (ADR-0029). */
-const ukHTML = (c) => `<div class="site is-${c.lang} is-service">${shortTopHTML(`<nav aria-label="${c.t('Language', 'Língua')}">${langHTML(c)}</nav>`)}
+const ukHTML = (c) => `<div class="site is-${c.lang} is-service">${shortTopHTML(`<nav aria-label="${c.t('Language', 'Idioma')}">${langHTML(c)}</nav>`)}
   <main class="site-main"><h1>${c.t(...LEGAL.uk.title)}</h1><p class="site-lead">${c.t(...LEGAL.uk.lead)}</p><div class="site-body">${waysHTML(c, LEGAL.uk.ways, c.t(...LEGAL.siblings))}</div></main>
   ${shortFootHTML(c)}</div>`;
 

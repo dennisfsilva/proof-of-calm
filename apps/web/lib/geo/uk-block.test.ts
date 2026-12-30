@@ -23,7 +23,7 @@ const PAGES = [
   },
   {
     language: 'pt-PT',
-    title: 'Indisponível no Reino Unido',
+    title: 'Indisponível no\u00a0Reino Unido',
     lead: 'O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o Proof of Calm não está preparado para as cumprir, por isso não está disponível lá.',
     legal: 'Páginas legais',
     ways: [
@@ -101,7 +101,7 @@ describe('the UK block (ADR-0029)', () => {
       links: [{ href: '/pt', attributes: ' lang="pt-PT" hreflang="pt-PT"', name: 'Português' }],
     });
     expect(navs(notAvailableHtml('pt-PT'))[0]).toMatchObject({
-      name: 'Língua',
+      name: 'Idioma',
       links: [{ href: '/', attributes: ' lang="en" hreflang="en"', name: 'English' }],
     });
   });
