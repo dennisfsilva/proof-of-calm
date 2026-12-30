@@ -533,7 +533,7 @@ Change country row), and its rule keeps `The general profile's rule`. Portuguese
 | Plan timeline, below 48rem | the drawing hidden, its sentence shown as text: `Plan from 1 Jan 2025 to 31 Dec 2030. Today, 29 Oct 2026, is in the buy phase.` (`in the hold phase` · `in the sell window` · `after the sell window closed`); the text and the drawing's name are one string |
 | Plan timeline, holding milestone | the date in its own column, once; the label `Last buy tax-free` or `Last buy at the long-term rate`; the hold segment keeps the holding status words (`Tax-free from 4 Mar 2028`); a date never breaks across lines, a range may break around `to` |
 | Plan timeline, table view | `Show the milestones as a table` with `Date` · `Milestone`, one row per milestone in date order, `Today` included |
-| Falls tables (Learn's chart and the Risk page) | Learn's `Show the falls as a table` with `Coin` · `Date of high` · `Date of low` · `Fall`, the Risk page's with `Coin` · `Fall` · `Date of high` · `Date of low`, one row per fall in the cycles file's order; once the rows mix intraday falls with falls between daily closes, a last column `Source` names each row's publisher as the fall page does (`Bitstamp`, `Kraken`; a row drawn from two series names both publishers, joined in the page's language: `Bitcoinity (Mt. Gox) and CoinMarketCap`) |
+| Falls tables (Learn's chart and the Risk page) | Learn's `Show the falls as a table` with `Coin` · `Date of high` · `Date of low` · `Fall`, the Risk page's with `Coin` · `Fall` · `High` · `Low` (`Moeda` · `Queda` · `Máximo` · `Mínimo`) and its source line under it, one row per fall in the cycles file's order; in Learn's, once the rows mix intraday falls with falls between daily closes, a last column `Source` names each row's publisher as the fall page does (`Bitstamp`, `Kraken`; a row drawn from two series names both publishers, joined in the page's language: `Bitcoinity (Mt. Gox) and CoinMarketCap`) |
 | Sellable now (sell phase) | `0.1234 BTC sellable now · 0.0100 BTC from 12 Mar 2030` |
 | Offline | `Prices from 14:05, 16 Oct 2026 · offline · Price data by CoinGecko` under CoinGecko's prices, `Prices from 14:05, 16 Oct 2026 · offline` under prices from any other source (none yet: prices typed by hand keep their `Prices as of` line offline), as one `ink-2` line under the value on Today and Portfolio alike; no banner |
 | Stale prices | `Prices as of 12:40, 20 Oct 2026 · delayed · Price data by CoinGecko` under CoinGecko's prices, `Prices as of 12:40, 20 Oct 2026 · delayed` under prices from any other source (none yet: prices typed by hand keep their `Prices as of` line however old), with the time the prices describe, when the server answers with its last good copy or the prices have aged past live; the same `ink-2` line on Today and Portfolio |
@@ -1342,9 +1342,9 @@ needs (decided 2026-11-23 under the unattended M2 rule, for the owner to confirm
   the ESAs' warning of 2022-03-17 (ESA 2022 15) in its German version (read in the German PDF on
   esma.europa.eu on 2026-11-25), whose „Sie können das gesamte investierte Geld verlieren.“ a German
   Risk lead takes, since the official text wins over the glossary's `eingesetzt` row. Since 2026-12-30
-  the German Risk page keeps its German only in the sections on status, the register, an adviser and the
-  warnings; the English of the rest changed, so that German is deleted under ADR-0061 item 4 and the
-  page shows the English, marked `lang="en"`. A German lead written again takes that sentence.
+  the German file keeps the Risk page's German only for the sections on status, the register, an adviser and the
+  warnings; the English of the rest changed, so that German is deleted under ADR-0061 item 4. No German Risk
+  page is built. A German lead written again takes that sentence.
   "Not advice" reads `keine Beratung`, "no financial or tax advice" `keine
   Anlage- oder Steuerberatung`; a line that says who gives none names the giver, `Die Software gibt
   keine …`, never `Es gibt keine …`, which reads as "there is no advice" (#507). The plan-creation text stays English until counsel approves a German
