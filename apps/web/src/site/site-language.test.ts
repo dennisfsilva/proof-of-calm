@@ -42,7 +42,8 @@ const LEGAL_ONLY = [
 const SHARED_OWNER = Object.keys(english.legal.owner)
   .filter((field) => !(WORDED_OWNER_FIELDS as readonly string[]).includes(field))
   .map((field) => `legal.owner.${field}`);
-// The Risk page's lead and tax section changed in English on 2026-12-10, so their German is deleted (ADR-0061 item 4).
+// The Risk page's lead and tax section changed in English on 2026-12-10, and its links on 2026-12-30, so their German
+// is deleted (ADR-0061 item 4).
 const ENGLISH_ONLY = {
   'pt-PT': SHARED_OWNER,
   de: [
@@ -50,6 +51,8 @@ const ENGLISH_ONLY = {
     'site.trust.',
     'legal.risk.lead',
     'legal.risk.tax.',
+    'legal.risk.links.esas',
+    'legal.risk.links.bafin',
     // The UK page stands in English and pt-PT alone, so what only it says has no German.
     'site.frame.',
     'legal.names.',
@@ -226,13 +229,14 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
     expect(html).toMatch(new RegExp(`<a href="/risk" lang="${language}"[^>]*>${title}</a>`));
   });
 
-  it('writes the day each official link was read in the language', () => {
+  it('writes the days the register and the warnings were read in the language', () => {
     const html = unescaped(renderSitePage('risk', ASSETS, data, language));
     const date = createDateFormatter(localesFor(language, null).ui);
     const checked = siteTranslator('legal', language);
-    for (const link of RISK_LINKS) {
-      const line = checked('risk.checked', { date: date(link.accessed) });
-      expect(line, link.id).not.toBe(siteTranslator('legal')('risk.checked', { date: date(link.accessed) }));
+    for (const [index, link] of RISK_LINKS.entries()) {
+      const key = index === 0 ? 'risk.checked' : 'risk.checkedAll';
+      const line = checked(key, { date: date(link.accessed) });
+      expect(line, link.id).not.toBe(siteTranslator('legal')(key, { date: date(link.accessed) }));
       expect(html, link.id).toContain(line);
     }
   });
@@ -244,10 +248,13 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   });
 });
 
-it('writes the Portuguese checked line as before', () => {
+it('writes the Portuguese checked lines, one for the register and one for all the warnings', () => {
   const html = renderSitePage('risk', ASSETS, data, 'pt-PT');
   const date = createDateFormatter(localesFor('pt-PT', null).ui);
-  for (const link of RISK_LINKS) expect(html, link.id).toContain(`Ligação verificada a ${date(link.accessed)}.`);
+  const [register, ...warnings] = RISK_LINKS;
+  expect(html).toContain(`Ligação verificada a ${date(register?.accessed as CalendarDate)}.`);
+  expect(warnings).toHaveLength(3);
+  for (const link of warnings) expect(html, link.id).toContain(`Ligações verificadas a ${date(link.accessed)}.`);
 });
 
 describe('a site page in English', () => {

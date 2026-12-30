@@ -200,14 +200,12 @@
         "p1": "Supervisors publish their own information on the risks of crypto-assets:"
       },
       "checked": "Link checked {date}.",
+      "checkedAll": "Links checked {date}.",
       "links": {
         "esma-register": "ESMA's register of crypto-asset service providers",
         "cmvm": "CMVM on what to know about crypto-assets, in Portuguese",
-        "bafin": "BaFin on crypto-asset investments and social media, in English",
-        "fca": "FCA on the basics of crypto, in English",
-        "esas-pt": "European supervisors' factsheet on crypto-assets and MiCA, in Portuguese (PDF)",
-        "esas-de": "European supervisors' factsheet on crypto-assets and MiCA, in German (PDF)",
-        "esas-en": "European supervisors' factsheet on crypto-assets and MiCA, in English (PDF)"
+        "esas": "European supervisors’ factsheet on crypto-assets and MiCA (PDF)",
+        "bafin": "BaFin on crypto-asset investments and social media"
       }
     },
     "cookies": {

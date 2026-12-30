@@ -1,12 +1,15 @@
 import type { CalendarDate } from '@proofofcalm/core';
+import type { SiteLanguage } from '../../lib/site-messages';
 
 // The official pages the Risk disclosure links to (docs/LEGAL.md §5): ESMA's register in the register sentence, then
-// the supervisors' warnings and the ESAs' joint factsheet on crypto-assets and MiCA of 2025-10-06. Each was read on
-// its `accessed` day; the labels are `legal.risk.links.<id>` and say only what the page holds.
+// CMVM's page, the ESAs' joint factsheet on crypto-assets and MiCA of 2025-10-06 in the page's language, and BaFin's
+// page. Each was read on its `accessed` day; the labels are `legal.risk.links.<id>` and say only what the page holds.
 
 export type OfficialLink = {
-  id: 'esma-register' | 'cmvm' | 'bafin' | 'fca' | 'esas-pt' | 'esas-de' | 'esas-en';
+  id: 'esma-register' | 'cmvm' | 'esas' | 'bafin';
   url: `https://${string}`;
+  /** The same document in Portuguese, for the Portuguese page. */
+  urlPt?: `https://${string}`;
   accessed: CalendarDate;
 };
 
@@ -27,14 +30,14 @@ export const RISK_LINKS: readonly OfficialLink[] = [
     url: 'https://investidor.cmvm.pt/PInvestidor/Content?Input=67395E0A73EB6228177F6CF6F359650D89FBDF569843E496EFE3D18D38B626E7',
     accessed: READ,
   },
+  { id: 'esas', url: `${FACTSHEET}_EN.pdf`, urlPt: `${FACTSHEET}_PT.pdf`, accessed: READ },
   {
     id: 'bafin',
     url: 'https://www.bafin.de/EN/die-bafin/publikationen-daten/risiken-im-fokus/Fokusrisiken_2026/RIF_Verbraucher_2/RIF_verbraucher_sozialemedien_node_en.html',
     accessed: READ,
   },
-  // The page's own address; its title is "Crypto: The basics".
-  { id: 'fca', url: 'https://www.fca.org.uk/investsmart/crypto-basics', accessed: READ },
-  { id: 'esas-pt', url: `${FACTSHEET}_PT.pdf`, accessed: READ },
-  { id: 'esas-de', url: `${FACTSHEET}_DE_DE.pdf`, accessed: READ },
-  { id: 'esas-en', url: `${FACTSHEET}_EN.pdf`, accessed: READ },
 ];
+
+/** The link's address on a page in this language. */
+export const linkUrl = ({ url, urlPt }: OfficialLink, language: SiteLanguage) =>
+  language === 'pt-PT' ? (urlPt ?? url) : url;

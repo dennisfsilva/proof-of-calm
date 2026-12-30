@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
 import { test } from './support';
 
+const TARGET = 44;
+
 // The Risk page's layout on every project of the matrix (docs/LEGAL.md §5): site.spec.ts runs on desktop only, and
 // what these check breaks on the narrowest screen (android-small) and at 125 % text (zoom-125).
 
@@ -17,22 +19,32 @@ test('the Risk page shows the Fall column without scrolling', async ({ page }) =
   expect(header.x + header.width).toBeLessThanOrEqual(outer.x + outer.width);
 });
 
-// A link target that wraps takes padding instead of a minimum height (docs/DESIGN.md §8): a one-line label and a
-// wrapped one end the same distance above their checked line.
-test('every official warning sits the same distance above its checked line', async ({ page }) => {
+// A link target that wraps takes padding instead of a minimum height (docs/DESIGN.md §8): a one-line label fills the
+// target and a wrapped one is taller. matrix.spec.ts leaves the links of a list out of its target check.
+test('every official warning is a target of the full height, and the checked line stands under them', async ({
+  page,
+}) => {
   await page.goto('/risk');
-  const gaps = await page.locator('section[aria-labelledby="risk-warnings-title"] li').evaluateAll((items) =>
+  const section = page.locator('section[aria-labelledby="risk-warnings-title"]');
+  const links = section.getByRole('listitem').getByRole('link');
+  await expect(links).toHaveCount(3);
+  const boxes = await links.evaluateAll((items) =>
     items.map((item) => {
-      const anchor = item.querySelector('a');
-      const note = item.querySelector('span');
-      if (anchor === null || note === null) return Number.NaN;
-      const range = document.createRange();
-      range.selectNodeContents(anchor);
-      const last = [...range.getClientRects()].at(-1);
-      return last === undefined ? Number.NaN : note.getBoundingClientRect().top - last.bottom;
+      const { top, bottom, height } = item.getBoundingClientRect();
+      return { top, bottom, height };
     }),
   );
-  expect(gaps.length).toBeGreaterThan(1);
-  for (const gap of gaps) expect(gap).not.toBeNaN();
-  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
+  for (const [index, box] of boxes.entries()) {
+    expect(box.height, `warning ${index + 1}`).toBeGreaterThanOrEqual(TARGET - 0.5);
+    const above = boxes[index - 1];
+    if (above !== undefined) expect(box.top, `warning ${index + 1}`).toBeGreaterThanOrEqual(above.bottom);
+  }
+  const checked = section.getByText(/^Links checked .+\.$/);
+  await expect(checked).toHaveCount(1);
+  const line = await checked.boundingBox();
+  const last = await links.last().boundingBox();
+  expect(line).not.toBeNull();
+  expect(last).not.toBeNull();
+  if (line === null || last === null) return;
+  expect(line.y).toBeGreaterThanOrEqual(last.y + last.height);
 });

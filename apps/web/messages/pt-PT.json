@@ -191,14 +191,12 @@
         "p1": "Os supervisores publicam a sua própria informação sobre os riscos dos criptoativos:"
       },
       "checked": "Ligação verificada a {date}.",
+      "checkedAll": "Ligações verificadas a {date}.",
       "links": {
         "esma-register": "Registo da ESMA dos prestadores de serviços de criptoativos",
-        "cmvm": "CMVM sobre o que saber acerca dos criptoativos, em português",
-        "bafin": "BaFin sobre investimentos em criptoativos e redes sociais, em inglês",
-        "fca": "FCA sobre as noções básicas de cripto, em inglês",
-        "esas-pt": "Ficha informativa dos supervisores europeus sobre os criptoativos e o MiCA, em português (PDF)",
-        "esas-de": "Ficha informativa dos supervisores europeus sobre os criptoativos e o MiCA, em alemão (PDF)",
-        "esas-en": "Ficha informativa dos supervisores europeus sobre os criptoativos e o MiCA, em inglês (PDF)"
+        "cmvm": "CMVM: o que saber sobre os criptoativos",
+        "esas": "Supervisores europeus: ficha informativa sobre os criptoativos e o MiCA (PDF)",
+        "bafin": "BaFin: investimentos em criptoativos e redes sociais, em inglês"
       }
     },
     "cookies": {

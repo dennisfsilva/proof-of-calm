@@ -4,9 +4,9 @@ import { createDateFormatter } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import type { CalendarDate } from '@proofofcalm/core';
 import type { ComponentProps, ReactNode } from 'react';
-import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
+import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { LegalPage, type LegalSection, LegalSections } from './legal';
-import { type OfficialLink, RISK_LINKS } from './risk-links';
+import { linkUrl, type OfficialLink, RISK_LINKS } from './risk-links';
 
 // The Risk disclosure at launch (docs/LEGAL.md §5): the lead with §4's warning, then §5's sections in order. It renders
 // inside `StaticLearn`, whose formatters write the dates and whose Learn messages carry the falls' table and lines.
@@ -26,12 +26,19 @@ const SECTIONS: readonly LegalSection[] = [
 const LINK = 'text-ink underline underline-offset-4 hover:text-ink-2';
 const NOTE = 'text-13 text-ink-2';
 // A warning's label pads half of what one line leaves of the touch target above and below it (docs/DESIGN.md §8): one
-// line fills the target exactly, and a wrapped label keeps the same distance to its checked line.
+// line fills the target exactly, and a wrapped label keeps the same padding.
 const WARNING = `self-start py-[calc((var(--spacing-target)-1lh)/2)] ${LINK}`;
 
 function OfficialAnchor({ link, className, children }: { link: OfficialLink; className: string; children: ReactNode }) {
+  const language = useSiteLanguage();
   return (
-    <a href={link.url} target="_blank" rel="noopener noreferrer" className={className}>
+    <a
+      href={linkUrl(link, language)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      lang={englishLang(language, `legal.risk.links.${link.id}`)}
+    >
       {children}
     </a>
   );
@@ -56,10 +63,10 @@ function RiskBody({ falls }: Falls) {
   // `StaticLearn` formats in English; a pt-PT page writes its dates in Portuguese and marks the falls' table, which
   // reads the English Learn messages, as English (docs/CONTENT-STYLE.md §9).
   const date = language === 'en' ? f.date : createDateFormatter(localesFor(language, null).ui);
-  const checked = (link: OfficialLink) => t('risk.checked', { date: date(link.accessed) });
   const table = <SiteFalls falls={falls} />;
   const [register, ...warnings] = RISK_LINKS;
-  if (register === undefined) throw new Error('the register link is missing');
+  const [first] = warnings;
+  if (register === undefined || first === undefined) throw new Error('an official link is missing');
   return (
     <LegalPage slug="risk">
       <LegalSections
@@ -87,20 +94,23 @@ function RiskBody({ falls }: Falls) {
                   ),
                 })}
               </p>
-              <p className={NOTE}>{checked(register)}</p>
+              <p className={NOTE}>{t('risk.checked', { date: date(register.accessed) })}</p>
             </>
           ),
           warnings: (
-            <ul className="flex flex-col gap-stack-sm">
-              {warnings.map((link) => (
-                <li key={link.id} className="flex flex-col">
-                  <OfficialAnchor link={link} className={WARNING}>
-                    {t(`risk.links.${link.id}`)}
-                  </OfficialAnchor>
-                  <span className={NOTE}>{checked(link)}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="flex flex-col gap-stack-sm">
+                {warnings.map((link) => (
+                  <li key={link.id} className="flex flex-col">
+                    <OfficialAnchor link={link} className={WARNING}>
+                      {t(`risk.links.${link.id}`)}
+                    </OfficialAnchor>
+                  </li>
+                ))}
+              </ul>
+              {/* The warnings were read on one day, so one line gives it for all of them. */}
+              <p className={NOTE}>{t('risk.checkedAll', { date: date(first.accessed) })}</p>
+            </>
           ),
         }}
       />
