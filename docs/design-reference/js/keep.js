@@ -40,12 +40,21 @@ function backupHTML(c) {
 /* ---------- restore: what is in the file is shown beside what is here, before anything is replaced ---------- */
 /** The sample's backup is that of nineteen days ago; for an empty record it is the three-year one. */
 const inFile = (c) => { const from = c.M.empty ? POC.model('steady', 'ordinary') : c.M, day = POC.addDays(from.today, -19); return { day, from, rows: from.rows.filter((r) => r.date <= day && !r.isNew) }; };
+Object.assign(own, { joined: 0 }); // how many entries the last "Add what is missing here" added
+/** Four purchases that only the file has, for the address where both sides have entries of their own. */
+const onlyThere = (c) => ['2025-05-05', '2025-06-05', '2025-07-05', '2025-08-05'].map((date, i) => ({ type: 'buy', id: `b${i}`, date, coin: 'BTC', cents: 4000, units: Math.round((40 / POC.close('BTC', date)) * 1e8), place: 'Trade Republic', isNew: true })).filter((r) => !nowRows(c).some((x) => x.id === r.id));
 function restoreHTML(c) {
+  const step = c.arg || (c.state === 'both' ? 'review' : '');
   const drop = (say) => `<button type="button" class="drop" data-do="restore-open"><b>${c.t('Choose a backup file', 'Escolher uma cópia de segurança')}</b><span>${say}</span></button>`;
-  if (c.arg === 'done') return `<div class="calm">${stateHTML(c.t('Your record is back.', 'O teu registo está de volta.'), c.t(`${c.w.purchases(c.M.purchases.length)} ${c.w.since(c.M.since)}.`, `${c.w.purchases(c.M.purchases.length)} ${c.w.since(c.M.since)}.`))}<div class="strip-host"></div><a class="btn" href="#home">${c.t('See it on Home', 'Ver no Início')}</a></div>`;
+  if (c.arg === 'done') return `<div class="calm">${stateHTML(own.joined ? c.t(`${Cap(entries(c, own.joined))} added.`, `${Cap(entries(c, own.joined))} ${own.joined === 1 ? 'acrescentado' : 'acrescentados'}.`) : c.t('Your record is back.', 'O teu registo está de volta.'), c.t(`${c.w.purchases(c.M.purchases.length)} ${c.w.since(c.M.since)}.`, `${c.w.purchases(c.M.purchases.length)} ${c.w.since(c.M.since)}.`))}<div class="strip-host"></div><a class="btn" href="#home">${c.t('See it on Home', 'Ver no Início')}</a></div>`;
   if (c.arg === 'unread') return `<div class="calm">${stateHTML(c.t('This file is not a backup.', 'Este ficheiro não é uma cópia de segurança.'), c.t('Nothing here has changed.', 'Aqui nada mudou.'), false)}<p class="lead-p">${c.t(`A backup's name begins with ${fileName(c).replace(/-\d{4}.*?</, '<')} and ends in .json. A file from an exchange is imported instead.`, `O nome de uma cópia de segurança começa por ${fileName(c).replace(/-\d{4}.*?</, '<')} e acaba em .json. O ficheiro de uma corretora importa-se.`)}</p>${drop(c.t('Try another one', 'Tentar com outro'))}<a class="link is-small" href="${c.href('import')}">${c.w.import}</a></div>`;
-  if (c.arg === 'review') {
-    const f = inFile(c), here = nowRows(c);
+  if (step === 'review') {
+    const f = inFile(c), here = nowRows(c), more = c.state === 'both' && here.length ? onlyThere(c) : [];
+    if (more.length) return `<div class="calm"><h2>${c.t(`A backup of ${c.f.date(f.day)}`, `Uma cópia de ${c.f.date(f.day)}`)}</h2>
+      ${facts([[c.t('In the file', 'No ficheiro'), recordCounts(c, [...f.rows, ...more])], [c.t('On this device', 'Neste dispositivo'), recordCounts(c, here)]])}
+      <div class="either"><div><button type="button" class="btn" data-do="restore-add">${c.t('Add what is missing here', 'Juntar o que falta aqui')}</button><p class="quiet">${c.t(`${more.length} ${more.length === 1 ? 'entry' : 'entries'}. Nothing here changes.`, `${more.length} ${more.length === 1 ? 'movimento' : 'movimentos'}. O que já cá está não muda.`)}</p></div>
+        <div><button type="button" class="btn is-plain" data-do="restore">${c.t('Replace everything here', 'Substituir tudo o que está aqui')}</button><p class="quiet">${c.t('What is here is saved to a file first.', 'O que aqui está é guardado primeiro num ficheiro.')}</p></div></div>
+      <a class="link is-small" href="${c.href('home')}">${c.w.cancel}</a></div>`;
     return `<div class="calm"><h2>${c.t(`A backup of ${c.f.date(f.day)}`, `Uma cópia de ${c.f.date(f.day)}`)}</h2>
       ${facts([[c.t('In the file', 'No ficheiro'), recordCounts(c, f.rows)], [c.t('On this device', 'Neste dispositivo'), here.length ? recordCounts(c, here) : c.t('nothing yet', 'ainda nada')]])}
       ${here.length ? `<p class="lead-p">${c.t(`Restoring puts the file in place of what is here. What is here is saved to a file first, so you can go back.`, `Restaurar põe o ficheiro no lugar do que aqui está. O que aqui está é guardado primeiro num ficheiro, para poderes voltar atrás.`)}</p>` : ''}
@@ -62,6 +71,43 @@ const moveHTML = (c) => { const k = keepOf(c), today = k.backup?.date === c.M.to
   <p class="quiet">${c.t('After that there are two records, and they do not follow each other. Keep writing in one.', 'A partir daí há dois registos, e um não acompanha o outro. Continua a escrever só num.')}</p></div>`; };
 
 /* ---------- export: a table for a spreadsheet, shown before it is saved ---------- */
+Object.assign(own, { taxYear: '', taxOpen: false });
+/** One tax year in the country's shape (docs/DOMAIN.md §3.13): the purchases each sale took from; for France each sale beside all that was held; for the Netherlands what was held as the year began; elsewhere the entries as they are.
+    Every country here has the calendar year. It opens on the last year that has ended, which is the one a person declares. */
+function taxHTML(c) {
+  const today = c.M.today, now = today.slice(0, 4), first = +c.M.since.slice(0, 4), years = Array.from({ length: now - first + 1 }, (_, i) => String(now - i));
+  const y = years.includes(own.taxYear) ? own.taxYear : years[1] ?? now, running = y === now, end = running ? today : `${y}-12-31`, at = POC.app.modelAt(end), sales = c.M.sales.filter((x) => x.date.startsWith(y));
+  const eur = (cents) => (cents == null ? '' : c.amt(c.f.money(cents).replace(/[€\s]/g, ''))), units = (u, coin = '') => c.amt(c.f.units(u, coin)), sum = (held) => Object.entries(held.reduce((o, p) => ({ ...o, [p.coin]: (o[p.coin] ?? 0) + p.heldUnits }), {}));
+  const table = (say, head, body) => `<div class="paper"><table class="t"><caption class="vh">${say}</caption><thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead>${body}</table></div>`, line = (list) => `<tr>${list.map((x) => `<td>${x}</td>`).join('')}</tr>`;
+  const say = c.t('The first rows of the file', 'As primeiras linhas do ficheiro'), none = c.t(`No sale in ${y}${running ? ' so far' : ''}.`, `${running ? 'Até agora, nenhuma' : 'Nenhuma'} venda em ${y}.`), n = at.held.length;
+  const heldThen = running ? c.t('held today', 'que tens hoje') : c.t(`held at the end of ${y}`, `que tinhas no fim de ${y}`);
+  let shown0 = '', rest = '';
+  if (['pt', 'de', 'es', 'ie'].includes(c.country)) {
+    let left = 5;
+    const groups = sales.map((x) => { const take = x.parts.slice(0, left); left -= take.length; return take.length ? `<tbody><tr class="is-group"><th colspan="5" scope="rowgroup">${c.t(`Sale of ${c.f.date(x.date)}`, `Venda de ${c.f.date(x.date)}`)}: ${c.amt(c.f.about(x.units, x.coin))}, ${placeName(c, x.place)}</th></tr>${take.map((k) => line([k.p.date, POC.age(k.p.date, x.date).days, units(k.units), k.p.unknown ? '' : eur(k.cost), eur(k.got)])).join('')}</tbody>` : ''; }).join('');
+    const total = sales.reduce((k, x) => k + x.parts.length, 0);
+    shown0 = sales.length ? table(say, c.t(['Bought', 'Days', 'Units', 'Paid', 'Received'], ['Comprado', 'Dias', 'Unidades', 'Pago', 'Recebido']), groups) + (total > 5 ? `<p class="quiet">${c.t(`and ${total - 5} more ${total === 6 ? 'row' : 'rows'} from sales`, `e mais ${total - 5} ${total === 6 ? 'linha' : 'linhas'} de vendas`)}</p>` : '') : `<p>${none}</p>`;
+    rest = !n ? '' : c.t(`${sales.length ? 'The file also has' : 'The file has'} one row for each purchase ${heldThen}, ${n} in all, with its place${c.rule ? ', its fees, and the day it turns 365 days old' : ' and its fees'}.`, `O ficheiro ${sales.length ? 'tem ainda' : 'tem'} uma linha por cada compra ${heldThen}, ${n} ao todo, com o sítio${c.rule ? ', as comissões e o dia em que faz 365 dias' : ' e as comissões'}.`);
+  } else if (c.country === 'fr') {
+    const all = (x) => sum(POC.app.modelAt(POC.addDays(x.date, -1)).held).reduce((k, [coin, u]) => k + Math.round((u / 1e8) * POC.close(coin, x.date) * 100), 0);
+    shown0 = sales.length ? table(say, c.t(['Sold', 'Units', 'Received', 'Worth of all held'], ['Vendido', 'Unidades', 'Recebido', 'Valor de tudo']), `<tbody>${sales.slice(0, 5).map((x) => line([x.date, units(x.units, x.coin), eur(x.cents), eur(all(x))])).join('')}</tbody>`) : `<p>${none}</p>`;
+    rest = sales.length ? c.t('Under each sale the file lists every coin held just before it, with its price that day.', 'Por baixo de cada venda, o ficheiro traz cada moeda que tinhas imediatamente antes, com o preço desse dia.') : '';
+  } else if (c.country === 'nl') {
+    const before = `${y - 1}-12-31`, held = before < c.M.since ? [] : sum(POC.app.modelAt(before).held);
+    shown0 = held.length ? table(say, c.t(['Coin', 'Units', `Worth on 1 January ${y}`], ['Moeda', 'Unidades', `Valor a 1 de janeiro de ${y}`]), `<tbody>${held.map(([coin, u]) => line([coin, units(u), eur(Math.round((u / 1e8) * POC.close(coin, before) * 100))])).join('')}</tbody>`) : `<p>${c.t(`Nothing was held on 1 January ${y}.`, `A 1 de janeiro de ${y} não tinhas nada.`)}</p>`;
+    rest = c.t(`The file also has the purchases and sales of ${y}${running ? '. What the year ends with is empty until it ends' : ', and what was held when it ended'}.`, `O ficheiro tem ainda as compras e as vendas de ${y}${running ? '. O que houver no fim do ano fica vazio até lá' : ' e o que tinhas quando o ano acabou'}.`);
+  } else {
+    const rows = nowRows(c).filter((r) => r.date.startsWith(y)), kind = (r) => ({ buy: c.w.bought, sell: c.w.sold, move: c.w.moved })[r.type];
+    shown0 = rows.length ? table(say, c.t(['Date', 'Entry', 'Coin', 'Units', 'EUR'], ['Data', 'Tipo', 'Moeda', 'Unidades', 'EUR']), `<tbody>${rows.slice(0, 5).map((r) => line([r.date, kind(r), r.coin, units(r.units), eur(r.cents || null)])).join('')}</tbody>`) : `<p>${c.t(`No entry in ${y}.`, `Nenhum movimento em ${y}.`)}</p>`;
+    if (rows.length > 5) shown0 += `<p class="quiet">${c.t(`and ${rows.length - 5} more ${rows.length === 6 ? 'row' : 'rows'}`, `e mais ${rows.length - 5} ${rows.length === 6 ? 'linha' : 'linhas'}`)}</p>`;
+    rest = sales.length ? c.t('The file does not say which purchases a sale used.', 'O ficheiro não diz que compras uma venda usou.') : '';
+  }
+  return `<details class="fold tax"${c.state === 'taxyear' || own.taxOpen ? ' open' : ''}><summary><b>${c.t('For one tax year', 'Para um ano fiscal')}</b>${icon('down', 20)}</summary><div class="tax-in">
+    <div class="field-row"><label for="tax-year">${c.t('Tax year', 'Ano fiscal')}</label>${pickHTML('tax-year', years.map((k) => [k, k === now ? c.t(`${k}, still running`, `${k}, ainda a decorrer`) : k]), y)}</div>
+    ${shown0}${rest ? `<p class="quiet">${rest}</p>` : ''}
+    <p>${c.t('Your entries, arranged for whoever does your accounts. Not a tax computation.', 'Os teus movimentos, arrumados para quem te trata das contas. Não é um cálculo de imposto.')}</p>
+    <button type="button" class="btn is-plain" data-do="export-tax">${c.t(`Export ${y}`, `Exportar ${y}`)}</button></div></details>`;
+}
 function exportHTML(c) {
   if (c.M.empty) return `<div class="calm"><p>${c.w.empty}</p></div>`;
   const years = [...new Set(nowRows(c).map((r) => r.date.slice(0, 4)))].reverse(), on = own.exportYear && years.includes(own.exportYear) ? own.exportYear : '', rows = nowRows(c).filter((r) => !on || r.date.startsWith(on));
@@ -70,7 +116,8 @@ function exportHTML(c) {
     <div class="field-row"><label for="export-year">${c.t('Which years', 'Que anos')}</label>${pickHTML('export-year', [['', c.t('All of them', 'Todos')], ...years.map((y) => [y, y])], on)}</div>
     <div class="paper"><table class="t"><caption class="vh">${c.t('The first rows of the file', 'As primeiras linhas do ficheiro')}</caption><thead><tr>${c.t(['Date', 'Entry', 'Coin', 'Units', 'EUR'], ['Data', 'Tipo', 'Moeda', 'Unidades', 'EUR']).map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 5).map((r) => `<tr><td>${r.date}</td><td>${kind(r)}</td><td>${r.coin}</td><td>${c.amt(c.f.units(r.units, ''))}</td><td>${r.cents ? c.amt(c.f.money(r.cents).replace(/[€\s]/g, '')) : ''}</td></tr>`).join('')}</tbody></table>${rows.length > 5 ? `<p class="quiet">${c.t(`and ${rows.length - 5} more rows, with the place, the price and the days held`, `e mais ${rows.length - 5} linhas, com o sítio, o preço e a idade em dias`)}</p>` : ''}</div>
     <button type="button" class="btn" data-do="export">${c.t(`Export ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`, `Exportar ${rows.length} ${rows.length === 1 ? 'linha' : 'linhas'}`)}</button>
-    <p class="quiet">${c.t('A table is for reading elsewhere. To bring your record back one day, make a backup.', 'Uma tabela serve para ler noutro lado. Para um dia recuperares o registo, faz uma cópia de segurança.')}</p></div>`;
+    <p class="quiet">${c.t('A table is for reading elsewhere. To bring your record back one day, make a backup.', 'Uma tabela serve para ler noutro lado. Para um dia recuperares o registo, faz uma cópia de segurança.')}</p>
+    ${taxHTML(c)}</div>`;
 }
 
 /* ---------- import: a file, a review, and only then the record ---------- */
@@ -211,15 +258,20 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const what = b.dataset.do;
   if (what === 'backup') { keepOf(c).backup = { date: c.M.today, n: nowRows(c).length }; if (c.arg === 'done') toast(c.t('Saved again.', 'Guardada outra vez.')); else POC.app.go('backup', 'done'); }
-  if (what === 'restore-open') POC.app.go('restore', 'review');
+  if (what === 'restore-open') { own.joined = 0; POC.app.go('restore', 'review'); }
+  if (what === 'restore-add') { const more = onlyThere(c), undo = POC.app.commit(({ list }) => list.push(...more)); own.joined = more.length; POC.app.go('restore', 'done'); if (undo) toast(c.t('Added from the backup.', 'Acrescentados a partir da cópia.'), undo); }
   if (what === 'restore') {
     const f = inFile(c);
+    own.joined = 0;
     if (c.M.empty) POC.app.set({ person: 'steady', day: 'ordinary', screen: 'restore', arg: 'done' });
-    else { const keep = new Set(f.rows.map((r) => r.id)), undo = POC.app.commit(({ list, gone }) => { for (const r of nowRows(c)) if (!keep.has(r.id)) gone.add(r.id); }); POC.app.go('restore', 'done'); if (undo) toast(c.t('Replaced. What was here is in a file, too.', 'Substituído. O que aqui estava também ficou num ficheiro.'), undo); }
+    else { const more = c.state === 'both' ? onlyThere(c) : [], keep = new Set([...f.rows, ...more].map((r) => r.id)), undo = POC.app.commit(({ list, gone }) => { list.push(...more); for (const r of nowRows(c)) if (!keep.has(r.id)) gone.add(r.id); }); POC.app.go('restore', 'done'); if (undo) toast(c.t('Replaced. What was here is in a file, too.', 'Substituído. O que aqui estava também ficou num ficheiro.'), undo); }
   }
   if (what === 'import-open') { Object.assign(own, { went: 'later', same: {}, place: '' }); POC.app.go('import', 'review'); }
   if (what === 'import-undo') { own.imported?.undo(); own.imported = null; own.loose.delete(c.person); POC.app.go('home'); toast(c.t('Import undone. Your record is as it was.', 'Importação anulada. O registo está como estava.')); }
-  if (what === 'export') toast(c.t('The table is in your downloads.', 'A tabela está nos ficheiros descarregados.'));
+  if (what === 'export' || what === 'export-tax') toast(c.t('The table is in your downloads.', 'A tabela está nos ficheiros descarregados.'));
   if (what === 'picture') toast(c.t('The picture is in your downloads.', 'A imagem está nos ficheiros descarregados.'));
 });
-document.addEventListener('change', (e) => { if (e.target.id === 'export-year') { own.exportYear = e.target.value; repaint('#export-year'); } });
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'export-year') { own.taxOpen = !!$('.tax[open]'); own.exportYear = e.target.value; repaint('#export-year'); }
+  if (e.target.id === 'tax-year') { Object.assign(own, { taxYear: e.target.value, taxOpen: true }); repaint('#tax-year'); }
+});
