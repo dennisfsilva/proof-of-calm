@@ -1,6 +1,6 @@
 // The geometry of the chart of value over time (docs/UX.md §7): where its bands and its step line stand, which point
 // lies under a finger and where a key leads. No React and no DOM, so the app and the public site's script share it.
-import { clamp, nearestIndex } from './chart-geometry';
+import { clamp } from './chart-geometry';
 
 /** Days are whole numbers, the core's `epochDay`. Amounts are numbers here because they become pixels and nothing else. */
 export type WorthShape = {
@@ -40,6 +40,9 @@ const JOINED = 45;
 
 /** The least thickness in px of two bands with a seam between them: thinner ones would turn to hatching. */
 const SEAM = 4;
+
+/** Two distances in px closer than this are the same one: the places are fractions, and their last digits are rounded. */
+const SAME = 1e-6;
 
 const written = (place: number) => String(Math.round(place * 10) / 10);
 
@@ -134,10 +137,9 @@ export function layWorth(shape: WorthShape, box: WorthBox): WorthLayout {
 
 /** The nearest point; the earlier on a tie; -1 without points. */
 export function pointAt(layout: WorthLayout, x: number): number {
-  return nearestIndex(
-    layout.at.map((point) => point.x),
-    x,
-  );
+  const away = layout.at.map((point) => Math.abs(point.x - x));
+  const least = Math.min(...away);
+  return away.findIndex((distance) => distance - least < SAME);
 }
 
 /** Up is later here, as on a slider; on the strip Page Up goes back. */

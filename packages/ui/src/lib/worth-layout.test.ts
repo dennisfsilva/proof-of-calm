@@ -193,6 +193,24 @@ describe('pointAt', () => {
     expect([-20, 120].map((x) => pointAt(WORKED, x))).toEqual([0, 2]);
   });
 
+  it('gives the earlier on a tie at every span, whatever the rounding of the places', () => {
+    const DAY_BY_DAY = Array.from({ length: 401 }, (_, day) => day);
+    const wrong: string[] = [];
+    let ties = 0;
+    for (const span of DAY_BY_DAY.slice(1)) {
+      const layout = layWorth(shape(DAY_BY_DAY.slice(0, span + 1), []), { ...BOX, end: 320 });
+      for (let finger = 1; finger < 320; finger += 1) {
+        // In half days from the first point: an odd whole number is exactly halfway between two points.
+        const halves = (2 * span * finger) / 320;
+        if (halves % 2 !== 1) continue;
+        ties += 1;
+        if (pointAt(layout, finger) !== (halves - 1) / 2) wrong.push(`${span} days, ${finger} px`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(ties).toBeGreaterThan(1000);
+  });
+
   it('is -1 without points', () => {
     expect(pointAt(lay([]), 5)).toBe(-1);
   });
