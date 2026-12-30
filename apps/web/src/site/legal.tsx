@@ -5,6 +5,7 @@ import { englishLang, type SiteLanguage, siteTranslator, useSiteLanguage } from 
 import messages from '../../messages/en.json';
 import ptMessages from '../../messages/pt-PT.json';
 import { SiteMain } from './layout';
+import { unbroken } from './long-text';
 
 // A legal page: its title and its lead, then its sections (docs/LEGAL.md §5). The footer of the site layout carries
 // the disclaimer line (§4).
@@ -116,7 +117,7 @@ export function LegalVersion({ className = 'text-13 text-ink-2' }: { className?:
   const language = useSiteLanguage();
   return (
     <p className={className} lang={englishLang(language, 'legal.version')}>
-      {siteTranslator('legal', language)('version', legalValues(ownerValues(language)))}
+      {unbroken(siteTranslator('legal', language)('version', legalValues(ownerValues(language))))}
     </p>
   );
 }
