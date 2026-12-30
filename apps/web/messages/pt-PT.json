@@ -159,12 +159,12 @@
     },
     "risk": {
       "title": "Aviso sobre riscos",
-      "description": "O que pode correr mal com a cripto: quanto já caíram as moedas, as burlas, os impostos e onde verificar um prestador.",
+      "description": "O que pode correr mal com a cripto: as burlas, os impostos e quanto já caíram as moedas. E o registo público onde se pode verificar uma corretora antes de enviar dinheiro.",
       "lead": "A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.",
       "falls": {
         "title": "Quanto já caíram as moedas",
         "p1": "Cada linha é uma queda, de um máximo até ao preço mais baixo que veio depois. As quedas desde os últimos máximos ainda não estão na tabela. As quedas mais fundas até agora não são um limite: uma moeda pode cair ainda mais, até zero.",
-        "caption": "Quedas de cada máximo até ao preço mais baixo depois dele",
+        "caption": "Quedas de cada máximo até ao mínimo que se seguiu",
         "coin": "Moeda",
         "fall": "Queda",
         "high": "Máximo",

@@ -80,8 +80,8 @@ describe('the table of falls', () => {
   it('sits in a region that takes the focus and is named by its caption', () => {
     // The page runs no script, so the region cannot wait for a measurement that it scrolls (docs/DESIGN.md §8).
     for (const [language, caption] of [
-      ['en', 'Falls from each high to the lowest price after it'],
-      ['pt-PT', 'Quedas de cada máximo até ao preço mais baixo depois dele'],
+      ['en', 'Falls from each high to the low that followed'],
+      ['pt-PT', 'Quedas de cada máximo até ao mínimo que se seguiu'],
     ] as const) {
       const markup = html(FILE, language);
       const region = markup.match(/^<div([^>]*)><table/)?.[1] ?? '';

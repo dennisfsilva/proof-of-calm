@@ -168,12 +168,12 @@
     },
     "risk": {
       "title": "Risk disclosure",
-      "description": "What can go wrong with crypto: how far coins have fallen, scams, tax, and where to check a provider.",
+      "description": "What can go wrong with crypto: scams, tax, and how far coins have fallen. And the public register where you can check an exchange before sending money.",
       "lead": "Most crypto-assets are highly volatile; you could lose all the money you put in.",
       "falls": {
         "title": "How far coins have fallen",
         "p1": "Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero.",
-        "caption": "Falls from each high to the lowest price after it",
+        "caption": "Falls from each high to the low that followed",
         "coin": "Coin",
         "fall": "Fall",
         "high": "High",

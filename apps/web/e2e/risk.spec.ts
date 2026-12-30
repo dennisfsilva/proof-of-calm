@@ -8,14 +8,14 @@ const TARGET = 44;
 const PAGES = [
   {
     path: '/risk',
-    table: 'Falls from each high to the lowest price after it',
+    table: 'Falls from each high to the low that followed',
     fall: 'Fall',
     checked: /^Links checked .+\.$/,
     index: 'On this page',
   },
   {
     path: '/pt/risco',
-    table: 'Quedas de cada máximo até ao preço mais baixo depois dele',
+    table: 'Quedas de cada máximo até ao mínimo que se seguiu',
     fall: 'Queda',
     checked: /^Ligações verificadas a .+\.$/,
     index: 'Nesta página',
