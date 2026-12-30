@@ -2104,7 +2104,7 @@ of the record cut after that day, at that day's closes; each day's `against` is 
 it; no point before today lies on a day without a close unless nothing was held; the order of storage changes
 nothing, and no amount has more decimals than the currency.
 
-### 3.20 What the chart draws — `rangesOf`, `worthView`, `ageBands`, `worthByYear` (ADR-0072)
+### 3.20 What the chart draws — `rangesOf`, `worthView`, `ageBands`, `worthDrawing`, `worthByYear` (ADR-0072)
 
 A range of the record's chart chooses days of §3.19 and changes none of their figures. What it looks like and why it
 never touches the headline: `docs/UX.md` §7.
@@ -2151,6 +2151,10 @@ never touches the headline: `docs/UX.md` §7.
   count back from the newest, which has 0 and is always named; their steps go from 1 to their number. A month's place is
   its number less 1 and its steps are 1, 2, 3, 4, 6 and 12, so a step of 3 names January, April, July and October. The
   picture takes the smallest step whose names fit.
+- **`worthDrawing`** gives all of it as places. An amount becomes its part of the axis, from 0 to 1 at the highest
+  line, half to even at six places, and a date its days since 1 January 1970. A part is a place on the picture and
+  never a figure. The axis begins at least a day before today, so a record bought today stands at its right edge. The
+  dates still begin with the range. It is `null` without a point.
 
 Every day has a point up to 29 December 2026, all values are equal, and only the first day has a movement:
 
@@ -2184,10 +2188,17 @@ Rounded one by one they would add up to €137.67.
 | 14 November 2026 | 46 | 1 December (11) |
 | 15 November 2026 | 45 | 46 days, with places from 45 to 0 |
 
+On 8 January 2026, with 2 lines at the most: €50 against €40 on the 1st, €80 against €40 on the 5th and €60 against €70
+on the 8th. The lines are 50 and 100, at 0.5 and 1. The values stand at 0.5, 0.8 and 0.6, the steps at 0.4 and 0.7, and
+the highest is the second point.
+
 Property tests: the points are days of the record, ascending, each date once, with the first and the last of the range;
 `highest` is one of them and at least every day in the range; each point's `against` is that of the last step at or
 before it; the bands add up to each point's `value` to the cent and none is below zero; the rows of the table
-add up to its foot; the order of storage changes nothing.
+add up to its foot; there are 1 line to the most asked for, each whole and each different, and only the last is at or
+above the highest amount; every step names dates that are evenly spaced; each part times the highest line is its amount
+to half a millionth of that line, and the parts of the bands add up to the point's within 0.00001; the order of storage
+changes nothing.
 
 ---
 

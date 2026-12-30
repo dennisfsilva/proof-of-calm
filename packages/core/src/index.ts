@@ -67,6 +67,7 @@ export * from './portfolio/stripes';
 export * from './portfolio/worth';
 export { type AgeBand, ageBands } from './portfolio/worth-bands';
 export * from './portfolio/worth-days';
+export * from './portfolio/worth-drawing';
 export * from './portfolio/worth-view';
 export * from './portfolio/worth-years';
 export * from './reminders/reminders';
