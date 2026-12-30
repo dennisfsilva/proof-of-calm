@@ -10,6 +10,32 @@
   "trailingSlash": false,
   "routes": [
     {
+      "src": "^/(?!(?:terms|privacy|risk|cookies|contact|pt/termos|pt/privacidade|pt/cookies|pt/contacto|\\.well-known/security\\.txt)/?$|api/|assets/|icons/|sw\\.js$|serwist/|favicon\\.|apple-touch-icon\\.png$|og\\.png$|robots\\.txt$|sitemap-[a-z]+\\.xml$)pt(?:/.*)?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "GB"
+        }
+      ],
+      "dest": "/pt/not-available",
+      "status": 451,
+      "caseSensitive": true,
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+        "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "X-Frame-Options": "DENY",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-+h7jIp1xwaJ0eoLBr5y06Rx3vNI4SzGU8eabtAlQnPA='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "src": "^/(?!(?:terms|privacy|risk|cookies|contact|pt/termos|pt/privacidade|pt/cookies|pt/contacto|\\.well-known/security\\.txt)/?$|api/|assets/|icons/|sw\\.js$|serwist/|favicon\\.|apple-touch-icon\\.png$|og\\.png$|robots\\.txt$|sitemap-[a-z]+\\.xml$).*$",
       "has": [
         {
@@ -30,7 +56,7 @@
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Frame-Options": "DENY",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-7QGQl9gdnrC/11GqUPbUmPSij9EtrYUdMfE4H6gYtyA='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-+h7jIp1xwaJ0eoLBr5y06Rx3vNI4SzGU8eabtAlQnPA='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
         "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
         "Cache-Control": "no-store"
       }
@@ -79,7 +105,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-7QGQl9gdnrC/11GqUPbUmPSij9EtrYUdMfE4H6gYtyA='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint"
+          "value": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-+h7jIp1xwaJ0eoLBr5y06Rx3vNI4SzGU8eabtAlQnPA='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint"
         },
         {
           "key": "Reporting-Endpoints",

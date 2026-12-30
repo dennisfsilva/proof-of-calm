@@ -64,7 +64,14 @@ const LEGAL = new Map<string, LegalSlug>(
 );
 
 /** The pages the build writes, each as `dist/<name>.html`; the UK page is the static 451 (§4). */
-export const SITE_PAGES = ['index', ...([...LEGAL.keys()] as LegalFile[]), '~offline', '404', 'not-available'] as const;
+export const SITE_PAGES = [
+  'index',
+  ...([...LEGAL.keys()] as LegalFile[]),
+  '~offline',
+  '404',
+  'not-available',
+  'pt/not-available',
+] as const;
 /**
  * A public page under /en/ or /pt/, written as `dist/<prefix>/<name>.html`: the Learn index and modules, the country
  * list, one page per country by its lower-case code, the holding-date page, the record page and its keep page, and
@@ -147,7 +154,9 @@ export function sitePages(data: SiteData): SitePage[] {
 /** A page under /en/ or /pt/, whose prefix gives its language. */
 const prefixed = (name: SitePage) => name.startsWith('en/') || name.startsWith('pt/');
 const prefixLanguage = (name: SitePage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
-const isPublic = (name: SitePage): name is PublicPage => prefixed(name) && !LEGAL.has(name);
+/** Not the UK page, which has a prefix and nothing else of a public page (lib/geo/uk-block.ts). */
+export const isPublic = (name: SitePage): name is PublicPage =>
+  prefixed(name) && !LEGAL.has(name) && name !== 'pt/not-available';
 
 /** The addresses search engines may see, the list vercel.json's header rule reads (lib/site/pages.ts). */
 const OPEN = openPaths(PAGES);
@@ -327,11 +336,12 @@ export function renderSitePage(
   asked?: SiteLanguage,
 ): string {
   // A public page's prefix gives its language, and it has no other (ADR-0045, the Deviations of 2026-11-18 and
-  // 2026-12-09), as a pt-PT legal page's does (2026-12-11), and `/` is English alone; every other site page is English
-  // unless asked for in another language.
-  const language = prefixed(name) ? prefixLanguage(name) : name === 'index' ? 'en' : (asked ?? 'en');
+  // 2026-12-09), as a pt-PT legal page's and the UK page's do, and `/` is English alone; every other site page is
+  // English unless asked for in another language.
+  const english = name === 'index' || name === 'not-available';
+  const language = prefixed(name) ? prefixLanguage(name) : english ? 'en' : (asked ?? 'en');
   if (asked !== undefined && asked !== language) throw new Error(`${name} has no ${asked} page`);
-  if (name === 'not-available') return notAvailableHtml(language);
+  if (name === 'not-available' || name === 'pt/not-available') return notAvailableHtml(prefixLanguage(name));
   // The public pages, the home page and the Risk disclosure read the site data; the other pages read nothing.
   const fromData = (render: (loaded: SiteData) => Rendered) => {
     if (data === undefined) throw new Error(`${name} renders from the loaded site data`);

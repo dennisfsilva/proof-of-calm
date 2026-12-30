@@ -5,8 +5,8 @@ import { englishLang, siteTranslator } from './site-messages';
 describe('siteTranslator', () => {
   it('words the site pages from the English site messages, with their values', () => {
     expect(siteTranslator('legal')('terms.title')).toBe('Terms of use');
-    expect(siteTranslator('unavailable')('body', { product: 'Product' })).toBe(
-      'Product is not available in the United Kingdom yet.',
+    expect(siteTranslator('unavailable')('lead', { product: 'Product' })).toBe(
+      'The United Kingdom has its own rules on how crypto may be promoted, and Product is not set up to meet them, so it is not offered there.',
     );
   });
 
@@ -15,8 +15,8 @@ describe('siteTranslator', () => {
     expect(legal('risk.title')).toBe('Aviso sobre riscos');
     expect(legal('terms.title')).toBe('Termos de utilização');
     expect(legal('owner.address')).toBe(siteTranslator('legal')('owner.address'));
-    expect(siteTranslator('unavailable', 'pt-PT')('body', { product: 'Product' })).toBe(
-      'A Product ainda não está disponível no Reino Unido.',
+    expect(siteTranslator('unavailable', 'pt-PT')('lead', { product: 'Product' })).toBe(
+      'O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o Product não está preparado para as cumprir, por isso não está disponível lá.',
     );
   });
 
@@ -24,9 +24,7 @@ describe('siteTranslator', () => {
     const legal = siteTranslator('legal', 'de');
     expect(legal('risk.title')).toBe('Risikohinweise');
     expect(legal('terms.title')).toBe('Terms of use');
-    expect(siteTranslator('unavailable', 'de')('body', { product: 'Product' })).toBe(
-      'Product ist im Vereinigten Königreich noch nicht verfügbar.',
-    );
+    expect(siteTranslator('unavailable', 'de')('title')).toBe('Im Vereinigten Königreich nicht verfügbar');
   });
 
   it('marks as English only what a language leaves in English', () => {

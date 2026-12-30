@@ -45,7 +45,18 @@ const SHARED_OWNER = Object.keys(english.legal.owner)
 // The Risk page's lead and tax section changed in English on 2026-12-10, so their German is deleted (ADR-0061 item 4).
 const ENGLISH_ONLY = {
   'pt-PT': SHARED_OWNER,
-  de: [...LEGAL_ONLY, 'site.trust.', 'legal.risk.lead', 'legal.risk.tax.'],
+  de: [
+    ...LEGAL_ONLY,
+    'site.trust.',
+    'legal.risk.lead',
+    'legal.risk.tax.',
+    // The UK page stands in English and pt-PT alone, so what only it says has no German.
+    'site.frame.',
+    'legal.names.',
+    'legal.siblings',
+    'unavailable.lead',
+    'unavailable.ways.',
+  ],
 } as const;
 const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
   ENGLISH_ONLY[language].some((prefix) => key.startsWith(prefix));
@@ -56,8 +67,9 @@ const shape = (message: string) =>
 
 const ASSETS = ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'];
 const data = await loadSiteData('2026-11-15' as CalendarDate);
-// The home page is the English record page alone (head.test.ts), so it is in no other language.
-const COVERED = ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline', '404', 'not-available'] as const;
+// The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
+// of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German.
+const COVERED = ['terms', 'privacy', 'risk', 'cookies', 'contact', '~offline', '404'] as const;
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
@@ -225,8 +237,8 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
     }
   });
 
-  it('exists for no public page', () => {
-    for (const name of sitePages(data).filter((page) => page.startsWith('en/'))) {
+  it('exists for no public page and not for the English UK page', () => {
+    for (const name of sitePages(data).filter((page) => page.startsWith('en/') || page === 'not-available')) {
       expect(() => renderSitePage(name, ASSETS, data, language), name).toThrow(`${name} has no ${language} page`);
     }
   });
@@ -240,9 +252,10 @@ it('writes the Portuguese checked line as before', () => {
 
 describe('a site page in English', () => {
   // Byte for byte as on main: the branch's gate compares the built pages with main's (`diff -r`). The pages under
-  // /pt/ take pt-PT from their prefix (record-pt.test.ts). The one pt-PT mark an English page carries is the record
-  // page's link to its Portuguese twin, marked in the language it names (record-pt.test.ts), taken out before the check.
-  const TWIN = /<a href="\/pt\/record"[^>]*>Português<\/a>/;
+  // /pt/ take pt-PT from their prefix (record-pt.test.ts). The one pt-PT mark an English page carries is a link
+  // to its Portuguese twin, the record page's (record-pt.test.ts) and the UK page's (lib/geo/uk-block.test.ts), marked in
+  // the language it names and taken out before the check.
+  const TWIN = /<a href="\/pt(?:\/record)?"[^>]*>Português<\/a>/;
   it.each(sitePages(data).filter((name) => !name.startsWith('pt/')))(
     '%s takes English by default and no pt-PT mark',
     (name: SitePage) => {

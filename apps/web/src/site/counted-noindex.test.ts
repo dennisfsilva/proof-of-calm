@@ -33,6 +33,7 @@ describe('the counted pages, with every built page of the table open', () => {
     const sitemaps = indexFiles(PAGES, 'https://proofofcalm.com').map(({ text }) => text);
     expect(sitemaps.join('')).toContain('/risk</loc>');
     for (const { path } of countedPages) expect(sitemaps.join(''), path).not.toContain(`${path}</loc>`);
+    expect(sitemaps.join(''), 'the UK page').not.toContain('not-available');
   });
 
   it('carry the robots meta, which exactly the open pages drop', () => {

@@ -18,16 +18,17 @@ const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
-  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors and the legal pages', () => {
+  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors, the legal pages and the UK page', () => {
     const pages = sitePages(data);
     const english = pages.indexOf('en/keep');
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
-    // The four legal pages in pt-PT are site pages, written first (legal-pt.test.ts).
+    // The four legal pages in pt-PT and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
       'pt/termos',
       'pt/privacidade',
       'pt/cookies',
       'pt/contacto',
+      'pt/not-available',
       'pt/record',
       'pt/keep',
     ]);
@@ -140,7 +141,8 @@ const home = (html: string) => {
 
 describe('the footer’s Home link', () => {
   it('leads to /pt/record from every page under /pt/', () => {
-    const pages = sitePages(data).filter((name) => name.startsWith('pt/'));
+    // The UK page's foot leads nowhere (ADR-0029).
+    const pages = sitePages(data).filter((name) => name.startsWith('pt/') && name !== 'pt/not-available');
     expect(pages.length).toBeGreaterThan(2);
     for (const name of pages) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/pt/record', label: 'Início' });

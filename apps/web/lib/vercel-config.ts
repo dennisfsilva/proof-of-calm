@@ -87,7 +87,20 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
   // Exempt from the block: the legal pages and security.txt, with or without a trailing slash, as
   // isExemptPath reads them, and what is not a document. Case matters, as it does for isExemptPath.
   const exempt = [...inputs.legalPaths, inputs.securityTxtPath].map((path) => escapeRegExp(slug(path)));
-  const blocked = `^/(?!(?:${exempt.join('|')})/?$|${NOT_DOCUMENTS.join('|')}).*$`;
+  const exemption = `(?!(?:${exempt.join('|')})/?$|${NOT_DOCUMENTS.join('|')})`;
+  const notAvailable = (paths: string, dest: string): VercelJson['routes'][number] => ({
+    src: `^/${exemption}${paths}$`,
+    has: [{ type: 'header', key: COUNTRY_HEADER, value: BLOCKED_COUNTRIES.join('|') }],
+    dest,
+    status: BLOCKED_STATUS,
+    caseSensitive: true,
+    headers: Object.fromEntries(
+      [...securityHeaders, ...policyHeaders, { key: 'Cache-Control', value: 'no-store' }].map(({ key, value }) => [
+        key,
+        value,
+      ]),
+    ),
+  });
   const appRoutes = inputs.appRoutes.join('|');
   // Once a page is open, the noindex header leaves the rule for every path and goes to every path but the open ones,
   // each matched whole, at its clean address and at the file the build writes for it.
@@ -109,21 +122,8 @@ export function vercelConfig(inputs: VercelInputs): VercelJson {
     regions: ['fra1'],
     cleanUrls: true,
     trailingSlash: false,
-    routes: [
-      {
-        src: blocked,
-        has: [{ type: 'header', key: COUNTRY_HEADER, value: BLOCKED_COUNTRIES.join('|') }],
-        dest: NOT_AVAILABLE,
-        status: BLOCKED_STATUS,
-        caseSensitive: true,
-        headers: Object.fromEntries(
-          [...securityHeaders, ...policyHeaders, { key: 'Cache-Control', value: 'no-store' }].map(({ key, value }) => [
-            key,
-            value,
-          ]),
-        ),
-      },
-    ],
+    // The first route that holds a path answers it, so Portuguese stands before the page of every other path.
+    routes: [notAvailable('pt(?:/.*)?', `/pt${NOT_AVAILABLE}`), notAvailable('.*', NOT_AVAILABLE)],
     headers: [
       { source: '/(.*)', headers: everyResponse.map(({ key, value }) => ({ key, value })) },
       {
