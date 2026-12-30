@@ -81,14 +81,31 @@ function sampleFile(c) {
   const there = new Set(M.purchases.map((p) => p.id)), old = M.purchases.filter((p) => p.boughtAt === 'Kraken' && !p.id.startsWith('i'));
   return { fresh: fresh.filter((r) => !there.has(r.id)), already: [...fresh.filter((r) => there.has(r.id)), ...old], out: { type: 'move', id: 'iout', date: '2023-11-20', coin: 'BTC', units: 1000000, place: 'Kraken', to: 'Hardware wallet', isNew: true }, asked: !there.has('i3'), money: 9, to: [...fresh.map((r) => r.date), ...old.map((p) => p.date)].sort().at(-1) };
 }
+/** The page of Import that is meant: an address with a state and no page of its own opens the review, or the wrong file. */
+const importStep = (c) => c.arg || { match: 'review', place: 'review', where: 'review', leftout: 'review', nothing: 'review', wrong: 'unread' }[c.state] || '';
+/* js/screens.js is read after this file, and knows only the pages by name */
+document.addEventListener('DOMContentLoaded', () => {
+  const list = VIEWS.transactions.html;
+  VIEWS.import.eye = (c) => importStep(c) === 'review';
+  /* Transactions after "I'll say later": the file is taken in first, so that every answer to the question works */
+  VIEWS.transactions.html = (c) => {
+    if (c.state === 'where' && !own.imported && !c.M.empty) {
+      const f = sampleFile(c), undo = POC.app.commit(({ list: l }) => l.push(...f.fresh));
+      own.imported = { n: f.fresh.length, undo };
+      own.loose.set(c.person, f.out);
+      c.M = POC.app.model();
+    }
+    return list(c);
+  };
+});
 function importHTML(c) {
-  const f = sampleFile(c);
+  const f = sampleFile(c), step = importStep(c);
   if (c.arg === 'done' && own.imported) { const n = own.imported.n; return `<div class="calm is-wide">${stateHTML(c.t(`${Cap(count(c, n))} ${n === 1 ? 'purchase' : 'purchases'} added.`, `${Cap(count(c, n))} ${n === 1 ? 'compra adicionada' : 'compras adicionadas'}.`), countOf(c, c.M))}<div class="strip-host"></div><p class="lead-p">${c.t('Each one went to its own day, with the shade of its age.', 'Cada uma foi para o seu dia, no tom da sua idade.')}</p>
       <div class="calm-row"><a class="btn" href="#home">${c.t('See it on Home', 'Ver no Início')}</a><button type="button" class="btn is-plain" data-do="import-undo">${c.t('Undo this import', 'Anular esta importação')}</button></div>${own.went === 'sold' && own.loose.has(c.person) ? `<p><a href="${c.href('sale')}" data-sold>${c.t('Write down the sale from the file', 'Escrever a venda que está no ficheiro')}</a></p>` : ''}<a class="link is-small" href="${c.href('backup')}">${c.t('A good moment for a backup', 'Bom momento para uma cópia de segurança')}</a></div>`; }
   const drop = `<button type="button" class="drop" data-do="import-open"><b>${c.t('Choose a file', 'Escolher um ficheiro')}</b><span>${c.t('CSV or ZIP, or drop it here', 'CSV ou ZIP, ou larga-o aqui')}</span></button>`;
-  if (c.arg === 'unread') return `<div class="calm is-wide">${stateHTML(c.t('This file could not be read.', 'Não foi possível ler este ficheiro.'), c.t('Your record has not changed.', 'O teu registo não mudou.'), false)}<p class="lead-p">${c.t('It looks like Kraken’s Trades export. The one that works is called Ledgers: it has the fees and the withdrawals too.', 'Parece a exportação Trades da Kraken. A que funciona chama-se Ledgers: também tem as comissões e os levantamentos.')}</p>${drop}${howHTML(c)}</div>`;
-  if (c.arg === 'review') {
-    if (!f.fresh.length) return `<div class="calm is-wide">${stateHTML(c.t('Everything in this file is already in your record.', 'Tudo o que está neste ficheiro já está no teu registo.'), c.t('Nothing was added twice.', 'Nada entrou duas vezes.'))}<a class="btn" href="#home">${c.t('Back to Home', 'Voltar ao Início')}</a></div>`;
+  if (step === 'unread') return `<div class="calm is-wide">${stateHTML(c.t('This file could not be read.', 'Não foi possível ler este ficheiro.'), c.t('Your record has not changed.', 'O teu registo não mudou.'), false)}<p class="lead-p">${c.t('It looks like Kraken’s Trades export. The one that works is called Ledgers: it has the fees and the withdrawals too.', 'Parece a exportação Trades da Kraken. A que funciona chama-se Ledgers: também tem as comissões e os levantamentos.')}</p>${drop}${howHTML(c)}</div>`;
+  if (step === 'review') {
+    if (!f.fresh.length || c.state === 'nothing') return `<div class="calm is-wide">${stateHTML(c.t('Everything in this file is already in your record.', 'Tudo o que está neste ficheiro já está no teu registo.'), c.t('Nothing was added twice.', 'Nada entrou duas vezes.'))}<a class="btn" href="#home">${c.t('Back to Home', 'Voltar ao Início')}</a></div>`;
     const row = (r) => `<li><label class="tickrow"><input type="checkbox" data-row="${r.id}" checked><span class="tick-box">${icon('check', 18, 2.6)}</span><span class="tick-in"><b>${c.f.date(r.date, { short: true })}</b><span>${POC.name[r.coin]}</span><b class="t">${c.amt(c.f.money(r.cents))}</b><span class="t quiet">${c.amt(c.f.units(r.units, r.coin))}</span></span></label></li>`;
     const fold = (title, n, body) => `<details class="fold"><summary><b>${title}</b><span class="quiet">${c.f.count(n)}</span>${icon('down', 20)}</summary>${body}</details>`;
     return `<div class="calm is-wide review"><p class="lead-p"><span class="file">kraken_ledgers.csv</span><br>${c.t(`A Kraken ledger, from ${c.f.date(f.fresh[0].date)} to ${c.f.date(f.to)}.`, `Um ficheiro Ledgers da Kraken, de ${c.f.date(f.fresh[0].date)} a ${c.f.date(f.to)}.`)}</p>
@@ -107,7 +124,7 @@ const howHTML = (c) => `<section class="how" aria-labelledby="h-how"><h2 id="h-h
 
 function mountImport(c, root) {
   const host = $('.strip-host', root);
-  if (c.arg !== 'review' || !host) return host && !c.M.empty ? mountStrip(host, { c, list: stripesOf(c.M), height: () => 106, labels: 20 }) : [];
+  if (importStep(c) !== 'review' || !host) return host && !c.M.empty ? mountStrip(host, { c, list: stripesOf(c.M), height: () => 106, labels: 20 }) : [];
   const f = sampleFile(c), out = new Set(), pick = () => f.fresh.filter((r) => !out.has(r.id)), button = $('[data-do="import"]', root), says = $('[data-went-say]', root);
   const strip = mountStrip(host, { c, list: [], height: () => 90, labels: 19 });
   const change = ({ list }) => { list.push(...pick()); if (own.went === 'mine' && pick().length === f.fresh.length) list.push(f.out); };
@@ -141,7 +158,7 @@ function wireKeepAsk(c, root) {
 function promiseSays(c) {
   if (c.device === 'installed') return c.t('The app on this iPhone keeps its own record. Safari does not clear it.', 'A aplicação neste iPhone guarda o seu próprio registo. O Safari não o apaga.');
   if (c.device === 'iphone') return c.t('You are in Safari, which may clear what a website keeps. Install the app, or keep a backup.', 'Estás no Safari, que pode apagar o que um site guarda. Instala a aplicação, ou guarda uma cópia.');
-  return { yes: c.t('The browser has agreed not to clear this by itself.', 'O navegador aceitou não apagar isto por iniciativa própria.'), no: c.t('The browser did not agree. It may clear this if space runs out, so keep a backup.', 'O navegador não aceitou. Pode apagar isto se faltar espaço, por isso guarda uma cópia.'), '': c.t('The browser has not been asked yet.', 'Ainda não se pediu nada ao navegador.') }[keepOf(c).promise];
+  return { yes: c.t('The browser has agreed not to clear this by itself.', 'O navegador aceitou não apagar isto por iniciativa própria.'), no: c.t('The browser did not agree. It may clear this if space runs out, so keep a backup.', 'O navegador não aceitou. Pode apagar isto se faltar espaço, por isso guarda uma cópia.'), '': c.t('The browser has not been asked yet.', 'Ainda não se pediu nada ao navegador.') }[{ asked: '', agreed: 'yes', declined: 'no' }[c.state] ?? keepOf(c).promise];
 }
 
 /* what the buttons on these pages do */
