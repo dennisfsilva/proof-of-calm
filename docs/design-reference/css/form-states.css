@@ -39,6 +39,7 @@ dialog.coins::backdrop { background: none; }
 .jot.blanks { margin-top: 10px; }
 .jot.blanks .lead-in { padding: 0; }
 .jot + .delete { padding-top: 0; }
+.sheet .ticks + .rule { padding-bottom: 12px; }
 
 /* ---------- what stands above Save, or in its place ---------- */
 .dock-say { font-size: 16px; line-height: 1.4; font-weight: 600; text-wrap: pretty; }

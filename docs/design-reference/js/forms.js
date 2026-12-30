@@ -318,24 +318,25 @@ function mountPlan(c, sheet) {
 
 /* ---------- dates for the person's own calendar ---------- */
 function calendarHTML(c, back) {
-  const { M } = c, young = c.rule ? M.held.filter((p) => !p.past365) : [];
+  /* the days of a rule are the country's own, and none while it is checked again: its sentence stands there instead */
+  const { M } = c, year = byYear(c), left = hasRule(c) ? M.held.filter((p) => !ruleOver(c, p)) : [], young = isDated(c) ? left : [], again = left.length && !young.length ? lawHTML(c) : '';
   const box = (id, on, name, say) => `<li><label class="tickrow"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span class="tick-box">${icon('check', 18, 2.6)}</span><span><b>${name}</b><span class="quiet">${say}</span></span></label></li>`;
   const list = [
     M.plan && box('c-plan', true, c.t('Your buy day', 'O teu dia de compra'), c.t(`On the ${c.f.nth(M.plan.day)} of every month`, `No dia ${M.plan.day} de cada mês`)),
-    young.length && box('c-365', !M.plan || c.state === 'entry', c.t('The day a purchase turns 365 days old', 'O dia em que uma compra faz 365 dias'), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com menos de 365 dias, uma data para cada`)),
+    young.length && box('c-365', !M.plan || c.state === 'entry', year ? c.t('The day a purchase turns more than a year old', 'O dia em que uma compra passa a ter mais de um ano') : c.t('The day a purchase turns 365 days old', `O dia em que uma compra faz ${nw('365 dias')}`), c.t(`${c.w.purchases(young.length)} younger than that, one date each`, `${c.w.purchases(young.length)} com ${year ? 'um ano ou menos' : 'menos de 365 dias'}, uma data para cada`)),
   ].filter(Boolean);
-  const all = c.state === 'entry', next = young.reduce((a, p) => (a && a.day365 <= p.day365 ? a : p), null), rule = c.w.rule.full;
+  const all = c.state === 'entry', next = young.reduce((a, p) => (a && ruleDay(c, a) <= ruleDay(c, p) ? a : p), null), Y = YEAR_RULES[c.country], rule = Y ? [c.t(...Y.plain), Y.full[c.lang][0], c.t(`Checked ${c.f.date(Y.checked)}.`, `Verificado a ${c.f.date(Y.checked)}.`)] : [c.w.rule.plain, c.w.rule.full[0], c.w.rule.full.at(-1)];
   /* the file before it is saved: what each tick writes, as a calendar shows it; never an amount, units or a goal */
   const inIt = [
-    M.plan && ['c-plan', true, nextBuyDay(M), c.t(`Buy day: ${POC.name[M.plan.coin]}`, `Dia de compra: ${POC.name[M.plan.coin]}`), c.t('All day, every month', 'Todo o dia, todos os meses'), [c.t('Set by you in Proof of Calm. Nothing is bought for you.', 'Marcado por ti no Proof of Calm. Nada é comprado por ti.')]],
-    next && ['c-365', all || !M.plan, next.day365, c.t(`${POC.name[next.coin]} of ${c.f.date(next.date)}: 365 days`, `${POC.name[next.coin]} de ${c.f.date(next.date)}: 365 dias`), c.t('All day', 'Todo o dia'), [c.w.rule.plain, ...rule.slice(0, 1), rule.at(-1)]],
+    M.plan && ['c-plan', true, nextBuyDay(M), c.t(`Buy day: ${POC.name[M.plan.coin]}`, `Dia de compra: ${POC.name[M.plan.coin]}`), c.t('All day, every month', 'Todo o dia, todos os meses'), [c.t('Set by you in Proof of Calm. Nothing is bought for you.', 'Foste tu que marcaste este dia no Proof of Calm. Nada se compra sozinho.')]],
+    next && ['c-365', all || !M.plan, ruleDay(c, next), c.t(`${POC.name[next.coin]} of ${c.f.date(next.date)}: ${year ? 'more than a year' : '365 days'}`, `${POC.name[next.coin]} de ${c.f.date(next.date)}: ${year ? 'mais de um ano' : nw('365 dias')}`), c.t('All day', 'Todo o dia'), rule],
   ].filter(Boolean);
   const seen = inIt.length ? `<details class="fold in-cal"${all ? ' open' : ''}><summary><b>${c.t('What it writes there', 'O que lá fica escrito')}</b>${icon('down', 20)}</summary><ul>${inIt.map(([id, on, day, name, when, text]) => `<li data-for="${id}"${on ? '' : ' hidden'}><p class="cal-day"><b>${+day.slice(8)}</b><span>${c.f.date(day, { short: true, noYear: true }).replace(/^\d+\s*/, '')}</span></p><div><b>${name}</b><p class="quiet">${when}</p>${text.map((x) => `<p>${x}</p>`).join('')}</div></li>`).join('')}</ul></details>` : '';
   return `${sheetTop(c, c.t('Add to calendar', 'Adicionar ao calendário'), back)}
-    ${list.length ? `<p class="sheet-lead">${c.t('You get one file, and your calendar does the reminding.', 'Recebes um ficheiro, e quem te lembra é o teu calendário.')}</p>
-    <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>${seen}
+    ${list.length ? `<p class="sheet-lead">${c.t('You get one file. Open it, and your calendar does the reminding.', 'Recebes um ficheiro. Abre-o, e quem te lembra é o teu calendário.')}</p>
+    <form class="stack" novalidate><ul class="ticks">${list.join('')}</ul>${again}${seen}
       <p class="note">${c.t('Calendars are often kept online. So the file has the coin and the date, and no amount.', 'Muitos calendários ficam guardados na internet. Por isso o ficheiro leva a moeda e a data, e nenhum montante.')}</p>
-      <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing">${c.rule && M.empty ? `<p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p>` : `<p>${c.t('No dates to add for now.', 'Por agora, não há datas para o calendário.')}</p><a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>`}</div>`}`;
+      <div class="dock"><button class="btn" type="submit">${c.t('Get the file', 'Obter o ficheiro')}</button></div></form>` : `<div class="nothing">${isDated(c) && M.empty ? `<p>${c.t('There are no dates yet. They come with your first purchase.', 'Ainda não há datas. Chegam com a tua primeira compra.')}</p>` : `<p>${c.t('No dates to add for now.', 'Por agora, não há datas para o calendário.')}</p>${again}<a class="btn is-plain" href="${c.href('planedit')}">${c.t('Set a buy day', 'Escolher um dia de compra')}</a>`}</div>`}`;
 }
 function mountCalendar(c, sheet) {
   $('form', sheet)?.addEventListener('change', (e) => { const li = $(`[data-for="${e.target.id}"]`, sheet); if (li) li.hidden = !e.target.checked; });
