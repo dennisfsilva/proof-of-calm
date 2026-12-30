@@ -36,8 +36,10 @@ function main(name: SitePage): string {
 /** Markup as the text a person reads: tags dropped, spaces joined. */
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
+/** The legal pages still in the planner's look: each asks for it (head.test.ts). */
+const OLD_LOOK = LEGAL.filter((name) => renderSitePage(name, ASSETS, data).includes('data-look="planner"'));
 /** What names a section: in the new look its heading carries its own id (long-text.tsx), on an old page a longer one. */
-const titleId = (name: LegalName, id: string) => (name === 'risk' || name === 'contact' ? id : `${name}-${id}-title`);
+const titleId = (name: LegalName, id: string) => (OLD_LOOK.includes(name) ? `${name}-${id}-title` : id);
 /** One section of a legal page by its id. */
 const pageSection = (name: LegalName, page: string, id: string) =>
   page.match(new RegExp(`<section[^>]*aria-labelledby="${titleId(name, id)}"[^>]*>(.*?)</section>`))?.[1] ?? '';
@@ -455,99 +457,7 @@ const sectionIds = (name: LegalName) =>
 
 const href = (path: string) => `href="${path}"`;
 
-/** The Terms' launch sections, in order (docs/LEGAL.md §5). */
-const LEGAL_TERMS_SECTIONS = [
-  'who',
-  'what',
-  'age',
-  'countries',
-  'data',
-  'use',
-  'prices',
-  'risk',
-  'changes',
-  'liability',
-  'law',
-];
-
-describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', () => {
-  it("Terms has §5's launch sections in order and none of the account or Plus sections", () => {
-    const page = main('terms');
-    expect(page.match(/<h1/g) ?? []).toHaveLength(1);
-    expect(sectionIds('terms')).toEqual(LEGAL_TERMS_SECTIONS);
-    expect(text(page)).not.toMatch(/\bPlus\b|passkey|sign-in code|subscription|withdrawal form|refund|\btips?\b/i);
-    expect(text(page)).toContain(
-      'Proof of Calm is not registered with or supervised by any financial supervisor, and no investor-compensation or deposit-protection scheme covers crypto-assets.',
-    );
-    expect(text(page)).toContain(
-      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
-    );
-    expect(text(page)).toMatch(/CoinGecko/);
-    expect(page).toContain(href('/risk'));
-  });
-
-  it('Terms links Contact after who provides it and after the law, and states liability without a cap', () => {
-    const page = main('terms');
-    expect(pageSection('terms', page, 'who')).toContain(href('/contact'));
-    const law = pageSection('terms', page, 'law');
-    expect(law).toContain(href('/contact'));
-    expect(text(law)).toContain(
-      'Proof of Calm charges for nothing yet. Before it charges for anything, the Contact page will name the alternative dispute resolution entities a consumer can use.',
-    );
-    expect(text(pageSection('terms', page, 'liability'))).toContain(
-      'Proof of Calm is liable under the law that applies to these terms. Nothing in these terms limits your rights as a consumer.',
-    );
-    expect(text(page)).not.toMatch(/no further|stays that way/);
-    // ADR-0060 item 9 publishes no "free forever", and LEGAL §4's price offer names prices for the reworked app.
-    const changes = text(pageSection('terms', page, 'changes'));
-    expect(changes).not.toMatch(/later carry a charge|free forever|always free|stays free/);
-  });
-
-  it("Terms neither limits nor excludes liability for a lost record (LEGAL §9's lost-data default)", () => {
-    const page = main('terms');
-    // CoinGecko's own exclusion, which its terms §7 require, is CoinGecko's, not Proof of Calm's.
-    const own = LEGAL_TERMS_SECTIONS.filter((id) => id !== 'prices')
-      .map((id) => text(pageSection('terms', page, id)))
-      .join(' ');
-    expect(own).not.toMatch(
-      /liab\p{L}* for (a |any )?(lost|loss)|not (be )?(liable|responsible)|no liability|exclud|at your own risk/iu,
-    );
-    expect(text(pageSection('terms', page, 'data'))).toContain(
-      'Proof of Calm holds no copy of either and cannot restore them.',
-    );
-  });
-
-  it('Terms says who provides it in two sentences', () => {
-    const page = main('terms');
-    const owner = messages.legal.owner;
-    expect(text(pageSection('terms', page, 'who'))).toContain(
-      `${owner.name}, ${owner.legalForm}, ${owner.address}, provides Proof of Calm. The Contact page lists every way to reach them.`,
-    );
-  });
-
-  it('Terms names the record page and the app, where each keeps its data, and where each figure comes from', () => {
-    const page = main('terms');
-    expect(text(page)).toContain(
-      'Proof of Calm is software for keeping a record of your crypto purchases and, in its app, a plan you design. These terms apply to the record page and to the app.',
-    );
-    expect(text(page)).not.toContain('recording and visualising');
-    const data = text(pageSection('terms', page, 'data'));
-    expect(data).toContain(
-      'The Keep page offers a record file to download, your own copy of the purchases that have their units.',
-    );
-    expect(data).toContain(
-      'In the app, your plan and your entries stay in your browser on this device, and the export in Settings makes your own copy.',
-    );
-    const prices = text(pageSection('terms', page, 'prices'));
-    expect(prices).toContain(
-      "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko.",
-    );
-    expect(prices).toContain("the European Central Bank's reference rates");
-    expect(prices).toContain('Any of these figures can be late, incomplete, or wrong.');
-    // The publishers are named as the figures' source, unlinked (LEGAL §6 Q4).
-    expect(pageSection('terms', page, 'prices')).not.toMatch(/href="https?:\/\/[^"]*(kraken|bitstamp)/i);
-  });
-
+describe('the launch drafts of Privacy and Contact (docs/LEGAL.md §5)', () => {
   it('Privacy links Contact after the controller and names what the requests and the mail host keep', () => {
     const page = main('privacy');
     expect(pageSection('privacy', page, 'controller')).toContain(href('/contact'));
@@ -882,12 +792,8 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
     expect(rights).toHaveLength(4);
   });
 
-  it("Terms and Privacy name the page's browser tab and never promise that closing it erases the purchases", () => {
-    const terms = main('terms');
+  it("Privacy names the page's browser tab and never promises that closing it erases the purchases", () => {
     const privacy = main('privacy');
-    expect(paragraphs(pageSection('terms', terms, 'data'))[0]).toContain(
-      `On the record page, your purchases stay in the page's browser tab until you close it, ${REOPENED}.`,
-    );
     const device = paragraphs(pageSection('privacy', privacy, 'device'));
     expect(device[0]).toBe(
       "Proof of Calm has no accounts. On the record page, your purchases, typed or read from a file, and the country you chose stay in the page's browser tab. " +
@@ -897,50 +803,8 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       'In the app, your plan, your entries, and your settings stay in your browser on this device. ' +
         'Each price request names at most a coin and a currency. The Hosting section says what else reaches Vercel.',
     );
-    for (const page of [terms, privacy]) expect(text(page)).not.toMatch(/that browser tab|closing the tab erases them/);
-    expect(messages.legal.terms.data.p1).not.toContain(';');
+    expect(text(privacy)).not.toMatch(/that browser tab|closing the tab erases them/);
     expect(`${messages.legal.privacy.device.p1} ${messages.legal.privacy.device.p2}`).not.toContain(';');
-  });
-
-  it('Terms gives the units a sentence of their own and states the holding day without reading the law', () => {
-    const what = paragraphs(pageSection('terms', main('terms'), 'what'));
-    expect(what[0]).toBe(
-      "On the record page, Proof of Calm writes down each purchase you type or read from an exchange's file: its date, amount paid, and units. " +
-        "The units are typed, read from the file, or estimated from that day's reference close. The page shows how long you have held each one.",
-    );
-    // LEGAL §9's R3 default: the page applies the rule to the person's dates and never says what the rule means for them.
-    expect(what[1]).toBe(
-      'In the app, Proof of Calm keeps a plan you set and each purchase you log with its date, amount, and units. It shows where you are in that plan. ' +
-        "The record page and the app both show the day each purchase leaves a covered country's holding period, with the rule's sources. " +
-        // LEGAL §4: under review neither shows the sources; the record page drops the day, and the app's M2 Log keeps it
-        // until M4 (packages/core/src/log/transactions.ts has no review check).
-        "While a country's rule is under review, the record page and the app do not show its sources. " +
-        'The record page then shows no such day, and the app still shows it.',
-    );
-    expect(what[1]).not.toMatch(/\bneither\b/);
-    expect(what.join(' ')).not.toMatch(/what the holding rules mean/);
-    expect(what[2]).toContain('It is not an exchange, a wallet, a broker, or an adviser.');
-  });
-
-  it('Terms names the reference closes and the ECB rates in short sentences', () => {
-    const prices = paragraphs(pageSection('terms', main('terms'), 'prices'));
-    expect(prices[0]).toBe(
-      "In the app, the latest prices and the price history come from CoinGecko's API, which is the property of CoinGecko. " +
-        'The record page and the app also use reference closes, daily closes in euros. ' +
-        "Proof of Calm derives them from Kraken's and Bitstamp's public data, or uses Kraken's own close where only Kraken has one. " +
-        'No one can trade at these closes.',
-    );
-    expect(prices[1]).toBe(
-      "Where Kraken lists a coin in US dollars only, Proof of Calm converts its closes at the European Central Bank's reference rates. " +
-        'It does the same for the closes the app shows in another currency. Any of these figures can be late, incomplete, or wrong.',
-    );
-    expect(prices[2]).toContain('CoinGecko accepts no liability for any use of its API or its data');
-  });
-
-  it('Terms says nothing in the service is for sale, never that nothing can be bought', () => {
-    const changes = text(pageSection('terms', main('terms'), 'changes'));
-    expect(changes).toContain('Proof of Calm costs nothing to use, and nothing in it is for sale.');
-    expect(changes).not.toMatch(/can be bought/);
   });
 
   it('Contact and security.txt name Portuguese and English, the languages the owner works in', () => {
@@ -969,17 +833,13 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       const pt = language === 'pt-PT';
       const page = (name: Exclude<LegalName, 'risk'>) => main(pt ? inPt(name) : name);
       const cookiesStart = pt ? ptMessages.legal.cookies.storesTab.slice(0, 20) : 'Your browser keeps form drafts';
-      // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds four sentences over
+      // In pt-PT a sentence may open with an accented capital (É, À). The settled pt-PT text holds sentences over
       // 25 words, counted outside a parenthesized legal citation such as "(art. 6.º, n.º 1, alíneas b) e f), do RGPD)"
-      // (terms prices p1 and p2, privacy counts p1, contact dsa p1; #858): the word limit stays English's until a
+      // (privacy counts p1, contact dsa p1; #858): the word limit stays English's until a
       // review of the Portuguese settles them, and the text is never reworded to pass a test.
       const split = (paragraph: string) => (pt ? paragraph.split(/(?<=[.\]]) (?=[\p{Lu}[])/u) : sentences(paragraph));
-      // Each changed paragraph by its section and index; CoinGecko's own disclaimer (terms prices p3) keeps its words.
+      // Each changed paragraph by its section and index; Terms' are held in terms.test.ts.
       const changed = [
-        ['terms', 'what', [0, 1]],
-        ['terms', 'data', [0]],
-        ['terms', 'prices', [0, 1]],
-        ['terms', 'changes', [0]],
         ['privacy', 'device', [0, 1]],
         ['privacy', 'hosting', [0]],
         ['privacy', 'counts', [0, 1]],

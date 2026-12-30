@@ -24,12 +24,15 @@ const PT = {
   cookies: 'pt/cookies',
   contact: 'pt/contacto',
 } as const;
-/** The pages in the public site's look, titled by the page's own name; the others carry the document's title. */
-const NEW_LOOK: readonly string[] = ['risk', 'contact'];
 
 const unescaped = (html: string) =>
   html.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
 const page = (name: SitePage) => unescaped(renderSitePage(name, ASSETS, data));
+/**
+ * Whether a page has the planner's look, which it asks for (head.test.ts). Those in the public site's look are titled by
+ * the page's own name and have another foot; the others carry the document's title.
+ */
+const oldLook = (name: SitePage) => page(name).includes('data-look="planner"');
 const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 const foot = (html: string) => html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -42,9 +45,9 @@ describe('the legal pages in pt-PT', () => {
   it.each(TRANSLATED)('%s is written in pt-PT, with no element marked English', (slug) => {
     const html = page(PT[slug]);
     expect(html).toContain('<html lang="pt-PT"');
-    // Risk and Contact have the public site's frame, whose way to the English page is marked English.
-    expect(NEW_LOOK.includes(slug) ? main(html) : html).not.toMatch(/\slang="en"/);
-    const title = NEW_LOOK.includes(slug) ? pt.legal.names[slug] : pt.legal[slug].title;
+    // The public site's frame has a way to the English page, which is marked English.
+    expect(oldLook(PT[slug]) ? html : main(html)).not.toMatch(/\slang="en"/);
+    const title = oldLook(PT[slug]) ? pt.legal[slug].title : pt.legal.names[slug];
     expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)?.[1] ?? '')).toBe(title);
   });
 
@@ -128,19 +131,20 @@ describe('the foot of the site pages', () => {
 
   it('links the pt-PT legal pages on every page under /pt/', () => {
     // The UK page's foot is one sentence: its legal links are the page itself (lib/geo/uk-block.test.ts).
-    // Risk, Contact and the page for a wrong address have the new foot (frame.test.ts), and the first two name the five
+    // The pages in the new look have the new foot (frame.test.ts), and the legal ones among them name the five
     // themselves (legal-page.test.ts).
-    const apart: readonly SitePage[] = ['pt/404', 'pt/not-available', 'pt/risco', 'pt/contacto'];
-    const portuguese = names.filter((name) => name.startsWith('pt/') && !apart.includes(name));
-    expect(portuguese).toEqual(expect.arrayContaining(['pt/record', 'pt/keep', 'pt/termos', 'pt/cookies']));
+    const portuguese = names.filter((name) => name.startsWith('pt/') && oldLook(name));
+    expect(portuguese).toEqual(
+      expect.arrayContaining(['pt/record', 'pt/keep', ...names.filter((name) => /^pt\/(?:door|price)\//.test(name))]),
+    );
     for (const name of portuguese) expect(legalLinks(page(name)), name).toEqual(PORTUGUESE);
   });
 
   it('links the English legal pages on every other page', () => {
-    // The UK page's foot holds no links, as above, the offline page has no foot, and Risk, Contact and the page for a
-    // wrong address have the new one (frame.test.ts).
-    const apart: readonly SitePage[] = ['not-available', '404', 'risk', 'contact'];
-    const others = names.filter((name) => !name.startsWith('pt/') && !apart.includes(name));
+    // The UK page's foot holds no links, as above, the offline page has no foot, and the pages in the new look have the
+    // new one (frame.test.ts).
+    const others = names.filter((name) => !name.startsWith('pt/') && oldLook(name));
+    expect(others).toEqual(expect.arrayContaining(['index', 'en/learn', 'en/countries', 'en/record', 'en/keep']));
     for (const name of others.filter((name) => page(name).includes('<footer')))
       expect(legalLinks(page(name)), name).toEqual(ENGLISH);
   });

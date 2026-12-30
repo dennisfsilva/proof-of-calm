@@ -143,10 +143,12 @@ const home = (html: string) => {
 
 describe('the footer’s Home link', () => {
   it('leads to /pt/record from every page under /pt/', () => {
-    // The UK page's foot leads nowhere (ADR-0029), and Risk, Contact and the page for a wrong address have the public
-    // site's foot, whose name of the product leads there (frame.test.ts).
-    const apart: readonly string[] = ['pt/404', 'pt/not-available', 'pt/risco', 'pt/contacto'];
-    const pages = sitePages(data).filter((name) => name.startsWith('pt/') && !apart.includes(name));
+    // The UK page's foot leads nowhere (ADR-0029), and a page in the public site's look, which asks for no look, has
+    // that site's frame, whose name of the product leads there (frame.test.ts).
+    const pages = sitePages(data).filter(
+      (name) => name.startsWith('pt/') && renderSitePage(name, assets, data).includes('data-look="planner"'),
+    );
+    expect(pages).toEqual(expect.arrayContaining(['pt/record', 'pt/keep']));
     expect(pages.length).toBeGreaterThan(2);
     for (const name of pages) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/pt/record', label: 'Início' });
@@ -154,9 +156,9 @@ describe('the footer’s Home link', () => {
   });
 
   it('leads to / from the English pages and the German ones', () => {
-    for (const name of ['index', 'terms', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
+    for (const name of ['index', 'en/learn', 'en/record', 'en/keep', `en/door/${DOOR_SLUGS[0]}`] as const) {
       expect(home(renderSitePage(name, assets, data)), name).toEqual({ href: '/', label: 'Home' });
     }
-    expect(home(renderSitePage('terms', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
+    expect(home(renderSitePage('cookies', assets, data, 'de'))).toEqual({ href: '/', label: 'Startseite' });
   });
 });
