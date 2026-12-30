@@ -352,8 +352,8 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
   and a long step is ten purchases. Escape puts the raised stripe down and keeps the place; pressed again, it closes the
   panel around it.
 - The chart is one Tab stop too, at rest on its last day. An arrow key goes to the next or the previous day drawn. That
-  is a day, a week or a month away, or nearer around a purchase, a sale or the highest day, so each step says its date.
-  A long step is twelve days drawn. Escape goes back to the last day.
+  is mostly a day, a week or a month away, but nearer at the two ends and around a purchase, a sale or the highest day,
+  so each step says its date. A long step is twelve days drawn. Escape goes back to the last day.
 - Under a finger, a tap raises a stripe and never opens it: the link below the strip does that. A finger that scrolls
   past raises nothing. Under a mouse a stripe rises by itself and a click opens it.
 - Shades stand at 3 to 1 against the ground, text at 4.5 to 1, also inside a stripe.
