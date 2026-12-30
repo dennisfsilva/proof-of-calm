@@ -573,9 +573,9 @@ yet. Each one's stories show it in every state built, in light and dark.
   amount, and an amount with no room beside it goes under it. A screen reader hears the same table in both forms. A
   cell without a digit holds words, such as "not known": they stand in `text-small` and `ink-2`, and stay while the
   amounts are hidden.
-- **WorthChart**: the picture of what a record is worth over time (`docs/UX.md` §7), without the finger and the keys,
-  which are not built yet (planned: M4). One band for each year of age, the oldest at the bottom, in the
-  shade of its age; over them what was paid, as a line of steps 2.2 px wide in `ink` with `background` around it.
+- **WorthChart**: the picture of what a record is worth over time (`docs/UX.md` §7). One band for each year of
+  age, the oldest at the bottom, in the shade of its age; over them what was paid, as a line of steps 2.2 px wide in
+  `ink` with `background` around it.
   `worth-layout.ts` says where the bands and the line stand. Two points further apart than 45 days are not joined,
   so a longer hole stays empty. A point joined on neither side, such as a purchase made today, is a bar 2 px wide.
   A line 1 px wide in `background` parts two bands where both are at least 4 px thick. `worth-shapes.ts` says what is
@@ -593,7 +593,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   a little away from it, nearer to the page's edge than its side if it must. There is no name where the line is shorter
   than it, as in a record begun today or a coin whose first price is only weeks old, nor on a phone with text at 200 %
   where the line jumps so often that no place is free. The days stand under the floor in `ink-2`, as many as fit: at
-  most one for each 82 px, or three where the picture is narrower.
+  most one for each 82 px, which grow with the text (164 px at 200 %), or three where the picture is narrower. Over the
+  whole record one more may stand at the left, where the record begins, and it gives way to a first date too near to it.
   `worth-words.ts` places the words in the picture and `worth-dates.ts` the days. Hiding takes the euros off the
   page, and nothing else moves. Until a script has run, places are parts of the picture and widths are estimates: the
   name always has its tab, and an amount that may not have room is left out. At 320 px the note
@@ -601,6 +602,15 @@ yet. Each one's stories show it in every state built, in light and dark.
   middle for one between them. On a wider page it stays as many px from its day, so up to 280 px of note are whole on
   every page.
   With text at 200 % words may overlap, and none is cut.
+  Where the caller gives words for its points, one of them can be read (`docs/UX.md` §10). A line 1.25 px wide in
+  `ink` then stands on its day from the top to the floor, with a full dot 11 px wide on the worth and a hollow one 8 px
+  wide on what was paid, which is absent before the first cost that is known. What comes after the day is paler, under
+  `background` at 62 %. The note on the highest day is away, as is the name or an amount within 6 px of the line, and
+  each comes back to its own place. The dots, the line and the 6 px grow with the text. At rest nothing of this is
+  seen, on the last day either. A screen reader finds a slider with the caller's words for each point, and focus from
+  the keys puts the ring around the picture. The line stays on its day when the chart is drawn again, and goes back to
+  rest when that day is no longer in the picture or the picture begins on another day. `read-worth.ts` moves it, on a
+  page without React too.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
