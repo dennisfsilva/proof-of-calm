@@ -6,6 +6,7 @@ import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { FallsTable, type FallsTableProps } from './falls';
 import { legalValues, ownerValues } from './legal';
 import { LegalFrame } from './legal-page';
+import { BULLETS } from './long-text';
 import { linkUrl, type OfficialLink, RISK_LINKS } from './risk-links';
 
 // The Risk page (docs/LEGAL.md §5) in the words of docs/design-reference/kit/legal-words.js: the loss first, then the
@@ -15,7 +16,6 @@ import { linkUrl, type OfficialLink, RISK_LINKS } from './risk-links';
 /** The signs of a scam, listed under the section's last paragraph. */
 const SIGNS = ['sign1', 'sign2', 'sign3'] as const;
 
-const LIST = 'flex max-w-[29.5em] list-disc flex-col ps-[1.25em] marker:text-ink-3';
 const NOTE = 'text-ink-2 text-small';
 // A warning's label pads half of what one line leaves of the touch target above and below it (docs/DESIGN.md §8): one
 // line fills the target, and a wrapped label keeps the same padding, with its mark beside its first line.
@@ -100,7 +100,7 @@ export function RiskPage({ falls }: RiskPageProps) {
               <p>{t('risk.scams.p1', values)}</p>
               <p>{t('risk.scams.p2', values)}</p>
               <p>{t('risk.scams.p3')}</p>
-              <ul className={`${LIST} gap-1.75`}>
+              <ul className={`${BULLETS} gap-1.75`}>
                 {SIGNS.map((sign) => (
                   <li key={sign}>{t(`risk.scams.${sign}`)}</li>
                 ))}
@@ -131,7 +131,7 @@ export function RiskPage({ falls }: RiskPageProps) {
           body: (
             <>
               <p>{t('risk.warnings.p1')}</p>
-              <ul className={LIST}>
+              <ul className={BULLETS}>
                 {warnings.map((link) => (
                   <li key={link.id}>
                     <OfficialAnchor link={link} className={WARNING}>
