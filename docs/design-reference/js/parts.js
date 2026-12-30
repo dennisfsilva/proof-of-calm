@@ -91,7 +91,7 @@ function standing(c, whole, flat) {
   if (M.unpriced) return {
     a: c.t(`You ${words.en[0]}`, 'Investiste'),
     v: fig(c, 'invested', M.invested),
-    b: [known && `${c.t(...[words.en, words.pt].map((x) => x[1].trim()))}.`, blank, M.only && c.state !== 'noprices' ? coinWaits(c, M.only) : waits(c, M)].filter(Boolean).join(' '),
+    b: [known && `${c.t(...[words.en, words.pt].map((x) => x[1].trim()))}.`, blank, M.only && c.state !== 'noprices' ? coinWaits(c, M.only, M) : waits(c, M)].filter(Boolean).join(' '),
   };
   const it = whole.without ? c.t(`Without ${POC.name[whole.without[0]]}, your crypto`, `Sem ${oCoin(whole.without[0])}, a tua cripto`) : M.only ? c.t(`Your ${POC.name[M.only]}`, M.only === 'BTC' ? 'A tua Bitcoin' : 'O teu Ether') : made === 1 ? c.t('Your first purchase', 'A tua primeira compra') : c.t('Your crypto', 'A tua cripto');
   return {
