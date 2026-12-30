@@ -9,11 +9,21 @@ import type { ReactNode } from 'react';
  */
 const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,13.5vw)))]';
 
-export function PageMain({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+type PageMainProps = {
+  title: string;
+  lead: ReactNode;
+  /** A small line under the lead, in the left column from 900 px: a date. */
+  note?: ReactNode;
+  /** What stands before the rest, and beside it in the left column from 900 px: the way to a page's siblings. */
+  aside?: ReactNode;
+  children: ReactNode;
+};
+
+export function PageMain({ title, lead, note, aside, children }: PageMainProps) {
   return (
     <main
       id="main"
-      className="grid flex-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5"
+      className="grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5"
     >
       <h1
         className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2`}
@@ -23,6 +33,12 @@ export function PageMain({ title, lead, children }: { title: string; lead: strin
       <p className="mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]">
         {lead}
       </p>
+      {note && (
+        <div className="mt-3 min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-2 min-[56.25rem]:mt-8.5 min-[56.25rem]:pr-12">
+          {note}
+        </div>
+      )}
+      {aside && <div className="min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-3">{aside}</div>}
       <div className="mt-8.5 min-[56.25rem]:col-start-2 min-[56.25rem]:mt-11">{children}</div>
     </main>
   );
