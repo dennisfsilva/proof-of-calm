@@ -48,7 +48,7 @@ const HEADER = [
 const MAIN = [
   'main{flex:1;padding:26px var(--pad) 0}',
   // A tenth of the screen's width, as drawn; a reader's larger text takes it further, as far as the longest word fits.
-  'h1{font-size:min(2.5rem,max(10vw,min(1.9rem,12vw)));font-weight:650;line-height:1.05}',
+  'h1{font-size:min(2.5rem,max(10vw,min(1.9rem,13.5vw)));font-weight:650;line-height:1.05}',
   'h1{margin-left:-.02em;letter-spacing:-.032em;text-wrap:balance}',
   'main>p{margin-top:1rem;font-size:1.25rem;line-height:1.4;letter-spacing:-.012em;text-wrap:pretty}',
   'main nav{margin-top:2.125rem}',
