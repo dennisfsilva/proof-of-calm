@@ -170,7 +170,14 @@
       "lead": "Most crypto-assets are highly volatile; you could lose all the money you put in.",
       "falls": {
         "title": "How far coins have fallen",
-        "p1": "Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero."
+        "p1": "Each row is one fall, from a high to the lowest price that followed. The falls since the last highs are not in the table yet. The deepest falls so far are not a limit: a coin can fall further, to zero.",
+        "caption": "Falls from each high to the lowest price after it",
+        "coin": "Coin",
+        "fall": "Fall",
+        "high": "High",
+        "low": "Low",
+        "publisher": "{name}",
+        "source": "Highest and lowest prices within the day, in US dollars, from {publishers}. The falls are {product}’s own computation."
       },
       "software": {
         "title": "What {unbrokenProduct} does not do",

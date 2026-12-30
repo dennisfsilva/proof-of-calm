@@ -161,7 +161,14 @@
       "lead": "A maioria dos criptoativos é muito volátil; pode perder-se todo o dinheiro investido.",
       "falls": {
         "title": "Quanto já caíram as moedas",
-        "p1": "Cada linha é uma queda, de um máximo até ao preço mais baixo que veio depois. As quedas desde os últimos máximos ainda não estão na tabela. As quedas mais fundas até agora não são um limite: uma moeda pode cair ainda mais, até zero."
+        "p1": "Cada linha é uma queda, de um máximo até ao preço mais baixo que veio depois. As quedas desde os últimos máximos ainda não estão na tabela. As quedas mais fundas até agora não são um limite: uma moeda pode cair ainda mais, até zero.",
+        "caption": "Quedas de cada máximo até ao preço mais baixo depois dele",
+        "coin": "Moeda",
+        "fall": "Queda",
+        "high": "Máximo",
+        "low": "Mínimo",
+        "publisher": "da {name}",
+        "source": "Preços mais altos e mais baixos dentro do dia, em dólares, {publishers}. As quedas são um cálculo próprio do {product}."
       },
       "software": {
         "title": "O que o {unbrokenProduct} não faz",
