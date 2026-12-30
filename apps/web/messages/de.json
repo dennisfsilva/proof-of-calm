@@ -26,11 +26,6 @@
         "title": "Keine Aufsicht und kein Entschädigungssystem",
         "p1": "{product} ist bei keiner Finanzaufsichtsbehörde registriert und unterliegt keiner Finanzaufsicht; Kryptowerte fallen weder unter die Systeme für die Entschädigung der Anleger noch unter die Einlagensicherungssysteme."
       },
-      "scams": {
-        "title": "Betrug",
-        "p1": "{product} bietet Ihnen nie eine Geldanlage an und fragt nie nach Ihrer Seed-Phrase, einem privaten Schlüssel, dem API-Schlüssel oder den Zugangsdaten zu einer Börse oder nach Coins oder Geld für deren Kauf. Eine Nachricht, die das tut, stammt nicht von {product}, von wem auch immer sie zu kommen scheint.",
-        "p2": "Anzeichen für Betrug: ein Versprechen, dass Geld schnell und mit wenig Risiko wächst, eine fremde Person, die das Gespräch auf das Thema Geldanlage lenkt, oder jede Anfrage nach Ihrer Seed-Phrase, einem privaten Schlüssel, dem API-Schlüssel oder den Zugangsdaten zu einer Börse."
-      },
       "register": {
         "title": "Einen Anbieter prüfen",
         "p1": "Die ESMA führt ein öffentliches Register der Anbieter von Kryptowerte-Dienstleistungen: <link>{label}</link>. Prüfen Sie dort, ob ein Anbieter eingetragen ist, bevor Sie ihm Geld senden. {product} ist kein Anbieter und dort nicht eingetragen."

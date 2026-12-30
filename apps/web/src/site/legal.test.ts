@@ -250,11 +250,28 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
   it("states ADR-0039's promise in the scams section and never says the app buys", () => {
     const scams = text(section(main('risk'), 'scams'));
     expect(scams).toContain(
-      "Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them.",
+      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
     );
-    expect(scams).toContain("any request for your seed phrase, a private key, or an exchange's API key or login.");
+    expect(paragraphs(section(main('risk'), 'scams')).slice(1)).toEqual([
+      'A message that does is not from Proof of Calm, whoever it seems to come from.',
+      'Signs of a scam:',
+    ]);
     expect(text(section(main('risk'), 'dca'))).toContain('With a plan, you buy a set amount on a set schedule');
     expect(risk.dca.p1).not.toMatch(/A plan buys/);
+  });
+
+  it('holds the promise as a message of its own, and the signs of a scam as a list of three', () => {
+    expect(risk.scams.p1.replace('{product}', 'Proof of Calm')).toBe(
+      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
+    );
+    const items = [...section(main('risk'), 'scams').matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((match) =>
+      text(match[1] ?? ''),
+    );
+    expect(items).toEqual([
+      'a promise that money will grow fast with little risk',
+      'a stranger who turns the talk to investing',
+      'any request for your seed phrase, a private key, or an exchange’s API key or login',
+    ]);
   });
 
   // A card under review shows neither its rule's words nor its sources (docs/JURISDICTIONS.md §1).
@@ -447,7 +464,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
       'Proof of Calm is not registered with or supervised by any financial supervisor, and no investor-compensation or deposit-protection scheme covers crypto-assets.',
     );
     expect(text(page)).toContain(
-      "Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them.",
+      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
     );
     expect(text(page)).toMatch(/CoinGecko/);
     expect(page).toContain(href('/risk'));
@@ -574,7 +591,7 @@ describe('the launch drafts of Terms, Privacy and Contact (docs/LEGAL.md §5)', 
     expect(text(page)).not.toMatch(/Supabase|Sentry|Resend/);
     expect(page).toContain(href('/cookies'));
     expect(text(page)).toContain(
-      "Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange's API key or login, or for coins or money to buy them.",
+      'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
     );
   });
 

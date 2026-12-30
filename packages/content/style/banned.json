@@ -391,7 +391,7 @@
       "reason": "the Settings tab's name in Portuguese, quoted where a sentence names it (docs/CONTENT-STYLE.md §9)"
     },
     {
-      "phrase": "nem moedas nem dinheiro para as comprar",
+      "phrase": "nem moedas, nem dinheiro para as comprar",
       "reason": "the Portuguese text of the Risk page's fixed scams sentence (docs/LEGAL.md §5, legal.risk.scams.p1)"
     },
     {

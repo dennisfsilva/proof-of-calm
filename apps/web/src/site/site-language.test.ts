@@ -42,8 +42,8 @@ const LEGAL_ONLY = [
 const SHARED_OWNER = Object.keys(english.legal.owner)
   .filter((field) => !(WORDED_OWNER_FIELDS as readonly string[]).includes(field))
   .map((field) => `legal.owner.${field}`);
-// The Risk page's lead and tax section changed in English on 2026-12-10, and its links on 2026-12-30, so their German
-// is deleted (ADR-0061 item 4).
+// The Risk page's lead and tax section changed in English on 2026-12-10, and its links and its section on scams on
+// 2026-12-30, so their German is deleted (ADR-0061 item 4).
 const ENGLISH_ONLY = {
   'pt-PT': SHARED_OWNER,
   de: [
@@ -51,6 +51,7 @@ const ENGLISH_ONLY = {
     'site.trust.',
     'legal.risk.lead',
     'legal.risk.tax.',
+    'legal.risk.scams.',
     'legal.risk.links.esas',
     'legal.risk.links.bafin',
     // The UK page stands in English and pt-PT alone, so what only it says has no German.
@@ -132,8 +133,8 @@ describe('the Risk page’s statement on status', () => {
   it('words it in pt-PT as CONTENT-STYLE §2 holds it', () => {
     const quoted = /The Risk page's statement on status[\s\S]*?«([^»]+)»/.exec(style)?.[1]?.replace(/\s+/g, ' ');
     expect(quoted).toBeDefined();
-    expect(portuguese.legal.risk.status.p1).toBe(`A {product} ${quoted}.`);
-    expect(unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'))).toContain(`A Proof of Calm ${quoted}.`);
+    expect(portuguese.legal.risk.status.p1).toBe(`O {product} ${quoted}.`);
+    expect(unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'))).toContain(`O Proof of Calm ${quoted}.`);
   });
 
   it('words it in German with CONTENT-STYLE §10’s official text', () => {

@@ -237,8 +237,8 @@ The Portuguese rows (decided 2026-11-15; since 2026-12-27 they hold the forms of
   another sentence (`Tem bitcoins? Não as venda.`); a dot of an abbreviation, which ends the
   sentence (`16 de out. de 2026`); and `junto ao` before a regulator.
 - The Risk page's statement on status (`docs/LEGAL.md` §5) passes in Portuguese with no allow-list
-  entry, as the Impressum's line does, and the lint's tests hold it: «não está registada junto de
-  nenhum supervisor financeiro nem sujeita a qualquer supervisão financeira, e nenhum sistema de indemnização dos
+  entry, as the Impressum's line does, and the lint's tests hold it: «não está registado junto de
+  nenhum supervisor financeiro nem sujeito a qualquer supervisão financeira, e nenhum sistema de indemnização dos
   investidores ou de proteção de depósitos cobre os criptoativos».
 - The tax authority's proper names need no allow-list entry, since none puts a gain word right
   beside a percentage: `Imposto sobre o Rendimento das Pessoas Singulares`,
@@ -459,7 +459,7 @@ The German rows (decided 2026-11-23; the voice is §10):
   particle after the clause (`Steigen Sie ein bei Bitcoin`); an asset named in another message; and
   a directive with no asset (`Jetzt kaufen`, as `Buy now` passes).
 - The Risk page's statement on status passes with no allow-list entry when it writes
-  `unterliegt keiner Finanzaufsicht`, as Portuguese writes `nem sujeita a qualquer supervisão financeira`.
+  `unterliegt keiner Finanzaufsicht`, as Portuguese writes `nem sujeito a qualquer supervisão financeira`.
 - The quoted label „Investiert“ and the Portuguese tab «Regra e venda» are on the allow-list, each
   with its reason, and so is the Portuguese text of `docs/LEGAL.md` §5's fixed scams sentence
   (`legal.risk.scams.p1`).
@@ -1084,7 +1084,7 @@ bullets say both what holds for every new word and what the app as built still d
   criptoativo não está abrangido pelos sistemas de indemnização dos investidores»; the
   deposit-guarantee statement is MiCA art. 6(5)(f), its own point: as the English Risk page writes
   `deposit-protection`, the Portuguese one adapts the scheme's name to `proteção de depósitos`, with
-  no allow-list entry, in §2's statement on status, which opens `A {product} não está registada`; the ESAs' warning of 2022-03-17 in the Portuguese version the ESAs
+  no allow-list entry, in §2's statement on status, which opens `O {product} não está registado`; the ESAs' warning of 2022-03-17 in the Portuguese version the ESAs
   published. "Not advice" reads «não constitui aconselhamento».
 - **Numerals for every number**, 2 to 9 included: `4 vezes`, `2 moedas`, `há 15 dias`. Numbers,
   percentages and dates are formatted by the country's locale (§4): `28%` and `0,1234 BTC` in

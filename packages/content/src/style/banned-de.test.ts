@@ -167,7 +167,7 @@ const NEEDED: string[] = [
   // The allow-list's entries, each in the sentence that needs it (style/banned.json).
   'Keine eingetragenen Kosten für {coins}, daher lassen „Investiert“ und „Ergebnis“ diese Coins aus.',
   'O plano conserva as moedas de pagamento e de apresentação do ficheiro, que pode alterar em «Regra e venda».',
-  'A {product} nunca pede a sua frase de recuperação, nem moedas nem dinheiro para as comprar.',
+  'O {product} nunca pede a frase de recuperação, nem moedas, nem dinheiro para as comprar.',
 ];
 
 // Each refused sentence, then its rewording, which must pass.

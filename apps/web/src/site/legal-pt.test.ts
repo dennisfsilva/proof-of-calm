@@ -64,7 +64,10 @@ describe('the legal pages in pt-PT', () => {
 
   it('quotes the Risk page word for word: Terms its status statement and scams promise, Privacy the promise', () => {
     const status = filled(pt.legal.risk.status.p1);
-    const promise = filled(pt.legal.risk.scams.p1.slice(0, pt.legal.risk.scams.p1.indexOf('.') + 1));
+    const promise = filled(pt.legal.risk.scams.p1);
+    expect(promise).toMatch(
+      /^O Proof of Calm nunca oferece um investimento e nunca pede a frase de recuperação, [^.]+\.$/,
+    );
     const terms = text(main(page('pt/termos')));
     expect(terms).toContain(status);
     expect(terms).toContain(promise);
