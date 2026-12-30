@@ -1797,3 +1797,19 @@ the build prompt.
   the drawing. "Every second stripe is faint" was right from one stripe to the next, and over a year it
   made 2019 paler than 2020; the reviews and the tests had looked at neighbours only (#971; session 5,
   #876, 2026-12-30).
+- A function given to a state setter never measures the page. React may run it at the next render, when the page has
+  another width: the strip and the chart then kept the frame of the page before. It failed one story in CI and 6 of 200
+  runs here. Measure when told, and hand React the result (#997; session 6, #877, 2026-12-30).
+- A property does not return what `expect` gives back. In the pinned Vitest that is an object, and fast-check fails a
+  property that returns anything but true or nothing: an early `return expect(…)` for records without a point failed
+  right code in about one run of five (#996; session 6, #877, 2026-12-30).
+- A rule that places words is tried at 320 px with text at 200 % before a brief states it. "It starts at its day in the
+  left third, stands over it in the middle one and ends at it in the right one" reads well, and cut the note by 20 px
+  there (#1000; session 6, #877, 2026-12-30).
+- What a script remembers of a picture is a day or a purchase, and not a place in a list. The reading of the chart kept
+  the place; a new price took a day out of the list before it, and the sentence and the hand stood on two days. The
+  tests of each part passed, and only the read over all five pull requests found it (#1002; session 6, #877,
+  2026-12-30).
+- What a component starts is also tried while it ends and the caller stays: the picture leaves the page, or is hidden
+  and shown again, in the middle of a reading. The scripts of the strip and of the chart only stopped listening, so the
+  sentence above went on naming a day that nobody saw any more (#1002; session 6, #877, 2026-12-30).

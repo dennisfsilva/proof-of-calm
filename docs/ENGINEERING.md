@@ -95,7 +95,7 @@ since sessions are renumbered when one is inserted.
 | Layer | What must have a test | Where |
 |---|---|---|
 | Core unit | every exported function, every error code; 100 % statements and branches | `packages/core/src/**/*.test.ts` |
-| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, `matchUnits` giving the result of `matchLots`, all that was paid being held, sold or named as outside, ages and the strip, the coins' values and differences adding up to those in all, each day's worth being that of the record cut after it when every unit sold was held, the chart's age bands and the rows by year adding up to the value, sync convergence (if sync comes) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
+| Core property | slot generation, planned-parts splitting, eligibility monotonicity, portfolio identities, lot conservation, `matchUnits` giving the result of `matchLots`, all that was paid being held, sold or named as outside, ages and the strip, the coins' values and differences adding up to those in all, the value of the units of known and of unknown cost adding up to the whole, each day's worth being that of the record cut after it when every unit sold was held, the chart's age bands and the rows by year adding up to the value, each place on the chart's axis giving back its amount, sync convergence (if sync comes) | `*.property.test.ts`, or `fc.property` cases in the module's own `*.test.ts`, with `fast-check` |
 | Core golden | the prototype's outputs on the same data | `packages/core/test/golden/` |
 | Data | every schema of the price history and the publish switch; 100 % statements and branches | `packages/data/src/**/*.test.ts` |
 | Content | every data file validates; front matter complete; banned words absent | `packages/content/src/**/*.test.ts` |
@@ -495,8 +495,8 @@ platform without one.
 
 WCAG 2.2 AA. Visible focus everywhere; every control labelled; colour never the only cue (P/L carries
 a sign, statuses carry text); `prefers-reduced-motion` respected (no movement, instant transitions);
-`prefers-color-scheme` respected with a manual override; charts have an `aria-label` summary and a
-table alternative; dialogs trap focus and restore it; live regions for toasts and for the lines a form shows before Save (`docs/DESIGN.md` §6); the whole monthly loop
+`prefers-color-scheme` respected with a manual override; a chart is said in words and has a table
+alternative (how: ADR-0022 with its corrections); dialogs trap focus and restore it; live regions for toasts and for the lines a form shows before Save (`docs/DESIGN.md` §6); the whole monthly loop
 works with a keyboard and with a screen reader.
 
 ## 6. Security in code
