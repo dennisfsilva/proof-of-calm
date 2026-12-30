@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { LegalSlug, PageLanguage } from '../../lib/site/pages';
 import { SiteLanguageContext } from '../../lib/site-messages';
 import { LegalFrame } from './legal-page';
+import { LongText } from './long-text';
 
 // The skeleton of the five legal pages (docs/LEGAL.md §5): the way between them, the version's line and the sections.
 
@@ -60,6 +61,12 @@ describe('a legal page', () => {
     const end = main('terms', language, 'end');
     expect(end.indexOf(line)).toBeGreaterThan(end.indexOf('Second text'));
     expect(end.split(line)).toHaveLength(2);
+  });
+
+  it('keeps a name joined by no-break spaces on one line, and lets it break between its words', () => {
+    const sections = [{ id: 'a', title: 'Is it from Proof\u00a0of\u00a0Calm?', body: null }];
+    const html = renderToStaticMarkup(createElement(LongText, { sections }));
+    expect(html).toMatch(/<h2[^>]*>Is it from <span class="inline-block">Proof of Calm[?]<\/span><\/h2>/);
   });
 
   it.each(LANGUAGES)('gives each section a heading with its id (%s)', (language) => {

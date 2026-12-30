@@ -121,6 +121,26 @@ for (const { path, filled } of LARGE)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
+    const headings = await page.locator('h1, h2').evaluateAll((elements) =>
+      elements.map((element) => {
+        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const broken: string[] = [];
+        for (let node = text.nextNode(); node; node = text.nextNode())
+          for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0]+/g)) {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + word.length);
+            if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) broken.push(word);
+          }
+        return { broken, size: Number(getComputedStyle(element).fontSize.replace('px', '')) };
+      }),
+    );
+    expect(
+      headings.flatMap(({ broken }) => broken),
+      'no word of a heading is broken',
+    ).toEqual([]);
+    const [title = 0, ...sections] = headings.map(({ size }) => size);
+    for (const size of sections) expect(size, 'a section under the title').toBeLessThanOrEqual(title);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
