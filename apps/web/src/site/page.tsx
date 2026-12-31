@@ -19,6 +19,14 @@ export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25r
 export const CLOSING =
   'wrap-break-word max-w-[27em] text-pretty font-serif text-[length:min(1.25rem,12vw)] leading-[1.4] tracking-[-0.012em] min-[56.25rem]:text-[1.375rem]';
 
+/**
+ * The running text of every page, where large text leaves less than 15em to a line: there a word too long for what is left of
+ * its line takes a hyphen, from ten letters on, so a month stays whole. The width asked is that of the page's column in
+ * its own text size, which no window width says. `unbroken` in long-text.tsx asks for it too.
+ */
+const HYPHENS =
+  '@container/page print:[container-type:normal] [hyphenate-limit-chars:10] @max-[15em]/page:[&_:is(p,li,dd)]:hyphens-auto';
+
 type PageMainProps = {
   title: string;
   lead: ReactNode;
@@ -45,7 +53,7 @@ export function PageMain(props: PageMainProps) {
   return (
     <main
       id="main"
-      className="grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5 print:block print:p-0"
+      className={`${HYPHENS} grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5 print:block print:p-0`}
     >
       <h1
         className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2 print:text-[26pt]`}

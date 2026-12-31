@@ -45,7 +45,7 @@ describe('Contact', () => {
     (language) => {
       const html = page(language);
       const section = html.slice(html.indexOf('id="messages"'), html.indexOf('id="provider"'));
-      expect(section).toContain('<span class="inline-block">proofofcalm<wbr/>.com.</span>');
+      expect(section).toContain('<span class="inline-block hyphens-none">proofofcalm<wbr/>.com.</span>');
       expect(section).not.toMatch(/[\u00ad\u200b-\u200d\u2060]/);
     },
   );

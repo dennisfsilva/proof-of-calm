@@ -25,7 +25,8 @@ export const LINKS =
 
 /**
  * A name or a date joined by no-break spaces stays on one line while a line holds it. Where large text leaves no such
- * line, it breaks between its words: with the no-break spaces themselves it would break inside one.
+ * line, it breaks between its words: with the no-break spaces themselves it would break inside one. Where a line is so
+ * short that `PageMain` lets words take a hyphen, it is no box any more, and goes on from the word before it.
  *
  * A browser may break the line at the edge of such a box, whatever stands there, so a box has a space or the end of the
  * text on each side. Words that touch a link keep their no-break spaces, and so do the words of a link, which a comma or
@@ -37,7 +38,7 @@ export const unbroken = (text: string, { linkBefore = false, linkAfter = false }
   const joined = new RegExp(`${starts}([^ \\u00a0]+(?:\\u00a0[^ \\u00a0]+)+)${ends}`);
   return text.split(joined).map((part, index) =>
     index % 2 === 1 ? (
-      <span key={index} className="inline-block">
+      <span key={index} className="inline-block @max-[15em]/page:inline">
         {part.replaceAll('\u00a0', ' ')}
       </span>
     ) : (

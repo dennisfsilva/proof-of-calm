@@ -16,6 +16,9 @@ import { WORDED_OWNER_FIELDS } from './legal';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
 import { RISK_LINKS } from './risk-links';
 
+/** The words as they are read: without the tags, and with plain spaces for those that keep a day on one line. */
+const asRead = (html: string) => html.replaceAll(/<[^>]+>/g, '').replaceAll('\u{a0}', ' ');
+
 // The site pages in pt-PT and German before the native read (ADR-0045, the Deviations of 2026-11-18 and 2026-11-25):
 // every site message but the four legal pages' own objects is translated in German, and every one but the owner's
 // values without words in pt-PT (the Deviations of 2026-12-11); the pages render in the language with their English
@@ -301,14 +304,14 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
 
   it('writes the days the register and the warnings were read in the language', () => {
     // German has the words and no Risk page to read them on.
-    const html = language === 'de' ? null : unescaped(renderSitePage('risk', ASSETS, data, language));
+    const html = language === 'de' ? null : asRead(unescaped(renderSitePage('risk', ASSETS, data, language)));
     const date = createDateFormatter(localesFor(language, null).ui);
     const checked = siteTranslator('legal', language);
     for (const [index, link] of RISK_LINKS.entries()) {
       const key = index === 0 ? 'risk.checked' : 'risk.checkedAll';
       const line = checked(key, { date: date(link.accessed) });
       expect(line, link.id).not.toBe(siteTranslator('legal')(key, { date: date(link.accessed) }));
-      if (html !== null) expect(html, link.id).toContain(line);
+      if (html !== null) expect(html, link.id).toContain(asRead(line));
     }
   });
 
@@ -328,12 +331,13 @@ it.each(NO_GERMAN)('has no %s page in German', (name) => {
 });
 
 it('writes the Portuguese checked lines, one for the register and one for all the warnings', () => {
-  const html = renderSitePage('risk', ASSETS, data, 'pt-PT');
+  const html = asRead(renderSitePage('risk', ASSETS, data, 'pt-PT'));
   const date = createDateFormatter(localesFor('pt-PT', null).ui);
   const [register, ...warnings] = RISK_LINKS;
-  expect(html).toContain(`Ligação verificada a ${date(register?.accessed as CalendarDate)}.`);
+  expect(html).toContain(asRead(`Ligação verificada a ${date(register?.accessed as CalendarDate)}.`));
   expect(warnings).toHaveLength(3);
-  for (const link of warnings) expect(html, link.id).toContain(`Ligações verificadas a ${date(link.accessed)}.`);
+  for (const link of warnings)
+    expect(html, link.id).toContain(asRead(`Ligações verificadas a ${date(link.accessed)}.`));
 });
 
 describe('a site page in English', () => {

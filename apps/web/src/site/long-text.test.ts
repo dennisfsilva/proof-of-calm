@@ -19,7 +19,9 @@ describe('LongText', () => {
 
   it('gives a heading of the second level its id, and lets a joined name break between its words', () => {
     const html = renderToStaticMarkup(createElement(Subheading, { id: 'lid', title: `The lid of 3${NBSP}cups` }));
-    expect(html).toMatch(/^<h3 id="lid" class="[^"]*">The lid of <span class="inline-block">3 cups<\/span><\/h3>$/);
+    expect(html).toMatch(
+      /^<h3 id="lid" class="[^"]*">The lid of <span class="inline-block[^"]*">3 cups<\/span><\/h3>$/,
+    );
   });
 });
 
@@ -31,7 +33,7 @@ describe('unbroken', () => {
     expect(html(`cups${NBSP}`)).toBe(`<p>cups${NBSP}</p>`);
     expect(html(`${NBSP}and${NBSP}3${NBSP}lids${NBSP}`)).toBe(`<p>${NBSP}and${NBSP}3${NBSP}lids${NBSP}</p>`);
     const words = `b${NBSP}2, or a${NBSP}pot of (no.${NBSP}4`;
-    const boxed = (part: string) => `<span class="inline-block">${part}</span>`;
+    const boxed = (part: string) => `<span class="inline-block @max-[15em]/page:inline">${part}</span>`;
     expect(html(words)).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
     expect(html(words, { linkBefore: true })).toBe(`<p>b${NBSP}2, or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
     expect(html(words, { linkAfter: true })).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of (no.${NBSP}4</p>`);

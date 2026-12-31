@@ -8,6 +8,7 @@ import { PRINT_BUTTON } from '../../lib/site/print-button';
 import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { longDate } from './long-date';
+import { unbroken } from './long-text';
 import { OpeningDay } from './opening-day';
 import { ACROSS, CLOSING, PageMain, together } from './page';
 import { SharesQuestion } from './question';
@@ -131,7 +132,7 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
         }
         note={
           <p className="wrap-break-word text-pretty text-ink-2 text-small print:text-[10pt]">
-            {t('checked', { date: date(reviewed) })}
+            {unbroken(t('checked', { date: date(reviewed) }))}
           </p>
         }
       >
@@ -145,7 +146,7 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
           <KeepGroup key={each.group} {...each} language={language} />
         ))}
         <div className="mt-10 flex flex-col gap-3 border-line border-t pt-5 min-[56.25rem]:col-start-2 print:hidden">
-          <p className={CLOSING}>{t('app', { date: date(APP_OPENS) })}</p>
+          <p className={CLOSING}>{unbroken(t('app', { date: date(APP_OPENS) }))}</p>
           <div className="mt-1">
             <OpeningDay language={language} />
           </div>
