@@ -67,7 +67,7 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
       const away = piece.href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' };
       return (
         <a key={index} href={piece.href} {...away}>
-          {piece.text}
+          {unbroken(piece.text)}
         </a>
       );
     });
@@ -98,7 +98,10 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
         return (
           <ul key={block.line} className="max-w-[29.5em]">
             {group.map((each) => (
-              <li key={each.line} className="[&_a]:flex [&_a]:min-h-target [&_a]:items-center">
+              <li
+                key={each.line}
+                className="[&_a]:block [&_a]:min-h-target [&_a]:w-fit [&_a]:py-2.25 print:[&_a]:min-h-0 print:[&_a]:py-0.5"
+              >
                 {paragraph(each)}
               </li>
             ))}
@@ -149,7 +152,7 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
         aside={<OnThisPage sections={sections} language={language} />}
       >
         <LongText before={<p>{paragraph(guide.general)}</p>} sections={sections} />
-        <div className={`${LINKS} mt-14 border-line border-t pt-5`}>
+        <div className={`${LINKS} mt-14 border-line border-t pt-5 print:mt-4 print:pt-3`}>
           <p className={CLOSING}>{paragraph(guide.end)}</p>
         </div>
         {language === 'pt-PT' && <SharesQuestion />}
