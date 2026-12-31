@@ -3,7 +3,7 @@
   "day": "{dayMonth} de {year}",
   "line": {
     "aged": "{count, plural, one {A tua compra tem {age}.} other {A compra mais antiga tem {age}.}}",
-    "today": "{count, plural, one {A tua compra é de hoje.} other {São todas de hoje.}}",
+    "today": "{count, plural, one {A tua compra é de hoje.} other {As tuas compras são todas de hoje.}}",
     "grown": "{grown} das {all} já fizeram um ano."
   },
   "key": {
@@ -11,31 +11,24 @@
     "month": "Uma risca por mês: mais dinheiro, mais larga; mais tempo, mais escura."
   },
   "coin": "{coin, select, BTC {Bitcoin} ETH {Ether} other {{ticker}}}",
+  "aloud": "{name} {age}. {bought}",
   "purchase": {
     "name": "{coin}, contigo há",
     "bought": "Compra de {day}, por {paid}.",
-    "boughtUnknown": "Compra de {day}.",
-    "aloud": "{coin}. {age}. Compra de {day}, {paid}.",
-    "aloudUnknown": "{coin}. {age}. Compra de {day}."
+    "boughtUnknown": "Compra de {day}."
   },
   "today": {
     "name": "Compra de {coin}",
     "bought": "{day}, por {paid}.",
-    "boughtUnknown": "{day}.",
-    "aloud": "{coin}. Compra de hoje, {day}, {paid}.",
-    "aloudUnknown": "{coin}. Compra de hoje, {day}."
+    "boughtUnknown": "{day}."
   },
   "month": {
     "name": "{month}, a primeira contigo há",
     "bought": "{purchases} compras, {paid} ao todo.",
-    "boughtUnknown": "{purchases} compras.",
-    "aloud": "{month}. {purchases} compras, a primeira contigo há {age}. {paid}.",
-    "aloudUnknown": "{month}. {purchases} compras, a primeira contigo há {age}."
+    "boughtUnknown": "{purchases} compras."
   },
   "monthToday": {
-    "name": "{month}, compras de",
-    "aloud": "{month}. {purchases} compras, todas de hoje. {paid}.",
-    "aloudUnknown": "{month}. {purchases} compras, todas de hoje."
+    "name": "{month}, todas de"
   },
   "chart": {
     "invested": "Investido",

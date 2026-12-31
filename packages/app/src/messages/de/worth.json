@@ -3,7 +3,7 @@
   "day": "{dayMonth} {year}",
   "line": {
     "aged": "{count, plural, one {Your purchase is {age} old.} other {The oldest purchase is {age} old.}}",
-    "today": "{count, plural, one {Your purchase is from today.} other {All of them are from today.}}",
+    "today": "{count, plural, one {Your purchase is from today.} other {All your purchases are from today.}}",
     "grown": "{grown} of the {all} are at least a year old."
   },
   "key": {
@@ -11,31 +11,24 @@
     "month": "A stripe for each month: wider for more money, deeper for longer held."
   },
   "coin": "{coin, select, BTC {Bitcoin} ETH {Ether} other {{ticker}}}",
+  "aloud": "{name} {age}. {bought}",
   "purchase": {
     "name": "{coin}, held for",
     "bought": "Bought {day} for {paid}.",
-    "boughtUnknown": "Bought {day}.",
-    "aloud": "{coin}. {age}. Bought {day}, {paid}.",
-    "aloudUnknown": "{coin}. {age}. Bought {day}."
+    "boughtUnknown": "Bought {day}."
   },
   "today": {
     "name": "{coin}, bought",
     "bought": "{day}, for {paid}.",
-    "boughtUnknown": "{day}.",
-    "aloud": "{coin}. Bought today, {day}, {paid}.",
-    "aloudUnknown": "{coin}. Bought today, {day}."
+    "boughtUnknown": "{day}."
   },
   "month": {
     "name": "{month}, the first held for",
     "bought": "{purchases} purchases, {paid} in all.",
-    "boughtUnknown": "{purchases} purchases.",
-    "aloud": "{month}. {purchases} purchases, the first held for {age}. {paid}.",
-    "aloudUnknown": "{month}. {purchases} purchases, the first held for {age}."
+    "boughtUnknown": "{purchases} purchases."
   },
   "monthToday": {
-    "name": "{month}, bought",
-    "aloud": "{month}. {purchases} purchases, all from today. {paid}.",
-    "aloudUnknown": "{month}. {purchases} purchases, all from today."
+    "name": "{month}, all from"
   },
   "chart": {
     "invested": "Invested",
