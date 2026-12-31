@@ -4,16 +4,23 @@ import { watchPicture } from '#lib/picture-measure';
 import { readStrip } from '#lib/read-strip';
 import type { Shape } from '#lib/shape';
 import { measureStrip } from '#lib/strip-measure';
-import { RISES, raisedShapes, SERVER_FRAME, type StripeFace, SUM, stripPicture } from '#lib/strip-shapes';
+import {
+  LIST_HEIGHTS,
+  RISES,
+  raisedShapes,
+  SERVER_FRAME,
+  type StripeFace,
+  SUM,
+  stripPicture,
+  YEARS,
+  yearRow,
+} from '#lib/strip-shapes';
 import { cn } from '#lib/utils';
 import { useAmountsHidden } from './amount';
 import { TextLink } from './text-link';
 
 // The purchases still held, as stripes (docs/DESIGN.md §8). The server's picture fits any width; the browser measures
 // before the first paint and draws in px.
-
-/** The years' type, on the picture too, where the script reads it: a strip may have no row of years. */
-const YEARS = 'font-semibold font-serif text-(length:--strip-year)';
 
 /** Each of the raised stripe's two bars while none is raised. */
 const REST: Shape = { tag: 'rect', attrs: {} };
@@ -66,7 +73,7 @@ function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'labe
       className={cn(
         'absolute inset-x-0 top-0 touch-pan-y select-none overflow-clip outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid',
         LINKS,
-        years ? 'h-[calc(100%+1.28em+7px)]' : 'h-full',
+        LIST_HEIGHTS[years ? 1 : 0],
       )}
     >
       {stripes.map(({ id, name, href }, at) => {
@@ -98,7 +105,7 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
   }, []);
 
   const picture = stripPicture(stripes, frame, useAmountsHidden());
-  const years = !bare && picture.years.length > 0;
+  const years = bare ? [] : yearRow(picture);
   const resting = stripes.findIndex(({ id }) => id === raised);
   // Drawn once, for the server: from then on the script raises, and React must not take it back.
   const [first] = useState(() => ({ up: resting, bars: raisedShapes(picture, resting, frame) }));
@@ -158,17 +165,9 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
             {hollow}
           </p>
         )}
-        <StripList stripes={stripes} label={label} years={years} />
+        <StripList stripes={stripes} label={label} years={years.length > 0} />
       </div>
-      {years && (
-        <svg
-          width="100%"
-          aria-hidden="true"
-          className={cn('block h-[calc(1.28em+7px)] fill-current *:tracking-[-0.015em]', YEARS)}
-        >
-          {drawAll(picture.years)}
-        </svg>
-      )}
+      {drawAll(years)}
       <div data-slot="strip-line" className="grid grid-cols-[100%] px-pad pt-1.5">
         <div className={cn('col-start-1 row-start-1', chosen?.open && 'invisible')}>{line}</div>
         {chosen?.open && (
