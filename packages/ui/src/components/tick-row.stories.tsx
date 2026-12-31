@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, userEvent, within } from 'storybook/test';
 import { onPaper, showStates, token } from '#lib/states.testing';
 import { cn } from '#lib/utils';
+import { contrast, rgbToLinear } from '../../test/colour';
 import { TickRow, type TickRowProps } from './tick-row';
 
 // The words follow the approved drawing's list What to keep, some of them shorter (docs/design-reference/js/tools.js).
@@ -170,20 +171,29 @@ export const States: Story = {
   },
 };
 
-// Browsers leave backgrounds out on paper, where a check in the colour of the page would be lost.
+const onWhite = (colour: string) => contrast(rgbToLinear(colour), rgbToLinear('rgb(255, 255, 255)'));
+
+// Browsers leave backgrounds out on paper, where a check in the colour of the page would be lost. What is left stands
+// on white, whatever the screen wears, so each part is measured against white and not against a token.
 export const OnPaper: Story = {
   beforeEach: onPaper,
   render: () => (
     <div>
-      <TickRow name="The day" defaultChecked />
+      <TickRow name="The day" detail="The 365 days are counted from it." defaultChecked />
       <TickRow name="The fee" />
     </div>
   ),
   play: async ({ canvas }) => {
     const [ticked, open] = canvas.getAllByRole('checkbox') as [HTMLElement, HTMLElement];
-    const { backgroundColor, color } = getComputedStyle(part(ticked, 'box'));
-    await expect([backgroundColor, color]).toEqual(['rgba(0, 0, 0, 0)', token('--ink')]);
+    const box = getComputedStyle(part(ticked, 'box'));
+    await expect(box.backgroundColor).toBe('rgba(0, 0, 0, 0)');
     await expect([marked(ticked), marked(open)]).toEqual([true, false]);
+    await expect(onWhite(box.color), 'the check').toBeGreaterThanOrEqual(3);
+    await expect(onWhite(box.borderTopColor), 'the edge, ticked').toBeGreaterThanOrEqual(3);
+    const { borderTopColor } = getComputedStyle(part(open, 'box'));
+    await expect(onWhite(borderTopColor), 'the edge, not ticked').toBeGreaterThanOrEqual(3);
+    for (const words of ['The day', 'The 365 days are counted from it.', 'The fee'])
+      await expect(onWhite(getComputedStyle(canvas.getByText(words)).color), words).toBeGreaterThanOrEqual(4.5);
   },
 };
 

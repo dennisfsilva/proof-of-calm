@@ -5,6 +5,7 @@
  *
  * Colours are in hex. The dark values stand twice, under the media query, guarded by
  * :not([data-theme="light"]), and under [data-theme="dark"], so the in-app choice wins both ways.
+ * Both are for screens only: paper is white whatever the screen wears, and takes the light values.
  * test/approved-look.test.ts holds the two equal and recomputes the contrast of every pair.
  */
 
@@ -157,7 +158,7 @@
   --focus-corner: 3px; /* what has no corners of its own */
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
@@ -206,51 +207,66 @@
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
 
-  --background: #1c1422;
-  --surface: #251b2d;
-  --wash: #2a2032;
-  --ink: #fbeadf;
-  --ink-2: #cdbcc0;
-  --ink-3: #a897a3;
-  --line: #3b3043;
-  --line-2: #8a7b90;
-  --on-ink: #1c1422;
-  --press: #e2cdc4;
-  --scrim: #08040b9e;
+    --background: #1c1422;
+    --surface: #251b2d;
+    --wash: #2a2032;
+    --ink: #fbeadf;
+    --ink-2: #cdbcc0;
+    --ink-3: #a897a3;
+    --line: #3b3043;
+    --line-2: #8a7b90;
+    --on-ink: #1c1422;
+    --press: #e2cdc4;
+    --scrim: #08040b9e;
 
-  /* A shade deeper for every full year held: at night a new purchase glows and an old one is quiet. */
-  --age-0: #fcc088;
-  --age-1: #e7a292;
-  --age-2: #d28a9e;
-  --age-3: #bf77a2;
-  --age-4: #b36fa0;
-  --age-5: #a6669f;
-  --age-6: #9f639d;
-  --age-7: #97609b;
-  --age-8: #905d99;
-  --age-9: #895a97;
-  --age-10: #835894;
-  --age-11: #7c5691;
-  --on-age-0: #0d0512;
-  --on-age-1: #0d0512;
-  --on-age-2: #0d0512;
-  --on-age-3: #0d0512;
-  --on-age-4: #0d0512;
-  --on-age-5: #0d0512;
-  --on-age-6: #0d0512;
-  --on-age-7: #ffffff;
-  --on-age-8: #ffffff;
-  --on-age-9: #ffffff;
-  --on-age-10: #ffffff;
-  --on-age-11: #ffffff;
+    /* A shade deeper for every full year held: at night a new purchase glows and an old one is quiet. */
+    --age-0: #fcc088;
+    --age-1: #e7a292;
+    --age-2: #d28a9e;
+    --age-3: #bf77a2;
+    --age-4: #b36fa0;
+    --age-5: #a6669f;
+    --age-6: #9f639d;
+    --age-7: #97609b;
+    --age-8: #905d99;
+    --age-9: #895a97;
+    --age-10: #835894;
+    --age-11: #7c5691;
+    --on-age-0: #0d0512;
+    --on-age-1: #0d0512;
+    --on-age-2: #0d0512;
+    --on-age-3: #0d0512;
+    --on-age-4: #0d0512;
+    --on-age-5: #0d0512;
+    --on-age-6: #0d0512;
+    --on-age-7: #ffffff;
+    --on-age-8: #ffffff;
+    --on-age-9: #ffffff;
+    --on-age-10: #ffffff;
+    --on-age-11: #ffffff;
 
-  --mark-1: #835894;
-  --mark-2: #bf77a2;
-  --mark-3: #e7a292;
-  --mark-4: #fcc088;
+    --mark-1: #835894;
+    --mark-2: #bf77a2;
+    --mark-3: #e7a292;
+    --mark-4: #fcc088;
+  }
+}
+
+/* The planner keeps its own colours on paper, so it keeps their scheme there; this leaves with it (ADR-0071). */
+@media print and (prefers-color-scheme: dark) {
+  :root[data-look="planner"]:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+@media print {
+  :root[data-look="planner"][data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 
 /* From 900 px the page's side and six steps of the type grow. */

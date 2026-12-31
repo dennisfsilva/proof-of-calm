@@ -23,19 +23,25 @@ export function showStates(): () => void {
  * and not the one its flags gave it, so on a machine without a mouse every later story in that browser lost its hover.
  */
 export function underAFinger(): () => void {
-  return setMedia(/hover:\s*hover/, 'not all');
+  return setMedia(/^.*hover:\s*hover.*$/, 'not all');
 }
 
-/** A story's `beforeEach`: the page's rules for paper apply on the screen while the story is up. */
+/**
+ * A story's `beforeEach`: while the story is up, the page's rules for paper apply on the screen and its rules for
+ * screens do not, the dark look's colours among them.
+ */
 export function onPaper(): () => void {
-  return setMedia(/^print$/, 'all');
+  const undo = [setMedia(/^screen\b.*$/, 'not all'), setMedia(/^print\b/, 'all')];
+  return () => {
+    for (const each of undo) each();
+  };
 }
 
-/** Gives every `@media` that asks for this another condition, until the function it returns is called. */
+/** Rewrites what this finds in the condition of every `@media`, until the function it returns is called. */
 function setMedia(asks: RegExp, condition: string): () => void {
   const asked = [...document.styleSheets].flatMap((sheet) => mediaRules(sheet.cssRules, asks));
   const before = asked.map((rule) => rule.media.mediaText);
-  for (const rule of asked) rule.media.mediaText = condition;
+  for (const rule of asked) rule.media.mediaText = rule.media.mediaText.replace(asks, condition);
   return () => {
     for (const [at, rule] of asked.entries()) rule.media.mediaText = before[at] ?? '';
   };

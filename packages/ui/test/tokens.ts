@@ -20,7 +20,8 @@ function parseBlocks(css: string): Block[] {
     for (const statement of buffer.split(';')) {
       const colon = statement.indexOf(':');
       const name = statement.slice(0, colon).trim();
-      if (colon > 0 && name.startsWith('--')) block.declarations.set(name, statement.slice(colon + 1).trim());
+      if (colon > 0 && (name.startsWith('--') || name === 'color-scheme'))
+        block.declarations.set(name, statement.slice(colon + 1).trim());
     }
     buffer = '';
   };
@@ -95,10 +96,16 @@ export type Context = {
   systemMotion?: 'reduce';
   oklch: boolean;
   tabBar?: boolean;
+  /** The page is printed: what is for screens only does not count. */
+  paper?: boolean;
 };
 
 const CONDITIONS = new Map<string, (context: Context) => boolean>([
   ['@media (prefers-color-scheme: dark)', ({ system }) => system === 'dark'],
+  ['@media screen and (prefers-color-scheme: dark)', ({ system, paper }) => !paper && system === 'dark'],
+  ['@media print and (prefers-color-scheme: dark)', ({ system, paper }) => paper === true && system === 'dark'],
+  ['@media screen', ({ paper }) => !paper],
+  ['@media print', ({ paper }) => paper === true],
   ['@media (prefers-reduced-motion: reduce)', ({ systemMotion }) => systemMotion === 'reduce'],
   ['@media (width >= 37.5rem)', ({ width }) => width >= 600],
   ['@media (width >= 56.25rem)', ({ width }) => width >= 900],
@@ -126,8 +133,8 @@ function matchSelector(selector: string, context: Context): { matches: boolean; 
 }
 
 /**
- * The value each custom property of `:root` takes in a context, `var()` left as it is written. As in a browser, the
- * heavier selector wins, and of two that weigh the same the later one.
+ * The value each custom property of `:root` and its `color-scheme` take in a context, `var()` left as it is
+ * written. As in a browser, the heavier selector wins, and of two that weigh the same the later one.
  */
 export function cascade(css: string, context: Context): Map<string, string> {
   const winners = new Map<string, { value: string; weight: number }>();
