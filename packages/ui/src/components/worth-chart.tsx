@@ -5,7 +5,14 @@ import { readWorth } from '#lib/read-worth';
 import { cn } from '#lib/utils';
 import type { WorthShape } from '#lib/worth-layout';
 import { measureWorth, seenIn } from '#lib/worth-measure';
-import { HAND_AT_REST, handShapes, WORTH_SERVER_FRAME, type WorthPicture, worthPicture } from '#lib/worth-shapes';
+import {
+  HAND_AT_REST,
+  handShapes,
+  WORTH_SERVER_FRAME,
+  type WorthPicture,
+  worthParts,
+  worthPicture,
+} from '#lib/worth-shapes';
 import type { WorthFrame, WorthWords } from '#lib/worth-words';
 import { useAmountsHidden } from './amount';
 
@@ -106,27 +113,10 @@ function WorthChart({ shape, words, className = 'h-[12.875rem]', reading }: Wort
   }, []);
 
   const picture = worthPicture(shape, frame, words, useAmountsHidden());
-  const stretched = { viewBox: `0 0 ${frame.width} ${frame.height}`, preserveAspectRatio: 'none' };
 
   const drawing = (
     <svg aria-hidden="true" className="absolute inset-0 size-full **:data-away:invisible">
-      <svg aria-hidden="true" {...stretched}>
-        {drawAll(picture.under)}
-      </svg>
-      {/* This group and the note's stay when they are empty: the script measures their type. */}
-      <g data-slot="worth-name" data-word="name" className="fill-ink font-semibold text-small">
-        {drawAll(picture.name)}
-      </g>
-      <svg aria-hidden="true" {...stretched}>
-        {drawAll(picture.line)}
-      </svg>
-      <g data-slot="worth-amounts">{drawAll(picture.amounts)}</g>
-      <g data-slot="worth-days" className="fill-ink-2">
-        {drawAll(picture.days)}
-      </g>
-      <g data-slot="worth-note" data-word="note" className="fill-ink font-medium text-small">
-        {drawAll(picture.note)}
-      </g>
+      {drawAll(worthParts(picture, frame))}
       {/* Drawn once: from then on the script moves it, and no render writes over that. */}
       {reading && (
         <g data-slot="worth-hand" className="invisible data-up:visible">

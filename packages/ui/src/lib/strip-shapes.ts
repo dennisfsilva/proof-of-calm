@@ -52,6 +52,12 @@ export const RISES = 'translate-y-(--strip-rise) data-up:translate-y-0 data-up:t
 /** The type of an amount in a stripe; strip-measure.ts reads it from the page. */
 export const SUM = 'font-serif font-strong tracking-[-0.02em]';
 
+/** The years' type, on the picture too, where the script reads it: a strip may have no row of years. */
+export const YEARS = 'font-semibold font-serif text-(length:--strip-year)';
+
+/** The height of the list of purchases: the picture's alone, and with the row of years below it. */
+export const LIST_HEIGHTS = ['h-full', 'h-[calc(100%+1.28em+7px)]'] as const;
+
 /** The narrowest phone: names that fit there do not touch on a wider page. A short amount is the widest, with its "€". */
 export const SERVER_FRAME: StripFrame = {
   box: { width: 320, dots: 3, yearGap: 3.5 },
@@ -202,6 +208,23 @@ export function stripPicture(stripes: readonly StripeFace[], frame: StripFrame, 
     years: words.length > 0 ? [] : yearShapes(layout, frame),
   };
 }
+
+/** What stands below the picture: nothing where no year is named. */
+export const yearRow = ({ years }: StripPicture): readonly Shape[] =>
+  years.length === 0
+    ? []
+    : [
+        {
+          tag: 'svg',
+          attrs: {
+            'data-slot': 'strip-years',
+            width: '100%',
+            'aria-hidden': 'true',
+            class: `block h-[calc(1.28em+7px)] fill-current *:tracking-[-0.015em] ${YEARS}`,
+          },
+          inside: years,
+        },
+      ];
 
 /** The two bars of the raised stripe, the ground's and its own; null when none is raised. */
 export function raisedShapes(

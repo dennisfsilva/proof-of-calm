@@ -213,6 +213,32 @@ export function worthPicture(shape: WorthShape, frame: WorthFrame, words: WorthW
   };
 }
 
+const group = (part: string, look: string, inside: readonly Shape[], word?: string): Shape => ({
+  tag: 'g',
+  attrs: { 'data-slot': `worth-${part}`, ...(word && { 'data-word': word }), class: look },
+  inside,
+});
+
+/**
+ * The picture's parts in the order they lie over one another, the same for every shape: what has nothing to show stays
+ * as an empty group, since the script measures the type of two of them.
+ */
+export function worthParts(picture: WorthPicture, { width, height }: WorthFrame): readonly Shape[] {
+  const stretched = (inside: readonly Shape[]): Shape => ({
+    tag: 'svg',
+    attrs: { 'aria-hidden': 'true', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none' },
+    inside,
+  });
+  return [
+    stretched(picture.under),
+    group('name', 'fill-ink font-semibold text-small', picture.name, 'name'),
+    stretched(picture.line),
+    { tag: 'g', attrs: { 'data-slot': 'worth-amounts' }, inside: picture.amounts },
+    group('days', 'fill-ink-2', picture.days),
+    group('note', 'fill-ink font-medium text-small', picture.note, 'note'),
+  ];
+}
+
 type Hand = { readonly x: number; readonly value: number; readonly paid: number | null } & {
   readonly [part in 'width' | 'floor' | 'text']: number;
 };
