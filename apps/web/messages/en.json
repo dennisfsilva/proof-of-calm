@@ -179,7 +179,7 @@
         "keep": "the page “Keep this record”, /en/keep and /pt/keep",
         "p2": "It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.",
         "answers": "On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and {product} counts how often each is opened.",
-        "answersOnBoth": "On “What to keep” and the guide, in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and {product} counts how often each is opened.",
+        "answersOnBoth": "On “What to keep” and in the guide to tax in Portugal, both in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and {product} counts how often each is opened.",
         "p3": "Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.",
         "p4": "Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.",
         "p5": "When your browser blocks something on a page under the site’s security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
