@@ -180,7 +180,7 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
     const [en, pt] = [english.legal.cookies, portuguese.legal.cookies];
     expect(en.keeps.p2).toContain(`pages older than ${days('pages')} days and files older than ${days('assets')}.`);
     expect(pt.keeps.p2).toContain(
-      `as páginas com mais de ${days('pages')} dias e os ficheiros com mais de ${days('assets')}.`,
+      `As páginas com mais de ${days('pages')} dias e os ficheiros com mais de ${days('assets')} são apagados`,
     );
     const hours = days('prices') * 24;
     expect(en.storesOffline).toContain(`up to ${days('pages')} days and the latest price data for ${hours} hours`);

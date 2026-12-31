@@ -237,8 +237,8 @@
       "lead": "Sem cookies de publicidade ou análise, sem scripts de terceiros e sem recolher a impressão digital do dispositivo (fingerprinting).",
       "keeps": {
         "title": "O que o navegador guarda",
-        "p1": "Por agora, a página inicial é a página do registo. Guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. As outras páginas deste site não guardam dados próprios.",
-        "p2": "Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. À medida que o site continua a ser usado, apaga as páginas com mais de 7 dias e os ficheiros com mais de 30. Enquanto isso não acontece, ficam, a não ser que se apaguem os dados deste site no navegador.",
+        "p1": "A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. As outras páginas deste site não guardam dados próprios.",
+        "p2": "Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. As páginas com mais de 7 dias e os ficheiros com mais de 30 são apagados à medida que o site continua a ser usado. Se deixar de ser usado, as cópias podem ficar até se apagarem os dados deste site no navegador.",
         "p3": "Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as."
       },
       "counted": {
@@ -258,7 +258,7 @@
       "storesRecords": "O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.",
       "storesSync": "O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.",
       "storesTab": "O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez.",
-      "storesRecordPage": "O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva o momento da última entrega do ficheiro do registo ao navegador e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados."
+      "storesRecordPage": "O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva a data e a hora em que foi criado o último ficheiro do registo e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados."
     },
     "contact": {
       "title": "Contacto",
