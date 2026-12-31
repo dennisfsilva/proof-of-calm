@@ -2,8 +2,8 @@ import { Fragment, type ReactNode } from 'react';
 import { frontPage, LEGAL_PAGES, legalPath } from '../../lib/site/pages';
 import { englishLang, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 
-// The site pages before launch: each page's own content, then the footer that every site page
-// carries, the one-line disclaimer with a link to the Risk page (docs/LEGAL.md §4) and the legal pages, under /pt/ in
+// The site's pages in the planner's look: each page's own content, then the footer that these pages
+// carry, the one-line disclaimer with a link to the Risk page (docs/LEGAL.md §4) and the legal pages, under /pt/ in
 // pt-PT (ADR-0045 Deviations of 2026-12-11).
 // The links sit inline in a sentence-like line, so their target size follows the text (WCAG 2.5.8).
 // Plain anchors: the site pages are prerendered and ship no script (ADR-0045 §6). The record page drops the line and

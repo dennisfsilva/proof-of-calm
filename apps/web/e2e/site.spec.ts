@@ -3,7 +3,7 @@ import en from '../messages/en.json' with { type: 'json' };
 import pt from '../messages/pt-PT.json' with { type: 'json' };
 import { test } from './support';
 
-// The site pages before launch (docs/LEGAL.md §4 and §5): every one carries the one-line disclaimer
+// The site pages before launch (docs/LEGAL.md §4 and §5): those in the planner's look carry the one-line disclaimer
 // with a link to the Risk page, and security.txt is served as RFC 9116 asks.
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
