@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join, posix, relative } from 'node:path';
 import type { CalendarDate } from '@proofofcalm/core';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -7,16 +7,22 @@ import { guideFiles } from '../scripts/guide-files';
 import { loadSiteData, renderSitePage, sitePages } from './site/render';
 
 // The planner's stylesheet holds the classes of the files that app.css names, and a page of the approved look adds
-// nothing to it (docs/DESIGN.md §3). Tailwind reports neither a file that is missing from the list nor a path that
+// nothing to it; next.css, the approved look's, leaves out what the planner alone draws with (docs/DESIGN.md §3). Tailwind reports neither a file that is missing from the list nor a path that
 // leads nowhere: the class is gone from the page without a word. Which page has which look is read from the code that
 // renders it: a function whose every result says `look: 'site'` renders a page in the approved look.
 const SRC = import.meta.dirname;
 const WEB = join(SRC, '..');
 const RENDER = join(SRC, 'site', 'render.tsx');
+const STYLES = join(WEB, '../../packages/ui/src/styles');
 const name = (file: string) => relative(WEB, file).replaceAll('\\', '/');
 
-const sheet = readFileSync(join(SRC, 'app.css'), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//g, '');
-const rules = [...sheet.matchAll(/@source (not )?"([^"]+)";/g)].map(([, not, path = '']) => ({ not: !!not, path }));
+/** The `@source` rules of a sheet. They start a line, so a comment has none. */
+const sources = (file: string) =>
+  [...readFileSync(file, 'utf8').matchAll(/^@source (not )?"([^"]+)";/gm)].map(([, not, path = '']) => ({
+    not: !!not,
+    path,
+  }));
+const rules = sources(join(SRC, 'app.css'));
 /** `{a,b}` written out, as files of this package; the folders of other packages are left as they stand. */
 const written = (path: string): string[] => {
   const [, before = '', names = '', after = ''] = /^([^{]*)\{([^}]*)\}(.*)$/.exec(path) ?? [];
@@ -104,6 +110,18 @@ function rendersApproved(file: string, fn: ts.FunctionLikeDeclaration): boolean 
   );
 }
 
+/** The code of a folder, its stories and tests aside. */
+const code = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /(?<!\.(?:stories|test|testing))\.tsx?$/.test(file))
+    .map((file) => join(folder, file));
+
+/** The classes of those pages that stand as a word in none of the files. */
+function missing(of: readonly string[], from: readonly string[]): string[] {
+  const words = new Set(from.flatMap((file) => readFileSync(file, 'utf8').split(/[\s"'`]+/)));
+  return [...new Set(values('class', of).flatMap((all) => all.split(' ')))].filter((one) => !words.has(one));
+}
+
 /** The files of this package whose code a page in the planner's look runs, from `renderSitePage` down. */
 function reached(): string[] {
   const files = new Set<string>();
@@ -135,14 +153,14 @@ const index: unknown = JSON.parse(readFileSync(join(WEB, '../../packages/data/pr
 // Each island by the name of its source, so that a page's boot script says which one it loads.
 const entries = { 'holding-date': 'holding-date', record: 'record', keep: 'keep', print: 'print' };
 const data = await loadSiteData('2026-10-20' as CalendarDate, { boot: '', entries }, index, guideFiles());
-/** The pages in the planner's look, as the build writes them. */
-const pages = sitePages(data)
-  .map((page) => renderSitePage(page, { planner: [], site: [] }, data))
-  .filter((html) => html.includes('data-look="planner"'));
+/** The pages as the build writes them, those in the planner's look apart from the others. */
+const rendered = sitePages(data).map((page) => renderSitePage(page, { planner: [], site: [] }, data));
+const inPlannerLook = (html: string) => html.includes('data-look="planner"');
+const pages = rendered.filter(inPlannerLook);
 /** Every value that the pages give an attribute. */
-const values = (attribute: string) => [
+const values = (attribute: string, of: readonly string[]) => [
   ...new Set(
-    pages.flatMap((html) =>
+    of.flatMap((html) =>
       [...html.matchAll(new RegExp(` ${attribute}="([^"]*)"`, 'g'))].map(([, value = '']) =>
         value.replaceAll('&gt;', '>').replaceAll('&amp;', '&'),
       ),
@@ -152,7 +170,10 @@ const values = (attribute: string) => [
 
 /** The planner's entry and the islands those pages load, with every file of this package they import. */
 function scripts(): string[] {
-  const queue = [join(SRC, 'main.tsx'), ...values('data-entry').map((one) => join(SRC, 'site/islands', `${one}.ts`))];
+  const queue = [
+    join(SRC, 'main.tsx'),
+    ...values('data-entry', pages).map((one) => join(SRC, 'site/islands', `${one}.ts`)),
+  ];
   for (const file of queue)
     for (const [, specifier = ''] of readFileSync(file, 'utf8').matchAll(/(?:from |import |import\()'([^']+)'/g)) {
       const next = resolved(file, specifier);
@@ -190,16 +211,39 @@ describe('the files of this package that the planner’s stylesheet reads', () =
   it('hold every class that a page in the planner’s look has from this package', () => {
     expect(pages.length).toBeGreaterThan(20);
     // The product's files, all of them, and those of packages/ui that planner-sources.css lets in.
-    const inUi = readFileSync(join(WEB, '../../packages/ui/src/styles/planner-sources.css'), 'utf8').split(/[^\w-]+/);
-    const shared = ['app', 'ui'].flatMap((one) => {
-      const root = join(WEB, '../../packages', one, 'src');
-      return readdirSync(root, { recursive: true, encoding: 'utf8' })
-        .filter((file) => /(?<!\.(?:stories|test|testing))\.tsx?$/.test(file))
-        .filter((file) => one === 'app' || inUi.includes(basename(file).replace(/\.tsx?$/, '')))
-        .map((file) => join(root, file));
-    });
-    const words = new Set([...listed, ...shared].flatMap((file) => readFileSync(file, 'utf8').split(/[\s"'`]+/)));
-    const classes = new Set(values('class').flatMap((all) => all.split(' ')));
-    expect([...classes].filter((one) => !words.has(one))).toEqual([]);
+    const inUi = readFileSync(join(STYLES, 'planner-sources.css'), 'utf8').split(/[^\w-]+/);
+    const ui = code(join(STYLES, '..')).filter((file) => inUi.includes(basename(file).replace(/\.tsx?$/, '')));
+    expect(missing(pages, [...listed, ...code(join(WEB, '../../packages/app/src')), ...ui])).toEqual([]);
+  });
+});
+
+describe('what the approved look’s stylesheet leaves out', () => {
+  const left = [join(SRC, 'next.css'), join(STYLES, 'approved-sources.css')]
+    .flatMap((sheet) =>
+      sources(sheet)
+        .filter(({ not }) => not)
+        .map(({ path }) => join(dirname(sheet), path)),
+    )
+    .map((path) => path.replaceAll('\\', '/'));
+  const isRead = (file: string) =>
+    !left.some((path) => [path, `${path}/**`].some((one) => posix.matchesGlob(file.replaceAll('\\', '/'), one)));
+
+  it('is written by no page of the site in that look', () => {
+    const read = [...code(SRC), ...code(join(STYLES, '..'))].filter(isRead);
+    expect(read.map(name)).not.toContain('../../packages/ui/src/components/card.tsx');
+    const others = rendered.filter((html) => !inPlannerLook(html));
+    expect(others.length).toBeGreaterThan(10);
+    // The icon library's own names, which no rule is written for.
+    expect(missing(others, read).filter((one) => !one.startsWith('lucide'))).toEqual([]);
+  });
+
+  it('holds every story and test, the end-to-end ones too', () => {
+    const tests = ['src', 'lib', 'server', 'scripts', 'e2e', '../../packages/ui/src'].flatMap((folder) =>
+      readdirSync(join(WEB, folder), { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.(?:stories|test|testing|spec)\.tsx?$/.test(file))
+        .map((file) => join(WEB, folder, file)),
+    );
+    expect(tests.length).toBeGreaterThan(100);
+    expect(tests.filter(isRead).map(name)).toEqual([]);
   });
 });

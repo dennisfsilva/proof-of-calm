@@ -13,9 +13,9 @@ const withoutComments = (css: string) => css.replaceAll(/\/\*[\s\S]*?\*\//g, '')
 const list = withoutComments(readFileSync(join(styles, 'planner-sources.css'), 'utf8'));
 const name = (file: string) => relative(src, file).replaceAll('\\', '/');
 
-/** The files that the list lets in, `{a,b}` written out. */
-function listed(): string[] {
-  return [...list.matchAll(/@source "([^"]+)";/g)].flatMap(([, path = '']) => {
+/** The files that a sheet's rules name, `{a,b}` written out; without another word, those that the list lets in. */
+function listed(css = list, rule = /@source "([^"]+)";/g): string[] {
+  return [...css.matchAll(rule)].flatMap(([, path = '']) => {
     const [, before = '', names = '', after = ''] = /^([^{]*)\{([^}]*)\}(.*)$/.exec(path) ?? [];
     const paths = names ? names.split(',').map((one) => `${before}${one}${after}`) : [path];
     return paths.map((one) => join(styles, one));
@@ -31,12 +31,12 @@ function resolved(from: string, specifier: string): string | undefined {
   return file;
 }
 
-/** What the planner's stories draw with: every file they import, and what those import. */
-function reached(): string[] {
+/** What the stories of a look draw with: every file they import, and what those import. */
+function reached(look: 'planner' | 'approved'): string[] {
   const queue = readdirSync(src, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.stories.tsx'))
     .map((file) => join(src, file))
-    .filter((file) => readFileSync(file, 'utf8').includes("look: 'planner'"));
+    .filter((file) => readFileSync(file, 'utf8').includes("look: 'planner'") === (look === 'planner'));
   const seen = new Set(queue);
   for (const file of queue) {
     for (const [, specifier = ''] of readFileSync(file, 'utf8').matchAll(/(?:from |import |import\()'([^']+)'/g)) {
@@ -51,7 +51,7 @@ function reached(): string[] {
 
 describe('the files the planner’s stylesheet reads', () => {
   it('are all that the planner’s stories draw with, and no part of the approved look', () => {
-    const files = reached().map(name).sort();
+    const files = reached('planner').map(name).sort();
     expect(files).toContain('components/button.tsx');
     expect(listed().map(name).sort()).toEqual(files);
   });
@@ -73,5 +73,29 @@ describe('the files the planner’s stylesheet reads', () => {
   it.each(['web', 'mobile'])('are the ones the planner in apps/%s is built with', (app) => {
     const sheet = withoutComments(readFileSync(join(apps, app, 'src', 'app.css'), 'utf8'));
     expect(sheet).toContain('@import "@proofofcalm/ui/styles/planner-sources.css";');
+  });
+});
+
+// The other way round for the approved look: its stylesheet reads the folder, a new part included, and leaves out what
+// the planner alone draws with. A part that the approved look takes over has to come off this list.
+describe('the files the approved look’s stylesheet leaves out', () => {
+  const left = withoutComments(readFileSync(join(styles, 'approved-sources.css'), 'utf8'));
+
+  it('are the planner’s, those aside that a story of the approved look draws with', () => {
+    const drawn = reached('approved');
+    const files = listed().filter((file) => !drawn.includes(file));
+    expect(files.map(name)).toContain('components/card.tsx');
+    expect(files.map(name)).not.toContain('components/button.tsx');
+    expect(
+      listed(left, /@source not "([^"]+)";/g)
+        .map(name)
+        .sort(),
+    ).toEqual(files.map(name).sort());
+    expect(listed(left)).toEqual([]);
+  });
+
+  it('are left out of the new app’s stylesheet in apps/web', () => {
+    const sheet = withoutComments(readFileSync(join(apps, 'web', 'src', 'next.css'), 'utf8'));
+    expect(sheet).toContain('@import "@proofofcalm/ui/styles/approved-sources.css";');
   });
 });

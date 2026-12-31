@@ -123,11 +123,14 @@ Rules:
   `packages/ui/test/planner-look.test.ts` holds every value to what it was on 29 December 2026. The base layer in
   `globals.css` reads only names that both looks declare (`--type-body` and `--type-fine` with their leading,
   `--heading-face`, `--heading-weight`, `--heading-tracking`, `--selection`).
-- What the planner's stylesheet reads for its classes. `apps/web/src/app.css`, which the old pages of the site load as
+- What the two stylesheets read for their classes. `apps/web/src/app.css`, which the old pages of the site load as
   well, reads the product's components, the parts of `packages/ui` that the planner draws with
   (`packages/ui/src/styles/planner-sources.css`) and, of the web host, the planner's document and entry and the files
   that the old pages are made of. A new page adds nothing to it. A page that moves to the approved look takes its files
   off that list in the same pull request; `apps/web/src/stylesheets.test.ts` fails until it does.
+  The approved look's, `apps/web/src/next.css`, goes the other way round: it reads both folders, new files included, and
+  leaves out the tests, the stories and the parts that the planner alone draws with
+  (`packages/ui/src/styles/approved-sources.css`). A part that the approved look takes over comes off that list.
 
 ## 4. Coin colours and the chart palette
 
