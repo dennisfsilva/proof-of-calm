@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { fixtureNowMs, fixtureSnapshot } from '@proofofcalm/app/lib/services/fixtures';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
+import { builtPaths } from '../lib/site/pages';
 import { seedPlan } from './seed';
 import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './support';
 
@@ -17,17 +18,10 @@ import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './su
 // so the ui Select turns Base UI's style elements off (docs/SECURITY.md §4).
 
 const APP_PAGES = ['/today', '/planner', '/app', '/app/holdings'];
-const SITE_PAGES = [
+// The public pages from before the table (lib/site/pages.ts), which no row names: by hand, until they leave.
+// `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11).
+const OLD_PAGES = [
   '/',
-  '/terms',
-  '/pt/termos',
-  '/privacy',
-  '/pt/privacidade',
-  '/risk',
-  '/pt/risco',
-  '/cookies',
-  '/pt/cookies',
-  '/contact',
   '/en/learn',
   '/en/learn/risk-honestly',
   '/en/learn/taxes-where-you-live',
@@ -35,11 +29,22 @@ const SITE_PAGES = [
   '/en/countries/pt',
   '/en/holding-date',
   '/en/record',
+  '/pt/record',
+  '/en/keep',
+  '/pt/keep',
+];
+const SITE_PAGES = [...builtPaths('en'), ...builtPaths('pt-PT'), ...OLD_PAGES];
+// The pages with a script, by hand: every other one must have none.
+const ISLAND_PAGES = [
+  '/',
+  '/en/holding-date',
+  '/en/record',
+  '/pt/record',
+  '/en/keep',
+  '/pt/keep',
   '/en/what-to-keep',
   '/pt/o-que-guardar-para-o-irs',
 ];
-// `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11).
-const ISLAND_PAGES = ['/', '/en/holding-date', '/en/record', '/en/what-to-keep', '/pt/o-que-guardar-para-o-irs'];
 const OFFLINE_PAGE = '/~offline';
 const NOT_FOUND_PAGE = '/no-such-page';
 
