@@ -72,6 +72,23 @@ describe('the site pages link only paths that exist', () => {
     );
   });
 
+  // Every opening of an answer is counted as one, so nothing but the question leads there, and no crawler follows it.
+  it('the two answers about shares and ETFs are linked from the question on the Portuguese What to keep, and nowhere else', () => {
+    const answers = sitePages(data).flatMap((name) =>
+      [...renderSitePage(name, ASSETS, data).matchAll(/<a\b([^>]*\bhref="[^"]*acoes-e-etfs[^"]*"[^>]*)>/g)].map(
+        ([, attributes = '']) => [
+          name,
+          /\bhref="([^"]*)"/.exec(attributes)?.[1],
+          /\brel="([^"]*)"/.exec(attributes)?.[1],
+        ],
+      ),
+    );
+    expect(answers).toEqual([
+      ['pt/o-que-guardar-para-o-irs', '/pt/acoes-e-etfs/sim', 'nofollow'],
+      ['pt/o-que-guardar-para-o-irs', '/pt/acoes-e-etfs/nao', 'nofollow'],
+    ]);
+  });
+
   it('lets a planned path pass only while no page is written for it and a page links it', () => {
     const linked = new Set(sitePages(data).flatMap((name) => rootRelativeHrefs(renderSitePage(name, ASSETS, data))));
     for (const path of PLANNED.keys()) {

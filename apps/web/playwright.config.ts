@@ -13,9 +13,9 @@ const phone = { width: 390, height: 844 };
 const requestOnly = /(csp|csp-report|deployment|prices|pwa|site|uk-block)\.spec\.ts$/;
 // The UI-language specs boot the shell in another language, the import-failure spec aborts chunks in the built app,
 // the new app's document is one page that sets its own width, and what a browser does with the ticks of What to keep
-// is a matter of its engine: none depends on the viewport, so one phone and one desktop project (one per engine)
+// and with the links under it is a matter of its engine: none depends on the viewport, so one phone and one desktop project (one per engine)
 // cover them.
-const phoneAndDesktop = /(language|import-failure|app-document|[\\/]keep)\.spec\.ts$/;
+const phoneAndDesktop = /(language|import-failure|app-document|[\\/]keep|question)\.spec\.ts$/;
 // The long-date layout specs lay pt-PT's and German's screens out where they are narrowest: android-small and
 // zoom-125 only.
 const narrowOnly = /language-layout(-de)?\.spec\.ts$/;

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type LegalSlug, legalPath, PAGES, type PageLanguage } from '../../lib/site/pages';
+import { isAnswer, type LegalSlug, legalPath, PAGES, type PageLanguage, pageLink } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { FactsTable } from './facts-table';
 import { legalValues, ownerValues } from './legal';
@@ -19,10 +19,11 @@ const ROWS = ['request', 'opening', 'prices', 'report', 'email'] as const;
 
 /**
  * The pages whose openings are counted (lib/counts/fields.ts): those of the table that are built, then the earlier ones.
- * privacy.test.ts fails for a counted page that has no sentence here.
+ * The two answers about shares and ETFs have a paragraph of their own after them. privacy.test.ts fails for a counted
+ * page that has no sentence here.
  */
 const COUNTED_PAGES = [
-  ...PAGES.filter(({ counted, built }) => counted && built.length > 0).map(
+  ...PAGES.filter((page) => page.counted && page.built.length > 0 && !isAnswer(page)).map(
     ({ name }) => `pages.${name}` as 'pages.keep',
   ),
   'door',
@@ -35,6 +36,7 @@ export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
   const language: PageLanguage = useSiteLanguage() === 'pt-PT' ? 'pt-PT' : 'en';
   const t = siteTranslator('legal', language);
   const values = legalValues(owner ?? ownerValues(language));
+  const asked = pageLink('answer-yes', 'pt-PT') !== null;
   const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
   const toLegal = (page: LegalSlug) => to(legalPath(page, language));
   const toVercel = {
@@ -64,7 +66,9 @@ export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
                 caption={t('privacy.leaves.title')}
                 head={[t('privacy.leaves.head.what'), t('privacy.leaves.head.who'), t('privacy.leaves.head.kept')]}
                 rows={ROWS.map((row) => [
-                  t(`privacy.leaves.${row}.what`, values),
+                  row === 'opening' && asked
+                    ? t('privacy.leaves.opening.whatWithAnswers')
+                    : t(`privacy.leaves.${row}.what`, values),
                   t(`privacy.leaves.${row}.who`, values),
                   t(`privacy.leaves.${row}.kept`, values),
                 ])}
@@ -102,6 +106,7 @@ export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
                 ))}
               </ul>
               <p>{t('privacy.counts.p2')}</p>
+              {asked && <p>{t('privacy.counts.answers', values)}</p>}
               <p>{t('privacy.counts.p3')}</p>
               <p>{t('privacy.counts.p4')}</p>
               <p>{t('privacy.counts.p5', values)}</p>

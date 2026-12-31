@@ -60,7 +60,7 @@ describe('the table of pages', () => {
     const data = await loadSiteData('2026-12-30' as CalendarDate);
     const written = new Set<string>([...SITE_PAGES, ...sitePages(data)].map((name) => `/${name}`));
     const built = PAGES.flatMap((page) => page.built.map((language) => pageLink(page.name, language)));
-    expect(built).toHaveLength(12);
+    expect(built).toHaveLength(14);
     for (const address of built) expect(written).toContain(address);
   });
 
@@ -68,6 +68,8 @@ describe('the table of pages', () => {
     expect(builtPaths('en')).toEqual(['/en/what-to-keep', '/terms', '/privacy', '/risk', '/cookies', '/contact']);
     expect(builtPaths('pt-PT')).toEqual([
       '/pt/o-que-guardar-para-o-irs',
+      '/pt/acoes-e-etfs/sim',
+      '/pt/acoes-e-etfs/nao',
       '/pt/termos',
       '/pt/privacidade',
       '/pt/risco',
@@ -83,6 +85,15 @@ describe('the pages search engines may see', () => {
     const reserved: PageRow = { ...row('pricing'), search: 'open', built: ['en'] };
     expect(openPaths([reserved])).toEqual(['/en/pricing']);
     expect(openPaths([{ ...reserved, built: [] }])).toEqual([]);
+  });
+
+  it('the two answers about shares and ETFs are never open, whatever their row says', () => {
+    const open = PAGES.map((page): PageRow => ({ ...page, search: 'open' }));
+    expect(openPaths(open)).toContain('/pt/o-que-guardar-para-o-irs');
+    for (const address of ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']) {
+      expect(builtPaths('pt-PT')).toContain(address);
+      expect(openPaths(open)).not.toContain(address);
+    }
   });
 
   it('the list of open pages is empty until the owner merges it', () => {

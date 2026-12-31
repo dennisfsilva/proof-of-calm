@@ -79,7 +79,7 @@ const TABLE = {
       'Up to 1 day in its runtime logs',
     ],
     [
-      'The opening of a page on the list below, or a request for prices from the record page',
+      'The opening of a page on the list below, a Yes or a No to the question about shares and ETFs, or a request for prices from the record page',
       'Proof of Calm, as one number a day',
       '24 months',
     ],
@@ -99,7 +99,7 @@ const TABLE = {
       'Até 1 dia nos registos de execução',
     ],
     [
-      'A abertura de uma das páginas da lista abaixo, ou um pedido de preços da página do registo',
+      'A abertura de uma das páginas da lista abaixo, um «Sim» ou um «Não» à pergunta sobre ações e ETFs, ou um pedido de preços da página do registo',
       'O Proof of Calm, como um número por dia',
       '24 meses',
     ],
@@ -135,6 +135,7 @@ const WHOLE = {
     counts: [
       'Proof of Calm counts how often these pages are opened:',
       'It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.',
+      'On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
       'Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.',
       'Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.',
       'When your browser blocks something on a page under the site’s security rules, it sends a report. Proof of Calm keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name.',
@@ -183,6 +184,7 @@ const WHOLE = {
     counts: [
       'O Proof of Calm conta quantas vezes estas páginas são abertas:',
       'Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.',
+      'Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
       'Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.',
       'Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.',
       'Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O Proof of Calm conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador.',
@@ -353,15 +355,15 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
     ]);
     const counted = table.flatMap(examplePaths);
     const named = pathsIn(words);
-    expect(named).toHaveLength(9);
+    expect(named).toHaveLength(11);
     for (const name of named) {
       const covered = name.endsWith('/') ? counted.some((path) => path.startsWith(name)) : counted.includes(name);
       expect(covered, name).toBe(true);
     }
-    // The text counts the pages about what does not exist yet, and the table has no kind of count beyond the four.
+    // The text counts the pages about what does not exist yet, and the table has no kind of count beyond the five.
     expect(DOOR_SLUGS).toHaveLength(6);
     const fields = new Set(COUNTED.map(({ field }) => field.split(':')[0]));
-    expect([...fields].sort()).toEqual(['door', 'keep', 'page', 'prices']);
+    expect([...fields].sort()).toEqual(['answer', 'door', 'keep', 'page', 'prices']);
   });
 
   it('names CoinGecko for the earlier version of the app alone', () => {

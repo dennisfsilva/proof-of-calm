@@ -197,7 +197,9 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
   const words = WORDS[language];
 
   it('has its six groups, each a region under its heading with a list of rows to tick', () => {
-    const sections = [...page.matchAll(/<section aria-labelledby="([^"]+)"[^>]*><h2 id="([^"]+)".*?<\/section>/gs)];
+    // The question under the Portuguese page is a region too, and no group (question.test.ts).
+    const [list = ''] = page.split('<section aria-labelledby="shares"');
+    const sections = [...list.matchAll(/<section aria-labelledby="([^"]+)"[^>]*><h2 id="([^"]+)".*?<\/section>/gs)];
     const found = sections.map(([section, region, heading]) => {
       expect(region).toBe(heading);
       expect(section.match(/<ul role="list"/g)).toHaveLength(1);
@@ -250,7 +252,10 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
   });
 
   it('asks for nothing: no script, button, form or link to another site, and no style the CSP would refuse', () => {
-    expect(page).not.toMatch(/<(button|form|script|a)\b/);
+    expect(page).not.toMatch(/<(button|form|script)\b/);
+    // The two answers to the question under the Portuguese page (question.test.ts) are its only links.
+    const links = [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, href]) => href);
+    expect(links).toEqual(language === 'en' ? [] : ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']);
     expect(document(language)).not.toMatch(/ style="/);
   });
 });
