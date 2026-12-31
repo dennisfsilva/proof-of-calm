@@ -371,7 +371,7 @@
   },
   "leaves": {
     "now": {
-      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, a página do registo deste site pede-os da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
+      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
     },
     "counts": "E contamos quantas vezes são abertas algumas páginas do site, sem cookies e sem saber quem és.",
     "answers": "As respostas a uma pergunta sobre ações e ETFs, no fim de uma página em português, são contadas da mesma maneira.",
