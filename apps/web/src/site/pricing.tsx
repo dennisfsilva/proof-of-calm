@@ -24,7 +24,7 @@ const QUESTIONS = ['free', 'never', 'subscription', 'devices'] as const;
 
 /** As the title of every page (`page.tsx`), a size larger: at most 11.4 % of the window until the reader's own text is large. */
 const TITLE =
-  'wrap-break-word -ml-[0.03em] text-balance text-[length:min(3.25rem,max(11.4vw,min(1.9rem,12vw)))] leading-[1.02] tracking-[-0.034em] min-[56.25rem]:text-[length:min(4.875rem,11.4vw)] print:text-[26pt]';
+  'wrap-break-word -ml-[0.03em] text-balance text-[length:min(3.25rem,max(11.4vw,min(1.9rem,12vw)))] leading-[1.02] tracking-[-0.034em] min-[56.25rem]:text-[length:min(4.875rem,11.4vw)] print:break-after-avoid print:text-[26pt]';
 
 /** A part of the page under its large heading. */
 const Part = ({
@@ -77,10 +77,10 @@ type OfferProps = {
   children: ReactNode;
 };
 
-/** What one can have, its price and what it holds; the one that is not sold yet has the lighter frame. */
+/** What one can have, its price and what it holds; the one that is not sold yet has the lighter frame. No sheet of paper cuts it that holds it whole. */
 const Offer = ({ title, price, often, items, children }: OfferProps) => (
   <div
-    className={`wrap-break-word flex flex-col items-start gap-3.5 rounded-[0.75rem] border-[1.5px] px-[min(1.25rem,6vw)] pt-5.5 pb-6 min-[56.25rem]:px-8 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-8 ${often ? 'border-line-2' : 'border-ink'}`}
+    className={`wrap-break-word flex flex-col items-start gap-3.5 rounded-[0.75rem] border-[1.5px] px-[min(1.25rem,6vw)] pt-5.5 pb-6 min-[56.25rem]:px-8 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-8 print:break-inside-avoid ${often ? 'border-line-2' : 'border-ink'}`}
   >
     <h2 className="max-w-full text-[length:min(1.5rem,10vw)] leading-[1.2]">{title}</h2>
     <p
@@ -124,7 +124,7 @@ export function PricingPage(): ReactNode {
         <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-7.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">
           {t('lead')}
         </p>
-        <div className="grid grid-cols-1 gap-3.5 pt-7.5 min-[56.25rem]:grid-cols-[1fr_1fr] min-[56.25rem]:gap-6 min-[56.25rem]:pt-10">
+        <div className="grid grid-cols-1 gap-3.5 pt-7.5 min-[56.25rem]:grid-cols-[1fr_1fr] min-[56.25rem]:gap-6 min-[56.25rem]:pt-10 print:block print:[&>*+*]:mt-3.5">
           <Offer
             title={t('offer.free')}
             price={euros(decimal<Money>('0'))}

@@ -63,7 +63,7 @@ export function PageMain(props: PageMainProps) {
       className={`${HYPHENS} grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5 print:block print:p-0`}
     >
       <h1
-        className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2 print:text-[26pt]`}
+        className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2 print:break-after-avoid print:text-[26pt]`}
       >
         {title}
       </h1>

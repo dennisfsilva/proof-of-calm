@@ -955,7 +955,8 @@ for (const { path, open } of [
     await expect(chevrons).toHaveCount(0);
   });
 
-// The browser keeps to this only in a plain column: what holds a heading is no grid and no flex box.
+// The browser keeps to this only in a plain column: what holds a heading, or a card that is not cut, is no grid and no
+// flex box.
 for (const path of [HELP.en, HELP.pt, PRICING.en, PRICING.pt])
   test(`${path}: no heading and no question is the last line of a sheet`, async ({ page }) => {
     await page.goto(path);
@@ -963,19 +964,42 @@ for (const path of [HELP.en, HELP.pt, PRICING.en, PRICING.pt])
     await page.setViewportSize({ width: 794, height: 1123 });
     await page.emulateMedia({ media: 'print' });
     const alone = await page.locator('main').evaluate((main) =>
-      [...main.querySelectorAll('section :is(h2, h3), details')]
+      [...main.querySelectorAll(':is(h1, h2, h3, h4, h5, h6), details')]
         .filter((part) => {
-          const holders: Element[] = [];
-          for (let at = part.parentElement; at && at !== main.parentElement; at = at.parentElement) holders.push(at);
-          const { breakAfter, breakInside } = getComputedStyle(part);
-          return (
-            (part.matches('details') ? breakInside : breakAfter) !== 'avoid' ||
-            holders.some((holder) => getComputedStyle(holder).display !== 'block')
-          );
+          let holder: Element | null = part;
+          // A heading keeps to what follows it, or is in a card that is not cut.
+          if (part.matches('details') || getComputedStyle(part).breakAfter !== 'avoid')
+            while (holder && getComputedStyle(holder).breakInside !== 'avoid') holder = holder.parentElement;
+          if (!holder) return true;
+          while (holder !== main) {
+            holder = holder.parentElement as Element;
+            if (getComputedStyle(holder).display !== 'block') return true;
+          }
+          return false;
         })
         .map((part) => part.firstChild?.textContent),
     );
     expect(alone).toEqual([]);
+  });
+
+for (const path of [PRICING.en, PRICING.pt])
+  test(`${path}: paper has the two offers under each other, in whole cards with the space between them`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await textAt(page, '100%');
+    // A4 on its side, where a screen as wide has the two beside each other.
+    await page.setViewportSize({ width: 1123, height: 794 });
+    await page.emulateMedia({ media: 'print' });
+    const cards = page.locator('main div:has(> h2)');
+    await expect(cards).toHaveCount(2);
+    for (const card of await cards.all()) await expect(card).toHaveCSS('break-inside', 'avoid');
+    const [free, plus] = await cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect().toJSON()));
+    expect({ left: plus.left, width: plus.width, space: plus.top - free.bottom }).toEqual({
+      left: free.left,
+      width: free.width,
+      space: expect.closeTo(14, 1),
+    });
   });
 
 for (const path of LEGAL_PAGES)
