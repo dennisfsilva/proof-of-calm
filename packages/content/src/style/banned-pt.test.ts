@@ -1758,3 +1758,22 @@ describe('the Portuguese sentences of Terms on what the product is (style/banned
       ).toEqual(['imperative']);
   });
 });
+
+// The title of What to keep (keep.title) names the papers to keep for the tax return, with a word the rules refuse elsewhere.
+describe('the Portuguese title of What to keep (style/banned.json)', () => {
+  it('passes as a whole clause', () => {
+    expect(findBanned('O que guardar da cripto para o IRS')).toEqual([]);
+  });
+
+  it.each([
+    'Guardar cripto para o IRS',
+    'O que guardar da cripto',
+    'O que guardar da cripto: compra já',
+    'Guarda a tua cripto',
+    'Guarda a tua cripto para o IRS',
+    'O que guardar da cripto para o IRS: compra cripto agora',
+    'O que guardar da cripto para o IRS: guarda a tua cripto',
+  ])('still refuses %j', (other) => {
+    expect(findBanned(other).map(({ rule }) => rule)).toEqual(['imperative']);
+  });
+});

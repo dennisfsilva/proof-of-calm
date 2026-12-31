@@ -411,6 +411,10 @@
       "reason": "Terms' sentence on what the product never does, in Portuguese: purchase and sale are nouns there, not commands (legal.terms.what.p2)"
     },
     {
+      "phrase": "O que guardar da cripto para o IRS",
+      "reason": "the title of What to keep, in Portuguese: it names the papers and figures to keep for the tax return, not coins to hold (keep.title)"
+    },
+    {
       "phrase": "Keeping it safe",
       "reason": "Help's heading over backup and restore: the record's own safety, never an investment's (docs/BRAND.md §3)"
     },
