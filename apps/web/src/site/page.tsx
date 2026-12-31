@@ -24,6 +24,8 @@ type PageMainProps = {
   lead: ReactNode;
   /** A small line under the lead, in the left column from 900 px: a date. */
   note?: ReactNode;
+  /** A line that leads on from the lead: under the note on a phone, and from 900 px under the lead, in its column. */
+  ways?: ReactNode;
   /** What stands before the rest, and beside it in the left column from 900 px: the way to a page's siblings. */
   aside?: ReactNode;
   /** The rest takes both columns from 900 px, as a grid of the same two, and each of its parts names its own. */
@@ -31,7 +33,7 @@ type PageMainProps = {
   children: ReactNode;
 };
 
-export function PageMain({ title, lead, note, aside, wide = false, children }: PageMainProps) {
+export function PageMain({ title, lead, note, ways, aside, wide = false, children }: PageMainProps) {
   return (
     <main
       id="main"
@@ -48,11 +50,26 @@ export function PageMain({ title, lead, note, aside, wide = false, children }: P
         {lead}
       </p>
       {note && (
-        <div className="mt-3 min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-2 min-[56.25rem]:mt-8.5 min-[56.25rem]:pr-12 print:mt-1.5 print:pr-0">
+        <div
+          className={`mt-3 min-[56.25rem]:col-start-1 min-[56.25rem]:mt-8.5 min-[56.25rem]:pr-12 print:mt-1.5 print:pr-0 ${ways ? 'min-[56.25rem]:row-[2/4]' : 'min-[56.25rem]:row-start-2'}`}
+        >
           {note}
         </div>
       )}
-      {aside && <div className="min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-3">{aside}</div>}
+      {ways && (
+        <div
+          className={`${LINKS} wrap-break-word mt-3 text-pretty text-long min-[56.25rem]:col-start-2 min-[56.25rem]:mt-5 min-[56.25rem]:max-w-[29.5em] print:mt-1.5 print:max-w-none`}
+        >
+          {ways}
+        </div>
+      )}
+      {aside && (
+        <div
+          className={`min-[56.25rem]:col-start-1 ${ways ? 'min-[56.25rem]:row-start-4' : 'min-[56.25rem]:row-start-3'}`}
+        >
+          {aside}
+        </div>
+      )}
       <div
         className={`mt-8.5 min-[56.25rem]:mt-11 print:mt-4.5 print:block ${wide ? ACROSS : 'min-[56.25rem]:col-start-2'}`}
       >

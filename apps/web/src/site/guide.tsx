@@ -5,7 +5,7 @@ import { PAGES, type PageLanguage } from '../../lib/site/pages';
 import { FactsTable } from './facts-table';
 import { SiteFrame } from './frame';
 import { longDate } from './long-date';
-import { LINKS, LongText, Subheading, unbroken } from './long-text';
+import { BULLETS, LINKS, LongText, Subheading, unbroken } from './long-text';
 import { OnThisPage } from './on-this-page';
 import { CLOSING, PageMain } from './page';
 import { SharesQuestion } from './question';
@@ -17,6 +17,9 @@ type GuideProps = { guide: Guide; language: PageLanguage };
 
 /** The section a reader's first open question leads to. */
 const OPEN_SECTION = '#g-open';
+
+/** A list of sources, and what is said after it: smaller and quieter than the text it stands behind. */
+const SOURCES = 'text-pretty text-ink-2 text-small [&_a]:text-inherit';
 
 /** Whether an address of ours has its page, in the language the address is in. One the table does not know is a mistake. */
 function hasPage(href: string): boolean {
@@ -108,17 +111,19 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
     return text.some((piece) => typeof piece === 'object') ? <p className="inline">{words(text)}</p> : words(text);
   };
 
-  const body = ({ title, blocks }: GuidePart): ReactNode =>
-    grouped(blocks).map((group) => {
+  const body = ({ title, blocks }: GuidePart): ReactNode => {
+    const groups = grouped(blocks);
+    const list = groups.findIndex(([block]) => block !== undefined && onlyLink(block));
+    return groups.map((group, index) => {
       const [block] = group;
       if (block === undefined) return null;
       if (onlyLink(block)) {
         return (
-          <ul key={block.line} className="max-w-[29.5em]">
+          <ul key={block.line} className={`${BULLETS} ${SOURCES}`}>
             {group.map((each) => (
               <li
                 key={each.line}
-                className="[&_a]:block [&_a]:min-h-target [&_a]:w-fit [&_a]:py-2.25 print:[&_a]:min-h-0 print:[&_a]:py-0.5"
+                className="[&_a]:block [&_a]:min-h-target [&_a]:w-fit [&_a]:max-w-full [&_a]:py-2.75 print:[&_a]:min-h-0 print:[&_a]:py-0.5"
               >
                 {paragraph(each)}
               </li>
@@ -126,7 +131,14 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
           </ul>
         );
       }
-      if (block.kind === 'text') return <p key={block.line}>{paragraph(block)}</p>;
+      if (block.kind === 'text') {
+        const afterList = list !== -1 && index > list;
+        return (
+          <p key={block.line} className={afterList ? SOURCES : undefined}>
+            {paragraph(block)}
+          </p>
+        );
+      }
       if (block.kind === 'table') {
         const rows = block.rows.map(([one, two, three]) => [cell(one), cell(two), cell(three)] as const);
         return <FactsTable key={block.line} caption={title} head={block.head} rows={rows} />;
@@ -138,6 +150,7 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
         </blockquote>
       );
     });
+  };
 
   const sections = guide.sections.map((section) => ({
     id: section.id,
@@ -162,11 +175,11 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
         title={guide.title}
         lead={paragraph(needed(guide.lead))}
         note={
-          <div className={`${LINKS} wrap-break-word text-pretty`}>
-            <p className="text-ink-2 text-small">{paragraph(needed(guide.checked))}</p>
-            <p className="mt-3 text-long">{paragraph(needed(guide.ways))}</p>
-          </div>
+          <p className={`${LINKS} wrap-break-word text-pretty text-ink-2 text-small`}>
+            {paragraph(needed(guide.checked))}
+          </p>
         }
+        ways={<p>{paragraph(needed(guide.ways))}</p>}
         aside={<OnThisPage sections={sections} language={language} />}
       >
         <LongText before={<p>{paragraph(needed(guide.general))}</p>} sections={sections} />

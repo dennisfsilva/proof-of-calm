@@ -15,6 +15,9 @@ const GUIDES = LANGUAGES.flatMap((words) => {
   return path == null ? [] : [{ ...words, path }];
 });
 
+/** The line with the three ways on: a part of the page of its own, as the text and its end are not. */
+const WAYS = 'main > div > p:has(a[href^="#"])';
+
 /** Follows a link to a heading of the page, and says which it is once it stands in the window. */
 const arrives = async (page: Page, target: string) => {
   await expect(page).toHaveURL(new RegExp(`${target}$`));
@@ -52,10 +55,10 @@ for (const { path, lang, index, shares } of GUIDES) {
   test(`${path}: each of the three ways, and each link of the list, leads to its heading`, async ({ page }) => {
     await page.goto(path);
     const wide = (page.viewportSize()?.width ?? 0) >= 900;
-    const ways = await targets(page, 'main > div > div > p');
+    const ways = await targets(page, WAYS);
     expect(ways).toHaveLength(3);
     for (const target of ways) {
-      await page.locator(`main > div > div > p a[href="${target}"]`).click();
+      await page.locator(`${WAYS} a[href="${target}"]`).click();
       await arrives(page, target);
     }
     const listed = await targets(page, `nav[aria-label="${index}"]`);
@@ -65,6 +68,23 @@ for (const { path, lang, index, shares } of GUIDES) {
     for (const target of listed) {
       await list.locator(`a[href="${target}"]`).click();
       await arrives(page, target);
+    }
+  });
+
+  test(`${path}: the ways on stand close under the answer, on a wide screen in its column`, async ({ page }) => {
+    await page.goto(path);
+    const box = async (selector: string) => {
+      const { x, y, height } = (await page.locator(selector).first().boundingBox()) ?? { x: 0, y: 0, height: 0 };
+      return { x, top: y, end: y + height };
+    };
+    for (const width of [360, 900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [answer, day, ways] = [await box('main > h1 + p'), await box('main > h1 + p + div'), await box(WAYS)];
+      const above = width < 900 ? day : answer;
+      expect(ways.x, `at ${width} px`).toBe(answer.x);
+      expect(ways.top - above.end, `at ${width} px`).toBeGreaterThanOrEqual(8);
+      expect(ways.top - above.end, `at ${width} px`).toBeLessThanOrEqual(24);
+      if (width >= 900) expect(day.x, `at ${width} px the day stands in the left column`).toBeLessThan(answer.x);
     }
   });
 

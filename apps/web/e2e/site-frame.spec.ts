@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
-import { brokenWords, cspViolations, recordCspViolations, test } from './support';
+import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
 // legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, its script
@@ -115,6 +115,24 @@ for (const { both, language, title, legal, privacy, sibling, inFoot } of LEGAL) 
     expect(await page.evaluate(cspViolations)).toEqual([]);
   });
 }
+
+for (const path of PAGES)
+  test(`${path}: no line begins with a comma or a closing bracket, or ends with an opening one, at any width`, async ({
+    page,
+  }) => {
+    test.slow(GUIDE.includes(path));
+    await page.goto(path);
+    await openFolds(page);
+    await page.evaluate(() => document.fonts.ready);
+    const found: string[] = [];
+    // An engine may break the line at the edge of a box, so words kept together by one can leave the sign beside alone.
+    for (let width = 320; width <= 1300; width += 14) {
+      await page.setViewportSize({ width, height: 800 });
+      const lines = await page.locator('main').evaluateAll(strandedSigns);
+      found.push(...lines.map((line) => `${width} px: ${line}`));
+    }
+    expect(found).toEqual([]);
+  });
 
 for (const path of PAGES)
   test(`${path}: every link outside a sentence is a target of 44 × 44 px, and no two of them overlap`, async ({

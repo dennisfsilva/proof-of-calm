@@ -236,6 +236,14 @@ describe('the page of the guide', () => {
     expect([...sources.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, inner = '']) => text(inner))).toEqual([
       'Read on 2 March 2026 with the list at hand.',
     ]);
+    // Small and quiet, with discs, and each still a row to press. What follows the list belongs to it; before it, not.
+    expect(sources).toMatch(/<ul class="[^"]*list-disc[^"]*text-ink-2 text-small [^"]*"><li class="[^"]*min-h-target/);
+    expect(sources).toMatch(/<p class="[^"]*text-ink-2 text-small [^"]*">Read on/);
+    const sentence = changed(
+      '[The boat rules](https://example.test/rules)\n',
+      'Two papers.\n\n[The rules](https://example.test/r)\n',
+    );
+    expect(section(render('en', sentence), 'g-sources')).toContain('<p>Two papers.</p><ul');
   });
 
   it('opens another site beside the page, and its own pages in place', () => {
