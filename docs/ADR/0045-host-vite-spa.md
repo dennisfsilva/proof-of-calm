@@ -2029,3 +2029,14 @@ D8) once `PUBLISH.display` is on.
   a browser that has the worker from the earlier version and a copy from a visit before. An opening without
   a network shows the copy and is not counted. One slower than the worker's limit of 10 seconds shows the copy too, and
   is counted only if its request, which goes on, still reaches the server.
+- **2026-12-31, the two answers about shares and ETFs are built**, at `/pt/acoes-e-etfs/sim` and
+  `/pt/acoes-e-etfs/nao`, in Portuguese alone (M4, #879). The Portuguese What to keep ends with the question, and its two
+  links are the only ones to them. Each opening is counted as an answer, so:
+  - **robots.txt exists from this day**, with no page open yet: a `Disallow` line for each of the two, and no sitemap to
+    name. The links carry `rel="nofollow"`, and the two rows never count as open, whatever they say.
+  - **The worker leaves them to the network**, like the doors and the price page (`COUNTED_PAGES`), and never keeps a
+    copy. Offline they show the offline page.
+  - **Their header and foot name no other language.** A page with no address in the other language links none.
+  - **They leave by one line**, `ANSWERS_BUILT` in `apps/web/lib/site/pages.ts`: emptied, it takes away the question, the
+    two pages, their counts and what Privacy says of them. The tests then name the lists written out by hand that
+    must follow, the matcher of `apps/web/middleware.ts` first.

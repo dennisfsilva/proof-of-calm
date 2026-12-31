@@ -85,7 +85,8 @@ the price page of M3 holds for the pages that are counted in their place.
       `apps/web/lib/site/pages.ts` (ADR-0045, Deviations of 2026-12-30). True before it is merged: every
       item above, brand's read of titles and descriptions (`docs/GROWTH.md` §4.1), and a stranger's walk from a search
       result through the pages.
-- [ ] The two pages behind the answers to "Do you also hold shares or ETFs?" are closed to crawlers:
+- [x] The two pages behind the answers to "Do you also hold shares or ETFs?" are closed to crawlers, since they were
+      built on 2026-12-31 (`apps/web/e2e/question.spec.ts`, `apps/web/src/site/links.test.ts`):
       `Disallow` in robots.txt, and `rel="nofollow"` on the links to them. Crawlers never see a noindex on a page they
       may not fetch (Google's documentation, read 2026-12-10,
       https://developers.google.com/search/docs/crawling-indexing/block-indexing), so nothing else may link there (#833,

@@ -102,6 +102,9 @@ The decision stands; these are the choices its text left open, made while implem
 - **2026-12-30, Risk's Portuguese page answers in the UK.** `/pt/risco` is built, so it joins the exempt legal pages,
   and the Portuguese page for the United Kingdom leads there in place of `/risk`. All five legal pages now answer in
   both languages (`apps/web/e2e/uk-block.spec.ts`).
+- **2026-12-31, robots.txt is a file now.** The two answers about shares and ETFs are built and it refuses crawlers those
+  two (ADR-0045, Deviations recorded on 2026-12-31), so a GB request for it answers 200 with the file. The two pages
+  themselves answer 451, and no sitemap exists yet (`apps/web/e2e/uk-block.spec.ts`).
 
 ## Disagreement
 
