@@ -21,6 +21,7 @@ type GuideFile = { readonly path: string; readonly source: string };
 type Named = [field: string, text: string];
 
 const LANGUAGES = ['en', 'pt-PT'] as const;
+const PAGES = { en: '/en', 'pt-PT': '/pt' };
 const NUMBER_LOCALE = { en: 'en-IE', 'pt-PT': 'pt-PT' };
 
 const seen = (text: GuideText) => text.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('');
@@ -38,13 +39,9 @@ function blockTexts(block: GuideBlock): Named[] {
 
 function blockLinks(block: GuideBlock): { line: number; url: string }[] {
   const at = (line: number, text: GuideText) => linksIn(text).map((url) => ({ line, url }));
-  const links =
-    block.kind === 'text'
-      ? at(block.line, block.text)
-      : block.kind === 'table'
-        ? block.rows.flatMap((row, index) => row.flatMap((cell) => at(block.line + 2 + index, cell)))
-        : [];
-  return links.filter(({ url }) => url.startsWith('https://'));
+  if (block.kind === 'quote') return [];
+  if (block.kind === 'text') return at(block.line, block.text);
+  return block.rows.flatMap((row, index) => row.flatMap((cell) => at(block.line + 2 + index, cell)));
 }
 
 function copyProblems(path: string, language: GuideLanguage, texts: readonly Named[]): Problem[] {
@@ -76,9 +73,10 @@ function oneGuide(path: string, language: GuideLanguage, guide: Guide, options: 
 
   const domains = [...(options.allow.PT ?? []), ...(options.allow.EU ?? [])];
   const listed = new Set(under.flatMap(blockLinks).map(({ url }) => url));
+  const all = blocks.flatMap(blockLinks);
   const links = new Map(
-    blocks
-      .flatMap(blockLinks)
+    all
+      .filter(({ url }) => url.startsWith('https://'))
       .map((link) => [link.url, link.line] as const)
       .reverse(),
   );
@@ -89,6 +87,13 @@ function oneGuide(path: string, language: GuideLanguage, guide: Guide, options: 
       found.push({ path, code: 'guide-source-unlisted', detail });
     }
     problems.push(...found.map((problem) => ({ ...problem, detail: `line ${line}: ${problem.detail}` })));
+  }
+
+  const start = PAGES[language];
+  for (const { url, line } of all) {
+    if (!url.startsWith('/') || url.split(/[/#]/)[1] === start.slice(1)) continue;
+    const detail = `line ${line}: ${url} does not begin with ${start}; write the address of the page in this file’s language`;
+    problems.push({ path, code: 'guide-page-language', detail });
   }
 
   for (const { basis, line } of above) {

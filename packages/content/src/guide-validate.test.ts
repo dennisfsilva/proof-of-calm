@@ -81,6 +81,19 @@ describe('the check of the guides', () => {
     ]);
   });
 
+  it('links to the pages of this site in the language of the file', () => {
+    const wrong = (path: string, line: number, href: string, start: string) => ({
+      path,
+      code: 'guide-page-language',
+      detail: `line ${line}: ${href} does not begin with ${start}; write the address of the page in this file’s language`,
+    });
+    expect(inPortuguese('(/pt/taloes)', '(/en/slips)')).toEqual([wrong(PT, 17, '/en/slips', '/pt')]);
+    expect(inEnglish('(/en/slips)', '(/pt#top)')).toEqual([wrong(EN, 17, '/pt#top', '/en')]);
+    expect(inEnglish('(/en/slips)', '(/english)')).toEqual([wrong(EN, 17, '/english', '/en')]);
+    expect(inEnglish('| never |', '| [never](/slips) |')).toEqual([wrong(EN, 46, '/slips', '/en')]);
+    for (const right of ['(/en)', '(/en#top)', '(/en/slips#top)']) expect(inEnglish('(/en/slips)', right)).toEqual([]);
+  });
+
   it('wants what each block rests on, from the lead to the end, and nothing under Sources', () => {
     const bare = (line: number) => ({
       path: EN,
