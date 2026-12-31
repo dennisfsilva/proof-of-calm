@@ -162,3 +162,23 @@ export function recordCspViolations(): void {
 export function cspViolations(): string[] {
   return (window as unknown as { __cspViolations: string[] }).__cspViolations;
 }
+
+/** The words in the elements that stand on more than one line. A soft hyphen ends a word, so each half stays whole. */
+export const brokenWords = (elements: Element[]) =>
+  elements.flatMap((element) => {
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const broken: string[] = [];
+    for (let node = text.nextNode(); node; node = text.nextNode())
+      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0\u00ad]+/g)) {
+        // Letter by letter, each by its last box: Chromium gives the hyphen it draws at the end of a line to the letter
+        // after it, as a first box.
+        const lines = Array.from(word, (_, letter) => {
+          const range = document.createRange();
+          range.setStart(node, index + letter);
+          range.setEnd(node, index + letter + 1);
+          return [...range.getClientRects()].at(-1)?.top;
+        }).filter((top) => top !== undefined);
+        if (new Set(lines.map(Math.round)).size > 1) broken.push(word);
+      }
+    return broken;
+  });
