@@ -193,10 +193,11 @@ Behind "Conditions and source", a short paragraph each:
 | English | Português | Evidence |
 |---|---|---|
 | "Under article 10(22) of the Portuguese IRS Code (formerly 10(19)), gains and losses on crypto held for 365 days or more are excluded from tax, provided both sides of the sale are tax residents of the EU, the EEA or a country with which Portugal has a tax treaty or an agreement to exchange tax information (no. 24)." | «Nos termos do artigo 10.º, n.º 22, do Código do IRS (anterior n.º 19), os ganhos e as perdas com criptoativos detidos por 365 dias ou mais ficam excluídos de tributação, desde que as duas partes da venda sejam residentes fiscais na UE, no EEE ou num país com o qual Portugal tenha convenção fiscal ou acordo de troca de informações fiscais (n.º 24).» | T1.q1, T1.q3 |
-| "A sale that this rule leaves untaxed is still declared, in Anexo G1. Its instructions say “more than 365 days”; the Code says “365 or more”." | «Uma venda que esta regra deixa sem IRS também se declara, no Anexo G1. As instruções do anexo dizem «superior a 365 dias»; o Código diz «igual ou superior».» | T1.q10, row 14 |
+| "A sale that this rule leaves untaxed is still declared, in Anexo G1. One line of its instructions says “more than 365 days”; its table and the Code say “365 or more”." | «Uma venda que esta regra deixa sem IRS também se declara, no Anexo G1. Uma linha das instruções do anexo diz «superior a 365 dias»; o quadro e o Código dizem 365 dias ou mais.» | T1.q10, G1.q9, G9.q11 |
 | "Tokens that are securities, and unique, non-fungible tokens, are outside the rule (nos. 1 and 21). Losing tax residence in Portugal is treated as a sale (no. 25)." | «Os criptoativos que sejam valores mobiliários, e os que sejam únicos e não fungíveis, ficam fora da regra (n.ºs 1 e 21). Perder a residência fiscal em Portugal é equiparado a uma venda (n.º 25).» | T1.q2, T1.q5 |
 | "A sale takes the oldest purchases first, separately at each exchange (article 43). Articles 10 and 43 do not mention a wallet of your own, nor say whether the days before a swap of one coin for another still count. The record treats a wallet like an exchange, and a swap as a sale and a new purchase, so its days start again." | «Numa venda saem primeiro as compras mais antigas, em separado em cada corretora (artigo 43.º). Os artigos 10.º e 43.º não falam de carteiras próprias, nem dizem se contam os dias anteriores à troca de uma moeda por outra. O registo trata uma carteira como uma corretora, e uma troca como uma venda e uma nova compra: os dias recomeçam.» | T1.q4, T1.q6, T1.q7, rows 15 and 17 |
-| "Checked 24 December 2026." | «Verificado a 24 de dezembro de 2026.» | all read again on 2026-12-31 (`docs/research/legal-rule-pt-reread-2026-12.md`): a later day, and other words on what the instructions of Anexo G1 say, are put to the owner with the guide |
+| "Checked 31 December 2026." | «Verificado a 31 de dezembro de 2026.» | all read again on that day (`docs/research/legal-rule-pt-reread-2026-12.md`). The guide says "Rule checked on 31 December 2026." «Regra verificada a 31 de dezembro de 2026.» |
+| On the guide, after the day: "The 2027 budget does not change the 365 days." | «O Orçamento do Estado para 2027 não muda os 365 dias.» | B1.q1, B1.q2 (`docs/research/legal-budget-pt-2027-2026-12.md`) |
 
 The rows are those of "Not established" in the legal record. One ruling keeps the exclusion for a coin held 365 days
 that is swapped into USDC and sold for euros at once (T1.q16); it answers one applicant's case, so the profile names it
@@ -595,6 +596,10 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     the kind (K.q1, K.q2), so a move can look like a payment.
   - Until they are settled, the default: the page gives the rule, says that the point is open and what each text says,
     calls our reading ours, answers nobody's own case, and names the tax authority's own channels for asking (G1.q32).
+  - As built, the page names all five. The first two are marked "Open" and send the reader to the tax authority on the
+    spot. The reward and the move are marked "Open" too, and for them its last section but one sends the reader to the
+    tax authority or a certified accountant. Of the days before a swap it says that articles 10 and 43 are silent,
+    without the mark and without naming whom to ask. For none of the five does it set out what each text says.
   - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
   - What the owner decides: whether the guide opens with these five said openly. The budget law for 2027, published on
     2026-12-31, settles none of them and does not change the 365 days

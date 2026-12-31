@@ -276,7 +276,7 @@ change but never as the sole evidence for one.
 
 | Country | Allowed domains |
 |---|---|
-| PT | `info.portaldasfinancas.gov.pt`, `portaldasfinancas.gov.pt`, `diariodarepublica.pt`, `files.diariodarepublica.pt`, `dre.pt`, `parlamento.pt` |
+| PT | `info.portaldasfinancas.gov.pt`, `portaldasfinancas.gov.pt`, `diariodarepublica.pt`, `files.diariodarepublica.pt`, `dre.pt`, `parlamento.pt`, `caad.org.pt` (the official register of the tax arbitration decisions) |
 | DE | `gesetze-im-internet.de`, `bundesfinanzministerium.de`, `bzst.de`, `bundestag.de`, `bundesrat.de`, `recht.bund.de`, `bundesfinanzhof.de` |
 | NL | `belastingdienst.nl`, `rijksoverheid.nl`, `eerstekamer.nl`, `tweedekamer.nl`, `officielebekendmakingen.nl`, `wetten.overheid.nl` |
 | ES | `sede.agenciatributaria.gob.es`, `agenciatributaria.gob.es`, `boe.es`, `hacienda.gob.es`, `lamoncloa.gob.es`, `congreso.es` |
