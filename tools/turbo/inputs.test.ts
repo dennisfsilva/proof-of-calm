@@ -181,6 +181,18 @@ describe('turbo inputs', () => {
     expect(hashedFiles('@proofofcalm/content', 'test')).toEqual(expect.arrayContaining(read));
   });
 
+  it('hash the research whose passages a guide names, and the legal lines', () => {
+    const read = [
+      'docs/LEGAL.md',
+      'docs/research/legal-guide-pt-irs-2026-12.md',
+      'docs/research/legal-guide-pt-procedure-2026-12.md',
+      'docs/research/legal-rework-2026-12.md',
+      'docs/research/legal-rule-pt-reread-2026-12.md',
+    ];
+    expect(hashedFiles('@proofofcalm/content', 'test')).toEqual(expect.arrayContaining(read));
+    expect(hashedFiles('@proofofcalm/content', 'test:coverage')).toEqual(expect.arrayContaining(read));
+  });
+
   // A cache hit restores the outputs only: without the reports among them, tools/size/today.ts and documents.ts
   // would measure the last real build's chunks against a dist from the cache.
   it("cache the web build's chunk reports, one per document, with its dist", () => {

@@ -1,11 +1,12 @@
 // The content package (docs/ARCHITECTURE.md): schemas and the lint, and the loaders the app reads. The
-// loaders import types only from the schemas, so an app that uses them ships the data without zod. The one
-// exception is the Learn modules' parser, which needs zod at run time: it is the subpath `./modules`, and
-// this index exports only its types.
+// loaders import types only from the schemas, so an app that uses them ships the data without zod. The two
+// exceptions are the Learn modules' parser and the guides', which need zod at run time: they are the subpaths
+// `./modules` and `./guides`, and this index exports only their types.
 export { CONTENT_LANGUAGES, type ContentLanguage, type OverlayLanguage } from './i18n/overlay.ts';
 export * from './loaders/catalogue-review.ts';
 export * from './loaders/coins.ts';
 export * from './loaders/countries.ts';
+export type { Guide, GuideBlock, GuidePart, GuideSection, GuideText } from './loaders/guides.ts';
 export { contentLanguageOf } from './loaders/language.ts';
 export * from './loaders/locales.ts';
 export type { LearnModule, LearnModuleMeta } from './loaders/modules.ts';

@@ -1,0 +1,57 @@
+// Each passage a guide names is a row of the research on the law, read there twice. A test and no part of
+// `pnpm validate:content`: the documents are no content. packages/content/turbo.json lists the four files.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { EN, english, PT, portuguese } from './guide-fixture.ts';
+import { type Guide, parseGuide } from './loaders/guides.ts';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const RESEARCH = [
+  'legal-guide-pt-irs-2026-12.md',
+  'legal-guide-pt-procedure-2026-12.md',
+  'legal-rework-2026-12.md',
+  'legal-rule-pt-reread-2026-12.md',
+];
+const ROW = /^\| *([A-Z]+\d*(?:\.q\d+)?) *\|/gm;
+const known = new Set(
+  RESEARCH.flatMap((name) =>
+    [...readFileSync(`${root}docs/research/${name}`, 'utf8').matchAll(ROW)].map(([, id = '']) => id),
+  ),
+);
+
+/** The passages of a guide that no research file has, each with the line of its block. */
+function unknown({ lead, checked, ways, general, sections, end }: Guide): string[] {
+  const parts = sections.flatMap((section) => [section, ...section.under]);
+  const blocks = [lead, checked, ways, general, ...parts.flatMap(({ blocks }) => blocks), end];
+  return blocks.flatMap(({ basis, line }) =>
+    basis.filter((id) => id !== 'own' && !known.has(id)).map((id) => `line ${line}: ${id}`),
+  );
+}
+const read = (path: string, source: string) => {
+  const parsed = parseGuide(path, source);
+  if (!parsed.ok) throw new Error(parsed.error.map(({ detail }) => detail).join('\n'));
+  return unknown(parsed.value);
+};
+
+describe('the passages a guide names', () => {
+  it('are read from the first column of the research tables', () => {
+    expect([...known]).toEqual(expect.arrayContaining(['T1.q1', 'G1.q9', 'P1.q1', 'K.q1', 'VE', 'VD2', 'R1', 'R4']));
+  });
+
+  it('are found missing with their line', () => {
+    expect(read(EN, english)).toEqual([]);
+    expect(read(PT, portuguese.replace('T1.q1, G1.q9', 'T1.q1, G9.q99'))).toEqual(['line 10: G9.q99']);
+    // Whatever looks like a passage is one, so that a slip of the pen is never skipped.
+    for (const slip of ['T1q1', 'T1.Q1', 'T1.q1a', 'VZ', 'VD9']) {
+      expect(read(EN, english.replace('K.q1, VE', `K.q1, ${slip}`))).toEqual([`line 33: ${slip}`]);
+    }
+  });
+
+  it('are rows of the research in every guide of the repository', () => {
+    const folder = `${root}packages/content/guides`;
+    const guides = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.md')) : [];
+    for (const name of guides)
+      expect([name, read(name, readFileSync(`${folder}/${name}`, 'utf8'))]).toEqual([name, []]);
+  });
+});
