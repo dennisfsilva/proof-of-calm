@@ -60,16 +60,25 @@ describe('the table of pages', () => {
     const data = await loadSiteData('2026-12-30' as CalendarDate);
     const written = new Set<string>([...SITE_PAGES, ...sitePages(data)].map((name) => `/${name}`));
     const built = PAGES.flatMap((page) => page.built.map((language) => pageLink(page.name, language)));
-    expect(built).toHaveLength(14);
+    expect(built).toHaveLength(16);
     for (const address of built) expect(written).toContain(address);
   });
 
   it('the built addresses of a language are the ones its pages are linked at, and no reserved one', () => {
-    expect(builtPaths('en')).toEqual(['/en/what-to-keep', '/terms', '/privacy', '/risk', '/cookies', '/contact']);
+    expect(builtPaths('en')).toEqual([
+      '/en/what-to-keep',
+      '/en/help',
+      '/terms',
+      '/privacy',
+      '/risk',
+      '/cookies',
+      '/contact',
+    ]);
     expect(builtPaths('pt-PT')).toEqual([
       '/pt/o-que-guardar-para-o-irs',
       '/pt/acoes-e-etfs/sim',
       '/pt/acoes-e-etfs/nao',
+      '/pt/ajuda',
       '/pt/termos',
       '/pt/privacidade',
       '/pt/risco',

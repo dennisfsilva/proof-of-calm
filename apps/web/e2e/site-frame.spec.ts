@@ -17,10 +17,11 @@ const COOKIES = ['/cookies', '/pt/cookies'];
 const PRIVACY = ['/privacy', '/pt/privacidade'];
 const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
 const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
+const HELP = { en: '/en/help', pt: '/pt/ajuda' };
 const ANSWERS = ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'];
 const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
 const GUIDE = [guide('en'), guide('pt-PT')].flat();
-const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, ...GUIDE, ...ANSWERS];
+const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, HELP.en, HELP.pt, ...GUIDE, ...ANSWERS];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -116,6 +117,45 @@ for (const { both, language, title, legal, privacy, sibling, inFoot } of LEGAL) 
   });
 }
 
+for (const { language, title, asks, answers } of [
+  { language: 'en', title: 'Help', asks: 'Can you recover it for me?', answers: 'Only your backup can.' },
+  { language: 'pt', title: 'Ajuda', asks: 'Podem recuperá-lo por mim?', answers: 'Só a tua cópia' },
+] as const) {
+  const path = HELP[language];
+  test(`${path} answers with its questions closed, a page of the public site that no search engine is given`, async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page).toHaveTitle(`${title} · Proof of Calm`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
+    for (const [other, address] of Object.entries(HELP))
+      await expect(page.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute(
+        'href',
+        `https://proofofcalm.com${address}`,
+      );
+    const lead = (await page.locator('main h1 + p').innerText()).replace(/\s/g, ' ');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', lead);
+    // No sitemap is written while no page is open (lib/site/indexing.ts), and then the answer is the 404 page.
+    for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
+      expect(await (await request.get(map)).text(), map).not.toContain(`<loc>https://proofofcalm.com${path}</loc>`);
+    // No script opens a question: the browser does.
+    await expect(page.locator('main details')).toHaveCount(9);
+    await expect(page.locator('main details[open]')).toHaveCount(0);
+    await expect(page.getByText(answers)).toBeHidden();
+    await page.locator('summary').filter({ hasText: asks }).click();
+    await expect(page.getByText(answers)).toBeVisible();
+    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-look');
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+  });
+}
+
 for (const path of PAGES)
   test(`${path}: no line begins with a comma or a closing bracket, or ends with an opening one, at any width`, async ({
     page,
@@ -178,6 +218,7 @@ const ADDRESSES = [
   ...CONTACT.map((path) => ({ path, count: 4, places: 1 })),
   ...TERMS.map((path) => ({ path, count: 1, places: 1 })),
   ...PRIVACY.map((path) => ({ path, count: 2, places: 2 })),
+  ...Object.values(HELP).map((path) => ({ path, count: 1, places: 1 })),
 ];
 /** A page with its addresses: the marks filled in, or the owner's own once they stand there. */
 function withAddresses(html: string, count: number): string {
@@ -193,7 +234,7 @@ async function fillAddresses(page: Page, path: string, count: number) {
   });
 }
 
-test('Contact, Terms and Privacy are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
+test('Contact, Terms, Privacy and Help are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
   request,
 }) => {
   for (const { path, count } of ADDRESSES) {

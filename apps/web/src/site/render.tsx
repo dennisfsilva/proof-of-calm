@@ -28,7 +28,7 @@ import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import type { IndexFile } from '../../lib/site/indexing';
 import { SITE_LINKS } from '../../lib/site/old-pages';
-import { openingDayFiles } from '../../lib/site/opening';
+import { APP_OPENS, openingDayFiles } from '../../lib/site/opening';
 import {
   type BuiltPage,
   type BuiltPath,
@@ -46,9 +46,11 @@ import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
 import { GuidePage, guideDescription } from './guide';
 import { headAssets } from './head';
+import { HelpPage } from './help';
 import { KeepPage } from './keep';
 import { SiteLayout } from './layout';
 import { legalValues } from './legal';
+import { longDate } from './long-date';
 import { notFound, offline } from './plain-pages';
 import { PrivacyPage } from './privacy';
 import { recordPage } from './record';
@@ -294,6 +296,11 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes'
   },
   cookies: (language) =>
     inSiteLook('cookies', language, siteTranslator('legal', language)('cookies.lead'), <CookiesPage />),
+  help: (language) => {
+    const t = siteTranslator('help', language);
+    const description = t('lead', { date: longDate(language)(APP_OPENS).replaceAll('\u00a0', ' ') });
+    return { title: t('title'), description, look: 'site', page: 'help', body: <HelpPage /> };
+  },
   contact: (language) =>
     inSiteLook('contact', language, siteTranslator('legal', language)('contact.description'), <ContactPage />),
 };
