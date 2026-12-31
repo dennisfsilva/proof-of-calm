@@ -70,8 +70,8 @@ verdicts. This file holds only the repository's inputs. Commands and conventions
   protection redirects the worker's script fetch there (`tools/lighthouse/vercel.ts` strips it from the
   other pages for every URL but the production origin); production and the local run assert it on
   every page.
-- What runs is still M2's planner and M3's page. The planner is frozen until the new app takes its place:
-  only a defect that can lose or change a record is mended there (ADR-0071).
+- What runs is still M2's planner and M3's page, beside the first pages of the new site. The planner is frozen
+  until the new app takes its place: only a defect that can lose or change a record is mended there (ADR-0071).
 - German is set aside (ADR-0061): hidden, nothing new translated; a check that fails a German file
   because the English changed is fixed by deleting the German text.
 - The public site opens to people and to search engines by 2027-02-28, the free app by 2027-04-01

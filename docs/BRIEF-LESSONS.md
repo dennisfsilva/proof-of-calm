@@ -1820,9 +1820,10 @@ the build prompt.
 - A sentence with "all", "only", "the other" or "never" about the site's pages is checked against the table of pages, each
   language, and a browser that still has the worker from before. The reviews of this session found more such sentences
   than faults in code (#1020, #1022; session 8, #879, 2026-12-31).
-- A text on the law is read twice in two ways before it is built: each sentence against its passage, and people with
-  different cases taken through the page. The second way finds the sentence that is right and still leads somebody wrong:
-  "if a sale was left out, hand in a new return" was, for a sale from before 2023 (session 8, #879, 2026-12-31).
+- A text on the law is read in two ways before it is built. Each sentence is held against its passage, with the step a
+  reader takes next: "if a sale was left out, hand in a new return" had its passage, and led somebody with a sale from
+  before 2023 wrong. And people with different cases are taken through the page, which finds the case nobody wrote down:
+  a welcome bonus, and a move abroad in the autumn (session 8, #879, 2026-12-31).
 - What no source settles gets one form and one place: a line that begins with "Open" at the end of its section, and whom to
   ask. Told as "the texts do not say", it stood about fifteen times on the page and closed it with nineteen doubts, and a
   worried reader left with more questions than they had brought (session 8, #879, 2026-12-31).

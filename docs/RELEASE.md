@@ -130,8 +130,9 @@ the price page of M3 holds for the pages that are counted in their place.
       `/app` and before the second one merged: later the planner no longer shows the record. No file is handed to a
       session (decided on 2026-11-23).
 - [ ] The Portuguese of the app read by the owner.
-- [ ] What to keep no longer speaks of 1 April as a day to come: its last paragraph, the button for the calendar and the
-      two calendar files change in the pull request that opens the app, and counsel and brand read the new words.
+- [ ] What to keep no longer speaks of 1 April as a day to come: the paragraph that begins "The app opens on 1 April
+      2027", the button for the calendar and the two calendar files change in the pull request that opens the app, and
+      counsel and brand read the new words.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
       no screen reader has met before.
 - [ ] On the owner's iPhone, in an installed app: Back up produces a file, and the bottom bar clears the home indicator

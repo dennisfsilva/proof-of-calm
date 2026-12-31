@@ -54,4 +54,4 @@ ou mais.» Until the owner has seen them, the approved sentence stays where it s
   comes on "DD/MM/AAAA + 365" and the sale one day later (point 4). The same ruling writes "há mais de 365 dias" in its
   point 13 and "igual ou superior a 365 dias" in its answer, point 14 (T1.q16).
 - **Article 10, n.º 24, still points at "n.os 19 e 20"**, the numbers from before 2026, so by its letter it now names other
-  paragraphs. Our words read it as it was meant, which is the careful side.
+  paragraphs. That it means today's n.os 22 and 23 (T1.q3) is our **reading**, the careful one.
