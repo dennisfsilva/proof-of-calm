@@ -56,6 +56,12 @@ describe('Strip without a browser’s measures', () => {
     unmount();
   });
 
+  it('says the look of its links once, on their list, since a page can hold hundreds', () => {
+    const { container } = render(strip());
+    const links = [...container.querySelectorAll('[data-slot="strip-list"] a')];
+    expect(links.map((link) => link.getAttribute('class'))).toEqual([null, null]);
+  });
+
   it('has a row of years, and none when it is bare', () => {
     const { container, rerender } = render(strip());
     expect([...container.querySelectorAll('text')].map((name) => name.textContent)).toEqual(['2025', '2026']);
