@@ -2096,6 +2096,15 @@ D8) once `PUBLISH.display` is on.
   count that the two answers have above. The page has a layout of its own and not `PageMain`, and takes the rule on
   hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document
   (`apps/web/src/site/year-document.tsx`) followed in a change of its own.
+- **2026-12-31, the guide to tax in Portugal is built**, at `/en/crypto-tax-portugal` and `/pt/irs-cripto` (M4), when its
+  text and the languages in its row came in one branch. The list in the entry that says it sleeps left out Lighthouse's
+  pages (`apps/web/lighthouserc.json`), the tests that hold them, and two tests that name each counted page. The page is
+  in the new look, with the canonical and `hreflang` links, runs no script of its own and has no button that prints it.
+  Its HTML is 7,802 bytes in English and 8,527 in Portuguese (brotli quality 11). Lighthouse holds the English page to
+  What to keep's budgets. It is counted from its first day, each language on its own, and the worker keeps a copy as it
+  does of What to keep, with the same error in the count. It is closed to search engines (noindex) until the public site
+  opens. The foot of every page in the new look, the 404 page and the last line of What to keep lead to it, and Privacy
+  names it among the counted pages and beside the question about shares and ETFs, which now stands on two pages.
 - **2027-01-01, the landing page stands at `/en` and `/pt`, beside the front page** (M4, #880). It is in the new look,
   and search engines are kept from it. `/` stays the English record page and `/pt/record` the Portuguese
   one: `FRONT_IS_LANDING` in `apps/web/lib/site/pages.ts` is false, so the brand's name, the pages for a wrong address and

@@ -25,7 +25,7 @@ docs:
   - path: docs/ADR/0074-no-page-for-the-calculator.md
   - path: docs/ADR/0063-measurement-record.md
   - path: docs/ADR/0045-host-vite-spa.md
-    sections: §6 and the Deviations of 2026-11-15, 2026-12-30, 2026-12-31 and 2027-01-01 (site pages, the island, the fragment; the table, the two looks; What to keep, the two answers, robots.txt, the calendar files; the landing page beside `/`)
+    sections: §6 and the Deviations of 2026-11-15, 2026-12-30, 2026-12-31 and 2027-01-01 (site pages, the island, the fragment; the table, the two looks; What to keep, the guide, the two answers, robots.txt, the calendar files; the landing page beside `/`)
   - path: docs/ENGINEERING.md
     sections: §4 (the islands' script budgets)
 ---

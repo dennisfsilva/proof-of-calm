@@ -113,8 +113,8 @@ size in a window under 360 px it may grow once by a line. Without the script the
 and wider gaps on a computer, and name each purchase in a list.
 
 **Not there yet**: the charts answer no finger and offer no other range. The day a purchase turns 365 days old, and the
-rule, wait for the words of Portugal's profile (#874), which the owner merges, and the guide to tax joins What to keep
-near the foot on the day it is built.
+rule, wait for the words of Portugal's profile (#874), which the owner merges. Near the foot stand What to keep and the
+guide to tax.
 
 ### The other pages
 

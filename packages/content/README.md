@@ -29,7 +29,7 @@ of it. Specifications: `docs/JURISDICTIONS.md`, `docs/EDUCATION.md`, `docs/CONTE
 | `learn/*.mdx` | the Learn modules: flat front matter and a closed body | `docs/EDUCATION.md`, `docs/CONTENT-STYLE.md` §5, ADR-0048 |
 | `i18n/pt-PT/` | the European Portuguese translations, sparse: prose only, at the English paths, under the English file name in `jurisdictions/`, `templates/`, `facts/` or `learn/` (what is translated so far: `i18n/pt-PT/README.md`; validated) | ADR-0057, ADR-0048 |
 | `i18n/de/` | the German translations, sparse, in the same shape as pt-PT's (what is translated so far: `i18n/de/README.md`; validated) | ADR-0057, ADR-0048 |
-| `guides/*.md` (planned: M4) | the guide to Portugal's rule, whole in each language | A guide, below; `docs/research/` for each passage |
+| `guides/*.md` | the guide to Portugal's rule, whole in each language | A guide, below; `docs/research/` for each passage |
 
 A profile's translation loads once `PROFILE_OVERLAYS` lists it, a template's once `TEMPLATE_OVERLAYS` does, a Learn
 module's once `LEARN_TRANSLATIONS` lists it, and the facts' never, since their loader is cut.
@@ -114,8 +114,9 @@ Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the 
 
 ## A guide
 
-A guide is one Markdown file per language, `portugal.en.md` and `portugal.pt-PT.md` in `guides/` (planned: M4). The
-owner reads it on GitHub and merges it, so what GitHub draws is what the page says. Both files are whole and stand
+A guide is one Markdown file per language, `portugal.en.md` and `portugal.pt-PT.md` in `guides/`. The
+owner reads it on GitHub and merges it, so what GitHub draws is what the page says, but for one thing: a paragraph in a
+section that links a page of this site not built yet shows on the page only once that one is. Both files are whole and stand
 side by side, not under `i18n/`: that folder holds sparse translations of an English file, and each guide is read
 against the law by itself. `src/loaders/guides.ts` names what is allowed, as below, and refuses every other line with
 its number and what may stand there. `src/guide-fixture.ts` holds an invented guide with every construct, and a list of
@@ -260,7 +261,7 @@ Three exports sit apart, on the subpaths `@proofofcalm/content/modules`, `@proof
 | Export | Gives | For |
 |---|---|---|
 | `parseModule(path, source)` | `LearnModule`: the front matter, the body, `words` and `readingMinutes`, or its problems | the hosts' Learn plugin, `pnpm validate:content`, the content test |
-| `parseGuide(path, source)` (`./guides`) | `Guide`: the review dates, the opening, the sections with their blocks and what each rests on, and the end, or its problems with their lines | `pnpm validate:content`; the guide's page (planned: M4) |
+| `parseGuide(path, source)` (`./guides`) | `Guide`: the review dates, the opening, the sections with their blocks and what each rests on, and the end, or its problems with their lines | `pnpm validate:content`; the guide's page (`apps/web/src/site/guides.ts`) |
 | `loadCycleDrawdowns(source?)` (`./cycles`) | the cycles file's rows in its order, each with its publisher, parsed with the `zod/mini` cycles schema, or one line per issue | the red-day model's earlier falls (`packages/app/src/lib/services/red-day-model.ts`), loaded on demand |
 
 Three decisions shape them:

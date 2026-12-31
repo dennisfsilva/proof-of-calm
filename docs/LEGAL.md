@@ -164,8 +164,8 @@ page carries them in short and links there. The Risk page is the long form, link
 Before "What leaves this device" stands what does not: "Your record stays in this browser and is never sent to us." «O
 teu registo fica neste navegador e nunca nos é enviado.» The last sentence links to the notice, which names the small
 things as well, such as the report a browser sends when it blocks something on a page. The list has two more sentences
-to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep since
-2026-12-31, so its sentence stands on About and in the landing page's text. The other comes when the
+to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep and
+on the guide since 2026-12-31, so its sentence stands on About and in the landing page's text. The other comes when the
 email list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
