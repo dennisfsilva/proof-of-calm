@@ -276,6 +276,46 @@ for (const { language, name, title, sale, open, closed } of [
 }
 
 // What a screen reader is told of the header, which the markup alone does not say: a link may be hidden at a width.
+for (const { path, title } of [
+  { path: PRICING.en, title: 'Record of 2025' },
+  { path: PRICING.pt, title: 'Registo de 2025' },
+])
+  test(`${path}: the sample of a year stands beside its text from 900 px and under it before, and its table scrolls in a box of its own`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await textAt(page, '100%');
+    const text = page.locator('main div:has(> h3)');
+    const sheet = page.locator('main div:has(> h3) + div');
+    const box = page.getByRole('region', { name: title });
+    await expect(page.getByRole('table', { name: title })).toBeVisible();
+    const wider = () => box.evaluate((element) => element.scrollWidth - element.clientWidth);
+    for (const { width, beside } of [
+      { width: 320, beside: false },
+      { width: 899, beside: false },
+      { width: 900, beside: true },
+      { width: 1280, beside: true },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [words, paper] = [await text.boundingBox(), await sheet.boundingBox()];
+      if (!words || !paper) throw new Error('the text or its sheet is missing');
+      if (beside) {
+        expect(paper.y, `at ${width} px`).toBeCloseTo(words.y, 0);
+        expect(paper.x - words.x - words.width).toBeCloseTo(56, 0);
+        expect(paper.width / words.width).toBeCloseTo(7 / 5, 1);
+      } else expect(paper.y - words.y - words.height, `at ${width} px`).toBeCloseTo(16, 0);
+      expect(await wider(), `the whole table is seen at ${width} px`).toBe(0);
+    }
+    await page.setViewportSize({ width: 320, height: 640 });
+    await textAt(page, '200%');
+    expect(await wider(), 'the table is wider than its box').toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await box.focus();
+    await expect(box).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => box.evaluate((element) => element.scrollLeft), 'an arrow key moves it').toBeGreaterThan(0);
+  });
+
 for (const { path, name, home, phone, wide } of [
   { path: '/pt/acoes-e-etfs/sim', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
   { path: '/pt/acoes-e-etfs/nao', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
@@ -807,6 +847,8 @@ for (const { path, line } of [
 /** `whole`: what stands on the page and takes no hyphen, a heading, a cell of a table or a fact, wherever it stands. */
 for (const { path, whole } of [
   { path: '/pt/preco', whole: 'h2' },
+  { path: PRICING.en, whole: 'td' },
+  { path: PRICING.pt, whole: 'td' },
   { path: '/pt/ajuda', whole: 'h2' },
   { path: '/pt/termos', whole: 'h2' },
   { path: '/privacy', whole: 'td' },
@@ -1000,6 +1042,28 @@ for (const path of [PRICING.en, PRICING.pt])
       width: free.width,
       space: expect.closeTo(14, 1),
     });
+  });
+
+for (const path of [PRICING.en, PRICING.pt])
+  test(`${path}: paper has the sample of a year whole and under its text, with its lines and no shadow`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await textAt(page, '100%');
+    const sheet = page.locator('main div:has(> h3) + div');
+    // Tailwind's word for none is a row of shadows with no size and no colour.
+    const noShadow = /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+)$/;
+    await expect(sheet, 'a screen has the shadow').not.toHaveCSS('box-shadow', noShadow);
+    // A4 on its side, where a screen as wide has the sheet beside its text.
+    await page.setViewportSize({ width: 1123, height: 794 });
+    await page.emulateMedia({ media: 'print' });
+    await expect(sheet).toHaveCSS('box-shadow', noShadow);
+    await expect(sheet).toHaveCSS('break-inside', 'avoid');
+    await expect(sheet).toHaveCSS('border-top-width', '1px');
+    await expect(sheet.locator('tbody td').first()).toHaveCSS('border-top-width', '1px');
+    await expect(sheet.locator('xpath=..')).toHaveCSS('display', 'block');
+    const [words, paper] = [await page.locator('main div:has(> h3)').boundingBox(), await sheet.boundingBox()];
+    expect((paper?.y ?? 0) - (words?.y ?? 0) - (words?.height ?? 0)).toBeCloseTo(16, 0);
   });
 
 for (const path of LEGAL_PAGES)

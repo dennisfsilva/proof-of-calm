@@ -648,7 +648,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
   another range on the same markup.
 
-**Five parts belong to the public site alone**, and stand beside its pages:
+**Six parts belong to the public site alone**, and stand beside its pages:
 
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
@@ -678,6 +678,14 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   a table drawn as blocks loses it (`apps/web/e2e/site-frame.spec.ts`). There the name of a column takes a colon, but one
   that ends in a question mark takes none, and an empty cell names no column, while a screen reader still finds the cell.
   Privacy opens with it, and the guide to tax has it in its sections.
+- **The year as a document** (`apps/web/src/site/year-document.tsx`): a sheet of paper on Pricing, with square corners,
+  a `line-2` border and a soft shadow made of `--scrim`, so it is there by day and by night. It says first that it is
+  sample data. Its entries, its counts and its pages are read from the sample, and the build stops at a transfer, for
+  which the document has no word. From 900 px it stands beside its text, five parts to seven with 56 px between, and
+  under it before. Its table always takes focus and has the sheet's title for a name: where the text is large it
+  scrolls in a box of its own, while the rest of the sheet stays. In a box narrower than 17 rem the gaps between its columns
+  close up, so a 320 px phone shows it whole. On paper the sheet keeps its lines, has no shadow, and is not cut while
+  one page holds it (`apps/web/e2e/site-frame.spec.ts`).
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.

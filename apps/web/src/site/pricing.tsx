@@ -10,8 +10,9 @@ import { SiteFrame } from './frame';
 import { longDate } from './long-date';
 import { unbroken } from './long-text';
 import { HYPHENS } from './page';
+import { YearDocument } from './year-document';
 
-// Pricing before the app opens (docs/UX.md §3): what is free, the one thing there may be to buy, and four
+// Pricing before the app opens (docs/UX.md §3): what is free, the one thing there may be to buy, a sample of it, and four
 // questions. Nothing is sold here. The page lays itself out, two offers side by side from 900 px.
 
 /** What Plus may cost once, in euros: the one figure of ADR-0068, said as "about" and nowhere else on the site. */
@@ -144,11 +145,14 @@ export function PricingPage(): ReactNode {
           </Offer>
         </div>
         <Part id="plus" title={t('inside.title')}>
-          <div className="wrap-break-word pt-6.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:pt-10">
-            <h3 className="text-balance text-[length:min(1.375rem,9vw)] print:break-after-avoid">
-              {t('inside.document')}
-            </h3>
-            <p className="mt-1.5 text-pretty">{t('inside.p1')}</p>
+          <div className="wrap-break-word pt-6.5 min-[56.25rem]:grid min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:gap-14 min-[56.25rem]:pt-10 print:block">
+            <div className="mb-4 min-[56.25rem]:mb-0 print:mb-4">
+              <h3 className="text-balance text-[length:min(1.375rem,9vw)] print:break-after-avoid">
+                {t('inside.document')}
+              </h3>
+              <p className="mt-1.5 text-pretty">{t('inside.p1')}</p>
+            </div>
+            <YearDocument language={language} />
           </div>
         </Part>
         <Part id="questions" title={t('questions.title')} beside>
