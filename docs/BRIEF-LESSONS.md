@@ -1869,3 +1869,7 @@ the build prompt.
 - A mend for large text is looked at again at the usual size over every width of a phone, and not only at 320 and 390 px.
   A soft hyphen put in for text at 200 % broke «dispositi-/vos?» on every phone 342 to 366 px wide. The check that lists
   broken words passed over it, since it takes a soft hyphen for the end of a word (session 9, #880, 2026-12-31).
+- Where a line breaks depends on the machine's letters. "No sign alone on a line" was green on Windows, where a question
+  broke as "subscriptio / n?", and red on CI's Linux, where it broke as "subscription / ?". A test of narrow lines asks
+  whether a word breaks at all (`brokenWords` in `apps/web/e2e/support.ts`), which is the same everywhere (#1038,
+  2026-12-31).

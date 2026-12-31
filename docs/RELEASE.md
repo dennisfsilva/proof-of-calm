@@ -133,7 +133,9 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] No page of the site speaks of 1 April as a day to come. On What to keep: the paragraph that begins "The app opens
       on 1 April 2027", the button for the calendar and the two calendar files. On Help and About: the lead and the
       description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4). On Pricing: the line
-      under "Free". All change in the pull request that opens the app, and counsel and brand read the new words.
+      under "Free". And three say no day but speak of the time before it: Terms ("The app is not open yet"), Privacy and
+      Cookies ("Until the app opens, an earlier version of it is at /today"). All change in the pull request that opens
+      the app, and counsel and brand read the new words.
 - [ ] Everything the card "Free" on Pricing names is in the app that opens (`apps/web/messages/en.json`, `pricing.free`).
       A month or a year in review that waits for later (`docs/ROADMAP.md` M4, If time runs short) leaves the card first.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
