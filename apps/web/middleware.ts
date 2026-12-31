@@ -27,6 +27,8 @@ export const config = {
     '/pt/keep',
     '/en/price',
     '/pt/price',
+    '/en/what-to-keep',
+    '/pt/o-que-guardar-para-o-irs',
     '/data/p/:file([A-Z0-9]+-EUR\\.json)',
   ],
 };

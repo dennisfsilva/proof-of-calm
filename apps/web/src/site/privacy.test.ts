@@ -164,7 +164,7 @@ const WHOLE = {
       'In the earlier version, the latest prices and the price history of the last 365 days come from CoinGecko. Only Proof of Calm’s server asks CoinGecko for them, so CoinGecko receives nothing about you.',
       'On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.',
       'In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “Keep this record” makes a file of the purchases that have their units.',
-      'What they keep in the browser is on the page Cookies.',
+      'What the earlier version and the record page keep in the browser is on the page Cookies.',
     ],
   },
   'pt-PT': {
@@ -212,7 +212,7 @@ const WHOLE = {
       'Na versão anterior, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da CoinGecko. Só o servidor do Proof of Calm lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.',
       'Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.',
       'Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas definições («Settings»). Na página do registo, o botão «Remover» apaga uma compra, e a página «Conservar este registo» cria um ficheiro com as compras que têm unidades.',
-      'O que guardam no navegador está na página Cookies.',
+      'O que a versão anterior e a página do registo guardam no navegador está na página Cookies.',
     ],
   },
 } as const;
@@ -220,11 +220,13 @@ const WHOLE = {
 /** The list of counted pages, between the first and the second paragraph of its section. */
 const LIST = {
   en: [
+    'the page “What to keep”, /en/what-to-keep and /pt/o-que-guardar-para-o-irs, counted separately in each language',
     'the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/',
     'the price page, /en/price and /pt/price',
     'the page “Keep this record”, /en/keep and /pt/keep',
   ],
   'pt-PT': [
+    'a página «O que guardar», /en/what-to-keep e /pt/o-que-guardar-para-o-irs, contada em separado em cada língua',
     'as 6 páginas «Ainda por desenvolver», cada uma sobre algo que ainda não existe, em /en/door/ e /pt/door/',
     'a página de preços, /en/price e /pt/price',
     'a página «Conservar este registo», /en/keep e /pt/keep',
@@ -351,15 +353,15 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
     ]);
     const counted = table.flatMap(examplePaths);
     const named = pathsIn(words);
-    expect(named).toHaveLength(7);
+    expect(named).toHaveLength(9);
     for (const name of named) {
       const covered = name.endsWith('/') ? counted.some((path) => path.startsWith(name)) : counted.includes(name);
       expect(covered, name).toBe(true);
     }
-    // The text counts the pages about what does not exist yet, and the table has no kind of count beyond the three.
+    // The text counts the pages about what does not exist yet, and the table has no kind of count beyond the four.
     expect(DOOR_SLUGS).toHaveLength(6);
     const fields = new Set(COUNTED.map(({ field }) => field.split(':')[0]));
-    expect([...fields].sort()).toEqual(['door', 'keep', 'prices']);
+    expect([...fields].sort()).toEqual(['door', 'keep', 'page', 'prices']);
   });
 
   it('names CoinGecko for the earlier version of the app alone', () => {
@@ -371,7 +373,8 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
   });
 
   it('claims nothing untrue, and never that it collects nothing', () => {
-    const words = text(page);
+    // One page is counted by language, and its own line says so; every other count joins the two.
+    const words = text(page).replace(LIST[language][0], '');
     for (const claim of NOT_TRUE[language]) expect(words.toLowerCase()).not.toContain(claim.toLowerCase());
     expect(words).not.toMatch(
       /collects? (nothing|only)|no personal data about you is|keeps? nothing at all|não recolhe (nada|quaisquer|nenhuns)|server sees only/i,

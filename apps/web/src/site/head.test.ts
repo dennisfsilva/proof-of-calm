@@ -107,14 +107,16 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes sixteen pages: the home page, the five legal pages, each again in pt-PT, offline, then 404 and not-available in both languages', () => {
+  it('writes eighteen pages: the home page, What to keep and the five legal pages, each again in pt-PT, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
+      'en/what-to-keep',
       'terms',
       'privacy',
       'risk',
       'cookies',
       'contact',
+      'pt/o-que-guardar-para-o-irs',
       'pt/termos',
       'pt/privacidade',
       'pt/risco',
@@ -413,12 +415,12 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       [
         ...(new RegExp(`<nav aria-label="${name}">(.*?)</nav>`).exec(page)?.[1] ?? '').matchAll(/<a href="([^"]*)"/g),
       ].map(([, href]) => href);
-    expect(ways(html, 'Where to go next')).toEqual(['/']);
+    expect(ways(html, 'Where to go next')).toEqual(['/en/what-to-keep', '/']);
     const portuguese = renderSitePage('pt/404', assets, data);
     expect(portuguese).toBe(renderSitePage('404', assets, data, 'pt-PT'));
     expect(portuguese).toContain('<html lang="pt-PT">');
     expect(portuguese).toContain('<title>Aqui não há nada · Proof of Calm</title>');
-    expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/record']);
+    expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/o-que-guardar-para-o-irs', '/pt/record']);
     for (const page of [html, portuguese]) expect(page).not.toMatch(/rel="(canonical|alternate)"/);
   });
 
@@ -441,6 +443,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       expect.arrayContaining([
         '404',
         'pt/404',
+        'en/what-to-keep',
+        'pt/o-que-guardar-para-o-irs',
         'terms',
         'privacy',
         'risk',

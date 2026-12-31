@@ -169,6 +169,9 @@
       "counts": {
         "title": "What is counted",
         "p1": "{product} counts how often these pages are opened:",
+        "pages": {
+          "keep": "the page “What to keep”, /en/what-to-keep and /pt/o-que-guardar-para-o-irs, counted separately in each language"
+        },
         "door": "the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/",
         "price": "the price page, /en/price and /pt/price",
         "keep": "the page “Keep this record”, /en/keep and /pt/keep",
@@ -206,7 +209,7 @@
         "p3": "In the earlier version, the latest prices and the price history of the last 365 days come from CoinGecko. Only {product}’s server asks CoinGecko for them, so CoinGecko receives nothing about you.",
         "p4": "On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.",
         "p5": "In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “<link>Keep this record</link>” makes a file of the purchases that have their units.",
-        "p6": "What they keep in the browser is on the page <link>Cookies</link>."
+        "p6": "What the earlier version and the record page keep in the browser is on the page <link>Cookies</link>."
       }
     },
     "risk": {
@@ -294,12 +297,12 @@
       "versions": {
         "p1": "So that it works without a connection, it keeps what you type, your settings, prices, and its own files in the browser. The list below says what it keeps. Anything past its time is deleted as you go on using the app or the site. If you stop, or if no time is given, it can stay until you clear this site’s data in your browser."
       },
-      "storesOffline": "Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app's files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.",
-      "storesSettings": "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log's view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
-      "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with <en>Add missing entries only</en> cannot bring them back. It keeps the plan and entries that <en>Replace everything</en> removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose <en>Delete everything</en> in Settings or clear this site's data in your browser.",
+      "storesOffline": "Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app’s files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.",
+      "storesSettings": "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log’s view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
+      "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with <en>Add missing entries only</en> cannot bring them back. It keeps the plan and entries that <en>Replace everything</en> removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose <en>Delete everything</en> in Settings or clear this site’s data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. <en>Delete everything</en> in Settings clears this data too.",
       "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.",
-      "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data."
+      "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page’s data stays until its tab closes, unless the browser reopens the tab with its data."
     },
     "contact": {
       "title": "Contact",
@@ -342,6 +345,105 @@
         "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at <mail>{dsaEmail}</mail>, in Portuguese or English."
       }
     }
+  },
+  "keep": {
+    "title": "What to keep for crypto tax",
+    "description": "What to ask each crypto exchange for, and what to write down for every purchase, sale, and transfer, before you file your tax return in Portugal.",
+    "lead": "First, one file with the full history from each exchange. It may already hold much of the rest: the list is there to see what is missing.",
+    "warm": "It is a chore once. After that you only add the latest year.",
+    "checked": "The tax rules behind this list were checked on {date}.",
+    "ticks": "The ticks go when you close the page.",
+    "exchange": {
+      "title": "From each exchange",
+      "history": {
+        "name": "The whole history, from the first day",
+        "why": "A sale takes the oldest purchases first, so the early years count too."
+      },
+      "csv": {
+        "name": "As a CSV file, if there is one",
+        "why": "A program can read it. A PDF or a screenshot has to be copied by hand."
+      },
+      "past": {
+        "name": "Also from exchanges you no longer use",
+        "why": "And before you close an account: afterwards there may be no way in."
+      },
+      "company": {
+        "name": "The name and country of the company behind it",
+        "why": "The tax return asks for that country."
+      }
+    },
+    "purchase": {
+      "title": "For each purchase",
+      "day": {
+        "name": "The day",
+        "why": "The 365 days are counted from it."
+      },
+      "paid": {
+        "name": "What you paid, in euros",
+        "why": "A gain or a loss is measured against it."
+      },
+      "fee": {
+        "name": "The fee",
+        "why": "It can be deducted if it was necessary and was really paid."
+      },
+      "units": {
+        "name": "The units",
+        "why": "A sale may take only part of a purchase."
+      },
+      "place": {
+        "name": "The exchange or the wallet",
+        "why": "Each exchange counts on its own: the oldest there go first."
+      }
+    },
+    "sale": {
+      "title": "For each sale",
+      "facts": {
+        "name": "The day, the euros you received, the fee, the units, and the place",
+        "why": "Also after 365 days: a sale that is not taxed is still declared, in Anexo\u00a0G1."
+      },
+      "spent": {
+        "name": "Whatever you paid for with crypto",
+        "why": "Paying with crypto counts as a sale. Keep the day and the value in euros."
+      }
+    },
+    "transfer": {
+      "title": "For each transfer to a wallet or another exchange",
+      "facts": {
+        "name": "The day, the units, and from where to where",
+        "why": "The coins are still yours. Without a note, the transfer can look like a sale."
+      },
+      "fee": {
+        "name": "The network fee",
+        "why": "It is often paid in coins, so fewer arrive than left."
+      }
+    },
+    "swap": {
+      "title": "For each swap of one coin for another",
+      "coins": {
+        "name": "What went out and what came in, with the units",
+        "why": "As a rule no income tax is due that day: the coin received takes over the cost of the one given."
+      },
+      "value": {
+        "name": "The day and the value in euros",
+        "why": "Articles 10 and 43 of the Portuguese IRS Code do not say whether the days before the swap still count."
+      }
+    },
+    "received": {
+      "title": "For coins you did not buy",
+      "facts": {
+        "name": "The day, the units, the value in euros, and where they came from",
+        "why": "Staking, rewards, and gifts have rules of their own."
+      }
+    },
+    "steps": {
+      "title": "Where to find it",
+      "kraken": "On the website: Documents, then a new export of the <b><en>Ledger</en></b>, as CSV. It can take from a few minutes to a week.",
+      "tradeRepublic": "In the app: <en>Statements</en>, <b><en>Transaction export</en></b>.",
+      "start": "In both, set the start date to the day you opened the account, or earlier.",
+      "other": "At another exchange, look for “history”, “statements” or “export”."
+    },
+    "app": "The app opens on {date}. It will read the files from Kraken and Trade Republic. For what you bought elsewhere, the day and what you paid are enough to begin.",
+    "guide": "What is taxed and what is declared is in <link>the guide to tax in Portugal</link>."
   },
   "unavailable": {
     "title": "Not available in the United Kingdom",

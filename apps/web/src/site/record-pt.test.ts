@@ -18,12 +18,13 @@ const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
-  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors, the legal pages, the one for a wrong address and the UK page', () => {
+  it('are written after the English record and keep pages, and are the only pages under /pt/ besides the doors, What to keep, the legal pages, the one for a wrong address and the UK page', () => {
     const pages = sitePages(data);
     const english = pages.indexOf('en/keep');
     expect(pages.slice(english - 1, english + 3)).toEqual(['en/record', 'en/keep', 'pt/record', 'pt/keep']);
-    // The five legal pages in pt-PT, the page for a wrong address and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
+    // What to keep, the five legal pages in pt-PT, the page for a wrong address and the UK page are site pages, written first (legal-pt.test.ts, head.test.ts).
     expect(pages.filter((name) => name.startsWith('pt/') && !/^pt\/(door|price)\//.test(name))).toEqual([
+      'pt/o-que-guardar-para-o-irs',
       'pt/termos',
       'pt/privacidade',
       'pt/risco',
