@@ -49,7 +49,7 @@ const ROWS = [
   {
     name: 'keep',
     path: { en: '/en/what-to-keep', 'pt-PT': '/pt/o-que-guardar-para-o-irs' },
-    built: [],
+    built: BOTH,
     search: 'waits',
     legal: false,
     counted: true,
@@ -183,10 +183,13 @@ export function openPaths(pages: readonly PageRow[]): readonly string[] {
   ];
 }
 
+type BuiltRow = Extract<(typeof ROWS)[number], { built: typeof BOTH }>;
+/** The pages built today, and their addresses. */
+export type BuiltPage = BuiltRow['name'];
+export type BuiltPath = BuiltRow['path'][PageLanguage];
+
 type LegalRow = Extract<(typeof ROWS)[number], { legal: true }>;
 export type LegalSlug = LegalRow['name'];
-/** The addresses of the legal pages built in pt-PT. */
-export type LegalPathPt = Extract<LegalRow, { built: typeof BOTH }>['path']['pt-PT'];
 
 /** The legal pages (docs/LEGAL.md §5) at their English addresses, which every one of them has. */
 export const LEGAL_PAGES = ROWS.filter((page): page is LegalRow => page.legal).map((page) => ({

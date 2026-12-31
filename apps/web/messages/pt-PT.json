@@ -160,6 +160,9 @@
       "counts": {
         "title": "O que é contado",
         "p1": "O {product} conta quantas vezes estas páginas são abertas:",
+        "pages": {
+          "keep": "a página «O que guardar», /en/what-to-keep e /pt/o-que-guardar-para-o-irs, contada em separado em cada língua"
+        },
         "door": "as 6 páginas «Ainda por desenvolver», cada uma sobre algo que ainda não existe, em /en/door/ e /pt/door/",
         "price": "a página de preços, /en/price e /pt/price",
         "keep": "a página «Conservar este registo», /en/keep e /pt/keep",
@@ -197,7 +200,7 @@
         "p3": "Na versão anterior, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da CoinGecko. Só o servidor do {product} lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.",
         "p4": "Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.",
         "p5": "Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas definições («Settings»). Na página do registo, o botão «Remover» apaga uma compra, e a página «<link>Conservar este registo</link>» cria um ficheiro com as compras que têm unidades.",
-        "p6": "O que guardam no navegador está na página <link>Cookies</link>."
+        "p6": "O que a versão anterior e a página do registo guardam no navegador está na página <link>Cookies</link>."
       }
     },
     "risk": {
@@ -333,6 +336,105 @@
         "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar o {product} sobre o Regulamento dos Serviços Digitais através de <mail>{dsaEmail}</mail>, em português ou em inglês."
       }
     }
+  },
+  "keep": {
+    "title": "O que guardar da cripto para o IRS",
+    "description": "O que pedir a cada corretora de cripto e o que anotar de cada compra, venda e transferência, antes de entregar a declaração de IRS.",
+    "lead": "Primeiro, um ficheiro com o histórico completo de cada corretora. Pode já trazer boa parte do resto: a lista serve para ver o que falta.",
+    "warm": "Dá trabalho uma vez. Depois é só juntar mais um ano.",
+    "checked": "As regras do IRS em que esta lista se baseia foram verificadas a {date}.",
+    "ticks": "As marcas desaparecem quando fechas a página.",
+    "exchange": {
+      "title": "De cada corretora",
+      "history": {
+        "name": "O histórico completo, desde o primeiro dia",
+        "why": "Numa venda saem primeiro as compras mais antigas: os primeiros anos também contam."
+      },
+      "csv": {
+        "name": "Em ficheiro CSV, se houver",
+        "why": "Um programa consegue lê-lo. Um PDF ou uma captura de ecrã têm de ser copiados à mão."
+      },
+      "past": {
+        "name": "Também das corretoras que já não usas",
+        "why": "E antes de fechares uma conta: depois pode não haver como entrar."
+      },
+      "company": {
+        "name": "O nome e o país da empresa",
+        "why": "A declaração pede esse país."
+      }
+    },
+    "purchase": {
+      "title": "De cada compra",
+      "day": {
+        "name": "O dia",
+        "why": "É a partir dele que se contam os 365 dias."
+      },
+      "paid": {
+        "name": "O que pagaste, em euros",
+        "why": "É com esse valor que se calcula o ganho ou a perda."
+      },
+      "fee": {
+        "name": "A comissão",
+        "why": "Pode abater-se, se foi necessária e se foi mesmo paga."
+      },
+      "units": {
+        "name": "As unidades",
+        "why": "Uma venda pode levar só uma parte da compra."
+      },
+      "place": {
+        "name": "A corretora ou a carteira",
+        "why": "Cada corretora conta à parte: saem primeiro as mais antigas que lá estão."
+      }
+    },
+    "sale": {
+      "title": "De cada venda",
+      "facts": {
+        "name": "O dia, os euros que recebeste, a comissão, as unidades e o sítio",
+        "why": "Também depois dos 365 dias: uma venda que não paga IRS declara-se na mesma, no Anexo\u00a0G1."
+      },
+      "spent": {
+        "name": "O que pagaste com cripto",
+        "why": "Pagar com cripto conta como uma venda. Guarda o dia e o valor em euros."
+      }
+    },
+    "transfer": {
+      "title": "De cada transferência para uma carteira ou outra corretora",
+      "facts": {
+        "name": "O dia, as unidades, de onde e para onde",
+        "why": "As moedas continuam a ser tuas. Sem uma nota, a transferência pode parecer uma venda."
+      },
+      "fee": {
+        "name": "A taxa de rede",
+        "why": "Muitas vezes paga-se em moedas: chegam menos do que saíram."
+      }
+    },
+    "swap": {
+      "title": "De cada troca de uma moeda por outra",
+      "coins": {
+        "name": "O que saiu e o que entrou, com as unidades",
+        "why": "Em regra não se paga IRS nesse dia: a moeda recebida fica com o custo da que foi entregue."
+      },
+      "value": {
+        "name": "O dia e o valor em euros",
+        "why": "Os artigos 10.º e 43.º do Código do IRS não dizem se os dias anteriores à troca continuam a contar."
+      }
+    },
+    "received": {
+      "title": "De moedas que não compraste",
+      "facts": {
+        "name": "O dia, as unidades, o valor em euros e a origem",
+        "why": "Staking, recompensas e ofertas têm regras próprias."
+      }
+    },
+    "steps": {
+      "title": "Onde o encontrar",
+      "kraken": "No site: Documentos, depois uma nova exportação do <b>Livro-razão</b> (em inglês, <en>Ledger</en>), em CSV. Pode demorar de uns minutos a uma semana.",
+      "tradeRepublic": "Na aplicação: Extratos, <b>Exportação de transações</b> (em inglês, <en>Statements</en> e <en>Transaction export</en>).",
+      "start": "Nas duas, muda a data de início para o dia em que abriste a conta, ou antes.",
+      "other": "Noutra corretora, procura por «histórico», «extrato» ou «exportar»."
+    },
+    "app": "A aplicação abre a {date}. Vai ler os ficheiros da Kraken e da Trade Republic. Do que compraste noutros sítios, para começar, bastam o dia e o que pagaste.",
+    "guide": "O que paga IRS e o que se declara está no <link>guia do IRS</link>."
   },
   "unavailable": {
     "title": "Indisponível no\u00a0Reino Unido",

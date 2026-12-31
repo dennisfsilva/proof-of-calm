@@ -34,7 +34,7 @@ const PREFS: Record<keyof Prefs, string> = {
   theme: 'theme',
   motion: 'reduced motion',
   chartRange: 'chart range',
-  logShowAll: "the Log's view",
+  logShowAll: 'the Log’s view',
   lastBackupAt: 'your last JSON backup',
   changedAt: 'your last change',
   dismissedBanners: 'the banners and lines you dismissed',
@@ -214,7 +214,7 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
     expect(WORKER).not.toMatch(/\bcaches\s*\.\s*open\b/);
     // The precache, and the date Serwist keeps of each copy to know its age.
     expect(WORKER).toContain('precacheEntries: self.__SW_MANIFEST');
-    expect(english.legal.cookies.storesOffline).toContain("It keeps the app's files");
+    expect(english.legal.cookies.storesOffline).toContain('It keeps the app’s files');
     expect(english.legal.cookies.storesOffline).toContain('It keeps the date each copy was saved');
     // Copies are made by Serwist's strategies or by the Cache API itself, and no other file has either.
     expect(

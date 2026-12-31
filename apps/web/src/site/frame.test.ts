@@ -37,10 +37,12 @@ describe('the frame of the public site', () => {
   it('leaves out a link whose page is not built, and a nav with no link', () => {
     expect(labels(frame(null, 'en'))).toEqual([
       ['This site', ['Português']],
+      ['For the tax return', ['What to keep']],
       ['More pages', ['Risk', 'Contact', 'Privacy', 'Português']],
     ]);
     expect(labels(frame(null, 'pt-PT'))).toEqual([
       ['Este site', ['English']],
+      ['Para o IRS', ['O que guardar']],
       ['Mais páginas', ['Risco', 'Contacto', 'Privacidade', 'English']],
     ]);
     buildAll();
@@ -66,14 +68,20 @@ describe('the frame of the public site', () => {
   it('links the same page in the other language, and the front page where there is none', () => {
     const link = (href: string, language: string) =>
       expect.objectContaining({ href, attributes: expect.stringMatching(new RegExp(` lang="${language}"`)) });
-    expect(otherOf('privacy', 'en')).toEqual([link('/pt/privacidade', 'pt-PT'), link('/pt/privacidade', 'pt-PT')]);
-    expect(otherOf('privacy', 'pt-PT')).toEqual([link('/privacy', 'en'), link('/privacy', 'en')]);
-    expect(otherOf('risk', 'en')).toEqual([link('/pt/risco', 'pt-PT'), link('/pt/risco', 'pt-PT')]);
+    // The nav of the header and the last one of the foot end with it.
+    const ends = (page: PageName | null, language: PageLanguage) => {
+      const others = otherOf(page, language);
+      return [others[0], others.at(-1)];
+    };
+    expect(ends('privacy', 'en')).toEqual([link('/pt/privacidade', 'pt-PT'), link('/pt/privacidade', 'pt-PT')]);
+    expect(ends('privacy', 'pt-PT')).toEqual([link('/privacy', 'en'), link('/privacy', 'en')]);
+    expect(ends('risk', 'en')).toEqual([link('/pt/risco', 'pt-PT'), link('/pt/risco', 'pt-PT')]);
+    expect(ends('keep', 'en')[0]).toEqual(link('/pt/o-que-guardar-para-o-irs', 'pt-PT'));
     // Pricing is not built, so it has no page in the other language to lead to.
     expect(otherOf('pricing', 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'pt-PT')[0]).toEqual(link('/', 'en'));
-    for (const each of [...otherOf(null, 'en'), ...otherOf('risk', 'en')])
+    for (const each of [...ends(null, 'en'), ...ends('risk', 'en')])
       expect(each?.attributes).toMatch(/hreflang="pt-PT"/i);
   });
 

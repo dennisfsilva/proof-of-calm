@@ -11,6 +11,9 @@ import { LINKS } from './long-text';
  */
 const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,12vw)))]';
 
+/** Both columns of the page from 900 px, for an element that lays out its own parts in them. */
+export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25rem]:grid-cols-subgrid';
+
 type PageMainProps = {
   title: string;
   lead: ReactNode;
@@ -18,10 +21,12 @@ type PageMainProps = {
   note?: ReactNode;
   /** What stands before the rest, and beside it in the left column from 900 px: the way to a page's siblings. */
   aside?: ReactNode;
+  /** The rest takes both columns from 900 px, as a grid of the same two, and each of its parts names its own. */
+  wide?: boolean;
   children: ReactNode;
 };
 
-export function PageMain({ title, lead, note, aside, children }: PageMainProps) {
+export function PageMain({ title, lead, note, aside, wide = false, children }: PageMainProps) {
   return (
     <main
       id="main"
@@ -43,7 +48,7 @@ export function PageMain({ title, lead, note, aside, children }: PageMainProps) 
         </div>
       )}
       {aside && <div className="min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-3">{aside}</div>}
-      <div className="mt-8.5 min-[56.25rem]:col-start-2 min-[56.25rem]:mt-11">{children}</div>
+      <div className={`mt-8.5 min-[56.25rem]:mt-11 ${wide ? ACROSS : 'min-[56.25rem]:col-start-2'}`}>{children}</div>
     </main>
   );
 }

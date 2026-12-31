@@ -24,7 +24,7 @@ import type { KeepCountries, PageCoin } from '@proofofcalm/app/features/record/s
 import { countryArgs } from '@proofofcalm/app/lib/countries';
 import countryMessages from '@proofofcalm/app/messages/en/countries.json';
 import learnMessages from '@proofofcalm/app/messages/en/learn.json';
-import type { LearnModuleMeta } from '@proofofcalm/content';
+import { type LearnModuleMeta, loadProfile } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import type { ReactNode } from 'react';
 import { createTranslator } from 'use-intl/core';
@@ -33,8 +33,8 @@ import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
 import { SITE_LINKS } from '../../lib/site/old-pages';
 import {
-  LEGAL_PAGES,
-  type LegalPathPt,
+  type BuiltPage,
+  type BuiltPath,
   type LegalSlug,
   openPaths,
   PAGES,
@@ -47,6 +47,7 @@ import { CookiesPage } from './cookies';
 import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
 import { headAssets } from './head';
+import { KeepPage } from './keep';
 import { SiteLayout } from './layout';
 import { legalValues } from './legal';
 import { notFound, offline } from './plain-pages';
@@ -59,13 +60,12 @@ import { TermsPage } from './terms';
 export { headAssets };
 
 type FileName<Path> = Path extends `/${infer Name}` ? Name : never;
-type LegalFile = LegalSlug | FileName<LegalPathPt>;
-/** The legal page each file holds, the English files and then the pt-PT ones, named by the addresses in the table. */
-const LEGAL = new Map<string, LegalSlug>(
+/** The page of the table each file holds, the English files and then the pt-PT ones, named by their addresses. */
+const BUILT = new Map<string, BuiltPage>(
   (['en', 'pt-PT'] as const).flatMap((language) =>
-    LEGAL_PAGES.flatMap(({ slug }) => {
-      const path = pageLink(slug, language);
-      return path === null ? [] : [[path.slice(1), slug] as const];
+    PAGES.flatMap(({ name }) => {
+      const path = pageLink(name, language);
+      return path === null ? [] : [[path.slice(1), name as BuiltPage] as const];
     }),
   ),
 );
@@ -76,7 +76,7 @@ const LEGAL = new Map<string, LegalSlug>(
  */
 export const SITE_PAGES = [
   'index',
-  ...([...LEGAL.keys()] as LegalFile[]),
+  ...([...BUILT.keys()] as FileName<BuiltPath>[]),
   '~offline',
   '404',
   'pt/404',
@@ -123,6 +123,8 @@ export type SiteData = {
   recordable: readonly PageCoin[];
   /** The countries the keep page writes the record file under. */
   keep: KeepCountries;
+  /** The day the Portuguese country profile was last reviewed, which the page What to keep says. */
+  reviewed: CalendarDate;
   today: CalendarDate;
   islands?: SiteIslands;
 };
@@ -132,10 +134,17 @@ const COUNTRY = 'en/countries/';
 
 /** `index` is the dataset's `packages/data/prices/index.json` as the build reads it; without one the page offers no coin. */
 export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, index?: unknown): Promise<SiteData> {
-  const [learn, countries, keep] = await Promise.all([loadLearnSite(), loadCountrySite(today), keepCountries()]);
+  const [learn, countries, keep, portugal] = await Promise.all([
+    loadLearnSite(),
+    loadCountrySite(today),
+    keepCountries(),
+    loadProfile('PT'),
+  ]);
+  if (portugal === null) throw new Error('no country profile for Portugal');
+  const reviewed = portugal.status.lastReviewed as CalendarDate;
   const coins = index === undefined ? [] : recordCoins(index);
   const recordable = index === undefined ? [] : keepCoins(index);
-  return { learn, countries, coins, recordable, keep, today, ...(islands !== undefined && { islands }) };
+  return { learn, countries, coins, recordable, keep, reviewed, today, ...(islands !== undefined && { islands }) };
 }
 
 /**
@@ -165,9 +174,9 @@ export function sitePages(data: SiteData): SitePage[] {
 /** A page under /en/ or /pt/, whose prefix gives its language. */
 const prefixed = (name: SitePage) => name.startsWith('en/') || name.startsWith('pt/');
 const prefixLanguage = (name: SitePage): 'en' | 'pt-PT' => (name.startsWith('pt/') ? 'pt-PT' : 'en');
-/** Not the UK page nor the one for a wrong address, which have a prefix and no address of their own. */
+/** Not a page of the table, nor the UK page or the one for a wrong address, which have a prefix and no address of their own. */
 export const isPublic = (name: SitePage): name is PublicPage =>
-  prefixed(name) && !LEGAL.has(name) && name !== 'pt/404' && name !== 'pt/not-available';
+  prefixed(name) && !BUILT.has(name) && name !== 'pt/404' && name !== 'pt/not-available';
 
 /** The addresses search engines may see, the list vercel.json's header rule reads (lib/site/pages.ts). */
 const OPEN = openPaths(PAGES);
@@ -270,8 +279,14 @@ const inSiteLook = (page: LegalSlug, language: PageLanguage, description: string
   body,
 });
 
-/** The legal pages in the public site's look (docs/LEGAL.md §5): in Portuguese and in English, with no German. */
-const SITE_LOOK: Record<LegalSlug, (language: PageLanguage, data?: SiteData) => Rendered> = {
+/** The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. */
+const SITE_LOOK: Record<BuiltPage, (language: PageLanguage, data?: SiteData) => Rendered> = {
+  keep: (language, data) => {
+    if (data === undefined) throw new Error('keep renders from the loaded site data');
+    const t = siteTranslator('keep', language);
+    const body = <KeepPage language={language} reviewed={data.reviewed} />;
+    return { title: t('title'), description: t('description'), look: 'site', page: 'keep', body };
+  },
   terms: (language) =>
     inSiteLook('terms', language, siteTranslator('legal', language)('terms.lead', legalValues()), <TermsPage />),
   privacy: (language) =>
@@ -290,11 +305,6 @@ const SITE_LOOK: Record<LegalSlug, (language: PageLanguage, data?: SiteData) => 
   contact: (language) =>
     inSiteLook('contact', language, siteTranslator('legal', language)('contact.description'), <ContactPage />),
 };
-
-function legal(name: SitePage, slug: LegalSlug, language: SiteLanguage, data?: SiteData): Rendered {
-  if (language === 'de') throw new Error(`${name} has no ${language} page`);
-  return SITE_LOOK[slug](language, data);
-}
 
 /**
  * `/`: the English record page in place, the document of /en/record but for the canonical link, which names
@@ -321,11 +331,11 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
     if (data === undefined) throw new Error(`${name} renders from the loaded site data`);
     return render(data);
   };
-  const slug = LEGAL.get(name);
+  const built = BUILT.get(name);
   let rendered: Rendered;
   if (isPublic(name)) rendered = fromData((loaded) => publicPage(name, loaded));
   else if (name === 'index') rendered = fromData(home);
-  else if (slug !== undefined) rendered = legal(name, slug, language, data);
+  else if (built !== undefined && language !== 'de') rendered = SITE_LOOK[built](language, data);
   else if (name === '~offline') rendered = offline(language);
   // The page for a wrong address has the languages of the public site, so no German.
   else if ((name === '404' || name === 'pt/404') && language !== 'de') rendered = notFound(language);

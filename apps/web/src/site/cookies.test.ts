@@ -66,12 +66,12 @@ const WHOLE = {
     banner: ['There is no cookie banner, because the browser keeps nothing for tracking, advertising, or analytics.'],
     versions: [
       'Until the app opens, an earlier version of it is at /today. So that it works without a connection, it keeps what you type, your settings, prices, and its own files in the browser. The list below says what it keeps. Anything past its time is deleted as you go on using the app or the site. If you stop, or if no time is given, it can stay until you clear this site’s data in your browser.',
-      "Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app's files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.",
-      "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log's view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
-      "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
+      'Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app’s files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.',
+      'Your browser also keeps your display settings (theme, reduced motion, chart range, the Log’s view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.',
+      'Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site’s data in your browser.',
       'Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.',
       'Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.',
-      "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
+      'Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page’s data stays until its tab closes, unless the browser reopens the tab with its data.',
     ],
   },
   'pt-PT': {
@@ -235,7 +235,7 @@ describe.each(LANGUAGES)('Cookies in %s', (language) => {
 describe('the reason beside each thing kept', () => {
   it.each([
     ['your plan, your entries, and the prices fetched for your coins', 'so the app works offline'],
-    ["the app's files", 'so the app opens offline'],
+    ['the app’s files', 'so the app opens offline'],
     ['the pages you opened for up to 7 days and the latest price data for 24 hours', 'so they show offline'],
     ['the date each copy was saved', 'so copies past their limit are cleared'],
     ['your display settings', 'so they stay as you chose them'],
@@ -247,7 +247,7 @@ describe('the reason beside each thing kept', () => {
       'the plan and entries that Replace everything removed, in full and marked as deleted',
       'so that import cannot bring the entries back either',
     ],
-    ['These records stay', "until you choose Delete everything in Settings or clear this site's data in your browser"],
+    ['These records stay', 'until you choose Delete everything in Settings or clear this site’s data in your browser'],
     [
       'any stored data that failed its check when read',
       'set aside instead of deleted, so a failed check erases nothing',
@@ -261,7 +261,7 @@ describe('the reason beside each thing kept', () => {
     ['It keeps when the last file with every purchase in it was made', 'so the record page can show that time.'],
     // "the record", not "it", which means the browser before it (brand, #255).
     ['It also keeps a short digest of the record', 'to tell whether the record changed since.'],
-    ["The record page's data stays until its tab closes", 'unless the browser reopens the tab with its data.'],
+    ['The record page’s data stays until its tab closes', 'unless the browser reopens the tab with its data.'],
     ['There is no cookie banner', 'nothing for tracking, advertising, or analytics'],
   ])('names %s and why', (item, why) => {
     const said = SECTIONS.en.flatMap(([id]) => paragraphs('en', id)).flatMap(sentences);
@@ -272,7 +272,7 @@ describe('the reason beside each thing kept', () => {
     const settings = paragraphs('en', 'versions')
       .flatMap(sentences)
       .find((sentence) => sentence.includes('display settings'));
-    for (const setting of ['theme', 'reduced motion', 'chart range', "the Log's view"])
+    for (const setting of ['theme', 'reduced motion', 'chart range', 'the Log’s view'])
       expect(settings).toContain(setting);
     expect(settings).toContain('the language, where the app offers a choice');
   });

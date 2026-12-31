@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type LegalSlug, legalPath, type PageLanguage } from '../../lib/site/pages';
+import { type LegalSlug, legalPath, PAGES, type PageLanguage } from '../../lib/site/pages';
 import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { FactsTable } from './facts-table';
 import { legalValues, ownerValues } from './legal';
@@ -17,8 +17,18 @@ const VERCEL_PRIVACY_URL = 'https://vercel.com/legal/privacy-policy';
 /** What leaves the device, one row each: the request, the opening of a counted page, the prices, a report, an email. */
 const ROWS = ['request', 'opening', 'prices', 'report', 'email'] as const;
 
-/** The pages whose openings are counted (lib/counts/fields.ts). */
-const COUNTED_PAGES = ['door', 'price', 'keep'] as const;
+/**
+ * The pages whose openings are counted (lib/counts/fields.ts): those of the table that are built, then the earlier ones.
+ * privacy.test.ts fails for a counted page that has no sentence here.
+ */
+const COUNTED_PAGES = [
+  ...PAGES.filter(({ counted, built }) => counted && built.length > 0).map(
+    ({ name }) => `pages.${name}` as 'pages.keep',
+  ),
+  'door',
+  'price',
+  'keep',
+] as const;
 
 /** `owner` is the owner file; a test passes a filled one. */
 export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> }): ReactNode {

@@ -52,7 +52,8 @@ const INSECURE_OPTIONS = new Set(['acceptInsecureCerts', 'ignoreHTTPSErrors']);
  * deployment is never measured there (lighthouserc.json's /en/keep is measured locally only). The job checks out
  * tools/lighthouse alone, so the pattern lives here; vercel.test.ts holds it to the middleware's table.
  */
-const COUNTED_PATH = /^\/(?:en|pt)\/(?:door\/[^/]+|price|keep)\/?$|^\/data\/p\//;
+const COUNTED_PATH =
+  /^\/(?:(?:en|pt)\/(?:door\/[^/]+|price|keep)|en\/what-to-keep|pt\/o-que-guardar-para-o-irs)\/?$|^\/data\/p\//;
 
 function deploymentLaunch(options: Record<string, unknown>): Record<string, unknown> {
   const checked = Object.fromEntries(Object.entries(options).filter(([key]) => !INSECURE_OPTIONS.has(key)));

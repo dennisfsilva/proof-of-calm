@@ -34,7 +34,10 @@ const EARLIER = [
   ['^/data/p/[A-Z0-9]+-EUR\\.json$', 'prices'],
 ];
 /** What the page table adds to them today: a page joins this list in the pull request that builds it. */
-const PAGES_COUNTED: string[][] = [];
+const PAGES_COUNTED: string[][] = [
+  ['^/en/what-to-keep$', 'page:keep:en'],
+  ['^/pt/o-que-guardar-para-o-irs$', 'page:keep:pt'],
+];
 
 const listed = (counted: typeof COUNTED) =>
   counted.map(({ pattern, field }) => [pattern.source.replaceAll('\\/', '/'), field]);

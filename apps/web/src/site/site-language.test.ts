@@ -66,8 +66,9 @@ const ENGLISH_ONLY = {
     'legal.siblings',
     'unavailable.lead',
     'unavailable.ways.',
-    // Nor has the page for a wrong address, the first page of the public site.
+    // Nor has the page for a wrong address, the first page of the public site, nor What to keep.
     'notFound.',
+    'keep.',
   ],
 } as const;
 const englishOnlyIn = (language: keyof typeof ENGLISH_ONLY) => (key: string) =>
