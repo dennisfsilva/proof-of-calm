@@ -2088,3 +2088,11 @@ D8) once `PUBLISH.display` is on.
   pages, so the sentence on the question about shares and ETFs is there only while its answers are built, and says two
   pages from the day the guide to tax is built. The sentences on the source of the prices are the ones of Terms, read
   from the same messages, so the two pages cannot differ. The motto stands above the foot, here for the first time.
+- **2026-12-31, Pricing is built and counted, and the worker keeps no copy of it** (M4, #880). The page stands at
+  `/en/pricing` and `/pt/preco`, in the new look, with no script and nothing to press but its links and its four
+  questions. Search engines are kept from it. `COUNTED_PAGES` in `apps/web/src/shell-navigation.ts` names both addresses:
+  nobody needs a price offline, so the page goes to the network like the old price page, each opening is counted, and
+  offline it shows the offline page. A browser that still runs the worker from before keeps a copy, with the error in the
+  count that the two answers have above. The page has a layout of its own and not `PageMain`, and takes the rule on
+  hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document is not on
+  it yet (planned: M4).

@@ -154,3 +154,6 @@ which the path counts share a store with; Sentry for errors.
   an answer page like any other, until the person takes the update or closes every tab of the site, and with no network
   it shows that copy again, which is not counted (ADR-0045, Deviations recorded on 2026-12-31). A reload, or the way
   back and forward, may ask again and count again, and nothing tells it apart from another person's answer.
+- 2026-12-31, Pricing: it is built, so `page:pricing:en` and `page:pricing:pt` count from now on, beside the
+  old price page's field for each offer. This version's worker keeps no copy of it, and the worker from before errs as it does with
+  the two answers (ADR-0045, Deviations recorded on 2026-12-31).
