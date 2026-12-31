@@ -149,8 +149,9 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-31, later that day: What to keep is built, so `page:keep:en` and `page:keep:pt` count from now on. In a browser
   with the earlier version's worker, an opening that the kept copy answers may be missing from them, as it may from `keep`,
   the field of "Keep this record" (ADR-0045, Deviations recorded on 2026-12-31).
-- 2026-12-31, the guide to tax in Portugal is built too, so `page:guide:en` and `page:guide:pt` count from now on. The
-  worker keeps a copy of it as well, so the same openings may be missing from them.
+- 2026-12-31, the guide to tax in Portugal is built too: the page is there, and `page:guide:en` and `page:guide:pt`
+  count, from the day the owner merges its text. The worker keeps a copy of it as well, so the same openings may be
+  missing from them.
 - 2026-12-31, the two answers: they are built, so `answer:yes` and `answer:no` count from now on. This version's worker
   keeps no copy of them, so it never shows one without a request. A browser that still runs the worker from before keeps
   an answer page like any other, until the person takes the update or closes every tab of the site, and with no network

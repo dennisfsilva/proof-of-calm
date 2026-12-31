@@ -172,7 +172,7 @@ answers; the owner's yes to the pull request that brings them is the yes to them
 
 ## The guide to tax in Portugal, as built on 31 December 2026
 
-The owner reads and merges the text of the guide himself (`packages/content/guides/`), so these words are his. The
+The owner reads the text of the guide and merges it (`packages/content/guides/`), so these words are the owner's. The
 drawing above follows them where it had the sentence: the one on Anexo G1, and the day the rule was read.
 
 | Where | The page | The drawing |
