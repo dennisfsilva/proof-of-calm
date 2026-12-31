@@ -835,8 +835,8 @@ the first share). Since ADR-0064 (2026-12-14) the first share is M4's launch: an
 - During the spike: the owner's iPhone.
 - The first share: at M4's launch, not in M3 (ADR-0064, replacing the owner's sitting of 2026-12-11,
   "as soon as everything before it is done"); until then nothing links to the site and it stays
-  unindexed. After it: gate 1's four weeks (below). The five watched sessions were dropped by the
-  owner on 2026-12-11 (ADR-0061, Readings recorded on 2026-12-11).
+  unindexed. After it: gate 1's four weeks, which are history (ADR-0064, ADR-0070). The five watched
+  sessions were dropped by the owner on 2026-12-11 (ADR-0061, Readings recorded on 2026-12-11).
 - Hosting: Vercel Hobby until M4's launch, and Pro switched on before the launch's first share
   (ADR-0064 decision 4, which replaces the owner's decision of 2026-12-11, Pro before the first share).
   The legal pages stay written for Pro and the launch setup (ADR-0064 decision 5).
@@ -876,45 +876,11 @@ the first share). Since ADR-0064 (2026-12-14) the first share is M4's launch: an
    labelled `needs-owner`; then the check before M3's close: the evaluator on every proven-by
    item on the seven projects, light and dark, and `pnpm gate` on main; the gate issue opened · making
    the tool the home page · Proven by 12 and all items · 1
-8. The four weeks · moved after M4's launch by ADR-0064: they are gate 1's weeks (below) · none in
-   M3
+8. The four weeks · moved after M4's launch by ADR-0064: gate 1's weeks, which are history (ADR-0070) ·
+   none in M3
 9. Stage audit · the stage audit, without gate 1's read (ADR-0064); the OSV ignores read again
    before 2027-01-31; its README line names M4's start on the owner's `/crew:next-checkpoint start
    M4` · all · all items · 1
-
----
-
-## Gate 1 — four weeks of the page with strangers
-
-> 2026-12-27: history (ADR-0070). Its numbers stand here only because the weekly report is tested against them; M4's
-> session 8 changes the report and takes this section out.
-
-Placed here until 2026-12-14; since ADR-0064 it is read four weeks after M4's launch, whose first
-share starts the weeks, not in M3's stage audit. The owner writes the first share's date in the gate
-issue (#852), which session 7 opened labelled `needs-owner` and which stays open for this read.
-The thresholds are judgement, not evidence (ADR-0060 item 3), each counted as the measurement record
-says:
-
-- at least 150 records made by strangers;
-- at least one in five of them reaching Keep;
-- at least 25 opens of the price page.
-
-The gate reads these counts alone since the owner dropped the watched sessions on 2026-12-11; the
-history of ADR-0060 item 3's other threshold is in ADR-0061, Readings recorded on 2026-12-11.
-
-During the four weeks: sharing by hand for about 20 hours; a fix session for each defect a person
-meets, failing test first; the counts read each week (the weekly report, `tools/counts/report.ts`;
-its command: `CLAUDE.md`) into the gate issue. These were M3's session 8 (#774).
-
-All three met: the gate's closing PR says so, and the owner runs M5's re-plan. A first miss: one
-session changes the headline once (the record against the long view), the app runs four more weeks,
-and the gate is read again. A second miss: the site stays online, the sessions stop, and the owner
-decides in writing what follows. Either way the six doors and the price page's three offers are
-ranked in the closing PR; that ranking, with the ping's month-two return once it exists, chooses what
-M5 holds.
-
-**Proven by**: the gate issue holds each week's counts' report, the first share's date and the
-decision.
 
 ---
 
