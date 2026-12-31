@@ -146,3 +146,6 @@ which the path counts share a store with; Sentry for errors.
   section from the roadmap; they stand in ADR-0060 item 3 as history (ADR-0070).
 - 2026-12-31, what the numbers hold: requests from crawlers are counted, and a request from the United Kingdom may be,
   although its visitor is shown the notice and not the page. No code tells them apart, and the report says both.
+- 2026-12-31, later that day: What to keep is built, so `page:keep:en` and `page:keep:pt` count from now on. In a browser
+  with the earlier version's worker, an opening that the kept copy answers may be missing from them (ADR-0045, Deviations
+  recorded on 2026-12-31).
