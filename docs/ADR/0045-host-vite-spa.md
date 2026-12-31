@@ -2081,3 +2081,10 @@ D8) once `PUBLISH.display` is on.
   between its words. The browser brings the syllables: Playwright's Chromium 156 has them for Portuguese and English,
   and its WebKit 27.2 on Windows has none and breaks a word that is too long at the edge, as before. An iPhone was not
   looked at. The guide to tax gets the same, since it stands in `PageMain`.
+- **2026-12-31, About is built** (M4, #880). The page stands at `/en/about` and `/pt/sobre`, with no script of its own
+  and no count, and search engines are kept from it, because it names its maker. That name is a field of the owner's file
+  for this page alone, `legal.owner.firstName`; the full name stays on the legal pages. What leaves the device is
+  `apps/web/src/site/leaves.tsx`, written once for About and the landing page: it reads the table of pages, so the
+  sentence on the question about shares and ETFs is there only while its answers are built, and says two pages from the
+  day the guide to tax is built. The sentences on the source of the prices are the ones of Terms, read from the same
+  messages, so the two pages cannot differ. The motto stands above the foot, here for the first time.

@@ -168,6 +168,12 @@ to take. The question about shares and ETFs, whose answers are counted (ADR-0070
 2026-12-31, so its sentence is due on About and on the landing page from the first day of each. The other comes when the
 email list opens (§9): the address somebody types, and who keeps it.
 
+About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
+too). Two of its sentences hold only until the old record page leaves `/` and the front page is counted: "For now, the
+record page on this site asks for them in the same way.", in the place of "Nothing you type on this site is sent to us.",
+and "some pages of the site" for "the main pages of the site". Whoever does either puts the drawn words back
+(`docs/design-reference/README.md`, Built differently).
+
 **Where a date or a figure rests on a rule**: the rule in one plain sentence, and one tap away its conditions, its
 source and the day it was checked. The words belong in the country's profile. Portugal's
 (`packages/content/jurisdictions/pt.json`, reviewed on 5 November 2026) does not name the agreements to exchange tax
@@ -270,7 +276,8 @@ session writes them.
 
 **The owner's fields.** The drafts carry no name, address, email or tax number. Each is a visible `[Owner: …]`
 placeholder under `legal.owner` in `apps/web/messages/en.json`; three written in words (`legalForm`, `mailHost`, `date`)
-also stand in `apps/web/messages/pt-PT.json`. `apps/web/src/site/legal.test.ts` passes a file with every field a
+also stand in `apps/web/messages/pt-PT.json`. `firstName` is for About alone, which gives no other name; `name` is the
+full name of the other pages. `apps/web/src/site/legal.test.ts` passes a file with every field a
 placeholder or every required field filled, and fails one that is half filled. Until the mailbox exists, the
 `security@proofofcalm.com` of the live `security.txt` reaches nobody, and the promise to answer a report within 72 hours
 has nothing behind it; the owner accepted that for a site shared with nobody (ADR-0064), so it ends with the first
