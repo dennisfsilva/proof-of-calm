@@ -240,6 +240,7 @@ for (const { language, name, title, sale, open, closed } of [
     });
     const wider = await offers.evaluateAll((frames) => frames.map((frame) => frame.scrollWidth - frame.clientWidth));
     expect(wider).toEqual([0, 0]);
+    expect(await page.locator('main').evaluateAll(strandedSigns), 'no sign alone on a line').toEqual([]);
   });
 }
 

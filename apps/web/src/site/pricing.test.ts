@@ -88,7 +88,7 @@ const QUESTIONS = {
     'Nada muda. O que é grátis continua grátis, e o que foi escrito nunca fica bloqueado.',
     'É uma assinatura?',
     'Não. É um só pagamento, e não se renova.',
-    'Dá para ter o registo em dois dispositivos?',
+    'Dá para ter o registo em dois dispositi\u00advos?',
     'De início, só num de cada vez: um ficheiro de cópia leva-o de um para o outro. Mais tarde poderá haver sincronização cifrada por um valor anual, porque essa custa dinheiro todos os anos.',
   ],
 } as const;
