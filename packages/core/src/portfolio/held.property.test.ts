@@ -208,6 +208,22 @@ describe('heldOfCoin (docs/DOMAIN.md §3.17)', () => {
     );
   });
 
+  it('gives the strip what was paid for the purchases still held, when nobody forgot a cost', () => {
+    fc.assert(
+      fc.property(record, context, (entries, how) => {
+        const known = entries.map((entry) =>
+          entry.amount === null && entry.kind === 'held' ? { ...entry, amount: money('80') } : entry,
+        );
+        const purchases = heldRecord(known, how, 'EUR').coins.flatMap((coin) => coin.purchases);
+        const { stripes } = purchaseStrip(purchases, date('2026-12-29'));
+        const held = purchases.filter((each) => isPositive(each.heldUnits));
+        expect([...stripes, ...held].some((each) => each.paid === null)).toBe(false);
+        expect(sum(stripes.flatMap((each) => each.paid ?? []))).toBe(sum(held.flatMap((each) => each.paid ?? [])));
+      }),
+      RUNS,
+    );
+  });
+
   it('is drawn records in which every rule is used', () => {
     const coins = fc
       .sample(record, { numRuns: 400, seed: 20261229 })

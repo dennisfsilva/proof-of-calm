@@ -1949,11 +1949,16 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
   pass over those with nothing left (`heldUnits` 0), which `heldOfCoin` hands out too (§3.17).
 - Every purchase still held gets a stripe with its cost, its calendar year and its full years. One with a
   cost of 0 or a cost nobody knows has `cost` 0 and `share` 0; only the second counts in `unknown`.
+- A stripe has two amounts. `cost` is the `invested` of its purchases, what stands behind the units still held,
+  and gives the width. `paid` is what was paid for them (§3.17), and it is the amount a stripe says. The two
+  differ when units left with a sale, or when a cost was passed on: a purchase of €1,500, sold in part, can have a
+  `cost` of €1,237.50. `paid` is `null` as soon as nobody knows it for one purchase of the stripe, and a purchase
+  that cost 0 has `paid` 0.
 - `share` is the stripe's cost over the sum of the costs, half-even at 12 places. When no cost is above 0,
   all shares are equal.
 - Above `STRIPE_CROWD` purchases, those of one month with the same full years become one stripe
-  (`monthly`). It has the id and the date of its first purchase, their known costs and their `unknown`
-  added up, and no coin when they are of several.
+  (`monthly`). It has the id and the date of its first purchase, their `paid`, their known costs and their
+  `unknown` added up, and no coin when they are of several.
 - `withoutWidth` counts the purchases of the stripes with `share` 0, for the line under the strip. A
   purchase without a cost in a month's stripe that has a width is not counted, since that stripe can be seen.
   When no cost is above 0 every stripe has a width, and it is 0. A stripe too thin for a dot of the screen is
@@ -1966,7 +1971,8 @@ into stripes. How it looks: `docs/BRAND.md` §5. Ages are those of §8.
   two can differ by a day (`leapYearBefore`, §8).
 
 Property tests: the stripes hold each purchase still held exactly once; the known costs and the unknown ones
-add up, for a whole record to its `invested` (§3.17); the order of the purchases changes nothing.
+add up, for a whole record to its `invested` (§3.17); when every cost is known, the stripes' `paid` add up to
+that of the purchases still held; the order of the purchases changes nothing.
 
 ### 3.17 What is still held, and what was paid for it — `heldOfCoin`, `heldRecord` (ADR-0072)
 

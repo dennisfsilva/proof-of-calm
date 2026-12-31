@@ -21,6 +21,7 @@ const bought = ({ on, coin = BTC.id, left = money('100') }: Bought): StripeSourc
   date: date(on),
   createdAt: instant('2026-12-31T12:00:00+00:00'),
   heldUnits: units('0.01'),
+  paid: left,
   invested: left,
 });
 

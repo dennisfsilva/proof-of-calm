@@ -14,7 +14,9 @@ const shape = fc.record({
   daysAgo: fc.integer({ min: 0, max: 1500 }),
   createdAt: fc.constantFrom('2026-12-10T09:00:00+00:00', '2026-12-10T09:30:00+01:00', '2026-12-10T10:00:00+01:00'),
   heldUnits: fc.constantFrom('0', '0.5', '1'),
-  invested: fc.constantFrom(null, '0', '0.01', '49.99', '50', '1200'),
+  paid: fc.constantFrom(null, '0', '0.01', '49.99', '50', '1200'),
+  /** What is left of a known cost, which passed-on costs can make more than was paid. */
+  left: fc.constantFrom('0', '0.01', '49.99', '50', '1200'),
 });
 /** One purchase every third day, three fewer than have a stripe of their own; built once, since CI is slow at it. */
 const CROWD: readonly StripeSource[] = Array.from({ length: STRIPE_CROWD - 3 }, (_, index) => ({
@@ -23,6 +25,7 @@ const CROWD: readonly StripeSource[] = Array.from({ length: STRIPE_CROWD - 3 }, 
   date: addDays(TODAY, -3 * index),
   createdAt: instant('2026-12-10T09:00:00+00:00'),
   heldUnits: units('1'),
+  paid: money('30'),
   invested: money('25'),
 }));
 /** Records on both sides of the crowd: a few purchases, alone or, one time in three, beside it. */
@@ -30,13 +33,14 @@ const record = fc
   .tuple(fc.array(shape, { maxLength: 12 }), fc.constantFrom([], [], CROWD))
   .map(([shapes, others]): StripeSource[] => {
     restartIds();
-    const drawn = shapes.map(({ coin, daysAgo, createdAt, heldUnits, invested }) => ({
+    const drawn = shapes.map(({ coin, daysAgo, createdAt, heldUnits, paid, left }) => ({
       id: id(),
       coin,
       date: addDays(TODAY, -daysAgo),
       createdAt: instant(createdAt),
       heldUnits: units(heldUnits),
-      invested: invested === null ? null : money(invested),
+      paid: paid === null ? null : money(paid),
+      invested: paid === null ? null : money(left),
     }));
     return [...drawn, ...others];
   });
@@ -55,6 +59,23 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
         const known = held.flatMap((each) => each.invested ?? []);
         expect(compare(sum(stripes.map((stripe) => stripe.cost)), sum(known))).toBe(0);
         expect(stripes.reduce((total, stripe) => total + stripe.unknown, 0)).toBe(held.length - known.length);
+      }),
+      { numRuns: 10 },
+    );
+  }, 20_000);
+
+  it('adds up what was paid for the purchases still held when all of it is known, and names no part of it else', () => {
+    fc.assert(
+      fc.property(record, (purchases) => {
+        for (const stripe of purchaseStrip(purchases, TODAY).stripes)
+          expect(stripe.paid === null).toBe(stripe.unknown > 0);
+        const known = purchases.map((each) =>
+          each.paid ? each : { ...each, paid: money('75'), invested: money('7') },
+        );
+        const { stripes } = purchaseStrip(known, TODAY);
+        expect(stripes.some((stripe) => stripe.paid === null)).toBe(false);
+        const paid = sum(stripes.flatMap((stripe) => stripe.paid ?? []));
+        expect(paid).toBe(sum(stillHeld(known).flatMap((each) => each.paid ?? [])));
       }),
       { numRuns: 10 },
     );
