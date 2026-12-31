@@ -56,4 +56,18 @@ describe('FactsTable', () => {
     const read = cells.map((cell) => plain(cell.replace(/<span aria-hidden="true"[^>]*>.*?<\/span>/, '')));
     expect(read).toEqual(['The mail host', '24 months', 'Proof of Calm', '1 day']);
   });
+
+  it('puts no colon after a column that asks, and names no column before an empty cell, which stays a cell', () => {
+    const html = renderToStaticMarkup(
+      createElement(FactsTable, {
+        caption: 'Teapots',
+        head: ['Pot', 'Lid', 'Pours?'],
+        rows: [
+          ['Red', '', 'Yes'],
+          ['Blue', 'round', ''],
+        ],
+      }),
+    );
+    expect(parts('cell', html).map(plain)).toEqual(['', 'Pours? Yes', 'Lid: round', '']);
+  });
 });

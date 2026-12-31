@@ -6,7 +6,9 @@ import { type ReactNode, useId } from 'react';
 export type FactsTableProps = {
   /** What a screen reader calls the table: the title of its section. */
   caption: string;
+  /** On a phone each name but the first stands before its cell with a colon, and one that asks with its "?" alone. */
   head: readonly [string, string, string];
+  /** A cell with nothing to say is '': on a phone it names no column, and a screen reader still finds it empty. */
   rows: readonly (readonly [ReactNode, ReactNode, ReactNode])[];
 };
 
@@ -57,9 +59,11 @@ export function FactsTable({ caption, head, rows }: FactsTableProps): ReactNode 
             {rest.map((cell, index) => (
               <td {...CELL} key={others[index]} className={`${PART} mt-1`}>
                 {/* The column's own name is read out with the cell, so this one is for the eye. */}
-                <span aria-hidden="true" className="text-ink-2 min-[37.5rem]:hidden">
-                  {`${others[index]}: `}
-                </span>
+                {cell !== '' && (
+                  <span aria-hidden="true" className="text-ink-2 min-[37.5rem]:hidden">
+                    {others[index]?.endsWith('?') ? `${others[index]} ` : `${others[index]}: `}
+                  </span>
+                )}
                 {cell}
               </td>
             ))}
