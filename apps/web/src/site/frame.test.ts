@@ -103,6 +103,17 @@ describe('the frame of the public site', () => {
     expect(labels(frame('answer-yes', 'pt-PT'))[0]).toEqual(['Este site', ['Preço', 'Ajuda']]);
   });
 
+  it('hides the header’s row where a phone shows none of its links, and Pricing alone keeps it', () => {
+    const row = (page: PageName, language: PageLanguage) =>
+      /<nav [^>]*class="([^"]*)"/.exec(frame(page, language))?.[1]?.split(' ');
+    buildAllButTheGuide();
+    build((page) => (page.name === 'pricing' ? [] : page.built));
+    expect(row('answer-yes', 'pt-PT')).toContain('max-[56.25rem]:hidden');
+    expect(row('help', 'pt-PT')).not.toContain('max-[56.25rem]:hidden');
+    build((page) => (page.name === 'pricing' ? ['en', 'pt-PT'] : page.built));
+    expect(row('answer-yes', 'pt-PT')).not.toContain('max-[56.25rem]:hidden');
+  });
+
   it('marks the page being read', () => {
     buildAll();
     const marked = (page: PageName | null, language: PageLanguage) =>

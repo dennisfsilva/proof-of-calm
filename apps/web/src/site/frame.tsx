@@ -14,8 +14,8 @@ import {
 import { siteTranslator } from '../../lib/site-messages';
 
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
-// public pages, so a link appears on every page once its page is built, and a row of links that has none is not there.
-// Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
+// public pages, so a link appears on every page once its page is built, and a row of links is there only at a width that
+// shows one of them. Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
 // On paper only the site's name stays of the two, all text is in ink, and the lines are the darker ones.
 
 type FrameLink = { href: string; label: string; current?: boolean; className?: string };
@@ -35,6 +35,8 @@ const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
  */
 const FOOT_LINK = '-mx-2 px-2';
 const HEADER_LINK = `${FOOT_LINK} max-[372px]:-mx-1.5 max-[372px]:px-1.5 min-[56.25rem]:text-body`;
+/** A link of the header that a phone has in the foot alone, and a row that holds only such links. */
+const FROM_900 = 'max-[56.25rem]:hidden';
 
 function Links({ links, quiet }: { links: readonly FrameLink[]; quiet: boolean }) {
   return links.map(({ label, current = false, className = '', ...link }) => (
@@ -85,7 +87,8 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
   const other = OTHER[language];
   // A page with no address in the other language, as the two answers about shares and ETFs, names no other language.
   const alone = page !== null && pagePath(page, other.language) === null;
-  const first = [...pricing, ...built('help', t('frame.help'), 'max-[56.25rem]:hidden')];
+  const first = [...pricing, ...built('help', t('frame.help'), FROM_900)];
+  const onPhone = !alone || first.some(({ className }) => className !== FROM_900);
   const otherLanguage = (className: string) => (
     <TextLink
       quiet
@@ -111,7 +114,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
         {(first.length > 0 || !alone) && (
           <nav
             aria-label={t('frame.nav')}
-            className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7 print:hidden"
+            className={`flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7 print:hidden ${onPhone ? '' : FROM_900}`}
           >
             <Links quiet links={first} />
             {!alone && otherLanguage(HEADER_LINK)}
