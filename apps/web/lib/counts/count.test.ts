@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { PageRow } from '../site/pages';
 import { DOOR_SLUGS } from './fields';
 
 vi.mock('server-only', () => ({}));
@@ -77,6 +78,42 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
     const { response, counts } = await countsOf('/en/price');
     expect(counts).toEqual({ 'price:yearly-pass': 1 });
     expect(response.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/en/price/yearly-pass`);
+  });
+
+  // With the table of the day What to keep is built, in Portuguese alone, and no other counted page.
+  it('counts a page of the table from the day it is built, by its language, and not before', async () => {
+    vi.resetModules();
+    vi.doMock('../site/pages', async (original) => {
+      const pages = await original<typeof import('../site/pages')>();
+      const built = (page: PageRow) => (page.name === 'keep' ? (['pt-PT'] as const) : []);
+      return { ...pages, PAGES: pages.PAGES.map((page): PageRow => ({ ...page, built: built(page) })) };
+    });
+    try {
+      const count = (await import('./count')).handleCount;
+      const store = memoryStore();
+      const ask = async (path: string, method = 'GET') => {
+        const pending: Promise<unknown>[] = [];
+        const context = { waitUntil: (promise: Promise<unknown>) => pending.push(promise) };
+        const response = count(new Request(`${ORIGIN}${path}`, { method }), context, { store, now: () => NOON });
+        await Promise.all(pending);
+        return response.headers.get('x-middleware-next');
+      };
+      expect(await ask('/pt/o-que-guardar-para-o-irs?utm_source=x')).toBe('1');
+      expect(await store.counts(`count:${DAY}`)).toEqual({ 'page:keep:pt': 1 });
+      expect(await ask('/pt/o-que-guardar-para-o-irs', 'HEAD')).toBe('1');
+      for (const path of [
+        '/en/what-to-keep',
+        '/en',
+        '/pt/preco',
+        '/pt/acoes-e-etfs/sim',
+        '/pt/o-que-guardar-para-o-irs/',
+      ])
+        await ask(path);
+      expect(await store.counts(`count:${DAY}`)).toEqual({ 'page:keep:pt': 1 });
+    } finally {
+      vi.doUnmock('../site/pages');
+      vi.resetModules();
+    }
   });
 
   it('ignores the query string', async () => {
