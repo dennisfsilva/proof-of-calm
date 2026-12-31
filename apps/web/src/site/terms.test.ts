@@ -130,22 +130,8 @@ const WHOLE = {
 
 /** What the drawing says and is not true yet, or is not strictly true (docs/LEGAL.md §5). */
 const NOT_YET = {
-  en: [
-    'What is free stays free',
-    'a list of what to keep',
-    'on trial',
-    'two versions',
-    'whoever knows',
-    'nothing you type',
-  ],
-  'pt-PT': [
-    'O que é grátis continua grátis',
-    'uma lista do que guardar',
-    'em teste',
-    'duas versões',
-    'quem souber o endereço',
-    'nada do que se escreve',
-  ],
+  en: ['a list of what to keep', 'on trial', 'two versions', 'whoever knows', 'nothing you type'],
+  'pt-PT': ['uma lista do que guardar', 'em teste', 'duas versões', 'quem souber o endereço', 'nada do que se escreve'],
 } as const;
 
 describe.each(LANGUAGES)('Terms in %s', (language) => {
@@ -188,14 +174,15 @@ describe.each(LANGUAGES)('Terms in %s', (language) => {
     for (const words of NOT_YET[language]) expect(text(page).toLowerCase()).not.toContain(words.toLowerCase());
     const changes = paragraphs(language, 'changes');
     expect(changes).toHaveLength(2);
-    // ADR-0060 item 9 publishes no "free forever": nothing is for sale, never that nothing can be bought.
+    // What is free stays free (ADR-0068, docs/PRODUCT.md §6), as Pricing says; never "free forever", nor that nothing
+    // can be bought.
     expect(changes[0]).toBe(
       language === 'en'
-        ? 'Proof of Calm costs nothing to use, and nothing in it is for sale.'
-        : 'Usar o Proof of Calm não custa nada, e nada nele está à venda.',
+        ? 'Proof of Calm costs nothing to use, and nothing in it is for sale. What is free stays free.'
+        : 'Usar o Proof of Calm não custa nada, e nada nele está à venda. O que é grátis continua grátis.',
     );
     expect(text(page)).not.toMatch(
-      /later carry a charge|free forever|always free|stays free|no further|stays that way|can be bought|grátis para sempre|sempre grátis/i,
+      /later carry a charge|free forever|always free|no further|stays that way|can be bought|grátis para sempre|sempre grátis/i,
     );
   });
 
