@@ -208,10 +208,11 @@ describe.each(LANGUAGES)('About in %s', (language) => {
 
   it('leads to Terms, Risk and Privacy, says the motto and is marked as the page being read', () => {
     const html = page(language);
-    const links = [...main(html).matchAll(/<a [^>]*href="([^"]*)"/g)].map(([, href]) => href);
-    expect(links).toEqual(
-      language === 'en' ? ['/terms', '/risk', '/privacy'] : ['/pt/termos', '/pt/risco', '/pt/privacidade'],
-    );
+    // The committed owner file holds a mark or an address, and only an address is a link.
+    const links = (html: string) => [...main(html).matchAll(/<a [^>]*href="([^"]*)"/g)].map(([, href]) => href);
+    const ways = language === 'en' ? ['/terms', '/risk', '/privacy'] : ['/pt/termos', '/pt/risco', '/pt/privacidade'];
+    expect(links(page(language, { ...owner(language), email: '[Owner: contact e-mail]' }))).toEqual(ways);
+    expect(links(page(language, owner(language)))).toEqual(['mailto:hello@example.test', ...ways]);
     expect(html).toMatch(/<p lang="en"[^>]*>Proof of work\. Proof of stake\. Proof of calm\.<\/p>/);
     const [here, ...others] = html.match(/<a [^>]*aria-current="page"[^>]*>/g) ?? [];
     expect(here).toContain(`href="${language === 'en' ? '/en/about' : '/pt/sobre'}"`);
