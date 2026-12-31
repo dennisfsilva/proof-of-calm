@@ -96,14 +96,17 @@ const Offer = ({ title, price, often, items, children }: OfferProps) => (
         </>
       )}
     </p>
-    <ul className={`grid gap-x-7 gap-y-2.25 ${often ? '' : 'min-[56.25rem]:grid-cols-2'}`}>
-      {items.map((item) => (
-        <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-[min(0.625rem,2.6vw)]">
-          <Check />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
+    {/* Two columns from 900 px, and only where the list has room for them in its own text size, which no window width says. */}
+    <div className="@container w-full">
+      <ul className={`grid gap-x-7 gap-y-2.25 ${often ? '' : 'min-[56.25rem]:@min-[19rem]:grid-cols-2'}`}>
+        {items.map((item) => (
+          <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-[min(0.625rem,2.6vw)]">
+            <Check />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
     {children}
   </div>
 );
