@@ -584,7 +584,8 @@ yet. Each one's stories show it in every state built, in light and dark.
   is there, in `text-small` and `ink-2`. A press anywhere in the row ticks it, and the checkbox itself is 44 px. The
   box has a `line-2` edge; ticked, it is filled with `ink` and holds a check in `on-ink`. The check is there or it is
   not, so the two differ in forced colours too; on paper the fill goes and the check is `ink`, the light look's even
-  when the screen is dark (§3). The focus ring goes round the box. The box and the gap keep their size when the text
+  when the screen is dark (§3). There the row is smaller, with a box of 16 px whose edge is `ink`, the `detail` is in
+  `ink` too, and no sheet cuts a row in two. The focus ring goes round the box. The box and the gap keep their size when the text
   grows. The `name` is the checkbox's name and the `detail` its description, so a screen reader says what
   the row is and whether it is ticked before it says why. The browser does not bring old ticks back on a reload
   (`autocomplete="off"`). The caller owns the list and the line under the last row.

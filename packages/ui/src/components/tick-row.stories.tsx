@@ -188,10 +188,15 @@ export const OnPaper: Story = {
     const box = getComputedStyle(part(ticked, 'box'));
     await expect(box.backgroundColor).toBe('rgba(0, 0, 0, 0)');
     await expect([marked(ticked), marked(open)]).toEqual([true, false]);
+    // A smaller row, which no sheet cuts, with its box and its reason in ink.
+    await expect([box.width, box.height]).toEqual(['16px', '16px']);
+    await expect(getComputedStyle(rowOf(ticked)).breakInside).toBe('avoid');
+    await expect(getComputedStyle(canvas.getByText('The 365 days are counted from it.')).color).toBe(token('--ink'));
     await expect(onWhite(box.color), 'the check').toBeGreaterThanOrEqual(3);
     await expect(onWhite(box.borderTopColor), 'the edge, ticked').toBeGreaterThanOrEqual(3);
     const { borderTopColor } = getComputedStyle(part(open, 'box'));
     await expect(onWhite(borderTopColor), 'the edge, not ticked').toBeGreaterThanOrEqual(3);
+    await expect(borderTopColor).toBe(token('--ink'));
     for (const words of ['The day', 'The 365 days are counted from it.', 'The fee'])
       await expect(onWhite(getComputedStyle(canvas.getByText(words)).color), words).toBeGreaterThanOrEqual(4.5);
   },

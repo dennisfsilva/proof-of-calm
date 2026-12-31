@@ -9,9 +9,10 @@ import { cn } from '#lib/utils';
 //
 // The check is there or not there by `visibility`: forced colours and paper would draw one that is only transparent.
 // On paper the box loses its fill, since browsers leave backgrounds out, and a check in `on-ink` would go with it.
+// There the row is smaller, all of it in ink, and never cut by the end of a sheet.
 
 const BOX =
-  'flex size-[24px] items-center justify-center rounded-[calc(var(--corner)-2px)] border-[1.5px] border-line-2 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-focus peer-focus-visible:outline-offset-(--focus-offset) print:peer-checked:bg-transparent print:peer-checked:text-ink';
+  'flex size-[24px] items-center justify-center rounded-[calc(var(--corner)-2px)] border-[1.5px] border-line-2 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-focus peer-focus-visible:outline-offset-(--focus-offset) print:size-4 print:border-ink print:peer-checked:bg-transparent print:peer-checked:text-ink';
 
 type TickRowProps = Omit<WithClassName<ComponentProps<'input'>>, 'type' | 'name'> & {
   /** What is ticked: the checkbox's name. It takes the size of the row's text, which `className` may set. */
@@ -26,7 +27,10 @@ function TickRow({ name, detail, className, id, 'aria-describedby': describedBy,
   return (
     <label
       data-slot="tick-row"
-      className={cn('flex w-full cursor-pointer items-start gap-[14px] border-line border-t pt-3 pb-3.25', className)}
+      className={cn(
+        'flex w-full cursor-pointer items-start gap-[14px] border-line border-t pt-3 pb-3.25 print:break-inside-avoid print:pt-1.5 print:pb-1.75',
+        className,
+      )}
     >
       <span className="relative flex h-[1lh] items-center">
         <input
@@ -39,7 +43,11 @@ function TickRow({ name, detail, className, id, 'aria-describedby': describedBy,
           {...props}
         />
         <span data-slot="tick-row-box" className={BOX}>
-          <CheckIcon aria-hidden strokeWidth={2.6} className="invisible size-[18px] [:checked+span>&]:visible" />
+          <CheckIcon
+            aria-hidden
+            strokeWidth={2.6}
+            className="invisible size-[18px] print:size-3 [:checked+span>&]:visible"
+          />
         </span>
       </span>
       <span className="wrap-break-word min-w-0 flex-1">
@@ -47,7 +55,10 @@ function TickRow({ name, detail, className, id, 'aria-describedby': describedBy,
           {name}
         </span>
         {detail && (
-          <span id={`${parts}-detail`} className="mt-0.5 block max-w-[36em] text-pretty text-ink-2 text-small">
+          <span
+            id={`${parts}-detail`}
+            className="mt-0.5 block max-w-[36em] text-pretty text-ink-2 text-small print:mt-0 print:max-w-none print:text-[10pt] print:text-ink print:leading-[1.35]"
+          >
             {detail}
           </span>
         )}
