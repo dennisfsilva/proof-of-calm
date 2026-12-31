@@ -1,23 +1,20 @@
 // Each passage a guide names is a row of the research on the law, read there twice. A test and no part of
-// `pnpm validate:content`: the documents are no content. packages/content/turbo.json lists the four files.
+// `pnpm validate:content`: the documents are no content. A later read of the law is a new file, so the files are found
+// by name, here and in packages/content/turbo.json.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { EN, english, PT, portuguese } from './guide-fixture.ts';
-import { type Guide, parseGuide } from './loaders/guides.ts';
+import { type Guide, PASSAGE, parseGuide } from './loaders/guides.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const RESEARCH = [
-  'legal-guide-pt-irs-2026-12.md',
-  'legal-guide-pt-procedure-2026-12.md',
-  'legal-rework-2026-12.md',
-  'legal-rule-pt-reread-2026-12.md',
-];
-const ROW = /^\| *([A-Z]+\d*(?:\.q\d+)?) *\|/gm;
+const research = readdirSync(`${root}docs/research`).filter((name) => /^legal-.*\.md$/.test(name));
+const ROW = /^\| *([^ |]+) *\|/gm;
 const known = new Set(
-  RESEARCH.flatMap((name) =>
-    [...readFileSync(`${root}docs/research/${name}`, 'utf8').matchAll(ROW)].map(([, id = '']) => id),
-  ),
+  research
+    .flatMap((name) => [...readFileSync(`${root}docs/research/${name}`, 'utf8').matchAll(ROW)])
+    .map(([, cell = '']) => cell)
+    .filter((cell) => PASSAGE.test(cell)),
 );
 
 /** The passages of a guide that no research file has, each with the line of its block. */
@@ -36,7 +33,8 @@ const read = (path: string, source: string) => {
 
 describe('the passages a guide names', () => {
   it('are read from the first column of the research tables', () => {
-    expect([...known]).toEqual(expect.arrayContaining(['T1.q1', 'G1.q9', 'P1.q1', 'K.q1', 'VE', 'VD2', 'R1', 'R4']));
+    expect([...known]).toEqual(expect.arrayContaining(['T1.q1', 'G1.q9', 'P1.q1', 'K.q1', 'VE', 'VD2', 'R1', 'BS1']));
+    expect(known).not.toContain('VAT'); // a first cell of legal-regime.md, and no passage
     // The reader takes the form of every one of them.
     const all = english.replace('<!-- K.q1, VE -->', `<!-- ${[...known].join(', ')} -->`);
     expect(read(EN, all)).toEqual([]);
