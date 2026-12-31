@@ -11,9 +11,6 @@ import type { Formatters } from '../format';
 import { createAxisDateFormatter } from '../format/axis-date';
 import { euros, longDay, type WorthTranslator, wholeEuros } from './words';
 
-/** The parts of "13 Aug 2025" and of «13 ago. 2025», which no-break spaces hold together. */
-const SPACE = '\u00a0';
-
 /**
  * The words in the chart of value over time. Only the whole record says on the axis where it begins, so a shorter range
  * is handed in.
@@ -25,10 +22,11 @@ export function chartWords(
   today: CalendarDate,
   range: WorthRange = 'all',
 ): WorthWords {
-  const short = createAxisDateFormatter(format.locales.ui);
-  const dayAndMonth = (date: CalendarDate) => short(date).split(SPACE).slice(0, 2).join(SPACE);
-  const monthAndYear = (date: CalendarDate) => short(date).split(SPACE).slice(1).join(SPACE);
-  const month = (date: CalendarDate) => short(date).split(SPACE)[1] ?? '';
+  const { ui } = format.locales;
+  const short = createAxisDateFormatter(ui);
+  const dayAndMonth = createAxisDateFormatter(ui, ['year']);
+  const monthAndYear = createAxisDateFormatter(ui, ['day']);
+  const month = createAxisDateFormatter(ui, ['day', 'year']);
 
   const nameOf = (date: CalendarDate) => {
     if (dates.kind === 'year') return String(dateParts(date).year);
