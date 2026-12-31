@@ -34,7 +34,7 @@ tax statements. Decision: ADR-0015 (principle), ADR-0037 (scheduling); mechanics
 | 1 January, 1 April, 1 July, 1 October (06:23 UTC) | full review of every jurisdiction and every module's facts: a reminder issue opens, and the owner runs `/review-content` in a Claude Code session |
 | 15 January | second pass on jurisdictions, because budget laws land late December and tax authorities update pages in the first fortnight: a reminder issue opens, and the owner runs `/review-content` with the country codes only, so the pass skips facts, templates and cycles |
 | any time | `/review-content <codes>` on demand (a reader reports a change; a `pendingChanges[].effectiveFrom` date has passed) |
-| continuous | CI fails the build when any profile's `nextReviewDue` is more than twelve months past, so a stale card cannot ship silently |
+| continuous | CI fails the build when any profile's or guide's `nextReviewDue` is more than twelve months past, so a stale card or guide cannot ship silently |
 
 The reminder is `.github/workflows/content-review-reminder.yml` (`tools/content-review/reminder.ts`):
 on each date above it opens one issue labelled `content-review`, assigned to the owner, or comments
