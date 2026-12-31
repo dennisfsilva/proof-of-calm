@@ -75,7 +75,7 @@ const QUESTIONS = {
     'Because the record lives on your device, it costs us very little. We take no money from exchanges and show no advertising.',
     'And if I never buy Plus?',
     'Nothing changes. What is free stays free, and nothing that was typed in is ever locked away.',
-    'Is it a subscription?',
+    'Is it a subscrip\u00adtion?',
     'No. One payment, and it does not renew.',
     'How do two devices stay in step?',
     'At first they do not: a backup file carries the record from one to the other. Later there may be encrypted sync for a yearly fee, because that one costs money to run every year.',
