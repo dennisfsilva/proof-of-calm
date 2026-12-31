@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createDateFormatter } from '@proofofcalm/app/lib/format';
-import { localesFor } from '@proofofcalm/app/lib/i18n';
+import { localesFor, VISIBLE_LANGUAGES } from '@proofofcalm/app/lib/i18n';
 import germanSettings from '@proofofcalm/app/messages/de/settings.json';
+import englishSettings from '@proofofcalm/app/messages/en/settings.json';
 import portugueseSettings from '@proofofcalm/app/messages/pt-PT/settings.json';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
@@ -217,6 +218,36 @@ describe('the Risk page’s words in each language', () => {
     expect(main).not.toMatch(/\slang="/);
     expect(main).toContain(`>${portuguese.legal.risk.falls.caption}</caption>`);
     expect(main).not.toContain(english.legal.risk.falls.caption);
+  });
+});
+
+// Production offers the earlier version in English alone, so the legal pages name its controls as they stand there, in
+// both languages; in Portuguese with their meaning beside them.
+describe('the controls of the earlier version, on the legal pages', () => {
+  const named = ({ title, data, delete: remove }: typeof englishSettings | typeof portugueseSettings) => [
+    title,
+    data.import.addMissing,
+    data.import.replace,
+    remove.open,
+  ];
+  const words = (value: unknown): string =>
+    typeof value === 'string'
+      ? `${value.replace(/<[^>]+>/g, '')}\n`
+      : Object.values(value as object)
+          .map(words)
+          .join('');
+
+  it('are named in English while English is the one language offered', () => {
+    expect(VISIBLE_LANGUAGES).toEqual(['en']);
+    for (const control of named(englishSettings)) {
+      expect(words(english.legal), control).toContain(control);
+      expect(words(portuguese.legal), control).toContain(`«${control}»`);
+    }
+  });
+
+  it('have no Portuguese name on a Portuguese page, which says that the version is in English', () => {
+    for (const control of named(portugueseSettings)) expect(words(portuguese.legal)).not.toContain(control);
+    expect(portuguese.legal.versions.earlier).toMatch(/uma versão anterior em \/today, em inglês\.$/);
   });
 });
 

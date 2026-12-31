@@ -123,7 +123,7 @@ function shows(message: Message) {
     const words =
       message === 'keeps.p1' ? cookies.keeps.p1 : message === 'keeps.p2' ? cookies.keeps.p2 : cookies[message];
     expect(words.length, message).toBeGreaterThan(0);
-    expect(page, message).toContain(words);
+    expect(page, message).toContain(words.replace(/<\/?en>/g, ''));
   }
 }
 

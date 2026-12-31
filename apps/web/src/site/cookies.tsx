@@ -16,6 +16,8 @@ export function CookiesPage(): ReactNode {
   const language: PageLanguage = useSiteLanguage() === 'pt-PT' ? 'pt-PT' : 'en';
   const t = siteTranslator('legal', language);
   const values = legalValues(ownerValues(language));
+  // A name that stands on the screen in English: the Portuguese page marks it for a screen reader (CONTENT-STYLE §9).
+  const names = { en: (name: ReactNode) => (language === 'en' ? name : <span lang="en">{name}</span>) };
   const toPrivacy = (chunks: ReactNode) => <a href={legalPath('privacy', language)}>{chunks}</a>;
   return (
     <LegalFrame
@@ -27,7 +29,7 @@ export function CookiesPage(): ReactNode {
           title: t('cookies.keeps.title'),
           body: (
             <>
-              <p>{t('cookies.keeps.p1')}</p>
+              <p>{t.rich('cookies.keeps.p1', names)}</p>
               <p>{t('cookies.keeps.p2')}</p>
               <p>{t('cookies.keeps.p3')}</p>
             </>
@@ -54,7 +56,7 @@ export function CookiesPage(): ReactNode {
               </p>
               <ul className={`${BULLETS} gap-1.75`}>
                 {STORES.map((key) => (
-                  <li key={key}>{t(`cookies.${key}`)}</li>
+                  <li key={key}>{t.rich(`cookies.${key}`, names)}</li>
                 ))}
               </ul>
               <p>{t('cookies.storesRecordPage')}</p>

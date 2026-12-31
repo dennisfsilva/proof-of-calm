@@ -42,11 +42,12 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
 const filled = (value: string) => value.replaceAll('{product}', BRAND.name);
 
 describe('the legal pages in pt-PT', () => {
-  it.each(TRANSLATED)('%s is written in pt-PT, with no element marked English', (slug) => {
+  it.each(TRANSLATED)('%s is written in pt-PT, with no element marked English but a quoted name', (slug) => {
     const html = page(PT[slug]);
     expect(html).toContain('<html lang="pt-PT"');
     // The public site's frame has a way to the English page, which is marked English.
-    expect(oldLook(PT[slug]) ? html : main(html)).not.toMatch(/\slang="en"/);
+    const words = oldLook(PT[slug]) ? html : main(html);
+    expect(words.replace(/«<span lang="en">[^<]+<\/span>»/g, '')).not.toMatch(/\slang="en"/);
     const title = oldLook(PT[slug]) ? pt.legal[slug].title : pt.legal.names[slug];
     expect(text(/<h1[^>]*>(.*?)<\/h1>/.exec(html)?.[1] ?? '')).toBe(title);
   });

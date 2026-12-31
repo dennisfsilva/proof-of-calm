@@ -44,7 +44,7 @@
     "version": "Versão de {date}",
     "versions": {
       "title": "As versões anteriores à abertura",
-      "earlier": "Até a aplicação abrir, há uma versão anterior em /today."
+      "earlier": "Até a aplicação abrir, há uma versão anterior em /today, em inglês."
     },
     "terms": {
       "title": "Termos de utilização",
@@ -103,9 +103,9 @@
         "p2": "Antes de o {product} cobrar o que quer que seja, a página <link>Contacto</link> vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer."
       },
       "versions": {
-        "p1": "Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.",
+        "p1": "Na versão anterior da aplicação, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da API da CoinGecko, que é propriedade da CoinGecko. Essa versão usa também os preços de fecho diários descritos em «Preços».",
         "p2": "A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.",
-        "p3": "Essa versão guarda um registo e um plano no dispositivo. O {product} não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas Definições. Também os preços dessa versão podem estar atrasados, incompletos ou errados.",
+        "p3": "Essa versão guarda um registo e um plano no dispositivo. O {product} não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas definições («Settings»). Também os preços dessa versão podem estar atrasados, incompletos ou errados.",
         "p4": "Por agora, a página inicial deste site é a página do registo. É lá que se escrevem as compras ou se importa o ficheiro de uma corretora. Cada compra mostra há quanto tempo foi feita. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.",
         "p5": "O {product} não tem cópia destas compras. Para as conservar, pode criar-se um ficheiro na página «<link>Conservar este registo</link>». Uma compra que ainda não tenha unidades só entra no ficheiro depois de estas serem escritas."
       }
@@ -194,9 +194,9 @@
       "versions": {
         "p1": "O que lá se escreve fica no navegador e não é enviado.",
         "p2": "Esta versão pede preços ao {product}. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo {product} nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.",
-        "p3": "Os preços mais recentes e o histórico de preços da versão anterior vêm da CoinGecko. Só o servidor do {product} lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.",
+        "p3": "Na versão anterior, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da CoinGecko. Só o servidor do {product} lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.",
         "p4": "Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.",
-        "p5": "Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas Definições. Na página do registo, o botão «Remover» apaga uma compra, e a página «<link>Conservar este registo</link>» cria um ficheiro com as compras que têm unidades.",
+        "p5": "Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas definições («Settings»). Na página do registo, o botão «Remover» apaga uma compra, e a página «<link>Conservar este registo</link>» cria um ficheiro com as compras que têm unidades.",
         "p6": "O que guardam no navegador está na página <link>Cookies</link>."
       }
     },
@@ -269,7 +269,7 @@
       "lead": "Sem cookies de publicidade ou análise, sem scripts de terceiros e sem recolher a impressão digital do dispositivo (fingerprinting).",
       "keeps": {
         "title": "O que o navegador guarda",
-        "p1": "A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou com todas as compras. A página «Holding rules by country», em inglês, escreve no próprio endereço o país e a data escolhidos, e esse endereço pode ficar no histórico do navegador. As outras páginas deste site não guardam dados próprios.",
+        "p1": "A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou com todas as compras. A página «<en>Holding rules by country</en>», em inglês, escreve no próprio endereço o país e a data escolhidos, e esse endereço pode ficar no histórico do navegador. As outras páginas deste site não guardam dados próprios.",
         "p2": "Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. As páginas com mais de 7 dias e os ficheiros com mais de 30 são apagados à medida que o site continua a ser usado. Se deixar de ser usado, as cópias podem ficar até se apagarem os dados deste site no navegador.",
         "p3": "Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as."
       },
@@ -287,8 +287,8 @@
       },
       "storesOffline": "O seu navegador conserva neste dispositivo o plano, os movimentos e os preços obtidos para as suas moedas, para que a aplicação funcione sem ligação. Conserva os ficheiros da aplicação, para que esta abra sem ligação. Conserva, durante 7 dias no máximo, as páginas que abriu e, durante 24 horas, os dados de preços mais recentes, para que apareçam sem ligação. Conserva a data em que cada cópia foi guardada, para que as cópias que passaram o prazo sejam apagadas.",
       "storesSettings": "O seu navegador também conserva as definições de visualização (tema, animações reduzidas, intervalo do gráfico, a vista do Registo e o idioma, quando a aplicação permite escolhê-lo), para que fiquem como as escolheu. Conserva as datas da sua última cópia JSON e da sua última alteração, para que a aplicação possa mostrar um lembrete para exportar uma cópia. Conserva os banners e as linhas que dispensou ou que apareceram uma vez, para que continuem ocultos. Conserva a data da sua última revisão anual, para que a próxima revisão apareça quando chegar a altura.",
-      "storesRecords": "O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.",
-      "storesSync": "O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.",
+      "storesRecords": "O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «<en>Add missing entries only</en>» (adicionar só o que falta) não os possa trazer de volta. Conserva o plano e os movimentos que «<en>Replace everything</en>» (substituir tudo) removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «<en>Delete everything</en>» (eliminar tudo) nas definições («Settings») ou apagar os dados deste site no navegador.",
+      "storesSync": "O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «<en>Delete everything</en>», nas definições, também apaga estes dados.",
       "storesTab": "O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez.",
       "storesRecordPage": "O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva a data e a hora em que foi criado o último ficheiro com todas as compras, para indicar essa data na página do registo. Conserva também um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados."
     },
