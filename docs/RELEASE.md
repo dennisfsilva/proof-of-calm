@@ -139,6 +139,8 @@ the price page of M3 holds for the pages that are counted in their place.
       `APP_OPENS` in the code and, in `apps/web/messages/en.json`, by "opens", "yet", "will", "For now", "At first",
       "earlier version" and "/today". All change in the pull request that opens the app, and counsel and brand read the
       new words.
+- [ ] From that day Privacy and Cookies name what the new app asks for, what is counted of it and what it keeps on the
+      device, and About has the words of `docs/LEGAL.md` §4 for that day, the count of devices among them.
 - [ ] Everything the card "Free" on Pricing names is in the app that opens (`apps/web/messages/en.json`, `pricing.free`).
       A month or a year in review that waits for later (`docs/ROADMAP.md` M4, If time runs short) leaves the card first.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls

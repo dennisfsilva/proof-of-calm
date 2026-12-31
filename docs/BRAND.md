@@ -101,7 +101,8 @@ No exclamation marks, no emoji, no hype, no pressure and no crypto slang, at any
 - European Portuguese, written natively. **"Tu" in the app and on the landing page; impersonal wherever tax, law or a
   price is the subject** («Basta escrever uma quantidade para ver de que compras sairia»). What to keep, Pricing,
   Help, About, Contact and the question about shares say "tu" for what the person does («O que pagaste, em euros») and
-  stay impersonal for the rule («Pode abater-se, se foi necessária»). Never "você". The owner chose the form from samples.
+  stay impersonal for the rule and the price («Pode abater-se, se foi necessária»). Never "você". The owner chose the
+  form from samples.
 - Controls stand in the infinitive: «Adicionar uma compra», «Guardar compra», «Importar um ficheiro».
 - The product's name is masculine: «o Proof of Calm».
 - With "tu", a bare «Compra Bitcoin» is an order to buy. A row of the record says «Compra de Bitcoin», «Venda de Ether».
