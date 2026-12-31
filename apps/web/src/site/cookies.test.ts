@@ -55,7 +55,7 @@ const LEAD = {
 const WHOLE = {
   en: {
     keeps: [
-      'The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.',
+      'The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made with every purchase in it. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.',
       'There is one exception. Once you have opened the earlier version of the app, at /today, that version also keeps copies of pages you open on this site, and of files those pages use. As you go on using the site, it deletes pages older than 7 days and files older than 30. If you stop, they can stay until you clear this site’s data in your browser.',
       'As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself.',
     ],
@@ -71,12 +71,12 @@ const WHOLE = {
       "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       'Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.',
       'Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.',
-      "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last record file was made, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
+      "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data.",
     ],
   },
   'pt-PT': {
     keeps: [
-      'A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. A página «Holding rules by country», em inglês, escreve no próprio endereço o país e a data escolhidos, e esse endereço pode ficar no histórico do navegador. As outras páginas deste site não guardam dados próprios.',
+      'A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou com todas as compras. A página «Holding rules by country», em inglês, escreve no próprio endereço o país e a data escolhidos, e esse endereço pode ficar no histórico do navegador. As outras páginas deste site não guardam dados próprios.',
       'Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. As páginas com mais de 7 dias e os ficheiros com mais de 30 são apagados à medida que o site continua a ser usado. Se deixar de ser usado, as cópias podem ficar até se apagarem os dados deste site no navegador.',
       'Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as.',
     ],
@@ -92,7 +92,7 @@ const WHOLE = {
       'O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.',
       'O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.',
       'O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez.',
-      'O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva a data e a hora em que foi criado o último ficheiro do registo e um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados.',
+      'O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva a data e a hora em que foi criado o último ficheiro com todas as compras, para indicar essa data na página do registo. Conserva também um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados.',
     ],
   },
 } as const;
@@ -252,11 +252,9 @@ describe('the reason beside each thing kept', () => {
       'Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose',
       'so reloading keeps both',
     ],
-    [
-      'It keeps when the last record file was made, and a short digest of the record',
-      // "the record", not "it": the two before mean the browser (brand, #255).
-      'to tell whether the record changed since.',
-    ],
+    ['It keeps when the last file with every purchase in it was made', 'so the record page can show that time.'],
+    // "the record", not "it", which means the browser before it (brand, #255).
+    ['It also keeps a short digest of the record', 'to tell whether the record changed since.'],
     ["The record page's data stays until its tab closes", 'unless the browser reopens the tab with its data.'],
     ['There is no cookie banner', 'nothing for tracking, advertising, or analytics'],
   ])('names %s and why', (item, why) => {
