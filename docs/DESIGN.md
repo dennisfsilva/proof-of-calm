@@ -172,7 +172,9 @@ are Besley at 650 (`font-strong`). The fourteen steps, each with its line height
 page), `text-page` (the title of a page of the public site: 40 px, then 60 px; under 400 px a tenth of the window, and with larger text
 at most 12 % of it, which `PageMain` in `apps/web/src/site/page.tsx` sets), `text-intro` (the sentence under it:
 20 px, then 25 px, and never larger than the title), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
-section in it: 26 px, then 32 px, and at most a tenth of the window, so with larger text it stays under the title); the last six grow from 900 px. A word
+section in it: 26 px, then 32 px, and at most a tenth of the window, so with larger text it stays under the title); the last six grow from 900 px.
+A heading of the second level in a long text has no step of its own: 19 px, then 21 px (`Subheading` in
+`apps/web/src/site/long-text.tsx`). A word
 of a section's heading that is still wider than its line at 320 px with text at 200 % («Responsabilidade», «disponibilidade») carries a soft
 hyphen at a syllable, written as an escape in the message, and no other word does. **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
@@ -637,12 +639,17 @@ yet. Each one's stories show it in every state built, in light and dark.
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
   the caller hears of it. `read-worth.ts` moves it, on a page without React too.
 
-**Three parts belong to the public site alone**, and stand beside its pages:
+**Four parts belong to the public site alone**, and stand beside its pages:
 
+- **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
+  needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
+  the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
+  too. On paper no heading is the last line of a sheet.
 - **On this page** (`apps/web/src/site/on-this-page.tsx`): the sections of a long page, each a link of 44 px to its
   heading. The page asks for it. Up to 900 px it is a `Fold` of the `line` kind over the text, closed. From there on it
   is an open list in the left column, which stays in view as the text moves, with its own name over it in `ink-2`. The
-  page has no script, so both stand in the markup and the width hides one.
+  page has no script, so both stand in the markup and the width hides one. A page may name parts of the second level for
+  the list; they stand one step in (18 px) under their section. Paper has no list.
 - **The table of falls** (`apps/web/src/site/falls.tsx`): coin, fall, high and low, one row for each fall, the days
   short. Its text and gaps step down with the width of its box in rem, so no day is cut on a 360 px phone or at 125 %
   text (`apps/web/e2e/risk.spec.ts`). A coin's name is drawn on its first row and read out on every one, and a line parts the coins from edge to
@@ -652,7 +659,9 @@ yet. Each one's stories show it in every state built, in light and dark.
 - **The table of facts** (`apps/web/src/site/facts-table.tsx`): three columns of words, the first in semibold, a hairline
   over each row. Under 600 px each row is a block: its first cell, then each other cell after the name of its column in
   `ink-2`, and the row of column names is for a screen reader alone. The markup states each part's role again, because
-  a table drawn as blocks loses it (`apps/web/e2e/site-frame.spec.ts`). Privacy opens with it.
+  a table drawn as blocks loses it (`apps/web/e2e/site-frame.spec.ts`). There the name of a column takes a colon, but one
+  that ends in a question mark takes none, and an empty cell names no column, while a screen reader still finds the cell.
+  Privacy opens with it, and the guide to tax has it in its sections.
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
