@@ -22,14 +22,12 @@ const ROWS = ['request', 'opening', 'prices', 'report', 'email'] as const;
  * The two answers about shares and ETFs have a paragraph of their own after them. privacy.test.ts fails for a counted
  * page that has no sentence here.
  */
-const COUNTED_PAGES = [
+const countedPages = () => [
   ...PAGES.filter((page) => page.counted && page.built.length > 0 && !isAnswer(page)).map(
-    ({ name }) => `pages.${name}` as 'pages.keep',
+    ({ name }) => `pages.${name}` as 'pages.keep' | 'pages.guide',
   ),
-  'door',
-  'price',
-  'keep',
-] as const;
+  ...(['door', 'price', 'keep'] as const),
+];
 
 /** `owner` is the owner file; a test passes a filled one. */
 export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> }): ReactNode {
@@ -37,6 +35,8 @@ export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
   const t = siteTranslator('legal', language);
   const values = legalValues(owner ?? ownerValues(language));
   const asked = pageLink('answer-yes', 'pt-PT') !== null;
+  // The question stands on What to keep, and under the guide from the day the guide is built.
+  const answers = pageLink('guide', 'pt-PT') === null ? 'privacy.counts.answers' : 'privacy.counts.answersOnBoth';
   const to = (href: string) => ({ ...values, link: (chunks: ReactNode) => <a href={href}>{chunks}</a> });
   const toLegal = (page: LegalSlug) => to(legalPath(page, language));
   const toVercel = {
@@ -101,12 +101,12 @@ export function PrivacyPage({ owner }: { owner?: ReturnType<typeof ownerValues> 
             <>
               <p>{t('privacy.counts.p1', values)}</p>
               <ul className={`${BULLETS} gap-1.75`}>
-                {COUNTED_PAGES.map((page) => (
+                {countedPages().map((page) => (
                   <li key={page}>{t(`privacy.counts.${page}`)}</li>
                 ))}
               </ul>
               <p>{t('privacy.counts.p2')}</p>
-              {asked && <p>{t('privacy.counts.answers', values)}</p>}
+              {asked && <p>{t(answers, values)}</p>}
               <p>{t('privacy.counts.p3')}</p>
               <p>{t('privacy.counts.p4')}</p>
               <p>{t('privacy.counts.p5', values)}</p>

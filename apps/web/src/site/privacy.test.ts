@@ -1,8 +1,9 @@
 import type { CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../lib/counts/fields';
+import { afterEach, describe, expect, it } from 'vitest';
+import { COUNTED, DOOR_SLUGS, PRICE_PAGE, pageCounts } from '../../lib/counts/fields';
+import { PAGES, type PageLanguage, pageLink } from '../../lib/site/pages';
 import { SiteLanguageContext } from '../../lib/site-messages';
 import english from '../../messages/en.json';
 import portuguese from '../../messages/pt-PT.json';
@@ -117,6 +118,27 @@ const TABLE = {
   ],
 } as const;
 
+/** Whether the table has the guide built, on load and after a test has set it. */
+const hasGuide = () => pageLink('guide', 'pt-PT') !== null;
+
+/** The paragraph on the question about shares and ETFs: where it stands, before the guide is built and after. */
+const ASKS = {
+  en: {
+    alone:
+      'On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
+    withGuide:
+      'On “What to keep” and the guide, in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
+  },
+  'pt-PT': {
+    alone:
+      'Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
+    withGuide:
+      'Nas páginas «O que guardar» e «O guia do IRS», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
+  },
+} as const;
+const asks = (language: Language) => ASKS[language][hasGuide() ? 'withGuide' : 'alone'];
+const ASKED = { en: asks('en'), 'pt-PT': asks('pt-PT') };
+
 /** Every paragraph, in its place. The owner's values stand as `{field}`. */
 const WHOLE = {
   en: {
@@ -135,7 +157,7 @@ const WHOLE = {
     counts: [
       'Proof of Calm counts how often these pages are opened:',
       'It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.',
-      'On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
+      ASKED.en,
       'Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.',
       'Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.',
       'When your browser blocks something on a page under the site’s security rules, it sends a report. Proof of Calm keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name.',
@@ -184,7 +206,7 @@ const WHOLE = {
     counts: [
       'O Proof of Calm conta quantas vezes estas páginas são abertas:',
       'Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.',
-      'Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
+      ASKED['pt-PT'],
       'Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.',
       'Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.',
       'Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O Proof of Calm conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador.',
@@ -234,6 +256,16 @@ const LIST = {
     'a página «Conservar este registo», /en/keep e /pt/keep',
   ],
 } as const;
+
+/** The guide's own line, second in the list once it is built. */
+const GUIDE_LINE = {
+  en: 'the guide to tax in Portugal, /en/crypto-tax-portugal and /pt/irs-cripto, counted separately in each language',
+  'pt-PT': 'o guia do IRS, /en/crypto-tax-portugal e /pt/irs-cripto, contado em separado em cada língua',
+} as const;
+const list = (language: Language) => {
+  const [keep, ...earlier] = LIST[language];
+  return hasGuide() ? [keep, GUIDE_LINE[language], ...earlier] : [keep, ...earlier];
+};
 
 /** What the drawing says and is not true, or no longer is: the front page is the record page, in each language. */
 const NOT_TRUE = {
@@ -341,7 +373,7 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
   // ADR-0063 decision 1 and LEGAL §9's L1 default.
   it('names every path that is counted, and no other as counted', () => {
     const counts = section(language, 'counts');
-    expect(items(language, 'counts')).toEqual(LIST[language]);
+    expect(items(language, 'counts')).toEqual(list(language));
     expect(counts.indexOf('</p>')).toBeLessThan(counts.indexOf('<ul'));
     // A table that counts more (a new language, a new row, a wider price page) fails here until the text names it. The
     // widened copy proves that the check fails then.
@@ -355,7 +387,7 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
     ]);
     const counted = table.flatMap(examplePaths);
     const named = pathsIn(words);
-    expect(named).toHaveLength(11);
+    expect(named).toHaveLength(hasGuide() ? 13 : 11);
     for (const name of named) {
       const covered = name.endsWith('/') ? counted.some((path) => path.startsWith(name)) : counted.includes(name);
       expect(covered, name).toBe(true);
@@ -375,8 +407,8 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
   });
 
   it('claims nothing untrue, and never that it collects nothing', () => {
-    // One page is counted by language, and its own line says so; every other count joins the two.
-    const words = text(page).replace(LIST[language][0], '');
+    // What to keep and the guide are counted by language, and each line says so; every other count joins the two.
+    const words = text(page).replace(LIST[language][0], '').replace(GUIDE_LINE[language], '');
     for (const claim of NOT_TRUE[language]) expect(words.toLowerCase()).not.toContain(claim.toLowerCase());
     expect(words).not.toMatch(
       /collects? (nothing|only)|no personal data about you is|keeps? nothing at all|não recolhe (nada|quaisquer|nenhuns)|server sees only/i,
@@ -445,6 +477,35 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
         const own = paragraph.replace(/\[Owner: [^\]]*\]/g, '');
         expect(own.split(';').length - 1, own).toBe(own.includes('within one month') ? 1 : 0);
       }
+    }
+  });
+});
+
+describe('what Privacy says is counted follows the table of pages', () => {
+  const guide = PAGES.find(({ name }) => name === 'guide') as { built: readonly PageLanguage[] };
+  const WAS = guide.built;
+  const fields = new Set<string>(pageCounts(PAGES).map(({ field }) => field));
+  const earlier = COUNTED.filter(({ field }) => !fields.has(field));
+  afterEach(() => {
+    guide.built = WAS;
+  });
+
+  it.each([
+    { state: 'without the guide', built: [], named: 11 },
+    { state: 'with the guide', built: ['en', 'pt-PT'], named: 13 },
+  ] as const)('$state, in both languages', ({ built, named }) => {
+    guide.built = built;
+    for (const language of LANGUAGES) {
+      const counts =
+        rendered(language, {}).match(/<section[^>]*aria-labelledby="counts"[^>]*>(.*?)<\/section>/)?.[1] ?? '';
+      const lines = [...counts.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, line = '']) => text(line));
+      expect(lines).toEqual(list(language));
+      const said = [...counts.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, words = '']) => text(words));
+      expect(said[2]).toBe(asks(language));
+      const words = text(counts.replaceAll('</li>', ' '));
+      expect(pathsIn(words)).toHaveLength(named);
+      const table = [...earlier, ...pageCounts(PAGES)].map(({ pattern }) => pattern);
+      expect(unnamedPaths([...table, PRICE_PAGE], words)).toEqual([]);
     }
   });
 });
