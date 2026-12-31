@@ -1813,3 +1813,16 @@ the build prompt.
 - What a component starts is also tried while it ends and the caller stays: the picture leaves the page, or is hidden
   and shown again, in the middle of a reading. The scripts of the strip and of the chart only stopped listening, so the
   sentence above went on naming a day that nobody saw any more (#1002; session 6, #877, 2026-12-30).
+- A page's first measurement belongs to the branch that puts it on the list, and runs before the review. Risk joined
+  Lighthouse and failed at once, on a fault older than the branch: the stand-in for the text typeface named Arial only,
+  which no Android phone and no Linux machine has, so the page jumped there while the typeface loaded. On the builder's
+  Windows nothing moved (#1023; session 8, #879, 2026-12-31).
+- A sentence with "all", "only", "the other" or "never" about the site's pages is checked against the table of pages, each
+  language, and a browser that still has the worker from before. The reviews of this session found more such sentences
+  than faults in code (#1020, #1022; session 8, #879, 2026-12-31).
+- A text on the law is read twice in two ways before it is built: each sentence against its passage, and people with
+  different cases taken through the page. The second way finds the sentence that is right and still leads somebody wrong:
+  "if a sale was left out, hand in a new return" was, for a sale from before 2023 (session 8, #879, 2026-12-31).
+- What no source settles gets one form and one place: a line that begins with "Open" at the end of its section, and whom to
+  ask. Told as "the texts do not say", it stood about fifteen times on the page and closed it with nineteen doubts, and a
+  worried reader left with more questions than they had brought (session 8, #879, 2026-12-31).
