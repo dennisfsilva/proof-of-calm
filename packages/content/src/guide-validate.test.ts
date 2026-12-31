@@ -4,6 +4,7 @@ import { guideProblems } from './guide-validate.ts';
 
 const NO_BREAK = String.fromCodePoint(0xa0);
 const options = { today: '2026-03-02', allow: { PT: ['diariodarepublica.pt'], EU: ['europa.eu'] } };
+// One changed language also differs from the other: guide-languages.test.ts holds that check.
 const check = (en: string, pt: string, given = options) =>
   guideProblems(
     [
@@ -11,7 +12,7 @@ const check = (en: string, pt: string, given = options) =>
       { path: PT, source: pt },
     ],
     given,
-  );
+  ).filter(({ code }) => code !== 'guide-languages-differ');
 const inEnglish = (from: string, to: string) => check(changed(english, from, to), portuguese);
 const inPortuguese = (from: string, to: string) => check(english, changed(portuguese, from, to));
 

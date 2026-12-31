@@ -1,5 +1,6 @@
 // What a guide must hold beyond its form (loaders/guides.ts): the copy rules on every text as a person sees it, its
 // sources, what each block rests on, the owner's review, and both languages. scripts/validate.ts runs it.
+import { languageProblems } from './guide-languages.ts';
 import { hyphenProblems } from './hyphen-validate.ts';
 import { joinProblems } from './join-validate.ts';
 import {
@@ -104,9 +105,11 @@ function oneGuide(path: string, language: GuideLanguage, guide: Guide, options: 
 
 /** Every problem of the guides given, the files of packages/content/guides; none while the folder holds none. */
 export function guideProblems(files: readonly GuideFile[], options: ValidationOptions): Problem[] {
+  const guides = new Map<GuideLanguage, Guide>();
   const problems = files.flatMap(({ path, source }) => {
     const parsed = parseGuide(path, source);
     const language = guideLanguage(path);
+    if (parsed.ok && language) guides.set(language, parsed.value);
     return parsed.ok && language ? oneGuide(path, language, parsed.value, options) : parsed.ok ? [] : parsed.error;
   });
   const written = files.map(({ path }) => guideLanguage(path));
@@ -116,5 +119,8 @@ export function guideProblems(files: readonly GuideFile[], options: ValidationOp
     const path = other.path.replace(/[^/]+$/, `portugal.${language}.md`);
     problems.push({ path, code: 'guide-language-missing', detail: 'a guide stands in English and in Portuguese' });
   }
+  const [english, portuguese] = [guides.get('en'), guides.get('pt-PT')];
+  const path = files[written.indexOf('pt-PT')]?.path ?? '';
+  if (english && portuguese) problems.push(...languageProblems(path, english, portuguese));
   return problems;
 }
