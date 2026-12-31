@@ -18,7 +18,8 @@ const PRIVACY = ['/privacy', '/pt/privacidade'];
 const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
 const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
 const ANSWERS = ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'];
-const GUIDE = (['en', 'pt-PT'] as const).flatMap((language) => pageLink('guide', language) ?? []);
+const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
+const GUIDE = [guide('en'), guide('pt-PT')].flat();
 const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, ...GUIDE, ...ANSWERS];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
@@ -27,8 +28,18 @@ const openFolds = (page: Page) =>
     for (const fold of folds) (fold as HTMLDetailsElement).open = true;
   });
 
-const NOTHING_EN = { lang: 'en', title: 'Nothing here', ways: 'Where to go next', next: [KEEP.en, '/'] };
-const NOTHING_PT = { lang: 'pt-PT', title: 'Aqui não há nada', ways: 'Por onde seguir', next: [KEEP.pt, '/pt/record'] };
+const NOTHING_EN = {
+  lang: 'en',
+  title: 'Nothing here',
+  ways: 'Where to go next',
+  next: [KEEP.en, guide('en'), '/'].flat(),
+};
+const NOTHING_PT = {
+  lang: 'pt-PT',
+  title: 'Aqui não há nada',
+  ways: 'Por onde seguir',
+  next: [KEEP.pt, guide('pt-PT'), '/pt/record'].flat(),
+};
 // `/pt` is a wrong address until the landing page is built (lib/site/pages.ts).
 for (const { path, lang, title, ways, next } of [
   { path: '/no-such-page', ...NOTHING_EN },
@@ -279,6 +290,8 @@ for (const { path, count } of LARGE)
   test(`${path}${count > 0 ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({
     page,
   }) => {
+    // Twice over every link of the page: the guide has some fifty, where a legal page has twenty.
+    test.slow(GUIDE.includes(path));
     if (count > 0) await fillAddresses(page, path, count);
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);

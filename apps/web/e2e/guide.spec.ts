@@ -55,16 +55,14 @@ for (const { path, lang, index, shares } of GUIDES) {
     const ways = await targets(page, 'main > div > div > p');
     expect(ways).toHaveLength(3);
     for (const target of ways) {
-      await page.goto(path);
       await page.locator(`main > div > div > p a[href="${target}"]`).click();
       await arrives(page, target);
     }
     const listed = await targets(page, `nav[aria-label="${index}"]`);
     expect(listed.length).toBeGreaterThan(ways.length);
     const list = page.getByRole('navigation', { name: index, exact: true });
+    if (!wide) await page.locator('main summary').filter({ hasText: index }).click();
     for (const target of listed) {
-      await page.goto(path);
-      if (!wide) await page.locator('main summary').filter({ hasText: index }).click();
       await list.locator(`a[href="${target}"]`).click();
       await arrives(page, target);
     }

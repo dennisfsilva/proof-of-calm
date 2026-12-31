@@ -336,11 +336,12 @@ it('writes the Portuguese checked lines, one for the register and one for all th
 
 describe('a site page in English', () => {
   // Byte for byte as on main: the branch's gate compares the built pages with main's (`diff -r`). The pages under
-  // /pt/ take pt-PT from their prefix (record-pt.test.ts). The one pt-PT mark an English page carries is a link
+  // /pt/ take pt-PT from their prefix (record-pt.test.ts). The guide quotes the law in Portuguese (guide.test.ts), and
+  // its quotation is taken out before the check. The one other pt-PT mark an English page carries is a link
   // to its Portuguese twin, or in the new header and foot (frame.test.ts) to the Portuguese front page: the record
   // page's (record-pt.test.ts) and the UK page's (lib/geo/uk-block.test.ts), marked in
   // the language it names and taken out before the check.
-  const TWIN = /<a [^>]*>Português<\/a>/g;
+  const TWIN = /<a [^>]*>Português<\/a>|<blockquote lang="pt-PT".*?<\/blockquote>/g;
   it.each(sitePages(data).filter((name) => !name.startsWith('pt/')))(
     '%s takes English by default and no pt-PT mark',
     (name: SitePage) => {
