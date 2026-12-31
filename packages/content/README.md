@@ -29,6 +29,7 @@ of it. Specifications: `docs/JURISDICTIONS.md`, `docs/EDUCATION.md`, `docs/CONTE
 | `learn/*.mdx` | the Learn modules: flat front matter and a closed body | `docs/EDUCATION.md`, `docs/CONTENT-STYLE.md` §5, ADR-0048 |
 | `i18n/pt-PT/` | the European Portuguese translations, sparse: prose only, at the English paths, under the English file name in `jurisdictions/`, `templates/`, `facts/` or `learn/` (what is translated so far: `i18n/pt-PT/README.md`; validated) | ADR-0057, ADR-0048 |
 | `i18n/de/` | the German translations, sparse, in the same shape as pt-PT's (what is translated so far: `i18n/de/README.md`; validated) | ADR-0057, ADR-0048 |
+| `guides/*.md` (planned: M4) | the guide to Portugal's rule, whole in each language | A guide, below; `docs/research/` for each passage |
 
 A profile's translation loads once `PROFILE_OVERLAYS` lists it, a template's once `TEMPLATE_OVERLAYS` does, a Learn
 module's once `LEARN_TRANSLATIONS` lists it, and the facts' never, since their loader is cut.
@@ -110,6 +111,34 @@ joiners as written only where its check accepts them: before a percent sign, B's
 count, and a U+00A0 inside a count R7 reads (`docs/CONTENT-STYLE.md` §4 R6 and R7; ADR-0057,
 Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the values it read
 (`"5 falls"`, `"more than 75 %"`) is written with plain spaces.
+
+## A guide
+
+A guide is one Markdown file per language, `portugal.en.md` and `portugal.pt-PT.md` in `guides/` (planned: M4). The
+owner reads it on GitHub and merges it, so what GitHub draws is what the page says. Both files are whole and stand
+side by side, not under `i18n/`: that folder holds sparse translations of an English file, and each guide is read
+against the law by itself. `src/loaders/guides.ts` reads the form below and refuses every other line with its number
+and what is allowed there. `src/guide-fixture.ts` holds an invented guide with every construct.
+
+| Construct | Written as | Why |
+|---|---|---|
+| Front matter | `country`, `lastReviewed`, `nextReviewDue`, `reviewedBy`, no quotes | the review dates mean what they mean in a profile, and the same checks read them |
+| Title | `# Title`, once, first | the page's heading |
+| Opening | four paragraphs: the lead, the check, the ways on, what is general | the page gives each its own place, so none may be missing |
+| Section | `## Title <!-- #id -->` | the index names every section; GitHub hides the comment, and the id stays when the title changes |
+| Heading in a section | `### Title <!-- #id -->`, or `<!-- #id, index -->` where the index names it | the index stays short |
+| Paragraph | one line, a blank line before the next block | a change shows as one line in a pull request |
+| Open question | a paragraph that opens with `**Open**`, in Portuguese `**Em aberto**` | the page marks what the law leaves open |
+| Quotation | `> «…»`, one line, `[…]` for words left out | the law speaks Portuguese in both files, so each is checked as Portuguese |
+| Table | a head, `\| --- \| --- \| --- \|`, and rows, always three columns; a cell may be empty | both tables have that shape, and a missing cell is then a slip |
+| Link | `[text](https://…)`, `[text](/…)` for this site, `[text](#id)` for a heading | an outside address is on the allow-list and stands under Sources too |
+| The day of the check | `{date:lastReviewed}` in a text | one date in one place; the page writes it |
+| Basis | on the lines under each block but those of Sources, `<!-- T1.q1, G1.q9 -->`, or a comment that says "our own" | what a block rests on, for whoever changes it; `src/guide-passages.test.ts` looks each passage up in `docs/research/` |
+| A note for the next review | `<!-- look again: … -->` under a block | it rests nothing on what it names |
+| End | `---`, then one paragraph | the last word stands apart from Sources, the last section |
+
+Nothing else is read: no list, no emphasis, no image, no HTML, no address in the open. Spaces that must not break are
+typed as U+00A0, as in every other text here, and `pnpm validate:content` names each one that is missing.
 
 ## The catalogue
 
@@ -220,11 +249,12 @@ Their decimals follow the other coins' rule: from Kraken's ticker, read once and
 | `fillTemplateDates(text, dates, formatDate)`, `templateDatePaths(template)` | the text with each `{date:<field>}` placeholder written by `formatDate`; every date field of a content template by its path | the template step (`packages/app/src/features/onboarding/components/template-step.tsx`), which writes each date with `format.date`; the loader, which builds `dates` |
 | `COINS`, `OFFERED`, `RETIRED` | every catalogue coin as the core's `Coin`, the `retired` mark stripped; the coins without the mark; each retired coin's review date by ticker | `/api/prices` and the price history (`COINS`), the coin picker (`OFFERED`), a retired coin's date (`RETIRED`) |
 
-Two exports sit apart, on the subpaths `@proofofcalm/content/modules` and `@proofofcalm/content/cycles`, because they need zod at run time:
+Three exports sit apart, on the subpaths `@proofofcalm/content/modules`, `@proofofcalm/content/guides` and `@proofofcalm/content/cycles`, because they need zod at run time:
 
 | Export | Gives | For |
 |---|---|---|
 | `parseModule(path, source)` | `LearnModule`: the front matter, the body, `words` and `readingMinutes`, or its problems | the hosts' Learn plugin, `pnpm validate:content`, the content test |
+| `parseGuide(path, source)` (`./guides`) | `Guide`: the review dates, the opening, the sections with their blocks and what each rests on, and the end, or its problems with their lines | `pnpm validate:content`; the guide's page (planned: M4) |
 | `loadCycleDrawdowns(source?)` (`./cycles`) | the cycles file's rows in its order, each with its publisher, parsed with the `zod/mini` cycles schema, or one line per issue | the red-day model's earlier falls (`packages/app/src/lib/services/red-day-model.ts`), loaded on demand |
 
 Three decisions shape them:

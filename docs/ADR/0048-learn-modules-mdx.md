@@ -262,6 +262,10 @@ Recorded on 2026-11-15, when the site's half of the rendering points landed in `
 - 2026-11-18: `pageOf` keeps a heading's, paragraph's or code block's decoded text from before it drops the
   default-ignorable code points in `written`, and sets it only when it dropped one. R7 reads a count, its gap and its
   noun from `written` (`docs/CONTENT-STYLE.md` §4 R7).
+- 2026-12-31: a guide is not a Learn module and does not use this compiler, which leaves with the planner (#888). It is
+  Markdown in a closed form with a reader of its own, `packages/content/src/loaders/guides.ts`, whose blocks the page
+  draws itself (`packages/content/README.md`, A guide). So the compile step leaves with the last module, with no
+  exception for the guide. The two share the front matter's reader, `packages/content/src/front-matter.ts`.
 
 ## Corrections recorded on 2026-12-27
 
