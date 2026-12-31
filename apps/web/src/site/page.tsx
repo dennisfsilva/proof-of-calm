@@ -82,3 +82,6 @@ export function WaysOn({ label, ways }: { label: string; ways: readonly Way[] })
     </nav>
   );
 }
+
+/** For the mark <nw> in a message: words that stay on one line, such as a verb and its pronoun («Abre-o»). */
+export const together = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;

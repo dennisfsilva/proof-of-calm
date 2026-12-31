@@ -296,6 +296,11 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
     expect(links[0]).not.toMatch(/ (download|target|rel)\b/);
   });
 
+  it('keeps a verb and its pronoun on one line in the words on printing and on the calendar', () => {
+    const kept = [...page.matchAll(/<span class="whitespace-nowrap">(.*?)<\/span>/g)].map(([, word]) => word);
+    expect(kept).toEqual({ en: ['print it', 'Open it'], 'pt-PT': ['imprime-a', 'Abre-o'] }[language]);
+  });
+
   it('boots the print island once the build gives it, and no script without it', () => {
     expect(document(language)).not.toContain('<script');
     const entry = '/assets/islands/print-ABCDEFGH.js';

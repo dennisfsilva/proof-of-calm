@@ -9,7 +9,7 @@ import { PRINT_BUTTON } from '../../lib/site/print-button';
 import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { OpeningDay } from './opening-day';
-import { ACROSS, PageMain } from './page';
+import { ACROSS, PageMain, together } from './page';
 import { SharesQuestion } from './question';
 
 // What to keep for crypto tax in Portugal (docs/UX.md §12): a list to tick, on the browser's own checkboxes, so it works
@@ -149,7 +149,7 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
         }
       >
         <div className="grid gap-3.5 min-[56.25rem]:col-start-2 min-[56.25rem]:grid-cols-[1fr_auto] min-[56.25rem]:items-center min-[56.25rem]:gap-8 print:hidden">
-          <p className="wrap-break-word max-w-[34em] text-pretty text-[1rem]">{t('ticks')}</p>
+          <p className="wrap-break-word max-w-[34em] text-pretty text-[1rem]">{t.rich('ticks', { nw: together })}</p>
           <button type="button" {...{ [PRINT_BUTTON]: true }} className={PRINT}>
             {t('print')}
           </button>
