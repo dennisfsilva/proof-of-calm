@@ -65,7 +65,7 @@ describe('the frame of the public site', () => {
     for (const language of ['en', 'pt-PT'] as const) expect(risk(language)?.attributes).not.toMatch(/hreflang/i);
   });
 
-  it('links the same page in the other language, and the front page where there is none', () => {
+  it('links the same page in the other language, and the front page where that page is not built', () => {
     const link = (href: string, language: string) =>
       expect.objectContaining({ href, attributes: expect.stringMatching(new RegExp(` lang="${language}"`)) });
     // The nav of the header and the last one of the foot end with it.
@@ -83,6 +83,19 @@ describe('the frame of the public site', () => {
     expect(otherOf(null, 'pt-PT')[0]).toEqual(link('/', 'en'));
     for (const each of [...ends(null, 'en'), ...ends('risk', 'en')])
       expect(each?.attributes).toMatch(/hreflang="pt-PT"/i);
+  });
+
+  it('names no other language on a page that has no address in it, and no nav is left empty', () => {
+    for (const answer of ['answer-yes', 'answer-no'] as const) {
+      const html = frame(answer, 'pt-PT');
+      expect(html, answer).not.toMatch(/hreflang|English/i);
+      expect(labels(html), answer).toEqual([
+        ['Para o IRS', ['O que guardar']],
+        ['Mais páginas', ['Risco', 'Contacto', 'Privacidade']],
+      ]);
+    }
+    buildAll();
+    expect(labels(frame('answer-yes', 'pt-PT'))[0]).toEqual(['Este site', ['Preço', 'Ajuda']]);
   });
 
   it('marks the page being read', () => {

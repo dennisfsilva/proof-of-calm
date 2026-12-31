@@ -2,7 +2,15 @@ import { BRAND } from '@proofofcalm/app/lib/brand';
 import { Mark } from '@proofofcalm/ui/components/mark';
 import { TextLink } from '@proofofcalm/ui/components/text-link';
 import type { ReactNode } from 'react';
-import { frontPage, type LegalSlug, legalPath, type PageLanguage, type PageName, pageLink } from '../../lib/site/pages';
+import {
+  frontPage,
+  type LegalSlug,
+  legalPath,
+  type PageLanguage,
+  type PageName,
+  pageLink,
+  pagePath,
+} from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
 
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
@@ -74,6 +82,9 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
     owed('privacy'),
   ];
   const other = OTHER[language];
+  // A page with no address in the other language, as the two answers about shares and ETFs, names no other language.
+  const alone = page !== null && pagePath(page, other.language) === null;
+  const first = [...pricing, ...built('help', t('frame.help'), 'max-[56.25rem]:hidden')];
   const otherLanguage = (className: string) => (
     <TextLink
       quiet
@@ -96,13 +107,15 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
           <Mark size={30} />
           {BRAND.name}
         </a>
-        <nav
-          aria-label={t('frame.nav')}
-          className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7"
-        >
-          <Links quiet links={[...pricing, ...built('help', t('frame.help'), 'max-[56.25rem]:hidden')]} />
-          {otherLanguage(HEADER_LINK)}
-        </nav>
+        {(first.length > 0 || !alone) && (
+          <nav
+            aria-label={t('frame.nav')}
+            className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7"
+          >
+            <Links quiet links={first} />
+            {!alone && otherLanguage(HEADER_LINK)}
+          </nav>
+        )}
       </header>
       {children}
       <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10">
@@ -123,7 +136,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
             )}
             <nav aria-label={t('frame.more')} className="flex flex-wrap gap-x-5.5 min-[56.25rem]:justify-end">
               <Links quiet={false} links={more} />
-              {otherLanguage(FOOT_LINK)}
+              {!alone && otherLanguage(FOOT_LINK)}
             </nav>
           </div>
         </div>
