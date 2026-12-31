@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { LINKS } from './long-text';
 
 // What stands between the header and the foot of a page of the public site: its title, one sentence, and the rest. One
-// column on a phone; from 900 px the title stands over both columns and the rest keeps to the right one.
+// column on a phone; from 900 px the title stands over both columns and the rest keeps to the right one. On
+// paper it is one column again, with its sizes in points.
 
 /**
  * The title's size at any width and any size of text. It is never wider than a tenth of the window, so that a long
@@ -30,25 +31,29 @@ export function PageMain({ title, lead, note, aside, wide = false, children }: P
   return (
     <main
       id="main"
-      className="grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5"
+      className="grid flex-1 grid-cols-1 content-start px-pad pt-6.5 min-[56.25rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[56.25rem]:pt-8.5 print:block print:p-0"
     >
       <h1
-        className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2`}
+        className={`${TITLE} wrap-break-word -ml-[0.02em] text-balance leading-(--type-page-leading) tracking-(--type-page-tracking) min-[56.25rem]:col-span-2 print:text-[26pt]`}
       >
         {title}
       </h1>
       <p
-        className={`${LINKS} wrap-break-word mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em]`}
+        className={`${LINKS} wrap-break-word mt-4 text-pretty font-serif text-intro min-[56.25rem]:col-start-2 min-[56.25rem]:mt-6.5 min-[56.25rem]:max-w-[27em] print:mt-2 print:max-w-none print:text-[13pt]`}
       >
         {lead}
       </p>
       {note && (
-        <div className="mt-3 min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-2 min-[56.25rem]:mt-8.5 min-[56.25rem]:pr-12">
+        <div className="mt-3 min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-2 min-[56.25rem]:mt-8.5 min-[56.25rem]:pr-12 print:mt-1.5 print:pr-0">
           {note}
         </div>
       )}
       {aside && <div className="min-[56.25rem]:col-start-1 min-[56.25rem]:row-start-3">{aside}</div>}
-      <div className={`mt-8.5 min-[56.25rem]:mt-11 ${wide ? ACROSS : 'min-[56.25rem]:col-start-2'}`}>{children}</div>
+      <div
+        className={`mt-8.5 min-[56.25rem]:mt-11 print:mt-4.5 print:block ${wide ? ACROSS : 'min-[56.25rem]:col-start-2'}`}
+      >
+        {children}
+      </div>
     </main>
   );
 }

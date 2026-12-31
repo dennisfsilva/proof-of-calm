@@ -38,7 +38,7 @@ const occurrences = (text: string, part: string) => text.split(part).length - 1;
  * The record island's outputs, as metafile keys: those the page loads with the entry (its static imports, followed
  * through), and those only "Read a file" loads (reachable only through a dynamic import).
  */
-function islandOutputs(island: 'record' | 'keep') {
+function islandOutputs(island: 'record' | 'keep' | 'print') {
   const { outputs } = result.metafile;
   const source = `src/site/islands/${island}.ts`;
   const entry = Object.keys(outputs).find((key) => outputs[key]?.entryPoint === source) ?? '';
@@ -83,20 +83,23 @@ const READ_A_FILE_BUDGET = 13_312;
 const recordOutputs = () => islandOutputs('record');
 
 type Assertions = Record<string, [string, { maxNumericValue?: number }]>;
-/** The keep page's script budget in lighthouserc.json, which Lighthouse compares with the bytes Vercel serves. */
-const KEEP_BUDGET = (
+const { assertMatrix } = (
   JSON.parse(readFileSync(join(root, 'lighthouserc.json'), 'utf8')) as {
     ci: { assert: { assertMatrix: { matchingUrlPattern: string; assertions: Assertions }[] } };
   }
-).ci.assert.assertMatrix.find((each) => each.matchingUrlPattern === '/en/keep$')?.assertions[
-  'resource-summary:script:size'
-]?.[1].maxNumericValue;
+).ci.assert;
+/** A page's script budget in lighthouserc.json, which Lighthouse compares with the bytes Vercel serves. */
+const scriptBudget = (pattern: string) =>
+  assertMatrix.find((each) => each.matchingUrlPattern === pattern)?.assertions['resource-summary:script:size']?.[1]
+    .maxNumericValue ?? 0;
+const KEEP_BUDGET = scriptBudget('/en/keep$');
+const PRINT_BUDGET = scriptBudget('/en/what-to-keep$');
 
 // The holding-date tool's island (ADR-0045 Deviations of 2026-11-15; docs/research/holding-date-tool.md): its own
 // esbuild bundle, so it never joins Today's chunk, and it carries the tool's pure half alone.
 describe('bundleIslands', () => {
   it('writes each island under /assets/islands/ with a hashed name', () => {
-    for (const island of ['holding-date', 'record', 'keep'] as const) {
+    for (const island of ['holding-date', 'record', 'keep', 'print'] as const) {
       expect(result.entries[island]).toMatch(new RegExp(`^/assets/islands/${island}-[A-Z0-9]{8}\\.js$`));
       expect(outputOf(island).code.length).toBeGreaterThan(0);
     }
@@ -248,6 +251,32 @@ describe('bundleIslands', () => {
     );
     expect(KEEP_BUDGET).toBeGreaterThan(0);
     // Lighthouse counts what the press loads too only if it ran the press; the budget holds both, as the page can.
-    expect(q3 + brotli(lazy, 3)).toBeLessThanOrEqual(KEEP_BUDGET ?? 0);
+    expect(q3 + brotli(lazy, 3)).toBeLessThanOrEqual(KEEP_BUDGET);
+  });
+
+  // The island of What to keep (docs/UX.md §12): it shows the button that prints the list, and prints on its press.
+  it('makes the print island one file of its own source and the name it shares with the page, with no React', () => {
+    const { onLoad, lazy, listed } = islandOutputs('print');
+    expect([onLoad.length, lazy.length]).toEqual([1, 0]);
+    expect(
+      listed(onLoad)
+        .map((each) => each.replace(/^.*: /, ''))
+        .sort(),
+    ).toEqual(['lib/site/print-button.ts', 'src/site/islands/print.ts']);
+  });
+
+  it('asks the network for nothing, stores nothing, reads no clock and writes no markup in the print island', () => {
+    const { code } = outputOf('print');
+    expect(occurrences(code, 'print()'), 'print').toBe(1);
+    expect(code).not.toMatch(/fetch|sendBeacon|XMLHttpRequest|import\b|https?:/);
+    expect(code).not.toMatch(/Storage|indexedDB|cookie|caches|Date|HTML|\.style/);
+  });
+
+  it('keeps the print island within its script budget at brotli q3, what Vercel serves', () => {
+    const { onLoad } = islandOutputs('print');
+    const [q3 = 0, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(onLoad, quality));
+    console.info(`print island: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B`);
+    expect(PRINT_BUDGET).toBeGreaterThan(0);
+    expect(q3).toBeLessThanOrEqual(PRINT_BUDGET);
   });
 });

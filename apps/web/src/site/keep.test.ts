@@ -2,7 +2,7 @@ import { loadProfile } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PAGES, type PageLanguage, type PageName, type PageRow } from '../../lib/site/pages';
-import { loadSiteData, renderSitePage } from './render';
+import { calendarFiles, loadSiteData, renderSitePage } from './render';
 
 // The page "What to keep" (docs/UX.md §12) in both languages. Its words are held whole: each is a tax fact or a promise
 // the page makes, so a change of one word is a change of this file as well.
@@ -143,7 +143,8 @@ const WORDS = {
       'What to ask each crypto exchange for, and what to write down for every purchase, sale, and transfer, before you file your tax return in Portugal.',
     lead: 'First, one file with the full history from each exchange. It may already hold much of the rest: the list is there to see what is missing. It is a chore once. After that you only add the latest year.',
     checked: 'The Portuguese tax rules behind this list were checked on 5 November 2026.',
-    ticks: 'The ticks go when you close the page.',
+    ticks: 'The ticks go when you close the page. To keep the list, print it: two sheets.',
+    print: 'Print the list',
     steps: [
       'Where to find it',
       'Kraken',
@@ -154,6 +155,8 @@ const WORDS = {
       'At another exchange, look for “history”, “statements” or “export”.',
     ],
     app: 'The app opens on 1 April 2027. It will read the files from Kraken and Trade Republic. For what you bought elsewhere, the day and what you paid are enough to begin.',
+    calendar: 'Add 1 April to a calendar',
+    file: 'A small file. Open it to add the day to your calendar. No email.',
     guide: 'What is taxed and what is declared is in the guide to tax in Portugal.',
   },
   'pt-PT': {
@@ -162,7 +165,8 @@ const WORDS = {
       'O que pedir a cada corretora de cripto e o que anotar de cada compra, de cada venda e de cada transferência, antes de entregar a declaração de IRS.',
     lead: 'Primeiro, um ficheiro com o histórico completo de cada corretora. Pode já trazer boa parte do resto: a lista serve para ver o que falta. Dá trabalho uma vez. Depois é só juntar mais um ano.',
     checked: 'As regras do IRS em que esta lista se baseia foram verificadas a 5 de novembro de 2026.',
-    ticks: 'As marcas desaparecem quando fechas a página.',
+    ticks: 'As marcas desaparecem quando fechas a página. Para ficares com a lista, imprime-a: são duas folhas.',
+    print: 'Imprimir a lista',
     steps: [
       'Onde o encontrar',
       'Kraken',
@@ -173,6 +177,8 @@ const WORDS = {
       'Noutra corretora, procura por «histórico», «extrato» ou «exportar».',
     ],
     app: 'A aplicação abre a 1 de abril de 2027. Vai ler os ficheiros da Kraken e da Trade Republic. Do que compraste noutros sítios, para começar, bastam o dia e o que pagaste.',
+    calendar: 'Pôr o 1 de abril no calendário',
+    file: 'Um ficheiro pequeno. Abre-o para pôr o dia no calendário. Sem email.',
     guide: 'O que paga IRS e o que se declara está no guia do IRS.',
   },
 } as const;
@@ -183,6 +189,28 @@ const build = (name: PageName, built: readonly PageLanguage[]) => {
 };
 afterEach(() => {
   for (const [name, built] of WAS) build(name, built);
+});
+
+describe('the calendar files', () => {
+  const EVENT = {
+    en: [
+      'Proof of Calm opens',
+      'You saved this day from the website of Proof of Calm, a private record of the crypto you buy. The app opens today. The record is free and needs no account.',
+      'https://proofofcalm.com/',
+    ],
+    'pt-PT': [
+      'Abertura do Proof of Calm',
+      'Guardaste este dia a partir do site do Proof of Calm, um registo privado da cripto que compras. A aplicação abre hoje. O registo é grátis e não precisa de conta.',
+      'https://proofofcalm.com/pt/record',
+    ],
+  } as const;
+
+  it.each([0, 1])('says the approved words in the file of language %i, then the address', (index) => {
+    const lines = (calendarFiles()[index]?.text ?? '').replaceAll('\r\n ', '').replaceAll('\\,', ',').split('\r\n');
+    const [title, words, address] = EVENT[LANGUAGES[index] ?? 'en'];
+    expect(lines).toContain(`SUMMARY:${title}`);
+    expect(lines).toContain(`DESCRIPTION:${words}\\n${address}`);
+  });
 });
 
 const LABEL = /<label.*?<\/label>/gs;
@@ -215,7 +243,8 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
 
   it('says its title, its lead, the day the rules were checked and what becomes of the ticks, in that order', () => {
     const said = text(page);
-    const order = [words.title, words.lead, words.checked, words.ticks, GROUPS[language][0][0], words.app];
+    const { title, lead, checked, ticks, print, app, calendar, file } = words;
+    const order = [title, lead, checked, ticks, print, GROUPS[language][0][0], app, calendar, file];
     const places = order.map((sentence) => said.indexOf(sentence));
     expect(places).not.toContain(-1);
     expect(places).toEqual(places.toSorted((a, b) => a - b));
@@ -251,8 +280,36 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
     expect(whole).toContain(`<a href="${guide}"`);
   });
 
-  it('asks for nothing: no script, button, form or link to another site, and no style the CSP would refuse', () => {
-    expect(page).not.toMatch(/<(button|form|script)\b/);
+  it('has one button, which prints, and which stands unseen and out of reach until the island is there', () => {
+    const [button = '', ...others] = page.match(/<button.*?<\/button>/gs) ?? [];
+    expect(others).toEqual([]);
+    expect(text(button)).toBe(words.print);
+    expect(button).toContain('type="button"');
+    expect(button).toContain('data-print="true"');
+    expect(button).toMatch(/class="[^"]*(?<![:\w-])invisible\b[^"]*data-ready:visible/);
+  });
+
+  it('leads to the file of the day the app opens, in its own language and by a plain link', () => {
+    const file = { en: '/1-april-2027.ics', 'pt-PT': '/1-de-abril-de-2027.ics' }[language];
+    const links = (page.match(/<a\b[^>]*>/g) ?? []).filter((link) => link.includes(`href="${file}"`));
+    expect(links).toHaveLength(1);
+    expect(links[0]).not.toMatch(/ (download|target|rel)\b/);
+  });
+
+  it('boots the print island once the build gives it, and no script without it', () => {
+    expect(document(language)).not.toContain('<script');
+    const entry = '/assets/islands/print-ABCDEFGH.js';
+    const entries = { 'holding-date': '', record: '', keep: '', print: entry };
+    const html = renderSitePage(
+      FILE[language],
+      { planner: [], site: [] },
+      { ...data, islands: { boot: 'BOOT', entries } },
+    );
+    expect(html.match(/<script.*?<\/script>/gs)).toEqual([`<script data-entry="${entry}">BOOT</script>`]);
+  });
+
+  it('asks for nothing: no form, script in the page itself or link to another site, and no style the CSP would refuse', () => {
+    expect(page).not.toMatch(/<(form|script)\b/);
     // The calendar file, and under the Portuguese page the two answers to the question (question.test.ts).
     const links = [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, href]) => href);
     expect(links).toEqual(
