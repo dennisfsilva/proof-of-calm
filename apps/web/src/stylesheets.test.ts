@@ -1,0 +1,205 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
+import type { CalendarDate } from '@proofofcalm/core';
+import ts from 'typescript';
+import { describe, expect, it } from 'vitest';
+import { guideFiles } from '../scripts/guide-files';
+import { loadSiteData, renderSitePage, sitePages } from './site/render';
+
+// The planner's stylesheet holds the classes of the files that app.css names, and a page of the approved look adds
+// nothing to it (docs/DESIGN.md §3). Tailwind reports neither a file that is missing from the list nor a path that
+// leads nowhere: the class is gone from the page without a word. Which page has which look is read from the code that
+// renders it: a function whose every result says `look: 'site'` renders a page in the approved look.
+const SRC = import.meta.dirname;
+const WEB = join(SRC, '..');
+const RENDER = join(SRC, 'site', 'render.tsx');
+const name = (file: string) => relative(WEB, file).replaceAll('\\', '/');
+
+const sheet = readFileSync(join(SRC, 'app.css'), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//g, '');
+const rules = [...sheet.matchAll(/@source (not )?"([^"]+)";/g)].map(([, not, path = '']) => ({ not: !!not, path }));
+/** `{a,b}` written out, as files of this package; the folders of other packages are left as they stand. */
+const written = (path: string): string[] => {
+  const [, before = '', names = '', after = ''] = /^([^{]*)\{([^}]*)\}(.*)$/.exec(path) ?? [];
+  return (names ? names.split(',').map((one) => `${before}${one}${after}`) : [path]).map((one) => join(SRC, one));
+};
+const listed = rules
+  .filter(({ not }) => !not)
+  .flatMap(({ path }) => written(path))
+  .filter((file) => !name(file).startsWith('..'));
+
+type Import = { file: string | undefined; name: string };
+type Module = { declared: Map<string, ts.Node>; imported: Map<string, Import> };
+const modules = new Map<string, Module>();
+
+/** The file of this package that an import names; none for a package's or a file of data. */
+function resolved(from: string, specifier: string): string | undefined {
+  if (!specifier.startsWith('.') || /\.(?:json|css)$/.test(specifier)) return undefined;
+  const path = join(dirname(from), specifier);
+  const paths = /\.tsx?$/.test(path) ? [path] : [`${path}.ts`, `${path}.tsx`, join(path, 'index.ts')];
+  const file = paths.find((one) => existsSync(one));
+  if (!file) throw new Error(`${name(from)} imports ${specifier}, which this test cannot find`);
+  return file;
+}
+
+/** What a file declares at its top level, and what it imports or hands on from another file. */
+function read(file: string): Module {
+  const known = modules.get(file);
+  if (known) return known;
+  const module: Module = { declared: new Map(), imported: new Map() };
+  modules.set(file, module);
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const statement of source.statements) {
+    if (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) {
+      const from = statement.moduleSpecifier;
+      if (!from || !ts.isStringLiteral(from)) continue;
+      const target = resolved(file, from.text);
+      const clause = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : statement.exportClause;
+      if (!clause || !(ts.isNamedImports(clause) || ts.isNamedExports(clause))) {
+        if (target) throw new Error(`${name(file)}: this test follows imports by name alone, not ${from.text}`);
+        continue;
+      }
+      for (const each of clause.elements)
+        module.imported.set(each.name.text, { file: target, name: (each.propertyName ?? each.name).text });
+    } else if (ts.isVariableStatement(statement)) {
+      for (const one of statement.declarationList.declarations) {
+        if (!ts.isIdentifier(one.name)) throw new Error(`${name(file)}: this test reads no pattern at the top level`);
+        module.declared.set(one.name.text, one);
+      }
+    } else if (ts.isFunctionDeclaration(statement) && statement.name) {
+      module.declared.set(statement.name.text, statement);
+    }
+  }
+  return module;
+}
+
+/** The expressions a function gives back, its inner functions aside. */
+function results(fn: ts.FunctionLikeDeclaration): ts.Expression[] {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found: ts.Expression[] = [];
+  ts.forEachChild(fn.body, function look(node) {
+    if (ts.isReturnStatement(node) && node.expression) found.push(node.expression);
+    else if (!ts.isFunctionLike(node)) ts.forEachChild(node, look);
+  });
+  return found;
+}
+
+const isFunction = (node: ts.Node): node is ts.FunctionLikeDeclaration =>
+  ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node);
+
+/** Whether every result of a function is a page in the approved look: it says so, or a function that does gives it. */
+function rendersApproved(file: string, fn: ts.FunctionLikeDeclaration): boolean {
+  const given = results(fn);
+  return (
+    given.length > 0 &&
+    given.every((result) => {
+      const value = ts.isParenthesizedExpression(result) ? result.expression : result;
+      if (ts.isObjectLiteralExpression(value))
+        return value.properties.some((each) => /^look: 'site'$/.test(each.getText()));
+      if (!ts.isCallExpression(value) || !ts.isIdentifier(value.expression)) return false;
+      const called = read(file).declared.get(value.expression.text);
+      const inner = called && ts.isVariableDeclaration(called) ? called.initializer : called;
+      return inner !== undefined && inner !== fn && isFunction(inner) && rendersApproved(file, inner);
+    })
+  );
+}
+
+/** The files of this package whose code a page in the planner's look runs, from `renderSitePage` down. */
+function reached(): string[] {
+  const files = new Set<string>();
+  const seen = new Set<string>();
+  const visit = (file: string, wanted: string) => {
+    if (seen.has(`${file} ${wanted}`)) return;
+    seen.add(`${file} ${wanted}`);
+    const { declared, imported } = read(file);
+    const node = declared.get(wanted);
+    const from = imported.get(wanted);
+    if (from?.file) visit(from.file, from.name);
+    if (node) walk(file, node);
+  };
+  const walk = (file: string, node: ts.Node) => {
+    if (ts.isTypeNode(node) || (isFunction(node) && rendersApproved(file, node))) return;
+    if (isFunction(node) || ts.isVariableDeclaration(node)) files.add(file);
+    if (ts.isIdentifier(node)) visit(file, node.text);
+    else if (ts.isPropertyAccessExpression(node)) walk(file, node.expression);
+    else if (ts.isPropertyAssignment(node)) walk(file, node.initializer);
+    else ts.forEachChild(node, (child) => walk(file, child));
+  };
+  visit(RENDER, 'renderSitePage');
+  return [...files];
+}
+
+const files = reached();
+
+const index: unknown = JSON.parse(readFileSync(join(WEB, '../../packages/data/prices/index.json'), 'utf8'));
+// Each island by the name of its source, so that a page's boot script says which one it loads.
+const entries = { 'holding-date': 'holding-date', record: 'record', keep: 'keep', print: 'print' };
+const data = await loadSiteData('2026-10-20' as CalendarDate, { boot: '', entries }, index, guideFiles());
+/** The pages in the planner's look, as the build writes them. */
+const pages = sitePages(data)
+  .map((page) => renderSitePage(page, { planner: [], site: [] }, data))
+  .filter((html) => html.includes('data-look="planner"'));
+/** Every value that the pages give an attribute. */
+const values = (attribute: string) => [
+  ...new Set(
+    pages.flatMap((html) =>
+      [...html.matchAll(new RegExp(` ${attribute}="([^"]*)"`, 'g'))].map(([, value = '']) =>
+        value.replaceAll('&gt;', '>').replaceAll('&amp;', '&'),
+      ),
+    ),
+  ),
+];
+
+/** The planner's entry and the islands those pages load, with every file of this package they import. */
+function scripts(): string[] {
+  const queue = [join(SRC, 'main.tsx'), ...values('data-entry').map((one) => join(SRC, 'site/islands', `${one}.ts`))];
+  for (const file of queue)
+    for (const [, specifier = ''] of readFileSync(file, 'utf8').matchAll(/(?:from |import |import\()'([^']+)'/g)) {
+      const next = resolved(file, specifier);
+      if (next && !queue.includes(next)) queue.push(next);
+    }
+  return queue;
+}
+
+describe('the files of this package that the planner’s stylesheet reads', () => {
+  it('are the planner’s document and entry, and the files its pages are made of', () => {
+    // Markup stands in .tsx files alone here, which the next case holds.
+    const markup = files.filter((file) => file.endsWith('.tsx')).map(name);
+    expect(markup).toContain('src/site/layout.tsx');
+    expect(listed.map(name).sort()).toEqual(['planner.html', 'src/main.tsx', ...markup].sort());
+  });
+
+  it('leave out no file that writes a class: none of the others does', () => {
+    expect(scripts().map(name)).toContain('src/site/islands/record-chart.ts');
+    const others = [...files, ...scripts()].filter((file) => !listed.includes(file));
+    expect(others.filter((file) => /className|classList|class=/.test(readFileSync(file, 'utf8'))).map(name)).toEqual(
+      [],
+    );
+  });
+
+  it('are all there', () => {
+    expect(listed.filter((file) => !existsSync(file)).map(name)).toEqual([]);
+  });
+
+  it('are let in after the folder is left out, since the other way round none is read', () => {
+    const own = rules.filter(({ path }) => !path.startsWith('../../../'));
+    expect(own[0]).toEqual({ not: true, path: '../' });
+    expect(own.slice(1).filter(({ not }) => not)).toEqual([]);
+  });
+
+  it('hold every class that a page in the planner’s look has from this package', () => {
+    expect(pages.length).toBeGreaterThan(20);
+    // The product's files, all of them, and those of packages/ui that planner-sources.css lets in.
+    const inUi = readFileSync(join(WEB, '../../packages/ui/src/styles/planner-sources.css'), 'utf8').split(/[^\w-]+/);
+    const shared = ['app', 'ui'].flatMap((one) => {
+      const root = join(WEB, '../../packages', one, 'src');
+      return readdirSync(root, { recursive: true, encoding: 'utf8' })
+        .filter((file) => /(?<!\.(?:stories|test|testing))\.tsx?$/.test(file))
+        .filter((file) => one === 'app' || inUi.includes(basename(file).replace(/\.tsx?$/, '')))
+        .map((file) => join(root, file));
+    });
+    const words = new Set([...listed, ...shared].flatMap((file) => readFileSync(file, 'utf8').split(/[\s"'`]+/)));
+    const classes = new Set(values('class').flatMap((all) => all.split(' ')));
+    expect([...classes].filter((one) => !words.has(one))).toEqual([]);
+  });
+});
