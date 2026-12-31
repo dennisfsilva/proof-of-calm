@@ -56,6 +56,16 @@
       "document": "A year as a document",
       "p1": "What happened in one year, line by line, on clean pages: for a folder, a bank or an accountant. Units that are only an estimate are left out."
     },
+    "sheet": {
+      "sample": "Sample data, not yours.",
+      "title": "Record of {year}",
+      "span": "{count} entries, 1\u00a0January to 31\u00a0December",
+      "date": "Date",
+      "entry": "Entry",
+      "units": "Units",
+      "bought": "Bought",
+      "sold": "Sold"
+    },
     "questions": {
       "title": "Fair questions",
       "free": {

@@ -173,9 +173,9 @@ answers; the owner's yes to the pull request that brings them is the yes to them
 ## Built differently since 31 December 2026, and not yet seen by the owner
 
 The drawing keeps the words the owner approved; the page What to keep, four places of Privacy, seven places of Help,
-six of About and three of Pricing have the words below, and Pricing lacks its sample. They are listed for the owner in
-#879 and, for Help, About, Pricing and the fourth place of Privacy, in #880. The words around the strip and the chart
-stand in `packages/app/src/lib/worth`, and no page shows them yet.
+six of About and three of Pricing have the words below. They are listed for the owner in #879 and, for Help, About,
+Pricing and the fourth place of Privacy, in #880. The words around the strip and the chart stand in
+`packages/app/src/lib/worth`, and no page shows them yet.
 
 | Where | The page says | The drawing says | Why |
 |---|---|---|---|
@@ -208,7 +208,6 @@ stand in `packages/app/src/lib/worth`, and no page shows them yet.
 | Privacy, "What is counted", the item on `/en/price` and `/pt/price` | "the old price page, /en/price and /pt/price" «a antiga página de preços, /en/price e /pt/price» | "the price page" «a página de preços» | Pricing is counted now, and two price pages in one list read like a slip |
 | Pricing, the first line under "Free" | "Every purchase, sale and transfer of your crypto" «Todas as compras, vendas e transferências de cripto» | "Every purchase, sale and transfer" «Todas as compras, vendas e transferências» | Nowhere else does the page say what the record is a record of |
 | Pricing, the second line under "Free" | "A stripe for each purchase, how long you have held it, and the chart" «Uma risca por compra, há quanto tempo a tens e o gráfico» | "The strip, the chart and how long everything has been held" «A faixa, o gráfico e há quanto tempo está tudo guardado» | Whoever reads this page has not seen the strip yet, and the drawn Portuguese says how long the files have been kept |
-| Pricing, "What is in Plus" | The heading and its text, with no sheet | The first page of a year as a document, on sample data | The sample is a branch of its own (planned: M4) |
 | Pricing, "How do two devices stay in step?", how its answer begins | "At first they do not: a backup file carries the record from one to the other." «De início, só num de cada vez: um ficheiro de cópia leva-o de um para o outro.» | "At first, with a backup file." «De início, com um ficheiro de cópia.» | The drawn words say that they do stay in step. The screen "Move to another device" says that the two records do not follow each other (`docs/UX.md`) |
 | Under the strip, several purchases that were all made today | "All your purchases are from today." «As tuas compras são todas de hoje.» | "All of them are from today." «São todas de hoje.» | "All of them" stood alone under the strip, and nothing said of what |
 | A stripe, what a screen reader says, for a month too | The three lines of a raised stripe, in their order: "Bitcoin, held for 6 years, 9 months. Bought 13 March 2020 for €1,000.00." «Bitcoin, contigo há 6 anos e 9 meses. Compra de 13 de março de 2020, por 1000,00 €.» | Words of its own: "Bitcoin. 6 years, 9 months. Bought 13 March 2020, €1,000.00." «Bitcoin. 6 anos e 9 meses. Comprada a 13 de março de 2020, 1000,00 €.» | The person who listens hears the same words, in the same order, as the person who looks |

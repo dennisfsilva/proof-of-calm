@@ -2094,5 +2094,5 @@ D8) once `PUBLISH.display` is on.
   nobody needs a price offline, so the page goes to the network like the old price page, each opening is counted, and
   offline it shows the offline page. A browser that still runs the worker from before keeps a copy, with the error in the
   count that the two answers have above. The page has a layout of its own and not `PageMain`, and takes the rule on
-  hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document is not on
-  it yet (planned: M4).
+  hyphens from the same constant, `HYPHENS` in `apps/web/src/site/page.tsx`. The sample of a year as a document
+  (`apps/web/src/site/year-document.tsx`) followed in a change of its own.

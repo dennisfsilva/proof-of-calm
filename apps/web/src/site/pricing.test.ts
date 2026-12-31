@@ -6,8 +6,9 @@ import en from '../../messages/en.json';
 import pt from '../../messages/pt-PT.json';
 import { PageMain } from './page';
 import { PricingPage } from './pricing';
+import { YearDocument } from './year-document';
 
-// Pricing before the app opens (docs/UX.md §3): what is free, what Plus holds, and four questions.
+// Pricing before the app opens (docs/UX.md §3): what is free, what Plus holds, a sample of it, and four questions.
 
 const LANGUAGES = ['en', 'pt-PT'] as const;
 type Language = (typeof LANGUAGES)[number];
@@ -94,8 +95,10 @@ const QUESTIONS = {
 } as const;
 
 describe.each(LANGUAGES)('Pricing in %s', (language) => {
-  it('says what is free, what Plus is and that it is not on sale, then the questions, in order', () => {
-    expect(lines(main(language))).toEqual([...OFFERS[language], ...QUESTIONS[language]]);
+  it('says what is free, what Plus is and that it is not on sale, then the sample and the questions, in order', () => {
+    const sheet = lines(renderToStaticMarkup(createElement(YearDocument, { language })));
+    expect(sheet).toHaveLength(36);
+    expect(lines(main(language))).toEqual([...OFFERS[language], ...sheet, ...QUESTIONS[language]]);
   });
 
   it('sells nothing: no button, no form, no field, no link, and nothing on what a sale would take', () => {
@@ -109,7 +112,7 @@ describe.each(LANGUAGES)('Pricing in %s', (language) => {
     expect(words.match(/39/g)).toHaveLength(1);
     expect(words).not.toMatch(/\bVAT\b|\bIVA\b/);
     expect(main(language)).toContain(language === 'en' ? '€39' : '39\u00a0€');
-    // The words hold no sum of their own: the price is one constant.
+    // The words hold no sum of their own: the price is one constant, and the sheet is the sample's.
     const { pricing } = language === 'en' ? en : pt;
     expect(JSON.stringify(pricing)).not.toMatch(/39|€|\d[.,]\d/);
   });

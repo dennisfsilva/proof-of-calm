@@ -90,9 +90,9 @@ It shows the thing before it asks for anything. In order:
 
 ### The other pages
 
-- **Pricing.** What is free, what Plus holds, both parts of Plus shown on sample data, four fair questions. The page
-  stands without the sample of the year as a document, which follows (planned: M4). While
-  nothing can be bought it says so beside the price. "Before you sell" stays off the page until its legal read is clear
+- **Pricing.** What is free, what Plus holds, both parts of Plus shown on sample data, four fair questions. The year
+  as a document is shown by its first page, made of the sample's entries of one year, and says first that it is sample
+  data. While nothing can be bought it says so beside the price. "Before you sell" stays off the page until its legal read is clear
   (`docs/PRODUCT.md` §6), and then says "At first in Portugal only".
 - **What to keep.** What a person needs from each exchange before the tax season, as a list one can tick, ending in the
   import or in a first purchase. A button prints it on two sheets of A4, with the ticks as they stand; before the app
