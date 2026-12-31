@@ -160,7 +160,8 @@ function readBasis(comments: readonly Line[], report: Report): string[] {
       const [, words = '', list] = LISTED.exec(item) ?? ['', item];
       const says = /\bour own\b/.test(words);
       if (list ? words !== '' && !isPlain(words) : !says || !isPlain(words)) {
-        const forms = 'T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two';
+        const forms =
+          'T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two; figures, acronyms and signs go in ( )';
         report(at, `"${item}" is not read in a comment; write ${forms}`);
       }
       for (const passage of list?.split(', ') ?? []) passages.add(passage);
