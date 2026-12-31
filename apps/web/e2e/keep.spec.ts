@@ -11,7 +11,7 @@ const EN = {
   title: 'What to keep for crypto tax',
   first: 'The whole history, from the first day',
   reason: 'A sale takes the oldest purchases first, so the early years count too.',
-  checked: 'The tax rules behind this list were checked on 5 November 2026.',
+  checked: 'The Portuguese tax rules behind this list were checked on 5 November 2026.',
   opens: 'The app opens on 1 April 2027.',
   contact: 'Contact',
 };
