@@ -47,7 +47,7 @@ Tokens that are securities, and unique, non-fungible tokens, are outside the rul
 
 ### How we count the days <!-- #g-count -->
 
-We count the day after the purchase as day 1, and every day of the calendar after it, weekends and holidays too. Bought on 1 March 2026, a purchase turns 365 days old on 1 March 2027.
+We count the day after the purchase as day 1, and every day of the calendar after it, weekends and holidays too. Bought on 1 March 2026, a purchase turns 365 days old on 1 March 2027.
 <!-- about our own count -->
 
 With a 29 February in between, a purchase turns 365 days old one day before it is a year old: one of 3 January 2024 did so on 2 January 2025.
@@ -187,8 +187,8 @@ The sale takes the purchase of 1 March 2026, held for 184 days: a gain of €
 
 ## Losses <!-- #g-loss -->
 
-A loss before 365 days is set against the same person’s gains of the same year, on crypto and on securities such as shares. What is left goes to the next 5 years only if you choose [englobamento](#g-rate). A loss does not count when the other side is taxed in a place on Portugal’s low-tax list.
-<!-- G3.q2, G3.q8, G3.q21, G7.q1, G7.q2, G7.q3, T1.q1, V10 -->
+A loss before 365 days is set against the same person’s gains of the same year, on crypto and on securities such as shares. So is a loss at any time, if one side does not meet [the conditions](#g-conditions). What is left goes to the next 5 years only if you choose [englobamento](#g-rate). A loss does not count when the other side is taxed in a place on Portugal’s low-tax list.
+<!-- G3.q2, G3.q8, G3.q21, G7.q1, G7.q2, G7.q3, T1.q1, T1.q3, V10 -->
 
 ## Staking, rewards, and gifts <!-- #g-other -->
 
