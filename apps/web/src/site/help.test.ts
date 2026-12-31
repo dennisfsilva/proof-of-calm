@@ -33,7 +33,7 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
         ],
         [
           'What happens when I sell?',
-          'A sale takes units from your purchases in the order your country’s rule sets. In Portugal that is the oldest first, at the place where you sold. Those stripes get narrower. When nothing is left of a purchase its stripe goes, and it stays in Transactions.',
+          'A sale takes units from your purchases in the order set for your country. In Portugal that is the oldest first, at the place where you sold. Those stripes get narrower. When nothing is left of a purchase its stripe goes, and it stays in Transactions.',
         ],
         [
           'I moved coins to my own wallet.',
@@ -52,7 +52,10 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
           'What does “invested” mean?',
           'What you paid, fees included, for the purchases you still hold. If you sold part of one, only the part you kept is counted.',
         ],
-        ['Why do the stripes get darker?', 'A purchase takes a deeper shade for every year you hold it, up to eleven.'],
+        [
+          'Why do the stripes get darker?',
+          'Each stripe is one purchase, and it takes a deeper shade for every year you hold it, up to eleven.',
+        ],
       ],
     ],
     [
@@ -62,7 +65,10 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
           'Where is my record?',
           'On this device, and nowhere else. Make a backup now and then and keep the file somewhere else.',
         ],
-        ['How do I get it onto my phone?', 'With a backup file, in three steps.'],
+        [
+          'How do I get it onto my phone?',
+          'With a backup file, in three steps: back up here, bring the file over, restore it there.',
+        ],
         [
           'Can you recover it for me?',
           'No. It never reaches us, so there is nothing to recover. Only your backup can.',
@@ -76,12 +82,12 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
       [
         [
           'Comprei há anos. Tenho de escrever todas as compras?',
-          'Começa pelas compras de que te lembras. Bastam o dia e o que pagaste: as unidades são calculadas com o preço de fecho desse dia e ficam marcadas como estimativa até escreveres o valor certo. Se esse dia não tiver preço, escreves tu as unidades.',
+          'Começa pelas compras de que te lembras. Bastam o dia e o que pagaste: as unidades são calculadas com o preço de fecho desse dia e ficam marcadas como estimativa até escreveres o número certo. Se esse dia não tiver preço, escreves tu as unidades.',
           'Se compraste na Kraken ou na Trade Republic, importa o ficheiro delas.',
         ],
         [
           'O que acontece quando vendo?',
-          'Uma venda tira unidades das tuas compras pela ordem que a regra do teu país define. Em Portugal, saem primeiro as mais antigas, no sítio onde vendeste. Essas riscas ficam mais estreitas. Quando de uma compra já não sobra nada, a risca sai, e a compra continua nas Transações.',
+          'Uma venda tira unidades das tuas compras pela ordem definida para o teu país. Em Portugal, saem primeiro as mais antigas, no sítio onde vendeste. Essas riscas ficam mais estreitas. Quando de uma compra já não sobra nada, a risca sai, e a compra continua nas Transações.',
         ],
         [
           'Passei moedas para a minha carteira.',
@@ -100,7 +106,10 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
           'O que quer dizer «investido»?',
           'O que pagaste, com comissões, pelas compras que ainda tens. Se vendeste parte de uma, só conta a parte que ficou.',
         ],
-        ['Porque é que as riscas escurecem?', 'Uma compra escurece um tom a cada ano que passa, até aos onze.'],
+        [
+          'Porque é que as riscas escurecem?',
+          'Cada risca é uma compra, e escurece um tom a cada ano que passa, até aos onze anos.',
+        ],
       ],
     ],
     [
@@ -110,7 +119,10 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
           'Onde está o meu registo?',
           'Neste dispositivo, e em mais lado nenhum. Faz uma cópia de segurança de vez em quando e guarda o ficheiro noutro sítio.',
         ],
-        ['Como o passo para o telemóvel?', 'Com um ficheiro de cópia, em três passos.'],
+        [
+          'Como o passo para o telemóvel?',
+          'Com um ficheiro de cópia, em três passos: fazes a cópia aqui, levas o ficheiro e restauras lá.',
+        ],
         [
           'Podem recuperá-lo por mim?',
           'Não. Nunca chega até nós, por isso não há nada que se possa recuperar. Só a tua cópia o pode trazer de volta.',
