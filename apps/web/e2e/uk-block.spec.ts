@@ -27,6 +27,8 @@ const BLOCKED = [
   '/pt/record',
   '/pt/keep',
   '/pt/risk',
+  '/en/what-to-keep',
+  '/pt/o-que-guardar-para-o-irs',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',
