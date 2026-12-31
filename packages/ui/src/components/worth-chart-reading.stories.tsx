@@ -6,8 +6,7 @@ import { expect, fn, type Mock, waitFor } from 'storybook/test';
 import { twoFrames } from '#lib/picture.testing';
 import { underAFinger } from '#lib/states.testing';
 import type { WorthShape } from '#lib/worth-layout';
-import type { WorthWords } from '#lib/worth-words';
-import { worthOf } from '../../test/worth-records';
+import { type Drawn, dateOf, sayIn, thinned, worthOf } from '../../test/worth-records';
 import { AmountsHidden } from './amount';
 import { Button } from './button';
 import { TextLink } from './text-link';
@@ -17,20 +16,7 @@ import { WorthChart } from './worth-chart';
 // the hand stands on and which words gave way to it, and at its end whether a move changed anything else in the page.
 
 const LABEL = 'Value over time';
-const TODAY = Date.UTC(2026, 11, 30);
-
-type Drawn = { readonly shape: WorthShape; readonly words: WorthWords };
 type PageProps = Drawn & { readonly onShow: (index: number | null) => void };
-
-const dateOf = ({ points, to }: WorthShape, index: number) =>
-  new Date(TODAY + ((points[index]?.day ?? to) - to) * 86_400_000).toISOString().slice(0, 10);
-/** The points are parts of the axis, so a line of the grid says how many euros one of them is. */
-const sayIn = ({ shape, words }: Drawn) => {
-  const [line] = words.lines;
-  const euros = line ? Number(line.text.replace(/\D/g, '')) / line.at : 1;
-  return (index: number, hidden: boolean) =>
-    `${dateOf(shape, index)}. Worth ${hidden ? 'hidden' : `€${Math.round((shape.points[index]?.value ?? 0) * euros)}`}.`;
-};
 
 /** With the day in words above it, as on Home, so it renders with every point. */
 function Page({ shape, words, onShow }: PageProps) {
@@ -448,19 +434,7 @@ export const ManyPoints: Story = {
 
 const MONTHLY = worthOf('monthly');
 const LAST_YEAR = worthOf('monthly', { range: '1y' });
-/** One point less before the day that is read, as when the record gets longer and its points stand further apart. */
-const THINNER: Drawn = (({ shape, words }) => {
-  const without = <T,>(all: readonly T[]) => all.filter((_, at) => at !== 5);
-  return {
-    shape: {
-      ...shape,
-      points: without(shape.points),
-      bands: shape.bands.map((band) => ({ ...band, values: without(band.values) })),
-    },
-    words: { ...words, highest: null },
-  };
-})(MONTHLY);
-
+const THINNER = thinned(MONTHLY);
 /** Redrawn under a finger: the day stays while it is a point of the same range. */
 export const DrawnAgain: Story = {
   render: function Changing({ onShow }) {

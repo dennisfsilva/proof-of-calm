@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ownText, reached } from './reached.testing';
 import { readStrip } from './read-strip';
 import type { StripeShape } from './strip-layout';
 import { SERVER_FRAME, stripPicture } from './strip-shapes';
@@ -343,22 +342,7 @@ it('hears nothing once it has ended', () => {
   expect(up()).toBeNull();
 });
 
-/** Every file that an import leads to, by name, and a package by its own; `read` gives a file's text. */
-function reached(from: string, read: (file: string) => string): string[] {
-  const queue = [from];
-  for (const file of queue) {
-    for (const [, path = ''] of read(file).matchAll(/(?:from |import |import\()'([^']+)'/g)) {
-      const next = /^(?:\.|#lib)\//.test(path) ? basename(path) : `package ${path}`;
-      if (!queue.includes(next)) queue.push(next);
-    }
-  }
-  return queue.slice(1).sort();
-}
-
 describe('what a page without React loads with it', () => {
-  const read = (file: string) =>
-    file.startsWith('package ') ? '' : readFileSync(join(import.meta.dirname, `${file}.ts`), 'utf8');
-
   it('is the strip’s own files, and no package', () => {
     const files = [
       'age-shade',
@@ -370,11 +354,11 @@ describe('what a page without React loads with it', () => {
       'strip-words',
       'strip-years',
     ];
-    expect(reached('read-strip', read)).toEqual(files);
+    expect(reached('read-strip')).toEqual(files);
   });
 
   it('would name React, however deep it is imported', () => {
-    const withReact = (file: string) => (file === 'age-shade' ? "import { use } from 'react';" : read(file));
+    const withReact = (file: string) => (file === 'age-shade' ? "import { use } from 'react';" : ownText(file));
     expect(reached('read-strip', withReact)).toContain('package react');
   });
 });
