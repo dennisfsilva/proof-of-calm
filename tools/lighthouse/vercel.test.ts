@@ -129,6 +129,13 @@ describe('vercelConfig', () => {
     }
   });
 
+  it('sends a deployment neither address of the guide to tax, before the table counts it and after', () => {
+    const guide = ['/en/crypto-tax-portugal', '/pt/irs-cripto'].map((path) => `https://localhost:3000${path}`);
+    const url = [...rc.ci.collect.url, ...guide];
+    const withTheGuide = { ...rc, ci: { ...rc.ci, collect: { ...rc.ci.collect, url } } };
+    expect(vercelConfig(withTheGuide, preview).ci.collect.url).toEqual(vercelConfig(rc, preview).ci.collect.url);
+  });
+
   // The seed runs once before each URL's five runs (LHCI's puppeteerScript); Lighthouse's own reset before
   // every run then clears the worker, Cache Storage and the HTTP cache but not IndexedDB, so each run
   // loads cold with the plan in the store. disableStorageReset would leave runs 2 to 5 warm.
