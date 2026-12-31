@@ -1,26 +1,18 @@
-import {
-  addDays,
-  type CalendarDate,
-  dateParts,
-  type WorthDay,
-  type WorthDrawing,
-  type WorthRange,
-} from '@proofofcalm/core';
+import { type CalendarDate, dateParts, type WorthDay, type WorthDrawing } from '@proofofcalm/core';
 import type { WorthWords } from '@proofofcalm/ui/lib/worth-words';
 import type { Formatters } from '../format';
 import { createAxisDateFormatter } from '../format/axis-date';
 import { euros, longDay, type WorthTranslator, wholeEuros } from './words';
 
 /**
- * The words in the chart of value over time. Only the whole record says on the axis where it begins, so a shorter range
- * is handed in.
+ * The words in the chart of value over time. `begins`: the record's first day (`WorthView.from`) when the axis shows the
+ * whole record, null for a shorter range. The shape cannot say it: it begins a day before today at the latest.
  */
 export function chartWords(
   t: WorthTranslator,
   format: Formatters,
-  { shape, lines, highest, dates }: WorthDrawing,
-  today: CalendarDate,
-  range: WorthRange = 'all',
+  { lines, highest, dates }: WorthDrawing,
+  begins: CalendarDate | null,
 ): WorthWords {
   const { ui } = format.locales;
   const short = createAxisDateFormatter(ui);
@@ -40,7 +32,7 @@ export function chartWords(
     dates: {
       all: dates.all.map(({ date, day, place }) => ({ day, place, text: nameOf(date) })),
       steps: dates.steps,
-      ...(range === 'all' && { start: monthAndYear(addDays(today, shape.from - shape.to)) }),
+      ...(begins && { start: monthAndYear(begins) }),
     },
   };
 }
