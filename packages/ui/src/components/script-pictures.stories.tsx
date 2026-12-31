@@ -3,7 +3,7 @@ import type { ComponentProps, ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 import { drawnAlike } from '#lib/alike.testing';
-import { twoFrames } from '#lib/picture.testing';
+import { twoFrames, withoutOwnMouse } from '#lib/picture.testing';
 import { scriptStrip } from '#lib/script-strip';
 import { scriptWorth, type WorthGiven } from '#lib/script-worth';
 import { type Drawn, dateOf, sayIn, thinned, worthOf } from '../../test/worth-records';
@@ -18,7 +18,18 @@ import * as chartPlays from './worth-chart-reading.stories';
 // A strip and a chart on a page without React (docs/DESIGN.md §8): the server's markup, and the script that draws and
 // reads it. The plays are React's own, unchanged, and what both draw is compared part by part.
 
-export default { title: 'Components/Script pictures' };
+let letMouseIn = () => {};
+
+export default {
+  title: 'Components/Script pictures',
+  // A mouse that rests on one of two pictures leaves its mark there and not on the other. A person's comes back after
+  // the play.
+  beforeEach: () => {
+    letMouseIn = withoutOwnMouse();
+    return letMouseIn;
+  },
+  afterEach: () => letMouseIn(),
+};
 
 type StripProps = ComponentProps<typeof Strip>;
 type ChartProps = Drawn & { readonly onShow: (index: number | null) => void };
@@ -337,6 +348,27 @@ export const ShownLater: StoryObj = {
   },
 };
 
+/** A place of this page in the runner's own window, which shows the page in a frame and may scale it. */
+function onScreen(x: number, y: number) {
+  const frame = window.frameElement?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth);
+  const scale = frame.width / innerWidth;
+  return { x: frame.left + x * scale, y: frame.top + y * scale };
+}
+
+/** The same where the machine's mouse rests as React's strip is drawn under it, as it does in CI. */
+export const ShownUnderAMouse: StoryObj = {
+  ...ShownLater,
+  // Only the test runner can move that mouse.
+  tags: ['!dev'],
+  beforeEach: async () => {
+    const { cdp } = await import('vitest/browser');
+    const rest = (x: number, y: number) =>
+      cdp().send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...onScreen(x, y) });
+    await rest(100, 60);
+    return () => rest(0, 0);
+  },
+};
+
 /** Ended while they draw for the first time, before the typefaces have come: nothing listens or watches any more. */
 export const EndedWhileDrawing: StoryObj = {
   render: () => <div data-testid="host" className="hidden" />,
@@ -468,10 +500,8 @@ async function heldThrough(part: HTMLElement, y: number, redraw: () => void, rea
   const { cdp } = await import('vitest/browser');
   const lifted = fn();
   part.addEventListener('pointerup', lifted);
-  const frame = window.frameElement?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth);
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) => {
-    const [x, scale] = [box(part).left + (at ?? 0), frame.width / innerWidth];
-    const point = { x: frame.left + x * scale, y: frame.top + (box(part).top + y) * scale };
+    const point = onScreen(box(part).left + (at ?? 0), box(part).top + y);
     return cdp().send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [point] });
   };
   try {
