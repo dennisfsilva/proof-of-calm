@@ -77,13 +77,17 @@ for (const { path, lang, index, shares } of GUIDES) {
       const { x, y, height } = (await page.locator(selector).first().boundingBox()) ?? { x: 0, y: 0, height: 0 };
       return { x, top: y, end: y + height };
     };
+    // The page is spaced in rem, so the limits grow with the text: 8 and 24 px at a root of 16 px, 10 and 30 at zoom-125.
+    const rem = await page.evaluate(() =>
+      Number(getComputedStyle(document.documentElement).fontSize.replace('px', '')),
+    );
     for (const width of [360, 900, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       const [answer, day, ways] = [await box('main > h1 + p'), await box('main > h1 + p + div'), await box(WAYS)];
       const above = width < 900 ? day : answer;
       expect(ways.x, `at ${width} px`).toBe(answer.x);
-      expect(ways.top - above.end, `at ${width} px`).toBeGreaterThanOrEqual(8);
-      expect(ways.top - above.end, `at ${width} px`).toBeLessThanOrEqual(24);
+      expect(ways.top - above.end, `at ${width} px`).toBeGreaterThanOrEqual(0.5 * rem);
+      expect(ways.top - above.end, `at ${width} px`).toBeLessThanOrEqual(1.5 * rem);
       if (width >= 900) expect(day.x, `at ${width} px the day stands in the left column`).toBeLessThan(answer.x);
     }
   });
