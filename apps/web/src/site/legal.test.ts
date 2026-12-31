@@ -50,8 +50,11 @@ type OwnerState =
 
 /** A value that holds this anywhere still holds a placeholder, whole or as a fragment left inside a filled value. */
 const PLACEHOLDER = '[Owner:';
-/** The log period a filled `mailHost` states, as its placeholder asks: "keeps its mail logs for 30 days". */
-const MAIL_LOG_PERIOD = /\bkeeps its mail logs for \d+ (hours?|days?|months?)\b/;
+/** The log period a filled `mailHost` states, as each language's placeholder asks: "keeps its mail logs for 30 days". */
+const MAIL_LOG_PERIOD = {
+  en: /\bkeeps its mail logs for \d+ (hours?|days?|months?)\b/,
+  'pt-PT': /\bconserva os registos de e-?mail durante \d+ (horas?|dias?|mês|meses)\b/,
+} as const;
 const optional = (field: string) => (OPTIONAL_OWNER_FIELDS as readonly string[]).includes(field);
 
 /**
@@ -59,7 +62,7 @@ const optional = (field: string) => (OPTIONAL_OWNER_FIELDS as readonly string[])
  * may be empty (signed), or anything between, with the fields still holding a placeholder and the required ones left
  * empty.
  */
-function ownerState(owner: Owner): OwnerState {
+function ownerState(owner: Owner, language: keyof typeof MAIL_LOG_PERIOD = 'en'): OwnerState {
   const entries = Object.entries(owner);
   const placeholders = entries.filter(([, value]) => value.includes(PLACEHOLDER)).map(([field]) => field);
   if (placeholders.length === entries.length) return { state: 'draft' };
@@ -67,7 +70,7 @@ function ownerState(owner: Owner): OwnerState {
     .filter(([field, value]) => emptyOwnerValue(value) && !optional(field))
     .map(([field]) => field);
   const mailHost = owner.mailHost;
-  if (!mailHost.includes(PLACEHOLDER) && !emptyOwnerValue(mailHost) && !MAIL_LOG_PERIOD.test(mailHost)) {
+  if (!mailHost.includes(PLACEHOLDER) && !emptyOwnerValue(mailHost) && !MAIL_LOG_PERIOD[language].test(mailHost)) {
     missing.push('mailHost: mail-log period');
   }
   return placeholders.length === 0 && missing.length === 0
@@ -329,7 +332,7 @@ describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
     const owner = messages.legal.owner;
     // pt-PT holds the worded fields only; the others are shared from en.json (ADR-0045 Deviations of 2026-12-11).
     expect(Object.keys(ptMessages.legal.owner)).toEqual([...WORDED_OWNER_FIELDS]);
-    expect(ownerState(ownerValues('pt-PT')).state).toBe(ownerState(owner).state);
+    expect(ownerState(ownerValues('pt-PT'), 'pt-PT').state).toBe(ownerState(owner).state);
     // The first name is on About, and every other field on a legal page.
     const ptPages = [...(['terms', 'privacy', 'cookies', 'contact'] as const).map(inPt), 'pt/sobre' as const]
       .map((name) => text(main(name)))
@@ -407,6 +410,13 @@ describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
       expect(ownerState({ ...FILLED, mailHost: `${host}; it keeps its mail logs for ${period}` }), period).toEqual({
         state: 'filled',
       });
+    }
+    const pt = 'Example Mail, em Exemplo, ao abrigo de CCT';
+    expect(ownerState({ ...FILLED, mailHost: pt }, 'pt-PT')).toEqual(noPeriod);
+    expect(ownerState(FILLED, 'pt-PT')).toEqual(noPeriod);
+    for (const period of ['1 dia', '48 horas', '1 mês', '12 meses', '30 dias']) {
+      const mailHost = `${pt}; conserva os registos de e-mail durante ${period}`;
+      expect(ownerState({ ...FILLED, mailHost }, 'pt-PT'), period).toEqual({ state: 'filled' });
     }
   });
 

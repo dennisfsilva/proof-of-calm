@@ -473,8 +473,8 @@ describe.each(LANGUAGES)('Privacy in %s', (language) => {
     for (const [id] of SECTIONS[language]) {
       for (const paragraph of paragraphs(language, id)) {
         expect(paragraph.split(/(?<=\.) (?=\p{Lu})/u).length, paragraph).toBeLessThanOrEqual(5);
-        // The settled words have one semicolon, before the answer's month; an owner's mark is no sentence of the page.
-        const own = paragraph.replace(/\[Owner: [^\]]*\]/g, '');
+        // The settled words have one semicolon, before the answer's month; the owner's words on the mail host have theirs.
+        const own = paragraph.replace(text(ownerValues(language).mailHost), '');
         expect(own.split(';').length - 1, own).toBe(own.includes('within one month') ? 1 : 0);
       }
     }

@@ -204,7 +204,12 @@ describe.each(LANGUAGES)('Terms in %s', (language) => {
       language === 'en'
         ? ['/contact', '/privacy', '/risk', '/', '/en/keep']
         : ['/pt/contacto', '/pt/privacidade', '/pt/risco', '/pt/record', '/pt/keep'];
-    const linked = SECTIONS[language].flatMap(([id]) => hrefs(section(language, id)).map((href) => [id, href]));
+    // The address for illegal content is a link once the owner has filled it in: the test on that address holds it.
+    const linked = SECTIONS[language].flatMap(([id]) =>
+      hrefs(section(language, id))
+        .filter((href) => !href?.startsWith('mailto:'))
+        .map((href) => [id, href]),
+    );
     expect(linked).toEqual([
       ['who', contact],
       ['what', front],
