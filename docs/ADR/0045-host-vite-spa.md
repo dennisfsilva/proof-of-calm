@@ -2100,8 +2100,8 @@ D8) once `PUBLISH.display` is on.
   branch with its text and the languages in its row. The page is there, and is counted, from the day the owner merges
   its text. The list in the entry that says it sleeps left out Lighthouse's pages (`apps/web/lighthouserc.json`), the
   tests that hold them, and two tests that name each counted page. The page is in the new look, with the canonical and
-  `hreflang` links, runs no script of its own and has no button that prints it. Its HTML is 7,802 bytes in English and
-  8,527 in Portuguese (brotli quality 11). Lighthouse holds the English page to What to keep's budgets. The middleware
+  `hreflang` links, runs no script of its own and has no button that prints it. Its HTML is 7,950 bytes in English and
+  8,678 in Portuguese (brotli quality 11). Lighthouse holds the English page to What to keep's budgets. The middleware
   counts each language on its own, and the worker keeps a copy as it does of What to keep, with the same error in the
   count. It is closed to search engines (noindex) until the public site opens. The foot of every page in the new look,
   the 404 page and the last line of What to keep lead to it, and Privacy names it among the counted pages and beside the
