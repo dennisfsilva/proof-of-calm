@@ -1,0 +1,405 @@
+import type { StoryObj } from '@storybook/react-vite';
+import type { ComponentProps, ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, fn, spyOn, waitFor } from 'storybook/test';
+import { twoFrames } from '#lib/picture.testing';
+import { scriptStrip } from '#lib/script-strip';
+import { scriptWorth, type WorthGiven } from '#lib/script-worth';
+import { type Drawn, dateOf, sayIn, thinned, worthOf } from '../../test/worth-records';
+import { Button } from './button';
+import { Strip } from './strip';
+import stripMeta, { Nine, One, Sixty } from './strip.stories';
+import stripReading, * as stripPlays from './strip-reading.stories';
+import { TextLink } from './text-link';
+import { WorthChart } from './worth-chart';
+import * as chartPlays from './worth-chart-reading.stories';
+
+// A strip and a chart on a page without React (docs/DESIGN.md §8): the server's markup, and the script that draws and
+// reads it. The plays are React's own, unchanged, and what both draw is compared part by part.
+
+export default { title: 'Components/Script pictures' };
+
+type StripProps = ComponentProps<typeof Strip>;
+type ChartProps = Drawn & { readonly onShow: (index: number | null) => void };
+
+const slot = (root: Element, name: string) => root.querySelector(`[data-slot="${name}"]`) as HTMLElement;
+const box = (part: Element) => part.getBoundingClientRect();
+
+type BuiltProps = { readonly markup: ReactElement; readonly script: (page: HTMLElement) => () => void };
+
+/** A page as a server built it, with a script of its own: React puts it there and knows nothing of it. */
+const Built = ({ markup, script }: BuiltProps) => (
+  <div
+    ref={(page) => {
+      if (!page) return;
+      page.innerHTML = renderToStaticMarkup(markup);
+      return script(page);
+    }}
+  />
+);
+
+/** Starts a strip, and does the page's own part: the line gives way to the raised purchase's link. */
+function startStrip(strip: HTMLElement, { stripes, raised = '', bare = false, onShow }: StripProps) {
+  const under = slot(strip, 'strip-line');
+  const line = under.firstElementChild;
+  return scriptStrip(strip, {
+    stripes,
+    raised,
+    bare,
+    show(index) {
+      const one = index === null ? undefined : stripes[index];
+      under.querySelector('a')?.remove();
+      line?.classList.toggle('invisible', one?.open !== undefined);
+      if (one?.open) {
+        const link = (
+          <TextLink
+            href={one.href}
+            tabIndex={-1}
+            className="col-start-1 row-start-1 mt-[calc((1lh-var(--target))/2)] -mb-target self-start justify-self-start"
+          >
+            {one.open}
+          </TextLink>
+        );
+        under.insertAdjacentHTML('beforeend', renderToStaticMarkup(link));
+      }
+      onShow?.(one?.id ?? null);
+    },
+  });
+}
+
+/** Every strip of a page, each with its own script. */
+const stripsOf = (props: StripProps) => (page: HTMLElement) => {
+  const scripts = [...page.querySelectorAll<HTMLElement>('[data-slot="strip"]')].map((at) => startStrip(at, props));
+  return () => {
+    for (const { destroy } of scripts) destroy();
+  };
+};
+
+const between = (props: StripProps) => (
+  <div className="flex flex-col items-start gap-stack">
+    <TextLink href="#purchase">Add a purchase</TextLink>
+    <Strip {...props} className="w-full" />
+    <TextLink href="#rule">The rule</TextLink>
+  </div>
+);
+
+const onStrip = <Story extends { args?: Partial<StripProps> }>(story: Story, page = between) => ({
+  ...story,
+  args: { ...stripReading.args, ...story.args },
+  render: (props: StripProps) => <Built markup={page(props)} script={stripsOf(props)} />,
+});
+
+export const StripFingers = onStrip(stripPlays.Fingers);
+export const StripMouse = onStrip(stripPlays.Mouse);
+export const StripKeys = { ...onStrip(stripPlays.Keys), tags: ['!dev'] };
+export const StripSample = onStrip(stripPlays.Sample);
+export const StripWords = onStrip(stripPlays.Words);
+export const StripNeighbours = onStrip(stripPlays.Neighbours, (props) => (
+  <div className="flex w-80 flex-col gap-stack-lg">
+    <div data-testid="mouse">{between(props)}</div>
+    <div data-testid="keys">{between(props)}</div>
+  </div>
+));
+/** Its play gives the strip other widths. */
+export const StripWidths = onStrip({ ...Sixty, args: stripMeta.args }, (props) => <Strip {...props} />);
+
+const LABEL = 'Value over time';
+
+const chartOf = ({ shape, words }: Drawn) => (
+  <WorthChart
+    shape={shape}
+    words={words}
+    reading={{ label: LABEL, day: (index) => dateOf(shape, index), say: sayIn({ shape, words }), onShow() {} }}
+  />
+);
+
+/** What a page gives the script for this drawing, with the sentence that says the day. */
+function given({ shape, words, onShow }: ChartProps, said?: Element): WorthGiven {
+  const say = sayIn({ shape, words });
+  return {
+    shape,
+    words,
+    day: (index) => dateOf(shape, index),
+    say: (index) => say(index, false),
+    show(index) {
+      if (said) said.textContent = index === null ? 'The last day' : say(index, false);
+      onShow(index);
+    },
+  };
+}
+
+const MONTHLY = worthOf('monthly');
+const LAST_YEAR = worthOf('monthly', { range: '1y' });
+
+const withItsDay = (drawn: Drawn, buttons: readonly string[]) => (
+  <>
+    <div data-testid="host" className="w-[320px]">
+      <TextLink href="#purchase">Add a purchase</TextLink>
+      <p data-testid="said" className="text-ink-2 text-small">
+        The last day
+      </p>
+      {chartOf(drawn)}
+    </div>
+    <div className="flex flex-wrap gap-2 px-pad">
+      {buttons.map((name) => (
+        <Button key={name}>{name}</Button>
+      ))}
+    </div>
+  </>
+);
+
+const onChart = <Story extends { args?: Partial<ChartProps> }>(story: Story) => ({
+  ...story,
+  args: { ...MONTHLY, onShow: fn(), ...story.args },
+  parameters: { layout: 'fullscreen' },
+  render: (props: ChartProps) => (
+    <Built
+      markup={withItsDay(props, ['A button'])}
+      script={(page) => scriptWorth(slot(page, 'worth-chart'), given(props, page.querySelector('p') ?? page)).destroy}
+    />
+  ),
+});
+
+export const ChartNeighbours = onChart(chartPlays.Neighbours);
+export const ChartScrolledPast = onChart(chartPlays.ScrolledPast);
+export const ChartKeys = { ...onChart(chartPlays.Keys), tags: ['!dev'] };
+/** Another width, other points and another range under a finger, on the same markup. */
+export const ChartDrawnAgain = {
+  ...onChart(chartPlays.DrawnAgain),
+  render: ({ onShow }: ChartProps) => (
+    <Built
+      markup={withItsDay(MONTHLY, ['Another width', 'Other points', 'Last year'])}
+      script={(page) => {
+        const [said, host] = [page.querySelector('p') ?? page, page.firstElementChild as HTMLElement];
+        const { change, destroy } = scriptWorth(slot(page, 'worth-chart'), given({ ...MONTHLY, onShow }, said));
+        const [width, points, year] = page.querySelectorAll('button');
+        width?.addEventListener('click', () => {
+          host.style.width = host.style.width === '280px' ? '320px' : '280px';
+        });
+        points?.addEventListener('click', () => change(given({ ...thinned(MONTHLY), onShow }, said)));
+        year?.addEventListener('click', () => change(given({ ...LAST_YEAR, onShow }, said)));
+        return destroy;
+      }}
+    />
+  ),
+};
+
+/** An element with all that is in it: every tag, attribute and text. */
+const tree = (part: Element): unknown => [
+  part.tagName,
+  Object.fromEntries([...part.attributes].map(({ name, value }) => [name, value])),
+  part.childElementCount > 0 ? [...part.children].map(tree) : part.textContent,
+];
+
+/** React's picture and the script's, one under the other in a part of this width. */
+const pair = (width: number, react: ReactElement, script: BuiltProps['script'], at: number) => (
+  <div key={`${width} ${at}`} data-testid="pair" style={{ width }}>
+    {react}
+    <Built markup={react} script={script} />
+  </div>
+);
+const WIDTHS = [390, 1280];
+
+/** Both are drawn at their width and hold the same, down to every attribute. */
+async function areAlike(at: HTMLElement, picture: string, isDrawn: (root: HTMLElement) => boolean) {
+  const both = [...at.querySelectorAll<HTMLElement>(`[data-slot="${picture}"]`)] as [HTMLElement, HTMLElement];
+  await expect(both).toHaveLength(2);
+  await waitFor(() => expect(both.map(isDrawn)).toEqual([true, true]));
+  await waitFor(() => expect(tree(both[1])).toEqual(tree(both[0])));
+  return both;
+}
+
+const stripIsDrawn = (strip: HTMLElement) => {
+  const last = [...strip.querySelectorAll('[data-slot="strip-picture"] > svg > rect')].at(-1);
+  return (
+    Math.abs(box(last ?? strip).right - box(strip).right) < 1 && !strip.querySelector('rect[width*="."][width$="%"]')
+  );
+};
+
+const line = <p className="text-ink-2 text-small">Each purchase is a stripe.</p>;
+const BARE = { label: 'Your purchases, oldest first', line };
+const STRIPS: readonly StripProps[] = [
+  { ...BARE, stripes: [], hollow: 'Your first one fills all of this.' },
+  { ...BARE, stripes: One.args?.stripes ?? [] },
+  { ...BARE, stripes: Nine.args?.stripes ?? [], raised: Nine.args?.stripes?.[4]?.id ?? '' },
+  { ...BARE, stripes: stripMeta.args.stripes },
+  { ...BARE, stripes: stripMeta.args.stripes, bare: true },
+];
+
+export const StripsDrawnBothWays: StoryObj = {
+  render: () => (
+    <div className="flex flex-col gap-stack-lg overflow-clip">
+      {WIDTHS.flatMap((width) => STRIPS.map((props, at) => pair(width, <Strip {...props} />, stripsOf(props), at)))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    for (const at of canvas.getAllByTestId('pair')) {
+      const both = await areAlike(at, 'strip', stripIsDrawn);
+      const links = [...both[1].querySelectorAll('a')];
+      if (links.length === 0) continue;
+
+      // With a stripe raised by a mouse, whose link then covers the whole picture, and at another width with it.
+      for (const strip of both) {
+        const { left, width } = box(strip);
+        const over = { clientX: left + width * 0.7, pointerType: 'mouse' };
+        slot(strip, 'strip-list').dispatchEvent(new PointerEvent('pointermove', over));
+      }
+      await areAlike(at, 'strip', stripIsDrawn);
+      const over = links.filter((link) => link.hasAttribute('data-over'));
+      const whole = box(slot(both[1], 'strip-list'));
+      await expect(over.map((link) => [box(link).left, box(link).width])).toEqual([[whole.left, whole.width]]);
+      at.style.width = '330px';
+      await areAlike(at, 'strip', stripIsDrawn);
+      at.style.width = `${WIDTHS.find((width) => width > 390)}px`;
+      await areAlike(at, 'strip', stripIsDrawn);
+    }
+  },
+};
+
+const chartIsDrawn = (chart: HTMLElement) =>
+  chart.querySelector('svg > svg')?.getAttribute('viewBox')?.split(' ')[2] === String(box(chart).width);
+
+const CHARTS = [MONTHLY, worthOf('today'), worthOf('elevenYears', { lang: 'pt' }), chartPlays.NoPoint.args as Drawn];
+const readNothing = (drawn: Drawn) => given({ ...drawn, onShow() {} });
+const chartsOf = (drawn: Drawn) => (page: HTMLElement) =>
+  scriptWorth(slot(page, 'worth-chart'), readNothing(drawn)).destroy;
+
+export const ChartsDrawnBothWays: StoryObj = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div className="flex flex-col gap-stack-lg overflow-clip">
+      {WIDTHS.flatMap((width) => CHARTS.map((drawn, at) => pair(width, chartOf(drawn), chartsOf(drawn), at)))}
+      <div data-testid="changed">
+        {chartOf(LAST_YEAR)}
+        <Built
+          markup={chartOf(MONTHLY)}
+          script={(page) => {
+            const { change, destroy } = scriptWorth(slot(page, 'worth-chart'), readNothing(MONTHLY));
+            change(readNothing(LAST_YEAR));
+            return destroy;
+          }}
+        />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    for (const at of [...canvas.getAllByTestId('pair'), canvas.getByTestId('changed')]) {
+      const both = await areAlike(at, 'worth-chart', chartIsDrawn);
+      for (const chart of both) {
+        const { left, width } = box(chart);
+        const over = { clientX: left + width * 0.4, pointerType: 'mouse' };
+        slot(chart, 'worth-picture').dispatchEvent(new PointerEvent('pointermove', over));
+      }
+      await areAlike(at, 'worth-chart', chartIsDrawn);
+      at.style.width = '330px';
+      await areAlike(at, 'worth-chart', chartIsDrawn);
+    }
+  },
+};
+
+/** The strip and the chart as a server sends them, out of sight, each with a picture of React's to compare. */
+const HIDDEN = (
+  <>
+    <Strip {...(STRIPS[2] as StripProps)} />
+    {chartOf(MONTHLY)}
+  </>
+);
+const inPage = (host: HTMLElement) => [slot(host, 'strip'), slot(host, 'worth-chart')] as const;
+
+/** Started in a closed part of the page, they wait as they were sent, and draw once it is opened. */
+export const ShownLater: StoryObj = {
+  render: () => (
+    <>
+      <div data-testid="react">{HIDDEN}</div>
+      <div data-testid="host" className="hidden" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const host = canvas.getByTestId('host');
+    host.innerHTML = renderToStaticMarkup(HIDDEN);
+    const sent = host.innerHTML;
+    const [strip, chart] = inPage(host);
+    const ends = [startStrip(strip, STRIPS[2] as StripProps), scriptWorth(chart, readNothing(MONTHLY))];
+    await twoFrames();
+    await expect(host.querySelector('[data-slot="strip-picture"] svg')?.outerHTML).toBe(
+      new DOMParser().parseFromString(sent, 'text/html').querySelector('[data-slot="strip-picture"] svg')?.outerHTML,
+    );
+    await expect(chart.querySelector('input')).toHaveAttribute('hidden');
+
+    host.classList.remove('hidden');
+    await waitFor(() => expect([stripIsDrawn(strip), chartIsDrawn(chart)]).toEqual([true, true]));
+    const [reactStrip, reactChart] = inPage(canvas.getByTestId('react'));
+    await waitFor(() => expect(tree(strip)).toEqual(tree(reactStrip)));
+    await waitFor(() => expect(tree(chart)).toEqual(tree(reactChart)));
+
+    // Told once more with nothing new, the chart leaves its picture alone.
+    const before = chart.querySelector('svg > svg');
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    await twoFrames();
+    await expect(chart.querySelector('svg > svg')).toBe(before);
+    for (const { destroy } of ends) destroy();
+  },
+};
+
+/** Ended while they draw for the first time, before the typefaces have come: nothing listens or watches any more. */
+export const EndedWhileDrawing: StoryObj = {
+  render: () => <div data-testid="host" className="hidden" />,
+  beforeEach: () => () => {
+    // The page's own again.
+    Reflect.deleteProperty(document.fonts, 'ready');
+  },
+  play: async ({ canvas }) => {
+    let typefacesCome = () => {};
+    const ready = new Promise<void>((done) => {
+      typefacesCome = done;
+    });
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, value: ready });
+    const listens = spyOn(EventTarget.prototype, 'addEventListener');
+    const observes = spyOn(ResizeObserver.prototype, 'observe');
+    const stops = spyOn(ResizeObserver.prototype, 'disconnect');
+
+    const host = canvas.getByTestId('host');
+    host.innerHTML = renderToStaticMarkup(HIDDEN);
+    const [strip, chart] = inPage(host);
+    const onStripe = startStrip(strip, STRIPS[2] as StripProps);
+    // A strip asks its page for nothing while it draws, so it ends right after.
+    const drawing = new MutationObserver(() => {
+      drawing.disconnect();
+      onStripe.destroy();
+    });
+    drawing.observe(strip, { subtree: true, childList: true });
+    const say = fn(() => {
+      onChart.destroy();
+      return '';
+    });
+    const onChart = scriptWorth(chart, { ...readNothing(MONTHLY), say });
+    host.classList.remove('hidden');
+    await waitFor(() => expect([stripIsDrawn(strip), say.mock.calls.length > 0]).toEqual([true, true]));
+
+    const changed: Node[] = [];
+    const after = new MutationObserver((records) => changed.push(...records.map(({ target }) => target)));
+    after.observe(host, { subtree: true, childList: true, characterData: true, attributes: true });
+    typefacesCome();
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    host.style.width = '300px';
+    onChart.change(readNothing(LAST_YEAR));
+    await twoFrames();
+    await expect(changed.filter((target) => target !== host)).toEqual([]);
+    after.disconnect();
+    await expect(chart.querySelector('input')).toHaveAttribute('hidden');
+
+    const left = listens.mock.calls.filter(([, , how], call) => {
+      // Either its signal has ended it, or it stands on such a signal itself.
+      const on: unknown = listens.mock.contexts[call];
+      const signal = on instanceof AbortSignal ? on : typeof how === 'object' ? how.signal : null;
+      return !signal?.aborted;
+    });
+    await expect(listens.mock.calls.length).toBeGreaterThan(20);
+    await expect(left).toEqual([]);
+    const watching = observes.mock.contexts.filter((one) => !stops.mock.contexts.includes(one));
+    await expect(observes.mock.contexts.length).toBeGreaterThanOrEqual(4);
+    await expect(watching).toEqual([]);
+  },
+};
