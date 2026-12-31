@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Activity, type ComponentProps, StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, fn, type Mock, waitFor } from 'storybook/test';
+import { withoutOwnMouse } from '#lib/picture.testing';
 import { CADA, EACH, held, LABEL, monthOf, NEW } from '#lib/purchase-words.testing';
 import { underAFinger } from '#lib/states.testing';
 import { AmountsHidden } from './amount';
@@ -36,11 +37,20 @@ const between = (props: ComponentProps<typeof Strip>) => (
   </div>
 );
 
+let letMouseIn = () => {};
+
 const meta = {
   title: 'Components/Strip/Reading',
   component: Strip,
   args: { stripes: HELD, label: LABEL.en, line: line(EACH), onShow: fn() },
   render: between,
+  // The machine's own mouse raises the stripe it rests on, and the plays ask what is raised. A person's comes back after
+  // the play.
+  beforeEach: () => {
+    letMouseIn = withoutOwnMouse();
+    return letMouseIn;
+  },
+  afterEach: () => letMouseIn(),
 } satisfies Meta<typeof Strip>;
 
 export default meta;
