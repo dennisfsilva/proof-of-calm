@@ -83,12 +83,28 @@ describe('the faces of the approved look', () => {
     expect(signs?.get('font-display')).toBe('swap');
   });
 
-  it("holds the fallback's four values", () => {
+  // Each system has one of the three: Windows and Apple, Linux, Android. Roboto's full name is "Roboto" in Android's
+  // file and "Roboto Regular" in Google Fonts', its PostScript name the same in both.
+  it('stands in with the system face of Windows, Apple, Linux and Android until Calm Text arrives', () => {
+    expect(named('Calm Text Fallback')).toHaveLength(1);
+    const names = named('Calm Text Fallback')[0]?.get('src')?.split(/,\s*/);
+    expect(names).toEqual(['local("Arial")', 'local("Liberation Sans")', 'local("Roboto")', 'local("Roboto-Regular")']);
+  });
+
+  it("takes the stand-in's four values from the metrics, for every face it names", () => {
     const [fallback] = named('Calm Text Fallback');
-    expect(fallback?.get('src')).toBe('local("Arial")');
-    expect(fallback?.get('size-adjust')).toBe('94.19%');
-    expect(fallback?.get('ascent-override')).toBe('108.71%');
-    expect(fallback?.get('descent-override')).toBe('42.47%');
+    // The mean advance of the sample in src/fonts/README.md, over the units per em.
+    const calm = 429.814 / 1000;
+    const widths = { Arial: 934.512 / 2048, 'Liberation Sans': 934.512 / 2048, Roboto: 938 / 2048 };
+    const size = calm / widths.Arial;
+    const percent = (share: number) => `${Math.round(share * 10_000) / 100}%`;
+    expect(fallback?.get('size-adjust')).toBe(percent(size));
+    for (const [face, width] of Object.entries(widths)) {
+      expect(Math.abs((width * size) / calm - 1), face).toBeLessThan(0.01);
+    }
+    // Calm Text's ascent of 1.024 em and descent of 0.4 em, whatever the size is adjusted to.
+    expect(fallback?.get('ascent-override')).toBe(percent(1.024 / size));
+    expect(fallback?.get('descent-override')).toBe(percent(0.4 / size));
     expect(fallback?.get('line-gap-override')).toBe('0%');
   });
 
