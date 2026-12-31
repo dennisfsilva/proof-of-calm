@@ -60,7 +60,8 @@ describe('the table of pages', () => {
     const data = await loadSiteData('2026-12-30' as CalendarDate);
     const written = new Set<string>([...SITE_PAGES, ...sitePages(data)].map((name) => `/${name}`));
     const built = PAGES.flatMap((page) => page.built.map((language) => pageLink(page.name, language)));
-    expect(built).toHaveLength(16);
+    // The next test names every one of them.
+    expect(built).toHaveLength(builtPaths('en').length + builtPaths('pt-PT').length);
     for (const address of built) expect(written).toContain(address);
   });
 
