@@ -30,7 +30,10 @@ function Fold({ title, aside, shape = 'line', quiet = false, className, children
     <ChevronDownIcon
       aria-hidden
       strokeWidth={1.8}
-      className="size-5 shrink-0 transition-[rotate] duration-(--duration-base) [details[open]>summary>&]:rotate-180"
+      className={cn(
+        'size-5 shrink-0 transition-[rotate] duration-(--duration-base) [details[open]>summary>&]:rotate-180',
+        line && 'print:hidden',
+      )}
     />
   );
   return (
@@ -38,8 +41,10 @@ function Fold({ title, aside, shape = 'line', quiet = false, className, children
       data-slot="fold"
       className={cn(
         '[&>p]:text-ink-2',
+        // Nobody taps a sheet of paper: there a line is open, and no sheet ends between its question and its answer
+        // (Chromium leaves out a `break-after` on a summary).
         line
-          ? 'w-full border-line border-t [&>p]:text-pretty [&>p]:pr-8 [&>p]:pb-3'
+          ? 'w-full border-line border-t print:break-inside-avoid print:details-content:[content-visibility:visible] [&>p]:text-pretty [&>p]:pr-8 [&>p]:pb-3'
           : 'max-w-full [&>p]:pb-2.5 [&>p]:text-small',
         className,
       )}

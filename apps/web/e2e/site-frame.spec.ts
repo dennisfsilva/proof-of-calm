@@ -850,3 +850,43 @@ for (const { path, count } of LARGE)
       expect(axe.violations.map((violation) => `${colorScheme} ${violation.id}: ${violation.help}`)).toEqual([]);
     }
   });
+
+/** The answers of a page's questions that are seen: a closed fold is as high as its question alone. */
+const seenAnswers = (folds: Element[]) =>
+  folds
+    .filter((fold) => {
+      const height = (part: Element) => part.getBoundingClientRect().height;
+      const answers = [...fold.children].slice(1);
+      return answers.length > 0 && height(fold) >= [...fold.children].reduce((sum, part) => sum + height(part), 0) - 1;
+    })
+    .map((fold) => fold.querySelector('summary')?.textContent ?? '');
+for (const { path, open } of [
+  { path: HELP.en, open: [] },
+  { path: HELP.pt, open: [] },
+  { path: PRICING.en, open: ['Why is it free, then?'] },
+  { path: PRICING.pt, open: ['Porque é grátis, então?'] },
+])
+  test(`${path}: on paper every question has its answer`, async ({ page }) => {
+    await page.goto(path);
+    const folds = page.locator('main details');
+    const questions = await folds.locator('summary').allTextContents();
+    expect(questions.length).toBeGreaterThan(3);
+    const chevrons = folds.locator('summary svg').filter({ visible: true });
+    expect(await folds.evaluateAll(seenAnswers), 'on the screen').toEqual(open);
+    await expect(chevrons).toHaveCount(questions.length);
+    await page.emulateMedia({ media: 'print' });
+    expect(await folds.evaluateAll(seenAnswers), 'on paper').toEqual(questions);
+    await expect(chevrons).toHaveCount(0);
+  });
+
+for (const path of LEGAL_PAGES)
+  test(`${path}: paper has no list of the page's sections`, async ({ page }) => {
+    await page.goto(path);
+    const index = page.locator('main').getByText(/^(On this page|Nesta página)$/);
+    const seen = page.locator('main :is(details, nav.sticky)').filter({ visible: true });
+    // The two short pages have none.
+    if (![...CONTACT, ...COOKIES].includes(path)) await expect(index.filter({ visible: true })).toHaveCount(1);
+    await page.emulateMedia({ media: 'print' });
+    await expect(index.filter({ visible: true })).toHaveCount(0);
+    await expect(seen).toHaveCount(0);
+  });
