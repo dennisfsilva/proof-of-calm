@@ -6,6 +6,7 @@ import { indexFiles } from '../../lib/site/indexing';
 import { LEGAL_PATHS, legalPath, PAGES, type PageRow } from '../../lib/site/pages';
 import en from '../../messages/en.json';
 import pt from '../../messages/pt-PT.json';
+import { guideFiles } from '../../scripts/guide-files';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
 
 // The legal pages in pt-PT, each at an address in Portuguese (#858; ADR-0045 Deviations of 2026-12-11 and
@@ -15,7 +16,7 @@ import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render
 // paths.
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-12-11' as CalendarDate);
+const data = await loadSiteData('2026-12-11' as CalendarDate, undefined, undefined, guideFiles());
 const TRANSLATED = ['terms', 'privacy', 'risk', 'cookies', 'contact'] as const;
 const PT = {
   terms: 'pt/termos',

@@ -11,6 +11,7 @@ import { siteTranslator } from '../../lib/site-messages';
 import german from '../../messages/de.json';
 import english from '../../messages/en.json';
 import portuguese from '../../messages/pt-PT.json';
+import { guideFiles } from '../../scripts/guide-files';
 import { WORDED_OWNER_FIELDS } from './legal';
 import { loadSiteData, renderSitePage, type SitePage, sitePages } from './render';
 import { RISK_LINKS } from './risk-links';
@@ -82,7 +83,7 @@ const shape = (message: string) =>
   [...message.matchAll(/\{(\w+)[^}]*\}|<(\w+)>/g)].map(([, arg, tag]) => (arg ? `arg:${arg}` : `tag:${tag}`)).sort();
 
 const ASSETS = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app-1.css">'], site: [] };
-const data = await loadSiteData('2026-11-15' as CalendarDate);
+const data = await loadSiteData('2026-11-15' as CalendarDate, undefined, undefined, guideFiles());
 // The home page is the English record page alone (head.test.ts), so it is in no other language. The UK page has a page
 // of its own in pt-PT, its words held in lib/geo/uk-block.test.ts, and none in German. A page in the public site's look
 // has none in German either: a page asks for the planner's look or is in the new one (head.test.ts).

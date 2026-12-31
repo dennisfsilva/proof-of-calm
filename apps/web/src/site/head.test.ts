@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { PAGES, type PageName, pageLink } from '../../lib/site/pages';
+import { guideFiles } from '../../scripts/guide-files';
 import { siteDocument } from './document';
 import { headAssets, pageHead, pageTitle } from './head';
 import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
@@ -18,7 +19,7 @@ const UK_PAGES = ['not-available', 'pt/not-available'] as const;
 const isUkPage = (name: string) => (UK_PAGES as readonly string[]).includes(name);
 const THEME_SCRIPT = `<script>${THEME_BEFORE_PAINT}</script>`;
 // The day the pages are rendered at, before every module's review date, as the e2e builds pin it.
-const data = await loadSiteData('2026-10-20' as CalendarDate);
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
 const SITE_PRELOAD =
   '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/calm-text-latin-Bq1.woff2">';
 const SITE_STYLESHEET = '<link rel="stylesheet" crossorigin href="/assets/next-D4f.css">';
