@@ -44,6 +44,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/tabs';
 import { TextField } from '../components/text-field';
 import { TextLink } from '../components/text-link';
 import { Textarea } from '../components/textarea';
+import { TickRow } from '../components/tick-row';
 import { createToastManager, Toaster } from '../components/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../components/tooltip';
 import { WorthChart } from '../components/worth-chart';
@@ -224,6 +225,7 @@ const components: [string, ReactNode][] = [
       <RadioCard value="DE" badge="DE" title="Germany" />
     </RadioGroup>,
   ],
+  ['TickRow, ticked', <TickRow key="tick" name="The day" detail="The 365 days are counted from it." defaultChecked />],
   ['CircleToggle', <CircleToggle key="circle" aria-label="Part 1 sold" defaultPressed />],
   [
     'Textarea in a Field',
