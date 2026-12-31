@@ -1,0 +1,10 @@
+/*
+ * The files of this package that the planner alone draws with, left out of the approved look's stylesheet, which
+ * reads the rest of the folder, a new part included. A part that the approved look takes over comes off this list,
+ * and the file leaves with the planner (ADR-0071). test/planner-sources.test.ts holds it to planner-sources.css
+ * without the files that a story of the approved look draws with.
+ */
+@source not "../components/{app-header,banner,card,checkbox,circle-toggle,coin-chip,collapsible,dialog,empty,field,input,navigation,radio-group,segmented-control,select,sheet,switch,table,tabs,textarea,toast,tooltip}.tsx";
+@source not "../charts/{allocation-bar,bar-chart,chart-frame,chart-mark,chart-table,coin-chart,coin-chart-average-label,coin-chart-legend,coin-chart-plot,line-chart,progress-strip,simulator-chart,sparkline,timeline,timeline-bar,timeline-list}.tsx";
+@source not "../lib/{backdrop,hydrated,modal-layer,reveal,series}.ts";
+@source not "../lib/stack.tsx";
