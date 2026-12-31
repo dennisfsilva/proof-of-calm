@@ -163,6 +163,36 @@ export function cspViolations(): string[] {
   return (window as unknown as { __cspViolations: string[] }).__cspViolations;
 }
 
+/** Every line in the elements that begins with a comma or another sign that closes, or ends with one that opens. */
+export const strandedSigns = (elements: Element[]) =>
+  elements.flatMap((element) => {
+    type Letter = { node: Node; index: number; sign: string; block: Element | null | undefined };
+    const box = ({ node, index }: Letter) => {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      return [...range.getClientRects()].at(-1);
+    };
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const stranded: string[] = [];
+    let before: Letter | undefined;
+    for (let node = text.nextNode(); node; node = text.nextNode()) {
+      const block = node.parentElement?.closest('p, li, h1, h2, h3, caption, th, td');
+      for (const { 0: sign, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0\u00ad\u2060]/g)) {
+        const letter = { node, index, sign, block };
+        // A point inside an address longer than the line ends no word.
+        const closes = /^[,.;:!?)\]»”](?![\p{L}\d])/u.test(node.textContent?.slice(index) ?? '');
+        if (before?.block === block && (closes || /[([«“]/.test(before?.sign ?? ''))) {
+          const [last, first] = [before && box(before), box(letter)];
+          if (last && first && first.top >= last.bottom - 2)
+            stranded.push(`${before?.sign} | ${node.textContent?.slice(index, index + 12)}`);
+        }
+        before = letter;
+      }
+    }
+    return stranded;
+  });
+
 /** The words in the elements that stand on more than one line. A soft hyphen ends a word, so each half stays whole. */
 export const brokenWords = (elements: Element[]) =>
   elements.flatMap((element) => {
