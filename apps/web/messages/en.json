@@ -112,7 +112,7 @@
         "p2": "Before {product} charges for anything, <link>Contact</link> will name the alternative dispute resolution entities a consumer can use."
       },
       "versions": {
-        "p1": "In the earlier version of the app, the latest prices and the price history come from CoinGecko’s API, which is the property of CoinGecko.",
+        "p1": "In that version, the latest prices and the price history of the last 365 days come from CoinGecko’s API, which is the property of CoinGecko. That version also uses the daily closes described under “Prices”.",
         "p2": "CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.",
         "p3": "That version keeps a record and a plan on the device. {product} holds no copy of either. To have a copy of your own, export one in its Settings. Its prices too can be late, incomplete, or wrong.",
         "p4": "For now, the front page of this site is the record page. You type your purchases there, or import them from an exchange’s file, and it shows how long you have held each one. Where the units are missing, they are estimated from the close on the day of the purchase.",
@@ -203,7 +203,7 @@
       "versions": {
         "p1": "What is typed into it stays in the browser and is not sent.",
         "p2": "This version asks {product} for prices. A request names at most a coin and a currency. It carries no identifier that {product} sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.",
-        "p3": "The latest prices and the price history of the earlier version come from CoinGecko. Only {product}’s server asks CoinGecko for them, so CoinGecko receives nothing about you.",
+        "p3": "In the earlier version, the latest prices and the price history of the last 365 days come from CoinGecko. Only {product}’s server asks CoinGecko for them, so CoinGecko receives nothing about you.",
         "p4": "On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.",
         "p5": "In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “<link>Keep this record</link>” makes a file of the purchases that have their units.",
         "p6": "What they keep in the browser is on the page <link>Cookies</link>."
@@ -278,7 +278,7 @@
       "lead": "No advertising or analytics cookies, no third-party scripts, and no fingerprinting.",
       "keeps": {
         "title": "What your browser keeps",
-        "p1": "The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made with every purchase in it. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.",
+        "p1": "The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made with every purchase in it. The page “<en>Holding rules by country</en>” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.",
         "p2": "There is one exception. Once you have opened the earlier version of the app, at /today, that version also keeps copies of pages you open on this site, and of files those pages use. As you go on using the site, it deletes pages older than 7 days and files older than 30. If you stop, they can stay until you clear this site’s data in your browser.",
         "p3": "As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself."
       },
@@ -296,8 +296,8 @@
       },
       "storesOffline": "Your browser keeps your plan, your entries, and the prices fetched for your coins on this device, so the app works offline. It keeps the app's files, so the app opens offline. It keeps the pages you opened for up to 7 days and the latest price data for 24 hours, so they show offline. It keeps the date each copy was saved, so copies past their limit are cleared.",
       "storesSettings": "Your browser also keeps your display settings (theme, reduced motion, chart range, the Log's view, and the language, where the app offers a choice), so they stay as you chose them. It keeps the dates of your last JSON backup and your last change, so the app can remind you to export a copy. It keeps the banners and lines you dismissed or that showed once, so they stay hidden. It keeps the date of your last annual review, so the next review shows when it is due.",
-      "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
-      "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
+      "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with <en>Add missing entries only</en> cannot bring them back. It keeps the plan and entries that <en>Replace everything</en> removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose <en>Delete everything</en> in Settings or clear this site's data in your browser.",
+      "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. <en>Delete everything</en> in Settings clears this data too.",
       "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.",
       "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data."
     },

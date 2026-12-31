@@ -86,11 +86,11 @@ const WHOLE = {
     ],
     banner: ['Não há um aviso de cookies porque o navegador não guarda nada para rastreio, publicidade ou análise.'],
     versions: [
-      'Até a aplicação abrir, há uma versão anterior em /today. Para funcionar sem ligação, guarda no navegador o que lá se escreve, as definições, os preços e os ficheiros da própria aplicação. A lista abaixo diz o que guarda. O que passa do prazo é apagado à medida que a aplicação ou o site continuam a ser usados. Se deixarem de ser usados, ou se não houver prazo, pode ficar até se apagarem os dados deste site no navegador.',
+      'Até a aplicação abrir, há uma versão anterior em /today, em inglês. Para funcionar sem ligação, guarda no navegador o que lá se escreve, as definições, os preços e os ficheiros da própria aplicação. A lista abaixo diz o que guarda. O que passa do prazo é apagado à medida que a aplicação ou o site continuam a ser usados. Se deixarem de ser usados, ou se não houver prazo, pode ficar até se apagarem os dados deste site no navegador.',
       'O seu navegador conserva neste dispositivo o plano, os movimentos e os preços obtidos para as suas moedas, para que a aplicação funcione sem ligação. Conserva os ficheiros da aplicação, para que esta abra sem ligação. Conserva, durante 7 dias no máximo, as páginas que abriu e, durante 24 horas, os dados de preços mais recentes, para que apareçam sem ligação. Conserva a data em que cada cópia foi guardada, para que as cópias que passaram o prazo sejam apagadas.',
       'O seu navegador também conserva as definições de visualização (tema, animações reduzidas, intervalo do gráfico, a vista do Registo e o idioma, quando a aplicação permite escolhê-lo), para que fiquem como as escolheu. Conserva as datas da sua última cópia JSON e da sua última alteração, para que a aplicação possa mostrar um lembrete para exportar uma cópia. Conserva os banners e as linhas que dispensou ou que apareceram uma vez, para que continuem ocultos. Conserva a data da sua última revisão anual, para que a próxima revisão apareça quando chegar a altura.',
-      'O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Adicionar só o que falta» não os possa trazer de volta. Conserva o plano e os movimentos que «Substituir tudo» removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Eliminar tudo» nas Definições ou apagar os dados deste site no navegador.',
-      'O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Eliminar tudo» nas Definições também apaga estes dados.',
+      'O seu navegador conserva uma lista dos movimentos que eliminou neste dispositivo, para que uma importação com «Add missing entries only» (adicionar só o que falta) não os possa trazer de volta. Conserva o plano e os movimentos que «Replace everything» (substituir tudo) removeu, completos e marcados como eliminados, para que essa importação também não possa trazer esses movimentos de volta. Estes dados ficam até escolher «Delete everything» (eliminar tudo) nas definições («Settings») ou apagar os dados deste site no navegador.',
+      'O seu navegador conserva os dados guardados que falharam a verificação na leitura, postos de parte em vez de eliminados, para que essa falha não apague nada. «Delete everything», nas definições, também apaga estes dados.',
       'O seu navegador conserva os rascunhos dos formulários até o separador ser fechado, para que o que introduziu volte a aparecer quando regressar ao formulário. Após uma atualização, se parte da aplicação não carregar, o separador conserva uma nota curta até ser fechado, para só se recarregar uma vez.',
       'O navegador conserva as compras da página pública do registo, introduzidas ou lidas de um ficheiro, e o país escolhido, para que continuem após recarregar. Conserva a data e a hora em que foi criado o último ficheiro com todas as compras, para indicar essa data na página do registo. Conserva também um resumo curto do registo, para saber se este mudou desde então. Os dados da página do registo ficam até o respetivo separador ser fechado, salvo se o navegador reabrir o separador com os dados.',
     ],
@@ -137,10 +137,16 @@ describe.each(LANGUAGES)('Cookies in %s', (language) => {
     const { storesOffline, storesSettings, storesRecords, storesSync, storesTab, storesRecordPage } = cookies;
     const [, ...rest] = blocks(language, 'versions');
     expect(rest).toEqual([
-      ...[storesOffline, storesSettings, storesRecords, storesSync, storesTab].map((message) => ['li', message]),
+      ...[storesOffline, storesSettings, storesRecords, storesSync, storesTab].map((message) => ['li', text(message)]),
       ['p', storesRecordPage],
     ]);
     expect(page.match(/<ul\b/g) ?? []).toHaveLength(2);
+  });
+
+  it('marks the names that stand on the screen in English as English on the Portuguese page', () => {
+    const marked = [...page.matchAll(/<span lang="en">([^<]+)<\/span>/g)].map(([, name]) => name);
+    const buttons = ['Add missing entries only', 'Replace everything', 'Delete everything', 'Delete everything'];
+    expect(marked).toEqual(language === 'en' ? [] : ['Holding rules by country', ...buttons]);
   });
 
   it('says that the copies stay until the site is used again, and gives no most outside the list', () => {

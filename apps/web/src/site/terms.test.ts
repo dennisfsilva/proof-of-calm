@@ -91,7 +91,7 @@ const WHOLE = {
     ],
     versions: [
       'Until the app opens, an earlier version of it is at /today.',
-      'In the earlier version of the app, the latest prices and the price history come from CoinGecko’s API, which is the property of CoinGecko.',
+      'In that version, the latest prices and the price history of the last 365 days come from CoinGecko’s API, which is the property of CoinGecko. That version also uses the daily closes described under “Prices”.',
       'CoinGecko accepts no liability for any use of its API or its data, and bears no responsibility for any financial decision you make or its outcome.',
       'That version keeps a record and a plan on the device. Proof of Calm holds no copy of either. To have a copy of your own, export one in its Settings. Its prices too can be late, incomplete, or wrong.',
       'For now, the front page of this site is the record page. You type your purchases there, or import them from an exchange’s file, and it shows how long you have held each one. Where the units are missing, they are estimated from the close on the day of the purchase.',
@@ -118,10 +118,10 @@ const WHOLE = {
       'Antes de o Proof of Calm cobrar o que quer que seja, a página Contacto vai indicar as entidades de resolução alternativa de litígios a que um consumidor pode recorrer.',
     ],
     versions: [
-      'Até a aplicação abrir, há uma versão anterior em /today.',
-      'Na versão anterior da aplicação, os preços mais recentes e o histórico de preços vêm da API da CoinGecko, que é propriedade da CoinGecko.',
+      'Até a aplicação abrir, há uma versão anterior em /today, em inglês.',
+      'Na versão anterior da aplicação, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da API da CoinGecko, que é propriedade da CoinGecko. Essa versão usa também os preços de fecho diários descritos em «Preços».',
       'A CoinGecko não aceita responsabilidade alguma por qualquer utilização da sua API ou dos seus dados, e não é responsável por qualquer decisão financeira que se tome nem pelo respetivo resultado.',
-      'Essa versão guarda um registo e um plano no dispositivo. O Proof of Calm não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas Definições. Também os preços dessa versão podem estar atrasados, incompletos ou errados.',
+      'Essa versão guarda um registo e um plano no dispositivo. O Proof of Calm não tem cópia de nenhum dos dois. Quem quiser ter uma pode exportá-la nas definições («Settings»). Também os preços dessa versão podem estar atrasados, incompletos ou errados.',
       'Por agora, a página inicial deste site é a página do registo. É lá que se escrevem as compras ou se importa o ficheiro de uma corretora. Cada compra mostra há quanto tempo foi feita. Quando faltam as unidades, são estimadas com o preço de fecho do dia da compra.',
       'O Proof of Calm não tem cópia destas compras. Para as conservar, pode criar-se um ficheiro na página «Conservar este registo». Uma compra que ainda não tenha unidades só entra no ficheiro depois de estas serem escritas.',
     ],

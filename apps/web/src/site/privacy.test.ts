@@ -161,7 +161,7 @@ const WHOLE = {
     versions: [
       'Until the app opens, an earlier version of it is at /today. What is typed into it stays in the browser and is not sent.',
       'This version asks Proof of Calm for prices. A request names at most a coin and a currency. It carries no identifier that Proof of Calm sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.',
-      'The latest prices and the price history of the earlier version come from CoinGecko. Only Proof of Calm’s server asks CoinGecko for them, so CoinGecko receives nothing about you.',
+      'In the earlier version, the latest prices and the price history of the last 365 days come from CoinGecko. Only Proof of Calm’s server asks CoinGecko for them, so CoinGecko receives nothing about you.',
       'On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.',
       'In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “Keep this record” makes a file of the purchases that have their units.',
       'What they keep in the browser is on the page Cookies.',
@@ -207,11 +207,11 @@ const WHOLE = {
       'As páginas e os pedidos circulam por HTTPS, e o site não carrega nenhum script de terceiros. O armazenamento próprio do Proof of Calm contém apenas preços e as contagens diárias descritas acima.',
     ],
     versions: [
-      'Até a aplicação abrir, há uma versão anterior em /today. O que lá se escreve fica no navegador e não é enviado.',
+      'Até a aplicação abrir, há uma versão anterior em /today, em inglês. O que lá se escreve fica no navegador e não é enviado.',
       'Esta versão pede preços ao Proof of Calm. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo Proof of Calm nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.',
-      'Os preços mais recentes e o histórico de preços da versão anterior vêm da CoinGecko. Só o servidor do Proof of Calm lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.',
+      'Na versão anterior, os preços mais recentes e o histórico de preços dos últimos 365 dias vêm da CoinGecko. Só o servidor do Proof of Calm lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.',
       'Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.',
-      'Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas Definições. Na página do registo, o botão «Remover» apaga uma compra, e a página «Conservar este registo» cria um ficheiro com as compras que têm unidades.',
+      'Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas definições («Settings»). Na página do registo, o botão «Remover» apaga uma compra, e a página «Conservar este registo» cria um ficheiro com as compras que têm unidades.',
       'O que guardam no navegador está na página Cookies.',
     ],
   },
