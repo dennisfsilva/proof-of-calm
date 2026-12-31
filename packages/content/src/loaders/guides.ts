@@ -43,7 +43,7 @@ const HERE = new RegExp(`^(?:#${ID}|(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+(?:#${ID})?)$`
 const WEB = /^https:\/\/[\w./?=&%#-]+$/;
 const COMMENT = /^<!-- ((?:(?!--).)+) -->$/;
 // T1.q1, K.q1, R1, VD2 and VE, the forms of a passage's number; the test of the passages looks each one up.
-const PASSAGE = /^(?:[A-Z]{1,2}\d*\.q[1-9]\d*|[A-Z]{1,2}\d+|V[A-Z])$/;
+export const PASSAGE = /^(?:[A-Z]{1,2}\d*\.q[1-9]\d*|[A-Z]{1,2}\d+|V[A-Z])$/;
 const WORD = /^\p{Lu}?\p{Ll}+(?:['’-]\p{Ll}+)*$/u;
 const LINK = /\[(?!\s)(?=[^[\]]*[\p{Script=Latin}0-9])([^[\]]*[^[\]\s])\]\(([^\s()]+)\)/u;
 // Of the signs a text may hold, only these begin a list.

@@ -15,10 +15,7 @@
         "$TURBO_ROOT$/docs/CONTENT-STYLE.md",
         "$TURBO_ROOT$/docs/EDUCATION.md",
         "$TURBO_ROOT$/docs/LEGAL.md",
-        "$TURBO_ROOT$/docs/research/legal-guide-pt-irs-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-guide-pt-procedure-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-rework-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-rule-pt-reread-2026-12.md",
+        "$TURBO_ROOT$/docs/research/legal-*.md",
         "$TURBO_ROOT$/packages/app/src/{features,lib}/*/messages/*.json",
         "$TURBO_ROOT$/apps/web/messages/*.json"
       ]
@@ -29,10 +26,7 @@
         "$TURBO_ROOT$/docs/CONTENT-STYLE.md",
         "$TURBO_ROOT$/docs/EDUCATION.md",
         "$TURBO_ROOT$/docs/LEGAL.md",
-        "$TURBO_ROOT$/docs/research/legal-guide-pt-irs-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-guide-pt-procedure-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-rework-2026-12.md",
-        "$TURBO_ROOT$/docs/research/legal-rule-pt-reread-2026-12.md",
+        "$TURBO_ROOT$/docs/research/legal-*.md",
         "$TURBO_ROOT$/packages/app/src/{features,lib}/*/messages/*.json",
         "$TURBO_ROOT$/apps/web/messages/*.json"
       ]

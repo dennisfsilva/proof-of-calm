@@ -185,9 +185,7 @@ describe('turbo inputs', () => {
     const read = [
       'docs/LEGAL.md',
       'docs/research/legal-guide-pt-irs-2026-12.md',
-      'docs/research/legal-guide-pt-procedure-2026-12.md',
-      'docs/research/legal-rework-2026-12.md',
-      'docs/research/legal-rule-pt-reread-2026-12.md',
+      'docs/research/legal-before-you-sell-2026-12.md',
     ];
     expect(hashedFiles('@proofofcalm/content', 'test')).toEqual(expect.arrayContaining(read));
     expect(hashedFiles('@proofofcalm/content', 'test:coverage')).toEqual(expect.arrayContaining(read));
