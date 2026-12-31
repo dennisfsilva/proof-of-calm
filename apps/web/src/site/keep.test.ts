@@ -159,7 +159,7 @@ const WORDS = {
   'pt-PT': {
     title: 'O que guardar da cripto para o IRS',
     description:
-      'O que pedir a cada corretora de cripto e o que anotar de cada compra, venda e transferência, antes de entregar a declaração de IRS.',
+      'O que pedir a cada corretora de cripto e o que anotar de cada compra, de cada venda e de cada transferência, antes de entregar a declaração de IRS.',
     lead: 'Primeiro, um ficheiro com o histórico completo de cada corretora. Pode já trazer boa parte do resto: a lista serve para ver o que falta. Dá trabalho uma vez. Depois é só juntar mais um ano.',
     checked: 'As regras do IRS em que esta lista se baseia foram verificadas a 5 de novembro de 2026.',
     ticks: 'As marcas desaparecem quando fechas a página.',
