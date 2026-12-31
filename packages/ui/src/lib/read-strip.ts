@@ -45,7 +45,8 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
 
   function raise(index: number | null) {
     const id = index === null ? null : (cells()[index]?.id ?? null);
-    if (id === raised) return;
+    // A key raises twice, by the focus and by itself, and the first may have made the page end this.
+    if (id === raised || end.signal.aborted) return;
     raised = id;
     draw();
     reading.show(index);
