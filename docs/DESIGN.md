@@ -176,7 +176,9 @@ section in it: 26 px, then 32 px, and at most a tenth of the window, so with lar
 A heading of the second level in a long text has no step of its own: 19 px, then 21 px (`Subheading` in
 `apps/web/src/site/long-text.tsx`). A word
 of a section's heading that is still wider than its line at 320 px with text at 200 % («Responsabilidade», «disponibilidade») carries a soft
-hyphen at a syllable, written as an escape in the message, and no other word does. **No column of figures is set in Besley**, whose tabular
+hyphen at a syllable, written as an escape in the message, and no other word does. In paragraphs and lists of the public site the
+browser sets the hyphens itself, in words of ten letters and more, and only while the page is narrower than 15em, which a phone reaches
+with larger text; headings, tables and addresses are left out (`PageMain`). **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.
 
