@@ -36,8 +36,8 @@
       "plus": "Plus"
     },
     "free": {
-      "entries": "Every purchase, sale and transfer",
-      "strip": "The strip, the chart and how long everything has been held",
+      "entries": "Every purchase, sale and transfer of your crypto",
+      "strip": "A stripe for each purchase, how long you have held it, and the chart",
       "days": "In Portugal, the day each purchase turns 365 days old",
       "import": "Import from Kraken and Trade Republic",
       "backup": "Export and backup, always",
@@ -72,7 +72,7 @@
       },
       "devices": {
         "title": "How do two devices stay in step?",
-        "p1": "At first, with a backup file. Later there may be encrypted sync for a yearly fee, because that one costs money to run every year."
+        "p1": "At first they do not: a backup file carries the record from one to the other. Later there may be encrypted sync for a yearly fee, because that one costs money to run every year."
       }
     }
   },
