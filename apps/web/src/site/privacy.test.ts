@@ -127,13 +127,13 @@ const ASKS = {
     alone:
       'On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
     withGuide:
-      'On “What to keep” and the guide, in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
+      'On “What to keep” and in the guide to tax in Portugal, both in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and Proof of Calm counts how often each is opened.',
   },
   'pt-PT': {
     alone:
       'Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
     withGuide:
-      'Nas páginas «O que guardar» e «O guia do IRS», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
+      'Na página «O que guardar» e no guia do IRS, ambos em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o Proof of Calm conta quantas vezes cada uma é aberta.',
   },
 } as const;
 const asks = (language: Language) => ASKS[language][hasGuide() ? 'withGuide' : 'alone'];
