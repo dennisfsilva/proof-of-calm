@@ -173,14 +173,15 @@ answers; the owner's yes to the pull request that brings them is the yes to them
 ## The guide to tax in Portugal, as built on 31 December 2026
 
 The owner reads the text of the guide and merges it (`packages/content/guides/`), so these words are the owner's. The
-drawing above follows them where it had the sentence: the one on Anexo G1, and the day the rule was read.
+drawing above follows them where it had the sentence: the one on Anexo G1, the one on the ruling about a swap, and the
+day the rule was read.
 
 | Where | The page | The drawing |
 |---|---|---|
 | Under the day, a line with three ways | "A sale is declared, even when it is not taxed. Only bought? Never declared?" «Uma venda declara-se, mesmo quando não paga IRS. Só compraste? Nunca declaraste?» Each leads to its part. On a phone it stands under the day, on a computer in the right column under the answer | Nothing |
 | The sentence on Anexo G1 | "One line of its instructions says “more than 365 days”; its table and the Code say “365 or more”." «Uma linha das instruções do anexo diz «superior a 365 dias»; o quadro e o Código dizem 365 dias ou mais.» | The same since this day. Before: "Its instructions say “more than 365 days”; the Code says “365 or more”." |
 | The day, and after it the budget | "Rule checked on 31 December 2026. The 2027 budget does not change the 365 days." «Regra verificada a 31 de dezembro de 2026. O Orçamento do Estado para 2027 não muda os 365 dias.» | The day alone; until this day it was 24 December 2026 |
-| The ruling of 31 October 2025 on a swap | "… stays outside the tax if the conditions are met (ruling 28969)." «… continua excluída de tributação, desde que se cumpram as condições (informação vinculativa 28969).» | Without the conditions |
+| The ruling of 31 October 2025 on a swap | "… stays outside the tax if the conditions are met (ruling 28969)." «… continua excluída de tributação, desde que se cumpram as condições (informação vinculativa 28969).» | The same since this day. Before: without the conditions |
 | The sources | Each a row of 44 px, for the finger | Lines of a list |
 | The line under the quotation of the law | An ordinary paragraph | Smaller and paler |
 | The last line, its link | Not bold, as on What to keep | Bold |
