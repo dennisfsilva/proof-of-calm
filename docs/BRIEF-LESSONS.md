@@ -1860,3 +1860,12 @@ the build prompt.
   the day the owner merges it" (session 8, #879, 2026-12-31).
 - "Nothing else was changed" is a claim for a script. A draft told the owner that one approved sentence was different; a
   comparison of every drawn sentence with the text found two (#1032, 2026-12-31).
+- A story that compares two pictures keeps the machine's own mouse out, and the comparison names the first place where
+  they differ. #1034 was green on every machine but CI's, whose mouse rested on one of the two pictures (session 9, #880,
+  2026-12-31).
+- `site-frame` runs in CI on all seven projects, and a brief that touches a page of the site names them all. Twice a
+  builder ran the two its brief named, and a reviewer or the session found the red ones: Pricing's list, About's motto
+  (session 9, #880, 2026-12-31).
+- A mend for large text is looked at again at the usual size over every width of a phone, and not only at 320 and 390 px.
+  A soft hyphen put in for text at 200 % broke «dispositi-/vos?» on every phone 342 to 366 px wide. The check that lists
+  broken words passed over it, since it takes a soft hyphen for the end of a word (session 9, #880, 2026-12-31).
