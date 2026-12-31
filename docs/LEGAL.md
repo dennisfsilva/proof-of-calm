@@ -553,6 +553,35 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
 - **Two questions on the price data**, for the owner to put to Kraken and Bitstamp: whether the sample on the landing
   page is covered by what they allowed, and, before the first sale, whether the free part still counts as non-commercial
   beside a paid one (ADR-0068). Until the second is answered, nothing paid shows a value from that data.
+- **What the guide on tax in Portugal has to leave open.** The guide "Is crypto taxed in Portugal?" says openly where
+  the texts stop. Read on 2026-12-31 by one agent and again by a second (`docs/research/legal-guide-pt-irs-2026-12.md`,
+  `docs/research/legal-guide-pt-procedure-2026-12.md`). Five points weigh most, and no official text read settles any of
+  them. The rest stand in each file's list "Not established".
+  - Does a sale on an exchange in another EU country go in Anexo G or Anexo J? For G: on coins the tax authority's
+    leaflet and guide name only G and G1, and G's table asks for the managing entity's country (G1.q12, G1.q24, G1.q25).
+    For J: its table 9.4A takes income obtained abroad (G1.q15, G1.q18), and rulings on futures, rewards and dividends
+    treat what a firm abroad owes as that (G1.q27 to G1.q29). The gain is taxed in both cases (G1.q31).
+  - Must an account at a crypto exchange abroad be named in the return? For: the law asks for every deposit or
+    securities account at a financial institution abroad (P2.q1). Against: a circular leaves out accounts of another
+    nature (P2.q5), and the code names a crypto provider beside a credit institution and a financial company, as a third
+    thing (P2.q13).
+  - Do the days before a swap still count? For: they add up for shares (G5.q8), and one ruling let them stand in a
+    narrow case (T1.q16 in the legal record). Against: for coins the code passes on the cost and says nothing of the days
+    (G5.q1).
+  - What do coins received as a reward cost, and from which day are they held? An applicant proposed the market value on
+    the day of receipt and got no answer (G8.q14); the leaflet gives a way to value income paid in coins, not a cost for
+    a later sale (G8.q15). For counting from receipt: coins earned as pay were counted so (G8.q13, G4.q7). Against: the
+    ruling on rewards names no exclusion for them (G8.q11).
+  - Is a move between one's own places a sale? That it is not is our reading and stands in no text on income tax. For:
+    the texts tie a sale to the asset leaving its holder's ownership (G4.q6), and the law on what platforms report keeps
+    a transfer apart from an exchange (K.q1, read once). Against: that law is not on tax, and it has platforms report
+    such moves in one total with payments of up to 50,000 US dollars (K.q1, K.q2, read once), so a move can look like a
+    payment.
+  - Until they are settled, the default: the page gives the rule, says that the point is open and what each text says,
+    calls our reading ours, answers nobody's own case, and names the tax authority's own channels for asking (G1.q32).
+  - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
+  - What the owner decides: whether the guide opens with these five said openly. Whoever opens it looks once more for
+    the budget law for 2027, not published on 2026-12-31, and for new forms.
 
 ### To weigh later
 
