@@ -31,6 +31,9 @@ const BLOCKED = [
   '/pt/o-que-guardar-para-o-irs',
   '/pt/acoes-e-etfs/sim',
   '/pt/acoes-e-etfs/nao',
+  // The calendar files at the root of the site (apps/web/lib/site/opening.ts).
+  '/1-april-2027.ics',
+  '/1-de-abril-de-2027.ics',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',

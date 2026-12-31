@@ -21,6 +21,7 @@ import {
   StaticLearn,
 } from '@proofofcalm/app/features/learn/site';
 import type { KeepCountries, PageCoin } from '@proofofcalm/app/features/record/site';
+import { BRAND } from '@proofofcalm/app/lib/brand';
 import { countryArgs } from '@proofofcalm/app/lib/countries';
 import countryMessages from '@proofofcalm/app/messages/en/countries.json';
 import learnMessages from '@proofofcalm/app/messages/en/learn.json';
@@ -31,7 +32,9 @@ import { createTranslator } from 'use-intl/core';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
 import { manifest } from '../../lib/pwa/manifest';
+import type { IndexFile } from '../../lib/site/indexing';
 import { SITE_LINKS } from '../../lib/site/old-pages';
+import { openingDayFiles } from '../../lib/site/opening';
 import {
   type BuiltPage,
   type BuiltPath,
@@ -366,6 +369,16 @@ export function renderSitePage(name: SitePage, assets: SiteAssets, data?: SiteDa
     indexable: OPEN.includes(name === 'index' ? '/' : `/${name}`),
     ...(data !== undefined && !PRECACHED.has(name) && { buildDate: data.today }),
   });
+}
+
+/** The calendar files of the day the app opens, which the build writes at the root of `dist/`. */
+export function calendarFiles(): readonly IndexFile[] {
+  const product = BRAND.name;
+  const words = (language: PageLanguage) => {
+    const t = siteTranslator('opening', language);
+    return { title: t('event.title', { product }), text: t('event.text', { product }) };
+  };
+  return openingDayFiles({ en: words('en'), 'pt-PT': words('pt-PT') });
 }
 
 /** `dist/manifest.webmanifest`. */

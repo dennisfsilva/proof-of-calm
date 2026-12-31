@@ -5,11 +5,11 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
 import { LEGAL_PATHS, SECURITY_TXT_PATH } from '../../lib/site/pages';
-import { loadSiteData, renderSitePage, sitePages } from './render';
+import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render';
 
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
 // href on every page the build writes, query and fragment stripped, is one of those pages, a legal page, an app
-// route the shell answers, security.txt, the manifest the build writes, or a file of public/. The head's hashed
+// route the shell answers, security.txt, the manifest or a calendar file the build writes, or a file of public/. The head's hashed
 // assets come from the built planner.html, so the pages render here without them.
 
 const ASSETS = { planner: [], site: [] };
@@ -22,6 +22,7 @@ const known = new Set<string>([
   ...LEGAL_PATHS,
   SECURITY_TXT_PATH,
   '/manifest.webmanifest',
+  ...calendarFiles().map(({ file }) => `/${file}`),
   // The price page of each language, which the middleware answers with the week's offer page (lib/counts/fields.ts,
   // PRICE_PAGE and offerOfWeek), each of them written under it.
   ...['/en/price', '/pt/price'].filter(

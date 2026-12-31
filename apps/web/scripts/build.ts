@@ -125,7 +125,8 @@ const site = await step('prerender', async () => {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
   }
-  for (const { file, text } of indexFiles(PAGES, BRAND.origin)) writeFileSync(join(dist, file), text);
+  for (const { file, text } of [...indexFiles(PAGES, BRAND.origin), ...rendered.calendarFiles()])
+    writeFileSync(join(dist, file), text);
   return rendered;
 });
 

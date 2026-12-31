@@ -1,0 +1,25 @@
+import { localesFor } from '@proofofcalm/app/lib/i18n';
+import { actionClasses } from '@proofofcalm/ui/components/action-button';
+import { APP_OPENS, openingDayFile } from '../../lib/site/opening';
+import type { PageLanguage } from '../../lib/site/pages';
+import { siteTranslator } from '../../lib/site-messages';
+
+// The day the app opens, to put in a calendar: a plain link to a small file that the build writes (lib/site/opening.ts),
+// and what to do with it. A browser that saves files saves it, and one that has a calendar may offer to add it.
+
+export function OpeningDay({ language }: { language: PageLanguage }) {
+  const t = siteTranslator('opening', language);
+  const locale = localesFor(language, null).ui;
+  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return (
+    <div>
+      <a
+        href={openingDayFile(language)}
+        className={`${actionClasses({ variant: 'plain' })} max-[56.25rem]:w-full min-[56.25rem]:min-w-70`}
+      >
+        {t('add', { day: day.format(new Date(APP_OPENS)) })}
+      </a>
+      <p className="wrap-break-word mt-2 text-pretty text-ink-2 text-small">{t('file')}</p>
+    </div>
+  );
+}
