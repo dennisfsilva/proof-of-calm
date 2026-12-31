@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address, and
-// Terms, Risk, Cookies and Contact in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px
+// the five legal pages in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px
 // with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
@@ -11,7 +11,8 @@ const CONTACT = ['/contact', '/pt/contacto'];
 const WRONG = ['/no-such-page', '/pt/nada-aqui'];
 const TERMS = ['/terms', '/pt/termos'];
 const COOKIES = ['/cookies', '/pt/cookies'];
-const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...COOKIES, ...CONTACT];
+const PRIVACY = ['/privacy', '/pt/privacidade'];
+const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -48,6 +49,7 @@ const RISK = { en: '/risk', pt: '/pt/risco' };
 const CONTACT_PAGE = { en: '/contact', pt: '/pt/contacto' };
 const TERMS_PAGE = { en: '/terms', pt: '/pt/termos' };
 const COOKIES_PAGE = { en: '/cookies', pt: '/pt/cookies' };
+const PRIVACY_PAGE = { en: '/privacy', pt: '/pt/privacidade' };
 const EN = { language: 'en', legal: 'Legal pages', privacy: '/privacy' } as const;
 const PT = { language: 'pt', legal: 'Páginas legais', privacy: '/pt/privacidade' } as const;
 /** `inFoot`: the foot names Risk, Contact and Privacy alone, so only those mark there the page being read. */
@@ -60,6 +62,8 @@ const LEGAL = [
   { ...PT, both: TERMS_PAGE, title: 'Termos', sibling: RISK, inFoot: false },
   { ...EN, both: COOKIES_PAGE, title: 'Cookies', sibling: RISK, inFoot: false },
   { ...PT, both: COOKIES_PAGE, title: 'Cookies', sibling: RISK, inFoot: false },
+  { ...EN, both: PRIVACY_PAGE, title: 'Privacy', sibling: RISK, inFoot: true },
+  { ...PT, both: PRIVACY_PAGE, title: 'Privacidade', sibling: RISK, inFoot: true },
 ];
 for (const { both, language, title, legal, privacy, sibling, inFoot } of LEGAL) {
   const path = both[language];
@@ -131,8 +135,12 @@ for (const path of PAGES)
 const ADDRESS = 'contact@proofofcalm.com';
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const MARK = /\[Owner: [^\]]*e-mail\]/g;
-/** The pages that name an address, and how many times each must show one. */
-const ADDRESSES = [...CONTACT.map((path) => ({ path, count: 4 })), ...TERMS.map((path) => ({ path, count: 1 }))];
+/** The pages that name an address, how many times each must show one, and in how many places: Contact has them in one. */
+const ADDRESSES = [
+  ...CONTACT.map((path) => ({ path, count: 4, places: 1 })),
+  ...TERMS.map((path) => ({ path, count: 1, places: 1 })),
+  ...PRIVACY.map((path) => ({ path, count: 2, places: 2 })),
+];
 /** A page with its addresses: the marks filled in, or the owner's own once they stand there. */
 function withAddresses(html: string, count: number): string {
   const body = html.replace(MARK, ADDRESS);
@@ -147,7 +155,7 @@ async function fillAddresses(page: Page, path: string, count: number) {
   });
 }
 
-test('Contact and Terms are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
+test('Contact, Terms and Privacy are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
   request,
 }) => {
   for (const { path, count } of ADDRESSES) {
@@ -179,7 +187,7 @@ const brokenWords = (elements: Element[]) =>
     return broken;
   });
 
-for (const { path, count } of ADDRESSES)
+for (const { path, count, places } of ADDRESSES)
   for (const width of [360, 375])
     test(`${path}: at ${width} px the address in the list, or in its sentence, stands on one line`, async ({
       page,
@@ -189,11 +197,62 @@ for (const { path, count } of ADDRESSES)
       await page.goto(path);
       const holder = CONTACT.includes(path) ? 'dd' : 'main p';
       const row = page.locator(holder).filter({ hasText: '@' });
-      await expect(row).toHaveCount(1);
-      expect(await row.evaluateAll(brokenWords), 'no address is broken').toEqual([]);
+      await expect(row).toHaveCount(places);
+      // A word of the sentence may end a line at its own hyphen («faz-se»). An address may not, hyphen or none.
+      const broken = (await row.evaluateAll(brokenWords)).filter((word) => !/^\p{L}+-\p{L}+$/u.test(word));
+      expect(broken, 'no address is broken').toEqual([]);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
     });
+
+for (const { path, caption, columns } of [
+  { path: '/privacy', caption: 'What leaves your device', columns: ['What', 'Who receives it', 'Kept for'] },
+  {
+    path: '/pt/privacidade',
+    caption: 'O que sai do dispositivo',
+    columns: ['O quê', 'Quem o recebe', 'Durante quanto tempo'],
+  },
+])
+  test(`${path}: on a narrow screen the table stays a table to a screen reader, stays inside the page and breaks no word`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto(path);
+    const table = page.getByRole('table', { name: caption });
+    for (const { width, size } of [
+      { width: 360, size: '100%' },
+      { width: 320, size: '200%' },
+    ]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.evaluate((text) => {
+        document.documentElement.style.fontSize = text;
+      }, size);
+      await expect(table.locator('tbody tr').first()).toHaveCSS('display', 'block');
+      await expect(table.getByRole('columnheader')).toHaveText(columns);
+      await expect(table.getByRole('row')).toHaveCount(6);
+      await expect(table.getByRole('rowheader')).toHaveCount(5);
+      await expect(table.getByRole('cell')).toHaveCount(10);
+      // The column's name before each cell is for the eye alone: it is seen, and no cell is called by it.
+      for (const column of columns.slice(1)) {
+        await expect(table.locator('td span', { hasText: `${column}:` })).toHaveCount(5);
+        await expect(table.locator('td span', { hasText: `${column}:` }).first()).toBeVisible();
+        await expect(table.getByRole('cell', { name: `${column}:` })).toHaveCount(0);
+      }
+      const { edge, wider } = await table.evaluate((element) => ({
+        edge: element.getBoundingClientRect().right - window.innerWidth,
+        wider: element.scrollWidth - element.clientWidth,
+      }));
+      expect(edge, `at ${width} px the table ends inside the page`).toBeLessThanOrEqual(0);
+      expect(wider, `at ${width} px nothing in the table is wider than it`).toBeLessThanOrEqual(0);
+      expect(await table.locator('tbody').evaluateAll(brokenWords), `at ${width} px`).toEqual([]);
+    }
+    if (browserName !== 'chromium') return;
+    // The roles above are Playwright's reading of the markup; these are the ones the browser hands to a screen reader.
+    const session = await page.context().newCDPSession(page);
+    const { nodes } = await session.send('Accessibility.getFullAXTree');
+    const count = (role: string) => nodes.filter((node) => !node.ignored && node.role?.value === role).length;
+    expect(['table', 'row', 'columnheader', 'rowheader', 'cell'].map(count)).toEqual([1, 6, 3, 5, 10]);
+  });
 
 /**
  * A long date in the owner's mark, whose own example ends it ("as 1 Dec 2026]"): only the example's words change, so the
