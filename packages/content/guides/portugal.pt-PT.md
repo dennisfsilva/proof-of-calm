@@ -42,7 +42,7 @@ A regra vale quando quem vende e quem compra são residentes fiscais na UE, no E
 Os criptoativos que sejam valores mobiliários, e os que sejam únicos e não fungíveis, ficam fora da regra (n.ºs 1 e 21).
 <!-- T1.q2 -->
 
-**Em aberto**: numa corretora, se a residência fiscal que conta é a da corretora ou a do comprador. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças ou por telefone.
+**Em aberto**: numa corretora, se a residência fiscal que conta é a da corretora ou a do comprador. Pergunta à Autoridade Tributária, pelo e-⁠balcão do Portal das Finanças ou por telefone.
 <!-- T1.q3, G1.q14, G1.q32 -->
 
 ### Como contamos os dias <!-- #g-count -->
@@ -86,7 +86,7 @@ Cada linha do formulário pede o dia e o valor de uma venda e uma compra, as des
 <!-- G1.q11, G1.q12, G1.q14, G1.q23 -->
 <!-- look again: March 2027, the columns of the forms then in force -->
 
-**Em aberto** nos textos que lemos: se uma venda antes dos 365 dias, numa corretora estrangeira, vai no Anexo G ou no J, e que país indicar para um comprador desconhecido. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças ou por telefone.
+**Em aberto** nos textos que lemos: se uma venda antes dos 365 dias, numa corretora estrangeira, vai no Anexo G ou no J, e que país indicar para um comprador desconhecido. Pergunta à Autoridade Tributária, pelo e-⁠balcão do Portal das Finanças ou por telefone.
 <!-- G1.q14, G1.q17, G1.q18, G1.q22, G1.q24, G1.q32 -->
 <!-- look again: March 2027, a new leaflet or a ruling could settle it -->
 
@@ -105,7 +105,7 @@ Quando entregas declaração, as tuas contas de depósitos e de títulos no estr
 <!-- P2.q1, P2.q3, P2.q4, P2.q7 -->
 <!-- look again: March 2027, the new Anexo J and the number of its table (11) -->
 
-**Em aberto**: se uma conta numa corretora de cripto estrangeira também lá vai. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças.
+**Em aberto**: se uma conta numa corretora de cripto estrangeira também lá vai. Pergunta à Autoridade Tributária, pelo e-⁠balcão do Portal das Finanças.
 <!-- P2.q1, G1.q32 -->
 
 ### Nunca declarei <!-- #g-never, index -->
@@ -129,7 +129,7 @@ Uma correção que aumenta o imposto aceita-se durante quase 4 anos, às vezes 
 <!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
 <!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
 
-**Em aberto**: o último dia para uma primeira declaração atrasada, ou para juntar uma venda sem imposto a uma declaração antiga, e se vários anos de uma vez ficam sem coima. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças, ou a um contabilista certificado.
+**Em aberto**: o último dia para uma primeira declaração atrasada, ou para juntar uma venda sem imposto a uma declaração antiga, e se vários anos de uma vez ficam sem coima. Pergunta à Autoridade Tributária, pelo e-⁠balcão do Portal das Finanças, ou a um contabilista certificado.
 <!-- P1.q1, P1.q24, G1.q32 -->
 
 ## O que paga IRS, e a que taxa <!-- #g-rate -->
