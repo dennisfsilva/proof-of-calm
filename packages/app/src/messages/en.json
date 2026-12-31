@@ -149,7 +149,7 @@
         },
         "sell": {
           "q": "What happens when I sell?",
-          "a1": "A sale takes units from your purchases in the order your country’s rule sets. In Portugal that is the oldest first, at the place where you sold. Those stripes get narrower. When nothing is left of a purchase its stripe goes, and it stays in Transactions."
+          "a1": "A sale takes units from your purchases in the order set for your country. In Portugal that is the oldest first, at the place where you sold. Those stripes get narrower. When nothing is left of a purchase its stripe goes, and it stays in Transactions."
         },
         "moved": {
           "q": "I moved coins to my own wallet.",
@@ -168,7 +168,7 @@
         },
         "shades": {
           "q": "Why do the stripes get darker?",
-          "a1": "A purchase takes a deeper shade for every year you hold it, up to eleven."
+          "a1": "Each stripe is one purchase, and it takes a deeper shade for every year you hold it, up to eleven."
         }
       },
       "safe": {
@@ -179,7 +179,7 @@
         },
         "phone": {
           "q": "How do I get it onto my phone?",
-          "a1": "With a backup file, in <move>three steps</move>."
+          "a1": "With a backup file, in <move>three steps</move>: back up here, bring the file over, restore it there."
         },
         "recover": {
           "q": "Can you recover it for me?",

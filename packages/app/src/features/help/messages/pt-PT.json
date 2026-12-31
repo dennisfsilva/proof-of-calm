@@ -4,12 +4,12 @@
       "title": "Escrever no registo",
       "years": {
         "q": "Comprei há anos. Tenho de escrever todas as compras?",
-        "a1": "Começa pelas compras de que te lembras. Bastam o dia e o que pagaste: as unidades são calculadas com o preço de fecho desse dia e ficam marcadas como estimativa até escreveres o valor certo. Se esse dia não tiver preço, escreves tu as unidades.",
+        "a1": "Começa pelas compras de que te lembras. Bastam o dia e o que pagaste: as unidades são calculadas com o preço de fecho desse dia e ficam marcadas como estimativa até escreveres o número certo. Se esse dia não tiver preço, escreves tu as unidades.",
         "a2": "Se compraste na Kraken ou na Trade Republic, <import>importa o ficheiro delas</import>."
       },
       "sell": {
         "q": "O que acontece quando vendo?",
-        "a1": "Uma venda tira unidades das tuas compras pela ordem que a regra do teu país define. Em Portugal, saem primeiro as mais antigas, no sítio onde vendeste. Essas riscas ficam mais estreitas. Quando de uma compra já não sobra nada, a risca sai, e a compra continua nas Transações."
+        "a1": "Uma venda tira unidades das tuas compras pela ordem definida para o teu país. Em Portugal, saem primeiro as mais antigas, no sítio onde vendeste. Essas riscas ficam mais estreitas. Quando de uma compra já não sobra nada, a risca sai, e a compra continua nas Transações."
       },
       "moved": {
         "q": "Passei moedas para a minha carteira.",
@@ -28,7 +28,7 @@
       },
       "shades": {
         "q": "Porque é que as riscas escurecem?",
-        "a1": "Uma compra escurece um tom a cada ano que passa, até aos onze."
+        "a1": "Cada risca é uma compra, e escurece um tom a cada ano que passa, até aos onze anos."
       }
     },
     "safe": {
@@ -39,7 +39,7 @@
       },
       "phone": {
         "q": "Como o passo para o telemóvel?",
-        "a1": "Com um ficheiro de cópia, em <move>três passos</move>."
+        "a1": "Com um ficheiro de cópia, em <move>três passos</move>: fazes a cópia aqui, levas o ficheiro e restauras lá."
       },
       "recover": {
         "q": "Podem recuperá-lo por mim?",
