@@ -80,6 +80,7 @@ const FILES: Record<string, string> = {
   'manifest.webmanifest': '{"name":"Fixture"}',
   'favicon.ico': 'not really an icon',
   '.well-known/security.txt': 'Contact: mailto:security@example.com\n',
+  'day.ics': 'BEGIN:VCALENDAR\r\n',
 };
 
 const GB = { 'x-vercel-ip-country': 'GB' };
@@ -508,6 +509,8 @@ describe('createVercelLocal', () => {
     const securityTxt = await get('/.well-known/security.txt');
     expect(securityTxt.headers['content-type']).toBe('text/plain; charset=utf-8');
     expect(securityTxt.body.toString()).toBe(FILES['.well-known/security.txt']);
+    const calendar = await get('/day.ics');
+    expect(calendar.headers['content-type']).toBe('text/calendar; charset=utf-8');
   });
 
   it('answers a GB visitor with the not-available page, 451 and the route headers alone', async () => {
