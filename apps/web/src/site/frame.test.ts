@@ -178,8 +178,7 @@ describe('the frame of the public site', () => {
     );
     expect(foot(frame(null, 'pt-PT'))).toContain('Não é uma corretora, uma carteira nem um consultor.');
     expect(frame('landing', 'pt-PT')).not.toContain('Proof of work');
-    expect(frame('landing', 'pt-PT', true)).toMatch(
-      /<p lang="en"[^>]*>Proof of work\. Proof of stake\. Proof of calm\.</,
-    );
+    const [, motto = ''] = /<p lang="en"[^>]*>(.*?)<\/p>/.exec(frame('landing', 'pt-PT', true)) ?? [];
+    expect(motto.replace(/<[^>]*>/g, '')).toBe('Proof of work. Proof of stake. Proof of calm.');
   });
 });
