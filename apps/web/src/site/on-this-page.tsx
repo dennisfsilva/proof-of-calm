@@ -6,7 +6,8 @@ import type { TextSection } from './long-text';
 
 // The list of a long page's sections (docs/DESIGN.md §8), each a link to its heading. A phone has it in a closed fold
 // under the way to the page's siblings, and from 900 px it stands open in the left column and stays in sight. The page
-// runs no script that could move one list between the two places, so it is written twice, and one is always gone.
+// runs no script that could move one list between the two places, so it is written twice, and one is always gone. Paper
+// has neither: it follows no link.
 
 type OnThisPageProps = { sections: readonly TextSection[]; language: PageLanguage };
 
@@ -36,7 +37,7 @@ export function OnThisPage({ sections, language }: OnThisPageProps) {
   const heading = useId();
   return (
     <>
-      <Fold title={label} className="mt-3 border-b min-[56.25rem]:hidden">
+      <Fold title={label} className="mt-3 border-b min-[56.25rem]:hidden print:hidden">
         <nav aria-label={label} className="pb-2">
           <Sections sections={sections} />
         </nav>
@@ -45,7 +46,7 @@ export function OnThisPage({ sections, language }: OnThisPageProps) {
           itself, and `scroll-py` keeps as much between a link that takes the focus and the edge. */}
       <nav
         aria-labelledby={heading}
-        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] scroll-py-2 overflow-y-auto px-2 pb-2 min-[56.25rem]:block"
+        className="sticky top-6 mt-7.5 mr-14 -ml-2 hidden max-h-[calc(100vh-3rem)] scroll-py-2 overflow-y-auto px-2 pb-2 min-[56.25rem]:block print:hidden"
       >
         <p id={heading} className="font-semibold text-[1rem] text-ink-2">
           {label}
