@@ -1,9 +1,9 @@
-/// <reference types="vite/client" />
 import { type Guide, guideLanguage, parseGuide } from '@proofofcalm/content/guides';
 import type { PageLanguage } from '../../lib/site/pages';
 
 // The texts of the guide to tax, read at build time (docs/CONTENT-OPS.md): one Markdown file a language, by the reader
-// `pnpm validate:content` uses. No file reaches a browser, only the page written from it.
+// `pnpm validate:content` uses. The build hands the files over (scripts/guide-files.ts), and none reaches a browser, only the
+// page written from it.
 
 export type Guides = Partial<Record<PageLanguage, Guide>>;
 
@@ -21,13 +21,3 @@ export function readGuides(files: Record<string, string>): Guides {
   }
   return guides;
 }
-
-/** Nothing while neither text is in the repository. */
-export const guides = (): Guides =>
-  readGuides(
-    import.meta.glob<string>('../../../../packages/content/guides/portugal.*.md', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }),
-  );
