@@ -101,7 +101,10 @@ describe('ageLineText', () => {
       ['The oldest purchase is 23 days old.'],
       ['A compra mais antiga tem 23 dias.'],
     ]);
-    expect(lineOf('2026-12-31', '2026-12-31')).toEqual([['All of them are from today.'], ['São todas de hoje.']]);
+    expect(lineOf('2026-12-31', '2026-12-31')).toEqual([
+      ['All your purchases are from today.'],
+      ['As tuas compras são todas de hoje.'],
+    ]);
   });
   it('counts those of a year and more in a second sentence', () => {
     const [old, young] = [Array(15).fill('2024-02-20'), Array(12).fill('2026-12-08')];
@@ -147,13 +150,13 @@ describe('stripeText', () => {
       'Bitcoin, held for',
       '2 years, 10 months',
       'Bought 13 February 2024 for €1,500.00.',
-      'Bitcoin. 2 years, 10 months. Bought 13 February 2024, €1,500.00.',
+      'Bitcoin, held for 2 years, 10 months. Bought 13 February 2024 for €1,500.00.',
     ]);
     expect(said('pt', stripe, '1500')).toEqual([
       'Bitcoin, contigo há',
       '2 anos e 10 meses',
       'Compra de 13 de fevereiro de 2024, por 1500,00 €.',
-      'Bitcoin. 2 anos e 10 meses. Compra de 13 de fevereiro de 2024, 1500,00 €.',
+      'Bitcoin, contigo há 2 anos e 10 meses. Compra de 13 de fevereiro de 2024, por 1500,00 €.',
     ]);
   });
   it('ends after the day when nobody knows the amount', () => {
@@ -162,13 +165,13 @@ describe('stripeText', () => {
       'Ether, held for',
       '6 years, 9 months',
       'Bought 13 March 2020.',
-      'Ether. 6 years, 9 months. Bought 13 March 2020.',
+      'Ether, held for 6 years, 9 months. Bought 13 March 2020.',
     ]);
     expect(said('pt', stripe, null)).toEqual([
       'Ether, contigo há',
       '6 anos e 9 meses',
       'Compra de 13 de março de 2020.',
-      'Ether. 6 anos e 9 meses. Compra de 13 de março de 2020.',
+      'Ether, contigo há 6 anos e 9 meses. Compra de 13 de março de 2020.',
     ]);
   });
   it('names a coin without a word of its own by its ticker', () => {
@@ -181,36 +184,36 @@ describe('stripeText', () => {
       'Bitcoin, bought',
       'today',
       '31 December 2026, for €1,000.00.',
-      'Bitcoin. Bought today, 31 December 2026, €1,000.00.',
+      'Bitcoin, bought today. 31 December 2026, for €1,000.00.',
     ]);
     expect(said('pt', stripe, '1000')).toEqual([
       'Compra de Bitcoin',
       'hoje',
       '31 de dezembro de 2026, por 1000,00 €.',
-      'Bitcoin. Compra de hoje, 31 de dezembro de 2026, 1000,00 €.',
+      'Compra de Bitcoin hoje. 31 de dezembro de 2026, por 1000,00 €.',
     ]);
     expect(LANGUAGES.map((lang) => said(lang, stripe, null).slice(2))).toEqual([
-      ['31 December 2026.', 'Bitcoin. Bought today, 31 December 2026.'],
-      ['31 de dezembro de 2026.', 'Bitcoin. Compra de hoje, 31 de dezembro de 2026.'],
+      ['31 December 2026.', 'Bitcoin, bought today. 31 December 2026.'],
+      ['31 de dezembro de 2026.', 'Compra de Bitcoin hoje. 31 de dezembro de 2026.'],
     ]);
   });
   it('says a month whose purchases are all from today without a first one', () => {
     const stripe = decemberOf('2026-12-31', '2026-12-31', '2026-12-31');
     expect(said('en', stripe, '300')).toEqual([
-      'December 2026, bought',
+      'December 2026, all from',
       'today',
       '3 purchases, €300.00 in all.',
-      'December 2026. 3 purchases, all from today. €300.00.',
+      'December 2026, all from today. 3 purchases, €300.00 in all.',
     ]);
     expect(said('pt', stripe, '300')).toEqual([
-      'Dezembro de 2026, compras de',
+      'Dezembro de 2026, todas de',
       'hoje',
       '3 compras, 300,00 € ao todo.',
-      'Dezembro de 2026. 3 compras, todas de hoje. 300,00 €.',
+      'Dezembro de 2026, todas de hoje. 3 compras, 300,00 € ao todo.',
     ]);
     expect(LANGUAGES.map((lang) => said(lang, stripe, null).slice(2))).toEqual([
-      ['3 purchases.', 'December 2026. 3 purchases, all from today.'],
-      ['3 compras.', 'Dezembro de 2026. 3 compras, todas de hoje.'],
+      ['3 purchases.', 'December 2026, all from today. 3 purchases.'],
+      ['3 compras.', 'Dezembro de 2026, todas de hoje. 3 compras.'],
     ]);
   });
   it('says a month by its first purchase when only the others are from today', () => {
@@ -226,24 +229,24 @@ describe('stripeText', () => {
       'March 2024, the first held for',
       '2 years, 9 months',
       '3 purchases, €300.00 in all.',
-      'March 2024. 3 purchases, the first held for 2 years, 9 months. €300.00.',
+      'March 2024, the first held for 2 years, 9 months. 3 purchases, €300.00 in all.',
     ]);
     expect(said('pt', stripe, '300')).toEqual([
       'Março de 2024, a primeira contigo há',
       '2 anos e 9 meses',
       '3 compras, 300,00 € ao todo.',
-      'Março de 2024. 3 compras, a primeira contigo há 2 anos e 9 meses. 300,00 €.',
+      'Março de 2024, a primeira contigo há 2 anos e 9 meses. 3 compras, 300,00 € ao todo.',
     ]);
   });
   it('says a month without an amount when one is not known', () => {
     const stripe = monthOf('2024-03', [BTC.id, BTC.id]);
     expect(said('en', stripe, null).slice(2)).toEqual([
       '2 purchases.',
-      'March 2024. 2 purchases, the first held for 2 years, 9 months.',
+      'March 2024, the first held for 2 years, 9 months. 2 purchases.',
     ]);
     expect(said('pt', stripe, null).slice(2)).toEqual([
       '2 compras.',
-      'Março de 2024. 2 compras, a primeira contigo há 2 anos e 9 meses.',
+      'Março de 2024, a primeira contigo há 2 anos e 9 meses. 2 compras.',
     ]);
   });
   it('says a month of several coins, and a month of one purchase as that purchase', () => {
