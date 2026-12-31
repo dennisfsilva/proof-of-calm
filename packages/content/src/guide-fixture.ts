@@ -23,7 +23,7 @@ We read every line on {date:lastReviewed}.
 <!-- our own words on umbrellas -->
 
 [The list of slips](/en/slips) says which papers a borrower keeps.
-<!-- G1.q32, and our own words on umbrellas -->
+<!-- G1.q32; our own words on umbrellas -->
 
 This page describes a made-up town.
 <!-- our own words -->
@@ -34,7 +34,7 @@ The rule is one sentence.
 <!-- T1.q1 -->
 
 > «Quem guarda o chapéu 365~dias […] fica com ele.»
-<!-- T1.q1; the words of the rule, in Portuguese -->
+<!-- T1.q1 (the words of the rule, in Portuguese) -->
 
 ### The handle <!-- #g-only, index -->
 
@@ -83,7 +83,7 @@ Lemos cada linha a {date:lastReviewed}.
 <!-- our own words on umbrellas -->
 
 [A lista dos talões](/pt/taloes) diz que papéis se guardam.
-<!-- G1.q32, and our own words on umbrellas -->
+<!-- G1.q32; our own words on umbrellas -->
 
 Esta página descreve uma vila inventada.
 <!-- our own words -->
@@ -94,7 +94,7 @@ A regra é uma frase.
 <!-- T1.q1 -->
 
 > «Quem guarda o chapéu 365~dias […] fica com ele.»
-<!-- T1.q1; the words of the rule, in Portuguese -->
+<!-- T1.q1 (the words of the rule, in Portuguese) -->
 
 ### O cabo <!-- #g-only, index -->
 

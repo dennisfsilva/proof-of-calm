@@ -43,7 +43,11 @@ const HERE = new RegExp(`^(?:#${ID}|(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+(?:#${ID})?)$`
 const WEB = /^https:\/\/[\w./?=&%#-]+$/;
 const COMMENT = /^<!-- ((?:(?!--).)+) -->$/;
 // T1.q1, K.q1, R1, VD2 and VE, the forms of a passage's number; the test of the passages looks each one up.
-export const PASSAGE = /^(?:[A-Z]{1,2}\d*\.q[1-9]\d*|[A-Z]{1,2}\d+|V[A-Z])$/;
+const NUMBER = '(?:[A-Z]{1,2}\\d*\\.q[1-9]\\d*|[A-Z]{1,2}\\d+|V[A-Z])';
+export const PASSAGE = new RegExp(`^${NUMBER}$`);
+/** A list of passages, with words and a colon before it or not. */
+const LISTED = new RegExp(`^(?:(.+): )?(${NUMBER}(?:, ${NUMBER})*)$`);
+const LOOK_AGAIN = /\blook[^\p{L}]*again\b/iu;
 const WORD = /^\p{Lu}?\p{Ll}+(?:['’-]\p{Ll}+)*$/u;
 const LINK = /\[(?!\s)(?=[^[\]]*[\p{Script=Latin}0-9])([^[\]]*[^[\]\s])\]\(([^\s()]+)\)/u;
 // Of the signs a text may hold, only these begin a list.
@@ -113,7 +117,7 @@ function readTable([head, second, ...lines]: readonly Line[], at: number, reader
     if (before !== '' || after !== '' || more !== undefined) {
       reader.report(line?.at ?? at, 'a table row has three cells between | signs, and one may be empty');
     }
-    const text = (cell: string) => cell.replace(/^ +| +$/g, '');
+    const text = (cell: string) => cell.slice(cell.startsWith(' ') ? 1 : 0, cell.endsWith(' ') ? -1 : undefined);
     return [text(one), text(two), text(three)];
   };
   if (second?.text !== '| --- | --- | --- |' || lines.length === 0) {
@@ -129,6 +133,10 @@ function readTable([head, second, ...lines]: readonly Line[], at: number, reader
   return { kind: 'table' as const, head: names, rows };
 }
 
+/** Plain words, none of them a passage's number in another writing. */
+const isPlain = (words: string) =>
+  words.split(/[,:]? /).every((word) => WORD.test(word) && !PASSAGE.test(word.toUpperCase()));
+
 /** What the comments under a block name; the first line that is no comment ends the reading. */
 function readBasis(comments: readonly Line[], report: Report): string[] {
   const passages = new Set<string>();
@@ -141,21 +149,23 @@ function readBasis(comments: readonly Line[], report: Report): string[] {
       report(at, opened ? form : 'leave an empty line before the next block');
       break;
     }
-    if (said.startsWith('look again:')) continue;
-    // What stands in ( ) is free words. Outside them each piece is a passage or a word, so that no slip is passed over.
-    const free = said.replace(/\([^()]*\)/g, ' ');
-    const pieces = free.split(/[\s,;:]+/).filter((piece) => piece !== '');
-    const named = pieces.filter((piece) => PASSAGE.test(piece));
-    const slip = pieces.find((piece) => !PASSAGE.test(piece) && !WORD.test(piece));
-    const says = /\bour own\b/.test(free);
-    if (slip) {
-      const whole = 'write each one whole, as T1.q1, and other figures and names in ( )';
-      report(at, `"${slip}" is no passage number; ${whole}`);
-    } else if (named.length === 0 && !says) {
-      report(at, 'a comment names its passages (T1.q1), says "our own", or begins "look again:"');
+    if (/^look again: \S/.test(said)) continue;
+    // What stands in ( ) behind an item is free words. The rest is a list of passages or words, so that no slip passes.
+    const items = said.replace(/ \([^()]+\)(?=; |$)/g, '');
+    if (LOOK_AGAIN.test(items)) {
+      report(at, 'write a reminder as <!-- look again: … -->, in a comment of its own');
+      continue;
     }
-    for (const passage of named) passages.add(passage);
-    own ||= says;
+    for (const item of items.split('; ')) {
+      const [, words = '', list] = LISTED.exec(item) ?? ['', item];
+      const says = /\bour own\b/.test(words);
+      if (list ? words !== '' && !isPlain(words) : !says || !isPlain(words)) {
+        const forms = 'T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two';
+        report(at, `"${item}" is not read in a comment; write ${forms}`);
+      }
+      for (const passage of list?.split(', ') ?? []) passages.add(passage);
+      own ||= says;
+    }
   }
   return [...passages, ...(own ? ['own'] : [])];
 }
