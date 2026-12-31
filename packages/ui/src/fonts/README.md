@@ -123,8 +123,8 @@ other figure 0.61 em; at 400 all ten are 0.55 em. The proportional figures all f
 
 ### The fallback
 
-`Calm Text Fallback` in `src/styles/faces.css` is Arial with four overrides, so the text keeps its lines
-when Calm Text arrives. They were computed with fontTools from `calm-text-latin.woff2` at 400 and Arial 7.07:
+`Calm Text Fallback` in `src/styles/faces.css` is the system's own sans with four overrides, so the text keeps its lines
+when Calm Text arrives: Arial on Windows and Apple, Liberation Sans on Linux, Roboto on Android. They were computed with fontTools from `calm-text-latin.woff2` at 400 and Arial 7.07:
 
 - The average width of a letter is the mean advance over `aaabcdeeeefghiijklmnnoopqrrssttuvwxyz` and six
   spaces, the common letters repeated (the sample next/font uses for a local font): 429.814 of 1,000 units
@@ -133,6 +133,13 @@ when Calm Text arrives. They were computed with fontTools from `calm-text-latin.
 - Calm Text's `hhea` table has an ascent of 1,024, a descent of 400 and a line gap of 0, per 1,000 units.
   Each is divided by `size-adjust`: `ascent-override` 108.71 %, `descent-override` 42.47 %,
   `line-gap-override` 0 %.
+- Liberation Sans 2.1.5 gives the same 934.512 of 2,048 as Arial, and Roboto 938 of 2,048 (Android's 3.005 and
+  Google Fonts' 3.015), 0.37 % wider. Under 1 % the values above serve all three, so one face names them all.
+- Chrome finds a system font by "full font name or postscript name", on Linux (Chromium's `web_sandbox_support.h`) and
+  on Android (`font_unique_name_table.proto`), both read on 2026-12-31. Roboto's full name is "Roboto" in Android's file
+  and "Roboto Regular" in Google Fonts', its PostScript name "Roboto-Regular" in both, so the face names it twice.
+- On a machine with none of the three the stand-in is not used, and the text takes the next family of the stack at that
+  family's own width.
 
 The same steps on `calm-sans-latin.woff2` give the four values `src/styles/fonts.css` already has. Measure
 the cut file and not the source, whose default weight is 200 and narrower (it would give 89.41 %).

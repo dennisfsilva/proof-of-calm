@@ -30,12 +30,13 @@
 }
 
 /*
- * Arial at Calm Text's width and line height, so the text does not reflow when Calm Text arrives. The four
- * values are computed from the metrics of the two fonts (src/fonts/README.md, The fallback).
+ * The system's own sans at Calm Text's width and line height, so the text does not reflow when Calm Text arrives:
+ * Arial on Windows and Apple, Liberation Sans on Linux, Roboto on Android, by both its names. The four values are
+ * computed from the metrics of the fonts (src/fonts/README.md, The fallback).
  */
 @font-face {
   font-family: "Calm Text Fallback";
-  src: local("Arial");
+  src: local("Arial"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
   ascent-override: 108.71%;
   descent-override: 42.47%;
   line-gap-override: 0%;
