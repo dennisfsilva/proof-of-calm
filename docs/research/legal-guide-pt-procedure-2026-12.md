@@ -273,7 +273,8 @@ What the second read added:
    threshold names crypto (P4.q3).
 4. When it falls under the tax, the receiver, or the head of the estate after a death, declares it on Modelo 1 by the
    end of the third month after, also when exempt (P4.q4, P4.q12 to P4.q18). What is outside the tax is not declared: a
-   small gift, and goods outside the territory (P4.q16).
+   small gift, and goods outside the territory (P4.q16). The texts do not agree on where crypto on a platform abroad
+   lies, so whether it is declared stays open (P4.q5, P4.q7, P4.q8).
 5. At a later sale the cost is the value that counted for stamp duty, or would have counted (P4.q23).
 6. A gift without a signed paper counts from the day it happens (VI, reading).
 
@@ -367,7 +368,8 @@ What the second read added:
 3. The first reports under the law of June 2026 are about 2026 and are due by 31 May 2027; those between countries of
    the European Union follow by 30 September 2027 (P6.q4, P6.q9). A platform in another country of the Union reports
    there, and Portugal gets the data by that second day (P6.q9, VK).
-4. A platform has to tell each person before it sends their data (P6.q5, P6.q6).
+4. A platform that reports in Portugal has to tell each person before it sends their data (P6.q5, P6.q6). For one that
+   reports in another country this is not established.
 5. The authority may keep it for twelve years, longer when the count stops (P6.q7).
 6. An older duty, in the code from 2023 to June 2026, already asked platforms for each person's operations every year
    (VJ).
@@ -402,8 +404,9 @@ What the second read added:
 11. Crypto received as a gift or an inheritance can fall under stamp duty, at 10 %. Husband, wife or partner in a união
     de facto, children, grandchildren, parents and grandparents pay nothing. (P4.q1, P4.q5, P4.q9, P4.q10, P4.q17)
 12. When it falls under the tax, it is declared on Modelo 1 by the end of the third month after the gift or the death,
-    also by relatives who pay nothing. A gift small enough to be outside the tax is not declared, nor is crypto outside
-    the territory. (P4.q3, P4.q12 to P4.q18)
+    also by relatives who pay nothing. A gift small enough to be outside the tax is not declared. The texts do not agree
+    on where crypto on a platform abroad lies, so whether it is declared stays open. (P4.q3, P4.q5, P4.q7, P4.q8, P4.q12
+    to P4.q18)
 13. When you sell crypto you were given or inherited, its cost is the value that counted for stamp duty, or would have
     counted. (P4.q23)
 14. A platform that reports in Portugal does so once a year, by 31 May: the year's totals of each person's purchases,
@@ -435,7 +438,8 @@ What the second read added:
 - **The low-tax countries as Anexo G1 lists them.** It still prints Hong Kong, Liechtenstein and Uruguay, which left the
   list with effect from 1 January 2026; for a return on 2025 or an earlier year the three still count (P2.q14).
 - **"Family pays nothing, so there is nothing to do."** Exempt relatives still declare crypto (P4.q14, P4.q15, P4.q22),
-  except a gift small enough to be outside the tax (P4.q3, P4.q16).
+  except a gift small enough to be outside the tax (P4.q3, P4.q16). Whether they declare crypto on a platform abroad
+  stays open: the texts do not agree on where it lies (P4.q5, P4.q7, P4.q8).
 - **"Gifts up to 500 euros are free", without "customary".** The law says "conforme os usos sociais" (P4.q3).
 - **"Another 0.8 % on gifts."** One FAQ reads as if every gift paid it (P4.q25); the page "Doação" ties it to real
   estate (P4.q17).
@@ -507,12 +511,13 @@ loss carried forward (VD, VD2), a gift without a signed paper (VI), a foreign ba
 - **"No income, no return."** It follows from P3.q4 and P3.q5 (reading); no official sentence says it.
 - **What somebody with an account abroad does with the automatic return.** The leaflet asks for income only in Portugal
   (P3.q7) and does not mention accounts abroad.
-- **Crypto kept on a platform abroad, and stamp duty.** Three official texts do not match. By the law's words it is
-  deposited, but not with a firm here, so neither half of e) reaches it (reading of P4.q5). The leaflet leaves out "não
-  se tratando de […] depositados" and would tax it when the receiver or the deceased lived here (P4.q7). A ruling on
-  money taxed a receiver who lives here, because the money would not arrive as a deposit (P4.q8). Read whole, that
-  ruling (26149) treats the two halves of letter e) as either one or the other, which supports the reading of the law's
-  words. No ruling on crypto was found.
+- **Crypto kept on a platform abroad, and stamp duty.** Whether it lies in the territory, and so whether it is taxed and
+  declared on Modelo 1 (P4.q16). Three official texts do not match. By the law's words it is deposited, but not with a
+  firm here, so neither half of e) reaches it (reading of P4.q5). The leaflet leaves out "não se tratando de […]
+  depositados" and would tax it when the receiver or the deceased lived here (P4.q7). A ruling on money taxed a receiver
+  who lives here, because the money would not arrive as a deposit (P4.q8). Read whole, that ruling (26149) treats the
+  two halves of letter e) as either one or the other, which supports the reading of the law's words. No ruling on crypto
+  was found.
 - **From which day the 365 days run** for crypto received for nothing: not in the texts read here.
 - **How the 500 euros are counted**, by gift, by giver or by year. The authority's page "Doação" repeats the amount
   without "conforme os usos sociais".
