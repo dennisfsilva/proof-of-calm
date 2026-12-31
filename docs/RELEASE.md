@@ -130,12 +130,14 @@ the price page of M3 holds for the pages that are counted in their place.
       `/app` and before the second one merged: later the planner no longer shows the record. No file is handed to a
       session (decided on 2026-11-23).
 - [ ] The Portuguese of the app read by the owner.
-- [ ] No page of the site speaks of 1 April as a day to come. On What to keep: the paragraph that begins "The app opens
-      on 1 April 2027", the button for the calendar and the two calendar files. On Help and About: the lead and the
-      description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4). On Pricing: the line
-      under "Free". And three say no day but speak of the time before it: Terms ("The app is not open yet"), Privacy and
-      Cookies ("Until the app opens, an earlier version of it is at /today"). All change in the pull request that opens
-      the app, and counsel and brand read the new words.
+- [ ] No page of the site speaks of the opening as something to come. These do until then. What to keep: the paragraph
+      that begins "The app opens on 1 April 2027", the button for the calendar and the two calendar files. Help and About:
+      the lead and the description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4).
+      Pricing: the line under "Free", and the answer on two devices, which begins "At first". Terms: "The app is not open
+      yet", and how "Your record" ends. Terms, Privacy and Cookies: the last section, on the earlier version. What was
+      written since is found by `APP_OPENS` in the code and by "opens", "yet", "will", "For now" and "At first" in
+      `apps/web/messages/en.json`. All change in the pull request that opens the app, and counsel and brand read the new
+      words.
 - [ ] Everything the card "Free" on Pricing names is in the app that opens (`apps/web/messages/en.json`, `pricing.free`).
       A month or a year in review that waits for later (`docs/ROADMAP.md` M4, If time runs short) leaves the card first.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
