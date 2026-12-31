@@ -2055,8 +2055,10 @@ D8) once `PUBLISH.display` is on.
   back. The middleware does not count the files.
 - **2026-12-31, the page of the guide to tax is written and sleeps** (M4). Its row in `apps/web/lib/site/pages.ts` names
   no language as built, so there is no page, no link to it, no count and no line in a sitemap. The branch that brings the
-  text names the languages there, and with them the lists written by hand: the matcher of `apps/web/middleware.ts` and,
-  by its script, `apps/web/vercel.json`. The build stops when the row says built and a text is missing, and when one
+  text names the languages there and changes only what goes with that: a line for each address in the matcher of
+  `apps/web/middleware.ts`, `apps/web/vercel.json` by its script, and the counts and lists of pages in five tests
+  (`fields.test.ts` in `apps/web/lib/counts`, `pages.test.ts` in `apps/web/lib/site`, `apps/web/lib/vercel-config.test.ts`,
+  and `head.test.ts` and `record-pt.test.ts` in `apps/web/src/site`). The build stops when the row says built and a text is missing, and when one
   language's text is there without the other's.
 - **2026-12-31, the guide's text is read from the disk at build time** (M4). `apps/web/scripts/build.ts` reads
   the two Markdown files of `packages/content` (`apps/web/scripts/guide-files.ts`) and hands them to the prerender, as it
