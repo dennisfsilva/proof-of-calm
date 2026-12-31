@@ -163,7 +163,7 @@
       },
       "device": {
         "title": "What stays on your device",
-        "p1": "The purchases you write down on the front page stay in their browser tab and are not sent to anyone.",
+        "p1": "For now, the front page is the record page. The purchases you write down there stay in their browser tab and are not sent to anyone.",
         "p2": "What the browser itself keeps, and why, is on the page <link>Cookies</link>."
       },
       "counts": {
@@ -172,7 +172,7 @@
         "door": "the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/",
         "price": "the price page, /en/price and /pt/price",
         "keep": "the page “Keep this record”, /en/keep and /pt/keep",
-        "p2": "It also counts the record page’s requests for price files under /data/p/. They share one number, and which coin was asked for is never recorded.",
+        "p2": "It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.",
         "p3": "Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.",
         "p4": "Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.",
         "p5": "When your browser blocks something on a page under the site’s security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
@@ -202,7 +202,7 @@
       },
       "versions": {
         "p1": "What is typed into it stays in the browser and is not sent.",
-        "p2": "It asks {product} for prices. A request names at most a coin and a currency. It carries no identifier that {product} sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.",
+        "p2": "This version asks {product} for prices. A request names at most a coin and a currency. It carries no identifier that {product} sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.",
         "p3": "The latest prices and the price history of the earlier version come from CoinGecko. Only {product}’s server asks CoinGecko for them, so CoinGecko receives nothing about you.",
         "p4": "On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.",
         "p5": "In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “<link>Keep this record</link>” makes a file of the purchases that have their units.",

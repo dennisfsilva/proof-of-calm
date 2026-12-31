@@ -154,7 +154,7 @@
       },
       "device": {
         "title": "O que fica no dispositivo",
-        "p1": "As compras escritas na página inicial ficam no separador do navegador e não são enviadas a ninguém.",
+        "p1": "Por agora, a página inicial é a página do registo. As compras que lá se escrevem ficam no separador do navegador e não são enviadas a ninguém.",
         "p2": "O que o próprio navegador guarda, e porquê, está na página <link>Cookies</link>."
       },
       "counts": {
@@ -163,7 +163,7 @@
         "door": "as 6 páginas «Ainda por desenvolver», cada uma sobre algo que ainda não existe, em /en/door/ e /pt/door/",
         "price": "a página de preços, /en/price e /pt/price",
         "keep": "a página «Conservar este registo», /en/keep e /pt/keep",
-        "p2": "Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Partilham um só número, e nunca se regista que moeda foi pedida.",
+        "p2": "Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.",
         "p3": "Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.",
         "p4": "Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.",
         "p5": "Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O {product} conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador."
@@ -193,7 +193,7 @@
       },
       "versions": {
         "p1": "O que lá se escreve fica no navegador e não é enviado.",
-        "p2": "Pede preços ao {product}. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo {product} nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.",
+        "p2": "Esta versão pede preços ao {product}. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo {product} nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.",
         "p3": "Os preços mais recentes e o histórico de preços da versão anterior vêm da CoinGecko. Só o servidor do {product} lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.",
         "p4": "Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.",
         "p5": "Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas Definições. Na página do registo, o botão «Remover» apaga uma compra, e a página «<link>Conservar este registo</link>» cria um ficheiro com as compras que têm unidades.",

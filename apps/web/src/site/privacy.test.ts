@@ -128,13 +128,13 @@ const WHOLE = {
       '{name}, {legalForm}, {address}, is the controller of the personal data this notice describes. Write to {privacyEmail} about your data.',
     ],
     device: [
-      'The purchases you write down on the front page stay in their browser tab and are not sent to anyone.',
+      'For now, the front page is the record page. The purchases you write down there stay in their browser tab and are not sent to anyone.',
       'Proof of Calm never offers you an investment and never asks for your seed phrase, a private key, an exchange’s API key or login, or for coins or money to buy them.',
       'What the browser itself keeps, and why, is on the page Cookies.',
     ],
     counts: [
       'Proof of Calm counts how often these pages are opened:',
-      'It also counts the record page’s requests for price files under /data/p/. They share one number, and which coin was asked for is never recorded.',
+      'It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.',
       'Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.',
       'Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.',
       'When your browser blocks something on a page under the site’s security rules, it sends a report. Proof of Calm keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name.',
@@ -160,7 +160,7 @@ const WHOLE = {
     ],
     versions: [
       'Until the app opens, an earlier version of it is at /today. What is typed into it stays in the browser and is not sent.',
-      'It asks Proof of Calm for prices. A request names at most a coin and a currency. It carries no identifier that Proof of Calm sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.',
+      'This version asks Proof of Calm for prices. A request names at most a coin and a currency. It carries no identifier that Proof of Calm sets, and none of the entries: no amount, units, date, or row of a file. The earlier version also fetches the tax rules of the country you chose, and that request names the country.',
       'The latest prices and the price history of the earlier version come from CoinGecko. Only Proof of Calm’s server asks CoinGecko for them, so CoinGecko receives nothing about you.',
       'On the record page, the purchases, typed or read from a file, and the country you chose stay in the page’s browser tab until you close it, unless the browser reopens the tab with its data. A file is read on this device and never sent. For each coin, the page asks this site for one file of daily closes, such as /data/p/BTC-EUR.json. That request names the coin, and nothing else about your purchases: no amount, units, or date.',
       'In the earlier version of the app, you export or delete the plan and the entries in its Settings. On the record page, the Remove button deletes a purchase, and the page “Keep this record” makes a file of the purchases that have their units.',
@@ -176,13 +176,13 @@ const WHOLE = {
       '{name}, {legalForm}, {address}, é o responsável pelo tratamento dos dados pessoais descritos neste aviso. O endereço para falar destes dados é {privacyEmail}.',
     ],
     device: [
-      'As compras escritas na página inicial ficam no separador do navegador e não são enviadas a ninguém.',
+      'Por agora, a página inicial é a página do registo. As compras que lá se escrevem ficam no separador do navegador e não são enviadas a ninguém.',
       'O Proof of Calm nunca oferece um investimento e nunca pede a frase de recuperação, uma chave privada, a chave de API ou os dados de acesso de uma corretora, nem moedas, nem dinheiro para as comprar.',
       'O que o próprio navegador guarda, e porquê, está na página Cookies.',
     ],
     counts: [
       'O Proof of Calm conta quantas vezes estas páginas são abertas:',
-      'Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Partilham um só número, e nunca se regista que moeda foi pedida.',
+      'Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.',
       'Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.',
       'Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.',
       'Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O Proof of Calm conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador.',
@@ -208,7 +208,7 @@ const WHOLE = {
     ],
     versions: [
       'Até a aplicação abrir, há uma versão anterior em /today. O que lá se escreve fica no navegador e não é enviado.',
-      'Pede preços ao Proof of Calm. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo Proof of Calm nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.',
+      'Esta versão pede preços ao Proof of Calm. Cada pedido indica, no máximo, uma moeda e uma divisa. Não leva nenhum identificador definido pelo Proof of Calm nem nenhum dos movimentos: nenhum montante, nenhuma unidade, nenhuma data, nenhuma linha de um ficheiro. A versão anterior vai buscar também as regras fiscais do país escolhido, e esse pedido indica o país.',
       'Os preços mais recentes e o histórico de preços da versão anterior vêm da CoinGecko. Só o servidor do Proof of Calm lhos pede, por isso a CoinGecko não recebe nada sobre quem usa a aplicação.',
       'Na página do registo, as compras, escritas ou lidas de um ficheiro, e o país escolhido ficam no separador da página até ele ser fechado, salvo se o navegador o reabrir com os dados. Um ficheiro é lido neste dispositivo e nunca é enviado. Para cada moeda, a página pede a este site um ficheiro com os preços de fecho diários, como /data/p/BTC-EUR.json. Esse pedido diz qual é a moeda, e mais nada sobre as compras: nem o montante, nem as unidades, nem a data.',
       'Na versão anterior da aplicação, o plano e os movimentos exportam-se ou apagam-se nas Definições. Na página do registo, o botão «Remover» apaga uma compra, e a página «Conservar este registo» cria um ficheiro com as compras que têm unidades.',
