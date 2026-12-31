@@ -1,0 +1,43 @@
+{
+  "age": "{years, plural, =0 {{months, plural, =0 {{days, plural, =0 {hoje} one {{d} dia} other {{d} dias}}} one {{m} mês} other {{m} meses}}} one {{y} ano{months, plural, =0 {} one { e {m} mês} other { e {m} meses}}} other {{y} anos{months, plural, =0 {} one { e {m} mês} other { e {m} meses}}}}",
+  "day": "{dayMonth}\u00a0de\u00a0{year}",
+  "line": {
+    "aged": "{count, plural, one {A tua compra tem {age}.} other {A compra mais antiga tem {age}.}}",
+    "today": "{count, plural, one {A tua compra é de hoje.} other {São todas de hoje.}}",
+    "grown": "{grown} das {all} já fizeram um ano."
+  },
+  "key": {
+    "purchase": "Uma risca por compra: mais dinheiro, mais larga; mais tempo, mais escura.",
+    "month": "Uma risca por mês: mais dinheiro, mais larga; mais tempo, mais escura."
+  },
+  "coin": "{coin, select, BTC {Bitcoin} ETH {Ether} other {{ticker}}}",
+  "purchase": {
+    "name": "{coin}, contigo há",
+    "bought": "Compra de {day}, por {paid}.",
+    "boughtUnknown": "Compra de {day}.",
+    "aloud": "{coin}. {age}. Compra de {day}, {paid}.",
+    "aloudUnknown": "{coin}. {age}. Compra de {day}."
+  },
+  "today": {
+    "name": "{coin}, compra de",
+    "bought": "{day}, por {paid}.",
+    "boughtUnknown": "{day}."
+  },
+  "month": {
+    "name": "{month}, a primeira contigo há",
+    "bought": "{purchases} compras, {paid} ao todo.",
+    "boughtUnknown": "{purchases} compras.",
+    "aloud": "{month}. {purchases} compras, a primeira contigo há {age}. {paid}.",
+    "aloudUnknown": "{month}. {purchases} compras, a primeira contigo há {age}."
+  },
+  "chart": {
+    "invested": "Investido",
+    "highest": "Máximo, {day}",
+    "aloud": "{day}. Investido {against}. Valor {worth}."
+  },
+  "credit": {
+    "both": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp",
+    "kraken": "Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken",
+    "mixed": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse que vale"
+  }
+}

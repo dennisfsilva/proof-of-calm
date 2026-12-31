@@ -1,0 +1,43 @@
+{
+  "age": "{years, plural, =0 {{months, plural, =0 {{days, plural, =0 {today} one {{d} day} other {{d} days}}} one {{m} month} other {{m} months}}} one {{y} year{months, plural, =0 {} one {, {m} month} other {, {m} months}}} other {{y} years{months, plural, =0 {} one {, {m} month} other {, {m} months}}}}",
+  "day": "{dayMonth} {year}",
+  "line": {
+    "aged": "{count, plural, one {Your purchase is {age} old.} other {The oldest purchase is {age} old.}}",
+    "today": "{count, plural, one {Your purchase is from today.} other {All of them are from today.}}",
+    "grown": "{grown} of the {all} are at least a year old."
+  },
+  "key": {
+    "purchase": "A stripe for each purchase: wider for more money, deeper for longer held.",
+    "month": "A stripe for each month: wider for more money, deeper for longer held."
+  },
+  "coin": "{coin, select, BTC {Bitcoin} ETH {Ether} other {{ticker}}}",
+  "purchase": {
+    "name": "{coin}, held for",
+    "bought": "Bought {day} for {paid}.",
+    "boughtUnknown": "Bought {day}.",
+    "aloud": "{coin}. {age}. Bought {day}, {paid}.",
+    "aloudUnknown": "{coin}. {age}. Bought {day}."
+  },
+  "today": {
+    "name": "{coin}, bought",
+    "bought": "{day}, for {paid}.",
+    "boughtUnknown": "{day}."
+  },
+  "month": {
+    "name": "{month}, the first held for",
+    "bought": "{purchases} purchases, {paid} in all.",
+    "boughtUnknown": "{purchases} purchases.",
+    "aloud": "{month}. {purchases} purchases, the first held for {age}. {paid}.",
+    "aloudUnknown": "{month}. {purchases} purchases, the first held for {age}."
+  },
+  "chart": {
+    "invested": "Invested",
+    "highest": "Highest, {day}",
+    "aloud": "{day}. Invested {against}. Value {worth}."
+  },
+  "credit": {
+    "both": "Reference closes derived from Kraken and Bitstamp public data",
+    "kraken": "Reference closes: Kraken's own daily closes, from Kraken public data",
+    "mixed": "Reference closes derived from Kraken and Bitstamp public data, or Kraken's own close where it is the only one"
+  }
+}
