@@ -1,7 +1,7 @@
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { LongText, Subheading } from './long-text';
+import { LongText, Subheading, unbroken } from './long-text';
 import { OnThisPage } from './on-this-page';
 
 // The long text and its index as they stand on any page; the legal pages' own use of both is in legal-page.test.ts.
@@ -20,6 +20,17 @@ describe('LongText', () => {
   it('gives a heading of the second level its id, and lets a joined name break between its words', () => {
     const html = renderToStaticMarkup(createElement(Subheading, { id: 'lid', title: `The lid of 3${NBSP}cups` }));
     expect(html).toMatch(/^<h3 id="lid" class="[^"]*">The lid of <span class="inline-block">3 cups<\/span><\/h3>$/);
+  });
+});
+
+describe('unbroken', () => {
+  const html = (text: string) => renderToStaticMarkup(createElement('p', null, unbroken(text)));
+
+  it('leaves a no-break space at the end or the start of a text as it is, since it joins a word to the link beside it', () => {
+    expect(html(`cups${NBSP}`)).toBe(`<p>cups${NBSP}</p>`);
+    expect(html(`${NBSP}and${NBSP}3${NBSP}lids${NBSP}`)).toBe(
+      `<p>${NBSP}<span class="inline-block">and 3 lids</span>${NBSP}</p>`,
+    );
   });
 });
 
