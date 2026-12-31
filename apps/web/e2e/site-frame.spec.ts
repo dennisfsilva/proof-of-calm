@@ -879,6 +879,29 @@ for (const { path, open } of [
     await expect(chevrons).toHaveCount(0);
   });
 
+// The browser keeps to this only in a plain column: what holds a heading is no grid and no flex box.
+for (const path of [HELP.en, HELP.pt, PRICING.en, PRICING.pt])
+  test(`${path}: no heading and no question is the last line of a sheet`, async ({ page }) => {
+    await page.goto(path);
+    // A4, in the pixels of a page.
+    await page.setViewportSize({ width: 794, height: 1123 });
+    await page.emulateMedia({ media: 'print' });
+    const alone = await page.locator('main').evaluate((main) =>
+      [...main.querySelectorAll('section :is(h2, h3), details')]
+        .filter((part) => {
+          const holders: Element[] = [];
+          for (let at = part.parentElement; at && at !== main.parentElement; at = at.parentElement) holders.push(at);
+          const { breakAfter, breakInside } = getComputedStyle(part);
+          return (
+            (part.matches('details') ? breakInside : breakAfter) !== 'avoid' ||
+            holders.some((holder) => getComputedStyle(holder).display !== 'block')
+          );
+        })
+        .map((part) => part.firstChild?.textContent),
+    );
+    expect(alone).toEqual([]);
+  });
+
 for (const path of LEGAL_PAGES)
   test(`${path}: paper has no list of the page's sections`, async ({ page }) => {
     await page.goto(path);

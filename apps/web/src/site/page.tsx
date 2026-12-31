@@ -17,7 +17,7 @@ export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25r
 
 /** The heading of a part of a page: no wider than a tenth of the window, as the page's title is, so large text never leaves it larger than that. */
 export const HEADING =
-  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw)]';
+  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw)] print:break-after-avoid';
 
 /** What a page says at its end: a step under the lead, and no larger than it in large text. */
 export const CLOSING =

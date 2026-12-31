@@ -52,7 +52,8 @@ export function HelpPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) 
           </section>
         }
       >
-        <div className="wrap-break-word flex flex-col gap-8">
+        {/* A plain column on paper: in a flex one a sheet may end with a heading. */}
+        <div className="wrap-break-word flex flex-col gap-8 print:block print:[&>*+*]:mt-8">
           {GROUPS.map(({ group, questions }) => (
             <section key={group} aria-labelledby={group}>
               <h2 id={group} className={`${HEADING} pb-2`}>

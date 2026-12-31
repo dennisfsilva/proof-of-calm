@@ -653,7 +653,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
   too. No line begins with a comma, a full stop or a closing bracket, and none ends with an opening one
   (`apps/web/e2e/site-frame.spec.ts`). A list of sources, and what is said after it, is small and in `ink-2`, with the
-  dots of any list and rows of 44 px. On paper no heading is the last line of a sheet.
+  dots of any list and rows of 44 px. On paper no heading is the last line of a sheet, on these
+  pages or on Pricing, Help and About.
 - **The line of ways** (`ways` of `apps/web/src/site/page.tsx`): one line that leads from a page's answer to its parts,
   in the size of the text. On a phone it stands under the page's day. From 900 px it stands 20 px under the answer in
   the right column, and the left column keeps the day and the list.
