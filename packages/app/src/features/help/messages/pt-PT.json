@@ -1,0 +1,54 @@
+{
+  "groups": {
+    "writing": {
+      "title": "Escrever no registo",
+      "years": {
+        "q": "Comprei há anos. Tenho de escrever todas as compras?",
+        "a1": "Começa pelas compras de que te lembras. Bastam o dia e o que pagaste: as unidades são calculadas com o preço de fecho desse dia e ficam marcadas como estimativa até escreveres o valor certo. Se esse dia não tiver preço, escreves tu as unidades.",
+        "a2": "Se compraste na Kraken ou na Trade Republic, <import>importa o ficheiro delas</import>."
+      },
+      "sell": {
+        "q": "O que acontece quando vendo?",
+        "a1": "Uma venda tira unidades das tuas compras pela ordem que a regra do teu país define. Em Portugal, saem primeiro as mais antigas, no sítio onde vendeste. Essas riscas ficam mais estreitas. Quando de uma compra já não sobra nada, a risca sai, e a compra continua nas Transações."
+      },
+      "moved": {
+        "q": "Passei moedas para a minha carteira.",
+        "a1": "Adiciona uma <transfer>transferência</transfer>. As moedas continuam a ser tuas, e cada compra fica com a sua data."
+      }
+    },
+    "figures": {
+      "title": "O que são os números",
+      "price": {
+        "q": "Que preço é usado?",
+        "a1": "O último fecho diário, na divisa do teu registo. Os números mudam uma vez por dia, e não há nada para atualizar."
+      },
+      "invested": {
+        "q": "O que quer dizer «investido»?",
+        "a1": "O que pagaste, com comissões, pelas compras que ainda tens. Se vendeste parte de uma, só conta a parte que ficou."
+      },
+      "shades": {
+        "q": "Porque é que as riscas escurecem?",
+        "a1": "Uma compra escurece um tom a cada ano que passa, até aos onze."
+      }
+    },
+    "safe": {
+      "title": "Guardá-lo bem",
+      "where": {
+        "q": "Onde está o meu registo?",
+        "a1": "Neste dispositivo, e em mais lado nenhum. <backup>Faz uma cópia de segurança</backup> de vez em quando e guarda o ficheiro noutro sítio."
+      },
+      "phone": {
+        "q": "Como o passo para o telemóvel?",
+        "a1": "Com um ficheiro de cópia, em <move>três passos</move>."
+      },
+      "recover": {
+        "q": "Podem recuperá-lo por mim?",
+        "a1": "Não. Nunca chega até nós, por isso não há nada que se possa recuperar. Só a tua cópia o pode trazer de volta."
+      }
+    }
+  },
+  "more": {
+    "title": "Outra coisa?",
+    "p1": "Escreve para <mail>{email}</mail>. Quem lê é uma pessoa. O que não podemos fazer é responder a perguntas sobre os teus impostos."
+  }
+}
