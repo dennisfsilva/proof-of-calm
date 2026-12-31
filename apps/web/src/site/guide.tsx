@@ -1,0 +1,163 @@
+import { CHECKED_DAY, type Guide, type GuideBlock, type GuidePart, type GuideText } from '@proofofcalm/content/guides';
+import type { CalendarDate } from '@proofofcalm/core';
+import { Fragment, type ReactNode } from 'react';
+import { PAGES, type PageLanguage } from '../../lib/site/pages';
+import { FactsTable } from './facts-table';
+import { SiteFrame } from './frame';
+import { longDate } from './long-date';
+import { LINKS, LongText, Subheading, unbroken } from './long-text';
+import { OnThisPage } from './on-this-page';
+import { CLOSING, PageMain } from './page';
+import { SharesQuestion } from './question';
+
+// The guide to tax in Portugal (docs/UX.md §12), drawn from its text in packages/content/guides: the answer first, then
+// the way to a reader's own case, then the sections. No script, and no word of its own: what it says is in that text.
+
+type GuideProps = { guide: Guide; language: PageLanguage };
+
+/** The section a reader's first open question leads to. */
+const OPEN_SECTION = '#g-open';
+
+/** Whether an address of ours has its page, in the language the address is in. One the table does not know is a mistake. */
+function hasPage(href: string): boolean {
+  if (!href.startsWith('/')) return true;
+  const [address] = href.split('#');
+  for (const { path, built } of PAGES) {
+    const language = (['en', 'pt-PT'] as const).find((each) => (path as Record<string, string>)[each] === address);
+    if (language !== undefined) return (built as readonly PageLanguage[]).includes(language);
+  }
+  throw new Error(`the guide links ${href}, which is no page of this site (lib/site/pages.ts)`);
+}
+
+const allBuilt = (text: GuideText) => text.every((piece) => typeof piece === 'string' || hasPage(piece.href));
+
+/** The block, unless it is a paragraph that leads to a page which is not built: then the page does without it. */
+function shown(block: GuideBlock): boolean {
+  if (block.kind === 'table' && !block.rows.flat().every(allBuilt)) {
+    throw new Error(`the guide's table on line ${block.line} links a page that is not built`);
+  }
+  return block.kind !== 'text' || allBuilt(block.text);
+}
+
+/** A paragraph that is one link and nothing else, as the sources are. */
+const onlyLink = (block: GuideBlock) =>
+  block.kind === 'text' && block.text.length === 1 && typeof block.text[0] === 'object';
+
+/** The blocks in order, with neighbours that are one link each kept together: those make a list. */
+function grouped(blocks: readonly GuideBlock[]): GuideBlock[][] {
+  const groups: GuideBlock[][] = [];
+  for (const block of blocks.filter(shown)) {
+    const before = groups.at(-1);
+    if (before?.[0] && onlyLink(before[0]) && onlyLink(block)) before.push(block);
+    else groups.push([block]);
+  }
+  return groups;
+}
+
+export function GuidePage({ guide, language }: GuideProps): ReactNode {
+  const day = longDate(language)(guide.lastReviewed as CalendarDate);
+  const parts = guide.sections.flatMap((section) => [section, ...section.under]);
+  const inOrder = [guide.lead, guide.checked, guide.ways, guide.general, ...parts.flatMap(({ blocks }) => blocks)];
+  const firstOpen = inOrder.find((block) => block.kind === 'text' && block.open !== undefined && shown(block));
+
+  const words = (text: GuideText): ReactNode =>
+    text.map((piece, index) => {
+      if (typeof piece === 'string')
+        return <Fragment key={index}>{unbroken(piece.replaceAll(CHECKED_DAY, day))}</Fragment>;
+      const away = piece.href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' };
+      return (
+        <a key={index} href={piece.href} {...away}>
+          {piece.text}
+        </a>
+      );
+    });
+
+  /** A paragraph's words, its open question marked first; nothing for a paragraph the page does without. */
+  const paragraph = (block: GuideBlock): ReactNode => {
+    if (block.kind !== 'text' || !shown(block)) return null;
+    const open = block === firstOpen ? <a href={OPEN_SECTION}>{block.open}</a> : block.open;
+    return (
+      <>
+        {open && <b className="font-semibold">{open}</b>}
+        {words(block.text)}
+      </>
+    );
+  };
+
+  /** A cell: '' where the text has none, and a paragraph where it links, as every link inside a sentence stands. */
+  const cell = (text: GuideText): ReactNode => {
+    if (text.length === 0) return '';
+    return text.some((piece) => typeof piece === 'object') ? <p className="inline">{words(text)}</p> : words(text);
+  };
+
+  const body = ({ title, blocks }: GuidePart): ReactNode =>
+    grouped(blocks).map((group) => {
+      const [block] = group;
+      if (block === undefined) return null;
+      if (onlyLink(block)) {
+        return (
+          <ul key={block.line} className="max-w-[29.5em]">
+            {group.map((each) => (
+              <li key={each.line} className="[&_a]:flex [&_a]:min-h-target [&_a]:items-center">
+                {paragraph(each)}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      if (block.kind === 'text') return <p key={block.line}>{paragraph(block)}</p>;
+      if (block.kind === 'table') {
+        const rows = block.rows.map(([one, two, three]) => [cell(one), cell(two), cell(three)] as const);
+        return <FactsTable key={block.line} caption={title} head={block.head} rows={rows} />;
+      }
+      // The law is quoted in its own language on both pages.
+      return (
+        <blockquote key={block.line} lang="pt-PT" className="border-line-2 border-l-3 pl-4.5 font-serif">
+          <p>{unbroken(block.text)}</p>
+        </blockquote>
+      );
+    });
+
+  const sections = guide.sections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    under: section.under.filter(({ inIndex }) => inIndex),
+    body: (
+      <>
+        {body(section)}
+        {section.under.map((part) => (
+          <Fragment key={part.id}>
+            <Subheading id={part.id} title={part.title} />
+            {body(part)}
+          </Fragment>
+        ))}
+      </>
+    ),
+  }));
+
+  return (
+    <SiteFrame page="guide" language={language}>
+      <PageMain
+        title={guide.title}
+        lead={paragraph(guide.lead)}
+        note={
+          <div className={`${LINKS} wrap-break-word text-pretty`}>
+            <p className="text-ink-2 text-small">{paragraph(guide.checked)}</p>
+            <p className="mt-3 text-long">{paragraph(guide.ways)}</p>
+          </div>
+        }
+        aside={<OnThisPage sections={sections} language={language} />}
+      >
+        <LongText before={<p>{paragraph(guide.general)}</p>} sections={sections} />
+        <div className={`${LINKS} mt-14 border-line border-t pt-5`}>
+          <p className={CLOSING}>{paragraph(guide.end)}</p>
+        </div>
+        {language === 'pt-PT' && <SharesQuestion />}
+      </PageMain>
+    </SiteFrame>
+  );
+}
+
+/** What a search engine says under the title: the guide's first sentences, as plain words. */
+export const guideDescription = ({ lead }: Guide) =>
+  lead.kind === 'text' ? lead.text.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('') : '';

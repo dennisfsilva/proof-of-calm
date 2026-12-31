@@ -15,6 +15,10 @@ const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,12vw)))]';
 /** Both columns of the page from 900 px, for an element that lays out its own parts in them. */
 export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25rem]:grid-cols-subgrid';
 
+/** What a page says at its end: a step under the lead, and no larger than it in large text. */
+export const CLOSING =
+  'wrap-break-word max-w-[27em] text-pretty font-serif text-[length:min(1.25rem,12vw)] leading-[1.4] tracking-[-0.012em] min-[56.25rem]:text-[1.375rem]';
+
 type PageMainProps = {
   title: string;
   lead: ReactNode;

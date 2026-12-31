@@ -25,9 +25,9 @@ export const LINKS =
  * line, it breaks between its words: with the no-break spaces themselves it would break inside one.
  */
 export const unbroken = (text: string) =>
-  text.split(/( )/).map((part) =>
+  text.split(/( )/).map((part, index) =>
     part.includes('\u00a0') ? (
-      <span key={part} className="inline-block">
+      <span key={index} className="inline-block">
         {part.replaceAll('\u00a0', ' ')}
       </span>
     ) : (

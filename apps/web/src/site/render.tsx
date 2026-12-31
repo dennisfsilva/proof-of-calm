@@ -50,6 +50,8 @@ import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
 import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
+import { GuidePage, guideDescription } from './guide';
+import { type Guides, guides } from './guides';
 import { headAssets } from './head';
 import { KeepPage } from './keep';
 import { SiteLayout } from './layout';
@@ -133,6 +135,8 @@ export type SiteData = {
   keep: KeepCountries;
   /** The day the Portuguese country profile was last reviewed, which the page What to keep says. */
   reviewed: CalendarDate;
+  /** The guide to tax in each language it is written in: both, or none while its text is not in the repository. */
+  guides: Guides;
   today: CalendarDate;
   islands?: SiteIslands;
 };
@@ -152,7 +156,8 @@ export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, i
   const reviewed = portugal.status.lastReviewed as CalendarDate;
   const coins = index === undefined ? [] : recordCoins(index);
   const recordable = index === undefined ? [] : keepCoins(index);
-  return { learn, countries, coins, recordable, keep, reviewed, today, ...(islands !== undefined && { islands }) };
+  const island = islands !== undefined && { islands };
+  return { learn, countries, coins, recordable, keep, reviewed, guides: guides(), today, ...island };
 }
 
 /**
@@ -303,9 +308,9 @@ const answered = (answer: 'yes' | 'no'): Rendered => {
 type Look = (language: PageLanguage, data?: SiteData) => Rendered;
 /**
  * The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. The
- * two answers may have a row here without being built, so that they leave by the table alone.
+ * guide and the two answers may have a row here without being built, so that they come and leave by the table alone.
  */
-const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'answer-yes' | 'answer-no', Look>> = {
+const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes' | 'answer-no', Look>> = {
   keep: (language, data) => {
     if (data === undefined) throw new Error('keep renders from the loaded site data');
     const t = siteTranslator('keep', language);
@@ -313,6 +318,13 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'answer-yes' | 'answer
     const { boot, entries } = data.islands ?? {};
     const island = boot !== undefined && entries?.print !== undefined && { island: { boot, entry: entries.print } };
     return { title: t('title'), description: t('description'), look: 'site', page: 'keep', body, ...island };
+  },
+  guide: (language, data) => {
+    const guide = data?.guides[language];
+    if (guide === undefined)
+      throw new Error(`the guide is built and has no text in ${language} (packages/content/guides)`);
+    const body = <GuidePage guide={guide} language={language} />;
+    return { title: guide.title, description: guideDescription(guide), look: 'site', page: 'guide', body };
   },
   'answer-yes': () => answered('yes'),
   'answer-no': () => answered('no'),

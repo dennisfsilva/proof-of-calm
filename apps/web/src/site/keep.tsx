@@ -9,7 +9,7 @@ import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { longDate } from './long-date';
 import { OpeningDay } from './opening-day';
-import { ACROSS, PageMain, together } from './page';
+import { ACROSS, CLOSING, PageMain, together } from './page';
 import { SharesQuestion } from './question';
 
 // What to keep for crypto tax in Portugal (docs/UX.md §12): a list to tick, on the browser's own checkboxes, so it works
@@ -40,10 +40,6 @@ const STEPS = [
 /** A group's heading, never wider than a tenth of the window, as `text-chapter` is: a long word fits a small phone. */
 const HEADING =
   'wrap-break-word mb-3 text-balance text-[length:min(var(--text-head),10vw)] leading-(--type-head-leading) tracking-(--type-head-tracking) min-[56.25rem]:mb-0 min-[56.25rem]:pt-2.25 min-[56.25rem]:pr-16 print:mb-1.5 print:break-after-avoid print:p-0 print:text-[14pt]';
-
-/** The two sentences after the list, a step under the lead, and no larger than it in large text. */
-const CLOSING =
-  'wrap-break-word max-w-[27em] text-pretty font-serif text-[length:min(1.25rem,12vw)] leading-[1.4] tracking-[-0.012em] min-[56.25rem]:text-[1.375rem]';
 
 /**
  * Its place is kept from the start, so nothing moves when the island shows it; until then no finger and no screen reader
