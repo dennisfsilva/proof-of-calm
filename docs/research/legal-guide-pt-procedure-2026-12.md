@@ -202,7 +202,8 @@ What the second read added:
    somebody else, the accounts of dependants in the household and an account at a Portuguese bank's branch abroad (P2.q1
    to P2.q3).
 2. It goes in table 11 of Anexo J, also in a year when the account earned nothing, and it does not change the tax (P2.q3
-   to P2.q5, P2.q7 to P2.q10). One forgotten in a return already handed in is put right with a replacement return (VC).
+   to P2.q5, P2.q7 to P2.q10). One forgotten in a return already handed in is put right with a replacement return; until
+   when, once the legal time has run, can be argued (VC).
 3. Accounts of another nature, payment accounts among them, are not covered (P2.q5, P2.q6).
 4. None of these texts says which of the two an account at a crypto platform is (P2.q1, P2.q4, P2.q5). The government's
    budget site says that the IBAN tells whether a bank account is Portuguese, and to ask the institution or the tax
@@ -508,6 +509,9 @@ a Portuguese IBAN (VB, for people, reading), and leaving out an account in a low
   of account and where the institution is, not what else the firm sells. A deposit or securities account there is named;
   a payment account there is not (reading of P2.q1 and P2.q5). Which of the two a given firm's account is, no official
   list says, and the example of Revolut is about 2018 (P2.q6).
+- **Until when a forgotten account can be added, once the legal time for the return has run.** CPPT 59 n.º 3 names 30
+  more days, under words on returns that raise the tax or lower the refund, and no time for a correction that changes no
+  tax. Whether the 30 days reach this case can be argued (VC).
 - **What leaving an account out costs, outside the low-tax list.** No text read sets a fine for a person for that alone.
   The general rule is P1.q22, cut to a quarter when no tax is due (reading). The twelve years of P1.q14 concern accounts
   outside the European Union only.

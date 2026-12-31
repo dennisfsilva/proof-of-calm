@@ -570,16 +570,16 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
   - Do the days before a swap still count? For: they add up for shares (G5.q8), and one ruling let them stand in a
     narrow case (T1.q16 in the legal record). Against: for coins the code passes on the cost and says nothing of the
     days (G5.q1).
-  - What do coins received as a reward cost, and from which day are they held? An applicant proposed the market value on
-    the day of receipt and got no answer (G8.q14); the leaflet gives a way to value income paid in coins, not a cost for
-    a later sale (G8.q15). For counting from receipt: n.º 23 of article 10 names them among the sales of coins (G5.q1),
-    and coins earned as pay were counted so (G8.q13, G4.q7). Against: the ruling on rewards names no exclusion for them
-    (G8.q11).
+  - What do coins received as a reward cost, from which day are they held, and does the exclusion after 365 days reach
+    them? An applicant proposed the market value on the day of receipt and got no answer (G8.q14); the leaflet gives a
+    way to value income paid in coins, not a cost for a later sale (G8.q15). For the exclusion reaching them: n.º 23 of
+    article 10 names them among the sales of coins (G5.q1). For counting from receipt: coins earned as pay were counted
+    so (G8.q13, G4.q7). Against the exclusion: the ruling on rewards names no exclusion for them (G8.q11).
   - Is a move between one's own places a sale? That it is not is our reading and stands in no text on income tax. For:
-    the texts tie a sale to the asset leaving its holder's ownership (G4.q6). Against: that a move is no sale is written
-    nowhere, and the law on what platforms report, which is not on tax, has them report moves and payments of up to
-    50,000 US dollars in one yearly total for each coin, unless the platform knows the kind (K.q1, K.q2), so a move can
-    look like a payment.
+    one text on financial products, not on crypto, ties a sale to the asset leaving its holder's ownership (G4.q6).
+    Against: that a move is no sale is written nowhere, and the law on what platforms report, which is not on tax, has
+    them report moves and payments of up to 50,000 US dollars in yearly totals for each coin, unless the platform knows
+    the kind (K.q1, K.q2), so a move can look like a payment.
   - Until they are settled, the default: the page gives the rule, says that the point is open and what each text says,
     calls our reading ours, answers nobody's own case, and names the tax authority's own channels for asking (G1.q32).
   - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
