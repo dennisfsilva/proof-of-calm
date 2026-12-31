@@ -18,9 +18,9 @@
     "boughtUnknown": "Compra de {day}."
   },
   "today": {
-    "name": "Compra de {coin}",
-    "bought": "{day}, por {paid}.",
-    "boughtUnknown": "{day}."
+    "name": "{coin}, contigo desde",
+    "bought": "Compra de {day}, por {paid}.",
+    "boughtUnknown": "Compra de {day}."
   },
   "month": {
     "name": "{month}, a primeira contigo há",

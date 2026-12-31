@@ -187,14 +187,14 @@ describe('stripeText', () => {
       'Bitcoin, bought today. 31 December 2026, for €1,000.00.',
     ]);
     expect(said('pt', stripe, '1000')).toEqual([
-      'Compra de Bitcoin',
+      'Bitcoin, contigo desde',
       'hoje',
-      '31 de dezembro de 2026, por 1000,00 €.',
-      'Compra de Bitcoin hoje. 31 de dezembro de 2026, por 1000,00 €.',
+      'Compra de 31 de dezembro de 2026, por 1000,00 €.',
+      'Bitcoin, contigo desde hoje. Compra de 31 de dezembro de 2026, por 1000,00 €.',
     ]);
     expect(LANGUAGES.map((lang) => said(lang, stripe, null).slice(2))).toEqual([
       ['31 December 2026.', 'Bitcoin, bought today. 31 December 2026.'],
-      ['31 de dezembro de 2026.', 'Compra de Bitcoin hoje. 31 de dezembro de 2026.'],
+      ['Compra de 31 de dezembro de 2026.', 'Bitcoin, contigo desde hoje. Compra de 31 de dezembro de 2026.'],
     ]);
   });
   it('says a month whose purchases are all from today without a first one', () => {
