@@ -138,6 +138,60 @@
     },
     "unknown": "This could not be completed. Try again; if it happens again, export a copy of your data."
   },
+  "help": {
+    "groups": {
+      "writing": {
+        "title": "Writing things down",
+        "years": {
+          "q": "I bought years ago. Do I need every purchase?",
+          "a1": "Begin with the ones you remember. The day and what you paid are enough: the units are worked out from that day’s closing price and marked as an estimate until you type the real figure. If that day has no price, you type the units.",
+          "a2": "If you bought at Kraken or Trade Republic, <import>import their file</import> instead."
+        },
+        "sell": {
+          "q": "What happens when I sell?",
+          "a1": "A sale takes units from your purchases in the order your country’s rule sets. In Portugal that is the oldest first, at the place where you sold. Those stripes get narrower. When nothing is left of a purchase its stripe goes, and it stays in Transactions."
+        },
+        "moved": {
+          "q": "I moved coins to my own wallet.",
+          "a1": "Add a <transfer>transfer</transfer>. The coins are still yours, and every purchase keeps its date."
+        }
+      },
+      "figures": {
+        "title": "What the figures are",
+        "price": {
+          "q": "Which price is used?",
+          "a1": "The last daily close, in the currency of your record. The figures move once a day, and there is nothing to refresh."
+        },
+        "invested": {
+          "q": "What does “invested” mean?",
+          "a1": "What you paid, fees included, for the purchases you still hold. If you sold part of one, only the part you kept is counted."
+        },
+        "shades": {
+          "q": "Why do the stripes get darker?",
+          "a1": "A purchase takes a deeper shade for every year you hold it, up to eleven."
+        }
+      },
+      "safe": {
+        "title": "Keeping it safe",
+        "where": {
+          "q": "Where is my record?",
+          "a1": "On this device, and nowhere else. <backup>Make a backup</backup> now and then and keep the file somewhere else."
+        },
+        "phone": {
+          "q": "How do I get it onto my phone?",
+          "a1": "With a backup file, in <move>three steps</move>."
+        },
+        "recover": {
+          "q": "Can you recover it for me?",
+          "a1": "No. It never reaches us, so there is nothing to recover. Only your backup can."
+        }
+      }
+    },
+    "more": {
+      "title": "Something else?",
+      "p1": "Write to <mail>{email}</mail>. A person reads it. What we cannot do is answer questions about your own taxes."
+    }
+  },
   "learn": {
     "title": "Learn",
     "index": {
