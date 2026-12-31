@@ -455,7 +455,7 @@
     "answer": {
       "title": "Thank you",
       "description": "We counted the answer, without knowing whose it is.",
-      "yes": "We counted a yes, without knowing whose it is. <nw>Help us</nw> decide.",
+      "yes": "We counted a yes, without knowing whose it is. <nw>It helps us</nw> decide.",
       "no": "We counted a no, without knowing whose it is. A no counts too.",
       "record": "See what the record is"
     }
