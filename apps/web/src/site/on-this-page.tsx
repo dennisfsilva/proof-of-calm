@@ -10,10 +10,13 @@ import type { TextSection } from './long-text';
 
 type OnThisPageProps = { sections: readonly TextSection[]; language: PageLanguage };
 
-function Sections({ sections }: Pick<OnThisPageProps, 'sections'>) {
+type Entries = readonly Pick<TextSection, 'id' | 'title' | 'under'>[];
+
+/** The entries of one level; `inset` stands them one step in, under the section they belong to. */
+function Sections({ sections, inset = false }: { sections: Entries; inset?: boolean }) {
   return (
-    <ol>
-      {sections.map(({ id, title }) => (
+    <ol className={inset ? 'pl-4.5' : undefined}>
+      {sections.map(({ id, title, under = [] }) => (
         <li key={id}>
           <a
             href={`#${id}`}
@@ -21,6 +24,7 @@ function Sections({ sections }: Pick<OnThisPageProps, 'sections'>) {
           >
             <span className="wrap-break-word min-w-0">{title}</span>
           </a>
+          {under.length > 0 && <Sections sections={under} inset />}
         </li>
       ))}
     </ol>
