@@ -758,12 +758,17 @@ space and the dot before the next item. A plain space joins the items, so a row 
 items only (an item wider than the line wraps inside its own box) and no line starts with a dot.
 
 **The public site's frame** (`apps/web/src/site/frame.tsx`; what it links: `docs/UX.md` §3) stands around every new page.
-The header holds the mark and the name, one link to the front page, then the links "This site", which wrap under the name
-when the text is large. The foot holds what Proof of Calm is not, then the links "For the tax return" and "More pages".
+The header holds the mark and the name, one link to the front page, then the links "This site": Pricing, Help and the
+other language, and under 900 px without Help, which a phone has in the foot. They wrap under the name when the text is
+large, and in English on a window narrower than 334 px. The foot holds the motto, on the pages that `docs/UX.md` §3
+names, then what Proof of Calm is not, then the links "For the tax return" and "More pages". From 900 px the links stand
+at the right of the motto, and go under it as a whole, still at the right, where larger text leaves no room for its
+longest sentence.
 Nothing stands between two links but room, and each is a target of 44 × 44 px: a link has 8 px of its own at each side,
 6 px in the header below 372 px, taken from the gap, so a short word such as "Risk" is wide enough and no two targets
 meet. In the header the link of the page being read is in ink at 650; in the foot it looks like the others. Both carry
-`aria-current="page"`. A link appears when its page is built, on every page at once, and a row with no link is not there.
+`aria-current="page"`. A link appears when its page is built, on every page at once, and a row is there only at a width that
+shows one of its links.
 A page with no address in the other language links none. Risk, Contact and Privacy always stand in the foot. On paper
 only the mark and the name stay of the two, and all text is in ink.
 
