@@ -7,17 +7,22 @@ import { ageLine, purchaseStrip, type StripeSource } from './stripes';
 
 const TODAY = date('2026-12-10');
 
-const bought = (day: string, invested: string | null = '50', overrides: Partial<StripeSource> = {}): StripeSource => ({
+/** A purchase nothing has left yet, unless `overrides` say otherwise; `cost` null is one nobody knows. */
+const bought = (day: string, cost: string | null = '50', overrides: Partial<StripeSource> = {}): StripeSource => ({
   id: id(),
   coin: BTC.id,
   date: date(day),
   createdAt: instant('2026-01-01T09:00:00+00:00'),
   heldUnits: units('1'),
-  invested: invested === null ? null : money(invested),
+  paid: cost === null ? null : money(cost),
+  invested: cost === null ? null : money(cost),
   ...overrides,
 });
 /** A purchase with nothing left; `invested` null is a cost nobody knows. */
-const sold = (day: string, invested: string | null = '0') => bought(day, invested, { heldUnits: units('0') });
+const sold = (day: string, invested: string | null = '0') =>
+  bought(day, invested, { heldUnits: units('0'), paid: invested === null ? null : money('70') });
+/** A purchase sold in part. */
+const soldInPart = (day: string, paid: string, invested: string) => bought(day, invested, { paid: money(paid) });
 /** One purchase a day from 1 January 2023, so none of them falls in March 2025. */
 const daily = (count: number) =>
   Array.from({ length: count }, (_, index) => bought(addDays(date('2023-01-01'), index), '10'));
@@ -40,6 +45,7 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
           date: '2024-12-10',
           year: 2024,
           years: 2,
+          paid: '100',
           cost: '100',
           unknown: 0,
           share: '0.5',
@@ -103,6 +109,22 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
     expect(strip.withoutWidth).toBe(1);
   });
 
+  it('keeps what was paid for a purchase sold in part, beside the cost of what is left', () => {
+    const { stripes } = purchaseStrip([soldInPart('2017-12-08', '1500.00', '1237.50'), bought('2026-01-01')], TODAY);
+    expect(stripes).toMatchObject([
+      { paid: '1500', cost: '1237.5' },
+      { paid: '50', cost: '50' },
+    ]);
+  });
+
+  it('knows what was paid when it was 0, and not when nobody knows it', () => {
+    const { stripes } = purchaseStrip([bought('2026-01-01', '0'), bought('2026-01-02', null)], TODAY);
+    expect(stripes).toMatchObject([
+      { paid: '0', cost: '0', unknown: 0 },
+      { paid: null, cost: '0', unknown: 1 },
+    ]);
+  });
+
   it('counts a purchase dated after today as one from today', () => {
     const [older, later] = [bought('2024-01-03', '100'), bought('2027-05-01', '300')];
     const { stripes } = purchaseStrip([later, older], TODAY);
@@ -127,9 +149,9 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
       coins.flatMap((coin) => coin.purchases),
       TODAY,
     );
-    expect(stripes.map((stripe) => [stripe.cost, stripe.share])).toEqual([
-      ['50', '0.25'],
-      ['150', '0.75'],
+    expect(stripes.map((stripe) => [stripe.paid, stripe.cost, stripe.share])).toEqual([
+      ['100', '50', '0.25'],
+      ['150', '150', '0.75'],
     ]);
   });
 
@@ -150,6 +172,18 @@ describe('purchaseStrip (docs/DOMAIN.md §3.16)', () => {
       expect.objectContaining({ id: third, purchases: [third, tenth], date: '2025-03-03', years: 1, cost: '100' }),
       expect.objectContaining({ id: twentieth, purchases: [twentieth], date: '2025-03-20', years: 0, cost: '50' }),
     ]);
+  });
+
+  it("adds up what was paid for a month's purchases, those sold in part too", () => {
+    const march = [bought('2025-03-03', '100'), soldInPart('2025-03-04', '100', '50'), bought('2025-03-05', '100')];
+    const { stripes } = purchaseStrip([...march, sold('2025-03-06'), ...daily(STRIPE_CROWD)], TODAY);
+    expect(stripes.at(-1)).toMatchObject({ paid: '300', cost: '250', unknown: 0 });
+  });
+
+  it('does not say what was paid for a month when nobody knows it of one purchase', () => {
+    const march = [bought('2025-03-03', '100'), bought('2025-03-04', null), bought('2025-03-05', '100')];
+    const { stripes } = purchaseStrip([...march, ...daily(STRIPE_CROWD)], TODAY);
+    expect(stripes.at(-1)).toMatchObject({ paid: null, cost: '200', unknown: 1 });
   });
 
   it("names a month's coin only when it holds one, and counts its unknown costs", () => {

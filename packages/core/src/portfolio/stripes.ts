@@ -7,13 +7,16 @@ import { isPositive, isZero, type Money, type Ratio, ratio, sum, type Units } fr
 import type { CoinId, EntityId } from '../schema/ids';
 import { compareEntries } from './lots';
 
-/** A purchase, one with nothing left too; `invested` is the cost of what is left of it, null when nobody knows it. */
+/** A purchase, one with nothing left too. */
 export type StripeSource = {
   readonly id: EntityId;
   readonly coin: CoinId;
   readonly date: CalendarDate;
   readonly createdAt: Instant;
   readonly heldUnits: Units;
+  /** What was paid for it, its fee included; null when nobody knows it. */
+  readonly paid: Money | null;
+  /** The cost of what is left of it, null whenever `paid` is. */
   readonly invested: Money | null;
 };
 
@@ -30,7 +33,9 @@ export type Stripe = {
   readonly year: number;
   /** Full years held, for the shade. */
   readonly years: number;
-  /** What is known of it, added up; 0 when nothing is. */
+  /** What was paid for its purchases, whatever was sold of them since; null when nobody knows it for one of them. */
+  readonly paid: Money | null;
+  /** The cost of what is left of them, as far as it is known; 0 when nothing is. */
   readonly cost: Money;
   /** How many of its purchases have a cost nobody knows. */
   readonly unknown: number;
@@ -74,6 +79,7 @@ export function purchaseStrip(purchases: readonly StripeSource[], today: Calenda
   const stripes = found.map(({ first, years, purchases }): Stripe => {
     const known = purchases.flatMap(({ invested }) => invested ?? []);
     const cost = sum(known);
+    const paid = purchases.flatMap((each) => each.paid ?? []);
     return {
       id: first.id,
       purchases: purchases.map(({ id }) => id),
@@ -81,6 +87,7 @@ export function purchaseStrip(purchases: readonly StripeSource[], today: Calenda
       date: first.date,
       year: dateParts(first.date).year,
       years,
+      paid: paid.length === purchases.length ? sum(paid) : null,
       cost,
       unknown: purchases.length - known.length,
       share: isZero(total) ? ratio('1' as Ratio, String(found.length) as Ratio) : ratio(cost, total),
