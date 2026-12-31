@@ -204,9 +204,40 @@ describe('the counts from before the table', () => {
     expect(rows).toHaveLength(11);
     expect(rowOf(rows, 'Record page: price files loaded')).toEqual(['2', '2.0', '0.5']);
     expect(rowOf(rows, 'Not built yet: purchases at Bitpanda')).toEqual(['1', '0.0', '0.1']);
-    expect(rowOf(rows, 'The page that keeps a record')).toEqual(['4', '0.0', '0.2']);
+    expect(rowOf(rows, 'Keep this record')).toEqual(['4', '0.0', '0.2']);
     expect(rowOf(rows, 'Price page: paid once')).toEqual(['3', '0.0', '0.2']);
     expect(rowOf(rows, 'Price page: paid by the year')).toEqual(['0', '0.0', '0.0']);
+  });
+
+  it('are each named after the page or the offer they count', async () => {
+    const counted = {
+      'door:bitcoin-address': 1,
+      'door:bitpanda': 2,
+      'door:other-assets': 3,
+      'door:my-exchange': 4,
+      'door:tax-figures': 5,
+      'door:projection': 6,
+      'price:yearly-pass': 7,
+      'price:after-60-days': 8,
+      'price:once': 9,
+      prices: 10,
+      keep: 11,
+    };
+    const lines = await reported('2026-12-20', '2026-12-20', fakeFetch({ '2026-12-20': counted }).fetch);
+    const [, ...rows] = tableUnder(lines, 'The earlier pages');
+    expect(rows.map(([name, week]) => [name, week])).toEqual([
+      ['Not built yet: a Bitcoin address', '1'],
+      ['Not built yet: purchases at Bitpanda', '2'],
+      ['Not built yet: other assets', '3'],
+      ['Not built yet: a file from another exchange', '4'],
+      ['Not built yet: the figures of a tax year', '5'],
+      ['Not built yet: a projection on own assumptions', '6'],
+      ['Price page: paid by the year', '7'],
+      ['Price page: 60 days free, then paid by the year', '8'],
+      ['Price page: paid once', '9'],
+      ['Record page: price files loaded', '10'],
+      ['Keep this record', '11'],
+    ]);
   });
 
   it('are read against no threshold any more', async () => {
@@ -302,10 +333,31 @@ describe('the arguments', () => {
     expect(parseArgs(['--to', '2026-03-31'], '2026-12-31')).toEqual({ from: '2026-02-01', to: '2026-03-31' });
   });
 
-  it('refuse an impossible day, a day to come and a --to before --from', () => {
+  it('take no --to that is not over, today or later, and name the last day that can be read', () => {
+    for (const to of ['2026-12-10', '2026-12-11']) {
+      expect(parseArgs(['--to', to], '2026-12-10')).toBe(
+        `--to ${to} is not over yet: the last day that can be read is 2026-12-09, yesterday in UTC.`,
+      );
+    }
+    expect(parseArgs(['--to', '2026-12-09'], '2026-12-10')).toEqual({ from: '2026-11-01', to: '2026-12-09' });
+  });
+
+  it('read a month as whole only once its last day is over', async () => {
+    const lastMonth = async (today: string, ...argv: string[]) => {
+      const args = parseArgs(argv, today);
+      if (typeof args === 'string') return args;
+      const lines = await reported(args.from, args.to, fakeFetch({}).fetch);
+      return tableUnder(lines, 'Openings a day')[0]?.at(-1);
+    };
+    expect(await lastMonth('2026-12-31', '--to', '2026-12-31')).toMatch(/is not over yet/);
+    expect(await lastMonth('2026-12-31')).toBe('December 2026, so far');
+    expect(await lastMonth('2027-01-01')).toBe('December 2026');
+    expect(await lastMonth('2027-01-01', '--to', '2026-12-31')).toBe('December 2026');
+    expect(await lastMonth('2027-01-01', '--to', '2026-12-30')).toBe('December 2026, so far');
+  });
+
+  it('refuse an impossible day, an unknown flag and a --to before --from', () => {
     expect(parseArgs(['--from', '2026-13-01'], '2026-12-10')).toMatch(/2026-13-01/);
-    expect(parseArgs(['--to', '2026-12-11'], '2026-12-10')).toMatch(/2026-12-11 is still to come/);
-    expect(parseArgs(['--to', '2026-12-10'], '2026-12-10')).toEqual({ from: '2026-11-01', to: '2026-12-10' });
     expect(parseArgs(['--from', '2026-02-30'], '2026-12-10')).toMatch(/2026-02-30/);
     expect(parseArgs(['--from', '2026-12-10'], '2026-12-10')).toMatch(/before/);
     expect(parseArgs(['--from', '2026-12-01', '--days', '3'], '2026-12-10')).toMatch(/--days/);

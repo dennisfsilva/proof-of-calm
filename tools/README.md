@@ -80,7 +80,7 @@ and without the secret.
 
 `counts/report.ts` is the weekly report of the counts (`docs/research/measurement-2026-12.md` §6 and
 §7, as ADR-0063's corrections of 2026-12-31 change them; the command: `CLAUDE.md`). It takes the last
-day with `--to`, by default yesterday in UTC, and the first with `--from`, by default the first day of
+day with `--to`, by default yesterday in UTC and never a day that is not over, and the first with `--from`, by default the first day of
 the month before the last day's, and reads the store with the read-only pair alone,
 `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, from the environment where set, else from the
 `apps/web/.env.local` under the folder it runs from (`docs/SECURITY.md` §8); it refuses a URL that
