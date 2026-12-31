@@ -1871,5 +1871,6 @@ the build prompt.
   broken words passed over it, since it takes a soft hyphen for the end of a word (session 9, #880, 2026-12-31).
 - Where a line breaks depends on the machine's letters. "No sign alone on a line" was green on Windows, where a question
   broke as "subscriptio / n?", and red on CI's Linux, where it broke as "subscription / ?". A test of narrow lines asks
-  whether a word breaks at all (`brokenWords` in `apps/web/e2e/support.ts`), which is the same everywhere (#1038,
+  whether a word breaks at all (`brokenWords` in `apps/web/e2e/support.ts`), and once more with each letter half a pixel
+  wider, as the test of the headings does: a word that just fits on one machine breaks on another (#1038,
   2026-12-31).
