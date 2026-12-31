@@ -366,6 +366,84 @@ for (const { language, title, opens, maker, first, leads } of [
   });
 }
 
+/** What each line of an element says. */
+const linesOf = (element: Element) => {
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const lines = new Map<number, string[]>();
+  for (let node = text.nextNode(); node; node = text.nextNode())
+    for (const { 0: word, index } of (node.textContent ?? '').matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const top = Math.round(range.getBoundingClientRect().top);
+      lines.set(top, [...(lines.get(top) ?? []), word]);
+    }
+  return [...lines.values()].map((words) => words.join(' '));
+};
+const MOTTO = ['Proof of work.', 'Proof of stake.', 'Proof of calm.'];
+for (const { path, title, foot } of [
+  { path: ABOUT.en, title: ['About', 'Proof of Calm'], foot: 'Not an exchange' },
+  { path: ABOUT.pt, title: ['Sobre o', 'Proof of Calm'], foot: 'Não é uma corretora' },
+])
+  test(`${path}: the title breaks before the name and the motto after a sentence, and inside one only where no line holds it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const heading = page.getByRole('heading', { level: 1, name: title.join(' '), exact: true });
+    const motto = page.getByRole('contentinfo').locator('p[lang="en"]');
+    await expect(motto).toHaveText(MOTTO.join(' '));
+    expect(await heading.evaluate(linesOf), 'the title on a phone').toEqual(title);
+    expect(await motto.evaluate(linesOf), 'the motto on a phone').toEqual([`${MOTTO[0]} ${MOTTO[1]}`, MOTTO[2]]);
+    // Nothing but their own lines stands between the motto and the sentence under it.
+    const [above, under] = [await motto.boundingBox(), await page.getByText(foot).last().boundingBox()];
+    expect((under?.y ?? 0) - (above?.y ?? 0) - (above?.height ?? 0)).toBeCloseTo(0, 0);
+    /** The words of an element that stand on more than one line although one line of it would hold them. */
+    const split = (element: Element, all: readonly string[]) => {
+      const probe = element.cloneNode() as HTMLElement;
+      probe.style.cssText = 'position: absolute; visibility: hidden; white-space: nowrap; width: max-content';
+      element.after(probe);
+      const found = all.filter((words) => {
+        probe.textContent = words;
+        const { width } = probe.getBoundingClientRect();
+        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const letters: { node: Node; at: number }[] = [];
+        for (let node = text.nextNode(); node; node = text.nextNode())
+          for (let at = 0; at < (node.textContent ?? '').length; at += 1) letters.push({ node, at });
+        const said = letters.map(({ node, at }) => node.textContent?.[at]).join('');
+        const [first, last] = [letters[said.indexOf(words)], letters[said.indexOf(words) + words.length - 1]];
+        if (!first || !last) return true;
+        const range = document.createRange();
+        range.setStart(first.node, first.at);
+        range.setEnd(last.node, last.at + 1);
+        const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top)));
+        // Half a pixel of room: a line that holds the words to a fraction may break them.
+        return lines.size > 1 && width <= element.clientWidth - 0.5;
+      });
+      probe.remove();
+      return found;
+    };
+    for (const size of ['100%', '200%']) {
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
+      for (const width of [320, 360, 390, 600, 899, 900, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        const at = `${width} px with the text at ${size}`;
+        expect(await heading.evaluate(split, ['Proof of Calm']), `the title at ${at}`).toEqual([]);
+        expect(await motto.evaluate(split, MOTTO), `the motto at ${at}`).toEqual([]);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `no horizontal page scroll at ${at}`).toBeLessThanOrEqual(0);
+      }
+    }
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '100%';
+    });
+    await page.setViewportSize({ width: 1280, height: 844 });
+    expect(await heading.evaluate(linesOf), 'the title on a computer').toEqual([title.join(' ')]);
+  });
+
 for (const { path, count, places } of ADDRESSES)
   for (const width of [360, 375])
     test(`${path}: at ${width} px the address in the list, or in its sentence, stands on one line`, async ({

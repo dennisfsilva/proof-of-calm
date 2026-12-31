@@ -1,7 +1,7 @@
 import { BRAND } from '@proofofcalm/app/lib/brand';
 import { Mark } from '@proofofcalm/ui/components/mark';
 import { TextLink } from '@proofofcalm/ui/components/text-link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
   frontPage,
   type LegalSlug,
@@ -12,6 +12,7 @@ import {
   pagePath,
 } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
+import { whole } from './page';
 
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
 // public pages, so a link appears on every page once its page is built, and a row of links is there only at a width that
@@ -25,8 +26,8 @@ const OTHER = {
   'pt-PT': { language: 'en', name: 'English' },
 } as const;
 
-/** Said in English on every page (docs/BRAND.md). */
-const MOTTO = 'Proof of work. Proof of stake. Proof of calm.';
+/** Said in English on every page (docs/BRAND.md). A line breaks after a sentence, and inside one only where it holds none. */
+const MOTTO = ['Proof of work.', 'Proof of stake.', 'Proof of calm.'];
 /** The page being read, in the header alone; in the foot its link looks like the others. */
 const EMPHASIS = 'aria-[current=page]:font-strong aria-[current=page]:text-ink';
 /**
@@ -126,8 +127,13 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
         <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto] min-[56.25rem]:items-center">
           <div>
             {motto && (
-              <p lang="en" className="mb-2 text-balance font-serif font-strong text-title min-[56.25rem]:text-head">
-                {MOTTO}
+              <p lang="en" className="font-serif font-strong text-title min-[56.25rem]:text-head">
+                {MOTTO.map((sentence, index) => (
+                  <Fragment key={sentence}>
+                    {index > 0 && ' '}
+                    {whole(sentence)}
+                  </Fragment>
+                ))}
               </p>
             )}
             <p className="text-balance text-ink-2 text-small">{t('frame.foot')}</p>
