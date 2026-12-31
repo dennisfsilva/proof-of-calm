@@ -1858,3 +1858,5 @@ the build prompt.
 - A branch that waits for the owner says nothing that is only true on the day it is built. "Since 31 December" and "from
   now on" stood in three documents of a pull request that may be merged weeks later; what a merge starts is said as "from
   the day the owner merges it" (session 8, #879, 2026-12-31).
+- "Nothing else was changed" is a claim for a script. A draft told the owner that one approved sentence was different; a
+  comparison of every drawn sentence with the text found two (#1032, 2026-12-31).
