@@ -127,6 +127,7 @@
         },
         "opening": {
           "what": "A abertura de uma das páginas da lista abaixo, ou um pedido de preços da página do registo",
+          "whatWithAnswers": "A abertura de uma das páginas da lista abaixo, um «Sim» ou um «Não» à pergunta sobre ações e ETFs, ou um pedido de preços da página do registo",
           "who": "O {product}, como um número por dia",
           "kept": "24 meses"
         },
@@ -167,6 +168,7 @@
         "price": "a página de preços, /en/price e /pt/price",
         "keep": "a página «Conservar este registo», /en/keep e /pt/keep",
         "p2": "Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.",
+        "answers": "Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o {product} conta quantas vezes cada uma é aberta.",
         "p3": "Cada contagem é um número por dia, conservado durante 24 meses. É feita sem cookies. Do pedido lê o método e o caminho, e mais nada: nenhum endereço IP, nenhum cabeçalho, nenhum cookie e nada sobre quem o fez. Regista o dia em UTC.",
         "p4": "Contar uma página não acrescenta nada ao navegador nem ao pedido, e uma página é igual, seja contada ou não. Os números mostram que páginas são úteis e ajudam a decidir o que fazer a seguir.",
         "p5": "Quando o navegador bloqueia algo numa página ao abrigo das regras de segurança do site, envia um relatório. O {product} conserva apenas uma contagem diária da regra e da origem bloqueada, sem página, endereço IP nem nome do navegador."
@@ -435,6 +437,19 @@
     },
     "app": "A aplicação abre a {date}. Vai ler os ficheiros da Kraken e da Trade Republic. Do que compraste noutros sítios, para começar, bastam o dia e o que pagaste.",
     "guide": "O que paga IRS e o que se declara está no <link>guia do IRS</link>."
+  },
+  "question": {
+    "title": "Também tens ações ou ETFs?",
+    "why": "Perguntamos para decidir se o registo há de aceitar também ações e ETFs. Contamos o sim ou o não, sem saber de quem é.",
+    "yes": "Sim",
+    "no": "Não",
+    "answer": {
+      "title": "Obrigado",
+      "description": "Contámos a resposta, sem saber de quem é.",
+      "yes": "Contámos um sim, sem saber de quem é. <nw>Ajuda-nos</nw> a decidir.",
+      "no": "Contámos um não, sem saber de quem é. Um não também conta.",
+      "record": "Ver o que é o registo"
+    }
   },
   "unavailable": {
     "title": "Indisponível no\u00a0Reino Unido",

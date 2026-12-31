@@ -37,6 +37,8 @@ const EARLIER = [
 const PAGES_COUNTED: string[][] = [
   ['^/en/what-to-keep$', 'page:keep:en'],
   ['^/pt/o-que-guardar-para-o-irs$', 'page:keep:pt'],
+  ['^/pt/acoes-e-etfs/sim$', 'answer:yes'],
+  ['^/pt/acoes-e-etfs/nao$', 'answer:no'],
 ];
 
 const listed = (counted: typeof COUNTED) =>

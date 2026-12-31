@@ -42,6 +42,7 @@ import {
   pageLink,
 } from '../../lib/site/pages';
 import { type SiteLanguage, siteTranslator } from '../../lib/site-messages';
+import { AnswerPage } from './answer';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
 import { type Rendered, type SiteAssets, siteDocument } from './document';
@@ -279,14 +280,33 @@ const inSiteLook = (page: LegalSlug, language: PageLanguage, description: string
   body,
 });
 
-/** The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. */
-const SITE_LOOK: Record<BuiltPage, (language: PageLanguage, data?: SiteData) => Rendered> = {
+/** An answer to the question about shares and ETFs, which is in Portuguese alone. */
+const answered = (answer: 'yes' | 'no'): Rendered => {
+  const t = siteTranslator('question', 'pt-PT');
+  const body = <AnswerPage answer={answer} />;
+  return {
+    title: t('answer.title'),
+    description: t('answer.description'),
+    look: 'site',
+    page: `answer-${answer}`,
+    body,
+  };
+};
+
+type Look = (language: PageLanguage, data?: SiteData) => Rendered;
+/**
+ * The pages of the table that are built, in the public site's look: in Portuguese and in English, with no German. The
+ * two answers may have a row here without being built, so that they leave by the table alone.
+ */
+const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'answer-yes' | 'answer-no', Look>> = {
   keep: (language, data) => {
     if (data === undefined) throw new Error('keep renders from the loaded site data');
     const t = siteTranslator('keep', language);
     const body = <KeepPage language={language} reviewed={data.reviewed} />;
     return { title: t('title'), description: t('description'), look: 'site', page: 'keep', body };
   },
+  'answer-yes': () => answered('yes'),
+  'answer-no': () => answered('no'),
   terms: (language) =>
     inSiteLook('terms', language, siteTranslator('legal', language)('terms.lead', legalValues()), <TermsPage />),
   privacy: (language) =>

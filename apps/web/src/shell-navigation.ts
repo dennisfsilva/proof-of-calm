@@ -12,8 +12,9 @@ export const APP_PATHS = /^\/app(?:\/|$)/;
 export const PUBLIC_PAGES = /^\/(?:en|pt)\//;
 
 /**
- * The counted doors and the price page of both languages, which the worker leaves to the network (lib/counts). Two
- * counted pages are not here and keep their copy: "Keep this record" (/en/keep, /pt/keep), and What to keep, because its
+ * The counted doors and the price page of both languages, and the two answers about shares and ETFs, which are in
+ * Portuguese alone: the worker leaves them to the network, so each opening is counted (lib/counts). Two counted pages
+ * are not here and keep their copy: "Keep this record" (/en/keep, /pt/keep), and What to keep, because its
  * list is worth more offline than one opening in the count (ADR-0045, Deviations recorded on 2026-12-10 and 2026-12-31).
  */
-export const COUNTED_PAGES = /^\/(?:en|pt)\/(?:door|price)(?:\/|$)/;
+export const COUNTED_PAGES = /^\/(?:(?:en|pt)\/(?:door|price)|pt\/acoes-e-etfs\/(?:sim|nao))(?:\/|$)/;

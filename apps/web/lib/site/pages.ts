@@ -35,6 +35,11 @@ export type PageRow = {
 };
 
 const BOTH = ['en', 'pt-PT'] as const;
+/**
+ * Where the two answers about shares and ETFs are built. Emptied, the question, both pages, their counts and what the
+ * privacy notice says of them leave together (docs/LEGAL.md §9, L1).
+ */
+const ANSWERS_BUILT = ['pt-PT'] as const;
 
 const ROWS = [
   { name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: [], search: 'waits', legal: false, counted: true },
@@ -65,7 +70,7 @@ const ROWS = [
   {
     name: 'answer-yes',
     path: { 'pt-PT': '/pt/acoes-e-etfs/sim' },
-    built: [],
+    built: ANSWERS_BUILT,
     search: 'never',
     legal: false,
     counted: true,
@@ -73,7 +78,7 @@ const ROWS = [
   {
     name: 'answer-no',
     path: { 'pt-PT': '/pt/acoes-e-etfs/nao' },
-    built: [],
+    built: ANSWERS_BUILT,
     search: 'never',
     legal: false,
     counted: true,
@@ -163,10 +168,13 @@ export function frontPage(language: string): string {
   return pageLink('landing', portuguese ? 'pt-PT' : 'en') ?? (portuguese ? '/pt/record' : '/');
 }
 
+/** One of the two answers about shares and ETFs: an opening is counted as an answer, so search never leads there. */
+export const isAnswer = (page: PageRow): boolean => page.name === 'answer-yes' || page.name === 'answer-no';
+
 /** The proper addresses of the open pages of one language, which its sitemap lists. */
 export function openAddresses(pages: readonly PageRow[], language: PageLanguage): readonly string[] {
   return pages
-    .filter((page) => page.search === 'open' && page.built.includes(language))
+    .filter((page) => page.search === 'open' && !isAnswer(page) && page.built.includes(language))
     .flatMap((page) => page.path[language] ?? []);
 }
 
@@ -183,10 +191,11 @@ export function openPaths(pages: readonly PageRow[]): readonly string[] {
   ];
 }
 
-type BuiltRow = Extract<(typeof ROWS)[number], { built: typeof BOTH }>;
+type BuiltRow = Exclude<(typeof ROWS)[number], { built: readonly [] }>;
+type PathOf<Row> = Row extends { path: infer Paths } ? Paths[keyof Paths] : never;
 /** The pages built today, and their addresses. */
 export type BuiltPage = BuiltRow['name'];
-export type BuiltPath = BuiltRow['path'][PageLanguage];
+export type BuiltPath = PathOf<BuiltRow>;
 
 type LegalRow = Extract<(typeof ROWS)[number], { legal: true }>;
 export type LegalSlug = LegalRow['name'];

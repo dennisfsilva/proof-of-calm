@@ -29,6 +29,8 @@ export const config = {
     '/pt/price',
     '/en/what-to-keep',
     '/pt/o-que-guardar-para-o-irs',
+    '/pt/acoes-e-etfs/sim',
+    '/pt/acoes-e-etfs/nao',
     '/data/p/:file([A-Z0-9]+-EUR\\.json)',
   ],
 };

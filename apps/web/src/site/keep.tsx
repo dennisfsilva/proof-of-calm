@@ -7,6 +7,7 @@ import { type PageLanguage, pageLink } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
 import { ACROSS, PageMain } from './page';
+import { SharesQuestion } from './question';
 
 // What to keep for crypto tax in Portugal (docs/UX.md §12): a list to tick, on the browser's own checkboxes, so it works
 // without a script. Nothing is stored: the boxes turn autocomplete off (TickRow), so a reload, or a tab closed and opened
@@ -146,6 +147,7 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
             </p>
           )}
         </div>
+        {language === 'pt-PT' && <SharesQuestion />}
       </PageMain>
     </SiteFrame>
   );

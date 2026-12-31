@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { indexFiles } from './indexing';
 import { PAGES, type PageRow } from './pages';
 
-// What search engines are given (ADR-0045 Deviations of 2026-12-30): nothing while no page of the table is open, then
-// one sitemap for each language and a robots.txt that names them.
+// What search engines are given (ADR-0045, Deviations recorded on 2026-12-30 and 2026-12-31): no sitemap while no page
+// of the table is open, then one for each language, which robots.txt names. robots.txt also refuses the two answers
+// about shares and ETFs, from the day they are built.
 
 const ORIGIN = 'https://proofofcalm.com';
 const page = (row: Pick<PageRow, 'name' | 'path' | 'built' | 'search'>): PageRow => ({
@@ -19,21 +20,48 @@ const PRICING = page({
   search: 'open',
 });
 const WAITING = page({ name: 'help', path: { en: '/en/help' }, built: ['en'], search: 'waits' });
-const NEVER = page({
-  name: 'answer-yes',
-  path: { 'pt-PT': '/pt/acoes-e-etfs/sim' },
-  built: ['pt-PT'],
-  search: 'never',
-});
+const NEVER = page({ name: 'terms', path: { en: '/terms' }, built: ['en'], search: 'never' });
+const YES = page({ name: 'answer-yes', path: { 'pt-PT': '/pt/acoes-e-etfs/sim' }, built: ['pt-PT'], search: 'never' });
+const NO = page({ name: 'answer-no', path: { 'pt-PT': '/pt/acoes-e-etfs/nao' }, built: ['pt-PT'], search: 'never' });
 
 const files = (pages: readonly PageRow[]) => new Map(indexFiles(pages, ORIGIN).map(({ file, text }) => [file, text]));
 const addresses = (sitemap: string | undefined) =>
   [...(sitemap ?? '').matchAll(/<url><loc>([^<]*)<\/loc><\/url>/g)].map((match) => match[1]);
 
 describe('the files for search engines', () => {
-  it('writes no file while no page is open', () => {
-    expect(indexFiles(PAGES, ORIGIN)).toEqual([]);
+  it('writes no file while no page is open and no answer is built', () => {
     expect(indexFiles([WAITING, NEVER], ORIGIN)).toEqual([]);
+    expect(indexFiles([WAITING, { ...YES, built: [] }, { ...NO, built: [] }], ORIGIN)).toEqual([]);
+  });
+
+  it('writes robots.txt alone today, which refuses the two answers and names no sitemap', () => {
+    expect(indexFiles(PAGES, ORIGIN)).toEqual([
+      {
+        file: 'robots.txt',
+        text: 'User-agent: *\nAllow: /\nDisallow: /pt/acoes-e-etfs/sim\nDisallow: /pt/acoes-e-etfs/nao\n',
+      },
+    ]);
+  });
+
+  it('refuses each answer from the day it is built, and names the sitemaps after them', () => {
+    expect(files([YES, { ...NO, built: [] }]).get('robots.txt')).toBe(
+      'User-agent: *\nAllow: /\nDisallow: /pt/acoes-e-etfs/sim\n',
+    );
+    expect(files([PRICING, YES, NO]).get('robots.txt')).toBe(
+      `User-agent: *\nAllow: /\nDisallow: /pt/acoes-e-etfs/sim\nDisallow: /pt/acoes-e-etfs/nao\n\nSitemap: ${ORIGIN}/sitemap-pt.xml\n`,
+    );
+  });
+
+  // A Disallow line matches every path that begins with it, and the longest line wins over `Allow: /`
+  // (https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt, read on 2026-12-31).
+  it('refuses no other address of the table, though a line matches by its beginning', () => {
+    const lines = (files(PAGES).get('robots.txt') ?? '').split('\n');
+    const refused = lines.flatMap((line) => /^Disallow: (.+)$/.exec(line)?.[1] ?? []);
+    expect(refused).toEqual(['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']);
+    const begins = (address: string) => refused.some((line) => address.startsWith(line));
+    expect(PAGES.flatMap(({ path }) => Object.values(path)).filter(begins)).toEqual(refused);
+    expect(begins('/pt/acoes-e-etfs/sim?utm_source=x'), 'with a query').toBe(true);
+    expect(begins('/pt/acoes-e-etfs')).toBe(false);
   });
 
   it('writes one sitemap for each language, with exactly the open pages', () => {
@@ -54,7 +82,7 @@ describe('the files for search engines', () => {
     expect(written.get('robots.txt')).not.toContain('sitemap-en.xml');
   });
 
-  it('robots.txt names the sitemaps written and refuses nothing', () => {
+  it('robots.txt names the sitemaps written and refuses nothing while no answer is built', () => {
     expect(files([LANDING]).get('robots.txt')).toBe(
       `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap-en.xml\nSitemap: ${ORIGIN}/sitemap-pt.xml\n`,
     );

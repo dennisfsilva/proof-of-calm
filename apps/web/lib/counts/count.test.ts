@@ -34,6 +34,8 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
     ]),
     ['/en/keep', 'keep'],
     ['/pt/keep', 'keep'],
+    ['/pt/acoes-e-etfs/sim', 'answer:yes'],
+    ['/pt/acoes-e-etfs/nao', 'answer:no'],
     ['/data/p/BTC-EUR.json', 'prices'],
   ];
 
@@ -47,6 +49,9 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
 
   it.each([
     ['HEAD', '/en/keep'],
+    ['HEAD', '/pt/acoes-e-etfs/sim'],
+    ['HEAD', '/pt/acoes-e-etfs/nao'],
+    ['GET', '/pt/acoes-e-etfs'],
     ['POST', '/en/door/bitpanda'],
     ['GET', '/en/door/nope'],
     ['GET', '/en/door/bitpanda/'],

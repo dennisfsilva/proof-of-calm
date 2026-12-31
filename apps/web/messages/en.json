@@ -136,6 +136,7 @@
         },
         "opening": {
           "what": "The opening of a page on the list below, or a request for prices from the record page",
+          "whatWithAnswers": "The opening of a page on the list below, a Yes or a No to the question about shares and ETFs, or a request for prices from the record page",
           "who": "{product}, as one number a day",
           "kept": "24 months"
         },
@@ -176,6 +177,7 @@
         "price": "the price page, /en/price and /pt/price",
         "keep": "the page “Keep this record”, /en/keep and /pt/keep",
         "p2": "It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.",
+        "answers": "On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and {product} counts how often each is opened.",
         "p3": "Every count is one number a day, kept for 24 months. It is made without cookies. Of the request it reads the method and the path, and nothing else: no internet address, no header, no cookie, and nothing about you. It notes the day in UTC.",
         "p4": "Counting a page adds nothing to your browser or to the request, and a page is the same whether it is counted or not. The numbers show which pages are of use, and help decide what to build next.",
         "p5": "When your browser blocks something on a page under the site’s security rules, it sends a report. {product} keeps only a daily count of the rule and the blocked source, with no page, internet address, or browser name."
@@ -444,6 +446,19 @@
     },
     "app": "The app opens on {date}. It will read the files from Kraken and Trade Republic. For what you bought elsewhere, the day and what you paid are enough to begin.",
     "guide": "What is taxed and what is declared is in <link>the guide to tax in Portugal</link>."
+  },
+  "question": {
+    "title": "Do you also hold shares or ETFs?",
+    "why": "We ask to decide whether the record should take shares and ETFs too. We count the yes or the no, without knowing whose it is.",
+    "yes": "Yes",
+    "no": "No",
+    "answer": {
+      "title": "Thank you",
+      "description": "We counted the answer, without knowing whose it is.",
+      "yes": "We counted a yes, without knowing whose it is. <nw>Help us</nw> decide.",
+      "no": "We counted a no, without knowing whose it is. A no counts too.",
+      "record": "See what the record is"
+    }
   },
   "unavailable": {
     "title": "Not available in the United Kingdom",

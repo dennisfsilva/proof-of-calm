@@ -274,18 +274,26 @@ test('an update drops the kept site pages, the app still opens offline, and a pa
   await goOnline(page);
 });
 
-// The counted doors and the price page are network-only, ahead of the documents route: a visited door is never
-// kept in `pages`, so offline it is the offline page, never an uncounted copy (shell-navigation.ts, COUNTED_PAGES).
-test('the worker keeps no door page and answers an offline door with the offline page', async ({ page, context }) => {
+// The counted doors, the price page and the two answers about shares and ETFs are network-only, ahead of the documents
+// route: a visited door or answer is never kept in `pages`, so offline it is the offline page, never an uncounted copy
+// (shell-navigation.ts, COUNTED_PAGES).
+test('the worker keeps no door page and no answer, and shows the offline page for both when offline', async ({
+  page,
+  context,
+}) => {
   await installed(page, context);
   await page.goto('/en/door/bitpanda');
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Offline');
+  await page.goto('/pt/acoes-e-etfs/sim');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Obrigado');
   await page.goto('/en/keep');
   const pageKeys = () => page.evaluate(async () => (await (await caches.open('pages')).keys()).map((key) => key.url));
   await expect.poll(async () => (await pageKeys()).some((url) => url.endsWith('/en/keep'))).toBe(true);
-  expect((await pageKeys()).filter((url) => /\/(en|pt)\/(door|price)\//.test(url))).toEqual([]);
+  expect((await pageKeys()).filter((url) => /\/(en|pt)\/(door|price|acoes-e-etfs)\//.test(url))).toEqual([]);
   await goOffline(page);
-  await page.goto('/en/door/bitpanda');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offline');
+  for (const path of ['/en/door/bitpanda', '/pt/acoes-e-etfs/sim']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 }), path).toHaveText('Offline');
+  }
   await goOnline(page);
 });

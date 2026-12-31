@@ -29,6 +29,8 @@ const BLOCKED = [
   '/pt/risk',
   '/en/what-to-keep',
   '/pt/o-que-guardar-para-o-irs',
+  '/pt/acoes-e-etfs/sim',
+  '/pt/acoes-e-etfs/nao',
   // The counted paths (apps/web/middleware.ts, ADR-0063), which the block answers whatever the middleware does.
   ...DOOR_SLUGS.flatMap((slug) => [`/en/door/${slug}`, `/pt/door/${slug}`]),
   '/en/price',
@@ -109,10 +111,12 @@ test.describe('a visitor from the United Kingdom', () => {
     for (const path of LEGAL) expect((await request.get(path)).status(), path).toBe(200);
   });
 
-  // A refused robots.txt would be read as no rules at all (ADR-0029 Readings of 2026-12-30). There is none until a page
-  // is open, and then a real file.
+  // A refused robots.txt would be read as no rules at all (ADR-0029 Readings of 2026-12-30). It is a real file
+  // since the two answers about shares and ETFs are built, and refuses crawlers those two.
   test('/robots.txt is not refused', async ({ request }) => {
-    expect((await request.get('/robots.txt')).status()).toBe(404);
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('Disallow: /pt/acoes-e-etfs/sim\nDisallow: /pt/acoes-e-etfs/nao\n');
   });
 
   test('the home link of a legal page leads to the explanatory page', async ({ page }) => {
