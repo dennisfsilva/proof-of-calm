@@ -52,10 +52,10 @@ describe('parseGuide', () => {
 
   it('reads the sections, the subheadings under them and which of those the index names', () => {
     const { sections } = read(EN, english);
-    expect(sections.map(({ id, title }) => [id, title])).toEqual([
-      ['g-days', 'How the days are counted'],
-      ['g-example', 'An example'],
-      ['g-sources', 'Sources'],
+    expect(sections.map(({ line, id, title }) => [line, id, title])).toEqual([
+      [23, 'g-days', 'How the days are counted'],
+      [41, 'g-example', 'An example'],
+      [49, 'g-sources', 'Sources'],
     ]);
     expect(sections[0]?.under.map(({ id, title, inIndex }) => [id, title, inIndex])).toEqual([
       ['g-only', 'The handle', true],

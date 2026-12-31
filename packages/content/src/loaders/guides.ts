@@ -17,7 +17,12 @@ export type GuideBlock = { readonly line: number; readonly basis: readonly strin
   | { readonly kind: 'table'; readonly head: readonly [string, string, string]; readonly rows: readonly GuideRow[] }
 );
 export type GuideRow = readonly [GuideText, GuideText, GuideText];
-export type GuidePart = { readonly id: string; readonly title: string; readonly blocks: readonly GuideBlock[] };
+export type GuidePart = {
+  readonly line: number;
+  readonly id: string;
+  readonly title: string;
+  readonly blocks: readonly GuideBlock[];
+};
 export type GuideSection = GuidePart & { readonly under: readonly (GuidePart & { readonly inIndex: boolean })[] };
 /** The last section is Sources. */
 export type Guide = GuideFrontMatter & { readonly title: string; readonly sections: readonly GuideSection[] } & {
@@ -242,7 +247,7 @@ function assemble(items: readonly Item[], { links, report }: Reader) {
       if (ids.has(id)) report(line, `a heading above has the id #${id} already`);
       ids.add(id);
       blocks = [];
-      const part = { id, title: item.title, blocks };
+      const part = { line, id, title: item.title, blocks };
       if (level === '##') sections.push({ ...part, under: [] });
       else sections.at(-1)?.under.push({ ...part, inIndex: item.inIndex });
     } else if (item.kind !== 'rule') blocks.push(item);
