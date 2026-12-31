@@ -149,3 +149,6 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-31, later that day: What to keep is built, so `page:keep:en` and `page:keep:pt` count from now on. In a browser
   with the earlier version's worker, an opening that the kept copy answers may be missing from them, as it may from `keep`,
   the field of "Keep this record" (ADR-0045, Deviations recorded on 2026-12-31).
+- 2026-12-31, the two answers: they are built, so `answer:yes` and `answer:no` count from now on. The worker keeps no copy
+  of them, so no answer is shown without its request. A reload, or the way back and forward, may ask again and count
+  again, and nothing tells it apart from another person's answer.
