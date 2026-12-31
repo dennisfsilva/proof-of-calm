@@ -1,0 +1,5 @@
+// The words around the strip of purchases and the chart of value over time. Pure and without a clock, so that a page can
+// have every sentence written when it is built.
+export { ageLineText, ageText, keyText, stripeText } from './ages';
+export { chartWords, dayText } from './chart';
+export { creditText } from './credit';

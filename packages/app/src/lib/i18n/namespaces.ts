@@ -14,7 +14,7 @@ import type { Messages } from './messages';
 
 export const STATIC_NAMESPACES = ['errors', 'shell', 'today'] as const;
 /** The namespaces only a prerendered site page reads, imported whole by it; no app screen loads them. */
-export const SITE_NAMESPACES = ['record', 'help'] as const;
+export const SITE_NAMESPACES = ['record', 'help', 'worth'] as const;
 
 export type Namespace = keyof Messages;
 export type StaticNamespace = (typeof STATIC_NAMESPACES)[number];
