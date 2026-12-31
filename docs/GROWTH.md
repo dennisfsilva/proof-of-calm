@@ -178,8 +178,9 @@ By ADR-0063's method: at the server, by path and day, with no identifier, no coo
 | Sign-ups for the two emails; sales | Interest that lasts, and money | – |
 
 A count that needs an identifier is not made. Whether the counts at the server need consent is open, and the owner
-weighs it before the first public page (`docs/LEGAL.md` §9, L1). The weekly report (`tools/counts/report.ts`) still
-prints the old gate and changes with the public site.
+weighs it before the first public page (`docs/LEGAL.md` §9, L1). A page is counted from the
+day it is built. The weekly report (`tools/counts/report.ts`) prints the last seven days and each month's average a day,
+by page and language, and says that crawlers are in the numbers and that visits from the United Kingdom may be.
 
 ## 7. Open with the owner
 
