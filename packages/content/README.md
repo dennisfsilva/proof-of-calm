@@ -141,7 +141,8 @@ GitHub's other constructs, each refused.
 A text holds letters, digits, spaces and the signs `, . : ; ? ! … - – ( ) / € % ’ “ ” « »`. Nothing else is read: no
 list, no emphasis, no image, no HTML, no address in the open. A comment stands alone on its line, with no `--` in it.
 Spaces that must not break are typed as U+00A0, as in every other text here, and `pnpm validate:content` names each one
-that is missing.
+that is missing. It also compares the two languages (`src/guide-languages.ts`): the same headings by id, and
+block by block the same kind, basis, addresses, rows and quotation.
 
 ## The catalogue
 
