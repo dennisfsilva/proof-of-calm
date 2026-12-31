@@ -22,6 +22,7 @@ const SITE_PAGES = [
   '/terms',
   '/pt/termos',
   '/privacy',
+  '/pt/privacidade',
   '/risk',
   '/pt/risco',
   '/cookies',
