@@ -2075,8 +2075,9 @@ D8) once `PUBLISH.display` is on.
   because the app is not open. The worker keeps a copy of the page as it does of the others.
 - **2026-12-31, long words of the site take a hyphen where large text leaves a line few letters** (M4, #880). `PageMain` in
   `apps/web/src/site/page.tsx` is a size container, and while it is narrower than 15em, which a phone reaches only with
-  larger text, paragraphs and lists have `hyphens: auto` for words of ten letters and more. Headings, tables and
-  addresses have none. A day or a name kept on one line (`unbroken` in `apps/web/src/site/long-text.tsx`) is no box there
-  any more, and breaks between its words. The browser brings the syllables: Playwright's Chromium 156 has them for
-  Portuguese and English, and its WebKit 27.2 on Windows has none and breaks a word that is too long at the edge, as
-  before. An iPhone was not looked at. The guide to tax gets the same, since it stands in `PageMain`.
+  larger text, paragraphs and lists have `hyphens: auto` for words of ten letters and more. Headings, tables and lists of
+  facts (`dl`), the postal address on Contact among them, have none wherever they stand, inside a list item too. A
+  day or a name kept on one line (`unbroken` in `apps/web/src/site/long-text.tsx`) is no box there any more, and breaks
+  between its words. The browser brings the syllables: Playwright's Chromium 156 has them for Portuguese and English,
+  and its WebKit 27.2 on Windows has none and breaks a word that is too long at the edge, as before. An iPhone was not
+  looked at. The guide to tax gets the same, since it stands in `PageMain`.

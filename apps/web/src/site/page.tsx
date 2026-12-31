@@ -23,9 +23,12 @@ export const CLOSING =
  * The running text of every page, where large text leaves less than 15em to a line: there a word too long for what is left of
  * its line takes a hyphen, from ten letters on, so a month stays whole. The width asked is that of the page's column in
  * its own text size, which no window width says. `unbroken` in long-text.tsx asks for it too.
+ *
+ * Headings, tables and lists of facts, as an address is, take none, wherever they stand: a list item around one would hand
+ * its own down. Their value is `manual` and not `none`, which would switch off the soft hyphens of the headings.
  */
 const HYPHENS =
-  '@container/page print:[container-type:normal] [hyphenate-limit-chars:10] @max-[15em]/page:[&_:is(p,li,dd)]:hyphens-auto';
+  '@container/page print:[container-type:normal] [hyphenate-limit-chars:10] @max-[15em]/page:[&_:is(p,li):not(:is(table,dl)_*)]:hyphens-auto @max-[15em]/page:[&_:is(h1,h2,h3,h4,h5,h6,table,dl)]:hyphens-manual';
 
 type PageMainProps = {
   title: string;

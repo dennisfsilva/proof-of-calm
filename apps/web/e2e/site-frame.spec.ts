@@ -373,12 +373,20 @@ for (const path of LEGAL_PAGES)
     }
   });
 
-for (const path of ['/pt/ajuda', '/pt/termos', '/privacy'])
-  test(`${path}: where large text leaves a line few letters, a long word takes a hyphen and a date breaks as other words do`, async ({
+/** `whole`: what stands on the page and takes no hyphen, a heading, a cell of a table or a fact, wherever it stands. */
+for (const { path, whole } of [
+  { path: '/pt/ajuda', whole: 'h2' },
+  { path: '/pt/termos', whole: 'h2' },
+  { path: '/privacy', whole: 'td' },
+  { path: KEEP.pt, whole: 'li h3' },
+  { path: '/contact', whole: 'dd' },
+  ...GUIDE.map((path) => ({ path, whole: 'td' })),
+])
+  test(`${path}: where large text leaves a line few letters, a long word takes a hyphen, but not in ${whole}, and a date breaks as other words do`, async ({
     page,
   }) => {
     const main = page.locator('main');
-    /** How the running text, the headings and the words kept together break, each value once. */
+    /** How the running text, what takes no hyphen and the words kept together break, each value once. */
     const breaks = () =>
       main.evaluate((element) => {
         const all = (selector: string, property: string) => [
@@ -386,14 +394,18 @@ for (const path of ['/pt/ajuda', '/pt/termos', '/privacy'])
             [...element.querySelectorAll(selector)].map((each) => getComputedStyle(each).getPropertyValue(property)),
           ),
         ];
+        const facts = 'table, table *, dl, dl *';
         return {
-          text: all('p, li, dd', 'hyphens'),
-          headings: all('h1, h2, h3', 'hyphens'),
-          together: all('p > span.inline-block', 'display'),
+          text: all(`:is(p, li):not(${facts})`, 'hyphens'),
+          // An address the owner filled in is a link that asks for none itself (mail.tsx).
+          whole: all(`:is(h1, h2, h3, ${facts}):not([href^="mailto:"])`, 'hyphens'),
+          // The domain on Contact is a box of its own at every width.
+          together: all('p > span.inline-block:not(.hyphens-none)', 'display'),
         };
       });
     await page.goto(path);
     await openFolds(page);
+    await expect(main.locator(whole)).not.toHaveCount(0);
     const together = (await breaks()).together.length > 0;
     for (const { width, size, large } of [
       { width: 320, size: '100%', large: false },
@@ -407,7 +419,7 @@ for (const path of ['/pt/ajuda', '/pt/termos', '/privacy'])
       }, size);
       expect(await breaks(), `${width} px with the text at ${size}`).toEqual({
         text: [large ? 'auto' : 'manual'],
-        headings: ['manual'],
+        whole: ['manual'],
         together: together ? [large ? 'inline' : 'inline-block'] : [],
       });
     }
