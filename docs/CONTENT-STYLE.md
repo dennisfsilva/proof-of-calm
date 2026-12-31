@@ -658,7 +658,7 @@ English text too, written once in the content string that the app and the site p
 `12,2%` for Portugal, `5,5 %` for Germany, `12.2%` for Britain (decided
 2026-11-16). `pnpm validate:content` refuses any other separator in a profile's percentage or in
 a translated profile's (`decimal-separator`). A guide is not a profile: its English writes `12.2%` and its
-Portuguese `12,2%`, and the same checks read it (2026-12-31). A percentage range is two figures joined by an
+Portuguese `12,2%`, and the same command checks both (2026-12-31). A percentage range is two figures joined by an
 unspaced en dash or hyphen, and both are percentages, the one without the sign too: `12,2–48%`. A
 range with `to` writes the sign on each figure: `2,5% to 13,3%`. A figure that is not a percentage
 keeps its point, as a law citation does (`art. 33.1`, `Quadro 9.4`). Write it apart from a
