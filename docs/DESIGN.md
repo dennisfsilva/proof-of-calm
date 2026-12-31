@@ -639,12 +639,17 @@ yet. Each one's stories show it in every state built, in light and dark.
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
   the caller hears of it. `read-worth.ts` moves it, on a page without React too.
 
-**Four parts belong to the public site alone**, and stand beside its pages:
+**Five parts belong to the public site alone**, and stand beside its pages:
 
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
-  too. On paper no heading is the last line of a sheet.
+  too. No line begins with a comma, a full stop or a closing bracket, and none ends with an opening one
+  (`apps/web/e2e/site-frame.spec.ts`). A list of sources, and what is said after it, is small and in `ink-2`, with the
+  dots of any list and rows of 44 px. On paper no heading is the last line of a sheet.
+- **The line of ways** (`ways` of `apps/web/src/site/page.tsx`): one line that leads from a page's answer to its parts,
+  in the size of the text. On a phone it stands under the page's day. From 900 px it stands 20 px under the answer in
+  the right column, and the left column keeps the day and the list.
 - **On this page** (`apps/web/src/site/on-this-page.tsx`): the sections of a long page, each a link of 44 px to its
   heading. The page asks for it. Up to 900 px it is a `Fold` of the `line` kind over the text, closed. From there on it
   is an open list in the left column, which stays in view as the text moves, with its own name over it in `ink-2`. The
