@@ -1,11 +1,32 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
-import { FIELDS, GATE, parseArgs, readPair, report, run, windows } from './report.ts';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PageLanguage, PageRow } from '../../apps/web/lib/site/pages.ts';
+import { FIELDS, parseArgs, readPair, report, run } from './report.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const PAGES_MODULE = '../../apps/web/lib/site/pages.ts';
+
+/** The page table with these pages built, and every other one in no language. */
+const { withBuilt } = vi.hoisted(() => ({
+  withBuilt:
+    (built: Partial<Record<PageRow['name'], readonly PageLanguage[]>>) =>
+    async (original: () => Promise<unknown>): Promise<object> => {
+      const pages = (await original()) as { PAGES: readonly PageRow[] };
+      return { ...pages, PAGES: pages.PAGES.map((page): PageRow => ({ ...page, built: built[page.name] ?? [] })) };
+    },
+}));
+
+// Here the landing page, What to keep and the two answers are built, Pricing in English alone, and the guide is not.
+vi.mock('../../apps/web/lib/site/pages.ts', (original) =>
+  withBuilt({
+    landing: ['en', 'pt-PT'],
+    pricing: ['en'],
+    keep: ['en', 'pt-PT'],
+    'answer-yes': ['pt-PT'],
+    'answer-no': ['pt-PT'],
+  })(original),
+);
 
 type Store = Record<string, Record<string, number>>;
 type Sent = string[][];
@@ -67,100 +88,134 @@ async function reported(from: string, to: string, fetch: typeof globalThis.fetch
   return lines;
 }
 
-describe('the fields', () => {
-  it('are the eleven of fields.ts, each once', () => {
-    expect(FIELDS).toHaveLength(11);
-    expect(new Set(FIELDS).size).toBe(11);
-    expect(FIELDS).toEqual(expect.arrayContaining(['prices', 'keep', 'door:bitpanda', 'price:once']));
-  });
-});
-
-/** docs/ROADMAP.md's Gate 1: its heading line, and the bullets of its list of thresholds alone. */
-function gateOne() {
-  const roadmap = readFileSync(join(root, 'docs/ROADMAP.md'), 'utf8');
-  const gate = roadmap.slice(
-    roadmap.indexOf('## Gate 1'),
-    roadmap.indexOf('**Proven by**', roadmap.indexOf('## Gate 1')),
-  );
-  // The list is the run of "- " lines right after the line that announces the thresholds; a sentence
-  // after it (the gate's history) is prose, never a threshold.
-  const after = gate.slice(gate.indexOf('The thresholds are')).split('\n');
-  const first = after.findIndex((line) => line.startsWith('- '));
-  const end = after.findIndex((line, i) => i > first && !line.startsWith('- '));
-  return { heading: gate.split('\n')[0] ?? '', thresholds: after.slice(first, end) };
+/** The cells of the table under a heading, row by row, its header first. */
+function tableUnder(lines: readonly string[], heading: string) {
+  const at = lines.findIndex((line) => line.startsWith(`### ${heading}`));
+  expect(at, heading).toBeGreaterThan(-1);
+  const first = lines.findIndex((line, i) => i > at && line.startsWith('|'));
+  const end = lines.findIndex((line, i) => i > first && !line.startsWith('|'));
+  const rows = lines.slice(first, end);
+  expect(new Set(rows.map((row) => row.length)).size, 'the columns are aligned').toBe(1);
+  return rows
+    .filter((row) => !/^\|[-:|]+\|$/.test(row))
+    .map((row) =>
+      row
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    );
 }
+const rowOf = (rows: string[][], ...name: string[]) =>
+  rows.find((row) => name.every((cell, i) => row[i] === cell))?.slice(name.length);
 
-describe('the thresholds', () => {
-  it("equal the numbers of docs/ROADMAP.md's Gate 1 list, which owns them", () => {
-    const { heading, thresholds } = gateOne();
-    expect(thresholds).toHaveLength(3);
-    const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ten: 10 };
-    const number = (text: string, pattern: RegExp) => {
-      const match = pattern.exec(text)?.[1];
-      expect(match, String(pattern)).toBeDefined();
-      return words[match as string] ?? Number(match);
-    };
-    const [records = '', keep = '', opens = ''] = thresholds;
-    expect(number(records, /^- at least (\d+) records made by strangers/)).toBe(GATE.records);
-    expect(number(keep, /^- at least one in (\w+) of them reaching Keep/)).toBe(GATE.keepOneIn);
-    expect(number(opens, /^- at least (\d+) opens of the price page/)).toBe(GATE.priceOpens);
-    expect(number(heading, /(\w+) weeks of the page with strangers/)).toBe(GATE.weeks);
-  });
-
-  it('are the three counts alone, with no watched sessions', () => {
-    expect(Object.keys(GATE).sort()).toEqual(['keepOneIn', 'priceOpens', 'records', 'weeks']);
-    expect(gateOne().thresholds.join('\n')).not.toMatch(/watched/);
-  });
-
-  it('read only the list: a sentence after it that names a number is not a threshold', () => {
-    const { thresholds } = gateOne();
-    expect(thresholds.every((line) => line.startsWith('- at least '))).toBe(true);
+describe('the fields', () => {
+  it('are the eleven from before the table and one for each page that is built, each once', () => {
+    expect(FIELDS).toHaveLength(11 + 7);
+    expect(new Set(FIELDS).size).toBe(FIELDS.length);
+    expect(FIELDS).toEqual(expect.arrayContaining(['prices', 'keep', 'door:bitpanda', 'price:once', 'page:keep:pt']));
+    expect(FIELDS).not.toContain('page:guide:en');
+    expect(FIELDS).not.toContain('page:pricing:pt');
   });
 });
 
-describe('the four-week windows', () => {
-  it('start at --from every 28 days, the last one partial', () => {
-    expect(windows('2026-12-10', '2027-02-05')).toEqual([
-      { start: '2026-12-10', end: '2027-01-06', partial: false },
-      { start: '2027-01-07', end: '2027-02-03', partial: false },
-      { start: '2027-02-04', end: '2027-03-03', partial: true },
-    ]);
-    expect(windows('2026-12-10', '2027-01-06')).toEqual([{ start: '2026-12-10', end: '2027-01-06', partial: false }]);
+describe('the pages of the table', () => {
+  const PAGES_READ = [
+    ['Landing page', 'English'],
+    ['Landing page', 'Portuguese'],
+    ['Pricing', 'English'],
+    ['What to keep', 'English'],
+    ['What to keep', 'Portuguese'],
+    ['Shares or ETFs: yes', 'Portuguese'],
+    ['Shares or ETFs: no', 'Portuguese'],
+  ];
+  const store: Store = {
+    '2026-11-03': { 'page:keep:pt': 20 },
+    '2026-11-30': { 'page:keep:pt': 11, 'page:keep:en': 1 },
+    '2026-12-01': { 'page:keep:pt': 6 },
+    '2026-12-19': { 'page:keep:pt': 2, 'page:landing:en': 4, 'answer:yes': 3, 'answer:no': 1 },
+    '2026-12-20': { 'page:keep:pt': 1, 'page:pricing:en': 5, 'page:landing:pt': 7 },
+  };
+
+  it('have a row each for the last seven days, by language, with the days and a total', async () => {
+    const lines = await reported('2026-11-01', '2026-12-20', fakeFetch(store).fetch);
+    expect(lines).toContain('### The last seven days, to 20 December 2026');
+    const [header, ...rows] = tableUnder(lines, 'The last seven days');
+    expect(header).toEqual(['Page', 'Language', ...[14, 15, 16, 17, 18, 19, 20].map((day) => `${day} Dec`), 'Total']);
+    expect(rows.map((row) => row.slice(0, 2))).toEqual(PAGES_READ);
+    expect(rowOf(rows, 'What to keep', 'Portuguese')).toEqual(['0', '0', '0', '0', '0', '2', '1', '3']);
+    expect(rowOf(rows, 'What to keep', 'English')).toEqual(['0', '0', '0', '0', '0', '0', '0', '0']);
+    expect(rowOf(rows, 'Landing page', 'English')?.at(-1)).toBe('4');
+    expect(rowOf(rows, 'Landing page', 'Portuguese')?.at(-1)).toBe('7');
+    expect(rowOf(rows, 'Pricing', 'English')?.at(-1)).toBe('5');
+    expect(rowOf(rows, 'Shares or ETFs: yes', 'Portuguese')?.at(-1)).toBe('3');
+    expect(rowOf(rows, 'Shares or ETFs: no', 'Portuguese')?.at(-1)).toBe('1');
   });
 
-  it('read a second window after a first miss on its own days', async () => {
-    // Window 1 misses (100 records); window 2 meets every count on its own days, not the sum of both.
-    const store: Store = {
-      '2026-12-10': { prices: 100, keep: 10, 'price:yearly-pass': 5 },
-      '2027-01-07': { prices: 160, keep: 40, 'price:once': 20 },
-      '2027-02-03': { 'price:after-60-days': 6 },
-    };
-    const { fetch } = fakeFetch(store);
-    const out = (await reported('2026-12-10', '2027-02-03', fetch)).join('\n');
-    const first = out.slice(out.indexOf('Window 1'), out.indexOf('Window 2'));
-    expect(first).toContain('Window 1, 2026-12-10 to 2027-01-06');
-    expect(first).toMatch(/records \| 100 \| at least 150 \| not met/);
-    expect(first).toMatch(/Keep \| 10 of 100 \(10 %\) \| at least one in 5 \| not met/);
-    expect(first).toMatch(/price page \| 5 \| at least 25 \| not met/);
-    const second = out.slice(out.indexOf('Window 2'));
-    expect(second).toContain('Window 2, 2027-01-07 to 2027-02-03');
-    expect(second).toMatch(/records \| 160 \| at least 150 \| met/);
-    expect(second).toMatch(/Keep \| 40 of 160 \(25 %\) \| at least one in 5 \| met/);
-    expect(second).toMatch(/price page \| 26 \| at least 25 \| met/);
-    // Exactly Gate 1's three counts per window, the watched sessions' row gone with them (2026-12-11).
-    const rows = second.split('\n').filter((line) => /^\| (?!Gate 1|---)/.test(line));
-    expect(rows.map((line) => line.split(' | ')[0])).toEqual(['| records', '| Keep', '| price page']);
-    expect(out).not.toMatch(/watched/);
+  it("have each month's average a day with one decimal, over the days read, the month that goes on marked", async () => {
+    const lines = await reported('2026-11-01', '2026-12-20', fakeFetch(store).fetch);
+    const [header, ...rows] = tableUnder(lines, 'Openings a day, on average');
+    expect(header).toEqual(['Page', 'Language', 'November 2026', 'December 2026, so far']);
+    expect(rows.map((row) => row.slice(0, 2))).toEqual(PAGES_READ);
+    // 31 over the 30 days of November; 9 over the 20 days of December read, 0.45, and not over its 31.
+    expect(rowOf(rows, 'What to keep', 'Portuguese')).toEqual(['1.0', '0.5']);
+    expect(rowOf(rows, 'Landing page', 'Portuguese')).toEqual(['0.0', '0.4']);
   });
 
-  it('mark a window that has not ended as so far', async () => {
-    const { fetch } = fakeFetch({ '2026-12-11': { prices: 3 } });
-    const out = (await reported('2026-12-10', '2026-12-12', fetch)).join('\n');
-    expect(out).toContain('Window 1, 2026-12-10 to 2027-01-06 (so far, through 2026-12-12)');
-    expect(out).toMatch(/records \| 3 \| at least 150 \| not met so far/);
+  it('say from which day a month counts that had begun before the first day read', async () => {
+    const lines = await reported('2026-11-29', '2026-12-31', fakeFetch(store).fetch);
+    const [header, ...rows] = tableUnder(lines, 'Openings a day, on average');
+    expect(header?.slice(2)).toEqual(['November 2026, from 29 November', 'December 2026']);
+    expect(rowOf(rows, 'What to keep', 'Portuguese')).toEqual(['5.5', '0.3']);
+    const short = await reported('2026-12-19', '2026-12-20', fakeFetch(store).fetch);
+    expect(short).toContain('### The last 2 days, to 20 December 2026');
+    expect(tableUnder(short, 'Openings a day')[0]?.slice(2)).toEqual(['December 2026, from 19 December, so far']);
+  });
+
+  it('are not in the report before they are built', async () => {
+    const out = (await reported('2026-11-01', '2026-12-20', fakeFetch(store).fetch)).join('\n');
+    expect(out).not.toMatch(/Tax guide/);
+    expect(out).not.toMatch(/Pricing +\| Portuguese/);
+    vi.resetModules();
+    vi.doMock(PAGES_MODULE, withBuilt({}));
+    try {
+      const none = await import('./report.ts');
+      expect(none.FIELDS).toHaveLength(11);
+      const lines = await none.report({ from: '2026-12-01', to: '2026-12-20', ...pair, fetch: fakeFetch(store).fetch });
+      const text = unleaked(lines.join('\n'));
+      expect(text).toContain('No page of the new site is counted yet.');
+      expect(text).not.toMatch(/Landing page|What to keep|Language/);
+      expect(tableUnder(lines, 'The earlier pages')).toHaveLength(12);
+    } finally {
+      vi.doUnmock(PAGES_MODULE);
+      vi.resetModules();
+    }
   });
 });
 
+describe('the counts from before the table', () => {
+  it('stand in a table of their own, the seven days and the averages', async () => {
+    const { fetch } = fakeFetch({
+      '2026-11-30': { prices: 60 },
+      '2026-12-01': { prices: 7 },
+      '2026-12-19': { prices: 2, 'door:bitpanda': 1, keep: 4, 'price:once': 3 },
+    });
+    const [header, ...rows] = tableUnder(await reported('2026-11-01', '2026-12-20', fetch), 'The earlier pages');
+    expect(header).toEqual(['Page', 'Last seven days', 'November 2026', 'December 2026, so far']);
+    expect(rows).toHaveLength(11);
+    expect(rowOf(rows, 'Record page: price files loaded')).toEqual(['2', '2.0', '0.5']);
+    expect(rowOf(rows, 'Not built yet: purchases at Bitpanda')).toEqual(['1', '0.0', '0.1']);
+    expect(rowOf(rows, 'The page that keeps a record')).toEqual(['4', '0.0', '0.2']);
+    expect(rowOf(rows, 'Price page: paid once')).toEqual(['3', '0.0', '0.2']);
+    expect(rowOf(rows, 'Price page: paid by the year')).toEqual(['0', '0.0', '0.0']);
+  });
+
+  it('are read against no threshold any more', async () => {
+    const out = (await reported('2026-12-10', '2027-01-20', fakeFetch({ '2026-12-10': { prices: 200 } }).fetch)).join(
+      '\n',
+    );
+    expect(out).not.toMatch(/Gate|threshold|Window|not met|at least/i);
+  });
+});
 describe('the reads', () => {
   it('send HGETALL per named day and TTL on the last seven days, and nothing else', async () => {
     const { fetch, sent } = fakeFetch({ '2026-12-20': { keep: 1 } });
@@ -173,7 +228,7 @@ describe('the reads', () => {
     expect(new Set(names)).toEqual(new Set(['HGETALL', 'TTL']));
   });
 
-  it('fall back to HMGET with the eleven fields when HGETALL is refused', async () => {
+  it('fall back to HMGET with every field when HGETALL is refused', async () => {
     const { fetch, sent } = fakeFetch({ '2026-12-10': { prices: 4, keep: 1 } }, { refuse: ['HGETALL'] });
     const out = (await reported('2026-12-10', '2026-12-11', fetch)).join('\n');
     const hmget = sent.filter(([name]) => name === 'HMGET');
@@ -181,7 +236,7 @@ describe('the reads', () => {
     expect(hmget[0]?.slice(2)).toEqual([...FIELDS]);
     expect(sent.filter(([name]) => name === 'HGETALL')).toHaveLength(1);
     expect(out).toContain('HGETALL refused');
-    expect(out).toMatch(/records \| 4 \|/);
+    expect(out).toMatch(/price files loaded +\| +4 \|/);
   });
 
   it('fail on a refused HMGET too, naming the command and never the token', async () => {
@@ -191,49 +246,43 @@ describe('the reads', () => {
     await expect(failure).rejects.not.toThrow(/read-only/);
   });
 
+  it('fail on a refused TTL in the same words', async () => {
+    const { fetch } = fakeFetch({}, { refuse: ['TTL'] });
+    await expect(reported('2026-12-10', '2026-12-10', fetch)).rejects.toThrow(/^TTL count:2026-12-10: 400$/);
+  });
+
   it('name each of the seven days whose key has no expiry', async () => {
     const { fetch } = fakeFetch({ '2026-12-12': { keep: 1 } }, { noExpiry: ['2026-12-12'] });
     const out = (await reported('2026-12-10', '2026-12-13', fetch)).join('\n');
-    expect(out).toContain('count:2026-12-12 has no expiry');
-    expect(out).not.toContain('count:2026-12-13 has no expiry');
+    expect(out).toContain('The counts of 12 December 2026 have no expiry');
+    expect(out.match(/have no expiry/g)).toHaveLength(1);
   });
 });
 
 describe('the printout', () => {
-  it('holds the seven-day table with totals and the totals since --from', async () => {
-    const { fetch } = fakeFetch({ '2026-12-01': { prices: 7 }, '2026-12-19': { prices: 2, 'door:bitpanda': 1 } });
-    const lines = await reported('2026-12-01', '2026-12-20', fetch);
-    const header = lines.find((line) => line.startsWith('| Day |'));
-    expect(
-      header
-        ?.split('|')
-        .slice(2, -1)
-        .map((cell) => cell.trim()),
-    ).toEqual([...FIELDS]);
-    const rows = lines.filter((line) => /^\| 2026-12-\d\d \|/.test(line));
-    expect(rows.map((row) => row.slice(2, 12))).toEqual(
-      ['14', '15', '16', '17', '18', '19', '20'].map((d) => `2026-12-${d}`),
+  it('says what it read, with its dates written out and no name of a field', async () => {
+    const lines = await reported('2026-11-01', '2026-12-20', fakeFetch({ '2026-12-20': { 'page:keep:en': 1 } }).fetch);
+    expect(lines).toContain(
+      'Read from 1 November 2026 to 20 December 2026. A day runs from midnight to midnight in UTC.',
     );
-    const totals = lines.filter((line) => line.startsWith('| Total'));
-    expect(totals).toHaveLength(2);
-    const pricesColumn = FIELDS.indexOf('prices') + 2;
-    expect(totals[0]?.split('|')[pricesColumn]?.trim()).toBe('2');
-    expect(totals[1]?.split('|')[pricesColumn]?.trim()).toBe('9');
-    expect(lines.join('\n')).not.toContain('hold no count');
+    const out = lines.join('\n');
+    expect(out).not.toMatch(/\d{4}-\d{2}-\d{2}|count:|\b(?:door|price|page|answer):[a-z]|\bprices\b/);
+    expect(out).not.toContain('To look at');
+  });
+
+  it('says that crawlers are counted, that visits from the United Kingdom may be, and that its own reader is', async () => {
+    const out = (await reported('2026-12-10', '2026-12-10', fakeFetch({}).fetch)).join('\n');
+    expect(out).toMatch(/Search engines and other programs that read pages are in the numbers/);
+    expect(out).toMatch(/Visits from the United Kingdom may be included/);
+    expect(out).toMatch(/your own openings count too/);
+    expect(out).toMatch(/one price file for each coin, so its number is higher than the number of records/);
   });
 
   it('says so when the seven days hold no count, pointing to design §5', async () => {
     const { fetch } = fakeFetch({ '2026-12-01': { prices: 7 } });
     const out = (await reported('2026-12-01', '2026-12-20', fetch)).join('\n');
-    expect(out).toContain('The last seven days hold no count');
+    expect(out).toContain('No opening was counted in the last seven days.');
     expect(out).toContain('docs/research/measurement-2026-12.md §5');
-  });
-
-  it('carries the error lines: prices counts files, so records err high and the Keep share low', async () => {
-    const { fetch } = fakeFetch({});
-    const out = (await reported('2026-12-10', '2026-12-10', fetch)).join('\n');
-    expect(out).toMatch(/records err high by the coins per record/);
-    expect(out).toMatch(/Keep share errs low/);
   });
 });
 
@@ -246,8 +295,17 @@ describe('the arguments', () => {
     });
   });
 
-  it('refuse a missing or impossible day and a --to before --from', () => {
-    expect(parseArgs([], '2026-12-10')).toMatch(/--from/);
+  it('read from the first day of the month before the last day, when --from is left out', () => {
+    expect(parseArgs([], '2026-12-31')).toEqual({ from: '2026-11-01', to: '2026-12-30' });
+    expect(parseArgs([], '2027-01-01')).toEqual({ from: '2026-11-01', to: '2026-12-31' });
+    expect(parseArgs([], '2027-01-02')).toEqual({ from: '2026-12-01', to: '2027-01-01' });
+    expect(parseArgs(['--to', '2026-03-31'], '2026-12-31')).toEqual({ from: '2026-02-01', to: '2026-03-31' });
+  });
+
+  it('refuse an impossible day, a day to come and a --to before --from', () => {
+    expect(parseArgs(['--from', '2026-13-01'], '2026-12-10')).toMatch(/2026-13-01/);
+    expect(parseArgs(['--to', '2026-12-11'], '2026-12-10')).toMatch(/2026-12-11 is still to come/);
+    expect(parseArgs(['--to', '2026-12-10'], '2026-12-10')).toEqual({ from: '2026-11-01', to: '2026-12-10' });
     expect(parseArgs(['--from', '2026-02-30'], '2026-12-10')).toMatch(/2026-02-30/);
     expect(parseArgs(['--from', '2026-12-10'], '2026-12-10')).toMatch(/before/);
     expect(parseArgs(['--from', '2026-12-01', '--days', '3'], '2026-12-10')).toMatch(/--days/);
@@ -327,7 +385,7 @@ describe('the command', () => {
   it('prints the report and exits 0', async () => {
     const { code, printed } = await runWith(fakeFetch({ '2026-12-10': { prices: 2 } }).fetch);
     expect(code).toBe(0);
-    expect(printed).toContain('Window 1, 2026-12-10');
+    expect(printed).toContain('Read from 10 December 2026 to 10 December 2026.');
   });
 
   it('prints the HGETALL-refused line and the report when HGETALL is refused, never the URL or the token', async () => {

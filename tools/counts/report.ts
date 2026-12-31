@@ -1,57 +1,111 @@
-// The weekly report of the counts (docs/research/measurement-2026-12.md §6 and §7; ADR-0063): `node
-// tools/counts/report.ts --from <first share> [--to <day>]`, run by hand from the repository root. It
-// reads the store with the read-only pair alone, `COUNTS_READ_URL` and `COUNTS_READ_TOKEN` from the
-// environment or apps/web/.env.local (docs/SECURITY.md §8), and sends reads only: HGETALL on each day's
-// hash, named one by one, or HMGET with the eleven fields if the token refuses HGETALL, and TTL on the
-// last seven days. It prints Markdown for the gate issue and never a value of the pair.
+// The weekly report of the counts (ADR-0063; what it prints: tools/README.md): `node tools/counts/report.ts
+// [--from <day>] [--to <day>]`, run by hand from the repository root. It reads the store with the read-only pair alone,
+// `COUNTS_READ_URL` and `COUNTS_READ_TOKEN` from the environment or apps/web/.env.local (docs/SECURITY.md §8), and sends
+// reads only: HGETALL on each day's hash, named one by one, or HMGET with the known fields if the token refuses HGETALL,
+// and TTL on the last seven days. It prints Markdown that reads as plain text too, with no field's name in it, and never
+// a value of the pair.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import type { CalendarDate } from '@proofofcalm/core';
-import { COUNTED, type CountField, countKey, OFFERS } from '../../apps/web/lib/counts/fields.ts';
+import {
+  COUNTED,
+  type CountField,
+  countKey,
+  type EarlierField,
+  OFFERS,
+  type PageField,
+  pageCounts,
+} from '../../apps/web/lib/counts/fields.ts';
+import { PAGES } from '../../apps/web/lib/site/pages.ts';
 
-/** The eleven fields, in fields.ts's order: the counted paths' fields, then the price page's offers. */
+/** Every field counted today, in fields.ts's order: the counted paths' fields, then the price page's offers. */
 export const FIELDS: readonly CountField[] = [
   ...new Set(COUNTED.map(({ field }) => field)),
   ...OFFERS.map((offer) => `price:${offer}` as const),
 ];
 
-/** docs/ROADMAP.md's Gate 1, which owns the numbers (report.test.ts parses them from there). */
-export const GATE = { weeks: 4, records: 150, keepOneIn: 5, priceOpens: 25 };
+/** What the report calls each page of the table, and its language. */
+const PAGE_NAMES: Readonly<Record<PageField, readonly [page: string, language: string]>> = {
+  'page:landing:en': ['Landing page', 'English'],
+  'page:landing:pt': ['Landing page', 'Portuguese'],
+  'page:pricing:en': ['Pricing', 'English'],
+  'page:pricing:pt': ['Pricing', 'Portuguese'],
+  'page:keep:en': ['What to keep', 'English'],
+  'page:keep:pt': ['What to keep', 'Portuguese'],
+  'page:guide:en': ['Tax guide', 'English'],
+  'page:guide:pt': ['Tax guide', 'Portuguese'],
+  'answer:yes': ['Shares or ETFs: yes', 'Portuguese'],
+  'answer:no': ['Shares or ETFs: no', 'Portuguese'],
+};
+
+/** What it calls the counts from before the table, whose two languages share a count. */
+const EARLIER_NAMES: Readonly<Record<EarlierField, string>> = {
+  'door:bitcoin-address': 'Not built yet: a Bitcoin address',
+  'door:bitpanda': 'Not built yet: purchases at Bitpanda',
+  'door:other-assets': 'Not built yet: other assets',
+  'door:my-exchange': 'Not built yet: a file from another exchange',
+  'door:tax-figures': 'Not built yet: the figures of a tax year',
+  'door:projection': 'Not built yet: where this goes',
+  'price:yearly-pass': 'Price page: paid by the year',
+  'price:after-60-days': 'Price page: by the year after 60 days',
+  'price:once': 'Price page: paid once',
+  prices: 'Record page: price files loaded',
+  keep: 'The page that keeps a record',
+};
 
 const DAY_MS = 86_400_000;
 const toMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
 const toDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const addDays = (day: string, days: number) => toDay(toMs(day) + days * DAY_MS);
-const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && toDay(toMs(value)) === value;
+const isDay = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(toMs(value)) && toDay(toMs(value)) === value;
 const daysFrom = (from: string, to: string) =>
   Array.from({ length: (toMs(to) - toMs(from)) / DAY_MS + 1 }, (_, i) => addDays(from, i));
 
-/** The arguments, or the line that refuses them; `today` is the UTC day the run starts. */
+const written = (day: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(toMs(day));
+/** 30 December 2026. */
+const fullDate = (day: string) => written(day, { day: 'numeric', month: 'long', year: 'numeric' });
+
+/**
+ * The arguments, or the line that refuses them; `today` is the UTC day the run starts. Without `--from` the read starts
+ * on the first day of the month before the last day's, so one whole month stands beside the running one.
+ */
 export function parseArgs(argv: readonly string[], today: string): { from: string; to: string } | string {
   const values: Record<string, string> = {};
   for (let i = 0; i < argv.length; i += 2) {
     const [flag = '', value = ''] = [argv[i], argv[i + 1]];
     if (flag !== '--from' && flag !== '--to')
-      return `Unknown argument ${flag}: use --from <YYYY-MM-DD> [--to <YYYY-MM-DD>].`;
+      return `Unknown argument ${flag}: use --from <YYYY-MM-DD>, --to <YYYY-MM-DD>, both or neither.`;
     if (!isDay(value)) return `${flag} ${value} is not a day YYYY-MM-DD.`;
     values[flag] = value;
   }
-  const from = values['--from'];
-  if (from === undefined) return 'Name the first share with --from <YYYY-MM-DD>.';
   const to = values['--to'] ?? addDays(today, -1);
+  if (to > today) return `--to ${to} is still to come.`;
+  const from = values['--from'] ?? `${addDays(`${to.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;
   return to < from ? `--to ${to} is before --from ${from}.` : { from, to };
 }
 
-/** Each four-week window from `from` that has started by `to`; partial while it ends after `to`. */
-export function windows(from: string, to: string): { start: string; end: string; partial: boolean }[] {
-  const out = [];
-  for (let start = from; start <= to; start = addDays(start, GATE.weeks * 7)) {
-    const end = addDays(start, GATE.weeks * 7 - 1);
-    out.push({ start, end, partial: end > to });
-  }
-  return out;
+/** The days read of each month, under the month's name with the day it counts from and whether it goes on. */
+function months(days: readonly string[]): { name: string; days: string[] }[] {
+  return [...new Set(days.map((day) => day.slice(0, 7)))].map((month) => {
+    const read = days.filter((day) => day.startsWith(month));
+    const [first = '', last = ''] = [read[0], read.at(-1)];
+    const from = first.endsWith('-01') ? '' : `, from ${written(first, { day: 'numeric', month: 'long' })}`;
+    const goesOn = addDays(last, 1).endsWith('-01') ? '' : ', so far';
+    return { name: `${written(first, { month: 'long', year: 'numeric' })}${from}${goesOn}`, days: read };
+  });
+}
+
+/** A Markdown table with its columns aligned: the first `words` columns to the left, the numbers to the right. */
+function table(header: readonly string[], rows: readonly (readonly string[])[], words: number): string[] {
+  const widths = header.map((cell, i) => Math.max(cell.length, ...rows.map((row) => row[i]?.length ?? 0)));
+  const line = (row: readonly string[]) =>
+    `| ${row.map((cell, i) => (i < words ? cell.padEnd(widths[i] ?? 0) : cell.padStart(widths[i] ?? 0))).join(' | ')} |`;
+  const rule = widths.map((width, i) => (i < words ? '-'.repeat(width + 2) : `${'-'.repeat(width + 1)}:`));
+  return [line(header), `|${rule.join('|')}|`, ...rows.map(line)];
 }
 
 const NAMES = ['COUNTS_READ_URL', 'COUNTS_READ_TOKEN'] as const;
@@ -110,6 +164,7 @@ const fail = (refused: string) => {
 /** The report's lines. Throws on a refused read, naming the command, the day's key and the status. */
 export async function report(read: Read): Promise<string[]> {
   const lines: string[] = [];
+  const notes: string[] = [];
   const days = daysFrom(read.from, read.to);
   const counts = new Map<string, Counts>();
   let hgetall = true;
@@ -124,7 +179,7 @@ export async function report(read: Read): Promise<string[]> {
         values = FIELDS.map((field) => hash.get(field) ?? null);
       } else {
         hgetall = false;
-        lines.push(`HGETALL refused (${refused}); reading with HMGET and the eleven fields.`, '');
+        notes.push(`HGETALL refused (${refused}); reading with HMGET instead, which gives the same numbers.`);
       }
     }
     if (!hgetall) {
@@ -135,57 +190,81 @@ export async function report(read: Read): Promise<string[]> {
     counts.set(day, Object.fromEntries(FIELDS.map((field, i) => [field, Number(values[i] ?? 0)])) as Counts);
   }
 
-  const sum = (from: string, to: string) => {
-    const total = Object.fromEntries(FIELDS.map((field) => [field, 0])) as Counts;
-    for (const day of days.filter((d) => d >= from && d <= to)) {
-      for (const field of FIELDS) total[field] += counts.get(day)?.[field] ?? 0;
-    }
-    return total;
-  };
-  const row = (label: string, c: Counts) => `| ${label} | ${FIELDS.map((field) => c[field]).join(' | ')} |`;
-  const header = [`| Day | ${FIELDS.join(' | ')} |`, `|---|${FIELDS.map(() => '---:').join('|')}|`];
-
+  const sum = (field: CountField, over: readonly string[]) =>
+    over.reduce((total, day) => total + (counts.get(day)?.[field] ?? 0), 0);
   const week = days.slice(-7);
-  const weekStart = week[0] ?? read.to;
-  const weekTotal = sum(weekStart, read.to);
-  lines.push(`### The last seven days, ${weekStart} to ${read.to} (UTC)`, '', ...header);
-  for (const day of week) lines.push(row(day, sum(day, day)));
-  lines.push(row('Total', weekTotal), '');
-  if (FIELDS.every((field) => weekTotal[field] === 0)) {
+  const weekName = week.length === 1 ? 'last day' : `last ${week.length === 7 ? 'seven' : week.length} days`;
+  const monthsRead = months(days);
+  /** The openings a day of each month read, to one decimal; every month read has a day, so none divides by zero. */
+  const averages = (field: CountField) =>
+    monthsRead.map((month) => (Math.round((sum(field, month.days) * 10) / month.days.length) / 10).toFixed(1));
+
+  lines.push(
+    '## How often the pages were opened',
+    '',
+    `Read from ${fullDate(read.from)} to ${fullDate(read.to)}. A day runs from midnight to midnight in UTC.`,
+    '',
+  );
+  const pages = pageCounts(PAGES).map(({ field }) => ({ field, name: PAGE_NAMES[field] }));
+  if (pages.length === 0) {
+    lines.push('No page of the new site is counted yet. Each one is listed here from the day it is built.', '');
+  } else {
     lines.push(
-      'The last seven days hold no count: read docs/research/measurement-2026-12.md §5 (a production deployment without the pair counts nothing).',
+      `### The ${weekName}, to ${fullDate(read.to)}`,
       '',
+      ...table(
+        ['Page', 'Language', ...week.map((day) => written(day, { day: 'numeric', month: 'short' })), 'Total'],
+        pages.map(({ field, name }) => [...name, ...week.map((day) => `${sum(field, [day])}`), `${sum(field, week)}`]),
+        2,
+      ),
+      '',
+      '### Openings a day, on average',
+      '',
+      ...table(
+        ['Page', 'Language', ...monthsRead.map(({ name }) => name)],
+        pages.map(({ field, name }) => [...name, ...averages(field)]),
+        2,
+      ),
+      '',
+    );
+  }
+  const earlier = Object.entries(EARLIER_NAMES) as [EarlierField, string][];
+  lines.push(
+    '### The earlier pages, until the new ones replace them',
+    '',
+    `Both languages together: how often in the ${weekName}, then a day on average in each month.`,
+    '',
+    ...table(
+      ['Page', `L${weekName.slice(1)}`, ...monthsRead.map(({ name }) => name)],
+      earlier.map(([field, name]) => [name, `${sum(field, week)}`, ...averages(field)]),
+      1,
+    ),
+    '',
+  );
+
+  if (FIELDS.every((field) => sum(field, week) === 0)) {
+    notes.push(
+      `No opening was counted in the ${weekName}. If somebody did open a page, the counting is broken: read docs/research/measurement-2026-12.md §5 (a production deployment without the store's keys counts nothing).`,
     );
   }
   for (const day of week) {
     const { result, refused } = await send(read, ['TTL', countKey(day as CalendarDate)]);
     if (refused !== undefined) fail(refused);
-    if (result === -1) lines.push(`count:${day} has no expiry.`);
+    if (result === -1)
+      notes.push(
+        `The counts of ${fullDate(day)} have no expiry in the store: they would be kept for ever, not for 24 months.`,
+      );
   }
-
-  lines.push(`### Totals since ${read.from}`, '', ...header, row('Total', sum(read.from, read.to)), '');
-
-  for (const [i, w] of windows(read.from, read.to).entries()) {
-    const c = sum(w.start, w.end);
-    const records = c.prices;
-    const opens = OFFERS.reduce((n, offer) => n + c[`price:${offer}`], 0);
-    const verdict = (met: boolean) => (met ? 'met' : w.partial ? 'not met so far' : 'not met');
-    const share = records === 0 ? 'no record' : `${Math.round((c.keep / records) * 100)} %`;
-    lines.push(
-      `### Window ${i + 1}, ${w.start} to ${w.end}${w.partial ? ` (so far, through ${read.to})` : ''}`,
-      '',
-      '| Gate 1 | Counted | Threshold | |',
-      '|---|---|---|---|',
-      `| records | ${records} | at least ${GATE.records} | ${verdict(records >= GATE.records)} |`,
-      `| Keep | ${c.keep} of ${records} (${share}) | at least one in ${GATE.keepOneIn} | ${verdict(records > 0 && c.keep * GATE.keepOneIn >= records)} |`,
-      `| price page | ${opens} | at least ${GATE.priceOpens} | ${verdict(opens >= GATE.priceOpens)} |`,
-      '',
-    );
-  }
+  if (notes.length > 0) lines.push('### To look at', '', ...notes.map((note) => `- ${note}`), '');
 
   lines.push(
-    'Errors (design §6): `prices` counts closes files, not records, so records err high by the coins per record and the Keep share errs low by the same factor.',
-    "No count tells a stranger from the owner: the owner's own records and price-page opens, noted in the gate issue, are not subtracted here.",
+    '### How to read the numbers',
+    '',
+    '- An opening is not a person. Whoever opens a page twice counts twice, and your own openings count too.',
+    '- Search engines and other programs that read pages are in the numbers: the count cannot tell them from people. Read a trend, never a verdict.',
+    '- Visits from the United Kingdom may be included, although those visitors are shown a notice and not the page.',
+    '- An average is worked out over the days that were read. A page built during a month has zeros before its first day, so its first average is low.',
+    '- The record page loads one price file for each coin, so its number is higher than the number of records.',
   );
   return lines;
 }

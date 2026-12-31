@@ -79,18 +79,22 @@ schedule, its permissions, the secret read only through a step's env, and runs i
 and without the secret.
 
 `counts/report.ts` is the weekly report of the counts (`docs/research/measurement-2026-12.md` §6 and
-§7; the command: `CLAUDE.md`). It takes the first share's day with `--from` and the last day with
-`--to`, by default yesterday in UTC, and reads the store with the read-only pair alone,
+§7, as ADR-0063's corrections of 2026-12-31 change them; the command: `CLAUDE.md`). It takes the last
+day with `--to`, by default yesterday in UTC, and the first with `--from`, by default the first day of
+the month before the last day's, and reads the store with the read-only pair alone,
 `COUNTS_READ_URL` and `COUNTS_READ_TOKEN`, from the environment where set, else from the
 `apps/web/.env.local` under the folder it runs from (`docs/SECURITY.md` §8); it refuses a URL that
 is not https, does not parse or carries a user or password, and never prints a value of the pair. It sends reads only, one request each: HGETALL on
-each day's key, named one by one, or HMGET with the eleven fields once the token refuses HGETALL, and
+each day's key, named one by one, or HMGET with every field once the token refuses HGETALL, and
 TTL on the last seven days' keys. The fields, the key and the offers come from
-`apps/web/lib/counts/fields.ts`, the thresholds from the list of `docs/ROADMAP.md`'s Gate 1, which the test
-parses. It prints Markdown: the last seven days with a totals row, the totals since `--from`, each
-four-week window from `--from` (a window not yet ended reads "so far") with Gate 1's three counts against
-their thresholds, a line per day without an expiry, a line pointing to §5
-when the seven days hold no count, and the error lines. A missing or refused argument or pair exits
+`apps/web/lib/counts/fields.ts`, the pages from `apps/web/lib/site/pages.ts`: a page has a row for each
+language from the day it is built. It prints Markdown with its columns aligned, which reads as plain text
+too: the last seven days of each page and language with a total, each month's average a day over the days
+read (an unfinished month reads "so far", one begun before the first day read says from which day), the
+counts from before the page table in a table of their own, then what to look at, where there is anything:
+HGETALL refused, no count in the seven days (it points to §5), a day without an expiry. It ends with how to read
+the numbers: crawlers are in them, and visits from the United Kingdom may be. It names no field and
+reads no count against a threshold. A refused argument, or a missing or refused pair, exits
 2, a refused read exits 1 naming the command, the day's key and the HTTP status, or the error's name
 when the request fails before an answer.
 
