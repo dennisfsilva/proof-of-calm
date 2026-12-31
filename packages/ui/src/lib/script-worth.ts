@@ -36,12 +36,12 @@ export function scriptWorth(root: HTMLElement, first: WorthGiven) {
     else
       reading = readWorth(root, {
         layout: () => picture.layout,
-        day: (index) => given.day(index),
+        day: (index) => (isOver ? '' : given.day(index)),
         hand: (index) => handShapes(picture, given.shape, index, frame ?? at),
-        say: (index) => given.say(index),
+        say: (index) => (isOver ? '' : given.say(index)),
         show: (index) => given.show(index),
       });
-    // It asks the page for its words, and there the page may have ended this.
+    // It asks the page for its days and words, and there the page may have ended this, and is asked for no more.
     if (isOver) reading.destroy();
   }
 

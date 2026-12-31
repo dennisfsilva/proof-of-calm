@@ -28,7 +28,7 @@ let gone = Number.POSITIVE_INFINITY;
 let currency = 'euros';
 let chart: ReturnType<typeof readWorth>;
 const show = vi.fn();
-const day = (index: number) => `Day ${first + index + (index >= gone ? 1 : 0)}`;
+const day = vi.fn((index: number) => `Day ${first + index + (index >= gone ? 1 : 0)}`);
 const say = vi.fn((index: number) => `Day ${index} in ${currency}`);
 const hand = vi.fn((index: number) => ({
   shapes: [
@@ -509,6 +509,42 @@ describe('the end', () => {
   it('says nothing at rest', () => {
     chart.destroy();
     expect(show).not.toHaveBeenCalled();
+  });
+
+  describe('that comes while the page is asked for something', () => {
+    const ends = () => {
+      chart.destroy();
+      return '';
+    };
+
+    it('leaves the day that was being read unsaid', () => {
+      say.mockImplementationOnce(ends);
+      mouse(3);
+      expect(show).not.toHaveBeenCalled();
+      expect([up(), input().hidden]).toEqual([null, true]);
+    });
+
+    it('puts the day before it to rest, and that is the last the page hears', () => {
+      mouse(3);
+      // The second is asked for by the end itself.
+      say.mockImplementationOnce(ends).mockImplementationOnce(ends);
+      mouse(4);
+      expect(show.mock.calls).toEqual([[3], [null]]);
+      expect([up(), input().hidden]).toEqual([null, true]);
+    });
+
+    it.each([
+      ['a day', day],
+      ['its words', say],
+    ])('does so in a redraw without the day that is read, asked for %s', (_, asked) => {
+      mouse(5);
+      gone = 5;
+      count = 29;
+      asked.mockImplementationOnce(ends);
+      chart.refresh();
+      expect(show.mock.calls).toEqual([[5], [null]]);
+      expect([up(), input().hidden]).toEqual([null, true]);
+    });
   });
 });
 
