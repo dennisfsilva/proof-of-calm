@@ -1,3 +1,4 @@
+import { BRAND } from '@proofofcalm/app/lib/brand';
 import { TextLink } from '@proofofcalm/ui/components/text-link';
 import type { ReactNode } from 'react';
 import { APP_OPENS } from '../../lib/site/opening';
@@ -9,7 +10,7 @@ import { legalValues, ownerValues } from './legal';
 import { longDate } from './long-date';
 import { LINKS, unbroken } from './long-text';
 import { Mail } from './mail';
-import { HEADING, PageMain } from './page';
+import { HEADING, PageMain, whole } from './page';
 
 // About before the app opens (docs/UX.md §3): one person makes it, in the left column from 900 px, and what it is not and
 // what leaves the device beside that. On a phone the maker comes first. Its first name is no legal page's (docs/LEGAL.md §5).
@@ -34,10 +35,17 @@ export function AboutPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
   const t = siteTranslator('about', language);
   const legal = siteTranslator('legal', language);
   const values = legalValues(owner ?? ownerValues(language));
+  const [before, after] = t('title').split(BRAND.name);
   return (
     <SiteFrame page="about" language={language} motto>
       <PageMain
-        title={t('title')}
+        title={
+          <>
+            {before}
+            {whole(BRAND.name)}
+            {after}
+          </>
+        }
         lead={unbroken(t('lead', { date: longDate(language)(APP_OPENS) }))}
         aside={
           <div className="wrap-break-word mt-11 min-[56.25rem]:mr-16">

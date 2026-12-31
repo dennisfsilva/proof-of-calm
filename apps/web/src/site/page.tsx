@@ -35,7 +35,7 @@ const HYPHENS =
   '@container/page print:[container-type:normal] [hyphenate-limit-chars:10] @max-[15em]/page:[&_:is(p,li):not(:is(table,dl)_*)]:hyphens-auto @max-[15em]/page:[&_:is(h1,h2,h3,h4,h5,h6,table,dl)]:hyphens-manual';
 
 type PageMainProps = {
-  title: string;
+  title: ReactNode;
   lead: ReactNode;
   /** A small line under the lead, in the left column from 900 px: a date. */
   note?: ReactNode;
@@ -124,3 +124,6 @@ export function WaysOn({ label, ways }: { label: string; ways: readonly Way[] })
 
 /** For the mark <nw> in a message: words that stay on one line, such as a verb and its pronoun («Abre-o»). */
 export const together = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;
+
+/** Words that stay on one line wherever a line holds them, as a name or a short sentence, and break as others do where none does. */
+export const whole = (words: ReactNode) => <span className="inline-block">{words}</span>;
