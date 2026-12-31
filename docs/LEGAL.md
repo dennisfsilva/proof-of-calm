@@ -169,10 +169,11 @@ to take. The question about shares and ETFs, whose answers are counted (ADR-0070
 email list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
-too). Two of its sentences hold only until the old record page leaves `/` and the front page is counted: "For now, the
-record page on this site asks for them in the same way.", in the place of "Nothing you type on this site is sent to us.",
-and "some pages of the site" for "the main pages of the site". Whoever does either puts the drawn words back
-(`docs/design-reference/README.md`, Built differently).
+too). Two of its sentences hold only for now. "For now, this site still has an older page for recording purchases, and it
+asks for prices in the same way." stands in the place of "Nothing you type on this site is sent to us.", which may return
+only when the old record page at `/` and the planner at `/today` are both gone, because the planner asks for prices and
+for a country's tax rules as well. And "some pages of the site" stands for "the main pages of the site" until the front
+page is counted. Whoever does either puts the drawn words back (`docs/design-reference/README.md`, Built differently).
 
 **Where a date or a figure rests on a rule**: the rule in one plain sentence, and one tap away its conditions, its
 source and the day it was checked. The words belong in the country's profile. Portugal's
