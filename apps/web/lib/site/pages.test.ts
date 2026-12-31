@@ -40,7 +40,7 @@ describe('the table of pages', () => {
     }
     expect(pagePath('risk', 'pt-PT')).toBe('/pt/risco');
     expect(pageLink('risk', 'pt-PT')).toBe('/pt/risco');
-    expect(pageLink('pricing', 'pt-PT')).toBeNull();
+    expect(pageLink('landing', 'pt-PT')).toBeNull();
     expect(pagePath('answer-yes', 'en')).toBeNull();
   });
 
@@ -67,6 +67,7 @@ describe('the table of pages', () => {
 
   it('the built addresses of a language are the ones its pages are linked at, and no reserved one', () => {
     expect(builtPaths('en')).toEqual([
+      '/en/pricing',
       '/en/what-to-keep',
       '/en/help',
       '/en/about',
@@ -77,6 +78,7 @@ describe('the table of pages', () => {
       '/contact',
     ]);
     expect(builtPaths('pt-PT')).toEqual([
+      '/pt/preco',
       '/pt/o-que-guardar-para-o-irs',
       '/pt/acoes-e-etfs/sim',
       '/pt/acoes-e-etfs/nao',

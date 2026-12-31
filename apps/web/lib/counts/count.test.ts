@@ -121,6 +121,22 @@ describe('the counting middleware (ADR-0063; docs/research/measurement-2026-12.m
     }
   });
 
+  it('counts one opening of Pricing once, in its language, and none for a HEAD or a POST', async () => {
+    for (const [path, field] of [
+      ['/en/pricing', 'page:pricing:en'],
+      ['/pt/preco', 'page:pricing:pt'],
+    ] as const) {
+      const { response, counts } = await countsOf(path);
+      expect(counts, path).toEqual({ [field]: 1 });
+      expect(response.headers.get('x-middleware-next'), path).toBe('1');
+      for (const method of ['HEAD', 'POST']) {
+        const { store, pending } = run(path, { method });
+        expect(pending, `${method} ${path}`).toHaveLength(0);
+        expect(await store.counts(`count:${DAY}`), `${method} ${path}`).toEqual({});
+      }
+    }
+  });
+
   it('ignores the query string', async () => {
     const { counts } = await countsOf('/en/door/projection?utm_source=x&door=bitpanda');
     expect(counts).toEqual({ 'door:projection': 1 });

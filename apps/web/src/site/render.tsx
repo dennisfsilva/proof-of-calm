@@ -53,6 +53,7 @@ import { SiteLayout } from './layout';
 import { legalValues } from './legal';
 import { longDate } from './long-date';
 import { notFound, offline } from './plain-pages';
+import { PricingPage } from './pricing';
 import { PrivacyPage } from './privacy';
 import { recordPage } from './record';
 import { recordKeepPage } from './record-keep';
@@ -265,6 +266,11 @@ type Look = (language: PageLanguage, data?: SiteData) => Rendered;
  * guide and the two answers may have a row here without being built, so that they come and leave by the table alone.
  */
 const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes' | 'answer-no', Look>> = {
+  pricing: (language) => {
+    const description = siteTranslator('pricing', language)('description');
+    const title = siteTranslator('site', language)('frame.pricing');
+    return { title, description, look: 'site', page: 'pricing', body: <PricingPage /> };
+  },
   keep: (language, data) => {
     if (data === undefined) throw new Error('keep renders from the loaded site data');
     const t = siteTranslator('keep', language);

@@ -27,6 +27,55 @@
       "about": "Sobre"
     }
   },
+  "pricing": {
+    "title": "O registo é grátis.",
+    "description": "O registo é grátis. Todo, e sem prazo.",
+    "lead": "Todo, e sem prazo. Um dia poderá haver uma só coisa para comprar, uma única vez.",
+    "offer": {
+      "free": "Grátis",
+      "plus": "Plus"
+    },
+    "free": {
+      "entries": "Todas as compras, vendas e transferências",
+      "strip": "A faixa, o gráfico e há quanto tempo está tudo guardado",
+      "days": "Em Portugal, o dia em que cada compra faz 365 dias",
+      "import": "Importação da Kraken e da Trade Republic",
+      "backup": "Exportação e cópia de segurança, sempre",
+      "months": "O mês em resumo e o ano em revista"
+    },
+    "opens": "A aplicação abre a {date}.",
+    "about": "cerca de {price}",
+    "once": "uma única vez",
+    "plus": {
+      "year": "Qualquer ano do registo, em documento",
+      "all": "Tudo o que é grátis, claro"
+    },
+    "notYet": "Ainda não está à venda. Hoje não se pode comprar nada aqui.",
+    "inside": {
+      "title": "O que traz o Plus",
+      "document": "Um ano em documento",
+      "p1": "O que aconteceu num ano, linha a linha, em páginas limpas: para uma pasta, um banco ou um contabilista. As unidades que são só uma estimativa ficam de fora."
+    },
+    "questions": {
+      "title": "É justo perguntar",
+      "free": {
+        "title": "Porque é grátis, então?",
+        "p1": "Como o registo vive no dispositivo de cada pessoa, custa-nos muito pouco. Não recebemos dinheiro de corretoras nem mostramos publicidade."
+      },
+      "never": {
+        "title": "E se eu nunca comprar o Plus?",
+        "p1": "Nada muda. O que é grátis continua grátis, e o que foi escrito nunca fica bloqueado."
+      },
+      "subscription": {
+        "title": "É uma assinatura?",
+        "p1": "Não. É um só pagamento, e não se renova."
+      },
+      "devices": {
+        "title": "Dá para ter o registo em dois dispositivos?",
+        "p1": "De início, com um ficheiro de cópia. Mais tarde poderá haver sincronização cifrada por um valor anual, porque essa custa dinheiro todos os anos."
+      }
+    }
+  },
   "legal": {
     "siblings": "Páginas legais",
     "names": {
@@ -163,11 +212,12 @@
         "title": "O que é contado",
         "p1": "O {product} conta quantas vezes estas páginas são abertas:",
         "pages": {
+          "pricing": "a página «Preço», /en/pricing e /pt/preco, contada em separado em cada língua",
           "keep": "a página «O que guardar», /en/what-to-keep e /pt/o-que-guardar-para-o-irs, contada em separado em cada língua",
           "guide": "o guia do IRS, /en/crypto-tax-portugal e /pt/irs-cripto, contado em separado em cada língua"
         },
         "door": "as 6 páginas «Ainda por desenvolver», cada uma sobre algo que ainda não existe, em /en/door/ e /pt/door/",
-        "price": "a página de preços, /en/price e /pt/price",
+        "price": "a antiga página de preços, /en/price e /pt/price",
         "keep": "a página «Conservar este registo», /en/keep e /pt/keep",
         "p2": "Conta também os pedidos de ficheiros de preços que a página do registo faz, em /data/p/. Somam-se todos num só número, e a contagem nunca regista que moeda foi pedida.",
         "answers": "Na página «O que guardar», em português, há uma pergunta: «Também tens ações ou ETFs?» O «Sim» e o «Não» são ligações para duas páginas, /pt/acoes-e-etfs/sim e /pt/acoes-e-etfs/nao, e o {product} conta quantas vezes cada uma é aberta.",

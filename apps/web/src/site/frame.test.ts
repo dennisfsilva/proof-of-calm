@@ -39,14 +39,14 @@ describe('the frame of the public site', () => {
   it('leaves out a link whose page is not built, and a nav with no link', () => {
     buildAllButTheGuide();
     expect(labels(frame(null, 'en'))).toEqual([
-      ['This site', ['Help', 'Português']],
+      ['This site', ['Pricing', 'Help', 'Português']],
       ['For the tax return', ['What to keep']],
-      ['More pages', ['Help', 'About', 'Risk', 'Contact', 'Privacy', 'Português']],
+      ['More pages', ['Pricing', 'Help', 'About', 'Risk', 'Contact', 'Privacy', 'Português']],
     ]);
     expect(labels(frame(null, 'pt-PT'))).toEqual([
-      ['Este site', ['Ajuda', 'English']],
+      ['Este site', ['Preço', 'Ajuda', 'English']],
       ['Para o IRS', ['O que guardar']],
-      ['Mais páginas', ['Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade', 'English']],
+      ['Mais páginas', ['Preço', 'Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade', 'English']],
     ]);
     buildAll();
     expect(labels(frame(null, 'en'))).toEqual([
@@ -80,7 +80,9 @@ describe('the frame of the public site', () => {
     expect(ends('privacy', 'pt-PT')).toEqual([link('/privacy', 'en'), link('/privacy', 'en')]);
     expect(ends('risk', 'en')).toEqual([link('/pt/risco', 'pt-PT'), link('/pt/risco', 'pt-PT')]);
     expect(ends('keep', 'en')[0]).toEqual(link('/pt/o-que-guardar-para-o-irs', 'pt-PT'));
-    // Pricing is not built, so it has no page in the other language to lead to.
+    expect(ends('pricing', 'en')).toEqual([link('/pt/preco', 'pt-PT'), link('/pt/preco', 'pt-PT')]);
+    // A page that is not built has no page in the other language to lead to.
+    build((page) => (page.name === 'pricing' ? [] : page.built));
     expect(otherOf('pricing', 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'en')[0]).toEqual(link('/pt/record', 'pt-PT'));
     expect(otherOf(null, 'pt-PT')[0]).toEqual(link('/', 'en'));
@@ -94,9 +96,9 @@ describe('the frame of the public site', () => {
       const html = frame(answer, 'pt-PT');
       expect(html, answer).not.toMatch(/hreflang|English/i);
       expect(labels(html), answer).toEqual([
-        ['Este site', ['Ajuda']],
+        ['Este site', ['Preço', 'Ajuda']],
         ['Para o IRS', ['O que guardar']],
-        ['Mais páginas', ['Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade']],
+        ['Mais páginas', ['Preço', 'Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade']],
       ]);
     }
     buildAll();

@@ -27,6 +27,55 @@
       "about": "About"
     }
   },
+  "pricing": {
+    "title": "The record is free.",
+    "description": "The record is free. All of it, for as long as you like.",
+    "lead": "All of it, for as long as you like. One day there may be one thing to buy, once.",
+    "offer": {
+      "free": "Free",
+      "plus": "Plus"
+    },
+    "free": {
+      "entries": "Every purchase, sale and transfer",
+      "strip": "The strip, the chart and how long everything has been held",
+      "days": "In Portugal, the day each purchase turns 365 days old",
+      "import": "Import from Kraken and Trade Republic",
+      "backup": "Export and backup, always",
+      "months": "A month in short and a year in review"
+    },
+    "opens": "The app opens on {date}.",
+    "about": "about {price}",
+    "once": "once",
+    "plus": {
+      "year": "Any year of the record, as a document",
+      "all": "All the free things, of course"
+    },
+    "notYet": "Not on sale yet. Nothing here can be bought today.",
+    "inside": {
+      "title": "What is in Plus",
+      "document": "A year as a document",
+      "p1": "What happened in one year, line by line, on clean pages: for a folder, a bank or an accountant. Units that are only an estimate are left out."
+    },
+    "questions": {
+      "title": "Fair questions",
+      "free": {
+        "title": "Why is it free, then?",
+        "p1": "Because the record lives on your device, it costs us very little. We take no money from exchanges and show no advertising."
+      },
+      "never": {
+        "title": "And if I never buy Plus?",
+        "p1": "Nothing changes. What is free stays free, and nothing that was typed in is ever locked away."
+      },
+      "subscription": {
+        "title": "Is it a subscription?",
+        "p1": "No. One payment, and it does not renew."
+      },
+      "devices": {
+        "title": "How do two devices stay in step?",
+        "p1": "At first, with a backup file. Later there may be encrypted sync for a yearly fee, because that one costs money to run every year."
+      }
+    }
+  },
   "legal": {
     "siblings": "Legal pages",
     "names": {
@@ -173,11 +222,12 @@
         "title": "What is counted",
         "p1": "{product} counts how often these pages are opened:",
         "pages": {
+          "pricing": "the page “Pricing”, /en/pricing and /pt/preco, counted separately in each language",
           "keep": "the page “What to keep”, /en/what-to-keep and /pt/o-que-guardar-para-o-irs, counted separately in each language",
           "guide": "the guide to tax in Portugal, /en/crypto-tax-portugal and /pt/irs-cripto, counted separately in each language"
         },
         "door": "the six “Not built yet” pages, each about something that does not exist yet, under /en/door/ and /pt/door/",
-        "price": "the price page, /en/price and /pt/price",
+        "price": "the old price page, /en/price and /pt/price",
         "keep": "the page “Keep this record”, /en/keep and /pt/keep",
         "p2": "It also counts the record page’s requests for price files under /data/p/. They all go into one number, and the count never records which coin was asked for.",
         "answers": "On “What to keep” in Portuguese, one question asks whether you also hold shares or ETFs. Yes and No are links to two pages, /pt/acoes-e-etfs/sim and /pt/acoes-e-etfs/nao, and {product} counts how often each is opened.",

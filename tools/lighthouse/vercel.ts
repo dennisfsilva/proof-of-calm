@@ -53,7 +53,7 @@ const INSECURE_OPTIONS = new Set(['acceptInsecureCerts', 'ignoreHTTPSErrors']);
  * tools/lighthouse alone, so the pattern lives here; vercel.test.ts holds it to the middleware's table.
  */
 const COUNTED_PATH =
-  /^\/(?:(?:en|pt)\/(?:door\/[^/]+|price|keep)|en\/(?:what-to-keep|crypto-tax-portugal)|pt\/(?:o-que-guardar-para-o-irs|irs-cripto)|pt\/acoes-e-etfs\/(?:sim|nao))\/?$|^\/data\/p\//;
+  /^\/(?:(?:en|pt)\/(?:door\/[^/]+|price|keep)|en\/(?:pricing|what-to-keep|crypto-tax-portugal)|pt\/(?:preco|o-que-guardar-para-o-irs|irs-cripto)|pt\/acoes-e-etfs\/(?:sim|nao))\/?$|^\/data\/p\//;
 
 function deploymentLaunch(options: Record<string, unknown>): Record<string, unknown> {
   const checked = Object.fromEntries(Object.entries(options).filter(([key]) => !INSECURE_OPTIONS.has(key)));

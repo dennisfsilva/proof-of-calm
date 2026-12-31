@@ -46,7 +46,7 @@ const ROWS = [
   {
     name: 'pricing',
     path: { en: '/en/pricing', 'pt-PT': '/pt/preco' },
-    built: [],
+    built: BOTH,
     search: 'waits',
     legal: false,
     counted: true,

@@ -27,6 +27,8 @@ export const config = {
     '/pt/keep',
     '/en/price',
     '/pt/price',
+    '/en/pricing',
+    '/pt/preco',
     '/en/what-to-keep',
     '/pt/o-que-guardar-para-o-irs',
     '/pt/acoes-e-etfs/sim',
