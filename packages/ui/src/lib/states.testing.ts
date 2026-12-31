@@ -23,19 +23,30 @@ export function showStates(): () => void {
  * and not the one its flags gave it, so on a machine without a mouse every later story in that browser lost its hover.
  */
 export function underAFinger(): () => void {
-  const asked = [...document.styleSheets].flatMap((sheet) => hoverRules(sheet.cssRules));
+  return setMedia(/hover:\s*hover/, 'not all');
+}
+
+/** A story's `beforeEach`: the page's rules for paper apply on the screen while the story is up. */
+export function onPaper(): () => void {
+  return setMedia(/^print$/, 'all');
+}
+
+/** Gives every `@media` that asks for this another condition, until the function it returns is called. */
+function setMedia(asks: RegExp, condition: string): () => void {
+  const asked = [...document.styleSheets].flatMap((sheet) => mediaRules(sheet.cssRules, asks));
   const before = asked.map((rule) => rule.media.mediaText);
-  for (const rule of asked) rule.media.mediaText = 'not all';
+  for (const rule of asked) rule.media.mediaText = condition;
   return () => {
     for (const [at, rule] of asked.entries()) rule.media.mediaText = before[at] ?? '';
   };
 }
 
-/** Every `@media (hover: hover)`, at any depth. */
-function hoverRules(rules: CSSRuleList): CSSMediaRule[] {
+/** Every `@media` that asks for this, at any depth. */
+function mediaRules(rules: CSSRuleList, asks: RegExp): CSSMediaRule[] {
   return [...rules].flatMap((rule) => {
-    const inner = rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule ? hoverRules(rule.cssRules) : [];
-    return rule instanceof CSSMediaRule && /hover:\s*hover/.test(rule.media.mediaText) ? [rule, ...inner] : inner;
+    const inner =
+      rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule ? mediaRules(rule.cssRules, asks) : [];
+    return rule instanceof CSSMediaRule && asks.test(rule.media.mediaText) ? [rule, ...inner] : inner;
   });
 }
 
