@@ -5,6 +5,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
 import { LEGAL_PATHS, pageLink, SECURITY_TXT_PATH } from '../../lib/site/pages';
+import { guideFiles } from '../../scripts/guide-files';
 import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render';
 
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
@@ -13,7 +14,7 @@ import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render
 // assets come from the built planner.html, so the pages render here without them.
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-10-20' as CalendarDate);
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
 const PUBLIC_DIR = resolve(import.meta.dirname, '../../public');
 
 const written = new Set(sitePages(data).map((name) => (name === 'index' ? '/' : `/${name}`)));

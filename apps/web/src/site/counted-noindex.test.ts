@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { COUNTED, PRICE_PAGE, pageCounts } from '../../lib/counts/fields';
 import { indexFiles } from '../../lib/site/indexing';
 import { openPaths, PAGES, type PageRow } from '../../lib/site/pages';
+import { guideFiles } from '../../scripts/guide-files';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // The counted pages from before the table stay out of search once pages open (#772's fix round; ADR-0063): a door, the
@@ -16,7 +17,7 @@ vi.mock('../../lib/site/pages', async (original) => {
 });
 
 const ASSETS = { planner: [], site: [] };
-const data = await loadSiteData('2026-10-20' as CalendarDate);
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, undefined, guideFiles());
 const NOINDEX_META = '<meta name="robots" content="noindex, nofollow">';
 const rowFields = new Set<string>(pageCounts(PAGES).map(({ field }) => field));
 const EARLIER = COUNTED.filter(({ field }) => !rowFields.has(field));

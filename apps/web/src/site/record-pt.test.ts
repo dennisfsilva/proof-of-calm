@@ -4,6 +4,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS } from '../../lib/counts/fields';
 import { PAGES } from '../../lib/site/pages';
+import { guideFiles } from '../../scripts/guide-files';
 import { loadSiteData, renderSitePage, sitePages } from './render';
 
 // The first public pages under /pt/ (docs/ROADMAP.md M3 Done when 10; ADR-0045 Deviations of 2026-12-09): the record
@@ -14,7 +15,7 @@ const assets = { planner: ['<link rel="stylesheet" crossorigin href="/assets/app
 const index: unknown = JSON.parse(
   readFileSync(new URL('../../../../packages/data/prices/index.json', import.meta.url), 'utf8'),
 );
-const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index);
+const data = await loadSiteData('2026-10-20' as CalendarDate, undefined, index, guideFiles());
 const hrefs = (html: string) => [...html.matchAll(/ href="([^"]+)"/g)].map((match) => match[1]);
 
 describe('the record pages under /pt/', () => {
