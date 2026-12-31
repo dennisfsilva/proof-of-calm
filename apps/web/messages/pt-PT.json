@@ -79,7 +79,8 @@
       },
       "prices": {
         "title": "Preços",
-        "p1": "O {product} usa um preço por dia para cada moeda: o preço de fecho, em euros. É calculado com os dados públicos da Kraken e da Bitstamp, ou é o fecho da própria Kraken quando só ela o tem. Ninguém pode comprar nem vender a estes preços.",
+        "p1": "O {product} usa um preço por dia para cada moeda: o preço de fecho, em euros. É calculado com os dados públicos da Kraken e da Bitstamp, ou é o fecho da própria Kraken quando só ela o tem.",
+        "close": "Ninguém pode comprar nem vender a estes preços.",
         "p2": "Quando a Kraken só tem uma moeda em dólares, o preço de fecho passa a euros à taxa de referência do Banco Central Europeu.",
         "p3": "Qualquer um destes valores pode estar atrasado, incompleto ou errado."
       },
@@ -340,6 +341,42 @@
         "p1": "As autoridades, a Comissão Europeia e os utilizadores podem contactar o {product} sobre o Regulamento dos Serviços Digitais através de <mail>{dsaEmail}</mail>, em português ou em inglês."
       }
     }
+  },
+  "about": {
+    "title": "Sobre o Proof of Calm",
+    "lead": "Um registo privado da cripto que compraste: quanto pagaste, quanto vale e há quanto tempo a tens. A aplicação abre a {date}.",
+    "description": "Um registo privado da cripto que compras. O Proof of Calm é feito por uma só pessoa, e a aplicação abre a {date}.",
+    "maker": {
+      "title": "Quem o faz",
+      "p1": "Sou {firstName}. O Proof of Calm é feito só por mim."
+    },
+    "not": {
+      "title": "O que não é",
+      "p1": "Uma corretora, uma carteira ou um consultor. Não guarda moedas, não compra nem vende por ti, e nunca te diz se o deves fazer."
+    },
+    "risk": {
+      "title": "O risco",
+      "p1": "A cripto pode perder quase todo o valor, e não voltar a subir. Se isso acontecer, ninguém devolve o dinheiro, e ter o registo em ordem não muda nada."
+    },
+    "tax": {
+      "title": "Impostos",
+      "p1": "O registo vai contar os dias e mostrar a regra. Não vai preencher a declaração. Um contabilista pode fazê-lo, e a exportação vai ser feita a pensar nele."
+    },
+    "leaves": {
+      "title": "O que sai deste dispositivo"
+    },
+    "prices": {
+      "title": "De quem são os preços"
+    }
+  },
+  "leaves": {
+    "now": {
+      "about": "Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, a página do registo deste site pede-os da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP."
+    },
+    "counts": "E contamos quantas vezes são abertas algumas páginas do site, sem cookies e sem saber quem és.",
+    "answers": "As respostas a uma pergunta sobre ações e ETFs, no fim de uma página em português, são contadas da mesma maneira.",
+    "answersOnBoth": "As respostas a uma pergunta sobre ações e ETFs, no fim de duas páginas em português, são contadas da mesma maneira.",
+    "privacy": "O aviso de privacidade tem a lista completa."
   },
   "help": {
     "title": "Ajuda",

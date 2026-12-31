@@ -15,6 +15,10 @@ const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,12vw)))]';
 /** Both columns of the page from 900 px, for an element that lays out its own parts in them. */
 export const ACROSS = 'min-[56.25rem]:col-span-2 min-[56.25rem]:grid min-[56.25rem]:grid-cols-subgrid';
 
+/** The heading of a part of a page: no wider than a tenth of the window, as the page's title is, so large text never leaves it larger than that. */
+export const HEADING =
+  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw)]';
+
 /** What a page says at its end: a step under the lead, and no larger than it in large text. */
 export const CLOSING =
   'wrap-break-word max-w-[27em] text-pretty font-serif text-[length:min(1.25rem,12vw)] leading-[1.4] tracking-[-0.012em] min-[56.25rem]:text-[1.375rem]';

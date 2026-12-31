@@ -29,7 +29,7 @@ export function legalValues(
 
 /**
  * The owner fields written in words, which pt-PT.json holds in Portuguese (ADR-0045 Deviations of 2026-12-11); the
- * others (name, address, e-mails, NIF, VAT, register, manager) have no words and are shared from en.json.
+ * others (name, first name, address, e-mails, NIF, VAT, register, manager) have no words and are shared from en.json.
  */
 export const WORDED_OWNER_FIELDS = ['legalForm', 'mailHost', 'date'] as const;
 

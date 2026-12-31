@@ -9,7 +9,7 @@ import { ownerValues } from './legal';
 import { longDate } from './long-date';
 import { LINKS, unbroken } from './long-text';
 import { Mail } from './mail';
-import { PageMain } from './page';
+import { HEADING, PageMain } from './page';
 
 // Help before the app opens (docs/UX.md §3): nine questions, each closed over its answer, and where to write. The
 // questions and answers are the app's own (`packages/app/src/features/help`); the title and the day are the site's.
@@ -28,10 +28,6 @@ type QuestionKey = { [G in Group as G['group']]: `${G['group']}.${G['questions']
 /** What the app links to a screen of its own is plain words here: there is no app to lead into yet. */
 const plain = (chunks: ReactNode) => chunks;
 const IN_THE_APP = { import: plain, transfer: plain, backup: plain, move: plain };
-
-/** No wider than a tenth of the window, as the page's title is, so large text never leaves it larger than that. */
-const HEADING =
-  'wrap-break-word text-[length:min(var(--type-title),10vw)] leading-(--type-title-leading) tracking-(--type-title-tracking) min-[56.25rem]:text-[length:min(1.375rem,10vw)]';
 
 /** `owner` is the owner file; a test passes a filled one. */
 export function HelpPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) {

@@ -78,6 +78,7 @@ function ownerState(owner: Owner): OwnerState {
 /** A signed owner file of fictional values, with the three optional fields empty. */
 const FILLED: Owner = {
   name: 'Filled name',
+  firstName: 'Filled first name',
   legalForm: 'Filled legal form',
   address: 'Rua Exemplo 1, 0000-000 Exemplo',
   email: 'hello@example.test',
@@ -329,14 +330,16 @@ describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
     // pt-PT holds the worded fields only; the others are shared from en.json (ADR-0045 Deviations of 2026-12-11).
     expect(Object.keys(ptMessages.legal.owner)).toEqual([...WORDED_OWNER_FIELDS]);
     expect(ownerState(ownerValues('pt-PT')).state).toBe(ownerState(owner).state);
-    const ptPages = (['terms', 'privacy', 'cookies', 'contact'] as const)
-      .map((name) => text(main(inPt(name))))
+    // The first name is on About, and every other field on a legal page.
+    const ptPages = [...(['terms', 'privacy', 'cookies', 'contact'] as const).map(inPt), 'pt/sobre' as const]
+      .map((name) => text(main(name)))
       .join(' ');
     for (const [field, value] of Object.entries(ownerValues('pt-PT'))) {
       if (!emptyOwnerValue(value)) expect(ptPages, `pt-PT ${field}`).toContain(value.replace(/\s+/g, ' '));
     }
     expect(Object.keys(owner)).toEqual([
       'name',
+      'firstName',
       'legalForm',
       'address',
       'email',
@@ -351,7 +354,7 @@ describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
     ]);
     expect(OPTIONAL_OWNER_FIELDS).toEqual(['vat', 'register', 'manager']);
     expect(['draft', 'filled']).toContain(ownerState(owner).state);
-    const pages = LEGAL.map((name) => text(main(name))).join(' ');
+    const pages = [...LEGAL, 'en/about' as const].map((name) => text(main(name))).join(' ');
     // The page text joins every run of white space, the date's no-break spaces too, so the value is read the same way.
     for (const [field, value] of Object.entries(owner)) {
       if (!emptyOwnerValue(value)) expect(pages, field).toContain(value.replace(/\s+/g, ' '));

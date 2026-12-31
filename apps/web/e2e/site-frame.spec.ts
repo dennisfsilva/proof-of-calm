@@ -6,7 +6,7 @@ import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
 // legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, its script
 // among them, the guide to tax from the day it is built, whose flows are in guide.spec.ts, and the two answers about
-// shares and ETFs, whose flows are in question.spec.ts. The others answer with no
+// shares and ETFs, whose flows are in question.spec.ts, Help and About. The others answer with no
 // script. At 320 px with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
@@ -18,10 +18,11 @@ const PRIVACY = ['/privacy', '/pt/privacidade'];
 const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
 const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
 const HELP = { en: '/en/help', pt: '/pt/ajuda' };
+const ABOUT = { en: '/en/about', pt: '/pt/sobre' };
 const ANSWERS = ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'];
 const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
 const GUIDE = [guide('en'), guide('pt-PT')].flat();
-const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, HELP.en, HELP.pt, ...GUIDE, ...ANSWERS];
+const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, HELP.en, HELP.pt, ...GUIDE, ...ANSWERS, ABOUT.en, ABOUT.pt];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -248,6 +249,7 @@ const ADDRESSES = [
   ...TERMS.map((path) => ({ path, count: 1, places: 1 })),
   ...PRIVACY.map((path) => ({ path, count: 2, places: 2 })),
   ...Object.values(HELP).map((path) => ({ path, count: 1, places: 1 })),
+  ...Object.values(ABOUT).map((path) => ({ path, count: 1, places: 1 })),
 ];
 /** A page with its addresses: the marks filled in, or the owner's own once they stand there. */
 function withAddresses(html: string, count: number): string {
@@ -263,7 +265,7 @@ async function fillAddresses(page: Page, path: string, count: number) {
   });
 }
 
-test('Contact, Terms, Privacy and Help are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
+test('Contact, Terms, Privacy, Help and About are read with their addresses whether they are marks or the real ones, and never with one missing', async ({
   request,
 }) => {
   for (const { path, count } of ADDRESSES) {
@@ -274,6 +276,95 @@ test('Contact, Terms, Privacy and Help are read with their addresses whether the
     expect(() => withAddresses(real.replace(new RegExp(`${EMAIL.source}(?=[^<>]*<)`), ''), count)).toThrow();
   }
 });
+
+for (const { language, title, opens, maker, first, leads } of [
+  {
+    language: 'en',
+    title: 'About Proof of Calm',
+    opens: 'made by one person, and the app opens on 1 April 2027.',
+    maker: 'Who makes it',
+    first: 'What it is not',
+    leads: { '/terms': 'Terms', '/risk': 'Risk', '/privacy': 'The privacy notice has the full list.' },
+  },
+  {
+    language: 'pt',
+    title: 'Sobre o Proof of Calm',
+    opens: 'feito por uma só pessoa, e a aplicação abre a 1 de abril de 2027.',
+    maker: 'Quem o faz',
+    first: 'O que não é',
+    leads: {
+      '/pt/termos': 'Termos',
+      '/pt/risco': 'Risco',
+      '/pt/privacidade': 'O aviso de privacidade tem a lista completa.',
+    },
+  },
+] as const) {
+  const path = ABOUT[language];
+  test(`${path} answers with its maker first, a page of the public site that no search engine is given`, async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page).toHaveTitle(`${title} · Proof of Calm`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
+    for (const [other, address] of Object.entries(ABOUT))
+      await expect(page.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute(
+        'href',
+        `https://proofofcalm.com${address}`,
+      );
+    // Its own words and not the lead's, the day in them with the spaces of any other text.
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).toContain(opens);
+    for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
+      expect(await (await request.get(map)).text(), map).not.toContain(`<loc>https://proofofcalm.com${path}</loc>`);
+    await expect(
+      page.getByRole('contentinfo').getByText('Proof of work. Proof of stake. Proof of calm.'),
+    ).toBeVisible();
+    await expect(page.locator('script')).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-look');
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+  });
+
+  test(`${path}: the maker stands over the rest on a phone and beside it from 900 px, and each way on is a target`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const heading = async (name: string) => {
+      const box = await page.getByRole('heading', { level: 2, name }).boundingBox();
+      return box ?? { x: 0, y: 0 };
+    };
+    const main = page.locator('main');
+    for (const { width, beside } of [
+      { width: 390, beside: false },
+      { width: 899, beside: false },
+      { width: 900, beside: true },
+      { width: 1280, beside: true },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [who, what] = [await heading(maker), await heading(first)];
+      if (beside) {
+        expect(Math.abs(who.y - what.y), `at ${width} px`).toBeLessThan(1);
+        expect(who.x, `at ${width} px`).toBeLessThan(what.x);
+      } else {
+        expect(who.x, `at ${width} px`).toBe(what.x);
+        expect(who.y, `at ${width} px`).toBeLessThan(what.y);
+      }
+      // The way to Privacy stands in a paragraph, which the test of targets passes by.
+      for (const [href, name] of Object.entries(leads)) {
+        const link = main.locator(`a[href="${href}"]`);
+        await expect(link).toHaveText(name);
+        const box = await link.boundingBox();
+        expect(box?.width, `the width of ${name} at ${width} px`).toBeGreaterThanOrEqual(TARGET);
+        expect(box?.height, `the height of ${name} at ${width} px`).toBeGreaterThanOrEqual(TARGET);
+      }
+    }
+  });
+}
 
 for (const { path, count, places } of ADDRESSES)
   for (const width of [360, 375])
@@ -381,6 +472,7 @@ for (const { path, whole } of [
   { path: KEEP.pt, whole: 'li h3' },
   { path: '/contact', whole: 'dd' },
   ...GUIDE.map((path) => ({ path, whole: 'td' })),
+  { path: ABOUT.pt, whole: 'h2' },
 ])
   test(`${path}: where large text leaves a line few letters, a long word takes a hyphen, but not in ${whole}, and a date breaks as other words do`, async ({
     page,

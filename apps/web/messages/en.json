@@ -38,6 +38,7 @@
     },
     "owner": {
       "name": "[Owner: full name or firm name]",
+      "firstName": "[Owner: first name]",
       "legalForm": "[Owner: legal form]",
       "address": "[Owner: establishment address, not a home address]",
       "email": "[Owner: contact e-mail]",
@@ -88,7 +89,8 @@
       },
       "prices": {
         "title": "Prices",
-        "p1": "{product} uses one price a day for each coin: the daily close in euros. It is worked out from Kraken’s and Bitstamp’s public data, or it is Kraken’s own close where only Kraken has one. No one can trade at these closes.",
+        "p1": "{product} uses one price a day for each coin: the daily close in euros. It is worked out from Kraken’s and Bitstamp’s public data, or it is Kraken’s own close where only Kraken has one.",
+        "close": "No one can trade at these closes.",
         "p2": "Where Kraken lists a coin in US dollars only, its close becomes euros at the European Central Bank’s reference rate.",
         "p3": "Any of these figures can be late, incomplete, or wrong."
       },
@@ -349,6 +351,42 @@
         "p1": "Authorities, the European Commission, and users can reach {product} about the Digital Services Act at <mail>{dsaEmail}</mail>, in Portuguese or English."
       }
     }
+  },
+  "about": {
+    "title": "About Proof of Calm",
+    "lead": "A private record of the crypto you bought: what you paid, what it is worth, and how long you have held it. The app opens on {date}.",
+    "description": "A private record of the crypto you buy. Proof of Calm is made by one person, and the app opens on {date}.",
+    "maker": {
+      "title": "Who makes it",
+      "p1": "I’m {firstName}, and I make Proof of Calm by myself."
+    },
+    "not": {
+      "title": "What it is not",
+      "p1": "An exchange, a wallet or an adviser. It holds no coins, places no orders, and never tells you whether to buy or sell."
+    },
+    "risk": {
+      "title": "The risk",
+      "p1": "Crypto can lose almost all its value, and stay there. Nobody pays you back if it does, and a tidy record does not change that."
+    },
+    "tax": {
+      "title": "Tax",
+      "p1": "The record will count the days and show the rule. It will not fill in a tax return. An accountant can, and the export will be made for one."
+    },
+    "leaves": {
+      "title": "What leaves this device"
+    },
+    "prices": {
+      "title": "Whose prices"
+    }
+  },
+  "leaves": {
+    "now": {
+      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, the record page on this site asks for them in the same way. As with any website, the company that hosts it sees your IP address."
+    },
+    "counts": "And we count how often some pages of the site are opened, without cookies and without knowing who you are.",
+    "answers": "The answers to one question about shares and ETFs, at the end of a page in Portuguese, are counted in the same way.",
+    "answersOnBoth": "The answers to one question about shares and ETFs, at the end of two pages in Portuguese, are counted in the same way.",
+    "privacy": "The privacy notice has the full list."
   },
   "help": {
     "title": "Help",
