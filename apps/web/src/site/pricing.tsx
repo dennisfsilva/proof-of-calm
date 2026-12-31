@@ -44,7 +44,7 @@ const Part = ({
   >
     <h2
       id={id}
-      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)]"
+      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-after-avoid"
     >
       {title}
     </h2>
@@ -145,7 +145,9 @@ export function PricingPage(): ReactNode {
         </div>
         <Part id="plus" title={t('inside.title')}>
           <div className="wrap-break-word pt-6.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:pt-10">
-            <h3 className="text-balance text-[length:min(1.375rem,9vw)]">{t('inside.document')}</h3>
+            <h3 className="text-balance text-[length:min(1.375rem,9vw)] print:break-after-avoid">
+              {t('inside.document')}
+            </h3>
             <p className="mt-1.5 text-pretty">{t('inside.p1')}</p>
           </div>
         </Part>
