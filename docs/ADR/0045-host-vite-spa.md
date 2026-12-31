@@ -2051,4 +2051,5 @@ D8) once `PUBLISH.display` is on.
   in its language, with no script and no `download`. They stand at the root, since a wrong address under `/pt` gets the
   Portuguese 404. A visitor in the United Kingdom gets the 451 page in their place, and both are closed to search engines
   (noindex). The worker takes a press on the link for the opening of a page: the network first, and the copy it kept
-  when there is none. The middleware does not count the files.
+  when there is none. With no copy either, a press without a network shows the offline page, and the list is one step
+  back. The middleware does not count the files.

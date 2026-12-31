@@ -18,7 +18,7 @@ not final.
 
 | | What is there |
 |---|---|
-| **The public site**, open to everyone; search engines are kept from the pages that name the owner (`apps/web/lib/site/pages.ts`) | Landing page · Pricing · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
+| **The public site**, open to everyone; search engines are kept from the pages that name the owner and from the two answers about shares and ETFs (`apps/web/lib/site/pages.ts`) | Landing page · Pricing · What to keep · A guide to Portugal's rule · Help · About · Terms, Privacy, Risk, Cookies, Contact |
 | **The app**, no account | **Home · Holdings · Transactions · Plan**, and **Add** as a button: Purchase, Sale, Transfer, with Import a file beside them |
 | Behind the gear | Settings, with Help and About. On a computer the three stand at the foot of the sidebar |
 | One step from Home | The large chart · What the colours say · A month in short · A year in review |
@@ -99,7 +99,7 @@ It shows the thing before it asks for anything. In order:
 - **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. Its first part says
   on which day a purchase turns 365 days old, with two dates worked out. It never answers for a reader's own case.
 - **One question** stands at the foot of these two in Portuguese: do you also hold shares or ETFs? Two links, Yes and
-  No, and nothing else is recorded (`docs/PRODUCT.md` §8).
+  No, each to a small page in Portuguese alone, and nothing else is recorded (`docs/PRODUCT.md` §8).
 - **Help and About** are the same words in the app and on the site. About carries the two legal statements and who makes
   it. The legal pages: `docs/LEGAL.md` §5.
 

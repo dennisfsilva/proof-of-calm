@@ -1,6 +1,6 @@
 # proof-of-calm
 
-Proof of Calm: a private long-view tracker for crypto that people buy to hold (ADR-0065; the name: ADR-0040). Every purchase in one place: what was invested against what it is worth, and how long each one has been held. The record stays on the person's own device, with no account. For people in Portugal first, in European Portuguese and English. Not an exchange, a broker, a wallet or an adviser. What runs is still M2's planner and M3's public page. M4 builds the look, then the public site, then the new app at `/app`, beside the planner and not out of it (`docs/ROADMAP.md` M4, ADR-0070 to ADR-0072).
+Proof of Calm: a private long-view tracker for crypto that people buy to hold (ADR-0065; the name: ADR-0040). Every purchase in one place: what was invested against what it is worth, and how long each one has been held. The record stays on the person's own device, with no account. For people in Portugal first, in European Portuguese and English. Not an exchange, a broker, a wallet or an adviser. What runs is still M2's planner and M3's public page, and beside them the new site's legal pages and What to keep. M4 builds the look, then the public site, then the new app at `/app`, beside the planner and not out of it (`docs/ROADMAP.md` M4, ADR-0070 to ADR-0072).
 
 ## Read first
 
