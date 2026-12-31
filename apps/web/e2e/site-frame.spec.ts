@@ -622,6 +622,20 @@ for (const { path, count, places } of ADDRESSES)
       expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
     });
 
+for (const path of CONTACT)
+  test(`${path}: at 320 px with the text at 200 % no name and no value runs past the list`, async ({ page }) => {
+    await page.goto(path);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await textAt(page, '200%');
+    const past = await page.locator('main dl').evaluate((list) => {
+      const edge = list.getBoundingClientRect().right + 0.05;
+      return [...list.querySelectorAll('dt, dd')]
+        .filter((part) => part.getBoundingClientRect().right > edge || part.scrollWidth > part.clientWidth)
+        .map((part) => part.textContent);
+    });
+    expect(past).toEqual([]);
+  });
+
 for (const { path, caption, columns } of [
   { path: '/privacy', caption: 'What leaves your device', columns: ['What', 'Who receives it', 'Kept for'] },
   {
