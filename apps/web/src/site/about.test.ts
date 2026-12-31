@@ -87,7 +87,7 @@ const WHOLE = {
       [
         'What leaves this device',
         [
-          'When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, the record page on this site asks for them in the same way. As with any website, the company that hosts it sees your IP address.',
+          'When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.',
           `${COUNTED.en} ${ANSWERS.en[0]}`,
           'The privacy notice has the full list.',
         ],
@@ -126,7 +126,7 @@ const WHOLE = {
       [
         'O que sai deste dispositivo',
         [
-          'Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, a página do registo deste site pede-os da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
+          'Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
           `${COUNTED['pt-PT']} ${ANSWERS['pt-PT'][0]}`,
           'O aviso de privacidade tem a lista completa.',
         ],
@@ -213,7 +213,9 @@ describe.each(LANGUAGES)('About in %s', (language) => {
     const ways = language === 'en' ? ['/terms', '/risk', '/privacy'] : ['/pt/termos', '/pt/risco', '/pt/privacidade'];
     expect(links(page(language, { ...owner(language), email: '[Owner: contact e-mail]' }))).toEqual(ways);
     expect(links(page(language, owner(language)))).toEqual(['mailto:hello@example.test', ...ways]);
-    expect(html).toMatch(/<p lang="en"[^>]*>Proof of work\. Proof of stake\. Proof of calm\.<\/p>/);
+    expect(words(/<p lang="en"[^>]*>(.*?)<\/p>/s.exec(html)?.[1] ?? '')).toBe(
+      'Proof of work. Proof of stake. Proof of calm.',
+    );
     const [here, ...others] = html.match(/<a [^>]*aria-current="page"[^>]*>/g) ?? [];
     expect(here).toContain(`href="${language === 'en' ? '/en/about' : '/pt/sobre'}"`);
     expect(others).toEqual([]);

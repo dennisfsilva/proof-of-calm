@@ -381,7 +381,7 @@
   },
   "leaves": {
     "now": {
-      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, the record page on this site asks for them in the same way. As with any website, the company that hosts it sees your IP address."
+      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address."
     },
     "counts": "And we count how often some pages of the site are opened, without cookies and without knowing who you are.",
     "answers": "The answers to one question about shares and ETFs, at the end of a page in Portuguese, are counted in the same way.",
