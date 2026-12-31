@@ -39,7 +39,7 @@ export function ownerValues(language: SiteLanguage): typeof messages.legal.owner
 }
 
 /** The line on a legal page's version: the date the owner publishes it, in English but in pt-PT. */
-export function LegalVersion({ className = 'text-13 text-ink-2' }: { className?: string }) {
+export function LegalVersion({ className }: { className: string }) {
   const language = useSiteLanguage();
   return (
     <p className={className} lang={englishLang(language, 'legal.version')}>

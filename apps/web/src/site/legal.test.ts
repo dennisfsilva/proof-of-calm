@@ -35,16 +35,12 @@ function main(name: SitePage): string {
 /** Markup as the text a person reads: tags dropped, spaces joined. */
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 
-/** The legal pages still in the planner's look: each asks for it (head.test.ts). */
-const OLD_LOOK = LEGAL.filter((name) => renderSitePage(name, ASSETS, data).includes('data-look="planner"'));
-/** What names a section: in the new look its heading carries its own id (long-text.tsx), on an old page a longer one. */
-const titleId = (name: LegalName, id: string) => (OLD_LOOK.includes(name) ? `${name}-${id}-title` : id);
-/** One section of a legal page by its id. */
-const pageSection = (name: LegalName, page: string, id: string) =>
-  page.match(new RegExp(`<section[^>]*aria-labelledby="${titleId(name, id)}"[^>]*>(.*?)</section>`))?.[1] ?? '';
+/** One section of a legal page by its id, which its heading carries (long-text.tsx). */
+const pageSection = (page: string, id: string) =>
+  page.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>(.*?)</section>`))?.[1] ?? '';
 
 /** One section of the Risk page by its id. */
-const section = (page: string, id: string) => pageSection('risk', page, id);
+const section = (page: string, id: string) => pageSection(page, id);
 
 type Owner = typeof messages.legal.owner;
 type OwnerState =
@@ -464,15 +460,15 @@ describe('the owner file and Contact (docs/LEGAL.md §5)', () => {
   it('Contact keeps #security, which security.txt names, and says what each section promises', () => {
     const page = main('contact');
     expect(page).toMatch(/<h2 id="security"[^>]*>Security<\/h2>/);
-    const security = pageSection('contact', page, 'security');
+    const security = pageSection(page, 'security');
     expect(security).toContain(href('/.well-known/security.txt'));
     expect(text(security)).toContain('We confirm within 72 hours that it arrived.');
     expect(text(security)).toContain('we take no legal action.');
-    expect(pageSection('contact', page, 'provider')).toMatch(
+    expect(pageSection(page, 'provider')).toMatch(
       /<dt[^>]*>Authorisation<\/dt><dd[^>]*>None is needed to keep a record<\/dd><\/div><\/dl>/,
     );
-    expect(pageSection('contact', page, 'privacy')).toContain(href('/privacy'));
-    expect(text(pageSection('contact', page, 'write'))).toContain('We cannot answer questions about your own taxes');
+    expect(pageSection(page, 'privacy')).toContain(href('/privacy'));
+    expect(text(pageSection(page, 'write'))).toContain('We cannot answer questions about your own taxes');
     expect(sectionIds('contact')).toEqual(['write', 'messages', 'provider', 'privacy', 'security', 'dsa']);
   });
 });
@@ -486,7 +482,7 @@ const sentences = (paragraph: string) => paragraph.split(/(?<=[.\]]) (?=[A-Z[])/
 
 describe('the wordings the review of the legal drafts changed (#255)', () => {
   it('Contact and security.txt name Portuguese and English, the languages the owner works in', () => {
-    const dsa = text(pageSection('contact', main('contact'), 'dsa'));
+    const dsa = text(pageSection(main('contact'), 'dsa'));
     expect(dsa).toContain(
       `about the Digital Services Act at ${messages.legal.owner.dsaEmail}, in Portuguese or English.`,
     );
@@ -508,7 +504,7 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       // Each changed paragraph by its section and index; the other pages' are held in their own tests.
       const changed = [['contact', 'dsa', [0]]] as const;
       for (const [name, id, indexes] of changed) {
-        const all = paragraphs(pageSection(name, page(name), id));
+        const all = paragraphs(pageSection(page(name), id));
         for (const index of indexes) {
           const paragraph = all[index] ?? '';
           expect(paragraph, `${name} ${id} p${index + 1}`).not.toBe('');

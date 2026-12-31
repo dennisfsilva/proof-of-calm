@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from 'react';
 
 // A table of facts in the long text of a page: three columns of words (docs/DESIGN.md §8). Under 600 px each row is a
-// block, its first cell in bold and each other cell after the name of its column.
+// block, its first cell in semibold and each other cell after the name of its column.
 
 export type FactsTableProps = {
   /** What a screen reader calls the table: the title of its section. */

@@ -6,8 +6,8 @@ import messages from '../messages/en.json';
 import portuguese from '../messages/pt-PT.json';
 
 // The site pages' messages: English, and pt-PT and German for the pages that are not public (ADR-0045, the Deviations
-// of 2026-11-18 and 2026-11-25). Each translation leaves the four legal pages' own objects in English, so a key it
-// lacks falls back to English and the page marks that text `lang="en"` (docs/CONTENT-STYLE.md §9).
+// of 2026-11-18 and 2026-11-25). German leaves the objects of the legal pages but Risk in English. A key that a
+// translation lacks falls back to English and the page marks that text `lang="en"` (docs/CONTENT-STYLE.md §9).
 
 /** Every UI language has a site file: one without fails the typecheck here. */
 export type SiteLanguage = UiLanguage;
