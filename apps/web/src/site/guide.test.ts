@@ -132,6 +132,14 @@ const render = (language: PageLanguage, guide = invented[language]) => {
   const html = renderToStaticMarkup(createElement(GuidePage, { guide, language }));
   return html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 };
+/** The English guide with one of its lines written otherwise. */
+const changed = (from: string, to: string) =>
+  (
+    readGuides({
+      [FILES.en]: TEXT.en.replaceAll(from, joined(to)),
+      [FILES['pt-PT']]: TEXT['pt-PT'],
+    }) as Required<Guides>
+  ).en;
 const text = (markup: string) =>
   markup
     .replace(/<[^>]+>/g, '')
@@ -205,6 +213,15 @@ describe('the page of the guide', () => {
     expect(text(quotes[0]?.[2] ?? '')).toBe('«O barco volta ao cais 2 horas antes da noite.»');
   });
 
+  it('keeps a link and the sign after it on one line: its words, and those joined to it, are one run of text', () => {
+    // A browser may break the line at the edge of a box, so words kept together by one would leave the sign alone.
+    expect(joined(page)).toContain(joined('>rule~2</a>'));
+    const links = changed('The rope stays on the boat.', 'See box~([2~b](https://example.test/2)/c~3), by~dusk.');
+    expect(section(render('en', links), 'g-days')).toMatch(
+      new RegExp(joined('>See box~\\(<a [^>]*>2~b</a>/c~3\\), <span class="inline-block">by dusk.</span></p>')),
+    );
+  });
+
   it('draws a table under the name of its section, with a link in a paragraph and nothing in an empty cell', () => {
     const table = /<table.*?<\/table>/.exec(section(page, 'g-two'))?.[0] ?? '';
     expect(text(/<caption[^>]*>(.*?)<\/caption>/.exec(table)?.[1] ?? '')).toBe('Two boats');
@@ -239,11 +256,27 @@ describe('the page of the guide', () => {
   });
 
   it('stops at an address that is no page of the site, and at a table that leads to a page which is not built', () => {
-    const wrong = (from: string, to: string) =>
-      readGuides({ [FILES.en]: TEXT.en.replaceAll(from, to), [FILES['pt-PT']]: TEXT['pt-PT'] }).en;
-    expect(() => render('en', wrong('/en#h-rope', '/en/ropes'))).toThrow('/en/ropes');
+    expect(() => render('en', changed('/en#h-rope', '/en/ropes'))).toThrow('/en/ropes');
     build('pricing', []);
-    expect(() => render('en', wrong('https://example.test/2', '/en/pricing'))).toThrow(/table on line \d+/);
+    expect(() => render('en', changed('https://example.test/2', '/en/pricing'))).toThrow(/table on line \d+/);
+  });
+
+  it.each([
+    ['answer', 'The [boat rules](https://example.test/rules) say so.'],
+    ['day of the check', 'We read the rules on {date:lastReviewed}.'],
+    ['ways on', 'Go to [the days](#g-days), or to [the oars](#g-oars).'],
+    ['general paragraph', 'This tells of a made-up village.'],
+    ['end', `Mind [the list](${SOURCES.en}) and the tide.`],
+  ])('stops where its %s leads to a page which is not built, since the page has no other', (_, line) => {
+    build('pricing', []);
+    const guide = changed(line, 'It leads to [the price](/en/pricing).');
+    expect(() => render('en', guide)).toThrow(/paragraph on line \d+ links a page that is not built/);
+  });
+
+  it('stops at an open question when no heading has the address its first mark leads to', () => {
+    expect(() => render('en', changed('#g-open', '#g-other'))).toThrow('no section #g-open');
+    const settled = changed('**Open** in the rules', 'Clear in the rules');
+    expect(render('en', settled)).toContain('<a href="#g-open">Open</a>');
   });
 
   it('asks about shares and ETFs last on the Portuguese page, and not on the English one', () => {
@@ -261,7 +294,9 @@ describe('the page of the guide', () => {
   });
 
   it('is described in search by its lead, as plain words', () => {
-    expect(guideDescription(invented.en)).toBe('A boat goes back by dusk. The boat rules say so.');
+    expect(guideDescription(invented.en, 'en')).toBe('A boat goes back by dusk. The boat rules say so.');
+    const dated = changed('A boat goes back by dusk.', 'By {date:lastReviewed} a boat was back by dusk.');
+    expect(text(guideDescription(dated, 'en'))).toBe('By 2 March 2026 a boat was back by dusk. The boat rules say so.');
   });
 });
 

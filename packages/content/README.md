@@ -125,11 +125,11 @@ GitHub's other constructs, each refused.
 |---|---|---|
 | Front matter | `country`, `lastReviewed`, `nextReviewDue`, `reviewedBy`, no quotes | the review dates mean what they mean in a profile, and the same checks read them |
 | Title | `# Title`, once, first | the page's heading |
-| Opening | four paragraphs: the answer in short, the day of the check, the ways on from there, and that the page speaks in general | the page gives each its own place, so none may be missing |
+| Opening | four paragraphs: the answer in short, the day of the check, the ways on from there, and that the page speaks in general | the page gives each its own place, so none may be missing, and one that links a page not built stops the build |
 | Section | `## Title <!-- #id -->` | the index names every section; GitHub hides the comment, and the id stays when the title changes |
 | Heading in a section | `### Title <!-- #id -->`, or `<!-- #id, index -->` where the index names it | the index stays short |
 | Paragraph | one line, an empty line before the next block | a change shows as one line in a pull request |
-| Open question | a paragraph that opens with `**Open**`, in Portuguese `**Em aberto**` | the page marks what the law leaves open |
+| Open question | a paragraph that opens with `**Open**`, in Portuguese `**Em aberto**` | the page marks what the law leaves open; its first mark leads to the heading with the id `g-open`, so a text with an open question has that heading, and without it the build stops |
 | Quotation | `> «…»`, one line, `[…]` for words left out | the law speaks Portuguese in both files, so each is checked as Portuguese |
 | Table | a head, `\| --- \| --- \| --- \|`, and rows, always three columns; a cell may be empty | both tables have that shape, and a missing cell is then a slip |
 | Link | `[text](https://…)` with the address as a browser writes it, `[text](/en/…)`, in the Portuguese file `[text](/pt/…)`, for a page of this site, `[text](#id)` for a heading | an outside address is on the allow-list and stands under Sources too |

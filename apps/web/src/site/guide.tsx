@@ -39,6 +39,18 @@ function shown(block: GuideBlock): boolean {
   return block.kind !== 'text' || allBuilt(block.text);
 }
 
+/** A paragraph the page has a place of its own for, so it cannot do without it. */
+function needed(block: GuideBlock): GuideBlock {
+  if (shown(block)) return block;
+  throw new Error(
+    `the guide's paragraph on line ${block.line} links a page that is not built, and it cannot be left out`,
+  );
+}
+
+/** A text's plain words, with the day of the check where the text asks for it. */
+const dated = (words: string, { lastReviewed }: Guide, language: PageLanguage) =>
+  words.replaceAll(CHECKED_DAY, longDate(language)(lastReviewed as CalendarDate));
+
 /** A paragraph that is one link and nothing else, as the sources are. */
 const onlyLink = (block: GuideBlock) =>
   block.kind === 'text' && block.text.length === 1 && typeof block.text[0] === 'object';
@@ -55,19 +67,25 @@ function grouped(blocks: readonly GuideBlock[]): GuideBlock[][] {
 }
 
 export function GuidePage({ guide, language }: GuideProps): ReactNode {
-  const day = longDate(language)(guide.lastReviewed as CalendarDate);
   const parts = guide.sections.flatMap((section) => [section, ...section.under]);
   const inOrder = [guide.lead, guide.checked, guide.ways, guide.general, ...parts.flatMap(({ blocks }) => blocks)];
   const firstOpen = inOrder.find((block) => block.kind === 'text' && block.open !== undefined && shown(block));
+  if (firstOpen && !parts.some(({ id }) => `#${id}` === OPEN_SECTION)) {
+    throw new Error(
+      `the guide has an open question on line ${firstOpen.line}, and no section ${OPEN_SECTION} on what is open`,
+    );
+  }
 
   const words = (text: GuideText): ReactNode =>
     text.map((piece, index) => {
-      if (typeof piece === 'string')
-        return <Fragment key={index}>{unbroken(piece.replaceAll(CHECKED_DAY, day))}</Fragment>;
+      if (typeof piece === 'string') {
+        const links = { linkBefore: index > 0, linkAfter: index < text.length - 1 };
+        return <Fragment key={index}>{unbroken(dated(piece, guide, language), links)}</Fragment>;
+      }
       const away = piece.href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' };
       return (
         <a key={index} href={piece.href} {...away}>
-          {unbroken(piece.text)}
+          {piece.text}
         </a>
       );
     });
@@ -142,18 +160,18 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
     <SiteFrame page="guide" language={language}>
       <PageMain
         title={guide.title}
-        lead={paragraph(guide.lead)}
+        lead={paragraph(needed(guide.lead))}
         note={
           <div className={`${LINKS} wrap-break-word text-pretty`}>
-            <p className="text-ink-2 text-small">{paragraph(guide.checked)}</p>
-            <p className="mt-3 text-long">{paragraph(guide.ways)}</p>
+            <p className="text-ink-2 text-small">{paragraph(needed(guide.checked))}</p>
+            <p className="mt-3 text-long">{paragraph(needed(guide.ways))}</p>
           </div>
         }
         aside={<OnThisPage sections={sections} language={language} />}
       >
-        <LongText before={<p>{paragraph(guide.general)}</p>} sections={sections} />
+        <LongText before={<p>{paragraph(needed(guide.general))}</p>} sections={sections} />
         <div className={`${LINKS} mt-14 border-line border-t pt-5 print:mt-4 print:pt-3`}>
-          <p className={CLOSING}>{paragraph(guide.end)}</p>
+          <p className={CLOSING}>{paragraph(needed(guide.end))}</p>
         </div>
         {language === 'pt-PT' && <SharesQuestion />}
       </PageMain>
@@ -162,5 +180,8 @@ export function GuidePage({ guide, language }: GuideProps): ReactNode {
 }
 
 /** What a search engine says under the title: the guide's first sentences, as plain words. */
-export const guideDescription = ({ lead }: Guide) =>
-  lead.kind === 'text' ? lead.text.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('') : '';
+export function guideDescription(guide: Guide, language: PageLanguage): string {
+  if (guide.lead.kind !== 'text') return '';
+  const words = guide.lead.text.map((piece) => (typeof piece === 'string' ? piece : piece.text));
+  return dated(words.join(''), guide, language);
+}

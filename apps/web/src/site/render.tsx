@@ -275,7 +275,7 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes'
     if (guide === undefined)
       throw new Error(`the guide is built and has no text in ${language} (packages/content/guides)`);
     const body = <GuidePage guide={guide} language={language} />;
-    return { title: guide.title, description: guideDescription(guide), look: 'site', page: 'guide', body };
+    return { title: guide.title, description: guideDescription(guide, language), look: 'site', page: 'guide', body };
   },
   'answer-yes': () => answered('yes'),
   'answer-no': () => answered('no'),

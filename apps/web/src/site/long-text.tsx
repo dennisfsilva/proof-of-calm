@@ -18,18 +18,24 @@ const TEXT =
 export const BULLETS = 'flex max-w-[29.5em] list-disc flex-col ps-[1.25em] marker:text-ink-3';
 /**
  * The look of a link inside a sentence, for the element that holds the text, with the faint underline of a link on a line
- * of its own. Words that `unbroken` keeps together take the underline again: it does not reach into them by itself.
+ * of its own.
  */
 export const LINKS =
-  '[&_a]:underline [&_a]:decoration-[1.5px] [&_a]:decoration-current/42 [&_a]:underline-offset-[0.24em] [&_a:hover]:decoration-current [&_a_span]:[text-decoration:inherit]';
+  '[&_a]:underline [&_a]:decoration-[1.5px] [&_a]:decoration-current/42 [&_a]:underline-offset-[0.24em] [&_a:hover]:decoration-current';
 
 /**
  * A name or a date joined by no-break spaces stays on one line while a line holds it. Where large text leaves no such
- * line, it breaks between its words: with the no-break spaces themselves it would break inside one. A no-break space at
- * the text's start or end stays: it joins the word there to the link beside it.
+ * line, it breaks between its words: with the no-break spaces themselves it would break inside one.
+ *
+ * A browser may break the line at the edge of such a box, whatever stands there, so a box has a space or the end of the
+ * text on each side. Words that touch a link keep their no-break spaces, and so do the words of a link, which a comma or
+ * a bracket may follow: `linkBefore` and `linkAfter` say that a link stands beside the text.
  */
-export const unbroken = (text: string) =>
-  text.split(/([^ \u00a0]+(?:\u00a0[^ \u00a0]+)+)/).map((part, index) =>
+export const unbroken = (text: string, { linkBefore = false, linkAfter = false } = {}) => {
+  const starts = linkBefore ? '(?<= )' : '(?<![^ ])';
+  const ends = linkAfter ? '(?= )' : '(?![^ ])';
+  const joined = new RegExp(`${starts}([^ \\u00a0]+(?:\\u00a0[^ \\u00a0]+)+)${ends}`);
+  return text.split(joined).map((part, index) =>
     index % 2 === 1 ? (
       <span key={index} className="inline-block">
         {part.replaceAll('\u00a0', ' ')}
@@ -38,6 +44,7 @@ export const unbroken = (text: string) =>
       part
     ),
   );
+};
 
 /**
  * A heading of the second level, for the body of a section: 28 px under what stands before it and 8 px over its text. It
