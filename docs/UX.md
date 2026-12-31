@@ -94,7 +94,8 @@ It shows the thing before it asks for anything. In order:
   nothing can be bought it says so beside the price. "Before you sell" stays off the page until its legal read is clear
   (`docs/PRODUCT.md` §6), and then says "At first in Portugal only".
 - **What to keep.** What a person needs from each exchange before the tax season, as a list one can tick, ending in the
-  import or in a first purchase.
+  import or in a first purchase. A button prints it on two sheets of A4, with the ticks as they stand; before the app
+  opens, a link gives a calendar file of that day.
 - **The guide.** One long, dated and sourced page on how Portugal taxes crypto, in general terms. Its first part says
   on which day a purchase turns 365 days old, with two dates worked out. It never answers for a reader's own case.
 - **One question** stands at the foot of these two in Portuguese: do you also hold shares or ETFs? Two links, Yes and

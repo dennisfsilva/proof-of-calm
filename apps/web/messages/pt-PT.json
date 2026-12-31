@@ -345,7 +345,8 @@
     "lead": "Primeiro, um ficheiro com o histórico completo de cada corretora. Pode já trazer boa parte do resto: a lista serve para ver o que falta.",
     "warm": "Dá trabalho uma vez. Depois é só juntar mais um ano.",
     "checked": "As regras do IRS em que esta lista se baseia foram verificadas a {date}.",
-    "ticks": "As marcas desaparecem quando fechas a página.",
+    "ticks": "As marcas desaparecem quando fechas a página. Para ficares com a lista, imprime-a: são duas folhas.",
+    "print": "Imprimir a lista",
     "exchange": {
       "title": "De cada corretora",
       "history": {

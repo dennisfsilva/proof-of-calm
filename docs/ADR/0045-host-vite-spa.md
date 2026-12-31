@@ -2018,7 +2018,7 @@ D8) once `PUBLISH.display` is on.
 ## Deviations recorded on 2026-12-31
 
 - **2026-12-31, What to keep is built**, at `/en/what-to-keep` and `/pt/o-que-guardar-para-o-irs` (M4, #879), in the new
-  look, with the canonical and `hreflang` links that come with it. It has no script and stores nothing. The middleware
+  look, with the canonical and `hreflang` links that come with it. It stores nothing, and its one script is the print island of the last entry below. The middleware
   counts it from its first day, each language on its own, so its two addresses stand in the matcher of
   `apps/web/middleware.ts`. It is closed to search engines (noindex) until the public site opens. No German page is
   built.
@@ -2043,3 +2043,12 @@ D8) once `PUBLISH.display` is on.
   - **They leave by one line**, `ANSWERS_BUILT` in `apps/web/lib/site/pages.ts`: emptied, it takes away the question, the
     two pages, their counts and what Privacy says of them. The tests then name the lists written out by hand that
     must follow, the matcher of `apps/web/middleware.ts` first.
+- **2026-12-31, What to keep has a button that prints it, and a calendar file of the day the app opens** (M4, #879). The
+  boot script loads one more island, `apps/web/src/site/islands/print.ts`: it shows the button and calls the browser's
+  own print. Without scripts the button is not there, and the sentence beside it still says how to keep the list. The two
+  inline scripts are the ones hashed before, so the policy is the same. The build writes two iCalendar files,
+  `/1-april-2027.ics` and `/1-de-abril-de-2027.ics`, from `apps/web/lib/site/opening.ts`, each a plain link on the page
+  in its language, with no script and no `download`. They stand at the root, since a wrong address under `/pt` gets the
+  Portuguese 404. A visitor in the United Kingdom gets the 451 page in their place, and both are closed to search engines
+  (noindex). The worker takes a press on the link for the opening of a page: the network first, and the copy it kept
+  when there is none. The middleware does not count the files.

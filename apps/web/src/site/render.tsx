@@ -1,7 +1,7 @@
 // The prerender entry (ADR-0045 §6): `scripts/build.ts` builds this file with `vite build --ssr`,
 // imports the result and writes one HTML file per site page, each with the head of `head.ts` and
-// no script but the theme script on the offline page and the boot script of the holding-date, record and keep islands. The
-// manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
+// no script but the theme script on the offline page and the boot script of the holding-date, record, keep and
+// print islands. The manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
 // and render at the build's day (ADR-0045 Deviations of 2026-11-15); the record and keep pages also live under /pt/ in
 // pt-PT, each page's prefix giving its language (ADR-0045 Deviations of 2026-12-09). `/` is the English record page in
 // place, without a canonical link and out of search (ADR-0045 Deviations of 2026-12-11).
@@ -114,9 +114,13 @@ const PRECACHED: ReadonlySet<SitePage> = new Set(['~offline']);
 
 /**
  * What `scripts/bundle-islands.ts` built: the boot script's fixed text (`BOOT_SCRIPT`, hashed in the CSP) and each
- * island's URL, which the boot script loads from its `data-entry`. Without them the holding-date, record and keep pages are static.
+ * island's URL, which the boot script loads from its `data-entry`. Without them their pages are static. `print` is
+ * What to keep's; `keep` belongs to "Keep this record".
  */
-export type SiteIslands = { boot: string; entries: { 'holding-date': string; record: string; keep?: string } };
+export type SiteIslands = {
+  boot: string;
+  entries: { 'holding-date': string; record: string; keep?: string; print?: string };
+};
 
 /** What the public pages read: every Learn module, every listed country at the build's day, the record page's coins, and that day. */
 export type SiteData = {
@@ -306,7 +310,9 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'answer-yes' | 'answer
     if (data === undefined) throw new Error('keep renders from the loaded site data');
     const t = siteTranslator('keep', language);
     const body = <KeepPage language={language} reviewed={data.reviewed} />;
-    return { title: t('title'), description: t('description'), look: 'site', page: 'keep', body };
+    const { boot, entries } = data.islands ?? {};
+    const island = boot !== undefined && entries?.print !== undefined && { island: { boot, entry: entries.print } };
+    return { title: t('title'), description: t('description'), look: 'site', page: 'keep', body, ...island };
   },
   'answer-yes': () => answered('yes'),
   'answer-no': () => answered('no'),

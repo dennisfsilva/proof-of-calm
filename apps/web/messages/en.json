@@ -354,7 +354,8 @@
     "lead": "First, one file with the full history from each exchange. It may already hold much of the rest: the list is there to see what is missing.",
     "warm": "It is a chore once. After that you only add the latest year.",
     "checked": "The Portuguese tax rules behind this list were checked on {date}.",
-    "ticks": "The ticks go when you close the page.",
+    "ticks": "The ticks go when you close the page. To keep the list, print it: two sheets.",
+    "print": "Print the list",
     "exchange": {
       "title": "From each exchange",
       "history": {

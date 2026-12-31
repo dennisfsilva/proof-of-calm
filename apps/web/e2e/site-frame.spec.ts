@@ -3,9 +3,9 @@ import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
-// legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, and the
-// two answers about shares and ETFs, whose flows are in question.spec.ts: each answers with no script, and at 320 px
-// with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
+// legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, its script
+// among them, and the two answers about shares and ETFs, whose flows are in question.spec.ts. The others answer with no
+// script. At 320 px with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
 const CONTACT = ['/contact', '/pt/contacto'];

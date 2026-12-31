@@ -16,6 +16,7 @@ import { siteTranslator } from '../../lib/site-messages';
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
 // public pages, so a link appears on every page once its page is built, and a row of links that has none is not there.
 // Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
+// On paper only the site's name stays of the two, all text is in ink, and the lines are the darker ones.
 
 type FrameLink = { href: string; label: string; current?: boolean; className?: string };
 
@@ -97,12 +98,12 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
     </TextLink>
   );
   return (
-    <div className="flex min-h-screen flex-col min-[56.25rem]:[--pad:3.5rem]">
-      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21">
+    <div className="flex min-h-screen flex-col print:block print:min-h-0 min-[56.25rem]:[--pad:3.5rem] print:[--ink-2:var(--ink)] print:[--line:var(--line-2)]">
+      <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 px-pad pt-1 min-[56.25rem]:min-h-21 print:min-h-0 print:px-0 print:pt-0 print:pb-3.5">
         <a
           href={frontPage(language)}
           aria-current={page === 'landing' ? 'page' : undefined}
-          className="inline-flex min-h-target items-center gap-2.5 font-serif font-strong text-lead tracking-heading no-underline max-[372px]:gap-1.5 max-[372px]:text-body"
+          className="inline-flex min-h-target items-center gap-2.5 font-serif font-strong text-lead tracking-heading no-underline max-[372px]:gap-1.5 max-[372px]:text-body print:min-h-0"
         >
           <Mark size={30} />
           {BRAND.name}
@@ -110,7 +111,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
         {(first.length > 0 || !alone) && (
           <nav
             aria-label={t('frame.nav')}
-            className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7"
+            className="flex flex-wrap gap-x-4.5 max-[372px]:gap-x-3 min-[56.25rem]:gap-x-7 print:hidden"
           >
             <Links quiet links={first} />
             {!alone && otherLanguage(HEADER_LINK)}
@@ -118,7 +119,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
         )}
       </header>
       {children}
-      <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10">
+      <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10 print:hidden">
         <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto] min-[56.25rem]:items-center">
           <div>
             {motto && (
