@@ -2,6 +2,7 @@ import type { StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
+import { drawnAlike } from '#lib/alike.testing';
 import { twoFrames } from '#lib/picture.testing';
 import { scriptStrip } from '#lib/script-strip';
 import { scriptWorth, type WorthGiven } from '#lib/script-worth';
@@ -184,13 +185,6 @@ export const ChartDrawnAgain = {
   ),
 };
 
-/** An element with all that is in it: every tag, attribute and text. */
-const tree = (part: Element): unknown => [
-  part.tagName,
-  Object.fromEntries([...part.attributes].map(({ name, value }) => [name, value])),
-  part.childElementCount > 0 ? [...part.children].map(tree) : part.textContent,
-];
-
 /** React's picture and the script's, one under the other in a part of this width. */
 const pair = (width: number, react: ReactElement, script: BuiltProps['script'], at: number) => (
   <div key={`${width} ${at}`} data-testid="pair" style={{ width }}>
@@ -205,7 +199,7 @@ async function areAlike(at: HTMLElement, picture: string, isDrawn: (root: HTMLEl
   const both = [...at.querySelectorAll<HTMLElement>(`[data-slot="${picture}"]`)] as [HTMLElement, HTMLElement];
   await expect(both).toHaveLength(2);
   await waitFor(() => expect(both.map(isDrawn)).toEqual([true, true]));
-  await waitFor(() => expect(tree(both[1])).toEqual(tree(both[0])));
+  await drawnAlike(both[1], both[0]);
   return both;
 }
 
@@ -331,8 +325,8 @@ export const ShownLater: StoryObj = {
     host.classList.remove('hidden');
     await waitFor(() => expect([stripIsDrawn(strip), chartIsDrawn(chart)]).toEqual([true, true]));
     const [reactStrip, reactChart] = inPage(canvas.getByTestId('react'));
-    await waitFor(() => expect(tree(strip)).toEqual(tree(reactStrip)));
-    await waitFor(() => expect(tree(chart)).toEqual(tree(reactChart)));
+    await drawnAlike(strip, reactStrip);
+    await drawnAlike(chart, reactChart);
 
     // Told once more with nothing new, the chart leaves its picture alone.
     const before = chart.querySelector('svg > svg');
