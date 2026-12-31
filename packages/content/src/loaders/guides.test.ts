@@ -14,7 +14,7 @@ function read(path: string, source: string): Guide {
 }
 
 const GRAMMAR =
-  'is not read in a comment; write T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two';
+  'is not read in a comment; write T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two; figures, acronyms and signs go in ( )';
 
 const refused = (source: string, path = EN) => {
   const result = parseGuide(path, source);
