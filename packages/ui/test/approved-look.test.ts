@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { contrast } from './colour';
+import { contrast, hexToLinear } from './colour';
 import { type Context, cascade, resolve } from './tokens';
 
 // The approved look (docs/BRAND.md §4) as src/styles/tokens.css holds it, and the base layer both looks share.
@@ -86,6 +86,19 @@ describe('the approved look’s tokens', () => {
     const chosen = cascade(sheets, { theme: 'dark', system: 'light', width: 360, oklch: true });
     expect(chosen).toEqual(LOOKS.night);
     expect(cascade(sheets, { theme: 'light', system: 'dark', width: 360, oklch: true })).toEqual(LOOKS.day);
+  });
+
+  // Browsers leave the ground out, so ink made for the night would stand on white paper.
+  it.each([
+    ['the system is dark', { system: 'dark' }],
+    ['the reader chose the dark look', { system: 'light', theme: 'dark' }],
+  ] as const)('on paper every token is the day’s, also when %s', (_, dark) => {
+    const paper = cascade(sheets, { ...dark, width: 360, oklch: true, paper: true });
+    const onWhite = (name: string) => contrast(resolve(paper, name), hexToLinear('#ffffff'));
+    const lines = ['--ink', '--line-2'].filter((name) => onWhite(name) < 3);
+    const words = ['--ink', '--ink-2', '--ink-3'].filter((name) => onWhite(name) < 4.5);
+    expect({ lines, words }).toEqual({ lines: [], words: [] });
+    expect(paper).toEqual(LOOKS.day);
   });
 
   it('no type step is under 12.5 px, and each of the fourteen has its leading and its tracking', () => {
@@ -212,8 +225,13 @@ describe('a planner page’s base layer resolves to what it did (ADR-0071 item 3
     const now = { ...family, ...rules.get(selector) };
     for (const system of ['light', 'dark'] as const)
       for (const chosen of [{}, { theme: 'light' }, { theme: 'dark' }] as const)
-        for (const oklch of [true, false]) {
-          const page: Context = { look: 'planner', system, ...chosen, width: 360, oklch, tabBar: true };
+        for (const [oklch, paper] of [
+          [true, false],
+          [false, false],
+          [true, true],
+          [false, true],
+        ] as const) {
+          const page: Context = { look: 'planner', system, ...chosen, width: 360, oklch, tabBar: true, paper };
           const before = cascade(read('./fixtures/planner-tokens.css.txt'), page);
           const after = cascade(sheets, page).set('--font-sans', sans);
           const each = (body: Record<string, string>, tokens: Map<string, string>) =>

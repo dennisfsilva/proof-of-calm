@@ -23,6 +23,14 @@ export function hexToLinear(hex: string): Rgb {
   return [r ?? 0, g ?? 0, b ?? 0];
 }
 
+/** An opaque colour as a computed style writes it, `rgb(36, 18, 47)`, to linear RGB. */
+export function rgbToLinear(css: string): Rgb {
+  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(css);
+  if (match === null) throw new Error(`not an opaque rgb() colour: ${css}`);
+  const [r, g, b] = match.slice(1).map((channel) => toLinear(Number(channel) / 255));
+  return [r ?? 0, g ?? 0, b ?? 0];
+}
+
 export function linearToHex(rgb: Rgb): string {
   return `#${rgb
     .map((channel) =>

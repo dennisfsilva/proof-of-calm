@@ -102,8 +102,11 @@ Rules:
   what makes the hex values serve browsers without `oklch()`. In both looks dark tokens are declared twice, under
   `@media (prefers-color-scheme: dark)` guarded
   by `:root:not([data-theme="light"])` and under `:root[data-theme="dark"]`, so the in-app toggle
-  wins both ways; `theme.css` maps them inside `@theme inline` to Tailwind colours under shadcn's
-  names (`--color-background` and `--color-foreground`; `--color-card`, `--color-popover`,
+  wins both ways. In the approved look both ask for a screen, so on paper it always has its light tokens, dark on
+  white, whatever the screen wears, and the page for the United Kingdom does the same; the planner prints as it always
+  did (`packages/ui/test/approved-look.test.ts` and `packages/ui/test/planner-look.test.ts` hold both).
+  `theme.css` maps the tokens inside `@theme inline` to Tailwind colours under shadcn's names
+  (`--color-background` and `--color-foreground`; `--color-card`, `--color-popover`,
   `--color-primary`, `--color-secondary`, `--color-muted` and `--color-accent`, each with its
   `-foreground`; `--color-destructive`, `--color-border`, `--color-input`, `--color-ring`), and shadcn's `--radius`
   stands in `planner.css`; the dark variant is
@@ -580,11 +583,11 @@ yet. Each one's stories show it in every state built, in light and dark.
   24 px on the first line of words, the `name` at 600 in the size of the row's text, and under it the `detail`, why it
   is there, in `text-small` and `ink-2`. A press anywhere in the row ticks it, and the checkbox itself is 44 px. The
   box has a `line-2` edge; ticked, it is filled with `ink` and holds a check in `on-ink`. The check is there or it is
-  not, so the two differ in forced colours too; on paper the fill goes and the check is `ink`. The focus ring goes
-  round the box. The box and the gap keep their size when the text grows. The `name` is the checkbox's name and the
-  `detail` its description, so a screen reader says what the row is and whether it is ticked before it says why. The
-  browser does not bring old ticks back on a reload (`autocomplete="off"`). The caller owns the list and the line
-  under the last row.
+  not, so the two differ in forced colours too; on paper the fill goes and the check is `ink`, the light look's even
+  when the screen is dark (§3). The focus ring goes round the box. The box and the gap keep their size when the text
+  grows. The `name` is the checkbox's name and the `detail` its description, so a screen reader says what
+  the row is and whether it is ticked before it says why. The browser does not bring old ticks back on a reload
+  (`autocomplete="off"`). The caller owns the list and the line under the last row.
 - **YearTable**: the years of purchase, each with what was invested and what that is worth today, and a last line for
   all of them under a line of 1.5 px in `ink`. A swatch of 8 by 18 px has the shade of the year's age, for the eye
   only. The caller gives all the words, the table's name among them, which is read out and not drawn. In a place

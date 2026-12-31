@@ -43,15 +43,18 @@ const contexts: Context[] = THEMES.flatMap((theme) =>
     [360, 1280].flatMap((width) =>
       MOTIONS.flatMap((motion) =>
         [true, false].flatMap((oklch) =>
-          [true, false].map((tabBar) => ({
-            look: 'planner' as const,
-            ...theme,
-            system,
-            width,
-            ...motion,
-            oklch,
-            tabBar,
-          })),
+          [true, false].flatMap((tabBar) =>
+            [true, false].map((paper) => ({
+              look: 'planner' as const,
+              ...theme,
+              system,
+              width,
+              ...motion,
+              oklch,
+              tabBar,
+              paper,
+            })),
+          ),
         ),
       ),
     ),
@@ -60,8 +63,8 @@ const contexts: Context[] = THEMES.flatMap((theme) =>
 const sorted = (tokens: Map<string, string>) => Object.fromEntries([...tokens].sort(([a], [b]) => a.localeCompare(b)));
 
 describe('the planner’s look (ADR-0071 item 3)', () => {
-  it('every token of the planner computes to what it was on 29 December 2026', () => {
-    expect(contexts).toHaveLength(144);
+  it('every token of the planner and its colour scheme are what they were on 29 December 2026, on paper too', () => {
+    expect(contexts).toHaveLength(288);
     for (const context of contexts) {
       const before = cascade(frozen, context);
       const now = cascade(today, context);
@@ -112,7 +115,7 @@ describe('the cascade the comparison rests on', () => {
       ':root[data-look="other"] { --a: 1; }',
       ':root, body { --a: 1; }',
       ':root { &[data-theme="dark"] { --a: 1; } }',
-      '@media print { :root { --a: 1; } }',
+      '@media speech { :root { --a: 1; } }',
       ':root { --a: 1 !important; }',
     ]) {
       expect(() => cascade(css, page), css).toThrow();
