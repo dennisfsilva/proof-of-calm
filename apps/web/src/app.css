@@ -1,11 +1,17 @@
 /*
- * The planner's stylesheet in the web host: the shared sheet of packages/ui with the planner's files only,
- * the self-hosted faces (ADR-0045 §7) and the product's components as a Tailwind source, so their utilities
- * are compiled here. Vite's root is read as well, so the new app's document is left out by name.
+ * The planner's stylesheet in the web host, which the site's pages in the planner's look load as well: the shared
+ * sheet of packages/ui with the planner's files only, the self-hosted faces (ADR-0045 §7) and the product's
+ * components as a Tailwind source, so their utilities are compiled here. Of this package it reads the planner's
+ * document and entry and the files those pages are made of, and no others, so that a page in the approved look adds
+ * nothing to it. Tailwind reads Vite's root by itself: the folder is left out first and the files are let back in,
+ * since the other way round none of them is read. stylesheets.test.ts holds the list to what the pages import.
  */
 @import "@proofofcalm/ui/globals.css";
 @import "@proofofcalm/ui/styles/planner-sources.css";
 @import "@proofofcalm/ui/styles/fonts.css";
 @source "../../../packages/app/src";
 @source not "../../../packages/app/src/**/*.{stories,test}.{ts,tsx}";
-@source not "../app.html";
+@source not "../";
+@source "../planner.html";
+@source "./main.tsx";
+@source "./site/{document,doors,layout,offline,plain-pages,record,record-keep,render,trust}.tsx";
