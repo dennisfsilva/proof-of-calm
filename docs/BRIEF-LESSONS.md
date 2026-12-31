@@ -1827,3 +1827,10 @@ the build prompt.
 - What no source settles gets one form and one place: a line that begins with "Open" at the end of its section, and whom to
   ask. Told as "the texts do not say", it stood about fifteen times on the page and closed it with nineteen doubts, and a
   worried reader left with more questions than they had brought (session 8, #879, 2026-12-31).
+- An agent that reads whole codes of law keeps them in view at every later step, and that is what it costs: five of them
+  took about half the tokens of the run that wrote the guide's text. One question, one agent, one short report, and a new agent for the
+  next question. A law is fetched and turned into text once, by the session, and the agent gets the file and searches it
+  (session 8, #879, 2026-12-31).
+- What waits for something outside, such as a law that has to come out, is watched by a script that asks the official feed
+  every ten minutes and ends when it is there. The budget law for 2027 was seen eight minutes after it was published, and
+  the guide was checked against it before the owner got to read it (session 8, #879, 2026-12-31).
