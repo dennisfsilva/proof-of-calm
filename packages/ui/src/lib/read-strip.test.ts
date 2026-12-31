@@ -331,6 +331,14 @@ describe('the end', () => {
     strip.destroy();
     expect(show).not.toHaveBeenCalled();
   });
+
+  it('is the last the page hears, when the page itself brings it as a key raises a stripe', () => {
+    link(4).focus();
+    show.mockImplementationOnce(() => strip.destroy());
+    key('ArrowLeft');
+    expect(show.mock.calls).toEqual([[4], [3], [null]]);
+    expect(up()).toBeNull();
+  });
 });
 
 it('hears nothing once it has ended', () => {
