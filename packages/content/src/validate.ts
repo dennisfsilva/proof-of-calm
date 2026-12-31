@@ -63,13 +63,30 @@ function hostAllowed(url: string, domains: readonly string[]): boolean {
   return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
-function sourceProblems(path: string, sources: readonly Source[], domains: readonly string[]): Problem[] {
+/** One problem per address that is not https or not on `domains`. */
+export function sourceProblems(path: string, sources: readonly Source[], domains: readonly string[]): Problem[] {
   const problems: Problem[] = [];
   for (const source of sources) {
     if (!source.url.startsWith('https://')) problems.push({ path, code: 'insecure-source', detail: source.url });
     else if (source.kind !== 'secondary' && !hostAllowed(source.url, domains)) {
       problems.push({ path, code: 'source-not-allowed', detail: source.url });
     }
+  }
+  return problems;
+}
+
+/** Published once the owner has read it, and no more than twelve months past its next review. */
+export function reviewProblems(
+  path: string,
+  review: { readonly reviewedBy: string; readonly nextReviewDue: string },
+  today: string,
+): Problem[] {
+  const problems: Problem[] = [];
+  if (review.reviewedBy !== 'owner') {
+    problems.push({ path, code: 'agent-draft', detail: 'the owner sets reviewedBy to owner after the review' });
+  }
+  if (review.nextReviewDue < monthsBefore(today, STALE_MONTHS)) {
+    problems.push({ path, code: 'review-overdue', detail: `nextReviewDue ${review.nextReviewDue}` });
   }
   return problems;
 }
@@ -85,12 +102,7 @@ function jurisdiction(file: ContentFile, options: ValidationOptions): Problem[] 
   if (fileName(path) !== profile.code.toLowerCase()) {
     problems.push({ path, code: 'file-name', detail: `expected ${profile.code.toLowerCase()}.json` });
   }
-  if (profile.status.reviewedBy !== 'owner') {
-    problems.push({ path, code: 'agent-draft', detail: 'the owner sets reviewedBy to owner after the review' });
-  }
-  if (profile.status.nextReviewDue < monthsBefore(options.today, STALE_MONTHS)) {
-    problems.push({ path, code: 'review-overdue', detail: `nextReviewDue ${profile.status.nextReviewDue}` });
-  }
+  problems.push(...reviewProblems(path, profile.status, options.today));
   problems.push(...summaryProblems(path, profile.card.summary60));
   const domains = [...(options.allow[profile.code] ?? []), ...(options.allow.EU ?? [])];
   const sources = [...profile.sources, ...profile.pendingChanges.map((change) => change.source)];

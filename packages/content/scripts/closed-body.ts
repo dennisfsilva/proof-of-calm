@@ -2,10 +2,11 @@
 // list as the hosts, so `pnpm validate:content` refuses a module before a build does. Apart from validate.ts,
 // which runs on import, so that a test can call it.
 import { checkModuleBody, MODULE_BODY_ELEMENTS, type ModuleBodyCheck } from '@proofofcalm/config/vite';
+import { readFields } from '../src/front-matter.ts';
 import { hyphenProblems } from '../src/hyphen-validate.ts';
 import type { TranslationFile } from '../src/i18n/module-overlay-validate.ts';
 import { numbersIn } from '../src/i18n/overlay-validate.ts';
-import { type LearnModule, parseModule, readFields } from '../src/loaders/modules.ts';
+import { type LearnModule, parseModule } from '../src/loaders/modules.ts';
 import { isCountLanguage, moduleCountProblems, moduleCountTexts } from '../src/module-counts.ts';
 import { type FigureContext, moduleContext, moduleFigureProblems } from '../src/module-figures.ts';
 import { bodyFindings } from '../src/modules-validate.ts';
@@ -51,7 +52,8 @@ function chartOf(path: string, source: string, english?: readonly LearnModule[])
 function frontOf(path: string, source: string) {
   const lines = source.split(/\r?\n/);
   const close = lines.indexOf('---', 1);
-  return lines[0] === '---' && close !== -1 ? Object.fromEntries(readFields(path, lines.slice(1, close)).fields) : {};
+  if (lines[0] !== '---' || close === -1) return {};
+  return Object.fromEntries(readFields(path, lines.slice(1, close), 'module-front-matter').fields);
 }
 
 // The body exactly as parseModule takes it, the lines after the front matter joined by \n, whether or not its fields

@@ -5,8 +5,9 @@
 // body is the compiler's to read: scripts/closed-body.ts holds its elements, sections, numbers and chart to English's
 // and runs the ban list and the hyphen check on the text its compiled page shows, block by block. Pure.
 import type { Result } from '@proofofcalm/core';
+import { readFields } from '../front-matter.ts';
 import { hyphenProblems } from '../hyphen-validate.ts';
-import { type LearnModule, readFields } from '../loaders/modules.ts';
+import type { LearnModule } from '../loaders/modules.ts';
 import { bannedProblems, type Problem } from '../problem.ts';
 import { CONTENT_LANGUAGES, type OverlayLanguage } from './overlay.ts';
 import { numbersIn } from './overlay-validate.ts';
@@ -34,7 +35,7 @@ export function readTranslatedModule(path: string, source: string): Result<Trans
     return { ok: false, error: [refuse('open the file with front matter between 2 --- lines')] };
   }
   const head = lines.slice(1, close);
-  const { fields, problems } = readFields(path, head);
+  const { fields, problems } = readFields(path, head, 'module-front-matter');
   const extra = [...fields.keys()]
     .filter((key) => !KEYS.includes(key))
     .map((key) => {
