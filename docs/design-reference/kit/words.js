@@ -77,16 +77,16 @@
         more: w('Conditions and source', 'Condições e fonte'),
         full: w([
           'Under article 10(22) of the Portuguese IRS Code (formerly 10(19)), gains and losses on crypto held for 365 days or more are excluded from tax, provided both sides of the sale are tax residents of the EU, the EEA or a country with which Portugal has a tax treaty or an agreement to exchange tax information (no. 24).',
-          'A sale that this rule leaves untaxed is still declared, in Anexo G1. Its instructions say “more than 365 days”; the Code says “365 or more”.',
+          'A sale that this rule leaves untaxed is still declared, in Anexo G1. One line of its instructions says “more than 365 days”; its table and the Code say “365 or more”.',
           'Tokens that are securities, and unique, non-fungible tokens, are outside the rule (nos.\u00a01\u00a0and\u00a021). Losing tax residence in Portugal is treated as a sale (no. 25).',
           'A sale takes the oldest purchases first, separately at each exchange (article 43). Articles 10 and 43 do not mention a wallet of your own, nor say whether the days before a swap of one coin for another still count. The record treats a wallet like an exchange, and a swap as a sale and a new purchase, so its days start again.',
-          'Checked 24 December 2026.',
+          'Checked 31 December 2026.',
         ], [
           'Nos termos do artigo 10.º, n.º 22, do Código do IRS (anterior n.º 19), os ganhos e as perdas com criptoativos detidos por 365 dias ou mais ficam excluídos de tributação, desde que as duas partes da venda sejam residentes fiscais na UE, no EEE ou num país com o qual Portugal tenha convenção fiscal ou acordo de troca de informações fiscais (n.º 24).',
-          'Uma venda que esta regra deixa sem IRS também se declara, no Anexo G1. As instruções do anexo dizem «superior a 365 dias»; o Código diz «igual ou superior».',
+          'Uma venda que esta regra deixa sem IRS também se declara, no Anexo G1. Uma linha das instruções do anexo diz «superior a 365 dias»; o quadro e o Código dizem 365 dias ou mais.',
           'Os criptoativos que sejam valores mobiliários, e os que sejam únicos e não fungíveis, ficam fora da regra (n.ºs\u00a01\u00a0e\u00a021). Perder a residência fiscal em Portugal é equiparado a uma venda (n.º 25).',
           'Numa venda saem primeiro as compras mais antigas, em separado em cada corretora (artigo 43.º). Os artigos 10.º e 43.º não falam de carteiras próprias, nem dizem se contam os dias anteriores à troca de uma moeda por outra. O registo trata uma carteira como uma corretora, e uma troca como uma venda e uma nova compra: os dias recomeçam.',
-          'Verificado a 24 de dezembro de 2026.',
+          'Verificado a 31 de dezembro de 2026.',
         ]),
       },
     };
