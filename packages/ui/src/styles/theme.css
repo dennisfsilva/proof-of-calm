@@ -156,7 +156,8 @@
   --text-page: var(--type-page);
   --text-page--line-height: var(--type-page-leading);
   --text-page--letter-spacing: var(--type-page-tracking);
-  --text-intro: var(--type-intro);
+  /* Capped where a page's title stops with large text on a small phone (apps/web/src/site/page.tsx). */
+  --text-intro: min(var(--type-intro), 12vw);
   --text-intro--line-height: var(--type-intro-leading);
   --text-intro--letter-spacing: var(--type-intro-tracking);
   --text-long: var(--type-long);
