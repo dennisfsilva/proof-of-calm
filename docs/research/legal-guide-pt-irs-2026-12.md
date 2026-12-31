@@ -185,8 +185,8 @@ coins nobody says where that is (G1.q19 to G1.q22). Towards G: for coins the lea
 table 18 asks for the managing entity's country, and 18B takes sales with a side abroad (G1.q7, G1.q12, G1.q24, G1.q25).
 Towards J: table 9.4 exists (G1.q23), and rulings on futures, rewards and dividends treat what a firm abroad owes or
 pays as obtained abroad (G1.q27 to G1.q29). These three weigh less than they seem: they look at who owes the income, and
-for a coin the code looks at where it lies (G1.q22). A State page that says Anexo J speaks of securities, not of coins
-(V3). A resident is taxed on the gain in both cases (G1.q31).
+for a coin the code looks at where it lies (G1.q22), which no text read says. A State page that says Anexo J speaks of
+securities, not of coins (V3). A resident's income counts wherever it was obtained (G1.q31).
 
 ### 2. A year with purchases only
 
@@ -290,9 +290,10 @@ rules (V2). Days held before 2023 count (V1, T1.q9).
 it is crypto (G4.q2, G4.q4, G4.q8), so paying for goods with coins falls under those words. Its value is the one in the
 contract, or the market value when there is none or it is higher (G4.q3). No text read on income tax says what a move
 between one's own places is; one ruling has coins go from a person's wallet to platforms and taxes only the yield
-(G4.q11). The law on what platforms report does speak of transfers, as something apart from an exchange (K.q1, K.q2, in
-the section on the list "What to keep"); it says nothing on tax. The texts tie a sale to the asset leaving the holder's
-ownership, and the 365 days to coins that stayed in it (G4.q6, G4.q7).
+(G4.q11). The law on what platforms report shows nothing either way: it is not on tax, and its word "transferência"
+takes in a payment for goods and any move of which the platform cannot tell that it is an exchange (K.q1, in the section
+on the list "What to keep"). The texts tie a sale to the asset leaving the holder's ownership, and the 365 days to coins
+that stayed in it (G4.q6, G4.q7).
 
 ### 5. A swap of one coin for another
 
@@ -440,9 +441,9 @@ others and a main source of income (G10.q3). For a business the general rates ap
 
 ## The list "What to keep", sentence by sentence
 
-The words of the page's list, checked against the passages of this file, of the procedure file (P) and of T1. Fourteen
-sentences say something about the tax rules. Eleven hold as they are. Two say more than any text in both languages, one
-in English only. None is at odds with a text.
+The words of the page's list, checked against the passages of this file, of the procedure file (P) and of T1. The last
+row is not on the page. Fourteen sentences say something about the tax rules. Eleven hold as they are. Two say more than
+any text in both languages, one in English only. None is at odds with a text.
 
 | # | Portuguese | English | passages | result |
 |---|---|---|---|---|
@@ -456,11 +457,11 @@ in English only. None is at odds with a text.
 | 8 | Cada corretora conta à parte: saem primeiro as mais antigas que lá estão. | Each exchange counts on its own: the oldest there go first. | G6.q1, G6.q2 | carried. No text gives the order for a person's own wallet, and the sentence does not claim one |
 | 9 | Também depois dos 365 dias: uma venda que não paga IRS declara-se na mesma, no Anexo G1. | Also after 365 days: a sale that is not taxed is still declared, in Anexo G1. | G1.q9, G1.q25, G2.q4, T1.q10 | carried. Keep "que não paga IRS" and "that is not taxed": when one side lives outside the EU, the EEA and the treaty states, the sale is taxed however long the coins were held, and goes in table 18B of Anexo G (T1.q3, G1.q7, G1.q8) |
 | 10 | Pagar com cripto conta como uma venda. Guarda o dia e o valor em euros. | Paying with crypto counts as a sale. Keep the day and the value in euros. | G4.q2, G4.q3, G4.q4, G4.q8 | carried by the words "em espécie (exceto criptoativos)". No text on income tax gives paying as an example |
-| 11 | Passar moedas entre sítios teus não é vender. Sem uma nota, pode parecer. | Moving coins between your own places is not selling. Without a note, it can look like it. | G4.q6, G4.q7, G4.q11, K.q1, K.q2 | **says more**. No text on income tax speaks of such a move, so "não é vender" is our reading. The second half has a basis: a platform reports payments of up to 50,000 US dollars and moves in one total (K.q1, K.q2) |
+| 11 | Passar moedas entre sítios teus não é vender. Sem uma nota, pode parecer. | Moving coins between your own places is not selling. Without a note, it can look like it. | G4.q6, G4.q7, G4.q11, K.q1, K.q2 | **says more**. No text on income tax speaks of such a move, so "não é vender" is our reading. The second half has a basis: for each coin, a platform that reports in Portugal puts payments of up to 50,000 US dollars and moves in one yearly total, unless it knows the kind of transfer (K.q1, K.q2). That a move can then look like a sale is our reading: the law does not say how a report is read |
 | 12 | Em regra não se paga IRS nesse dia: a moeda recebida fica com o custo da que foi entregue. | As a rule no tax is due that day: the coin received takes over the cost of the one given. | G5.q1, G5.q2, K.q3 | carried in Portuguese. English **says more**: the rule is on income tax, and an exchange's commission can bear stamp duty (K.q3). Keep "Em regra" and "As a rule": the tax does not wait when one side lives outside (G5.q7), and the rule on the cost is not written for a coin held 365 days or more (G5.q1) |
 | 13 | Os artigos 10.º e 43.º do Código do IRS não dizem se os dias anteriores à troca continuam a contar. | Articles 10 and 43 of the Portuguese IRS Code do not say whether the days before the swap still count. | G5.q8, T1.q16 | carried. Both articles were read whole: the only line on adding periods is on shares (G5.q8). One ruling kept the exclusion in one narrow case (T1.q16) |
 | 14 | Staking, recompensas e ofertas têm regras próprias. | Staking, rewards, and gifts have rules of their own. | G8.q1, G8.q2, G8.q3, P4.q1, P4.q23 | carried. No text names bonuses or airdrops, which some will read in "ofertas"; the guide can say so |
-| 15 | A declaração de IRS de 2026 entrega-se de 1 de abril a 30 de junho de 2027. | The tax return for 2026 is filed from 1 April to 30 June 2027. | T1.q11 | carried, should the owner want it |
+| 15 | A declaração de IRS de 2026 entrega-se de 1 de abril a 30 de junho de 2027. | The tax return for 2026 is filed from 1 April to 30 June 2027. | T1.q11 | **not on the page, proposed to the owner**; carried |
 
 **What the page took.** For the company's country: "The tax return asks for that country." «A declaração pede esse
 país.» For moving coins: "The coins are still yours. Without a note, the transfer can look like a sale." «As moedas
@@ -472,8 +473,12 @@ The three passages the check added:
 | id | passage | source | day read | second read |
 |---|---|---|---|---|
 | K.q1 | "c) ‘Transação de pagamento de retalho sujeita a comunicação’, uma transferência de criptoativos sujeitos a comunicação em contrapartida de bens ou serviços de valor superior a 50 000 USD, […] d) ‘Transferência’, uma transação que transfira um criptoativo sujeito a comunicação do ou para o endereço do criptoativo ou conta de um utilizador de criptoativos que não seja uma conta mantida pelo prestador de serviços de criptoativos reportante em nome desse utilizador de criptoativos, sempre que o prestador de serviços de criptoativos reportante, com base no conhecimento de que disponha no momento da transação, não possa determinar que a transação é uma transação de troca;" | [Decreto-Lei n.º 61/2013, art. 4.º-O, c) and d), added by Lei n.º 26/2026, art. 11.º](https://files.diariodarepublica.pt/1s/2026/06/10700/0001000066.pdf), as published: what platforms report, not what is taxed | 2026-12-31 | once |
-| K.q2 | "viii) O justo valor de mercado agregado, deduzido de comissões de transação, o número agregado de unidades e o número de transações sujeitas a comunicação, e com uma desagregação por tipo de transferência, quando conhecido pelo prestador de serviços de criptoativos reportante, no que respeite a transferências efetuadas pelo utilizador sujeito a comunicação não abrangidas pelas subalíneas iii), v) e vi); […] 17 — Para efeitos do disposto nas subalíneas vii) e viii) da alínea c) do n.º 2, a informação agregada relativa às transferências que não constituam transações de pagamento de retalho sujeitas a comunicação apenas por não excederem o limiar mínimo estabelecido na alínea c) do artigo 4.º-O do presente decreto-lei deve ser incluída na informação agregada a comunicar no que respeite às transferências previstas nessas alíneas." | [The same decree-law, annex III, art. 1.º, n.º 2 c) viii) and n.º 17, in the same law](https://files.diariodarepublica.pt/1s/2026/06/10700/0001000066.pdf), as published: one yearly total, split by kind of transfer only where the platform knows it | 2026-12-31 | once |
+| K.q2 | "viii) O justo valor de mercado agregado, deduzido de comissões de transação, o número agregado de unidades e o número de transações sujeitas a comunicação, e com uma desagregação por tipo de transferência, quando conhecido pelo prestador de serviços de criptoativos reportante, no que respeite a transferências efetuadas pelo utilizador sujeito a comunicação não abrangidas pelas subalíneas iii), v) e vi); […] 17 — Para efeitos do disposto nas subalíneas vii) e viii) da alínea c) do n.º 2, a informação agregada relativa às transferências que não constituam transações de pagamento de retalho sujeitas a comunicação apenas por não excederem o limiar mínimo estabelecido na alínea c) do artigo 4.º-O do presente decreto-lei deve ser incluída na informação agregada a comunicar no que respeite às transferências previstas nessas alíneas." | [The same decree-law, annex III, art. 1.º, n.º 2 c) viii) and n.º 17, in the same law](https://files.diariodarepublica.pt/1s/2026/06/10700/0001000066.pdf), as published: for each coin, one yearly total, split by kind of transfer only where the platform knows it | 2026-12-31 | once |
 | K.q3 | "As comissões e contraprestações cobradas por ou com intermediação de prestadores de serviços de criptoativos, sempre que o prestador de serviços de criptoativos, ou o cliente desses serviços, sejam domiciliados em território nacional – verba 30 da TGIS à taxa de 4%." | [Leaflet on crypto, p. 9, stamp duty](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Criptoativos.pdf), as published | 2026-12-31 | once |
+
+K.q1 and K.q2 bind the platforms that report in Portugal (article 6.º-D, n.º 1, of the same decree-law). A platform
+authorised in another country of the EU reports there (`docs/research/legal-guide-pt-procedure-2026-12.md`, P6.q9 and
+VK).
 
 ## What a general page could safely say
 
@@ -629,8 +634,8 @@ second read, or the procedure file, has answered since is no longer here.
   Parliament approved is T1.q13.
 - **A move between one's own places.** "Own transfers are not a sale" rests on no official passage on income tax. The
   nearest is coins put on a platform for a yield, where the ruling is silent on the move itself (G4.q11). The reading
-  from ownership (G4.q6, G4.q7) is an inference; the law on reporting tells a transfer from an exchange (K.q1, once),
-  for another purpose.
+  from ownership (G4.q6, G4.q7) is an inference. The law on reporting does not support it: it is not on tax, and a
+  payment for goods is a transfer there too (K.q1).
 - **Paying for goods or services with crypto.** No text on income tax gives it as an example of a sale. The reading
   rests on "em espécie" (G4.q2), on the rule for an exchange of goods (G4.q3), on the leaflet's definition (G4.q5), on a
   ruling that calls a service paid in coins an exchange (G4.q12) and on property paid for in coins under another tax
