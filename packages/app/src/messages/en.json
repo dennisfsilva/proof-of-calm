@@ -1711,7 +1711,9 @@
     "today": {
       "name": "{coin}, bought",
       "bought": "{day}, for {paid}.",
-      "boughtUnknown": "{day}."
+      "boughtUnknown": "{day}.",
+      "aloud": "{coin}. Bought today, {day}, {paid}.",
+      "aloudUnknown": "{coin}. Bought today, {day}."
     },
     "month": {
       "name": "{month}, the first held for",
@@ -1719,6 +1721,11 @@
       "boughtUnknown": "{purchases} purchases.",
       "aloud": "{month}. {purchases} purchases, the first held for {age}. {paid}.",
       "aloudUnknown": "{month}. {purchases} purchases, the first held for {age}."
+    },
+    "monthToday": {
+      "name": "{month}, bought",
+      "aloud": "{month}. {purchases} purchases, all from today. {paid}.",
+      "aloudUnknown": "{month}. {purchases} purchases, all from today."
     },
     "chart": {
       "invested": "Invested",

@@ -55,15 +55,17 @@ export function stripeText(
   if (stripe.purchases.length > 1 || stripe.coin === null) {
     const month = capital(format.month(monthKey(stripe.date)), format.locales.ui);
     const purchases = format.count(stripe.purchases.length);
+    // The stripe's day is that of its first purchase, so an age of nothing is that of all of them.
+    const when = held.total === 0 ? 'monthToday' : 'month';
     return {
-      name: t('month.name', { month }),
+      name: t(`${when}.name`, { month }),
       age,
       bought:
         amount === null ? t('month.boughtUnknown', { purchases }) : t('month.bought', { purchases, paid: amount }),
       aloud:
         amount === null
-          ? t('month.aloudUnknown', { month, purchases, age })
-          : t('month.aloud', { month, purchases, age, paid: amount }),
+          ? t(`${when}.aloudUnknown`, { month, purchases, age })
+          : t(`${when}.aloud`, { month, purchases, age, paid: amount }),
     };
   }
 
@@ -76,8 +78,8 @@ export function stripeText(
     bought: amount === null ? t(`${when}.boughtUnknown`, { day }) : t(`${when}.bought`, { day, paid: amount }),
     aloud:
       amount === null
-        ? t('purchase.aloudUnknown', { coin, age, day })
-        : t('purchase.aloud', { coin, age, day, paid: amount }),
+        ? t(`${when}.aloudUnknown`, { coin, age, day })
+        : t(`${when}.aloud`, { coin, age, day, paid: amount }),
   };
 }
 
