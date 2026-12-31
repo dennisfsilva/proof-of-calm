@@ -185,9 +185,8 @@ describe('the Risk page’s words in each language', () => {
     expect(html).toContain(lead.replace('perder-se', '<span class="whitespace-nowrap">perder-se</span>'));
   });
 
-  it('name the product in the masculine on every legal page but Cookies, whose words are still those of M3', () => {
-    const { cookies: _, ...others } = portuguese.legal;
-    for (const [key, message] of leaves(others)) {
+  it('name the product in the masculine on every legal page', () => {
+    for (const [key, message] of leaves(portuguese.legal)) {
       expect(message, key).not.toMatch(/(?<!\p{L})(?:[aà]|d?as?|n?a) \{(?:product|unbrokenProduct)\}/iu);
     }
   });
@@ -230,7 +229,9 @@ describe.each([
   it('is Settings’ About line, with MiCA’s loss clause', () => {
     expect(site.site.footer).toBe(settings.about.line);
     expect(site.site.footer.endsWith(` ${mica}`)).toBe(true);
-    expect(unescaped(renderSitePage('privacy', ASSETS, data, language))).toContain(mica);
+    // No page has the foot in German any more: its words are held against Settings' alone.
+    if (language === 'pt-PT')
+      expect(unescaped(renderSitePage('pt/door/bitcoin-address', ASSETS, data))).toContain(mica);
   });
 });
 
@@ -281,8 +282,8 @@ describe.each(TRANSLATED)('a site page in %s', (language, messages) => {
   });
 });
 
-it('has pages with no German: the wrong address and every legal page in the public site’s look', () => {
-  expect(NO_GERMAN).toEqual(expect.arrayContaining(['404', 'risk', 'contact', 'terms', 'privacy']));
+it('has pages with no German: the wrong address and every legal page', () => {
+  expect(NO_GERMAN).toEqual([...LEGAL_PAGES.map(({ slug }) => slug), '404']);
 });
 
 it.each(NO_GERMAN)('has no %s page in German', (name) => {

@@ -48,7 +48,7 @@ import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
 import { headAssets } from './head';
 import { SiteLayout } from './layout';
-import { legalTitle, legalValues } from './legal';
+import { legalValues } from './legal';
 import { notFound, offline } from './plain-pages';
 import { PrivacyPage } from './privacy';
 import { keepCoins, recordCoins, recordPage } from './record';
