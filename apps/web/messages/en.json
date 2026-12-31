@@ -246,7 +246,7 @@
       "lead": "No advertising or analytics cookies, no third-party scripts, and no fingerprinting.",
       "keeps": {
         "title": "What your browser keeps",
-        "p1": "The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.",
+        "p1": "The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made with every purchase in it. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.",
         "p2": "There is one exception. Once you have opened the earlier version of the app, at /today, that version also keeps copies of pages you open on this site, and of files those pages use. As you go on using the site, it deletes pages older than 7 days and files older than 30. If you stop, they can stay until you clear this site’s data in your browser.",
         "p3": "As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself."
       },
@@ -267,7 +267,7 @@
       "storesRecords": "Your browser keeps a record of the entries you deleted on this device, so an import with Add missing entries only cannot bring them back. It keeps the plan and entries that Replace everything removed, in full and marked as deleted, so that import cannot bring the entries back either. These records stay until you choose Delete everything in Settings or clear this site's data in your browser.",
       "storesSync": "Your browser keeps any stored data that failed its check when read, set aside instead of deleted, so a failed check erases nothing. Delete everything in Settings clears this data too.",
       "storesTab": "Your browser keeps form drafts until the tab closes, so what you typed comes back when you return to the form. After an update, if part of the app fails to load, the tab keeps a short note until it closes, so it reloads only once.",
-      "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last record file was made, and a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data."
+      "storesRecordPage": "Your browser keeps your purchases on the public record page, typed or read from a file, and the country you chose, so reloading keeps both. It keeps when the last file with every purchase in it was made, so the record page can show that time. It also keeps a short digest of the record, to tell whether the record changed since. The record page's data stays until its tab closes, unless the browser reopens the tab with its data."
     },
     "contact": {
       "title": "Contact",

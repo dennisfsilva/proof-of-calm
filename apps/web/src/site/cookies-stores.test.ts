@@ -12,8 +12,8 @@ import { loadSiteData, renderSitePage } from './render';
 
 // Every kind of thing the code keeps in the browser, and the message of the Cookies page that says so (docs/LEGAL.md §5,
 // "a new kind of thing kept in the browser gets its sentence in the pull request that adds it"). What the code keeps is
-// read from the sources' text: each call that writes stands in a table below as it is written, so a new one, or one in
-// another form, fails here until the page names what it keeps.
+// read from the sources' text, by the ways of keeping they use and the usual others, so a new thing fails here until the
+// page names it. Text is not the running code: a way of keeping that this file does not know has to be added to it.
 
 type Message = Extract<keyof typeof english.legal.cookies, `stores${string}`> | 'keeps.p1' | 'keeps.p2';
 
@@ -92,6 +92,12 @@ const matchesOf = (pattern: RegExp) =>
   Object.entries(SOURCES)
     .flatMap(([path, code]) => [...code.matchAll(pattern)].map((match) => [path, ...match.slice(1)]))
     .sort(([a = ''], [b = '']) => a.localeCompare(b));
+/** How many times each source matches, for those that do. */
+const countsOf = (pattern: RegExp) => {
+  const counts: Record<string, number> = {};
+  for (const [path = ''] of matchesOf(pattern)) counts[path] = (counts[path] ?? 0) + 1;
+  return counts;
+};
 const WORKER = source('apps/web/src/sw.ts');
 /** What the worker makes that keeps copies of answers. */
 const KEEPERS = ['StaleWhileRevalidate', 'NetworkFirst', 'CacheFirst'];
@@ -132,14 +138,18 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
   });
 
   it('what the store meta holds: the data that failed its check, and nothing else', () => {
-    // The call right after each mention of the store; one held in a variable, or with another call inside, reads as none.
     expect(matchesOf(/objectStore\('meta'\)(?:\s*(\.\w+\([^()]*\)))?/g)).toEqual([
       ['packages/app/src/lib/adapters/idb-store.ts', '.get(CORRUPT_KEY)'],
       ['packages/app/src/lib/adapters/idb-store.ts', '.put(kept, CORRUPT_KEY)'],
       ['packages/app/src/lib/adapters/idb/database.ts', '.delete(DEVICE_ID_KEY)'],
     ]);
-    // Nor a write that names its store in the call, idb's shortcut.
-    expect(filesWith(new RegExp(`\\.(?:put|add)\\(\\s*'(?:${STORE_NAMES.join('|')})'`))).toEqual([]);
+    // Besides those three calls, the store's name stands in the lists of stores, where the database is made, and in the
+    // record of what failed. Any other way to write to it (a transaction of its own, a constant) adds a place.
+    expect(countsOf(/'meta'/g)).toEqual({
+      'packages/app/src/lib/adapters/idb-store.ts': 3,
+      'packages/app/src/lib/adapters/idb/database.ts': 4,
+      'packages/app/src/lib/adapters/idb/quarantine.ts': 1,
+    });
   });
 
   it('each field of the preferences', () => {
@@ -160,6 +170,14 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
     // And no write by name, `localStorage.x = …` or `localStorage['x'] = …`.
     const METHODS = 'getItem|setItem|removeItem|clear|key|length';
     expect(filesWith(new RegExp(`\\b(?:local|session)Storage\\s*(?:\\[|\\.(?!(?:${METHODS})\\b))`))).toEqual([]);
+  });
+
+  it('the note on the last file: only a file that holds every purchase leaves one, and the words say so', () => {
+    expect(source('packages/app/src/features/record/site/kept.ts')).toContain('if (leftOut > 0) return;');
+    for (const words of [english.legal.cookies.keeps.p1, english.legal.cookies.storesRecordPage])
+      expect(words).toMatch(/the last file (?:it made )?with every purchase in it/);
+    for (const words of [portuguese.legal.cookies.keeps.p1, portuguese.legal.cookies.storesRecordPage])
+      expect(words).toMatch(/o último ficheiro (?:que criou )?com todas as compras/);
   });
 
   it('the drafts of the forms, under one prefix', () => {
@@ -194,9 +212,12 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
     expect(WORKER).toContain('precacheEntries: self.__SW_MANIFEST');
     expect(english.legal.cookies.storesOffline).toContain("It keeps the app's files");
     expect(english.legal.cookies.storesOffline).toContain('It keeps the date each copy was saved');
-    expect(filesWith(/\bcaches\s*\.\s*open\b|\bnew Cache(?:First|Only)\b|\bStaleWhileRevalidate\(/)).toEqual([
-      'apps/web/src/sw.ts',
-    ]);
+    // Copies are made by Serwist's strategies or by the Cache API itself, and no other file has either.
+    expect(
+      filesWith(
+        new RegExp(`(?:from |import\\()'@?serwist|\\bnew (?:${KEEPERS.join('|')})\\b|\\bcaches\\s*\\.\\s*open\\b`),
+      ),
+    ).toEqual(['apps/web/src/sw.ts']);
   });
 
   it('the ages in the words are the worker’s own', () => {
@@ -212,7 +233,11 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
   });
 
   it('what a page writes into its own address, which the browser’s history can keep', () => {
-    expect(filesWith(/\b(?:replaceState|pushState)\(|\blocation\s*\.\s*(?:hash|search)\s*=(?!=)/)).toEqual([
+    const CALLS =
+      /\b(?:replaceState|pushState)\(|\blocation\s*\.\s*(?:assign|replace)\(|\bnavigation\s*\.\s*navigate\(/;
+    // With a space before the sign, as an assignment is formatted, and not a component's `location="…"`.
+    const SETS = /\blocation(?:\s*\.\s*(?:href|hash|search|pathname))?\s+\+?=(?!=)/;
+    expect(filesWith(new RegExp(`${CALLS.source}|${SETS.source}`))).toEqual([
       'apps/web/src/site/islands/holding-date.ts',
     ]);
     // The page that island stands on, by its title (packages/app/src/messages/en/learn.json, `holding.title`).
