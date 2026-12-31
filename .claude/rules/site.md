@@ -38,9 +38,10 @@ states the law, shows dates a person may act on, is counted, and is seen by ever
 Rules and the tool that checks each:
 
 - **One table of pages**, `apps/web/lib/site/pages.ts`: name, address in each language, the languages it is built in,
-  open to search or not, legal or not. Head, header, foot, sitemaps, header rules, the UK routes, the route for a wrong address under `/pt` and the tests read it
-  (`indexing.test.ts`, `vercel-config.test.ts`, `links.test.ts`). The counted paths stand in `apps/web/lib/counts/fields.ts` and, as a literal
-  list, in `apps/web/middleware.ts`. An address never changes once its page is open.
+  open to search or not, legal or not, counted or not. Head, header, foot, sitemaps, header rules, the UK routes, the route for a wrong address under `/pt` and the tests read it
+  (`indexing.test.ts`, `vercel-config.test.ts`, `links.test.ts`). `apps/web/lib/counts/fields.ts` takes the counted pages
+  from it, each from the day it is built, after the older counted paths it lists itself; `apps/web/middleware.ts` repeats every counted path
+  as a literal list, so the branch that builds a counted page adds its path there (`fields.test.ts`). An address never changes once its page is open.
 - Addresses have no slash at the end (`trailingSlash` is false), so a rule written for "/en/" misses "/en"; and
   `Disallow` in robots.txt matches by beginning, so "/en/price" covers "/en/pricing" as well (request tests).
 - Every page of `docs/UX.md` §3 exists in both languages and names the other one both ways; the two pages behind the

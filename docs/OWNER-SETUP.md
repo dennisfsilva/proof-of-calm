@@ -107,8 +107,9 @@ read 2026-10-30), so the project settings need no change);
   runtime logs for 30 days, and the Privacy page says up to 1 day (`docs/LEGAL.md` §9, L2).
 - Not set yet (one rate-limit rule, designed for Hobby on 2026-12-10; the one-rule design stands on
   Pro): the Vercel WAF rate-limit rule per IP that `docs/SECURITY.md` §2 designs (its request-floods
-  row owns the paths and the numbers), over the API and the counted paths together; until it exists nothing answers 429 at
-  the edge, and the release's load-script check (`docs/RELEASE.md`) waits for it.
+  row owns the paths and the numbers, and names the paths that join the list as each new page is
+  built), over the API and the counted paths together; until it exists nothing answers 429 at the edge,
+  and the release's load-script check (`docs/RELEASE.md`) waits for it.
 
 - **Done on 2026-11-08 by the owner: the project builds from the public repository** (Project →
   Settings → Git, dennisfsilva/proof-of-calm; ADR-0051). Vercel links a project to a repository's

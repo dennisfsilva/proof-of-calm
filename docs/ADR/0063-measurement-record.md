@@ -133,3 +133,16 @@ which the path counts share a store with; Sentry for errors.
 - 2026-12-29: the second address in the last entry of 2026-12-27 is dropped. The app asks for the day's closes at one
   address, and the server counts a request only when the file it answers with already holds yesterday's close (ADR-0072
   item 18, its corrections of 2026-12-29).
+
+## Corrections recorded on 2026-12-31
+
+- 2026-12-31, what is counted: the page table (`apps/web/lib/site/pages.ts`) says which pages are, and each counts from
+  the day it is built, one field for each page and language: `page:landing:en`, `page:landing:pt`, and the same for
+  `pricing`, `keep` and `guide`; `answer:yes` and `answer:no` for the two answers about shares or ETFs, which are in
+  Portuguese alone. No page of the table that is counted is built on this day, so nothing new is counted yet. The older
+  fields stay until their pages leave.
+- 2026-12-31, the weekly report: it prints the last seven days and each month's average a day, by page and language, and
+  the older counts in a table of their own. The four-week windows and gate 1's numbers are gone from it, and gate 1's
+  section from the roadmap; they stand in ADR-0060 item 3 as history (ADR-0070).
+- 2026-12-31, what the numbers hold: requests from crawlers are counted, and a request from the United Kingdom may be,
+  although its visitor is shown the notice and not the page. No code tells them apart, and the report says both.
