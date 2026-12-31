@@ -36,6 +36,13 @@ const monthOf = (first: string, coins = [BTC.id, BTC.id, BTC.id]) =>
     ...coins.map((coin, at) => bought({ on: `${first}-0${at + 5}`, coin })),
     ...Array.from({ length: STRIPE_CROWD }, () => bought({ on: '2026-11-20' })),
   ]);
+/** The stripe of December, the last of a strip by months. */
+const decemberOf = (...days: readonly string[]) => {
+  const crowd = Array.from({ length: STRIPE_CROWD }, () => bought({ on: '2026-11-20' }));
+  const stripe = purchaseStrip([...crowd, ...days.map((on) => bought({ on }))], TODAY).stripes.at(-1);
+  if (!stripe) throw new Error('No stripe');
+  return stripe;
+};
 
 const said = (lang: (typeof LANGUAGES)[number], stripe: ReturnType<typeof stripeOf>, paid: string | null) => {
   const { t, format } = WORDS[lang];
@@ -162,17 +169,43 @@ describe('stripeText', () => {
       'Bitcoin, bought',
       'today',
       '31 December 2026, for €1,000.00.',
-      'Bitcoin. today. Bought 31 December 2026, €1,000.00.',
+      'Bitcoin. Bought today, 31 December 2026, €1,000.00.',
     ]);
     expect(said('pt', stripe, '1000')).toEqual([
       'Compra de Bitcoin',
       'hoje',
       '31 de dezembro de 2026, por 1000,00 €.',
-      'Bitcoin. hoje. Compra de 31 de dezembro de 2026, 1000,00 €.',
+      'Bitcoin. Compra de hoje, 31 de dezembro de 2026, 1000,00 €.',
     ]);
-    expect(LANGUAGES.map((lang) => said(lang, stripe, null)[2])).toEqual([
-      '31 December 2026.',
-      '31 de dezembro de 2026.',
+    expect(LANGUAGES.map((lang) => said(lang, stripe, null).slice(2))).toEqual([
+      ['31 December 2026.', 'Bitcoin. Bought today, 31 December 2026.'],
+      ['31 de dezembro de 2026.', 'Bitcoin. Compra de hoje, 31 de dezembro de 2026.'],
+    ]);
+  });
+  it('says a month whose purchases are all from today without a first one', () => {
+    const stripe = decemberOf('2026-12-31', '2026-12-31', '2026-12-31');
+    expect(said('en', stripe, '300')).toEqual([
+      'December 2026, bought',
+      'today',
+      '3 purchases, €300.00 in all.',
+      'December 2026. 3 purchases, all from today. €300.00.',
+    ]);
+    expect(said('pt', stripe, '300')).toEqual([
+      'Dezembro de 2026, compras de',
+      'hoje',
+      '3 compras, 300,00 € ao todo.',
+      'Dezembro de 2026. 3 compras, todas de hoje. 300,00 €.',
+    ]);
+    expect(LANGUAGES.map((lang) => said(lang, stripe, null).slice(2))).toEqual([
+      ['3 purchases.', 'December 2026. 3 purchases, all from today.'],
+      ['3 compras.', 'Dezembro de 2026. 3 compras, todas de hoje.'],
+    ]);
+  });
+  it('says a month by its first purchase when only the others are from today', () => {
+    const stripe = decemberOf('2026-12-30', '2026-12-31', '2026-12-31');
+    expect(LANGUAGES.map((lang) => said(lang, stripe, '300').slice(0, 2))).toEqual([
+      ['December 2026, the first held for', '1 day'],
+      ['Dezembro de 2026, a primeira contigo há', '1 dia'],
     ]);
   });
   it('says a month by its first purchase', () => {

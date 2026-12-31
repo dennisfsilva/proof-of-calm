@@ -21,7 +21,9 @@
   "today": {
     "name": "Compra de {coin}",
     "bought": "{day}, por {paid}.",
-    "boughtUnknown": "{day}."
+    "boughtUnknown": "{day}.",
+    "aloud": "{coin}. Compra de hoje, {day}, {paid}.",
+    "aloudUnknown": "{coin}. Compra de hoje, {day}."
   },
   "month": {
     "name": "{month}, a primeira contigo há",
@@ -29,6 +31,11 @@
     "boughtUnknown": "{purchases} compras.",
     "aloud": "{month}. {purchases} compras, a primeira contigo há {age}. {paid}.",
     "aloudUnknown": "{month}. {purchases} compras, a primeira contigo há {age}."
+  },
+  "monthToday": {
+    "name": "{month}, compras de",
+    "aloud": "{month}. {purchases} compras, todas de hoje. {paid}.",
+    "aloudUnknown": "{month}. {purchases} compras, todas de hoje."
   },
   "chart": {
     "invested": "Investido",
