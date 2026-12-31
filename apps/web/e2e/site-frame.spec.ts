@@ -156,6 +156,35 @@ for (const { language, title, asks, answers } of [
   });
 }
 
+// What a screen reader is told of the header, which the markup alone does not say: a link may be hidden at a width.
+for (const { path, name, home, phone, wide } of [
+  { path: '/pt/acoes-e-etfs/sim', name: 'Este site', home: '/pt/record', phone: [], wide: ['Ajuda'] },
+  { path: '/pt/acoes-e-etfs/nao', name: 'Este site', home: '/pt/record', phone: [], wide: ['Ajuda'] },
+  { path: HELP.pt, name: 'Este site', home: '/pt/record', phone: ['English'], wide: ['Ajuda', 'English'] },
+  { path: HELP.en, name: 'This site', home: '/', phone: ['Português'], wide: ['Help', 'Português'] },
+])
+  test(`${path}: the header has its row of links exactly where one of them is seen`, async ({ page }) => {
+    await page.goto(path);
+    const header = page.getByRole('banner');
+    for (const { width, links } of [
+      { width: 390, links: phone },
+      { width: 899, links: phone },
+      { width: 900, links: wide },
+      { width: 1280, links: wide },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const row = header.getByRole('navigation', { name });
+      await expect(row, `at ${width} px`).toHaveCount(links.length > 0 ? 1 : 0);
+      if (links.length > 0) await expect(row.getByRole('link'), `at ${width} px`).toHaveText(links);
+      // Nothing beside the name and that row, and no landmark without a link.
+      const said = await header.ariaSnapshot();
+      expect(said.match(/^ *- navigation.*$/gm) ?? [], `at ${width} px`).toEqual(
+        links.length > 0 ? [expect.stringMatching(new RegExp(`- navigation "${name}":$`))] : [],
+      );
+      await expect(header.getByRole('link').first()).toHaveAttribute('href', home);
+    }
+  });
+
 for (const path of PAGES)
   test(`${path}: no line begins with a comma or a closing bracket, or ends with an opening one, at any width`, async ({
     page,
