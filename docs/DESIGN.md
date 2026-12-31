@@ -538,7 +538,9 @@ yet. Each one's stories show it in every state built, in light and dark.
   round the whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`,
   `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands,
   `strip-measure.ts` what the browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers
-  (`docs/UX.md` §10).
+  (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is built, and
+  calls `scriptStrip` of `script-strip.ts` on it: that draws the same picture in px, again whenever the width or the
+  type changes, and answers a finger, a mouse and the keys. Out of sight it waits for a width, and `destroy` ends it.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
@@ -637,7 +639,9 @@ yet. Each one's stories show it in every state built, in light and dark.
   seen, on the last day either. A screen reader finds a slider with the caller's words for each point, and focus from
   the keys puts the ring around the picture. The line stays on its day when the chart is drawn again, and goes back to
   rest when that day is no longer in the picture, the picture begins on another day, or the chart leaves the page, and
-  the caller hears of it. `read-worth.ts` moves it, on a page without React too.
+  the caller hears of it. `read-worth.ts` moves it, on a page without React too. There `scriptWorth` of
+  `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
+  another range on the same markup.
 
 **Five parts belong to the public site alone**, and stand beside its pages:
 
