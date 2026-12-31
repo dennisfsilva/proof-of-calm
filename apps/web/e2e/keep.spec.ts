@@ -73,7 +73,8 @@ for (const { path, lang, title, first, reason, checked, opens, contact } of [EN,
     await expect(boxes).toHaveCount(ROWS);
     await expect(ticked(page)).toHaveCount(0);
     await tickAll();
-    // The page is loaded again here: Playwright starts its browsers without the cache that keeps a left page in memory.
+    // The page is loaded again here: Playwright starts its browsers without the cache that keeps a left page in memory
+    // (with it: keep-back.spec.ts).
     await page.getByRole('contentinfo').getByRole('link', { name: contact }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(contact);
     await page.goBack();
