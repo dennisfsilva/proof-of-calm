@@ -2,7 +2,7 @@
    Each is (c, page) => [] or a list of things to destroy. The frame round them: sitePageHTML in js/public.js.
    What to keep and the question at the foot say "tu"; the guide explains the law and speaks to nobody in particular. */
 
-const APP_DAY = '2027-04-01', RULE_READ = '2026-12-24';
+const APP_DAY = '2027-04-01', RULE_READ = '2026-12-31';
 /** What articles 10 and 43 leave open about a swap; it stands in the list and in the guide. */
 const daysBeforeSwap = (c) => c.t('Articles 10 and 43 do not say whether the days before the swap still count.', 'Os artigos 10.º e 43.º não dizem se os dias anteriores à troca continuam a contar.');
 /** The last line of each tool: where a reader goes next. */
@@ -83,7 +83,7 @@ function keepList(c, page) {
 }
 
 /* ---------- the guide ---------- */
-/** What was read for it on RULE_READ: docs/research/legal-rework-2026-12.md, topic 1. */
+/** What was read for it on RULE_READ: docs/research/legal-rule-pt-reread-2026-12.md. */
 const AT = 'https://info.portaldasfinancas.gov.pt/pt/';
 const sourcesOf = (c) => [
   [AT + 'informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx', c.t('IRS Code (CIRS), article 10: what is a gain, and what is left out', 'Código do IRS, artigo 10.º: o que é uma mais-valia e o que fica de fora')],

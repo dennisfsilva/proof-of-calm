@@ -112,8 +112,8 @@ export const Small: Story = {
   render: () => (
     <Fold shape="small" title="Conditions and source" open>
       <p>
-        A sale that this rule leaves untaxed is still declared, in Anexo G1. Its instructions say “more than 365 days”;
-        the Code says “365 or more”.
+        A sale that this rule leaves untaxed is still declared, in Anexo G1. One line of its instructions says “more
+        than 365 days”; its table and the Code say “365 or more”.
       </p>
       <p>Checked 24 December 2026.</p>
     </Fold>
