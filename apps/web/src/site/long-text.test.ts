@@ -24,13 +24,17 @@ describe('LongText', () => {
 });
 
 describe('unbroken', () => {
-  const html = (text: string) => renderToStaticMarkup(createElement('p', null, unbroken(text)));
+  const html = (text: string, beside?: Parameters<typeof unbroken>[1]) =>
+    renderToStaticMarkup(createElement('p', null, unbroken(text, beside)));
 
-  it('leaves a no-break space at the end or the start of a text as it is, since it joins a word to the link beside it', () => {
+  it('leaves the words that touch a link as they are: a line may break at the edge of a box, whatever stands there', () => {
     expect(html(`cups${NBSP}`)).toBe(`<p>cups${NBSP}</p>`);
-    expect(html(`${NBSP}and${NBSP}3${NBSP}lids${NBSP}`)).toBe(
-      `<p>${NBSP}<span class="inline-block">and 3 lids</span>${NBSP}</p>`,
-    );
+    expect(html(`${NBSP}and${NBSP}3${NBSP}lids${NBSP}`)).toBe(`<p>${NBSP}and${NBSP}3${NBSP}lids${NBSP}</p>`);
+    const words = `b${NBSP}2, or a${NBSP}pot of (no.${NBSP}4`;
+    const boxed = (part: string) => `<span class="inline-block">${part}</span>`;
+    expect(html(words)).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
+    expect(html(words, { linkBefore: true })).toBe(`<p>b${NBSP}2, or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
+    expect(html(words, { linkAfter: true })).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of (no.${NBSP}4</p>`);
   });
 });
 
