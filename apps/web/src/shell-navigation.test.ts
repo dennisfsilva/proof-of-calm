@@ -48,8 +48,8 @@ describe('the counted pages', () => {
       expect(COUNTED_PAGES.test(path), path).toBe(false);
   });
 
-  // It is counted too, and keeps its copy: the list is worth more offline, with the papers in hand, than one opening in
-  // the count (ADR-0045, Deviations recorded on 2026-12-31).
+  // It is counted too, and keeps its copy, as "Keep this record" (/pt/keep above) does: the list is worth more
+  // offline, with the papers in hand, than one opening in the count (ADR-0045, Deviations recorded on 2026-12-31).
   it('are not What to keep, whose copy stays for a reader without a network', () => {
     for (const path of ['/en/what-to-keep', '/pt/o-que-guardar-para-o-irs'])
       expect(COUNTED_PAGES.test(path), path).toBe(false);

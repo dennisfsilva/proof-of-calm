@@ -2022,9 +2022,10 @@ D8) once `PUBLISH.display` is on.
   counts it from its first day, each language on its own, so its two addresses stand in the matcher of
   `apps/web/middleware.ts`. It is closed to search engines (noindex) until the public site opens. No German page is
   built.
-- **2026-12-31, What to keep is counted and still has a copy offline.** The worker leaves the other counted pages to the
-  network (`COUNTED_PAGES` in `apps/web/src/shell-navigation.ts`) and not this one: a list somebody needs with papers in
-  hand is worth more offline than one opening in the count. The error this leaves is in a browser that has the worker
-  from the earlier version and a copy from a visit before. An opening without a network shows the copy and is not
-  counted. One slower than the worker's limit of 10 seconds shows the copy too, and is counted only if its request, which
-  goes on, still reaches the server.
+- **2026-12-31, What to keep is counted and still has a copy offline.** The worker leaves the doors and the price page
+  to the network (`COUNTED_PAGES` in `apps/web/src/shell-navigation.ts`) and keeps a copy of two counted pages: "Keep
+  this record" (`/en/keep`, `/pt/keep`), as recorded on 2026-12-10, and now What to keep, since a list somebody needs
+  with papers in hand is worth more offline than one opening in the count. The error this leaves is the same for both, in
+  a browser that has the worker from the earlier version and a copy from a visit before. An opening without
+  a network shows the copy and is not counted. One slower than the worker's limit of 10 seconds shows the copy too, and
+  is counted only if its request, which goes on, still reaches the server.
