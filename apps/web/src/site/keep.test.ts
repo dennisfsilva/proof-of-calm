@@ -1,7 +1,7 @@
 import { loadProfile } from '@proofofcalm/content';
 import type { CalendarDate } from '@proofofcalm/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PAGES, type PageLanguage, type PageName, type PageRow } from '../../lib/site/pages';
+import { PAGES, type PageLanguage, type PageName, type PageRow, pageLink } from '../../lib/site/pages';
 import { calendarFiles, loadSiteData, renderSitePage } from './render';
 
 // The page "What to keep" (docs/UX.md §12) in both languages. Its words are held whole: each is a tax fact or a promise
@@ -272,7 +272,8 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
   });
 
   it('leads to the guide only once the guide is built', () => {
-    expect(text(page)).not.toContain(words.guide);
+    build('guide', []);
+    expect(text(main(language))).not.toContain(words.guide);
     build('guide', ['en', 'pt-PT']);
     const whole = main(language);
     const guide = { en: '/en/crypto-tax-portugal', 'pt-PT': '/pt/irs-cripto' }[language];
@@ -315,12 +316,14 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
 
   it('asks for nothing: no form, script in the page itself or link to another site, and no style the CSP would refuse', () => {
     expect(page).not.toMatch(/<(form|script)\b/);
-    // The calendar file, and under the Portuguese page the two answers to the question (question.test.ts).
+    // The calendar file, the guide once it is built, and under the Portuguese page the two answers to the question
+    // (question.test.ts).
+    const guide = pageLink('guide', language) ?? [];
     const links = [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, href]) => href);
     expect(links).toEqual(
       {
-        en: ['/1-april-2027.ics'],
-        'pt-PT': ['/1-de-abril-de-2027.ics', '/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'],
+        en: ['/1-april-2027.ics', guide].flat(),
+        'pt-PT': ['/1-de-abril-de-2027.ics', guide, '/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'].flat(),
       }[language],
     );
     expect(document(language)).not.toMatch(/ style="/);
