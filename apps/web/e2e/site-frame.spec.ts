@@ -242,6 +242,29 @@ for (const { language, name, title, sale, open, closed } of [
     expect(wider).toEqual([0, 0]);
     expect(await page.locator('main').evaluateAll(strandedSigns), 'no sign alone on a line').toEqual([]);
   });
+
+  test(`${path}: the free offer's list has two columns from 900 px only where its text has room for them`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const items = page.locator('main div:has(> h2)').first().getByRole('listitem');
+    // The size of the text is set in each case, so the project with larger text measures the same as the others.
+    for (const { width, text, columns } of [
+      { width: 899, text: '100%', columns: 1 },
+      { width: 900, text: '100%', columns: 2 },
+      { width: 908, text: '125%', columns: 1 },
+      { width: 1280, text: '100%', columns: 2 },
+      { width: 1280, text: '125%', columns: 2 },
+      { width: 1920, text: '100%', columns: 2 },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const starts = await items.evaluateAll((all, size) => {
+        document.documentElement.style.fontSize = size;
+        return all.map((item) => Math.round(item.getBoundingClientRect().left));
+      }, text);
+      expect(new Set(starts).size, `at ${width} px with the text at ${text}`).toBe(columns);
+    }
+  });
 }
 
 // What a screen reader is told of the header, which the markup alone does not say: a link may be hidden at a width.
