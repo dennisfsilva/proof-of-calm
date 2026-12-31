@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COUNTED, DOOR_SLUGS, PRICE_PAGE } from '../../apps/web/lib/counts/fields.ts';
+import { COUNTED, PRICE_PAGE } from '../../apps/web/lib/counts/fields.ts';
 import { type LighthouseRc, measuredElsewhere, vercelConfig } from './vercel.ts';
 
 const rc: LighthouseRc = JSON.parse(readFileSync(new URL('../../apps/web/lighthouserc.json', import.meta.url), 'utf8'));
@@ -100,18 +100,24 @@ describe('vercelConfig', () => {
     const isCounted = (path: string) => counted.some((pattern) => pattern.test(path));
     const local = rc.ci.collect.url.map((url) => new URL(url).pathname);
     expect(local.filter(isCounted)).toEqual(['/en/keep']);
+    // An address for each entry of the table, so a page that starts to be counted is tried here by itself.
+    const examples = counted.map((pattern) => {
+      const path = pattern.source
+        .replace(/^\^|\$$/g, '')
+        .replace('[A-Z0-9]+', 'BTC')
+        .replace('(en|pt)', 'pt')
+        .replace(/\\(.)/g, '$1');
+      expect(isCounted(path), pattern.source).toBe(true);
+      return path;
+    });
+    expect(examples).toEqual(expect.arrayContaining(['/en/door/bitpanda', '/pt/price', '/data/p/BTC-EUR.json']));
     const withEveryCounted = {
       ...rc,
       ci: {
         ...rc.ci,
         collect: {
           ...rc.ci.collect,
-          url: [
-            ...rc.ci.collect.url,
-            ...DOOR_SLUGS.map((slug) => `https://localhost:3000/pt/door/${slug}`),
-            'https://localhost:3000/en/price',
-            'https://localhost:3000/data/p/BTC-EUR.json',
-          ],
+          url: [...rc.ci.collect.url, ...examples.map((path) => `https://localhost:3000${path}`)],
         },
       },
     };

@@ -1,7 +1,7 @@
 // The public pages (docs/GROWTH.md §2.6; ADR-0045, Deviations of 2026-12-30): one row for each, with its address in
-// each language, the languages it is built in and whether search engines may see it. The prerender, the foot, the
-// sitemaps, the header rules and the UK routes read it, so a page is added by adding its row. Plain node loads this
-// module, so it imports nothing.
+// each language, the languages it is built in, whether search engines may see it and whether its openings are counted.
+// The prerender, the foot, the sitemaps, the header rules, the UK routes and the counts read it, so a page is added by
+// adding its row. Plain node loads this module, so it imports nothing.
 
 export type PageLanguage = 'en' | 'pt-PT';
 
@@ -30,19 +30,29 @@ export type PageRow = {
   readonly search: 'open' | 'waits' | 'never';
   /** A legal page, which visitors from the United Kingdom reach once it is built (ADR-0029). */
   readonly legal: boolean;
+  /** Its openings are counted from the day it is built (ADR-0070 item 7; lib/counts/fields.ts). */
+  readonly counted: boolean;
 };
 
 const BOTH = ['en', 'pt-PT'] as const;
 
 const ROWS = [
-  { name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: [], search: 'waits', legal: false },
-  { name: 'pricing', path: { en: '/en/pricing', 'pt-PT': '/pt/preco' }, built: [], search: 'waits', legal: false },
+  { name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: [], search: 'waits', legal: false, counted: true },
+  {
+    name: 'pricing',
+    path: { en: '/en/pricing', 'pt-PT': '/pt/preco' },
+    built: [],
+    search: 'waits',
+    legal: false,
+    counted: true,
+  },
   {
     name: 'keep',
     path: { en: '/en/what-to-keep', 'pt-PT': '/pt/o-que-guardar-para-o-irs' },
     built: [],
     search: 'waits',
     legal: false,
+    counted: true,
   },
   {
     name: 'guide',
@@ -50,16 +60,80 @@ const ROWS = [
     built: [],
     search: 'waits',
     legal: false,
+    counted: true,
   },
-  { name: 'answer-yes', path: { 'pt-PT': '/pt/acoes-e-etfs/sim' }, built: [], search: 'never', legal: false },
-  { name: 'answer-no', path: { 'pt-PT': '/pt/acoes-e-etfs/nao' }, built: [], search: 'never', legal: false },
-  { name: 'help', path: { en: '/en/help', 'pt-PT': '/pt/ajuda' }, built: [], search: 'waits', legal: false },
-  { name: 'about', path: { en: '/en/about', 'pt-PT': '/pt/sobre' }, built: [], search: 'waits', legal: false },
-  { name: 'terms', path: { en: '/terms', 'pt-PT': '/pt/termos' }, built: BOTH, search: 'never', legal: true },
-  { name: 'privacy', path: { en: '/privacy', 'pt-PT': '/pt/privacidade' }, built: BOTH, search: 'never', legal: true },
-  { name: 'risk', path: { en: '/risk', 'pt-PT': '/pt/risco' }, built: BOTH, search: 'waits', legal: true },
-  { name: 'cookies', path: { en: '/cookies', 'pt-PT': '/pt/cookies' }, built: BOTH, search: 'waits', legal: true },
-  { name: 'contact', path: { en: '/contact', 'pt-PT': '/pt/contacto' }, built: BOTH, search: 'never', legal: true },
+  {
+    name: 'answer-yes',
+    path: { 'pt-PT': '/pt/acoes-e-etfs/sim' },
+    built: [],
+    search: 'never',
+    legal: false,
+    counted: true,
+  },
+  {
+    name: 'answer-no',
+    path: { 'pt-PT': '/pt/acoes-e-etfs/nao' },
+    built: [],
+    search: 'never',
+    legal: false,
+    counted: true,
+  },
+  {
+    name: 'help',
+    path: { en: '/en/help', 'pt-PT': '/pt/ajuda' },
+    built: [],
+    search: 'waits',
+    legal: false,
+    counted: false,
+  },
+  {
+    name: 'about',
+    path: { en: '/en/about', 'pt-PT': '/pt/sobre' },
+    built: [],
+    search: 'waits',
+    legal: false,
+    counted: false,
+  },
+  {
+    name: 'terms',
+    path: { en: '/terms', 'pt-PT': '/pt/termos' },
+    built: BOTH,
+    search: 'never',
+    legal: true,
+    counted: false,
+  },
+  {
+    name: 'privacy',
+    path: { en: '/privacy', 'pt-PT': '/pt/privacidade' },
+    built: BOTH,
+    search: 'never',
+    legal: true,
+    counted: false,
+  },
+  {
+    name: 'risk',
+    path: { en: '/risk', 'pt-PT': '/pt/risco' },
+    built: BOTH,
+    search: 'waits',
+    legal: true,
+    counted: false,
+  },
+  {
+    name: 'cookies',
+    path: { en: '/cookies', 'pt-PT': '/pt/cookies' },
+    built: BOTH,
+    search: 'waits',
+    legal: true,
+    counted: false,
+  },
+  {
+    name: 'contact',
+    path: { en: '/contact', 'pt-PT': '/pt/contacto' },
+    built: BOTH,
+    search: 'never',
+    legal: true,
+    counted: false,
+  },
 ] as const satisfies readonly PageRow[];
 
 export const PAGES: readonly PageRow[] = ROWS;

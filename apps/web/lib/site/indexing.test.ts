@@ -6,7 +6,11 @@ import { PAGES, type PageRow } from './pages';
 // one sitemap for each language and a robots.txt that names them.
 
 const ORIGIN = 'https://proofofcalm.com';
-const page = (row: Pick<PageRow, 'name' | 'path' | 'built' | 'search'>): PageRow => ({ ...row, legal: false });
+const page = (row: Pick<PageRow, 'name' | 'path' | 'built' | 'search'>): PageRow => ({
+  ...row,
+  legal: false,
+  counted: false,
+});
 const LANDING = page({ name: 'landing', path: { en: '/en', 'pt-PT': '/pt' }, built: ['en', 'pt-PT'], search: 'open' });
 const PRICING = page({
   name: 'pricing',
