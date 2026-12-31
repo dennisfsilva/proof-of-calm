@@ -164,9 +164,9 @@ page carries them in short and links there. The Risk page is the long form, link
 Before "What leaves this device" stands what does not: "Your record stays in this browser and is never sent to us." «O
 teu registo fica neste navegador e nunca nos é enviado.» The last sentence links to the notice, which names the small
 things as well, such as the report a browser sends when it blocks something on a page. The list has two more sentences
-to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep and
-on the guide since 2026-12-31, so its sentence stands on About and in the landing page's text. The other comes when the
-email list opens (§9): the address somebody types, and who keeps it.
+to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep since
+2026-12-31 and stands on the guide as well, so its sentence stands on About and in the landing page's text. The other
+comes when the email list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
 too). Until that day "Tax" stands in the future tense ("The record will count the days and show the rule."), and the
@@ -594,12 +594,15 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     Against: that a move is no sale is written nowhere, and the law on what platforms report, which is not on tax, has
     them report moves and payments of up to 50,000 US dollars in yearly totals for each coin, unless the platform knows
     the kind (K.q1, K.q2), so a move can look like a payment.
-  - Until they are settled, the default: the page gives the rule, says that the point is open and what each text says,
-    calls our reading ours, answers nobody's own case, and names the tax authority's own channels for asking (G1.q32).
-  - As built, the page names all five. The first two are marked "Open" and send the reader to the tax authority on the
-    spot. The reward and the move are marked "Open" too, and for them its last section but one sends the reader to the
-    tax authority or a certified accountant. Of the days before a swap it says that articles 10 and 43 are silent,
-    without the mark and without naming whom to ask. For none of the five does it set out what each text says.
+  - Until they are settled, the default: the page gives the rule, says in one line that the point is open, calls our
+    reading ours, answers nobody's own case, and names whom to ask (G1.q32). What speaks for each side stands here and
+    not on the page: told there, it closed the page with nineteen doubts, and a worried reader would leave with more
+    questions than they had brought (#879).
+  - As built, the page names all five, four of them marked “Open”. The days before a swap have the approved sentence
+    instead, that articles 10 and 43 do not say, and after it the one ruling we read on it, with the case it answers. On
+    the spot the reader is sent to the tax authority for the first two, and for what else is open about a swap. For all
+    five, the paragraph at the top of the page names the tax authority or a certified accountant, and for the four
+    marked ones its last section but one does so again.
   - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
   - What the owner decides: whether the guide opens with these five said openly. The budget law for 2027, published on
     2026-12-31, settles none of them and does not change the 365 days
