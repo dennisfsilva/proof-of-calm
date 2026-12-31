@@ -131,6 +131,8 @@ const RECORDS = {
   small: () => each(BTC.id, ['2024-03-12', 0.5]),
 };
 
+/** What a page gives the chart. */
+export type Drawn = { readonly shape: WorthShape; readonly words: WorthWords };
 export type RecordName = keyof typeof RECORDS;
 type Lang = 'en' | 'pt';
 
@@ -151,7 +153,7 @@ const alone = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export function worthOf(
   name: RecordName,
   { range = 'all', lang = 'en' }: { readonly range?: WorthRange; readonly lang?: Lang } = {},
-): { readonly shape: WorthShape; readonly words: WorthWords } {
+): Drawn {
   const entries = RECORDS[name]();
   const record = heldRecord(entries, { lotScope: 'per-venue', lotRule: 'fifo' }, 'EUR');
   const first = entries.map((one) => one.date).sort()[0] ?? TODAY;
@@ -182,5 +184,27 @@ export function worthOf(
         ...(range === 'all' && { start: monthAndYear(view.from) }),
       },
     },
+  };
+}
+
+export const dateOf = ({ points, to }: WorthShape, index: number) => addDays(TODAY, (points[index]?.day ?? to) - to);
+/** The points are parts of the axis, so a line of the grid says how many euros one of them is. */
+export const sayIn = ({ shape, words }: Drawn) => {
+  const [line] = words.lines;
+  const euros = line ? Number(line.text.replace(/\D/g, '')) / line.at : 1;
+  return (index: number, hidden: boolean) =>
+    `${dateOf(shape, index)}. Worth ${hidden ? 'hidden' : `€${Math.round((shape.points[index]?.value ?? 0) * euros)}`}.`;
+};
+
+/** One point less near the start, as when the record gets longer and its points stand further apart. */
+export function thinned({ shape, words }: Drawn): Drawn {
+  const without = <T>(all: readonly T[]) => all.filter((_, at) => at !== 5);
+  return {
+    shape: {
+      ...shape,
+      points: without(shape.points),
+      bands: shape.bands.map((band) => ({ ...band, values: without(band.values) })),
+    },
+    words: { ...words, highest: null },
   };
 }
