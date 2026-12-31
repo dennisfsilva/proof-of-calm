@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
-import { cspViolations, recordCspViolations, test } from './support';
+import { brokenWords, cspViolations, recordCspViolations, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
 // legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, its script
@@ -175,26 +175,6 @@ test('Contact, Terms and Privacy are read with their addresses whether they are 
     expect(() => withAddresses(real.replace(new RegExp(`${EMAIL.source}(?=[^<>]*<)`), ''), count)).toThrow();
   }
 });
-
-/** The words in the elements that stand on more than one line. A soft hyphen ends a word, so each half stays whole. */
-const brokenWords = (elements: Element[]) =>
-  elements.flatMap((element) => {
-    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const broken: string[] = [];
-    for (let node = text.nextNode(); node; node = text.nextNode())
-      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0\u00ad]+/g)) {
-        // Letter by letter, each by its last box: Chromium gives the hyphen it draws at the end of a line to the letter
-        // after it, as a first box.
-        const lines = Array.from(word, (_, letter) => {
-          const range = document.createRange();
-          range.setStart(node, index + letter);
-          range.setEnd(node, index + letter + 1);
-          return [...range.getClientRects()].at(-1)?.top;
-        }).filter((top) => top !== undefined);
-        if (new Set(lines.map(Math.round)).size > 1) broken.push(word);
-      }
-    return broken;
-  });
 
 for (const { path, count, places } of ADDRESSES)
   for (const width of [360, 375])
