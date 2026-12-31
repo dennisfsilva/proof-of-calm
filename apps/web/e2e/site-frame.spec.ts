@@ -388,8 +388,14 @@ for (const { path, title, foot } of [
   test(`${path}: the title breaks before the name and the motto after a sentence, and inside one only where no line holds it`, async ({
     page,
   }) => {
+    const textAt = (size: string) =>
+      page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
+    // The lines a phone draws at the usual size of text, which one project does not have.
+    await textAt('100%');
     await page.evaluate(() => document.fonts.ready);
     const heading = page.getByRole('heading', { level: 1, name: title.join(' '), exact: true });
     const motto = page.getByRole('contentinfo').locator('p[lang="en"]');
@@ -425,9 +431,7 @@ for (const { path, title, foot } of [
       return found;
     };
     for (const size of ['100%', '200%']) {
-      await page.evaluate((fontSize) => {
-        document.documentElement.style.fontSize = fontSize;
-      }, size);
+      await textAt(size);
       for (const width of [320, 360, 390, 600, 899, 900, 1280]) {
         await page.setViewportSize({ width, height: 844 });
         const at = `${width} px with the text at ${size}`;
@@ -437,9 +441,7 @@ for (const { path, title, foot } of [
         expect(overflow, `no horizontal page scroll at ${at}`).toBeLessThanOrEqual(0);
       }
     }
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = '100%';
-    });
+    await textAt('100%');
     await page.setViewportSize({ width: 1280, height: 844 });
     expect(await heading.evaluate(linesOf), 'the title on a computer').toEqual([title.join(' ')]);
   });
