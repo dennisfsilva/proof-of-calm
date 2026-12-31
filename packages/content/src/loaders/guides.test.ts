@@ -93,20 +93,25 @@ describe('parseGuide', () => {
     ]);
   });
 
+  it('reads an empty cell in the head of a table', () => {
+    const table = read(EN, changed(english, '| Umbrella | Lent |', '|  | Lent |')).sections[1]?.blocks[0];
+    expect(table).toMatchObject({ head: ['', 'Lent', 'Brought back'] });
+  });
+
   it('reads a file with CRLF line ends the same', () => {
     expect(read(EN, english.replaceAll('\n', '\r\n'))).toEqual(read(EN, english));
   });
 
   const RULE = 'The rule is one sentence.';
   const SIGNS =
-    'is not read here; a text holds words, links as [text](address) and {date:lastReviewed}, and may open with **Open**';
+    'is not read here; a text holds letters, digits, the signs , . : ; ? ! … - – ( ) / € % ’ “ ” « », links as [text](address) and {date:lastReviewed}, and may open with **Open**';
   const SPACES = 'line 25: guide-form: no space at the start or the end of a text, and one between two words';
   it.each<[string, string, string, string]>([
     [
       'a paragraph over two lines',
       RULE,
       'The rule is\none sentence.',
-      'line 26: a paragraph stands on one line, with a blank line before the next block',
+      'line 26: a paragraph stands on one line, with an empty line before the next block',
     ],
     [
       'a list',
@@ -124,7 +129,8 @@ describe('parseGuide', () => {
     ['a fence', RULE, '```', `line 25: "\`" ${SIGNS}`],
     ['HTML', RULE, 'The <b>rule</b> is one sentence.', `line 25: "<" ${SIGNS}`],
     ['an entity', RULE, 'The rule&nbsp;is one sentence.', `line 25: "&" ${SIGNS}`],
-    ['an image', RULE, '![The rule](/rule.png)', `line 25: "![" ${SIGNS}`],
+    ['an image', RULE, '![The rule](/rule)', `line 25: "![" ${SIGNS}`],
+    ['a cell with no word', '| never |', '| – |', 'line 46: a text has at least one letter or digit'],
     ['bold inside a paragraph', RULE, 'The **rule** is one sentence.', `line 25: "*" ${SIGNS}`],
     ['another bold word at the start', RULE, '**Rule** in one sentence.', `line 25: "*" ${SIGNS}`],
     ['another placeholder', RULE, 'The rule of {date:nextReviewDue}.', `line 25: "{" ${SIGNS}`],
@@ -137,13 +143,13 @@ describe('parseGuide', () => {
       'a target that is not https',
       `(${RULES})`,
       '(http://example.org)',
-      'line 10: "http://example.org" is no target; a link goes to https://…, to /… on this site or to the #id of a heading',
+      'line 10: the link address "http://example.org" cannot be used; write https://…, /… for a page of this site, or #id for a heading',
     ],
     [
       'a target on another host by //',
       '(/en/slips)',
       '(//example.org)',
-      'line 17: "//example.org" is no target; a link goes to https://…, to /… on this site or to the #id of a heading',
+      'line 17: the link address "//example.org" cannot be used; write https://…, /… for a page of this site, or #id for a heading',
     ],
     ['a link to no heading', '(#g-days)', '(#g-day)', 'line 33: no heading has the id #g-day'],
     ['an id twice', '#g-example', '#g-days', 'line 41: a heading above has the id #g-days already'],
@@ -175,20 +181,20 @@ describe('parseGuide', () => {
       'a heading with nothing under it',
       `${RULE}\n<!-- T1.q1 -->\n\n> «`,
       '## Next <!-- #g-next -->\n\n> «',
-      'line 23: a heading has text under it',
+      'line 23: write a paragraph, a quotation or a table under this heading',
     ],
     ['a second title', RULE, '# Another title\n\nMore.', 'line 25: a guide has one # title, on its first line'],
     [
       'a fifth opening paragraph',
       '## How',
       'One more.\n\n## How',
-      'line 23: a guide opens with its # title and four paragraphs: the lead, the check, the ways on and what is general',
+      'line 23: a guide opens with its # title and four paragraphs: the answer in short, the day of the check, the ways on from there, and that the page speaks in general',
     ],
     [
       'a missing opening paragraph',
       'This page describes a made-up town.\n<!-- our own words -->\n\n',
       '',
-      'line 20: a guide opens with its # title and four paragraphs: the lead, the check, the ways on and what is general',
+      'line 20: a guide opens with its # title and four paragraphs: the answer in short, the day of the check, the ways on from there, and that the page speaks in general',
     ],
     ['a quotation without its marks', '> «Quem', '> Quem', 'line 28: write a quotation as > «…» on one line'],
     ['a mark in the head of a table', '| Umbrella |', '| *Umbrella* |', `line 43: "*" ${SIGNS}`],
@@ -226,13 +232,13 @@ describe('parseGuide', () => {
       'a comment over two lines',
       '<!-- T1.q1 -->',
       '<!-- T1.q1,\nT1.q2 -->',
-      'line 26: write a comment on one line, as <!-- text -->',
+      'line 26: write a comment as <!-- text -->, on a line of its own and with no -- in the text',
     ],
     [
       'a text straight after a comment',
       '<!-- T1.q1 -->',
       '<!-- T1.q1 -->\nMore.',
-      'line 27: leave a blank line before the next block',
+      'line 27: leave an empty line before the next block',
     ],
     [
       'a comment that says nothing on its block',
@@ -255,6 +261,87 @@ describe('parseGuide', () => {
   ])('refuses %s, by its line', (_, from, to, detail) => {
     expect(refused(changed(english, from, to))[0]).toBe(`guide-form: ${detail}`);
     expect(refused(changed(english, from, to))).toHaveLength(1);
+  });
+
+  it.each([
+    ['#g-days', '/pt', '/en#h-date', '/en/what-to-keep-1', 'https://example.org/a_b/C.aspx?l=TWpBd%3D&m=2#p-1'],
+  ])('takes the targets of this site and https addresses', (...targets) => {
+    for (const target of targets) {
+      const { ways } = read(EN, changed(english, '(/en/slips)', `(${target})`));
+      expect(ways).toMatchObject({ text: [{ text: 'The list of slips', href: target }, {}] });
+    }
+  });
+
+  it.each([
+    ...['/\\example.org', '//example.org', '/en//slips', '/en/', '/', '/En', '/en/../slips', '/en?x=1', '/en#h--date'],
+    ...['#', '#G-days', '#g-days-', 'g-days', 'mailto:town@example.org', 'javascript:alert', 'HTTPS://example.org/'],
+    ...['https://example.org', 'https://Example.org/', 'https://example.org/a/../b', 'https:/example.org/'],
+    ...['https://town@example.org/', 'https://town:key@example.org/', 'https://example.org\\@example.com/'],
+    ...[
+      'https://example.org/?a=\\b',
+      'https://example.org/?a=1&copy;=2',
+      'https://example.org/ü',
+      'https://example.org:443/',
+      'https://%/',
+    ],
+  ])('refuses the target %s', (target) => {
+    expect(refused(changed(english, '(/en/slips)', `(${target})`))).toEqual([
+      `guide-form: line 17: the link address "${target}" cannot be used; write https://…, /… for a page of this site, or #id for a heading`,
+    ]);
+  });
+
+  it.each([
+    '<!-- T1.q1 --> words <!-- our own -->',
+    '<!-- T1.q1 --> words',
+    '<!-- T1.q1 -- our own -->',
+    '<!-- look again: in spring --> words <!-- T1.q1 -->',
+    '<!-- T1.q1 --!> words -->',
+    '<!--T1.q1-->',
+  ])('refuses the comment line %s, where GitHub may show words', (line) => {
+    expect(refused(changed(english, 'one sentence.\n<!-- T1.q1 -->', `one sentence.\n${line}`))).toEqual([
+      'guide-form: line 26: write a comment as <!-- text -->, on a line of its own and with no -- in the text',
+    ]);
+  });
+
+  const basisOf = (said: string) => changed(english, '<!-- K.q1, VE -->', `<!-- ${said} -->`);
+  it('reads passages between words, and nothing in brackets', () => {
+    const basis = (said: string) => read(EN, basisOf(said)).sections[0]?.under[0]?.blocks[0]?.basis;
+    expect(basis('the cost: G8.q6; the first day: V10, VD2')).toEqual(['G8.q6', 'V10', 'VD2']);
+    expect(basis('R1 (by the law: Code, article 58.º-A n.os 3; our own; T1.q1)')).toEqual(['R1']);
+    expect(basis('T1.q1; our own count')).toEqual(['T1.q1', 'own']);
+    expect(basis("the rule’s made-up words, and the town's: T1.q1")).toEqual(['T1.q1']);
+  });
+
+  it.each([
+    ...[
+      ['T1.q1, g9.q99', 'g9.q99'],
+      ['T1.q1, q9', 'q9'],
+      ['T1.q1 to q99', 'q99'],
+      ['T1.q1/q2', 'T1.q1/q2'],
+    ],
+    ...[
+      ['T1.q1, Kq9', 'Kq9'],
+      ['V-9', 'V-9'],
+      ['T1.q1, T1q1', 'T1q1'],
+      ['T1.Q1', 'T1.Q1'],
+      ['T1.q1a', 'T1.q1a'],
+    ],
+    ...[
+      ['T1.q1 (2', '(2'],
+      ['T1.q1(x)2', '2'],
+      ['T1.q1, K', 'K'],
+      ['T1.q1, K.q', 'K.q'],
+      ['T1.q01', 'T1.q01'],
+    ],
+    ...[
+      ['our own 3 days', '3'],
+      ['T1.q1–q3', 'T1.q1–q3'],
+      ['T1.q1 & VE', '&'],
+    ],
+  ])('refuses the basis %s for its slip', (said, slip) => {
+    expect(refused(basisOf(said))).toEqual([
+      `guide-form: line 34: "${slip}" is no passage number; write each one whole, as T1.q1, and other figures and names in ( )`,
+    ]);
   });
 
   it('refuses the open word of the other language', () => {

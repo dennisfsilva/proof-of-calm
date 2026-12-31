@@ -117,28 +117,31 @@ Corrections of 2026-11-18). A pair that a `figure-chart` detail builds from the 
 A guide is one Markdown file per language, `portugal.en.md` and `portugal.pt-PT.md` in `guides/` (planned: M4). The
 owner reads it on GitHub and merges it, so what GitHub draws is what the page says. Both files are whole and stand
 side by side, not under `i18n/`: that folder holds sparse translations of an English file, and each guide is read
-against the law by itself. `src/loaders/guides.ts` reads the form below and refuses every other line with its number
-and what is allowed there. `src/guide-fixture.ts` holds an invented guide with every construct.
+against the law by itself. `src/loaders/guides.ts` names what is allowed, as below, and refuses every other line with
+its number and what may stand there. `src/guide-fixture.ts` holds an invented guide with every construct, and a list of
+GitHub's other constructs, each refused.
 
 | Construct | Written as | Why |
 |---|---|---|
 | Front matter | `country`, `lastReviewed`, `nextReviewDue`, `reviewedBy`, no quotes | the review dates mean what they mean in a profile, and the same checks read them |
 | Title | `# Title`, once, first | the page's heading |
-| Opening | four paragraphs: the lead, the check, the ways on, what is general | the page gives each its own place, so none may be missing |
+| Opening | four paragraphs: the answer in short, the day of the check, the ways on from there, and that the page speaks in general | the page gives each its own place, so none may be missing |
 | Section | `## Title <!-- #id -->` | the index names every section; GitHub hides the comment, and the id stays when the title changes |
 | Heading in a section | `### Title <!-- #id -->`, or `<!-- #id, index -->` where the index names it | the index stays short |
-| Paragraph | one line, a blank line before the next block | a change shows as one line in a pull request |
+| Paragraph | one line, an empty line before the next block | a change shows as one line in a pull request |
 | Open question | a paragraph that opens with `**Open**`, in Portuguese `**Em aberto**` | the page marks what the law leaves open |
 | Quotation | `> «…»`, one line, `[…]` for words left out | the law speaks Portuguese in both files, so each is checked as Portuguese |
 | Table | a head, `\| --- \| --- \| --- \|`, and rows, always three columns; a cell may be empty | both tables have that shape, and a missing cell is then a slip |
-| Link | `[text](https://…)`, `[text](/…)` for this site, `[text](#id)` for a heading | an outside address is on the allow-list and stands under Sources too |
+| Link | `[text](https://…)` with the address as a browser writes it, `[text](/…)` for a page of this site, `[text](#id)` for a heading | an outside address is on the allow-list and stands under Sources too |
 | The day of the check | `{date:lastReviewed}` in a text | one date in one place; the page writes it |
-| Basis | on the lines under each block but those of Sources, `<!-- T1.q1, G1.q9 -->`, or a comment that says "our own" | what a block rests on, for whoever changes it; `src/guide-passages.test.ts` looks each passage up in `docs/research/` |
-| A note for the next review | `<!-- look again: … -->` under a block | it rests nothing on what it names |
+| Basis | on the lines under each block but those of Sources, `<!-- T1.q1, G1.q9 -->`: T1.q1 is the number of a passage in `docs/research/`, and "our own" says that we wrote it without a source; other figures and names go in ( ) | what a block rests on, for whoever changes it; `src/guide-passages.test.ts` looks each number up |
+| A note for the next review | `<!-- look again: … -->` under a block | a reminder for whoever checks the page next; a passage named here does not count as a source |
 | End | `---`, then one paragraph | the last word stands apart from Sources, the last section |
 
-Nothing else is read: no list, no emphasis, no image, no HTML, no address in the open. Spaces that must not break are
-typed as U+00A0, as in every other text here, and `pnpm validate:content` names each one that is missing.
+A text holds letters, digits, spaces and the signs `, . : ; ? ! … - – ( ) / € % ’ “ ” « »`. Nothing else is read: no
+list, no emphasis, no image, no HTML, no address in the open. A comment stands alone on its line, with no `--` in it.
+Spaces that must not break are typed as U+00A0, as in every other text here, and `pnpm validate:content` names each one
+that is missing.
 
 ## The catalogue
 
