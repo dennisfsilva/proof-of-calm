@@ -403,3 +403,98 @@ export const EndedWhileDrawing: StoryObj = {
     await expect(watching).toEqual([]);
   },
 };
+
+/**
+ * Puts a finger down, moves it on, lets `redraw` change the page under it, and lifts it at the end. The browser itself
+ * makes these touches, and it gives up one whose element has left the page; events that a play makes are never given up.
+ */
+async function heldThrough(part: HTMLElement, y: number, redraw: () => void, reads: (x: number) => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const lifted = fn();
+  part.addEventListener('pointerup', lifted);
+  const frame = window.frameElement?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) => {
+    const [x, scale] = [box(part).left + (at ?? 0), frame.width / innerWidth];
+    const point = { x: frame.left + x * scale, y: frame.top + (box(part).top + y) * scale };
+    return cdp().send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [point] });
+  };
+  try {
+    await send('touchStart', 150);
+    await reads(150);
+    await send('touchMove', 170);
+    await reads(170);
+    const shape = part.parentElement?.querySelector('rect, path');
+    redraw();
+    await waitFor(() => expect(shape?.isConnected).toBe(false));
+    for (const x of [200, 230, 260]) {
+      await send('touchMove', x);
+      await reads(x);
+    }
+  } finally {
+    await send('touchEnd');
+  }
+  await waitFor(() => expect(lifted).toHaveBeenCalledTimes(1));
+}
+
+const narrower = (host: HTMLElement) => () => {
+  host.style.width = `${box(host).width - 10}px`;
+};
+
+// Only the test runner has real touches, so an open Storybook leaves the next two stories out (`!dev`).
+
+/** The hand goes on under a finger while the chart is drawn again, whether the finger came down on a shade or beside. */
+export const ChartHeldWhileDrawnAgain: StoryObj = {
+  tags: ['!dev'],
+  parameters: { layout: 'fullscreen' },
+  render: () => <div data-testid="host" />,
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const host = canvas.getByTestId('host');
+    for (const y of [170, 8])
+      for (const why of ['width', 'points', 'typeface']) {
+        host.style.width = '';
+        host.innerHTML = renderToStaticMarkup(chartOf(MONTHLY));
+        const chart = slot(host, 'worth-chart');
+        const { change, destroy } = scriptWorth(chart, readNothing(MONTHLY));
+        await twoFrames();
+        const redraw = {
+          width: narrower(host),
+          points: () => change(readNothing(thinned(MONTHLY))),
+          typeface() {
+            chart.style.setProperty('--font-sans', 'monospace');
+            document.fonts.dispatchEvent(new Event('loadingdone'));
+          },
+        }[why];
+        await heldThrough(slot(chart, 'worth-picture'), y, redraw as () => void, (x) =>
+          waitFor(() => {
+            const { left, width } = box(slot(chart, 'worth-hand').lastElementChild as Element);
+            expect(Math.abs(left + width / 2 - box(chart).left - x), `${why}, at ${x} from ${y}`).toBeLessThan(4);
+          }),
+        );
+        destroy();
+      }
+  },
+};
+
+/** A finger on a strip is on the list, which no redraw replaces. */
+export const StripHeldWhileDrawnAgain: StoryObj = {
+  tags: ['!dev'],
+  render: () => <div data-testid="host" />,
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const host = canvas.getByTestId('host');
+    const props = STRIPS[3] as StripProps;
+    host.innerHTML = renderToStaticMarkup(<Strip {...props} />);
+    const strip = slot(host, 'strip');
+    const { destroy } = startStrip(strip, props);
+    await twoFrames();
+    await heldThrough(slot(strip, 'strip-list'), 60, narrower(host), (x) =>
+      waitFor(() => {
+        const { left, right } = box(slot(strip, 'strip-raised').lastElementChild as Element);
+        const at = box(strip).left + x;
+        expect([left - 1 < at, at < right + 1], `at ${x}`).toEqual([true, true]);
+      }),
+    );
+    destroy();
+  },
+};

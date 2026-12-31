@@ -130,9 +130,10 @@ function WorthChart({ shape, words, className = 'h-[12.875rem]', reading }: Wort
     // The padding moves nothing here: it is the page's side, for the script to measure.
     <div ref={root} data-slot="worth-chart" className={cn('relative px-pad font-sans text-fine', className)}>
       {reading ? (
+        // It takes every touch itself: a browser gives up the finger whose shape a redraw replaces (script-worth.ts).
         <div
           data-slot="worth-picture"
-          className="absolute inset-0 touch-pan-y select-none outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid"
+          className="absolute inset-0 touch-pan-y select-none outline-offset-1 [-webkit-touch-callout:none] has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-focus has-focus-visible:outline-solid [&>svg]:pointer-events-none"
         >
           {drawing}
           <Slider shape={shape} picture={picture} frame={frame} reading={reading} />
