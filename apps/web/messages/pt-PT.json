@@ -36,8 +36,8 @@
       "plus": "Plus"
     },
     "free": {
-      "entries": "Todas as compras, vendas e transferências",
-      "strip": "A faixa, o gráfico e há quanto tempo está tudo guardado",
+      "entries": "Todas as compras, vendas e transferências de cripto",
+      "strip": "Uma risca por compra, há quanto tempo a tens e o gráfico",
       "days": "Em Portugal, o dia em que cada compra faz 365 dias",
       "import": "Importação da Kraken e da Trade Republic",
       "backup": "Exportação e cópia de segurança, sempre",
@@ -72,7 +72,7 @@
       },
       "devices": {
         "title": "Dá para ter o registo em dois dispositivos?",
-        "p1": "De início, com um ficheiro de cópia. Mais tarde poderá haver sincronização cifrada por um valor anual, porque essa custa dinheiro todos os anos."
+        "p1": "De início, só num de cada vez: um ficheiro de cópia leva-o de um para o outro. Mais tarde poderá haver sincronização cifrada por um valor anual, porque essa custa dinheiro todos os anos."
       }
     }
   },
