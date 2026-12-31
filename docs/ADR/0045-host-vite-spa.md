@@ -2056,10 +2056,11 @@ D8) once `PUBLISH.display` is on.
 - **2026-12-31, the page of the guide to tax is written and sleeps** (M4). Its row in `apps/web/lib/site/pages.ts` names
   no language as built, so there is no page, no link to it, no count and no line in a sitemap. The branch that brings the
   text names the languages there and changes only what goes with that: a line for each address in the matcher of
-  `apps/web/middleware.ts`, `apps/web/vercel.json` by its script, and the counts and lists of pages in five tests
-  (`fields.test.ts` in `apps/web/lib/counts`, `pages.test.ts` in `apps/web/lib/site`, `apps/web/lib/vercel-config.test.ts`,
-  and `head.test.ts` and `record-pt.test.ts` in `apps/web/src/site`). The build stops when the row says built and a text is missing, and when one
-  language's text is there without the other's.
+  `apps/web/middleware.ts`, `apps/web/vercel.json` by its script, `packages/content/sources.allow.json` for a source of
+  the text that is not on it yet, and the counts and lists of pages in five tests (`fields.test.ts` in
+  `apps/web/lib/counts`, `pages.test.ts` in `apps/web/lib/site`, `apps/web/lib/vercel-config.test.ts`, and
+  `head.test.ts` and `record-pt.test.ts` in `apps/web/src/site`). The build stops when the row says built and a text is
+  missing, and when one language's text is there without the other's.
 - **2026-12-31, the guide's text is read from the disk at build time** (M4). `apps/web/scripts/build.ts` reads
   the two Markdown files of `packages/content` (`apps/web/scripts/guide-files.ts`) and hands them to the prerender, as it
   does the dataset's index, and no file of it reaches a browser. The other content comes through Vite. This one cannot: the compiler of the Learn modules

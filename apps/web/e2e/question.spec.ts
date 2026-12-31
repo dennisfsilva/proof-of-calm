@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { pageLink } from '../lib/site/pages';
 import { cspViolations, recordCspViolations, test } from './support';
 
 // The question about shares and ETFs under the Portuguese What to keep, and its two answers (docs/UX.md §12): two links
@@ -22,8 +23,10 @@ const ANSWERS = [
 
 test('the English What to keep asks no question', async ({ page }) => {
   await page.goto('/en/what-to-keep');
-  // Its one link is the calendar file of the day the app opens.
-  await expect(page.getByRole('main').getByRole('link')).toHaveText(['Add 1 April to a calendar']);
+  // Its links are the calendar file of the day the app opens and, from the day that page is built, the guide to tax.
+  const guide = pageLink('guide', 'en') === null ? [] : ['the guide to tax in Portugal'];
+  await expect(page.getByRole('main').getByRole('link')).toHaveText(['Add 1 April to a calendar', ...guide]);
+  await expect(page.locator(ANSWERS.map(({ path }) => `a[href="${path}"]`).join(', '))).toHaveCount(0);
   await expect(page.getByText('ETF')).toHaveCount(0);
 });
 
