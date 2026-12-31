@@ -2,7 +2,7 @@ import { Fold } from '@proofofcalm/ui/components/fold';
 import { useId } from 'react';
 import type { PageLanguage } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
-import type { TextSection } from './long-text';
+import { type TextSection, unbroken } from './long-text';
 
 // The list of a long page's sections (docs/DESIGN.md §8), each a link to its heading. A phone has it in a closed fold
 // under the way to the page's siblings, and from 900 px it stands open in the left column and stays in sight. The page
@@ -21,9 +21,11 @@ function Sections({ sections, inset = false }: { sections: Entries; inset?: bool
         <li key={id}>
           <a
             href={`#${id}`}
-            className="flex min-h-target items-center text-pretty py-1.25 leading-[1.3] no-underline decoration-[1.5px] hover:underline"
+            className="group/entry flex min-h-target items-center text-pretty py-1.25 leading-[1.3] no-underline"
           >
-            <span className="wrap-break-word min-w-0">{title}</span>
+            <span className="wrap-break-word min-w-0 decoration-[1.5px] group-hover/entry:underline">
+              {unbroken(title)}
+            </span>
           </a>
           {under.length > 0 && <Sections sections={under} inset />}
         </li>

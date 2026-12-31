@@ -154,7 +154,7 @@ export function PricingPage(): ReactNode {
         <Part id="questions" title={t('questions.title')} beside>
           <div className="wrap-break-word mt-3.5 min-[56.25rem]:mt-0">
             {QUESTIONS.map((question, index) => (
-              <Fold key={question} title={t(`questions.${question}.title`)} open={index === 0}>
+              <Fold key={question} title={unbroken(t(`questions.${question}.title`))} open={index === 0}>
                 <p>{t(`questions.${question}.p1`)}</p>
               </Fold>
             ))}

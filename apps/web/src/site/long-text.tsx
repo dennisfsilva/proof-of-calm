@@ -28,17 +28,25 @@ export const LINKS =
  * line, it breaks between its words: with the no-break spaces themselves it would break inside one. Where a line is so
  * short that `PageMain` lets words take a hyphen, it is no box any more, and goes on from the word before it.
  *
- * A browser may break the line at the edge of such a box, whatever stands there, so a box has a space or the end of the
- * text on each side. Words that touch a link keep their no-break spaces, and so do the words of a link, which a comma or
- * a bracket may follow: `linkBefore` and `linkAfter` say that a link stands beside the text.
+ * A word with a soft hyphen, and the signs that touch it, is a box at every width: it goes to the next line whole, and
+ * breaks at its hyphen only where it is wider than that line. On its own it would break wherever a line ends in it.
+ *
+ * An underline does not reach into such a box, so the box takes the one of the element around it. And a browser may break
+ * the line at its edge, whatever stands there, so a box has a space or the end of the text on each side. Words
+ * that touch a link keep their no-break spaces, and so do the words of a link, which a comma or a bracket may follow:
+ * `linkBefore` and `linkAfter` say that a link stands beside the text.
  */
 export const unbroken = (text: string, { linkBefore = false, linkAfter = false } = {}) => {
   const starts = linkBefore ? '(?<= )' : '(?<![^ ])';
   const ends = linkAfter ? '(?= )' : '(?![^ ])';
-  const joined = new RegExp(`${starts}([^ \\u00a0]+(?:\\u00a0[^ \\u00a0]+)+)${ends}`);
+  const word = '[^ \\u00a0]+';
+  const joined = new RegExp(`${starts}(${word}(?:\\u00a0${word})+|[^ \\u00a0]*\\u00ad${word})${ends}`);
   return text.split(joined).map((part, index) =>
     index % 2 === 1 ? (
-      <span key={index} className="inline-block @max-[15em]/page:inline">
+      <span
+        key={index}
+        className={`inline-block [text-decoration-line:inherit] [text-decoration-thickness:inherit] ${part.includes('\u00a0') ? '@max-[15em]/page:inline' : 'max-w-full'}`}
+      >
         {part.replaceAll('\u00a0', ' ')}
       </span>
     ) : (
