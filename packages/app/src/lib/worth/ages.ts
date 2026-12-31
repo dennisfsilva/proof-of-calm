@@ -16,13 +16,13 @@ export const ageText = (t: WorthTranslator, { years, months, days }: Age): strin
   t('age', { years, months, days, y: String(years), m: String(months), d: String(days) });
 
 /** The sentences under the strip, in their order; none without a purchase. */
-export function ageLineText(t: WorthTranslator, line: AgeLine): readonly string[] {
+export function ageLineText(t: WorthTranslator, format: Formatters, line: AgeLine): readonly string[] {
   if (line.kind === 'none') return [];
   const { count } = line;
   if (line.kind === 'today') return [t('line.today', { count })];
   const oldest = t('line.aged', { count, age: ageText(t, line.oldest) });
   if (line.aYearOld === null) return [oldest];
-  return [oldest, t('line.grown', { grown: String(line.aYearOld), all: String(count) })];
+  return [oldest, t('line.grown', { grown: format.count(line.aYearOld), all: format.count(count) })];
 }
 
 export const keyText = (t: WorthTranslator, monthly: boolean): string => t(monthly ? 'key.month' : 'key.purchase');
