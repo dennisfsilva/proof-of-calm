@@ -28,6 +28,8 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
 
   /** The point that is read: null at rest. */
   let point: number | null = null;
+  /** The point that the page was told last. */
+  let shown: number | null = null;
   /** What a key, a screen reader or a lifted finger chose: it comes back after a mouse, or a touch that scrolled. */
   let chosen: number | null = null;
   /** Of the points as they were drawn last: after a redraw another day may stand at the same place. */
@@ -55,11 +57,18 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
       words.toggleAttribute('data-away', hand?.away.includes(words.getAttribute('data-word') ?? '') ?? false);
   }
 
+  /** Asked for its words while this draws, the page may have ended it, and has heard the last then. */
+  function tell() {
+    if (point === shown) return;
+    shown = point;
+    reading.show(point);
+  }
+
   function read(index: number | null) {
     if (index === point) return;
     point = index;
     draw();
-    reading.show(index);
+    tell();
   }
 
   function choose(index: number | null) {
@@ -80,6 +89,7 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
   function refresh() {
     const [before, was] = [days, point];
     days = Array.from({ length: count() }, (_, index) => reading.day(index));
+    if (end.signal.aborted) return;
     // Another first day is another range, and what was read in the old one is over.
     const isSameRange = before[0] === days[0];
     const found = (index: number | null) => {
@@ -89,7 +99,7 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     point = found(point);
     chosen = was !== null && point === null ? null : found(chosen);
     draw();
-    if (point !== was) reading.show(point);
+    tell();
   }
 
   const hover = ({ pointerType, clientX }: PointerEvent) => {
@@ -155,6 +165,8 @@ export function readWorth(root: HTMLElement, reading: WorthReading) {
     /** Whoever says the day may stay on the page without the chart, so it is put to rest first. */
     destroy() {
       rest();
+      // At rest already, in the middle of a redraw that has not told it yet.
+      tell();
       end.abort();
       if (input) input.hidden = true;
     },

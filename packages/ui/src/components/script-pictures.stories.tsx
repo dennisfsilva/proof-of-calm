@@ -404,6 +404,68 @@ export const EndedWhileDrawing: StoryObj = {
   },
 };
 
+/** The page may end a chart from any function that it gave, and none of them is called after that. */
+export const EndedByItsPage: StoryObj = {
+  render: () => <div data-testid="host" />,
+  play: async ({ canvas }) => {
+    const host = canvas.getByTestId('host');
+    const cases = [
+      ['drawn', 'day', []],
+      ['drawn', 'say', []],
+      ['read', 'say', []],
+      ['read', 'show', ['number', null]],
+      ['changed', 'day', ['number', null]],
+      ['changed', 'say', ['number', null]],
+    ] as const;
+    for (const [when, who, told] of cases) {
+      host.className = 'hidden';
+      host.innerHTML = renderToStaticMarkup(chartOf(MONTHLY));
+      const chart = slot(host, 'worth-chart');
+      const [shown, late]: [unknown[], string[]] = [[], []];
+      let ends = '';
+      let isOver = false;
+      const asked = (name: string) => {
+        if (isOver) late.push(name);
+        if (name !== ends) return;
+        script.destroy();
+        isOver = true;
+      };
+      const page = (drawn: Drawn) => ({
+        ...drawn,
+        day(index: number) {
+          asked('day');
+          return dateOf(drawn.shape, index);
+        },
+        say(index: number) {
+          asked('say');
+          return String(index);
+        },
+        show(index: number | null) {
+          shown.push(index === null ? null : 'number');
+          asked('show');
+        },
+      });
+      const script = scriptWorth(chart, page(MONTHLY));
+      const read = () => {
+        const picture = slot(chart, 'worth-picture');
+        const clientX = box(picture).left + 100;
+        picture.dispatchEvent(new PointerEvent('pointermove', { clientX, pointerType: 'mouse' }));
+      };
+
+      if (when === 'drawn') ends = who;
+      host.className = '';
+      await waitFor(() => expect(chartIsDrawn(chart)).toBe(true));
+      if (when === 'changed') read();
+      ends = who;
+      if (when === 'read') read();
+      if (when === 'changed') script.change(page(LAST_YEAR));
+      await expect({ when, who, isOver, shown, late }).toEqual({ when, who, isOver: true, shown: told, late: [] });
+      await expect(chart.querySelector('input')).toHaveAttribute('hidden');
+      await expect(chart.querySelector('[data-up]')).toBeNull();
+    }
+  },
+};
+
 /**
  * Puts a finger down, moves it on, lets `redraw` change the page under it, and lifts it at the end. The browser itself
  * makes these touches, and it gives up one whose element has left the page; events that a play makes are never given up.
