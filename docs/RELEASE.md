@@ -60,7 +60,7 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] An address that is not the owner's home: one that `docs/LEGAL.md` §9 grades as clearly enough, or another one that
       the owner chose after weighing the risk named there (its §5's Contact row).
 - [ ] The identity fields filled in on the legal pages from the two items above (`docs/LEGAL.md` §9,
-      Settled on 2026-12-11).
+      Settled, 2026-12-11).
 - [ ] L1 (`docs/LEGAL.md` §9) put before the owner again: ADR-0070 item 7 changes what is counted,
       and the owner's weighing of 2026-12-11 was made for M3's page.
 - [ ] The rest of `docs/LEGAL.md` §9, "To weigh before the first public page", put before the owner:

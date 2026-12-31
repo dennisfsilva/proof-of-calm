@@ -38,7 +38,7 @@ states the law, shows dates a person may act on, is counted, and is seen by ever
 Rules and the tool that checks each:
 
 - **One table of pages**, `apps/web/lib/site/pages.ts`: name, address in each language, the languages it is built in,
-  open to search or not, legal or not. Head, header, foot, sitemaps, header rules, the UK routes and the tests read it
+  open to search or not, legal or not. Head, header, foot, sitemaps, header rules, the UK routes, the route for a wrong address under `/pt` and the tests read it
   (`indexing.test.ts`, `vercel-config.test.ts`, `links.test.ts`). The counted paths stand in `apps/web/lib/counts/fields.ts` and, as a literal
   list, in `apps/web/middleware.ts`. An address never changes once its page is open.
 - Addresses have no slash at the end (`trailingSlash` is false), so a rule written for "/en/" misses "/en"; and
