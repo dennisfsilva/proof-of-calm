@@ -172,6 +172,7 @@ const NEEDED: string[] = [
   'Vender ou trocar moedas, ou pagar com elas, pode dar imposto a pagar, e as regras são diferentes em cada país e mudam.',
   'O {product} é um software para manter o registo da cripto que se compra para guardar.',
   'Não dá ordens de compra ou venda, não detém dinheiro nem moedas e não dá aconselhamento financeiro, de investimento nem fiscal.',
+  'O que guardar da cripto para o IRS',
 ];
 
 // Each refused sentence, then its rewording, which must pass.
