@@ -112,8 +112,8 @@ In this order: the owner's time goes to the first one that still needs it.
 - **Words people type**, to be tested, since no volumes are known: «criptomoedas 365 dias», «mais-valias criptoativos
   IRS», «declarar cripto IRS».
 - **Technical**: finished HTML, a sitemap for each language, `hreflang`, the budgets of `docs/ENGINEERING.md`, a page
-  rebuilt daily because it shows dates. Every crawler is allowed, the AI ones too, everywhere but on the two answers
-  about shares and ETFs. A page is in search once its row in `apps/web/lib/site/pages.ts` says `open`, in a pull request
+  rebuilt daily because it shows dates. Every crawler is allowed, the AI ones too, on every page but the two that answer
+  the question about shares and ETFs. A page is in search once its row in `apps/web/lib/site/pages.ts` says `open`, in a pull request
   the owner merges (`docs/RELEASE.md`). Google Search Console and Bing Webmaster Tools need the owner's accounts
   (`docs/OWNER-SETUP.md` §4).
 - Later, and only if these two bring people: more questions, as pages of the same kind.

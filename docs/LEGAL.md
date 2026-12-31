@@ -164,9 +164,9 @@ page carries them in short and links there. The Risk page is the long form, link
 Before "What leaves this device" stands what does not: "Your record stays in this browser and is never sent to us." «O
 teu registo fica neste navegador e nunca nos é enviado.» The last sentence links to the notice, which names the small
 things as well, such as the report a browser sends when it blocks something on a page. The list has two more sentences
-to take. The one on the question about shares and ETFs, whose answers are counted (ADR-0070 item 7), is due from the
-first day of either page, since the question has stood on What to keep since 2026-12-31. The other comes when the email
-list opens (§9): the address somebody types, and who keeps it.
+to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep since
+2026-12-31, so its sentence is due on About and on the landing page from the first day of each. The other comes when the
+email list opens (§9): the address somebody types, and who keeps it.
 
 **Where a date or a figure rests on a rule**: the rule in one plain sentence, and one tap away its conditions, its
 source and the day it was checked. The words belong in the country's profile. Portugal's
