@@ -280,8 +280,8 @@ words on the calculator (ADR-0074).
   company that carries the mail and the date of each version are blanks.
 - "The versions before the opening" on Terms, Privacy and Cookies, and one row of Privacy's table. They leave with the switch
   to the new app. Until then Cookies carries, word for word, today's list of what the app keeps, and a blank marks its place.
-  The list is the `cookies` part of `apps/web/messages/en.json` and of its translation, without the three sentences on the
-  public record page (`storesTab`): that page leaves before the site opens.
+  The list is the `cookies` part of `apps/web/messages/en.json` and of its translation, without the message on the
+  public record page (`storesRecordPage`): that page leaves before the site opens.
 - The count of price requests on Privacy before the opening. The page says that such a request is not recorded. On the day the
   trial's requests are first counted, the row of the open state goes in, and its sentence on devices with it. The same day
   the row on requests before the opening speaks of the earlier version alone, and Cookies adds: "The trial also keeps when

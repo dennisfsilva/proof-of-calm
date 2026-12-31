@@ -166,11 +166,11 @@ one stands; Calm Text, which is Source Sans 3 (`font-sans`), for the rest. Both 
 are Besley at 650 (`font-strong`). The fourteen steps, each with its line height and tracking in `tokens.css`, are
 `text-fine` (13 px, the smallest), `text-small`, `text-body` (16.5 px), `text-lead`, `text-title`, `text-head`,
 `text-display`, `text-hero`, `text-figure` (the figure that leads a page), `text-age` (the age that leads a purchase's
-page), `text-page` (the title of a page of the public site: 40 px, then 60 px; under 400 px a tenth of the window,
-which `PageMain` in `apps/web/src/site/page.tsx` sets), `text-intro` (the sentence under it:
+page), `text-page` (the title of a page of the public site: 40 px, then 60 px; under 400 px a tenth of the window, and with larger text
+at most 12 % of it, which `PageMain` in `apps/web/src/site/page.tsx` sets), `text-intro` (the sentence under it:
 20 px, then 25 px, and never larger than the title), `text-long` (a long text there: 17.5 px, then 18 px) and `text-chapter` (the heading of a
 section in it: 26 px, then 32 px, and at most a tenth of the window, so with larger text it stays under the title); the last six grow from 900 px. A word
-of a section's heading that is still wider than its line at 320 px with text at 200 % («Responsabilidade») carries a soft
+of a section's heading that is still wider than its line at 320 px with text at 200 % («Responsabilidade», «disponibilidade») carries a soft
 hyphen at a syllable, written as an escape in the message, and no other word does. **No column of figures is set in Besley**, whose tabular
 figures line up only at weight 400: money in a column is Calm Text, tabular by default, and the class-conflict check reports `font-serif` beside
 `nums`. Storybook shows the steps under Foundations/Type.

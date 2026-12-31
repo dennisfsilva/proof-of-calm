@@ -68,8 +68,8 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
   GitHub organisation, an npm organisation; probably Telegram. X, Instagram, Threads, LinkedIn and Reddit have to be
   checked by hand.
 - One line stands in every profile and in every listing: "No token, no airdrop, no direct messages. Support only by
-  email from proofofcalm.com." Names in this market attract fakes as soon as they are seen. Where it stands on the site
-  is not drawn yet.
+  email from proofofcalm.com." Names in this market attract fakes as soon as they are seen. On the site it stands
+  on Contact, in that page's words.
 
 ### 2.8 What marketing may say
 
