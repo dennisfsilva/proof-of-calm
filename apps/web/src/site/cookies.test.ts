@@ -55,7 +55,7 @@ const LEAD = {
 const WHOLE = {
   en: {
     keeps: [
-      'The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made. The other pages of this site store nothing of their own.',
+      'The front page, which for now is the record page, keeps your purchases and the country you chose in its browser tab. The page “Keep this record” keeps a note of the last file it made. The page “Holding rules by country” writes the country and the date you choose into its own address, which your browser’s history can keep. The other pages of this site store nothing of their own.',
       'There is one exception. Once you have opened the earlier version of the app, at /today, that version also keeps copies of pages you open on this site, and of files those pages use. As you go on using the site, it deletes pages older than 7 days and files older than 30. If you stop, they can stay until you clear this site’s data in your browser.',
       'As with any website, copies of its pages and pictures can stay in the browser’s cache for a while, so that they open faster the next time. The browser clears them by itself.',
     ],
@@ -76,7 +76,7 @@ const WHOLE = {
   },
   'pt-PT': {
     keeps: [
-      'A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. As outras páginas deste site não guardam dados próprios.',
+      'A página inicial, que por agora é a página do registo, guarda as compras e o país escolhido no separador do navegador. A página «Conservar este registo» guarda uma nota sobre o último ficheiro que criou. A página «Holding rules by country», em inglês, escreve o país e a data escolhidos no próprio endereço, que pode ficar no histórico do navegador. As outras páginas deste site não guardam dados próprios.',
       'Há uma exceção. Depois de aberta uma vez, a versão anterior da aplicação, em /today, guarda também cópias de páginas abertas neste site e de ficheiros que essas páginas usam. As páginas com mais de 7 dias e os ficheiros com mais de 30 são apagados à medida que o site continua a ser usado. Se deixar de ser usado, as cópias podem ficar até se apagarem os dados deste site no navegador.',
       'Como em qualquer site, cópias das páginas e das imagens podem ficar algum tempo na cache do navegador, para abrirem mais depressa da próxima vez. O próprio navegador apaga-as.',
     ],
