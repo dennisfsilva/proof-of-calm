@@ -584,7 +584,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   chevron. `small` is at least 44 px high and as wide as its words, with the chevron before them; `quiet` sets it at 500
   in `ink-2`. Under a pointer the title of `line` is underlined, and the words of `quiet` turn `ink`. The chevron turns
   half round. Paragraphs directly inside take the drawn text, in `ink-2`; a table or a list keeps its own look, the
-  space below it included.
+  space below it included. On paper a `line` stands open without its chevron, and a sheet keeps its title with what it
+  holds; a `small` one stays as the reader left it.
 - **TickRow**: one row to tick, on the browser's own checkbox, so it ticks without a script. A `line` on top, a box of
   24 px on the first line of words, the `name` at 600 in the size of the row's text, and under it the `detail`, why it
   is there, in `text-small` and `ink-2`. A press anywhere in the row ticks it, and the checkbox itself is 44 px. The

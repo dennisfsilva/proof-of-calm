@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { showStates, token } from '#lib/states.testing';
+import { onPaper, showStates, token } from '#lib/states.testing';
 import { cn } from '#lib/utils';
 import { Fold } from './fold';
 
@@ -128,6 +128,34 @@ export const Small: Story = {
     await expect(box(part(summary.querySelector('svg'))).right).toBeLessThanOrEqual(words.getBoundingClientRect().left);
     const { color, fontSize, paddingBottom } = getComputedStyle(canvas.getByText('Checked 24 December 2026.'));
     await expect([color, fontSize, paddingBottom]).toEqual([token('--ink-2'), '15px', '10px']);
+  },
+};
+
+// A sheet cannot be tapped: a line stands open there without its arrow, and a small one stays as the reader left it.
+export const OnPaper: Story = {
+  beforeEach: onPaper,
+  render: () => (
+    <>
+      <Fold title="How do I move to another device?">
+        <p>Download a copy, open the app on the other device and restore it there.</p>
+      </Fold>
+      <Fold shape="small" title="Conditions and source">
+        <p>Checked 24 December 2026.</p>
+      </Fold>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const question = opener(canvas, 'How do I move to another device?');
+    const answer = canvas.getByText(/^Download a copy/);
+    await expect(foldOf(question).open).toBe(false);
+    await expect(answer.checkVisibility()).toBe(true);
+    await expect(box(foldOf(question)).height).toBeGreaterThanOrEqual(box(question).height + box(answer).height);
+    await expect(getComputedStyle(part(question.querySelector('svg'))).display).toBe('none');
+    // The question and its answer share a sheet.
+    await expect(getComputedStyle(foldOf(question)).breakInside).toBe('avoid');
+    const small = opener(canvas, 'Conditions and source');
+    await expect(canvas.getByText('Checked 24 December 2026.').checkVisibility()).toBe(false);
+    await expect(getComputedStyle(part(small.querySelector('svg'))).display).not.toBe('none');
   },
 };
 
