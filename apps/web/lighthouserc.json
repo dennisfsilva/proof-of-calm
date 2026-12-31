@@ -17,6 +17,7 @@
         "https://localhost:3000/en/record",
         "https://localhost:3000/en/keep",
         "https://localhost:3000/en/what-to-keep",
+        "https://localhost:3000/en/crypto-tax-portugal",
         "https://localhost:3000/risk"
       ],
       "numberOfRuns": 5,
@@ -149,6 +150,16 @@
         },
         {
           "matchingUrlPattern": "/en/what-to-keep$",
+          "aggregationMethod": "median",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.95 }],
+            "categories:accessibility": ["error", { "minScore": 1 }],
+            "errors-in-console": ["error", { "maxLength": 0 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 12288 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/en/crypto-tax-portugal$",
           "aggregationMethod": "median",
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.95 }],

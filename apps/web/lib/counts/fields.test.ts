@@ -41,6 +41,8 @@ const PAGES_COUNTED: string[][] = [
   ['^/pt/preco$', 'page:pricing:pt'],
   ['^/en/what-to-keep$', 'page:keep:en'],
   ['^/pt/o-que-guardar-para-o-irs$', 'page:keep:pt'],
+  ['^/en/crypto-tax-portugal$', 'page:guide:en'],
+  ['^/pt/irs-cripto$', 'page:guide:pt'],
   ['^/pt/acoes-e-etfs/sim$', 'answer:yes'],
   ['^/pt/acoes-e-etfs/nao$', 'answer:no'],
 ];

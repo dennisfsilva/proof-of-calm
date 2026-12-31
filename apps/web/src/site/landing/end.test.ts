@@ -62,7 +62,7 @@ describe('the end of the landing page', () => {
       [
         'Nothing you type on this page is sent to us. As with any website, the company that hosts it sees your IP address.',
       ],
-      [`${COUNTED.en} ${ANSWERS.en[0]}`],
+      [`${COUNTED.en} ${ANSWERS.en[1]}`],
       ['The privacy notice has the full list.', '/privacy'],
       ['What that will ask of you'],
       ['A backup now and then. We will have no copy, so we could never give yours back.'],
@@ -77,7 +77,7 @@ describe('the end of the landing page', () => {
       [
         'Nada do que escreves nesta página nos é enviado. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
       ],
-      [`${COUNTED['pt-PT']} ${ANSWERS['pt-PT'][0]}`],
+      [`${COUNTED['pt-PT']} ${ANSWERS['pt-PT'][1]}`],
       ['O aviso de privacidade tem a lista completa.', '/pt/privacidade'],
       ['O que isso te vai pedir'],
       ['Uma cópia de segurança de vez em quando. Não vamos ter nenhuma, por isso nunca te poderíamos devolver a tua.'],
@@ -99,13 +99,14 @@ describe('the end of the landing page', () => {
     }
   });
 
-  it('speaks of two pages with the question once the guide is built, and of none without the question', () => {
+  it('speaks of two pages with the question, of one while the guide is not built, and of none without the question', () => {
     for (const language of LANGUAGES) {
-      build('guide', ['pt-PT']);
       expect(private_(ending(language))).toContainEqual([`${COUNTED[language]} ${ANSWERS[language][1]}`]);
+      build('guide', []);
+      expect(private_(ending(language))).toContainEqual([`${COUNTED[language]} ${ANSWERS[language][0]}`]);
       build('answer-yes', []);
       expect(private_(ending(language))).toContainEqual([COUNTED[language]]);
-      build('guide', []);
+      build('guide', LANGUAGES);
       build('answer-yes', ['pt-PT']);
     }
   });
@@ -126,6 +127,7 @@ describe('the end of the landing page', () => {
   });
 
   it('ends with the day the app opens, a button to keep it, and What to keep alone while the guide waits', () => {
+    build('guide', []);
     expect(last(ending('en'))).toEqual([
       ['Yours starts with one.'],
       ['The app opens on 1 April 2027.'],
@@ -148,7 +150,7 @@ describe('the end of the landing page', () => {
   });
 
   it('lists the guide to tax too, in each language it is built in', () => {
-    build('guide', LANGUAGES);
+    for (const language of LANGUAGES) expect(ending(language).match(/<li\b/g)).toHaveLength(2);
     expect(last(ending('en')).slice(-2)).toEqual([
       ['The guide to tax in Portugal', '/en/crypto-tax-portugal'],
       ['How Portugal taxes crypto, with the sources.'],
