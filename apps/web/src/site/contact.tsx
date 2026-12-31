@@ -20,7 +20,7 @@ const ROW_LINK = '-my-2.5 inline-block max-w-full py-2.5';
 function Field({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap gap-x-4 border-line border-t pt-2.5 pb-2.75">
-      <dt className="shrink-0 basis-[max(7.5em,28%)] text-ink-2">{name}</dt>
+      <dt className="wrap-break-word max-w-full shrink-0 basis-[max(7.5em,28%)] text-ink-2">{name}</dt>
       <dd className="wrap-break-word max-w-full flex-[1_1_7em]">{children}</dd>
     </div>
   );
