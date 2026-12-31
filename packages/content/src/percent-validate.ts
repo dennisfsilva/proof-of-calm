@@ -84,15 +84,20 @@ export function languagePercentProblems(
   profile: CountryProfile,
   texts: readonly [string, string][],
 ): Problem[] {
-  const locale = numberLocaleFor(language, profile);
-  const local = wellFormed(locale)
-    ? [
-        ...percentTextProblems(path, locale, texts),
-        ...decimalProblems(path, locale, texts),
-        ...groupProblems(path, locale, texts),
-      ]
-    : [];
-  return [...local, ...joinProblems(path, texts, language)];
+  return [
+    ...localeTextProblems(path, numberLocaleFor(language, profile), texts),
+    ...joinProblems(path, texts, language),
+  ];
+}
+
+/** The percent joiner, the decimal separator and the grouping that `locale` writes; a tag Intl refuses has none. */
+export function localeTextProblems(path: string, locale: string, texts: readonly [string, string][]): Problem[] {
+  if (!wellFormed(locale)) return [];
+  return [
+    ...percentTextProblems(path, locale, texts),
+    ...decimalProblems(path, locale, texts),
+    ...groupProblems(path, locale, texts),
+  ];
 }
 
 /** The decimal separator `locale` writes, as Intl formats it; a tag Intl refuses writes the point. */
