@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { COINS } from '@proofofcalm/content';
 import { describe, expect, it } from 'vitest';
 import { englishLang, siteTranslator } from './site-messages';
@@ -25,6 +26,13 @@ describe('siteTranslator', () => {
     expect(legal('risk.title')).toBe('Risikohinweise');
     expect(legal('terms.title')).toBe('Terms of use');
     expect(siteTranslator('unavailable', 'de')('title')).toBe('Im Vereinigten Königreich nicht verfügbar');
+  });
+
+  it('has what nobody sees in a file, a no-break space or a soft hyphen, written as an escape', () => {
+    for (const name of ['en', 'pt-PT', 'de']) {
+      const file = readFileSync(new URL(`../messages/${name}.json`, import.meta.url), 'utf8');
+      expect(file.match(/.{0,20}[\u00a0\u00ad\u200b-\u200d\u202f\u2060]/g) ?? [], name).toEqual([]);
+    }
   });
 
   it('marks as English only what a language leaves in English', () => {
