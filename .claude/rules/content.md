@@ -11,6 +11,8 @@ docs:
     sections: §2 (the voice); §3 (one word for each thing)
   - path: docs/CONTENT-STYLE.md
     sections: §1 (the mechanics); §2 (the ban list); §4 (numbers and dates, a template's {date:<field>}); §5 to §7 for modules, templates and emails; §9 for Portuguese
+  - path: packages/content/README.md
+    sections: A guide (its form, and what is refused)
   - path: docs/LEGAL.md
     sections: §2 (the seven hard lines); §4 to §6 (where legal words stand, the pages, the questions for new words)
   - path: docs/DOMAIN.md
@@ -41,7 +43,9 @@ Rules and the tool that checks each:
 - Templates are starting points with the risk label first, never a recommendation; no ranking, no
   provider named or linked (ADR-0009; `docs/LEGAL.md` §3). Cards stay under 60 words (the validator).
 - A holding rule is one of `none`, `days`, `years` with its effect; the core computes the dates, the
-  content never states a computed date (`docs/JURISDICTIONS.md` §2 and §5).
+  content never states a computed date (`docs/JURISDICTIONS.md` §2 and §5). One exception: the guide's
+  two worked dates and its example (ADR-0074 item 3), which `packages/content/src/guide-portugal.test.ts`
+  holds to `packages/core`.
 
 Roles: the `counsel` and `brand` agents in `.claude/agents/` read changes here (`roles.copy` in
 `.claude/crew.json`). Counsel blocks only on one of the seven lines or on letting the United Kingdom

@@ -269,14 +269,14 @@ platform without one.
   local flip below as after it; the `lighthouse-vercel` status is not a required check, so a miss there
   turns it red and blocks no merge. The local run (`apps/web/lighthouserc.json`, ci.yml's `lighthouse`
   job on push to main, the same steps in lighthouse-branch.yml on a branch) fails the job on any
-  assertion: the four seeded screens, and `/`, the landing page at `/en` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date`, `/en/record`, `/en/keep`, `/en/what-to-keep` and `/risk`; the pages with an
+  assertion: the four seeded screens, and `/`, the landing page at `/en` and the public pages `/en/learn/risk-honestly`, `/en/countries/pt`, `/en/holding-date`, `/en/record`, `/en/keep`, `/en/what-to-keep`, `/en/crypto-tax-portugal` and `/risk`; the pages with an
   island have a script budget for it: 12,288 bytes for the holding-date tool's (ADR-0045 Deviations of 2026-11-15), 30,720 bytes
   for the record page's, which `/` takes too as the English record page in place (ADR-0045 Deviations of
   2026-12-11), and 25,600 bytes for the keep page's (ADR-0045 Deviations of 2026-12-09). The keep island is one
   file with no lazy chunk, 21,998, 20,518, 20,382 and 18,948 bytes at quality 3, 5, 9 and 11 from one `pnpm build` on
   2026-12-09, most of it the core's backup writer with zod and big.js; q5 is past 20,480, so the record island's rule
   below sets 21,504 plus 4,096. What to keep takes 12,288 bytes, the holding-date tool's figure, for the print island: 126, 98, 98
-  and 113 bytes at quality 3, 5, 9 and 11 (143 as a file) from one `pnpm build` on 2026-12-31. `/risk` stands for the legal pages, which
+  and 113 bytes at quality 3, 5, 9 and 11 (143 as a file) from one `pnpm build` on 2026-12-31. The guide to tax in Portugal has no island and takes the same budgets. `/risk` stands for the legal pages, which
   load no script, so it has no script budget and is held to the same scores and to a clean console. The landing page
   takes 30,720 bytes, the record page's figure, for an island that grows by a module for each part of the page that moves:
   19,253, 17,955, 17,867 and 16,775 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the field for one date, the country's
