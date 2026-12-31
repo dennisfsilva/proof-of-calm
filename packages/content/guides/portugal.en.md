@@ -42,7 +42,7 @@ The rule holds when seller and buyer are both tax residents of the EU, the EEA o
 Tokens that are securities, and unique, non-fungible tokens, are outside the rule (nos. 1 and 21).
 <!-- T1.q2 -->
 
-**Open**: on an exchange, whether the tax residence that counts is the exchange’s or the buyer’s. Ask the tax authority, through e-balcão on the Portal das Finanças or by phone.
+**Open**: on an exchange, whether the tax residence that counts is the exchange’s or the buyer’s. Ask the tax authority, through e-⁠balcão on the Portal das Finanças or by phone.
 <!-- T1.q3, G1.q14, G1.q32 -->
 
 ### How we count the days <!-- #g-count -->
@@ -86,7 +86,7 @@ Each line of the form asks for the day and amount of one sale and one purchase, 
 <!-- G1.q11, G1.q12, G1.q14, G1.q23 -->
 <!-- look again: March 2027, the columns of the forms then in force -->
 
-**Open** in the texts we read: whether a sale before 365 days at an exchange in another country goes in Anexo G or J, and which country to give for an unknown buyer. Ask the tax authority, through e-balcão on the Portal das Finanças or by phone.
+**Open** in the texts we read: whether a sale before 365 days at an exchange in another country goes in Anexo G or J, and which country to give for an unknown buyer. Ask the tax authority, through e-⁠balcão on the Portal das Finanças or by phone.
 <!-- G1.q14, G1.q17, G1.q18, G1.q22, G1.q24, G1.q32 -->
 <!-- look again: March 2027, a new leaflet or a ruling could settle it -->
 
@@ -105,7 +105,7 @@ When you file, your deposit and securities accounts abroad go in Anexo J, Quadr
 <!-- P2.q1, P2.q3, P2.q4, P2.q7 -->
 <!-- look again: March 2027, the new Anexo J and the number of its table (11) -->
 
-**Open**: whether an account at a crypto exchange abroad goes there too. Ask the tax authority, through e-balcão on the Portal das Finanças.
+**Open**: whether an account at a crypto exchange abroad goes there too. Ask the tax authority, through e-⁠balcão on the Portal das Finanças.
 <!-- P2.q1, G1.q32 -->
 
 ### I have never declared <!-- #g-never, index -->
@@ -129,7 +129,7 @@ A correction that adds tax is accepted for almost 4 years, sometimes less, some
 <!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
 <!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
 
-**Open**: the last day for a late first return, or for adding an untaxed sale to an old return, and whether several years at once go without a fine. Ask the tax authority, through e-balcão on the Portal das Finanças, or a certified accountant.
+**Open**: the last day for a late first return, or for adding an untaxed sale to an old return, and whether several years at once go without a fine. Ask the tax authority, through e-⁠balcão on the Portal das Finanças, or a certified accountant.
 <!-- P1.q1, P1.q24, G1.q32 -->
 
 ## What is taxed, and at what rate <!-- #g-rate -->
