@@ -142,7 +142,7 @@ const WORDS = {
     description:
       'What to ask each crypto exchange for, and what to write down for every purchase, sale, and transfer, before you file your tax return in Portugal.',
     lead: 'First, one file with the full history from each exchange. It may already hold much of the rest: the list is there to see what is missing. It is a chore once. After that you only add the latest year.',
-    checked: 'The tax rules behind this list were checked on 5 November 2026.',
+    checked: 'The Portuguese tax rules behind this list were checked on 5 November 2026.',
     ticks: 'The ticks go when you close the page.',
     steps: [
       'Where to find it',
