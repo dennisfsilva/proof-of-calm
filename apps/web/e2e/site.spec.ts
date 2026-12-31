@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import en from '../messages/en.json' with { type: 'json' };
 import pt from '../messages/pt-PT.json' with { type: 'json' };
 import { test } from './support';
 
@@ -7,16 +8,21 @@ import { test } from './support';
 
 const legalPages = ['/terms', '/privacy', '/risk', '/cookies', '/contact'];
 
-// Every legal page has the public site's own foot, read in site-frame.spec.ts, and `/`, the record page, has the Risk
-// link without the site line (landing.spec.ts). What still has the foot in the planner's look links the five in the
-// page's language: the record page in Portuguese here (ADR-0045 Deviations of 2026-12-11), in English the public pages below.
 const ptLegalPages = ['/pt/termos', '/pt/privacidade', '/pt/risco', '/pt/cookies', '/pt/contacto'];
-test('/pt/record links the pt-PT legal pages in its foot', async ({ page }) => {
-  await page.goto('/pt/record');
-  const legal = page.getByRole('navigation', { name: pt.site.legal });
-  for (const link of ptLegalPages) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
-  for (const link of legalPages) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(0);
-});
+
+// Every legal page has the public site's own foot (site-frame.spec.ts). The foot of a page in the planner's look links
+// the five in the page's language and none in the other (ADR-0045 Deviations of 2026-12-11).
+for (const { path, name, own, others } of [
+  { path: '/en/record', name: en.site.legal, own: legalPages, others: ptLegalPages },
+  { path: '/pt/record', name: pt.site.legal, own: ptLegalPages, others: legalPages },
+]) {
+  test(`${path} links the five legal pages of its language in its foot`, async ({ page }) => {
+    await page.goto(path);
+    const legal = page.getByRole('navigation', { name });
+    for (const link of own) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(1);
+    for (const link of others) await expect(legal.locator(`a[href="${link}"]`)).toHaveCount(0);
+  });
+}
 
 // The addresses they had until 2026-12-30, which nobody had been given: no page and no redirect.
 for (const path of ['/pt/terms', '/pt/privacy', '/pt/contact']) {

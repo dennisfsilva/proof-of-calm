@@ -506,9 +506,7 @@ describe('the wordings the review of the legal drafts changed (#255)', () => {
       // review of the Portuguese settles them, and the text is never reworded to pass a test.
       const split = (paragraph: string) => (pt ? paragraph.split(/(?<=[.\]]) (?=[\p{Lu}[])/u) : sentences(paragraph));
       // Each changed paragraph by its section and index; the other pages' are held in their own tests.
-      const changed = [
-        ['contact', 'dsa', [0]],
-      ] as const;
+      const changed = [['contact', 'dsa', [0]]] as const;
       for (const [name, id, indexes] of changed) {
         const all = paragraphs(pageSection(name, page(name), id));
         for (const index of indexes) {

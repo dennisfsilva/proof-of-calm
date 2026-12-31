@@ -1,17 +1,11 @@
 import { BRAND } from '@proofofcalm/app/lib/brand';
-import type { ReactNode } from 'react';
-import { type LegalSlug, legalPath } from '../../lib/site/pages';
 import { englishLang, type SiteLanguage, siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import messages from '../../messages/en.json';
 import ptMessages from '../../messages/pt-PT.json';
-import { SiteMain } from './layout';
 import { unbroken } from './long-text';
 
-// A legal page in the old look: its title and its lead over what the page passes (docs/LEGAL.md §5). The footer of the
-// site layout carries the disclaimer line (§4).
-export function legalTitle(slug: LegalSlug, language: SiteLanguage = 'en'): string {
-  return siteTranslator('legal', language)(`${slug}.title`);
-}
+// What the five legal pages share (docs/LEGAL.md §5): the owner's fields, and the line on the version. Their frame is
+// legal-page.tsx.
 
 /**
  * The identity fields the owner may leave empty while no activity is opened (docs/LEGAL.md §5): Contact then shows no
@@ -42,39 +36,6 @@ export const WORDED_OWNER_FIELDS = ['legalForm', 'mailHost', 'date'] as const;
 /** The owner file a language's pages read: en.json's, with pt-PT.json's worded fields over it in pt-PT. */
 export function ownerValues(language: SiteLanguage): typeof messages.legal.owner {
   return language === 'pt-PT' ? { ...messages.legal.owner, ...ptMessages.legal.owner } : messages.legal.owner;
-}
-
-type LegalPageProps = { slug: LegalSlug; children?: ReactNode };
-
-export function LegalPage({ slug, children }: LegalPageProps) {
-  const language = useSiteLanguage();
-  const t = siteTranslator('legal', language);
-  return (
-    <SiteMain>
-      <h1 className="text-28" lang={englishLang(language, `legal.${slug}.title`)}>
-        {t(`${slug}.title`)}
-      </h1>
-      <p lang={englishLang(language, `legal.${slug}.lead`)}>{t(`${slug}.lead`, { product: BRAND.name })}</p>
-      {children}
-    </SiteMain>
-  );
-}
-
-/**
- * A link to another legal page in the page's language, labelled with its title, on a line of its own. In a language
- * whose legal pages stay English (German), a title the language translates (Risk's) carries that language's mark.
- */
-export function LegalLink({ slug }: { slug: LegalSlug }) {
-  const language = useSiteLanguage();
-  const path = legalPath(slug, language);
-  const lang = language === 'en' ? undefined : (englishLang(language, `legal.${slug}.title`) ?? language);
-  return (
-    <p>
-      <a href={path} lang={lang} className="text-ink underline underline-offset-4 hover:text-ink-2">
-        {legalTitle(slug, language)}
-      </a>
-    </p>
-  );
 }
 
 /** The line on a legal page's version: the date the owner publishes it, in English but in pt-PT. */
