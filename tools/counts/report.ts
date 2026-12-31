@@ -47,12 +47,12 @@ const EARLIER_NAMES: Readonly<Record<EarlierField, string>> = {
   'door:other-assets': 'Not built yet: other assets',
   'door:my-exchange': 'Not built yet: a file from another exchange',
   'door:tax-figures': 'Not built yet: the figures of a tax year',
-  'door:projection': 'Not built yet: where this goes',
+  'door:projection': 'Not built yet: a projection on own assumptions',
   'price:yearly-pass': 'Price page: paid by the year',
-  'price:after-60-days': 'Price page: by the year after 60 days',
+  'price:after-60-days': 'Price page: 60 days free, then paid by the year',
   'price:once': 'Price page: paid once',
   prices: 'Record page: price files loaded',
-  keep: 'The page that keeps a record',
+  keep: 'Keep this record',
 };
 
 const DAY_MS = 86_400_000;
@@ -82,8 +82,11 @@ export function parseArgs(argv: readonly string[], today: string): { from: strin
     if (!isDay(value)) return `${flag} ${value} is not a day YYYY-MM-DD.`;
     values[flag] = value;
   }
-  const to = values['--to'] ?? addDays(today, -1);
-  if (to > today) return `--to ${to} is still to come.`;
+  const yesterday = addDays(today, -1);
+  const to = values['--to'] ?? yesterday;
+  // A day that is not over would be averaged as a whole one, and would end its month too early.
+  if (to > yesterday)
+    return `--to ${to} is not over yet: the last day that can be read is ${yesterday}, yesterday in UTC.`;
   const from = values['--from'] ?? `${addDays(`${to.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;
   return to < from ? `--to ${to} is before --from ${from}.` : { from, to };
 }
