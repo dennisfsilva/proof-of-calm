@@ -44,6 +44,12 @@ const openFolds = (page: Page) =>
     for (const fold of folds) (fold as HTMLDetailsElement).open = true;
   });
 
+/** The size of all text, as a reader sets it. */
+const textAt = (page: Page, size: string) =>
+  page.evaluate((fontSize) => {
+    document.documentElement.style.fontSize = fontSize;
+  }, size);
+
 const NOTHING_EN = {
   lang: 'en',
   title: 'Nothing here',
@@ -668,6 +674,57 @@ for (const path of LEGAL_PAGES)
     }
   });
 
+/** The words that a line breaks at a soft hyphen, with a bar where it does. */
+const softBreaks = (elements: Element[]) =>
+  elements.flatMap((element) => {
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const found: string[] = [];
+    for (let node = text.nextNode(); node; node = text.nextNode())
+      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/\p{L}+\u00ad\p{L}+/gu)) {
+        const at = index + word.indexOf('\u00ad');
+        const top = (from: number) => {
+          const range = document.createRange();
+          range.setStart(node, from);
+          range.setEnd(node, from + 1);
+          return range.getBoundingClientRect().top;
+        };
+        // The second letter after it: to Chromium the first one stands on both lines.
+        if (top(at + 2) - top(at - 1) > 5) found.push(word.replace('\u00ad', '|'));
+      }
+    return found;
+  });
+/** The words of these with a soft hyphen in them, with a bar for it. */
+const softHyphens = (elements: Element[]) =>
+  elements.flatMap((element) =>
+    Array.from((element.textContent ?? '').matchAll(/\p{L}+\u00ad\p{L}+/gu), ([word]) => word.replace('\u00ad', '|')),
+  );
+for (const { path, words } of [
+  { path: PRICING.en, words: [] },
+  { path: PRICING.pt, words: ['dispositi|vos'] },
+  { path: '/pt/termos', words: ['disponi|bilidade', 'Responsa|bilidade'] },
+])
+  test(`${path}: a word breaks at its soft hyphen in large text alone`, async ({ page }) => {
+    await page.goto(path);
+    await openFolds(page);
+    await page.evaluate(() => document.fonts.ready);
+    const main = page.locator('main');
+    await textAt(page, '100%');
+    // It broke at the first five, though the next line had room for the whole word. After the last, WebKit kept the
+    // places where the wide line may break, and large text left a question mark alone.
+    for (const width of [320, 336, 342, 360, 366, 390, 900]) {
+      await page.setViewportSize({ width, height: 740 });
+      expect(await main.evaluateAll(softBreaks), `at ${width} px`).toEqual([]);
+    }
+    await textAt(page, '200%');
+    await page.setViewportSize({ width: 320, height: 740 });
+    const headings = main.locator('h2, details:not(:has(nav)) summary');
+    const held = await headings.evaluateAll(softHyphens);
+    expect(held).toEqual(expect.arrayContaining(words));
+    await expect
+      .poll(() => headings.evaluateAll(softBreaks), { message: 'at 320 px with the text at 200 %' })
+      .toEqual(held);
+  });
+
 /** `whole`: what stands on the page and takes no hyphen, a heading, a cell of a table or a fact, wherever it stands. */
 for (const { path, whole } of [
   { path: '/pt/preco', whole: 'h2' },
@@ -694,8 +751,10 @@ for (const { path, whole } of [
         const facts = 'table, table *, dl, dl *';
         return {
           text: all(`:is(p, li):not(${facts})`, 'hyphens'),
+          // A soft hyphen in one of these breaks a word in large text alone.
+          headings: all(':is(h1, h2, h3, summary)', 'hyphens'),
           // An address the owner filled in is a link that asks for none itself (mail.tsx).
-          whole: all(`:is(h1, h2, h3, ${facts}):not([href^="mailto:"])`, 'hyphens'),
+          facts: all(`:is(${facts}):not([href^="mailto:"])`, 'hyphens'),
           // The domain on Contact is a box of its own at every width.
           together: all('p > span.inline-block:not(.hyphens-none)', 'display'),
         };
@@ -703,7 +762,7 @@ for (const { path, whole } of [
     await page.goto(path);
     await openFolds(page);
     await expect(main.locator(whole)).not.toHaveCount(0);
-    const together = (await breaks()).together.length > 0;
+    const { together, facts } = await breaks();
     for (const { width, size, large } of [
       { width: 320, size: '100%', large: false },
       { width: 390, size: '100%', large: false },
@@ -716,8 +775,9 @@ for (const { path, whole } of [
       }, size);
       expect(await breaks(), `${width} px with the text at ${size}`).toEqual({
         text: [large ? 'auto' : 'manual'],
-        whole: ['manual'],
-        together: together ? [large ? 'inline' : 'inline-block'] : [],
+        headings: [large ? 'manual' : 'none'],
+        facts: facts.length > 0 ? ['manual'] : [],
+        together: together.length > 0 ? [large ? 'inline' : 'inline-block'] : [],
       });
     }
   });
