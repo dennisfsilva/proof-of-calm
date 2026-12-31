@@ -467,8 +467,8 @@ passes, its navigation adapter; `packages/ui` imports no router.
 
 ## 8. Component inventory (shadcn on Base UI, restyled; `packages/ui`)
 
-**The approved look** has parts of its own, in new files beside the planner's (ADR-0071 item 3). No screen uses them
-yet. Each one's stories show it in every state built, in light and dark.
+**The approved look** has parts of its own, in new files beside the planner's (ADR-0071 item 3). The public site
+uses some of them; no screen of the app does yet. Each one's stories show it in every state built, in light and dark.
 
 - **ActionButton**: solid (ink, `press` under a pointer) or plain (clear with an ink border, `wash` under a pointer),
   `min-h-action` high with `text-lead` at 600, or `size="small"`, 44 px high with `text-body`. Pressed, it shrinks

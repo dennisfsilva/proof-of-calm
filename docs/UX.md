@@ -101,8 +101,9 @@ It shows the thing before it asks for anything. In order:
   on which day a purchase turns 365 days old, with two dates worked out. It never answers for a reader's own case.
 - **One question** stands at the foot of these two in Portuguese: do you also hold shares or ETFs? Two links, Yes and
   No, each to a small page in Portuguese alone, and nothing else is recorded (`docs/PRODUCT.md` §8).
-- **Help and About** are the same words in the app and on the site. About carries the two legal statements and who makes
-  it. The legal pages: `docs/LEGAL.md` §5.
+- **Help and About** are the same words in the app and on the site once the app is open. Until then the site's About
+  speaks of the app as to come (`docs/LEGAL.md` §4), and Help has a lead that says when it opens. About carries the two
+  legal statements and who makes it. The legal pages: `docs/LEGAL.md` §5.
 
 **From the site to the app.** On a computer or an Android phone the button opens the app's first screen. In Safari on an
 iPhone or iPad it opens the page that says how to install first (§5). Somebody who already has a record goes straight to

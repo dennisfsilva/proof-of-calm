@@ -130,9 +130,12 @@ the price page of M3 holds for the pages that are counted in their place.
       `/app` and before the second one merged: later the planner no longer shows the record. No file is handed to a
       session (decided on 2026-11-23).
 - [ ] The Portuguese of the app read by the owner.
-- [ ] What to keep no longer speaks of 1 April as a day to come: the paragraph that begins "The app opens on 1 April
-      2027", the button for the calendar and the two calendar files change in the pull request that opens the app, and
-      counsel and brand read the new words.
+- [ ] No page of the site speaks of 1 April as a day to come. On What to keep: the paragraph that begins "The app opens
+      on 1 April 2027", the button for the calendar and the two calendar files. On Help and About: the lead and the
+      description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4). On Pricing: the line
+      under "Free". All change in the pull request that opens the app, and counsel and brand read the new words.
+- [ ] Everything the card "Free" on Pricing names is in the app that opens (`apps/web/messages/en.json`, `pricing.free`).
+      A month or a year in review that waits for later (`docs/ROADMAP.md` M4, If time runs short) leaves the card first.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
       no screen reader has met before.
 - [ ] On the owner's iPhone, in an installed app: Back up produces a file, and the bottom bar clears the home indicator
