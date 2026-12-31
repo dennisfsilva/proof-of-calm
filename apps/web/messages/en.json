@@ -45,7 +45,7 @@
       "privacyEmail": "[Owner: privacy e-mail]",
       "dsaEmail": "[Owner: DSA contact e-mail]",
       "mailHost": "[Owner: the mail host as one phrase: Name, in Country under Safeguard (or inside the EU); it keeps its mail logs for N days]",
-      "date": "[Owner: date of publication, as 1 Dec 2026]",
+      "date": "[Owner: date of publication, as 1\u00a0Dec\u00a02026]",
       "vat": "[Owner: VAT number, or leave it as \"\" until you open an activity (início de atividade)]",
       "register": "[Owner: commercial register and number, or leave it as \"\" until you open an activity (início de atividade)]",
       "manager": "[Owner: manager, or leave it as \"\" until you open an activity (início de atividade)]"

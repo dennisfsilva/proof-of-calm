@@ -39,7 +39,7 @@
     "owner": {
       "legalForm": "[Owner: forma jurídica]",
       "mailHost": "[Owner: o fornecedor de e-mail numa só frase: Nome, em País, ao abrigo de Salvaguarda (ou na UE); conserva os registos de e-mail durante N dias]",
-      "date": "[Owner: data de publicação, como 1 de dezembro de 2026]"
+      "date": "[Owner: data de publicação, como 1\u00a0de\u00a0dezembro\u00a0de\u00a02026]"
     },
     "version": "Versão de {date}",
     "versions": {
@@ -89,12 +89,12 @@
         "p2": "A página <link>Risco</link> diz mais, com quedas datadas."
       },
       "changes": {
-        "title": "Custo, disponi­bilidade e alterações",
+        "title": "Custo, disponi\u00adbilidade e alterações",
         "p1": "Usar o {product} não custa nada, e nada nele está à venda.",
         "p2": "O serviço pode estar indisponível por vezes, e pode mudar. Uma alteração a estes termos é publicada nesta página, com nova data, antes de se aplicar."
       },
       "liability": {
-        "title": "Responsa­bilidade",
+        "title": "Responsa\u00adbilidade",
         "p1": "O {product} responde de acordo com a lei aplicável a estes termos. Nada nestes termos limita os direitos de um consumidor."
       },
       "law": {
@@ -173,12 +173,12 @@
         "p1": "A Vercel Inc., nos Estados Unidos, aloja o site e o servidor, cuja API é executada em Frankfurt. Recebe cada pedido que o navegador envia, com o endereço IP e o nome do navegador, para lhe responder e para proteger o site. Os registos de execução, que abrangem alguns destes pedidos, são conservados durante 1 dia, no máximo.",
         "p2": "A rede da Vercel serve as páginas e os ficheiros de preços a partir de um local próximo. As contagens também correm nessa rede, não só em Frankfurt.",
         "p3": "A Vercel lê o país de cada pedido, para que quem está no Reino Unido veja a página que diz que o {product} não está disponível lá.",
-        "p4": "Os dados chegam à Vercel, nos Estados Unidos, ao abrigo do Quadro de Privacidade de Dados UE-EUA e das cláusulas contratuais-tipo da UE. O fundamento jurídico é o interesse legítimo do {product} em disponibilizar o site e em protegê-lo contra abusos (art. 6.º, n.º 1, alínea f), do RGPD).",
+        "p4": "Os dados chegam à Vercel, nos Estados Unidos, ao abrigo do Quadro de Privacidade de Dados UE-EUA e das cláusulas contratuais-tipo da UE. O fundamento jurídico é o interesse legítimo do {product} em disponibilizar o site e em protegê-lo contra abusos (art.\u00a06.º, n.º\u00a01, alínea\u00a0f), do RGPD).",
         "p5": "Tudo o resto que a Vercel conserva está no <link>aviso de privacidade da Vercel, em inglês</link>."
       },
       "mail": {
         "title": "Os emails",
-        "p1": "O fornecedor de email conserva o endereço e as mensagens, para que se possa responder a uma pergunta posterior (art. 6.º, n.º 1, alíneas b) e f), do RGPD). É {mailHost}.",
+        "p1": "O fornecedor de email conserva o endereço e as mensagens, para que se possa responder a uma pergunta posterior (art.\u00a06.º, n.º\u00a01, alíneas\u00a0b) e\u00a0f), do RGPD). É {mailHost}.",
         "p2": "O {product} apaga-os em janeiro do terceiro ano após o ano da última mensagem: se a última for de 2027, em janeiro de 2030. São 24 a 37 meses depois."
       },
       "rights": {
@@ -335,7 +335,7 @@
     }
   },
   "unavailable": {
-    "title": "Indisponível no Reino Unido",
+    "title": "Indisponível no\u00a0Reino Unido",
     "lead": "O Reino Unido tem regras próprias sobre a promoção de criptoativos, e o {product} não está preparado para as cumprir, por isso não está disponível lá.",
     "ways": {
       "terms": "O que é o {product}, e quem o fornece",
