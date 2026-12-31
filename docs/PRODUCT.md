@@ -203,10 +203,10 @@ before that is missed. Read: the average of June, less the owner's own. A day on
   (ADR-0063). This one is the prices themselves, and it is weighed again with the other counts before the first public
   page (`docs/LEGAL.md` §9, L1). If the answer is no, nothing here decides by itself, and the owner judges from the
   trend of page opens and from what people write.
-- **The question about shares and ETFs** stands on the Portuguese pages from their first day, with a link for each
-  answer, and only the links are counted. The market for shares and ETFs is larger whatever people answer; the question
-  tells whether the same people and the same pages would reach it. Fewer than 100 answers settle nothing, and the
-  question waits for the next read.
+- **The question about shares and ETFs** stands at the foot of What to keep and of the guide, in Portuguese, from each
+  one's first day, with a link for each answer, and only the links are counted. The market for shares and ETFs is larger
+  whatever people answer; the question tells whether the same people and the same pages would reach it. Fewer than 100
+  answers settle nothing, and the question waits for the next read.
 - **Read beside it, deciding nothing alone**: opens of the main public pages (search engines are in them), people on the
   email list, sales of Plus, which will have been possible for weeks at most, and what people write.
 - **The day stands, as the owner decided.** If the app has been open for less than eight weeks by then, June's average
