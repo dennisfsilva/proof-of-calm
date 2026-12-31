@@ -5,7 +5,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { DOOR_SLUGS, OFFERS } from '../../lib/counts/fields';
 import { notAvailableHtml } from '../../lib/geo/uk-block';
-import { PAGES, type PageName } from '../../lib/site/pages';
+import { PAGES, type PageName, pageLink } from '../../lib/site/pages';
 import { siteDocument } from './document';
 import { headAssets, pageHead, pageTitle } from './head';
 import { isPublic, loadSiteData, manifestJson, renderSitePage, SITE_PAGES, sitePages } from './render';
@@ -417,12 +417,15 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       [
         ...(new RegExp(`<nav aria-label="${name}">(.*?)</nav>`).exec(page)?.[1] ?? '').matchAll(/<a href="([^"]*)"/g),
       ].map(([, href]) => href);
-    expect(ways(html, 'Where to go next')).toEqual(['/en/what-to-keep', '/']);
+    const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
+    expect(ways(html, 'Where to go next')).toEqual(['/en/what-to-keep', guide('en'), '/'].flat());
     const portuguese = renderSitePage('pt/404', assets, data);
     expect(portuguese).toBe(renderSitePage('404', assets, data, 'pt-PT'));
     expect(portuguese).toContain('<html lang="pt-PT">');
     expect(portuguese).toContain('<title>Aqui não há nada · Proof of Calm</title>');
-    expect(ways(portuguese, 'Por onde seguir')).toEqual(['/pt/o-que-guardar-para-o-irs', '/pt/record']);
+    expect(ways(portuguese, 'Por onde seguir')).toEqual(
+      ['/pt/o-que-guardar-para-o-irs', guide('pt-PT'), '/pt/record'].flat(),
+    );
     for (const page of [html, portuguese]) expect(page).not.toMatch(/rel="(canonical|alternate)"/);
   });
 
