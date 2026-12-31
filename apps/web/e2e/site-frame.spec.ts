@@ -344,6 +344,46 @@ for (const path of LEGAL_PAGES)
     }
   });
 
+for (const path of ['/pt/ajuda', '/pt/termos', '/privacy'])
+  test(`${path}: where large text leaves a line few letters, a long word takes a hyphen and a date breaks as other words do`, async ({
+    page,
+  }) => {
+    const main = page.locator('main');
+    /** How the running text, the headings and the words kept together break, each value once. */
+    const breaks = () =>
+      main.evaluate((element) => {
+        const all = (selector: string, property: string) => [
+          ...new Set(
+            [...element.querySelectorAll(selector)].map((each) => getComputedStyle(each).getPropertyValue(property)),
+          ),
+        ];
+        return {
+          text: all('p, li, dd', 'hyphens'),
+          headings: all('h1, h2, h3', 'hyphens'),
+          together: all('p > span.inline-block', 'display'),
+        };
+      });
+    await page.goto(path);
+    await openFolds(page);
+    const together = (await breaks()).together.length > 0;
+    for (const { width, size, large } of [
+      { width: 320, size: '100%', large: false },
+      { width: 390, size: '100%', large: false },
+      { width: 320, size: '200%', large: true },
+      { width: 1280, size: '200%', large: false },
+    ]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
+      expect(await breaks(), `${width} px with the text at ${size}`).toEqual({
+        text: [large ? 'auto' : 'manual'],
+        headings: ['manual'],
+        together: together ? [large ? 'inline' : 'inline-block'] : [],
+      });
+    }
+  });
+
 const LARGE = [...PAGES.map((path) => ({ path, count: 0 })), ...ADDRESSES];
 for (const { path, count } of LARGE)
   test(`${path}${count > 0 ? ' with its addresses filled in' : ''}: at 320 px with the text at 200 % nothing scrolls sideways and every link can be reached`, async ({

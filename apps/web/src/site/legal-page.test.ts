@@ -99,7 +99,7 @@ describe('a legal page', () => {
   it('keeps a name joined by no-break spaces on one line, and lets it break between its words', () => {
     const sections = [{ id: 'a', title: 'Is it from Proof\u00a0of\u00a0Calm?', body: null }];
     const html = renderToStaticMarkup(createElement(LongText, { sections }));
-    expect(html).toMatch(/<h2[^>]*>Is it from <span class="inline-block">Proof of Calm[?]<\/span><\/h2>/);
+    expect(html).toMatch(/<h2[^>]*>Is it from <span class="inline-block[^"]*">Proof of Calm[?]<\/span><\/h2>/);
   });
 
   it.each(LANGUAGES)('gives each section a heading with its id (%s)', (language) => {

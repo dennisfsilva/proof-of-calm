@@ -218,7 +218,7 @@ describe('the page of the guide', () => {
     expect(joined(page)).toContain(joined('>rule~2</a>'));
     const links = changed('The rope stays on the boat.', 'See box~([2~b](https://example.test/2)/c~3), by~dusk.');
     expect(section(render('en', links), 'g-days')).toMatch(
-      new RegExp(joined('>See box~\\(<a [^>]*>2~b</a>/c~3\\), <span class="inline-block">by dusk.</span></p>')),
+      new RegExp(joined('>See box~\\(<a [^>]*>2~b</a>/c~3\\), <span class="inline-block[^"]*">by dusk.</span></p>')),
     );
   });
 

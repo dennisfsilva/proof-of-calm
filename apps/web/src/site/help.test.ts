@@ -183,7 +183,10 @@ describe('Help', () => {
       expect(main(language, mark)).not.toContain('<a');
       const filled = main(language, { ...owner, email: 'hello@example.test' });
       expect(words(end(filled))).toBe(`${title}${before}hello@example.test${after}`);
-      expect(filled.match(/<a [^>]*>/g)).toEqual([expect.stringContaining('href="mailto:hello@example.test"')]);
+      // A hyphen at the end of a line would read as part of the address.
+      expect(filled.match(/<a [^>]*>/g)).toEqual([
+        expect.stringMatching(/^<a href="mailto:hello@example\.test" class="hyphens-none">$/),
+      ]);
       // What the page itself reads, with nothing passed in.
       expect(words(end(main(language)))).toContain(owner.email);
     },

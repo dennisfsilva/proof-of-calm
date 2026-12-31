@@ -165,7 +165,7 @@ describe('the Risk disclosure (docs/LEGAL.md §5)', () => {
       'Official warnings',
     ]);
     // The name stays on one line in the title.
-    expect(titles[1]).toContain('<span class="inline-block">Proof of Calm</span>');
+    expect(titles[1]).toMatch(/<span class="inline-block[^"]*">Proof of Calm<\/span>/);
   });
 
   it('says that the falls so far are no limit, above the table', () => {

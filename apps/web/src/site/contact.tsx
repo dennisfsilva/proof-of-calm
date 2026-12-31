@@ -55,7 +55,7 @@ export function ProviderFields({ values }: { values: ReturnType<typeof legalValu
  * such line it breaks before .com: broken inside its ending, it would name another domain.
  */
 const DOMAIN = {
-  domain: (chunks: ReactNode) => <span className="inline-block">{chunks}</span>,
+  domain: (chunks: ReactNode) => <span className="inline-block hyphens-none">{chunks}</span>,
   wbr: () => <wbr />,
 };
 

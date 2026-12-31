@@ -6,7 +6,7 @@ import { siteTranslator, useSiteLanguage } from '../../lib/site-messages';
 import { FallsTable, type FallsTableProps } from './falls';
 import { legalValues, ownerValues } from './legal';
 import { LegalFrame } from './legal-page';
-import { BULLETS } from './long-text';
+import { BULLETS, unbroken } from './long-text';
 import { linkUrl, type OfficialLink, RISK_LINKS } from './risk-links';
 
 // The Risk page (docs/LEGAL.md §5) in the words of docs/design-reference/kit/legal-words.js: the loss first, then the
@@ -120,7 +120,7 @@ export function RiskPage({ falls }: RiskPageProps) {
                   link: (chunks) => <OfficialAnchor link={register}>{chunks}</OfficialAnchor>,
                 })}
               </p>
-              <p className={NOTE}>{t('risk.checked', { date: date(register.accessed) })}</p>
+              <p className={NOTE}>{unbroken(t('risk.checked', { date: date(register.accessed) }))}</p>
             </>
           ),
         },
@@ -141,7 +141,7 @@ export function RiskPage({ falls }: RiskPageProps) {
                 ))}
               </ul>
               {/* The warnings were read on one day, so one line gives it for all of them. */}
-              <p className={NOTE}>{t('risk.checkedAll', { date: date(first.accessed) })}</p>
+              <p className={NOTE}>{unbroken(t('risk.checkedAll', { date: date(first.accessed) }))}</p>
             </>
           ),
         },
