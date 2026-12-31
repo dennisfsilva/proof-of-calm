@@ -3,7 +3,13 @@ import type { ReactNode } from 'react';
 // The long text of the public site: the one place that holds its look (docs/DESIGN.md §5). A page gives its sections;
 // each paragraph, link and list inside takes its look from here.
 
-export type TextSection = { readonly id: string; readonly title: string; readonly body: ReactNode };
+export type TextSection = {
+  readonly id: string;
+  readonly title: string;
+  readonly body: ReactNode;
+  /** The headings under this one that the list "On this page" names too; the body holds them as `Subheading`. */
+  readonly under?: readonly { readonly id: string; readonly title: string }[];
+};
 
 /** A line is at most 29.5em long, and a word longer than the line breaks. */
 const TEXT =
@@ -29,10 +35,30 @@ export const unbroken = (text: string) =>
     ),
   );
 
+/**
+ * A heading of the second level, for the body of a section: 28 px under what stands before it and 8 px over its text. It
+ * is at most 9 % of the window, so with larger text it stays under its section's.
+ */
+export const Subheading = ({ id, title }: { id: string; title: string }) => (
+  <h3
+    id={id}
+    className="mt-3.5 -mb-1.5 max-w-[23em] scroll-mt-5 text-balance text-[length:min(1.1875rem,9vw)] leading-[1.28] tracking-[-0.01em] min-[56.25rem]:text-[length:min(1.3125rem,9vw)]"
+  >
+    {unbroken(title)}
+  </h3>
+);
+
+type LongTextProps = {
+  /** What a reader meets before the first section: a paragraph on the whole of the text. */
+  before?: ReactNode;
+  sections: readonly TextSection[];
+};
+
 /** The sections in the order given, each a region named by its heading, which carries the id an address can name. */
-export function LongText({ sections }: { sections: readonly TextSection[] }) {
+export function LongText({ before, sections }: LongTextProps) {
   return (
     <div className={`${TEXT} ${LINKS}`}>
+      {before && <div className="-mb-2 min-[56.25rem]:-mb-6">{before}</div>}
       {sections.map(({ id, title, body }) => (
         <section key={id} aria-labelledby={id}>
           <h2 id={id} className="max-w-[23em] scroll-mt-5 text-balance text-chapter">
