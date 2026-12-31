@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { cspViolations, recordCspViolations, test } from './support';
 
-// The public site's header and foot (docs/UX.md §3) on the first pages that have them, the one for a wrong address, and
-// the five legal pages in both languages (docs/ROADMAP.md M4, AS5): each answers with no script, and at 320 px
+// The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
+// legal pages in both languages (docs/ROADMAP.md M4, AS5) and What to keep, whose own flows are in keep.spec.ts: each answers with no script, and at 320 px
 // with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
 
 const TARGET = 44;
@@ -12,7 +12,9 @@ const WRONG = ['/no-such-page', '/pt/nada-aqui'];
 const TERMS = ['/terms', '/pt/termos'];
 const COOKIES = ['/cookies', '/pt/cookies'];
 const PRIVACY = ['/privacy', '/pt/privacidade'];
-const PAGES = [...WRONG, '/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
+const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
+const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
+const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -20,10 +22,10 @@ const openFolds = (page: Page) =>
     for (const fold of folds) (fold as HTMLDetailsElement).open = true;
   });
 
-const NOTHING_EN = { lang: 'en', title: 'Nothing here', ways: 'Where to go next', front: '/' };
-const NOTHING_PT = { lang: 'pt-PT', title: 'Aqui não há nada', ways: 'Por onde seguir', front: '/pt/record' };
+const NOTHING_EN = { lang: 'en', title: 'Nothing here', ways: 'Where to go next', next: [KEEP.en, '/'] };
+const NOTHING_PT = { lang: 'pt-PT', title: 'Aqui não há nada', ways: 'Por onde seguir', next: [KEEP.pt, '/pt/record'] };
 // `/pt` is a wrong address until the landing page is built (lib/site/pages.ts).
-for (const { path, lang, title, ways, front } of [
+for (const { path, lang, title, ways, next } of [
   { path: '/no-such-page', ...NOTHING_EN },
   { path: '/pt/nada-aqui', ...NOTHING_PT },
   { path: '/pt', ...NOTHING_PT },
@@ -39,7 +41,9 @@ for (const { path, lang, title, ways, front } of [
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page).toHaveTitle(`${title} · Proof of Calm`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-    await expect(page.getByRole('navigation', { name: ways }).getByRole('link')).toHaveAttribute('href', front);
+    const links = page.getByRole('navigation', { name: ways }).getByRole('link');
+    await expect(links).toHaveCount(next.length);
+    for (const [index, href] of next.entries()) await expect(links.nth(index)).toHaveAttribute('href', href);
     await expect(page.locator('script')).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-look');
     expect(await page.evaluate(cspViolations)).toEqual([]);
@@ -268,7 +272,7 @@ const fillDate = (line: Element) => {
       .replace('dezembro', 'fevereiro')
       .replace('2026', '2027');
 };
-for (const path of PAGES.filter((path) => !WRONG.includes(path)))
+for (const path of LEGAL_PAGES)
   test(`${path}: at 320 and 360 px with the text at 200 % the date of the version is not broken inside a word`, async ({
     page,
   }) => {
