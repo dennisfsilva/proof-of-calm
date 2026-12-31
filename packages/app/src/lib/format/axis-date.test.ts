@@ -23,4 +23,13 @@ describe('axis dates (ADR-0018)', () => {
     expect(german('2026-12-03' as CalendarDate)).toBe(de.date('2026-12-03' as CalendarDate));
     expect(createAxisDateFormatter('en-US')('2025-03-01' as CalendarDate)).toBe(nb('Mar 1, 2025'));
   });
+  it('leaves out the day, the year or both, with the month as it stands in the whole date', () => {
+    const forms = (uiLocale: string) =>
+      ([['year'], ['day'], ['day', 'year']] as const).map((without) =>
+        createAxisDateFormatter(uiLocale, without)('2025-09-13' as CalendarDate),
+      );
+    expect(forms('pt-PT')).toEqual([nb('13 set.'), nb('set. 2025'), 'set.']);
+    expect(forms('en-GB')).toEqual([nb('13 Sept'), nb('Sept 2025'), 'Sept']);
+    expect(forms('en-US')).toEqual([nb('Sep 13'), nb('Sep 2025'), 'Sep']);
+  });
 });
