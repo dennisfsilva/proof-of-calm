@@ -1,7 +1,7 @@
 // A guide's reader. The form is closed (README.md, A guide, lists it): blocks between blank lines, each one line of
-// text or one table, with its comments on the lines under it. A line that is none of these is a problem with its
-// number, never a guess, and so is every sign that GitHub would draw otherwise: the owner reads there the words the
-// page shows. It needs zod at run time, so it is the subpath `./guides` and stays out of src/index.ts.
+// text or one table, with its comments on the lines under it. Each pattern names what is allowed, and all the rest is
+// a problem with its line, never a guess: the owner reads on GitHub the words the page shows. It needs zod at
+// run time, so it is the subpath `./guides` and stays out of src/index.ts.
 import type { Result } from '@proofofcalm/core';
 import { readFields } from '../front-matter.ts';
 import { type Problem, schemaProblems } from '../problem.ts';
@@ -36,37 +36,49 @@ type Reader = { readonly openWord: string; readonly links: { at: number; href: s
 const FENCE = '---';
 const FILE = /(?:^|\/)portugal\.(en|pt-PT)\.md$/;
 const OPEN_WORDS = { en: 'Open', 'pt-PT': 'Em aberto' };
-const HEADING = /^(##|###) (.+) <!-- #([a-z][a-z0-9-]*)(, index)? -->$/;
-const COMMENT = /^<!-- (.+) -->$/;
-// T1.q1, K.q1, VE, VD2, R1, and what looks like one: the test of the passages refuses those the research lacks.
-const PASSAGE = /\b(?:[A-Z]+\d\w*(?:\.\w+)?|[A-Z]\.q\w+|V[A-Z])\b/g;
-const LINK = /\[([^[\]]+)\]\(([^\s()]+)\)/;
-const LIST = /^(?:[-+]|\d+[.)]) /;
-const LOOSE_SPACE = /^\s|\s$|\s\s|\t/;
-// What GitHub would draw as an image, an address, an entity, a mark or a formula.
-const SIGN = /!\[|:\/\/|www\.|&(?=#?\w+;)|[*_`<>\\{}[\]~$]/;
+// GitHub draws a comment with two hyphens in a heading as words, so an id has none.
+const ID = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
+const HEADING = new RegExp(`^(##|###) (.+) <!-- #(${ID})(, index)? -->$`);
+const HERE = new RegExp(`^(?:#${ID}|(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+(?:#${ID})?)$`);
+const WEB = /^https:\/\/[\w./?=&%#-]+$/;
+const COMMENT = /^<!-- ((?:(?!--).)+) -->$/;
+// T1.q1, K.q1, R1, VD2 and VE, the forms of a passage's number; the test of the passages looks each one up.
+const PASSAGE = /^(?:[A-Z]{1,2}\d*\.q[1-9]\d*|[A-Z]{1,2}\d+|V[A-Z])$/;
+const WORD = /^\p{Lu}?\p{Ll}+(?:['’-]\p{Ll}+)*$/u;
+const LINK = /\[(?!\s)(?=[^[\]]*[\p{Script=Latin}0-9])([^[\]]*[^[\]\s])\]\(([^\s()]+)\)/u;
+// Of the signs a text may hold, only these begin a list.
+const LIST = /^(?:-|\d+[.)])(?: |$)/;
+const LOOSE_SPACE = /^\s|\s$|\s\s/;
+const LETTER = /[\p{Script=Latin}0-9]/u;
+const SIGNS = ', . : ; ? ! … - – ( ) / € % ’ “ ” « »';
+// Every sign but a letter, a digit, a space, U+2060 and SIGNS; and what those can make that GitHub draws otherwise: an
+// address in the open and an emoji by its name.
+const OTHER = /!\[|:\/\/|www\.|:[\w+-]+:|[^\p{Script=Latin}0-9 \u00a0\u202f\u2060,.:;?!…\-–()/€%’“”«»]/iu;
 
 /** The language a guide's file name says; undefined for any other name. */
 export const guideLanguage = (path: string) => FILE.exec(path)?.[1] as GuideLanguage | undefined;
 
 const isTarget = (href: string) =>
-  href.startsWith('https://') ? URL.canParse(href) : href.startsWith('#') || /^\/(?!\/)/.test(href);
+  HERE.test(href) || (WEB.test(href) && URL.canParse(href) && new URL(href).href === href);
 
 function checkWords(words: string, at: number, { openWord, report }: Reader) {
+  const sign = OTHER.exec(words)?.[0];
   if (LOOSE_SPACE.test(words)) report(at, 'no space at the start or the end of a text, and one between two words');
-  const sign = SIGN.exec(words)?.[0];
-  const allowed = `words, links as [text](address) and ${CHECKED_DAY}, and may open with **${openWord}**`;
-  if (sign !== undefined) report(at, `"${sign}" is not read here; a text holds ${allowed}`);
+  else if (sign !== undefined) {
+    const allowed = `letters, digits, the signs ${SIGNS}, links as [text](address) and ${CHECKED_DAY}`;
+    report(at, `"${sign}" is not read here; a text holds ${allowed}, and may open with **${openWord}**`);
+  } else if (!LETTER.test(words)) report(at, 'a text has at least one letter or digit');
 }
 
 function readText(source: string, at: number, reader: Reader): GuideText {
+  if (source === '') return []; // an empty cell
   // The words, then a link's text and target and the words after it, as many times as there are links.
   const [first = '', ...rest] = source.split(LINK);
   const text: GuideInline[] = [first];
   for (let index = 0; index < rest.length; index += 3) {
     const [words = '', href = '', after = ''] = rest.slice(index, index + 3);
-    const allowed = 'a link goes to https://…, to /… on this site or to the #id of a heading';
-    if (!isTarget(href)) reader.report(at, `"${href}" is no target; ${allowed}`);
+    const allowed = 'write https://…, /… for a page of this site, or #id for a heading';
+    if (!isTarget(href)) reader.report(at, `the link address "${href}" cannot be used; ${allowed}`);
     reader.links.push({ at, href });
     text.push({ text: words, href }, after);
   }
@@ -78,7 +90,10 @@ function readText(source: string, at: number, reader: Reader): GuideText {
 function readParagraph({ at, text }: Line, reader: Reader) {
   const { openWord } = reader;
   const isOpen = text.startsWith(`**${openWord}**`);
-  if (LIST.test(text)) reader.report(at, 'a guide has no list; write sentences, each paragraph on one line');
+  if (LIST.test(text)) {
+    reader.report(at, 'a guide has no list; write sentences, each paragraph on one line');
+    return { kind: 'text' as const, text: [] };
+  }
   const [first, ...rest] = readText(isOpen ? text.replace(`**${openWord}**`, openWord) : text, at, reader);
   if (!isOpen || typeof first !== 'string') return { kind: 'text' as const, text: first ? [first, ...rest] : [] };
   return { kind: 'text' as const, open: openWord, text: [first.slice(openWord.length), ...rest] };
@@ -87,7 +102,8 @@ function readParagraph({ at, text }: Line, reader: Reader) {
 function readQuote({ at, text }: Line, reader: Reader) {
   const quoted = /^> («.+»)$/.exec(text)?.[1] ?? '';
   if (quoted === '') reader.report(at, 'write a quotation as > «…» on one line');
-  checkWords(quoted.replaceAll('[…]', '…'), at, reader); // the mark of the words left out
+  // The mark of the words left out, which would be a link before a bracket.
+  else checkWords(quoted.replace(/\[…\](?!\()/g, '…'), at, reader);
   return { kind: 'quote' as const, text: quoted };
 }
 
@@ -97,14 +113,15 @@ function readTable([head, second, ...lines]: readonly Line[], at: number, reader
     if (before !== '' || after !== '' || more !== undefined) {
       reader.report(line?.at ?? at, 'a table row has three cells between | signs, and one may be empty');
     }
-    return [one.trim(), two.trim(), three.trim()];
+    const text = (cell: string) => cell.replace(/^ +| +$/g, '');
+    return [text(one), text(two), text(three)];
   };
   if (second?.text !== '| --- | --- | --- |' || lines.length === 0) {
     reader.report(at, 'a table has a head, a line of | --- | --- | --- | and at least one row');
     return { kind: 'table' as const, head: ['', '', ''] as const, rows: [] };
   }
   const names = cells(head);
-  for (const name of names) checkWords(name, at, reader);
+  for (const name of names) if (name !== '') checkWords(name, at, reader);
   const rows = lines.map((line): GuideRow => {
     const [one, two, three] = cells(line);
     return [readText(one, line.at, reader), readText(two, line.at, reader), readText(three, line.at, reader)];
@@ -120,13 +137,21 @@ function readBasis(comments: readonly Line[], report: Report): string[] {
     const said = COMMENT.exec(text)?.[1];
     if (said === undefined) {
       const opened = text.startsWith('<!--');
-      report(at, opened ? 'write a comment on one line, as <!-- text -->' : 'leave a blank line before the next block');
+      const form = 'write a comment as <!-- text -->, on a line of its own and with no -- in the text';
+      report(at, opened ? form : 'leave an empty line before the next block');
       break;
     }
     if (said.startsWith('look again:')) continue;
-    const named = said.match(PASSAGE) ?? [];
-    const says = said.includes('our own');
-    if (named.length === 0 && !says) {
+    // What stands in ( ) is free words. Outside them each piece is a passage or a word, so that no slip is passed over.
+    const free = said.replace(/\([^()]*\)/g, ' ');
+    const pieces = free.split(/[\s,;:]+/).filter((piece) => piece !== '');
+    const named = pieces.filter((piece) => PASSAGE.test(piece));
+    const slip = pieces.find((piece) => !PASSAGE.test(piece) && !WORD.test(piece));
+    const says = /\bour own\b/.test(free);
+    if (slip) {
+      const whole = 'write each one whole, as T1.q1, and other figures and names in ( )';
+      report(at, `"${slip}" is no passage number; ${whole}`);
+    } else if (named.length === 0 && !says) {
       report(at, 'a comment names its passages (T1.q1), says "our own", or begins "look again:"');
     }
     for (const passage of named) passages.add(passage);
@@ -158,7 +183,7 @@ function readItem(lines: readonly Line[], reader: Reader): Item | undefined {
   const [first, second] = own;
   const isTable = first?.text.startsWith('|');
   if (second && !isTable) {
-    report(second.at, 'a paragraph stands on one line, with a blank line before the next block');
+    report(second.at, 'a paragraph stands on one line, with an empty line before the next block');
   }
   const isMark = !first || first.text === FENCE || first.text.startsWith('#');
   if (isMark && comments[0]) {
@@ -181,7 +206,8 @@ function assemble(items: readonly Item[], { links, report }: Reader) {
   const [title, ...opening] = items.slice(0, start === -1 ? undefined : start);
   const wrong = title?.kind === 'title' ? opening.find((item, index) => !isText(item) || index > 3) : title;
   if (wrong || opening.length < 4) {
-    const parts = 'the lead, the check, the ways on and what is general';
+    const parts =
+      'the answer in short, the day of the check, the ways on from there, and that the page speaks in general';
     report((wrong ?? items[start])?.line ?? last, `a guide opens with its # title and four paragraphs: ${parts}`);
   }
   const rule = items.findIndex(({ kind }) => kind === 'rule');
@@ -200,7 +226,7 @@ function assemble(items: readonly Item[], { links, report }: Reader) {
       const { id, level, line } = item;
       const next = body[index + 1];
       const isEmpty = !next || (next.kind === 'heading' && (level === '###' || next.level === '##'));
-      if (isEmpty) report(line, 'a heading has text under it');
+      if (isEmpty) report(line, 'write a paragraph, a quotation or a table under this heading');
       if (index === 0 && level === '###') report(line, 'a ### heading stands under a ## heading');
       if (ids.has(id)) report(line, `a heading above has the id #${id} already`);
       ids.add(id);
@@ -241,7 +267,7 @@ export function parseGuide(path: string, source: string): Result<Guide, Problem[
   let group: Line[] = [];
   for (const [index, text] of [...lines, ''].entries()) {
     if (index <= close) continue;
-    if (text.trim() !== '') group.push({ at: index + 1, text });
+    if (text !== '') group.push({ at: index + 1, text });
     else if (group.length > 0) {
       const item = readItem(group, reader);
       if (item) items.push(item);

@@ -37,13 +37,15 @@ const read = (path: string, source: string) => {
 describe('the passages a guide names', () => {
   it('are read from the first column of the research tables', () => {
     expect([...known]).toEqual(expect.arrayContaining(['T1.q1', 'G1.q9', 'P1.q1', 'K.q1', 'VE', 'VD2', 'R1', 'R4']));
+    // The reader takes the form of every one of them.
+    const all = english.replace('<!-- K.q1, VE -->', `<!-- ${[...known].join(', ')} -->`);
+    expect(read(EN, all)).toEqual([]);
   });
 
   it('are found missing with their line', () => {
     expect(read(EN, english)).toEqual([]);
     expect(read(PT, portuguese.replace('T1.q1, G1.q9', 'T1.q1, G9.q99'))).toEqual(['line 10: G9.q99']);
-    // Whatever looks like a passage is one, so that a slip of the pen is never skipped.
-    for (const slip of ['T1q1', 'T1.Q1', 'T1.q1a', 'VZ', 'VD9']) {
+    for (const slip of ['VZ', 'VD9', 'T1.q999']) {
       expect(read(EN, english.replace('K.q1, VE', `K.q1, ${slip}`))).toEqual([`line 33: ${slip}`]);
     }
   });
