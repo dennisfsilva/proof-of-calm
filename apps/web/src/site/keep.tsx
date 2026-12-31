@@ -1,4 +1,3 @@
-import { localesFor } from '@proofofcalm/app/lib/i18n';
 import type { CalendarDate } from '@proofofcalm/core';
 import { actionClasses } from '@proofofcalm/ui/components/action-button';
 import { TickRow } from '@proofofcalm/ui/components/tick-row';
@@ -8,6 +7,7 @@ import { type PageLanguage, pageLink } from '../../lib/site/pages';
 import { PRINT_BUTTON } from '../../lib/site/print-button';
 import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
+import { longDate } from './long-date';
 import { OpeningDay } from './opening-day';
 import { ACROSS, PageMain, together } from './page';
 import { SharesQuestion } from './question';
@@ -17,15 +17,6 @@ import { SharesQuestion } from './question';
 // of A4. Nothing is stored: the boxes turn autocomplete off (TickRow), so a reload, or a tab closed and opened again,
 // finds them empty. While the tab is open the way back can find the ticks, in a page the browser kept in memory.
 // The app's opening is told as it stands before that day.
-
-/**
- * A day with the whole name of its month, as this page's approved words write it in both languages; elsewhere English
- * takes the short name (docs/CONTENT-STYLE.md §4). It never breaks across lines.
- */
-const longDate = (language: PageLanguage) => {
-  const days = new Intl.DateTimeFormat(localesFor(language, null).ui, { dateStyle: 'long', timeZone: 'UTC' });
-  return (date: CalendarDate) => days.format(new Date(date)).replaceAll(' ', '\u00a0');
-};
 
 /** Each group and its rows, in the order of the page; the names are the message keys. */
 const GROUPS = [
