@@ -184,7 +184,8 @@ export const strandedSigns = (elements: Element[]) =>
         const closes = /^[,.;:!?)\]»”](?![\p{L}\d])/u.test(node.textContent?.slice(index) ?? '');
         if (before?.block === block && (closes || /[([«“]/.test(before?.sign ?? ''))) {
           const [last, first] = [before && box(before), box(letter)];
-          if (last && first && first.top >= last.bottom - 2)
+          // By its middle: where lines stand close, the box of a letter reaches into the line above.
+          if (last && first && (first.top + first.bottom) / 2 >= last.bottom)
             stranded.push(`${before?.sign} | ${node.textContent?.slice(index, index + 12)}`);
         }
         before = letter;
