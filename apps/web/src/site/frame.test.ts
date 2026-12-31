@@ -11,6 +11,8 @@ const build = (built: (page: PageRow) => readonly PageLanguage[]) => {
   for (const page of PAGES) (page as { built: readonly PageLanguage[] }).built = built(page);
 };
 afterEach(() => build((page) => WAS.get(page.name) ?? []));
+/** The table as it stands, the guide aside: these cases hold before the guide is built and after. */
+const buildAllButTheGuide = () => build((page) => (page.name === 'guide' ? [] : (WAS.get(page.name) ?? [])));
 /** Every page in each language it has an address in, as the site is once it is whole. */
 const buildAll = () => build((page) => Object.keys(page.path) as PageLanguage[]);
 
@@ -35,6 +37,7 @@ const otherOf = (page: PageName | null, language: PageLanguage) =>
 
 describe('the frame of the public site', () => {
   it('leaves out a link whose page is not built, and a nav with no link', () => {
+    buildAllButTheGuide();
     expect(labels(frame(null, 'en'))).toEqual([
       ['This site', ['Português']],
       ['For the tax return', ['What to keep']],
@@ -86,6 +89,7 @@ describe('the frame of the public site', () => {
   });
 
   it('names no other language on a page that has no address in it, and no nav is left empty', () => {
+    buildAllButTheGuide();
     for (const answer of ['answer-yes', 'answer-no'] as const) {
       const html = frame(answer, 'pt-PT');
       expect(html, answer).not.toMatch(/hreflang|English/i);

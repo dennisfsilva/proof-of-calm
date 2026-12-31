@@ -4,7 +4,7 @@ import { APP_ROUTES } from '@proofofcalm/app/lib/navigation/routes';
 import type { CalendarDate } from '@proofofcalm/core';
 import { describe, expect, it } from 'vitest';
 import { OFFERS, PRICE_PAGE } from '../../lib/counts/fields';
-import { LEGAL_PATHS, SECURITY_TXT_PATH } from '../../lib/site/pages';
+import { LEGAL_PATHS, pageLink, SECURITY_TXT_PATH } from '../../lib/site/pages';
 import { calendarFiles, loadSiteData, renderSitePage, sitePages } from './render';
 
 // No site page links a path that answers 404 (ADR-0045 §6 and the Deviations of 2026-11-15): every root-relative
@@ -74,7 +74,7 @@ describe('the site pages link only paths that exist', () => {
   });
 
   // Every opening of an answer is counted as one, so nothing but the question leads there, and no crawler follows it.
-  it('the two answers about shares and ETFs are linked from the question on the Portuguese What to keep, and nowhere else', () => {
+  it('the two answers about shares and ETFs are linked from the question under the Portuguese What to keep and the guide, and nowhere else', () => {
     const answers = sitePages(data).flatMap((name) =>
       [...renderSitePage(name, ASSETS, data).matchAll(/<a\b([^>]*\bhref="[^"]*acoes-e-etfs[^"]*"[^>]*)>/g)].map(
         ([, attributes = '']) => [
@@ -84,10 +84,14 @@ describe('the site pages link only paths that exist', () => {
         ],
       ),
     );
-    expect(answers).toEqual([
-      ['pt/o-que-guardar-para-o-irs', '/pt/acoes-e-etfs/sim', 'nofollow'],
-      ['pt/o-que-guardar-para-o-irs', '/pt/acoes-e-etfs/nao', 'nofollow'],
-    ]);
+    // The guide asks from the day the table has it built.
+    const asking = (['keep', 'guide'] as const).flatMap((name) => pageLink(name, 'pt-PT') ?? []);
+    expect(asking[0]).toBe('/pt/o-que-guardar-para-o-irs');
+    expect(answers).toEqual(
+      asking.flatMap((page) =>
+        ['sim', 'nao'].map((answer) => [page.slice(1), `/pt/acoes-e-etfs/${answer}`, 'nofollow']),
+      ),
+    );
   });
 
   it('lets a planned path pass only while no page is written for it and a page links it', () => {
