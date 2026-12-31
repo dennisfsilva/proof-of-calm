@@ -13,6 +13,9 @@ function read(path: string, source: string): Guide {
   return result.value;
 }
 
+const GRAMMAR =
+  'is not read in a comment; write T1.q1, VE, or words: T1.q1 (words), or words that say "our own", with "; " between two';
+
 const refused = (source: string, path = EN) => {
   const result = parseGuide(path, source);
   return result.ok ? [] : result.error.map(({ code, detail }) => `${code}: ${detail}`);
@@ -105,6 +108,7 @@ describe('parseGuide', () => {
   const RULE = 'The rule is one sentence.';
   const SIGNS =
     'is not read here; a text holds letters, digits, the signs , . : ; ? ! … - – ( ) / € % ’ “ ” « », links as [text](address) and {date:lastReviewed}, and may open with **Open**';
+  const ONE_SPACE = 'no space at the start or the end of a text, and one between two words';
   const SPACES = 'line 25: guide-form: no space at the start or the end of a text, and one between two words';
   it.each<[string, string, string, string]>([
     [
@@ -204,6 +208,9 @@ describe('parseGuide', () => {
       '| Blue | never |',
       'line 46: a table row has three cells between | signs, and one may be empty',
     ],
+    ['a cell with two spaces before its words', '| Blue |', '|  Blue |', `line 46: ${ONE_SPACE}`],
+    ['a cell with two spaces after its words', '| never |', '| never  |', `line 46: ${ONE_SPACE}`],
+    ['a cell of three spaces', '| Blue |  |', '| Blue |   |', `line 46: ${ONE_SPACE}`],
     [
       'a table with no row',
       RULE,
@@ -240,12 +247,7 @@ describe('parseGuide', () => {
       '<!-- T1.q1 -->\nMore.',
       'line 27: leave an empty line before the next block',
     ],
-    [
-      'a comment that says nothing on its block',
-      '<!-- T1.q1 -->',
-      '<!-- to do -->',
-      'line 26: a comment names its passages (T1.q1), says "our own", or begins "look again:"',
-    ],
+    ['a comment that says nothing on its block', '<!-- T1.q1 -->', '<!-- to do -->', `line 26: "to do" ${GRAMMAR}`],
     [
       'no line before the end',
       '\n---\n\nBring',
@@ -304,43 +306,43 @@ describe('parseGuide', () => {
   });
 
   const basisOf = (said: string) => changed(english, '<!-- K.q1, VE -->', `<!-- ${said} -->`);
-  it('reads passages between words, and nothing in brackets', () => {
-    const basis = (said: string) => read(EN, basisOf(said)).sections[0]?.under[0]?.blocks[0]?.basis;
-    expect(basis('the cost: G8.q6; the first day: V10, VD2')).toEqual(['G8.q6', 'V10', 'VD2']);
-    expect(basis('R1 (by the law: Code, article 58.º-A n.os 3; our own; T1.q1)')).toEqual(['R1']);
-    expect(basis('T1.q1; our own count')).toEqual(['T1.q1', 'own']);
-    expect(basis("the rule’s made-up words, and the town's: T1.q1")).toEqual(['T1.q1']);
+  it.each([
+    ['T1.q1, T1.q3', 'T1.q1', 'T1.q3'],
+    ['the cost: G8.q6; the first day: V10, VD2', 'G8.q6', 'V10', 'VD2'],
+    ['R1, VE (by the law: Code, article 58.º-A n.os 3; our own; T1.q1, look again)', 'R1', 'VE'],
+    ['a drawing of our own making; the ribs: B1.q1', 'B1.q1', 'own'],
+    ['T1.q1 (two); our own count (of 3)', 'T1.q1', 'own'],
+    ['from our own shed: the ribs, all, bent', 'own'],
+    ["the rule’s made-up words, and the town's: T1.q1", 'T1.q1'],
+    ['look again: in spring, T1.q1; VE & 3'],
+  ])('reads the comment %s', (said, ...basis) => {
+    expect(read(EN, basisOf(said)).sections[0]?.under[0]?.blocks[0]?.basis).toEqual(basis);
   });
 
   it.each([
-    ...[
-      ['T1.q1, g9.q99', 'g9.q99'],
-      ['T1.q1, q9', 'q9'],
-      ['T1.q1 to q99', 'q99'],
-      ['T1.q1/q2', 'T1.q1/q2'],
-    ],
-    ...[
-      ['T1.q1, Kq9', 'Kq9'],
-      ['V-9', 'V-9'],
-      ['T1.q1, T1q1', 'T1q1'],
-      ['T1.Q1', 'T1.Q1'],
-      ['T1.q1a', 'T1.q1a'],
-    ],
-    ...[
-      ['T1.q1 (2', '(2'],
-      ['T1.q1(x)2', '2'],
-      ['T1.q1, K', 'K'],
-      ['T1.q1, K.q', 'K.q'],
-      ['T1.q01', 'T1.q01'],
-    ],
-    ...[
-      ['our own 3 days', '3'],
-      ['T1.q1–q3', 'T1.q1–q3'],
-      ['T1.q1 & VE', '&'],
-    ],
-  ])('refuses the basis %s for its slip', (said, slip) => {
+    ...['T1.q1, g9.q99', 'T1.q1, q9', 'T1.q1 to q99', 'T1.q1/q2', 'T1.q1, Kq9', 'V-9', 'T1.q1, T1q1', 'T1.Q1'],
+    ...['T1.q1a', 'T1.q01', 'T1.q1, K', 'T1.q1, K.q', 'T1.q1–q3', 'T1.q1 & VE', 'T1.q1 (2', 'T1.q1(x)', 'T1.q1(x)2'],
+    ...['K.q1, Ve', 'K.q1, ve', 'K.q1, kq', 'Ve', 'K.q1 VE', 'K.q1,VE', 'K.q1,', 'K.q1 (a), VE'],
+    ...['our own 3 days', 'K.q1, our own count', 'our own count, VE', 've and our own count', 'our own ve: K.q1'],
+    ...['K.q1, Ve: T1.q1', 'K.q1: T1.q1', ': T1.q1', '(T1.q1)'],
+  ])('refuses the comment %s', (said) => {
+    expect(refused(basisOf(said))).toEqual([`guide-form: line 34: "${said}" ${GRAMMAR}`]);
+  });
+
+  it('refuses the one item of a comment that it cannot read', () => {
+    expect(refused(basisOf('K.q1; VE and more; our own'))).toEqual([`guide-form: line 34: "VE and more" ${GRAMMAR}`]);
+    expect(refused(basisOf('K.q1 (a) (b)'))).toEqual([`guide-form: line 34: "K.q1 (a)" ${GRAMMAR}`]);
+    expect(refused(basisOf('the count (our own)'))).toEqual([`guide-form: line 34: "the count" ${GRAMMAR}`]);
+    expect(refused(basisOf('K.q1;VE'))).toEqual([`guide-form: line 34: "K.q1;VE" ${GRAMMAR}`]);
+    expect(refused(basisOf('K.q1; '))).toEqual([`guide-form: line 34: "" ${GRAMMAR}`]);
+  });
+
+  it.each([
+    ...['Look again: T1.q1', 'look again T1.q1', 'LOOK AGAIN: T1.q1', 'look  again: T1.q1', 'look-again: T1.q1'],
+    ...['look again:T1.q1', 'look again', 'look again; T1.q1', 'Look again at our own page', 'K.q1; look again: T1.q1'],
+  ])('refuses the reminder %s in another writing', (said) => {
     expect(refused(basisOf(said))).toEqual([
-      `guide-form: line 34: "${slip}" is no passage number; write each one whole, as T1.q1, and other figures and names in ( )`,
+      'guide-form: line 34: write a reminder as <!-- look again: … -->, in a comment of its own',
     ]);
   });
 
