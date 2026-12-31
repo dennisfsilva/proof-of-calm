@@ -19,7 +19,7 @@
     "aloudUnknown": "{coin}. {age}. Compra de {day}."
   },
   "today": {
-    "name": "{coin}, compra de",
+    "name": "Compra de {coin}",
     "bought": "{day}, por {paid}.",
     "boughtUnknown": "{day}."
   },
