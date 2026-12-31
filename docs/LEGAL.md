@@ -165,15 +165,17 @@ Before "What leaves this device" stands what does not: "Your record stays in thi
 teu registo fica neste navegador e nunca nos é enviado.» The last sentence links to the notice, which names the small
 things as well, such as the report a browser sends when it blocks something on a page. The list has two more sentences
 to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep since
-2026-12-31, so its sentence is due on About and on the landing page from the first day of each. The other comes when the
+2026-12-31, so its sentence stands on About, and is due on the landing page from its first day. The other comes when the
 email list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
-too). Two of its sentences hold only for now. "For now, this site still has an older page for recording purchases, and it
-asks for prices in the same way." stands in the place of "Nothing you type on this site is sent to us.", which may return
-only when the old record page at `/` and the planner at `/today` are both gone, because the planner asks for prices and
-for a country's tax rules as well. And "some pages of the site" stands for "the main pages of the site" until the front
-page is counted. Whoever does either puts the drawn words back (`docs/design-reference/README.md`, Built differently).
+too). Until that day "Tax" stands in the future tense ("The record will count the days and show the rule."), and the
+table above has the words from the opening on. Two more sentences hold only for now. "For now, this site still has an
+older page for recording purchases, and it asks for prices in the same way." stands in the place of "Nothing you type on
+this site is sent to us.", which may return only when the old record page at `/` and the planner at `/today` are both
+gone, because the planner asks for prices and for a country's tax rules as well. And "some pages of the site" stands for
+"the main pages of the site" until the front page is counted. Whoever does either puts the drawn words back
+(`docs/design-reference/README.md`, Built differently).
 
 **Where a date or a figure rests on a rule**: the rule in one plain sentence, and one tap away its conditions, its
 source and the day it was checked. The words belong in the country's profile. Portugal's
