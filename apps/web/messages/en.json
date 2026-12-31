@@ -354,7 +354,7 @@
     "lead": "First, one file with the full history from each exchange. It may already hold much of the rest: the list is there to see what is missing.",
     "warm": "It is a chore once. After that you only add the latest year.",
     "checked": "The Portuguese tax rules behind this list were checked on {date}.",
-    "ticks": "The ticks go when you close the page. To keep the list, print it: two sheets.",
+    "ticks": "The ticks go when you close the page. To keep the list, <nw>print it</nw>: two sheets.",
     "print": "Print the list",
     "exchange": {
       "title": "From each exchange",
@@ -450,7 +450,7 @@
   },
   "opening": {
     "add": "Add {day} to a calendar",
-    "file": "A small file. Open it to add the day to your calendar. No email.",
+    "file": "A small file. <nw>Open it</nw> to add the day to your calendar. No email.",
     "event": {
       "title": "{product} opens",
       "text": "You saved this day from the website of {product}, a private record of the crypto you buy. The app opens today. The record is free and needs no account."

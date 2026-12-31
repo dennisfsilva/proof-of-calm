@@ -345,7 +345,7 @@
     "lead": "Primeiro, um ficheiro com o histórico completo de cada corretora. Pode já trazer boa parte do resto: a lista serve para ver o que falta.",
     "warm": "Dá trabalho uma vez. Depois é só juntar mais um ano.",
     "checked": "As regras do IRS em que esta lista se baseia foram verificadas a {date}.",
-    "ticks": "As marcas desaparecem quando fechas a página. Para ficares com a lista, imprime-a: são duas folhas.",
+    "ticks": "As marcas desaparecem quando fechas a página. Para ficares com a lista, <nw>imprime-a</nw>: são duas folhas.",
     "print": "Imprimir a lista",
     "exchange": {
       "title": "De cada corretora",
@@ -441,7 +441,7 @@
   },
   "opening": {
     "add": "Pôr o {day} no calendário",
-    "file": "Um ficheiro pequeno. Abre-o para pôr o dia no calendário. Sem email.",
+    "file": "Um ficheiro pequeno. <nw>Abre-o</nw> para pôr o dia no calendário. Sem email.",
     "event": {
       "title": "Abertura do {product}",
       "text": "Guardaste este dia a partir do site do {product}, um registo privado da cripto que compras. A aplicação abre hoje. O registo é grátis e não precisa de conta."
