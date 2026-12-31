@@ -27,6 +27,8 @@ const BLOCKED = [
   '/pt/record',
   '/pt/keep',
   '/pt/risk',
+  '/en/pricing',
+  '/pt/preco',
   '/en/what-to-keep',
   '/pt/o-que-guardar-para-o-irs',
   '/en/help',

@@ -61,7 +61,7 @@ const Check = () => (
     strokeWidth={2.4}
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="mt-0.5 size-5"
+    className="mt-0.5 size-[min(1.25rem,6vw)]"
   >
     <path d="M20 6 9 17l-5-5" />
   </svg>
@@ -80,17 +80,17 @@ type OfferProps = {
 /** What one can have, its price and what it holds; the one that is not sold yet has the lighter frame. */
 const Offer = ({ title, price, often, items, children }: OfferProps) => (
   <div
-    className={`wrap-break-word flex min-w-0 flex-col items-start gap-3.5 rounded-[0.75rem] border-[1.5px] px-[min(1.25rem,6vw)] pt-5.5 pb-6 min-[56.25rem]:px-8 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-8 ${often ? 'border-line-2' : 'border-ink'}`}
+    className={`wrap-break-word flex flex-col items-start gap-3.5 rounded-[0.75rem] border-[1.5px] px-[min(1.25rem,6vw)] pt-5.5 pb-6 min-[56.25rem]:px-8 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-8 ${often ? 'border-line-2' : 'border-ink'}`}
   >
-    <h2 className="max-w-full text-[length:min(1.5rem,10vw)]">{title}</h2>
+    <h2 className="max-w-full text-[length:min(1.5rem,10vw)] leading-[1.2]">{title}</h2>
     <p
-      className={`max-w-full font-serif font-strong tabular-nums leading-none tracking-[-0.034em] min-[37.5rem]:text-[length:min(2.875rem,10vw)] min-[56.25rem]:text-[length:min(3.875rem,4.85vw)] ${often ? 'max-[37.5rem]:text-[length:min(2.5rem,11vw)]' : 'max-[37.5rem]:text-hero'}`}
+      className={`max-w-full font-serif font-strong leading-none tracking-[-0.034em] min-[75rem]:whitespace-nowrap min-[37.5rem]:text-[length:min(2.875rem,10vw)] min-[56.25rem]:text-[length:min(3.875rem,4.85vw)] ${often ? 'max-[37.5rem]:text-[length:min(2.5rem,11vw)]' : 'max-[37.5rem]:text-hero'}`}
     >
-      <span className="whitespace-nowrap">{price}</span>
+      {price}
       {often && (
         <>
           {' '}
-          <small className="font-medium font-sans text-[length:min(1.0625rem,8vw)] text-ink-2 leading-none tracking-normal max-[37.5rem]:mt-2 max-[37.5rem]:block min-[37.5rem]:inline-block">
+          <small className="font-medium font-sans text-[length:min(1.0625rem,8vw)] text-ink-2 leading-none tracking-[0] max-[37.5rem]:mt-2 max-[37.5rem]:block min-[37.5rem]:inline-block">
             {often}
           </small>
         </>
@@ -98,7 +98,7 @@ const Offer = ({ title, price, often, items, children }: OfferProps) => (
     </p>
     <ul className={`grid gap-x-7 gap-y-2.25 ${often ? '' : 'min-[56.25rem]:grid-cols-2'}`}>
       {items.map((item) => (
-        <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+        <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)] gap-[min(0.625rem,2.6vw)]">
           <Check />
           <span>{item}</span>
         </li>
@@ -118,16 +118,16 @@ export function PricingPage(): ReactNode {
     <SiteFrame page="pricing" language={language} motto>
       <main id="main" className={`${HYPHENS} flex-1 px-pad pt-7.5 min-[56.25rem]:pt-10 print:p-0`}>
         <h1 className={TITLE}>{t('title')}</h1>
-        <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">
+        <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-7.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">
           {t('lead')}
         </p>
-        <div className="grid gap-3.5 pt-7.5 min-[56.25rem]:grid-cols-2 min-[56.25rem]:gap-6 min-[56.25rem]:pt-10">
+        <div className="grid grid-cols-1 gap-3.5 pt-7.5 min-[56.25rem]:grid-cols-[1fr_1fr] min-[56.25rem]:gap-6 min-[56.25rem]:pt-10">
           <Offer
             title={t('offer.free')}
             price={euros(decimal<Money>('0'))}
             items={FREE.map((item) => t(`free.${item}`))}
           >
-            <p className="mt-auto max-w-full pt-1.5 font-serif font-strong text-[length:min(1.1875rem,9vw)] leading-tight">
+            <p className="mt-auto max-w-full text-balance pt-1.5 font-serif font-strong text-[length:min(1.1875rem,9vw)] leading-tight tracking-[-0.016em]">
               {unbroken(t('opens', { date: longDate(language)(APP_OPENS) }))}
             </p>
           </Offer>

@@ -4,7 +4,7 @@ import { pageLink } from '../lib/site/pages';
 import { brokenWords, cspViolations, recordCspViolations, strandedSigns, test } from './support';
 
 // The public site's header and foot (docs/UX.md §3) on the pages that have them, the one for a wrong address, the five
-// legal pages in both languages (docs/ROADMAP.md M4, AS5), What to keep, whose own flows are in keep.spec.ts, its script
+// legal pages in both languages (docs/ROADMAP.md M4, AS5), Pricing, What to keep, whose own flows are in keep.spec.ts, its script
 // among them, the guide to tax from the day it is built, whose flows are in guide.spec.ts, and the two answers about
 // shares and ETFs, whose flows are in question.spec.ts, Help and About. The others answer with no
 // script. At 320 px with the text at 200 % nothing scrolls sideways and every link can be reached, by day and by night.
@@ -16,13 +16,27 @@ const TERMS = ['/terms', '/pt/termos'];
 const COOKIES = ['/cookies', '/pt/cookies'];
 const PRIVACY = ['/privacy', '/pt/privacidade'];
 const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
+const PRICING = { en: '/en/pricing', pt: '/pt/preco' };
 const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
 const HELP = { en: '/en/help', pt: '/pt/ajuda' };
 const ABOUT = { en: '/en/about', pt: '/pt/sobre' };
 const ANSWERS = ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'];
 const guide = (language: 'en' | 'pt-PT') => pageLink('guide', language) ?? [];
 const GUIDE = [guide('en'), guide('pt-PT')].flat();
-const PAGES = [...WRONG, ...LEGAL_PAGES, KEEP.en, KEEP.pt, HELP.en, HELP.pt, ...GUIDE, ...ANSWERS, ABOUT.en, ABOUT.pt];
+const PAGES = [
+  ...WRONG,
+  ...LEGAL_PAGES,
+  PRICING.en,
+  PRICING.pt,
+  KEEP.en,
+  KEEP.pt,
+  HELP.en,
+  HELP.pt,
+  ...GUIDE,
+  ...ANSWERS,
+  ABOUT.en,
+  ABOUT.pt,
+];
 
 /** Opens every list that the text folds away, so what it holds is measured too. */
 const openFolds = (page: Page) =>
@@ -157,12 +171,96 @@ for (const { language, title, asks, answers } of [
   });
 }
 
+for (const { language, name, title, sale, open, closed } of [
+  {
+    language: 'en',
+    name: 'Pricing',
+    title: 'The record is free.',
+    sale: 'Not on sale yet. Nothing here can be bought today.',
+    open: 'We take no money from exchanges',
+    closed: 'One payment, and it does not renew.',
+  },
+  {
+    language: 'pt',
+    name: 'Preço',
+    title: 'O registo é grátis.',
+    sale: 'Ainda não está à venda. Hoje não se pode comprar nada aqui.',
+    open: 'Não recebemos dinheiro de corretoras',
+    closed: 'É um só pagamento, e não se renova.',
+  },
+] as const) {
+  const path = PRICING[language];
+  test(`${path} answers with two offers and nothing to buy, a page that no search engine is given`, async ({
+    page,
+    request,
+  }) => {
+    await page.addInitScript(recordCspViolations);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    expect(response?.headers()['set-cookie']).toBeUndefined();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(page).toHaveTitle(`${name} · Proof of Calm`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://proofofcalm.com${path}`);
+    for (const [other, address] of Object.entries(PRICING))
+      await expect(page.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute(
+        'href',
+        `https://proofofcalm.com${address}`,
+      );
+    for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
+      expect(await (await request.get(map)).text(), map).not.toContain(`<loc>https://proofofcalm.com${path}</loc>`);
+    // The offers stand one under the other on a phone, and side by side from 900 px at one height.
+    const offers = page.locator('main div:has(> h2)');
+    await expect(offers).toHaveCount(2);
+    await expect(offers.nth(1)).toContainText(sale);
+    for (const { width, beside } of [
+      { width: 390, beside: false },
+      { width: 899, beside: false },
+      { width: 900, beside: true },
+    ]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [free, plus] = [await offers.nth(0).boundingBox(), await offers.nth(1).boundingBox()];
+      expect(free?.y === plus?.y, `at ${width} px`).toBe(beside);
+      if (beside) expect(plus?.height).toBeCloseTo(free?.height ?? 0, 0);
+    }
+    await expect(page.locator('main').locator('button, form, input, a')).toHaveCount(0);
+    // The browser opens a question, with no script.
+    await expect(page.locator('main details')).toHaveCount(4);
+    await expect(page.getByText(open)).toBeVisible();
+    await expect(page.getByText(closed)).toBeHidden();
+    await page.locator('main summary').nth(2).click();
+    await expect(page.getByText(closed)).toBeVisible();
+    await expect(page.locator('script')).toHaveCount(0);
+    expect(await page.evaluate(cspViolations)).toEqual([]);
+    // With the text at 200 % the price breaks into lines of its own and stays in its frame.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    const wider = await offers.evaluateAll((frames) => frames.map((frame) => frame.scrollWidth - frame.clientWidth));
+    expect(wider).toEqual([0, 0]);
+  });
+}
+
 // What a screen reader is told of the header, which the markup alone does not say: a link may be hidden at a width.
 for (const { path, name, home, phone, wide } of [
-  { path: '/pt/acoes-e-etfs/sim', name: 'Este site', home: '/pt/record', phone: [], wide: ['Ajuda'] },
-  { path: '/pt/acoes-e-etfs/nao', name: 'Este site', home: '/pt/record', phone: [], wide: ['Ajuda'] },
-  { path: HELP.pt, name: 'Este site', home: '/pt/record', phone: ['English'], wide: ['Ajuda', 'English'] },
-  { path: HELP.en, name: 'This site', home: '/', phone: ['Português'], wide: ['Help', 'Português'] },
+  { path: '/pt/acoes-e-etfs/sim', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
+  { path: '/pt/acoes-e-etfs/nao', name: 'Este site', home: '/pt/record', phone: ['Preço'], wide: ['Preço', 'Ajuda'] },
+  {
+    path: HELP.pt,
+    name: 'Este site',
+    home: '/pt/record',
+    phone: ['Preço', 'English'],
+    wide: ['Preço', 'Ajuda', 'English'],
+  },
+  {
+    path: HELP.en,
+    name: 'This site',
+    home: '/',
+    phone: ['Pricing', 'Português'],
+    wide: ['Pricing', 'Help', 'Português'],
+  },
 ])
   test(`${path}: the header has its row of links exactly where one of them is seen`, async ({ page }) => {
     await page.goto(path);
@@ -546,6 +644,7 @@ for (const path of LEGAL_PAGES)
 
 /** `whole`: what stands on the page and takes no hyphen, a heading, a cell of a table or a fact, wherever it stands. */
 for (const { path, whole } of [
+  { path: '/pt/preco', whole: 'h2' },
   { path: '/pt/ajuda', whole: 'h2' },
   { path: '/pt/termos', whole: 'h2' },
   { path: '/privacy', whole: 'td' },
