@@ -35,6 +35,8 @@ const EARLIER = [
 ];
 /** What the page table adds to them today: a page joins this list in the pull request that builds it. */
 const PAGES_COUNTED: string[][] = [
+  ['^/en/pricing$', 'page:pricing:en'],
+  ['^/pt/preco$', 'page:pricing:pt'],
   ['^/en/what-to-keep$', 'page:keep:en'],
   ['^/pt/o-que-guardar-para-o-irs$', 'page:keep:pt'],
   ['^/pt/acoes-e-etfs/sim$', 'answer:yes'],

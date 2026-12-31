@@ -31,7 +31,7 @@ export const CLOSING =
  * Headings, tables and lists of facts, as an address is, take none, wherever they stand: a list item around one would hand
  * its own down. Their value is `manual` and not `none`, which would switch off the soft hyphens of the headings.
  */
-const HYPHENS =
+export const HYPHENS =
   '@container/page print:[container-type:normal] [hyphenate-limit-chars:10] @max-[15em]/page:[&_:is(p,li):not(:is(table,dl)_*)]:hyphens-auto @max-[15em]/page:[&_:is(h1,h2,h3,h4,h5,h6,table,dl)]:hyphens-manual';
 
 type PageMainProps = {

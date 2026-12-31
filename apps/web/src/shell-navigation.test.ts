@@ -38,13 +38,16 @@ describe('the new app’s paths', () => {
   });
 });
 
-// The counted doors, the price page and the two answers about shares and ETFs (docs/research/measurement-2026-12.md §2):
-// the worker never answers them from a cache, so every visit reaches the middleware that counts it; offline they get
-// the offline page.
+// The counted doors, the old price page, Pricing and the two answers about shares and ETFs
+// (docs/research/measurement-2026-12.md §2): the worker never answers them from a cache, so every visit reaches the
+// middleware that counts it; offline they get the offline page.
 describe('the counted pages', () => {
-  it('are the door and price paths of both languages and the two answers in Portuguese, and nothing else', () => {
+  it('are the door and price paths and Pricing in both languages and the two answers in Portuguese, and nothing else', () => {
     for (const path of ['/en/price', '/pt/price', '/en/price/once', '/pt/door/bitpanda', '/en/door/other-assets'])
       expect(COUNTED_PAGES.test(path), path).toBe(true);
+    for (const path of ['/en/pricing', '/pt/preco']) expect(COUNTED_PAGES.test(path), path).toBe(true);
+    for (const path of ['/pt/pricing', '/en/preco', '/en/pricings', '/pt/precos'])
+      expect(COUNTED_PAGES.test(path), path).toBe(false);
     for (const path of ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'])
       expect(COUNTED_PAGES.test(path), path).toBe(true);
     for (const path of ['/en/record', '/pt/keep', '/en/doors', '/en/pricey', '/price', '/door/x', '/de/price'])

@@ -108,9 +108,10 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes twenty-four pages: the home page, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
+  it('writes twenty-six pages: the home page, Pricing, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
+      'en/pricing',
       'en/what-to-keep',
       'en/help',
       'en/about',
@@ -119,6 +120,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'risk',
       'cookies',
       'contact',
+      'pt/preco',
       'pt/o-que-guardar-para-o-irs',
       'pt/acoes-e-etfs/sim',
       'pt/acoes-e-etfs/nao',
@@ -453,6 +455,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       expect.arrayContaining([
         '404',
         'pt/404',
+        'en/pricing',
+        'pt/preco',
         'en/what-to-keep',
         'pt/o-que-guardar-para-o-irs',
         'pt/acoes-e-etfs/sim',
