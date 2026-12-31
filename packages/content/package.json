@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./cycles": "./src/loaders/cycles.ts",
+    "./guides": "./src/loaders/guides.ts",
     "./modules": "./src/loaders/modules.ts"
   },
   "scripts": {

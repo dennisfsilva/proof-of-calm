@@ -2,20 +2,33 @@
 // passing the chart's rows to the figure rule (docs/CONTENT-STYLE.md §4, R5 and R6) or stops reading the root it is
 // given. packages/content/turbo.json lists the message files outside this package among the test task's inputs.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { changed, EN, english, PT, portuguese } from '../src/guide-fixture.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const script = fileURLToPath(new URL('validate.ts', import.meta.url));
 const CONTENT = ['coins.json', 'sources.allow.json', 'cycles', 'jurisdictions', 'templates', 'facts', 'learn', 'i18n'];
+const GUIDES = 'packages/content/guides';
 const MODULE = 'packages/content/learn/risk-honestly.mdx';
 
 /** Every path scripts/validate.ts reads, at the same relative paths. */
 const readPaths = () => [
   ...CONTENT.map((name) => `packages/content/${name}`),
+  ...(existsSync(join(root, GUIDES)) ? [GUIDES] : []),
   ...['features', 'lib'].flatMap((kind) =>
     readdirSync(join(root, 'packages/app/src', kind))
       .map((name) => `packages/app/src/${kind}/${name}/messages`)
@@ -138,6 +151,33 @@ describe('scripts/validate.ts on a copy of the files it reads', () => {
       expect(status).toBe(1);
     } finally {
       restore();
+    }
+  });
+
+  it('5: reads the guides, counts them, and refuses one with a fault', () => {
+    const checked = (stdout: string) => Number(/^(\d+) files checked/m.exec(stdout)?.[1]);
+    const kept = at('kept-guides');
+    const had = existsSync(at(GUIDES));
+    if (had) renameSync(at(GUIDES), kept);
+    try {
+      const without = run();
+      expect(without.lines).toEqual([]);
+      mkdirSync(at(GUIDES));
+      writeFileSync(at(EN), english);
+      writeFileSync(at(PT), portuguese);
+      const passed = run();
+      expect(passed.lines).toEqual([]);
+      expect(checked(passed.stdout)).toBe(checked(without.stdout) + 2);
+      expect(passed.status).toBe(0);
+      writeFileSync(at(PT), changed(portuguese, 'A regra é uma frase.', '- A regra é uma frase.'));
+      const { status, lines } = run();
+      expect(lines).toEqual([
+        `${PT}: guide-form: line 25: a guide has no list; write sentences, each paragraph on one line`,
+      ]);
+      expect(status).toBe(1);
+    } finally {
+      rmSync(at(GUIDES), { recursive: true, force: true });
+      if (had) renameSync(kept, at(GUIDES));
     }
   });
 });

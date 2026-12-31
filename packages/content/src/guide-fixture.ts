@@ -43,7 +43,7 @@ The rule is one sentence.
 
 ### The cover <!-- #g-cover -->
 
-A cover that comes back later costs 28% of its price.
+A cover that comes back later costs 2.5% of its price.
 <!-- V1, T1.q1 -->
 
 ## An example <!-- #g-example -->
@@ -103,7 +103,7 @@ A regra é uma frase.
 
 ### A capa <!-- #g-cover -->
 
-Uma capa que volta mais tarde custa 28~% do preço.
+Uma capa que volta mais tarde custa 2,5% do preço.
 <!-- V1, T1.q1 -->
 
 ## Um exemplo <!-- #g-example -->

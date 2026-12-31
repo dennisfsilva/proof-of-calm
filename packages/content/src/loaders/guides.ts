@@ -38,7 +38,8 @@ const FILE = /(?:^|\/)portugal\.(en|pt-PT)\.md$/;
 const OPEN_WORDS = { en: 'Open', 'pt-PT': 'Em aberto' };
 const HEADING = /^(##|###) (.+) <!-- #([a-z][a-z0-9-]*)(, index)? -->$/;
 const COMMENT = /^<!-- (.+) -->$/;
-const PASSAGE = /\b(?:[A-Z]+\d*\.q\d+|V[A-Z]\d*|[A-Z]\d+)\b/g;
+// T1.q1, K.q1, VE, VD2, R1, and what looks like one: the test of the passages refuses those the research lacks.
+const PASSAGE = /\b(?:[A-Z]+\d\w*(?:\.\w+)?|[A-Z]\.q\w+|V[A-Z])\b/g;
 const LINK = /\[([^[\]]+)\]\(([^\s()]+)\)/;
 const LIST = /^(?:[-+]|\d+[.)]) /;
 const LOOSE_SPACE = /^\s|\s$|\s\s|\t/;

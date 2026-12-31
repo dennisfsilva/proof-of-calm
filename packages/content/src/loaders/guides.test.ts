@@ -191,6 +191,7 @@ describe('parseGuide', () => {
       'line 20: a guide opens with its # title and four paragraphs: the lead, the check, the ways on and what is general',
     ],
     ['a quotation without its marks', '> «Quem', '> Quem', 'line 28: write a quotation as > «…» on one line'],
+    ['a mark in the head of a table', '| Umbrella |', '| *Umbrella* |', `line 43: "*" ${SIGNS}`],
     [
       'a table of two columns',
       '| Blue |  | never |',
@@ -269,6 +270,9 @@ describe('parseGuide', () => {
     ]);
     expect(refused(changed(english, 'country: PT', 'country: "PT"'))).toEqual([
       'guide-front-matter: line 2: write country as plain text, with no quotes, brackets, or braces',
+    ]);
+    expect(refused(`\n${english}`)).toEqual([
+      'guide-front-matter: open the file with front matter between 2 --- lines',
     ]);
     expect(refused('# A title')).toEqual(['guide-front-matter: open the file with front matter between 2 --- lines']);
   });

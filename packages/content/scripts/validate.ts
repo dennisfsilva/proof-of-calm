@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { guideProblems } from '../src/guide-validate.ts';
 import { moduleTranslationProblems } from '../src/i18n/module-overlay-validate.ts';
 import { parseModule } from '../src/loaders/modules.ts';
 import type { Problem } from '../src/problem.ts';
@@ -42,10 +43,13 @@ const paths = [
 ];
 
 const fromRoot = (absolute: string) => relative(root, absolute).replaceAll('\\', '/');
-const modules = filesIn('packages/content/learn', '.mdx').map((absolute) => ({
-  path: fromRoot(absolute),
-  source: readFileSync(absolute, 'utf8'),
-}));
+const textsIn = (directory: string, extension: string) =>
+  filesIn(directory, extension).map((absolute) => ({
+    path: fromRoot(absolute),
+    source: readFileSync(absolute, 'utf8'),
+  }));
+const modules = textsIn('packages/content/learn', '.mdx');
+const guides = textsIn('packages/content/guides', '.md');
 
 // Each translated module, `i18n/<language>/learn/<slug>.mdx`, against the English module of its slug (ADR-0057).
 const englishModules = modules.flatMap(({ path, source }) => {
@@ -55,11 +59,7 @@ const englishModules = modules.flatMap(({ path, source }) => {
 const i18n = join(root, 'packages/content/i18n');
 const languages = existsSync(i18n) ? readdirSync(i18n).filter((name) => existsSync(join(i18n, name, 'learn'))) : [];
 const translations = languages.flatMap((language) =>
-  filesIn(`packages/content/i18n/${language}/learn`, '.mdx').map((absolute) => ({
-    language,
-    path: fromRoot(absolute),
-    source: readFileSync(absolute, 'utf8'),
-  })),
+  textsIn(`packages/content/i18n/${language}/learn`, '.mdx').map((text) => ({ language, ...text })),
 );
 
 const files: ContentFile[] = [];
@@ -77,10 +77,12 @@ const figures = figureContext(files);
 const problems: Problem[] = moduleTranslationProblems(translations, englishModules);
 problems.push(...(await closedBodyProblems(translations, { english: englishModules, figures })), ...unread);
 const allow = JSON.parse(readFileSync(join(root, 'packages/content/sources.allow.json'), 'utf8'));
-problems.push(...validateContent(files, { today: new Date().toISOString().slice(0, 10), allow, modules }));
+const today = new Date().toISOString().slice(0, 10);
+problems.push(...validateContent(files, { today, allow, modules }), ...guideProblems(guides, { today, allow }));
 // The build's own compiler and element list on every module body (ADR-0048).
 problems.push(...(await closedBodyProblems(modules, { figures })));
 
 for (const problem of problems) console.error(`${problem.path}: ${problem.code}: ${problem.detail}`);
-console.log(`${files.length + modules.length + translations.length} files checked, ${problems.length} problems`);
+const count = files.length + modules.length + translations.length + guides.length;
+console.log(`${count} files checked, ${problems.length} problems`);
 if (problems.length > 0) process.exitCode = 1;
