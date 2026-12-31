@@ -106,6 +106,8 @@ const groupsOf = (strip: Element) => [...strip.querySelectorAll<SVGGElement>('[d
 
 /** Each group's words stand in its own stripe, under one another and over its foot; `count` stripes speak. */
 const within = async (strip: HTMLElement, stripes: readonly StripeFace[], count: number) => {
+  // The server's picture has no words yet, which is not the same as none.
+  await waitFor(() => expect(drawn(strip)).toBe(true));
   await waitFor(() => expect(groupsOf(strip)).toHaveLength(count));
   const frame = measureStrip(strip);
   if (frame === null) throw new Error('The strip has no width');
