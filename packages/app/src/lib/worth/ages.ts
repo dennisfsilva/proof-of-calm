@@ -4,7 +4,6 @@ import {
   ageOn,
   type CalendarDate,
   type CoinId,
-  type Money,
   monthKey,
   type Stripe,
 } from '@proofofcalm/core';
@@ -37,19 +36,11 @@ export type StripeText = {
   readonly aloud: string;
 };
 
-/**
- * What a stripe says. `paid` is what was paid for its purchases together, which `stripe.cost` no longer is after a part
- * sale (docs/DOMAIN.md §3.17); null when nobody knows it for one of them.
- */
-export function stripeText(
-  t: WorthTranslator,
-  format: Formatters,
-  { stripe, paid }: { readonly stripe: Stripe; readonly paid: Money | null },
-  today: CalendarDate,
-): StripeText {
+/** What a stripe says. Its amount is `paid`, what was paid, and not `cost`, which sets the width (DOMAIN §3.16). */
+export function stripeText(t: WorthTranslator, format: Formatters, stripe: Stripe, today: CalendarDate): StripeText {
   const held = ageOn(stripe.date, today);
   const age = ageText(t, held);
-  const amount = paid === null ? null : euros(format, paid);
+  const amount = stripe.paid === null ? null : euros(format, stripe.paid);
   const said = (name: string, bought: string) => ({ name, age, bought, aloud: t('aloud', { name, age, bought }) });
 
   // A month's purchases can be of one coin and still are a month.

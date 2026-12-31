@@ -137,6 +137,25 @@ describe('sampleFigures', () => {
     expect(sample.worth.missing).toEqual([]);
   });
 
+  it('says what was paid for the three purchases sold in part, beside the cost of what is left', () => {
+    const differ = ({ strip }: SampleFigures) =>
+      strip.stripes
+        .filter(({ paid, cost }) => paid !== cost)
+        .map(({ date, coin, paid, cost }) => [date, coin, paid, cost]);
+    const three = [['2024-01-03', 'ETH', '500', '195.14']];
+    const eleven = [
+      ['2017-12-08', 'BTC', '1500', '1237.5'],
+      ['2018-12-01', 'ETH', '25', '10.42'],
+    ];
+    expect(Object.fromEntries(EVERY.map(([key, sample]) => [key, differ(sample)]))).toEqual({
+      weeks: [],
+      threeApproved: three,
+      threeStandIn: three,
+      elevenApproved: eleven,
+      elevenStandIn: eleven,
+    });
+  });
+
   it('has the calendar of the first weeks for the weeks alone, and no range beside it', () => {
     expect(EVERY.filter(([, { weeks }]) => weeks !== null).map(([key]) => key)).toEqual(['weeks']);
     expect(figures.weeks.weeks?.until).toBe('2026-02-14');
