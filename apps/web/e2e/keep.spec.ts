@@ -179,6 +179,24 @@ for (const words of [EN, PT]) {
     }
   });
 
+  test(`${path}: where to find the file starts under the words of its row, whatever the size of the text`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const words = page.getByText(first, { exact: true });
+    const steps = page.getByRole('heading', { level: 3 });
+    for (const media of ['screen', 'print'] as const) {
+      await page.emulateMedia({ media });
+      for (const size of ['16px', '20px', '32px']) {
+        await page.evaluate((text) => {
+          document.documentElement.style.fontSize = text;
+        }, size);
+        const [from, to] = await Promise.all([words.boundingBox(), steps.boundingBox()]);
+        expect(Math.abs((from?.x ?? 0) - (to?.x ?? Number.NaN)), `${media}, ${size}`).toBeLessThan(0.5);
+      }
+    }
+  });
+
   test(`${path}: prints on two sheets of A4, by day and by night, with no row cut`, async ({ page, browserName }) => {
     await page.goto(path);
     await page.emulateMedia({ media: 'print' });

@@ -12,7 +12,7 @@ import { cn } from '#lib/utils';
 // There the row is smaller, all of it in ink, and never cut by the end of a sheet.
 
 const BOX =
-  'flex size-[24px] items-center justify-center rounded-[calc(var(--corner)-2px)] border-[1.5px] border-line-2 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-focus peer-focus-visible:outline-offset-(--focus-offset) print:size-4 print:border-ink print:peer-checked:bg-transparent print:peer-checked:text-ink';
+  'flex size-[24px] items-center justify-center rounded-[calc(var(--corner)-2px)] border-[1.5px] border-line-2 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-focus peer-focus-visible:outline-offset-(--focus-offset) print:size-[16px] print:border-ink print:peer-checked:bg-transparent print:peer-checked:text-ink';
 
 type TickRowProps = Omit<WithClassName<ComponentProps<'input'>>, 'type' | 'name'> & {
   /** What is ticked: the checkbox's name. It takes the size of the row's text, which `className` may set. */
@@ -46,7 +46,7 @@ function TickRow({ name, detail, className, id, 'aria-describedby': describedBy,
           <CheckIcon
             aria-hidden
             strokeWidth={2.6}
-            className="invisible size-[18px] print:size-3 [:checked+span>&]:visible"
+            className="invisible size-[18px] print:size-[12px] [:checked+span>&]:visible"
           />
         </span>
       </span>
