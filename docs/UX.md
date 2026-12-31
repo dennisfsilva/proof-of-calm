@@ -347,8 +347,8 @@ WCAG 2.2 AA is the floor (`docs/ENGINEERING.md`). What this look asks for beyond
 
 - **Nothing is said by colour alone.** A stripe's age is in words, in a gap or in a notch as well; less and more are
   words and a sign.
-- Each stripe is a named thing for a screen reader: "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00." The
-  chart reads aloud each day it draws, and has its table.
+- Each stripe is a named thing for a screen reader: "Bitcoin, held for 2 years, 11 months. Bought 3 January 2024 for
+  €1,500.00." The chart reads aloud each day it draws, and has its table.
 - The strip is one Tab stop, on the purchase where the keys were last, at first the newest. The keys of §9 go along it,
   and a long step is ten purchases. Escape puts the raised stripe down and keeps the place; pressed again, it closes the
   panel around it.
