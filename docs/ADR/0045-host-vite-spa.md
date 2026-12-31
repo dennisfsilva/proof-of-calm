@@ -2014,3 +2014,11 @@ D8) once `PUBLISH.display` is on.
   links that come with it. No German Cookies page is built.
 - **2026-12-30, Privacy has the new look**, at `/privacy` and `/pt/privacidade` (M4, #878), with the same links. It opens
   with a table of what leaves the device. No German Privacy page is built. With it all five legal pages have the new look.
+
+## Deviations recorded on 2026-12-31
+
+- **2026-12-31, What to keep is built**, at `/en/what-to-keep` and `/pt/o-que-guardar-para-o-irs` (M4, #879), in the new
+  look, with the canonical and `hreflang` links that come with it. It has no script and stores nothing. The middleware
+  counts it from its first day, each language on its own, so its two addresses stand in the matcher of
+  `apps/web/middleware.ts`. It is closed to search engines (noindex) until the public site opens. No German page is
+  built.
