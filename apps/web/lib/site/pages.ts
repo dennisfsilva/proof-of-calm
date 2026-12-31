@@ -86,7 +86,7 @@ const ROWS = [
   {
     name: 'help',
     path: { en: '/en/help', 'pt-PT': '/pt/ajuda' },
-    built: [],
+    built: BOTH,
     search: 'waits',
     legal: false,
     counted: false,

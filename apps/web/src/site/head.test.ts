@@ -108,10 +108,11 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes twenty pages: the home page, What to keep and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
+  it('writes twenty-two pages: the home page, What to keep, Help and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'en/what-to-keep',
+      'en/help',
       'terms',
       'privacy',
       'risk',
@@ -120,6 +121,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'pt/o-que-guardar-para-o-irs',
       'pt/acoes-e-etfs/sim',
       'pt/acoes-e-etfs/nao',
+      'pt/ajuda',
       'pt/termos',
       'pt/privacidade',
       'pt/risco',
@@ -453,6 +455,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
         'pt/o-que-guardar-para-o-irs',
         'pt/acoes-e-etfs/sim',
         'pt/acoes-e-etfs/nao',
+        'en/help',
+        'pt/ajuda',
         'terms',
         'privacy',
         'risk',

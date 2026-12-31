@@ -28,12 +28,20 @@ type PageMainProps = {
   ways?: ReactNode;
   /** What stands before the rest, and beside it in the left column from 900 px: the way to a page's siblings. */
   aside?: ReactNode;
+  /** The aside stands after the rest on a phone and to the keyboard; from 900 px it keeps its place in the left column. */
+  asideLast?: boolean;
   /** The rest takes both columns from 900 px, as a grid of the same two, and each of its parts names its own. */
   wide?: boolean;
   children: ReactNode;
 };
 
-export function PageMain({ title, lead, note, ways, aside, wide = false, children }: PageMainProps) {
+export function PageMain(props: PageMainProps) {
+  const { title, lead, note, ways, aside, asideLast = false, wide = false, children } = props;
+  const beside = aside && (
+    <div className={`min-[56.25rem]:col-start-1 ${ways ? 'min-[56.25rem]:row-start-4' : 'min-[56.25rem]:row-start-3'}`}>
+      {aside}
+    </div>
+  );
   return (
     <main
       id="main"
@@ -63,18 +71,13 @@ export function PageMain({ title, lead, note, ways, aside, wide = false, childre
           {ways}
         </div>
       )}
-      {aside && (
-        <div
-          className={`min-[56.25rem]:col-start-1 ${ways ? 'min-[56.25rem]:row-start-4' : 'min-[56.25rem]:row-start-3'}`}
-        >
-          {aside}
-        </div>
-      )}
+      {!asideLast && beside}
       <div
         className={`mt-8.5 min-[56.25rem]:mt-11 print:mt-4.5 print:block ${wide ? ACROSS : 'min-[56.25rem]:col-start-2'}`}
       >
         {children}
       </div>
+      {asideLast && beside}
     </main>
   );
 }

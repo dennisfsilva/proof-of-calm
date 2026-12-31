@@ -350,6 +350,10 @@
       }
     }
   },
+  "help": {
+    "title": "Help",
+    "lead": "How the record will work when the app opens on {date}."
+  },
   "keep": {
     "title": "What to keep for crypto tax",
     "description": "What to ask each crypto exchange for, and what to write down for every purchase, sale, and transfer, before you file your tax return in Portugal.",

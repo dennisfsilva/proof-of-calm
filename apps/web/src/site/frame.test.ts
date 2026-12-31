@@ -39,14 +39,14 @@ describe('the frame of the public site', () => {
   it('leaves out a link whose page is not built, and a nav with no link', () => {
     buildAllButTheGuide();
     expect(labels(frame(null, 'en'))).toEqual([
-      ['This site', ['Português']],
+      ['This site', ['Help', 'Português']],
       ['For the tax return', ['What to keep']],
-      ['More pages', ['Risk', 'Contact', 'Privacy', 'Português']],
+      ['More pages', ['Help', 'Risk', 'Contact', 'Privacy', 'Português']],
     ]);
     expect(labels(frame(null, 'pt-PT'))).toEqual([
-      ['Este site', ['English']],
+      ['Este site', ['Ajuda', 'English']],
       ['Para o IRS', ['O que guardar']],
-      ['Mais páginas', ['Risco', 'Contacto', 'Privacidade', 'English']],
+      ['Mais páginas', ['Ajuda', 'Risco', 'Contacto', 'Privacidade', 'English']],
     ]);
     buildAll();
     expect(labels(frame(null, 'en'))).toEqual([
@@ -94,8 +94,9 @@ describe('the frame of the public site', () => {
       const html = frame(answer, 'pt-PT');
       expect(html, answer).not.toMatch(/hreflang|English/i);
       expect(labels(html), answer).toEqual([
+        ['Este site', ['Ajuda']],
         ['Para o IRS', ['O que guardar']],
-        ['Mais páginas', ['Risco', 'Contacto', 'Privacidade']],
+        ['Mais páginas', ['Ajuda', 'Risco', 'Contacto', 'Privacidade']],
       ]);
     }
     buildAll();
