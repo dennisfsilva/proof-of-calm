@@ -31,6 +31,9 @@ Em Portugal, os ganhos com cripto guardada há 365 dias ou mais não pagam IRS,
 [Código do IRS, artigo 10.º, n.º 22](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx).
 <!-- T1.q1 -->
 
+Antes dos 365 dias, um ganho paga IRS, [em regra 28%](#g-rate).
+<!-- T1.q1, G3.q8 -->
+
 ### As condições <!-- #g-conditions -->
 
 A regra vale quando quem vende e quem compra são residentes fiscais na UE, no EEE ou num país com convenção fiscal ou acordo de troca de informações fiscais com Portugal (artigo 10.º, n.ºs 22 e 24). Numa corretora, os textos que lemos não dizem quem é a outra parte.
@@ -38,6 +41,9 @@ A regra vale quando quem vende e quem compra são residentes fiscais na UE, no E
 
 Os criptoativos que sejam valores mobiliários, e os que sejam únicos e não fungíveis, ficam fora da regra (n.ºs 1 e 21).
 <!-- T1.q2 -->
+
+**Em aberto**: numa corretora, se a residência fiscal que conta é a da corretora ou a do comprador. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças ou por telefone.
+<!-- T1.q3, G1.q14, G1.q32 -->
 
 ### Como contamos os dias <!-- #g-count -->
 
@@ -49,6 +55,9 @@ Com um 29 de fevereiro pelo meio, a compra faz 365 dias um dia antes de fazer
 
 Para qualquer outra compra, basta escrever a data na [página inicial](/pt#h-date).
 <!-- about our own page -->
+
+Cada compra tem a sua contagem. Numa venda saem primeiro as mais antigas, [em separado em cada corretora](#g-order).
+<!-- T1.q6, T1.q7, G6.q1 -->
 
 ### Compras anteriores a 2023 <!-- #g-before -->
 
@@ -86,6 +95,9 @@ Cada linha do formulário pede o dia e o valor de uma venda e uma compra, as des
 Uma compra, por si só, não se declara nos quadros da cripto: são para vendas e para quem sai de Portugal. O resto do teu ano é que diz se há declaração a entregar.
 <!-- G1.q6, G1.q9, G2.q3, G2.q4, G9.q7, P3.q1, P3.q2, P3.q8 -->
 
+Trocaste moedas, ou pagaste com elas? Vê [o que conta como venda](#g-sale) e [o que acontece numa troca](#g-swap).
+<!-- the way to the other case is our own -->
+
 Guarda o comprovativo de cada compra, pelo menos até 4 anos depois do ano da venda.
 <!-- G1.q16, G2.q10, V5 -->
 
@@ -93,7 +105,7 @@ Quando entregas declaração, as tuas contas de depósitos e de títulos no estr
 <!-- P2.q1, P2.q3, P2.q4, P2.q7 -->
 <!-- look again: March 2027, the new Anexo J and the number of its table (11) -->
 
-**Em aberto**: se uma conta numa corretora de cripto estrangeira também lá vai. Pergunta à Autoridade Tributária.
+**Em aberto**: se uma conta numa corretora de cripto estrangeira também lá vai. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças.
 <!-- P2.q1, G1.q32 -->
 
 ### Nunca declarei <!-- #g-never, index -->
@@ -107,23 +119,23 @@ Um ano anterior ainda se pode corrigir, no Portal das Finanças, dentro dos praz
 Um IRS Automático em que não mexeste conta como entregue, salvo se tinhas dispensa de entrega ou, de 2024 em diante, certos bens num país ou território da lista de regimes fiscais mais favoráveis.
 <!-- P1.q4, R1, R2 (by the law: IRS Code, article 58.º-A n.os 3 and 12) -->
 
-Uma correção que aumenta o imposto aceita-se durante quase 4 anos, às vezes mais. A Autoridade Tributária conta desde o fim do ano da venda. Uma correção que baixa o imposto aceita-se até 2 anos depois do prazo de entrega.
-<!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
-<!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
-
 O imposto em atraso paga juros. Corrigir ou entregar fora do prazo pode dar uma [coima](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Dividas_e_coimas/Coimas/Paginas/default.aspx). A lei não a aplica a quem, nos 5 anos anteriores, não teve nenhuma coima fiscal, nem sequer dispensada ou reduzida, nem condenação por crime fiscal. Para os outros, a coima pode ser muito mais baixa se derem o primeiro passo e, até 30 dias depois da notificação, a pagarem e corrigirem o ano. A fraude fiscal tem regras próprias.
 <!-- P1.q5, P1.q21, P1.q24, P1.q26, P1.q27, P1.q31, P1.q32, P1.q33, P1.q34 -->
 
 Se a Autoridade Tributária escrever primeiro, há 30 dias para corrigir, e a coima mais baixa ainda é possível.
 <!-- P1.q8, P1.q9, P1.q23, VF -->
 
-**Em aberto**: o último dia para uma primeira declaração atrasada, ou para juntar uma venda sem imposto a uma declaração antiga, e se vários anos de uma vez ficam sem coima. Pergunta à Autoridade Tributária ou a um contabilista certificado.
+Uma correção que aumenta o imposto aceita-se durante quase 4 anos, às vezes menos, às vezes mais. A Autoridade Tributária conta desde o fim do ano da venda. Uma correção que baixa o imposto aceita-se até 2 anos depois do prazo de entrega.
+<!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
+<!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
+
+**Em aberto**: o último dia para uma primeira declaração atrasada, ou para juntar uma venda sem imposto a uma declaração antiga, e se vários anos de uma vez ficam sem coima. Pergunta à Autoridade Tributária, pelo e-balcão do Portal das Finanças, ou a um contabilista certificado.
 <!-- P1.q1, P1.q24, G1.q32 -->
 
 ## O que paga IRS, e a que taxa <!-- #g-rate -->
 
-Os ganhos das vendas antes dos 365 dias pagam 28%, a taxa nacional, salvo se a cripto for a tua atividade profissional. Contam os ganhos do ano, menos as perdas. Um ganho é o que se recebe na venda, menos o custo das moedas e as despesas necessárias de compra e venda, como as comissões.
-<!-- G3.q1, G3.q2, G3.q5, G3.q7, G3.q8, G3.q17, G9.q6, G10.q2, B1.q1 -->
+Os ganhos das vendas antes dos 365 dias, ou a qualquer momento se uma das partes não cumpre as [condições](#g-conditions), pagam 28%, a taxa nacional, salvo se a cripto for a tua atividade profissional. Contam os ganhos do ano, menos as perdas. Um ganho é o que se recebe na venda, menos o custo das moedas e as despesas necessárias de compra e venda, como as comissões.
+<!-- T1.q3, G1.q8, G3.q1, G3.q2, G3.q5, G3.q7, G3.q8, G3.q17, G9.q6, G10.q2, B1.q1 -->
 
 Na declaração, quem é residente pode antes juntar esse resultado aos outros rendimentos (englobamento), com tudo da mesma categoria, como ganhos com ações. Aplicam-se então as [taxas gerais](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx), umas abaixo dos 28%, outras acima.
 <!-- G1.q24, G3.q9, G3.q10, G3.q14, G3.q21 -->
@@ -146,7 +158,7 @@ Se a moeda tinha menos de 365 dias, o imposto fica para depois, e a moeda nova 
 Os artigos 10.º e 43.º não dizem se os dias anteriores à troca continuam a contar.
 <!-- T1.q4, G5.q8 -->
 
-A 31 de outubro de 2025 a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação ([informação vinculativa 28969](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf)). Responde a esse caso, e a mais nenhum.
+A 31 de outubro de 2025 a Autoridade Tributária respondeu a um contribuinte: uma moeda detida por 365 dias ou mais, trocada por USDC e logo vendida em euros, continua excluída de tributação, desde que se cumpram as condições ([informação vinculativa 28969](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf)). Responde a esse caso, e a mais nenhum.
 <!-- T1.q16, G5.q4 -->
 
 **Em aberto**: se uma troca se declara enquanto o imposto espera, e o custo da moeda nova quando a antiga já tinha 365 dias. Pergunta à Autoridade Tributária.

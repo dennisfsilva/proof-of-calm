@@ -31,6 +31,9 @@ In Portugal, a gain on crypto held for 365 days or more is not taxed, and a los
 [IRS Code, article 10(22)](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs10.aspx): gains, and losses too, are left out when the crypto was held for 365 days or more.
 <!-- T1.q1 -->
 
+Before 365 days, a gain is taxed, [as a rule at 28%](#g-rate).
+<!-- T1.q1, G3.q8 -->
+
 ### The conditions <!-- #g-conditions -->
 
 The rule holds when seller and buyer are both tax residents of the EU, the EEA or a country that has a tax treaty or an agreement to exchange tax information with Portugal (article 10(22) and (24)). On an exchange, the texts we read do not say who the other side is.
@@ -38,6 +41,9 @@ The rule holds when seller and buyer are both tax residents of the EU, the EEA o
 
 Tokens that are securities, and unique, non-fungible tokens, are outside the rule (nos. 1 and 21).
 <!-- T1.q2 -->
+
+**Open**: on an exchange, whether the tax residence that counts is the exchange’s or the buyer’s. Ask the tax authority, through e-balcão on the Portal das Finanças or by phone.
+<!-- T1.q3, G1.q14, G1.q32 -->
 
 ### How we count the days <!-- #g-count -->
 
@@ -49,6 +55,9 @@ With a 29 February in between, a purchase turns 365 days old one day before it
 
 For any other purchase, type its date on [the front page](/en#h-date).
 <!-- about our own page -->
+
+Each purchase has its own count. A sale takes the oldest first, [separately at each exchange](#g-order).
+<!-- T1.q6, T1.q7, G6.q1 -->
 
 ### Purchases from before 2023 <!-- #g-before -->
 
@@ -86,6 +95,9 @@ Each line of the form asks for the day and amount of one sale and one purchase, 
 A purchase on its own is not declared in the crypto tables: they are for sales, and for leaving Portugal. Whether a return is due depends on the rest of your year.
 <!-- G1.q6, G1.q9, G2.q3, G2.q4, G9.q7, P3.q1, P3.q2, P3.q8 -->
 
+Swapped coins, or paid with them? See [what counts as a sale](#g-sale) and [what happens in a swap](#g-swap).
+<!-- the way to the other case is our own -->
+
 Keep the proof of each purchase, at least until 4 years after the year of its sale.
 <!-- G1.q16, G2.q10, V5 -->
 
@@ -93,7 +105,7 @@ When you file, your deposit and securities accounts abroad go in Anexo J, Quadr
 <!-- P2.q1, P2.q3, P2.q4, P2.q7 -->
 <!-- look again: March 2027, the new Anexo J and the number of its table (11) -->
 
-**Open**: whether an account at a crypto exchange abroad goes there too. Ask the tax authority.
+**Open**: whether an account at a crypto exchange abroad goes there too. Ask the tax authority, through e-balcão on the Portal das Finanças.
 <!-- P2.q1, G1.q32 -->
 
 ### I have never declared <!-- #g-never, index -->
@@ -107,23 +119,23 @@ An earlier year can still be put right, on the Portal das Finanças, within the 
 An automatic return (IRS Automático) that you left alone counts as handed in, unless you were exempt from filing or, for 2024 or a later year, held certain assets in a place on Portugal’s low-tax list.
 <!-- P1.q4, R1, R2 (by the law: IRS Code, article 58.º-A n.os 3 and 12) -->
 
-A correction that adds tax is accepted for almost 4 years, sometimes longer. The tax authority counts from the end of the year of the sale. A correction that lowers the tax is accepted for 2 years after the return was due.
-<!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
-<!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
-
 Tax paid late brings interest. A return corrected or handed in after the season can bring a fine ([coima](https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Dividas_e_coimas/Coimas/Paginas/default.aspx)). The law applies none to somebody who, in the 5 years before, had no tax fine, not even one waived or reduced, and no conviction for a tax crime. For anybody else, the fine can be much smaller if they come forward first, and within 30 days of the notice pay it and put the year right. Tax fraud has rules of its own.
 <!-- P1.q5, P1.q21, P1.q24, P1.q26, P1.q27, P1.q31, P1.q32, P1.q33, P1.q34 -->
 
 If the tax authority writes first, there are 30 days to put the year right, and the smaller fine is still possible.
 <!-- P1.q8, P1.q9, P1.q23, VF -->
 
-**Open**: the last day for a late first return, or for adding an untaxed sale to an old return, and whether several years at once go without a fine. Ask the tax authority or a certified accountant.
+A correction that adds tax is accepted for almost 4 years, sometimes less, sometimes longer. The tax authority counts from the end of the year of the sale. A correction that lowers the tax is accepted for 2 years after the return was due.
+<!-- P1.q1, P1.q2, P1.q11, P1.q12, P1.q13, P1.q14, P1.q18 -->
+<!-- look again: when a person can open them, seven court rulings on where the 4 years begin -->
+
+**Open**: the last day for a late first return, or for adding an untaxed sale to an old return, and whether several years at once go without a fine. Ask the tax authority, through e-balcão on the Portal das Finanças, or a certified accountant.
 <!-- P1.q1, P1.q24, G1.q32 -->
 
 ## What is taxed, and at what rate <!-- #g-rate -->
 
-Gains on sales before 365 days are taxed at 28%, the national rate, unless crypto is your business. The 28% falls on the year’s gains less its losses. A gain is what the sale brought in, less what the coins cost and the necessary expenses of buying and selling, such as fees.
-<!-- G3.q1, G3.q2, G3.q5, G3.q7, G3.q8, G3.q17, G9.q6, G10.q2, B1.q1 -->
+Gains on sales before 365 days, or at any time if one side does not meet [the conditions](#g-conditions), are taxed at 28%, the national rate, unless crypto is your business. The 28% falls on the year’s gains less its losses. A gain is what the sale brought in, less what the coins cost and the necessary expenses of buying and selling, such as fees.
+<!-- T1.q3, G1.q8, G3.q1, G3.q2, G3.q5, G3.q7, G3.q8, G3.q17, G9.q6, G10.q2, B1.q1 -->
 
 On the return, a resident may instead add that result to their other income (englobamento), with all income of the same category, such as gains on shares. The [general rates](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx) then apply, some below 28%, some above.
 <!-- G1.q24, G3.q9, G3.q10, G3.q14, G3.q21 -->
@@ -146,7 +158,7 @@ If the coin was held for less than 365 days, the tax waits, and the new coin ta
 Articles 10 and 43 do not say whether the days before the swap still count.
 <!-- T1.q4, G5.q8 -->
 
-On 31 October 2025 the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax ([ruling 28969](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf)). It answers that case, and no other.
+On 31 October 2025 the tax authority answered one taxpayer: a coin held for 365 days or more, swapped into USDC and sold for euros at once, stays outside the tax if the conditions are met ([ruling 28969](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/rendimento/cirs/Documents/PIV_28969.pdf)). It answers that case, and no other.
 <!-- T1.q16, G5.q4 -->
 
 **Open**: whether a swap is declared while the tax waits, and the cost of the new coin when the old one already had 365 days. Ask the tax authority.

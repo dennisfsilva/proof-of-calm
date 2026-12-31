@@ -602,7 +602,9 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     instead, that articles 10 and 43 do not say, and after it the one ruling we read on it, with the case it answers. On
     the spot the reader is sent to the tax authority for the first two, and for what else is open about a swap. For all
     five, the paragraph at the top of the page names the tax authority or a certified accountant, and for the four
-    marked ones its last section but one does so again.
+    marked ones its last section but one does so again. The page also marks as open, for a sale on an exchange, whether
+    the tax residence that counts is the exchange's or the buyer's, because nothing we read says who the other side is
+    there (the legal record, "Not established", row 16).
   - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
   - What the owner decides: whether the guide opens with these five said openly. The budget law for 2027, published on
     2026-12-31, settles none of them and does not change the 365 days
