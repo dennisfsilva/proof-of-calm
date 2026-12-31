@@ -6,7 +6,8 @@ import { LINKS } from './long-text';
 
 /**
  * The title's size at any width and any size of text. It is never wider than a tenth of the window, so that a long
- * word fits a small phone, until the reader's own larger text would leave it smaller than the sentence under it.
+ * word fits a small phone, until the reader's own larger text would leave it smaller than the sentence under it. Then it
+ * takes at most 12 % of the window, where that sentence stops too (`--text-intro`).
  */
 const TITLE = 'text-[length:min(var(--type-page),max(10vw,min(1.9rem,12vw)))]';
 

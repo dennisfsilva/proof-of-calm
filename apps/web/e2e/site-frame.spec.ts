@@ -313,6 +313,8 @@ for (const { path, count } of LARGE)
     );
     const [title = 0, ...sections] = sizes;
     for (const size of sections) expect(size, 'a section under the title').toBeLessThanOrEqual(title);
+    const lead = await page.locator('main h1 + p').evaluate((element) => getComputedStyle(element).fontSize);
+    expect(Number(lead.replace('px', '')), 'the sentence under the title').toBeLessThanOrEqual(title);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
