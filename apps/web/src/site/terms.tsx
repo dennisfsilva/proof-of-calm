@@ -66,7 +66,10 @@ export function TermsPage({ owner }: { owner?: ReturnType<typeof ownerValues> })
           title: t('terms.prices.title'),
           body: (
             <>
-              <p>{t('terms.prices.p1', values)}</p>
+              {/* About says p1 and p2 again; the sentence between them is said here alone. */}
+              <p>
+                {t('terms.prices.p1', values)} {t('terms.prices.close')}
+              </p>
               <p>{t('terms.prices.p2')}</p>
               <p>{t('terms.prices.p3')}</p>
             </>

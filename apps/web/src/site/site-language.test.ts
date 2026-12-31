@@ -70,11 +70,13 @@ const ENGLISH_ONLY = {
     'legal.siblings',
     'unavailable.lead',
     'unavailable.ways.',
-    // Nor has the page for a wrong address, the first page of the public site, nor What to keep and Help, the opening day,
-    // nor the question under it and its answers.
+    // Nor has the page for a wrong address, the first page of the public site, nor What to keep, Help and About, the
+    // opening day, nor the question under it and its answers.
     'notFound.',
     'keep.',
     'help.',
+    'about.',
+    'leaves.',
     'opening.',
     'question.',
   ],

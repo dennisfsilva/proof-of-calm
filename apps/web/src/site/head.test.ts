@@ -108,11 +108,12 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes twenty-two pages: the home page, What to keep, Help and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
+  it('writes twenty-four pages: the home page, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'en/what-to-keep',
       'en/help',
+      'en/about',
       'terms',
       'privacy',
       'risk',
@@ -122,6 +123,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'pt/acoes-e-etfs/sim',
       'pt/acoes-e-etfs/nao',
       'pt/ajuda',
+      'pt/sobre',
       'pt/termos',
       'pt/privacidade',
       'pt/risco',
@@ -457,6 +459,8 @@ describe('renderSitePage (ADR-0045 §6)', () => {
         'pt/acoes-e-etfs/nao',
         'en/help',
         'pt/ajuda',
+        'en/about',
+        'pt/sobre',
         'terms',
         'privacy',
         'risk',

@@ -41,12 +41,12 @@ describe('the frame of the public site', () => {
     expect(labels(frame(null, 'en'))).toEqual([
       ['This site', ['Help', 'Português']],
       ['For the tax return', ['What to keep']],
-      ['More pages', ['Help', 'Risk', 'Contact', 'Privacy', 'Português']],
+      ['More pages', ['Help', 'About', 'Risk', 'Contact', 'Privacy', 'Português']],
     ]);
     expect(labels(frame(null, 'pt-PT'))).toEqual([
       ['Este site', ['Ajuda', 'English']],
       ['Para o IRS', ['O que guardar']],
-      ['Mais páginas', ['Ajuda', 'Risco', 'Contacto', 'Privacidade', 'English']],
+      ['Mais páginas', ['Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade', 'English']],
     ]);
     buildAll();
     expect(labels(frame(null, 'en'))).toEqual([
@@ -96,7 +96,7 @@ describe('the frame of the public site', () => {
       expect(labels(html), answer).toEqual([
         ['Este site', ['Ajuda']],
         ['Para o IRS', ['O que guardar']],
-        ['Mais páginas', ['Ajuda', 'Risco', 'Contacto', 'Privacidade']],
+        ['Mais páginas', ['Ajuda', 'Sobre', 'Risco', 'Contacto', 'Privacidade']],
       ]);
     }
     buildAll();

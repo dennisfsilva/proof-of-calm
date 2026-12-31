@@ -31,6 +31,8 @@ const BLOCKED = [
   '/pt/o-que-guardar-para-o-irs',
   '/en/help',
   '/pt/ajuda',
+  '/en/about',
+  '/pt/sobre',
   // Whether the guide to tax is built or not (lib/site/pages.ts): the block does not ask.
   '/en/crypto-tax-portugal',
   '/pt/irs-cripto',

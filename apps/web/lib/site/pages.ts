@@ -94,7 +94,7 @@ const ROWS = [
   {
     name: 'about',
     path: { en: '/en/about', 'pt-PT': '/pt/sobre' },
-    built: [],
+    built: BOTH,
     search: 'waits',
     legal: false,
     counted: false,

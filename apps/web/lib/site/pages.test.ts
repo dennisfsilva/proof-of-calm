@@ -69,6 +69,7 @@ describe('the table of pages', () => {
     expect(builtPaths('en')).toEqual([
       '/en/what-to-keep',
       '/en/help',
+      '/en/about',
       '/terms',
       '/privacy',
       '/risk',
@@ -80,6 +81,7 @@ describe('the table of pages', () => {
       '/pt/acoes-e-etfs/sim',
       '/pt/acoes-e-etfs/nao',
       '/pt/ajuda',
+      '/pt/sobre',
       '/pt/termos',
       '/pt/privacidade',
       '/pt/risco',

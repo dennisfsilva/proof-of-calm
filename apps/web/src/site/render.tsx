@@ -39,6 +39,7 @@ import {
   pageLink,
 } from '../../lib/site/pages';
 import { type SiteLanguage, siteTranslator } from '../../lib/site-messages';
+import { AboutPage } from './about';
 import { AnswerPage } from './answer';
 import { ContactPage } from './contact';
 import { CookiesPage } from './cookies';
@@ -303,6 +304,11 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes'
   },
   contact: (language) =>
     inSiteLook('contact', language, siteTranslator('legal', language)('contact.description'), <ContactPage />),
+  about: (language) => {
+    const t = siteTranslator('about', language);
+    const description = t('description', { date: longDate(language)(APP_OPENS).replaceAll('\u00a0', ' ') });
+    return { title: t('title'), description, look: 'site', page: 'about', body: <AboutPage /> };
+  },
 };
 
 /**
