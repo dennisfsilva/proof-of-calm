@@ -124,8 +124,9 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
       </header>
       {children}
       <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10 print:hidden">
-        <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto] min-[56.25rem]:items-center">
-          <div>
+        {/* From 900 px one row, until larger text leaves the longest sentence of the motto less than its width: then the links go under it as a whole. */}
+        <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-center">
+          <div className="min-w-0 min-[56.25rem]:flex-[1_1_11.75rem]">
             {motto && (
               <p lang="en" className="font-serif font-strong text-title min-[56.25rem]:text-head">
                 {MOTTO.map((sentence, index) => (
@@ -138,7 +139,7 @@ export function SiteFrame({ page, language, motto = false, children }: SiteFrame
             )}
             <p className="text-balance text-ink-2 text-small">{t('frame.foot')}</p>
           </div>
-          <div className="grid gap-0.5 min-[56.25rem]:justify-items-end">
+          <div className="grid min-w-0 gap-0.5 min-[56.25rem]:ml-auto min-[56.25rem]:justify-items-end">
             {tools.length > 0 && (
               <nav aria-label={t('frame.tools')} className="flex flex-wrap gap-x-5.5">
                 <Links quiet={false} links={tools} />

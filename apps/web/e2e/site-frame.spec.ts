@@ -576,6 +576,34 @@ for (const { path, title, foot } of [
     expect(await heading.evaluate(linesOf), 'the title on a computer').toEqual([title.join(' ')]);
   });
 
+for (const path of [PRICING.en, PRICING.pt, ABOUT.en, ABOUT.pt])
+  test(`${path}: with larger text the links of the foot go under the motto before a sentence of it breaks`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const motto = page.getByRole('contentinfo').locator('p[lang="en"]');
+    const foot = motto.locator('+ p');
+    const links = page.getByRole('contentinfo').getByRole('navigation').first();
+    for (const { width, size, beside } of [
+      { width: 900, size: '100%', beside: true },
+      { width: 908, size: '125%', beside: false },
+      { width: 1280, size: '100%', beside: true },
+      { width: 1600, size: '125%', beside: true },
+    ]) {
+      const at = `${width} px with the text at ${size}`;
+      await textAt(page, size);
+      await page.setViewportSize({ width, height: 800 });
+      const lines = await motto.evaluate(linesOf);
+      expect(
+        lines.filter((line) => !line.startsWith('Proof') || !line.endsWith('.')),
+        `the motto at ${at}`,
+      ).toEqual([]);
+      const [words, row] = [await foot.boundingBox(), await links.boundingBox()];
+      expect((row?.y ?? 0) < (words?.y ?? 0) + (words?.height ?? 0), `the links beside it at ${at}`).toBe(beside);
+    }
+  });
+
 for (const { path, count, places } of ADDRESSES)
   for (const width of [360, 375])
     test(`${path}: at ${width} px the address in the list, or in its sentence, stands on one line`, async ({
