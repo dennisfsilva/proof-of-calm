@@ -1826,7 +1826,7 @@ the build prompt.
   a welcome bonus, and a move abroad in the autumn (session 8, #879, 2026-12-31).
 - What no source settles gets one form and one place: a line that begins with "Open" at the end of its section, and whom to
   ask. Told as "the texts do not say", it stood about fifteen times on the page and closed it with nineteen doubts, and a
-  worried reader left with more questions than they had brought (session 8, #879, 2026-12-31).
+  worried reader would leave with more questions than they had brought (session 8, #879, 2026-12-31).
 - An agent that reads whole codes of law keeps them in view at every later step, and that is what it costs: five of them
   took about half the tokens of the run that wrote the guide's text. One question, one agent, one short report, and a
   new agent for the next question. A law is fetched and turned into text once, by the session, and the agent gets the
@@ -1834,3 +1834,27 @@ the build prompt.
 - What waits for something outside, such as a law that has to come out, is watched by a script that asks the official feed
   every ten minutes and ends when it is there. The budget law for 2027 was seen eight minutes after it was published, and
   the guide was checked against it before the owner got to read it (session 8, #879, 2026-12-31).
+- A reader for a form of our own names what is allowed and refuses all the rest, with the line. The first version of the
+  guide's reader listed what must not stand there, and its review found four things it let through in silence: an address
+  with a backslash, words between two comments, a mistyped passage beside a good one, and lines that GitHub draws
+  otherwise than the page (#1028, 2026-12-31).
+- A page that waits for somebody's merge goes to `main` asleep, and is tried in a copy with the switch made: all unit tests
+  and every end-to-end spec that opens the site, not only its own. A test that renders every page has to hold in both
+  states, and the ADR lists what only the switch can change. The two reviews found eight test files that would have
+  failed on the pull request the owner merges (#1030, 2026-12-31).
+- A comparison of two long files goes from the outline to the detail: the headings, then how many blocks stand under each,
+  then pair by pair. Pair by pair from the start, one missing paragraph gave fifteen reports, fourteen of them false
+  (#1029, 2026-12-31).
+- Safari may break a line at the edge of an `inline-block`, so a line began with the comma that followed a link. Words that
+  belong together keep their no-break spaces where they touch a link, and a script looks at every width from 320 to
+  1300 px: pictures at three widths had shown nothing (#1030, 2026-12-31).
+- A finished text is read again on its finished page, by readers who jump straight to one section. Somebody who had only
+  bought tapped "never declared" and landed among fines. The part on the conditions stopped where almost everybody's
+  question begins, which brand and an evaluator on a phone both said; two other parts gave the rule without its condition,
+  which counsel found. Five readers of the text alone, from top to bottom, had met none of it (session 8, #879, 2026-12-31).
+- A spec that sleeps with its page has only run on the projects its builder chose. The branch that wakes the page runs it on
+  every project before the review: a limit in pixels held on two of them and failed where the text is larger
+  (session 8, #879, 2026-12-31).
+- A branch that waits for the owner says nothing that is only true on the day it is built. "Since 31 December" and "from
+  now on" stood in three documents of a pull request that may be merged weeks later; what a merge starts is said as "from
+  the day the owner merges it" (session 8, #879, 2026-12-31).
