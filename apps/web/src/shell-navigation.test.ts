@@ -47,4 +47,11 @@ describe('the counted pages', () => {
     for (const path of ['/en/record', '/pt/keep', '/en/doors', '/en/pricey', '/price', '/door/x', '/de/price'])
       expect(COUNTED_PAGES.test(path), path).toBe(false);
   });
+
+  // It is counted too, and keeps its copy: the list is worth more offline, with the papers in hand, than one opening in
+  // the count (ADR-0045, Deviations recorded on 2026-12-31).
+  it('are not What to keep, whose copy stays for a reader without a network', () => {
+    for (const path of ['/en/what-to-keep', '/pt/o-que-guardar-para-o-irs'])
+      expect(COUNTED_PAGES.test(path), path).toBe(false);
+  });
 });
