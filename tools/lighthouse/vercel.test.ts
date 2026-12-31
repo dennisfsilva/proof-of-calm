@@ -100,7 +100,7 @@ describe('vercelConfig', () => {
     const counted = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
     const isCounted = (path: string) => counted.some((pattern) => pattern.test(path));
     const local = rc.ci.collect.url.map((url) => new URL(url).pathname);
-    expect(local.filter(isCounted)).toEqual(['/en', '/en/keep', '/en/what-to-keep']);
+    expect(local.filter(isCounted)).toEqual(['/en', '/en/keep', '/en/what-to-keep', '/en/crypto-tax-portugal']);
     // An address for each entry of the table, so a page that starts to be counted is tried here by itself.
     const examples = counted.map((pattern) => {
       const path = pattern.source
@@ -187,6 +187,8 @@ describe('vercelConfig', () => {
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
     });
+    // The guide has no script today, and the budgets of What to keep.
+    expect(assertionsOf('/en/crypto-tax-portugal$')).toEqual(assertionsOf('/en/what-to-keep$'));
     // The landing page's island has room for the parts that move on it (docs/ENGINEERING.md §4).
     expect(assertionsOf('/en$')).toEqual({
       'categories:performance': ['error', { minScore: 0.95 }],
@@ -285,6 +287,7 @@ describe('vercelConfig', () => {
       ['/en/record$', undefined],
       ['/en/keep$', undefined],
       ['/en/what-to-keep$', undefined],
+      ['/en/crypto-tax-portugal$', undefined],
       ['/risk$', undefined],
     ]);
   });
@@ -303,6 +306,7 @@ describe('vercelConfig', () => {
       ['/en/record$', ['error', { maxLength: 0 }]],
       ['/en/keep$', ['error', { maxLength: 0 }]],
       ['/en/what-to-keep$', ['error', { maxLength: 0 }]],
+      ['/en/crypto-tax-portugal$', ['error', { maxLength: 0 }]],
       ['/risk$', ['error', { maxLength: 0 }]],
     ]);
     expect(errorsInConsole(`${production}/`)).toEqual(errorsInConsole(production));

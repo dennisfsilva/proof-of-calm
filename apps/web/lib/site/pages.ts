@@ -69,7 +69,7 @@ const ROWS = [
   {
     name: 'guide',
     path: { en: '/en/crypto-tax-portugal', 'pt-PT': '/pt/irs-cripto' },
-    built: [],
+    built: BOTH,
     search: 'waits',
     legal: false,
     counted: true,

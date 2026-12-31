@@ -266,9 +266,10 @@ describe('the route for a wrong address under /pt (ADR-0045 Deviations of 2026-1
   it('leaves alone every Portuguese address the middleware counts', () => {
     const source = readFileSync(new URL('../middleware.ts', import.meta.url), 'utf8');
     const counted = [...source.matchAll(/'(\/pt(?:\/[^']*)?)'/g)].map(([, path]) => path ?? '');
-    expect(counted).toHaveLength(DOOR_SLUGS.length + 7);
+    expect(counted).toHaveLength(DOOR_SLUGS.length + 8);
     expect(counted).toEqual(expect.arrayContaining(['/pt', '/pt/price', '/pt/keep', '/pt/preco']));
     expect(counted).toContain('/pt/o-que-guardar-para-o-irs');
+    expect(counted).toContain('/pt/irs-cripto');
     expect(counted).toEqual(expect.arrayContaining(['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']));
     for (const path of counted) expect(caught(path), path).toBe(false);
   });

@@ -115,12 +115,13 @@ describe('pageHead', () => {
 describe('renderSitePage (ADR-0045 §6)', () => {
   const assets = { planner: [PRELOAD, STYLESHEET], site: [SITE_PRELOAD, SITE_STYLESHEET] };
 
-  it('writes twenty-eight pages: the home page, the landing page, Pricing, What to keep, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
+  it('writes thirty pages: the home page, the landing page, Pricing, What to keep, the guide, Help, About and the five legal pages, each again in pt-PT with the two answers, offline, then 404 and not-available in both languages', () => {
     expect(SITE_PAGES).toEqual([
       'index',
       'en',
       'en/pricing',
       'en/what-to-keep',
+      'en/crypto-tax-portugal',
       'en/help',
       'en/about',
       'terms',
@@ -131,6 +132,7 @@ describe('renderSitePage (ADR-0045 §6)', () => {
       'pt',
       'pt/preco',
       'pt/o-que-guardar-para-o-irs',
+      'pt/irs-cripto',
       'pt/acoes-e-etfs/sim',
       'pt/acoes-e-etfs/nao',
       'pt/ajuda',
