@@ -165,7 +165,7 @@ describe('stripeText', () => {
       'Bitcoin. today. Bought 31 December 2026, €1,000.00.',
     ]);
     expect(said('pt', stripe, '1000')).toEqual([
-      'Bitcoin, compra de',
+      'Compra de Bitcoin',
       'hoje',
       '31 de dezembro de 2026, por 1000,00 €.',
       'Bitcoin. hoje. Compra de 31 de dezembro de 2026, 1000,00 €.',
