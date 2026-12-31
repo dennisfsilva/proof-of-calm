@@ -83,7 +83,7 @@ describe('ageLineText', () => {
       days.map((on) => bought({ on })),
       TODAY,
     );
-    return LANGUAGES.map((lang) => ageLineText(WORDS[lang].t, line));
+    return LANGUAGES.map((lang) => ageLineText(WORDS[lang].t, WORDS[lang].format, line).map(plain));
   };
 
   it('says nothing of an empty strip', () => {
@@ -108,6 +108,18 @@ describe('ageLineText', () => {
     expect(lineOf(...old, ...young)).toEqual([
       ['The oldest purchase is 2 years, 10 months old.', '15 of the 27 are at least a year old.'],
       ['A compra mais antiga tem 2 anos e 10 meses.', '15 das 27 já fizeram um ano.'],
+    ]);
+  });
+  it('groups a large count as every other number', () => {
+    const grownOf = (grown: number, all: number) =>
+      lineOf(...Array(grown).fill('2024-02-20'), ...Array(all - grown).fill('2026-12-08')).map(([, second]) => second);
+    expect(grownOf(1200, 2300)).toEqual([
+      '1,200 of the 2,300 are at least a year old.',
+      '1200 das 2300 já fizeram um ano.',
+    ]);
+    expect(grownOf(6000, 10_000)).toEqual([
+      '6,000 of the 10,000 are at least a year old.',
+      '6000 das 10 000 já fizeram um ano.',
     ]);
   });
 });
