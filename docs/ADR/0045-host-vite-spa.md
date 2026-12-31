@@ -2058,8 +2058,8 @@ D8) once `PUBLISH.display` is on.
   text names the languages there, and with them the lists written by hand: the matcher of `apps/web/middleware.ts` and,
   by its script, `apps/web/vercel.json`. The build stops when the row says built and a text is missing, and when one
   language's text is there without the other's.
-- **2026-12-31, the guide's text is read from the disk at build time** (M4). `apps/web/src/site/guides.ts` reads the two
-  Markdown files of `packages/content` with `node:fs` while the pages are prerendered, and no file of it reaches a browser. The other
-  content comes through Vite. This one cannot: the compiler of the Learn modules
+- **2026-12-31, the guide's text is read from the disk at build time** (M4). `apps/web/scripts/build.ts` reads
+  the two Markdown files of `packages/content` (`apps/web/scripts/guide-files.ts`) and hands them to the prerender, as it
+  does the dataset's index, and no file of it reaches a browser. The other content comes through Vite. This one cannot: the compiler of the Learn modules
   (`packages/config/vite/learn-plugin.ts`) takes every `.md` file, one imported with `?raw` too, and refuses the links a
   guide has.

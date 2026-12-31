@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PAGES, type PageLanguage, type PageName } from '../../lib/site/pages';
 import { GuidePage, guideDescription } from './guide';
-import { type Guides, guides, readGuides } from './guides';
+import { type Guides, readGuides } from './guides';
 import type { SitePage } from './render';
 
 // The guide's page and its text (docs/UX.md §12), on an invented one: a village that lends rowing boats. Its rules, its
@@ -278,10 +278,6 @@ describe('the texts of the guide', () => {
       /portugal\.en\.md: guide-form: line \d+: write a heading/,
     );
   });
-
-  it('in the repository are read whole, in both languages or in none', () => {
-    expect([0, 2]).toContain(Object.keys(guides()).length);
-  });
 });
 
 describe('the guide in the build', () => {
@@ -291,10 +287,13 @@ describe('the guide in the build', () => {
     const row = table.PAGES.find(({ name }) => name === 'guide') as { built: readonly PageLanguage[] };
     row.built = ['en', 'pt-PT'];
     const { loadSiteData, renderSitePage, sitePages } = await import('./render');
-    const data = await loadSiteData('2026-12-31' as CalendarDate);
+    const day = '2026-12-31' as CalendarDate;
+    expect((await loadSiteData(day)).guides).toEqual({});
+    const files = { [FILES.en]: TEXT.en, [FILES['pt-PT']]: TEXT['pt-PT'] };
+    const data = await loadSiteData(day, undefined, undefined, files);
     const assets = { planner: [], site: [] };
     expect(sitePages(data)).toEqual(expect.arrayContaining(['en/crypto-tax-portugal', 'pt/irs-cripto']));
-    const html = renderSitePage('en/crypto-tax-portugal' as string as SitePage, assets, { ...data, guides: invented });
+    const html = renderSitePage('en/crypto-tax-portugal' as string as SitePage, assets, data);
     expect(html).toContain('<title>Borrowing a rowing boat · Proof of Calm</title>');
     expect(html).toContain('<meta name="description" content="A boat goes back by dusk. The boat rules say so."');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');

@@ -51,7 +51,7 @@ import { CookiesPage } from './cookies';
 import { type Rendered, type SiteAssets, siteDocument } from './document';
 import { doorPage, offerPage } from './doors';
 import { GuidePage, guideDescription } from './guide';
-import { type Guides, guides } from './guides';
+import { type Guides, readGuides } from './guides';
 import { headAssets } from './head';
 import { KeepPage } from './keep';
 import { SiteLayout } from './layout';
@@ -144,8 +144,16 @@ export type SiteData = {
 const TAXES = 'taxes-where-you-live';
 const COUNTRY = 'en/countries/';
 
-/** `index` is the dataset's `packages/data/prices/index.json` as the build reads it; without one the page offers no coin. */
-export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, index?: unknown): Promise<SiteData> {
+/**
+ * `index` is the dataset's `packages/data/prices/index.json` as the build reads it; without one the page offers no coin.
+ * `files` are the guide's texts by path (scripts/guide-files.ts); without them a guide that is built stops the build.
+ */
+export async function loadSiteData(
+  today: CalendarDate,
+  islands?: SiteIslands,
+  index?: unknown,
+  files: Record<string, string> = {},
+): Promise<SiteData> {
   const [learn, countries, keep, portugal] = await Promise.all([
     loadLearnSite(),
     loadCountrySite(today),
@@ -157,7 +165,7 @@ export async function loadSiteData(today: CalendarDate, islands?: SiteIslands, i
   const coins = index === undefined ? [] : recordCoins(index);
   const recordable = index === undefined ? [] : keepCoins(index);
   const island = islands !== undefined && { islands };
-  return { learn, countries, coins, recordable, keep, reviewed, guides: guides(), today, ...island };
+  return { learn, countries, coins, recordable, keep, reviewed, guides: readGuides(files), today, ...island };
 }
 
 /**

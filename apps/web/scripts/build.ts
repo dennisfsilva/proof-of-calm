@@ -16,6 +16,7 @@ import { webConfig } from '../vite.config.ts';
 import { bundleApi } from './bundle-api.ts';
 import { bundleIslands, type IslandsResult } from './bundle-islands.ts';
 import { bundleWorker } from './bundle-worker.ts';
+import { guideFiles } from './guide-files.ts';
 import { loadSiteToday } from './site-today.ts';
 
 type Site = typeof import('../src/site/render.tsx');
@@ -117,9 +118,11 @@ const site = await step('prerender', async () => {
   const assetsOf = ({ file }: { file: string }) => rendered.headAssets(readFileSync(join(dist, file), 'utf8'), file);
   const assets = { planner: assetsOf(DOCUMENTS.planner), site: assetsOf(DOCUMENTS.app) };
   // The public pages nest under dist/en/ and dist/pt/, which Vercel's clean URLs serve at /en/learn and /pt/record.
-  // The record page's coins come from the dataset's index, read here, since product code reads no file.
+  // The record page's coins come from the dataset's index and the guide's words from its Markdown files, both read here,
+  // since product code reads no file.
   const index: unknown = JSON.parse(readFileSync(resolve(root, '../../packages/data/prices/index.json'), 'utf8'));
-  const data = await rendered.loadSiteData(today, { boot: BOOT_SCRIPT, entries: islands.entries }, index);
+  const site = { boot: BOOT_SCRIPT, entries: islands.entries };
+  const data = await rendered.loadSiteData(today, site, index, guideFiles());
   if (data.coins.length === 0) throw new Error('The record page would offer no coin: the dataset index lists none.');
   for (const name of rendered.sitePages(data)) {
     const html = rendered.renderSitePage(name, assets, data);
