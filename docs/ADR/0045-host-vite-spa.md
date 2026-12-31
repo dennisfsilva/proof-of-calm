@@ -2053,3 +2053,13 @@ D8) once `PUBLISH.display` is on.
   (noindex). The worker takes a press on the link for the opening of a page: the network first, and the copy it kept
   when there is none. With no copy either, a press without a network shows the offline page, and the list is one step
   back. The middleware does not count the files.
+- **2026-12-31, the page of the guide to tax is written and sleeps** (M4). Its row in `apps/web/lib/site/pages.ts` names
+  no language as built, so there is no page, no link to it, no count and no line in a sitemap. The branch that brings the
+  text names the languages there, and with them the lists written by hand: the matcher of `apps/web/middleware.ts` and,
+  by its script, `apps/web/vercel.json`. The build stops when the row says built and a text is missing, and when one
+  language's text is there without the other's.
+- **2026-12-31, the guide's text is read from the disk at build time** (M4). `apps/web/src/site/guides.ts` reads the two
+  Markdown files of `packages/content` with `node:fs` while the pages are prerendered, and no file of it reaches a browser. The other
+  content comes through Vite. This one cannot: the compiler of the Learn modules
+  (`packages/config/vite/learn-plugin.ts`) takes every `.md` file, one imported with `?raw` too, and refuses the links a
+  guide has.
