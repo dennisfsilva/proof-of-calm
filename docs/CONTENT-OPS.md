@@ -19,10 +19,11 @@ tax statements. Decision: ADR-0015 (principle), ADR-0037 (scheduling); mechanics
   carry `agent-draft` past the pre-PR check, so it carries `owner`, is labelled `needs-owner`, and
   the owner's merge is the flip. A session's PR that adds or changes a rule, figure, date or source
   is the owner's to merge, and the session merges one that does not. A new module counts: its
-  `Last reviewed` date and `reviewedBy` are the owner's.
+  `Last reviewed` date and `reviewedBy` are the owner's. So does a guide (`packages/content/README.md`, A guide), in
+  each language.
 - **CI** validates every content file against its zod schema, the 60-word card limit, the banned
   words, the source-domain allow-list and the coin catalogue (unique tickers and CoinGecko ids, in
-  ticker order, and every template coin as the catalogue lists it). On an `agent/*` branch or a PR
+  ticker order, and every template coin as the catalogue lists it), and each guide's form. On an `agent/*` branch or a PR
   labelled `content-review`, ci.yml's `verify` job also fails a change outside the content data or a
   deletion, the removal of a visual baseline excepted (§3).
 
