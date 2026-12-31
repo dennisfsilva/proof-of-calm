@@ -24,7 +24,9 @@ const narrowOnly = /language-layout(-de)?\.spec\.ts$/;
 // record page's file read at its caps throttles the same way, on request (FILE_CAP=1).
 const logCap = /log-cap\.spec\.ts$/;
 const fileCap = /record-file-cap\.spec\.ts$/;
-const desktopOnly = [logCap, fileCap];
+// The way back to a ticked What to keep needs the full Chromium with its memory of left pages on: desktop only.
+const keepBack = /keep-back\.spec\.ts$/;
+const desktopOnly = [logCap, fileCap, keepBack];
 const optIn = [...(process.env.LOG_CAP === '1' ? [] : [logCap]), ...(process.env.FILE_CAP === '1' ? [] : [fileCap])];
 const elsewhere = [requestOnly, phoneAndDesktop, ...desktopOnly];
 const notNarrow = [...elsewhere, narrowOnly];
