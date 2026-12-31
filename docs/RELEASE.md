@@ -134,10 +134,11 @@ the price page of M3 holds for the pages that are counted in their place.
       that begins "The app opens on 1 April 2027", the button for the calendar and the two calendar files. Help and About:
       the lead and the description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4).
       Pricing: the line under "Free", and the answer on two devices, which begins "At first". Terms: "The app is not open
-      yet", and how "Your record" ends. Terms, Privacy and Cookies: the last section, on the earlier version. What was
-      written since is found by `APP_OPENS` in the code and by "opens", "yet", "will", "For now" and "At first" in
-      `apps/web/messages/en.json`. All change in the pull request that opens the app, and counsel and brand read the new
-      words.
+      yet", and how "Your record" ends. Privacy: the row of its table on the earlier version of the app. Cookies: the
+      exception under "What your browser keeps". Those three: the last section. What was written since is found by
+      `APP_OPENS` in the code and, in `apps/web/messages/en.json`, by "opens", "yet", "will", "For now", "At first",
+      "earlier version" and "/today". All change in the pull request that opens the app, and counsel and brand read the
+      new words.
 - [ ] Everything the card "Free" on Pricing names is in the app that opens (`apps/web/messages/en.json`, `pricing.free`).
       A month or a year in review that waits for later (`docs/ROADMAP.md` M4, If time runs short) leaves the card first.
 - [ ] A pass by hand with VoiceOver on an iPhone and TalkBack on an Android phone; the strip and the chart are controls
