@@ -9,8 +9,9 @@ import { SiteFrame } from './frame';
 import { ACROSS, PageMain } from './page';
 
 // What to keep for crypto tax in Portugal (docs/UX.md §12): a list to tick, on the browser's own checkboxes, so it works
-// without a script. Nothing is remembered: the boxes turn autocomplete off (TickRow), and a reload or a way back finds
-// them empty, as the page says. The app's opening is told as it stands before that day.
+// without a script. Nothing is stored: the boxes turn autocomplete off (TickRow), so a reload, or a tab closed and opened
+// again, finds them empty. While the tab is open the way back can find the ticks, in a page the browser kept in memory.
+// The app's opening is told as it stands before that day.
 
 /**
  * A day with the whole name of its month, as this page's approved words write it in both languages; elsewhere English
