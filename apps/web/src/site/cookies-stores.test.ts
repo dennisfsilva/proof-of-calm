@@ -131,9 +131,13 @@ describe('each thing the code keeps in the browser has its sentence on the Cooki
   it('the stores of the one database, which one file opens', () => {
     expect(Object.keys(DATABASE).sort()).toEqual([...STORE_NAMES].sort());
     for (const message of Object.values(DATABASE).flat()) shows(message);
-    // The new app's own database (ADR-0071 item 6) fails this until the page names it.
+    // The new app's own database (ADR-0071 item 6) fails this until the page names it: opened in another file, or here
+    // under another name.
     expect(filesWith(/\bopenDB\b|\bindexedDB\s*\.\s*open\b/)).toEqual([
       'packages/app/src/lib/adapters/idb/database.ts',
+    ]);
+    expect(matchesOf(/\bopenDB(?:<\w+>)?\(\s*([\w.]+)/g)).toEqual([
+      ['packages/app/src/lib/adapters/idb/database.ts', 'DATABASE_NAME'],
     ]);
   });
 
