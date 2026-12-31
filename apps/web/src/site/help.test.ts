@@ -121,7 +121,7 @@ const QUESTIONS: Record<Language, readonly (readonly [string, readonly (readonly
         ],
         [
           'Como o passo para o telemóvel?',
-          'Com um ficheiro de cópia, em três passos: fazes a cópia aqui, levas o ficheiro e restauras lá.',
+          'Com um ficheiro de cópia, em três passos: fazes a cópia aqui, levas o ficheiro e restauras lá o registo.',
         ],
         [
           'Podem recuperá-lo por mim?',

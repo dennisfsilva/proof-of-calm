@@ -39,7 +39,7 @@
       },
       "phone": {
         "q": "Como o passo para o telemóvel?",
-        "a1": "Com um ficheiro de cópia, em <move>três passos</move>: fazes a cópia aqui, levas o ficheiro e restauras lá."
+        "a1": "Com um ficheiro de cópia, em <move>três passos</move>: fazes a cópia aqui, levas o ficheiro e restauras lá o registo."
       },
       "recover": {
         "q": "Podem recuperá-lo por mim?",
