@@ -126,8 +126,13 @@ describe('the UK block (ADR-0029)', () => {
     expect(html).toContain(`<style>${NOT_AVAILABLE_STYLE}</style>`);
   });
 
-  it('takes its colours from the approved tokens, by day and by night, and has no other', () => {
-    const [day = '', night = ''] = NOT_AVAILABLE_STYLE.split('@media (prefers-color-scheme:dark)');
+  // The night's colours are for screens only: paper is white whatever the screen wears.
+  it('takes its colours from the approved tokens, by day, on paper and by night, and has no other', () => {
+    const [day = '', night = '', ...more] = NOT_AVAILABLE_STYLE.split('@media screen and (prefers-color-scheme:dark)');
+    expect(more).toEqual([]);
+    expect(day).not.toContain('prefers-color-scheme');
+    expect(day.match(/color-scheme:[^;}]+/g)).toEqual(['color-scheme:light']);
+    expect(night.match(/color-scheme:[^;}]+/g)).toEqual(['color-scheme:dark']);
     const names = (style: string) =>
       Object.fromEntries([...style.matchAll(/--(\w+):(#[0-9a-f]+)/g)].map(([, name, hex]) => [name, hex]));
     expect(names(day)).toEqual(colours.light);

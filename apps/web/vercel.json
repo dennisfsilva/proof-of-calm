@@ -30,7 +30,7 @@
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Frame-Options": "DENY",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-1W03VwnNuo88ZX5JherFFOFOKz4RgBdTC5SsRLJbJBE='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-CEa0cVfy1vjJwOYbRIkxKKKLec0Oc+dupiv34qo1oT0='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
         "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
         "Cache-Control": "no-store"
       }
@@ -56,7 +56,7 @@
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Frame-Options": "DENY",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-1W03VwnNuo88ZX5JherFFOFOKz4RgBdTC5SsRLJbJBE='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-CEa0cVfy1vjJwOYbRIkxKKKLec0Oc+dupiv34qo1oT0='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
         "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
         "Cache-Control": "no-store"
       }
@@ -75,7 +75,7 @@
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Frame-Options": "DENY",
         "X-Robots-Tag": "noindex, nofollow",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-1W03VwnNuo88ZX5JherFFOFOKz4RgBdTC5SsRLJbJBE='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-CEa0cVfy1vjJwOYbRIkxKKKLec0Oc+dupiv34qo1oT0='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint",
         "Reporting-Endpoints": "csp-endpoint=\"/api/csp-report\"",
         "Cache-Control": "public, max-age=0, must-revalidate"
       }
@@ -124,7 +124,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-1W03VwnNuo88ZX5JherFFOFOKz4RgBdTC5SsRLJbJBE='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint"
+          "value": "default-src 'self'; script-src 'self' 'sha256-wnpGXoSKl24mPBrgSxtQGoZPqPfH8I2hrV5IqSq/q18=' 'sha256-92ZM1ZTIuAg5GfBEfzDubSanWvwzhnqTfPEc/OMTuSI=' 'strict-dynamic'; style-src 'self' 'sha256-CEa0cVfy1vjJwOYbRIkxKKKLec0Oc+dupiv34qo1oT0='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; report-uri /api/csp-report; report-to csp-endpoint"
         },
         {
           "key": "Reporting-Endpoints",

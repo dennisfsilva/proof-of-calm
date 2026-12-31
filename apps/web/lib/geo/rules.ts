@@ -21,7 +21,7 @@ const palette = ({ ground, ink, ink2, rule }: typeof colours.light) =>
 
 // Sizes are in rem, so the reader's own text size counts; the side padding is not, so it takes no room from the words.
 const BASE = [
-  ':root{--pad:20px;color-scheme:light dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
+  ':root{--pad:20px;color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
   '*{box-sizing:border-box;margin:0;padding:0}',
   'body{display:flex;flex-direction:column;min-height:100vh;background:var(--ground);color:var(--ink)}',
   // styles-lint-ignore: the page has no stylesheet, so its style names the token's stack itself
@@ -91,5 +91,6 @@ export const NOT_AVAILABLE_STYLE = [
   ...MAIN,
   ...FOOTER,
   `@media (min-width:56.25rem){${WIDE.join('')}}`,
-  `@media (prefers-color-scheme:dark){${palette(colours.dark)}}`,
+  // Paper is white whatever the screen wears, so the night's colours are for screens only.
+  `@media screen and (prefers-color-scheme:dark){:root{color-scheme:dark}${palette(colours.dark)}}`,
 ].join('');
