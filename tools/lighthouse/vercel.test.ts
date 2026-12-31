@@ -77,7 +77,7 @@ describe('vercelConfig', () => {
     );
   });
 
-  it('measures the four seeded screens, /, a public Learn page, a country page, the holding-date tool and the record page at every target, at the deployment it is given', () => {
+  it('measures the four seeded screens, /, a public Learn page, a country page, the holding-date tool, the record page and a legal page at every target, at the deployment it is given', () => {
     const paths = [
       '/today',
       '/portfolio',
@@ -88,6 +88,7 @@ describe('vercelConfig', () => {
       '/en/countries/pt',
       '/en/holding-date',
       '/en/record',
+      '/risk',
     ];
     for (const origin of [preview, production, 'https://proof-of-calm-git-main-incubating.vercel.app']) {
       expect(vercelConfig(rc, origin).ci.collect.url).toEqual(paths.map((path) => `${origin}${path}`));
@@ -99,7 +100,7 @@ describe('vercelConfig', () => {
     const counted = [...COUNTED.map(({ pattern }) => pattern), PRICE_PAGE];
     const isCounted = (path: string) => counted.some((pattern) => pattern.test(path));
     const local = rc.ci.collect.url.map((url) => new URL(url).pathname);
-    expect(local.filter(isCounted)).toEqual(['/en/keep']);
+    expect(local.filter(isCounted)).toEqual(['/en/keep', '/en/what-to-keep']);
     // An address for each entry of the table, so a page that starts to be counted is tried here by itself.
     const examples = counted.map((pattern) => {
       const path = pattern.source
@@ -172,6 +173,17 @@ describe('vercelConfig', () => {
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 25600 }],
+    });
+    // What to keep has the print island: 12 KiB, the least a page with an island is given (docs/ENGINEERING.md §4).
+    expect(assertionsOf('/en/what-to-keep$')).toEqual({
+      'categories:performance': ['error', { minScore: 0.95 }],
+      'categories:accessibility': ['error', { minScore: 1 }],
+      'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
+    });
+    // A legal page has no script to hold to a budget.
+    expect(assertionsOf('/risk$')).toEqual({
+      'categories:performance': ['error', { minScore: 0.95 }],
+      'categories:accessibility': ['error', { minScore: 1 }],
     });
     expect(matrix.map((entry) => (entry as { aggregationMethod?: string }).aggregationMethod)).toEqual(
       matrix.map(() => 'median'),
@@ -258,6 +270,8 @@ describe('vercelConfig', () => {
       ['/en/holding-date$', undefined],
       ['/en/record$', undefined],
       ['/en/keep$', undefined],
+      ['/en/what-to-keep$', undefined],
+      ['/risk$', undefined],
     ]);
   });
 
@@ -273,6 +287,8 @@ describe('vercelConfig', () => {
       ['/en/holding-date$', ['error', { maxLength: 0 }]],
       ['/en/record$', ['error', { maxLength: 0 }]],
       ['/en/keep$', ['error', { maxLength: 0 }]],
+      ['/en/what-to-keep$', ['error', { maxLength: 0 }]],
+      ['/risk$', ['error', { maxLength: 0 }]],
     ]);
     expect(errorsInConsole(`${production}/`)).toEqual(errorsInConsole(production));
   });
