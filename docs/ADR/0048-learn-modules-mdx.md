@@ -272,3 +272,4 @@ Recorded on 2026-11-15, when the site's half of the rendering points landed in `
 - 2026-12-27, the re-plan of the same day (`docs/UX.md` §12): Learn's page, its "Why?" sheets and the simulator leave with
   the planner (ADR-0071). `docs/EDUCATION.md` names the place of each module's text. The compile step leaves with the
   last module, unless the guide is written as one.
+- 2026-12-31: the guide is not written as one (Deviations, the entry of the same day).
