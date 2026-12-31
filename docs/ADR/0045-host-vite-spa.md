@@ -2035,7 +2035,10 @@ D8) once `PUBLISH.display` is on.
   - **robots.txt exists from this day**, with no page open yet: a `Disallow` line for each of the two, and no sitemap to
     name. The links carry `rel="nofollow"`, and the two rows never count as open, whatever they say.
   - **The worker leaves them to the network**, like the doors and the price page (`COUNTED_PAGES`), and never keeps a
-    copy. Offline they show the offline page.
+    copy. Offline they show the offline page. This holds from this version's worker on. The one from before keeps an
+    answer page like any other and shows the copy again without a network, or after 10 seconds of waiting for one, with
+    the same error in the count as What to keep has above. It runs until the person takes the update or closes every
+    tab of the site (`skipWaiting` is false), and the new worker drops its copies when it takes over.
   - **Their header and foot name no other language.** A page with no address in the other language links none.
   - **They leave by one line**, `ANSWERS_BUILT` in `apps/web/lib/site/pages.ts`: emptied, it takes away the question, the
     two pages, their counts and what Privacy says of them. The tests then name the lists written out by hand that
