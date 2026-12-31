@@ -193,7 +193,7 @@ describe('the Risk page’s words in each language', () => {
       expect(message).not.toMatch(/(?<!\p{L})(?:você|lhe|tu|te|ti|teus?|tuas?|seu dinheiro|suas moedas)(?!\p{L})/iu);
     }
     const html = unescaped(renderSitePage('risk', ASSETS, data, 'pt-PT'));
-    expect(html).toContain('O que o Proof\u{a0}of\u{a0}Calm não faz');
+    expect(html).toMatch(/O que o <span class="inline-block[^"]*">Proof of Calm<\/span> não faz/);
     // The verb and its pronoun stand on one line, so a tag holds them.
     expect(html).toContain(lead.replace('perder-se', '<span class="whitespace-nowrap">perder-se</span>'));
   });

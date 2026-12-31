@@ -7,6 +7,9 @@ import { OnThisPage } from './on-this-page';
 // The long text and its index as they stand on any page; the legal pages' own use of both is in legal-page.test.ts.
 
 const NBSP = String.fromCharCode(0xa0);
+const SHY = String.fromCharCode(0xad);
+/** A box, with the underline of the element around it. */
+const BOX = 'inline-block [text-decoration-line:inherit] [text-decoration-thickness:inherit]';
 const paragraph = (words: string) => createElement('p', { key: words }, words);
 
 describe('LongText', () => {
@@ -33,10 +36,19 @@ describe('unbroken', () => {
     expect(html(`cups${NBSP}`)).toBe(`<p>cups${NBSP}</p>`);
     expect(html(`${NBSP}and${NBSP}3${NBSP}lids${NBSP}`)).toBe(`<p>${NBSP}and${NBSP}3${NBSP}lids${NBSP}</p>`);
     const words = `b${NBSP}2, or a${NBSP}pot of (no.${NBSP}4`;
-    const boxed = (part: string) => `<span class="inline-block @max-[15em]/page:inline">${part}</span>`;
+    const boxed = (part: string) => `<span class="${BOX} @max-[15em]/page:inline">${part}</span>`;
     expect(html(words)).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
     expect(html(words, { linkBefore: true })).toBe(`<p>b${NBSP}2, or ${boxed('a pot')} of ${boxed('(no. 4')}</p>`);
     expect(html(words, { linkAfter: true })).toBe(`<p>${boxed('b 2,')} or ${boxed('a pot')} of (no.${NBSP}4</p>`);
+  });
+
+  it('puts a word with a soft hyphen in a box with the signs that touch it, never wider than its line', () => {
+    const boxed = (word: string) => `<span class="${BOX} max-w-full">${word}</span>`;
+    expect(html(`Tea${SHY}pots`)).toBe(`<p>${boxed(`Tea${SHY}pots`)}</p>`);
+    expect(html(`Two (tea${SHY}pots), or 3${NBSP}cups?`)).toBe(
+      `<p>Two ${boxed(`(tea${SHY}pots),`)} or <span class="${BOX} @max-[15em]/page:inline">3 cups?</span></p>`,
+    );
+    expect(html(`tea${SHY}pots of`, { linkBefore: true })).toBe(`<p>tea${SHY}pots of</p>`);
   });
 });
 
@@ -54,9 +66,15 @@ describe('OnThisPage', () => {
       ),
     );
     const entry = (id: string, title: string) =>
-      `<a href="#${id}"><span class="wrap-break-word min-w-0">${title}</span></a>`;
+      `<a href="#${id}"><span class="wrap-break-word min-w-0 decoration-[1.5px] group-hover/entry:underline">${title}</span></a>`;
     const list = `<ol><li>${entry('pots', 'Pots')}<ol in><li>${entry('lid', 'The lid')}</li></ol></li><li>${entry('cups', 'Cups')}</li></ol>`;
     // Once for a phone and once for a computer.
     expect(lists).toEqual([list, list]);
+  });
+
+  it('keeps a word with a soft hyphen in one box, as its heading does', () => {
+    const sections = [{ id: 'pots', title: `All tea${SHY}pots`, body: createElement(Fragment) }];
+    const html = renderToStaticMarkup(createElement(OnThisPage, { sections, language: 'en' }));
+    expect(html.split(`>All <span class="${BOX} max-w-full">tea${SHY}pots</span></span></a>`)).toHaveLength(3);
   });
 });

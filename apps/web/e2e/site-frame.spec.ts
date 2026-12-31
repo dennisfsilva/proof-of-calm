@@ -716,55 +716,92 @@ for (const path of LEGAL_PAGES)
     }
   });
 
-/** The words that a line breaks at a soft hyphen, with a bar where it does. */
-const softBreaks = (elements: Element[]) =>
+/**
+ * The words with a soft hyphen that stand on more than one line, each with the sign that touches it and a bar at every
+ * place it is cut; `fits` says that the whole word is no wider than a line there.
+ */
+const cutWords = (elements: Element[]) =>
   elements.flatMap((element) => {
     const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const found: string[] = [];
+    const found: { cut: string; fits: boolean }[] = [];
     for (let node = text.nextNode(); node; node = text.nextNode())
-      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/\p{L}+\u00ad\p{L}+/gu)) {
-        const at = index + word.indexOf('\u00ad');
-        const top = (from: number) => {
+      for (const { 0: word, index } of (node.textContent ?? '').matchAll(/[^\s\u00a0]+\u00ad[^\s\u00a0]+/gu)) {
+        let last: number | undefined;
+        let cut = '';
+        for (const [at, sign] of [...word].entries()) {
+          if (sign === '\u00ad') continue;
           const range = document.createRange();
-          range.setStart(node, from);
-          range.setEnd(node, from + 1);
-          return range.getBoundingClientRect().top;
-        };
-        // The second letter after it: to Chromium the first one stands on both lines.
-        if (top(at + 2) - top(at - 1) > 5) found.push(word.replace('\u00ad', '|'));
+          range.setStart(node, index + at);
+          range.setEnd(node, index + at + 1);
+          // By its last box: Chromium gives the letter after a hyphen the hyphen's box too.
+          const top = [...range.getClientRects()].at(-1)?.top;
+          if (top === undefined) continue;
+          cut += last !== undefined && top - last > 5 ? `|${sign}` : sign;
+          last = top;
+        }
+        if (!cut.includes('|')) continue;
+        let block = node.parentElement as HTMLElement;
+        while (getComputedStyle(block).display.startsWith('inline')) block = block.parentElement as HTMLElement;
+        const whole = document.createElement('span');
+        whole.style.cssText = 'position: absolute; white-space: nowrap; hyphens: none';
+        whole.textContent = word;
+        const line = document.createElement('div');
+        block.append(whole, line);
+        const width = whole.getBoundingClientRect().width;
+        const room = line.getBoundingClientRect().width;
+        whole.remove();
+        line.remove();
+        found.push({ cut, fits: width < room - 1 });
       }
     return found;
   });
 /** The words of these with a soft hyphen in them, with a bar for it. */
 const softHyphens = (elements: Element[]) =>
   elements.flatMap((element) =>
-    Array.from((element.textContent ?? '').matchAll(/\p{L}+\u00ad\p{L}+/gu), ([word]) => word.replace('\u00ad', '|')),
+    Array.from((element.textContent ?? '').matchAll(/[^\s\u00a0]+\u00ad[^\s\u00a0]+/gu), ([word]) =>
+      word.replace('\u00ad', '|'),
+    ),
   );
 for (const { path, words } of [
-  { path: PRICING.en, words: [] },
-  { path: PRICING.pt, words: ['dispositi|vos'] },
+  { path: PRICING.en, words: ['subscrip|tion?'] },
+  { path: PRICING.pt, words: ['dispositi|vos?'] },
   { path: '/pt/termos', words: ['disponi|bilidade', 'Responsa|bilidade'] },
 ])
-  test(`${path}: a word breaks at its soft hyphen in large text alone`, async ({ page }) => {
+  test(`${path}: a word breaks at its soft hyphen, and only where it is wider than its line`, async ({ page }) => {
     await page.goto(path);
     await openFolds(page);
     await page.evaluate(() => document.fonts.ready);
     const main = page.locator('main');
-    await textAt(page, '100%');
-    // It broke at the first five, though the next line had room for the whole word. After the last, WebKit kept the
-    // places where the wide line may break, and large text left a question mark alone.
-    for (const width of [320, 336, 342, 360, 366, 390, 900]) {
-      await page.setViewportSize({ width, height: 740 });
-      expect(await main.evaluateAll(softBreaks), `at ${width} px`).toEqual([]);
-    }
-    await textAt(page, '200%');
-    await page.setViewportSize({ width: 320, height: 740 });
     const headings = main.locator('h2, details:not(:has(nav)) summary');
-    const held = await headings.evaluateAll(softHyphens);
-    expect(held).toEqual(expect.arrayContaining(words));
-    await expect
-      .poll(() => headings.evaluateAll(softBreaks), { message: 'at 320 px with the text at 200 %' })
-      .toEqual(held);
+    expect(await headings.evaluateAll(softHyphens)).toEqual(expect.arrayContaining(words));
+    // From 900 px the text stands beside a column, so a wide window leaves a heading a short line too.
+    for (const size of ['100%', '150%', '175%', '200%'])
+      for (const width of [320, 342, 360, 366, 390, 900, 1024, 1133, 1280]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 740 });
+        const wrong = (await main.evaluateAll(cutWords)).filter(({ cut, fits }) => fits || !words.includes(cut));
+        expect(wrong, `${width} px with the text at ${size}`).toEqual([]);
+      }
+    await page.setViewportSize({ width: 320, height: 740 });
+    const cut = (await headings.evaluateAll(cutWords)).map((word) => word.cut);
+    expect(cut, 'at 320 px with the text at 200 %').toEqual(await headings.evaluateAll(softHyphens));
+  });
+
+// A word with a soft hyphen is a box of its own, and an underline does not reach into one.
+for (const { path, line } of [
+  { path: PRICING.pt, line: 'summary' },
+  { path: '/pt/termos', line: 'nav a' },
+])
+  test(`${path}: under the pointer the whole line is underlined, its word with a soft hyphen too`, async ({ page }) => {
+    await page.goto(path);
+    await openFolds(page);
+    const word = page.locator(`main ${line} span > span`).filter({ hasText: '\u00ad', visible: true }).first();
+    await word.hover();
+    const underlined = await page.evaluate(() => matchMedia('(hover: hover)').matches);
+    for (const part of [word, word.locator('xpath=..')]) {
+      await expect(part).toHaveCSS('text-decoration-line', underlined ? 'underline' : 'none');
+      await expect(part).toHaveCSS('text-decoration-thickness', '1.5px');
+    }
   });
 
 /** `whole`: what stands on the page and takes no hyphen, a heading, a cell of a table or a fact, wherever it stands. */
@@ -793,10 +830,8 @@ for (const { path, whole } of [
         const facts = 'table, table *, dl, dl *';
         return {
           text: all(`:is(p, li):not(${facts})`, 'hyphens'),
-          // A soft hyphen in one of these breaks a word in large text alone.
-          headings: all(':is(h1, h2, h3, summary)', 'hyphens'),
           // An address the owner filled in is a link that asks for none itself (mail.tsx).
-          facts: all(`:is(${facts}):not([href^="mailto:"])`, 'hyphens'),
+          whole: all(`:is(h1, h2, h3, ${facts}):not([href^="mailto:"])`, 'hyphens'),
           // The domain on Contact is a box of its own at every width.
           together: all('p > span.inline-block:not(.hyphens-none)', 'display'),
         };
@@ -804,7 +839,7 @@ for (const { path, whole } of [
     await page.goto(path);
     await openFolds(page);
     await expect(main.locator(whole)).not.toHaveCount(0);
-    const { together, facts } = await breaks();
+    const together = (await breaks()).together.length > 0;
     for (const { width, size, large } of [
       { width: 320, size: '100%', large: false },
       { width: 390, size: '100%', large: false },
@@ -817,9 +852,8 @@ for (const { path, whole } of [
       }, size);
       expect(await breaks(), `${width} px with the text at ${size}`).toEqual({
         text: [large ? 'auto' : 'manual'],
-        headings: [large ? 'manual' : 'none'],
-        facts: facts.length > 0 ? ['manual'] : [],
-        together: together.length > 0 ? [large ? 'inline' : 'inline-block'] : [],
+        whole: ['manual'],
+        together: together ? [large ? 'inline' : 'inline-block'] : [],
       });
     }
   });
