@@ -447,6 +447,14 @@
     "app": "The app opens on {date}. It will read the files from Kraken and Trade Republic. For what you bought elsewhere, the day and what you paid are enough to begin.",
     "guide": "What is taxed and what is declared is in <link>the guide to tax in Portugal</link>."
   },
+  "opening": {
+    "add": "Add {day} to a calendar",
+    "file": "A small file. Open it to add the day to your calendar. No email.",
+    "event": {
+      "title": "{product} opens",
+      "text": "You saved this day from the website of {product}, a private record of the crypto you buy. The app opens today. The record is free and needs no account."
+    }
+  },
   "question": {
     "title": "Do you also hold shares or ETFs?",
     "why": "We ask to decide whether the record should take shares and ETFs too. We count the yes or the no, without knowing whose it is.",

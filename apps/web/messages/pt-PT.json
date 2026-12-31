@@ -438,6 +438,14 @@
     "app": "A aplicação abre a {date}. Vai ler os ficheiros da Kraken e da Trade Republic. Do que compraste noutros sítios, para começar, bastam o dia e o que pagaste.",
     "guide": "O que paga IRS e o que se declara está no <link>guia do IRS</link>."
   },
+  "opening": {
+    "add": "Pôr o {day} no calendário",
+    "file": "Um ficheiro pequeno. Abre-o para pôr o dia no calendário. Sem email.",
+    "event": {
+      "title": "Abertura do {product}",
+      "text": "Guardaste este dia a partir do site do {product}, um registo privado da cripto que compras. A aplicação abre hoje. O registo é grátis e não precisa de conta."
+    }
+  },
   "question": {
     "title": "Também tens ações ou ETFs?",
     "why": "Perguntamos para decidir se o registo há de aceitar também ações e ETFs. Contamos o sim ou o não, sem saber de quem é.",

@@ -289,6 +289,16 @@ test("/api/prices?currency=EUR&v=2 names each priced coin's CoinGecko id", async
   expect(plain).not.toHaveProperty('geckoIds');
 });
 
+test('the calendar files of the opening day come as text/calendar', async ({ request }) => {
+  // By this type a phone offers to add the day (docs/SECURITY.md §4). Vercel gives it from the file's ending.
+  for (const file of ['/1-april-2027.ics', '/1-de-abril-de-2027.ics']) {
+    const response = await request.get(file);
+    expect(response.status(), file).toBe(200);
+    record(`${file} content-type`, response.headers()['content-type'] ?? '');
+    expect(response.headers()['content-type'], file).toMatch(/^text\/calendar\b/);
+  }
+});
+
 test('the CDN serves the prices from its cache within s-maxage', async ({ request }) => {
   test.setTimeout(60_000);
   expect((await request.get('/api/prices?currency=EUR')).status()).toBe(200);

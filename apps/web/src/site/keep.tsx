@@ -6,6 +6,7 @@ import { APP_OPENS } from '../../lib/site/opening';
 import { type PageLanguage, pageLink } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
 import { SiteFrame } from './frame';
+import { OpeningDay } from './opening-day';
 import { ACROSS, PageMain } from './page';
 import { SharesQuestion } from './question';
 
@@ -135,8 +136,11 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
         ))}
         <div className="mt-10 flex flex-col gap-3 border-line border-t pt-5 min-[56.25rem]:col-start-2">
           <p className={CLOSING}>{t('app', { date: date(APP_OPENS) })}</p>
+          <div className="mt-1">
+            <OpeningDay language={language} />
+          </div>
           {guide !== null && (
-            <p className={CLOSING}>
+            <p className={`mt-4 ${CLOSING}`}>
               {t.rich('guide', {
                 link: (chunks) => (
                   <a href={guide} className="font-semibold underline underline-offset-[0.24em]">

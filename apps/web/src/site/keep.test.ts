@@ -253,9 +253,14 @@ describe.each(LANGUAGES)('What to keep in %s', (language) => {
 
   it('asks for nothing: no script, button, form or link to another site, and no style the CSP would refuse', () => {
     expect(page).not.toMatch(/<(button|form|script)\b/);
-    // The two answers to the question under the Portuguese page (question.test.ts) are its only links.
+    // The calendar file, and under the Portuguese page the two answers to the question (question.test.ts).
     const links = [...page.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, href]) => href);
-    expect(links).toEqual(language === 'en' ? [] : ['/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao']);
+    expect(links).toEqual(
+      {
+        en: ['/1-april-2027.ics'],
+        'pt-PT': ['/1-de-abril-de-2027.ics', '/pt/acoes-e-etfs/sim', '/pt/acoes-e-etfs/nao'],
+      }[language],
+    );
     expect(document(language)).not.toMatch(/ style="/);
   });
 });

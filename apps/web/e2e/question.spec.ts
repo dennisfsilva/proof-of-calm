@@ -22,7 +22,8 @@ const ANSWERS = [
 
 test('the English What to keep asks no question', async ({ page }) => {
   await page.goto('/en/what-to-keep');
-  await expect(page.getByRole('main').getByRole('link')).toHaveCount(0);
+  // Its one link is the calendar file of the day the app opens.
+  await expect(page.getByRole('main').getByRole('link')).toHaveText(['Add 1 April to a calendar']);
   await expect(page.getByText('ETF')).toHaveCount(0);
 });
 
