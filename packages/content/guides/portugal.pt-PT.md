@@ -47,7 +47,7 @@ Os criptoativos que sejam valores mobiliários, e os que sejam únicos e não fu
 
 ### Como contamos os dias <!-- #g-count -->
 
-Contamos o dia a seguir à compra como dia 1, e todos os dias do calendário a partir daí, fins de semana e feriados incluídos. Uma compra de 1 de março de 2026 faz 365 dias a 1 de março de 2027.
+Contamos o dia a seguir à compra como dia 1, e todos os dias do calendário a partir daí, fins de semana e feriados incluídos. Uma compra de 1 de março de 2026 faz 365 dias a 1 de março de 2027.
 <!-- about our own count -->
 
 Com um 29 de fevereiro pelo meio, a compra faz 365 dias um dia antes de fazer um ano: a de 3 de janeiro de 2024 fez 365 dias a 2 de janeiro de 2025.
@@ -187,8 +187,8 @@ A venda leva a compra de 1 de março de 2026, com 184 dias: um ganho de 100
 
 ## Perdas <!-- #g-loss -->
 
-Uma perda antes dos 365 dias abate-se aos ganhos da mesma pessoa no mesmo ano, com cripto e com títulos como ações. O que sobra só passa para os 5 anos seguintes com o [englobamento](#g-rate). Uma perda não conta quando a outra parte é tributada num país ou território da lista de regimes fiscais mais favoráveis.
-<!-- G3.q2, G3.q8, G3.q21, G7.q1, G7.q2, G7.q3, T1.q1, V10 -->
+Uma perda antes dos 365 dias abate-se aos ganhos da mesma pessoa no mesmo ano, com cripto e com títulos como ações. O mesmo vale para uma perda a qualquer momento, se uma das partes não cumpre as [condições](#g-conditions). O que sobra só passa para os 5 anos seguintes com o [englobamento](#g-rate). Uma perda não conta quando a outra parte é tributada num país ou território da lista de regimes fiscais mais favoráveis.
+<!-- G3.q2, G3.q8, G3.q21, G7.q1, G7.q2, G7.q3, T1.q1, T1.q3, V10 -->
 
 ## Staking, recompensas e ofertas <!-- #g-other -->
 
