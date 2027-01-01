@@ -464,7 +464,43 @@
       "checked": "Checked {day}."
     },
     "plain": {
-      "title": "What it will do <br></br>and what it won’t"
+      "title": "What it will do <br></br>and what it won’t",
+      "keep": {
+        "title": "It will keep",
+        "text": "Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you."
+      },
+      "read": {
+        "title": "It will read",
+        "text": "At first, the files you can export from Kraken and Trade Republic. The rest you will type in: what you paid and the day are enough to begin."
+      },
+      "leave": {
+        "title": "It will leave out",
+        "text": "Price alerts. Your phone has enough to say. News, market movers and rewards for opening the app every day: they will find you anyway. And your exchange login, which is none of our business."
+      },
+      "cost": {
+        "title": "It will cost",
+        "text": "Nothing. The record itself will be free. Later there may be one thing to buy, once: Plus, <nw>about {price}.</nw> <link>Pricing</link>"
+      }
+    },
+    "private": {
+      "title": "It stays with you",
+      "p1": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought.",
+      "leaves": "What leaves this device",
+      "asks": {
+        "title": "What that will ask of you",
+        "text": "A backup now and then. We will have no copy, so we could never give yours back."
+      }
+    },
+    "maker": {
+      "title": "Who makes it",
+      "p1": "Proof of Calm is made by one person.",
+      "p2": "No investors, no advertisers and no token, so nobody needs you to open it more often."
+    },
+    "end": {
+      "say": "Yours starts <br></br>with one.",
+      "works": "What already works",
+      "keep": "The files and dates from each exchange, before you need them, as a list you can tick.",
+      "guide": "How Portugal taxes crypto, with the sources."
     }
   },
   "about": {
@@ -496,7 +532,8 @@
   },
   "leaves": {
     "now": {
-      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address."
+      "about": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.",
+      "landing": "Nothing you type on this page is sent to us. As with any website, the company that hosts it sees your IP address."
     },
     "counts": "And we count how often some pages of the site are opened, without cookies and without knowing who you are.",
     "answers": "The answers to one question about shares and ETFs, at the end of a page in Portuguese, are counted in the same way.",
