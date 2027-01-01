@@ -46,6 +46,14 @@ const HEADLINE = {
 const SENTENCES =
   'grid px-pad pb-1.25 text-[length:1rem] leading-5.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:gap-x-2 min-[56.25rem]:pb-2 min-[56.25rem]:text-[1.0625rem] min-[56.25rem]:leading-6.5';
 
+/**
+ * Says that a stripe can be touched, where the main pointer cannot hover. It holds its room from the start and is seen
+ * once the page's script has made the stripes buttons. Without scripts, and on paper, it takes no room.
+ * Of its 22 px 10 come from the air under it, so a phone of 390 by 844 px still shows the whole first screen.
+ */
+const HINT =
+  'invisible -mb-2.5 hidden not-print:[@media(hover:none)]:block group-has-[button]/strip:visible noscript:hidden!';
+
 /** What they say of any other stripe while somebody reads it. */
 function SaidOfOne({ language, fill }: { language: PageLanguage; fill: StripeFill }) {
   const t = siteTranslator('landing', language);
@@ -141,12 +149,12 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
           plain
           raised={raised.id}
           label={t('first.purchases')}
-          className="flex grow flex-col [--strip-height:114px] *:data-[slot=strip-picture]:grow not-print:motion-safe:*:data-[slot=strip-picture]:animate-unveil min-[56.25rem]:[--strip-height:190px]"
+          className="group/strip flex grow flex-col [--strip-height:114px] *:data-[slot=strip-picture]:grow not-print:motion-safe:*:data-[slot=strip-picture]:animate-unveil min-[56.25rem]:[--strip-height:190px]"
           line={
-            <div className="pb-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-baseline min-[56.25rem]:justify-between min-[56.25rem]:gap-x-5 min-[56.25rem]:pt-0.5 min-[56.25rem]:pb-5.5">
+            <div className="pb-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-baseline min-[56.25rem]:justify-between min-[56.25rem]:gap-x-5 min-[56.25rem]:gap-y-1 min-[56.25rem]:pt-0.5 min-[56.25rem]:pb-5.5">
               <Motto className="text-[length:1.1875rem] leading-[1.3] tracking-[-0.012em] min-[56.25rem]:text-[length:1.625rem]" />
               <p className="mt-0.75 text-[length:0.96875rem] text-ink-2 min-[56.25rem]:mt-0 min-[56.25rem]:text-[length:1.03125rem]">
-                {t('first.foot')}
+                {t('first.foot')} <span className={HINT}>{t('first.touch')}</span>
               </p>
             </div>
           }

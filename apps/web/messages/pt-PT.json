@@ -417,6 +417,7 @@
       "age": "Esta tem <since>{age}</since>.",
       "bought": "{coin}, {day}, <piece>por {paid}.</piece>",
       "foot": "Um exemplo. O teu registo começa com uma\u00a0compra.",
+      "touch": "Toca numa risca para veres que compra é.",
       "purchases": "As compras do exemplo, da mais antiga à mais recente"
     },
     "hard": {

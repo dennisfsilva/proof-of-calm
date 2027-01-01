@@ -30,6 +30,9 @@ const LANGUAGES = [
     ],
     // Where the first screen ends at 320, 360 and 390 px: with the window where it fits, under it where it does not.
     ends: [865, 780, 844],
+    // The same where a finger reads the strip, with the line under it that says so.
+    touched: [877, 790, 844],
+    touch: 'Touch a stripe to see which purchase it is.',
     // The seven ages on 1 June 2035, in the page's order.
     later: [
       '15 years, 2 months',
@@ -58,6 +61,8 @@ const LANGUAGES = [
       { lines: 2, apart: 1 },
       { lines: 3, apart: 1 },
     ],
+    touched: [885, 854, 844],
+    touch: 'Toca numa risca para veres que compra é.',
     later: [
       '15 anos e 2 meses',
       '19 anos e 6 meses',
@@ -82,6 +87,8 @@ const LANGUAGES = [
   narrows: readonly { size: string; edge: number; two: number }[];
   onSheets: readonly { lines: number; apart: number }[];
   ends: readonly number[];
+  touched: readonly number[];
+  touch: string;
   later: readonly string[];
   answers: readonly [string, string, string, string];
 }[];
@@ -90,6 +97,8 @@ const FRONTS = LANGUAGES.flatMap((words) => {
   return path == null ? [] : [{ ...words, path }];
 });
 
+/** Whether the project's device has a finger for its main pointer. */
+const byFinger = (page: Page) => page.evaluate(() => matchMedia('(hover: none)').matches);
 const textAt = (page: Page, size: string) =>
   page.evaluate((fontSize) => {
     document.documentElement.style.fontSize = fontSize;
@@ -123,6 +132,8 @@ for (const {
   narrows,
   onSheets,
   ends,
+  touched,
+  touch,
   later,
   answers,
 } of FRONTS) {
@@ -344,10 +355,11 @@ for (const {
     await page.goto(path);
     await textAt(page, '100%');
     await page.evaluate(() => document.fonts.ready);
-    for (const { width, height, end } of [
-      { width: 320, height: 640, end: ends[0] },
-      { width: 360, height: 780, end: ends[1] },
-      { width: 390, height: 844, end: ends[2] },
+    const [small, middle, large] = (await byFinger(page)) ? touched : ends;
+    for (const { width, height, end = 0 } of [
+      { width: 320, height: 640, end: small },
+      { width: 360, height: 780, end: middle },
+      { width: 390, height: 844, end: large },
       { width: 1280, height: 800, end: 800 },
       // Past 900 px it grows no more: the next heading shows under it.
       { width: 1920, height: 1080, end: 984 },
@@ -366,6 +378,58 @@ for (const {
       expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
       if (width > 320) expect(await lines(page, BOUGHT), `what was bought is one line at ${at}`).toEqual([1]);
     }
+  });
+
+  test(`${path}: where a finger reads the strip a line under it says so, and moves nothing when it comes`, async ({
+    page,
+  }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/assets/islands/landing-*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    // The page is loaded only once its script is.
+    await page.goto(path, { waitUntil: 'commit' });
+    await page.locator('footer').last().waitFor();
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+    const hint = firstScreen(page).getByText(touch, { exact: true });
+    const places = async () => [
+      await hint.boundingBox(),
+      await picture(page).boundingBox(),
+      await page.locator('section[aria-labelledby="h-hard"]').boundingBox(),
+    ];
+    const finger = await byFinger(page);
+    await expect(hint).toBeHidden();
+    const was = await places();
+    if (finger) expect(was[0]?.height, 'its room before the script').toBeGreaterThanOrEqual(20);
+    else expect(was[0], 'no room under a mouse').toBeNull();
+    release();
+    await expect(firstScreen(page).locator('[data-slot="strip"] li > button').first()).toBeAttached();
+    await expect(hint).toBeVisible({ visible: finger });
+    expect(await places()).toEqual(was);
+    // It stays once a stripe is read, and paper has no stripe to touch.
+    if (finger) {
+      await picture(page).tap({ position: { x: 120, y: 60 } });
+      await expect(firstScreen(page).locator('[data-said="stripe"]')).toBeVisible();
+      await expect(hint).toBeVisible();
+    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(hint).toBeHidden();
+    expect(await hint.boundingBox()).toBeNull();
+  });
+
+  test.describe(`${path} without scripts`, () => {
+    test.use({ javaScriptEnabled: false });
+    test('nothing says that a stripe can be touched, and no room is left for it', async ({ page }) => {
+      await page.goto(path);
+      const hint = firstScreen(page).getByText(touch, { exact: true });
+      await expect(hint).toBeAttached();
+      await expect(hint).toBeHidden();
+      expect(await hint.boundingBox()).toBeNull();
+    });
   });
 
   test(`${path}: with larger text nothing goes sideways and no heading breaks a word`, async ({ page }) => {
@@ -1259,10 +1323,10 @@ test.describe('the landing page’s plain parts and its end', () => {
         expect(six.map(({ kind }) => kind)).toEqual(['P', 'P', 'L', ...Array(6).fill('LI')]);
         const sheets = [...new Set(six.flatMap((part) => part.sheets))];
         if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
-        // Under the heading of the hard day two sentences, and then the three lines over the sample's strip.
+        // Under the heading of the hard day two sentences, and then the four lines over the sample's strip.
         const hard = parts.findIndex(({ kind }) => kind === 'H2');
-        const worth = parts.slice(hard + 3, hard + 6);
-        expect(worth.map(({ kind }) => kind)).toEqual(['P', 'P', 'P']);
+        const worth = parts.slice(hard + 3, hard + 7);
+        expect(worth.map(({ kind }) => kind)).toEqual(['P', 'P', 'P', 'P']);
         const on = [...new Set(worth.flatMap((part) => part.sheets))];
         if (on.length > 1) torn.push(`what the sample is worth on ${on.join(' and ')}, ${at}`);
       });

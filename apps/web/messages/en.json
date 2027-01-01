@@ -427,6 +427,7 @@
       "age": "This one is <since>{age}</since> old.",
       "bought": "{coin}, bought {day} <piece>for {paid}.</piece>",
       "foot": "A sample. Your record starts with one\u00a0purchase.",
+      "touch": "Touch a stripe to see which purchase it is.",
       "purchases": "The sample’s purchases, oldest first"
     },
     "hard": {
