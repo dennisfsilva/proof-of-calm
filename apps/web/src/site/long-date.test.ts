@@ -31,12 +31,12 @@ describe('longDate', () => {
 const joinedDays = (html: string) =>
   html.match(new RegExp(`\\d${NBSP}(?:de${NBSP})?\\p{L}+[.]?${NBSP}(?:de${NBSP})?\\d{4}`, 'gu')) ?? [];
 /**
- * The landing page's days that are no running text: the names in its strips, the labels of its chart, the rows of its purchases, and
- * the opening day, kept on one line on purpose. That each fits with the text at twice its size: e2e/front.spec.ts and
+ * The landing page's days that are no running text: the names in its strips, the labels of its charts (drawn, and as its script gets
+ * them), the rows of its purchases, and the opening day, kept on one line on purpose. That each fits with the text at twice its size: e2e/front.spec.ts and
  * e2e/site-frame.spec.ts.
  */
 const LANDING_LABELS =
-  /<text.*?<\/text>|<ol role="list" data-slot="strip-list".*?<\/ol>|<li data-slot="row".*?<\/li>|<span class="whitespace-nowrap">.*?<\/span>/gs;
+  /<text.*?<\/text>| data-ranges="[^"]*"|<ol role="list" data-slot="strip-list".*?<\/ol>|<li data-slot="row".*?<\/li>|<span class="whitespace-nowrap">.*?<\/span>/gs;
 /** The text without its links and the words that touch one: those keep their no-break spaces (`unbroken`, long-text.tsx). */
 const awayFromLinks = (html: string) => html.replaceAll(/[^ <>]*<a [^>]*>.*?<\/a>[^ <>]*/gs, '');
 
