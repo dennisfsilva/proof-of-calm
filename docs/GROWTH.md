@@ -26,7 +26,7 @@ channels: **Portugal's filing season, 1 April to 30 June 2027, found through pag
 | When | What | Who |
 |---|---|---|
 | January 2027 | Join the forum and the subreddit as the maker, read their rules, ask the moderators before showing anything | the owner |
-| late January to early February, by 28 February | The landing page and What to keep, public and open to search; the guide once the owner has merged it | sessions, once what `docs/PRODUCT.md` §7 names beside that day is settled |
+| late January to early February, by 28 February | The landing page, What to keep and the guide, public and open to search | sessions, once what `docs/PRODUCT.md` §7 names beside that day is settled |
 | March | Two or three creators are asked, with a page that is worth showing | the owner |
 | 1 April, not before | The free app | the owner merges the opening |
 | April to June | The guide read again each month and dated; what people ask becomes general answers in it | sessions, with the owner's yes |

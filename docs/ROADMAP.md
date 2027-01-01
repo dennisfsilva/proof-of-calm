@@ -656,7 +656,7 @@ finished by about the end of February and opens on 1 April, not before.
 | 11 Jan | 3, 8 to 10 | Merge the rule's words; the points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open; join the forum and the subreddit | What to keep, in both languages; the landing page |
 | 18 Jan | 3 if the budget law is late, 10 to 12 | Merge the landing page as the home page; Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts; the search consoles; read the Portuguese of the site | The site is checked |
 | 25 Jan | 11 to 13 | Merge the site's pictures, then the opening | **The public site is open** if the owner's steps are done, else once they are: by 28 February, a Sunday |
-| 1 Feb | 13 to 15 | Merge the guide, once a session has written its open parts from this year's law and sources | The forms, Transactions, Holdings; the guide is open |
+| 1 Feb | 13 to 15 | Nothing: the merge of the guide, planned for this week, was done on 1 January (#1032) | The forms, Transactions, Holdings |
 | 8 Feb | 15, 16 | Read the Portuguese of the app | Everything but the switch |
 | 15 Feb | 17 | Own record in `/app` beside the planner's: the switch waits for it | The switch |
 | 22 Feb | 18 | Own phone; merge the app's pictures | The app is finished and audited, and not open |
@@ -913,7 +913,7 @@ Estimate: 62 sessions, besides the five already run. A topic that reaches twice 
 
 4. Every page of `docs/UX.md` §3 stands in Portuguese and in English, in the words the owner saw. None says anything
    that is not true that day. Until the app opens, the landing page's button leads to the sample record on that page
-   (ADR-0073). The guide may follow the opening of the site; until it is merged, no page leads to it.
+   (ADR-0073).
 5. What is said about a country's rule is what the law says, with its source and the day it was read: Portugal's in the
    words of `docs/LEGAL.md` §4, Germany's mark for purchases from 2027, and every profile whose review falls due before
    1 April.
@@ -989,7 +989,7 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | The first public page, once it is ready and by 28 February | The table at the top of `docs/OWNER-SETUP.md`: the address, the mailbox, Vercel Pro (USD 20 a month), the WAF rule, the deploy hook, the identity and the signature, the search consoles | the owner |
 | | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
 | | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
-| | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, then the guide. Until then what follows is built, and no page that prints them opens. The site waits for the profiles and not for the guide | the owner |
+| | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January. Until then what follows is built, and no page that prints them opens. The guide was merged on 1 January 2027 (#1032) | the owner |
 | The second sitting, held on 1 January 2027 | The owner took the app's missing states as they are drawn (#995). What is not drawn yet, coins given away or lost among it, is shown before it is built | the owner |
 | The second of the switch's three deployments, in the second half of February | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
 | The free app, 1 April | The checks on the owner's own phone; the merges of the pictures and of the opening | the owner |
@@ -997,12 +997,6 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 **Between the audit and the opening** lies about a month. What can go stale in it is read again in the last week of March,
 before the owner merges the opening: the full gate, the profiles' review dates, the accepted advisories, `security.txt`
 and every sentence that names a day.
-
-**Before the guide is merged** the site says nothing of it. Left out are its entry under "What already works" on the
-landing page, its name in the foot, the last line of What to keep, its mention in Terms, its place in Privacy's list of
-counted pages, and its link on the page not found. The question about shares and ETFs stands under What to keep alone,
-and the sentences that speak of it, on the landing page, About and Privacy, say one page. Sessions 7 to 9 build each
-page for both states, and the pull request that opens the guide brings the lines back.
 
 **If time runs short** (ADR-0070): the tools and the legal pages open first, and the landing page follows. Until it
 does, the guide and Privacy stand without their sentence on the date typed on the front page. Of the app, these may come

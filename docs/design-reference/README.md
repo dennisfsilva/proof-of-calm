@@ -181,9 +181,9 @@ answers; the owner's yes to the pull request that brings them is the yes to them
 
 ## The guide to tax in Portugal, as built on 31 December 2026
 
-The owner reads the text of the guide and merges it (`packages/content/guides/`), so these words are the owner's. The
-drawing above follows them where it had the sentence: the one on Anexo G1, the one on the ruling about a swap, and the
-day the rule was read.
+The owner read the text of the guide, and it was merged on 1 January 2027 (`packages/content/guides/`), so these words
+are the owner's. The drawing above follows them where it had the sentence: the one on Anexo G1, the one on the ruling
+about a swap, and the day the rule was read.
 
 | Where | The page | The drawing |
 |---|---|---|
@@ -400,9 +400,8 @@ words on the calculator (ADR-0074).
 - Risk, "What Proof of Calm does not do". The sentence on orders and advice was added on 30 December 2026 by the session
   that built the page, because before the opening nothing under the heading answered it. Its words are those of Terms. The
   owner has not seen it there.
-- The guide. The part on the 365 days is written. Nine other parts and two questions, "I only bought and never sold" «Só
-  comprei, nunca vendi» and "I have never declared" «Nunca declarei», stand over a marked blank. Figures and sources come
-  with the owner's merge.
+- The guide, in this drawing alone. Its part on the 365 days is drawn, and its other parts stand over a marked blank. Their
+  words are on the page and final since the guide was merged on 1 January 2027 (`packages/content/guides/`).
 - "What leaves this device" speaks of the question under the Portuguese pages. The sentence goes on a page on the day the
   question does, and not before.
 - "On how many devices the app is opened each day", on the landing page and on About. Privacy has said "roughly" since 29

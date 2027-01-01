@@ -607,10 +607,11 @@ side of a sale is, swaps) have their defaults in the table "Not established" of 
     the tax residence that counts is the exchange's or the buyer's, because nothing we read says who the other side is
     there (the legal record, "Not established", row 16).
   - What would settle them: a circular or a ruling of the tax authority, or a change of the law.
-  - What the owner decides: whether the guide opens with these five said openly. The budget law for 2027, published on
-    2026-12-31, settles none of them and does not change the 365 days
-    (`docs/research/legal-budget-pt-2027-2026-12.md`). Whoever opens the guide looks once more for a correction of that
-    law and for new forms.
+  - Decided: the owner read the guide and agreed to its merge on 2027-01-01, with these five said openly (#1032). The
+    budget law for 2027, published on 2026-12-31, settles none of them and does not change the 365 days
+    (`docs/research/legal-budget-pt-2027-2026-12.md`). A look on the day of the merge found no correction of that law, no
+    new forms and no new ruling on a private person's sale (`docs/research/legal-guide-pt-look-2027-01.md`). It is
+    repeated before the site opens to search engines (`docs/RELEASE.md`).
 
 ### To weigh later
 
