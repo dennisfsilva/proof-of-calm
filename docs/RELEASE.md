@@ -133,7 +133,10 @@ the price page of M3 holds for the pages that are counted in their place.
 - [ ] No page of the site speaks of the opening as something to come. These do until then. What to keep: the paragraph
       that begins "The app opens on 1 April 2027", the button for the calendar and the two calendar files. Help and About:
       the lead and the description, and on About "Tax" and "What leaves this device" as well (`docs/LEGAL.md` §4).
-      Pricing: the line under "Free", and the answer on two devices, which begins "At first". Terms: "The app is not open
+      Pricing: the line under "Free", and the answer on two devices, which begins "At first". The landing page: the day the
+      app opens, twice, with "No joke." once and the button for the calendar; "See a sample", whose place "Start your
+      record" takes; "What it will do and what it won't" and its four answers; "When the app opens, your record stays";
+      "What that will ask of you"; and "What already works" with the list under it (`docs/UX.md` §3). Terms: "The app is not open
       yet", and how "Your record" ends. Privacy: the row of its table on the earlier version of the app. Cookies: the
       exception under "What your browser keeps". Those three: the last section. What was written since is found by
       `APP_OPENS` in the code and, in `apps/web/messages/en.json`, by "opens", "yet", "will", "For now", "At first",
