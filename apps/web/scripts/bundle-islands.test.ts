@@ -38,7 +38,7 @@ const occurrences = (text: string, part: string) => text.split(part).length - 1;
  * The record island's outputs, as metafile keys: those the page loads with the entry (its static imports, followed
  * through), and those only "Read a file" loads (reachable only through a dynamic import).
  */
-function islandOutputs(island: 'record' | 'keep' | 'print') {
+function islandOutputs(island: 'record' | 'keep' | 'print' | 'landing') {
   const { outputs } = result.metafile;
   const source = `src/site/islands/${island}.ts`;
   const entry = Object.keys(outputs).find((key) => outputs[key]?.entryPoint === source) ?? '';
@@ -94,12 +94,13 @@ const scriptBudget = (pattern: string) =>
     .maxNumericValue ?? 0;
 const KEEP_BUDGET = scriptBudget('/en/keep$');
 const PRINT_BUDGET = scriptBudget('/en/what-to-keep$');
+const LANDING_BUDGET = scriptBudget('/en$');
 
 // The holding-date tool's island (ADR-0045 Deviations of 2026-11-15; docs/research/holding-date-tool.md): its own
 // esbuild bundle, so it never joins Today's chunk, and it carries the tool's pure half alone.
 describe('bundleIslands', () => {
   it('writes each island under /assets/islands/ with a hashed name', () => {
-    for (const island of ['holding-date', 'record', 'keep', 'print'] as const) {
+    for (const island of ['holding-date', 'record', 'keep', 'print', 'landing'] as const) {
       expect(result.entries[island]).toMatch(new RegExp(`^/assets/islands/${island}-[A-Z0-9]{8}\\.js$`));
       expect(outputOf(island).code.length).toBeGreaterThan(0);
     }
@@ -278,5 +279,30 @@ describe('bundleIslands', () => {
     console.info(`print island: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B`);
     expect(PRINT_BUDGET).toBeGreaterThan(0);
     expect(q3).toBeLessThanOrEqual(PRINT_BUDGET);
+  });
+
+  // The landing page's island (docs/UX.md §3): an entry and a module for each part of the page it moves.
+  it('makes the landing island one file, with no React, no words and no feature of the app', () => {
+    const { onLoad, lazy, listed } = islandOutputs('landing');
+    const inputs = listed([...onLoad, ...lazy]);
+    expect([onLoad.length, lazy.length]).toEqual([1, 0]);
+    expect(inputs.some((each) => each.endsWith('src/site/islands/landing-today.ts'))).toBe(true);
+    expect(inputs.filter((each) => /\/(react|react-dom|use-intl)\/|\/messages\/|\/features\//.test(each))).toEqual([]);
+  });
+
+  it('reads the clock once, asks the network for nothing, stores nothing and writes no markup in the landing island', () => {
+    const { code } = outputOf('landing');
+    expect(occurrences(code, 'Date.now'), 'Date.now').toBe(1);
+    expect(code).not.toMatch(/new Date\b(?!\()|new Date\(\)/);
+    expect(code).not.toMatch(/fetch|sendBeacon|XMLHttpRequest|WebSocket|import\b|https?:/);
+    expect(code).not.toMatch(/Storage|indexedDB|cookie|caches|HTML|document\.write/);
+  });
+
+  it('keeps the landing island within its script budget at brotli q3, what Vercel serves', () => {
+    const { onLoad } = islandOutputs('landing');
+    const [q3 = 0, q5, q9, q11] = [3, 5, 9, 11].map((quality) => brotli(onLoad, quality));
+    console.info(`landing island: q3 ${q3} B, q5 ${q5} B, q9 ${q9} B, q11 ${q11} B`);
+    expect(LANDING_BUDGET).toBe(30_720);
+    expect(q3).toBeLessThanOrEqual(LANDING_BUDGET);
   });
 });

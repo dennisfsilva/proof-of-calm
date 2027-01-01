@@ -1,7 +1,7 @@
 // The prerender entry (ADR-0045 §6): `scripts/build.ts` builds this file with `vite build --ssr`,
 // imports the result and writes one HTML file per site page, each with the head of `head.ts` and
-// no script but the theme script on the offline page and the boot script of the holding-date, record, keep and
-// print islands. The manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
+// no script but the theme script on the offline page and the boot script of the holding-date, record, keep, print and
+// landing islands. The manifest comes from the same build (ADR-0033). The public Learn, country, holding-date and record pages live under /en/
 // and render at the build's day (ADR-0045 Deviations of 2026-11-15); the record and keep pages also live under /pt/ in
 // pt-PT, each page's prefix giving its language (ADR-0045 Deviations of 2026-12-09). `/` is the English record page in
 // place, without a canonical link and out of search (ADR-0045 Deviations of 2026-12-11).
@@ -271,7 +271,9 @@ const SITE_LOOK: Record<BuiltPage, Look> & Partial<Record<'guide' | 'answer-yes'
     if (data === undefined) throw new Error('the landing page renders from the loaded site data');
     const t = siteTranslator('landing', language);
     const body = <LandingPage language={language} data={data} />;
-    return { title: t('title'), description: t('description'), look: 'site', page: 'landing', body };
+    const { boot, entries } = data.islands ?? {};
+    const island = boot !== undefined && entries?.landing !== undefined && { island: { boot, entry: entries.landing } };
+    return { title: t('title'), description: t('description'), look: 'site', page: 'landing', body, ...island };
   },
   pricing: (language) => {
     const description = siteTranslator('pricing', language)('description');

@@ -13,11 +13,11 @@ import { keepCountries } from './record-keep';
 /**
  * What `scripts/bundle-islands.ts` built: the boot script's fixed text (`BOOT_SCRIPT`, hashed in the CSP) and each
  * island's URL, which the boot script loads from its `data-entry`. Without them their pages are static. `print` is
- * What to keep's; `keep` belongs to "Keep this record".
+ * What to keep's, `keep` belongs to "Keep this record" and `landing` to the landing page.
  */
 export type SiteIslands = {
   boot: string;
-  entries: { 'holding-date': string; record: string; keep?: string; print?: string };
+  entries: { 'holding-date': string; record: string; keep?: string; print?: string; landing?: string };
 };
 
 /** What the public pages read: every Learn module, every listed country at the build's day, the record page's coins, and that day. */

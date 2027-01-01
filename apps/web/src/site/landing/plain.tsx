@@ -44,7 +44,7 @@ function Ages({ language, today }: { language: PageLanguage; today: CalendarDate
         <Row
           key={date}
           lead={<AgeBand age={age} longest={longest} />}
-          title={ageText(worth, age)}
+          title={<span data-since={date}>{ageText(worth, age)}</span>}
           under={day(date)}
           value={format.money(paid, 'EUR')}
           className="print:break-inside-avoid"

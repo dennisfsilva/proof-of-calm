@@ -95,6 +95,7 @@
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.95 }],
             "categories:accessibility": ["error", { "minScore": 1 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 30720 }],
             "errors-in-console": ["error", { "maxLength": 0 }]
           }
         },

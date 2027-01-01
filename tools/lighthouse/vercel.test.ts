@@ -187,8 +187,13 @@ describe('vercelConfig', () => {
       'categories:accessibility': ['error', { minScore: 1 }],
       'resource-summary:script:size': ['error', { maxNumericValue: 12288 }],
     });
-    // The landing page and a legal page have no script to hold to a budget.
-    expect(assertionsOf('/en$')).toEqual(assertionsOf('/risk$'));
+    // The landing page's island has room for the parts that move on it (docs/ENGINEERING.md §4).
+    expect(assertionsOf('/en$')).toEqual({
+      'categories:performance': ['error', { minScore: 0.95 }],
+      'categories:accessibility': ['error', { minScore: 1 }],
+      'resource-summary:script:size': ['error', { maxNumericValue: 30720 }],
+    });
+    // A legal page has no script to hold to a budget.
     expect(assertionsOf('/risk$')).toEqual({
       'categories:performance': ['error', { minScore: 0.95 }],
       'categories:accessibility': ['error', { minScore: 1 }],

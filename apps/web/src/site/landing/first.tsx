@@ -14,9 +14,11 @@ import { Motto } from '../frame';
 import { longDate } from '../long-date';
 import { unbroken } from '../long-text';
 import { together, whole } from '../page';
+import { AgeWords } from './age-words';
 
 // The first screen of the landing page (docs/UX.md §3): what it is, one button, and eleven years of a sample's purchases
-// to the end of the window, one of them raised and spoken of. Every age is counted to the day of the build.
+// to the end of the window, one of them raised and spoken of. Every age is counted to the day of the build, and the
+// one in the sentence again to the reader's day, by the page's script (islands/landing-today.ts).
 
 /** The purchase that stands up, by its day, as drawn. */
 const RAISED = '2020-03-13';
@@ -78,7 +80,12 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
       <div className="mt-2 flex grow flex-col">
         <p className="grid px-pad pb-1.25 text-[length:1rem] leading-5.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:gap-x-2 min-[56.25rem]:pb-2 min-[56.25rem]:text-[1.0625rem] min-[56.25rem]:leading-6.5 not-print:motion-safe:[&>.is-one]:animate-tell">
           <span>{t.rich('first.each', { piece: whole })}</span>{' '}
-          <b className="is-one font-strong">{t('first.age', { age: stripeText(worth, format, raised, today).age })}</b>{' '}
+          <b className="is-one font-strong">
+            {t.rich('first.age', {
+              age: stripeText(worth, format, raised, today).age,
+              since: (age) => <span data-since={date}>{age}</span>,
+            })}
+          </b>{' '}
           <span className="is-one">
             {Children.map(t.rich('first.bought', { ...purchase, piece: whole }), (part) =>
               typeof part === 'string' ? unbroken(part) : part,
@@ -104,6 +111,7 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
           }
         />
       </div>
+      <AgeWords language={language} />
     </div>
   );
 }
