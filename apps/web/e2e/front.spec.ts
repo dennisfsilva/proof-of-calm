@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { type PageLanguage, pageLink } from '../lib/site/pages';
-import { onManySheets, tornHeadings } from './sheets';
+import { onManySheets, printed, tornHeadings } from './sheets';
 import { brokenWords, cspViolations, recordCspViolations, test } from './support';
 
 // The landing page (docs/UX.md §3), in each language the table of pages has it built in. Here: what a visit asks for,
@@ -954,6 +954,42 @@ test.describe('the landing page’s plain parts and its end', () => {
         if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
       });
       expect(torn).toEqual([]);
+    });
+
+    test(`${path}: a window of any width prints the same sheets, also while a stripe is read`, async ({
+      page,
+      browserName,
+    }) => {
+      // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on WebKit, not a disabled test
+      test.skip(browserName !== 'chromium', 'only Chromium prints to a file');
+      const first = page.locator('main > :has(h1)');
+      const sheetsFrom = async (width: number, format: string, read: boolean) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        // What the script lays over each strip is as wide as the window, and a sheet is not.
+        for (const strip of await page.locator('[data-slot="strip"]:has(+ template)').all())
+          if (await strip.isVisible()) await expect(strip.locator('li > button').first()).toBeAttached();
+        if (read) {
+          // By a mouse: after the keys the focus stays, and its ring is printed as a part of its own.
+          const list = await first.locator('[data-slot="strip-list"]').boundingBox();
+          const [x, y, wide] = [list?.x ?? 0, list?.y ?? 0, list?.width ?? 0];
+          await expect(async () => {
+            await page.mouse.move(x + wide * 0.6, y + 40);
+            await page.mouse.move(x + wide * 0.5, y + 40);
+            await expect(first.locator('[data-said]')).toBeVisible({ timeout: 500 });
+          }).toPass();
+        }
+        return printed(page, { format }, '0.4in');
+      };
+      for (const format of ['A4', 'Letter']) {
+        const narrow = await sheetsFrom(390, format, false);
+        expect(Math.max(...narrow.flatMap(({ sheets }) => sheets)), format).toBeGreaterThan(1);
+        for (const read of [false, true])
+          expect(await sheetsFrom(1280, format, read), `${format}, ${read ? 'a stripe is read' : 'at rest'}`).toEqual(
+            narrow,
+          );
+      }
     });
 
     test(`${path}: on paper the words in a coloured field have room at its left, and the headings keep their place`, async ({

@@ -25,9 +25,12 @@ import { TextLink } from './text-link';
 /** Each of the raised stripe's two bars while none is raised. */
 const REST: Shape = { tag: 'rect', attrs: {} };
 
-/** The look of every link and button in the list, said once for all of them: a page can hold hundreds. */
+/**
+ * The look of every link and button in the list, said once for all of them: a page can hold hundreds. On paper each covers
+ * the list again: the script's px are the window's, and past the edge of a sheet they make Chromium print the page smaller.
+ */
 const LINKS =
-  '*:*:pointer-events-none *:*:absolute *:*:inset-y-0 *:*:left-0 *:*:w-full *:*:overflow-hidden *:*:opacity-0 not-data-used:*:*:focus:pointer-events-auto *:*:data-over:pointer-events-auto *:*:data-over:left-0! *:*:data-over:w-full!';
+  '*:*:pointer-events-none *:*:absolute *:*:inset-y-0 *:*:left-0 *:*:w-full *:*:overflow-hidden *:*:opacity-0 not-data-used:*:*:focus:pointer-events-auto *:*:data-over:pointer-events-auto *:*:data-over:left-0! *:*:data-over:w-full! print:*:*:left-0! print:*:*:w-full!';
 
 type StripeLink = {
   /** "Bitcoin. 2 years, 11 months. Bought 3 January 2024, €1,500.00."; without the amount while hidden. */
