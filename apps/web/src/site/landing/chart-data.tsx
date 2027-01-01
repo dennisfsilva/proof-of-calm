@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { type ChartDay, chartDayWords } from '../islands/day-standing';
-import { cents, places, widestFills } from './strip-data';
+import { cents, places, sentence, widestFills } from './strip-data';
 
 // What a chart's page holds for its script (islands/landing-charts.ts): each of its days once, the ranges that take some
 // of them, the app's sentences for one day, and the room those take over the strip.
@@ -64,8 +64,8 @@ function lines(language: PageLanguage, say: string, fill?: Readonly<Record<strin
   const [before = '', bold = '', after = ''] = below.split(/<\/?b>/);
   return (
     <>
-      <div data-line="above" className="text-lead leading-6.5">
-        {places(t('dayStanding.above', { day: '{day}' }), fill)}
+      <div data-line="above" className="wrap-break-word text-lead leading-6.5">
+        {sentence(t('dayStanding.above', { day: '{day}' }), fill)}
       </div>
       {/* The figure at rest, by the same rule: more than nine letters are smaller (`figureSize` of sample.tsx). */}
       <div

@@ -1,0 +1,367 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { pageLink } from '../lib/site/pages';
+import { test } from './support';
+
+// The charts of the landing page's samples (docs/UX.md §3 and §10): a picture with a name until the page's script has
+// drawn them, and from then on a day of each is read by a finger, a mouse and the keys, in the place of the text over
+// the sample's strip, where the strip speaks too. What each day says is held by src/site/landing/chart-data.test.ts,
+// and the voices of the two by src/site/islands/readout.test.ts.
+
+const PAGES = [
+  {
+    path: pageLink('landing', 'en'),
+    names: { threeYears: 'Three years', elevenYears: 'Eleven years' },
+    label: (name: string) => `${name}: what the purchases have been worth, over time`,
+    drawn: ['€10,000', 'Jan 2024'],
+    days: {
+      // The newest day is the sample's own, so a key before it is the day before.
+      before:
+        'On 15 November 2026 it was worth €6,090.45 €104.69 less (−1.7%) than the €6,195.14 you had invested over 27 purchases.',
+      first:
+        'On 3 January 2024 it was worth €1,994.80 €5.20 less (−0.3%) than the €2,000.00 you had invested over 2 purchases.',
+      oldest:
+        'On 23 November 2015 it was worth €49.87 €0.13 less (−0.3%) than the €50.00 you had invested with one purchase.',
+    },
+    aloud: '15 November 2026. Invested €6,195.14. Value €6,090.45.',
+  },
+  {
+    path: pageLink('landing', 'pt-PT'),
+    names: { threeYears: 'Três anos', elevenYears: 'Onze anos' },
+    label: (name: string) => `${name}: o valor das compras ao longo do tempo`,
+    drawn: ['10 000 €', 'jan. 2024'],
+    days: {
+      before:
+        'A 15 de novembro de 2026 valia 6090,45 € Eram 104,69 € a menos (−1,7%) do que os 6195,14 € que tinhas investido em 27 compras.',
+      first:
+        'A 3 de janeiro de 2024 valia 1994,80 € Eram 5,20 € a menos (−0,3%) do que os 2000,00 € que tinhas investido em 2 compras.',
+      oldest:
+        'A 23 de novembro de 2015 valia 49,87 € Eram 0,13 € a menos (−0,3%) do que os 50,00 € que tinhas investido numa só compra.',
+    },
+    aloud: '15 de novembro de 2026. Investido 6195,14 €. Valor 6090,45 €.',
+  },
+] as const satisfies readonly { path: ReturnType<typeof pageLink>; [key: string]: unknown }[];
+
+type SampleName = 'threeYears' | 'elevenYears';
+const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+
+const partsOf = (page: Page, name: SampleName) => {
+  const sample = page.locator(`div[data-sample="${name}"]`);
+  return {
+    rest: sample.locator('[data-rest]'),
+    day: sample.locator('[data-said="day"]'),
+    stripe: sample.locator('[data-said="stripe"]'),
+    strip: sample.locator('[data-slot="strip-list"]'),
+    buttons: sample.locator('[data-slot="strip"] li > button'),
+    chart: sample.locator('[data-slot="worth-chart"]'),
+    picture: sample.locator('[data-slot="worth-picture"]'),
+    hand: sample.locator('[data-slot="worth-hand"]'),
+    slider: sample.locator('input[type="range"]'),
+  };
+};
+type Parts = ReturnType<typeof partsOf>;
+
+/** Who speaks over the strip: one of the three texts, and nobody else. */
+const speaks = async (parts: Parts, who: 'rest' | 'day' | 'stripe', why: string) => {
+  for (const one of ['rest', 'day', 'stripe'] as const)
+    await expect(parts[one], `${why}: ${one}`).toBeVisible({ visible: one === who });
+  // Each picture shows what is read in it, and nothing else.
+  await expect(parts.hand, `${why}: the hand on the chart`).toHaveCount(1);
+  expect(await parts.hand.evaluate((hand) => hand.hasAttribute('data-up')), `${why}: the hand`).toBe(who === 'day');
+};
+const dayRead = async ({ day }: Parts) => plain((await day.locator('[data-line]').allTextContents()).join(' '));
+const choose = async (page: Page, name: string) => {
+  await page.locator('section[aria-labelledby="h-hard"] label').filter({ hasText: name }).click();
+  // Where the page scrolls the chart under it, a mouse that stands still reads too.
+  await page.mouse.move(0, 0);
+};
+
+/** The page once its script has drawn the sample it opens with. */
+const open = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.evaluate(() => document.fonts.ready);
+  const parts = partsOf(page, 'threeYears');
+  await expect(parts.buttons.first()).toBeAttached();
+  await expect(parts.slider).toBeVisible();
+  return parts;
+};
+const boxOf = async (one: Locator) => {
+  await one.scrollIntoViewIfNeeded();
+  const box = await one.boundingBox();
+  if (!box) throw new Error('not in the window');
+  return box;
+};
+/** The middle of the strip and the middle of the chart, both in the window at once. */
+const middles = async (parts: Parts) => {
+  await parts.strip.evaluate((strip) => strip.scrollIntoView({ block: 'start' }));
+  await parts.chart.evaluate((chart) => chart.scrollIntoView({ block: 'nearest' }));
+  return Promise.all(
+    [parts.strip, parts.picture].map(async (one) => {
+      const { x = 0, y = 0, width = 0, height = 0 } = (await one.boundingBox()) ?? {};
+      return [x + width / 2, y + height / 2] as const;
+    }),
+  );
+};
+const tell = (page: Page, type: string) => page.evaluate((one) => window.dispatchEvent(new Event(one)), type);
+
+/** A touch of the screen, or the events of one where the window has none. */
+const tap = (page: Page, hasTouch: boolean, at: number, down: number) =>
+  hasTouch
+    ? page.touchscreen.tap(at, down)
+    : page.evaluate(
+        ([clientX = 0, clientY = 0]) => {
+          const touch = { clientX, clientY, pointerType: 'touch', pointerId: 7, isPrimary: true, bubbles: true };
+          const target = document.elementFromPoint(clientX, clientY);
+          for (const type of ['pointerdown', 'pointerup']) target?.dispatchEvent(new PointerEvent(type, touch));
+        },
+        [at, down],
+      );
+
+for (const { path, names, label, drawn, days, aloud } of PAGES) {
+  if (path == null) throw new Error('the landing page has no address');
+
+  test.describe(`${path} without a script`, () => {
+    test.use({ javaScriptEnabled: false });
+    test('has a chart that is a picture with a name, and no slider', async ({ page }) => {
+      await page.goto(path);
+      const { chart, slider, hand, day, rest } = partsOf(page, 'threeYears');
+      await expect(page.getByRole('img', { name: label(names.threeYears), exact: true })).toHaveCount(1);
+      await expect(chart).toBeVisible();
+      await expect(slider).toBeHidden();
+      await expect(hand).toBeHidden();
+      await expect(rest).toBeVisible();
+      expect(await day.evaluate((one) => getComputedStyle(one).display)).toBe('none');
+    });
+  });
+
+  test(`${path}: the chart is a slider with the picture's name, drawn with its words`, async ({ page }) => {
+    const { chart, slider, hand } = await open(page, path);
+    await expect(page.getByRole('slider', { name: label(names.threeYears), exact: true })).toHaveCount(1);
+    await expect(page.getByRole('img', { name: label(names.threeYears) })).toHaveCount(0);
+    for (const words of drawn)
+      await expect(chart.locator('text').filter({ hasText: words.replaceAll(' ', '\u00a0') })).toBeVisible();
+    await expect(slider).toHaveAttribute('aria-valuetext', /\d/);
+    await expect(hand).toBeHidden();
+  });
+
+  test(`${path}: a sample that nobody chose is not drawn, and is read once it is chosen`, async ({ page }) => {
+    const html = await (await page.request.get(path)).text();
+    await open(page, path);
+    const parts = partsOf(page, 'elevenYears');
+    // The script has started it: its box is no picture any more.
+    await expect(parts.chart.locator('xpath=..')).not.toHaveAttribute('role');
+    const sent = await page.evaluate(
+      (text) =>
+        new DOMParser()
+          .parseFromString(text, 'text/html')
+          .querySelector('div[data-sample="elevenYears"] [data-slot="worth-chart"]')?.innerHTML,
+      html,
+    );
+    expect(await parts.chart.innerHTML()).toBe(sent);
+    await choose(page, names.elevenYears);
+    await expect(parts.slider).toBeVisible();
+    await parts.slider.press('Home');
+    await speaks(parts, 'day', 'chosen');
+    expect(await dayRead(parts)).toBe(days.oldest);
+    await choose(page, names.threeYears);
+    await choose(page, names.elevenYears);
+    await speaks(parts, 'rest', 'after another sample');
+  });
+
+  test(`${path}: a mouse reads the day under it, and leaves the text as it was`, async ({ page }) => {
+    const parts = await open(page, path);
+    const was = await parts.rest.innerHTML();
+    const { x, y, width, height } = await boxOf(parts.picture);
+    const read = new Set<string>();
+    for (const part of [0.01, 0.5, 0.97]) {
+      await page.mouse.move(x + width * part, y + height / 2);
+      await speaks(parts, 'day', `at ${part} of the chart`);
+      read.add(await dayRead(parts));
+    }
+    expect(read.size).toBe(3);
+    await page.keyboard.press('Escape');
+    await speaks(parts, 'rest', 'after Escape, with the focus elsewhere');
+    await page.mouse.move(x + width * 0.3, y + height / 2);
+    await speaks(parts, 'day', 'when the mouse moves again');
+    await page.getByRole('heading', { level: 1 }).hover();
+    await speaks(parts, 'rest', 'once the mouse has left');
+    expect(await parts.rest.innerHTML()).toBe(was);
+  });
+
+  test(`${path}: the keys walk the days, and the slider says each as the page does`, async ({ page }) => {
+    const parts = await open(page, path);
+    await parts.slider.focus();
+    await speaks(parts, 'rest', 'the focus alone');
+    await page.keyboard.press('ArrowLeft');
+    await speaks(parts, 'day', 'a key');
+    expect(await dayRead(parts)).toBe(days.before);
+    expect(plain(await parts.slider.getAttribute('aria-valuetext'))).toBe(aloud);
+    await page.keyboard.press('Home');
+    expect(await dayRead(parts)).toBe(days.first);
+    await page.keyboard.press('Escape');
+    await speaks(parts, 'rest', 'after Escape on the slider');
+    await expect(parts.slider).toBeFocused();
+  });
+
+  test(`${path}: a finger chooses a day, and a press elsewhere puts it down`, async ({ page, hasTouch }) => {
+    const parts = await open(page, path);
+    const { x, y, width, height } = await boxOf(parts.picture);
+    await tap(page, hasTouch, x + width * 0.3, y + height / 2);
+    await speaks(parts, 'day', 'after a tap');
+    const one = await dayRead(parts);
+    await tap(page, hasTouch, x + width * 0.7, y + height / 2);
+    await expect.poll(() => dayRead(parts)).not.toBe(one);
+    await speaks(parts, 'day', 'after the next tap');
+    await tap(page, hasTouch, x + width / 2, y - 30);
+    await speaks(parts, 'rest', 'after a tap elsewhere');
+  });
+
+  test(`${path}: a strip and its chart speak one at a time, whichever is read and however`, async ({
+    page,
+    hasTouch,
+  }) => {
+    const parts = await open(page, path);
+    const [strip = [0, 0], chart = [0, 0]] = await middles(parts);
+    /** How often the text at rest has come back. */
+    const back = await parts.rest.evaluateHandle((rest) => {
+      const seen = { times: 0 };
+      new MutationObserver((changes) => {
+        for (const { oldValue } of changes)
+          if (oldValue?.includes('invisible') && !rest.classList.contains('invisible')) seen.times++;
+      }).observe(rest, { attributeFilter: ['class'], attributeOldValue: true });
+      return seen;
+    });
+    const hover = ([x, y]: readonly [number, number]) => page.mouse.move(x, y);
+    const press = ([x, y]: readonly [number, number]) => tap(page, hasTouch, x, y);
+    const aside = [strip[0], Math.max(strip[1], chart[1]) + 2000] as const;
+
+    for (const [way, go] of [
+      ['a press', press],
+      ['a mouse', hover],
+    ] as const) {
+      await go(strip);
+      await speaks(parts, 'stripe', `${way} on the strip`);
+      await go(chart);
+      await speaks(parts, 'day', `${way} on the chart after it`);
+      await go(strip);
+      await speaks(parts, 'stripe', `${way} on the strip again`);
+      await page.keyboard.press('Escape');
+      await speaks(parts, 'rest', `Escape after ${way}`);
+    }
+    await hover(aside);
+
+    // The focus stays on a stripe, and a mouse reads the chart.
+    await parts.buttons.nth(5).evaluate((one) => one.focus({ preventScroll: true }));
+    await speaks(parts, 'stripe', 'the focus on a stripe');
+    await hover(chart);
+    await speaks(parts, 'day', 'a mouse on the chart');
+    const before = await back.evaluate(({ times }) => times);
+    await hover([chart[0], 1]);
+    await speaks(parts, 'rest', 'the mouse has left the chart');
+    await expect(parts.buttons.nth(5)).toBeFocused();
+    expect((await back.evaluate(({ times }) => times)) - before, 'the text at rest comes back once').toBe(1);
+    await page.keyboard.press('ArrowRight');
+    await speaks(parts, 'stripe', 'the next key');
+
+    // And the other way about.
+    await parts.slider.evaluate((one: HTMLInputElement) => one.focus({ preventScroll: true }));
+    await page.keyboard.press('ArrowLeft');
+    await speaks(parts, 'day', 'a key on the chart');
+    const [again = [0, 0]] = await middles(parts);
+    await hover(again);
+    await speaks(parts, 'stripe', 'a mouse on the strip');
+    await hover([again[0], 1]);
+    await speaks(parts, 'rest', 'the mouse has left the strip');
+    await page.keyboard.press('ArrowLeft');
+    await speaks(parts, 'day', 'the next key on the chart');
+  });
+
+  test(`${path}: no day moves what stands under it`, async ({ page }) => {
+    test.slow();
+    for (const width of [360, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, path);
+      // Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there.
+      await page.evaluate(() => {
+        for (const one of document.querySelectorAll<HTMLElement>('[data-readout]')) one.style.letterSpacing = '0.5px';
+      });
+      for (const name of ['threeYears', 'elevenYears'] as const) {
+        await choose(page, names[name]);
+        const { slider } = partsOf(page, name);
+        await expect(slider).toBeVisible();
+        const { moved, wide, read } = await slider.evaluate((input: HTMLInputElement) => {
+          const sample = input.closest('[data-sample]');
+          const readout = sample?.querySelector<HTMLElement>('[data-readout]');
+          const lines = sample?.querySelector('[data-said="day"]');
+          const strip = sample?.querySelector('[data-slot="strip"]');
+          if (!readout || !lines || !strip) throw new Error('no readout');
+          const top = () => strip.getBoundingClientRect().top - readout.getBoundingClientRect().top;
+          const start = top();
+          const [moved, wide] = [new Set([0]), new Set<string>()];
+          let read = 0;
+          const last = Number(input.max);
+          for (let at = 0; ; at = Math.min(at + 10, last)) {
+            input.value = String(at);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            if (!lines.classList.contains('invisible')) read++;
+            moved.add(Math.round(top() - start));
+            if (lines.scrollWidth > lines.clientWidth + 1) wide.add(lines.textContent ?? '');
+            if (at === last) return { moved: [...moved], wide: [...wide], read };
+          }
+        });
+        expect({ moved, wide }, `${name} at ${width} px`).toEqual({ moved: [0], wide: [] });
+        expect(read, `${name}: days read`).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  test(`${path}: paper gets the chart for any width, with no day and no ring, and the screen gets it back`, async ({
+    page,
+  }) => {
+    const parts = await open(page, path);
+    const html = await (await page.request.get(path)).text();
+    /** Every line, shape and word of the chart. The hand is none of them: nobody sees it at rest. */
+    const shapes = (from: string | null = null) =>
+      page.evaluate(
+        ([text]) => {
+          const root = text === null ? document : new DOMParser().parseFromString(text ?? '', 'text/html');
+          const chart = root.querySelector('div[data-sample="threeYears"] [data-slot="worth-chart"] svg');
+          return Array.from(chart?.querySelectorAll('*') ?? [])
+            .filter((one) => !one.closest('[data-slot="worth-hand"]'))
+            .map(({ tagName, attributes, children, textContent }) => [
+              tagName,
+              children.length === 0 ? textContent : '',
+              ...Array.from(attributes, ({ name, value }) => `${name}=${value}`).toSorted(),
+            ]);
+        },
+        [from],
+      );
+    const outline = () => parts.picture.evaluate((one) => getComputedStyle(one).outlineStyle);
+    const [sent, screen] = [await shapes(html), await shapes()];
+    expect(screen).not.toEqual(sent);
+    await parts.slider.focus();
+    await page.keyboard.press('ArrowLeft');
+    await speaks(parts, 'day', 'a day is read');
+    expect(await outline(), 'the ring of the keys').toBe('solid');
+
+    await tell(page, 'beforeprint');
+    await page.emulateMedia({ media: 'print' });
+    await speaks(parts, 'rest', 'on paper');
+    const paper = await shapes();
+    const numbers = (drawing: string[][]) =>
+      JSON.stringify(drawing)
+        .match(/\d+(\.\d+)?/g)
+        ?.map(Number) ?? [];
+    const words = (drawing: string[][]) => JSON.stringify(drawing).replace(/\d+(\.\d+)?/g, '');
+    expect(words(paper)).toBe(words(sent));
+    // The script has a day in cents and its shades in thousandths, and each place in the drawing is a tenth of a unit.
+    const [drawn, server] = [numbers(paper), numbers(sent)];
+    expect(Math.max(...drawn.map((one, at) => Math.abs(one - (server[at] ?? Number.NaN))))).toBeLessThan(0.35);
+    expect(await outline(), 'no ring on paper').toBe('none');
+    await tell(page, 'afterprint');
+    await page.emulateMedia({ media: null });
+    await expect.poll(async () => JSON.stringify(await shapes()) === JSON.stringify(screen)).toBe(true);
+    await speaks(parts, 'rest', 'after paper');
+    await page.keyboard.press('ArrowLeft');
+    await speaks(parts, 'day', 'a key again');
+  });
+}

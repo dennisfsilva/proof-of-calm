@@ -113,6 +113,8 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
         [...document.querySelectorAll('main *')]
           .filter((one) => !one.closest('[data-slot="strip-list"], [data-slot="strip"] svg, template'))
           .filter((one) => !one.closest('.is-one, #tried-words'))
+          // Drawn again in a box that stays, by landing-charts.ts (landing-charts.spec.ts).
+          .filter((one) => !one.closest('[data-slot="worth-picture"] > *'))
           .map((one) => {
             const { left, top, width, height } = one.getBoundingClientRect();
             return `${one.tagName} ${[left, top + window.scrollY, width, height].map(Math.round).join(' ')}`;
