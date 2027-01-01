@@ -522,17 +522,19 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   row, as at large text, six stand three and three, five three and two, four two and two. It suits words as short as
   "5Y".
 - **TextField**: one field for a text, an amount or a date: the label, the box, the error, then the note. The box is
-  `min-h-action` high with `text-body`, and while it has the focus its border turns `ink` with a line of 1.5 px close
-  round it, in place of the ring of §6. Its `id` names the parts too: `<id>-words`, `<id>-error` and `<id>-note`. The
-  error's place is always in the markup, hidden while empty, and `aria-invalid` alone draws a wrong field, with a
-  thicker `ink` border and no other colour; so a page without React needs only to write the words and set that
-  attribute. Over a date stands the day in words, which the caller writes; the browser's own field shows while it is
-  empty, and while it has the focus where a pointer can hover. On a page without React the server leaves the words
-  empty and the script writes them, at load and at each change: words from the server would stay when somebody changes
-  the day before the script runs. The words leave the browser's calendar button free, but not in a window under 372 px,
-  where they need the place. They wrap and the box grows with them, and the room for the button grows with large text
-  only as the button does. With text at 200 % and two fields side by side on a phone, a long month is wider than its
-  place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
+  `min-h-action` high with `text-body`. Its padding of 14 px at the sides grows with the text, but not past 6 % of the
+  box, or Chromium cuts the first digit of its own date in a narrow one. While it has the focus its border turns `ink`
+  with a line of 1.5 px close round it, in place of the ring of §6. Its `id` names the parts too: `<id>-words`,
+  `<id>-error` and `<id>-note`. The error's place is always in the markup, hidden while empty, and `aria-invalid`
+  alone draws a wrong field, with a thicker `ink` border and no other colour; so a page without React needs only to
+  write the words and set that attribute. Over a date stands the day in words, which the caller writes; the browser's
+  own field shows while it is empty, and while it has the focus where a pointer can hover. On a page without React the
+  server leaves the words empty and the script writes them, at load and at each change: words from the server would
+  stay when somebody changes the day before the script runs. The words leave the browser's calendar button free, but
+  not in a window under 372 px, where they need the place. They wrap and the box grows with them, and the room for the
+  button grows with large text only as the button does. With text at 200 % and two fields side by side on a phone, a
+  long month is wider than its place, so there the caller passes a short day: '3 dez. 2026' keeps every word whole in
+  a cell of 162 px or more.
 - **Mark**: the four stripes of `docs/BRAND.md` §4 at any size, with nothing drawn between them and nothing read out.
 - **Strip**: the purchases still held, one stripe each, the oldest at the left, with the `line` that explains it. Above
   400 purchases a stripe is a month (`docs/DOMAIN.md` §3.16): its name says the month and how many purchases, and it

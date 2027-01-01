@@ -396,6 +396,51 @@ export const LargeText: Story = {
   },
 };
 
+/** What a date in digits leaves free between the left padding and the browser's calendar: less than nothing is a cut. */
+const spare = (field: HTMLElement, digits: string) => {
+  const { fontFamily, fontSize, fontWeight, letterSpacing, paddingLeft, borderLeftWidth } = getComputedStyle(field);
+  const text = document.createElement('span');
+  text.textContent = digits;
+  Object.assign(text.style, { position: 'absolute', fontFamily, fontSize, fontWeight, letterSpacing });
+  field.after(text);
+  const { width } = text.getBoundingClientRect();
+  text.remove();
+  const start = Number(paddingLeft.replace('px', '')) + Number(borderLeftWidth.replace('px', ''));
+  return field.getBoundingClientRect().width - start - calendarOf(field) - width;
+};
+
+// The landing page's field at 320 px with text at 200 %. Too narrow a box cuts the first digit of the browser's own
+// date, and "31/12/2026" then reads as another real day. At the usual text size the padding is the drawing's.
+export const OwnDateAtLargeText: Story = {
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <div className="flex flex-col gap-stack-lg">
+      <div className="w-[240px]">
+        <DayField id="bought" starts="2026-12-31" />
+      </div>
+      <div className="w-[171px]">
+        <TextField id="half" label="Half a row" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const field = canvas.getByLabelText('The day you bought');
+    const half = canvas.getByLabelText('Half a row');
+    for (const each of [field, half]) await expect(getComputedStyle(each).paddingLeft).toBe('14px');
+    for (const size of ['100%', '150%', '200%']) {
+      document.documentElement.style.fontSize = size;
+      await expect(spare(field, '31/12/2026'), size).toBeGreaterThan(10);
+      // The words begin where the browser's own text does.
+      const [box, words] = [field.getBoundingClientRect(), wordsOf(field).getBoundingClientRect()];
+      const { paddingLeft, borderLeftWidth } = getComputedStyle(field);
+      const start = [paddingLeft, borderLeftWidth].reduce((sum, length) => sum + Number(length.replace('px', '')), 0);
+      await expect(words.left - box.left, size).toBeCloseTo(start, 0);
+    }
+  },
+};
+
 export const LongError: Story = {
   render: () => (
     <div data-testid="column" className="w-[280px]">
