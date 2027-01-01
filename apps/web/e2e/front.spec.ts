@@ -543,6 +543,8 @@ test.describe('the samples on a hard day', () => {
 test.describe('with one date', () => {
   /** Ages of every length of the large line, each with its part of the field (src/site/landing/answer.tsx). */
   const AGES = [
+    'hoje',
+    'today',
     '1 day',
     '1 dia',
     '1 year',
@@ -555,6 +557,7 @@ test.describe('with one date', () => {
     '11 months',
   ];
   const PARTS: Readonly<Record<number, string>> = {
+    4: '36cqi',
     5: '31.2cqi',
     6: '26cqi',
     7: '22.2cqi',
@@ -569,11 +572,7 @@ test.describe('with one date', () => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const part = page.locator('section[aria-labelledby="h-date"]');
-      const [title, lead, field] = [
-        part.locator('h2'),
-        part.locator('h2 + div'),
-        part.locator('h2 + div + div > div').first(),
-      ];
+      const [title, lead, field] = [part.locator('h2'), part.locator('h2 + div'), part.locator('[data-bought]')];
       const box = async (of: typeof part) => {
         const { x, y, width, height } = (await of.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
         return { left: x, right: x + width, top: y, bottom: y + height, height };
@@ -666,7 +665,7 @@ test.describe('with one date', () => {
     test(`${path}: the field is printed with its shade, so the light words on it are read`, async ({ page }) => {
       await page.goto(path);
       await page.emulateMedia({ media: 'print' });
-      const field = page.locator('section[aria-labelledby="h-date"] h2 + div + div > div').first();
+      const field = page.locator('[data-bought]');
       await expect(field).toHaveCSS('print-color-adjust', 'exact');
       await expect(field).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     });
