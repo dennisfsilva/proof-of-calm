@@ -104,7 +104,7 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const headings = page.locator('main :is(h1, h2)');
-    await expect(headings).toHaveCount(4);
+    await expect(headings).toHaveCount(7);
     for (const { widths, sizes } of [
       { widths: [320, 360, 390, 430], sizes: ['100%', '200%'] },
       { widths: [900, 1024, 1133, 1280], sizes: ['150%', '175%', '200%'] },
@@ -153,7 +153,7 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
         return (element.matches('svg') ? element : drawn).getBoundingClientRect().x;
       }),
     );
-    expect(headings).toHaveLength(3);
+    expect(headings).toHaveLength(6);
     for (const heading of headings)
       expect(Math.abs(heading - brand), 'on paper the text starts where the mark does').toBeLessThanOrEqual(1);
   });
@@ -460,6 +460,194 @@ test.describe('with one date', () => {
       const field = page.locator('section[aria-labelledby="h-date"] h2 + div + div > div').first();
       await expect(field).toHaveCSS('print-color-adjust', 'exact');
       await expect(field).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    });
+  }
+});
+
+// What the app will do, where the record stays, who makes it, and the end (src/site/landing/plain.tsx and end.tsx).
+test.describe('the landing page’s plain parts and its end', () => {
+  const LARGEST: Record<PageLanguage, { age: string; paid: string }> = {
+    en: { age: '8 years, 11 months', paid: '€1,500.00' },
+    'pt-PT': { age: '8 anos e 11 meses', paid: '1500,00\u00a0€' },
+  };
+  const WIDTHS = [
+    { widths: [320, 360, 390, 430], sizes: ['100%', '200%'] },
+    { widths: [900, 1024, 1280], sizes: ['100%', '150%', '200%'] },
+  ];
+  const plain = (page: Page) => page.locator('section[aria-labelledby="h-plain"]');
+  const end = (page: Page) => page.locator('main > :last-child');
+
+  /** Where the words of an element are drawn: their outer edges, and how many lines they take. */
+  const words = (element: Element) => {
+    const drawn = document.createRange();
+    drawn.selectNodeContents(element);
+    const boxes = [...drawn.getClientRects()].filter(({ width }) => width > 0);
+    return {
+      left: Math.min(...boxes.map(({ left }) => left)),
+      right: Math.max(...boxes.map(({ right }) => right)),
+      lines: new Set(boxes.map(({ top, bottom }) => Math.round((top + bottom) / 2))).size,
+    };
+  };
+
+  for (const { path, language } of FRONTS) {
+    test(`${path}: each purchase fits its row at the longest age and the largest sum there can be`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const rows = plain(page).getByRole('listitem');
+      await expect(rows).toHaveCount(6);
+      await rows.nth(1).evaluate((row, { age, paid }) => {
+        const [title, value] = row.querySelectorAll('.font-strong > span');
+        if (!title || !value) throw new Error('a row without its age and its sum');
+        title.textContent = age;
+        value.textContent = paid;
+      }, LARGEST[language]);
+      for (const { widths, sizes } of WIDTHS)
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const size of sizes) {
+            const at = `${width} px with the text at ${size}`;
+            await textAt(page, size);
+            const spaces = await rows.evaluateAll((items) =>
+              items.map((row) => {
+                const [title, value] = [...row.querySelectorAll('.font-strong > span')].map((part) => {
+                  const drawn = document.createRange();
+                  drawn.selectNodeContents(part);
+                  return { lines: drawn.getClientRects().length, box: drawn.getBoundingClientRect() };
+                });
+                if (!title || !value) throw new Error('a row without its age and its sum');
+                const beside = Math.abs(title.box.top - value.box.top) < 4;
+                return {
+                  age: title.lines,
+                  sum: value.lines,
+                  beside,
+                  // Beside the age, the space between the two; under it, what the sum leaves of the row.
+                  room: value.box.left - (beside ? title.box.right : row.getBoundingClientRect().left),
+                  over: value.box.right - row.getBoundingClientRect().right,
+                };
+              }),
+            );
+            for (const { age, sum, beside, room, over } of spaces) {
+              expect(sum, `a sum on one line at ${at}`).toBe(1);
+              if (size === '100%') expect(age, `an age on one line at ${at}`).toBe(1);
+              if (size === '100%' && width !== 900) expect(beside, `a sum beside its age at ${at}`).toBe(true);
+              expect(room, `room before the sum at ${at}`).toBeGreaterThanOrEqual(6);
+              expect(over, `no sum past its row at ${at}`).toBeLessThanOrEqual(0.5);
+            }
+          }
+        }
+    });
+
+    test(`${path}: the end keeps its two lines with room to spare, and no sentence is larger than its heading`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const field = end(page).locator('> :first-child');
+      const say = field.locator('p');
+      const when = end(page).locator('> :last-child > p').first();
+      for (const { widths, sizes } of WIDTHS)
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const size of sizes) {
+            const at = `${width} px with the text at ${size}`;
+            await textAt(page, size);
+            expect(await sideways(page), `nothing sideways at ${at}`).toBeLessThanOrEqual(0);
+            for (const line of [say, when]) {
+              const { right, lines: taken } = await line.evaluate(words);
+              const edge = await line.evaluate((p) => {
+                const column = p.parentElement as HTMLElement;
+                return (
+                  column.getBoundingClientRect().right - Number(getComputedStyle(column).paddingRight.replace('px', ''))
+                );
+              });
+              // The day on one line may take a second where letters are wider; a line of two has nowhere to go.
+              if (taken > 1) expect(edge - right, `room at the end of a line at ${at}`).toBeGreaterThanOrEqual(6);
+              if (line === say) expect(taken, `two lines at ${at}`).toBe(2);
+              else expect(taken, `at most two lines at ${at}`).toBeLessThanOrEqual(2);
+            }
+            const box = await field.boundingBox();
+            expect(box?.x, `the field starts at the page's edge at ${at}`).toBe(0);
+            const fontSize = (element: Element) => Number(getComputedStyle(element).fontSize.replace('px', ''));
+            for (const part of ['h-private', 'h-maker']) {
+              const section = page.locator(`section[aria-labelledby="${part}"]`);
+              const heading = await section.locator('h2').evaluate(fontSize);
+              const large = await section.locator('p').first().evaluate(fontSize);
+              expect(large, `the first sentence under ${part} is no larger than it at ${at}`).toBeLessThanOrEqual(
+                heading,
+              );
+            }
+          }
+        }
+    });
+
+    test(`${path}: no smaller heading and no button breaks a word, and each link is 44 px high`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const parts = page.locator('main h3, main > :last-child > div > p:not(a + p), main > :last-child a');
+      expect(await parts.count()).toBeGreaterThanOrEqual(10);
+      const widen = (elements: Element[], by: string) => {
+        for (const element of elements as HTMLElement[]) {
+          element.style.letterSpacing = '';
+          if (by)
+            element.style.letterSpacing = `calc(${getComputedStyle(element).letterSpacing.replace('normal', '0px')} + ${by})`;
+        }
+      };
+      for (const { widths, sizes } of WIDTHS)
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const size of sizes) {
+            const at = `${width} px with the text at ${size}`;
+            await textAt(page, size);
+            expect(await parts.evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+            await parts.evaluateAll(widen, '0.5px');
+            expect(await parts.evaluateAll(brokenWords), `nor with wider letters at ${at}`).toEqual([]);
+            await parts.evaluateAll(widen, '');
+          }
+        }
+      await textAt(page, '100%');
+      const links = page.locator('main > section:not(:has(h1)) a, main > :last-child a');
+      for (const link of await links.all()) {
+        const box = await link.boundingBox();
+        const name = await link.textContent();
+        expect(box?.height, `the height of «${name}»`).toBeGreaterThanOrEqual(44);
+        expect(box?.width, `the width of «${name}»`).toBeGreaterThanOrEqual(44);
+      }
+    });
+
+    test(`${path}: two columns on a computer, one with larger text, and nothing tinted or cut on paper`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await textAt(page, '100%');
+      const box = async (at: string) => {
+        const found = await page.locator(at).first().boundingBox();
+        if (!found) throw new Error(`nothing drawn at ${at}`);
+        return found;
+      };
+      const PLAIN = 'section[aria-labelledby="h-plain"]';
+      const heading = await box('#h-plain');
+      const sample = await box(`${PLAIN} ul`);
+      const text = await box(`${PLAIN} > :last-child`);
+      // The sample follows its heading and the four answers start at the heading's height, whichever column is taller.
+      expect(sample.y - heading.y - heading.height, 'the sample under its heading').toBeLessThan(80);
+      expect(Math.abs(text.y - heading.y), 'the answers beside the heading').toBeLessThanOrEqual(1);
+      expect(text.x).toBeGreaterThan(sample.x + sample.width);
+      const day = await box('main > :last-child > :last-child');
+      const field = await box('main > :last-child > :first-child');
+      expect(day.x, 'the day beside the field').toBeGreaterThanOrEqual(field.x + field.width - 1);
+      await textAt(page, '200%');
+      const under = await box(`${PLAIN} > :last-child`);
+      expect(under.y, 'one column with the text at 200%').toBeGreaterThan((await box(`${PLAIN} ul`)).y);
+      await textAt(page, '100%');
+      await page.emulateMedia({ media: 'print' });
+      const cuts = await plain(page)
+        .getByRole('listitem')
+        .evaluateAll((rows) => rows.map((row) => getComputedStyle(row).breakInside));
+      expect(cuts).toEqual(Array(6).fill('avoid'));
     });
   }
 });
