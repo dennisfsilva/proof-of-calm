@@ -869,14 +869,14 @@ meet. In the header the link of the page being read is in ink at 650; in the foo
 `aria-current="page"`. A link appears when its page is built, on every page that has its row. A row shows only at a
 width where one of its links does.
 A page with no address in the other language links none. Risk, Contact and Privacy always stand in the foot. On paper
-only the mark and the name stay of the two, and all text is in ink. On the landing page, Pricing, Help and About the
-page's address without `https://` stands there too, small and in ink, at the right end of the name's row and on the line
-of its letters (`source`). It makes the row no higher, so it costs no sheet there. Where larger text leaves no room for
-both, it goes under the name, and on an upright A5 that line can cost a sheet. It is not displayed on a screen, so no
-screen reader meets it. What to keep and the legal pages have none. About leaves its links to Terms and Risk off the
-paper, and its way to the privacy notice, as on the landing page, takes the room of its line there. The room over a part
-of Pricing is a margin, which a browser drops where a new sheet begins; 4 px of it stay, for the accent of «É justo
-perguntar».
+only the mark and the name stay of the two, and all text is in ink. On the landing page, Pricing, the guide to tax, Help
+and About the page's address without `https://` stands there too, small and in ink, at the right end of the name's row
+and on the line of its letters (`source`). In the row it makes nothing higher, so it costs no sheet there. Where there is
+no room for both, with larger text or, for the guide's longer address in English, on an upright A5 with wide margins, it
+goes under the name, and on an upright A5 that line can cost a sheet. It is not displayed on a screen, so no screen
+reader meets it. What to keep and the legal pages have none. About leaves its links to Terms and Risk off the paper, and
+its way to the privacy notice, as on the landing page, takes the room of its line there. The room over a part of Pricing
+is a margin, which a browser drops where a new sheet begins; 4 px of it stay, for the accent of «É justo perguntar».
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice

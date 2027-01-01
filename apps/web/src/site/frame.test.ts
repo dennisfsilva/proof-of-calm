@@ -220,6 +220,8 @@ describe('the frame of the public site', () => {
     };
     expect(line('landing', 'en', true)).toBe('proofofcalm.com/en');
     expect(line('landing', 'pt-PT', true)).toBe('proofofcalm.com/pt');
+    expect(line('guide', 'en', true)).toBe('proofofcalm.com/en/crypto-tax-portugal');
+    expect(line('guide', 'pt-PT', true)).toBe('proofofcalm.com/pt/irs-cripto');
     expect(line('help', 'en', true)).toBe('proofofcalm.com/en/help');
     expect(line('help', 'pt-PT', true)).toBe('proofofcalm.com/pt/ajuda');
     expect(line('about', 'en', true)).toBe('proofofcalm.com/en/about');
