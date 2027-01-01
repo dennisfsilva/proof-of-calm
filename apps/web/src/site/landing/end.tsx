@@ -19,6 +19,8 @@ const BESIDE =
 /** The first sentence of a part: what somebody takes from it who reads no further. */
 const LARGE =
   'text-pretty font-serif text-[length:min(1.3125rem,10vw)] leading-[1.38] tracking-[-0.014em] min-[56.25rem]:text-[length:min(1.6875rem,10vw)] min-[56.25rem]:leading-[1.32]';
+/** The sentence straight under it, in the size of running text. */
+const UNDER = 'mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead';
 
 function Topic({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
@@ -35,7 +37,8 @@ function Private({ language }: { language: PageLanguage }) {
     <Part id="h-private" title={t('private.title')}>
       <div className={BESIDE}>
         <p className={LARGE}>{t('private.p1')}</p>
-        <div className="mt-5 grid gap-4.5 min-[56.25rem]:@min-[49rem]/page:mt-7 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-12">
+        <p className={UNDER}>{t('private.p2')}</p>
+        <div className="mt-6 grid gap-4.5 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-12">
           <Topic title={t('private.leaves')}>
             <WhatLeaves page="landing" language={language} />
           </Topic>
@@ -55,7 +58,7 @@ function Maker({ language }: { language: PageLanguage }) {
     <Part id="h-maker" title={t('maker.title')}>
       <div className={BESIDE}>
         <p className={LARGE}>{t('maker.p1')}</p>
-        <p className="mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead">{t('maker.p2')}</p>
+        <p className={UNDER}>{t('maker.p2')}</p>
         {about && (
           <p className="mt-3.5">
             {/* Room at the sides makes a short word a target of 44 px in both directions. */}

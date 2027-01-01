@@ -489,6 +489,21 @@ test.describe('the landing page’s plain parts and its end', () => {
     };
   };
 
+  /** What is seen between the large sentence, the one under it and the first line after both. */
+  const spacesBetween = (column: Element) => {
+    const [large, under, after] = [...column.children].map((part) => {
+      const drawn = document.createRange();
+      drawn.selectNodeContents(part.querySelector('h3, a') ?? part);
+      const boxes = [...drawn.getClientRects()];
+      return {
+        top: Math.min(...boxes.map(({ top }) => top)),
+        bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+      };
+    });
+    if (!large || !under || !after) throw new Error('a part without its two sentences and what follows them');
+    return [under.top - large.bottom, after.top - under.bottom];
+  };
+
   for (const { path, language } of FRONTS) {
     test(`${path}: each purchase fits its row at the longest age and the largest sum there can be`, async ({
       page,
@@ -570,6 +585,7 @@ test.describe('the landing page’s plain parts and its end', () => {
             const box = await field.boundingBox();
             expect(box?.x, `the field starts at the page's edge at ${at}`).toBe(0);
             const fontSize = (element: Element) => Number(getComputedStyle(element).fontSize.replace('px', ''));
+            const spaces: number[][] = [];
             for (const part of ['h-private', 'h-maker']) {
               const section = page.locator(`section[aria-labelledby="${part}"]`);
               const heading = await section.locator('h2').evaluate(fontSize);
@@ -577,7 +593,14 @@ test.describe('the landing page’s plain parts and its end', () => {
               expect(large, `the first sentence under ${part} is no larger than it at ${at}`).toBeLessThanOrEqual(
                 heading,
               );
+              spaces.push(await section.locator('> :last-child').evaluate(spacesBetween));
             }
+            const [stays = [], makes = []] = spaces;
+            for (const [index, space] of makes.entries())
+              expect(
+                Math.abs((stays[index] ?? 0) - space),
+                `both parts space their lines alike at ${at}`,
+              ).toBeLessThanOrEqual(1);
           }
         }
     });

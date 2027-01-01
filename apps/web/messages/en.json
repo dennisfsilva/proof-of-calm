@@ -484,7 +484,8 @@
     },
     "private": {
       "title": "It stays with you",
-      "p1": "When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought.",
+      "p1": "When the app opens, your record stays in your browser and is not sent to us.",
+      "p2": "The app will ask our server for the prices of your coins, and never say how much you have or when you bought.",
       "leaves": "What leaves this device",
       "asks": {
         "title": "What that will ask of you",
