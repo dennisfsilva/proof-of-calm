@@ -82,6 +82,24 @@ const whole = (field: HTMLElement) => {
   return pieces.every((lines) => lines.length === 1 && lines.every((line) => inside(line, room) && inside(line, box)));
 };
 
+/** The small calendar at the right edge of a date. */
+const markOf = (field: HTMLElement) => wordsOf(field).parentElement?.querySelector('svg') as SVGSVGElement;
+/** Whether it is there: where the words need its place, the part it stands in has no height. */
+const stands = (field: HTMLElement) =>
+  seen(markOf(field) as unknown as HTMLElement) &&
+  (markOf(field).parentElement as HTMLElement).getBoundingClientRect().height >=
+    markOf(field).getBoundingClientRect().height;
+/** How far it stands from the words. Less than nothing is one over the other. */
+const gap = (field: HTMLElement) => {
+  const range = document.createRange();
+  range.selectNodeContents(wordsOf(field));
+  const end = Math.max(...[...range.getClientRects()].map(({ right }) => right));
+  return markOf(field).getBoundingClientRect().left - end;
+};
+/** The picture Chromium draws for its own calendar button: `none` where ours stands for it. */
+const ownPicture = (field: HTMLElement) =>
+  getComputedStyle(field, '::-webkit-calendar-picker-indicator').backgroundImage;
+
 export const Text: Story = {
   play: async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Where you bought it' });
@@ -91,6 +109,8 @@ export const Text: Story = {
     await expect(field).not.toHaveAccessibleDescription();
     await expect(field).toBeValid();
     await expect(canvas.queryByRole('alert')).toBeNull();
+    await expect(canvas.queryByRole('img')).toBeNull();
+    await expect(field.parentElement?.querySelector('svg')).toBeNull();
     await userEvent.click(canvas.getByText('Where you bought it'));
     await expect(field).toHaveFocus();
     await userEvent.keyboard('Kraken');
@@ -157,22 +177,27 @@ export const DayInWords: Story = {
     await expect(seen(words)).toBe(true);
     await expect(whole(field)).toBe(true);
     // Read out once, by the browser's own field.
-    await expect(words).toHaveAttribute('aria-hidden', 'true');
+    await expect(words.closest('[aria-hidden="true"]')).not.toBeNull();
 
-    // A press reaches the field through the words, and the browser's calendar at the right lies free of them, but in a
-    // window under 372 px, where the words need the place.
-    const { left, right } = field.getBoundingClientRect();
+    // One calendar at the right edge, ours, halfway up. A press reaches the field through it and through the words.
+    const { left, right, top, bottom } = field.getBoundingClientRect();
+    const mark = markOf(field).getBoundingClientRect();
+    await expect(ownPicture(field)).toBe('none');
+    await expect(stands(field)).toBe(true);
+    await expect([mark.width, mark.height]).toEqual([20, 20]);
+    await expect(right - mark.right).toBeCloseTo(15.25, 1);
+    await expect((mark.top + mark.bottom) / 2).toBeCloseTo((top + bottom) / 2, 0);
+    await expect(gap(field)).toBeGreaterThan(4);
     await expect([left + 30, right - 24].map((x) => reaches(field, x))).toEqual([true, true]);
-    const free = right - words.getBoundingClientRect().right;
-    if (window.innerWidth < 372) await expect(free).toBeLessThan(10);
-    else await expect(free).toBeGreaterThanOrEqual(42);
 
     await userEvent.tab();
     await expect(field).toHaveFocus();
     await expect(seen(words)).toBe(stay);
+    await expect(stands(field)).toBe(true);
     await userEvent.clear(field);
     await expect(field).toHaveValue('');
     await expect(seen(words)).toBe(false);
+    await expect(stands(field)).toBe(true);
     await userEvent.type(field, '2021-05-19');
     await expect(field).toHaveValue('2021-05-19');
     await userEvent.tab();
@@ -184,6 +209,8 @@ export const DayInWords: Story = {
     await userEvent.clear(field);
     await userEvent.tab();
     await expect(seen(words)).toBe(false);
+    await expect(stands(field)).toBe(true);
+    await expect(markOf(field).getBoundingClientRect().top).toBeCloseTo(mark.top, 1);
   },
 };
 
@@ -193,8 +220,9 @@ const marked = (field: HTMLElement) => {
   return borderColor === token('--ink') && outlineStyle === 'solid' && outlineColor === token('--ink');
 };
 
-// The day, the month, the year and the browser's calendar button are a stop each, all inside the one field. Only the
-// test runner has real keys, so an open Storybook leaves this story out (`!dev`).
+// The day, the month, the year and the browser's calendar button are a stop each, all inside the one field: the
+// button has lost its picture to ours and nothing else. Only the test runner has real keys, so an open Storybook
+// leaves this story out (`!dev`).
 export const TabbedThrough: Story = {
   tags: ['!dev'],
   render: () => (
@@ -240,13 +268,23 @@ export const States: Story = {
       <DayField id="rest" aria-label="At rest" />
       <DayField id="focused" aria-label="Focused" data-shown="focus-within" />
       <DayField id="wrong" aria-label="Wrong" error="That day has not come yet." />
+      <DayField id="off" aria-label="Switched off" disabled />
     </div>
   ),
   play: async ({ canvas }) => {
     const rest = canvas.getByLabelText('At rest');
     const focused = canvas.getByLabelText('Focused');
     const wrong = canvas.getByLabelText('Wrong');
-    const heights = () => [rest, focused, wrong].map((field) => field.getBoundingClientRect().height);
+    const off = canvas.getByLabelText('Switched off');
+    const heights = () => [rest, focused, wrong, off].map((field) => field.getBoundingClientRect().height);
+    // The mark is there in each, in the ink of the words, and no state moves it.
+    const places = () =>
+      [rest, focused, wrong, off].map((field) => {
+        const [mark, box] = [markOf(field).getBoundingClientRect(), field.getBoundingClientRect()];
+        return [stands(field), getComputedStyle(markOf(field)).stroke, mark.top - box.top, box.right - mark.right];
+      });
+    const [place] = places();
+    await expect(place?.slice(0, 2)).toEqual([true, token('--ink')]);
     const height = rest.getBoundingClientRect().height;
 
     await expect(getComputedStyle(rest).borderColor).toBe(token('--line-2'));
@@ -260,15 +298,54 @@ export const States: Story = {
     await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
     await expect(getComputedStyle(wrong).outlineStyle).toBe('none');
     await expect(getComputedStyle(errorOf(wrong)).color).toBe(token('--ink'));
+    await expect(places()).toEqual([place, place, place, place]);
     // No state moves the words or the box.
-    await expect(heights()).toEqual([height, height, height]);
+    await expect(heights()).toEqual([height, height, height, height]);
     for (const field of [rest, wrong]) {
       field.focus();
       await expect(marked(field), field.id).toBe(true);
-      await expect(heights(), field.id).toEqual([height, height, height]);
+      await expect(heights(), field.id).toEqual([height, height, height, height]);
     }
     await expect(getComputedStyle(wrong).boxShadow).toContain(token('--ink'));
     wrong.blur();
+  },
+};
+
+// In forced colours the browser draws every text, and the mark with it. Only the test runner can switch them on.
+export const ForcedColours: Story = {
+  tags: ['!dev'],
+  beforeEach: async () => {
+    const { cdp } = await import('vitest/browser');
+    // The forced ground is light or dark as the system is: the same as the story's theme, which axe reads the text in.
+    const force = (active: string, scheme: string) =>
+      cdp().send('Emulation.setEmulatedMedia', {
+        features: [
+          { name: 'forced-colors', value: active },
+          { name: 'prefers-color-scheme', value: scheme },
+        ],
+      });
+    await force('active', getComputedStyle(document.documentElement).colorScheme);
+    return () => force('', '');
+  },
+  render: () => (
+    <div className="flex max-w-90 flex-col gap-stack-lg">
+      <DayField id="rest" aria-label="At rest" />
+      <DayField id="empty" aria-label="Empty" starts="" />
+      <DayField id="wrong" aria-label="Wrong" error="That day has not come yet." />
+      <DayField id="off" aria-label="Switched off" disabled />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(matchMedia('(forced-colors: active)').matches).toBe(true);
+    for (const name of ['At rest', 'Empty', 'Wrong', 'Switched off']) {
+      const field = canvas.getByLabelText(name);
+      const { color } = getComputedStyle(field);
+      await expect(stands(field), name).toBe(true);
+      await expect(ownPicture(field), name).toBe('none');
+      await expect(getComputedStyle(markOf(field)).stroke, name).toBe(color);
+      await expect(getComputedStyle(wordsOf(field)).color, name).toBe(color);
+      await expect(color, name).not.toBe(getComputedStyle(field).backgroundColor);
+    }
   },
 };
 
@@ -283,6 +360,7 @@ export const FilledByAScript: Story = {
     );
     const field = within(page).getByLabelText('The day you bought');
     await expect(seen(wordsOf(field))).toBe(false);
+    await expect(stands(field)).toBe(true);
     await expect(seen(errorOf(field))).toBe(false);
     await expect(field).not.toHaveAccessibleDescription();
 
@@ -345,8 +423,61 @@ const calendarOf = (field: HTMLElement) => {
   return [paddingRight, borderRightWidth, fontSize].reduce((sum, length) => sum + Number(length.replace('px', '')), 0);
 };
 
-// Two fields side by side on a phone of 390 px, 171 px each. A short day stays whole at every text size, with the calendar free and
-// none of the browser's digits between the two. A further field takes both columns by its `className`.
+// The longest day of each language in the columns of the landing page's narrowest and widest pages. It stands beside
+// the mark wherever one line holds both, and elsewhere whole without it: the words' own size decides, and no width of
+// the window. At the usual text size there is room for both on every phone.
+export const LongestDay: Story = {
+  beforeEach: () => () => {
+    document.documentElement.style.fontSize = '';
+  },
+  render: () => (
+    <>
+      {[264, 284, 320, 352, 480].map((width) => (
+        <div key={width} style={{ width }}>
+          <DayField id={`pt-${width}`} lang="pt" starts="2015-11-23" />
+          <DayField id={`en-${width}`} starts="2021-09-30" />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const fields = [...canvas.getAllByLabelText(DAY.pt.label), ...canvas.getAllByLabelText(DAY.en.label)];
+    for (const spacing of ['', '0.5px']) {
+      for (const size of ['100%', '125%', '150%', '200%']) {
+        document.documentElement.style.fontSize = size;
+        for (const field of fields) {
+          const words = wordsOf(field);
+          words.style.letterSpacing = spacing;
+          const at = `${field.id} ${size} ${spacing}`;
+          await expect(whole(field), at).toBe(true);
+          // The mark never costs them a line.
+          const part = markOf(field).parentElement as HTMLElement;
+          const { height } = words.getBoundingClientRect();
+          part.style.display = 'none';
+          await expect(words.getBoundingClientRect().height, at).toBeCloseTo(height, 1);
+          part.style.display = '';
+          if (size === '100%') await expect(stands(field), at).toBe(true);
+          if (stands(field)) {
+            await expect(gap(field), at).toBeGreaterThan(4);
+            continue;
+          }
+          // Gone only where one line would not hold both.
+          words.style.whiteSpace = 'nowrap';
+          const range = document.createRange();
+          range.selectNodeContents(words);
+          const line = range.getBoundingClientRect().width;
+          words.style.whiteSpace = '';
+          const box = field.getBoundingClientRect();
+          const room = box.right - words.getBoundingClientRect().left - markOf(field).getBoundingClientRect().width;
+          await expect(line, at).toBeGreaterThan(room - 32);
+        }
+      }
+    }
+  },
+};
+
+// Two fields side by side on a phone of 390 px, 171 px each. A short day stays whole at every text size, and at the
+// usual one the mark is beside it. A further field takes both columns by its `className`.
 export const SideBySide: Story = {
   beforeEach: () => () => {
     document.documentElement.style.fontSize = '';
@@ -363,11 +494,8 @@ export const SideBySide: Story = {
     for (const size of ['100%', '150%', '200%']) {
       document.documentElement.style.fontSize = size;
       await expect(whole(field), size).toBe(true);
-      // In a window under 372 px the words need the calendar's place.
-      if (window.innerWidth < 372) continue;
-      const free = field.getBoundingClientRect().right - wordsOf(field).getBoundingClientRect().right;
-      await expect(free, size).toBeGreaterThanOrEqual(calendarOf(field));
-      if (size !== '100%') await expect(free, size).toBeLessThanOrEqual(calendarOf(field) + 4);
+      if (size === '100%') await expect(stands(field)).toBe(true);
+      if (stands(field)) await expect(gap(field), size).toBeGreaterThan(4);
     }
     const { width } = canvas.getByTestId('row').getBoundingClientRect();
     await expect(canvas.getByLabelText('Onde compraste').getBoundingClientRect().width).toBeCloseTo(width, 1);
@@ -432,6 +560,11 @@ export const OwnDateAtLargeText: Story = {
     for (const size of ['100%', '150%', '200%']) {
       document.documentElement.style.fontSize = size;
       await expect(spare(field, '31/12/2026'), size).toBeGreaterThan(10);
+      // So do the browser's digits before the mark, which stands while somebody types.
+      const mark = markOf(field).getBoundingClientRect();
+      if (stands(field)) {
+        await expect(field.getBoundingClientRect().right - mark.left, size).toBeLessThan(calendarOf(field) + 10);
+      }
       // The words begin where the browser's own text does.
       const [box, words] = [field.getBoundingClientRect(), wordsOf(field).getBoundingClientRect()];
       const { paddingLeft, borderLeftWidth } = getComputedStyle(field);

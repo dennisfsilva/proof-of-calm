@@ -52,6 +52,8 @@ const LANGUAGES = [
     },
   },
 ] as const;
+/** A day whose words are the longest of the language: "30 September 2021", «23 de novembro de 2015». */
+const LONGEST: Record<string, string> = { en: '2021-09-30', pt: '2015-11-23' };
 const PAGES = LANGUAGES.flatMap((words) => {
   const path = pageLink('landing', words.language);
   return path == null ? [] : [{ ...words, path }];
@@ -239,6 +241,62 @@ for (const { path, label, example, answers, none } of PAGES) {
       expect(moved, at).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), at).toBeLessThan(1);
     }
+  });
+
+  test(`${path}: the field's calendar and the longest day never lie over each other, at any width and text size`, async ({
+    page,
+  }) => {
+    test.slow();
+    const { field, words } = parts(page);
+    await open(page, path);
+    await field.fill(LONGEST[path.slice(1)] ?? '');
+    await field.blur();
+    // The words, the mark and its part, which has no height where the words need the whole line.
+    const drawn = () =>
+      words.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const mark = element.parentElement?.querySelector('svg');
+        const box = (of: Element | null | undefined) => of?.getBoundingClientRect().toJSON() as DOMRect;
+        return {
+          lines: [...range.getClientRects()].map((line) => line.toJSON() as DOMRect),
+          mark: box(mark),
+          stands: box(mark?.parentElement).height > 0,
+          box: box(document.querySelector('#tried')),
+        };
+      });
+    for (const spacing of ['0', '0.5px']) {
+      for (const size of [100, 125, 150, 200]) {
+        for (const width of [300, 320, 360, 390, 1280]) {
+          const at = `${width} px, text at ${size} %, letters ${spacing} apart`;
+          await page.setViewportSize({ width, height: 800 });
+          await page.evaluate(
+            ({ size, spacing }) => {
+              document.documentElement.style.fontSize = `${size}%`;
+              document.body.style.letterSpacing = spacing;
+            },
+            { size, spacing },
+          );
+          const { lines, mark, stands, box } = await drawn();
+          expect(lines.length, at).toBeGreaterThan(0);
+          for (const line of lines) {
+            expect(line.left, at).toBeGreaterThan(box.left);
+            expect(line.right, at).toBeLessThan(stands ? mark.left : box.right);
+            expect(line.top, at).toBeGreaterThan(box.top);
+            expect(line.bottom, at).toBeLessThan(box.bottom);
+          }
+          // At the usual text size there is room for both on every phone.
+          if (size === 100 || width === 1280) expect(stands, at).toBe(true);
+          if (stands) expect(mark.right, at).toBeLessThan(box.right);
+        }
+      }
+    }
+
+    // A press on the mark is one on the field. The mouse does not scroll to it by itself.
+    await field.scrollIntoViewIfNeeded();
+    const { mark } = await drawn();
+    await page.mouse.click(mark.left + mark.width / 2, mark.top + mark.height / 2);
+    await expect(field).toBeFocused();
   });
 
   // The example is exactly twelve years old. Of the other date the first line is as large as one gets, and the day as long.

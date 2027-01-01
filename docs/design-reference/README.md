@@ -286,6 +286,7 @@ on the pages and in the drawing; where a table of this file dated before that da
 | Its foot | "Page 1 of 2" «Página 1 de 2» | "1 / 2" | A loose sheet says that there is another one |
 | The sheet by night | A shade lighter than the page. The drawing keeps the page's own ground | The page's own ground | By night only a thin line said where the sheet ends |
 | Landing page, the date that stands in "Try it with one date" | 5 May 2021: an answer of another shade than the purchases above it, with five marks on its ruler | 3 January 2024, the day of the oldest purchase in "Three years", right above | The answer repeated what had just been shown, in the same shade |
+| Every date field, at its right edge (drawn in the field of the landing page) | One small calendar, the same in every browser, in the ink of the text. With large text in a narrow field it gives its place to a day that needs the whole line | Each browser's own, and on a phone often none; in a window under 372 px the day lay over it | A date field is known by it on a phone too, and a day in words looks like text until one sees it |
 
 ## Drawn on 28 December 2026, for the site
 
