@@ -662,7 +662,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
   another range on the same markup.
 
-**Seven parts belong to the public site alone**, and stand beside its pages:
+**Eight parts belong to the public site alone**, and stand beside its pages:
 
 - **The first screen of the landing page** (`apps/web/src/site/landing/first.tsx`): it ends where the window does, and
   in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
@@ -671,6 +671,14 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, made on the day of the build.
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
   the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion.
+- **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
+  buttons that look like `Choice` (`sample-choice.tsx`) and need no script: a rule in `apps/web/src/next.css` shows the
+  sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
+  its age line and the key, the chart of the whole record, and whose closes these
+  are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. The chart and the
+  strip answer no finger, and their words are those the server draws. In a browser that lacks `:has()` the buttons are
+  away and all three panels stand under each other, each under its name. Paper has the chosen one alone. The closes are
+  read when the page is built (`apps/web/scripts/sample-closes.ts`), and a day without one stops the build.
 - **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 300 px
   high at the least and 330 px from 900 px, with the age on it in words and the ruler of its years at the foot. The
   years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line

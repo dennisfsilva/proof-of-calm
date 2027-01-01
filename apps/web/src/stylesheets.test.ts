@@ -5,6 +5,7 @@ import type { CalendarDate } from '@proofofcalm/core';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { guideFiles } from '../scripts/guide-files';
+import { sampleCloses } from '../scripts/sample-closes';
 import { loadSiteData, renderSitePage, sitePages } from './site/render';
 
 // The planner's stylesheet holds the classes of the files that app.css names, and a page of the approved look adds
@@ -153,7 +154,13 @@ const files = reached();
 const index: unknown = JSON.parse(readFileSync(join(WEB, '../../packages/data/prices/index.json'), 'utf8'));
 // Each island by the name of its source, so that a page's boot script says which one it loads.
 const entries = { 'holding-date': 'holding-date', record: 'record', keep: 'keep', print: 'print' };
-const data = await loadSiteData('2026-10-20' as CalendarDate, { boot: '', entries }, index, guideFiles());
+const data = await loadSiteData(
+  '2026-10-20' as CalendarDate,
+  { boot: '', entries },
+  index,
+  guideFiles(),
+  sampleCloses(),
+);
 /** The pages as the build writes them, those in the planner's look apart from the others. */
 const rendered = sitePages(data).map((page) => renderSitePage(page, { planner: [], site: [] }, data));
 const inPlannerLook = (html: string) => html.includes('data-look="planner"');

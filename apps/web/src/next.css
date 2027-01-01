@@ -36,3 +36,16 @@
     }
   }
 }
+
+/*
+ * "See it on a hard day" on the landing page: of what belongs to a sample, what the chosen one's is. The page has no script,
+ * so the radio buttons are asked (src/site/landing/sample-choice.tsx). One rule here, where classes would name the other two
+ * buttons once more on every part of a sample. A browser without `:has()` shows all three.
+ */
+@supports selector(:has(*)) {
+  section:has(#sample-weeks:not(:checked)) [data-sample="weeks"],
+  section:has(#sample-threeYears:not(:checked)) [data-sample="threeYears"],
+  section:has(#sample-elevenYears:not(:checked)) [data-sample="elevenYears"] {
+    display: none;
+  }
+}
