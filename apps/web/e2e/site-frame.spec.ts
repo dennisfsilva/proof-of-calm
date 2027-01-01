@@ -18,6 +18,11 @@ const COOKIES = ['/cookies', '/pt/cookies'];
 const PRIVACY = ['/privacy', '/pt/privacidade'];
 const LEGAL_PAGES = ['/risk', '/pt/risco', ...TERMS, ...PRIVACY, ...COOKIES, ...CONTACT];
 const PRICING = { en: '/en/pricing', pt: '/pt/preco' };
+/** The sample of a year as a document, on Pricing. */
+const SHEETS = [
+  { path: PRICING.en, title: 'Crypto record of 2025' },
+  { path: PRICING.pt, title: 'Registo de cripto de 2025' },
+];
 const KEEP = { en: '/en/what-to-keep', pt: '/pt/o-que-guardar-para-o-irs' };
 const HELP = { en: '/en/help', pt: '/pt/ajuda' };
 const ABOUT = { en: '/en/about', pt: '/pt/sobre' };
@@ -280,10 +285,7 @@ for (const { language, name, title, sale, open, closed } of [
 }
 
 // What a screen reader is told of the header, which the markup alone does not say: a link may be hidden at a width.
-for (const { path, title } of [
-  { path: PRICING.en, title: 'Record of 2025' },
-  { path: PRICING.pt, title: 'Registo de 2025' },
-])
+for (const { path, title } of SHEETS)
   test(`${path}: the sample of a year stands beside its text from 900 px and under it before, and its table scrolls in a box of its own`, async ({
     page,
   }) => {
@@ -942,6 +944,65 @@ for (const path of [PRICING.en, PRICING.pt])
     expect(seen.size, 'both ways are seen').toBe(2);
   });
 
+for (const { path, title } of SHEETS) {
+  test(`${path}: the title of the sample of a year is one line from 360 px on, and the sheet holds all its words in large text`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const sheet = page.locator('main div:has(> h3) + div');
+    const heading = sheet.getByText(title, { exact: true });
+    const words = sheet.locator('p, td, th');
+    await textAt(page, '100%');
+    for (const width of [360, 390, 430, 899, 900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await words.evaluateAll(widen, 0.5);
+      const lines = await heading.evaluate(
+        (element) =>
+          element.getBoundingClientRect().height / Number(getComputedStyle(element).lineHeight.replace('px', '')),
+      );
+      expect.soft(lines, `lines at ${width} px, letters 0.5 px wider`).toBeCloseTo(1, 1);
+    }
+    for (const { width, size } of [
+      { width: 320, size: '100%' },
+      { width: 320, size: '200%' },
+      { width: 360, size: '200%' },
+    ]) {
+      await page.setViewportSize({ width, height: 640 });
+      await textAt(page, size);
+      await words.evaluateAll(widen, 0.5);
+      // The table scrolls in a box of its own, so the box is measured and not its cells.
+      const past = await sheet.evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return [...element.querySelectorAll('p, p *, [role="region"]')]
+          .filter((part) => {
+            const box = part.getBoundingClientRect();
+            return (
+              box.left < left || box.right > right || (part.tagName === 'P' && part.scrollWidth > part.clientWidth)
+            );
+          })
+          .map((part) => part.textContent);
+      });
+      const at = `${width} px with the text at ${size}, letters 0.5 px wider`;
+      expect.soft(past, `nothing wider than the sheet at ${at}`).toEqual([]);
+      expect.soft(await sheet.locator('p').evaluateAll(brokenWords), `no word broken at ${at}`).toEqual([]);
+    }
+  });
+
+  test(`${path}: the sample of a year is a shade lighter than the page by night, and as white as it by day`, async ({
+    page,
+  }) => {
+    const sheet = page.locator('main div:has(> h3) + div');
+    const ground = (element: Element) => getComputedStyle(element).backgroundColor;
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(path);
+      const same = (await sheet.evaluate(ground)) === (await page.locator('body').evaluate(ground));
+      expect(same, colorScheme).toBe(colorScheme === 'light');
+    }
+  });
+}
+
 for (const path of [KEEP.en, KEEP.pt])
   test(`${path}: with larger text where each exchange keeps its file has room beside its name or stands under it`, async ({
     page,
@@ -1274,6 +1335,9 @@ for (const path of [PRICING.en, PRICING.pt])
     await expect(sheet.locator('xpath=..')).toHaveCSS('display', 'block');
     const [words, paper] = [await page.locator('main div:has(> h3)').boundingBox(), await sheet.boundingBox()];
     expect((paper?.y ?? 0) - (words?.y ?? 0) - (words?.height ?? 0)).toBeCloseTo(16, 0);
+    await expect(sheet, 'paper has one white').toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    // The height of A4 on its side, less the 0.4 inch a browser leaves at each end.
+    expect(paper?.height, 'one sheet of A4 holds it').toBeLessThan(794 - 76);
   });
 
 for (const path of LEGAL_PAGES)
