@@ -4,6 +4,7 @@ import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import type { SiteData } from '../site-data';
 import { Answer } from './answer';
+import { LEAST } from './answer-lines';
 import { EXAMPLE, ExampleLine } from './example';
 import { Part } from './part';
 import { RulePart, ruleOn } from './rule';
@@ -52,7 +53,7 @@ export function DateSection({ language, data: { portugal, today } }: DateSection
           <p
             id="tried-none"
             role="alert"
-            className="min-h-75 grow text-balance bg-age-0/26 px-pad pt-5.5 font-serif font-strong text-[length:min(1.625rem,9vw)] leading-[1.2] tracking-[-0.018em] empty:hidden min-[56.25rem]:min-h-82.5 min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5"
+            className={`${LEAST} grow text-balance bg-age-0/26 px-pad pt-5.5 font-serif font-strong text-[length:min(1.625rem,9vw)] leading-[1.2] tracking-[-0.018em] empty:hidden min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5`}
           />
         </div>
         <RulePart language={language} rule={rule} date={EXAMPLE} today={today} profile={profile} />

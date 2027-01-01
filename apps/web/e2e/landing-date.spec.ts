@@ -75,11 +75,19 @@ const said = (page: Page) =>
         return copy.textContent.replace(/\s+/g, ' ').trim();
       }),
     );
-const open = async (page: Page, path: string) => {
-  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00Z`));
+const open = async (page: Page, path: string, today = TODAY) => {
+  await page.clock.setFixedTime(new Date(`${today}T12:00:00Z`));
   await page.goto(path, { waitUntil: 'networkidle' });
   await expect(parts(page).field).toBeVisible();
 };
+/** Where the part begins, its answer and the next part, down the page. */
+const places = (page: Page) =>
+  page.evaluate(() => {
+    const top = (part: Element | null | undefined) =>
+      Math.round((part?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY);
+    const section = document.querySelector('section[aria-labelledby="h-date"]');
+    return [top(section), top(section?.querySelector('[data-room]')), top(section?.nextElementSibling)];
+  });
 
 for (const { path, label, example, answers, none } of PAGES) {
   test(`${path}: the field takes one date and the answer is its age, and nothing of it leaves the page or is kept`, async ({
@@ -195,24 +203,59 @@ for (const { path, label, example, answers, none } of PAGES) {
         },
         { size, spacing },
       );
-      const places = () =>
-        page.evaluate(() => {
-          const top = (part: Element | null | undefined) =>
-            Math.round((part?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY);
-          const section = document.querySelector('section[aria-labelledby="h-date"]');
-          return [top(section), top(section?.querySelector('[data-room]')), top(section?.nextElementSibling)];
-        });
-      const before = await places();
+      const before = await places(page);
       const moved: unknown[] = [];
       for (const date of sequence) {
         await parts(page).field.fill(date);
         // The sentence for no date waits while the field has the focus.
         if (date === '') await expect(parts(page).none).not.toBeEmpty();
-        const now = await places();
+        const now = await places(page);
         if (now.join() !== before.join()) moved.push({ date, before, now });
       }
       expect(moved, at).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), at).toBeLessThan(1);
+    }
+  });
+
+  // The example is exactly twelve years old. Of the other date the first line is as large as one gets, and the day as long.
+  const [WHOLE_YEARS, MONTHS, NONE] = ['2036-01-10', '2034-11-30', '2009-01-02'];
+
+  test(`${path}: no part moves either where the page opens with years alone and a date with months comes first`, async ({
+    page,
+  }) => {
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width: width + 1, height: 844 });
+      await open(page, path, WHOLE_YEARS);
+      // The build's day may have two lines, and their room is held. A new width starts over, as a page built on this day.
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(width);
+      expect((await said(page))[1]).toMatch(/^12 (years|anos)$/);
+      const before = await places(page);
+      for (const date of [MONTHS, NONE, MONTHS]) {
+        await parts(page).field.fill(date);
+        expect.soft(await places(page), `${date} at ${width} px`).toEqual(before);
+      }
+    }
+  });
+
+  test(`${path}: no part moves where the phone is turned while a sentence stands and a date with months follows`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, path, WHOLE_YEARS);
+    for (const turned of [
+      { width: 844, height: 390 },
+      { width: 390, height: 844 },
+    ]) {
+      await parts(page).field.fill(NONE);
+      await expect(parts(page).none).not.toBeEmpty();
+      await page.setViewportSize(turned);
+      // What is held starts over with the new width.
+      await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(turned.width);
+      const before = await places(page);
+      await parts(page).field.fill(MONTHS);
+      await expect(parts(page).answer).toBeVisible();
+      expect(await places(page), `turned to ${turned.width} px`).toEqual(before);
     }
   });
 

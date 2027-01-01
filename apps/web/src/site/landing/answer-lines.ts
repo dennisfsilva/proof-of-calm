@@ -17,6 +17,12 @@ const LARGE: Readonly<Record<number, string>> = {
 };
 const LARGEST = 'text-[length:min(var(--type-age),17.3cqi)]';
 
+/**
+ * The least height of the answer, and of the sentence in its place: it holds one line and two, so no date moves what
+ * stands under it. On a page of 18.5 to 20.5 rem a long day takes a second row («Compra de 30 de novembro de 2021»).
+ */
+export const LEAST = 'min-h-77 @min-[18.5rem]/page:@max-[20.5rem]/page:min-h-82.5 min-[56.25rem]:min-h-82.5';
+
 /** The properties of an element that change with the date, each under its own name. */
 export type AnswerPart = { readonly className?: string; readonly hidden?: boolean; readonly textContent?: string };
 
@@ -31,7 +37,7 @@ export function answerLines(date: CalendarDate, today: CalendarDate, say: (age: 
   const first = say(both ? { ...age, months: 0, days: 0 } : age);
   return {
     field: {
-      className: `${ageShade(age.years).field} flex min-h-75 grow flex-col [print-color-adjust:exact] min-[56.25rem]:min-h-82.5 print:break-inside-avoid`,
+      className: `${ageShade(age.years).field} ${LEAST} flex grow flex-col [print-color-adjust:exact] print:break-inside-avoid`,
     },
     held: { hidden: now },
     made: { hidden: !now },
