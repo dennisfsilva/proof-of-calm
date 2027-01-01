@@ -125,7 +125,7 @@ function OverTime({ figures: { day, strip, weeks, ranges }, first, language }: O
     );
     return (
       <div className="px-pad pt-4 print:break-inside-avoid">
-        <h3 className="wrap-break-word font-serif font-strong text-[length:1.25rem] leading-tight tracking-[-0.01em]">
+        <h3 className="wrap-break-word font-serif font-strong text-[length:min(1.25rem,9vw)] leading-tight tracking-[-0.01em]">
           {joined(title)}
         </h3>
         <FirstWeeks label={title} {...calendarWords(worth, format, weeks, purchases)} className="mt-2" />
