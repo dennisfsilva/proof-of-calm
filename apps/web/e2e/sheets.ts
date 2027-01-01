@@ -49,19 +49,35 @@ function printedParts(pdf: Buffer): Printed[] {
   return [...tags.keys()].filter((id) => !held.has(id)).flatMap(walk);
 }
 
+type Paper = {
+  readonly format?: string;
+  readonly landscape?: boolean;
+  readonly width?: string;
+  readonly height?: string;
+};
+
+/** The parts of the page on sheets of one size, with the same margin on all four sides. */
+export const printed = async (page: Page, paper: Paper, margin: string): Promise<Printed[]> =>
+  printedParts(
+    await page.pdf({
+      ...paper,
+      printBackground: true,
+      tagged: true,
+      margin: { top: margin, right: margin, bottom: margin, left: margin },
+    }),
+  );
+
 /**
  * Prints the page on sheets as wide as A4 and of many heights, without margins and with the 0.4 inch a browser leaves: where
  * the first sheet ends moves through the page, whatever the letters and the length of the text are today.
  */
 export async function onManySheets(page: Page, read: (parts: Printed[], at: string) => void): Promise<void> {
   for (const margin of ['0', '0.4in'])
-    for (let height = 900; height <= 1160; height += 20) {
-      const pdf = await page.pdf({
-        ...{ width: '210mm', height: `${height}px`, printBackground: true, tagged: true },
-        margin: { top: margin, right: margin, bottom: margin, left: margin },
-      });
-      read(printedParts(pdf), `${height} px high, margins of ${margin}`);
-    }
+    for (let height = 900; height <= 1160; height += 20)
+      read(
+        await printed(page, { width: '210mm', height: `${height}px` }, margin),
+        `${height} px high, margins of ${margin}`,
+      );
 }
 
 /** Each heading that is on two sheets, or on another sheet than the start of what follows it. */

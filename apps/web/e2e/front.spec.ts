@@ -855,7 +855,7 @@ test.describe('the landing page’s plain parts and its end', () => {
       await expect(purchases.locator('> p')).toHaveCount(1);
     });
 
-    test(`${path}: on sheets of any height every heading is whole, and the six purchases stand under theirs`, async ({
+    test(`${path}: on sheets of any height every heading is whole, the six purchases stand under theirs, and the page's address is alone on none`, async ({
       page,
       browserName,
     }) => {
@@ -875,6 +875,10 @@ test.describe('the landing page’s plain parts and its end', () => {
         expect(six.map(({ kind }) => kind)).toEqual(['H2', 'P', 'L', ...Array(6).fill('LI')]);
         const sheets = [...new Set(six.flatMap((part) => part.sheets))];
         if (sheets.length > 1) torn.push(`the six purchases on ${sheets.join(' and ')}, ${at}`);
+        // The last line says where the sheets come from: it goes to a new one only with what stands before it.
+        const last = parts.at(-1);
+        const beside = parts.slice(0, -1).filter(({ kind }) => /^(H\d|P)$/.test(kind));
+        if (!beside.some((part) => part.sheets.includes(last?.sheets[0] ?? 0))) torn.push(`the address alone, ${at}`);
       });
       expect(torn).toEqual([]);
     });

@@ -209,4 +209,23 @@ describe('the frame of the public site', () => {
     const [, motto = ''] = /<p lang="en"[^>]*>(.*?)<\/p>/.exec(frame('landing', 'pt-PT', true)) ?? [];
     expect(motto.replace(/<[^>]*>/g, '')).toBe('Proof of work. Proof of stake. Proof of calm.');
   });
+
+  it('ends the sheets of a page that asks for it with its address, from the table, and the sentence of the foot', () => {
+    const line = (page: PageName | null, language: PageLanguage, source = false) =>
+      /<p class="hidden [^"]*\bprint:block\b[^"]*">(.*?)<\/p>/
+        .exec(renderToStaticMarkup(createElement(SiteFrame, { page, language, source, children: 'between' })))?.[1]
+        ?.replace(/<[^>]*>/g, '');
+    const en = 'Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.';
+    const pt = 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.';
+    expect(line('landing', 'en', true)).toBe(`proofofcalm.com/en · ${en}`);
+    expect(line('landing', 'pt-PT', true)).toBe(`proofofcalm.com/pt · ${pt}`);
+    expect(line('help', 'en', true)).toBe(`proofofcalm.com/en/help · ${en}`);
+    expect(line('help', 'pt-PT', true)).toBe(`proofofcalm.com/pt/ajuda · ${pt}`);
+    expect(line('about', 'en', true)).toBe(`proofofcalm.com/en/about · ${en}`);
+    expect(line('about', 'pt-PT', true)).toBe(`proofofcalm.com/pt/sobre · ${pt}`);
+    expect(line('pricing', 'en', true)).toBe(`proofofcalm.com/en/pricing · ${en}`);
+    expect(line('pricing', 'pt-PT', true)).toBe(`proofofcalm.com/pt/preco · ${pt}`);
+    // The owner approved the sheets of What to keep and of the legal pages without it.
+    for (const page of ['keep', 'privacy', null] as const) expect(line(page, 'en')).toBeUndefined();
+  });
 });

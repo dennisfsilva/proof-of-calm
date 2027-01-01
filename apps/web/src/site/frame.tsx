@@ -17,7 +17,8 @@ import { whole } from './page';
 // The header and the foot of the public site (docs/UX.md §3, docs/DESIGN.md §8). Every address comes from the table of
 // public pages, so a link appears on every page once its page is built, and a row of links is there only at a width that
 // shows one of them. Nothing stands between two links but room (docs/BRAND.md §4). From 900 px the page's side is 56 px.
-// On paper only the site's name stays of the two, all text is in ink, and the lines are the darker ones.
+// On paper only the site's name stays of the two, all text is in ink, and the lines are the darker ones. The pages that ask
+// for it end there with their address and the foot's sentence.
 
 type FrameLink = { href: string; label: string; current?: boolean; className?: string };
 
@@ -75,10 +76,13 @@ type SiteFrameProps = {
   motto?: boolean;
   /** False where the page has the two tools just above its foot, as the landing page does until the app opens. */
   tools?: boolean;
+  /** One line at the end of the page on paper alone, which says where the sheets come from. */
+  source?: boolean;
   children: ReactNode;
 };
 
-export function SiteFrame({ page, language, motto = false, tools = true, children }: SiteFrameProps) {
+export function SiteFrame(props: SiteFrameProps) {
+  const { page, language, motto = false, tools = true, source = false, children } = props;
   const t = siteTranslator('site', language);
   const legal = siteTranslator('legal', language);
   const built = (name: PageName, label: string, className = ''): FrameLink[] => {
@@ -102,6 +106,7 @@ export function SiteFrame({ page, language, motto = false, tools = true, childre
     owed('privacy'),
   ];
   const other = OTHER[language];
+  const address = source && page !== null ? pageLink(page, language) : null;
   // A page with no address in the other language, as the two answers about shares and ETFs, names no other language.
   const alone = page !== null && pagePath(page, other.language) === null;
   const first = [...pricing, ...built('help', t('frame.help'), FROM_900)];
@@ -139,6 +144,12 @@ export function SiteFrame({ page, language, motto = false, tools = true, childre
         )}
       </header>
       {children}
+      {/* Not displayed on a screen, so no screen reader meets it there. */}
+      {address !== null && (
+        <p className="hidden text-small print:mt-5 print:block print:break-inside-avoid print:break-before-avoid">
+          {`${new URL(BRAND.origin).host}${address} · ${t('frame.foot')}`}
+        </p>
+      )}
       <footer className="mt-16 border-line border-t px-pad pt-6 pb-8 min-[56.25rem]:mt-24 min-[56.25rem]:pt-7.5 min-[56.25rem]:pb-10 print:hidden">
         {/* From 900 px one row, until larger text leaves the longest sentence of the motto less than its width: then the links go under it as a whole. */}
         <div className="grid gap-x-12 gap-y-4.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:items-center">

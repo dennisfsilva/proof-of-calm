@@ -36,7 +36,7 @@ export function HelpPage({ owner }: { owner?: ReturnType<typeof ownerValues> }) 
   const t = appTranslator('help', language);
   const { email } = owner ?? ownerValues(language);
   return (
-    <SiteFrame page="help" language={language}>
+    <SiteFrame page="help" language={language} source>
       <PageMain
         title={site('title')}
         lead={unbroken(site('lead', { date: longDate(language)(APP_OPENS) }))}

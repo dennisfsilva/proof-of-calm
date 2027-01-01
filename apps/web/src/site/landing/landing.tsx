@@ -12,8 +12,9 @@ import { WhatItDoes } from './plain';
 
 export function LandingPage({ language, data }: PartProps): ReactNode {
   return (
-    <SiteFrame page="landing" language={language} motto tools={false}>
-      <main id="main" className={`${HYPHENS} flex-1 print:block print:[--pad:0px]`}>
+    <SiteFrame page="landing" language={language} motto tools={false} source>
+      {/* No box on paper: the frame's last line keeps to the end, a part that no sheet cuts, only where the two stand in one box. */}
+      <main id="main" className={`${HYPHENS} flex-1 print:contents print:[--pad:0px]`}>
         <FirstScreen language={language} today={data.today} />
         <HardDay language={language} data={data} />
         <DateSection language={language} data={data} />

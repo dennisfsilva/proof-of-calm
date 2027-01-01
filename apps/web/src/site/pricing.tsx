@@ -123,7 +123,7 @@ export function PricingPage(): ReactNode {
   const f = createFormatters(locales.numbers, locales.ui);
   const euros = (amount: Money) => f.money(amount, 'EUR', { decimals: 0 });
   return (
-    <SiteFrame page="pricing" language={language} motto>
+    <SiteFrame page="pricing" language={language} motto source>
       <main id="main" className={`${HYPHENS} flex-1 px-pad pt-7.5 min-[56.25rem]:pt-10 print:p-0`}>
         <h1 className={TITLE}>{t('title')}</h1>
         <p className="wrap-break-word mt-3.5 text-balance text-[length:min(1.125rem,12vw)] leading-[1.42] min-[56.25rem]:mt-7.5 min-[56.25rem]:max-w-[34em] min-[56.25rem]:text-[length:min(1.3125rem,12vw)]">

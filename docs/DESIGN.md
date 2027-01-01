@@ -847,7 +847,10 @@ meet. In the header the link of the page being read is in ink at 650; in the foo
 `aria-current="page"`. A link appears when its page is built, on every page that has its row. A row shows only at a
 width where one of its links does.
 A page with no address in the other language links none. Risk, Contact and Privacy always stand in the foot. On paper
-only the mark and the name stay of the two, and all text is in ink.
+only the mark and the name stay of the two, and all text is in ink. The landing page, Pricing, Help and About end there with
+one small line, 20 px under the text: the page's address without `https://`, a dot and the sentence of the foot
+(`source`). It is not displayed on a screen, so no screen reader meets it, and it never stands alone on a sheet. What to
+keep and the legal pages have none.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
