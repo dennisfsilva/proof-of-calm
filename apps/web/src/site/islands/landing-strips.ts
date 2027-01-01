@@ -1,4 +1,4 @@
-import { type Age, addDays, ageOn, type CalendarDate, dateParts, parseCalendarDate } from '@proofofcalm/core';
+import { type Age, addDays, ageOn, type CalendarDate, dateParts, epochDay, parseCalendarDate } from '@proofofcalm/core';
 import { scriptStrip } from '@proofofcalm/ui/lib/script-strip';
 import { euros } from './day-standing';
 import type { CountTo } from './landing-today';
@@ -53,7 +53,10 @@ export function readStripData(data: HTMLTemplateElement, page: CalendarDate, say
     return words;
   };
 
-  return { raised, stripes, fill, say: sentence };
+  /** How many had been bought by a day, counted from 1970: the strip's own order is that of the days. */
+  const boughtBy = (day: number) => purchases.filter(({ date }) => epochDay(date) <= day).length;
+
+  return { raised, stripes, fill, say: sentence, boughtBy };
 }
 
 function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Age) => string): CountTo {
@@ -61,7 +64,14 @@ function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Ag
   const place = data.parentElement?.querySelector<HTMLElement>('[data-readout]');
   if (!root || !place) throw new Error('the page has no strip for its data');
   let drawn: ReturnType<typeof scriptStrip> | undefined;
-  const readout = startReadout(place, 'stripe', () => drawn?.rest());
+  let boughtBy = (_day: number) => 0;
+  // A day read on the sample's chart veils what had not been bought by then.
+  const readout = startReadout(
+    place,
+    'stripe',
+    () => drawn?.rest(),
+    (day) => drawn?.veil(day === null ? null : boughtBy(day)),
+  );
   const count: CountTo = (today) => {
     const read = readStripData(data, today, say);
     // Puts a stripe that is being read to rest: what it says was true on the day before.
@@ -72,6 +82,7 @@ function startStrip(data: HTMLTemplateElement, page: CalendarDate, say: (age: Ag
         const { textContent } = read.say(index);
         if (name.textContent !== textContent) name.textContent = textContent;
       });
+    boughtBy = read.boughtBy;
     drawn = scriptStrip(root, {
       stripes: read.stripes,
       raised: read.raised,

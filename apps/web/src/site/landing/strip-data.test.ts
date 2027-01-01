@@ -3,7 +3,7 @@ import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { SAMPLE_DAY, samplePurchases } from '@proofofcalm/app/lib/sample';
 import { stripeText, stripeWords } from '@proofofcalm/app/lib/worth';
-import { addDays, ageOn, type CalendarDate } from '@proofofcalm/core';
+import { addDays, ageOn, type CalendarDate, epochDay } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -93,6 +93,20 @@ describe('the data of a strip', () => {
     ]);
     const read = readStripData(dataOf(), day('2026-10-20'), readAgeWords(document));
     expect(read.stripes.findIndex(({ id }) => id === read.raised)).toBe(40);
+  });
+
+  it('counts the stripes bought by a day, those of the day itself among them', () => {
+    const { strip } = samplePurchases('weeks', SAMPLE_DAY.weeks);
+    document.body.innerHTML = renderToStaticMarkup([
+      createElement(StripData, { key: 'data', stripes: strip.stripes, today: SAMPLE_DAY.weeks, language: 'en' }),
+      createElement(AgeWords, { key: 'words', language: 'en' }),
+    ]);
+    const { boughtBy } = readStripData(dataOf(), day('2030-01-01'), readAgeWords(document));
+    for (const { date } of strip.stripes) {
+      const [before, by] = [-1, 0].map((by) => strip.stripes.filter((one) => one.date <= addDays(date, by)).length);
+      expect([boughtBy(epochDay(date) - 1), boughtBy(epochDay(date))]).toEqual([before, by]);
+    }
+    expect(boughtBy(epochDay(SAMPLE_DAY.weeks))).toBe(strip.stripes.length);
   });
 
   it('is in a template, which shows nothing, with no script and no style', () => {

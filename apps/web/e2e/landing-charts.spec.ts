@@ -53,6 +53,7 @@ const partsOf = (page: Page, name: SampleName) => {
     stripe: sample.locator('[data-said="stripe"]'),
     strip: sample.locator('[data-slot="strip-list"]'),
     buttons: sample.locator('[data-slot="strip"] li > button'),
+    veil: sample.locator('[data-slot="strip-veil"] > rect'),
     chart: sample.locator('[data-slot="worth-chart"]'),
     picture: sample.locator('[data-slot="worth-picture"]'),
     hand: sample.locator('[data-slot="worth-hand"]'),
@@ -68,7 +69,15 @@ const speaks = async (parts: Parts, who: 'rest' | 'day' | 'stripe', why: string)
   // Each picture shows what is read in it, and nothing else.
   await expect(parts.hand, `${why}: the hand on the chart`).toHaveCount(1);
   expect(await parts.hand.evaluate((hand) => hand.hasAttribute('data-up')), `${why}: the hand`).toBe(who === 'day');
+  // What was not bought yet steps back while a day is read, and with nothing else.
+  if (who !== 'day') expect(await veilOf(parts), `${why}: the veil`).toBeNull();
 };
+/** Where the strip's veil lies, null while it is nowhere. */
+const veilOf = ({ veil }: Parts) =>
+  veil.evaluate((one) => {
+    const { left, right, width } = one.getBoundingClientRect();
+    return width === 0 || getComputedStyle(one).display === 'none' ? null : { left, right };
+  });
 const dayRead = async ({ day }: Parts) => plain((await day.locator('[data-line]').allTextContents()).join(' '));
 const choose = async (page: Page, name: string) =>
   await page.locator('section[aria-labelledby="h-hard"] label').filter({ hasText: name }).click();
@@ -209,11 +218,15 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
 
   test(`${path}: a mouse that lies still while the page scrolls under it reads nothing`, async ({ page, isMobile }) => {
     const parts = await open(page, path);
-    const { width = 0 } = page.viewportSize() ?? {};
+    // On a wide screen the sample stands in a column of its own.
+    const across = await parts.strip.evaluate((one) => {
+      const { left, width } = one.getBoundingClientRect();
+      return Math.round(left + width * 0.4);
+    });
     /** Both pictures go past the mouse, by the wheel where the browser's page has one. */
     const scrollPast = async () => {
       for (const one of [parts.strip, parts.picture]) {
-        const under = () => one.evaluate((at) => at.contains(document.elementFromPoint(innerWidth * 0.4, 300)));
+        const under = () => one.evaluate((at, x) => at.contains(document.elementFromPoint(x, 300)), across);
         await expect(async () => {
           const { top, height } = await one.evaluate((at) => at.getBoundingClientRect());
           const by = top + height / 2 - 300;
@@ -226,7 +239,7 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
       }
     };
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await moveMouse(page, width * 0.4, 300);
+    await moveMouse(page, across, 300);
     await scrollPast();
     await speaks(parts, 'rest', 'scrolled past');
     await parts.slider.evaluate((one: HTMLInputElement) => one.focus({ preventScroll: true }));
@@ -234,7 +247,7 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
     await scrollPast();
     await speaks(parts, 'day', 'scrolled past with a day of the keys');
     expect(await dayRead(parts)).toBe(days.first);
-    await moveMouse(page, width * 0.4, 301);
+    await moveMouse(page, across, 301);
     await expect.poll(() => dayRead(parts)).not.toBe(days.first);
   });
 
@@ -324,6 +337,74 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
     await speaks(parts, 'rest', 'the mouse has left the strip');
     await page.keyboard.press('ArrowLeft');
     await speaks(parts, 'day', 'the next key on the chart');
+  });
+
+  test(`${path}: a day read on the chart veils the stripes not bought by then, and moves nothing`, async ({ page }) => {
+    await open(page, path);
+    for (const name of ['threeYears', 'elevenYears'] as const) {
+      await choose(page, names[name]);
+      const parts = partsOf(page, name);
+      await expect(parts.slider).toBeVisible();
+      /** Every place from the strip to the foot of the page, the stripes and their names among them. */
+      const places = () =>
+        parts.strip.evaluate((strip) => {
+          const { top } = document.body.getBoundingClientRect();
+          const at = (one: Element) => {
+            const { x, y, width, height } = one.getBoundingClientRect();
+            return [x, y - top, width, height].map(Math.round);
+          };
+          const own = [...(strip.closest('[data-slot="strip"]')?.querySelectorAll('rect, text, li') ?? [])];
+          const all = [...own.filter((one) => !one.closest('[data-slot="strip-veil"]')), strip, document.body];
+          return JSON.stringify(all.map(at));
+        });
+      const was = await places();
+      const last = Number(await parts.slider.getAttribute('max'));
+      const seen: (number | null)[] = [];
+      for (const part of [0, 0.15, 0.5, 0.85, 1]) {
+        await parts.slider.fill(String(Math.round(last * part)));
+        await speaks(parts, 'day', `${name} at ${part}`);
+        const { bought, count, before, next, edge } = await parts.slider.evaluate((input) => {
+          const sample = input.closest('[data-sample]');
+          const data = sample?.querySelector<HTMLTemplateElement>('template[data-strip]');
+          const say = new Intl.DateTimeFormat(data?.dataset.locale, { dateStyle: 'long', timeZone: 'UTC' });
+          const aloud = input.getAttribute('aria-valuetext')?.replace(/\s/g, ' ') ?? '';
+          let day = 0;
+          const days = (JSON.parse(data?.dataset.strip ?? '[]') as number[][]).map(([after = 0]) => (day += after));
+          let read = days[0] ?? 0;
+          while (!aloud.startsWith(`${say.format(read * 864e5)}.`)) if (++read > day + 1000) throw new Error(aloud);
+          const bought = days.filter((one) => one <= read).length;
+          const stripes = [...(sample?.querySelectorAll('[data-slot="strip"] li > button') ?? [])];
+          // A thin stripe's button is wider than the stripe, and has it in its middle. The thinnest take no pixel of their
+          // own, and there the veil begins at that middle.
+          const [before = 0, next = 0] = [stripes[bought - 1], stripes[bought]].map((one) => {
+            const { left = 0, width = 0 } = one?.getBoundingClientRect() ?? {};
+            return left + width / 2;
+          });
+          const edge = sample?.querySelector('[data-slot="strip"]')?.getBoundingClientRect().right ?? 0;
+          return { bought, count: days.length, before, next, edge };
+        });
+        const veil = await veilOf(parts);
+        seen.push(veil?.left ?? null);
+        expect((await places()) === was, `${name} at ${part}: nothing moves`).toBe(true);
+        if (bought === count) expect(veil, `${name} at ${part}: all were bought`).toBeNull();
+        else {
+          expect(veil?.left, `${name} at ${part}: after the last one bought`).toBeGreaterThanOrEqual(before);
+          expect(veil?.left, `${name} at ${part}: before the next`).toBeLessThanOrEqual(next);
+          expect(Math.abs((veil?.right ?? 0) - edge), `${name} at ${part}: to the edge`).toBeLessThan(1);
+        }
+      }
+      // Each later day has more of them, and the last has them all.
+      expect(new Set(seen).size).toBe(seen.length);
+      expect(seen.at(-1)).toBeNull();
+
+      await parts.slider.press('Home');
+      expect(await veilOf(parts)).not.toBeNull();
+      // A browser that prints a copy makes it after this event, and no day is read on it.
+      await tell(page, 'beforeprint');
+      expect(await veilOf(parts)).toBeNull();
+      await tell(page, 'afterprint');
+      await speaks(parts, 'rest', 'after a print');
+    }
   });
 
   test(`${path}: no day moves what stands under it`, async ({ page }) => {

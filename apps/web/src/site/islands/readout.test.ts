@@ -99,6 +99,21 @@ describe('the readout of two pictures', () => {
     expect(shown()).toEqual(['read: a day']);
   });
 
+  it('tells the picture that follows which day is read, and when none is any more', () => {
+    const { place } = page();
+    const follow = vi.fn();
+    const stripe = startReadout(place, 'stripe', () => {}, follow);
+    const day = startReadout(place, 'day', () => {});
+    day({ ...said('a day'), day: 20_000 });
+    day({ ...said('another'), day: 20_001 });
+    stripe(said('a stripe'));
+    // The day that the stripe has silenced says so late, and lifts nothing a second time.
+    day(null);
+    day({ ...said('a day'), day: 20_000 });
+    day(null);
+    expect(follow.mock.calls).toEqual([[20_000], [20_001], [null], [20_000], [null]]);
+  });
+
   it('refuses a page without the cell for what is read', () => {
     const { place } = page();
     place.querySelector('[data-said="day"]')?.remove();

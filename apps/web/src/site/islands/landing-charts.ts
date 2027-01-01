@@ -73,10 +73,11 @@ export function readChartData(data: HTMLTemplateElement) {
       },
       /** The sentence of one day with its words: the page's own element, filled anew for each. */
       said(index: number): Said & { sentence: Element } {
+        const { day } = point(index);
         const { say, fill } = wordsOf(point(index));
         const words = sentence(say);
         fillPlaces(words, fill);
-        return { sentence: words, fill };
+        return { sentence: words, fill, day };
       },
     };
   });
