@@ -631,8 +631,9 @@ test.describe('the landing page’s plain parts and its end', () => {
       const field = end(page).locator('> :first-child');
       const say = field.locator('p');
       const when = end(page).locator('> :last-child > p').first();
-      // Here the page is only just wide enough for two columns, where a heading is smallest beside its first sentence.
-      for (const { widths, sizes } of [...WIDTHS, { widths: [1000], sizes: ['125%'] }])
+      // Last, the page is only just wide enough for two columns: a heading is smallest there beside its first sentence,
+      // and the button of the day is wider than its column unless it gives way.
+      for (const { widths, sizes } of [...WIDTHS, { widths: [980, 1000], sizes: ['125%'] }])
         for (const width of widths) {
           await page.setViewportSize({ width, height: 800 });
           for (const size of sizes) {
