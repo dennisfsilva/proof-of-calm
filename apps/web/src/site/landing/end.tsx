@@ -16,9 +16,13 @@ import { Part } from './part';
 /** What a part holds beside its heading. */
 const BESIDE =
   'wrap-break-word px-pad pt-3.5 min-[56.25rem]:@min-[49rem]/page:px-0 min-[56.25rem]:@min-[49rem]/page:pt-1.5';
-/** The first sentence of a part: what somebody takes from it who reads no further. */
+/**
+ * The first sentence of a part: what somebody takes from it who reads no further. Beside its heading it follows the
+ * heading's column, the same `100cqi/2.4-4.96rem` as in `HEADING` of `part.tsx`, divided by 11 where the heading has
+ * 9.6, so that it is always the smaller of the two.
+ */
 const LARGE =
-  'text-pretty font-serif text-[length:min(1.3125rem,10vw)] leading-[1.38] tracking-[-0.014em] min-[56.25rem]:text-[length:min(1.6875rem,10vw)] min-[56.25rem]:leading-[1.32]';
+  'text-pretty font-serif text-[length:min(1.3125rem,10vw)] leading-[1.38] tracking-[-0.014em] min-[56.25rem]:text-[length:min(1.6875rem,10vw)] min-[56.25rem]:@min-[49rem]/page:text-[length:min(1.6875rem,(100cqi/2.4-4.96rem)/11)] min-[56.25rem]:leading-[1.32]';
 /** The sentence straight under it, in the size of running text. */
 const UNDER = 'mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead';
 
