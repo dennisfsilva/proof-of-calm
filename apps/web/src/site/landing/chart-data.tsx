@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { type ChartDay, chartDayWords } from '../islands/day-standing';
-import { cents, places, sentence, widestFills } from './strip-data';
+import { cents, places, sentence, stacked, widestFills } from './strip-data';
 
 // What a chart's page holds for its script (islands/landing-charts.ts): each of its days once, the ranges that take some
 // of them, the app's sentences for one day, and the room those take over the strip.
@@ -52,8 +52,17 @@ export function chartDays(ranges: Ranges, purchases: readonly HeldPurchase[]): r
   return [...days.values()].sort((one, other) => one.day - other.day);
 }
 
-/** The three lines over a sample's strip while somebody reads a day of its chart. `say`: which of the sentences. */
-function lines(language: PageLanguage, say: string, fill?: Readonly<Record<string, string>>) {
+type Fill = Readonly<Record<string, string>>;
+type Lines = Readonly<Record<'above' | 'worth' | 'below', ReactNode>> & { readonly small?: boolean };
+
+const aboveOf = (language: PageLanguage, fill?: Fill) =>
+  sentence(appTranslator('worth', language)('dayStanding.above', { day: '{day}' }), fill);
+
+/**
+ * The sentence under the figure. `say`: which of them. Its places are there with the words as well: a browser rounds the
+ * width of each, and a line that is just full would break elsewhere without them.
+ */
+function belowOf(language: PageLanguage, say: string, fill?: Fill) {
   const t = appTranslator('worth', language);
   const [way, tail] = say.split(' ') as ['less' | 'more' | 'same', 'one' | 'over' | 'held'];
   const below = t.markup(`dayStanding.${way}`, {
@@ -64,41 +73,58 @@ function lines(language: PageLanguage, say: string, fill?: Readonly<Record<strin
   const [before = '', bold = '', after = ''] = below.split(/<\/?b>/);
   return (
     <>
-      <div data-line="above" className="wrap-break-word text-lead leading-6.5">
-        {sentence(t('dayStanding.above', { day: '{day}' }), fill)}
-      </div>
-      {/* The figure at rest, by the same rule: more than nine letters are smaller (`figureSize` of sample.tsx). */}
-      <div
-        data-line="worth"
-        className="-ml-[0.03em] whitespace-nowrap font-serif font-strong text-[length:min(var(--type-figure),clamp(15.3cqi,19.6cqi-(var(--letters,9)-9)*4.3cqi,19.6cqi))] lining-nums leading-(--type-figure-leading) tracking-(--type-figure-tracking)"
-      >
-        {places('{worth}', fill)}
-      </div>
-      <div
-        data-line="below"
-        className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em]"
-      >
-        {places(before, fill)}
-        {bold && <b className="font-strong">{places(bold, fill)}</b>}
-        {places(after, fill)}
-      </div>
+      {places(before, fill)}
+      {bold && <b className="font-strong">{places(bold, fill)}</b>}
+      {places(after, fill)}
     </>
   );
 }
 
+/** A figure of more letters than this is smaller, at rest too (`figureSize` of sample.tsx), by as much for 10 as for 12. */
+const LARGE = 9;
+const WORTH =
+  '-ml-[0.03em] whitespace-nowrap font-serif font-strong text-[length:min(var(--type-figure),clamp(15.3cqi,19.6cqi-(var(--letters,9)-9)*4.3cqi,19.6cqi))] lining-nums leading-(--type-figure-leading) tracking-(--type-figure-tracking)';
+
+/** The three lines over a sample's strip while somebody reads a day of its chart. */
+const DayLines = ({ above, worth, below, small = false }: Lines) => (
+  <>
+    <div data-line="above" className="wrap-break-word text-lead leading-6.5">
+      {above}
+    </div>
+    <div data-line="worth" className={small ? `${WORTH} [--letters:10]` : WORTH}>
+      {worth}
+    </div>
+    <div
+      data-line="below"
+      className="wrap-break-word text-pretty font-serif text-[length:1.125rem] lining-nums leading-7 tracking-[-0.012em]"
+    >
+      {below}
+    </div>
+  </>
+);
+
 /**
- * The texts whose room holds every day's, for `Readout`: the widest of each sentence. Each line breaks by itself, so all
- * of them get the widest date, and any figure, which never breaks and has its largest size where a script gave it none.
+ * The texts whose room holds every day's, for `Readout`: one for the days with the larger figure and one for the others.
+ * Each line breaks by itself and the figure never does, so a text has the widest of each line, and any figure of its size.
  */
 export function widestDays(days: readonly ChartDay[], language: PageLanguage): readonly ReactNode[] {
   const words = days.map(chartDayWords(localesFor(language, null).ui));
-  const [dated] = widestFills(words.map(({ fill: { day } }) => ({ day })));
-  const same = { worth: words[0]?.fill.worth ?? '', ...dated };
-  return [...new Set(words.map(({ say }) => say))].flatMap((say) =>
-    widestFills(words.filter((each) => each.say === say).map(({ fill }) => ({ ...fill, ...same }))).map((fill) =>
-      lines(language, say, fill),
-    ),
+  const above = stacked(
+    widestFills(words.map(({ fill: { day } }) => ({ day }))).map((fill) => aboveOf(language, fill)),
   );
+  return [false, true].flatMap((small) => {
+    const some = words.filter(({ fill }) => fill.worth.length > LARGE === small);
+    const below = [...new Set(some.map(({ say }) => say))].flatMap((say) =>
+      widestFills(
+        some
+          .filter((each) => each.say === say)
+          .map(({ fill: { difference, percent, invested, held } }) => ({ difference, percent, invested, held })),
+      ).map((fill) => belowOf(language, say, fill)),
+    );
+    const [any] = some;
+    if (!any) return [];
+    return [<DayLines key={Number(small)} {...{ above, small }} worth={any.fill.worth} below={stacked(below)} />];
+  });
 }
 
 type ChartDataProps = {
@@ -152,7 +178,7 @@ export function ChartData({ days, ranges, today, language }: ChartDataProps) {
     >
       {[...says].map((say) => (
         <div key={say} data-say={say}>
-          {lines(language, say)}
+          <DayLines above={aboveOf(language)} worth={places('{worth}')} below={belowOf(language, say)} />
         </div>
       ))}
       <div data-say="aloud">{places(t('chart.aloud', { day: '{day}', against: '{invested}', worth: '{worth}' }))}</div>

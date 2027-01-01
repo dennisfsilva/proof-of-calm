@@ -131,17 +131,20 @@ describe('the words that hold the room', () => {
 
   it('are there once when several are as wide', () => {
     const [one, two] = [
-      fill('Ether', '9 years', '28 May 2022', '€50.00'),
-      fill('Ether', '8 years', '26 May 2023', '€75.00'),
+      fill('Ether', '9 years', '26 May 2022', '€57.00'),
+      fill('Ether', '6 years', '29 May 2022', '€75.00'),
     ];
     expect(widestFills([one, two, one])).toEqual([one]);
   });
 
-  it('are measured by their letters, and a 1 is narrow', () => {
-    const [narrow, wide] = [
-      fill('illi', '11 days', '11 May 2021', '€1.11'),
-      fill('mmm', '20 days', '20 May 2022', '€2.00'),
-    ];
-    expect(widestFills([narrow, wide])).toEqual([wide]);
+  // No digit of the serif is much narrower than another, a 1 neither, and the sum of a text's places tells nothing.
+  it('are measured as the type draws them, digit by digit', () => {
+    const day = (difference: string, percent: string, invested: string, held: string) => ({
+      ...{ difference, percent, invested, held },
+    });
+    const narrow = day('326\u00a0396,08\u00a0€', '+2327,6%', '14\u00a0022,92\u00a0€', '159');
+    const wide = day('240\u00a0005,06\u00a0€', '+1470,4%', '16\u00a0322,92\u00a0€', '180');
+    expect(widestFills([narrow, wide])).toEqual([narrow, wide]);
+    expect(widestFills([{ held: '177' }, { held: '100' }, { held: '111' }])).toEqual([{ held: '100' }]);
   });
 });
