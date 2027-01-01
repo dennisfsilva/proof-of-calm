@@ -12,9 +12,9 @@ with the owner. Arithmetic, storage and file formats are not decided here (`docs
 **Not drawn yet**: coins given away or lost, the consent under the email field, and two rare cases of a network fee;
 that README says what each needs, or gives its words. Each is shown to the owner rendered before it is built
 (ADR-0070 item 8), as soon as it is drawn and by 21 February 2027
-(`docs/ROADMAP.md` M4). The states of §11 and what §12 keeps from the app as built were drawn on 30 December 2026 for
-the owner's second sitting. What the public site still lacked was drawn on 28 December 2026, and the owner approved it
-on the 29th (#949), but for what that README calls not final.
+(`docs/ROADMAP.md` M4). The states of §11 and what §12 keeps from the app as built were drawn on 30 December 2026, and
+the owner took them as drawn on 1 January 2027 (#995). What the public site still lacked was drawn on 28 December 2026,
+and the owner approved it on the 29th (#949), but for what that README calls not final.
 
 ## 1. The map
 

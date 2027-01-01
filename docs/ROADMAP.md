@@ -652,7 +652,7 @@ finished by about the end of February and opens on 1 April, not before.
 | Week of | Sessions of M4 | The owner's desk | By its end |
 |---|---|---|---|
 | 28 Dec 2026 | 3 to 6 | Read this plan. Choose an address that is not a home, and a mailbox. The first sitting was held on 29 December (#949) | The site's missing pages are drawn; the look and the strip |
-| 4 Jan 2027 | 3, 6 to 8 | The content reviews due on 1 and 15 January; send Kraken and Bitstamp the question about the sample. **The second sitting**, once session 6 has drawn the app's missing states | The chart; the site's frame and its legal pages |
+| 4 Jan 2027 | 3, 6 to 8 | The content reviews due on 1 and 15 January; send Kraken and Bitstamp the question about the sample. The second sitting, over the app's missing states, was held on 1 January (#995) | The chart; the site's frame and its legal pages |
 | 11 Jan | 3, 8 to 10 | Merge the rule's words; the points to weigh (`docs/LEGAL.md` §9); the figures of the June read, which nobody can change once a public page is open; join the forum and the subreddit | What to keep, in both languages; the landing page |
 | 18 Jan | 3 if the budget law is late, 10 to 12 | Merge the landing page as the home page; Vercel Pro, the WAF rule, the deploy hook; the identity for the legal texts; the search consoles; read the Portuguese of the site | The site is checked |
 | 25 Jan | 11 to 13 | Merge the site's pictures, then the opening | **The public site is open** if the owner's steps are done, else once they are: by 28 February, a Sunday |
@@ -990,7 +990,7 @@ field; sync and accounts; a third file reader; other assets; store apps; German 
 | | The points of `docs/LEGAL.md` §9 weighed, after a session has read what can be read | the owner |
 | | An answer from Kraken and Bitstamp on the landing page's sample, asked in the first week of January. Without one, the second hard day of the first sitting stands: it is no later than 26 November 2026, the last day that rests on Kraken's closes alone (ADR-0036) | the exchanges |
 | | The merges of pull requests that change a rule, a figure, a date or a source (`docs/CONTENT-OPS.md` §1): the profiles in January, then the guide. Until then what follows is built, and no page that prints them opens. The site waits for the profiles and not for the guide | the owner |
-| The second sitting, once session 6 has drawn them, by 21 February | An hour with the app's missing states | the owner |
+| The second sitting, held on 1 January 2027 | The owner took the app's missing states as they are drawn (#995). What is not drawn yet, coins given away or lost among it, is shown before it is built | the owner |
 | The second of the switch's three deployments, in the second half of February | The owner opens `/app` on their own device and compares it with the planner, before anything is saved there: after that the planner no longer shows the record. The switch waits for it, since no other record is known to exist | the owner |
 | The free app, 1 April | The checks on the owner's own phone; the merges of the pictures and of the opening | the owner |
 
