@@ -173,6 +173,34 @@ describe('the samples on a hard day', () => {
     }
   });
 
+  it.each([
+    ['en', 'How far back', ['All', '5Y, 5 years', '3Y, 3 years', '1Y, 1 year', '6M, 6 months', '1M, 1 month']],
+    ['pt-PT', 'Período', ['Tudo', '5A, 5 anos', '3A, 3 anos', '1A, 1 ano', '6M, 6 meses', '1M, 1 mês']],
+  ] as const)('offers how far back a chart goes, as far as its record does, in %s', (language, label, every) => {
+    const html = part(language);
+    for (const [name, spoken] of [
+      ['weeks', []],
+      ['threeYears', [every[0], ...every.slice(3)]],
+      ['elevenYears', every],
+    ] as const) {
+      const panel = panelOf(html, name);
+      // After the chart's data, which the script begins from, and before whose closes they are.
+      const [, row = ''] = /<\/template>(<div data-ranged=.*<\/div>)<p\b/s.exec(panel) ?? [];
+      expect(each(row, 'button'), name).toEqual(spoken);
+      if (spoken.length === 0) continue;
+      expect(row).toContain(`aria-label="${label}"`);
+      expect([...row.matchAll(/aria-pressed="(\w+)"/g)].map(([, pressed]) => pressed)).toEqual(
+        spoken.map((_, index) => String(index === 0)),
+      );
+      // Nobody meets a button that does nothing: not before the script, not without one and not on paper.
+      expect(/^<div data-ranged="" class="([^"]*)"/.exec(row)?.[1]?.split(' ')).toEqual(
+        expect.arrayContaining(['invisible', 'data-ready:visible', 'noscript:hidden', 'print:hidden']),
+      );
+      const ranges = /data-ranges="([^"]*)"/.exec(panel)?.[1]?.replaceAll('&quot;', '"') ?? '[]';
+      expect(JSON.parse(ranges)).toHaveLength(spoken.length);
+    }
+  });
+
   it('says of each what day it is told of, and under every one of them that the year was chosen', () => {
     const [en, pt] = LANGUAGES.map((language) => part(language));
     expect(SAMPLES.map((name) => said(en ?? '', name))).toEqual([

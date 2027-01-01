@@ -35,6 +35,24 @@
     "highest": "Máximo, {day}",
     "aloud": "{day}. Investido {against}. Valor {worth}."
   },
+  "ranges": {
+    "name": "Período",
+    "short": {
+      "all": "Tudo",
+      "5y": "5A",
+      "3y": "3A",
+      "1y": "1A",
+      "6m": "6M",
+      "1m": "1M"
+    },
+    "long": {
+      "5y": "5 anos",
+      "3y": "3 anos",
+      "1y": "1 ano",
+      "6m": "6 meses",
+      "1m": "1 mês"
+    }
+  },
   "credit": {
     "both": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp",
     "kraken": "Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken",
