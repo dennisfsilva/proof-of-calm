@@ -58,13 +58,14 @@
     },
     "sheet": {
       "sample": "Sample data, not yours.",
-      "title": "Record of {year}",
-      "span": "{count} entries, 1\u00a0January to 31\u00a0December",
+      "title": "Crypto record of\u00a0{year}",
+      "span": "{purchases, plural, one {{bought}\u00a0purchase} other {{bought}\u00a0purchases}} and {sales, plural, one {{sold}\u00a0sale} other {{sold}\u00a0sales}}, 1\u00a0January to 31\u00a0December",
       "date": "Date",
-      "entry": "Entry",
+      "entry": "Type",
       "units": "Units",
       "bought": "Bought",
-      "sold": "Sold"
+      "sold": "Sold",
+      "page": "Page {page} of {pages}"
     },
     "questions": {
       "title": "Fair questions",

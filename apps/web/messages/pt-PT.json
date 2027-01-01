@@ -58,13 +58,14 @@
     },
     "sheet": {
       "sample": "Dados de exemplo, não são os teus.",
-      "title": "Registo de {year}",
-      "span": "{count} movimentos, de\u00a01\u00a0de\u00a0janeiro a 31\u00a0de\u00a0dezembro",
+      "title": "Registo de cripto de\u00a0{year}",
+      "span": "{purchases, plural, one {{bought}\u00a0compra} other {{bought}\u00a0compras}} e {sales, plural, one {{sold}\u00a0venda} other {{sold}\u00a0vendas}}, de\u00a01\u00a0de\u00a0janeiro a 31\u00a0de\u00a0dezembro",
       "date": "Data",
       "entry": "Tipo",
       "units": "Unidades",
       "bought": "Compra",
-      "sold": "Venda"
+      "sold": "Venda",
+      "page": "Página {page} de {pages}"
     },
     "questions": {
       "title": "É justo perguntar",

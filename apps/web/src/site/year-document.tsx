@@ -2,7 +2,7 @@ import { BRAND } from '@proofofcalm/app/lib/brand';
 import { createFormatters } from '@proofofcalm/app/lib/format';
 import { localesFor } from '@proofofcalm/app/lib/i18n';
 import { sampleRows } from '@proofofcalm/app/lib/sample';
-import type { Money } from '@proofofcalm/core';
+import type { CalendarDate, Money } from '@proofofcalm/core';
 import { type ReactNode, useId } from 'react';
 import type { PageLanguage } from '../../lib/site/pages';
 import { siteTranslator } from '../../lib/site-messages';
@@ -19,6 +19,9 @@ const ENTRIES_A_PAGE = 7;
 const CELL =
   'whitespace-nowrap border-line pt-1.5 pr-3 pb-1.75 text-left last:pr-0 @max-[17rem]:pr-1.5 nth-last-[-n+2]:text-right [tbody_&]:border-t';
 
+/** On a narrow page the title stays on one line from a phone of 360 px on, with room for a machine that draws letters wider; the Portuguese one is longer. */
+const TITLE = { en: 'text-[length:min(1.4375rem,10vw)]', 'pt-PT': 'text-[length:min(1.25rem,10vw)]' } as const;
+
 /** The sample's entries of the year. The document has no word for a transfer, on any of its pages. */
 const entries = () =>
   sampleRows('threeYears')
@@ -29,24 +32,43 @@ const entries = () =>
       return { kind, date, coin, units, amount };
     });
 
+/** A day as people write it on paper: 17 Jan 2025, 17/01/2025 (docs/CONTENT-STYLE.md §4). */
+const paperDate = (language: PageLanguage, short: (date: CalendarDate) => string) => {
+  if (language !== 'pt-PT') return short;
+  const digits = new Intl.DateTimeFormat(language, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return (date: CalendarDate) => digits.format(new Date(date));
+};
+
 export function YearDocument({ language }: { language: PageLanguage }): ReactNode {
   const t = siteTranslator('pricing', language);
   const locales = localesFor(language, null);
   const f = createFormatters(locales.numbers, locales.ui);
   // The column names the currency.
   const euros = (amount: Money) => f.money(amount, 'EUR').replace('€', '').trim();
+  const day = paperDate(language, f.date);
   const rows = entries();
+  const sales = rows.filter(({ kind }) => kind === 'sell').length;
+  const purchases = rows.length - sales;
+  const span = t('sheet.span', { purchases, bought: f.count(purchases), sales, sold: f.count(sales) });
   const title = useId();
   // The page runs no script, so the table's box cannot wait to measure that it scrolls: it always takes the focus
   // (docs/DESIGN.md §8), and its padding keeps the ring whole.
   const region = { tabIndex: 0, role: 'region', 'aria-labelledby': title };
   return (
-    <div className="border border-line-2 bg-background px-[min(1.25rem,6vw)] pt-6 pb-3.5 shadow-[0_10px_30px_color-mix(in_srgb,var(--scrim)_22%,transparent)] min-[56.25rem]:px-9 min-[56.25rem]:pt-8.5 min-[56.25rem]:pb-4.5 print:break-inside-avoid print:shadow-none">
+    <div className="border border-line-2 bg-surface px-[min(1.25rem,6vw)] pt-6 pb-3.5 shadow-[0_10px_30px_color-mix(in_srgb,var(--scrim)_22%,transparent)] min-[56.25rem]:px-9 min-[56.25rem]:pt-8.5 min-[56.25rem]:pb-4.5 print:break-inside-avoid print:shadow-none">
       <p className="mb-2.5 font-semibold text-small">{t('sheet.sample')}</p>
-      <p id={title} className="font-serif font-strong text-[length:min(1.5rem,10vw)] leading-[1.2] tracking-[-0.016em]">
-        {t('sheet.title', { year: YEAR })}
+      <p
+        id={title}
+        className={`font-serif font-strong leading-[1.2] tracking-[-0.016em] @min-[27rem]/page:text-[length:min(1.5rem,10vw)] ${TITLE[language]}`}
+      >
+        {unbroken(t('sheet.title', { year: YEAR }))}
       </p>
-      <p className="text-pretty text-ink-2 text-small">{unbroken(t('sheet.span', { count: f.count(rows.length) }))}</p>
+      <p className="text-pretty text-ink-2 text-small">{unbroken(span)}</p>
       <div
         {...region}
         className="@container -m-[calc(var(--focus-offset)+var(--focus-width))] overflow-x-auto p-[calc(var(--focus-offset)+var(--focus-width))]"
@@ -67,7 +89,9 @@ export function YearDocument({ language }: { language: PageLanguage }): ReactNod
           <tbody>
             {rows.slice(0, ENTRIES_A_PAGE).map(({ kind, date, coin, units, amount }) => (
               <tr key={`${date} ${coin}`}>
-                <td className={CELL}>{date}</td>
+                <td className={CELL}>
+                  <time dateTime={date}>{day(date)}</time>
+                </td>
                 <td className={CELL}>{t(kind === 'sell' ? 'sheet.sold' : 'sheet.bought')}</td>
                 <td className={CELL}>{f.units(units, coin, 6)}</td>
                 <td className={CELL}>{euros(amount)}</td>
@@ -78,7 +102,9 @@ export function YearDocument({ language }: { language: PageLanguage }): ReactNod
       </div>
       <p className="mt-6.5 text-fine text-ink-2">
         {`${BRAND.name} · `}
-        <span className="whitespace-nowrap">{`1 / ${f.count(Math.ceil(rows.length / ENTRIES_A_PAGE))}`}</span>
+        <span className="whitespace-nowrap">
+          {t('sheet.page', { page: f.count(1), pages: f.count(Math.ceil(rows.length / ENTRIES_A_PAGE)) })}
+        </span>
       </p>
     </div>
   );
