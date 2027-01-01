@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { pageLink } from '../lib/site/pages';
+import { WIDTHS } from '../src/site/landing/letter-widths';
 import { test } from './support';
 
 // The charts of the landing page's samples (docs/UX.md §3 and §10): a picture with a name until the page's script has
@@ -115,6 +116,27 @@ const tap = (page: Page, hasTouch: boolean, at: number, down: number) =>
         },
         [at, down],
       );
+
+// The page picks the words that hold the room of the others while it is built, by these.
+test('the widths of the words are those of the page’s typefaces', async ({ page }) => {
+  await open(page, '/pt');
+  const drawn = await page.evaluate((words) => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    return words.map((word) => {
+      probe.textContent = word;
+      const widths = ['400 1000px var(--font-serif)', '650 1000px var(--font-serif)', '400 1000px var(--font-sans)'];
+      return widths.map((font) => {
+        probe.style.cssText = `position: absolute; white-space: pre; font: ${font}; font-variant-numeric: lining-nums`;
+        return probe.getBoundingClientRect().width;
+      });
+    });
+  }, Object.keys(WIDTHS));
+  const far = Object.entries(WIDTHS).filter(([, widths], at) =>
+    widths.some((width, type) => Math.abs(width - (drawn[at]?.[type] ?? 0)) > 2),
+  );
+  expect(far.map(([word]) => word)).toEqual([]);
+});
 
 for (const { path, names, label, drawn, days, aloud } of PAGES) {
   if (path == null) throw new Error('the landing page has no address');
@@ -310,6 +332,54 @@ for (const { path, names, label, drawn, days, aloud } of PAGES) {
         });
         expect({ moved, wide }, `${name} at ${width} px`).toEqual({ moved: [0], wide: [] });
         expect(read, `${name}: days read`).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  // The days whose words once took a line more than the room had, though other days' words are wider in all. Each is so at
+  // a few widths only, which are others where a browser sets its letters wider, so every width of a telephone is asked.
+  test(`${path}: nor with larger text, at any width of a telephone`, async ({ page }, testInfo) => {
+    // biome-ignore lint/suspicious/noSkippedTests: a runtime skip on every project but desktop, not a disabled test
+    test.skip(testInfo.project.name !== 'desktop', 'the widths and the sizes are the test’s own');
+    test.slow();
+    await page.setViewportSize({ width: 430, height: 800 });
+    for (const size of ['150%', '200%']) {
+      await open(page, path);
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
+      for (const [name, days] of [
+        ['threeYears', [92, 119, 142, 145]],
+        ['elevenYears', [73, 74, 98, 132]],
+      ] as const) {
+        await choose(page, names[name]);
+        const { slider } = partsOf(page, name);
+        await expect(slider).toBeVisible();
+        const moved = await slider.evaluate((input: HTMLInputElement, days: readonly number[]) => {
+          const sample = input.closest<HTMLElement>('[data-sample]');
+          const readout = sample?.querySelector('[data-readout]');
+          const strip = sample?.querySelector('[data-slot="strip"]');
+          if (!sample || !readout || !strip) throw new Error('no readout');
+          // The other parts of the page would only be laid out again at each width.
+          for (let part = sample.closest('section'); part && part !== document.body; part = part.parentElement as never)
+            for (const other of part.parentElement?.children ?? [])
+              if (other !== part) other.setAttribute('hidden', '');
+          const top = () => Math.round(strip.getBoundingClientRect().top - readout.getBoundingClientRect().top);
+          const moved: string[] = [];
+          for (let width = 300; width <= 430; width++) {
+            document.dispatchEvent(new Event('pointerdown'));
+            sample.style.width = `${width}px`;
+            window.dispatchEvent(new Event('resize'));
+            const start = top();
+            for (const day of days) {
+              input.value = String(day);
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              if (top() !== start) moved.push(`day ${day} at ${width} px by ${top() - start}`);
+            }
+          }
+          return moved;
+        }, days);
+        expect(moved, `${name} with the text at ${size}`).toEqual([]);
       }
     }
   });
