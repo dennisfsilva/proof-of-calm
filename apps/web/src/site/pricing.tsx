@@ -30,7 +30,8 @@ const TITLE =
 /**
  * A part of the page under its large heading: beside it from 900 px, while the page is 42rem wide in its own text size. The
  * page is the window without its two sides of 3.5rem, so that is the landing page's 49rem (`landing/part.tsx`). On
- * paper the room over it is a margin, which the browser drops where a new sheet begins.
+ * paper the room over it is a margin, which the browser drops where a new sheet begins; the 4 px in the heading's
+ * own box are for the accent of «É justo perguntar», which would stay on the sheet before.
  */
 const Part = ({
   id,
@@ -45,11 +46,11 @@ const Part = ({
 }) => (
   <section
     aria-labelledby={id}
-    className={`pt-16 min-[56.25rem]:pt-26 print:mt-16 print:pt-0 ${beside ? 'min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
+    className={`pt-16 min-[56.25rem]:pt-26 print:mt-15 print:pt-0 ${beside ? 'min-[56.25rem]:@min-[42rem]/page:grid min-[56.25rem]:@min-[42rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
   >
     <h2
       id={id}
-      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-inside-avoid print:break-after-avoid"
+      className="wrap-break-word text-balance text-[length:min(var(--type-display),10vw)] leading-(--type-display-leading) tracking-(--type-display-tracking) min-[56.25rem]:text-[length:min(2.875rem,10vw)] print:break-inside-avoid print:break-after-avoid print:pt-1"
     >
       {title}
     </h2>

@@ -855,7 +855,7 @@ of its letters (`source`). It makes the row no higher, so it costs no sheet ther
 both, it goes under the name. It is not displayed on a screen, so no screen reader meets it. What to keep and the legal
 pages have none. About leaves its links to Terms and Risk off the paper, and its way to the privacy notice, as on the
 landing page, takes the room of its line there. The room over a part of Pricing is a margin, which a browser drops where
-a new sheet begins.
+a new sheet begins; 4 px of it stay, for the accent of «É justo perguntar».
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
