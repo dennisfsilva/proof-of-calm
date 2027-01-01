@@ -72,7 +72,8 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
   });
 
   test(`${path}: the script takes the strips over and moves nothing outside them`, async ({ page }) => {
-    // A clock behind the build: the page's day is the build's, so no age changes either.
+    // A clock behind the build: the page's day is the build's, so no age changes either. Of the field for one date only the
+    // words that lie in it come now: its box is there before.
     await page.clock.setFixedTime(new Date('2019-06-01T12:00:00Z'));
     let release = () => {};
     const held = new Promise<void>((resolve) => {
@@ -91,7 +92,7 @@ for (const { path, raised, before, later, weeks, names } of PAGES) {
       page.evaluate(() =>
         [...document.querySelectorAll('main *')]
           .filter((one) => !one.closest('[data-slot="strip-list"], [data-slot="strip"] svg, template'))
-          .filter((one) => !one.closest('.is-one'))
+          .filter((one) => !one.closest('.is-one, #tried-words'))
           .map((one) => {
             const { left, top, width, height } = one.getBoundingClientRect();
             return `${one.tagName} ${[left, top + window.scrollY, width, height].map(Math.round).join(' ')}`;
