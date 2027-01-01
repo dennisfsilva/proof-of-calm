@@ -301,6 +301,28 @@ for (const { path, label, example, answers, none } of PAGES) {
     expect(await said(page)).toEqual([...answers[1][2]]);
   });
 
+  test(`${path}: paper keeps the last answer, with its day, while the field holds none`, async ({ page }) => {
+    const { field, example: line, answer, none: sentence } = parts(page);
+    for (const own of [false, true]) {
+      await open(page, path);
+      if (own) await field.fill('2031-02-14');
+      const lines = await said(page);
+      for (const [date, why] of Object.entries(none)) {
+        const at = `"${date}" after ${own ? 'a date of one’s own' : 'the example'}`;
+        await field.fill(date);
+        await expect(sentence, at).toHaveText(why);
+        await expect(sentence, at).toBeVisible();
+        await expect(answer, at).toBeHidden();
+        await page.emulateMedia({ media: 'print' });
+        await expect(sentence, at).toBeHidden();
+        await expect(answer, at).toBeVisible();
+        await expect(line, at).toBeVisible({ visible: !own });
+        expect(await said(page), at).toEqual(lines);
+        await page.emulateMedia({ media: 'screen' });
+      }
+    }
+  });
+
   test(`${path}: where the script fails or never comes, the page says what the answer is, after a while`, async ({
     page,
   }) => {

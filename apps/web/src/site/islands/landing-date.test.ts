@@ -69,8 +69,9 @@ const input = () => at<HTMLInputElement>('#tried');
 /** The sentence in the answer's place, or the day that is answered. */
 const told = () => {
   const [answer, none] = [at('[data-bought]'), at('#tried-none')];
-  expect(answer.hidden, 'the answer or a sentence, never both').toBe(none.textContent !== '');
-  expect(at('[data-rule]').style.visibility).toBe(answer.hidden ? 'hidden' : '');
+  // On the screen; on paper the last answer stands, with its rule (the classes of landing/date.tsx and rule.tsx).
+  const unanswered = at('[data-room]').hasAttribute('data-unanswered');
+  expect(unanswered, 'the answer or a sentence, never both').toBe(none.textContent !== '');
   return none.textContent || answer.dataset.bought;
 };
 /** One step in the browser's field: the value it has then, and its two events. */
@@ -84,7 +85,7 @@ function open(language: PageLanguage = 'en', value?: string, today = TODAY) {
     createElement(AgeWords, { key: 'words', language }),
   ]);
   if (value !== undefined) input().value = value;
-  startDate(today, readAgeWords(document));
+  return startDate(today, readAgeWords(document));
 }
 
 beforeEach(() => {
@@ -211,8 +212,24 @@ describe('the field on the page', () => {
     expect(own()).toBe(true);
     give('2024-01-03');
     expect(own()).toBe(false);
+    // A value that has no answer leaves the last one on paper, and the line that is true of it.
+    for (const none of ['', '2027-01-01', '2009-01-02']) {
+      give(none);
+      expect(own(), `"${none}" after the example`).toBe(false);
+    }
+    give('2015-11-30');
     give('');
-    expect(own()).toBe(true);
+    expect([own(), at('[data-bought]').dataset.bought]).toEqual([true, '2015-11-30']);
+  });
+
+  it('counts the last answer to a new day under a sentence too, and its rule with it, for paper', () => {
+    const count = open();
+    give('2026-01-01');
+    give('');
+    count(day('2027-01-02'));
+    expect(told()).toBe(SAID.en.empty);
+    expect(at('[data-rule-line="past"]').hidden).toBe(false);
+    expect(at('[data-rule-line="ahead"]').hidden).toBe(true);
   });
 
   it('reads out the day of the rule and not its long sentence', () => {

@@ -46,14 +46,15 @@ export function DateSection({ language, data: { portugal, today } }: DateSection
         </div>
       </div>
       <div className="mt-5 min-[56.25rem]:@min-[49rem]/page:col-start-2 min-[56.25rem]:@min-[49rem]/page:row-span-2 min-[56.25rem]:@min-[49rem]/page:row-start-1 min-[56.25rem]:@min-[49rem]/page:mt-0">
-        {/* As tall as what has stood in it, and the answer fills it: no part under it moves (islands/room.ts). */}
-        <div data-room="" className="flex flex-col">
+        {/* As tall as what has stood in it, and the answer fills it: no part under it moves (islands/room.ts). While a
+            sentence stands for a date without an answer (`data-unanswered`), paper keeps the last answer, and its rule. */}
+        <div data-room="" className="peer/room not-print:data-unanswered:*:data-bought:hidden flex flex-col">
           <Answer language={language} date={EXAMPLE} today={today} />
-          {/* In place of the answer to a date that has none. */}
+          {/* On the screen in place of the answer to a date that has none. */}
           <p
             id="tried-none"
             role="alert"
-            className={`${LEAST} grow text-balance bg-age-0/26 px-pad pt-5.5 font-serif font-strong text-[length:min(1.625rem,9vw)] leading-[1.2] tracking-[-0.018em] empty:hidden min-[56.25rem]:@min-[49rem]/page:px-8 print:px-5`}
+            className={`${LEAST} grow text-balance bg-age-0/26 px-pad pt-5.5 font-serif font-strong text-[length:min(1.625rem,9vw)] leading-[1.2] tracking-[-0.018em] empty:hidden min-[56.25rem]:@min-[49rem]/page:px-8 print:hidden`}
           />
         </div>
         <RulePart language={language} rule={rule} date={EXAMPLE} today={today} profile={profile} />
