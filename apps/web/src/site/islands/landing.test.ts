@@ -12,7 +12,10 @@ afterEach(() => vi.useRealTimers());
 
 it('starts each part in a task of its own, all of them on the page’s one day', async () => {
   vi.useFakeTimers({ now: new Date('2027-10-20T12:00:00Z') });
-  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } });
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: { status: 'loaded', ready: Promise.resolve() },
+  });
   const [date, built] = ['2025-10-20' as CalendarDate, '2026-10-20' as CalendarDate];
   document.body.innerHTML = `<span data-since="${date}">1 year</span>${renderToStaticMarkup([
     createElement(Answer, { key: 'answer', language: 'en', date, today: built }),

@@ -66,7 +66,29 @@ describe('the room of a text that changes', () => {
     expect(text.style.minHeight, 'the place is narrower and the window did not say so').toBe('40px');
   });
 
-  it('starts over once the fonts are ready', async () => {
+  it('starts nothing over for fonts that were there before it', async () => {
+    Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } });
+    const text = place(60);
+    const hold = holdRoom(text);
+    text.textContent = textOf(20);
+    hold();
+    await document.fonts.ready;
+    await Promise.resolve();
+    expect(text.style.minHeight).toBe('60px');
+  });
+
+  it('keeps the room of a text that is gone when the fonts arrive after the change', async () => {
+    const text = place(60);
+    const hold = holdRoom(text);
+    text.textContent = textOf(20);
+    hold();
+    fontsReady();
+    await document.fonts.ready;
+    await Promise.resolve();
+    expect(text.style.minHeight).toBe('60px');
+  });
+
+  it('starts over once the fonts are ready, where the text has not changed yet', async () => {
     const text = place(60);
     holdRoom(text);
     letter = 6;
