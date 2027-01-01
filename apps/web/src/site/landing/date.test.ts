@@ -40,23 +40,23 @@ describe('the landing page, with one date', () => {
     expect(said(section('en'))).toEqual([
       'Try it with one date',
       'The day you bought is all it takes to see how old that purchase is.',
-      'This is an example: a purchase of 3 January 2024. To try a date of your own, this page needs JavaScript.',
+      'This is an example: a purchase of 5 May 2021. To try a date of your own, this page needs JavaScript.',
       'Held for',
-      '2 years, 11 months',
-      'Bought 3 January 2024',
+      '5 years, 7 months',
+      'Bought 5 May 2021',
     ]);
     expect(said(section('pt-PT'))).toEqual([
       'Experimenta com uma data',
       'Basta o dia em que compraste para saberes a idade dessa compra.',
-      'Isto é um exemplo: uma compra de 3 de janeiro de 2024. Para experimentares com a tua data, esta página precisa de JavaScript.',
+      'Isto é um exemplo: uma compra de 5 de maio de 2021. Para experimentares com a tua data, esta página precisa de JavaScript.',
       'Contigo há',
-      '2 anos e 11 meses',
-      'Compra de 3 de janeiro de 2024',
+      '5 anos e 7 meses',
+      'Compra de 5 de maio de 2021',
     ]);
   });
 
   it('counts to the day of the build', () => {
-    expect(said(section('en', { ...site, today: '2027-01-03' as CalendarDate }))[4]).toBe('3 years');
+    expect(said(section('en', { ...site, today: '2027-05-05' as CalendarDate }))[4]).toBe('6 years');
   });
 
   it('says that the tax rule counts the days while it shows that rule, and at no other time', () => {
@@ -70,7 +70,7 @@ describe('the landing page, with one date', () => {
     expect(said(section('en', shown))).toContain('The rule.');
     const overdue = said(section('en', ruled('2026-12-30')));
     expect(overdue.join(' ')).not.toContain('the tax rule counts the days too');
-    expect(overdue).toContain('Turned 365 days old on 2 January 2025.');
+    expect(overdue).toContain('Turned 365 days old on 5 May 2022.');
   });
 
   it('holds the field unseen until its script comes, with the example in it and its first and last day', () => {
@@ -89,7 +89,7 @@ describe('the landing page, with one date', () => {
         'type="date"',
         'min="2009-01-03"',
         `max="${TODAY}"`,
-        'value="2024-01-03"',
+        'value="2021-05-05"',
         'autoComplete="off"',
         'aria-describedby="tried-error"',
       ])

@@ -98,7 +98,7 @@ is drawn for that day too, and a sample's strip for the sample's own. A page lef
 reader comes back to it, or gives it a date after midnight. The bands of the six purchases stay as drawn on the day of
 the build; the shade and the ruler of the answer go with its age.
 
-"Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
+"Try it with one date" opens with an example, a purchase of 5 May 2021, and a reload brings the example back. The field
 takes any day from 3 January 2009, Bitcoin's first, to today. A date that is chosen, or stepped to with an arrow key, is
 answered at once, and a purchase made today is "today". Once somebody types, the page answers when nothing more has
 come for 0.9 seconds, or the field is left, since a browser reports every digit. A date that is missing, after today or

@@ -11,7 +11,7 @@ const within = (n, a, b) => Math.min(b, Math.max(a, n));
 const Cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const tone = (years) => 'a' + within(years, 0, 11);
 /** This version's own settings. They live as long as the page does. */
-const own = { strip: true, countryOk: false, order: 'old', range: 'all', demo: 'steady', tried: '2024-01-03', played: new Set(), arrived: null, open: new Map(), keys: true, went: 'later', imported: null, exportYear: '', find: '', only: { kind: '', coin: '' }, loose: new Map(), toMonth: null, toList: false, evenly: true };
+const own = { strip: true, countryOk: false, order: 'old', range: 'all', demo: 'steady', tried: '2021-05-05', played: new Set(), arrived: null, open: new Map(), keys: true, went: 'later', imported: null, exportYear: '', find: '', only: { kind: '', coin: '' }, loose: new Map(), toMonth: null, toList: false, evenly: true };
 
 /** Text widths, for labels that must not collide. */
 const pen = document.createElement('canvas').getContext('2d');

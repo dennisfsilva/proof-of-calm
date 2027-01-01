@@ -13,7 +13,7 @@ const LANGUAGES = [
     language: 'en',
     label: 'The day you bought',
     example: [
-      'This is an example: a purchase of 3 January 2024.',
+      'This is an example: a purchase of 5 May 2021.',
       'To try a date of your own, this page needs JavaScript.',
     ],
     answers: [
@@ -32,7 +32,7 @@ const LANGUAGES = [
     language: 'pt-PT',
     label: 'O dia em que compraste',
     example: [
-      'Isto é um exemplo: uma compra de 3 de janeiro de 2024.',
+      'Isto é um exemplo: uma compra de 5 de maio de 2021.',
       'Para experimentares com a tua data, esta página precisa de JavaScript.',
     ],
     answers: [
@@ -96,7 +96,7 @@ for (const { path, label, example, answers, none } of PAGES) {
     await page.addInitScript(recordCspViolations);
     await open(page, path);
     const { field, words, answer, none: sentence, example: line } = parts(page);
-    await expect(page.getByLabel(label)).toHaveValue('2024-01-03');
+    await expect(page.getByLabel(label)).toHaveValue('2021-05-05');
     await expect(field).toHaveAttribute('max', TODAY);
     await expect(line).toBeHidden();
     const [address, opening] = [page.url(), await said(page)];
@@ -120,7 +120,7 @@ for (const { path, label, example, answers, none } of PAGES) {
       await expect(field).toHaveAttribute('aria-invalid', 'true');
       await expect(field).toHaveAccessibleDescription(why);
     }
-    await field.fill('2024-01-03');
+    await field.fill('2021-05-05');
     await expect(answer).toBeVisible();
     await expect(sentence).toBeHidden();
     expect(await said(page), 'the example as it opened').toEqual(opening);
@@ -135,7 +135,7 @@ for (const { path, label, example, answers, none } of PAGES) {
     await field.fill('2031-02-14');
     await page.reload({ waitUntil: 'networkidle' });
     await expect(field).toBeVisible();
-    await expect(field).toHaveValue('2024-01-03');
+    await expect(field).toHaveValue('2021-05-05');
     expect(await said(page)).toEqual(opening);
   });
 
@@ -203,7 +203,7 @@ for (const { path, label, example, answers, none } of PAGES) {
       '2009-01-02',
       '2009-01-03',
       '',
-      '2024-01-03',
+      '2021-05-05',
     ];
     for (const { width, size, spacing } of [
       { width: 320, size: '100%', spacing: '0' },
@@ -242,7 +242,7 @@ for (const { path, label, example, answers, none } of PAGES) {
   });
 
   // The example is exactly twelve years old. Of the other date the first line is as large as one gets, and the day as long.
-  const [WHOLE_YEARS, MONTHS, NONE] = ['2036-01-10', '2034-11-30', '2009-01-02'];
+  const [WHOLE_YEARS, MONTHS, NONE] = ['2033-05-10', '2031-11-30', '2009-01-02'];
 
   test(`${path}: no part moves either where the page opens with years alone and a date with months comes first`, async ({
     page,

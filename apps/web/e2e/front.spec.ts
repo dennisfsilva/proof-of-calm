@@ -24,7 +24,7 @@ const LANGUAGES = [
       '11 years, 5 months',
       '9 years, 5 months',
     ],
-    answers: ['Held for', '6 years', '6 years, 1 month', 'Bought 3 January 2024'],
+    answers: ['Held for', '9 years', '9 years, 1 month', 'Bought 5 May 2021'],
     description:
       'A private record of the crypto you buy: what you paid, what it is worth, and how long you have held it. The record is kept on your own device, with no account.',
   },
@@ -42,7 +42,7 @@ const LANGUAGES = [
       '11 anos e 5 meses',
       '9 anos e 5 meses',
     ],
-    answers: ['Contigo há', '6 anos', '6 anos e 1 mês', 'Compra de 3 de janeiro de 2024'],
+    answers: ['Contigo há', '9 anos', '9 anos e 1 mês', 'Compra de 5 de maio de 2021'],
     description:
       'Um registo privado da cripto que compras: quanto pagaste, quanto vale e há quanto tempo a tens. O registo fica no teu dispositivo, sem conta.',
   },
@@ -162,8 +162,8 @@ for (const { path, language, title, description, list, ends, later, answers } of
       );
     const [heldFor, oneLine, twoLines, bought] = answers;
     for (const { today, age, second } of [
-      { today: '2030-01-03', age: oneLine, second: false },
-      { today: '2030-02-03', age: twoLines, second: true },
+      { today: '2030-05-05', age: oneLine, second: false },
+      { today: '2030-06-05', age: twoLines, second: true },
     ]) {
       await page.clock.setFixedTime(new Date(`${today}T12:00:00Z`));
       await page.goto(path, { waitUntil: 'networkidle' });
