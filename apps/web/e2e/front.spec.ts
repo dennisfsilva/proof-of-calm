@@ -454,6 +454,8 @@ test.describe('with one date', () => {
 
   for (const { path } of FRONTS) {
     test(`${path}: the age fits on its field, and the field beside its text or under it`, async ({ page }) => {
+      // Seventeen settings, each laid out anew.
+      test.slow();
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const part = page.locator('section[aria-labelledby="h-date"]');
