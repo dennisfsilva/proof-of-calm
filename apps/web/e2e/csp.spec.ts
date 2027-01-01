@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
+import { existsSync, globSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { fixtureNowMs, fixtureSnapshot } from '@proofofcalm/app/lib/services/fixtures';
 import { THEME_BEFORE_PAINT } from '@proofofcalm/app/lib/theme';
+import { COUNTRY_CODES, GENERIC_COUNTRY } from '@proofofcalm/content';
+import { DOOR_SLUGS, OFFERS } from '../lib/counts/fields';
+import { OLD_PATHS_PT, SITE_LINKS } from '../lib/site/old-pages';
 import { builtPaths } from '../lib/site/pages';
 import { seedPlan } from './seed';
 import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './support';
@@ -18,20 +23,26 @@ import { cspViolations, recordCspViolations, SECURITY_HEADERS, test } from './su
 // so the ui Select turns Base UI's style elements off (docs/SECURITY.md §4).
 
 const APP_PAGES = ['/today', '/planner', '/app', '/app/holdings'];
-// The public pages from before the table (lib/site/pages.ts), which no row names: by hand, until they leave.
-// `/` is the English record page in place (ADR-0045 Deviations of 2026-12-11).
+/** The Learn modules, one file each, from the folder the prerender reads them in. */
+const MODULES = globSync('*.mdx', {
+  cwd: fileURLToPath(new URL('../../../packages/content/learn', import.meta.url)),
+}).map((file) => file.replace(/\.mdx$/, ''));
+// The public pages from before the table (lib/site/pages.ts), which no row names, until they leave. `/` is the English
+// record page in place (ADR-0045 Deviations of 2026-12-11). /en/price and /pt/price are no pages: the middleware answers
+// them with the week's offer, at a deployment alone (deployment.spec.ts), and every offer is here at its own address.
 const OLD_PAGES = [
   '/',
-  '/en/learn',
-  '/en/learn/risk-honestly',
-  '/en/learn/taxes-where-you-live',
-  '/en/countries',
-  '/en/countries/pt',
-  '/en/holding-date',
+  SITE_LINKS.learn,
+  ...MODULES.map(SITE_LINKS.module),
+  SITE_LINKS.countries,
+  ...COUNTRY_CODES.filter((code) => code !== GENERIC_COUNTRY).map(SITE_LINKS.country),
+  SITE_LINKS.holding,
   '/en/record',
-  '/pt/record',
   '/en/keep',
-  '/pt/keep',
+  ...DOOR_SLUGS.map((slug) => `/en/door/${slug}`),
+  ...OFFERS.map((offer) => `/en/price/${offer}`),
+  '/not-available',
+  ...OLD_PATHS_PT.filter((path) => path !== '/pt/price'),
 ];
 const SITE_PAGES = [...builtPaths('en'), ...builtPaths('pt-PT'), ...OLD_PAGES];
 // The pages with a script, by hand: every other one must have none.
@@ -46,7 +57,16 @@ const ISLAND_PAGES = [
   '/pt/o-que-guardar-para-o-irs',
 ];
 const OFFLINE_PAGE = '/~offline';
-const NOT_FOUND_PAGE = '/no-such-page';
+/** A wrong address in each language, and the file that answers it. */
+const NOT_FOUND_PAGES: Readonly<Record<string, string>> = {
+  '/no-such-page': '404.html',
+  '/pt/no-such-page': 'pt/404.html',
+};
+const ADDRESSES = [...APP_PAGES, ...SITE_PAGES, OFFLINE_PAGE, ...Object.keys(NOT_FOUND_PAGES)];
+
+const DIST = fileURLToPath(new URL('../dist', import.meta.url));
+/** The file the build writes for an address. */
+const fileOf = (path: string) => NOT_FOUND_PAGES[path] ?? (path === '/' ? 'index.html' : `${path.slice(1)}.html`);
 
 const sha256 = (text: string) => `sha256-${createHash('sha256').update(text).digest('base64')}`;
 const inlineScripts = (html: string) =>
@@ -54,6 +74,9 @@ const inlineScripts = (html: string) =>
     .filter(([, attributes]) => !/\bsrc=/.test(attributes ?? ''))
     .map(([, , body]) => body ?? '');
 const scriptSources = (csp: string) => /(?:^|;\s*)script-src ([^;]+)/.exec(csp)?.[1]?.trim().split(/\s+/) ?? [];
+
+// Every page of the site, each opened alone: one worker would take them one after the other.
+test.describe.configure({ mode: 'parallel' });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(recordCspViolations);
@@ -78,10 +101,18 @@ for (const path of ['/today', '/app']) {
   });
 }
 
-for (const path of [...APP_PAGES, ...SITE_PAGES, OFFLINE_PAGE, NOT_FOUND_PAGE]) {
+test('every HTML file the build wrote is opened here', () => {
+  // biome-ignore lint/suspicious/noSkippedTests: a runtime skip against a deployment, which has no build beside it
+  test.skip(!existsSync(DIST), 'no build to compare with');
+  const opened = new Set(ADDRESSES.map(fileOf));
+  const built = globSync('**/*.html', { cwd: DIST }).map((file) => file.replaceAll('\\', '/'));
+  expect(built.filter((file) => !opened.has(file)).sort()).toEqual([]);
+});
+
+for (const path of ADDRESSES) {
   test(`${path} is served with the hashed CSP and loads without violations`, async ({ page }) => {
     const response = await page.goto(path);
-    expect(response?.status()).toBe(path === NOT_FOUND_PAGE ? 404 : 200);
+    expect(response?.status()).toBe(path in NOT_FOUND_PAGES ? 404 : 200);
     const csp = response?.headers()['content-security-policy'] ?? '';
     expect(csp).toContain("'strict-dynamic'");
     expect(csp).not.toMatch(/nonce-|unsafe-inline|unsafe-eval/);
@@ -91,7 +122,7 @@ for (const path of [...APP_PAGES, ...SITE_PAGES, OFFLINE_PAGE, NOT_FOUND_PAGE]) 
       await expect(page.locator('script[type="module"][src^="/assets/islands/"]')).toHaveCount(1);
       const boot = await page.locator('script:not([src])').evaluate((e) => e.textContent ?? '');
       expect(scriptSources(csp)).toContain(`'${sha256(boot)}'`);
-    } else if (SITE_PAGES.includes(path) || path === NOT_FOUND_PAGE) {
+    } else if (SITE_PAGES.includes(path) || path in NOT_FOUND_PAGES) {
       await expect(page.locator('script')).toHaveCount(0);
     }
     if (path === OFFLINE_PAGE) {
