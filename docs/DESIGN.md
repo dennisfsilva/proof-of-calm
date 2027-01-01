@@ -662,7 +662,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
   another range on the same markup.
 
-**Eight parts belong to the public site alone**, and stand beside its pages:
+**Ten parts belong to the public site alone**, and stand beside its pages:
 
 - **The first screen of the landing page** (`apps/web/src/site/landing/first.tsx`): it ends where the window does, and
   in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
@@ -686,6 +686,14 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). Under it stands what the country's rule says of
   the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a small
   `Fold`. A country whose profile has no words for its rule has the age alone.
+- **The plain parts and the end of the landing page** (`plain.tsx` and `end.tsx` beside it). Under "What it will do"
+  stand six purchases of the eleven-year sample as rows of the record, each with its band, its age, its short day and
+  what was paid. The sum stands beside the age, and under it only where a row cannot hold both. From 900 px, while the
+  page leaves room for two columns, the four answers stand beside the heading and the rows, two and two. The first
+  sentence of a part is in the serif, 21 px, then 27 px, and never larger than the part's heading. The page ends with a
+  field in the first shade at 26 %, the strip with no purchase in it, and the line in it is a paragraph of two lines.
+  Under or beside the field stand the day the app opens, its button and what already works, whose heading is small and in
+  `ink-2`. On paper the field takes only the height of its words, and no row is cut (`apps/web/e2e/front.spec.ts`).
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
