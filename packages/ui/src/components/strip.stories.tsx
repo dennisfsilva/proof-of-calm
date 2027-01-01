@@ -595,6 +595,10 @@ export const ServerFirst: Story = {
 const eleven = monthly(2016, (month) => 40 + month);
 const ELEVEN = { en: held(eleven), pt: held(eleven, 'pt') };
 
+const sizeText = (percent: number) => {
+  document.documentElement.style.fontSize = `${percent}%`;
+};
+
 /**
  * The narrowest phone with the largest text: no year touches another before the script, and the script names as many.
  */
@@ -620,7 +624,7 @@ export const BeforeTheScriptWithLargeText: Story = {
       const all = namesOf(served).length;
       await expect(all).toBe(served.querySelectorAll(':scope > svg > text').length);
       await apart(served);
-      document.documentElement.style.fontSize = '200%';
+      sizeText(200);
       await twoFrames();
       const before = namesOf(served).length;
       await expect(before).toBeGreaterThan(0);
@@ -630,12 +634,12 @@ export const BeforeTheScriptWithLargeText: Story = {
       await waitFor(() => expect(drawn(served)).toBe(true));
       await expect(namesOf(served).length).toBeGreaterThanOrEqual(before);
       await apart(served);
-      document.documentElement.style.fontSize = '100%';
+      sizeText(100);
       await waitFor(() => expect(namesOf(served).length).toBeGreaterThanOrEqual(all));
       root.unmount();
       host.innerHTML = markup;
     }
-    document.documentElement.style.fontSize = '200%';
+    sizeText(200);
   },
 };
 

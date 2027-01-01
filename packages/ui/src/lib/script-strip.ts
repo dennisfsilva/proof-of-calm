@@ -24,6 +24,16 @@ type StripGiven = {
   show(index: number | null): void;
 };
 
+/** The purchases of a plain strip are words until a press on one is heard. */
+function makeButtons(list: Element | null) {
+  for (const words of list?.querySelectorAll('li > span') ?? []) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(...words.childNodes);
+    words.replaceWith(button);
+  }
+}
+
 /** `root` is what `Strip` renders. Out of sight it waits, and draws once it has a width. */
 export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: StripGiven) {
   const slot = (name: string) => root.querySelector(`[data-slot="strip-${name}"]`);
@@ -53,8 +63,9 @@ export function scriptStrip(root: HTMLElement, { stripes, raised, bare, show }: 
     frame = measured;
     picture = stripPicture(stripes, frame, false);
     draw();
-    if (reading) reading.refresh();
-    else reading = readStrip(root, { picture: () => picture, frame: () => frame, resting: () => resting, show });
+    if (reading) return reading.refresh();
+    makeButtons(slot('list'));
+    reading = readStrip(root, { picture: () => picture, frame: () => frame, resting: () => resting, show });
   }
 
   measure();

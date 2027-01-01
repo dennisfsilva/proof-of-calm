@@ -51,6 +51,8 @@ type StripProps = {
   hollow?: string;
   /** No row for the years: the first visit, the forms. */
   bare?: boolean;
+  /** For a page whose script comes later: no link and no button, only words, until `scriptStrip` makes buttons of them. */
+  plain?: boolean;
   /** The id of the stripe that somebody raises, and null once they rest. */
   onShow?: (id: string | null) => void;
   className?: string;
@@ -61,8 +63,11 @@ type StripProps = {
  * the strip out of sight. A link covers all of it until the script lays it over its own stripe, and may then reach past
  * the list, which `clip` cuts without a scroll to it.
  */
-function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'label'> & { years: boolean }) {
+type ListProps = Pick<StripProps, 'stripes' | 'label' | 'plain'> & { years: boolean; resting: number };
+
+function StripList({ stripes, label, plain, years, resting }: ListProps) {
   const hidden = useAmountsHidden();
+  const stop = resting === -1 ? stripes.length - 1 : resting;
   return (
     <ol
       // biome-ignore lint/a11y/noRedundantRoles: Safari takes it from a list without markers, and the name with it
@@ -77,10 +82,13 @@ function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'labe
       )}
     >
       {stripes.map(({ id, name, href }, at) => {
-        const item = {
-          tabIndex: at === stripes.length - 1 ? 0 : -1,
-          children: name(hidden),
-        };
+        if (plain)
+          return (
+            <li key={id}>
+              <span>{name(hidden)}</span>
+            </li>
+          );
+        const item = { tabIndex: at === stop ? 0 : -1, children: name(hidden) };
         return (
           <li key={id}>{href ? <a href={href} draggable={false} {...item} /> : <button type="button" {...item} />}</li>
         );
@@ -89,7 +97,7 @@ function StripList({ stripes, label, years }: Pick<StripProps, 'stripes' | 'labe
   );
 }
 
-function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, className }: StripProps) {
+function Strip({ stripes, label, line, raised, hollow, bare = false, plain = false, onShow, className }: StripProps) {
   const root = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(SERVER_FRAME);
   useLayoutEffect(() => {
@@ -165,7 +173,7 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
             {hollow}
           </p>
         )}
-        <StripList stripes={stripes} label={label} years={years.length > 0} />
+        <StripList stripes={stripes} label={label} plain={plain} years={years.length > 0} resting={resting} />
       </div>
       {drawAll(years)}
       <div data-slot="strip-line" className="grid grid-cols-[100%] px-pad pt-1.5">

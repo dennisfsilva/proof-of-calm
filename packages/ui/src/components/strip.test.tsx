@@ -62,6 +62,42 @@ describe('Strip without a browser’s measures', () => {
     expect(links.map((link) => link.getAttribute('class'))).toEqual([null, null]);
   });
 
+  it('has its one Tab stop on the stripe that always stands taller, else on the newest', () => {
+    const stops = (page: ReturnType<typeof strip>) => {
+      const server = document.createElement('div');
+      server.innerHTML = renderToString(page);
+      const { container, unmount } = render(page);
+      const both = [server, container].map((at) => [...at.querySelectorAll('a')].map(({ tabIndex }) => tabIndex));
+      unmount();
+      return both;
+    };
+    const [onFirst, onNewest] = [
+      [0, -1],
+      [-1, 0],
+    ];
+    expect(stops(strip('a'))).toEqual([onFirst, onFirst]);
+    expect(stops(strip())).toEqual([onNewest, onNewest]);
+    expect(stops(strip('gone'))).toEqual([onNewest, onNewest]);
+  });
+
+  it('is words while it is plain, with no button and no Tab stop', () => {
+    const page = document.createElement('div');
+    page.innerHTML = renderToString(
+      <Strip
+        plain
+        stripes={['a', 'b'].map((id) => ({ id, year: 2026, years: 0, share: 1, name: () => `Bitcoin ${id}` }))}
+        label="The sample’s purchases, oldest first"
+        line={<p />}
+        raised="a"
+      />,
+    );
+    expect([...page.querySelectorAll('ol > li')].map(({ innerHTML }) => innerHTML)).toEqual([
+      '<span>Bitcoin a</span>',
+      '<span>Bitcoin b</span>',
+    ]);
+    expect(page.querySelector('button, a, [tabindex]')).toBeNull();
+  });
+
   it('has a row of years, and none when it is bare', () => {
     const { container, rerender } = render(strip());
     expect([...container.querySelectorAll('text')].map((name) => name.textContent)).toEqual(['2025', '2026']);
