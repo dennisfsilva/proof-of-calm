@@ -715,8 +715,18 @@ for (const { path, names, label, drawn, days, aloud, group, buttons, year } of P
     await parts.slider.press('Home');
     expect(await dayRead(parts)).toContain(year.begins);
     expect(plain(await parts.slider.getAttribute('aria-valuetext'))).toContain(year.begins.replace(/^\S+ /, ''));
+    // The strip has every purchase of the record in any range: the veil begins after those the day's words count.
+    const bought = Number(/(\d+) \S+\.$/.exec(await dayRead(parts))?.[1]);
+    const centres = await parts.buttons.evaluateAll((all) =>
+      all.map((one) => one.getBoundingClientRect()).map(({ left, width }) => left + width / 2),
+    );
+    expect(bought).toBeGreaterThan(1);
+    const veil = await veilOf(parts);
+    expect(veil?.left, 'the veil, after the last one bought').toBeGreaterThanOrEqual(centres[bought - 1] ?? Infinity);
+    expect(veil?.left, 'the veil, before the next').toBeLessThanOrEqual(centres[bought] ?? 0);
     await parts.ranges.nth(0).focus();
     await page.keyboard.press('Enter');
+    // At rest no stripe is veiled.
     await speaks(parts, 'rest', 'the keys');
     await parts.slider.press('Home');
     expect(await dayRead(parts)).toBe(days.first);
