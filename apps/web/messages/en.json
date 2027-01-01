@@ -475,6 +475,7 @@
     },
     "plain": {
       "title": "What it will do <br></br>and what it won’t",
+      "purchases": "Six purchases and what each one cost.",
       "keep": {
         "title": "It will keep",
         "text": "Every purchase, sale and transfer, with its date, its price and where it is. All of it on your device, and all of it in one file you can take with you."

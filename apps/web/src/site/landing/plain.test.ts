@@ -72,6 +72,15 @@ describe('what the app will do and what it won’t', () => {
     ]);
   });
 
+  it('shows the purchases after what it will keep, whose picture they are, and before the other three answers', () => {
+    for (const language of ['en', 'pt-PT'] as const) {
+      const html = part(language);
+      const list = html.indexOf('<ul');
+      const answers = [...html.matchAll(/<h3\b/g)].map(({ index }) => index > list);
+      expect(answers).toEqual([false, true, true, true]);
+    }
+  });
+
   it('names one price, the one on Pricing, where its link leads, and never leaves it alone on a line', () => {
     for (const [language, path, about, whole] of [
       ['en', '/en/pricing', 'about €39', 'about €39.'],
@@ -123,13 +132,24 @@ describe('what the app will do and what it won’t', () => {
     }
   });
 
-  it('says over them that they are a sample, and no sheet of paper cuts one in two', () => {
-    for (const [language, sample] of [
-      ['en', 'Sample data, not yours.'],
-      ['pt-PT', 'Dados de exemplo, não são os teus.'],
+  it('says over them how many they are and that they are a sample, which names them, and no sheet of paper cuts one in two', () => {
+    for (const [language, count, named, sample] of [
+      ['en', 'Six', 'purchases and what each one cost.', 'Sample data, not yours.'],
+      ['pt-PT', 'Seis', 'compras e quanto custou cada uma.', 'Dados de exemplo, não são os teus.'],
     ] as const) {
       const html = part(language);
-      expect(words(/<p\b[^>]*>(.*?)<\/p><ul/s.exec(html)?.[1] ?? '')).toBe(sample);
+      const over = [...(html.split('<ul')[0] ?? '').matchAll(/<p id="([^"]*)"[^>]*>(.*?)<\/p>/g)];
+      expect(over.map(([, , line = '']) => words(line))).toEqual([`${count} ${named}`, sample]);
+      expect(html).toContain(`aria-labelledby="${over.map(([, id]) => id).join(' ')}"`);
+      // The number is a typed word, and the purchases come from a list of days.
+      const numbers = ['en', 'pt-PT'].map((_, at) =>
+        [
+          ['Five', 'Cinco'],
+          ['Six', 'Seis'],
+          ['Seven', 'Sete'],
+        ].map((of) => of[at]),
+      );
+      expect(rows(html)).toHaveLength((numbers[language === 'en' ? 0 : 1]?.indexOf(count) ?? 0) + 5);
       expect(html.match(/<li [^>]*class="print:break-inside-avoid"/g)).toHaveLength(6);
     }
   });
