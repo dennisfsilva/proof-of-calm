@@ -81,8 +81,7 @@ describe.each(LANGUAGES)('the widths of the words in %s', (language) => {
 
   it.each(['threeYears', 'elevenYears'] as const)('pick sentences that no day of %s takes more lines than', (name) => {
     const { ranges } = sampleFigures(name, SAMPLE_DAY[name], closes);
-    const all = ranges.filter(({ range }) => range === 'all');
-    const days = chartDays(all, samplePurchasesOf(name));
+    const days = chartDays(ranges, samplePurchasesOf(name));
     const words = chartDayWords(localesFor(language, null).ui);
     // From four of the widest words in a line to the whole sentence in one.
     const rooms = Array.from({ length: 1800 }, (_, step) => [8_000 + Math.floor(step / 6) * 200, step % 6] as const);

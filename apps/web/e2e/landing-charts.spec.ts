@@ -502,18 +502,22 @@ for (const { path, names, label, drawn, days, aloud, group, buttons, year } of P
           const start = top();
           const [moved, wide] = [new Set([0]), new Set<string>()];
           let read = 0;
-          const last = Number(input.max);
-          for (let at = 0; ; at = Math.min(at + 10, last)) {
-            input.value = String(at);
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            if (!lines.classList.contains('invisible')) read++;
-            moved.add(Math.round(top() - start));
-            if (lines.scrollWidth > lines.clientWidth + 1) wide.add(lines.textContent ?? '');
-            if (at === last) return { moved: [...moved], wide: [...wide], read };
+          // A shorter range draws days that the whole record leaves out.
+          for (const range of sample?.querySelectorAll<HTMLElement>('[data-ranged] button') ?? []) {
+            range.click();
+            const last = Number(input.max);
+            for (let at = 0; at < last + 10; at += 10) {
+              input.value = String(Math.min(at, last));
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              if (!lines.classList.contains('invisible')) read++;
+              moved.add(Math.round(top() - start));
+              if (lines.scrollWidth > lines.clientWidth + 1) wide.add(lines.textContent ?? '');
+            }
           }
+          return { moved: [...moved], wide: [...wide], read };
         });
         expect({ moved, wide }, `${name} at ${width} px`).toEqual({ moved: [0], wide: [] });
-        expect(read, `${name}: days read`).toBeGreaterThan(10);
+        expect(read, `${name}: days read`).toBeGreaterThan(50);
       }
     }
   });
@@ -530,13 +534,17 @@ for (const { path, names, label, drawn, days, aloud, group, buttons, year } of P
       await page.evaluate((fontSize) => {
         document.documentElement.style.fontSize = fontSize;
       }, size);
-      for (const [name, days] of [
-        ['threeYears', [92, 119, 142, 145]],
-        ['elevenYears', [73, 74, 98, 132]],
+      for (const [name, range, days] of [
+        ['threeYears', 0, [92, 119, 142, 145]],
+        ['elevenYears', 0, [73, 74, 98, 132]],
+        // 15 December 2025 and 10 September 2026, which the whole record does not draw.
+        ['elevenYears', 2, [156]],
+        ['elevenYears', 3, [293]],
       ] as const) {
         await choose(page, names[name]);
-        const { slider } = partsOf(page, name);
+        const { slider, ranges } = partsOf(page, name);
         await expect(slider).toBeVisible();
+        await ranges.nth(range).evaluate((button: HTMLElement) => button.click());
         const moved = await slider.evaluate((input: HTMLInputElement, days: readonly number[]) => {
           const sample = input.closest<HTMLElement>('[data-sample]');
           const readout = sample?.querySelector('[data-readout]');
@@ -561,7 +569,7 @@ for (const { path, names, label, drawn, days, aloud, group, buttons, year } of P
           }
           return moved;
         }, days);
-        expect(moved, `${name} with the text at ${size}`).toEqual([]);
+        expect(moved, `${name}, range ${range}, with the text at ${size}`).toEqual([]);
       }
     }
   });
