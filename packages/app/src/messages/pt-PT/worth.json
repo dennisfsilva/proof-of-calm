@@ -56,5 +56,19 @@
     "one": "numa só compra",
     "over": "em {held} compras",
     "held": "nas {held} compras que ainda tinhas"
+  },
+  "weeks": {
+    "twoMonths": "{first} e {last}",
+    "day": "{day}{marked, select, sample {, o dia deste exemplo} other {}}{bought, select, none {} other {: {bought}}}",
+    "bought": "{paid} de {coin}"
+  },
+  "weekdays": {
+    "1": "S",
+    "2": "T",
+    "3": "Q",
+    "4": "Q",
+    "5": "S",
+    "6": "S",
+    "7": "D"
   }
 }

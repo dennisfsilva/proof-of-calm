@@ -30,3 +30,12 @@ export function createAxisDateFormatter(
     return unbroken(parts.join(' '));
   };
 }
+
+/** `January`, `janeiro`: the month of a date by its whole name alone. */
+export function createMonthNameFormatter(uiLocale: string): (date: CalendarDate) => string {
+  const months = new Intl.DateTimeFormat(uiLocale, { ...LATIN_DIGITS, timeZone: 'UTC', month: 'long' });
+  return (date) => {
+    const { year, month, day } = dateParts(date);
+    return months.format(Date.UTC(year, month - 1, day));
+  };
+}
