@@ -155,7 +155,7 @@ export function ChartData({ days, ranges, today, language }: ChartDataProps) {
           {lines(language, say)}
         </div>
       ))}
-      <p data-say="aloud">{places(t('chart.aloud', { day: '{day}', against: '{invested}', worth: '{worth}' }))}</p>
+      <div data-say="aloud">{places(t('chart.aloud', { day: '{day}', against: '{invested}', worth: '{worth}' }))}</div>
     </template>
   );
 }

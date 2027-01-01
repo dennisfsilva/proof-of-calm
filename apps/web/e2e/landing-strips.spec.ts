@@ -36,7 +36,7 @@ const partsIn = (within: Locator): Strips => ({
   place: within.locator('[data-readout]'),
 });
 const rest = ({ place }: Strips) => place.locator('[data-rest]');
-const said = ({ place }: Strips) => place.locator('[data-said]');
+const said = ({ place }: Strips) => place.locator('[data-said="stripe"]');
 const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 const resting = async (strips: Strips, why: string) => {
@@ -49,7 +49,7 @@ const reading = async (strips: Strips, why: string) => {
 };
 /** The name of the stripe that the readout speaks of, in the three lines of a sample. */
 const wordsRead = async ({ place }: Strips) => {
-  const [name = '', age = '', bought = ''] = await place.locator('[data-said] [data-line]').allTextContents();
+  const [name = '', age = '', bought = ''] = await place.locator('[data-said="stripe"] [data-line]').allTextContents();
   return plain(`${name} ${age}. ${bought}`);
 };
 const choose = (page: Page, name: string) =>
@@ -60,7 +60,7 @@ const taken = (strips: Strips) => expect(strips.strip.locator('li > button').fir
 const readAll = ({ strip }: Strips) =>
   strip.evaluate((root) => {
     const readout = root.parentElement?.querySelector<HTMLElement>('[data-readout]');
-    const lines = readout?.querySelector('[data-said]');
+    const lines = readout?.querySelector('[data-said="stripe"]');
     if (!readout || !lines) throw new Error('no readout');
     const top = () => root.getBoundingClientRect().top - readout.getBoundingClientRect().top;
     const start = top();
@@ -417,7 +417,7 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     const sample = sampleOf(page, 'threeYears');
     await taken(sample);
     const sizes = await sample.strip.evaluate((root) => {
-      const line = root.parentElement?.querySelector('[data-said] [data-line="age"]');
+      const line = root.parentElement?.querySelector('[data-said="stripe"] [data-line="age"]');
       if (!line) throw new Error('no line for an age');
       const all = [...root.querySelectorAll('button')].map((button) => {
         button.focus({ preventScroll: true });
@@ -520,7 +520,7 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     await page.evaluate(() => {
       const shown: number[] = [];
       Object.assign(window, { shown });
-      const age = document.querySelector('main > :has(h1) [data-said] [data-fill="age"]');
+      const age = document.querySelector('main > :has(h1) [data-said="stripe"] [data-fill="age"]');
       if (age) new MutationObserver((changes) => shown.push(changes.length)).observe(age, { childList: true });
     });
     await first.strip

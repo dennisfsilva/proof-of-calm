@@ -6,6 +6,7 @@ import type { StripeWords } from '@proofofcalm/ui/lib/strip-words';
 import type { ReactNode } from 'react';
 import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
+import type { SaidKind } from '../islands/readout';
 import { longDate } from '../long-date';
 import { whole } from '../page';
 
@@ -189,28 +190,32 @@ export function yearOfFills(stripes: readonly Stripe[], today: CalendarDate, lan
 }
 
 type ReadoutProps = {
-  /** The text while nobody reads a stripe. */
+  /** The text while nobody reads a picture under it. */
   rest: ReactNode;
-  /** What stands in its place meanwhile. The first is the one the script fills; all of them keep the room. */
-  said: readonly ReactNode[];
+  /** What stands in its place meanwhile, by picture: the script fills the first of each, and all of them keep the room. */
+  said: { readonly [Kind in SaidKind]?: readonly ReactNode[] };
 };
 
 /** All in one cell, so a readout is as tall as its tallest text from the start. */
-export function Readout({ rest, said: [first, ...more] }: ReadoutProps) {
+export function Readout({ rest, said }: ReadoutProps) {
   const unseen = 'invisible col-start-1 row-start-1 noscript:hidden print:hidden';
   return (
     <div data-readout="" className="grid grid-cols-[100%] print:min-h-0!">
       <div data-rest="" className="col-start-1 row-start-1 print:visible">
         {rest}
       </div>
-      <div data-said="" className={unseen}>
-        {first}
-      </div>
-      {[first, ...more].map((text, index) => (
-        <div key={index} aria-hidden="true" className={unseen}>
-          {text}
+      {Object.entries(said).map(([kind, [first]]) => (
+        <div key={kind} data-said={kind} className={unseen}>
+          {first}
         </div>
       ))}
+      {Object.values(said).map((texts) =>
+        texts.map((text, index) => (
+          <div key={index} aria-hidden="true" className={unseen}>
+            {text}
+          </div>
+        )),
+      )}
     </div>
   );
 }

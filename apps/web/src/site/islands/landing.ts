@@ -2,6 +2,7 @@
 // moves. The page is whole without it and holds its words. The page's day is read here alone and moves for every part at
 // once, so no two parts differ on it.
 import { startAnswer } from './landing-answer';
+import { startCharts } from './landing-charts';
 import { startDate } from './landing-date';
 import { startStrips } from './landing-strips';
 import { pageToday, readAgeWords, startAges } from './landing-today';
@@ -9,7 +10,7 @@ import { pageToday, readAgeWords, startAges } from './landing-today';
 let today = pageToday();
 
 /** Each counts its part to the day it is given, and gives back what counts it to a later one. */
-const parts = [startAges, startStrips, startAnswer, startDate];
+const parts = [startAges, startStrips, startCharts, startAnswer, startDate];
 
 // A listener for each part: one that fails is reported and stops no other.
 const days = new EventTarget();

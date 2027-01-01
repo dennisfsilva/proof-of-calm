@@ -26,10 +26,12 @@ import { appTranslator } from '../../../lib/app-messages';
 import type { PageLanguage } from '../../../lib/site/pages';
 import { siteTranslator } from '../../../lib/site-messages';
 import { whole } from '../page';
+import { ChartData, chartDays, samplePurchasesOf, widestDays } from './chart-data';
 import { Readout, SaidLines, StripData, stripeFills, widestFills } from './strip-data';
 
 // One sample on its day, as the app shows a record: what it is worth, its stripes and their ages, and what it has been
-// worth over time, or the calendar of a record in its first month. The strip answers a finger (islands/landing-strips.ts).
+// worth over time, or the calendar of a record in its first month. The strip and the chart answer a finger
+// (islands/landing-strips.ts and landing-charts.ts).
 
 type SampleProps = { name: SampleName; language: PageLanguage; closes: SampleCloses };
 
@@ -53,6 +55,8 @@ export function Sample({ name, language, closes }: SampleProps) {
 
   const figures = sampleFigures(name, SAMPLE_DAY[name], closes);
   const { day, strip, line, weeks, bought, invested } = figures;
+  const ranges = figures.ranges.filter(({ range }) => range === 'all');
+  const days = chartDays(ranges, samplePurchasesOf(name));
   const { stripes } = strip;
   const first = stripes[0]?.date;
   const { value, difference, percent } = figures.worth;
@@ -87,9 +91,12 @@ export function Sample({ name, language, closes }: SampleProps) {
               </p>
             </>
           }
-          said={widestFills(stripes.map((stripe) => fillOf(stripe, day))).map((fill) => (
-            <SaidLines key={Object.values(fill).join()} language={language} fill={fill} />
-          ))}
+          said={{
+            stripe: widestFills(stripes.map((stripe) => fillOf(stripe, day))).map((fill) => (
+              <SaidLines key={Object.values(fill).join()} language={language} fill={fill} />
+            )),
+            ...(weeks === null && { day: widestDays(days, language) }),
+          }}
         />
       </div>
       <Strip
@@ -118,6 +125,7 @@ export function Sample({ name, language, closes }: SampleProps) {
       />
       <StripData stripes={stripes} today={day} language={language} {...(weeks && { words: faces })} />
       <OverTime name={name} figures={figures} first={first} language={language} />
+      {weeks === null && <ChartData days={days} ranges={ranges} today={day} language={language} />}
       <p className="wrap-break-word mt-3.5 text-balance px-pad text-[length:0.875rem] text-ink-2 leading-[1.4]">
         {creditText(worth, figures.credit)}
       </p>
@@ -153,16 +161,16 @@ function OverTime({ name, figures: { day, strip, weeks, ranges }, first, languag
   }
   const all = ranges.find(({ range }) => range === 'all');
   if (all === undefined) throw new Error(`no chart of the whole record on ${day}`);
+  const label = t('hard.chart', { sample: t(`hard.names.${name}`) });
+  // A picture with a name until the script makes it a slider with the same one, and takes the name off this box.
   return (
-    <div
-      role="img"
-      aria-label={t('hard.chart', { sample: t(`hard.names.${name}`) })}
-      className="print:break-inside-avoid"
-    >
+    <div role="img" aria-label={label} className="print:break-inside-avoid">
       <WorthChart
         shape={all.drawing.shape}
         words={chartWords(worth, format, all.drawing, all.view.from)}
         className="h-[12.875rem] min-[56.25rem]:h-[15.75rem]"
+        // The script reads it by its own functions, and nothing calls these in a page that is only written down.
+        reading={{ label, day: String, say: String, onShow() {} }}
       />
     </div>
   );
