@@ -248,9 +248,14 @@ for (const { path, label, example, answers, none } of PAGES) {
   }) => {
     test.slow();
     const { field, words } = parts(page);
+    // As a reader leaves it. Chromium's blur() only reaches the digits inside a date field, and a phone shows none of them.
+    const leave = async () => {
+      await page.locator('#h-date').click();
+      await expect(field).not.toBeFocused();
+    };
     await open(page, path);
     await field.fill(LONGEST[path.slice(1)] ?? '');
-    await field.blur();
+    await leave();
     // The words, the mark and its part, which has no height where the words need the whole line.
     const drawn = () =>
       words.evaluate((element) => {
@@ -292,16 +297,10 @@ for (const { path, label, example, answers, none } of PAGES) {
       }
     }
 
-    // A press on the mark is one on the field. The mouse does not scroll to it by itself.
-    await field.scrollIntoViewIfNeeded();
-    const { mark } = await drawn();
-    await page.mouse.click(mark.left + mark.width / 2, mark.top + mark.height / 2);
-    await expect(field).toBeFocused();
-
     // Under the focus of a mouse or the keys the words are away, so the calendar stands there on a page too narrow for
     // both, in a field as high as at rest. Under a finger the words stay.
     await page.setViewportSize({ width: 320, height: 800 });
-    await field.blur();
+    await leave();
     const rest = await drawn();
     expect(rest.stands).toBe(false);
     await field.focus();
@@ -313,6 +312,14 @@ for (const { path, label, example, answers, none } of PAGES) {
       expect(focused.mark.right).toBeLessThan(focused.box.right);
       expect(focused.mark.right).toBeGreaterThan(focused.box.right - 20);
     }
+
+    // A press on the mark is one on the field. The mouse does not scroll to it by itself.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await leave();
+    await field.scrollIntoViewIfNeeded();
+    const { mark } = await drawn();
+    await page.mouse.click(mark.left + mark.width / 2, mark.top + mark.height / 2);
+    await expect(field).toBeFocused();
   });
 
   // The example is exactly twelve years old. Of the other date the first line is as large as one gets, and the day as long.
@@ -444,3 +451,86 @@ for (const { path, label, example, answers, none } of PAGES) {
     });
   });
 }
+
+/** Where the digits of the day end in the field, from its left: what changes in a picture once they have no colour. */
+const digitsEnd = async (page: Page) => {
+  const { field } = parts(page);
+  const over = field.locator('+ span');
+  await field.scrollIntoViewIfNeeded();
+  const box = await field.boundingBox();
+  if (box === null) throw new Error('no field');
+  // Inside the border, and the picture without what lies over the browser's own date.
+  const clip = { x: box.x + 4, y: box.y + 4, width: box.width - 8, height: box.height - 8 };
+  await over.evaluate((part) => part.style.setProperty('visibility', 'hidden'));
+  const drawn = await page.screenshot({ clip, scale: 'css' });
+  await field.evaluate((input) => input.style.setProperty('color', 'transparent'));
+  const empty = await page.screenshot({ clip, scale: 'css' });
+  await field.evaluate((input) => input.style.removeProperty('color'));
+  await over.evaluate((part) => part.style.removeProperty('visibility'));
+  const end = await page.evaluate(
+    async (pictures) => {
+      const [one, other] = await Promise.all(
+        pictures.map(async (picture) => {
+          const bytes = Uint8Array.from(atob(picture), (letter) => letter.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+          const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+          const paint = canvas.getContext('2d');
+          paint?.drawImage(image, 0, 0);
+          return paint?.getImageData(0, 0, image.width, image.height);
+        }),
+      );
+      if (!one || !other) throw new Error('no picture');
+      let last = -1;
+      for (let at = 0; at < one.data.length; at += 4)
+        if (Math.abs((one.data[at] ?? 0) - (other.data[at] ?? 0)) > 24) last = Math.max(last, (at / 4) % one.width);
+      return last;
+    },
+    [drawn, empty].map((picture) => picture.toString('base64')),
+  );
+  return box.x + 4 + end;
+};
+
+// Chromium cuts its own date before the place of its calendar and Firefox's is covered there. Safari keeps no such place:
+// its digits run on, so under the focus the calendar stands only where they leave it room. Half a phone is 171 px wide.
+test.describe('with a mouse', () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  test('the calendar never lies over the day being typed, in a narrow field with large text', async ({
+    page,
+    browserName,
+  }) => {
+    await open(page, PAGES[0]?.path ?? '');
+    expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(true);
+    const { field } = parts(page);
+    await field.fill('2026-12-03');
+    for (const size of [100, 200]) {
+      for (const width of [162, 171, 200, 230, 264]) {
+        const at = `${width} px, text at ${size} %`;
+        await field.evaluate(
+          (input, { size, width }) => {
+            document.documentElement.style.fontSize = `${size}%`;
+            input.parentElement?.style.setProperty('width', `${width}px`);
+          },
+          { size, width },
+        );
+        await field.focus();
+        const end = await digitsEnd(page);
+        const { icon, part, box } = await field.evaluate((input) => {
+          const rect = (of: Element | null | undefined) => of?.getBoundingClientRect().toJSON() as DOMRect;
+          const icon = input.parentElement?.querySelector('svg');
+          return { icon: rect(icon), part: rect(icon?.parentElement), box: rect(input) };
+        });
+        expect(box.width, at).toBeCloseTo(width, 0);
+        expect(end, at).toBeGreaterThan(box.left + 60);
+        // The part cuts what it has no width for.
+        const seen = part.width > 0;
+        expect(seen, at).toBe(browserName !== 'webkit' || size === 100 || width >= 230);
+        if (!seen) continue;
+        expect(part.width, at).toBeGreaterThanOrEqual(icon.width);
+        expect(icon.left, at).toBeGreaterThan(end);
+        expect(icon.right, at).toBeLessThan(box.right);
+        expect(icon.right, at).toBeGreaterThan(box.right - 20);
+      }
+    }
+  });
+});

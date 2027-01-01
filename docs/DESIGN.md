@@ -537,7 +537,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   empty or has the focus. It is a picture, hidden from a screen reader, and presses go through it. Chromium's own
   button keeps its place under it, its press and its Tab stop, and has no picture; Firefox's lies covered. The words
   and the calendar share a line where it holds both, and where it does not the calendar gives its place to the words:
-  their own width decides, and no width of the window. While the words are away under the focus, it is always there. At
+  their own width decides, and no width of the window. While the words are away under the focus, it is there at every
+  width; only Safari keeps no place for a calendar, so there it goes where the day being typed has no room beside it. At
   the usual text size every day has room beside the calendar from a page of 300 px on. The words wrap and the box grows
   with them. With text at 200 % and two fields side by side on a phone, a long month is wider than its place, so there
   the caller passes a short day: '3 dez. 2026' keeps every word whole in a cell of 162 px or more.
