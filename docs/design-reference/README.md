@@ -262,6 +262,19 @@ owner in #879 and, for Help, About, Pricing, the landing page and the fourth pla
 
 What the first row's steps rest on: `docs/research/exchange-export-steps-2026-12.md`.
 
+## Changed on 1 January 2027: small proposals for the landing page and Pricing
+
+The owner asked on 1 January 2027 that they be taken care of; each was shown drawn, as the page stood and as it could be.
+
+| Where | Now | Before | Why |
+|---|---|---|---|
+| Pricing, the year as a document, its title | "Crypto record of 2025" «Registo de cripto de 2025». On a phone its letters are a little smaller than drawn, so that it stays on one line | "Record of 2025" «Registo de 2025» | On an accountant's desk the sheet has to say by itself what it is a record of |
+| The line under it | "10 purchases and 1 sale, 1 January to 31 December" «10 compras e 1 venda, de 1 de janeiro a 31 de dezembro» | "11 entries, …" «11 movimentos, …» | It says what happened, and not how many lines there are |
+| Its dates | "17 Jan 2025" «17/01/2025» | "2025-01-17" in both languages | People write a day so on paper |
+| Its second column, in English only | "Type" | "Entry" | The column says whether it was bought or sold; the Portuguese was «Tipo» already |
+| Its foot | "Page 1 of 2" «Página 1 de 2» | "1 / 2" | A loose sheet says that there is another one |
+| The sheet by night | A shade lighter than the page. The drawing keeps the page's own ground | The page's own ground | By night only a thin line said where the sheet ends |
+
 ## Drawn on 28 December 2026, for the site
 
 The owner approved this section on 29 December 2026, with the defaults of its nine points (#949). Left out of that yes

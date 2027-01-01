@@ -260,8 +260,9 @@ The number typography below holds for both looks; the rest of this section is th
    entering the catalogue takes the fewest decimals, 0 to 8, at which one unit of the last digit is
    worth at most 0.01 of the quote at the review's price (ADR-0052, S5); a listed coin keeps its own.
 8. Slashed or dotted zero only in monospace contexts, never in money tables.
-9. Right-align numeric columns and their headers; dates in records show the year; exports use ISO
-   8601; times show the zone when they matter (`prices from 14:05 WEST`): a time is shown in the
+9. Right-align numeric columns and their headers; dates in records show the year. A file for a program
+   uses ISO 8601; a document for a person writes the day as people do (`docs/CONTENT-STYLE.md` §4).
+   Times show the zone when they matter (`prices from 14:05 WEST`): a time is shown in the
    device's zone, and its zone's name, in the UI language, joins it when the zone's offset at that
    moment differs from its offset now, because the clocks changed in between (`lib/format` `time`).
 10. Percentages: one decimal for changes, none for shares over 10 %; differences between percentages
@@ -766,13 +767,16 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   that ends in a question mark takes none, and an empty cell names no column, while a screen reader still finds the cell.
   Privacy opens with it, and the guide to tax has it in its sections.
 - **The year as a document** (`apps/web/src/site/year-document.tsx`): a sheet of paper on Pricing, with square corners,
-  a `line-2` border and a soft shadow made of `--scrim`, so it is there by day and by night. It says first that it is
-  sample data. Its entries, its counts and its pages are read from the sample, and the build stops at a transfer, for
-  which the document has no word. From 900 px it stands beside its text, five parts to seven with 56 px between, and
-  under it before. Its table always takes focus and has the sheet's title for a name: where the text is large it
-  scrolls in a box of its own, while the rest of the sheet stays. In a box narrower than 17 rem the gaps between its columns
-  close up and its text goes to 13 px, so a 320 px phone shows it whole with room to spare. On paper the sheet keeps its
-  lines, has no shadow, and is not cut while one page holds it (`apps/web/e2e/site-frame.spec.ts`).
+  a `line-2` border and a soft shadow made of `--scrim`, on `surface`, which by night is lighter than the page and by day
+  is the same white. It says first that it is sample data. Its entries are read from the sample, its purchases, its sales
+  and its pages are counted there, and the build stops at a transfer, for which the document has no word. Its title stands
+  on one line from 360 px on, and for that it is smaller on a page narrower than 27 rem: 23 px in English and 20 in
+  Portuguese, where a wider page has 24. On two lines the year keeps the word before it. From 900 px the sheet stands
+  beside its text, five parts to seven with 56 px between, and under it before. Its table always takes focus and
+  has the sheet's title for a name: where the text is large it scrolls in a box of its own, while the rest of the sheet
+  stays. In a box narrower than 17 rem the gaps between its columns close up and its text goes to 13 px, so a 320 px
+  phone shows it whole with room to spare. On paper the sheet keeps its lines, has no shadow, and is not cut while one
+  page holds it (`apps/web/e2e/site-frame.spec.ts`).
 
 **None of them has a disabled look.** The drawing dims one button, the import's while no row is chosen; that look is
 not built here and belongs to the change that builds the import.
