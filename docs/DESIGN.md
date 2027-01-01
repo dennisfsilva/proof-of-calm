@@ -662,7 +662,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `script-worth.ts` does for a chart that can be read what `scriptStrip` does for a strip, and its `change` draws
   another range on the same markup.
 
-**Six parts belong to the public site alone**, and stand beside its pages:
+**Seven parts belong to the public site alone**, and stand beside its pages:
 
 - **The first screen of the landing page** (`apps/web/src/site/landing/first.tsx`): it ends where the window does, and
   in a window taller than 984 px (988 px on a phone) it grows no more. The headline stands over the sentence, the button and the day the app
@@ -671,6 +671,13 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, made on the day of the build.
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
   the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion.
+- **The answer to one date** (`apps/web/src/site/landing/answer.tsx`): a field in the shade of the purchase's age, 300 px
+  high at the least and 330 px from 900 px, with the age on it in words and the ruler of its years at the foot. The
+  years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line
+  follows the width by its number of letters, so "11 months" has room too. On paper the field keeps its shade, since its
+  words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). Under it stands what the country's rule says of
+  the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a small
+  `Fold`. A country whose profile has no words for its rule has the age alone.
 - **The long text** (`apps/web/src/site/long-text.tsx`): sections under a heading each, and in a section, where the page
   needs them, parts under a heading of the second level. Something may stand before the first section, such as the line
   the guide to tax opens with. Words joined by no-break spaces stay on one line while a line holds them, a link's words
