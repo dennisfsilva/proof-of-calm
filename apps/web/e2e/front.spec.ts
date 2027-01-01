@@ -158,3 +158,134 @@ for (const { path, language, title, description, list, ends } of FRONTS) {
       expect(Math.abs(heading - brand), 'on paper the text starts where the mark does').toBeLessThanOrEqual(1);
   });
 }
+
+test.describe('with one date', () => {
+  /** Ages of every length of the large line, each with its part of the field (src/site/landing/answer.tsx). */
+  const AGES = [
+    '1 day',
+    '1 dia',
+    '1 year',
+    '8 anos',
+    '1 month',
+    '8 years',
+    '30 days',
+    '11 years',
+    '11 meses',
+    '11 months',
+  ];
+  const PARTS: Readonly<Record<number, string>> = {
+    5: '31.2cqi',
+    6: '26cqi',
+    7: '22.2cqi',
+    8: '19.5cqi',
+    9: '17.3cqi',
+  };
+
+  for (const { path } of FRONTS) {
+    test(`${path}: the age fits on its field, and the field beside its text or under it`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const part = page.locator('section[aria-labelledby="h-date"]');
+      const [title, lead, field] = [
+        part.locator('h2'),
+        part.locator('h2 + div'),
+        part.locator('h2 + div + div > div').first(),
+      ];
+      const box = async (of: typeof part) => {
+        const { x, y, width, height } = (await of.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+        return { left: x, right: x + width, top: y, bottom: y + height, height };
+      };
+      for (const { widths, sizes } of [
+        { widths: [320, 360, 390, 430], sizes: ['100%', '200%'] },
+        { widths: [900, 1024, 1280], sizes: ['100%', '150%', '200%'] },
+      ])
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const size of sizes) {
+            const at = `${width} px with the text at ${size}`;
+            await textAt(page, size);
+            // What is left at the right of each line of the age, on the field without its sides: each age in its turn.
+            const room = await field
+              .locator('p')
+              .nth(1)
+              .evaluate(
+                (line, { ages, parts }) => {
+                  const spans = [...line.querySelectorAll('span:not(.sr-only)')];
+                  const [large] = spans;
+                  if (large === undefined) return [];
+                  // Each line is a block as wide as the field, so its words are measured and not its box.
+                  const left = (span: Element) => {
+                    const words = document.createRange();
+                    words.selectNodeContents(span);
+                    return Math.floor(line.getBoundingClientRect().right - words.getBoundingClientRect().right);
+                  };
+                  const { className, textContent } = large;
+                  const all = [{ age: 'its own', left: Math.min(...spans.map(left)) }];
+                  for (const age of ages) {
+                    large.textContent = age;
+                    large.className = className.replace(/[\d.]+cqi/, parts[age.length] ?? '');
+                    all.push({ age, left: left(large) });
+                  }
+                  Object.assign(large, { className, textContent });
+                  return all;
+                },
+                { ages: AGES, parts: PARTS },
+              );
+            expect(room).toHaveLength(AGES.length + 1);
+            expect(
+              room.filter(({ left }) => left < 6),
+              `each age has room at ${at}`,
+            ).toEqual([]);
+
+            const [heading, text, answer] = [await box(title), await box(lead), await box(field)];
+            expect(answer.height, `the field at ${at}`).toBeGreaterThanOrEqual(width < 900 ? 300 : 330);
+            // 12 px in the size of the text, and little more where the field is the taller of the two.
+            const gap = (await box(lead.locator('p').first())).top - heading.bottom;
+            expect(gap, `the text follows its heading at ${at}`).toBeLessThanOrEqual(
+              (12 * parseInt(size, 10)) / 100 + 8,
+            );
+            if (width >= 900 && size === '100%') {
+              expect(Math.abs(answer.top - heading.top), `beside its heading at ${at}`).toBeLessThanOrEqual(1);
+              expect(answer.left, `and beside its text at ${at}`).toBeGreaterThanOrEqual(text.right);
+              const words = await title.locator('span').evaluate((span) => {
+                const drawn = document.createRange();
+                drawn.selectNodeContents(span);
+                return drawn.getBoundingClientRect().right;
+              });
+              expect(answer.left - words, `clear of the heading at ${at}`).toBeGreaterThanOrEqual(6);
+            } else if (width < 900) {
+              expect(answer.top, `under its text at ${at}`).toBeGreaterThan(text.bottom);
+              expect([answer.left, answer.right], `as wide as the page at ${at}`).toEqual([0, width]);
+            }
+          }
+        }
+    });
+
+    // Portugal's rule stands on the page from the day its profile has the words for it; until then no fold is here.
+    test(`${path}: the conditions, once they are here, keep two thirds of a narrow page`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(path);
+      for (const size of ['100%', '200%']) {
+        await textAt(page, size);
+        const narrow = await page.locator('section[aria-labelledby="h-date"] details').evaluateAll((folds) =>
+          folds.flatMap((fold) => {
+            (fold as HTMLDetailsElement).open = true;
+            return [...fold.querySelectorAll('p')]
+              .map((words) => words.clientWidth)
+              .filter((width) => width < 320 * (2 / 3));
+          }),
+        );
+        expect(narrow, `with the text at ${size}`).toEqual([]);
+        expect(await sideways(page), `nothing sideways with the text at ${size}`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    test(`${path}: the field is printed with its shade, so the light words on it are read`, async ({ page }) => {
+      await page.goto(path);
+      await page.emulateMedia({ media: 'print' });
+      const field = page.locator('section[aria-labelledby="h-date"] h2 + div + div > div').first();
+      await expect(field).toHaveCSS('print-color-adjust', 'exact');
+      await expect(field).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    });
+  }
+});
