@@ -192,8 +192,8 @@ or what their longest word leaves them in the left column (`part.tsx` beside it)
 From 900 px a heading on the site's other pages is no larger than its column holds its longest word at, either, in the left column
 (`AIR` and `HEADING` in `page.tsx`) and in a long text, so larger text cuts no heading there, and the contents list of a long page has
 the same air at its right. Parts of a page stand side by side
-only from 900 px and while the page is wide enough in its own text size (42rem for Pricing's parts, its two offers among them, and for
-the exchanges and the print button of What to keep); larger text puts them one under the other, as on a phone. At the end of the landing page the two
+only from 900 px, the two columns of `PageMain` at any size of text. Pricing's parts, its two offers among them, and
+the exchanges and the print button of What to keep also ask for a page 42rem wide in its own text size; larger text puts them one under the other, as on a phone. At the end of the landing page the two
 sentences shrink with the page, and never under the size of the running text. A word
 of a section's heading or of a fold's question that is still wider than its line at 320 px with text at 200 % (such as «Responsabilidade»)
 carries a soft hyphen at a syllable, written as an escape in the message, and no other word does. Such a word is a box of its own
@@ -668,7 +668,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   every page.
   A word that would touch another in letters twice as large is away on a chart whose words have less than 17.5rem of
   room, and the script brings it back where it fits: an amount gives way to the note and to the name, the note to the
-  name, and a day to a later one. None is cut. A year's name stands at the page's side only when its tick is at the very
+  name, a day to an earlier one, and the record's beginning to any day. None is cut. A year's name stands at the page's side only when its tick is at the very
   end, and else by its tick.
   Where the caller gives words for its points, one of them can be read (`docs/UX.md` §10). A line 1.25 px wide in
   `ink` then stands on its day from the top to the floor, with a full dot 8.5 px wide on the worth, which has 2.5 px
@@ -700,8 +700,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   its age line and the key, the chart of the whole record or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it.
-  That place, as the one on the first screen, holds the room of every stripe's words from the start (`Readout` and
-  `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
+  That place, as the one on the first screen, holds the room of every stripe's words from the start, but for the case in
+  `docs/UX.md` §3 (`Readout` and `widestFills` in `strip-data.tsx`), and the age is smaller the longer it is, so that it stays on one line. The first
   screen's holds the ages of the twelve months after the build too (`yearOfFills`), since they are counted to the reader's
   day. The chart answers no finger, and its words are those the server draws. In a browser that lacks `:has()` the
   buttons are away and all three panels stand under each other, each under its name. Paper has the chosen one alone, and no
@@ -713,7 +713,7 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line
   follows the width by its number of letters, so "11 months" has room too. On paper the field keeps its shade, since its
   words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). The page's script counts it for another
-  day, its words, its shade and its ruler together. A date that has no answer has a sentence in its place, in Besley at
+  day, its words, its shade and its ruler together. A date that has no answer has a sentence in its place on the screen, in Besley at
   1.625 rem on the first shade at 26 %, and both share one box that keeps the height of the taller. The field for the date is
   a `TextField` over the day in words; it and the line that says why it is missing share one cell of the grid, so neither
   moves the other (`apps/web/src/site/landing/date.tsx`, `apps/web/e2e/landing-date.spec.ts`). Under the answer stands what the country's rule says of

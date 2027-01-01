@@ -1974,7 +1974,7 @@ Property tests: the stripes hold each purchase still held exactly once; the know
 add up, for a whole record to its `invested` (§3.17); when every cost is known, the stripes' `paid` add up to
 that of the purchases still held; the order of the purchases changes nothing.
 
-### 3.17 What is still held, and what was paid for it — `heldOfCoin`, `heldRecord` (ADR-0072)
+### 3.17 What is still held, and what was paid for it — `heldOfCoin`, `heldRecord`, `heldOnDay` (ADR-0072)
 
 The new screens read these figures. The planner's screens keep those of §3.6. ADR-0072 items 9 and 12 to 14
 say why the rules are these.
@@ -2021,7 +2021,9 @@ Examples, with K and W two places:
 Property tests: the sales' `paid`, `invested` and `outside` add up to what was paid for the purchases of known
 cost; nothing is below zero; units and places are those of `heldLots`; the order of storage changes nothing; a
 sale's figures are the same when the record is cut after its day; without fees and uncovered units the parts are
-those of `cumulativeShares`.
+those of `cumulativeShares`; on every day something happens and the day after it, `heldOnDay` counts as many
+purchases bought as the record cut after that day holds, and as many still held wherever both take uncovered
+units off the same purchases.
 
 ### 3.18 What it is worth — `recordWorth`, `purchaseWorth`, `purchaseYears` (ADR-0072)
 

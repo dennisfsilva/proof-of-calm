@@ -124,7 +124,11 @@ The decision stands; these are the choices its text left open, made while implem
   parts from the window's locales, which default to the browser's own, and reads no `lang` attribute
   (https://raw.githubusercontent.com/mozilla-firefox/firefox/main/toolkit/content/widgets/datetimebox.js
   and https://firefox-source-docs.mozilla.org/intl/locale.html). Not seen: no real iPhone and no
-  Firefox was looked at; the engines were read from their source and documentation. The "10/20/2026"
+  Firefox was looked at; the engines were read from their source and documentation. Since then a
+  Firefox was looked at (162 on Windows, 1 January 2027, the field of the landing page at 390 and
+  1280 px): at rest it shows the day in words alone, under the focus the browser's own order of day,
+  month and year and one calendar mark, and a typed date is answered. A real iPhone still was not.
+  The "10/20/2026"
   an evaluator saw on a pt-PT screen on 2026-11-16 was the test browser's own locale: it is the
   en-US short order, where pt-PT gives 20/10/2026 (Node 24.20's ICU, run on 2026-11-19), and
   `apps/web/playwright.config.ts` sets `en-GB` for the page, which the field does not read. Decided

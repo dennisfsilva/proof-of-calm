@@ -57,8 +57,8 @@ function checkDocument(file: string, html: string): void {
 /**
  * A site page holds no script element (§6), except the offline page, which carries the theme script
  * alone (the deviation of 2026-10-19), and the holding-date, record and keep pages, What to keep and the landing page,
- * which carry the boot script alone with their island's entry (the deviations of 2026-11-15, 2026-12-09 and
- * 2026-12-31): the CSP hashes nothing else.
+ * which carry the boot script alone with their island's entry (the deviations of 2026-11-15, 2026-12-09,
+ * 2026-12-31 and, for the landing page, 2027-01-01): the CSP hashes nothing else.
  */
 function checkSitePage(name: string, html: string, entries: IslandsResult['entries']): void {
   const pages: Record<string, string> = {
