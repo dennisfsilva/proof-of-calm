@@ -20,9 +20,12 @@ export function measureIn({ fontWeight, fontFamily }: CSSStyleDeclaration, recko
   };
 }
 
+const dotsFrom = (ratio: number) => `(min-resolution: ${ratio}dppx)`;
+
 /**
- * Calls `redraw` when the width, the page's side, the text size, a typeface or the dots per pixel change; returns what
- * ends it. `padded` is the part, as wide as the root, whose padding is the page's side.
+ * Calls `redraw` when the width, the page's side, the text size, a typeface or the dots per pixel change, for paper and
+ * for the screen after it; returns what ends it. `padded` is the part, as wide as the root, whose padding is the page's
+ * side.
  */
 export function watchPicture(root: Element, redraw: () => void, padded = root): () => void {
   const end = new AbortController();
@@ -33,9 +36,10 @@ export function watchPicture(root: Element, redraw: () => void, padded = root): 
   sizes[1]?.observe(padded);
   document.fonts?.ready.then(() => end.signal.aborted || redraw());
   document.fonts?.addEventListener('loadingdone', redraw, { signal: end.signal });
-  // Where the whole dots of measureStrip change: two fixed questions, which need not be asked anew.
-  for (const ratio of typeof matchMedia === 'undefined' ? [] : [1.5, 2.5])
-    matchMedia(`(min-resolution: ${ratio}dppx)`).addEventListener('change', redraw, { signal: end.signal });
+  // Fixed questions, which need not be asked anew: where the whole dots of measureStrip change, and paper, since Chromium
+  // tells no ResizeObserver that the page is now as wide as a sheet.
+  for (const query of typeof matchMedia === 'undefined' ? [] : ['print', ...[1.5, 2.5].map(dotsFrom)])
+    matchMedia(query).addEventListener('change', redraw, { signal: end.signal });
   return () => {
     end.abort();
     for (const size of sizes) size.disconnect();

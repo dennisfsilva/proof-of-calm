@@ -70,7 +70,7 @@ export function Sample({ name, language, closes }: SampleProps) {
   return (
     <>
       <h3 className="mt-8 px-pad font-strong supports-[selector(:has(*))]:hidden">{t(`hard.names.${name}`)}</h3>
-      <div className="@container px-pad print:[container-type:normal]">
+      <div className="@container break-inside-avoid px-pad print:[container-type:normal]">
         <Readout
           rest={
             <>
