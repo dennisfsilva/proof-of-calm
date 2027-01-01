@@ -25,6 +25,9 @@
 .land-foot { padding: 6px var(--pad) 18px; }
 .motto { font: 650 19px/1.3 var(--serif); letter-spacing: -0.012em; }
 .land-sample { font-size: 15.5px; color: var(--ink2); margin-top: 3px; }
+.land .demo-tag { font-weight: 400; color: var(--ink2); margin-bottom: 8px; }
+.land-touch { display: none; }
+@media (hover: none) { .land-touch { display: block; margin-bottom: -10px; } }
 .land h2 { font: 650 34px/1.08 var(--serif); letter-spacing: -0.026em; text-wrap: balance; }
 .land-hard, .land-date, .land-plain { padding-top: 64px; }
 /* the button on the first screen brings its heading here, a little below the edge */

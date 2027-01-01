@@ -73,6 +73,7 @@ describe('the samples on a hard day', () => {
       'en',
       {
         weeks: [
+          'Sample data, not yours.',
           'Your crypto is worth',
           '€83.37',
           '€41.63 less (−33.3%) than the €125.00 you have invested over 3 purchases.',
@@ -81,6 +82,7 @@ describe('the samples on a hard day', () => {
           "Reference closes: Kraken's own daily closes, from Kraken public data",
         ],
         threeYears: [
+          'Sample data, not yours.',
           'Your crypto is worth',
           '€5,508.21',
           '€686.93 less (−11.1%) than the €6,195.14 you have invested over 27 purchases since January 2024.',
@@ -89,6 +91,7 @@ describe('the samples on a hard day', () => {
           "Reference closes: Kraken's own daily closes, from Kraken public data",
         ],
         elevenYears: [
+          'Sample data, not yours.',
           'Your crypto is worth',
           '€180,655.84',
           '€164,132.92 more (+993.4%) than the €16,522.92 you have invested in the 182 purchases you still hold, of 205 made since November 2015.',
@@ -102,6 +105,7 @@ describe('the samples on a hard day', () => {
       'pt-PT',
       {
         weeks: [
+          'Dados de exemplo, não são os teus.',
           'A tua cripto vale',
           '83,37 €',
           'São 41,63 € a menos (−33,3%) do que os 125,00 € que investiste em 3 compras.',
@@ -110,6 +114,7 @@ describe('the samples on a hard day', () => {
           'Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken',
         ],
         threeYears: [
+          'Dados de exemplo, não são os teus.',
           'A tua cripto vale',
           '5508,21 €',
           'São 686,93 € a menos (−11,1%) do que os 6195,14 € que investiste em 27 compras desde janeiro de 2024.',
@@ -118,6 +123,7 @@ describe('the samples on a hard day', () => {
           'Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken',
         ],
         elevenYears: [
+          'Dados de exemplo, não são os teus.',
           'A tua cripto vale',
           '180 655,84 €',
           'São 164 132,92 € a mais (+993,4%) do que os 16 522,92 € que investiste nas 182 compras que ainda tens, das 205 feitas desde novembro de 2015.',

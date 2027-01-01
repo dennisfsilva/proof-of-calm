@@ -189,9 +189,9 @@ A heading of the second level in a long text has no step of its own: 19 px, then
 window on a phone (11 %, and 13.2 % in Portuguese, whose words are shorter) up to 50 px and 60 px; beside the second column it
 follows what the column leaves of the page, up to 84 px and 96 px, so its longest line is never cut
 (`apps/web/src/site/landing/first.tsx`). Where it takes three lines, its last words stand together on the third. In
-English the p of one line then stands over the b of the next, so the line height is 1.16 there. On two lines it stays 1.04
-or 1. On a phone the
-headline's margin gives the extra room back, so the headline takes nothing from the strip. The headings of its parts are 34 px, then 46 px, and at most a tenth of the window,
+English the p of one line then stands over the b of the next, so the line height is 1.16 there. On two lines it stays
+1.04 or 1. On a phone the headline's margin gives the extra room back, so the headline takes nothing from the strip. The
+headings of its parts are 34 px, then 46 px, and at most a tenth of the window,
 or what their longest word leaves them in the left column (`part.tsx` beside it).
 From 900 px a heading on the site's other pages is no larger than its column holds its longest word at, either, in the left column
 (`AIR` and `HEADING` in `page.tsx`) and in a long text, so larger text cuts no heading there, and the contents list of a long page has
@@ -714,11 +714,15 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   the room of its raised stripe (204 px from 900 px). The lines are those of the raised stripe, or
   of the one that is read, and the page's script counts every age and draws the strip on the reader's day.
   With motion on, the strip appears from its oldest purchase to its newest in 0.95 s, and then
-  the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion and no button.
+  the two sentences about the raised one (`apps/web/src/next.css`); paper has no motion and no button. Where the main
+  pointer cannot hover, a line of 22 px under the strip says that a stripe can be touched. CSS alone shows it, once a
+  stripe is a button (`HINT`); it takes 10 px of the air under it and the rest from the strip, and none without scripts
+  or on paper.
 - **The samples on a hard day** (`apps/web/src/site/landing/hard-day.tsx`): three samples, chosen with three radio
-  buttons that look like `Choice` (`sample-choice.tsx`), have their name over them and need no script: a rule in `apps/web/src/next.css` shows the
-  sentence and the panel of the one that is checked. A panel (`sample.tsx`) holds what the sample is worth, its strip,
-  its age line and the key, the chart, which opens on the whole record, or, in its first weeks, the calendar, and whose closes these
+  buttons that look like `Choice` (`sample-choice.tsx`), have their name over them and need no script: a rule in
+  `apps/web/src/next.css` shows the sentence and the panel of the one that is checked. A panel (`sample.tsx`) opens with
+  "Sample data, not yours.", as on Pricing, and holds what the sample is worth, its strip, its age line and the key, the
+  chart, which opens on the whole record, or, in its first weeks, the calendar, and whose closes these
   are. The figure takes the size of Portfolio's, and a smaller one where its box would not hold it. While a
   stripe is read, its coin, its age, its day and what was paid stand in the place of the figure and the words around it,
   and while a day of the chart is read, that day, what the purchases were worth and how that compares with what had been
@@ -907,12 +911,13 @@ and About the page's address without `https://` stands there too, small and in i
 and on the line of its letters (`source`). In the row it makes nothing higher, so it costs no sheet there. Where there is
 no room for both, with larger text or, for the guide's longer address in English, on an upright A5 with wide margins, it
 goes under the name, and on an upright A5 that line can cost a sheet. It is not displayed on a screen, so no screen
-reader meets it. On the landing page the day its ages are counted to follows the address, "proofofcalm.com/en · 1 January 2027": the day of
-the build, and the reader's once the script has run. A print reads no new day, so the
-day on the sheet is the one its ages are counted to. A day never breaks, so where
-the line is too narrow for both, the day goes under the address. What to keep and the legal pages have none. About leaves its links to Terms and Risk off the paper, and
-its way to the privacy notice, as on the landing page, takes the room of its line there. The room over a part of Pricing
-is a margin, which a browser drops where a new sheet begins; 4 px of it stay, for the accent of «É justo perguntar».
+reader meets it. On the landing page the day its ages are counted to follows the address,
+"proofofcalm.com/en · 1 January 2027": the day of the build, and the reader's once the script has run. A print reads no
+new day, so the day on the sheet is the one its ages are counted to. A day never breaks, so where the line is too narrow
+for both, the day goes under the address. What to keep and the legal pages have none. About leaves its links to Terms
+and Risk off the paper, and its way to the privacy notice, as on the landing page, takes the room of its line there. The
+room over a part of Pricing is a margin, which a browser drops where a new sheet begins; 4 px of it stay, for the accent
+of «É justo perguntar».
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
