@@ -150,8 +150,8 @@ describe('the landing page before the app opens', () => {
       const said = each(html, 'p');
       return said[said.indexOf(motto) + 1];
     };
-    expect(after(page('en'))).toBe('A sample. Yours starts with one.');
-    expect(after(page('pt-PT'))).toBe('Um exemplo. O teu começa com uma compra.');
+    expect(after(page('en'))).toBe('A sample. Your record starts with one purchase.');
+    expect(after(page('pt-PT'))).toBe('Um exemplo. O teu registo começa com uma compra.');
   });
 
   it('has a heading for each part under it, and the button leads to the first', () => {

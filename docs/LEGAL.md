@@ -165,11 +165,16 @@ Before "What leaves this device" stands what does not: "Your record stays in thi
 teu registo fica neste navegador e nunca nos é enviado.» The last sentence links to the notice, which names the small
 things as well, such as the report a browser sends when it blocks something on a page. The list has two more sentences
 to take. The question about shares and ETFs, whose answers are counted (ADR-0070 item 7), has stood on What to keep since
-2026-12-31 and stands on the guide as well, so its sentence stands on About and in the landing page's text. The other
-comes when the email list opens (§9): the address somebody types, and who keeps it.
+2026-12-31 and stands on the guide as well, so its sentence stands on About. The landing page leaves it out since 1
+January 2027, and that is complete while four things hold: the landing page says "some pages of the site" and links
+the privacy notice straight after; the notice names the question, both addresses and the count; the words beside the
+question say that yes and no are counted; and an answer is counted only as the opening of its page, one number a day.
+If more than that is ever counted, the landing page names the question again. The other sentence comes when the email
+list opens (§9): the address somebody types, and who keeps it.
 
 About says this for the time before the app opens (`apps/web/src/site/leaves.tsx`, whose words the landing page takes
-too). Until that day "Tax" stands in the future tense ("The record will count the days and show the rule."), and the
+too). Until that day both say "Your record will stay in your browser. It will not be sent to us." «O teu registo vai ficar
+no teu navegador. Não nos vai ser enviado.» for the sentence on what does not leave, and "Tax" stands in the future tense ("The record will count the days and show the rule."), and the
 table above has the words from the opening on. Two more sentences hold only for now. "For now, this site still has an
 older page for recording purchases, and it asks for prices in the same way." stands on About in the place of "Nothing you type on
 this site is sent to us.", which may return only when the old record page at `/` and the planner at `/today` are both

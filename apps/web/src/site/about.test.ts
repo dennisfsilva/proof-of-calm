@@ -87,7 +87,7 @@ const WHOLE = {
       [
         'What leaves this device',
         [
-          'When the app opens, your record stays in your browser and is not sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.',
+          'Your record will stay in your browser. It will not be sent to us. The app will ask our server for the prices of your coins, and never say how much you have or when you bought. For now, this site still has an older page for recording purchases, and it asks for prices in the same way. As with any website, the company that hosts it sees your IP address.',
           `${COUNTED.en} ${ANSWERS.en[0]}`,
           'The privacy notice has the full list.',
         ],
@@ -126,7 +126,7 @@ const WHOLE = {
       [
         'O que sai deste dispositivo',
         [
-          'Quando a aplicação abrir, o teu registo fica no teu navegador e não nos é enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
+          'O teu registo vai ficar no teu navegador. Não nos vai ser enviado. A aplicação vai pedir ao nosso servidor os preços das tuas moedas, e nunca lhe dirá quanto tens nem quando compraste. Por agora, este site ainda tem uma página mais antiga para registar compras, que pede os preços da mesma maneira. Como em qualquer site, a empresa que o aloja vê o teu endereço IP.',
           `${COUNTED['pt-PT']} ${ANSWERS['pt-PT'][0]}`,
           'O aviso de privacidade tem a lista completa.',
         ],

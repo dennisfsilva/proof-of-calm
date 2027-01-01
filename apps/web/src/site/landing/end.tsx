@@ -26,7 +26,7 @@ const LARGE =
 const UNDER = 'mt-3.5 max-w-[36em] text-pretty min-[56.25rem]:text-lead';
 
 /** The two sentences a part opens with, on one sheet of paper: the second says what the first leaves out. */
-function Opening({ first, second }: { first: string; second: string }) {
+function Opening({ first, second }: { first: ReactNode; second: string }) {
   return (
     <div className="print:break-inside-avoid">
       <p className={LARGE}>{first}</p>
@@ -51,7 +51,10 @@ function Private({ language }: { language: PageLanguage }) {
   return (
     <Part id="h-private" title={t('private.title')}>
       <div className={BESIDE}>
-        <Opening first={t('private.p1')} second={t('private.p2')} />
+        <Opening
+          first={<span className="block text-balance">{t.rich('private.p1', { br: () => <br /> })}</span>}
+          second={t('private.p2')}
+        />
         <div className="mt-6 grid gap-4.5 min-[56.25rem]:@min-[49rem]/page:grid-cols-2 min-[56.25rem]:@min-[49rem]/page:gap-12">
           <Topic title={t('private.leaves')}>
             <WhatLeaves page="landing" language={language} />
@@ -74,16 +77,24 @@ function Maker({ language }: { language: PageLanguage }) {
         <Opening first={t('maker.p1')} second={t('maker.p2')} />
         {about && (
           <p className="mt-3.5">
-            {/* Room at the sides makes a short word a target of 44 px in both directions. */}
-            <TextLink href={about} className="-mx-2 px-2">
-              {siteTranslator('site', language)('frame.about')}
-            </TextLink>
+            <TextLink href={about}>{t('maker.who')}</TextLink>
           </p>
         )}
       </div>
     </Part>
   );
 }
+
+/**
+ * The size of the page's last line, which breaks between its two halves and nowhere else. The longer half takes 9.53 times
+ * its size in English and 10.5 in Portuguese, so the size is at most the line divided by a little more than that. Where
+ * that is less than running text, at 320 px with letters twice as large, it is as large as the text and takes more lines.
+ */
+const SAY = {
+  en: 'text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/10.1))] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/10.1)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/10.1)]',
+  'pt-PT':
+    'text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/11.1))] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/11.1)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/11.1)]',
+} as const satisfies Record<PageLanguage, string>;
 
 /** What already works: each page that is built, with what it is for. */
 function Works({ language }: { language: PageLanguage }) {
@@ -135,9 +146,11 @@ export function Ending({ language }: PartProps) {
       <Private language={language} />
       <Maker language={language} />
       <div className="wrap-break-word mt-18 min-[56.25rem]:mt-28 min-[56.25rem]:@min-[49rem]/page:grid min-[56.25rem]:@min-[49rem]/page:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] print:mt-10 print:break-inside-avoid">
-        {/* The field of a strip with no purchase in it: the first shade, as pale. */}
-        <div className="flex min-h-44 items-end bg-age-0/26 px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0 print:px-5">
-          <p className="text-balance font-serif font-strong text-[length:max(var(--type-body),min(2.125rem,(100cqi-2.5rem)/9.4))] leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:text-[length:min(4rem,(58cqi-7rem)/9.4)] min-[56.25rem]:text-[length:min(2.875rem,(100cqi-7rem)/9.4)] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]">
+        {/* As a strip with no purchase in it: the first shade, pale by day, and by night the shade itself with its ink. */}
+        <div className="flex min-h-44 items-end bg-field px-pad py-4.5 min-[56.25rem]:@min-[49rem]/page:min-h-70 min-[56.25rem]:@min-[49rem]/page:pb-6.5 print:min-h-0 print:px-5 text-on-age-0">
+          <p
+            className={`${SAY[language]} text-balance font-serif font-strong leading-[1.1] tracking-[-0.026em] min-[56.25rem]:@min-[49rem]/page:leading-[1.02]`}
+          >
             {t.rich('end.say', { br: () => <br /> })}
           </p>
         </div>

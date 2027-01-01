@@ -1,4 +1,4 @@
-import { HARD_DAYS, SAMPLE_DAY, type SampleName, sampleFigures } from '@proofofcalm/app/lib/sample';
+import { HARD_DAYS, SAMPLE_DAY, type SampleName, sampleFigures, sampleRows } from '@proofofcalm/app/lib/sample';
 import type { CalendarDate } from '@proofofcalm/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -178,12 +178,12 @@ describe('the samples on a hard day', () => {
     expect(SAMPLES.map((name) => said(en ?? '', name))).toEqual([
       '6 February 2026: three purchases in, and a third under.',
       '21 November 2026: almost three years in, and 11% under.',
-      '21 November 2026, the same day as in Three years: almost eleven years in.',
+      '21 November 2026, the same day as in Three years: almost eleven years in, and worth less than half of what it was at its highest.',
     ]);
     expect(SAMPLES.map((name) => said(pt ?? '', name))).toEqual([
       '6 de fevereiro de 2026: três compras, e já valem menos um terço do que custaram.',
       '21 de novembro de 2026: quase três anos a comprar, e tudo vale menos 11% do que custou.',
-      '21 de novembro de 2026, o mesmo dia do exemplo de três anos: quase onze anos a comprar.',
+      '21 de novembro de 2026, o mesmo dia do exemplo de três anos: quase onze anos a comprar, e tudo vale menos de metade do que valeu no máximo.',
     ]);
     const own = (html: string) =>
       each(html.replace(/<span data-sample=(?:(?!<\/p>).)*<\/span> /s, ''), 'p').slice(0, 2);
@@ -202,11 +202,11 @@ describe('the samples on a hard day', () => {
     const [en, pt] = LANGUAGES.map((language) => part(language));
     expect(SAMPLES.slice(1).map((name) => said(en ?? '', name))).toEqual([
       '6 December 2026: three years in, and a third under.',
-      '6 December 2026, the same day as in Three years: eleven years in.',
+      '6 December 2026, the same day as in Three years: eleven years in, and worth less than half of what it was at its highest.',
     ]);
     expect(SAMPLES.slice(1).map((name) => said(pt ?? '', name))).toEqual([
       '6 de dezembro de 2026: três anos a comprar, e tudo vale menos um terço do que custou.',
-      '6 de dezembro de 2026, o mesmo dia do exemplo de três anos: onze anos a comprar.',
+      '6 de dezembro de 2026, o mesmo dia do exemplo de três anos: onze anos a comprar, e tudo vale menos de metade do que valeu no máximo.',
     ]);
     const credit = (html: string, name: SampleName) => each(panelOf(html, name), 'p').at(-1);
     expect(SAMPLES.map((name) => credit(en ?? '', name))).toEqual([
@@ -223,6 +223,21 @@ describe('the samples on a hard day', () => {
     expect(Math.abs(percent('weeks', SAMPLE_DAY.weeks) - third)).toBeLessThan(0.5);
     expect(Math.abs(percent('threeYears', HARD_DAYS.approved) - third)).toBeLessThan(0.5);
     expect(Math.round(percent('threeYears', HARD_DAYS.standIn))).toBe(-11);
+  });
+
+  it.each([
+    ['approved', 36],
+    ['standIn', 47],
+  ] as const)('says of eleven years less than half of its highest, and no sale had a part in it: %s', (which, left) => {
+    const day = HARD_DAYS[which];
+    const { ranges, worth } = sampleFigures('elevenYears', day, closes);
+    const highest = ranges.find(({ range }) => range === 'all')?.view.highest;
+    if (!highest) throw new Error('no highest day');
+    const percent = (Number(worth.value) / Number(highest.value)) * 100;
+    expect(Math.round(percent)).toBe(left);
+    expect(percent).toBeLessThan(50);
+    const since = sampleRows('elevenYears').filter(({ date }) => date >= highest.date && date <= day);
+    expect(since.filter(({ kind }) => kind === 'sell')).toEqual([]);
   });
 
   it('is changed by three radio buttons of one name, with three years chosen', () => {

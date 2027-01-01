@@ -39,7 +39,7 @@ describe('the landing page, with one date', () => {
   it('answers for the example, and says that it is one and why there is no field', () => {
     expect(said(section('en'))).toEqual([
       'Try it with one date',
-      'The day you bought is all it takes. This is how old that purchase is now.',
+      'The day you bought is all it takes to see how old that purchase is.',
       'This is an example: a purchase of 3 January 2024. To try a date of your own, this page needs JavaScript.',
       'Held for',
       '2 years, 11 months',
@@ -62,7 +62,7 @@ describe('the landing page, with one date', () => {
   it('says that the tax rule counts the days while it shows that rule, and at no other time', () => {
     const shown = ruled('2027-12-24');
     expect(said(section('en', shown))[1]).toBe(
-      'The day you bought is all it takes. This is how old that purchase is now. In Portugal, the tax rule counts the days too.',
+      'The day you bought is all it takes to see how old that purchase is. In Portugal, the tax rule counts the days too.',
     );
     expect(said(section('pt-PT', shown))[1]).toBe(
       'Basta o dia em que compraste para saberes a idade dessa compra. Em Portugal, o IRS também conta os dias.',
