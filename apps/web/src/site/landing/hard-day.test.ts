@@ -132,13 +132,19 @@ describe('the samples on a hard day', () => {
     for (const name of SAMPLES) expect(each(panelOf(html, name), 'p'), name).toEqual(expected[name]);
   });
 
-  it('draws the strip of each, and the chart of a record past its first weeks', () => {
-    for (const [language, list, chart] of [
-      ['en', 'The sample’s purchases, oldest first', 'What the sample’s purchases have been worth, over time'],
+  it('draws the strip of each, and the chart of a record or the calendar of its first weeks', () => {
+    for (const [language, list, chart, calendar] of [
+      [
+        'en',
+        'The sample’s purchases, oldest first',
+        'What the sample’s purchases have been worth, over time',
+        'January and February 2026',
+      ],
       [
         'pt-PT',
         'As compras do exemplo, da mais antiga à mais recente',
         'O valor das compras do exemplo ao longo do tempo',
+        'Janeiro e fevereiro de 2026',
       ],
     ] as const) {
       const html = part(language);
@@ -152,12 +158,16 @@ describe('the samples on a hard day', () => {
         expect(each(/<ol\b.*?<\/ol>/s.exec(panel)?.[0] ?? '', 'button')).toHaveLength(held);
         const weeks = name === 'weeks';
         expect(named(panel, 'img')).toBe(weeks ? undefined : chart);
+        expect(named(panel, 'group')).toBe(weeks ? calendar : undefined);
         expect(panel.includes('data-slot="worth-chart"')).toBe(!weeks);
       }
       const weeks = panelOf(html, 'weeks');
       // Few enough to say what each one is, which takes the place of the years.
       expect(weeks).toContain('data-slot="strip-sum"');
       expect(weeks).toContain(language === 'en' ? '>€50<' : '>50\u{a0}€<');
+      expect(words(weeks)).toContain(
+        language === 'en' ? '6 February, the day of this sample' : '6 de fevereiro, o dia deste exemplo',
+      );
     }
   });
 
