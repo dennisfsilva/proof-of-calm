@@ -850,7 +850,7 @@ A page with no address in the other language links none. Risk, Contact and Priva
 only the mark and the name stay of the two, and all text is in ink. The landing page, Pricing, Help and About end there with
 one small line, 20 px under the text: the page's address without `https://`, a dot and the sentence of the foot
 (`source`). It is not displayed on a screen, so no screen reader meets it, and it never stands alone on a sheet. What to
-keep and the legal pages have none.
+keep and the legal pages have none. About leaves its links to Terms and Risk off the paper.
 
 Built in M1: Navigation (`TabBar`, `TopNav`, and `AppHeader` with the wordmark and the Settings gear as
 a 44 px icon link), `Timeline`, `CoinChart`, Circle toggle, Switch, Checkbox, Radio group as choice
