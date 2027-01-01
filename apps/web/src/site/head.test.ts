@@ -97,6 +97,13 @@ describe('pageHead', () => {
     );
   });
 
+  it('lets a title that begins with the product’s name stand alone, and no other title that holds it', () => {
+    expect(pageTitle('Proof of Calm: your crypto, purchase by purchase')).toBe(
+      'Proof of Calm: your crypto, purchase by purchase',
+    );
+    expect(pageTitle('About Proof of Calm')).toBe('About Proof of Calm · Proof of Calm');
+  });
+
   // The daily rebuild's check (.github/workflows/daily-rebuild.yml) reads the day the build rendered at.
   it('names the build’s day in a build-date meta only when given one', () => {
     const dated = pageHead({ title: null, assets: [], indexable: false, buildDate: '2026-11-25' as CalendarDate });
