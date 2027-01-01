@@ -1,5 +1,6 @@
 // How a strip answers to a finger, a mouse and the keys (docs/UX.md §10). No React and no package: a page's own script
 // reads a strip with it too, so it takes elements and functions and does not know how the strip was drawn.
+import { redraw } from './draw-svg';
 import { readFinger } from './read-finger';
 import { readMouse } from './read-mouse';
 import { stripeAt, stripeByKey } from './strip-layout';
@@ -40,9 +41,10 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     const bars = raisedShapes(reading.picture(), index, reading.frame());
     const group = root.querySelector('[data-slot="strip-raised"]');
     group?.toggleAttribute('data-up', bars !== null);
-    bars?.forEach(({ attrs }, at) => {
-      for (const [name, value] of Object.entries(attrs)) group?.children[at]?.setAttribute(name, String(value));
-    });
+    redraw(
+      group,
+      bars?.map(({ attrs }) => attrs),
+    );
     for (const words of root.querySelectorAll('[data-words]'))
       words.toggleAttribute('data-up', bars !== null && words.getAttribute('data-words') === String(index));
   }

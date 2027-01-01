@@ -14,6 +14,12 @@ export function svgOf(shapes: readonly Shape[]): DocumentFragment {
   return all;
 }
 
+/** Gives the shapes that stand in `group` these attributes, each in its order; with none they stay as they are. */
+export function redraw(group: Element | null, all: readonly Shape['attrs'][] = []): void {
+  for (const [at, attrs] of all.entries())
+    for (const [name, value] of Object.entries(attrs)) group?.children[at]?.setAttribute(name, String(value));
+}
+
 /** Puts the shapes in the place of everything that stands before `mark`, which itself stays. */
 export function drawBefore(mark: Element | null, shapes: readonly Shape[]): void {
   while (mark?.previousSibling) mark.previousSibling.remove();
