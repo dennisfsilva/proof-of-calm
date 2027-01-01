@@ -20,10 +20,10 @@
 # bundle secret scan and Today's application code (`node tools/size/today.ts`; weaker since Today's
 # code-splitting group put vendor and app code in one chunk, its method and budget kept: the lighthouse
 # job's script budget replaces the lost margin, docs/ENGINEERING.md §4) and the check that neither app
-# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and five e2e-shard jobs
-# run a fifth of the Playwright matrix each on it (Playwright's --shard=i/5, 45 min each; a shard is
+# loads a module of the other (`node tools/size/documents.ts`, ADR-0071 item 2), and six e2e-shard jobs
+# run a sixth of the Playwright matrix each on it (Playwright's --shard=i/6, 45 min each; a shard is
 # added once a green shard passes 25 min); the e2e-visual job, the required check, passes when the build
-# and all five shards passed and is skipped when they are. lighthouse: the budgets against the local
+# and all six shards passed and is skipped when they are. lighthouse: the budgets against the local
 # build, on push to main (on a branch before a merge, `gh workflow run lighthouse-branch.yml --ref <branch>` runs the same steps), never on
 # a pull request (lighthouse-vercel.yml measures production at Vercel by itself, a preview by dispatch); every
 # budget is at error there, the seeded screens' performance score, TBT and LCP since run 45606457093
@@ -360,7 +360,7 @@ jobs:
       - name: The export renders from plain files
         run: pnpm --filter @proofofcalm/mobile test:e2e
 
-  # e2e-visual in three kinds of job (the header): e2e-build builds once, each e2e-shard runs a fifth of
+  # e2e-visual in three kinds of job (the header): e2e-build builds once, each e2e-shard runs a sixth of
   # the matrix on that build, and e2e-visual is the one required check over both.
   e2e-build:
     name: e2e-build
@@ -415,16 +415,18 @@ jobs:
           retention-days: 1
 
   e2e-shard:
-    name: e2e-shard ${{ matrix.shard }}/5
+    name: e2e-shard ${{ matrix.shard }}/6
     needs: e2e-build
     if: ${{ !cancelled() && needs.e2e-build.result == 'success' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
-    # Measured on 2027-01-01, the minutes of shards 1, 2 and 3 of three in the last five green runs of pull
-    # requests (53100971022 to 53116395334): 27, 16, 22; 25, 18, 19; 24, 22, 24; 26, 20, 24; 35, 18, 25.
+        shard: [1, 2, 3, 4, 5, 6]
+    # Measured on 2027-01-01, the minutes of shards 1 to 5 of five in the green run of #1065 (53171631161):
+    # 24, 27, 16, 16, 17. Playwright cuts the list, project by project, into equal counts of tests and not of
+    # minutes, and iphone's (WebKit) take about twice as long as another project's: the shard that holds most
+    # of them, the second, stays the slowest in six, seven or eight too, by the durations of that run.
     # Each shard keeps the 45-minute limit; add a shard once a green shard passes 25 min. Of the e2e jobs the
     # ruleset requires only e2e-visual (docs/OWNER-SETUP.md §1), so it needs no change with the shard count.
     timeout-minutes: 45
@@ -453,7 +455,7 @@ jobs:
       - name: Playwright on the viewport matrix
         env:
           SHARD: ${{ matrix.shard }}
-        run: pnpm --filter @proofofcalm/web test:e2e --shard="$SHARD/5"
+        run: pnpm --filter @proofofcalm/web test:e2e --shard="$SHARD/6"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

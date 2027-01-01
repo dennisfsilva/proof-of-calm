@@ -171,3 +171,5 @@ corrected here instead of rewritten (`docs/ADR/README.md`).
   2027-01-01: in five green runs of pull requests that day the slowest of the three took 24 to 35
   minutes. `e2e-visual` stays the one required check over them, and every test still runs once. The
   header comment of `.github/workflows/ci.yml` owns their number and when a shard is added.
+- **The correction above: "They are five".** They are six since later the same day: in the green run of
+  #1065 the second of the five took 27 minutes, over the 25 at which a shard is added.
