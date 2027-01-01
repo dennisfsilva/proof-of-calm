@@ -223,9 +223,19 @@ for (const { path, label, example, answers, none } of PAGES) {
   test(`${path}: no part moves either where the page opens with years alone and a date with months comes first`, async ({
     page,
   }) => {
-    for (const width of [320, 390, 768]) {
+    for (const { width, size } of [
+      // A long day in Portuguese takes a second row on the first three.
+      { width: 290, size: '100%' },
+      { width: 320, size: '110%' },
+      { width: 320, size: '100%' },
+      { width: 390, size: '100%' },
+      { width: 768, size: '100%' },
+    ]) {
       await page.setViewportSize({ width: width + 1, height: 844 });
       await open(page, path, WHOLE_YEARS);
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size;
+      }, size);
       // The build's day may have two lines, and their room is held. A new width starts over, as a page built on this day.
       await page.setViewportSize({ width, height: 844 });
       await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(width);
@@ -233,7 +243,7 @@ for (const { path, label, example, answers, none } of PAGES) {
       const before = await places(page);
       for (const date of [MONTHS, NONE, MONTHS]) {
         await parts(page).field.fill(date);
-        expect.soft(await places(page), `${date} at ${width} px`).toEqual(before);
+        expect.soft(await places(page), `${date} at ${width} px, text at ${size}`).toEqual(before);
       }
     }
   });
