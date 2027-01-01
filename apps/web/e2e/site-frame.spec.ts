@@ -1288,70 +1288,115 @@ for (const path of LEGAL_PAGES)
     await expect(seen).toHaveCount(0);
   });
 
-/** What the last line of these pages says on paper: where the sheets come from, and the sentence of the foot. */
-const FOOT = {
-  en: 'Not an exchange, a wallet or an adviser. Crypto can lose almost all its value.',
-  pt: 'Não é uma corretora, uma carteira nem um consultor. A cripto pode perder quase todo o valor.',
-};
+/** The pages whose sheets say at the top where they come from. */
 const SOURCES = [...LANDING, ...Object.values(HELP), ...Object.values(ABOUT), ...Object.values(PRICING)];
-const A4 = { format: 'A4' };
-/** The sentence once on paper: after the address of the page at the end of it, or nowhere. */
-const footOnPaper = (page: Page, path: string) =>
-  page.getByText(path.startsWith('/pt') ? FOOT.pt : FOOT.en).filter({ visible: true });
 
 for (const path of SOURCES) {
-  const line = `proofofcalm.com${path} · ${path.startsWith('/pt') ? FOOT.pt : FOOT.en}`;
-  test(`${path}: paper ends with the page's address and the sentence of the foot, which no screen reader meets`, async ({
+  const address = `proofofcalm.com${path}`;
+  test(`${path}: paper has the page's address at the right of the site's name, which no screen reader meets`, async ({
     page,
   }) => {
     await page.goto(path);
-    const source = page.getByText(line, { exact: true });
+    const source = page.getByText(address, { exact: true });
     await expect(source).toHaveCount(1);
     await expect(source, 'on the screen').toBeHidden();
-    expect(await page.locator('body').ariaSnapshot()).not.toContain(`proofofcalm.com${path}`);
+    expect(await page.locator('body').ariaSnapshot()).not.toContain(address);
     await page.emulateMedia({ media: 'print' });
     await expect(source).toBeVisible();
-    await expect(footOnPaper(page, path)).toHaveCount(1);
-    const last = await page.evaluate(
-      () => [...document.querySelectorAll('p')].filter((each) => each.checkVisibility()).at(-1)?.textContent,
-    );
-    expect(last, 'the last paragraph on paper').toBe(line);
-    // The address stays on one line of any sheet that holds it, in larger text as well.
-    await textAt(page, '150%');
-    for (let width = 400; width <= 800; width += 25) {
+    const row = page.locator('body header').filter({ has: source });
+    const placed = async (width: number, size: string, letters = '') => {
       await page.setViewportSize({ width, height: 1123 });
-      const lines = await source.evaluate((whole, length) => {
+      await textAt(page, size);
+      return row.evaluate((header, letterSpacing) => {
+        const [name, line] = [header.querySelector('a'), header.querySelector<HTMLElement>(':scope > div')];
+        if (!name || !line) throw new Error('the name or the address is not in the header');
+        header.style.letterSpacing = letterSpacing;
+        line.style.display = 'none';
+        const alone = header.getBoundingClientRect().height;
+        line.style.display = '';
+        // A box without height stands on the line of the letters beside it.
+        const foot = (text: Node) => {
+          const words = document.createElement('span');
+          const mark = document.createElement('span');
+          mark.style.display = 'inline-block';
+          text.parentNode?.replaceChild(words, text);
+          words.append(text, mark);
+          const { bottom } = mark.getBoundingClientRect();
+          words.replaceWith(text);
+          return bottom;
+        };
+        const lastText = (holder: Element) => {
+          const text = [...holder.childNodes].findLast((node) => node.nodeType === Node.TEXT_NODE);
+          if (!text) throw new Error('no words');
+          return text;
+        };
         const range = document.createRange();
-        const words = whole.firstChild;
-        if (!words) throw new Error('the line holds no words');
-        range.setStart(words, 0);
-        range.setEnd(words, length);
-        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
-      }, `proofofcalm.com${path}`.length);
-      expect(lines, `the address at ${width} px`).toBe(1);
-    }
+        range.selectNodeContents(line);
+        const [words, box, first] = [line, header, name].map((each) => each.getBoundingClientRect());
+        if (!words || !box || !first) throw new Error('no boxes');
+        return {
+          higher: Math.round(box.height - alone),
+          fromRight: Math.round(box.right - words.right),
+          fromLeft: Math.round(words.left - first.left),
+          under: words.top >= first.bottom - 1,
+          lines: new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size,
+          off: Math.round(foot(lastText(line)) - foot(lastText(name))),
+        };
+      }, letters);
+    };
+    // The width of A4 between margins of 0.4 inch, of 20 mm with letters a little wider than these, and on its side.
+    for (const at of [
+      await placed(717, '100%'),
+      await placed(642, '100%', '0.02em'),
+      await placed(1046, '150%'),
+      await placed(1046, '200%'),
+    ])
+      expect(at).toMatchObject({ higher: 0, fromRight: 0, under: false, lines: 1, off: 0 });
+    // Where the two do not fit, as with larger text on A5, the address goes under the name as a whole.
+    expect(await placed(400, '150%')).toMatchObject({ fromLeft: 0, under: true, lines: 1 });
   });
 
-  test(`${path}: the file ends with that line, whole on the last sheet`, async ({ page }, testInfo) => {
+  test(`${path}: the address beside the name costs no sheet, in larger text or on A5 on its side either`, async ({
+    page,
+  }, testInfo) => {
     // biome-ignore lint/suspicious/noSkippedTests: a runtime skip, not a disabled test
     test.skip(testInfo.project.name !== 'desktop', 'only Chromium prints to a file, on a sheet of its own size');
+    // Forty-eight files.
+    test.slow();
     await page.goto(path);
-    const whole = await printed(page, A4, '0.4in');
-    const sheets = Math.max(...whole.flatMap((part) => part.sheets));
-    expect(whole.at(-1)).toEqual({ kind: 'P', sheets: [sheets] });
-    // Without it the file holds one paragraph fewer, and the rest in the same order.
-    await page.getByText(line, { exact: true }).evaluate((source) => source.remove());
-    const rest = await printed(page, A4, '0.4in');
-    expect(whole.map(({ kind }) => kind)).toEqual([...rest.map(({ kind }) => kind), 'P']);
+    await page.evaluate(() => document.fonts.ready);
+    const sheets = async () => {
+      const counts: Record<string, number> = {};
+      for (const size of ['100%', '150%']) {
+        await textAt(page, size);
+        for (const format of ['A4', 'Letter', 'A5'])
+          for (const landscape of [false, true])
+            for (const margin of ['0.4in', '20mm']) {
+              const parts = await printed(page, { format, landscape }, margin);
+              counts[`${format}${landscape ? ' on its side' : ''}, ${margin}, ${size}`] = Math.max(
+                ...parts.flatMap((part) => part.sheets),
+              );
+            }
+      }
+      return counts;
+    };
+    const whole = await sheets();
+    await page.getByText(address, { exact: true }).evaluate((source) => source.remove());
+    const without = await sheets();
+    for (const [at, count] of Object.entries(whole)) {
+      // On an upright A5 in this size the address stands under the name: a line there can fill a sheet that was full to
+      // its last line, which depends on how wide the letters of a machine are.
+      const line = at.startsWith('A5, ') && at.endsWith('150%') ? 1 : 0;
+      expect(count, at).toBeLessThanOrEqual((without[at] ?? 0) + line);
+    }
   });
 }
 
 for (const path of PAGES.filter((each) => !SOURCES.includes(each)))
-  test(`${path}: paper ends as it did, without the page's address`, async ({ page }) => {
+  test(`${path}: paper does not say the page's address`, async ({ page }) => {
     await page.goto(path);
     await page.emulateMedia({ media: 'print' });
-    await expect(footOnPaper(page, path)).toHaveCount(0);
-    await expect(page.getByText(`proofofcalm.com${path} ·`)).toHaveCount(0);
+    await expect(page.getByText(`proofofcalm.com${path}`)).toHaveCount(0);
   });
 
 for (const path of Object.values(ABOUT))
