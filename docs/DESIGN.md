@@ -190,9 +190,10 @@ follows what the column leaves of the page, up to 84 px and 96 px, so its longes
 (`apps/web/src/site/landing/first.tsx`). The headings of its parts are 34 px, then 46 px, and at most a tenth of the window,
 or what their longest word leaves them in the left column (`part.tsx` beside it).
 From 900 px a heading on the site's other pages is no larger than its column holds its longest word at, either, in the left column
-(`AIR` and `HEADING` in `page.tsx`) and in a long text, so larger text cuts no heading there. Parts of a page stand side by side
+(`AIR` and `HEADING` in `page.tsx`) and in a long text, so larger text cuts no heading there, and the contents list of a long page has
+the same air at its right. Parts of a page stand side by side
 only from 900 px and while the page is wide enough in its own text size (42rem for Pricing's parts, its two offers among them, and for
-the exchanges of What to keep); larger text puts them one under the other, as on a phone. At the end of the landing page the two
+the exchanges and the print button of What to keep); larger text puts them one under the other, as on a phone. At the end of the landing page the two
 sentences shrink with the page, and never under the size of the running text. A word
 of a section's heading or of a fold's question that is still wider than its line at 320 px with text at 200 % (such as «Responsabilidade»)
 carries a soft hyphen at a syllable, written as an escape in the message, and no other word does. Such a word is a box of its own

@@ -138,7 +138,7 @@ export function KeepPage({ language, reviewed }: KeepPageProps) {
           </p>
         }
       >
-        <div className="grid gap-3.5 min-[56.25rem]:col-start-2 min-[56.25rem]:grid-cols-[1fr_auto] min-[56.25rem]:items-center min-[56.25rem]:gap-8 print:hidden">
+        <div className="grid gap-3.5 min-[56.25rem]:col-start-2 min-[56.25rem]:@min-[42rem]/page:grid-cols-[1fr_auto] min-[56.25rem]:@min-[42rem]/page:items-center min-[56.25rem]:@min-[42rem]/page:gap-8 print:hidden">
           <p className="wrap-break-word max-w-[34em] text-pretty text-[1rem]">{t.rich('ticks', { nw: together })}</p>
           <button type="button" {...{ [PRINT_BUTTON]: true }} className={PRINT}>
             {t('print')}
