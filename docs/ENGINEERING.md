@@ -279,7 +279,7 @@ platform without one.
   and 113 bytes at quality 3, 5, 9 and 11 (143 as a file) from one `pnpm build` on 2026-12-31. `/risk` stands for the legal pages, which
   load no script, so it has no script budget and is held to the same scores and to a clean console. The landing page
   takes 30,720 bytes, the record page's figure, for an island that grows by a module for each part of the page that moves:
-  5,673, 5,269, 5,255 and 4,963 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the ages and the answer to one date alone,
+  5,677, 5,282, 5,267 and 4,972 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the ages and the answer to one date alone,
   most of it the zod that
   the core's calendar parses a date with. Before it had its script, five runs of `/en` from one `pnpm build` on 2027-01-01 each gave a performance
   score of 1.00, 1,051 ms for the first paint, the largest paint (the title) and the Speed Index, at most 8 ms of blocking

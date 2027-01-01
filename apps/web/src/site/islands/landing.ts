@@ -1,6 +1,5 @@
-// The landing page's island (docs/UX.md §3; ADR-0045 Deviations of 2027-01-01): it only starts the modules beside it,
-// one for each part of the page that moves, a line each in `parts`. The page is whole without it, and its words are all
-// the page's own. The day is read once, here, and handed to every part, so the page never speaks of two days.
+// The landing page's island (docs/UX.md §3; ADR-0045 Deviations of 2027-01-01): it starts one module for each part that
+// moves. The page is whole without it and holds its words. The day is read once, here, so no two parts differ on it.
 import { startAnswer } from './landing-answer';
 import { pageToday, readAgeWords, startAges } from './landing-today';
 

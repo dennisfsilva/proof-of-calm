@@ -10,11 +10,10 @@ const rooms = new WeakMap<HTMLElement, () => void>();
 export function showAnswer(date: CalendarDate, today: CalendarDate, say: (age: Age) => string): void {
   const field = document.querySelector<HTMLElement>('[data-bought]');
   if (field === null) throw new Error('the page has no answer to a date');
-  // As the build writes it (long-date.ts).
   const textContent = new Date(date).toLocaleDateString(field.dataset.locale, { dateStyle: 'long', timeZone: 'UTC' });
   const parts: Record<string, AnswerPart> = { ...answerLines(date, today, say), day: { textContent } };
   const changes = Object.entries(parts).flatMap(([name, part]) => {
-    // The day stands in the box that keeps it on one line (`unbroken`).
+    // The day, written as the build writes it (long-date.ts), stands in the box that keeps it on one line (`unbroken`).
     const place = field.querySelector<HTMLElement>(`[data-answer="${name}"]${name === 'day' ? ' > span' : ''}`);
     if (place === null) throw new Error(`the answer has no place for: ${name}`);
     const right = Object.entries(part).every(([key, value]) => place[key as keyof AnswerPart] === value);

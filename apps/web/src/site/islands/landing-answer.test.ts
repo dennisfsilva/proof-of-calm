@@ -35,8 +35,22 @@ const seen = () =>
     return copy.textContent?.trim();
   });
 
+/** The field of the page. jsdom lays nothing out: here two lines are 6 px taller than one. */
+function laidOut(): HTMLElement {
+  const field = document.querySelector<HTMLElement>('[data-bought]');
+  if (field === null) throw new Error('no answer');
+  field.getBoundingClientRect = () => {
+    const words = field.querySelector('[data-answer="second"][hidden]') ? 300 : 306;
+    return { width: 390, height: Math.max(words, Number(field.style.minHeight.replace('px', ''))) } as DOMRect;
+  };
+  return field;
+}
+
 beforeEach(() => {
-  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } });
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: { ready: Promise.resolve() },
+  });
 });
 
 describe('the answer, counted to the reader’s day', () => {
@@ -73,23 +87,36 @@ describe('the answer, counted to the reader’s day', () => {
     expect(document.querySelector('[data-bought]')?.getAttribute('style')).toBeNull();
   });
 
-  it('holds the room of the field from its first change on, as tall as the taller shape', () => {
+  it('holds the room of the field from its first change on, as tall as the taller shape', async () => {
     for (const [built, read, tallest] of [
       ['2027-01-02', '2027-01-03', '306px'],
       ['2027-01-03', '2027-02-03', '306px'],
       ['2027-01-03', '2028-01-03', '300px'],
     ] as const) {
       const say = open('en', '2024-01-03', built);
-      const field = document.querySelector<HTMLElement>('[data-bought]');
-      if (field === null) throw new Error('no answer');
-      // jsdom lays nothing out: here two lines are 6 px taller than one.
-      field.getBoundingClientRect = () => {
-        const words = field.querySelector('[data-answer="second"][hidden]') ? 300 : 306;
-        return { width: 390, height: Math.max(words, Number(field.style.minHeight.replace('px', ''))) } as DOMRect;
-      };
+      const field = laidOut();
       startAnswer(day(read), say);
       expect(field.style.minHeight, `built on ${built}`).toBe(tallest);
+      await document.fonts.ready;
+      await Promise.resolve();
+      expect(field.style.minHeight, `built on ${built}, a moment later`).toBe(tallest);
     }
+  });
+
+  it('is right at once while the fonts load, if they ever do, and keeps the taller shape’s room after them', async () => {
+    let arrive = () => {};
+    const ready = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    Object.defineProperty(document, 'fonts', { value: { ready } });
+    const say = open('en', '2024-01-03', '2027-01-02');
+    const field = laidOut();
+    startAnswer(day('2027-01-03'), say);
+    expect(seen()[1]).toBe('3 years');
+    expect(field.style.minHeight).toBe('306px');
+    arrive();
+    await new Promise((later) => setTimeout(later));
+    expect(field.style.minHeight, 'the fonts are there').toBe('306px');
   });
 
   it('answers for another day and goes back', () => {
