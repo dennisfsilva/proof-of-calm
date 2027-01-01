@@ -279,14 +279,14 @@ platform without one.
   and 113 bytes at quality 3, 5, 9 and 11 (143 as a file) from one `pnpm build` on 2026-12-31. The guide to tax in Portugal has no island and takes the same budgets. `/risk` stands for the legal pages, which
   load no script, so it has no script budget and is held to the same scores and to a clean console. The landing page
   takes 30,720 bytes, the record page's figure, for an island that grows by a module for each part of the page that moves:
-  27,763, 25,874, 25,713 and 24,079 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the field for one date, the country's
+  27,866, 25,903, 25,742 and 24,074 bytes at quality 3, 5, 9 and 11 on 2027-01-01 with the field for one date, the country's
   rule, and the strips and charts that are drawn again and read, over the range that the reader chooses, 27,818, 25,974,
   25,802 and 24,135 before the ranges, 27,500, 25,610, 25,465 and 23,822 before a day read on a
   chart veiled the strip, 19,253, 17,955, 17,867 and 16,775 the same day before the
   charts, 12,216, 11,392, 11,323 and 10,628 before the strips, 5,677,
   5,282, 5,267 and 4,972 before the field and the rule too, most of that zod: the dates of the core's calendar, and since the
-  field the objects of the rule that the page hands its script. The page itself is 289,998 bytes in English and 297,324 in
-  Portuguese, 39,783 and 40,071 compressed at quality 3, of which 7,700 and 7,487 came with every range of the two charts;
+  field the objects of the rule that the page hands its script. The page itself is 405,716 bytes in English and 414,739 in
+  Portuguese, 44,061 and 44,469 compressed at quality 3, of which 9,681 and 9,512 came with every range of the two charts;
   there is no budget for it. Before it had its script, five runs of `/en` from one `pnpm build` on 2027-01-01 each gave a performance
   score of 1.00, 1,051 ms for the first paint, the largest paint (the title) and the Speed Index, at most 8 ms of blocking
   time and no shift, and the same with its motion off; with the strips and the charts, the same day, a score of 1.00, 1,052 ms, a median
