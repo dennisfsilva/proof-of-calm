@@ -472,7 +472,10 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
         return {
           ages: texts('[data-since]'),
           names: texts('[data-slot="strip"] li'),
-          shades: [...document.querySelectorAll('[data-slot="strip-picture"]')].map((one) => one.innerHTML),
+          // Without the Tab stop, which stays where the reader stands.
+          shades: [...document.querySelectorAll('[data-slot="strip-picture"]')].map((one) =>
+            one.innerHTML.replace(/ tabindex="-?\d"/g, ''),
+          ),
           answer: [answer?.className, answer?.innerHTML.replace(/ aria-(live|atomic)="\w+"/g, '')],
           rule: texts('[data-rule-line]:not([hidden])'),
           max: document.querySelector<HTMLInputElement>('#tried')?.max,
@@ -499,6 +502,19 @@ for (const { path, raised, before, later, weeks, names, edges } of PAGES) {
     await noonOf(later);
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
     expect(await counted(), 'a day on which ages change').toEqual(expected[later]);
+
+    // The focus stayed on its stripe, which keeps the one Tab stop: the next Tab leaves the strip.
+    const stops = () =>
+      first.strip
+        .locator('li > button')
+        .evaluateAll((all) =>
+          all.flatMap((one, at) => ((one as HTMLElement).tabIndex === 0 ? [[at, one === document.activeElement]] : [])),
+        );
+    expect(await stops(), 'one Tab stop, and the focus on it').toEqual([[2, true]]);
+    await page.keyboard.press('Tab');
+    expect(await first.strip.evaluate((strip) => strip.contains(document.activeElement)), 'out of the strip').toBe(
+      false,
+    );
 
     // One press is one reading: each puts its age into the line once.
     await page.evaluate(() => {

@@ -182,6 +182,8 @@ export function readStrip(root: HTMLElement, reading: StripReading) {
     if (target instanceof HTMLButtonElement) raise(indexOf(target));
   });
 
+  // A page may end a reading and start another while somebody stands on the strip: the next Tab still leaves it.
+  stop = cells()[indexOf(document.activeElement)]?.id ?? null;
   refresh();
   return {
     /** After a redraw: raises again what was raised. */
