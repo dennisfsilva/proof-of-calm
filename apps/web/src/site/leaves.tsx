@@ -7,7 +7,7 @@ import { siteTranslator } from '../../lib/site-messages';
  * What leaves this device, in short, for a page that is not Privacy: what is asked for, what is counted, and the way to
  * the full list. The first paragraph differs from page to page, so `page` names the one it stands on.
  */
-export function WhatLeaves({ page, language }: { page: 'about'; language: PageLanguage }): ReactNode {
+export function WhatLeaves({ page, language }: { page: 'about' | 'landing'; language: PageLanguage }): ReactNode {
   const t = siteTranslator('leaves', language);
   const asked = pageLink('answer-yes', 'pt-PT') !== null;
   // As on Privacy: the question stands on What to keep, and under the guide from the day the guide is built.
