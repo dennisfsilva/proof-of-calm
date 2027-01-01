@@ -216,7 +216,8 @@ for (const { language, name, title, sale, open, closed } of [
       );
     for (const map of ['/sitemap-en.xml', '/sitemap-pt.xml'])
       expect(await (await request.get(map)).text(), map).not.toContain(`<loc>https://proofofcalm.com${path}</loc>`);
-    // The offers stand one under the other on a phone, and side by side from 900 px at one height.
+    // The offers stand one under the other on a phone, and side by side from 900 px at one height, with text of the usual size.
+    await textAt(page, '100%');
     const offers = page.locator('main div:has(> h2)');
     await expect(offers).toHaveCount(2);
     await expect(offers.nth(1)).toContainText(sale);
@@ -260,7 +261,9 @@ for (const { language, name, title, sale, open, closed } of [
     for (const { width, text, columns } of [
       { width: 899, text: '100%', columns: 1 },
       { width: 900, text: '100%', columns: 2 },
-      { width: 908, text: '125%', columns: 1 },
+      // Larger text first puts the offers one under the other, where the list has the whole page, then side by side.
+      { width: 908, text: '125%', columns: 2 },
+      { width: 1000, text: '125%', columns: 1 },
       { width: 1280, text: '100%', columns: 2 },
       { width: 1280, text: '125%', columns: 2 },
       { width: 1920, text: '100%', columns: 2 },
@@ -853,6 +856,15 @@ for (const { path, words } of [
     expect(cut, 'at 320 px with the text at 200 %').toEqual(await headings.evaluateAll(softHyphens));
   });
 
+/** Every letter of these a little wider, or as it was. Chromium on Linux sets each letter on a whole pixel, so a word may be half a pixel a letter wider there. */
+const widen = (elements: Element[], by: number) => {
+  for (const element of elements as HTMLElement[]) {
+    element.style.letterSpacing = '';
+    if (by > 0)
+      element.style.letterSpacing = `calc(${getComputedStyle(element).letterSpacing.replace('normal', '0px')} + ${by}px)`;
+  }
+};
+
 for (const path of [PRICING.en, PRICING.pt])
   test(`${path}: with larger text no heading breaks a word on a computer`, async ({ page }) => {
     await page.goto(path);
@@ -875,6 +887,43 @@ for (const path of [PRICING.en, PRICING.pt])
           for (const element of elements as HTMLElement[]) element.style.letterSpacing = '';
         });
       }
+  });
+
+for (const path of [PRICING.en, PRICING.pt])
+  test(`${path}: with larger text the two offers stand side by side only where both have room, and are equally wide`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const offers = page.locator('main div:has(> h2):has(ul)');
+    await expect(offers).toHaveCount(2);
+    const seen = new Set<boolean>();
+    for (const size of ['125%', '150%', '200%'])
+      for (const width of [900, 980, 1024, 1180, 1200, 1280, 1440, 1570, 1600, 1920]) {
+        await textAt(page, size);
+        await page.setViewportSize({ width, height: 800 });
+        const at = `${width} px with the text at ${size}`;
+        const [room, column] = await page.locator('main').evaluate((main) => {
+          const { paddingLeft, paddingRight } = getComputedStyle(main);
+          const wide = main.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
+          const text = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return [wide / text, main.getBoundingClientRect().left + Number.parseFloat(paddingLeft) + wide];
+        });
+        const [free, paid] = await offers.evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect()));
+        if (!free || !paid) throw new Error('an offer is not drawn');
+        const beside = free.top === paid.top;
+        seen.add(beside);
+        expect.soft(beside, `side by side at ${at}`).toBe(room >= 42);
+        expect.soft(Math.abs(free.width - paid.width), `equally wide at ${at}`).toBeLessThanOrEqual(0.5);
+        expect.soft(paid.right, `inside the column at ${at}`).toBeLessThanOrEqual(column + 0.5);
+        const words = offers.locator(':is(h2, p, small, li span, a)');
+        for (const wider of [0, 0.5]) {
+          await words.evaluateAll(widen, wider);
+          expect.soft(await offers.evaluateAll(brokenWords), `no word broken at ${at}, ${wider} px`).toEqual([]);
+        }
+        await words.evaluateAll(widen, 0);
+      }
+    expect(seen.size, 'both ways are seen').toBe(2);
   });
 
 // A word with a soft hyphen is a box of its own, and an underline does not reach into one.
