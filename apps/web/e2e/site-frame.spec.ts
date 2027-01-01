@@ -1436,14 +1436,37 @@ for (const path of Object.values(PRICING))
       expect(ends).toHaveLength(3);
       for (const end of ends) expect(end).toBeLessThanOrEqual(width - 1);
     }
-    // A browser drops a margin where a new sheet begins, and prints a padding.
+    // A browser drops a margin where a new sheet begins, and prints a padding: of the room over a part only what the accent
+    // of «É justo perguntar» needs is a padding, or the accent stays on the sheet before.
     const parts = page.locator('main > section');
     await expect(parts).toHaveCount(2);
-    // The larger text of zoom-125 is 20 px.
-    const size = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
-    for (const part of await parts.all()) {
-      await expect(part).toHaveCSS('padding-top', '0px');
-      await expect(part, 'four rem').toHaveCSS('margin-top', size === '20px' ? '80px' : '64px');
+    await page.evaluate(() => document.fonts.ready);
+    for (const size of ['100%', '150%', '200%']) {
+      await textAt(page, size);
+      for (const part of await parts.all()) {
+        const { room, accent } = await part.evaluate((section) => {
+          const rem = (length: string) =>
+            Number.parseInt(length, 10) / Number.parseInt(getComputedStyle(document.documentElement).fontSize, 10);
+          const heading = section.querySelector('h2');
+          const pen = document.createElement('canvas').getContext('2d');
+          if (!heading || !pen) throw new Error('a part without a heading');
+          const { fontWeight, fontSize, fontFamily } = getComputedStyle(heading);
+          const { marginTop, paddingTop } = getComputedStyle(section);
+          pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+          const foot = document.createElement('span');
+          foot.style.display = 'inline-block';
+          heading.prepend(foot);
+          const line = foot.getBoundingClientRect().bottom;
+          foot.remove();
+          const top = section.getBoundingClientRect().top;
+          return {
+            room: [rem(marginTop), rem(paddingTop), rem(getComputedStyle(heading).paddingTop)],
+            accent: line - pen.measureText('É').actualBoundingBoxAscent - top,
+          };
+        });
+        expect(room, 'four rem in all').toEqual([3.75, 0, 0.25]);
+        expect(accent, `the accent with the text at ${size}`).toBeGreaterThanOrEqual(0);
+      }
     }
   });
 
