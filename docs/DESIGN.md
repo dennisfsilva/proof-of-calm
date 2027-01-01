@@ -557,9 +557,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   `strip-layout.ts`, `strip-years.ts`, `strip-words.ts` and `strip-shapes.ts` say where everything stands,
   `strip-measure.ts` what the browser measures and `picture-measure.ts` when, and `read-strip.ts` how it answers
   (`docs/UX.md` §10). A page without React carries the markup that this component renders when the page is built, and
-  can call `scriptStrip` of `script-strip.ts` on it, which the landing page does not do yet: that draws the same picture
-  in px, again whenever the width or the type changes, and answers a finger, a mouse and the keys. Out of
-  sight it waits for a width, and `destroy` ends it.
+  can call `scriptStrip` of `script-strip.ts` on it. The function draws the same picture in px, again whenever the
+  width or the type changes, and answers a finger, a mouse and the keys; out of sight it waits for a width, and
+  `destroy` ends it. The landing page does not call it yet.
 - **AgeBand**: how long a purchase has been held, as the `lead` of its Row: 14 px high, as long as its share of the
   oldest purchase in the list, at least 2 px, in the shade of its age. Each full year is a notch in the page's ground,
   cut from below, 38 % deep and 70 % at every fifth year. It is 1.5 px wide, and 1 px when the oldest purchase is over
@@ -830,8 +830,8 @@ longest sentence.
 Nothing stands between two links but room, and each is a target of 44 × 44 px: a link has 8 px of its own at each side,
 6 px in the header below 372 px, taken from the gap, so a short word such as "Risk" is wide enough and no two targets
 meet. In the header the link of the page being read is in ink at 650; in the foot it looks like the others. Both carry
-`aria-current="page"`. Each of these links appears when its page is built, at once on every page that has its row, and a
-row is there only at a width that shows one of its links.
+`aria-current="page"`. A link appears when its page is built, on every page that has its row. A row shows only at a
+width where one of its links does.
 A page with no address in the other language links none. Risk, Contact and Privacy always stand in the foot. On paper
 only the mark and the name stay of the two, and all text is in ink.
 
