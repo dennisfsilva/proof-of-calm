@@ -38,7 +38,7 @@ const told = (html: string) =>
     return [explained, age, bought].map(words);
   });
 /** What each stripe says to a screen reader, oldest first. */
-const aloud = (html: string) => each(/<ol\b.*?<\/ol>/s.exec(html)?.[0] ?? '', 'button');
+const aloud = (html: string) => each(/<ol\b.*?<\/ol>/s.exec(html)?.[0] ?? '', 'li');
 
 describe('the landing page before the app opens', () => {
   it('opens with its title, one sentence, the way to a sample and the day the app opens', () => {

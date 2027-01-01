@@ -36,7 +36,7 @@ const joinedDays = (html: string) =>
  * e2e/site-frame.spec.ts.
  */
 const LANDING_LABELS =
-  /<text.*?<\/text>|<button.*?<\/button>|<li data-slot="row".*?<\/li>|<span class="whitespace-nowrap">.*?<\/span>/gs;
+  /<text.*?<\/text>|<ol role="list" data-slot="strip-list".*?<\/ol>|<li data-slot="row".*?<\/li>|<span class="whitespace-nowrap">.*?<\/span>/gs;
 /** The text without its links and the words that touch one: those keep their no-break spaces (`unbroken`, long-text.tsx). */
 const awayFromLinks = (html: string) => html.replaceAll(/[^ <>]*<a [^>]*>.*?<\/a>[^ <>]*/gs, '');
 

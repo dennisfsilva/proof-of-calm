@@ -15,10 +15,12 @@ import { longDate } from '../long-date';
 import { unbroken } from '../long-text';
 import { together, whole } from '../page';
 import { AgeWords } from './age-words';
+import { places, Readout, StripData, type StripeFill, sentence, stripeFill, widestStripes } from './strip-data';
 
 // The first screen of the landing page (docs/UX.md §3): what it is, one button, and eleven years of a sample's purchases
 // to the end of the window, one of them raised and spoken of. Every age is counted to the day of the build, and the
-// one in the sentence again to the reader's day, by the page's script (islands/landing-today.ts).
+// one in the sentence and those in the strip again to the reader's day, by the page's script (islands/landing-today.ts,
+// and islands/landing-strips.ts, which reads the strip under a finger).
 
 /** The purchase that stands up, by its day, as drawn. */
 const RAISED = '2020-03-13';
@@ -33,6 +35,27 @@ const HEADLINE = {
   'pt-PT':
     'text-[length:min(3.75rem,max(13.2vw,min(1.9rem,12vw)))] leading-none min-[56.25rem]:@min-[49rem]/page:text-[length:clamp(2.75rem,(100cqi-35.625rem)/9,6rem)] min-[56.25rem]:@min-[49rem]/page:leading-[0.98]',
 };
+
+/** The three sentences over the strip: a line each on a phone, and one after the other beside that. */
+const SENTENCES =
+  'grid px-pad pb-1.25 text-[length:1rem] leading-5.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:gap-x-2 min-[56.25rem]:pb-2 min-[56.25rem]:text-[1.0625rem] min-[56.25rem]:leading-6.5';
+
+/** What they say of any other stripe while somebody reads it. */
+function SaidOfOne({ language, fill }: { language: PageLanguage; fill: StripeFill }) {
+  const t = siteTranslator('landing', language);
+  const marked = { coin: '{coin}', day: '{day}', paid: '{paid}' };
+  return (
+    <>
+      <span>{t.rich('first.each', { piece: whole })}</span>{' '}
+      <b className="font-strong">{t.rich('first.age', { age: '{age}', since: () => places('{age}', fill) })}</b>{' '}
+      <span>
+        {Children.map(t.rich('first.bought', { ...marked, piece: (words) => sentence(String(words), fill) }), (part) =>
+          typeof part === 'string' ? sentence(part, fill) : part,
+        )}
+      </span>
+    </>
+  );
+}
 
 type FirstScreenProps = { language: PageLanguage; today: CalendarDate };
 
@@ -78,26 +101,36 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
         </div>
       </div>
       <div className="mt-2 flex grow flex-col">
-        <p className="grid px-pad pb-1.25 text-[length:1rem] leading-5.5 min-[56.25rem]:flex min-[56.25rem]:flex-wrap min-[56.25rem]:gap-x-2 min-[56.25rem]:pb-2 min-[56.25rem]:text-[1.0625rem] min-[56.25rem]:leading-6.5 not-print:motion-safe:[&>.is-one]:animate-tell">
-          <span>{t.rich('first.each', { piece: whole })}</span>{' '}
-          <b className="is-one font-strong">
-            {t.rich('first.age', {
-              age: stripeText(worth, format, raised, today).age,
-              since: (age) => <span data-since={date}>{age}</span>,
-            })}
-          </b>{' '}
-          <span className="is-one">
-            {Children.map(t.rich('first.bought', { ...purchase, piece: whole }), (part) =>
-              typeof part === 'string' ? unbroken(part) : part,
-            )}
-          </span>
-        </p>
+        <Readout
+          rest={
+            <p className={`${SENTENCES} not-print:motion-safe:[&>.is-one]:animate-tell`}>
+              <span>{t.rich('first.each', { piece: whole })}</span>{' '}
+              <b className="is-one font-strong">
+                {t.rich('first.age', {
+                  age: stripeText(worth, format, raised, today).age,
+                  since: (age) => <span data-since={date}>{age}</span>,
+                })}
+              </b>{' '}
+              <span className="is-one">
+                {Children.map(t.rich('first.bought', { ...purchase, piece: whole }), (part) =>
+                  typeof part === 'string' ? unbroken(part) : part,
+                )}
+              </span>
+            </p>
+          }
+          said={widestStripes(stripes, today, language).map((stripe) => (
+            <div key={stripe.id} className={SENTENCES}>
+              <SaidOfOne language={language} fill={stripeFill(stripe, today, language)} />
+            </div>
+          ))}
+        />
         <Strip
           stripes={stripes.map((stripe) => ({
             ...stripe,
             share: Number(stripe.share),
             name: () => stripeText(worth, format, stripe, today).aloud,
           }))}
+          plain
           raised={raised.id}
           label={t('first.purchases')}
           className="flex grow flex-col [--strip-height:114px] *:data-[slot=strip-picture]:grow not-print:motion-safe:*:data-[slot=strip-picture]:animate-unveil min-[56.25rem]:[--strip-height:190px]"
@@ -110,6 +143,7 @@ export function FirstScreen({ language, today }: FirstScreenProps) {
             </div>
           }
         />
+        <StripData stripes={stripes} today={null} raised={raised.id} language={language} />
       </div>
       <AgeWords language={language} />
     </div>
