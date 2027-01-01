@@ -209,7 +209,8 @@ describe("lighthouse-vercel.yml's automatic runs", () => {
 });
 
 // The e2e-shard jobs divide Playwright's projects by hand, so a project in no group, or a part left out, would
-// switch its tests off without failing anything. The names come from the config's own text.
+// switch its tests off without failing anything. The names come from the config itself, loaded as Playwright loads
+// it: read as text, a project added by reference, a spread or a joined list went unseen.
 describe("ci.yml's e2e-shard jobs", () => {
   const job = jobOf('ci.yml', 'e2e-shard');
   const include = /^ {8}include:\n((?: {10}.*\n)+)/m.exec(job)?.[1] ?? '';
@@ -223,14 +224,15 @@ describe("ci.yml's e2e-shard jobs", () => {
     });
   const groups = [...new Set(rows.map((row) => row.group))].map((group) => rows.filter((row) => row.group === group));
 
-  it('run every project of the Playwright config in exactly one group', () => {
-    const config = readFileSync(new URL('../../apps/web/playwright.config.ts', import.meta.url), 'utf8');
-    const projects = config.slice(config.indexOf('\n  projects: ['), config.indexOf('\n  webServer:'));
-    const names = [...projects.matchAll(/\bname: '([^']+)'/g)].map((match) => match[1]);
-    // Each project has its own `use`: a name written in a way the line above misses leaves the two apart.
-    expect(names).toHaveLength([...projects.matchAll(/\buse: \{/g)].length);
+  it('run every project of the Playwright config in exactly one group', async () => {
+    const config = new URL('../../apps/web/playwright.config.ts', import.meta.url).href;
+    const loaded = (await import(/* @vite-ignore */ config)) as { default: { projects: { name?: string }[] } };
+    const names = loaded.default.projects.map((project) => project.name);
     expect(names).toContain('iphone');
-    expect(groups.flatMap((group) => group[0]?.projects?.split(' ')).sort()).toEqual(names.sort());
+    expect(
+      groups.flatMap((group) => group[0]?.projects?.split(' ')).sort(),
+      "the groups in ci.yml's e2e-shard matrix must name each project of apps/web/playwright.config.ts once",
+    ).toEqual(names.sort());
   });
 
   it.each(groups.map((group) => [group[0]?.group, group] as const))('run every part of %s once', (_, group) => {
