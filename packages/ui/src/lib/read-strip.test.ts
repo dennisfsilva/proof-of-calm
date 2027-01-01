@@ -45,6 +45,14 @@ const list = () => root().querySelector('[data-slot="strip-list"]') as HTMLEleme
 const written = (ids: readonly string[]) =>
   ids.map((id) => `<li><a href="#${id}" id="${id}" tabindex="-1">${id}</a></li>`).join('');
 
+const start = () =>
+  readStrip(root(), {
+    picture: () => stripPicture(stripes, frameOf(stripes.length), false),
+    frame: () => frameOf(stripes.length),
+    resting: () => resting,
+    show,
+  });
+
 beforeEach(() => {
   vi.useFakeTimers();
   stripes = ['a', 'b', 'c', 'd', 'e'].map(shape);
@@ -58,12 +66,7 @@ beforeEach(() => {
     </div></div>
     <button id="after"></button>`;
   document.querySelector('#around')?.addEventListener('keydown', outside);
-  strip = readStrip(root(), {
-    picture: () => stripPicture(stripes, frameOf(stripes.length), false),
-    frame: () => frameOf(stripes.length),
-    resting: () => resting,
-    show,
-  });
+  strip = start();
 });
 
 afterEach(() => {
@@ -145,6 +148,27 @@ describe('the focus', () => {
     expect(up()).toBe(2);
     button('before').focus();
     expect(up()).toBeNull();
+  });
+});
+
+describe('a strip that is read anew', () => {
+  it('has its one Tab stop where the focus is, and raises nothing by itself', () => {
+    resting = 1;
+    link(3).focus();
+    strip.destroy();
+    strip = start();
+    expect([up(), stops()]).toEqual([1, [3]]);
+    key('ArrowLeft');
+    expect([up(), stops()]).toEqual([2, [2]]);
+  });
+
+  it('has it at the stripe at rest when the focus is elsewhere', () => {
+    resting = 1;
+    link(3).focus();
+    button('inside').focus();
+    strip.destroy();
+    strip = start();
+    expect(stops()).toEqual([1]);
   });
 });
 
