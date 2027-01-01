@@ -16,7 +16,7 @@ function place(length: number): HTMLElement {
   element.textContent = textOf(length);
   element.getBoundingClientRect = () => {
     const lines = Math.ceil(((element.textContent?.length ?? 0) * letter) / width);
-    const height = Math.max(lines * LINE, Number.parseFloat(element.style.minHeight) || 0);
+    const height = Math.max(lines * LINE, Number(element.style.minHeight.replace('px', '')));
     return { width, height } as DOMRect;
   };
   return element;
