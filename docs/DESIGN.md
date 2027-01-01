@@ -580,8 +580,8 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   five always show. The others always show up to four years, and beyond that from a width of 1.5625 rem (25 px) for each
   year and one more, so they also go when the text grows. From 24 years on the limit stays at 39.0625 rem, which is
   enough up to 31 years, and no purchase can be older before 2041. In `packages/ui/src/lib`, `ruler-shapes.ts` says
-  what it draws, and on a page without React `scriptRuler` of `script-ruler.ts` draws another age in its place; the
-  landing page does not call it yet. A screen reader hears nothing of band or ruler: the age stands beside them in
+  what it draws, and on a page without React `scriptRuler` of `script-ruler.ts` draws another age in its place, as the
+  landing page does for the answer to one date. A screen reader hears nothing of band or ruler: the age stands beside them in
   words.
 - **FirstWeeks**: the calendar that stands in the chart's place while the record is under a month old, in weeks from
   Monday. The caller gives the weeks, with null for a place that stays empty, and the words. A day with purchases has
@@ -699,8 +699,11 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   px high at the least and 330 px from 900 px, with the age on it in words and the ruler of its years at the foot. The
   years are in the size of an age (`--type-age`) and the months under them are smaller. On a narrow field the large line
   follows the width by its number of letters, so "11 months" has room too. On paper the field keeps its shade, since its
-  words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). The page's script counts the words to the
-  reader's day, and the shade and the ruler are of the day of the build. Under it stands what the country's rule says of
+  words are light, and no sheet cuts it (`apps/web/e2e/front.spec.ts`). The page's script counts it for another
+  day, its words, its shade and its ruler together. A date that has no answer has a sentence in its place, in Besley at
+  1.625 rem on the first shade at 26 %, and both share one box that keeps the height of the taller. The field for the date is
+  a `TextField` over the day in words; it and the line that says why it is missing share one cell of the grid, so neither
+  moves the other (`apps/web/src/site/landing/date.tsx`, `apps/web/e2e/landing-date.spec.ts`). Under the answer stands what the country's rule says of
   the date (`apps/web/src/site/landing/rule.tsx`): the day in semibold, the rule's sentence and its conditions in a
   small `Fold`. A country whose profile has no words for its rule has the age alone.
 - **The plain parts and the end of the landing page** (`plain.tsx` and `end.tsx` beside it). Under "What it will do"

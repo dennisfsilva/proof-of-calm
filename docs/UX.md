@@ -91,10 +91,19 @@ It shows the thing before it asks for anything. In order:
 **Built since 1 January 2027**, at `/en` and `/pt`, in the words for the weeks before the app opens: every part above
 but the sign-up. No page leads there yet and search engines are kept from it. `/` is still the record page of M3, until the
 owner merges the change that puts the landing page in its place. The sentence over the first strip, the six purchases and the
-answer to one date count their ages to the reader's day, or to the day of the build where that is later. What is drawn stays
-on the day of the build: the first strip, the bands of the six purchases, and the shade and the ruler of the answer. **Not there yet**: the
-first strip names two of its years alone and has wide gaps on a computer, the date is an example and has no field to
-change it, and the pictures answer no finger and offer no other range. The day a purchase turns 365 days old, and the
+answer to one date count their ages to the reader's day, or to the day of the build where that is later. The first strip and
+the bands of the six purchases stay as drawn on the day of the build; the shade and the ruler of the answer go with its age.
+
+"Try it with one date" opens with an example, a purchase of 3 January 2024, and a reload brings the example back. The field
+takes any day from 3 January 2009, Bitcoin's first, to today. The answer follows each whole date at once, and a purchase made today is "today". A date that is
+missing or half typed, after today or before Bitcoin has one sentence in place of its answer, and while somebody types, the
+sentence for a missing date waits 0.9 seconds, since a browser reports every digit. No part under the answer moves. Nothing
+typed leaves the page or is kept. Without scripts, and some seconds later where the page's script did not come, a sentence
+says that the answer is an example and what the field needs. Paper has no field: the example is called one there, and a date
+of the reader's own is printed with its answer alone.
+
+**Not there yet**: the first strip names two of its years alone and has wide gaps on a computer, and the pictures answer no
+finger and offer no other range. The day a purchase turns 365 days old, and the
 rule, wait for the words of Portugal's profile (#874), which the owner merges, and the guide to tax joins What to keep
 near the foot on the day it is built.
 

@@ -56,12 +56,13 @@ Rules and the tool that checks each:
 - Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. The
   days of the three samples are fixed in their data and the daily rebuild never moves them; the sentence over the first
   strip, the list of six purchases and the answer to one date carry ages, counted to the later of the day of the build and
-  the reader's; what is drawn beside them, bands, shade and ruler, stays on the day of the build.
+  the reader's. The bands and the first strip stay on the day of the build; the answer's shade and ruler change with its
+  words, always together (`showAnswer` in `apps/web/src/site/islands/landing-answer.ts`).
 - **The landing page's island has one day.** `apps/web/src/site/islands/landing.ts` reads it once (`pageToday`) and hands it
   to each module it starts, every one in a task of its own; a part of the page that moves is a module beside it and a line
   there. An age is marked with its purchase's day (`data-since`), its words come from the page's one template
-  (`apps/web/src/site/landing/age-words.tsx`). The lines of the answer come from one module for the server and the script
-  (`apps/web/src/site/landing/answer-lines.ts`). A text that changes holds its room with
+  (`apps/web/src/site/landing/age-words.tsx`). The lines of the answer, and the day of the country's rule, come from one module each for the server and the script
+  (`apps/web/src/site/landing/answer-lines.ts`, `rule-lines.ts` beside it). A text that changes holds its room with
   `apps/web/src/site/islands/room.ts` (the tests beside them; `apps/web/e2e/front.spec.ts`).
 - What a page says is true on the day it is read: of the app, the price, the counts. A new count or a new thing kept in the
   browser changes the Privacy or Cookie-free page in the same pull request (`docs/SECURITY.md` §2, `docs/LEGAL.md` §5).

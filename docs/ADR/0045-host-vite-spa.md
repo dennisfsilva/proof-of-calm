@@ -2103,7 +2103,8 @@ D8) once `PUBLISH.display` is on.
   language. The change that puts the page at `/`, which the owner merges, turns it on. Until then "some pages of the site"
   stays in "What leaves this device", because the front page itself is not counted (`docs/LEGAL.md` §4).
   - **It has its one script since the same day**: the landing island (`apps/web/src/site/islands/landing.ts`), booted as
-    the others are, counts the page's ages to the later of the day of the build and the reader's.
+    the others are, counts the page's ages to the later of the day of the build and the reader's. It also answers for the
+    date a reader gives in the page's one field, which stays unseen until the script is there, asks for nothing and keeps nothing.
   - **`/pt` is an address of its own now** and leaves the route for a wrong one. The build writes `en.html` and `pt.html`
     beside the folders `en/` and `pt/`, and `cleanUrls` answers `/en` and `/pt` with the files.
   - **Both addresses are counted, and the worker keeps no copy.** The middleware names them as literals, since a pattern
