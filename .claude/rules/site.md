@@ -53,8 +53,9 @@ Rules and the tool that checks each:
 - Nothing typed on a page leaves the device: not in a request, not in an address (the old `/en/holding-date` keeps its
   date behind the `#` until it leaves). No page asks for a price; samples carry their closes from the build (the page's
   e2e request log).
-- Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. A
-  sample's day is fixed in its data; the daily rebuild must not move it.
+- Figures and dates come from `packages/core`, at build time or in the island, never from the page's own arithmetic. The
+  days of the three samples are fixed in their data and the daily rebuild never moves them; the first strip and the list
+  of six purchases carry ages, counted to the day of the build.
 - What a page says is true on the day it is read: of the app, the price, the counts. A new count or a new thing kept in the
   browser changes the Privacy or Cookie-free page in the same pull request (`docs/SECURITY.md` §2, `docs/LEGAL.md` §5).
 - No page links to the planner of M2 or offers to install it (ADR-0071).
@@ -62,8 +63,8 @@ Rules and the tool that checks each:
 
 Security checklist: the reviewer applies it (headers and CSP, input at the boundary, what is counted).
 
-Empirical gate (named in the PR's Proof section): the request tests above and the page's e2e on desktop and iphone in both
-languages, with scripts and without, green in the branch's CI run, with its id.
+Empirical gate (named in the PR's Proof section): the request tests above and the page's e2e on all seven projects in
+both languages, with scripts and without, green in the branch's CI run, with its id.
 
 Escape hatch: a CSP relaxation follows `web.md`'s.
 
