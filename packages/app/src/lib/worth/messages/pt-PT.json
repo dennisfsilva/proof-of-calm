@@ -39,5 +39,22 @@
     "both": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp",
     "kraken": "Fechos de referência: os fechos diários da própria Kraken, de dados públicos da Kraken",
     "mixed": "Fechos de referência derivados de dados públicos da Kraken e da Bitstamp; nos dias em que só há o da Kraken, é esse que vale"
+  },
+  "standing": {
+    "above": "A tua cripto vale",
+    "less": "São <b>{difference} a menos</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
+    "more": "São <b>{difference} a mais</b>{percent, select, none {} other { ({percent})}} do que os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}.",
+    "same": "Exatamente os {invested} que investiste {sold, select, yes {nas {held} compras que ainda tens, das {bought} feitas} other {em {held} compras}}{since, select, none {} other { desde {since}}}."
+  },
+  "dayStanding": {
+    "above": "A {day} valia",
+    "less": "Eram <b>{difference} a menos</b>{percent, select, none {} other { ({percent})}} do que os {invested} que tinhas investido {tail}.",
+    "more": "Eram <b>{difference} a mais</b>{percent, select, none {} other { ({percent})}} do que os {invested} que tinhas investido {tail}.",
+    "same": "Exatamente os {invested} que tinhas investido {tail}."
+  },
+  "dayTail": {
+    "one": "numa só compra",
+    "over": "em {held} compras",
+    "held": "nas {held} compras que ainda tinhas"
   }
 }
