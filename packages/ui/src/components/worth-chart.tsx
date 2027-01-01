@@ -128,7 +128,7 @@ function WorthChart({ shape, words, className = 'h-[12.875rem]', reading }: Wort
 
   return (
     // The padding moves nothing here: it is the page's side, for the script to measure.
-    <div ref={root} data-slot="worth-chart" className={cn('relative px-pad font-sans text-fine', className)}>
+    <div ref={root} data-slot="worth-chart" className={cn('@container relative px-pad font-sans text-fine', className)}>
       {reading ? (
         // It takes every touch itself: a browser gives up the finger whose shape a redraw replaces (script-worth.ts).
         <div

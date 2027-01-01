@@ -133,7 +133,7 @@ function Strip({ stripes, label, line, raised, hollow, bare = false, onShow, cla
   useLayoutEffect(() => script.current?.refresh(), [picture, resting]);
 
   return (
-    <div ref={root} data-slot="strip" className={className}>
+    <div ref={root} data-slot="strip" className={cn('@container', className)}>
       <div
         data-slot="strip-picture"
         className={cn('relative min-h-[calc(var(--strip-height)+var(--strip-rise))] gap-x-(--strip-gap)', YEARS)}

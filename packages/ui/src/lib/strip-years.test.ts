@@ -7,11 +7,11 @@ const measure: Measure = (text, size) => (text.length * size) / 2;
 const BOX: StripBox = { width: 390, dots: 1, yearGap: 3.5 };
 
 /** One stripe per year from 2020 on, as wide as its number says, and the names below them. */
-const named = (shares: readonly number[], size = 21) => {
+const named = (shares: readonly number[], size = 21, text = 1) => {
   const list = shares.map((share, index) => ({ id: `p${index}`, year: 2020 + index, years: 0, share }));
   const width = shares.reduce((sum, share) => sum + share, 0) + 3.5 * (shares.length - 1);
   const box = { ...BOX, width };
-  return yearNames(layStripes(list, box), box, { size, side: 20, measure });
+  return yearNames(layStripes(list, box), box, { size, side: 20, text, measure });
 };
 const texts = (names: ReturnType<typeof named>) => names.names.map(({ text }) => text);
 
@@ -23,7 +23,7 @@ describe('yearNames', () => {
       years: 0,
       share: index === 0 ? 0.5 : 0.25,
     }));
-    expect(yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, measure })).toEqual({
+    expect(yearNames(layStripes(list, BOX), BOX, { size: 21, side: 20, text: 1, measure })).toEqual({
       size: 21,
       names: [
         { text: '2024', x: 20, from: 0 },
@@ -36,7 +36,7 @@ describe('yearNames', () => {
   const under = (shares: readonly number[], first: number, width = BOX.width) => {
     const list = shares.map((share, index) => ({ id: `p${index}`, year: first + index, years: 0, share }));
     const box = { ...BOX, width };
-    const { names, ticks } = yearNames(layStripes(list, box), box, { size: 21, side: 20, measure });
+    const { names, ticks } = yearNames(layStripes(list, box), box, { size: 21, side: 20, text: 1, measure });
     return { names, ticks };
   };
 
@@ -111,9 +111,17 @@ describe('yearNames', () => {
     expect(years.names[1]?.x).toBe(69);
   });
 
+  it('reaches over a year that has none, a little smaller, where large text leaves every year too little room', () => {
+    // No year of eight has room for its own name at twice the size, in any way of writing it.
+    const shares = Array.from({ length: 8 }, () => 30);
+    expect(named(shares, 42).names).toEqual([]);
+    expect(texts(named(shares, 42, 2))).toEqual(['2021', '2023', '2025']);
+    expect(named(shares, 42, 2).size).toBeCloseTo(42 * 0.78 * 0.8);
+  });
+
   it('names a strip of one year, and nothing in an empty one', () => {
     expect(named([200])).toEqual({ size: 21, names: [{ text: '2020', x: 20, from: 0 }], ticks: [] });
-    expect(yearNames(layStripes([], BOX), BOX, { size: 21, side: 20, measure })).toEqual({
+    expect(yearNames(layStripes([], BOX), BOX, { size: 21, side: 20, text: 1, measure })).toEqual({
       size: 21,
       names: [],
       ticks: [],
@@ -122,7 +130,7 @@ describe('yearNames', () => {
 
   it('never writes a name over another or past the edge', () => {
     for (const { list, box } of randomStrips(300)) {
-      const { size, names } = yearNames(layStripes(list, box), box, { size: 21, side: 20, measure });
+      const { size, names } = yearNames(layStripes(list, box), box, { size: 21, side: 20, text: 1, measure });
       let end = Number.NEGATIVE_INFINITY;
       for (const { text, x } of names) {
         expect(x).toBeGreaterThan(end);

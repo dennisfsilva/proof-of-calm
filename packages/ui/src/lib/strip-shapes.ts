@@ -2,7 +2,7 @@
 // and no DOM. Where things stand comes from strip-layout.ts, strip-years.ts and strip-words.ts.
 import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
-import { roomy, type Shape } from './shape';
+import { joined, roomy, type Shape, TIGHT } from './shape';
 import {
   type Bar,
   drawStripes,
@@ -13,7 +13,7 @@ import {
   type StripLayout,
 } from './strip-layout';
 import { type SpokenWords, type StripeWords, stripeWords } from './strip-words';
-import { type Measure, yearNames } from './strip-years';
+import { keptApart, type Measure, yearNames } from './strip-years';
 
 /** A stripe, with what it says of its purchase. Up to nine speak, and only when each has words. */
 export type StripeFace = StripeShape & { readonly words?: StripeWords };
@@ -58,7 +58,10 @@ export const YEARS = 'font-semibold font-serif text-(length:--strip-year)';
 /** The height of the list of purchases: the picture's alone, and with the row of years below it. */
 export const LIST_HEIGHTS = ['h-full', 'h-[calc(100%+1.28em+7px)]'] as const;
 
-/** The narrowest phone: names that fit there do not touch on a wider page. A short amount is the widest, with its "€". */
+/**
+ * The narrowest phone: names that fit there do not touch on a wider page. A year is as wide as its widest one in its own
+ * type, and a little more; a short amount is the widest, with its "€".
+ */
 export const SERVER_FRAME: StripFrame = {
   box: { width: 320, dots: 3, yearGap: 3.5 },
   side: 20,
@@ -66,7 +69,11 @@ export const SERVER_FRAME: StripFrame = {
   text: 1,
   year: 21,
   measured: false,
-  measure: { year: roomy(0.66), sum: roomy(0.74), under: roomy(0.66) },
+  measure: {
+    year: (text, size) => (text.startsWith('’') ? 1.56 : 2.52) * size,
+    sum: roomy(0.74),
+    under: roomy(0.66),
+  },
 };
 
 /** A bar that is wider on a wider page. */
@@ -124,7 +131,9 @@ function wordShapes(
   hidden: boolean,
 ): Shape[] {
   return spoken.map(({ index, words, x, from, big, small }) => {
-    const place = textAt(x, from, frame);
+    // By the page's side too, but never nearer to the edge than another stripe's words.
+    const place =
+      frame.measured || from > 0 ? textAt(x, from, frame) : { x: 0, class: 'translate-x-[max(var(--pad),11px)]' };
     const { dx: beside = 0, ...edge } = place;
     // As high as the figures were, and as wide for any amount.
     const bar: Shape = {
@@ -167,8 +176,11 @@ function wordShapes(
 }
 
 function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
-  const { box, side, year, measured, measure } = frame;
-  const { size, names, ticks } = yearNames(layout, box, { size: year, side, measure: measure.year });
+  const { box, side, year, text, measured, measure } = frame;
+  const { size, names, ticks } = yearNames(layout, box, { size: year, side, text, measure: measure.year });
+  // The page's side is a token that grows with the text, as the first name does.
+  const larger = names.map((name) => (name.x === side && name.from === 0 ? { ...name, x: 2 * side } : name));
+  const kept = new Set(keptApart(larger, 2 * size, box.width, measure.year));
   const snap = (x: number) => (measured ? Math.round(x * box.dots) / box.dots : x);
   return [
     ...ticks.map(
@@ -181,18 +193,16 @@ function yearShapes(layout: StripLayout, frame: StripFrame): Shape[] {
         },
       }),
     ),
-    ...names.map(
-      ({ text, x, from }): Shape => ({
+    ...names.map((name, index): Shape => {
+      const { class: atSide, ...place } = textAt(name.x, name.from, frame);
+      const isTight = !measured && !kept.has(larger[index] ?? name);
+      const look = joined(atSide, isTight && TIGHT);
+      return {
         tag: 'text',
-        attrs: {
-          ...textAt(x, from, frame),
-          y: '1em',
-          dy: 6,
-          'font-size': `${size / year}em`,
-        },
-        inside: text,
-      }),
-    ),
+        attrs: { ...place, ...(look && { class: look }), y: '1em', dy: 6, 'font-size': `${size / year}em` },
+        inside: name.text,
+      };
+    }),
   ];
 }
 

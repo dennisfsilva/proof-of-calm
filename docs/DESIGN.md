@@ -549,8 +549,9 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   width, which fits any page; the browser measures before the first paint and draws in px. A script changes the height
   neither of the picture nor of an empty strip, but with at most nine purchases it can take the row of years away or
   bring it in: the server settles for 320 px and text at 100 % whether the stripes speak. So a page that a server draws
-  with so few purchases sets that row's room aside itself, or its strip is `bare`. At 200 % text two years' names drawn
-  by the server can overlap until a script has run. The picture is hidden from a screen reader. Over it and the years
+  with so few purchases sets that row's room aside itself, or its strip is `bare`. A year's name that would touch another
+  in letters twice as large is away on a strip narrower than 17.5rem until a script has run, and the script names at
+  least as many years as were there. The picture is hidden from a screen reader. Over it and the years
   lies a list of the stripes, unseen: one named link each, or a button in a sample. So a screen reader's cursor stands
   where the purchase is, a click is the browser's own, and the focus brings the strip into sight. The focus ring goes
   round the whole list, 1 px outside, since ink on the darkest shades cannot be seen. In `packages/ui/src/lib`,
@@ -636,21 +637,24 @@ uses some of them; no screen of the app does yet. Each one's stories show it in 
   500, and moves up past a line it would touch. The amounts stand above their lines of the grid, all at the left, or at
   the right where more of them fit. On a band an amount takes the ink of that shade and a piece of its line under it,
   and one is left out where an edge of a band runs anywhere through its figures. The name of the line of what was paid
-  stands beside the line at 600, on the ground where there is room, and else on a tab in `background` that joins the
-  line. Where they have no room together, the note comes first, then the name, then the amounts: an amount in the way of
-  a name that has no other place is left out, and a name that large text leaves no place at the line stands on its tab
+  stands beside the line at 600, on the ground where there is room, and else over the bands, its letters with
+  `background` around them. Where they have no room together, the note comes first, then the name, then the amounts: an amount in the way of
+  a name that has no other place is left out, and a name that large text leaves no place at the line stands
   a little away from it, nearer to the page's edge than its side if it must. There is no name where the line is shorter
   than it, as in a record begun today or a coin whose first price is only weeks old, nor on a phone with text at 200 %
   where the line jumps so often that no place is free. The days stand under the floor in `ink-2`, as many as fit: at
   most one for each 82 px, which grow with the text (164 px at 200 %), or three where the picture is narrower. Over the
   whole record one more may stand at the left, where the record begins, and it gives way to a first date too near to it.
   `worth-words.ts` places the words in the picture and `worth-dates.ts` the days. Hiding takes the euros off the
-  page, and nothing else moves. Until a script has run, places are parts of the picture and widths are estimates: the
-  name always has its tab, and an amount that may not have room is left out. At 320 px the note
+  page, and nothing else moves. Until a script has run, places are parts of the picture and widths are estimates, and
+  an amount that may not have room is left out. At 320 px the note
   begins at the page's side for a day in the left third, ends there for one in the right third, and stands in the page's
   middle for one between them. On a wider page it stays as many px from its day, so up to 280 px of note are whole on
   every page.
-  With text at 200 % words may overlap, and none is cut.
+  A word that would touch another in letters twice as large is away on a chart whose words have less than 17.5rem of
+  room, and the script brings it back where it fits: an amount gives way to the note and to the name, the note to the
+  name, and a day to a later one. None is cut. A year's name stands at the page's side only when its tick is at the very
+  end, and else by its tick.
   Where the caller gives words for its points, one of them can be read (`docs/UX.md` §10). A line 1.25 px wide in
   `ink` then stands on its day from the top to the floor, with a full dot 8.5 px wide on the worth, which has 2.5 px
   of `background` around it, and a hollow one on what was paid, 10 px wide with its ring of 2 px and absent before the

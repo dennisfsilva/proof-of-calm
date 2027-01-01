@@ -2,7 +2,7 @@
 // the same. No React and no DOM. Where things stand comes from worth-layout.ts.
 import { ageShade } from './age-shade';
 import { percent } from './chart-geometry';
-import { roomy, type Shape } from './shape';
+import { joined, roomy, type Shape, TIGHT } from './shape';
 import { type PlacedDate, placeDates } from './worth-dates';
 import { againstOn, layWorth, type WorthBox, type WorthLayout, type WorthShape, written } from './worth-layout';
 import { type PlacedWords, placeWords, type WorthFrame, type WorthWords } from './worth-words';
@@ -11,7 +11,7 @@ export type WorthPicture = {
   readonly layout: WorthLayout;
   /** Inside a stretched svg, below the line's name: grid, bands, seams, the ground around the line. */
   readonly under: readonly Shape[];
-  /** The name of the line, with the ground behind it. */
+  /** The name of the line. */
   readonly name: readonly Shape[];
   /** Inside a second stretched svg, above the name: the line and the floor. */
   readonly line: readonly Shape[];
@@ -44,6 +44,8 @@ export function worthBox({ width, height, text }: WorthFrame): WorthBox {
 const STROKE = 'fill-none [vector-effect:non-scaling-stroke]';
 const LEVEL = `${STROKE} stroke-1 [shape-rendering:crispEdges]`;
 const ROUND = `${STROKE} [stroke-linejoin:round]`;
+/** The ground around a text that can lie on the shades. */
+const HALO = 'stroke-background stroke-[0.25rem] [paint-order:stroke] [stroke-linejoin:round]';
 
 type Text = { readonly x: number; readonly wide: number };
 type Placed = Shape['attrs'] & { readonly x: number | string };
@@ -58,11 +60,19 @@ const ANCHOR: Record<Hangs, string | undefined> = {
 
 const euroWord = (index: number) => `euro-${index}`;
 
+/** So many px between two baselines, and the texts on them stand over each other. */
+const LEVEL_WITH = 18;
+
+type Reach = { readonly from: number; readonly to: number };
+/** With room for a space between them. */
+const touch = (a: Reach, b: Reach) => a.from < b.to + 6 && a.to > b.from - 6;
+type Said = Reach & { readonly y: number };
+const meet = (a: Said, b: Said) => Math.abs(a.y - b.y) < LEVEL_WITH && touch(a, b);
+
 /** Shapes of a frame: in px once it is measured, and until then in parts of the picture, which a page may stretch. */
 function wordShapes({ width, height, side, text: t, measured, size, measure }: WorthFrame) {
   const across = (x: number) => (measured ? x : percent(x / width));
   const down = (y: number) => (measured ? y : percent(y / height));
-  const joined = (...some: readonly (string | false | undefined)[]) => some.filter(Boolean).join(' ');
 
   /**
    * Before the script a text hangs by one of its ends, or by its middle, so many px from a place of the picture. Its
@@ -80,9 +90,34 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
     return x === width - side - wide ? { x: '100%', class: '-translate-x-pad [text-anchor:end]' } : null;
   };
 
-  const euro = ({ text, x, y, line, width: wide, years }: PlacedWords['euros'][number], index: number): Shape => {
+  /** From where to where a text reaches in letters twice as large, which a page's side grows with. */
+  const twice = ({ x, wide }: Text, by: Hangs, isSided = false): Reach => {
+    const from = x - PART[by] * wide + (isSided ? side * (1 - 2 * PART[by]) : 0);
+    return { from, to: from + 2 * wide };
+  };
+  const nameHangs = (x: number, wide: number): Hangs => (x + wide / 2 > width / 2 ? 'end' : 'start');
+
+  /**
+   * What an amount gives way to where larger letters would meet, before the script: the name of the line, which nothing
+   * else says, and the note unless it has to give way to the name itself.
+   */
+  const first = ({ name, note }: PlacedWords, said: WorthWords): readonly Said[] => {
+    if (measured) return [];
+    const [named, noted] = [measure.name(said.name, size.name), measure.note(said.highest?.text ?? '', size.note)];
+    const line = name && { y: name.y, ...twice({ x: name.x, wide: named }, nameHangs(name.x, named)) };
+    const peak = note && { y: note.y, ...twice({ x: note.x, wide: noted }, note.hangs) };
+    return [line, peak && line && meet(peak, line) ? null : peak].filter((one) => one !== null);
+  };
+
+  const euro = (
+    { text, x, y, line, width: wide, years }: PlacedWords['euros'][number],
+    index: number,
+    others: readonly Said[],
+  ): Shape => {
+    const own = { y, ...twice({ x, wide }, x === side ? 'start' : 'end', true) };
+    const isTight = others.some((other) => meet(own, other));
     const place = sided({ x, wide }) ?? hung({ x, wide }, 'start');
-    const own: Shape = {
+    const piece: Shape = {
       tag: 'rect',
       attrs: {
         ...place,
@@ -98,9 +133,12 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
       // Forced colours leave the shade, so they leave the ink that is read on it.
       attrs: {
         'data-word': euroWord(index),
-        class: years === null ? 'fill-ink-2' : `${ageShade(years).ink} *:forced-color-adjust-none`,
+        class: joined(
+          years === null ? 'fill-ink-2' : `${ageShade(years).ink} *:forced-color-adjust-none`,
+          isTight && TIGHT,
+        ),
       },
-      inside: [...(years === null ? [] : [own]), { tag: 'text', attrs: { ...place, y: down(y) }, inside: text }],
+      inside: [...(years === null ? [] : [piece]), { tag: 'text', attrs: { ...place, y: down(y) }, inside: text }],
     };
   };
 
@@ -109,45 +147,50 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
     if (tick <= width - 1) return { x: across(tick) };
     return measured ? { x: width - 1 } : { x: '100%', transform: 'translate(-1)' };
   };
-  const day =
-    (floor: number) =>
-    ({ text, tick, x }: PlacedDate): Shape[] => {
-      const wide = measure.small(text, size.small);
-      const by = tick < wide ? 'start' : tick > width - wide ? 'end' : 'middle';
-      const place = sided({ x, wide }) ?? hung({ x, wide }, by, tick);
-      return [
-        {
-          tag: 'rect',
-          attrs: { ...tickAt(tick), y: down(floor), width: 1, height: 5 * t, class: 'fill-ink', opacity: 0.5 },
-        },
-        {
-          tag: 'text',
-          attrs: { ...place, y: down(floor + 20 * t) },
-          inside: text,
-        },
-      ];
-    };
-
-  const name = ({ x, y, tab }: NonNullable<PlacedWords['name']>, text: string): Shape[] => {
-    const wide = measure.name(text, size.name);
-    const isLate = !measured && x + wide / 2 > width / 2;
-    const place = hung({ x, wide }, isLate ? 'end' : 'start');
-    const said: Shape = { tag: 'text', attrs: { ...place, y: down(y) }, inside: text };
-    if (!tab) return [said];
-    const attrs: Shape['attrs'] = {
-      x: place.x,
-      y: down(tab.y),
-      // As wide as the name in the page's own type, before a script knows that.
-      width: `${written(tab.width / size.name)}em`,
-      height: down(tab.height),
-      rx: 2,
-      transform: `translate(${isLate ? x - tab.x : tab.x - x})`,
-      class: joined('fill-background', isLate && '-translate-x-full [transform-box:fill-box]'),
-    };
-    return [{ tag: 'rect', attrs }, said];
+  /**
+   * Where a name hangs before the script: at the page's side only when its tick is the picture's end, and else by its
+   * tick, or a wide page would part the two.
+   */
+  const dayHangs = ({ text, tick, x }: PlacedDate) => {
+    const wide = measure.small(text, size.small);
+    const by: Hangs = tick < wide ? 'start' : tick > width - wide ? 'end' : 'middle';
+    return { own: { x, wide }, by, isSided: tick === 0 || tick > width - 1 };
+  };
+  const day = (date: PlacedDate, floor: number, isTight: boolean): Shape[] => {
+    const { own, by, isSided } = dayHangs(date);
+    const { class: anchor, ...place } = (isSided && sided(own)) || hung(own, by, date.tick);
+    const look = joined(anchor as string | undefined, isTight && TIGHT);
+    return [
+      {
+        tag: 'rect',
+        attrs: { ...tickAt(date.tick), y: down(floor), width: 1, height: 5 * t, class: 'fill-ink', opacity: 0.5 },
+      },
+      {
+        tag: 'text',
+        attrs: { ...place, ...(look && { class: look }), y: down(floor + 20 * t) },
+        inside: date.text,
+      },
+    ];
+  };
+  /** Before the script a name that larger letters would put on another is away: the record's beginning first. */
+  const days = (dates: readonly PlacedDate[], floor: number): Shape[] => {
+    const shown: (readonly [PlacedDate, Reach])[] = [];
+    for (const date of dates.toSorted((a, b) => Number(a.tick === 0) - Number(b.tick === 0))) {
+      const { own, by, isSided } = dayHangs(date);
+      const reach = twice(own, by, isSided);
+      if (measured || !shown.some(([, other]) => touch(reach, other))) shown.push([date, reach]);
+    }
+    return dates.flatMap((date) => day(date, floor, !shown.some(([one]) => one === date)));
   };
 
-  const note = ({ x, y, peak, hangs }: NonNullable<PlacedWords['note']>, text: string): Shape[] => {
+  const name = ({ x, y }: NonNullable<PlacedWords['name']>, text: string): Shape[] => {
+    const wide = measure.name(text, size.name);
+    const { class: anchor, ...place } = hung({ x, wide }, nameHangs(x, wide));
+    const look = joined(anchor as string | undefined, HALO);
+    return [{ tag: 'text', attrs: { ...place, y: down(y), class: look }, inside: text }];
+  };
+
+  const note = ({ x, y, peak, hangs }: NonNullable<PlacedWords['note']>, text: string, isTight: boolean): Shape[] => {
     const { class: anchor, ...place } = hung({ x, wide: measure.note(text, size.note) }, hangs, peak.x);
     return [
       {
@@ -158,37 +201,41 @@ function wordShapes({ width, height, side, text: t, measured, size, measure }: W
           width: 1.25 * t,
           height: down(Math.max(0, peak.y - y - 9 * t)),
           transform: `translate(${-0.625 * t})`,
+          ...(isTight && { class: TIGHT }),
         },
       },
       {
         tag: 'circle',
-        attrs: { cx: across(peak.x), cy: down(peak.y), r: 3.6 * t, class: 'stroke-background stroke-[0.11rem]' },
+        attrs: {
+          cx: across(peak.x),
+          cy: down(peak.y),
+          r: 3.6 * t,
+          class: joined('stroke-background stroke-[0.11rem]', isTight && TIGHT),
+        },
       },
       {
         tag: 'text',
         attrs: {
           ...place,
           y: down(y),
-          class: joined(
-            anchor as string | undefined,
-            'stroke-background stroke-[0.25rem] [paint-order:stroke] [stroke-linejoin:round]',
-          ),
+          class: joined(anchor as string | undefined, HALO, isTight && TIGHT),
         },
         inside: text,
       },
     ];
   };
-  return { euro, day, name, note };
+  return { first, euro, days, name, note };
 }
 
 /** While `hidden` no shape holds an amount, and everything else stands where it stood. */
 export function worthPicture(shape: WorthShape, frame: WorthFrame, words: WorthWords, hidden: boolean): WorthPicture {
   const layout = layWorth(shape, worthBox(frame));
-  const { note, euros, name } = placeWords(shape, layout, words, frame);
+  const placed = placeWords(shape, layout, words, frame);
+  const { note, euros, name } = placed;
   const draw = wordShapes(frame);
   const path = (d: string, look: string, more: Shape['attrs'] = {}): Shape[] =>
     d === '' ? [] : [{ tag: 'path', attrs: { d, class: look, ...more } }];
-  const ground = name && (name.tab ?? { x: name.x, width: frame.measure.name(words.name, frame.size.name) });
+  const first = draw.first(placed, words);
   const level = (amount: number) => `M0 ${written(layout.y(amount))}H${written(frame.width)}`;
   return {
     layout,
@@ -203,11 +250,16 @@ export function worthPicture(shape: WorthShape, frame: WorthFrame, words: WorthW
       ...path(layout.steps, `stroke-ink ${ROUND} stroke-[2.2px]`),
       ...path(level(0), `stroke-ink ${LEVEL}`, { opacity: 0.5 }),
     ],
-    amounts: hidden ? [] : euros.map(draw.euro),
-    days: placeDates(layout, words.dates, frame).flatMap(draw.day(layout.y(0))),
-    note: note && words.highest ? draw.note(note, words.highest.text) : [],
+    amounts: hidden ? [] : euros.map((euro, index) => draw.euro(euro, index, first)),
+    days: draw.days(placeDates(layout, words.dates, frame), layout.y(0)),
+    note:
+      note && words.highest
+        ? draw.note(note, words.highest.text, !frame.measured && !first.some(({ y }) => y === note.y))
+        : [],
     words: [
-      ...(ground ? [{ word: 'name', left: ground.x, right: ground.x + ground.width }] : []),
+      ...(name
+        ? [{ word: 'name', left: name.x, right: name.x + frame.measure.name(words.name, frame.size.name) }]
+        : []),
       ...euros.map(({ x, width }, index) => ({ word: euroWord(index), left: x, right: x + width })),
     ],
   };

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, waitFor } from 'storybook/test';
-import { movedWhileDrawing } from '#lib/picture.testing';
+import { movedWhileDrawing, twoFrames } from '#lib/picture.testing';
 import { CADA, EACH, held, LABEL, monthOf, NEW, said, TODAY } from '#lib/purchase-words.testing';
 import { token } from '#lib/states.testing';
 import { layStripes, raisedBar } from '#lib/strip-layout';
@@ -92,9 +92,13 @@ const ends = (name: SVGTextElement) => {
   return [at(name.getStartPositionOfChar(0)), at(name.getEndPositionOfChar(name.getNumberOfChars() - 1))] as const;
 };
 
+/** The years' names that are there: on a narrow strip some are away until a script has run. */
+const namesOf = (strip: Element) =>
+  [...strip.querySelectorAll<SVGTextElement>(':scope > svg > text')].filter((name) => name.getClientRects().length > 0);
+
 const apart = async (strip: Element) => {
   let end = box(strip).left;
-  for (const name of strip.querySelectorAll<SVGTextElement>(':scope > svg > text')) {
+  for (const name of namesOf(strip)) {
     const [from, to] = ends(name);
     await expect(from, name.textContent ?? '').toBeGreaterThanOrEqual(end - 0.5);
     end = to;
@@ -584,6 +588,54 @@ export const ServerFirst: Story = {
     await expect(errors).toEqual([]);
     root.unmount();
     host.innerHTML = renderToString(strip);
+  },
+};
+
+/** Eleven years, the later ones with more bought in them. */
+const eleven = monthly(2016, (month) => 40 + month);
+const ELEVEN = { en: held(eleven), pt: held(eleven, 'pt') };
+
+/**
+ * The narrowest phone with the largest text: no year touches another before the script, and the script names as many.
+ */
+export const BeforeTheScriptWithLargeText: Story = {
+  render: () => (
+    <div className="flex w-[320px] flex-col gap-8 [--pad:1.25rem] [--strip-year:1.3125rem]">
+      <div data-testid="en" />
+      <div data-testid="pt" lang="pt" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await document.fonts.ready;
+    const some = [
+      ['en', ELEVEN.en, line('The oldest purchase is 10 years, 11 months old.', EACH)],
+      ['pt', ELEVEN.pt, line('A compra mais antiga tem 10 anos e 11 meses.', CADA)],
+    ] as const;
+    for (const [lang, stripes, under] of some) {
+      const host = canvas.getByTestId(lang);
+      const element = <Strip stripes={stripes} label={LABEL[lang]} line={under} />;
+      const markup = renderToString(element);
+      host.innerHTML = markup;
+      const [served] = strips(host) as [HTMLElement];
+      const all = namesOf(served).length;
+      await expect(all).toBe(served.querySelectorAll(':scope > svg > text').length);
+      await apart(served);
+      document.documentElement.style.fontSize = '200%';
+      await twoFrames();
+      const before = namesOf(served).length;
+      await expect(before).toBeGreaterThan(0);
+      await apart(served);
+
+      const root = hydrateRoot(host, element);
+      await waitFor(() => expect(drawn(served)).toBe(true));
+      await expect(namesOf(served).length).toBeGreaterThanOrEqual(before);
+      await apart(served);
+      document.documentElement.style.fontSize = '100%';
+      await waitFor(() => expect(namesOf(served).length).toBeGreaterThanOrEqual(all));
+      root.unmount();
+      host.innerHTML = markup;
+    }
+    document.documentElement.style.fontSize = '200%';
   },
 };
 
